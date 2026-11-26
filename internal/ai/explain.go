@@ -230,6 +230,17 @@ func shortenAtWord(s string, n int) string {
 	return strings.TrimRight(cut, " ,;:.") + "…"
 }
 
+// gradeWord is the grade as the explaining model reads it: the grader's own
+// vocabulary ("almost correct" for the middle verdict), which is clearer to a
+// model than the learner's shorter word "Almost" ([S130-1] renames only the
+// word the learner sees).
+func gradeWord(v srs.Verdict) string {
+	if v == srs.Close {
+		return "almost correct"
+	}
+	return v.Label()
+}
+
 // DefaultExplainModel writes on-demand explanations; SCRY_EXPLAIN_MODEL overrides it.
 const DefaultExplainModel = "claude-opus-5-5"
 
