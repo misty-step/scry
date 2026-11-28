@@ -1,32 +1,32 @@
 {
  "schemaVersion": 1,
  "repository": "misty-step/scry",
- "intentRange": "bf466de73170fa7e49522247338ebde606447078..14e0970ca1f975451081afb849b95822a541ea25",
+ "intentRange": "da8c8072c32db0d662c6d9fe1736c99d61b6377e..757a970f8d8f96c55cd250af5e4ae500deac0823",
  "intentFiles": [
   "PRODUCT.md",
   "DESIGN.md"
  ],
- "verifiedSha": "d8a272bb59ca31afa0ffe55c776b933477c51793",
- "verifiedAt": "2026-11-28T12:16:00Z",
+ "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
+ "verifiedAt": "2026-11-28T18:40:00Z",
  "criticVerdict": "PENDING_COLD_CRITIC",
- "evidenceRoot": "Builder evidence bundle (media/ collected from ~/chief-evidence/media); PR #528; Cold Critic review pending",
+ "evidenceRoot": "Builder evidence bundle (media/ collected from ~/chief-evidence/media); PR #530; Cold Critic review pending",
  "realPath": {
-  "build": "make build BUILD_SHA=d8a272bb59ca31afa0ffe55c776b933477c51793 (bin/scry), the repair-pass-3 head of reconcile/14e0970c. Pass 3 changes only the SCRY_MODE=test Ask Why? fixture (internal/ai/explain.go), its tests, verify-slice139.mjs and docs; S139-1/S139-2 are re-verified at d8a272bb59ca31afa0ffe55c776b933477c51793, the other entries stay verified at abc1841 (pass 2). Baseline for the negative control: 18e7b03 (pass-2 head), built the same way.",
-  "run": "each verify script starts the binary itself per config: SCRY_MODE=test, fresh SQLite in a new temp dir, minimal env, no provider keys (verify-slice139 adds SCRY_TEST_JUDGMENTS=missed, and SCRY_TEST_JUDGMENTS=close for its four *-almost journeys); terminated at the end",
-  "healthz": "200 JSON, status ok, mode test, build_sha d8a272bb59ca31afa0ffe55c776b933477c51793 (served by verify-slice139's own servers, all 8)",
-  "walkthrough": "DISPLAY=:0 node scripts/verify-slice139.mjs --bin ./bin/scry --sha d8a272bb59ca31afa0ffe55c776b933477c51793 (playwright-core + system Chrome headed on :0; desktop 1440x900 and phone 390x844 touch DPR 2, light and dark, plus one Almost journey per config): 442/442 PASS, exit 0 (410 pass-2 checks + 32 Almost checks).",
-  "negativeControl": "verify-slice139.mjs --expect-fail --only desktop-light against the pass-2 build 18e7b03: the 2 new Almost Rebuild checks fail with \"Rebuild: the card's point is “Both describe how fast something moves”, not “Both describe how fast something moves.”.\" (the Cold Critic repro); 109/111, exit 0.",
-  "tests": "gofmt -l . empty; go build ./... exit 0; go vet ./... exit 0; go test -count=1 ./...: see builder.md (internal/store TestReserveRacingPlanEnd hits SQLITE_BUSY on this sandbox disk at 18e7b03 and HEAD alike, and passes with TMPDIR=/dev/shm)",
-  "media": "8 S139 walkthrough videos (mp4: 4 full journeys, 4 Almost journeys), S139 screenshots per config including *-almost-ask-why.png, s139-results.json, mission-complete.json; the API token is blurred on camera; no tokens or secrets",
-  "notLive": "No live deploy from this Boat sandbox (D-187): scry.mistystep.io /healthz and readback run post-merge from the credentialed host. No real model provider was called."
+  "build": "make build BUILD_SHA=8267829750d9f04d2413488aa062ec374f5ae75b (bin/scry), head of reconcile/757a970f; baseline for the desktop comparison and negative controls: 757a970 built the same way (/tmp/scry-base).",
+  "run": "each verify script starts the binary itself: SCRY_MODE=test, fresh SQLite in a new temp dir, minimal env, no provider keys; verify-slice140's S140-2 servers add CLERK_PUBLISHABLE_KEY/CLERK_SECRET_KEY for a made-up instance and SCRY_TEST_CLERK_STANDIN=1",
+  "healthz": "200 JSON, status ok, mode test, build_sha 8267829 (auth_mode clerk-test on the stand-in servers)",
+  "walkthrough": "DISPLAY=:0 node scripts/verify-slice140.mjs --bin ./bin/scry --sha 8267829750d9f04d2413488aa062ec374f5ae75b --base-bin /tmp/scry-base (system Chrome 151 headed): 774/774 PASS, exit 0. Regression on the same build: verify-slice106 339/339, verify-slice113 609/609, verify-slice125 470/470, verify-slice135 223/223, verify-slice138 142/142 (baseline 757a970), verify-slice139 442/442 (two runs of two configs), all exit 0.",
+  "negativeControl": "verify-slice140 --expect-fail against 757a970: phone-light S140-1 48 [S140-*] checks fail (transparent header, no safe-area inset/strip, fractional positions, ink-muted nav, wrong theme-color for a Settings mode); desktop-dark S140-2 18 fail (signed-in pages show the sign-in screen; the old sign-in page then loops on the stand-in, ending the run).",
+  "tests": "gofmt -l . empty; go build ./... 0; go vet ./... 0; TMPDIR=/dev/shm go test -count=1 ./... all ok",
+  "media": "6 walkthrough videos (mp4: phone light/dark header walkthroughs; desktop and phone, light and dark, signed-in opening walkthroughs), key screenshots per config, s140-results.json, negative-control JSONs, regression result JSONs, mission-complete.json; no tokens or secrets",
+  "notLive": "No live deploy from this Boat sandbox (D-187): scry.mistystep.io /healthz and readback, and the real iPhone/Android OS-bar checks of [S140-1], run post-merge from the credentialed host."
  },
  "entries": [
   {
    "requirementId": "PRODUCT.newcomer-glance-specimen-homescreen",
    "source": "PRODUCT.md :: User stories (newcomer)",
    "intent": "Understand at a glance that Scry is an AI-judged active-recall instrument, see one real judged card on the landing page, add Scry to the home screen to launch into daily recall.",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
+   "verifiedAt": "2026-11-28T18:40:00Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -49,42 +49,46 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice106-results.json",
+     "localPath": "media/regress-slice106-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-light-phone-dark-results.json",
+     "localPath": "media/regress-slice113-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-dark-phone-light-results.json",
+     "localPath": "media/regress-slice125-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-results.json",
+     "localPath": "media/regress-slice135-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-results.json",
+     "localPath": "media/regress-slice138-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s138-results.json",
+     "localPath": "media/regress-slice139-dd-pl-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/evidence-card.html",
-     "mediaType": "text/html"
+     "localPath": "media/regress-slice139-dl-pd-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/s140-results.json",
+     "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the bf466de7..14e0970c push: every walkthroughCheck re-passed (by name) in the regression result JSONs run on the 57209291 build (Go source identical to 7aa4d655); go test ./... green at 7aa4d655."
+   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "PRODUCT.forgot-password-two-step",
    "source": "PRODUCT.md :: User stories (forgot password); DESIGN.md :: Sign-up and trial",
    "intent": "Enter email on Sign in, choose \"Forgot password\" on the password step, reset by email.",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
+   "verifiedAt": "2026-11-28T18:40:00Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -100,42 +104,46 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice106-results.json",
+     "localPath": "media/regress-slice106-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-light-phone-dark-results.json",
+     "localPath": "media/regress-slice113-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-dark-phone-light-results.json",
+     "localPath": "media/regress-slice125-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-results.json",
+     "localPath": "media/regress-slice135-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-results.json",
+     "localPath": "media/regress-slice138-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s138-results.json",
+     "localPath": "media/regress-slice139-dd-pl-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/evidence-card.html",
-     "mediaType": "text/html"
+     "localPath": "media/regress-slice139-dl-pd-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/s140-results.json",
+     "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the bf466de7..14e0970c push: every walkthroughCheck re-passed (by name) in the regression result JSONs run on the 57209291 build (Go source identical to 7aa4d655); go test ./... green at 7aa4d655."
+   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "PRODUCT.create-starter-examples",
    "source": "PRODUCT.md :: User stories (Study vs Create); DESIGN.md :: Create",
    "intent": "Tap a concrete starter topic or book example under the field; the draft outline does not repeat the idea on every row; the field scales on phones.",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
+   "verifiedAt": "2026-11-28T18:40:00Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -158,42 +166,46 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice106-results.json",
+     "localPath": "media/regress-slice106-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-light-phone-dark-results.json",
+     "localPath": "media/regress-slice113-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-dark-phone-light-results.json",
+     "localPath": "media/regress-slice125-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-results.json",
+     "localPath": "media/regress-slice135-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-results.json",
+     "localPath": "media/regress-slice138-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s138-results.json",
+     "localPath": "media/regress-slice139-dd-pl-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/evidence-card.html",
-     "mediaType": "text/html"
+     "localPath": "media/regress-slice139-dl-pd-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/s140-results.json",
+     "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the bf466de7..14e0970c push: every walkthroughCheck re-passed (by name) in the regression result JSONs run on the 57209291 build (Go source identical to 7aa4d655); go test ./... green at 7aa4d655."
+   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "PRODUCT.review-stays-framed",
    "source": "PRODUCT.md :: User stories (post-answer review); DESIGN.md :: Post-answer review",
    "intent": "The review stays framed at the question and judgment (Next card focused with preventScroll); Ask Why? explanation set off by a 2 px line rule.",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
+   "verifiedAt": "2026-11-28T18:40:00Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -218,42 +230,46 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice106-results.json",
+     "localPath": "media/regress-slice106-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-light-phone-dark-results.json",
+     "localPath": "media/regress-slice113-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-dark-phone-light-results.json",
+     "localPath": "media/regress-slice125-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-results.json",
+     "localPath": "media/regress-slice135-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-results.json",
+     "localPath": "media/regress-slice138-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s138-results.json",
+     "localPath": "media/regress-slice139-dd-pl-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/evidence-card.html",
-     "mediaType": "text/html"
+     "localPath": "media/regress-slice139-dl-pd-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/s140-results.json",
+     "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the bf466de7..14e0970c push: every walkthroughCheck re-passed (by name) in the regression result JSONs run on the 57209291 build (Go source identical to 7aa4d655); go test ./... green at 7aa4d655."
+   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "PRODUCT.library-phone-idea-first",
    "source": "PRODUCT.md :: User stories (ideas); DESIGN.md :: Library and concept links",
    "intent": "On phones the opened idea and its cards come first, with a compact collapsible idea picker; tabular outline numbers.",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
+   "verifiedAt": "2026-11-28T18:40:00Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -275,42 +291,46 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice106-results.json",
+     "localPath": "media/regress-slice106-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-light-phone-dark-results.json",
+     "localPath": "media/regress-slice113-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-dark-phone-light-results.json",
+     "localPath": "media/regress-slice125-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-results.json",
+     "localPath": "media/regress-slice135-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-results.json",
+     "localPath": "media/regress-slice138-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s138-results.json",
+     "localPath": "media/regress-slice139-dd-pl-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/evidence-card.html",
-     "mediaType": "text/html"
+     "localPath": "media/regress-slice139-dl-pd-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/s140-results.json",
+     "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the bf466de7..14e0970c push: every walkthroughCheck re-passed (by name) in the regression result JSONs run on the 57209291 build (Go source identical to 7aa4d655); go test ./... green at 7aa4d655."
+   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "DESIGN.brand-mark-and-wordmark",
    "source": "DESIGN.md :: Brand mark and wordmark ([S113-3], restored exactly in [S125-1]); Color (accent)",
    "intent": "Scry's mark is L3-S3, the Fanned Scry Reveal · Cobalt Tilt, drawn on every surface from DESIGN.md's canonical 32 x 32 SVG verbatim (three solid portrait 16 x 19 cards, the cobalt top card and its prompt bar rotated 10° clockwise about (19, 14), fixed light/dark fills), beside the lowercase Geist Mono wordmark; the lens and the interim flat outline deck are retired everywhere ([S113-3], [S125-1]).",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
+   "verifiedAt": "2026-11-28T18:40:00Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -359,42 +379,46 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice106-results.json",
+     "localPath": "media/regress-slice106-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-light-phone-dark-results.json",
+     "localPath": "media/regress-slice113-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-dark-phone-light-results.json",
+     "localPath": "media/regress-slice125-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-results.json",
+     "localPath": "media/regress-slice135-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-results.json",
+     "localPath": "media/regress-slice138-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s138-results.json",
+     "localPath": "media/regress-slice139-dd-pl-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/evidence-card.html",
-     "mediaType": "text/html"
+     "localPath": "media/regress-slice139-dl-pd-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/s140-results.json",
+     "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the bf466de7..14e0970c push: every walkthroughCheck re-passed (by name) in the regression result JSONs run on the 57209291 build (Go source identical to 7aa4d655); go test ./... green at 7aa4d655."
+   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "DESIGN.landing",
    "source": "DESIGN.md :: Landing",
    "intent": "Two-column desktop hero (minmax(0,1fr) minmax(0,1.08fr)) on the drafting band, the one h1 \"Remember everything.\" in Display within the 16ch measure ([S138-1]), lede naming active recall and spaced repetition, one accent action \"Start the 7-day trial\" with no hero Sign in ([S135-1]), the trial terms \"7 days free · no card needed · $5/month after\", the Study Specimen with its [S131-1] subject header, four ruled rows, quiet public footer; at 760 px and below the clean phone hero of [S135-1].",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
+   "verifiedAt": "2026-11-28T18:40:00Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -425,42 +449,46 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice106-results.json",
+     "localPath": "media/regress-slice106-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-light-phone-dark-results.json",
+     "localPath": "media/regress-slice113-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-dark-phone-light-results.json",
+     "localPath": "media/regress-slice125-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-results.json",
+     "localPath": "media/regress-slice135-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-results.json",
+     "localPath": "media/regress-slice138-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s138-results.json",
+     "localPath": "media/regress-slice139-dd-pl-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/evidence-card.html",
-     "mediaType": "text/html"
+     "localPath": "media/regress-slice139-dl-pd-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/s140-results.json",
+     "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the bf466de7..14e0970c push: every walkthroughCheck re-passed (by name) in the regression result JSONs run on the 57209291 build (Go source identical to 7aa4d655); go test ./... green at 7aa4d655."
+   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "DESIGN.controls-inputs-hover",
    "source": "DESIGN.md :: Color (controls)",
    "intent": "Inputs carry a 1 px line hairline at rest (ink on focus); hover fills only on hover-capable pointers.",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
+   "verifiedAt": "2026-11-28T18:40:00Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -482,42 +510,46 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice106-results.json",
+     "localPath": "media/regress-slice106-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-light-phone-dark-results.json",
+     "localPath": "media/regress-slice113-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-dark-phone-light-results.json",
+     "localPath": "media/regress-slice125-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-results.json",
+     "localPath": "media/regress-slice135-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-results.json",
+     "localPath": "media/regress-slice138-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s138-results.json",
+     "localPath": "media/regress-slice139-dd-pl-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/evidence-card.html",
-     "mediaType": "text/html"
+     "localPath": "media/regress-slice139-dl-pd-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/s140-results.json",
+     "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the bf466de7..14e0970c push: every walkthroughCheck re-passed (by name) in the regression result JSONs run on the 57209291 build (Go source identical to 7aa4d655); go test ./... green at 7aa4d655."
+   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "DESIGN.signup-trial-clerk",
    "source": "DESIGN.md :: Sign-up and trial",
    "intent": "Both sign-up pages keep '7-day trial · no card needed' above the heading; Clerk panels inherit Scry tokens with no shadows or gradients.",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
+   "verifiedAt": "2026-11-28T18:40:00Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -541,42 +573,46 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice106-results.json",
+     "localPath": "media/regress-slice106-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-light-phone-dark-results.json",
+     "localPath": "media/regress-slice113-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-dark-phone-light-results.json",
+     "localPath": "media/regress-slice125-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-results.json",
+     "localPath": "media/regress-slice135-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-results.json",
+     "localPath": "media/regress-slice138-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s138-results.json",
+     "localPath": "media/regress-slice139-dd-pl-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/evidence-card.html",
-     "mediaType": "text/html"
+     "localPath": "media/regress-slice139-dl-pd-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/s140-results.json",
+     "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the bf466de7..14e0970c push: every walkthroughCheck re-passed (by name) in the regression result JSONs run on the 57209291 build (Go source identical to 7aa4d655); go test ./... green at 7aa4d655."
+   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "DESIGN.study-session-margin",
    "source": "DESIGN.md :: Study session",
    "intent": "196 px left margin, top-aligned with the prompt/review flow; the waiting screen fits 1440x900 without vertical scroll.",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
+   "verifiedAt": "2026-11-28T18:40:00Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -598,42 +634,46 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice106-results.json",
+     "localPath": "media/regress-slice106-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-light-phone-dark-results.json",
+     "localPath": "media/regress-slice113-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-dark-phone-light-results.json",
+     "localPath": "media/regress-slice125-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-results.json",
+     "localPath": "media/regress-slice135-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-results.json",
+     "localPath": "media/regress-slice138-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s138-results.json",
+     "localPath": "media/regress-slice139-dd-pl-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/evidence-card.html",
-     "mediaType": "text/html"
+     "localPath": "media/regress-slice139-dl-pd-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/s140-results.json",
+     "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the bf466de7..14e0970c push: every walkthroughCheck re-passed (by name) in the regression result JSONs run on the 57209291 build (Go source identical to 7aa4d655); go test ./... green at 7aa4d655."
+   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "DESIGN.navigation-underline",
    "source": "DESIGN.md :: Every destination says what it is for",
    "intent": "Active navigation underlines the label only, never under the Inbox count.",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
+   "verifiedAt": "2026-11-28T18:40:00Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -654,42 +694,46 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice106-results.json",
+     "localPath": "media/regress-slice106-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-light-phone-dark-results.json",
+     "localPath": "media/regress-slice113-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-dark-phone-light-results.json",
+     "localPath": "media/regress-slice125-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-results.json",
+     "localPath": "media/regress-slice135-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-results.json",
+     "localPath": "media/regress-slice138-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s138-results.json",
+     "localPath": "media/regress-slice139-dd-pl-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/evidence-card.html",
-     "mediaType": "text/html"
+     "localPath": "media/regress-slice139-dl-pd-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/s140-results.json",
+     "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the bf466de7..14e0970c push: every walkthroughCheck re-passed (by name) in the regression result JSONs run on the 57209291 build (Go source identical to 7aa4d655); go test ./... green at 7aa4d655."
+   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "DESIGN.inbox-purpose",
    "source": "DESIGN.md :: Inbox",
    "intent": "No Inbox: /inbox redirects (303) to Library; no Inbox in navigation, headers, keys or empty states.",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
+   "verifiedAt": "2026-11-28T18:40:00Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -712,35 +756,39 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice106-results.json",
+     "localPath": "media/regress-slice106-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-light-phone-dark-results.json",
+     "localPath": "media/regress-slice113-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-dark-phone-light-results.json",
+     "localPath": "media/regress-slice125-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-results.json",
+     "localPath": "media/regress-slice135-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-results.json",
+     "localPath": "media/regress-slice138-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s138-results.json",
+     "localPath": "media/regress-slice139-dd-pl-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/evidence-card.html",
-     "mediaType": "text/html"
+     "localPath": "media/regress-slice139-dl-pd-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/s140-results.json",
+     "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the bf466de7..14e0970c push: every walkthroughCheck re-passed (by name) in the regression result JSONs run on the 57209291 build (Go source identical to 7aa4d655); go test ./... green at 7aa4d655."
+   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "DESIGN.settings",
@@ -1153,8 +1201,8 @@
    "requirementId": "S106-6",
    "source": "PRODUCT.md :: [S106-6]",
    "intent": "Everything else unchanged (full suite green); every change proved in a headed browser at 1440×900 and 390×844, light and dark, with no console/page/CSP errors and no sideways scroll. Post-deploy live check of scry.mistystep.io runs from the credentialed host after merge.",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
+   "verifiedAt": "2026-11-28T18:40:00Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -1182,35 +1230,39 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice106-results.json",
+     "localPath": "media/regress-slice106-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-light-phone-dark-results.json",
+     "localPath": "media/regress-slice113-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-desktop-dark-phone-light-results.json",
+     "localPath": "media/regress-slice125-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-results.json",
+     "localPath": "media/regress-slice135-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-results.json",
+     "localPath": "media/regress-slice138-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s138-results.json",
+     "localPath": "media/regress-slice139-dd-pl-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/evidence-card.html",
-     "mediaType": "text/html"
+     "localPath": "media/regress-slice139-dl-pd-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/s140-results.json",
+     "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the bf466de7..14e0970c push: every walkthroughCheck re-passed (by name) in the regression result JSONs run on the 57209291 build (Go source identical to 7aa4d655); go test ./... green at 7aa4d655. 2026-11-28: [S139-1] and [S139-2] added to the exceptions and proved headed at 1440x900 and 390x844, light and dark (verify-slice139 378/378); everything else re-proved by verify-slice106/113/125/135/138."
+   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "S111-1",
@@ -2642,6 +2694,327 @@
     }
    ],
    "note": "Repair pass 2 (Cold Critic findings): while a card waits, the whole page markup, its scrollback and coming-up list included, holds no related question; a related card keeps its row there as 'Card N' (its number in the session). Only lines of an exact text (line_no > 0) are left out of related cards; stand-alone exact Q&A cards are listed (the fixture's exact card makes it 4 related cards). relatedIdeas titles match with Unicode case folding in Go (Énergie <-> énergie). The test explainer's Rebuild sentence names the card's point against the learner's answer. See NOTES.md. Repair pass 3 (d8a272b): the test-mode Ask Why? names the first sentence of the expected answer the learner did not cover; the Cold Critic repro (Almost: \"Both describe how fast something moves.\" to \"... Velocity also includes direction.\") now ends \"Rebuild: the card's point is “Velocity also includes direction”, not “Both describe how fast something moves.”.\" and never sets a phrase against itself; headed per config in verify-slice139 (*-almost)."
+  },
+  {
+   "requirementId": "S140-1",
+   "source": "PRODUCT.md :: [S140-1] (and [S106-6]); DESIGN.md :: Phones (Top bar on phones), Motion (Press)",
+   "intent": "The top of the app is crisp on a phone: header.top on a solid page ground with no backdrop-filter, filter, opacity, transform, will-change, mix-blend-mode or text-shadow in it (underline clip draw and the mark's inner geometry exempt); nothing in the header moves when pressed; mark (inline SVG 24x24), wordmark, trial line and each nav icon and label on whole CSS pixels; padding-top: env(safe-area-inset-top) added to the 48/56 px rows and a fixed solid page strip of that height; inactive phone destinations ink-body (>=7:1), current ink with underline; exactly one applying theme-color = rendered mode's page (#FFFFFF/#12101A), following Settings at once; apple-mobile-web-app-status-bar-style absent or default; manifest theme_color #12101A; no sideways scroll at 390; desktop header at 1440x900 unchanged.",
+   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
+   "verifiedAt": "2026-11-28T18:40:00Z",
+   "criticVerdict": "PENDING_COLD_CRITIC",
+   "realPathVerified": true,
+   "tests": [
+    "TestStory_S140_1_OneApplyingThemeColorForTheRenderedMode",
+    "TestStory_S140_1_TheHeaderIsASolidStillGroundOnAPhone",
+    "scripts/verify-slice140.mjs"
+   ],
+   "walkthroughChecks": [
+    "[phone-light] [S140-1] landing (signed out) (top): header.top's background-color is the opaque page token",
+    "[phone-light] [S140-1] landing (signed out) (top): no soft layers in the header (backdrop-filter, filter, opacity, transform, mix-blend-mode, text-shadow, will-change)",
+    "[phone-light] [S140-1] landing (signed out) (top): whole pixels: mark, wordmark, wordmark text, Sign in label",
+    "[phone-light] [S140-1] landing (signed out) (top): the mark is the inline SVG at 24×24",
+    "[phone-light] [S140-1] landing (signed out) (top): the signed-out row is 56 px",
+    "[phone-light] [S140-1] landing (signed out) (top): exactly one applying theme-color, the rendered mode's page (#FFFFFF)",
+    "[phone-light] [S140-1] landing (signed out) (top): apple-mobile-web-app-status-bar-style absent or default",
+    "[phone-light] [S140-1] landing (signed out) (top): under a 47 px inset the brand row's content starts at 47 px or lower",
+    "[phone-light] [S140-1] landing (signed out) (top): under the inset the rows are added to, not taken from (every box exactly 47 px lower, rows unchanged)",
+    "[phone-light] [S140-1] landing (signed out) (top): the 0–47 px band screenshots as solid page (overlay scrollbar hidden)",
+    "[phone-light] [S140-1] landing (signed out) (top): with no inset, positions are unchanged",
+    "[phone-light] [S140-1] landing (signed out) (top): still on press: 2 header controls keep transform none and the same box (forced :active and a held touch)",
+    "[phone-light] [S140-1] landing (signed out) (scrolled 600 px): header.top's background-color is the opaque page token",
+    "[phone-light] [S140-1] landing (signed out) (scrolled 600 px): no soft layers in the header (backdrop-filter, filter, opacity, transform, mix-blend-mode, text-shadow, will-change)",
+    "[phone-light] [S140-1] landing (signed out) (scrolled 600 px): whole pixels: mark, wordmark, wordmark text, Sign in label",
+    "[phone-light] [S140-1] landing (signed out) (scrolled 600 px): the mark is the inline SVG at 24×24",
+    "[phone-light] [S140-1] landing (signed out) (scrolled 600 px): the signed-out row is 56 px",
+    "[phone-light] [S140-1] landing (signed out) (scrolled 600 px): exactly one applying theme-color, the rendered mode's page (#FFFFFF)",
+    "[phone-light] [S140-1] landing (signed out) (scrolled 600 px): apple-mobile-web-app-status-bar-style absent or default",
+    "[phone-light] [S140-1] landing (signed out) (scrolled 600 px): the 0–47 px band screenshots as solid page (overlay scrollbar hidden)",
+    "[phone-light] [S140-1] landing (signed out) (scrolled 600 px): with no inset, positions are unchanged",
+    "[phone-light] [S140-1] signin (signed out) (top): header.top's background-color is the opaque page token",
+    "[phone-light] [S140-1] signin (signed out) (top): no soft layers in the header (backdrop-filter, filter, opacity, transform, mix-blend-mode, text-shadow, will-change)",
+    "[phone-light] [S140-1] signin (signed out) (top): whole pixels: mark, wordmark, wordmark text, Sign in label",
+    "[phone-light] [S140-1] signin (signed out) (top): the mark is the inline SVG at 24×24",
+    "[phone-light] [S140-1] signin (signed out) (top): the signed-out row is 56 px",
+    "[phone-light] [S140-1] signin (signed out) (top): exactly one applying theme-color, the rendered mode's page (#FFFFFF)",
+    "[phone-light] [S140-1] signin (signed out) (top): apple-mobile-web-app-status-bar-style absent or default",
+    "[phone-light] [S140-1] signin (signed out) (top): under a 47 px inset the brand row's content starts at 47 px or lower",
+    "[phone-light] [S140-1] signin (signed out) (top): under the inset the rows are added to, not taken from (every box exactly 47 px lower, rows unchanged)"
+   ],
+   "evidence": [
+    {
+     "localPath": "media/s140-desktop-dark-arrival-library.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-desktop-dark-landing.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-desktop-dark-library.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-desktop-dark-study.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-desktop-light-arrival-library.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-desktop-light-landing.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-desktop-light-library.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-desktop-light-study.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-dark-arrival-library.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-dark-header-walkthrough.mp4",
+     "mediaType": "video/mp4"
+    },
+    {
+     "localPath": "media/s140-phone-dark-landing-scrolled-inset47.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-dark-landing-top-inset47.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-dark-landing.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-dark-library-scrolled-inset47.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-dark-library.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-dark-settings-light-on-dark-system.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-dark-settings-scrolled-inset47.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-dark-study-top-inset47.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-dark-study.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-light-arrival-library.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-light-header-walkthrough.mp4",
+     "mediaType": "video/mp4"
+    },
+    {
+     "localPath": "media/s140-phone-light-landing-scrolled-inset47.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-light-landing-top-inset47.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-light-landing.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-light-library-scrolled-inset47.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-light-library.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-light-settings-dark-on-light-system.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-light-settings-scrolled-inset47.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-light-study-top-inset47.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-light-study.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/s140neg-results-phone-light-s140-1-negative.json",
+     "mediaType": "application/json"
+    }
+   ],
+   "note": "Headed Chrome 151 on DISPLAY=:0 (playwright-core), 390x844 DPR 3 mobile+touch, light and dark; desktop 1440x900 compared with the 757a970 build (boxes identical, max channel delta <=2/255). Not proved here: the OS status bar and browser bars on real iPhone Safari (tab and home-screen) and Android Chrome, which PRODUCT.md assigns to the post-deploy real-device check. Emulated touch does not set :active (forced :active proves the CSS)."
+  },
+  {
+   "requirementId": "S140-2",
+   "source": "PRODUCT.md :: [S140-2] (and [S106-6]); DESIGN.md :: Sign-up and trial (Opening while signed in), Waits and recovery",
+   "intent": "No sign-in flash when already signed in: with a non-zero __client_uat and no valid __session, /, any signed-in page or /signin serves the resolving screen at the requested URL (mark and wordmark only, 'opening' after 400 ms, no heading/form/Clerk panel/Sign in link); Clerk signed in -> location.replace to the final URL (/ -> /study, /signin -> safeNext(next) or /study, others themselves with query), history unchanged; Clerk signed out -> __client_uat=0 and one reload; nothing in 4 s -> 'Still opening.' with Try again and Sign in, following Clerk if it settles; a rejected refreshed session shows recovery at once; Sign in opens /signin?next=<final> once without the resolver; no cookie or 0 -> today's 303 and landing page; local sign-in unchanged.",
+   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
+   "verifiedAt": "2026-11-28T18:40:00Z",
+   "criticVerdict": "PENDING_COLD_CRITIC",
+   "realPathVerified": true,
+   "tests": [
+    "TestStory_S140_2_SignedOutKeepsTodays303AndLandingPage",
+    "TestStory_S140_2_AMarkerWithoutAValidSessionNeverGetsTheSignInScreenFirst",
+    "TestStory_S140_2_SignedInFinalURLs",
+    "TestStory_S140_2_ARejectedArrivalShowsRecoveryAtOnce",
+    "TestStory_S140_2_RecoverySignInSkipsTheResolverForThatVisitOnly",
+    "TestStory_S140_2_LocalSignInIsUnchanged",
+    "TestStory_S140_2_TheResolvingScreenIsDrawnInTheLearnersMode",
+    "TestStory_S140_2_ResolverScriptFollowsClerk",
+    "TestStory_S140_2_TheHeaderDoesNotMoveOnArrival",
+    "TestStory_S140_2_ClerkStandInIsTestModeOnly",
+    "TestClerkFrontendStandIn",
+    "scripts/verify-slice140.mjs"
+   ],
+   "walkthroughChecks": [
+    "[phone-light] [S140-2] valid session: / → /study",
+    "[phone-light] [S140-2] valid session /: no resolving screen and no frame with the sign-in heading, Clerk panel, form or \"Sign in\" text",
+    "[phone-light] [S140-2] valid session: /study → /study",
+    "[phone-light] [S140-2] valid session /study: no resolving screen and no frame with the sign-in heading, Clerk panel, form or \"Sign in\" text",
+    "[phone-light] [S140-2] valid session: /library → /library",
+    "[phone-light] [S140-2] valid session /library: no resolving screen and no frame with the sign-in heading, Clerk panel, form or \"Sign in\" text",
+    "[phone-light] [S140-2] valid session: /settings?tab=data → /settings?tab=data",
+    "[phone-light] [S140-2] valid session /settings?tab=data: no resolving screen and no frame with the sign-in heading, Clerk panel, form or \"Sign in\" text",
+    "[phone-light] [S140-2] valid session: /learn?from=s140 → /learn?from=s140",
+    "[phone-light] [S140-2] valid session /learn?from=s140: no resolving screen and no frame with the sign-in heading, Clerk panel, form or \"Sign in\" text",
+    "[phone-light] [S140-2] valid session: /billing?ok=1 → /billing?ok=1",
+    "[phone-light] [S140-2] valid session /billing?ok=1: no resolving screen and no frame with the sign-in heading, Clerk panel, form or \"Sign in\" text",
+    "[phone-light] [S140-2] valid session: /signin → /study",
+    "[phone-light] [S140-2] valid session /signin: no resolving screen and no frame with the sign-in heading, Clerk panel, form or \"Sign in\" text",
+    "[phone-light] [S140-2] valid session: /signin?next=%2Flibrary → /library",
+    "[phone-light] [S140-2] valid session /signin?next=%2Flibrary: no resolving screen and no frame with the sign-in heading, Clerk panel, form or \"Sign in\" text",
+    "[phone-light] [S140-2] valid session: /signin?next=https%3A%2F%2Fevil.example%2F → /study",
+    "[phone-light] [S140-2] valid session /signin?next=https%3A%2F%2Fevil.example%2F: no resolving screen and no frame with the sign-in heading, Clerk panel, form or \"Sign in\" text",
+    "[phone-light] [S140-2] valid session: /signin?next=%2F%5Cevil.example → /study",
+    "[phone-light] [S140-2] valid session /signin?next=%2F%5Cevil.example: no resolving screen and no frame with the sign-in heading, Clerk panel, form or \"Sign in\" text",
+    "[phone-light] [S140-2] marker + expired session, Clerk signed in at 700 ms: / → /study",
+    "[phone-light] [S140-2] /: the requested URL served the resolving screen (no redirect), then exactly one arrival load",
+    "[phone-light] [S140-2] /: no frame or mutation held #auth-heading, #clerk-auth, a sign-in form or \"Sign in\" text",
+    "[phone-light] [S140-2] /: history.length at arrival equals its value at first paint",
+    "[phone-light] [S140-2] /: the header's mark does not move from resolving to arrival",
+    "[phone-light] [S140-2] /: Back goes to the page visited before opening Scry",
+    "[phone-light] [S140-2] marker + expired session, Clerk signed in at 700 ms: /study → /study",
+    "[phone-light] [S140-2] /study: the requested URL served the resolving screen (no redirect), then exactly one arrival load",
+    "[phone-light] [S140-2] /study: no frame or mutation held #auth-heading, #clerk-auth, a sign-in form or \"Sign in\" text",
+    "[phone-light] [S140-2] /study: history.length at arrival equals its value at first paint",
+    "[phone-light] [S140-2] /study: the header's mark does not move from resolving to arrival",
+    "[phone-light] [S140-2] /study: Back goes to the page visited before opening Scry",
+    "[phone-light] [S140-2] marker + expired session, Clerk signed in at 700 ms: /library → /library",
+    "[phone-light] [S140-2] /library: the requested URL served the resolving screen (no redirect), then exactly one arrival load",
+    "[phone-light] [S140-2] /library: no frame or mutation held #auth-heading, #clerk-auth, a sign-in form or \"Sign in\" text",
+    "[phone-light] [S140-2] /library: history.length at arrival equals its value at first paint"
+   ],
+   "evidence": [
+    {
+     "localPath": "media/s140-desktop-dark-arrival-library.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-desktop-dark-resolving-opening.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-desktop-dark-resolving-recovery.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-desktop-dark-signed-in-walkthrough.mp4",
+     "mediaType": "video/mp4"
+    },
+    {
+     "localPath": "media/s140-desktop-light-arrival-library.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-desktop-light-resolving-opening.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-desktop-light-resolving-recovery.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-desktop-light-signed-in-walkthrough.mp4",
+     "mediaType": "video/mp4"
+    },
+    {
+     "localPath": "media/s140-phone-dark-arrival-library.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-dark-clerk-blocked-signin.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-dark-resolving-opening.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-dark-resolving-recovery.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-dark-signed-in-walkthrough.mp4",
+     "mediaType": "video/mp4"
+    },
+    {
+     "localPath": "media/s140-phone-light-arrival-library.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-light-clerk-blocked-signin.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-light-resolving-opening.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-light-resolving-recovery.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s140-phone-light-signed-in-walkthrough.mp4",
+     "mediaType": "video/mp4"
+    },
+    {
+     "localPath": "media/s140-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/s140neg-results-desktop-dark-s140-2-negative.json",
+     "mediaType": "application/json"
+    }
+   ],
+   "note": "Real binary in SCRY_MODE=test with made-up Clerk test keys and SCRY_TEST_CLERK_STANDIN=1 (offline token verification); a stand-in clerk.browser.js served by request routing answers in/out/reject/never/blocked after a set delay. No real Clerk instance was used: real Clerk's load() and cookie domains are not exercised here."
   }
  ]
 }
