@@ -60,6 +60,7 @@ SCRY_TEST_SPEECH supplies a reproducible phrase for voice demos.
 | SCRY_TEST_EXPLAIN | Test mode only: fail or slow exercises the explanation fallback |
 | SCRY_TEST_CLOCK | Test mode only: start the app clock at an RFC 3339 instant (zone kept) |
 | SCRY_TEST_CHARGE_DELAY | Test mode only: hold each fake top-up charge (e.g. 4s) |
+| SCRY_TEST_CLERK_STANDIN | Test mode only, with both Clerk keys: verify Clerk session tokens offline (`standin-ok.<email>` is a verified session, anything else is rejected) so the [S140-2] resolver can be driven headed with a stand-in `clerk.browser.js`; boot refuses it in live mode |
 | OPENROUTER_API_KEY | Live: the one AI key. When set it carries all four AI capabilities (Jev grading, Claude drafting, the “Why?” explainer, speech) and no ANTHROPIC_API_KEY or OPENAI_API_KEY is needed or read. A JWT-shaped value stops the boot. |
 | TYPESAFE_API_KEY, ANTHROPIC_API_KEY, OPENAI_API_KEY | Live, optional direct fallbacks used only when OPENROUTER_API_KEY is unset: Jev on Typesafe, drafting and explanations on Anthropic, speech on OpenAI. Each missing one is named at boot; a JWT-shaped one stops the boot. |
 | SCRY_JUDGE_MODEL | Live: the primary decisions model of the grading chain (Jev). Default typesafe/jev-1.14 on OpenRouter (POST /api/alpha/decisions; must be a vendor/model slug there, or the boot stops), jev-latest on Typesafe |
@@ -329,6 +330,8 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | [S138-1] The landing page says "Remember everything.": the one `h1` reads exactly "Remember everything." in Display type within the hero's 16ch measure (two lines, "Remember" over "everything."); the page `<title>` and `og:title` read "Remember everything · scry"; "Keep what's worth knowing" appears nowhere a visitor can see it; the lede, trial action, trial terms, Specimen, rows and site description are unchanged | TestStory_S138_1_TheLandingPageSaysRememberEverything; TestDesign_S138_1_HeadlineKeepsDisplayAndItsMeasure; TestStory_Newcomer_SeesAJudgedCardAtAGlanceAndCanAddScryToTheHomeScreen; scripts/verify-slice138.mjs checks it headed against the pre-change build |
 | [S139-1] A long answer gets the whole page: an Incorrect pair where either answer is long (more than 80 characters, or a line break) stacks "Your answer" over "Correct answer", 16 px apart, in Text at Title size (24 px) with a 1.55 line height at the 68ch measure, the struck answer with a 2 px missed-red line that fades in; two short answers keep Judgment size; the page is at least 100dvh and scrolls with the window, nothing in the review scrolls inside itself, clips or scrolls sideways | TestStory_S139_1_LongAnswerGetsTheWholePage; TestSlice70_Review_ShowsTheCurrentCardOnly; headed: scripts/verify-slice139.mjs (testdata/s139/fixture.json) |
 | [S139-2] Connected learning: `POST /api/v1/items` (and `/api/v1/suggestions`) accepts optional `resources`, `ideaResources`, `relatedTags` and `relatedIdeas`, old shape unchanged (201), bad values 422 naming item and field, 400 for unknown fields, wrong types and >1 MiB; related cards (same idea, shared tag, linked idea; max 5; no exact-text lines or removed cards, stand-alone exact cards included; idea titles matched with Unicode case folding; never across learners) and resources in a closed "Related & resources" disclosure after grading (never while a card waits: a related card's question is not in the waiting page's markup, its scrollback and coming-up row reads "Card N"), on the card page and (resources only) the idea page; resources and tags survive Recently removed and are in the JSON export; Ask Why? on Almost/Incorrect ends in one "Rebuild:" sentence within 280 characters naming the concrete gap | TestStory_S139_2_APIAcceptsConnectedFieldsBackwardCompatible; TestStory_S139_2_APIRefusesBadConnectedFields; TestStory_S139_2_RelatedCardsOrderLimitAndRemoval; TestStory_S139_2_ConnectedLearningStaysInMyLibrary; TestStory_S139_2_ReviewShowsRelatedAndResourcesOnlyAfterGrading; TestStory_S139_2_AskWhyNamesTheGapToRebuild; TestDesign_S139_2_RelatedAndResourcesDisclosure; TestStory_S139_2_RelatedIdeasMatchAccentedTitlesInAnyCase; TestStory_S139_2_RelatedCardsKeepStandAloneExactCardsAndDropExactTextLines; TestStory_S139_2_RelatedCardsStopAtFive; headed: scripts/verify-slice139.mjs |
+| [S140-1] The top of the app is crisp on a phone: `header.top` on a solid `page` ground with no backdrop-filter, filter, opacity, transform, will-change, blend mode or text shadow in it (the underline's clip draw and the mark's own geometry exempt); nothing in the header moves when pressed; the mark, wordmark, trial line and each navigation icon and label on whole CSS pixels (app.js snaps by relative offset on phones); `padding-top: env(safe-area-inset-top)` added to the 48/56 px rows and a fixed solid `page` strip that tall above the page; inactive phone destinations in ink-body (≥7:1); exactly one applying `theme-color` for the rendered mode (#FFFFFF / #12101A), changed at once with Settings; no `black-translucent`; manifest `theme_color` #12101A; desktop header unchanged | TestStory_S140_1_OneApplyingThemeColorForTheRenderedMode; TestStory_S140_1_TheHeaderIsASolidStillGroundOnAPhone; headed: scripts/verify-slice140.mjs |
+| [S140-2] No sign-in flash when already signed in: with Clerk, a non-zero `__client_uat` and no verified `__session` serves the resolving screen at the requested URL (mark and wordmark only; "opening" after 400 ms; "Still opening." with Try again and Sign in after 4 s); Clerk signed in → `location.replace` to the final URL (`/` → `/study`, `/signin` → `safeNext(next)`, every other page itself with its query); signed out → `__client_uat=0` and one reload; a rejected arrival shows recovery at once; recovery's Sign in opens `/signin?next=<final>` once without the resolver; no marker or `0` keeps today's 303 and landing page; signed-in `/signin` goes straight to its next target; local sign-in unchanged | TestStory_S140_2_SignedOutKeepsTodays303AndLandingPage; TestStory_S140_2_AMarkerWithoutAValidSessionNeverGetsTheSignInScreenFirst; TestStory_S140_2_SignedInFinalURLs; TestStory_S140_2_ARejectedArrivalShowsRecoveryAtOnce; TestStory_S140_2_RecoverySignInSkipsTheResolverForThatVisitOnly; TestStory_S140_2_LocalSignInIsUnchanged; TestStory_S140_2_TheResolvingScreenIsDrawnInTheLearnersMode; TestStory_S140_2_ResolverScriptFollowsClerk; TestStory_S140_2_TheHeaderDoesNotMoveOnArrival; TestStory_S140_2_ClerkStandInIsTestModeOnly; TestClerkFrontendStandIn; headed: scripts/verify-slice140.mjs |
 | [S106-1] Landing hero and Study Specimen: the Specimen steps Prompt, Answer, Judged on its own or by its step controls, holds on hover or focus, rests on Judged without script or under reduced motion; four schedule facts on one line each in a flush 2x2 grid; four How Scry works rows with icons (Slice 106) | TestS106_1_LandingSpecimenStepsAndRestsOnJudged; TestS106_1_SpecimenScheduleGridCSS; TestS106_1_HowScryWorksRowsHaveIcons; TestStory_Newcomer_SeesAJudgedCardAtAGlanceAndCanAddScryToTheHomeScreen |
 | Story: forgot password: email on Sign in, then "Forgot password" on the password step | TestStory_ForgotPassword_EnterEmailThenChooseForgotPasswordOnThePasswordStep; TestClerkFrontendStandIn (these cover the Sign in guidance and Scry's "Reset your password" copy on Clerk's forgot/reset-password routes; Clerk itself completes the emailed reset and the sign-in with the new password, which stay outside automated test coverage — the stand-in simulates no reset) |
 | Story: about 30 starter sets | TestStory_StarterShelf_EmptyLibraryPicksFromAboutThirtySetsAndStarts |
@@ -503,6 +506,32 @@ answer that is one unbroken 299-character URL wraps inside its column with
 learner answers lay out as specified; the card and idea pages show their
 disclosures; and no request goes to a resource's host. `--expect-fail` turns it
 into a negative control against an old build.
+
+`scripts/verify-slice140.mjs` checks the phone top bar ([S140-1]) and opening
+while signed in ([S140-2]) in a real headed Chrome, each config against its own
+fresh test-mode Scry:
+
+    make build BUILD_SHA=$(git rev-parse HEAD)
+    DISPLAY=:0 node scripts/verify-slice140.mjs --bin ./bin/scry --sha <sha> \
+         --base-bin /tmp/scry-before --media /tmp/s140
+
+[S140-1] runs at 390x844, deviceScaleFactor 3, mobile and touch, light and
+dark, on the landing page and Sign in signed out and on Study, Library and
+Settings for a fresh no-card trial with 40 cards, at the top and after
+scrolling 600 px: header ground, soft layers, still on press (CDP
+`CSS.forcePseudoState` and a held `Input.dispatchTouchEvent`), whole pixels,
+a 47 px inset (`Emulation.setSafeAreaInsetsOverride`, the 0–47 px band read
+back from a screenshot), theme-color for system light and dark and for a
+Settings mode against the system (at once and after reload), the status-bar
+style, the manifest colour and contrast; at 1440x900 the desktop header is
+compared with the `--base-bin` build. [S140-2] runs at 390x844 and 1440x900,
+light and dark, against a Clerk-mode Scry (made-up test keys plus
+`SCRY_TEST_CLERK_STANDIN=1`) with a stand-in `clerk.browser.js` served by
+request routing that answers signed in, signed out, rejected, never or
+blocked after a set delay; every animation frame and DOM mutation is sampled
+into sessionStorage from navigation start to arrival. It proves the page and
+its signals, never the OS bars: the real iPhone and Android checks run after
+deploy.
 
     make build BUILD_SHA=$(git rev-parse HEAD)
     DISPLAY=:0 node scripts/verify-slice139.mjs --bin ./bin/scry --sha $(git rev-parse HEAD) --media /tmp/s139

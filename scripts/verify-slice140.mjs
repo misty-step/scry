@@ -173,7 +173,18 @@ async function pngColors(png) {
       const k = `${d[i]},${d[i + 1]},${d[i + 2]},${d[i + 3]}`;
       seen.set(k, (seen.get(k) || 0) + 1);
     }
-    return { w: c.width, h: c.height, colors: [...seen.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5) };
+    const top = [...seen.entries()].sort((a, b) => b[1] - a[1]);
+    let bb = null;
+    if (top.length > 1) {
+      const k0 = top[0][0];
+      bb = [1e9, 1e9, -1, -1];
+      for (let i = 0; i < d.length; i += 4) {
+        if (`${d[i]},${d[i + 1]},${d[i + 2]},${d[i + 3]}` === k0) continue;
+        const x = (i / 4) % c.width, y = Math.floor(i / 4 / c.width);
+        bb = [Math.min(bb[0], x), Math.min(bb[1], y), Math.max(bb[2], x), Math.max(bb[3], y)];
+      }
+    }
+    return { w: c.width, h: c.height, colors: top.slice(0, 5), bb };
   }, png.toString("base64"));
 }
 async function pngDiff(a, b) {
@@ -307,10 +318,15 @@ async function pressChecks(page, cdp, config, label) {
 }
 
 async function bandSolid(page, cdp, pageColor) {
+  // Chrome's overlay scrollbar thumb (browser chrome, 4 px at the right
+  // edge, fading in after the inset changes) is hidden for this read.
+  await cdp.send("Emulation.setScrollbarsHidden", { hidden: true });
+  await sleep(50);
   const png = await page.screenshot({ clip: { x: 0, y: 0, width: 390, height: 47 } });
+  await cdp.send("Emulation.setScrollbarsHidden", { hidden: false });
   const c = await pngColors(png);
   const want = hexToRgb(pageColor).join(",") + ",255";
-  return { ok: c.colors.length === 1 && c.colors[0][0] === want, detail: `${c.w}x${c.h} px: ${c.colors.map(([k, v]) => `${k}×${v}`).join(" ")}`, png };
+  return { ok: c.colors.length === 1 && c.colors[0][0] === want, detail: `${c.w}x${c.h} px: ${c.colors.map(([k, v]) => `${k}×${v}`).join(" ")}${c.bb ? ` other pixels in device box ${c.bb.join(",")}` : ""}`, png };
 }
 
 // One page of the phone proof.
@@ -359,7 +375,8 @@ async function phonePage(page, cdp, config, label, url, { scroll = false } = {})
       check(config, `[S140-1] ${L}: under the inset the rows are added to, not taken from (every box exactly 47 px lower, rows unchanged)`, moved.length === 0 && Math.abs(g.topH - f.topH - 47) < 0.01 && g.brandH === f.brandH && g.navH === f.navH, moved.map((p) => p.label).join(", ") || `header ${f.topH} -> ${g.topH}`);
     }
     const band = await bandSolid(page, cdp, want);
-    check(config, `[S140-1] ${L}: the 0–47 px band screenshots as solid page`, band.ok, band.detail);
+    if (!band.ok) fs.writeFileSync(path.join(MEDIA, `${PREFIX}-${config}-${label.split(" ")[0]}-${y ? "scrolled" : "top"}-band-FAILED.png`), await page.screenshot());
+    check(config, `[S140-1] ${L}: the 0–47 px band screenshots as solid page (overlay scrollbar hidden)`, band.ok, band.detail);
     if (SHOTS && (y || label.startsWith("study") || label.startsWith("landing"))) fs.writeFileSync(path.join(MEDIA, `${PREFIX}-${config}-${label.split(" ")[0]}-${y ? "scrolled" : "top"}-inset47.png`), await page.screenshot());
     await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: {} });
     await sleep(250);
