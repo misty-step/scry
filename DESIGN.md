@@ -83,7 +83,7 @@ Every action and every state change moves, subtly. Each is one deliberate transi
 | Moment | Motion |
 | --- | --- |
 | Hover (hover-capable pointers) | Fill or border change, 120 ms |
-| Press | Moves down 1 px, 120 ms; back on release |
+| Press | Moves down 1 px, 120 ms; back on release. Never inside the header, which stays still on press (see Phones) |
 | Keyboard focus | The 2 px accent ring fades in, 120 ms |
 | Answer field grows | Height eases to the new row, 120 ms, measured without collapsing the visible field, so it never flickers, shrinks mid-word or moves the prompt above |
 | Checking | After 400 ms "checking" fades in (160 ms) and breathes between 60% and 100% opacity on a slow 1.6 s cycle; "still checking" cross-fades in place after 3 s |
@@ -178,12 +178,10 @@ One centered column. Email and password, and the 7-day trial starts at once, wit
 
 During a no-card trial the top bar carries one quiet line after the wordmark, in micro mono text inside a hairline frame, never a banner or a color alarm: "Trial · 6 days left · Upgrade" ("last day" on the final day; "Trial ended · Add a card" after it), where only "Upgrade" (or "Add a card") is accent-colored, and the whole line links to the card step. It is not shown on bare pages (sign-up, sign-in, the card step) or once a card is on file.
 
-**Opening while signed in ([S140-2]).** A learner who is already signed in never sees the sign-in screen on the way in. This covers a cold load, a home-screen launch, and a reload after the short-lived session token has expired.
-- **Resolving screen:** when Scry cannot yet tell whether the browser is signed in, because Clerk's sign-in marker (`__client_uat`) is present but the session token is missing or expired, it shows only the resolving screen. That screen is the page ground in the active mode, with the header's mark and `scry` exactly where they sit on every page and no navigation or Sign in link. Under it, after 400 ms, one Meta mono word, "opening" (ink-muted, polite live region), and nothing else: no heading, lede, form, Clerk panel, spinner or skeleton.
-- **Signed in:** once the session settles, the requested page (or Study) replaces the resolving screen in history, cross-fading the main content as a destination switch does (160 ms; at once under reduced motion). The header does not move.
-- **Signed out:** if the session settles signed out, the sign-in screen appears in place with no reload.
-- **No marker:** a browser with no marker gets the sign-in screen, or the landing page at `/`, in its first response, with no resolving step.
-- **Never a hang:** after 4 s without an answer, or if Clerk's script fails to load, the sign-in screen appears in place. The resolving step runs at most once per load.
+**Opening while signed in ([S140-2]).** A signed-in learner never sees the sign-in screen on the way in. PRODUCT.md [S140-2] owns when this screen appears and the final URLs. This block owns how it looks.
+- **Resolving screen:** the page ground in the active mode, with the header's mark and `scry` exactly where they sit on every page. It has no navigation and no Sign in link. After 400 ms, one Meta mono word, "opening" (ink-muted, polite live region), appears under it. Nothing else shows: no heading, lede, form, Clerk panel, spinner or skeleton.
+- **Arrival:** the destination's main content cross-fades in, as a destination switch does (160 ms; at once under reduced motion). The header does not move.
+- **Recovery state, at 4 s with no answer:** "opening" cross-fades in place to one body line, "Still opening.". Under it sit a bordered secondary "Try again" button (44 px, never the accent) and a quiet "Sign in" text link. This state is calm: no error color, alarm or countdown. It stays until the learner acts or Clerk settles.
 
 The card step (/signup/card, or Billing's "Add a card") says in plain words, inside the trial: "Nothing is charged today: your trial still ends on <date>, when your card is first charged $5. Cancel any time before then in Billing." with the button "Add card · nothing charged today"; after the trial (or with under an hour left): "Your 7-day trial ended on <date>. Add a card to keep studying: $5 today, and then monthly." with "Start · $5 a month". States: card declined with the reason the processor gives, and the trial carries on unchanged.
 
@@ -331,7 +329,7 @@ Nothing leaves an ambiguous pause or a silent failure. The control that started 
 | Import a deck | "Import" reads "importing", with the 2 px progress line under it | The reason in words; the idea title and, with script, the chosen file stay |
 | Download Markdown, CSV or JSON | The link reads "preparing" until the download begins | "Couldn't prepare that download. Try again." beside it |
 | Draft cards, Ask Why?, Build bridge cards | "drafting", "explaining", "building" (see their sections) | As their sections say |
-| Open Scry while signed in ([S140-2]) | The resolving screen; "opening" after 400 ms | The sign-in screen in place after 4 s, or at once when the session settles signed out (see Sign-up and trial) |
+| Open Scry while signed in ([S140-2]) | The resolving screen; "opening" after 400 ms | After 4 s with no answer: "Still opening." with "Try again" and a "Sign in" link, never the sign-in screen by itself (see Sign-up and trial) |
 
 ### Card and billing forms: processing
 
@@ -349,11 +347,16 @@ Top up, cancel, + Add, item rows, Settings and similar actions use Tab and Enter
 
 ## Phones
 
-**Top bar on phones ([S140-1]).** The top of the screen is the crispest thing on it.
-- **Solid ground:** the header (`header.top`) has a solid `page` ground in both modes, never transparent or translucent. Neither it nor anything inside it carries `backdrop-filter`, `filter`, `opacity` below 1, `transform`, `will-change`, `mix-blend-mode` or `text-shadow`. The one exception is the active underline's clip draw (see Motion).
-- **Whole pixels:** the mark (inline SVG at exactly 24×24), the wordmark, the trial line and each navigation icon and label sit on whole CSS pixels, so they stay sharp at 2× and 3×.
-- **Safe area:** the header clears the top safe area (`padding-top: env(safe-area-inset-top)`, added to the 48 px brand row and the 56 px signed-out row, never taken out of them). A solid `page` strip the height of that inset stays fixed above the page. Scrolled text and the study dot grid pass under it with a hard edge, never visible behind the status bar, notch or Dynamic Island. Where the inset is 0 (desktop, an ordinary tab), nothing changes.
-- **Browser chrome color:** the `theme-color` Scry sends is always the `page` color of the mode actually rendered, `#FFFFFF` in light and `#12101A` in dark. This includes a mode chosen in Settings against the system's, and it follows a change in Settings at once. The browser's and the home-screen app's own top bar is therefore one solid color with the header and its 1 px `line` rule.
+**Top bar on phones ([S140-1]).** The top of the screen is the crispest thing on it. Scry draws the header; the phone draws its own status bar and browser bar.
+- **Solid ground:** `header.top` has a solid `page` ground in both modes, never transparent or translucent. Neither it, nor any HTML element inside it, nor the mark's outer `<svg>` carries `backdrop-filter`, `filter`, `opacity` below 1, `transform`, `will-change`, `mix-blend-mode` or `text-shadow`. Two things are exempt: the active underline's clip draw (see Motion), and the mark's own canonical SVG geometry (see Brand mark and wordmark).
+- **Still on press:** nothing in the header moves when pressed. The Motion table's 1 px press nudge does not apply here, so press feedback in the header is color only.
+- **Whole pixels:** the mark (inline SVG at exactly 24×24), the wordmark, the trial line and each navigation icon and label sit on whole CSS pixels.
+- **Safe area:** the header adds `padding-top: env(safe-area-inset-top)` to the 48 px brand row and the 56 px signed-out row, never taking it out of them. A fixed, solid `page` strip the height of that inset sits above the page. Scrolled text and the dot grid pass under it with a hard edge. Where the inset is 0, nothing changes.
+- **OS chrome signals:** Scry signals the status bar and the browser or home-screen bar but does not paint them.
+  - The one applying `theme-color` is the rendered mode's `page` color, `#FFFFFF` or `#12101A`. It follows Settings at once.
+  - `apple-mobile-web-app-status-bar-style` is absent or `default`, never `black-translucent`.
+  - The manifest `theme_color` stays `#12101A`.
+  - Desktop emulation proves these values and the header, not the bars themselves. Those are confirmed on a real iPhone and a real Android phone ([S140-1]).
 - **Navigation contrast:** in the phone navigation row, destinations other than the current one are ink-body (icon and Micro label), at least 7:1 against `page` in both modes. The current one is ink with its underlined label.
 
 The row heights, the mark, the wordmark and the desktop header are unchanged.
