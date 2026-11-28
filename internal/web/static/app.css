@@ -1423,6 +1423,9 @@ body::before {
    live region) appears after 400 ms; recovery ("Still opening.", a
    bordered Try again, a quiet Sign in) replaces it with a cross-fade. No
    heading, form, spinner, skeleton, error colour or countdown. */
+/* Where scrollbars take space, a destination that scrolls is narrower by
+   one; the resolving screen keeps that gutter, so the header stays put. */
+html.gutter-stable { scrollbar-gutter: stable; }
 .resolving-stage { display: grid; min-height: var(--touch); }
 .resolving-stage > * { grid-area: 1 / 1; animation: resolve-in var(--motion-status) var(--ease) both; }
 .resolving-stage > .is-leaving { animation: resolve-out var(--motion-quick) var(--ease) both; }

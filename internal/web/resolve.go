@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 )
 
 // [S140-2] No sign-in flash when the learner is already signed in.
@@ -112,6 +113,11 @@ func (s *Server) resolving(w http.ResponseWriter, r *http.Request, c *rc) error 
 	return s.render(w, r, c, http.StatusOK, "resolving.html", map[string]any{
 		"Resolving": true, "Bare": true, "Final": final, "Recover": recovery, "Theme": theme,
 		"SignInURL": "/signin?next=" + url.QueryEscape(final),
+		// Where scrollbars take layout space (desktop Windows and Linux),
+		// a destination that scrolls is narrower by its scrollbar; the
+		// resolving screen reserves the same gutter so the header does not
+		// move on arrival. Study fits the window and keeps none.
+		"Gutter": !strings.HasPrefix(final, "/study"),
 	})
 }
 

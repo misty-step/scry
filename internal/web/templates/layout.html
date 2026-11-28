@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"{{if ne .Theme "system"}} data-theme="{{.Theme}}"{{end}}>
+<html lang="en"{{if ne .Theme "system"}} data-theme="{{.Theme}}"{{end}}{{if .Gutter}} class="gutter-stable"{{end}}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

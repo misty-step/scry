@@ -336,3 +336,20 @@ func readTemplate(t *testing.T, name string) string {
 	}
 	return string(b)
 }
+
+// The resolving screen reserves a scrollbar gutter for destinations that
+// scroll, so the header does not move on arrival where scrollbars take
+// space; Study fits the window and reserves none.
+func TestStory_S140_2_TheHeaderDoesNotMoveOnArrival(t *testing.T) {
+	w := clerkWorld(t)
+	m := map[string]string{"__client_uat": marker}
+	for path, gutter := range map[string]bool{"/": false, "/study": false, "/signin": false, "/library": true, "/settings": true, "/signin?next=%2Flearn": true} {
+		r := open(t, w, path, m)
+		if got := strings.Contains(r.body, `class="gutter-stable"`); got != gutter {
+			t.Fatalf("%s: gutter %v, want %v", path, got, gutter)
+		}
+	}
+	if !strings.Contains(readStatic(t, "app.css"), "html.gutter-stable { scrollbar-gutter: stable; }") {
+		t.Fatal("app.css does not reserve the gutter")
+	}
+}
