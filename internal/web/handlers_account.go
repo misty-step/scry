@@ -23,6 +23,9 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request, c *rc) error {
 	if c.signedIn {
 		return back(w, r, "/study")
 	}
+	if c.marker && isNavigation(r) {
+		return s.resolving(w, r, c) // [S140-2]
+	}
 	return s.render(w, r, c, http.StatusOK, "landing.html", map[string]any{
 		"Title": "Remember everything", "Price": s.App.Cfg.PriceCents, "TrialDays": s.App.Cfg.TrialDays, "Bare": true,
 		"Specimen": landingSpecimen(),
@@ -124,13 +127,21 @@ func (s *Server) land(w http.ResponseWriter, r *http.Request, c *rc) error {
 	return back(w, r, "/study")
 }
 
+// signinForm is the sign-in screen. Already signed in, it goes straight to
+// its next target (Study without one) and never draws the screen first;
+// with Clerk's marker and no verified session it resolves instead
+// ([S140-2]), unless the learner chose "Sign in" on the recovery state.
 func (s *Server) signinForm(w http.ResponseWriter, r *http.Request, c *rc) error {
-	if provider, ok := s.App.Auth.(*auth.Clerk); ok {
-		return s.clerkForm(w, r, c, provider)
-	}
-
 	if c.signedIn {
-		return back(w, r, "/study")
+		return back(w, r, safeNext(r.URL.Query().Get("next")))
+	}
+	if provider, ok := s.App.Auth.(*auth.Clerk); ok {
+		if c.direct {
+			s.clearCookie(w, r, directCookie)
+		} else if c.marker && isNavigation(r) {
+			return s.resolving(w, r, c)
+		}
+		return s.clerkForm(w, r, c, provider)
 	}
 	return s.render(w, r, c, http.StatusOK, "signin.html", map[string]any{"Title": "Sign in", "Bare": true, "Next": r.URL.Query().Get("next"), "Demo": s.demo()})
 }
@@ -142,8 +153,10 @@ func (s *Server) demo() map[string]string {
 	return map[string]string{"Email": app.DemoEmail, "Password": app.DemoPassword}
 }
 
+// safeNext is a same-origin path to return to, else Study. "/\host" is
+// refused like "//host": browsers read a backslash there as a slash.
 func safeNext(next string) string {
-	if u, err := url.Parse(next); err == nil && u.Host == "" && u.Scheme == "" && strings.HasPrefix(next, "/") && !strings.HasPrefix(next, "//") {
+	if u, err := url.Parse(next); err == nil && u.Host == "" && u.Scheme == "" && strings.HasPrefix(next, "/") && !strings.HasPrefix(next, "//") && !strings.HasPrefix(next, "/\\") {
 		return next
 	}
 	return "/study"

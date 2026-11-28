@@ -1,0 +1,18 @@
+{{/* [S140-2] The resolving screen: the page ground in the active mode,
+   the header's mark and wordmark where they sit on every page, and nothing
+   else until static/resolve.js adds "opening" (after 400 ms) or recovery
+   (after 4 s, or at once on a rejected arrival). The recovery copy waits in
+   a template, so the page never holds a Sign in link before it is due. */}}
+{{define "main"}}
+<section class="resolving" data-resolving data-final="{{.Final}}"{{if .Recover}} data-recover{{end}}>
+  <div class="resolving-stage" aria-live="polite" data-resolving-live></div>
+  <template data-resolving-opening><p class="meta resolving-opening">opening</p></template>
+  <template data-resolving-recovery><div class="resolving-recovery">
+    <p class="resolving-line">Still opening.</p>
+    <div class="resolving-actions">
+      <button type="button" class="btn" data-resolving-retry>Try again</button>
+      <a class="link quiet" href="{{.SignInURL}}" data-resolving-signin>Sign in</a>
+    </div>
+  </div></template>
+</section>
+{{end}}

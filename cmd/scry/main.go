@@ -199,6 +199,9 @@ func build(log *slog.Logger) (*app.App, error) {
 	if aiMode == "live" && judgeMode == "test" {
 		return nil, errors.New("SCRY_JUDGE_MODE=test contradicts SCRY_AI_MODE=live: choose one")
 	}
+	if !test && env("SCRY_TEST_CLERK_STANDIN", "") != "" {
+		return nil, errors.New("SCRY_TEST_CLERK_STANDIN is refused with SCRY_MODE=live: live sessions are always verified by Clerk")
+	}
 	if test && authMode == "live" {
 		return nil, errors.New("SCRY_AUTH_MODE=live is refused with SCRY_MODE=test: a test build never signs learners into the production Clerk instance")
 	}
@@ -262,6 +265,18 @@ func build(log *slog.Logger) (*app.App, error) {
 		a.Auth = &auth.Local{DB: st.DB()}
 		if pk != "" && sk != "" {
 			a.Auth = &auth.Clerk{PublishableKey: pk, SecretKey: sk}
+		}
+		// Test mode only: verify Clerk session tokens with the offline
+		// stand-in (auth.StandinResolve) instead of Clerk's Backend API, so
+		// the [S140-2] resolver can be driven headed with a stand-in
+		// clerk.browser.js and no Clerk instance. Needs the Clerk keys.
+		if env("SCRY_TEST_CLERK_STANDIN", "") == "1" {
+			c, isClerk := a.Auth.(*auth.Clerk)
+			if !isClerk {
+				return nil, errors.New("SCRY_TEST_CLERK_STANDIN=1 needs CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY")
+			}
+			c.Resolve = auth.StandinResolve
+			log.Warn("test mode is verifying Clerk sessions with the offline stand-in (SCRY_TEST_CLERK_STANDIN=1)")
 		}
 		// Test mode only: start the app's clock at a given instant (RFC 3339,
 		// its zone kept) and let it run, to show month rollovers on a live

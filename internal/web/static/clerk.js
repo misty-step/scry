@@ -43,7 +43,18 @@ function appearance() {
  };
 }
 
+// nextTarget is the sign-in screen's return target ([S140-2]): its ?next=
+// when it is a same-origin path (the server's safeNext rule), else Study.
+function nextTarget() {
+ var next = "";
+ try { next = new URLSearchParams(location.search || "").get("next") || ""; } catch (err) { next = ""; }
+ if (next.charAt(0) !== "/" || next.charAt(1) === "/" || next.charAt(1) === "\\") return "/study";
+ return next;
+}
+
 window.addEventListener("load", async function () {
+ // The resolving screen ([S140-2]) asks Clerk itself (static/resolve.js).
+ if (typeof document.querySelectorAll === "function" && document.querySelectorAll("[data-resolving]").length) return;
  // Clerk owns the hash-routed steps; update only Scry's surrounding copy.
  var target = document.getElementById("clerk-auth");
  var verifying = false;
@@ -74,7 +85,7 @@ window.addEventListener("load", async function () {
  if (window.Clerk.user) {
  var email = window.Clerk.user.primaryEmailAddress;
  if (email && email.verification.status === "verified" && window.Clerk.session && window.Clerk.session.status === "active") {
- location.replace("/study"); return;
+ location.replace(target.dataset.signup === "true" ? "/study" : nextTarget()); return;
  }
  verifying = true; authCopy();
  target.textContent = "Verify your email before continuing. After verification, reload this page.";
@@ -82,7 +93,7 @@ window.addEventListener("load", async function () {
  window.Clerk.mountUserProfile(profile);
  return;
  }
- var options = {signInUrl:"/signin", signUpUrl:"/signup", forceRedirectUrl:"/study", appearance:appearance()};
+ var options = {signInUrl:"/signin", signUpUrl:"/signup", forceRedirectUrl:target.dataset.signup === "true" ? "/study" : nextTarget(), appearance:appearance()};
  if (target.dataset.signup === "true") window.Clerk.mountSignUp(target,options);
  else window.Clerk.mountSignIn(target,options);
  }
