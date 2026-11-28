@@ -665,7 +665,18 @@ async function s1402(c, port) {
       const resp = await page.goto(base + url, { waitUntil: "commit" });
       return { resp, t0 };
     }
-    const record = () => page.evaluate(() => { const r = JSON.parse(sessionStorage.getItem("__s140") || "null"); if (r) r.loads = r.loads.filter(Boolean); return r; });
+    const record = async () => {
+      // A navigation can replace the page mid-read: wait for it and read again.
+      for (let i = 0; ; i++) {
+        try {
+          return await page.evaluate(() => { const r = JSON.parse(sessionStorage.getItem("__s140") || "null"); if (r) r.loads = r.loads.filter(Boolean); return r; });
+        } catch (e) {
+          if (i >= 20) throw e;
+          await page.waitForLoadState("load").catch(() => {});
+          await sleep(200);
+        }
+      }
+    };
     async function settle(pred, ms) {
       const end = Date.now() + ms;
       while (Date.now() < end) {
@@ -681,7 +692,11 @@ async function s1402(c, port) {
     // the starter shelf instead), added through the shelf with a valid session.
     await ctx.addCookies(cookieList({ __session: "standin-ok." + email, __client_uat: UAT }));
     await page.goto(base + "/shelf", { waitUntil: "load" });
-    await Promise.all([page.waitForResponse((r) => r.url().endsWith("/shelf/add")), page.locator("button.tile-add").first().click()]);
+    // (A build without the stand-in cannot sign this learner in: the
+    // setup check fails and the scenarios still run, as a negative control.)
+    if (await page.locator("button.tile-add").count()) {
+      await Promise.all([page.waitForResponse((r) => r.url().endsWith("/shelf/add")), page.locator("button.tile-add").first().click()]);
+    }
     await page.goto(base + "/library", { waitUntil: "load" });
     check(config, "the stand-in learner's library holds a starter set", new URL(page.url()).pathname === "/library", page.url());
     await ctx.clearCookies();
