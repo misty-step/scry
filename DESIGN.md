@@ -83,7 +83,7 @@ Every action and every state change moves, subtly. Each is one deliberate transi
 | Moment | Motion |
 | --- | --- |
 | Hover (hover-capable pointers) | Fill or border change, 120 ms |
-| Press | Moves down 1 px, 120 ms; back on release. Never inside the header, which stays still on press (see Phones) |
+| Press | Moves down 1 px, 120 ms; back on release. The phone header stays still (see Phones) |
 | Keyboard focus | The 2 px accent ring fades in, 120 ms |
 | Answer field grows | Height eases to the new row, 120 ms, measured without collapsing the visible field, so it never flickers, shrinks mid-word or moves the prompt above |
 | Checking | After 400 ms "checking" fades in (160 ms) and breathes between 60% and 100% opacity on a slow 1.6 s cycle; "still checking" cross-fades in place after 3 s |
@@ -178,10 +178,10 @@ One centered column. Email and password, and the 7-day trial starts at once, wit
 
 During a no-card trial the top bar carries one quiet line after the wordmark, in micro mono text inside a hairline frame, never a banner or a color alarm: "Trial · 6 days left · Upgrade" ("last day" on the final day; "Trial ended · Add a card" after it), where only "Upgrade" (or "Add a card") is accent-colored, and the whole line links to the card step. It is not shown on bare pages (sign-up, sign-in, the card step) or once a card is on file.
 
-**Opening while signed in ([S140-2]).** A signed-in learner never sees the sign-in screen on the way in. PRODUCT.md [S140-2] owns when this screen appears and the final URLs. This block owns how it looks.
+**Opening while signed in ([S140-2]).** No automatic sign-in flash. PRODUCT.md [S140-2] owns when resolving and recovery appear and where they lead.
 - **Resolving screen:** the page ground in the active mode, with the header's mark and `scry` exactly where they sit on every page. It has no navigation and no Sign in link. After 400 ms, one Meta mono word, "opening" (ink-muted, polite live region), appears under it. Nothing else shows: no heading, lede, form, Clerk panel, spinner or skeleton.
 - **Arrival:** the destination's main content cross-fades in, as a destination switch does (160 ms; at once under reduced motion). The header does not move.
-- **Recovery state, at 4 s with no answer:** "opening" cross-fades in place to one body line, "Still opening.". Under it sit a bordered secondary "Try again" button (44 px, never the accent) and a quiet "Sign in" text link. This state is calm: no error color, alarm or countdown. It stays until the learner acts or Clerk settles.
+- **Recovery state:** One body line reads "Still opening." It replaces "opening" with a cross-fade if that word was visible. Under it sit a bordered secondary "Try again" button (44 px, never the accent) and a quiet "Sign in" text link. No error color, alarm or countdown.
 
 The card step (/signup/card, or Billing's "Add a card") says in plain words, inside the trial: "Nothing is charged today: your trial still ends on <date>, when your card is first charged $5. Cancel any time before then in Billing." with the button "Add card · nothing charged today"; after the trial (or with under an hour left): "Your 7-day trial ended on <date>. Add a card to keep studying: $5 today, and then monthly." with "Start · $5 a month". States: card declined with the reason the processor gives, and the trial carries on unchanged.
 
@@ -329,7 +329,7 @@ Nothing leaves an ambiguous pause or a silent failure. The control that started 
 | Import a deck | "Import" reads "importing", with the 2 px progress line under it | The reason in words; the idea title and, with script, the chosen file stay |
 | Download Markdown, CSV or JSON | The link reads "preparing" until the download begins | "Couldn't prepare that download. Try again." beside it |
 | Draft cards, Ask Why?, Build bridge cards | "drafting", "explaining", "building" (see their sections) | As their sections say |
-| Open Scry while signed in ([S140-2]) | The resolving screen; "opening" after 400 ms | After 4 s with no answer: "Still opening." with "Try again" and a "Sign in" link, never the sign-in screen by itself (see Sign-up and trial) |
+| Open Scry while signed in ([S140-2]) | In the resolver, "opening" after 400 ms | Recovery, not automatic sign-in (see Sign-up and trial; timing in PRODUCT.md) |
 
 ### Card and billing forms: processing
 
