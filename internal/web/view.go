@@ -36,6 +36,7 @@ var funcs = template.FuncMap{
 	"truncate": truncate,
 	"icon":     icon,
 	"mark":     brandMark,
+	"asset":    assetURL,
 	// why is the one-line why a learner reads for a stored review: plain
 	// words, never the grader's rubric (DESIGN.md, Post-answer review).
 	"why": func(r store.Review) string { return ai.HistoryWhy(r.Verdict, r.Reason) },

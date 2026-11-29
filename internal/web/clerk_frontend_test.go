@@ -15,7 +15,8 @@ const vm = require("node:vm"), fs = require("node:fs"), assert = require("node:a
 const source = fs.readFileSync("static/clerk.js", "utf8");
 async function run({signup = false, user = null, status = "active", target = true, hash = ""} = {}) {
   let load, submit, hashchange, calls = [];
-  const heading = {}, lede = {};
+  // As the server renders: Sign up has #auth-lede, Sign in has none.
+  const heading = {}, lede = signup ? {} : null;
   const location = {hash, replace(url) { calls.push(["redirect", url]); }};
   const document = {
     getElementById(id) { return id === "auth-heading" ? heading : id === "auth-lede" ? lede : target ? el : null; },
@@ -47,22 +48,26 @@ async function run({signup = false, user = null, status = "active", target = tru
     const r = await run({signup});
     assert.equal(r.heading.textContent, signup ? "Sign up" : "Sign in");
     assert.equal(r.document.title, (signup ? "Sign up" : "Sign in") + " · scry");
-    assert.match(r.lede.textContent, signup ? /Create your account/ : /Use your email/);
+    if (signup) assert.ok(r.lede.textContent); else assert.equal(r.lede, null);
     assert.equal(r.calls[1][0], signup ? "signup" : "signin");
+    // Clerk's own title and subtitle are hidden on Sign in only; both keep Scry's panel tokens.
+    const els = r.calls[1][1].appearance.elements;
+    for (const key of ["headerTitle", "headerSubtitle"]) assert.equal(signup ? els[key] : els[key].display, signup ? undefined : "none");
+    assert.equal(els.cardBox.boxShadow, "none");
     assert.equal(r.calls[1][1].signInUrl, "/signin");
     assert.equal(r.calls[1][1].signUpUrl, "/signup");
     assert.equal(r.calls[1][1].forceRedirectUrl, "/study");
   }
   for (const [verification, status] of [["unverified", "active"], ["verified", "pending"]]) {
-    for (const [signup, hash, title, lede] of [
-    [true, "#/verify-email-address", "Verify your email", "Verify your email before"],
-    [false, "#/forgot-password", "Reset your password", "Reset your password by email"],
-    [false, "#/reset-password", "Reset your password", "Reset your password by email"]
+    for (const [signup, hash, title] of [
+    [true, "#/verify-email-address", "Verify your email"],
+    [false, "#/forgot-password", "Reset your password"],
+    [false, "#/reset-password", "Reset your password"]
   ]) {
     const page = await run({signup, hash});
     assert.equal(page.heading.textContent, title);
     assert.equal(page.document.title, title + " · scry");
-    assert.ok(page.lede.textContent.startsWith(lede));
+    if (signup) assert.ok(page.lede.textContent); else assert.equal(page.lede, null);
     page.navigate("");
     assert.equal(page.heading.textContent, signup ? "Sign up" : "Sign in");
     page.navigate(hash);
@@ -77,15 +82,15 @@ async function run({signup = false, user = null, status = "active", target = tru
     assert.match(r.el.textContent, /Verify your email/);
     assert.ok(!r.calls.some(c => Array.isArray(c) && c[0] === "redirect"));
   }
-  for (const [signup, hash, title, lede] of [
-    [true, "#/verify-email-address", "Verify your email", "Verify your email before"],
-    [false, "#/forgot-password", "Reset your password", "Reset your password by email"],
-    [false, "#/reset-password", "Reset your password", "Reset your password by email"]
+  for (const [signup, hash, title] of [
+    [true, "#/verify-email-address", "Verify your email"],
+    [false, "#/forgot-password", "Reset your password"],
+    [false, "#/reset-password", "Reset your password"]
   ]) {
     const page = await run({signup, hash});
     assert.equal(page.heading.textContent, title);
     assert.equal(page.document.title, title + " · scry");
-    assert.ok(page.lede.textContent.startsWith(lede));
+    if (signup) assert.ok(page.lede.textContent); else assert.equal(page.lede, null);
     page.navigate("");
     assert.equal(page.heading.textContent, signup ? "Sign up" : "Sign in");
     page.navigate(hash);

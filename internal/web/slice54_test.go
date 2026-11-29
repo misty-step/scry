@@ -1,6 +1,8 @@
 package web_test
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -141,11 +143,13 @@ func TestDesign_BrandMarkBesideTheWordmark(t *testing.T) {
 	}
 }
 
-// PRODUCT.md: "As a returning learner who forgot my password, I enter my
-// email on Sign in, choose "Forgot password" on the password step to reset
-// it by email, and sign in with my new password." DESIGN.md: both sign-up
-// pages keep "7-day trial · no card needed" above the heading.
-func TestStory_ForgotPassword_EnterEmailThenChooseForgotPasswordOnThePasswordStep(t *testing.T) {
+// PRODUCT.md: "As a returning learner who forgot my password, I can reset
+// it by email through Clerk and sign in with my new password." Clerk's
+// mounted SignIn component owns the reset (TestClerkFrontendStandIn checks
+// the mount). DESIGN.md, Sign-up and trial: /signin has no prose above the
+// panel, one "Sign in" heading and no header Sign in link, and keeps the
+// public footer; both sign-up pages keep the trial line above the heading.
+func TestStory_ForgotPassword_ResetByEmailThroughClerksSignIn(t *testing.T) {
 	w := newWorld(t)
 	local := w.browser().mustGet("/signup")
 	if i, j := strings.Index(local, "7-day trial · no card needed"), strings.Index(local, `<h1 class="display">Sign up</h1>`); i < 0 || j < 0 || i > j {
@@ -154,11 +158,47 @@ func TestStory_ForgotPassword_EnterEmailThenChooseForgotPasswordOnThePasswordSte
 	w.app.Auth = &auth.Clerk{PublishableKey: "pk_test_ZXhhbXBsZS5jbGVyay5hY2NvdW50cy5kZXYk", SecretKey: "stand-in-only"}
 	b := w.browser()
 	signin := b.mustGet("/signin")
-	has(t, signin, "enter your email first, then your password", "After you enter your email, choose “Forgot password” on the password step to reset it by email.")
+	main := between(t, signin, `<main id="main"`, "</main>")
+	has(t, main, `<h1 class="display" id="auth-heading">Sign in</h1>`, `<div id="clerk-auth" data-signup="false" data-next="/study"></div>`)
+	if strings.Contains(main, "<p") || strings.Count(main, "<h1") != 1 {
+		t.Errorf("/signin main holds prose or more than one heading: %s", main)
+	}
+	if n := strings.Count(signin[strings.Index(signin, "<body"):], "Sign in"); n != 1 {
+		t.Errorf(`"Sign in" appears %d times in the /signin body, want once (#auth-heading)`, n)
+	}
+	hasNot(t, between(t, signin, `<header class="top`, "</header>"), `href="/signin"`, `aria-label="Account"`)
+	has(t, signin, "data-public-foot", "/static/clerk.js")
 	hasNot(t, signin, "7-day trial · no card needed")
 	signup := b.mustGet("/signup")
 	if i, j := strings.Index(signup, "7-day trial · no card needed"), strings.Index(signup, `id="auth-heading"`); i < 0 || j < 0 || i > j {
 		t.Error("Clerk sign-up: the trial line is not above the heading")
+	}
+	has(t, signup, `id="auth-lede"`, `data-signup="true"`, "data-public-foot")
+	has(t, between(t, signup, `<header class="top`, "</header>"), `<a href="/signin">Sign in</a>`)
+	for _, path := range []string{"/", "/no-such-page"} {
+		_, body := b.get(path)
+		has(t, between(t, body, `<header class="top`, "</header>"), `<a href="/signin">Sign in</a>`)
+	}
+}
+
+// A returning browser holds /static/clerk.js for five minutes, so the
+// layout names it by content hash: a deploy that changes clerk.js changes
+// the URL, and /signin never runs a cached pre-deploy script against the
+// new markup.
+func TestClerkScriptURLIsVersionedByContent(t *testing.T) {
+	w := newWorld(t)
+	w.app.Auth = &auth.Clerk{PublishableKey: "pk_test_ZXhhbXBsZS5jbGVyay5hY2NvdW50cy5kZXYk", SecretKey: "stand-in-only"}
+	b := w.browser()
+	for _, path := range []string{"/signin", "/signup"} {
+		m := regexp.MustCompile(`<script defer src="(/static/clerk\.js\?v=([0-9a-f]{12}))"></script>`).FindStringSubmatch(b.mustGet(path))
+		if m == nil {
+			t.Fatalf("%s: clerk.js is not loaded by a content-versioned URL", path)
+		}
+		js, _ := staticAsset(t, w, m[1])
+		plain, _ := staticAsset(t, w, "/static/clerk.js")
+		if sum := sha256.Sum256([]byte(plain)); js != plain || m[2] != hex.EncodeToString(sum[:6]) {
+			t.Errorf("%s: ?v=%s is not the served clerk.js's content hash", path, m[2])
+		}
 	}
 }
 
@@ -351,7 +391,7 @@ func TestDesign_Slice54_CraftRulesHoldInTheStyleSheet(t *testing.T) {
 func TestDesign_ClerkPanelsInheritScrysTokens(t *testing.T) {
 	w := newWorld(t)
 	js, _ := staticAsset(t, w, "/static/clerk.js")
-	has(t, js, "appearance:appearance()", `colorBackground: raised`, `colorInputBackground: page`, `borderRadius: "4px"`,
+	has(t, js, `appearance:appearance(target.dataset.signup !== "true")`, `colorBackground: raised`, `colorInputBackground: page`, `borderRadius: "4px"`,
 		`fontSize: "16px"`, `boxShadow: "none"`, `backgroundImage: "none"`, `border: "1px solid " + line, borderRadius: "0"`, `token("raised"`)
 	hasNot(t, js, `colorPrimary:"#0562EF"`)
 }
