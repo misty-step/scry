@@ -211,10 +211,11 @@ func TestClerkConfiguredFormsUsePublishableDomain(t *testing.T) {
 		body := b.mustGet(path)
 		has(t, body, "https://example.clerk.accounts.dev/npm/@clerk/clerk-js@5/dist/clerk.browser.js")
 		has(t, body, "/static/clerk.js")
+		// Sign up keeps its lede; Sign in has none above the panel.
 		if path == "/signup" {
-			has(t, body, "Create your account", "Verify your email")
+			has(t, body, `id="auth-lede"`)
 		} else {
-			has(t, body, "Use your email and password", "Forgot password")
+			hasNot(t, body, `id="auth-lede"`, `class="lede"`)
 		}
 		has(t, body, fmt.Sprintf("data-signup=%q", fmt.Sprint(path == "/signup")))
 		if strings.Contains(body, "Sign-in not configured") {

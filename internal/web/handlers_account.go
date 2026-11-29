@@ -61,9 +61,11 @@ func landingSpecimen() map[string]string {
 }
 
 // clerkForm keeps the server-rendered copy aligned with the mounted component.
+// Sign in has no lede: its one heading sits directly above the Clerk panel
+// (DESIGN.md, Sign-up and trial).
 func (s *Server) clerkForm(w http.ResponseWriter, r *http.Request, c *rc, provider *auth.Clerk) error {
 	signup := r.URL.Path == "/signup"
-	title, lede := "Sign in", "Use your email and password: enter your email first, then your password. Forgotten your password? After you enter your email, choose “Forgot password” on the password step to reset it by email."
+	title, lede := "Sign in", ""
 	if signup {
 		title, lede = "Sign up", "Create your account with email and password. Verify your email before continuing to study or billing."
 	}

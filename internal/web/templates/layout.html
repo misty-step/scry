@@ -46,7 +46,7 @@
     <a href="/billing"{{if eq .Nav "billing"}} aria-current="page"{{end}}>{{icon "billing"}}<span class="nav-label">Billing</span></a>
     <a href="/settings"{{if eq .Nav "settings"}} aria-current="page"{{end}}>{{icon "settings"}}<span class="nav-label">Settings</span></a>
   </nav>
-  {{else if and (not .User) (not .Resolving)}}
+  {{else if and (not .User) (not .Resolving) (ne .Path "/signin")}}
   <nav class="nav" aria-label="Account"><a href="/signin">Sign in</a></nav>
   {{end}}
 </header>

@@ -15,14 +15,16 @@ function token(name, fallback) {
 // appearance makes the embedded Clerk panel one of Scry's surfaces in both
 // modes (DESIGN.md, Sign-up and trial): page/raised surface, a 1 px line
 // border, square card, 4 px controls, Geist, 16 px inputs, and no shadows
-// or gradients, so dark mode never flashes a bright white card.
-function appearance() {
+// or gradients, so dark mode never flashes a bright white card. On Sign in
+// only, Clerk's own title and subtitle are hidden: Scry's one "Sign in"
+// heading (#auth-heading) already names the page. Sign up keeps them.
+function appearance(signin) {
  var page = token("page", "#FFFFFF"), raised = token("raised", "#FFFFFF"), ink = token("ink", "#0B1015"),
  muted = token("ink-muted", "rgba(11, 16, 21, 0.6)"), line = token("line", "rgba(11, 16, 21, 0.12)"),
  accent = token("accent", "#0562EF"), onAccent = token("on-accent", "#FFFFFF"), sunken = token("sunken", "#F4F4F6");
  var flat = {boxShadow: "none", backgroundImage: "none"};
  function with_(o) { var r = {}; for (var k in flat) r[k] = flat[k]; for (var j in o) r[j] = o[j]; return r; }
- return {
+ var look = {
  variables: {fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif", fontFamilyButtons: "Geist, ui-sans-serif, system-ui, sans-serif",
  fontSize: "16px", borderRadius: "4px", colorPrimary: accent, colorTextOnPrimaryBackground: onAccent,
  colorBackground: raised, colorText: ink, colorTextSecondary: muted, colorInputBackground: page,
@@ -41,6 +43,8 @@ function appearance() {
  identityPreview: with_({background: sunken, borderRadius: "4px"})
  }
  };
+ if (signin) { look.elements.headerTitle = {display: "none"}; look.elements.headerSubtitle = {display: "none"}; }
+ return look;
 }
 
 window.addEventListener("load", async function () {
@@ -53,19 +57,18 @@ window.addEventListener("load", async function () {
  if (!target) return;
  var signup = target.dataset.signup === "true";
  var title = signup ? "Sign up" : "Sign in";
- var lede = signup
- ? "Create your account with email and password. Verify your email before continuing to study or billing."
- : "Use your email and password: enter your email first, then your password. Forgotten your password? After you enter your email, choose “Forgot password” on the password step to reset it by email.";
+ // Sign in has no lede (#auth-lede is absent there); Sign up keeps one.
+ var lede = signup ? "Create your account with email and password. Verify your email before continuing to study or billing." : "";
  var step = (location.hash || "").split("?")[0].replace(/\/$/, "");
  if (verifying || step === "#/verify-email-address") {
  title = "Verify your email";
- lede = "Verify your email before continuing to study or billing.";
+ if (signup) lede = "Verify your email before continuing to study or billing.";
  } else if (!signup && (step === "#/forgot-password" || step === "#/reset-password")) {
  title = "Reset your password";
- lede = "Reset your password by email, then sign in with your new password.";
  }
- document.getElementById("auth-heading").textContent = title;
- document.getElementById("auth-lede").textContent = lede;
+ var heading = document.getElementById("auth-heading"), ledeEl = document.getElementById("auth-lede");
+ if (heading) heading.textContent = title;
+ if (ledeEl && lede) ledeEl.textContent = lede;
  document.title = title + " · scry";
  }
  authCopy();
@@ -87,7 +90,7 @@ window.addEventListener("load", async function () {
  window.Clerk.mountUserProfile(profile);
  return;
  }
- var options = {signInUrl:"/signin", signUpUrl:"/signup", forceRedirectUrl:returnTo, appearance:appearance()};
+ var options = {signInUrl:"/signin", signUpUrl:"/signup", forceRedirectUrl:returnTo, appearance:appearance(target.dataset.signup !== "true")};
  if (target.dataset.signup === "true") window.Clerk.mountSignUp(target,options);
  else window.Clerk.mountSignIn(target,options);
  }
