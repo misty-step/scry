@@ -166,20 +166,18 @@ Cheap, checkable kinds come first (text, SVG diagrams), then audio. Video is las
 ## 5. How the pieces fit
 
 ```mermaid
-flowchart LR
+flowchart TD
   You([You]) -->|study, five minutes| App[Scry app]
   You -->|talk, read, work| Agents[Your agents]
-  Agents -->|MCP, CLI, API| API["/api/v1"]
   App --> Core[One set of rules]
-  API --> Core
+  Agents -->|MCP, CLI, API| Core
   Core -->|every interaction| Ledger[(Interaction ledger)]
   Core -->|ideas, tags, edges| Ideas[(Idea graph)]
-  Ledger --> Predict[Predictive mastery]
+  Ledger -->|evidence, and a score for every prediction| Predict[Predictive mastery]
   Ideas --> Predict
-  Predict -->|what to ask, when| Core
   Predict -->|where understanding is missing| Material[Generated material]
-  Material -->|after the answer, on request| Core
-  Ledger -->|scores every prediction| Predict
+  Predict -.->|what to ask, and when| Core
+  Material -.->|after the answer, on request| Core
 ```
 
 Pillar 1 widens the way in. Pillar 2 gives knowledge its shape. Pillar 3 records what happens. Pillar 4 turns the record and the shape into an estimate and a plan. Pillar 5 acts on the gaps that review alone cannot close. The ledger closes the loop by scoring every prediction and every piece of material against what you actually answered next.
