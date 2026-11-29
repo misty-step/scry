@@ -71,7 +71,23 @@ window.addEventListener("load", async function () {
  authCopy();
  window.addEventListener("hashchange", authCopy);
  if (!window.Clerk) return;
+ // Clerk.load() rejects when Clerk cannot start in this browser: with site
+ // storage blocked, its own localStorage read throws a SecurityError
+ // DOMException. Awaited bare in this listener, that rejection had no
+ // handler and reached Sentry as an anonymous "client unhandled_rejection
+ // route=/ code=..." on every page that loads Clerk (the class of Sentry
+ // scry #7873228416). A Clerk failure is
+ // reported by fixed integration code instead, as stripe.js reports
+ // Stripe's, and nothing that needs a loaded Clerk runs without one.
+ var failure = "clerk_load_failed";
+ try {
  await window.Clerk.load();
+ failure = "clerk_mount_failed";
+ start();
+ } catch (err) {
+ if (window.scryReport) window.scryReport("integration_error", failure);
+ }
+ function start() {
  if (target) {
  // [S140-2] The return target is the one the server validated (safeNext)
  // and wrote into data-next: Study after sign-up, next after sign-in.
@@ -93,4 +109,5 @@ window.addEventListener("load", async function () {
  }
  var form=document.querySelector('form[action="/signout"]');
  if(form) form.addEventListener("submit",function(e){e.preventDefault();window.Clerk.signOut({redirectUrl:"/"});});
+ }
 });

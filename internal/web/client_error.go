@@ -585,11 +585,12 @@ func (p uriPolicy) integration(u *url.URL) string {
 	return externalURI
 }
 
-// integrationCodes are the failures stripe.js reports. Any other code, or
-// none, is integrationUnknown.
+// integrationCodes are the failures stripe.js and clerk.js report. Any
+// other code, or none, is integrationUnknown.
 var integrationCodes = map[string]bool{
 	"stripe_script_missing": true, "stripe_mount_failed": true, "stripe_load_error": true,
 	"stripe_ready_timeout": true, "stripe_payment_method_failed": true,
+	"clerk_load_failed": true, "clerk_mount_failed": true,
 }
 
 const (
@@ -605,11 +606,26 @@ func integrationCode(code string) string {
 }
 
 // errorClasses are the error names a js_error or unhandled_rejection may
-// report. The exception's message is never read.
+// report: the standard JavaScript error classes and every standard
+// DOMException name (WebIDL), so a report says which DOMException it was
+// (InvalidStateError, NotAllowedError, QuotaExceededError, ...) rather than
+// only "DOMException" (Sentry scry #7873228416). The exception's message is
+// never read.
 var errorClasses = map[string]bool{
 	"TypeError": true, "ReferenceError": true, "SyntaxError": true, "RangeError": true, "URIError": true,
-	"SecurityError": true, "NetworkError": true, "AbortError": true, "DOMException": true, "Error": true,
-	"UnhandledRejection": true, "UnknownError": true,
+	"EvalError": true, "AggregateError": true, "Error": true,
+	"DOMException": true, "UnhandledRejection": true, "UnknownError": true,
+	// DOMException names.
+	"IndexSizeError": true, "HierarchyRequestError": true, "WrongDocumentError": true,
+	"InvalidCharacterError": true, "NoModificationAllowedError": true, "NotFoundError": true,
+	"NotSupportedError": true, "InUseAttributeError": true, "InvalidStateError": true,
+	"InvalidModificationError": true, "NamespaceError": true, "InvalidAccessError": true,
+	"TypeMismatchError": true, "SecurityError": true, "NetworkError": true, "AbortError": true,
+	"URLMismatchError": true, "QuotaExceededError": true, "TimeoutError": true,
+	"InvalidNodeTypeError": true, "DataCloneError": true, "EncodingError": true,
+	"NotReadableError": true, "ConstraintError": true, "DataError": true,
+	"TransactionInactiveError": true, "ReadOnlyError": true, "VersionError": true,
+	"OperationError": true, "NotAllowedError": true, "OptOutError": true,
 }
 
 func errorClass(name, kind string) string {
