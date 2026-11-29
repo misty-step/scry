@@ -1410,8 +1410,9 @@ body::before {
      page in both modes); the current one stays ink with its underline. */
   .top-app .nav a:not([aria-current]) { color: var(--ink-body); }
   /* [S140-2] The resolving screen's header is the brand row alone, sitting
-     exactly where it sits above the navigation on every signed-in page. */
-  .top-resolving { min-height: 0; }
+     exactly where it sits above the navigation on every signed-in page
+     (the card step's bare header keeps its 56 px row). */
+  .top-app.top-resolving { min-height: 0; }
 }
 /* app.js (snapHeader) moves the header's mark, wordmark, trial line and
    each navigation icon and label onto whole CSS pixels on phones, by

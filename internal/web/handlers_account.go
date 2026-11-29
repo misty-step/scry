@@ -73,8 +73,16 @@ func (s *Server) clerkForm(w http.ResponseWriter, r *http.Request, c *rc, provid
 			title = "Sign-up not configured"
 		}
 	}
+	// [S140-2] Where Clerk returns a signed-in learner: sign-up goes to
+	// Study, sign-in to its next target as safeNext validated it here.
+	// clerk.js uses this value as is and never reads ?next= itself.
+	next := "/study"
+	if !signup {
+		next = safeNext(r.URL.Query().Get("next"))
+	}
 	return s.render(w, r, c, http.StatusOK, "clerk.html", map[string]any{
 		"Title": title, "Lede": lede, "Bare": true, "Configured": provider.Configured(), "SignUp": signup, "TrialDays": s.App.Cfg.TrialDays,
+		"Next": next,
 	})
 }
 

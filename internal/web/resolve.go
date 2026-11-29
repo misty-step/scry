@@ -110,14 +110,21 @@ func (s *Server) resolving(w http.ResponseWriter, r *http.Request, c *rc) error 
 	if ck, err := r.Cookie(themeCookie); err == nil && (ck.Value == "light" || ck.Value == "dark") {
 		theme = ck.Value
 	}
+	finalPath, _, _ := strings.Cut(final, "?")
+	// The card step (/signup/card) draws the bare header (the 56 px
+	// signed-out row on a phone, no navigation) and fits the window.
+	cardStep := finalPath == "/signup/card"
 	return s.render(w, r, c, http.StatusOK, "resolving.html", map[string]any{
 		"Resolving": true, "Bare": true, "Final": final, "Recover": recovery, "Theme": theme,
 		"SignInURL": "/signin?next=" + url.QueryEscape(final),
+		// The header the destination draws: the signed-in brand row, or
+		// the card step's bare header, so the mark does not move on arrival.
+		"BareHeader": cardStep,
 		// Where scrollbars take layout space (desktop Windows and Linux),
 		// a destination that scrolls is narrower by its scrollbar; the
 		// resolving screen reserves the same gutter so the header does not
-		// move on arrival. Study fits the window and keeps none.
-		"Gutter": !strings.HasPrefix(final, "/study"),
+		// move on arrival. Study and the card step fit the window and keep none.
+		"Gutter": !strings.HasPrefix(final, "/study") && !cardStep,
 	})
 }
 

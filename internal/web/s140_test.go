@@ -250,8 +250,53 @@ func TestStory_S140_2_ResolverScriptFollowsClerk(t *testing.T) {
 		t.Error("the resolver must only navigate with location.replace")
 	}
 	cj := readStatic(t, "clerk.js")
-	if !strings.Contains(cj, `document.querySelectorAll("[data-resolving]").length) return;`) || !strings.Contains(cj, "nextTarget()") {
-		t.Error("clerk.js must leave the resolving screen alone and return to next")
+	if !strings.Contains(cj, `document.querySelectorAll("[data-resolving]").length) return;`) ||
+		!strings.Contains(cj, `var returnTo = target.dataset.next || "/study";`) ||
+		!strings.Contains(cj, "location.replace(returnTo);") || !strings.Contains(cj, "forceRedirectUrl:returnTo,") {
+		t.Error("clerk.js must leave the resolving screen alone and return to the server's next target")
+	}
+}
+
+// The sign-in screen's return target is the one the server validated with
+// safeNext, written into data-next; clerk.js uses it for both
+// location.replace and forceRedirectUrl and never reads ?next= itself.
+// Browsers strip tab, CR and LF from URLs, so "/\t/evil.example" would
+// open //evil.example: such a next is off-origin and returns to Study.
+func TestStory_S140_2_SignInReturnsOnlyToTheServersValidatedNext(t *testing.T) {
+	w := clerkWorld(t)
+	for path, want := range map[string]string{
+		"/signin":                            "/study",
+		"/signin?next=%2Flibrary":            "/library",
+		"/signin?next=%2Flibrary%3Fq%3Dx":    "/library?q=x",
+		"/signin?next=https%3A%2F%2Fevil.io": "/study",
+		"/signin?next=%2F%2Fevil.io":         "/study",
+		"/signin?next=%2F%5Cevil.io":         "/study",
+		"/signin?next=%2F%09%2Fevil.example": "/study",
+		"/signin?next=%2F%0A%2Fevil.example": "/study",
+		"/signin?next=%2F%0D%2Fevil.example": "/study",
+		"/signin?next=%2F%09%5Cevil.example": "/study",
+		"/signin?next=%09%2F%2Fevil.example": "/study",
+		"/signin?next=%2F%2F%09evil.example": "/study",
+		"/signup":                            "/study",
+		"/signup?next=https%3A%2F%2Fevil.io": "/study",
+	} {
+		r := open(t, w, path, nil)
+		if r.status != http.StatusOK || !strings.Contains(r.body, `id="clerk-auth"`) {
+			t.Fatalf("%s: %d, want the Clerk screen", path, r.status)
+		}
+		if got := regexp.MustCompile(`data-next="([^"]*)"`).FindStringSubmatch(r.body); got == nil || strings.ReplaceAll(got[1], "&amp;", "&") != want {
+			t.Fatalf("%s: data-next = %v, want %q", path, got, want)
+		}
+	}
+	// Signed in, the server sends the same control-whitespace next to Study.
+	valid := map[string]string{"__session": auth.StandinPrefix + "next@example.com", "__client_uat": marker}
+	for _, next := range []string{"%2F%09%2Fevil.example", "%2F%0A%2Fevil.example", "%2F%0D%2Fevil.example"} {
+		if r := open(t, w, "/signin?next="+next, valid); r.status != http.StatusSeeOther || r.location != "/study" {
+			t.Fatalf("signed in, next=%s: %d %q, want 303 to /study", next, r.status, r.location)
+		}
+	}
+	if cj := readStatic(t, "clerk.js"); strings.Contains(cj, "location.search") || strings.Contains(cj, "URLSearchParams") || strings.Contains(cj, "nextTarget") {
+		t.Fatal("clerk.js must not read or re-validate ?next= itself")
 	}
 }
 
@@ -317,6 +362,12 @@ func TestStory_S140_1_TheHeaderIsASolidStillGroundOnAPhone(t *testing.T) {
 	if i < 0 || j < i || strings.Contains(js[i:j], "transform") || !strings.Contains(js[i:j], "el.style.left") {
 		t.Error("app.js must snap the phone header to whole pixels by offset, never by transform")
 	}
+	// A selector a browser cannot parse throws from querySelectorAll and
+	// would stop the snapping (and the script) on older browsers: the
+	// signed-out Sign in link is picked directly, without :has().
+	if strings.Contains(js, ":has(") || !strings.Contains(js, `.nav-label, .top:not(.top-app) .nav > a";`) {
+		t.Error("app.js must pick the bare Sign in link with a direct selector, not :has()")
+	}
 }
 
 func readStatic(t *testing.T, name string) string {
@@ -343,13 +394,22 @@ func readTemplate(t *testing.T, name string) string {
 func TestStory_S140_2_TheHeaderDoesNotMoveOnArrival(t *testing.T) {
 	w := clerkWorld(t)
 	m := map[string]string{"__client_uat": marker}
-	for path, gutter := range map[string]bool{"/": false, "/study": false, "/signin": false, "/library": true, "/settings": true, "/signin?next=%2Flearn": true} {
+	for path, gutter := range map[string]bool{"/": false, "/study": false, "/signin": false, "/library": true, "/settings": true, "/signin?next=%2Flearn": true, "/signup/card": false} {
 		r := open(t, w, path, m)
 		if got := strings.Contains(r.body, `class="gutter-stable"`); got != gutter {
 			t.Fatalf("%s: gutter %v, want %v", path, got, gutter)
 		}
 	}
-	if !strings.Contains(readStatic(t, "app.css"), "html.gutter-stable { scrollbar-gutter: stable; }") {
-		t.Fatal("app.css does not reserve the gutter")
+	// The card step draws the bare header (no navigation, the 56 px row on
+	// a phone), so its resolving screen draws the same header; every
+	// other destination draws the signed-in brand row.
+	for path, class := range map[string]string{"/signup/card": "top frame top-resolving", "/library": "top frame top-app top-resolving", "/signin?next=%2Fsignup%2Fcard": "top frame top-resolving"} {
+		if r := open(t, w, path, m); !strings.Contains(r.body, `<header class="`+class+`">`) {
+			t.Fatalf("%s: the resolving header is not %q", path, class)
+		}
+	}
+	css := readStatic(t, "app.css")
+	if !strings.Contains(css, "html.gutter-stable { scrollbar-gutter: stable; }") || !strings.Contains(css, ".top-app.top-resolving { min-height: 0; }") {
+		t.Fatal("app.css does not reserve the gutter, or lets the bare resolving header shrink")
 	}
 }

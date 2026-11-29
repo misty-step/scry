@@ -573,7 +573,7 @@ function standinClerk(plan) {
         }, Math.max(0, plan.delay - since));
       });
     },
-    mountSignIn: function (el) { var d = document.createElement("div"); d.className = "cl-standin"; d.textContent = "Clerk sign-in (stand-in)"; el.appendChild(d); },
+    mountSignIn: function (el, opts) { window.__clerkMount = { forceRedirectUrl: opts && opts.forceRedirectUrl }; var d = document.createElement("div"); d.className = "cl-standin"; d.textContent = "Clerk sign-in (stand-in)"; el.appendChild(d); },
     mountSignUp: function (el) { this.mountSignIn(el); },
     mountUserProfile: function () {},
     signOut: function (o) { set("__client_uat", "0"); location.href = (o && o.redirectUrl) || "/"; }
@@ -712,6 +712,7 @@ async function s1402(c, port) {
       ["/", "/study"], ["/study", "/study"], ["/library", "/library"], ["/settings?tab=data", "/settings?tab=data"],
       ["/learn?from=s140", "/learn?from=s140"], ["/billing?ok=1", "/billing?ok=1"],
       ["/signin", "/study"], ["/signin?next=%2Flibrary", "/library"], ["/signin?next=https%3A%2F%2Fevil.example%2F", "/study"], ["/signin?next=%2F%5Cevil.example", "/study"],
+      ["/signin?next=%2F%09%2Fevil.example", "/study"], ["/signup/card", "/signup/card"],
     ];
 
     // Valid session: straight to the final URL, one document, no resolver.
@@ -806,6 +807,23 @@ async function s1402(c, port) {
       const uat = await cookieVal("__client_uat");
       check(config, `[S140-2] stale marker, Clerk signed out: ${from} ends at ${to} after exactly one resolving load`, ok && rec.loads.length === 2 && rec.loads[0].resolving && !rec.loads[1].resolving, JSON.stringify(rec.loads.map((l) => [l.url, l.resolving])));
       check(config, `[S140-2] stale marker, Clerk signed out (${from}): __client_uat is then 0`, uat.length >= 1 && uat.every((v) => v === "0"), JSON.stringify(uat));
+    }
+
+    // The sign-in screen returns only to the next target the server
+    // validated (safeNext, written into data-next). Browsers strip tab, CR
+    // and LF from URLs, so "/\t/evil.example" would open //evil.example.
+    for (const [next, to] of [["%2F%09%2Fevil.example", "/study"], ["%2F%0A%2Fevil.example", "/study"], ["%2F%0D%5Cevil.example", "/study"], ["%2Flibrary", "/library"]]) {
+      const from = "/signin?next=" + next;
+      await scenario("next-out", { cookies: null, url: from, answer: "out", delay: 0 });
+      await page.waitForLoadState("load");
+      await settle(async () => await page.evaluate(() => !!window.__clerkMount), 3000);
+      const mount = await page.evaluate(() => ({ force: window.__clerkMount && window.__clerkMount.forceRedirectUrl, next: document.getElementById("clerk-auth")?.dataset.next }));
+      check(config, `[S140-2] sign-in screen ${from}: data-next and Clerk's forceRedirectUrl are the server's ${to}`, mount.force === to && mount.next === to, JSON.stringify(mount));
+      await scenario("next-in", { cookies: null, url: from, answer: "in", delay: 300 });
+      const ok = await settle(async () => new URL(page.url()).origin === base && pathOf() === to && (await record())?.loads.length >= 2, 6000);
+      await sleep(500);
+      check(config, `[S140-2] sign-in screen ${from}, Clerk signed in: location.replace stays on Scry at ${to}`, ok && new URL(page.url()).origin === base && pathOf() === to, page.url().slice(0, 80));
+      if (next === "%2F%09%2Fevil.example") await shot(page, `${config}-signin-next-control-whitespace-arrival`);
     }
 
     // Clerk blocked.

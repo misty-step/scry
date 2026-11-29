@@ -1237,7 +1237,7 @@
   // between pixels; each is moved by its own fraction with a relative
   // offset (left/top, never a transform), measured again whenever the
   // header's size or the fonts change. Desktop is left exactly as it is.
-  var SNAP = ".wordmark, .mark, .wordmark-text, .trial-chip, .nav .icon, .nav-label, .nav > a:not(:has(.nav-label))";
+  var SNAP = ".wordmark, .mark, .wordmark-text, .trial-chip, .nav .icon, .nav-label, .top:not(.top-app) .nav > a";
   var phone = window.matchMedia ? window.matchMedia("(max-width: 760px)") : null;
   function snapHeader() {
     var top = $("header.top");
