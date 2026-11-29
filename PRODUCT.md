@@ -114,4 +114,4 @@ Calm, precise and warm, in the style of Warp and Supermemory. No game mechanics.
 
 ## Not now
 
-Sharing, public decks, classrooms, streaks, importing from links, images or video, and predicting performance.
+Never: sharing, public decks, classrooms, streaks or points. Not yet, and staged in [docs/NORTH-STAR.md](docs/NORTH-STAR.md): tags and an idea graph in place of fixed decks, predicting performance (what I know, and how I would do on ideas I have not been asked about yet), and generated diagrams, audio and video for an idea. Also not now: importing from links, images or video. Nothing in that file is built or promised until a story above says so.

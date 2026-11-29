@@ -3,6 +3,8 @@
 One Go service: private libraries, model-judged study, exact texts, AI-drafted cards from a topic or pasted notes, and a headless API with its own CLI (`scry-cli`) so a learner's agents can work in the library and study as the learner does.
 Server-rendered HTML, self-hosted Geist fonts, SQLite, no frontend build step.
 
+Where Scry is heading, in stages, is in [docs/NORTH-STAR.md](docs/NORTH-STAR.md). It is direction, not contract: PRODUCT.md and DESIGN.md say what Scry does today.
+
 ## Run and test
 
 Use Go 1.27.4 (go.mod supports automatic toolchain installation).
