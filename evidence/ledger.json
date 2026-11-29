@@ -84,59 +84,101 @@
    "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
-   "requirementId": "PRODUCT.forgot-password-two-step",
+   "requirementId": "PRODUCT.forgot-password-by-email",
    "source": "PRODUCT.md :: User stories (forgot password); DESIGN.md :: Sign-up and trial",
-   "intent": "Enter email on Sign in, choose \"Forgot password\" on the password step, reset by email.",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "intent": "A returning learner who forgot their password can reset it by email through Clerk's sign-in and sign in with the new password.",
+   "verifiedSha": "3ad38fb6ae6619d76259ce57e930deb9e10c1b56",
+   "verifiedAt": "2026-11-29T15:41:00Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
-    "TestStory_ForgotPassword_EnterEmailThenChooseForgotPasswordOnThePasswordStep",
+    "TestStory_ForgotPassword_ResetByEmailThroughClerksSignIn",
     "TestClerkFrontendStandIn",
     "TestClerkConfiguredFormsUsePublishableDomain"
    ],
    "walkthroughChecks": [
-    "[desktop-light] shelf: styles loaded",
-    "[desktop-dark] shelf: styles loaded",
-    "[phone-light] shelf: styles loaded",
-    "[phone-dark] shelf: styles loaded"
+    "desktop /signin: exactly 1 \"Sign in\" label before the email field (the #auth-heading)",
+    "desktop /signin: email input wholly within the top 45% of the viewport",
+    "desktop /signin: the email field takes input",
+    "mobile /signin: exactly 1 \"Sign in\" label before the email field (the #auth-heading)",
+    "mobile /signin: email input wholly within the top 45% of the viewport",
+    "mobile /signin: the email field takes input"
    ],
    "evidence": [
     {
-     "localPath": "media/regress-slice106-results.json",
+     "localPath": "media/after-signin-d2-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice113-results.json",
-     "mediaType": "application/json"
+     "localPath": "media/after-desktop-walkthrough.webm",
+     "mediaType": "video/webm"
     },
     {
-     "localPath": "media/regress-slice125-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice135-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice138-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s140-results.json",
-     "mediaType": "application/json"
+     "localPath": "media/after-mobile-walkthrough.webm",
+     "mediaType": "video/webm"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "note": "Verified 2026-11-29 on the compiled bin/scry at 3ad38fb (SCRY_MODE=test, Clerk test keys for a made-up instance): real clerk-js 5.128.3 with production's anonymous /v1/environment and /v1/client replayed (media/verify-signin-d2.mjs, media/capture-clerk.mjs), headed Chrome at 1440x900 and 390x844: 28/28 PASS; the same script on the 0987cc6 base fails 12 checks (negative control, media/before-signin-d2-results.json). go test ./... green at 3ad38fb."
+  },
+  {
+   "requirementId": "DESIGN.signin-restraint",
+   "source": "DESIGN.md :: Sign-up and trial; DESIGN.md :: Landing and Phones (signed-out header); PRODUCT.md :: [S140-1]",
+   "intent": "/signin: no instructional prose above the Clerk panel, one 'Sign in' heading (#auth-heading), Clerk's headerTitle/headerSubtitle hidden on /signin only, no top-bar Sign in link on /signin only (kept on / and other signed-out pages), email input in the top 45% at 1440x900 and 390x844, public footer kept; /signup unchanged.",
+   "verifiedSha": "3ad38fb6ae6619d76259ce57e930deb9e10c1b56",
+   "verifiedAt": "2026-11-29T15:41:00Z",
+   "criticVerdict": "PENDING_COLD_CRITIC",
+   "realPathVerified": true,
+   "tests": [
+    "TestStory_ForgotPassword_ResetByEmailThroughClerksSignIn",
+    "TestClerkFrontendStandIn",
+    "TestClerkConfiguredFormsUsePublishableDomain",
+    "TestDesign_ClerkPanelsInheritScrysTokens"
+   ],
+   "walkthroughChecks": [
+    "binary boots and /healthz is 200",
+    "desktop /: signed-out header shows \"Sign in\"",
+    "desktop /signin: <= 3 words above the Clerk panel",
+    "desktop /signin: 0 instructional prose (no #auth-lede, no <p> above the panel)",
+    "desktop /signin: exactly 1 \"Sign in\" label before the email field (the #auth-heading)",
+    "desktop /signin: Clerk headerTitle and headerSubtitle hidden",
+    "desktop /signin: no top-bar Sign in link",
+    "desktop /signin: email input wholly within the top 45% of the viewport",
+    "desktop /signin: public footer intact",
+    "desktop /signin: 0 px sideways overflow",
+    "desktop /signin: document title",
+    "desktop /signin: the email field takes input",
+    "desktop /signup: unaffected (heading, lede, trial line, Clerk's own title, header Sign in, footer)",
+    "desktop: 0 console errors, page errors or responses >= 400",
+    "mobile /: signed-out header shows \"Sign in\"",
+    "mobile /signin: <= 3 words above the Clerk panel",
+    "mobile /signin: 0 instructional prose (no #auth-lede, no <p> above the panel)",
+    "mobile /signin: exactly 1 \"Sign in\" label before the email field (the #auth-heading)",
+    "mobile /signin: Clerk headerTitle and headerSubtitle hidden",
+    "mobile /signin: no top-bar Sign in link",
+    "mobile /signin: email input wholly within the top 45% of the viewport",
+    "mobile /signin: public footer intact",
+    "mobile /signin: 0 px sideways overflow",
+    "mobile /signin: document title",
+    "mobile /signin: the email field takes input",
+    "mobile /signup: unaffected (heading, lede, trial line, Clerk's own title, header Sign in, footer)",
+    "mobile: 0 console errors, page errors or responses >= 400",
+    "replay: no unexpected Clerk API request"
+   ],
+   "evidence": [
+    {
+     "localPath": "media/after-signin-d2-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/after-desktop-walkthrough.webm",
+     "mediaType": "video/webm"
+    },
+    {
+     "localPath": "media/after-mobile-walkthrough.webm",
+     "mediaType": "video/webm"
+    }
+   ],
+   "note": "Verified 2026-11-29 on the compiled bin/scry at 3ad38fb (SCRY_MODE=test, Clerk test keys for a made-up instance): real clerk-js 5.128.3 with production's anonymous /v1/environment and /v1/client replayed (media/verify-signin-d2.mjs, media/capture-clerk.mjs), headed Chrome at 1440x900 and 390x844: 28/28 PASS; the same script on the 0987cc6 base fails 12 checks (negative control, media/before-signin-d2-results.json). go test ./... green at 3ad38fb."
   },
   {
    "requirementId": "PRODUCT.create-starter-examples",
@@ -553,7 +595,7 @@
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
-    "TestStory_ForgotPassword_EnterEmailThenChooseForgotPasswordOnThePasswordStep",
+    "TestStory_ForgotPassword_ResetByEmailThroughClerksSignIn",
     "TestDesign_ClerkPanelsInheritScrysTokens",
     "TestClerkFrontendStandIn"
    ],
