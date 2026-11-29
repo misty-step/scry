@@ -52,6 +52,11 @@ func TestExplain_ClaudeRequestIsBoundedAndParsed(t *testing.T) {
 	if _, _, err := c.Explain(context.Background(), ExplainInput{Verdict: srs.Close}); err == nil {
 		t.Fatal("a refusal must fall back")
 	}
+	// [S130-1] renames only the learner's word: the model still reads the
+	// grader's own "almost correct" for the middle verdict.
+	if msg := got["messages"].([]any)[0].(map[string]any)["content"].(string); !strings.Contains(msg, "<grade>almost correct</grade>") {
+		t.Fatalf("middle verdict as the model reads it: %s", msg)
+	}
 	reply = `{"stop_reason":"end_turn","content":[{"type":"text","text":"` + strings.Repeat("word ", 200) + `"}]}`
 	text, _, err = c.Explain(context.Background(), ExplainInput{Verdict: srs.Close})
 	if err != nil || utf8.RuneCountInString(text) > ExplainMaxChars || !strings.HasSuffix(text, "…") {

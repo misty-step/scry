@@ -1,32 +1,33 @@
 {
  "schemaVersion": 1,
  "repository": "misty-step/scry",
- "intentRange": "da8c8072c32db0d662c6d9fe1736c99d61b6377e..757a970f8d8f96c55cd250af5e4ae500deac0823",
+ "intentRange": "71a74332ee6a1655f82ebaeddd6c5aa8f786297a..532bb85854a9f3266e030cdbb92c978296dac409",
  "intentFiles": [
   "PRODUCT.md",
-  "DESIGN.md"
+  "DESIGN.md",
+  "NOTES.md"
  ],
- "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
- "verifiedAt": "2026-11-28T18:40:00Z",
+ "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+ "verifiedAt": "2026-11-29T09:10:03Z",
  "criticVerdict": "PENDING_COLD_CRITIC",
- "evidenceRoot": "Builder evidence bundle (media/ collected from ~/chief-evidence/media); PR #530; Cold Critic review pending",
+ "evidenceRoot": "Builder evidence bundle (media/ collected from ~/chief-evidence/media); PR #533; Cold Critic review pending",
  "realPath": {
-  "build": "make build BUILD_SHA=8267829750d9f04d2413488aa062ec374f5ae75b (bin/scry), head of reconcile/757a970f; baseline for the desktop comparison and negative controls: 757a970 built the same way (/tmp/scry-base).",
-  "run": "each verify script starts the binary itself: SCRY_MODE=test, fresh SQLite in a new temp dir, minimal env, no provider keys; verify-slice140's S140-2 servers add CLERK_PUBLISHABLE_KEY/CLERK_SECRET_KEY for a made-up instance and SCRY_TEST_CLERK_STANDIN=1",
-  "healthz": "200 JSON, status ok, mode test, build_sha 8267829 (auth_mode clerk-test on the stand-in servers)",
-  "walkthrough": "DISPLAY=:0 node scripts/verify-slice140.mjs --bin ./bin/scry --sha 8267829750d9f04d2413488aa062ec374f5ae75b --base-bin /tmp/scry-base (system Chrome 151 headed): 774/774 PASS, exit 0. Regression on the same build: verify-slice106 339/339, verify-slice113 609/609, verify-slice125 470/470, verify-slice135 223/223, verify-slice138 142/142 (baseline 757a970), verify-slice139 442/442 (two runs of two configs), all exit 0.",
-  "negativeControl": "verify-slice140 --expect-fail against 757a970: phone-light S140-1 48 [S140-*] checks fail (transparent header, no safe-area inset/strip, fractional positions, ink-muted nav, wrong theme-color for a Settings mode); desktop-dark S140-2 18 fail (signed-in pages show the sign-in screen; the old sign-in page then loops on the stand-in, ending the run).",
+  "build": "make build BUILD_SHA=e8dbbef3e4f05cd0698ce34afe226a61685c3290 (bin/scry, bin/scry-cli), head of reconcile/532bb858 before the ledger commit; baseline for the S138/S140 desktop comparisons: 71a7433 built the same way (/tmp/scry-base); S130-1 negative control: 532bb85 built the same way.",
+  "run": "each verify script starts the binary itself: SCRY_MODE=test, fresh SQLite in a new temp dir, minimal env, no provider keys; verify-slice140 S140-2 servers use its stand-in Clerk (SCRY_TEST_CLERK_STANDIN=1).",
+  "healthz": "200 JSON, status ok, mode test, build_sha e8dbbef",
+  "walkthrough": "DISPLAY=:0 (Xorg :0, system Chrome, headed): verify-ax 110/110, verify-ax-settings-modes 32/32, verify-cli.sh 170/170; regression verify-slice106/113/125/135/138/139/140/130, all exit 0 with 0 failed.",
+  "negativeControl": "verify-slice130 against 532bb85 (before the [S130-1] fix): 24 S130-1 checks fail (\"Almost Correct\" on the badge, trail, scrollback and card history). TestExplain_ClaudeRequestIsBoundedAndParsed fails when the explainer prompt uses Verdict.Label().",
   "tests": "gofmt -l . empty; go build ./... 0; go vet ./... 0; TMPDIR=/dev/shm go test -count=1 ./... all ok",
-  "media": "6 walkthrough videos (mp4: phone light/dark header walkthroughs; desktop and phone, light and dark, signed-in opening walkthroughs), key screenshots per config, s140-results.json, negative-control JSONs, regression result JSONs, mission-complete.json; no tokens or secrets",
-  "notLive": "No live deploy from this Boat sandbox (D-187): scry.mistystep.io /healthz and readback, and the real iPhone/Android OS-bar checks of [S140-1], run post-merge from the credentialed host."
+  "media": "AX desktop/phone walkthrough videos and key screenshots, Settings light/dark screenshots and videos, S130-1 screenshots and video, regression result JSONs, verify-cli/verify-ax transcripts, observability check, mission-complete.json, evidence-card.html; no tokens or secrets",
+  "notLive": "No live deploy from this Boat sandbox (D-187): scry.mistystep.io /healthz and readback run post-merge from the credentialed host."
  },
  "entries": [
   {
    "requirementId": "PRODUCT.newcomer-glance-specimen-homescreen",
    "source": "PRODUCT.md :: User stories (newcomer)",
    "intent": "Understand at a glance that Scry is an AI-judged active-recall instrument, see one real judged card on the landing page, add Scry to the home screen to launch into daily recall.",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -53,42 +54,22 @@
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice113-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice125-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice135-results.json",
-     "mediaType": "application/json"
-    },
-    {
      "localPath": "media/regress-slice138-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s140-results.json",
-     "mediaType": "application/json"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "PRODUCT.forgot-password-two-step",
    "source": "PRODUCT.md :: User stories (forgot password); DESIGN.md :: Sign-up and trial",
    "intent": "Enter email on Sign in, choose \"Forgot password\" on the password step, reset by email.",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -108,42 +89,18 @@
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice113-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice125-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice135-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice138-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s140-results.json",
-     "mediaType": "application/json"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "PRODUCT.create-starter-examples",
    "source": "PRODUCT.md :: User stories (Study vs Create); DESIGN.md :: Create",
    "intent": "Tap a concrete starter topic or book example under the field; the draft outline does not repeat the idea on every row; the field scales on phones.",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -170,42 +127,18 @@
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice113-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice125-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice135-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice138-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s140-results.json",
-     "mediaType": "application/json"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "PRODUCT.review-stays-framed",
    "source": "PRODUCT.md :: User stories (post-answer review); DESIGN.md :: Post-answer review",
    "intent": "The review stays framed at the question and judgment (Next card focused with preventScroll); Ask Why? explanation set off by a 2 px line rule.",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -238,38 +171,18 @@
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice125-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice135-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice138-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s140-results.json",
-     "mediaType": "application/json"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "PRODUCT.library-phone-idea-first",
    "source": "PRODUCT.md :: User stories (ideas); DESIGN.md :: Library and concept links",
    "intent": "On phones the opened idea and its cards come first, with a compact collapsible idea picker; tabular outline numbers.",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -277,13 +190,13 @@
    ],
    "walkthroughChecks": [
     "[desktop-light] library: no hand-written card forms, no Inbox",
-    "[desktop-light] library: outline ends Starter shelf · Create or import cards",
+    "[desktop-light] library: outline ends Starter shelf \u00b7 Create or import cards",
     "[desktop-light] imported: 0 px sideways scroll",
     "[desktop-light] imported: styles loaded",
     "[desktop-light] imported: visible images decoded",
     "[desktop-light] imported: 0 CSP violations",
     "[desktop-dark] library: no hand-written card forms, no Inbox",
-    "[desktop-dark] library: outline ends Starter shelf · Create or import cards",
+    "[desktop-dark] library: outline ends Starter shelf \u00b7 Create or import cards",
     "[desktop-dark] imported: 0 px sideways scroll",
     "[desktop-dark] imported: styles loaded",
     "[desktop-dark] imported: visible images decoded",
@@ -295,42 +208,18 @@
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice113-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice125-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice135-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice138-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s140-results.json",
-     "mediaType": "application/json"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "DESIGN.brand-mark-and-wordmark",
    "source": "DESIGN.md :: Brand mark and wordmark ([S113-3], restored exactly in [S125-1]); Color (accent)",
-   "intent": "Scry's mark is L3-S3, the Fanned Scry Reveal · Cobalt Tilt, drawn on every surface from DESIGN.md's canonical 32 x 32 SVG verbatim (three solid portrait 16 x 19 cards, the cobalt top card and its prompt bar rotated 10° clockwise about (19, 14), fixed light/dark fills), beside the lowercase Geist Mono wordmark; the lens and the interim flat outline deck are retired everywhere ([S113-3], [S125-1]).",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "intent": "Scry's mark is L3-S3, the Fanned Scry Reveal \u00b7 Cobalt Tilt, drawn on every surface from DESIGN.md's canonical 32 x 32 SVG verbatim (three solid portrait 16 x 19 cards, the cobalt top card and its prompt bar rotated 10\u00b0 clockwise about (19, 14), fixed light/dark fills), beside the lowercase Geist Mono wordmark; the lens and the interim flat outline deck are retired everywhere ([S113-3], [S125-1]).",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -362,7 +251,7 @@
     "[phone-dark] landing: nothing in the mark is clipped (every layer inside its 24 px box)",
     "[desktop-light] landing: light fills by the active mode (#CBD5E1 #1E293B #0562EF #FFFFFF), solid, never stroked",
     "[desktop-dark] landing: dark fills by the active mode (#334155 #64748B #3B82F6 #DBEAFE), solid, never stroked",
-    "[desktop-light] Settings → dark: dark fills by the active mode (#334155 #64748B #3B82F6 #DBEAFE), solid, never stroked",
+    "[desktop-light] Settings \u2192 dark: dark fills by the active mode (#334155 #64748B #3B82F6 #DBEAFE), solid, never stroked",
     "[phone-light] landing: 56 px signed-out header",
     "[phone-light] Study: 48 px phone brand row",
     "[desktop-light] favicon.svg renders the light fill set (prefers-color-scheme), all three cards, nothing clipped",
@@ -379,14 +268,6 @@
    ],
    "evidence": [
     {
-     "localPath": "media/regress-slice106-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice113-results.json",
-     "mediaType": "application/json"
-    },
-    {
      "localPath": "media/regress-slice125-results.json",
      "mediaType": "application/json"
     },
@@ -399,26 +280,26 @@
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
+     "localPath": "media/regress-slice139-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
+     "localPath": "media/regress-slice140-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s140-results.json",
-     "mediaType": "application/json"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "DESIGN.landing",
    "source": "DESIGN.md :: Landing",
-   "intent": "Two-column desktop hero (minmax(0,1fr) minmax(0,1.08fr)) on the drafting band, the one h1 \"Remember everything.\" in Display within the 16ch measure ([S138-1]), lede naming active recall and spaced repetition, one accent action \"Start the 7-day trial\" with no hero Sign in ([S135-1]), the trial terms \"7 days free · no card needed · $5/month after\", the Study Specimen with its [S131-1] subject header, four ruled rows, quiet public footer; at 760 px and below the clean phone hero of [S135-1].",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "intent": "Two-column desktop hero (minmax(0,1fr) minmax(0,1.08fr)) on the drafting band, the one h1 \"Remember everything.\" in Display within the 16ch measure ([S138-1]), lede naming active recall and spaced repetition, one accent action \"Start the 7-day trial\" with no hero Sign in ([S135-1]), the trial terms \"7 days free \u00b7 no card needed \u00b7 $5/month after\", the Study Specimen with its [S131-1] subject header, four ruled rows, quiet public footer; at 760 px and below the clean phone hero of [S135-1].",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -438,11 +319,11 @@
     "[desktop-light] landing: 0 CSP violations",
     "[desktop-light] landing: four schedule facts",
     "[desktop-light] landing: \"Next review\" on one line beside its icon, not clipped",
-    "[desktop-light] landing: \"Next review\" ≥ 12 px clear of every rule",
+    "[desktop-light] landing: \"Next review\" \u2265 12 px clear of every rule",
     "[desktop-light] landing: \"Interval\" on one line beside its icon, not clipped",
-    "[desktop-light] landing: \"Interval\" ≥ 12 px clear of every rule",
+    "[desktop-light] landing: \"Interval\" \u2265 12 px clear of every rule",
     "[desktop-light] landing: \"Stability\" on one line beside its icon, not clipped",
-    "[desktop-light] landing: \"Stability\" ≥ 12 px clear of every rule",
+    "[desktop-light] landing: \"Stability\" \u2265 12 px clear of every rule",
     "[desktop-light] [S138-1] the h1 reads exactly \"Remember everything.\"",
     "[phone-dark] [S138-1] sets as two lines, \"Remember\" over \"everything.\"",
     "[desktop-dark] [S138-1] the rest of the hero, the four rows, the header, footer and head are identical to the pre-change build (text and layout)"
@@ -469,26 +350,22 @@
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
+     "localPath": "media/verify-slice130-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s140-results.json",
-     "mediaType": "application/json"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "DESIGN.controls-inputs-hover",
    "source": "DESIGN.md :: Color (controls)",
    "intent": "Inputs carry a 1 px line hairline at rest (ink on focus); hover fills only on hover-capable pointers.",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -514,42 +391,18 @@
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice113-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice125-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice135-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice138-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s140-results.json",
-     "mediaType": "application/json"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "DESIGN.signup-trial-clerk",
    "source": "DESIGN.md :: Sign-up and trial",
-   "intent": "Both sign-up pages keep '7-day trial · no card needed' above the heading; Clerk panels inherit Scry tokens with no shadows or gradients.",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "intent": "Both sign-up pages keep '7-day trial \u00b7 no card needed' above the heading; Clerk panels inherit Scry tokens with no shadows or gradients.",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -577,42 +430,18 @@
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice113-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice125-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice135-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice138-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s140-results.json",
-     "mediaType": "application/json"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "DESIGN.study-session-margin",
    "source": "DESIGN.md :: Study session",
    "intent": "196 px left margin, top-aligned with the prompt/review flow; the waiting screen fits 1440x900 without vertical scroll.",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -642,38 +471,18 @@
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice125-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice135-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice138-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s140-results.json",
-     "mediaType": "application/json"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "DESIGN.navigation-underline",
    "source": "DESIGN.md :: Every destination says what it is for",
    "intent": "Active navigation underlines the label only, never under the Inbox count.",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -698,42 +507,18 @@
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice113-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice125-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice135-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice138-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s140-results.json",
-     "mediaType": "application/json"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "DESIGN.inbox-purpose",
    "source": "DESIGN.md :: Inbox",
    "intent": "No Inbox: /inbox redirects (303) to Library; no Inbox in navigation, headers, keys or empty states.",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -760,42 +545,18 @@
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice113-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice125-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice135-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice138-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s140-results.json",
-     "mediaType": "application/json"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "DESIGN.settings",
    "source": "DESIGN.md :: Settings",
-   "intent": "Selecting a mode applies immediately as well as saving; saves are serialized and the last choice survives leaving the page at once; within one tab an older save never overwrites a newer one, while other already-open tabs, other devices and no-JS saves always apply (last writer wins); section buttons are content-sized on desktop.",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "intent": "Selecting a mode applies immediately as well as saving; saves are serialized and the last choice survives leaving the page at once; within one tab an older save never overwrites a newer one, while other already-open tabs, other devices and no-JS saves always apply (last writer wins); section buttons are content-sized on desktop. API Tokens now reads \"Programmatic access to your account. A token lets your own scripts and agents work in your library through the Scry API: read, add, edit and remove cards, and study what is due.\" ([AX-1]).",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -815,38 +576,58 @@
     "[desktop-light] settings: Recently removed lists the removed card",
     "[desktop-light] settings: Restore puts the card back",
     "[desktop-dark] settings: curl example for POST /api/v1/items",
-    "[desktop-dark] settings: 0 px sideways scroll"
+    "[desktop-dark] settings: 0 px sideways scroll",
+    "desktop-light: API Tokens carries the AX-1 sentence",
+    "desktop-light: the old \"add cards\" sentence is gone",
+    "desktop-light: 0px horizontal overflow",
+    "desktop-dark: API Tokens carries the AX-1 sentence",
+    "desktop-dark: the old \"add cards\" sentence is gone",
+    "desktop-dark: 0px horizontal overflow",
+    "phone-light: API Tokens carries the AX-1 sentence",
+    "phone-light: the old \"add cards\" sentence is gone",
+    "phone-light: 0px horizontal overflow",
+    "phone-dark: API Tokens carries the AX-1 sentence",
+    "phone-dark: the old \"add cards\" sentence is gone",
+    "phone-dark: 0px horizontal overflow"
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice106-results.json",
+     "localPath": "media/regress-slice106-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-results.json",
+     "localPath": "media/regress-slice113-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s113-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
+     "localPath": "media/regress-slice139-results.json",
+     "mediaType": "application/json"
     },
     {
-     "localPath": "media/s106-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     },
     {
-     "localPath": "media/s106-regression-phone-dark-walkthrough.mp4",
-     "mediaType": "video/mp4"
+     "localPath": "media/ax-settings-modes.txt",
+     "mediaType": "text/plain"
+    },
+    {
+     "localPath": "media/ax-settings-desktop-dark.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/ax-settings-phone-dark.png",
+     "mediaType": "image/png"
     }
    ],
-   "note": "API Tokens copy + curl for POST /api/v1/items; Recently removed lists ideas and cards; Your data offers Markdown, CSV and JSON. Re-verified 2026-11-26 at e9d2cdd8 after [S135-1]: every walkthroughCheck re-passed in verify-slice106-results.json / verify-slice113-results.json."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "DESIGN.phones-and-safe-area",
    "source": "DESIGN.md :: Phones; Starter shelf",
    "intent": "Signed-out header one 56 px row; signed-in brand row over a single-row 44 px scrolling nav; compact study spacing; safe-area clearance for the study controls and the shelf bar; nothing scrolls sideways at 390 px.",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -868,62 +649,46 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice106-results.json",
+     "localPath": "media/regress-slice106-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-results.json",
+     "localPath": "media/regress-slice113-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-results.json",
+     "localPath": "media/regress-slice125-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-results.json",
+     "localPath": "media/regress-slice135-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-desktop-light-header.png",
-     "mediaType": "image/png"
+     "localPath": "media/regress-slice138-results.json",
+     "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-phone-dark-header-signed-in.png",
-     "mediaType": "image/png"
+     "localPath": "media/regress-slice139-results.json",
+     "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-icon-board-light.png",
-     "mediaType": "image/png"
+     "localPath": "media/verify-slice130-results.json",
+     "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-icon-board-dark.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s125-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s113-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-phone-dark-walkthrough.mp4",
-     "mediaType": "video/mp4"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "env(safe-area-inset-bottom) is 0 in desktop Chrome; the inset padding is checked in CSS, not on a notched device. Re-verified 2026-11-26 at e9d2cdd8 after [S135-1]: every walkthroughCheck re-passed in verify-slice106-results.json / verify-slice113-results.json / s125-results.json / s135-results.json."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "S106-1",
    "source": "PRODUCT.md :: [S106-1]; DESIGN.md :: Landing, Icons (How Scry works), Shape (texture), Motion",
-   "intent": "Landing Study Specimen steps Prompt/Answer/Judged on its own or by step, holds on hover/focus, rests on Judged without script and under reduced motion; four schedule facts on one line beside icons, ≥12 px clear; four how-it-works rows with icons.",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "intent": "Landing Study Specimen steps Prompt/Answer/Judged on its own or by step, holds on hover/focus, rests on Judged without script and under reduced motion; four schedule facts on one line beside icons, \u226512 px clear; four how-it-works rows with icons.",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -939,70 +704,50 @@
     "[desktop-light] landing: 0 CSP violations",
     "[desktop-light] landing: four schedule facts",
     "[desktop-light] landing: \"Next review\" on one line beside its icon, not clipped",
-    "[desktop-light] landing: \"Next review\" ≥ 12 px clear of every rule",
+    "[desktop-light] landing: \"Next review\" \u2265 12 px clear of every rule",
     "[desktop-light] landing: \"Interval\" on one line beside its icon, not clipped",
-    "[desktop-light] landing: \"Interval\" ≥ 12 px clear of every rule",
+    "[desktop-light] landing: \"Interval\" \u2265 12 px clear of every rule",
     "[desktop-light] landing: \"Stability\" on one line beside its icon, not clipped",
-    "[desktop-light] landing: \"Stability\" ≥ 12 px clear of every rule"
+    "[desktop-light] landing: \"Stability\" \u2265 12 px clear of every rule"
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice106-results.json",
+     "localPath": "media/regress-slice106-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/verify-slice113-results.json",
+     "localPath": "media/regress-slice113-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-results.json",
+     "localPath": "media/regress-slice125-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-results.json",
+     "localPath": "media/regress-slice135-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-desktop-light-header.png",
-     "mediaType": "image/png"
+     "localPath": "media/regress-slice138-results.json",
+     "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-phone-dark-header-signed-in.png",
-     "mediaType": "image/png"
+     "localPath": "media/verify-slice130-results.json",
+     "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-icon-board-light.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s125-icon-board-dark.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s125-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s113-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-phone-dark-walkthrough.mp4",
-     "mediaType": "video/mp4"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "Re-verified 2026-11-26 at e9d2cdd8 after [S135-1]: every walkthroughCheck re-passed in verify-slice106-results.json / verify-slice113-results.json / s125-results.json / s135-results.json."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "S106-2",
    "source": "PRODUCT.md :: [S106-2]; DESIGN.md :: Create",
    "intent": "Create takes a topic, question, book title or pasted Markdown/prose up to 16,000 characters in a growing textarea; Draft cards or Cmd/Ctrl+Enter; the drafting agent writes atomic cards grouped by idea for approval; test-mode fixtures; no hand-written card form.",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -1026,26 +771,22 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice106-results.json",
+     "localPath": "media/regress-slice106-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s106-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-phone-dark-walkthrough.mp4",
-     "mediaType": "video/mp4"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "Re-verified 2026-11-26 at e9d2cdd8 after [S135-1]: every walkthroughCheck re-passed in verify-slice106-results.json."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "S106-3",
    "source": "PRODUCT.md :: [S106-3]; DESIGN.md :: Create (Import a deck), Settings (Your data)",
    "intent": ".apkg (basic+cloze), CSV/TSV, Markdown import up to 20 MiB straight into the library at no allowance cost; unstructured Markdown to drafting; Markdown/CSV/JSON downloads on any plan state that import back intact.",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -1058,7 +799,7 @@
     "TestS106_3_StoreImportExportRoundTrip"
    ],
    "walkthroughChecks": [
-    "[desktop-light] library: outline ends Starter shelf · Create or import cards",
+    "[desktop-light] library: outline ends Starter shelf \u00b7 Create or import cards",
     "[desktop-light] import sample.apkg: Library opens on the idea, \"Imported 4 cards.\"",
     "[desktop-light] imported: 0 px sideways scroll",
     "[desktop-light] imported: styles loaded",
@@ -1073,26 +814,22 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice106-results.json",
+     "localPath": "media/regress-slice106-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s106-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-phone-dark-walkthrough.mp4",
-     "mediaType": "video/mp4"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "Re-verified 2026-11-26 at e9d2cdd8 after [S135-1]: every walkthroughCheck re-passed in verify-slice106-results.json."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "S106-4",
    "source": "PRODUCT.md :: [S106-4]; DESIGN.md :: Icons (Navigation), purpose table, Settings (API Tokens), Keys, Phones",
-   "intent": "No Inbox; /inbox 303 to Library; five destinations; every token adds via POST /api/v1/items (1–50) and /api/v1/suggestions; GET /api/v1/ideas; old pending suggestions moved into the library. Items may also carry the optional [S139-2] fields (resources, ideaResources, relatedTags, relatedIdeas).",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "intent": "No Inbox; /inbox 303 to Library; five destinations; every token adds via POST /api/v1/items (1\u201350) and /api/v1/suggestions; GET /api/v1/ideas; old pending suggestions moved into the library. Items may also carry the optional [S139-2] fields (resources, ideaResources, relatedTags, relatedIdeas).",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -1120,27 +857,7 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice106-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/verify-slice113-desktop-light-phone-dark-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/verify-slice113-desktop-dark-phone-light-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s125-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s135-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s138-results.json",
+     "localPath": "media/regress-slice106-results.json",
      "mediaType": "application/json"
     },
     {
@@ -1148,14 +865,14 @@
      "mediaType": "text/html"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the bf466de7..14e0970c push: every walkthroughCheck re-passed (by name) in the regression result JSONs run on the 57209291 build (Go source identical to 7aa4d655); go test ./... green at 7aa4d655."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "S106-5",
    "source": "PRODUCT.md :: [S106-5]; DESIGN.md :: Post-answer review step 6, Keys, Phones, Settings (Recently removed)",
-   "intent": "Edit card changes question, answer or idea in place; Snooze until tomorrow (no review before answering; ≥ tomorrow after); Delete restorable 30 days from the quiet line or Settings → Recently removed; waiting card never shows its answer.",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "intent": "Edit card changes question, answer or idea in place; Snooze until tomorrow (no review before answering; \u2265 tomorrow after); Delete restorable 30 days from the quiet line or Settings \u2192 Recently removed; waiting card never shows its answer.",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -1172,7 +889,7 @@
     "[desktop-light] study: Snooze goes straight to the next card",
     "[desktop-light] study: Edit card saves, the review shows the new question",
     "[desktop-light] study: Edit card moves it, the review shows the new place",
-    "[desktop-light] study: Delete says \"Card removed · Restore\"",
+    "[desktop-light] study: Delete says \"Card removed \u00b7 Restore\"",
     "[desktop-light] study: Restore from the quiet line brings the card back",
     "[desktop-light] settings: Recently removed lists the removed card",
     "[desktop-light] settings: Restore puts the card back",
@@ -1183,26 +900,22 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice106-results.json",
+     "localPath": "media/regress-slice106-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s106-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-phone-dark-walkthrough.mp4",
-     "mediaType": "video/mp4"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "Re-verified 2026-11-26 at e9d2cdd8 after [S135-1]: every walkthroughCheck re-passed in verify-slice106-results.json."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "S106-6",
    "source": "PRODUCT.md :: [S106-6]",
-   "intent": "Everything else unchanged (full suite green); every change proved in a headed browser at 1440×900 and 390×844, light and dark, with no console/page/CSP errors and no sideways scroll. Post-deploy live check of scry.mistystep.io runs from the credentialed host after merge.",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "intent": "Everything else unchanged (full suite green); every change proved in a headed browser at 1440\u00d7900 and 390\u00d7844, light and dark, with no console/page/CSP errors and no sideways scroll. Post-deploy live check of scry.mistystep.io runs from the credentialed host after merge. The exceptions now include [AX-1] and [AX-2] (532bb858): the headless /api/v1 and scry-cli, proved headed by verify-ax.mjs and on a running server by verify-cli.sh.",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -1250,19 +963,19 @@
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
+     "localPath": "media/regress-slice139-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
+     "localPath": "media/verify-slice130-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s140-results.json",
-     "mediaType": "application/json"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "S111-1",
@@ -1290,39 +1003,31 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice113-results.json",
+     "localPath": "media/regress-slice113-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s113-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-phone-dark-walkthrough.mp4",
-     "mediaType": "video/mp4"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
    "walkthroughChecks": [
     "[desktop-light] S111-1: Study in the navigation opens straight onto a card",
     "[desktop-light] S111-1: consecutive cards come from different decks",
-    "[desktop-light] S111-1: Study this idea opens a focused session (\"Focused · …\" with Study all decks)",
+    "[desktop-light] S111-1: Study this idea opens a focused session (\"Focused \u00b7 \u2026\" with Study all decks)",
     "[desktop-light] S111-1: the navigation's Study opens every deck again (no focused line)",
     "[desktop-dark] S111-1: Study in the navigation opens straight onto a card",
     "[desktop-dark] S111-1: consecutive cards come from different decks",
-    "[desktop-dark] S111-1: Study this idea opens a focused session (\"Focused · …\" with Study all decks)",
+    "[desktop-dark] S111-1: Study this idea opens a focused session (\"Focused \u00b7 \u2026\" with Study all decks)",
     "[desktop-dark] S111-1: the navigation's Study opens every deck again (no focused line)",
     "[phone-light] S111-1: Study in the navigation opens straight onto a card",
     "[phone-light] S111-1: consecutive cards come from different decks"
    ],
-   "note": "The headed run uses the seeded demo decks (NATO, mental models, kitchen numbers): it proves Study opens on a card, decks alternate across 10 consecutive cards, Study this idea focuses and the navigation's Study opens every deck again. The exact selection rules (most urgent first, 15-review backlog, 10 reviews + 5 new, 10 first presentations a day across reopen/focused, time zone, 200 candidates, exact lines in order) are proved by the named Go tests against the real store. Plain /study always opens every deck; study actions return to /study?on=1, which continues the open (possibly focused) session (NOTES.md). Re-verified 2026-11-26 at e9d2cdd8 after [S135-1]: every walkthroughCheck re-passed in verify-slice113-results.json.",
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green.",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
-   "verifiedAt": "2026-11-28T11:42:46Z",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b"
+   "verifiedAt": "2026-11-29T09:10:03Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290"
   },
   {
    "requirementId": "S111-2",
@@ -1338,20 +1043,12 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice113-results.json",
+     "localPath": "media/regress-slice113-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s113-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-phone-dark-walkthrough.mp4",
-     "mediaType": "video/mp4"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
    "walkthroughChecks": [
@@ -1368,14 +1065,14 @@
    ],
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
-   "verifiedAt": "2026-11-28T11:42:46Z",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "note": "Re-verified 2026-11-26 at e9d2cdd8 after [S135-1]: every walkthroughCheck re-passed in verify-slice113-results.json."
+   "verifiedAt": "2026-11-29T09:10:03Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "S111-3",
    "source": "PRODUCT.md :: [S111-3] [S113-1]; DESIGN.md :: Study session (States), Post-answer review",
-   "intent": "Multi-sentence and paragraph-long explanations get Correct, Almost Correct or Incorrect with a one-line reason and a schedule; only when grading cannot complete does Study say \"Couldn't check that just now…\", keeping the answer, and Enter retries; a lost response reopens the recorded review without a second charge.",
+   "intent": "Multi-sentence and paragraph-long explanations get Correct, Almost Correct or Incorrect with a one-line reason and a schedule; only when grading cannot complete does Study say \"Couldn't check that just now\u2026\", keeping the answer, and Enter retries; a lost response reopens the recorded review without a second charge.",
    "tests": [
     "TestStory_S113_1_AWalkThroughTheWholeChainIsChargedAsExactlyOneJudgment",
     "TestStory_S113_1_ChainConfigurationAndSlugChecksAtBoot",
@@ -1397,20 +1094,12 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice113-results.json",
+     "localPath": "media/regress-slice113-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s113-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-phone-dark-walkthrough.mp4",
-     "mediaType": "video/mp4"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
    "walkthroughChecks": [
@@ -1425,11 +1114,11 @@
     "[desktop-light] S113-1/2 submission 2 (primary-unavailable): no word before 400 ms, then \"checking\", \"still checking\" after 3 s",
     "[desktop-light] S113-1/2 submission 2 (primary-unavailable): a second Enter sends nothing"
    ],
-   "note": "S111-3 is carried by the S113-1 grading chain (same PRODUCT.md item). Re-verified 2026-11-26 at e9d2cdd8 after [S135-1]: every walkthroughCheck re-passed in verify-slice113-results.json.",
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green.",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
-   "verifiedAt": "2026-11-28T11:42:46Z",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b"
+   "verifiedAt": "2026-11-29T09:10:03Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290"
   },
   {
    "requirementId": "S113-1",
@@ -1455,20 +1144,12 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice113-results.json",
+     "localPath": "media/regress-slice113-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s113-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-phone-dark-walkthrough.mp4",
-     "mediaType": "video/mp4"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
    "walkthroughChecks": [
@@ -1489,16 +1170,16 @@
     "[desktop-light] S113-1/2 submission 3 (primary-error): Check disabled and busy at once, field kept read-only",
     "[desktop-light] S113-1/2 submission 3 (primary-error): no word before 400 ms, then \"checking\", \"still checking\" after 3 s"
    ],
-   "note": "Headed run forces, per submission, primary / primary-unavailable / -error / -unparseable / chain-unavailable / primary-low-confidence / -low-probability / -thin-margin / primary-none / all-fail via SCRY_TEST_JUDGE_PATHS; the server's own \"judge chain\" log line proves the models asked (attempt count, escalation, no secondary decisions model after an uncertain primary). The every-path-fails submission is answered 503 with the full Study page and the kept answer (the page script takes its failure path on a non-2xx); it is the one expected 5xx of the run, listed under forcedFailures. Real OpenRouter/Typesafe adapters are proved against local httptest stand-ins only: no live model was called (no spend). Fallback/escalation model prices are documented estimates (NOTES.md) because the catalog was not read without network. Re-verified 2026-11-26 at e9d2cdd8 after [S135-1]: every walkthroughCheck re-passed in verify-slice113-results.json.",
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green.",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
-   "verifiedAt": "2026-11-28T11:42:46Z",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b"
+   "verifiedAt": "2026-11-29T09:10:03Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290"
   },
   {
    "requirementId": "S113-2",
    "source": "PRODUCT.md :: [S113-2]; DESIGN.md :: Motion, Waits errors and recovery, Color (controls), Voice answer, Card and billing forms",
-   "intent": "Every wait says its word beside its control (checking / still checking, listening / transcribing, saving, snoozing, removing, importing + progress line, preparing) with the control disabled and busy; every failure says what happened, keeps the input and retries in place; every transition is 120–240 ms ease-out (cubic-bezier(0.2,0,0,1)) with no overshoot; under reduced motion nothing moves, pulses or loops.",
+   "intent": "Every wait says its word beside its control (checking / still checking, listening / transcribing, saving, snoozing, removing, importing + progress line, preparing) with the control disabled and busy; every failure says what happened, keeps the input and retries in place; every transition is 120\u2013240 ms ease-out (cubic-bezier(0.2,0,0,1)) with no overshoot; under reduced motion nothing moves, pulses or loops.",
    "tests": [
     "TestStory_S113_2_BackRestoredPagesGiveEveryControlBack",
     "TestStory_S113_2_EveryMotionMomentIsDrawn",
@@ -1509,20 +1190,12 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice113-results.json",
+     "localPath": "media/regress-slice113-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s113-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-phone-dark-walkthrough.mp4",
-     "mediaType": "video/mp4"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
    "walkthroughChecks": [
@@ -1544,14 +1217,14 @@
     "[desktop-light] S113-2: a failed download says \"Couldn't prepare that download. Try again.\"",
     "[desktop-light] S113-2: Download reads \"preparing\" until the download begins",
     "[desktop-light] S113-2: after retry the Markdown export downloads",
-    "[desktop-light] motion: 80 distinct animations/transitions observed",
-    "[desktop-light] motion: every transition 120–240 ms, ease-out, no overshoot; only the allowed loops repeat"
+    "[desktop-light] motion: 84 distinct animations/transitions observed",
+    "[desktop-light] motion: every transition 120\u2013240 ms, ease-out, no overshoot; only the allowed loops repeat"
    ],
-   "note": "verify-slice113-results.json \"motionObserved\" lists every animation/transition sampled each frame in the real browser (64+ distinct per config), with declared and live durations and easings. A reversed (interrupted) transition runs shortened by the CSS reversing-shortening factor; its declared duration is what is judged. Edit card drawer motion needs ::details-content / interpolate-size (current Chrome); older browsers open it at once. Re-verified 2026-11-26 at e9d2cdd8 after [S135-1]: every walkthroughCheck re-passed in verify-slice113-results.json.",
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green.",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
-   "verifiedAt": "2026-11-28T11:42:46Z",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b"
+   "verifiedAt": "2026-11-29T09:10:03Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290"
   },
   {
    "requirementId": "S113-3",
@@ -1569,40 +1242,28 @@
    ],
    "evidence": [
     {
-     "localPath": "media/s125-results.json",
+     "localPath": "media/regress-slice125-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-results.json",
+     "localPath": "media/regress-slice135-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-desktop-light-header.png",
-     "mediaType": "image/png"
+     "localPath": "media/regress-slice138-results.json",
+     "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-phone-dark-header-signed-in.png",
-     "mediaType": "image/png"
+     "localPath": "media/regress-slice139-results.json",
+     "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-icon-board-light.png",
-     "mediaType": "image/png"
+     "localPath": "media/regress-slice140-results.json",
+     "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-icon-board-dark.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s125-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-phone-dark-walkthrough.mp4",
-     "mediaType": "video/mp4"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
    "walkthroughChecks": [
@@ -1624,7 +1285,7 @@
     "[phone-dark] landing: nothing in the mark is clipped (every layer inside its 24 px box)",
     "[desktop-light] landing: light fills by the active mode (#CBD5E1 #1E293B #0562EF #FFFFFF), solid, never stroked",
     "[desktop-dark] landing: dark fills by the active mode (#334155 #64748B #3B82F6 #DBEAFE), solid, never stroked",
-    "[desktop-light] Settings → dark: dark fills by the active mode (#334155 #64748B #3B82F6 #DBEAFE), solid, never stroked",
+    "[desktop-light] Settings \u2192 dark: dark fills by the active mode (#334155 #64748B #3B82F6 #DBEAFE), solid, never stroked",
     "[phone-light] landing: 56 px signed-out header",
     "[phone-light] Study: 48 px phone brand row",
     "[desktop-light] favicon.svg renders the light fill set (prefers-color-scheme), all three cards, nothing clipped",
@@ -1639,18 +1300,18 @@
     "[desktop-light] 0 console errors, page errors, failed requests or responses >= 400",
     "[phone-dark] 0 console errors, page errors, failed requests or responses >= 400"
    ],
-   "note": "Superseded in geometry by [S125-1]; re-verified with it. Re-verified 2026-11-26 at e9d2cdd8 after [S135-1]: every walkthroughCheck re-passed in s125-results.json / s135-results.json.",
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green.",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
-   "verifiedAt": "2026-11-28T11:42:46Z",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b"
+   "verifiedAt": "2026-11-29T09:10:03Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290"
   },
   {
    "requirementId": "S125-1",
    "source": "PRODUCT.md :: [S113-3] [S125-1]; DESIGN.md :: Brand mark and wordmark ([S113-3], restored exactly in [S125-1])",
    "intent": "Restore the exact Visual Lab 1 L3-S3 mark: every surface (SVG favicon, 16/32 px PNG favicons, 24 px header mark, 64/180/192/512 px app icons, social preview) draws DESIGN.md's canonical 32 x 32 SVG verbatim, scaled whole, with its own fixed light/dark fills (dark top card #3B82F6, not the accent); PNG favicons hinted so upright card edges land on whole pixels without losing portrait cards, solid slabs or the tilt; the interim flat outline deck ships nowhere.",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -1682,7 +1343,7 @@
     "[phone-dark] landing: nothing in the mark is clipped (every layer inside its 24 px box)",
     "[desktop-light] landing: light fills by the active mode (#CBD5E1 #1E293B #0562EF #FFFFFF), solid, never stroked",
     "[desktop-dark] landing: dark fills by the active mode (#334155 #64748B #3B82F6 #DBEAFE), solid, never stroked",
-    "[desktop-light] Settings → dark: dark fills by the active mode (#334155 #64748B #3B82F6 #DBEAFE), solid, never stroked",
+    "[desktop-light] Settings \u2192 dark: dark fills by the active mode (#334155 #64748B #3B82F6 #DBEAFE), solid, never stroked",
     "[phone-light] landing: 56 px signed-out header",
     "[phone-light] Study: 48 px phone brand row",
     "[desktop-light] favicon.svg renders the light fill set (prefers-color-scheme), all three cards, nothing clipped",
@@ -1699,50 +1360,38 @@
    ],
    "evidence": [
     {
-     "localPath": "media/s125-results.json",
+     "localPath": "media/regress-slice125-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-results.json",
+     "localPath": "media/regress-slice135-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-desktop-light-header.png",
-     "mediaType": "image/png"
+     "localPath": "media/regress-slice138-results.json",
+     "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-phone-dark-header-signed-in.png",
-     "mediaType": "image/png"
+     "localPath": "media/regress-slice139-results.json",
+     "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-icon-board-light.png",
-     "mediaType": "image/png"
+     "localPath": "media/regress-slice140-results.json",
+     "mediaType": "application/json"
     },
     {
-     "localPath": "media/s125-icon-board-dark.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s125-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-phone-dark-walkthrough.mp4",
-     "mediaType": "video/mp4"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "Negative control: the same verify-slice125.mjs run against the pre-change binary (24fab853) fails 50 of 115 checks (old geometry, fills, pixels and icons). Re-verified 2026-11-26 at e9d2cdd8 after [S135-1]: every walkthroughCheck re-passed in s125-results.json / s135-results.json."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "S135-1",
    "source": "PRODUCT.md :: [S135-1]; DESIGN.md :: Landing, Landing on phones ([S135-1]), Shape and texture, Sign-up and trial, Phones",
-   "intent": "Landing clean on a phone: at 760 px and below the drafting band runs edge to edge with only top/bottom rules and no ruler ticks, content and the Specimen border 16 px from the screen edges; one full-width >= 48 px \"Start the 7-day trial\" and no hero Sign in on any width (Sign in once, in the header); terms \"7 days free · no card needed · $5/month after\" on one line, breaking only between phrases; Prompt and Answer drawn as the phone Study screen so no stage leaves a blank run > 24 px and the Specimen keeps one height; desktop unchanged apart from the single action and the terms.",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "intent": "Landing clean on a phone: at 760 px and below the drafting band runs edge to edge with only top/bottom rules and no ruler ticks, content and the Specimen border 16 px from the screen edges; one full-width >= 48 px \"Start the 7-day trial\" and no hero Sign in on any width (Sign in once, in the header); terms \"7 days free \u00b7 no card needed \u00b7 $5/month after\" on one line, breaking only between phrases; Prompt and Answer drawn as the phone Study screen so no stage leaves a blank run > 24 px and the Specimen keeps one height; desktop unchanged apart from the single action and the terms.",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -1773,7 +1422,7 @@
     "[desktop-dark] prompt: desktop Specimen unchanged (answer line and hint, no phone picture)",
     "[desktop-dark] sign-up: 0 px sideways scroll",
     "[desktop-dark] subject header does not move between stages",
-    "[desktop-dark] trial terms read exactly \"7 days free · no card needed · $5/month after\"",
+    "[desktop-dark] trial terms read exactly \"7 days free \u00b7 no card needed \u00b7 $5/month after\"",
     "[desktop-dark] trial terms sit on one line",
     "[desktop-dark] trial terms: Meta mono, ink-muted, balanced, each phrase whole",
     "[desktop-light] \"Sign in\" shows once, in the header at the top right, never in the hero",
@@ -1796,15 +1445,15 @@
     "[desktop-light] prompt: desktop Specimen unchanged (answer line and hint, no phone picture)",
     "[desktop-light] sign-up: 0 px sideways scroll",
     "[desktop-light] subject header does not move between stages",
-    "[desktop-light] trial terms read exactly \"7 days free · no card needed · $5/month after\"",
+    "[desktop-light] trial terms read exactly \"7 days free \u00b7 no card needed \u00b7 $5/month after\"",
     "[desktop-light] trial terms sit on one line",
     "[desktop-light] trial terms: Meta mono, ink-muted, balanced, each phrase whole",
     "[narrow-320-dark] 0 console errors, page errors, failed requests or responses >= 400",
     "[narrow-320-dark] landing: 0 px sideways scroll",
-    "[narrow-320-dark] trial terms break into two phrase-whole lines, only after a \" · \", never a lone word",
+    "[narrow-320-dark] trial terms break into two phrase-whole lines, only after a \" \u00b7 \", never a lone word",
     "[narrow-320-light] 0 console errors, page errors, failed requests or responses >= 400",
     "[narrow-320-light] landing: 0 px sideways scroll",
-    "[narrow-320-light] trial terms break into two phrase-whole lines, only after a \" · \", never a lone word",
+    "[narrow-320-light] trial terms break into two phrase-whole lines, only after a \" \u00b7 \", never a lone word",
     "[no-script-phone] without script the Specimen shows Judged, complete",
     "[phone-dark] \"Sign in\" shows once, in the header at the top right, never in the hero",
     "[phone-dark] 0 console errors, page errors, failed requests or responses >= 400",
@@ -1841,7 +1490,7 @@
     "[phone-dark] sign-up: 0 px sideways scroll",
     "[phone-dark] subject header does not move between stages",
     "[phone-dark] tapping the drawn Check and mic does nothing (no navigation, stage unchanged)",
-    "[phone-dark] trial terms read exactly \"7 days free · no card needed · $5/month after\"",
+    "[phone-dark] trial terms read exactly \"7 days free \u00b7 no card needed \u00b7 $5/month after\"",
     "[phone-dark] trial terms sit on one line",
     "[phone-dark] trial terms: Meta mono, ink-muted, balanced, each phrase whole",
     "[phone-light] \"Sign in\" shows once, in the header at the top right, never in the hero",
@@ -1879,7 +1528,7 @@
     "[phone-light] sign-up: 0 px sideways scroll",
     "[phone-light] subject header does not move between stages",
     "[phone-light] tapping the drawn Check and mic does nothing (no navigation, stage unchanged)",
-    "[phone-light] trial terms read exactly \"7 days free · no card needed · $5/month after\"",
+    "[phone-light] trial terms read exactly \"7 days free \u00b7 no card needed \u00b7 $5/month after\"",
     "[phone-light] trial terms sit on one line",
     "[phone-light] trial terms: Meta mono, ink-muted, balanced, each phrase whole",
     "[reduced-motion-desktop] under reduced motion the Specimen rests on Judged and never moves (6 s)",
@@ -1887,75 +1536,51 @@
    ],
    "evidence": [
     {
-     "localPath": "media/s135-results.json",
+     "localPath": "media/regress-slice106-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-negative-control-master-results.json",
+     "localPath": "media/regress-slice113-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
+     "localPath": "media/regress-slice125-results.json",
+     "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-desktop-dark-walkthrough.mp4",
-     "mediaType": "video/mp4"
+     "localPath": "media/regress-slice135-results.json",
+     "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-phone-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
+     "localPath": "media/regress-slice138-results.json",
+     "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-phone-dark-walkthrough.mp4",
-     "mediaType": "video/mp4"
+     "localPath": "media/regress-slice139-results.json",
+     "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-phone-light-hero.png",
-     "mediaType": "image/png"
+     "localPath": "media/regress-slice140-results.json",
+     "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-phone-dark-hero.png",
-     "mediaType": "image/png"
+     "localPath": "media/verify-slice130-results.json",
+     "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-phone-light-specimen-prompt.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s135-phone-light-specimen-answer.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s135-phone-light-specimen-judged.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s135-phone-dark-specimen-prompt.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s135-desktop-light-landing.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s135-desktop-dark-landing.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s135-narrow-320-light-terms.png",
-     "mediaType": "image/png"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "Negative control: verify-slice135.mjs against the master binary (574828c2) fails 55 of 136 checks. A 320 px phone breaks the terms into \"7 days free · no card needed ·\" / \"$5/month after\" (text-wrap: balance has little room, since the only break points are after the separators)."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "S131-1",
    "source": "PRODUCT.md :: [S131-1]; DESIGN.md :: Study session: Subject header; Landing (Specimen)",
-   "intent": "Every Study card names its deck in a subject header (deck icon + name + spoiler-safe section, count at the right), and the landing Specimen shows the same header (\"Mental models · Set 1\" with layers icon, \"4 / 11\").",
+   "intent": "Every Study card names its deck in a subject header (deck icon + name + spoiler-safe section, count at the right), and the landing Specimen shows the same header (\"Mental models \u00b7 Set 1\" with layers icon, \"4 / 11\").",
    "coverage": "partial: landing Specimen only",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -1963,55 +1588,120 @@
     "TestS106_1_LandingSpecimenStepsAndRestsOnJudged"
    ],
    "walkthroughChecks": [
-    "[desktop-dark] Specimen subject header: layers icon, \"Mental models · Set 1\", \"4 / 11\", no \"Study ·\"",
+    "[desktop-dark] Specimen subject header: layers icon, \"Mental models \u00b7 Set 1\", \"4 / 11\", no \"Study \u00b7\"",
     "[desktop-dark] subject header does not move between stages",
     "[desktop-dark] subject header: 16 px icon 8 px before the name; name in ink, weight 500; section in mono; count on the name's line, 16 px clear",
-    "[desktop-light] Specimen subject header: layers icon, \"Mental models · Set 1\", \"4 / 11\", no \"Study ·\"",
+    "[desktop-light] Specimen subject header: layers icon, \"Mental models \u00b7 Set 1\", \"4 / 11\", no \"Study \u00b7\"",
     "[desktop-light] subject header does not move between stages",
     "[desktop-light] subject header: 16 px icon 8 px before the name; name in ink, weight 500; section in mono; count on the name's line, 16 px clear",
-    "[phone-dark] Specimen subject header: layers icon, \"Mental models · Set 1\", \"4 / 11\", no \"Study ·\"",
+    "[phone-dark] Specimen subject header: layers icon, \"Mental models \u00b7 Set 1\", \"4 / 11\", no \"Study \u00b7\"",
     "[phone-dark] subject header does not move between stages",
     "[phone-dark] subject header: 16 px icon 8 px before the name; name in ink, weight 500; section in mono; count on the name's line, 16 px clear",
-    "[phone-light] Specimen subject header: layers icon, \"Mental models · Set 1\", \"4 / 11\", no \"Study ·\"",
+    "[phone-light] Specimen subject header: layers icon, \"Mental models \u00b7 Set 1\", \"4 / 11\", no \"Study \u00b7\"",
     "[phone-light] subject header does not move between stages",
     "[phone-light] subject header: 16 px icon 8 px before the name; name in ink, weight 500; section in mono; count on the name's line, 16 px clear"
    ],
    "evidence": [
     {
-     "localPath": "media/s135-results.json",
+     "localPath": "media/regress-slice135-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s135-desktop-light-specimen-prompt.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s135-phone-dark-specimen-prompt.png",
-     "mediaType": "image/png"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "NOT COVERED here: the subject header on real Study cards (per-deck subject icons, neutral tag icon, spoiler-safe icon drop, in-review reveal, 120/160 ms cross-fade, phone layout). Study still shows the old rail place line. Slice 131 (#520) has no reconcile PR yet; it needs its own reconcile slice."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "S130-1",
    "source": "PRODUCT.md :: [S130-1]; DESIGN.md :: verdict naming",
    "intent": "The middle verdict reads simply \"Almost\" everywhere the learner sees it.",
-   "coverage": "none in this branch",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
-   "realPathVerified": false,
-   "tests": [],
-   "walkthroughChecks": [],
-   "evidence": [],
-   "note": "Out of scope for intent range b3879541..574828c2. Implemented and headed-verified in open PR #521 (reconcile/e3c444c7, verify-slice130.mjs 144/144 per its description). master at this branch's base still says \"Almost Correct\". Re-verify after #521 merges."
+   "realPathVerified": true,
+   "tests": [
+    "TestStory_S130_1_TheMiddleVerdictReadsAlmost",
+    "TestDesign_S130_1_NoAlmostCorrectAnywhereTheLearnerSees",
+    "TestExplain_ClaudeRequestIsBoundedAndParsed"
+   ],
+   "walkthroughChecks": [
+    "[desktop-light] S130-1: a close answer stops on its review with the badge \"Almost\"",
+    "[desktop-light] S130-1: close review never says \"Almost Correct\"",
+    "[desktop-light] S130-1: the review trail names the verdict \"Almost\"",
+    "[desktop-light] S130-1: once the next card waits the scrollback tag reads \"almost\"",
+    "[desktop-light] S130-1: a right answer stops on its review with the badge \"Correct\"",
+    "[desktop-light] S130-1: right review never says \"Almost Correct\"",
+    "[desktop-light] S130-1: a missed answer stops on its review with the badge \"Incorrect\"",
+    "[desktop-light] S130-1: missed review never says \"Almost Correct\"",
+    "[desktop-light] S130-1: the scrollback reads almost, correct, incorrect",
+    "[desktop-light] S130-1: the card's page lists the answer as \"almost\"",
+    "[desktop-dark] S130-1: a close answer stops on its review with the badge \"Almost\"",
+    "[desktop-dark] S130-1: close review never says \"Almost Correct\"",
+    "[desktop-dark] S130-1: the review trail names the verdict \"Almost\"",
+    "[desktop-dark] S130-1: once the next card waits the scrollback tag reads \"almost\"",
+    "[desktop-dark] S130-1: a right answer stops on its review with the badge \"Correct\"",
+    "[desktop-dark] S130-1: right review never says \"Almost Correct\"",
+    "[desktop-dark] S130-1: a missed answer stops on its review with the badge \"Incorrect\"",
+    "[desktop-dark] S130-1: missed review never says \"Almost Correct\"",
+    "[desktop-dark] S130-1: the scrollback reads almost, correct, incorrect",
+    "[desktop-dark] S130-1: the card's page lists the answer as \"almost\"",
+    "[phone-light] S130-1: a close answer stops on its review with the badge \"Almost\"",
+    "[phone-light] S130-1: close review never says \"Almost Correct\"",
+    "[phone-light] S130-1: the review trail names the verdict \"Almost\"",
+    "[phone-light] S130-1: once the next card waits the scrollback tag reads \"almost\"",
+    "[phone-light] S130-1: a right answer stops on its review with the badge \"Correct\"",
+    "[phone-light] S130-1: right review never says \"Almost Correct\"",
+    "[phone-light] S130-1: a missed answer stops on its review with the badge \"Incorrect\"",
+    "[phone-light] S130-1: missed review never says \"Almost Correct\"",
+    "[phone-light] S130-1: the scrollback reads almost, correct, incorrect",
+    "[phone-light] S130-1: the card's page lists the answer as \"almost\"",
+    "[phone-dark] S130-1: a close answer stops on its review with the badge \"Almost\"",
+    "[phone-dark] S130-1: close review never says \"Almost Correct\"",
+    "[phone-dark] S130-1: the review trail names the verdict \"Almost\"",
+    "[phone-dark] S130-1: once the next card waits the scrollback tag reads \"almost\"",
+    "[phone-dark] S130-1: a right answer stops on its review with the badge \"Correct\"",
+    "[phone-dark] S130-1: right review never says \"Almost Correct\"",
+    "[phone-dark] S130-1: a missed answer stops on its review with the badge \"Incorrect\"",
+    "[phone-dark] S130-1: missed review never says \"Almost Correct\"",
+    "[phone-dark] S130-1: the scrollback reads almost, correct, incorrect",
+    "[phone-dark] S130-1: the card's page lists the answer as \"almost\""
+   ],
+   "evidence": [
+    {
+     "localPath": "media/verify-slice130-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/s130-desktop-light-review-almost.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s130-phone-dark-review-almost.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/s130-phone-dark-walkthrough.webm",
+     "mediaType": "video/webm"
+    },
+    {
+     "localPath": "media/s130-negative-control-532bb85-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
+    }
+   ],
+   "note": "Implemented in this reconcile: the [S130-1] label fix from the closed (unmerged) PR #521 (37de34d6), cherry-picked, plus a fix so the explainer's prompt still says \"almost correct\" (the cherry-picked helper was never called). verify-slice130 (brand-mark checks removed; [S125-1] is verify-slice125's) 112/112 on e8dbbef3; negative control on unfixed 532bb85: 24 S130-1 checks fail (\"Almost Correct\")."
   },
   {
    "requirementId": "S138-1",
    "source": "PRODUCT.md :: [S138-1] (and [S106-6]); DESIGN.md :: Landing, Left ([S138-1])",
-   "intent": "The landing page's one h1 reads exactly \"Remember everything.\" (Display, sentence case, full stop) in the hero's existing 16ch measure, set as \"Remember\" over \"everything.\" at 1440x900 and 390x844 with no word broken; document.title and og:title read \"Remember everything · scry\"; \"Keep what's worth knowing\" appears nowhere a visitor can see; lede, trial action, trial terms, Specimen, rows and site description unchanged.",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "intent": "The landing page's one h1 reads exactly \"Remember everything.\" (Display, sentence case, full stop) in the hero's existing 16ch measure, set as \"Remember\" over \"everything.\" at 1440x900 and 390x844 with no word broken; document.title and og:title read \"Remember everything \u00b7 scry\"; \"Keep what's worth knowing\" appears nowhere a visitor can see; lede, trial action, trial terms, Specimen, rows and site description unchanged.",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -2027,8 +1717,8 @@
     "[desktop-light] [S138-1] sets as two lines, \"Remember\" over \"everything.\"",
     "[desktop-light] [S138-1] no word broken across lines",
     "[desktop-light] [S138-1] nothing clipped (no sideways overflow in the h1; every word's line box inside the h1's width, the viewport and any clipping ancestor)",
-    "[desktop-light] [S138-1] document.title is \"Remember everything · scry\"",
-    "[desktop-light] [S138-1] og:title is \"Remember everything · scry\"",
+    "[desktop-light] [S138-1] document.title is \"Remember everything \u00b7 scry\"",
+    "[desktop-light] [S138-1] og:title is \"Remember everything \u00b7 scry\"",
     "[desktop-light] [S138-1] the page text contains no \"Keep what's worth knowing\"",
     "[desktop-light] [S138-1] the served HTML (head included) contains no \"Keep what's worth knowing\" in any escaping",
     "[desktop-light] [S138-1] the rest of the hero, the four rows, the header, footer and head are identical to the pre-change build (text and layout)",
@@ -2041,8 +1731,8 @@
     "[desktop-dark] [S138-1] sets as two lines, \"Remember\" over \"everything.\"",
     "[desktop-dark] [S138-1] no word broken across lines",
     "[desktop-dark] [S138-1] nothing clipped (no sideways overflow in the h1; every word's line box inside the h1's width, the viewport and any clipping ancestor)",
-    "[desktop-dark] [S138-1] document.title is \"Remember everything · scry\"",
-    "[desktop-dark] [S138-1] og:title is \"Remember everything · scry\"",
+    "[desktop-dark] [S138-1] document.title is \"Remember everything \u00b7 scry\"",
+    "[desktop-dark] [S138-1] og:title is \"Remember everything \u00b7 scry\"",
     "[desktop-dark] [S138-1] the page text contains no \"Keep what's worth knowing\"",
     "[desktop-dark] [S138-1] the served HTML (head included) contains no \"Keep what's worth knowing\" in any escaping",
     "[desktop-dark] [S138-1] the rest of the hero, the four rows, the header, footer and head are identical to the pre-change build (text and layout)",
@@ -2055,8 +1745,8 @@
     "[phone-light] [S138-1] sets as two lines, \"Remember\" over \"everything.\"",
     "[phone-light] [S138-1] no word broken across lines",
     "[phone-light] [S138-1] nothing clipped (no sideways overflow in the h1; every word's line box inside the h1's width, the viewport and any clipping ancestor)",
-    "[phone-light] [S138-1] document.title is \"Remember everything · scry\"",
-    "[phone-light] [S138-1] og:title is \"Remember everything · scry\"",
+    "[phone-light] [S138-1] document.title is \"Remember everything \u00b7 scry\"",
+    "[phone-light] [S138-1] og:title is \"Remember everything \u00b7 scry\"",
     "[phone-light] [S138-1] the page text contains no \"Keep what's worth knowing\"",
     "[phone-light] [S138-1] the served HTML (head included) contains no \"Keep what's worth knowing\" in any escaping",
     "[phone-light] [S138-1] the rest of the hero, the four rows, the header, footer and head are identical to the pre-change build (text and layout)",
@@ -2069,8 +1759,8 @@
     "[phone-dark] [S138-1] sets as two lines, \"Remember\" over \"everything.\"",
     "[phone-dark] [S138-1] no word broken across lines",
     "[phone-dark] [S138-1] nothing clipped (no sideways overflow in the h1; every word's line box inside the h1's width, the viewport and any clipping ancestor)",
-    "[phone-dark] [S138-1] document.title is \"Remember everything · scry\"",
-    "[phone-dark] [S138-1] og:title is \"Remember everything · scry\"",
+    "[phone-dark] [S138-1] document.title is \"Remember everything \u00b7 scry\"",
+    "[phone-dark] [S138-1] og:title is \"Remember everything \u00b7 scry\"",
     "[phone-dark] [S138-1] the page text contains no \"Keep what's worth knowing\"",
     "[phone-dark] [S138-1] the served HTML (head included) contains no \"Keep what's worth knowing\" in any escaping",
     "[phone-dark] [S138-1] the rest of the hero, the four rows, the header, footer and head are identical to the pre-change build (text and layout)",
@@ -2079,67 +1769,35 @@
    ],
    "evidence": [
     {
-     "localPath": "media/s138-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s138-desktop-dark-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s138-phone-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s138-phone-dark-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s138-desktop-light-landing.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s138-desktop-dark-landing.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s138-phone-light-landing.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s138-phone-dark-landing.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s138-desktop-light-headline.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s138-desktop-dark-headline.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s138-phone-light-headline.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s138-phone-dark-headline.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s138-desktop-light-browser-tab.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s138-desktop-dark-browser-tab.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s138-results.json",
+     "localPath": "media/regress-slice106-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s138-negative-results.json",
+     "localPath": "media/regress-slice113-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/regress-slice125-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/regress-slice135-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/regress-slice138-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/regress-slice139-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/regress-slice140-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/verify-slice130-results.json",
      "mediaType": "application/json"
     },
     {
@@ -2147,14 +1805,14 @@
      "mediaType": "text/html"
     }
    ],
-   "note": "Rebased onto origin/master e701ff4d ([S135-1] and the landing part of [S131-1], PR #524). After the rebase the [S135-1] phone column is the full 16ch (345 px at 32 px), which held \"Remember everything.\" on one line at 390x844; .hero .display { width: min-content; } (inside the unchanged 16ch max-width) restores \"Remember\" over \"everything.\" on every width. Negative control: verify-slice138.mjs against the e701ff4d build fails 28 [S138-1] checks. verify-slice135.mjs passes 223/223 on the same binary, so no [S135-1] regression."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "S139-1",
    "source": "PRODUCT.md :: [S139-1] (and [S106-6]); DESIGN.md :: Motion (Verdict), Post-answer review (One page, one scroll; Incorrect with a long answer), Phones",
    "intent": "A long answer gets the whole page: an Incorrect pair with either answer long (>80 characters or a line break) stacks \"Your answer\" over \"Correct answer\" 16 px apart, in Text at Title size (24 px, 500) with a 1.55 line height, at most 68ch or the column, line breaks kept, a 2 px missed-red strike that fades in; two short answers keep Judgment size; the page is at least 100dvh and scrolls with the window; nothing in the review scrolls inside itself, clips or scrolls sideways; 1440x900 first window holds question, answers, badge and why, page <= 1800 px; 390x844 page <= 2532 px with Next card pinned; every control reached by scrolling the page.",
-   "verifiedSha": "d8a272bb59ca31afa0ffe55c776b933477c51793",
-   "verifiedAt": "2026-11-28T12:16:00Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -2174,7 +1832,7 @@
     "[desktop-light] [S139-1] line breaks kept (white-space: pre-wrap)",
     "[desktop-light] [S139-1] the struck answer: a 2 px missed-red line through every line, fading in (no drawn clip)",
     "[desktop-light] [S139-1] no review text is clipped (each answer's scrollHeight <= clientHeight)",
-    "[desktop-light] [S139-1] the correct answer is whole: 250–400 characters, three or more sentences",
+    "[desktop-light] [S139-1] the correct answer is whole: 250\u2013400 characters, three or more sentences",
     "[desktop-light] [S139-1] no word of the fixture breaks across lines except after a hyphen",
     "[desktop-light] [S139-1] no element in the review scrolls inside itself (overflow auto|scroll with more content than room)",
     "[desktop-light] [S139-1] no review text is cut off by overflow hidden|clip",
@@ -2209,7 +1867,7 @@
     "[desktop-dark] [S139-1] line breaks kept (white-space: pre-wrap)",
     "[desktop-dark] [S139-1] the struck answer: a 2 px missed-red line through every line, fading in (no drawn clip)",
     "[desktop-dark] [S139-1] no review text is clipped (each answer's scrollHeight <= clientHeight)",
-    "[desktop-dark] [S139-1] the correct answer is whole: 250–400 characters, three or more sentences",
+    "[desktop-dark] [S139-1] the correct answer is whole: 250\u2013400 characters, three or more sentences",
     "[desktop-dark] [S139-1] no word of the fixture breaks across lines except after a hyphen",
     "[desktop-dark] [S139-1] no element in the review scrolls inside itself (overflow auto|scroll with more content than room)",
     "[desktop-dark] [S139-1] no review text is cut off by overflow hidden|clip",
@@ -2244,7 +1902,7 @@
     "[phone-light] [S139-1] line breaks kept (white-space: pre-wrap)",
     "[phone-light] [S139-1] the struck answer: a 2 px missed-red line through every line, fading in (no drawn clip)",
     "[phone-light] [S139-1] no review text is clipped (each answer's scrollHeight <= clientHeight)",
-    "[phone-light] [S139-1] the correct answer is whole: 250–400 characters, three or more sentences",
+    "[phone-light] [S139-1] the correct answer is whole: 250\u2013400 characters, three or more sentences",
     "[phone-light] [S139-1] no word of the fixture breaks across lines except after a hyphen",
     "[phone-light] [S139-1] no element in the review scrolls inside itself (overflow auto|scroll with more content than room)",
     "[phone-light] [S139-1] no review text is cut off by overflow hidden|clip",
@@ -2278,7 +1936,7 @@
     "[phone-dark] [S139-1] line breaks kept (white-space: pre-wrap)",
     "[phone-dark] [S139-1] the struck answer: a 2 px missed-red line through every line, fading in (no drawn clip)",
     "[phone-dark] [S139-1] no review text is clipped (each answer's scrollHeight <= clientHeight)",
-    "[phone-dark] [S139-1] the correct answer is whole: 250–400 characters, three or more sentences",
+    "[phone-dark] [S139-1] the correct answer is whole: 250\u2013400 characters, three or more sentences",
     "[phone-dark] [S139-1] no word of the fixture breaks across lines except after a hyphen",
     "[phone-dark] [S139-1] no element in the review scrolls inside itself (overflow auto|scroll with more content than room)",
     "[phone-dark] [S139-1] no review text is cut off by overflow hidden|clip",
@@ -2304,122 +1962,22 @@
    ],
    "evidence": [
     {
-     "localPath": "media/s139-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s139-desktop-dark-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s139-phone-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s139-phone-dark-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s139-desktop-light-long-review.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-desktop-light-long-review-full.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-desktop-light-linebreak-review.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-desktop-light-short-review.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-desktop-dark-long-review.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-desktop-dark-long-review-full.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-desktop-dark-linebreak-review.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-desktop-dark-short-review.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-phone-light-long-review.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-phone-light-long-review-full.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-phone-light-linebreak-review.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-phone-light-short-review.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-phone-dark-long-review.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-phone-dark-long-review-full.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-phone-dark-linebreak-review.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-phone-dark-short-review.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s139-negative-results.json",
+     "localPath": "media/regress-slice139-results.json",
      "mediaType": "application/json"
     },
     {
      "localPath": "media/evidence-card.html",
      "mediaType": "text/html"
-    },
-    {
-     "localPath": "media/s139-desktop-light-url-review.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-desktop-dark-url-review.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-phone-light-url-review.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-phone-dark-url-review.png",
-     "mediaType": "image/png"
     }
    ],
-   "note": "Fixture: testdata/s139/fixture.json (correct answer 323 characters, three sentences), shared by the Go tests and the headed walkthrough. verify-slice113's line-break probe now also reads the long pair's .long-struck-text. Repair pass 2: a missed correct answer that is one unbroken 299-character URL wraps inside its column (every level of the pair a minmax(0, 1fr) track with min-width: 0, overflow-wrap: anywhere); document scrollWidth is checked against the configured viewport width (390 on phones), not only innerWidth."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "S139-2",
    "source": "PRODUCT.md :: [S139-2], [S106-4], grading story (Ask Why?); DESIGN.md :: Motion (Related & resources), Post-answer review 4-5, Library",
    "intent": "POST /api/v1/items (and /api/v1/suggestions) accepts optional resources, ideaResources, relatedTags, relatedIdeas (old shape unchanged 201; rule breaks 422 naming item and field, all or none; unknown fields, wrong types, >1 MiB stay 400); related cards (same idea, shared tag, linked idea; <= 5; never itself, removed cards or exact lines; never across learners) and resources in a closed Related & resources disclosure after grading only, on the card page, and resources-only on the idea page; resources/tags survive Recently removed and are in the JSON export; Ask Why? on Almost/Incorrect ends in one Rebuild: sentence within 280 characters.",
-   "verifiedSha": "d8a272bb59ca31afa0ffe55c776b933477c51793",
-   "verifiedAt": "2026-11-28T12:16:00Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -2448,7 +2006,7 @@
     "[desktop-light] [S139-2] while the card waits, no related question appears anywhere in its markup or text (scrollback and coming up included)",
     "[desktop-light] [S139-2] while the card waits, a related card keeps a question-free row (\"Card N\") in the session's lists",
     "[desktop-light] [S139-2] after a graded answer the disclosure is there, closed (no open)",
-    "[desktop-light] [S139-2] its summary names the counts: \"Related & resources · 4 cards · 3 resources\" and \"Show\" at the right edge",
+    "[desktop-light] [S139-2] its summary names the counts: \"Related & resources \u00b7 4 cards \u00b7 3 resources\" and \"Show\" at the right edge",
     "[desktop-light] [S139-2] the closed row is at least 44 px tall under a 1 px line rule, in Meta mono",
     "[desktop-light] [S139-2] between Ask Why? and the schedule",
     "[desktop-light] [S139-2] its computed transition is 200 ms ease-out (height and opacity)",
@@ -2484,7 +2042,7 @@
     "[desktop-dark] [S139-2] while the card waits, no related question appears anywhere in its markup or text (scrollback and coming up included)",
     "[desktop-dark] [S139-2] while the card waits, a related card keeps a question-free row (\"Card N\") in the session's lists",
     "[desktop-dark] [S139-2] after a graded answer the disclosure is there, closed (no open)",
-    "[desktop-dark] [S139-2] its summary names the counts: \"Related & resources · 4 cards · 3 resources\" and \"Show\" at the right edge",
+    "[desktop-dark] [S139-2] its summary names the counts: \"Related & resources \u00b7 4 cards \u00b7 3 resources\" and \"Show\" at the right edge",
     "[desktop-dark] [S139-2] the closed row is at least 44 px tall under a 1 px line rule, in Meta mono",
     "[desktop-dark] [S139-2] between Ask Why? and the schedule",
     "[desktop-dark] [S139-2] its computed transition is 200 ms ease-out (height and opacity)",
@@ -2520,7 +2078,7 @@
     "[phone-light] [S139-2] while the card waits, no related question appears anywhere in its markup or text (scrollback and coming up included)",
     "[phone-light] [S139-2] while the card waits, a related card keeps a question-free row (\"Card N\") in the session's lists",
     "[phone-light] [S139-2] after a graded answer the disclosure is there, closed (no open)",
-    "[phone-light] [S139-2] its summary names the counts: \"Related & resources · 4 cards · 3 resources\" and \"Show\" at the right edge",
+    "[phone-light] [S139-2] its summary names the counts: \"Related & resources \u00b7 4 cards \u00b7 3 resources\" and \"Show\" at the right edge",
     "[phone-light] [S139-2] the closed row is at least 44 px tall under a 1 px line rule, in Meta mono",
     "[phone-light] [S139-2] between Ask Why? and the schedule",
     "[phone-light] [S139-2] its computed transition is 200 ms ease-out (height and opacity)",
@@ -2556,7 +2114,7 @@
     "[phone-dark] [S139-2] while the card waits, no related question appears anywhere in its markup or text (scrollback and coming up included)",
     "[phone-dark] [S139-2] while the card waits, a related card keeps a question-free row (\"Card N\") in the session's lists",
     "[phone-dark] [S139-2] after a graded answer the disclosure is there, closed (no open)",
-    "[phone-dark] [S139-2] its summary names the counts: \"Related & resources · 4 cards · 3 resources\" and \"Show\" at the right edge",
+    "[phone-dark] [S139-2] its summary names the counts: \"Related & resources \u00b7 4 cards \u00b7 3 resources\" and \"Show\" at the right edge",
     "[phone-dark] [S139-2] the closed row is at least 44 px tall under a 1 px line rule, in Meta mono",
     "[phone-dark] [S139-2] between Ask Why? and the schedule",
     "[phone-dark] [S139-2] its computed transition is 200 ms ease-out (height and opacity)",
@@ -2585,107 +2143,7 @@
    ],
    "evidence": [
     {
-     "localPath": "media/s139-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s139-desktop-dark-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s139-phone-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s139-phone-dark-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s139-desktop-light-long-waiting.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-desktop-light-related-open.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-desktop-light-ask-why.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-desktop-light-card-page-open.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-desktop-light-idea-page.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-desktop-dark-long-waiting.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-desktop-dark-related-open.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-desktop-dark-ask-why.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-desktop-dark-card-page-open.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-desktop-dark-idea-page.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-phone-light-long-waiting.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-phone-light-related-open.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-phone-light-ask-why.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-phone-light-card-page-open.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-phone-light-idea-page.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-phone-dark-long-waiting.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-phone-dark-related-open.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-phone-dark-ask-why.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-phone-dark-card-page-open.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-phone-dark-idea-page.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s139-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s139-negative-results.json",
+     "localPath": "media/regress-slice139-results.json",
      "mediaType": "application/json"
     },
     {
@@ -2693,14 +2151,14 @@
      "mediaType": "text/html"
     }
    ],
-   "note": "Repair pass 2 (Cold Critic findings): while a card waits, the whole page markup, its scrollback and coming-up list included, holds no related question; a related card keeps its row there as 'Card N' (its number in the session). Only lines of an exact text (line_no > 0) are left out of related cards; stand-alone exact Q&A cards are listed (the fixture's exact card makes it 4 related cards). relatedIdeas titles match with Unicode case folding in Go (Énergie <-> énergie). The test explainer's Rebuild sentence names the card's point against the learner's answer. See NOTES.md. Repair pass 3 (d8a272b): the test-mode Ask Why? names the first sentence of the expected answer the learner did not cover; the Cold Critic repro (Almost: \"Both describe how fast something moves.\" to \"... Velocity also includes direction.\") now ends \"Rebuild: the card's point is “Velocity also includes direction”, not “Both describe how fast something moves.”.\" and never sets a phrase against itself; headed per config in verify-slice139 (*-almost)."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "S140-1",
    "source": "PRODUCT.md :: [S140-1] (and [S106-6]); DESIGN.md :: Phones (Top bar on phones), Motion (Press)",
    "intent": "The top of the app is crisp on a phone: header.top on a solid page ground with no backdrop-filter, filter, opacity, transform, will-change, mix-blend-mode or text-shadow in it (underline clip draw and the mark's inner geometry exempt); nothing in the header moves when pressed; mark (inline SVG 24x24), wordmark, trial line and each nav icon and label on whole CSS pixels; padding-top: env(safe-area-inset-top) added to the 48/56 px rows and a fixed solid page strip of that height; inactive phone destinations ink-body (>=7:1), current ink with underline; exactly one applying theme-color = rendered mode's page (#FFFFFF/#12101A), following Settings at once; apple-mobile-web-app-status-bar-style absent or default; manifest theme_color #12101A; no sideways scroll at 390; desktop header at 1440x900 unchanged.",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -2712,28 +2170,28 @@
     "[phone-light] [S140-1] landing (signed out) (top): header.top's background-color is the opaque page token",
     "[phone-light] [S140-1] landing (signed out) (top): no soft layers in the header (backdrop-filter, filter, opacity, transform, mix-blend-mode, text-shadow, will-change)",
     "[phone-light] [S140-1] landing (signed out) (top): whole pixels: mark, wordmark, wordmark text, Sign in label",
-    "[phone-light] [S140-1] landing (signed out) (top): the mark is the inline SVG at 24×24",
+    "[phone-light] [S140-1] landing (signed out) (top): the mark is the inline SVG at 24\u00d724",
     "[phone-light] [S140-1] landing (signed out) (top): the signed-out row is 56 px",
     "[phone-light] [S140-1] landing (signed out) (top): exactly one applying theme-color, the rendered mode's page (#FFFFFF)",
     "[phone-light] [S140-1] landing (signed out) (top): apple-mobile-web-app-status-bar-style absent or default",
     "[phone-light] [S140-1] landing (signed out) (top): under a 47 px inset the brand row's content starts at 47 px or lower",
     "[phone-light] [S140-1] landing (signed out) (top): under the inset the rows are added to, not taken from (every box exactly 47 px lower, rows unchanged)",
-    "[phone-light] [S140-1] landing (signed out) (top): the 0–47 px band screenshots as solid page (overlay scrollbar hidden)",
+    "[phone-light] [S140-1] landing (signed out) (top): the 0\u201347 px band screenshots as solid page (overlay scrollbar hidden)",
     "[phone-light] [S140-1] landing (signed out) (top): with no inset, positions are unchanged",
     "[phone-light] [S140-1] landing (signed out) (top): still on press: 2 header controls keep transform none and the same box (forced :active and a held touch)",
     "[phone-light] [S140-1] landing (signed out) (scrolled 600 px): header.top's background-color is the opaque page token",
     "[phone-light] [S140-1] landing (signed out) (scrolled 600 px): no soft layers in the header (backdrop-filter, filter, opacity, transform, mix-blend-mode, text-shadow, will-change)",
     "[phone-light] [S140-1] landing (signed out) (scrolled 600 px): whole pixels: mark, wordmark, wordmark text, Sign in label",
-    "[phone-light] [S140-1] landing (signed out) (scrolled 600 px): the mark is the inline SVG at 24×24",
+    "[phone-light] [S140-1] landing (signed out) (scrolled 600 px): the mark is the inline SVG at 24\u00d724",
     "[phone-light] [S140-1] landing (signed out) (scrolled 600 px): the signed-out row is 56 px",
     "[phone-light] [S140-1] landing (signed out) (scrolled 600 px): exactly one applying theme-color, the rendered mode's page (#FFFFFF)",
     "[phone-light] [S140-1] landing (signed out) (scrolled 600 px): apple-mobile-web-app-status-bar-style absent or default",
-    "[phone-light] [S140-1] landing (signed out) (scrolled 600 px): the 0–47 px band screenshots as solid page (overlay scrollbar hidden)",
+    "[phone-light] [S140-1] landing (signed out) (scrolled 600 px): the 0\u201347 px band screenshots as solid page (overlay scrollbar hidden)",
     "[phone-light] [S140-1] landing (signed out) (scrolled 600 px): with no inset, positions are unchanged",
     "[phone-light] [S140-1] signin (signed out) (top): header.top's background-color is the opaque page token",
     "[phone-light] [S140-1] signin (signed out) (top): no soft layers in the header (backdrop-filter, filter, opacity, transform, mix-blend-mode, text-shadow, will-change)",
     "[phone-light] [S140-1] signin (signed out) (top): whole pixels: mark, wordmark, wordmark text, Sign in label",
-    "[phone-light] [S140-1] signin (signed out) (top): the mark is the inline SVG at 24×24",
+    "[phone-light] [S140-1] signin (signed out) (top): the mark is the inline SVG at 24\u00d724",
     "[phone-light] [S140-1] signin (signed out) (top): the signed-out row is 56 px",
     "[phone-light] [S140-1] signin (signed out) (top): exactly one applying theme-color, the rendered mode's page (#FFFFFF)",
     "[phone-light] [S140-1] signin (signed out) (top): apple-mobile-web-app-status-bar-style absent or default",
@@ -2742,142 +2200,22 @@
    ],
    "evidence": [
     {
-     "localPath": "media/s140-desktop-dark-arrival-library.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-desktop-dark-landing.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-desktop-dark-library.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-desktop-dark-study.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-desktop-light-arrival-library.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-desktop-light-landing.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-desktop-light-library.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-desktop-light-study.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-dark-arrival-library.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-dark-header-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s140-phone-dark-landing-scrolled-inset47.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-dark-landing-top-inset47.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-dark-landing.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-dark-library-scrolled-inset47.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-dark-library.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-dark-settings-light-on-dark-system.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-dark-settings-scrolled-inset47.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-dark-study-top-inset47.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-dark-study.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-light-arrival-library.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-light-header-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s140-phone-light-landing-scrolled-inset47.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-light-landing-top-inset47.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-light-landing.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-light-library-scrolled-inset47.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-light-library.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-light-settings-dark-on-light-system.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-light-settings-scrolled-inset47.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-light-study-top-inset47.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-light-study.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-results.json",
+     "localPath": "media/regress-slice140-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s140neg-results-phone-light-s140-1-negative.json",
-     "mediaType": "application/json"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "Headed Chrome 151 on DISPLAY=:0 (playwright-core), 390x844 DPR 3 mobile+touch, light and dark; desktop 1440x900 compared with the 757a970 build (boxes identical, max channel delta <=2/255). Not proved here: the OS status bar and browser bars on real iPhone Safari (tab and home-screen) and Android Chrome, which PRODUCT.md assigns to the post-deploy real-device check. Emulated touch does not set :active (forced :active proves the CSS)."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
   },
   {
    "requirementId": "S140-2",
    "source": "PRODUCT.md :: [S140-2] (and [S106-6]); DESIGN.md :: Sign-up and trial (Opening while signed in), Waits and recovery",
    "intent": "No sign-in flash when already signed in: with a non-zero __client_uat and no valid __session, /, any signed-in page or /signin serves the resolving screen at the requested URL (mark and wordmark only, 'opening' after 400 ms, no heading/form/Clerk panel/Sign in link); Clerk signed in -> location.replace to the final URL (/ -> /study, /signin -> safeNext(next) or /study, others themselves with query), history unchanged; Clerk signed out -> __client_uat=0 and one reload; nothing in 4 s -> 'Still opening.' with Try again and Sign in, following Clerk if it settles; a rejected refreshed session shows recovery at once; Sign in opens /signin?next=<final> once without the resolver; no cookie or 0 -> today's 303 and landing page; local sign-in unchanged.",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -2895,126 +2233,532 @@
     "scripts/verify-slice140.mjs"
    ],
    "walkthroughChecks": [
-    "[phone-light] [S140-2] valid session: / → /study",
+    "[phone-light] [S140-2] valid session: / \u2192 /study",
     "[phone-light] [S140-2] valid session /: no resolving screen and no frame with the sign-in heading, Clerk panel, form or \"Sign in\" text",
-    "[phone-light] [S140-2] valid session: /study → /study",
+    "[phone-light] [S140-2] valid session: /study \u2192 /study",
     "[phone-light] [S140-2] valid session /study: no resolving screen and no frame with the sign-in heading, Clerk panel, form or \"Sign in\" text",
-    "[phone-light] [S140-2] valid session: /library → /library",
+    "[phone-light] [S140-2] valid session: /library \u2192 /library",
     "[phone-light] [S140-2] valid session /library: no resolving screen and no frame with the sign-in heading, Clerk panel, form or \"Sign in\" text",
-    "[phone-light] [S140-2] valid session: /settings?tab=data → /settings?tab=data",
+    "[phone-light] [S140-2] valid session: /settings?tab=data \u2192 /settings?tab=data",
     "[phone-light] [S140-2] valid session /settings?tab=data: no resolving screen and no frame with the sign-in heading, Clerk panel, form or \"Sign in\" text",
-    "[phone-light] [S140-2] valid session: /learn?from=s140 → /learn?from=s140",
+    "[phone-light] [S140-2] valid session: /learn?from=s140 \u2192 /learn?from=s140",
     "[phone-light] [S140-2] valid session /learn?from=s140: no resolving screen and no frame with the sign-in heading, Clerk panel, form or \"Sign in\" text",
-    "[phone-light] [S140-2] valid session: /billing?ok=1 → /billing?ok=1",
+    "[phone-light] [S140-2] valid session: /billing?ok=1 \u2192 /billing?ok=1",
     "[phone-light] [S140-2] valid session /billing?ok=1: no resolving screen and no frame with the sign-in heading, Clerk panel, form or \"Sign in\" text",
-    "[phone-light] [S140-2] valid session: /signin → /study",
+    "[phone-light] [S140-2] valid session: /signin \u2192 /study",
     "[phone-light] [S140-2] valid session /signin: no resolving screen and no frame with the sign-in heading, Clerk panel, form or \"Sign in\" text",
-    "[phone-light] [S140-2] valid session: /signin?next=%2Flibrary → /library",
+    "[phone-light] [S140-2] valid session: /signin?next=%2Flibrary \u2192 /library",
     "[phone-light] [S140-2] valid session /signin?next=%2Flibrary: no resolving screen and no frame with the sign-in heading, Clerk panel, form or \"Sign in\" text",
-    "[phone-light] [S140-2] valid session: /signin?next=https%3A%2F%2Fevil.example%2F → /study",
+    "[phone-light] [S140-2] valid session: /signin?next=https%3A%2F%2Fevil.example%2F \u2192 /study",
     "[phone-light] [S140-2] valid session /signin?next=https%3A%2F%2Fevil.example%2F: no resolving screen and no frame with the sign-in heading, Clerk panel, form or \"Sign in\" text",
-    "[phone-light] [S140-2] valid session: /signin?next=%2F%5Cevil.example → /study",
+    "[phone-light] [S140-2] valid session: /signin?next=%2F%5Cevil.example \u2192 /study",
     "[phone-light] [S140-2] valid session /signin?next=%2F%5Cevil.example: no resolving screen and no frame with the sign-in heading, Clerk panel, form or \"Sign in\" text",
-    "[phone-light] [S140-2] marker + expired session, Clerk signed in at 700 ms: / → /study",
+    "[phone-light] [S140-2] marker + expired session, Clerk signed in at 700 ms: / \u2192 /study",
     "[phone-light] [S140-2] /: the requested URL served the resolving screen (no redirect), then exactly one arrival load",
     "[phone-light] [S140-2] /: no frame or mutation held #auth-heading, #clerk-auth, a sign-in form or \"Sign in\" text",
     "[phone-light] [S140-2] /: history.length at arrival equals its value at first paint",
     "[phone-light] [S140-2] /: the header's mark does not move from resolving to arrival",
     "[phone-light] [S140-2] /: Back goes to the page visited before opening Scry",
-    "[phone-light] [S140-2] marker + expired session, Clerk signed in at 700 ms: /study → /study",
+    "[phone-light] [S140-2] marker + expired session, Clerk signed in at 700 ms: /study \u2192 /study",
     "[phone-light] [S140-2] /study: the requested URL served the resolving screen (no redirect), then exactly one arrival load",
     "[phone-light] [S140-2] /study: no frame or mutation held #auth-heading, #clerk-auth, a sign-in form or \"Sign in\" text",
     "[phone-light] [S140-2] /study: history.length at arrival equals its value at first paint",
     "[phone-light] [S140-2] /study: the header's mark does not move from resolving to arrival",
     "[phone-light] [S140-2] /study: Back goes to the page visited before opening Scry",
-    "[phone-light] [S140-2] marker + expired session, Clerk signed in at 700 ms: /library → /library",
+    "[phone-light] [S140-2] marker + expired session, Clerk signed in at 700 ms: /library \u2192 /library",
     "[phone-light] [S140-2] /library: the requested URL served the resolving screen (no redirect), then exactly one arrival load",
     "[phone-light] [S140-2] /library: no frame or mutation held #auth-heading, #clerk-auth, a sign-in form or \"Sign in\" text",
     "[phone-light] [S140-2] /library: history.length at arrival equals its value at first paint"
    ],
    "evidence": [
     {
-     "localPath": "media/s140-desktop-dark-arrival-library.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-desktop-dark-resolving-opening.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-desktop-dark-resolving-recovery.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-desktop-dark-signed-in-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s140-desktop-light-arrival-library.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-desktop-light-resolving-opening.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-desktop-light-resolving-recovery.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-desktop-light-signed-in-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s140-phone-dark-arrival-library.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-dark-clerk-blocked-signin.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-dark-resolving-opening.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-dark-resolving-recovery.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-dark-signed-in-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s140-phone-light-arrival-library.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-light-clerk-blocked-signin.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-light-resolving-opening.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-light-resolving-recovery.png",
-     "mediaType": "image/png"
-    },
-    {
-     "localPath": "media/s140-phone-light-signed-in-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s140-results.json",
+     "localPath": "media/regress-slice140-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/s140neg-results-desktop-dark-s140-2-negative.json",
-     "mediaType": "application/json"
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
     }
    ],
-   "note": "Real binary in SCRY_MODE=test with made-up Clerk test keys and SCRY_TEST_CLERK_STANDIN=1 (offline token verification); a stand-in clerk.browser.js served by request routing answers in/out/reject/never/blocked after a set delay. No real Clerk instance was used: real Clerk's load() and cookie domains are not exercised here."
+   "note": "Re-verified 2026-11-29 for the 71a74332..532bb858 push (AX-1/AX-2) on the e8dbbef3 build (532bb858 + the [S130-1] label fix): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139/140/130, all exit 0, 0 failed); go test -count=1 ./... green."
+  },
+  {
+   "requirementId": "AX-1",
+   "source": "PRODUCT.md :: [AX-1]; DESIGN.md :: Settings (API Tokens); NOTES.md :: AX-1 and AX-2",
+   "intent": "A token made in Settings lets the learner's agents and scripts do what the learner does in Library and Study through /api/v1, JSON in and out: look (ideas, items with q/idea/due/paging, a card with schedule, history, related questions and resources, stats, removed, export, shelf), change (add, edit, delete, restore, snooze; ideas delete/restore; starter sets), study (GET /api/v1/due is pressing Study with no answer in it; POST /api/v1/reviews answers only the waiting card and returns verdict, reason, correct answer, schedule, next card; Ask Why?; Again on an exact text as practice); one answer is one judgment, a retry is 200 already_reviewed; 401/402/404/409/422/400 (one JSON object, no null anywhere); a token works only in its owner's library and is never logged; Settings says what a token can do.",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
+   "criticVerdict": "PENDING_COLD_CRITIC",
+   "realPathVerified": true,
+   "tests": [
+    "TestAX1_API_LibraryParity_ListSearchGetEditRemoveRestoreSnooze",
+    "TestAX1_API_StudyParity_DueReviewGradeExplain",
+    "TestAX1_API_StudyAgain_IsTheStudyScreensAgain",
+    "TestAX1_API_OutOfOrderReviewKeepsTheAgainOffer",
+    "TestAX1_API_AgainRefusesANullAnswer",
+    "TestAX1_API_ReviewRefusesANullOrMissingAnswer",
+    "TestAX1_API_EveryBodyRefusesNull",
+    "TestAX1_DecodeJSON_RefusesNullAndNonObjects",
+    "TestAX1_API_RepeatedAnswerKeepsTheOpenAgainOnTheLastCard",
+    "TestAX1_API_LostResponseRetryOnTheLastDueCard",
+    "TestAX1_API_BytesAfterTheJSONValueAre400AndChangeNothing",
+    "TestAX1_API_DueFocusedOnOneIdea",
+    "TestAX1_API_AuthAndPlanGateEveryRoute",
+    "TestAX1_API_TwoLearnersAreIsolated"
+   ],
+   "walkthroughChecks": [
+    "desktop: Settings says a token can read, add, edit, remove and study",
+    "desktop: the old \"add cards\" sentence is gone",
+    "desktop: Settings does not scroll sideways",
+    "desktop: \"Create token\" made a token (kept off the screen, handed to scry-cli by environment)",
+    "desktop: scry-cli items add (twice) \u2192 exit 0",
+    "desktop: the learner's Library shows the agent's cards",
+    "desktop: Library does not scroll sideways",
+    "desktop: scry-cli due \u2192 the waiting card, and no answer anywhere in it",
+    "desktop: scry-cli review \u2192 verdict \"almost\", a reason, the correct answer and the next card",
+    "desktop: scry-cli explain \u2192 Ask Why? text",
+    "desktop: the learner's Study is on the card the CLI said is next (\"Who wrote the Meditations?\")",
+    "desktop: Study does not scroll sideways",
+    "desktop: the learner's answer is judged in the browser (correct)",
+    "desktop: scry-cli items get shows the learner's browser review in the card's history",
+    "desktop: scry-cli stats counts both reviews (one by the agent, one by the learner)",
+    "desktop: scry-cli items edit \u2192 saved",
+    "desktop: the learner's card page shows the agent's edit",
+    "desktop: the card's page does not scroll sideways",
+    "desktop: scry-cli due moves on from the judgment the learner left up on the last card; the exact text now waits",
+    "desktop: scry-cli again before the card is answered \u2192 exit 5 (409): there is no judgment to try again from",
+    "desktop: scry-cli review of the exact text \u2192 incorrect, word for word, with a diff, and Again on offer",
+    "desktop: the learner's Study shows the agent's word-for-word judgment with its \"Again\" button",
+    "desktop: the exact text's review does not scroll sideways",
+    "desktop: the same scry-cli review again (a lost response) \u2192 exit 0, already_reviewed, the same judgment",
+    "desktop: the retry dismissed nothing: the judgment and its \"Again\" are still on the learner's screen",
+    "desktop: scry-cli again \u2192 a practice attempt, correct word for word, the schedule unmoved",
+    "desktop: the learner's Study shows the agent's attempt: \"Practice attempt: the schedule did not move.\"",
+    "desktop: after the learner presses \"Again\", scry-cli due says the exact text is back up for practice",
+    "desktop: the same scry-cli review while the learner's Again is open and a new card is due \u2192 exit 0, already_reviewed, the scored judgment, Again still open",
+    "desktop: scry-cli due after that retry: the same session, the exact text still back up for practice",
+    "desktop: the learner's Study still has the exact text up for their practice attempt",
+    "desktop: the exact text back up for practice does not scroll sideways",
+    "desktop: the new card was never answered by the retry (read before it is removed)",
+    "desktop: the new card goes to Recently removed",
+    "desktop: the learner's own Again attempt is practice too",
+    "desktop: scry-cli items get: one scored review, two practice attempts (one from each side), the schedule where the scored answer put it",
+    "desktop: scry-cli due \u2192 nothing waits behind the judgment, so the session ends",
+    "desktop: the same review on the last due card after the session ended \u2192 exit 0, already_reviewed, the scored judgment (not 409)",
+    "desktop: scry-cli again once Study has moved on \u2192 exit 5 (409)",
+    "desktop: neither retry nor the refused Again recorded anything",
+    "desktop: PATCH with bytes after its JSON value \u2192 400, three ways",
+    "desktop: PATCH with only white space after the value \u2192 200",
+    "desktop: the learner's card page shows the exact text unchanged, with its practice attempts in the history",
+    "desktop: the exact text's page does not scroll sideways",
+    "desktop: scry-cli due: the new card waits for an answer",
+    "desktop: POST /api/v1/reviews with null, [], {\"answer\": null}, no answer, a null item_id \u2192 400 each",
+    "desktop: nothing was recorded or moved: no review, the schedule new, the same session on the same card",
+    "desktop: the learner's Study still waits on that card, unanswered",
+    "desktop: Study after the refused null answers does not scroll sideways",
+    "desktop: POST /api/v1/reviews {\"answer\": \"\"} \u2192 201, a scored blank attempt",
+    "desktop: scry-cli items get: that blank attempt is the card's one review",
+    "desktop: the card's page after the blank attempt does not scroll sideways",
+    "desktop: a wrong token \u2192 exit 3 (401)",
+    "desktop: no console errors, page errors or failed requests",
+    "desktop: the token is not in the server's log",
+    "phone: Settings says a token can read, add, edit, remove and study",
+    "phone: the old \"add cards\" sentence is gone",
+    "phone: Settings does not scroll sideways",
+    "phone: \"Create token\" made a token (kept off the screen, handed to scry-cli by environment)",
+    "phone: scry-cli items add (twice) \u2192 exit 0",
+    "phone: the learner's Library shows the agent's cards",
+    "phone: Library does not scroll sideways",
+    "phone: scry-cli due \u2192 the waiting card, and no answer anywhere in it",
+    "phone: scry-cli review \u2192 verdict \"almost\", a reason, the correct answer and the next card",
+    "phone: scry-cli explain \u2192 Ask Why? text",
+    "phone: the learner's Study is on the card the CLI said is next (\"Who wrote the Meditations?\")",
+    "phone: Study does not scroll sideways",
+    "phone: the learner's answer is judged in the browser (correct)",
+    "phone: scry-cli items get shows the learner's browser review in the card's history",
+    "phone: scry-cli stats counts both reviews (one by the agent, one by the learner)",
+    "phone: scry-cli items edit \u2192 saved",
+    "phone: the learner's card page shows the agent's edit",
+    "phone: the card's page does not scroll sideways",
+    "phone: scry-cli due moves on from the judgment the learner left up on the last card; the exact text now waits",
+    "phone: scry-cli again before the card is answered \u2192 exit 5 (409): there is no judgment to try again from",
+    "phone: scry-cli review of the exact text \u2192 incorrect, word for word, with a diff, and Again on offer",
+    "phone: the learner's Study shows the agent's word-for-word judgment with its \"Again\" button",
+    "phone: the exact text's review does not scroll sideways",
+    "phone: the same scry-cli review again (a lost response) \u2192 exit 0, already_reviewed, the same judgment",
+    "phone: the retry dismissed nothing: the judgment and its \"Again\" are still on the learner's screen",
+    "phone: scry-cli again \u2192 a practice attempt, correct word for word, the schedule unmoved",
+    "phone: the learner's Study shows the agent's attempt: \"Practice attempt: the schedule did not move.\"",
+    "phone: after the learner presses \"Again\", scry-cli due says the exact text is back up for practice",
+    "phone: the same scry-cli review while the learner's Again is open and a new card is due \u2192 exit 0, already_reviewed, the scored judgment, Again still open",
+    "phone: scry-cli due after that retry: the same session, the exact text still back up for practice",
+    "phone: the learner's Study still has the exact text up for their practice attempt",
+    "phone: the exact text back up for practice does not scroll sideways",
+    "phone: the new card was never answered by the retry (read before it is removed)",
+    "phone: the new card goes to Recently removed",
+    "phone: the learner's own Again attempt is practice too",
+    "phone: scry-cli items get: one scored review, two practice attempts (one from each side), the schedule where the scored answer put it",
+    "phone: scry-cli due \u2192 nothing waits behind the judgment, so the session ends",
+    "phone: the same review on the last due card after the session ended \u2192 exit 0, already_reviewed, the scored judgment (not 409)",
+    "phone: scry-cli again once Study has moved on \u2192 exit 5 (409)",
+    "phone: neither retry nor the refused Again recorded anything",
+    "phone: PATCH with bytes after its JSON value \u2192 400, three ways",
+    "phone: PATCH with only white space after the value \u2192 200",
+    "phone: the learner's card page shows the exact text unchanged, with its practice attempts in the history",
+    "phone: the exact text's page does not scroll sideways",
+    "phone: scry-cli due: the new card waits for an answer",
+    "phone: POST /api/v1/reviews with null, [], {\"answer\": null}, no answer, a null item_id \u2192 400 each",
+    "phone: nothing was recorded or moved: no review, the schedule new, the same session on the same card",
+    "phone: the learner's Study still waits on that card, unanswered",
+    "phone: Study after the refused null answers does not scroll sideways",
+    "phone: POST /api/v1/reviews {\"answer\": \"\"} \u2192 201, a scored blank attempt",
+    "phone: scry-cli items get: that blank attempt is the card's one review",
+    "phone: the card's page after the blank attempt does not scroll sideways",
+    "phone: a wrong token \u2192 exit 3 (401)",
+    "phone: no console errors, page errors or failed requests",
+    "phone: the token is not in the server's log",
+    "desktop-light: page renders in light (body rgb(255, 255, 255))",
+    "desktop-light: stylesheets loaded",
+    "desktop-light: API Tokens carries the AX-1 sentence",
+    "desktop-light: the old \"add cards\" sentence is gone",
+    "desktop-light: curl example for POST /api/v1/items",
+    "desktop-light: 0px horizontal overflow",
+    "desktop-light: every visible <img> decoded",
+    "desktop-light: no console/page/request errors, no 4xx/5xx",
+    "desktop-dark: page renders in dark (body rgb(18, 16, 26))",
+    "desktop-dark: stylesheets loaded",
+    "desktop-dark: API Tokens carries the AX-1 sentence",
+    "desktop-dark: the old \"add cards\" sentence is gone",
+    "desktop-dark: curl example for POST /api/v1/items",
+    "desktop-dark: 0px horizontal overflow",
+    "desktop-dark: every visible <img> decoded",
+    "desktop-dark: no console/page/request errors, no 4xx/5xx",
+    "phone-light: page renders in light (body rgb(255, 255, 255))",
+    "phone-light: stylesheets loaded",
+    "phone-light: API Tokens carries the AX-1 sentence",
+    "phone-light: the old \"add cards\" sentence is gone",
+    "phone-light: curl example for POST /api/v1/items",
+    "phone-light: 0px horizontal overflow",
+    "phone-light: every visible <img> decoded",
+    "phone-light: no console/page/request errors, no 4xx/5xx",
+    "phone-dark: page renders in dark (body rgb(18, 16, 26))",
+    "phone-dark: stylesheets loaded",
+    "phone-dark: API Tokens carries the AX-1 sentence",
+    "phone-dark: the old \"add cards\" sentence is gone",
+    "phone-dark: curl example for POST /api/v1/items",
+    "phone-dark: 0px horizontal overflow",
+    "phone-dark: every visible <img> decoded",
+    "phone-dark: no console/page/request errors, no 4xx/5xx"
+   ],
+   "evidence": [
+    {
+     "localPath": "media/verify-ax-transcript.txt",
+     "mediaType": "text/plain"
+    },
+    {
+     "localPath": "media/ax-desktop-walkthrough.mp4",
+     "mediaType": "video/mp4"
+    },
+    {
+     "localPath": "media/ax-phone-walkthrough.mp4",
+     "mediaType": "video/mp4"
+    },
+    {
+     "localPath": "media/ax-desktop-1-settings-api-tokens.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/ax-desktop-4-study-on-the-cli-next-card.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/ax-desktop-7-exact-judgment-left-up-with-again.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/ax-phone-3-library-shows-agent-cards.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/ax-phone-8-agent-practice-attempt-in-the-browser.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/ax-settings-modes.txt",
+     "mediaType": "text/plain"
+    },
+    {
+     "localPath": "media/ax-settings-desktop-dark.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/ax-settings-phone-dark.webm",
+     "mediaType": "video/webm"
+    },
+    {
+     "localPath": "media/verify-cli-transcript.txt",
+     "mediaType": "text/plain"
+    },
+    {
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
+    }
+   ],
+   "note": "Implemented by 532bb858 (#531); no drift found. Headed: scripts/verify-ax.mjs 110/110 (1440x900 and 390x844, light) plus the Settings sentence in light and dark at both sizes (32/32, media/verify-ax-settings-modes.mjs in the evidence bundle); running server: scripts/verify-cli.sh 170/170; go test green, on the e8dbbef3 build."
+  },
+  {
+   "requirementId": "AX-2",
+   "source": "PRODUCT.md :: [AX-2]; NOTES.md :: AX-1 and AX-2",
+   "intent": "scry-cli: Scry from a terminal as a thin client of [AX-1], reading SCRY_URL and SCRY_API_TOKEN from the environment only; health, stats, ideas, items list|search|get|add|edit|delete|restore|snooze, removed, shelf, due, review (a retried review exits 0 with the judgment already made), again, explain, export; --json on every command (one line on stdout), errors on stderr, exit codes 0-7 naming the failure; the token never printed or logged, redacted when echoed, never sent over plain http to another machine or across an off-policy redirect hop; short help.",
+   "verifiedSha": "e8dbbef3e4f05cd0698ce34afe226a61685c3290",
+   "verifiedAt": "2026-11-29T09:10:03Z",
+   "criticVerdict": "PENDING_COLD_CRITIC",
+   "realPathVerified": true,
+   "tests": [
+    "TestAX2_CLI_OperatesScryEndToEndInJSON",
+    "TestAX2_CLI_ExitCodesNameTheFailure",
+    "TestAX2_CLI_NeverPrintsOrLogsTheToken",
+    "TestAX2_CLI_RedirectsNeverCarryTheTokenOffPolicy",
+    "TestAX2_CLI_TwoLearnersAreIsolated",
+    "TestAX2_CLI_TextOutputAndHelp"
+   ],
+   "walkthroughChecks": [
+    "[none] scry-cli --json health \u2192 exit 0",
+    "ada@example.com signed up; token saved to a 0600 file (not shown)",
+    "bob@example.com signed up; token saved to a 0600 file (not shown)",
+    "[none] scry-cli --json stats \u2192 exit 2",
+    "[bad] scry-cli --json stats \u2192 exit 3",
+    "[bad] scry-cli --json items add --question Q? --answer A --idea I \u2192 exit 3",
+    "[ada] scry-cli --json stats \u2192 exit 7",
+    "[ada] scry-cli --json stats \u2192 exit 0",
+    "[ada] scry-cli --json items add --question What does velocity add to speed? --answer Direction --idea Physics --source verify-cli --tag mechanics \u2192 exit 0",
+    "[ada] scry-cli --json items add --file /tmp/tmp.rtQ21A2Nmq/cards.json \u2192 exit 0",
+    "[ada] scry-cli --json items add --question No answer? --answer   --idea X \u2192 exit 5",
+    "[ada] scry-cli --json items list \u2192 exit 0",
+    "[ada] scry-cli --json items list --limit 1 --offset 1 \u2192 exit 0",
+    "[ada] scry-cli --json items search unit force \u2192 exit 0",
+    "[ada] scry-cli --json items list --due \u2192 exit 0",
+    "[ada] scry-cli --json items get 1 \u2192 exit 0",
+    "[ada] scry-cli --json ideas \u2192 exit 0",
+    "[ada] scry-cli --json ideas get 1 \u2192 exit 0",
+    "[ada] scry-cli --json due \u2192 exit 0",
+    "the due queue holds none of the answers",
+    "[ada] scry-cli --json review 3 --answer out of turn \u2192 exit 5",
+    "[ada] scry-cli --json review 1 --answer my best attempt \u2192 exit 0",
+    "[ada] scry-cli --json review 1 --answer my best attempt \u2192 exit 0",
+    "[ada] scry-cli --json items get 1 \u2192 exit 0",
+    "[ada] scry-cli --json explain 1 \u2192 exit 0",
+    "[ada] scry-cli --json explain --item 1 \u2192 exit 0",
+    "[ada] scry-cli --json explain 987654 \u2192 exit 4",
+    "[ada] scry-cli --json review 3 --answer second answer \u2192 exit 0",
+    "[ada] scry-cli --json review 2 --answer  \u2192 exit 0",
+    "[ada] scry-cli --json review 2 --answer  \u2192 exit 0",
+    "[ada] scry-cli --json review 2 --answer  \u2192 exit 0",
+    "[ada] scry-cli --json items get 2 \u2192 exit 0",
+    "[ada] scry-cli --json due \u2192 exit 0",
+    "[ada] scry-cli --json stats \u2192 exit 0",
+    "[ada] scry-cli --json items get 1 \u2192 exit 0",
+    "[ada] scry-cli --json items edit 1 --answer Its direction of travel --idea Kinematics \u2192 exit 0",
+    "[ada] scry-cli --json items edit 1 --question   \u2192 exit 5",
+    "the browser shows the agent's edit (same library, two surfaces)",
+    "[ada] scry-cli --json items snooze 1 \u2192 exit 0",
+    "[ada] scry-cli --json items delete 1 \u2192 exit 0",
+    "[ada] scry-cli --json items get 1 \u2192 exit 4",
+    "[ada] scry-cli --json items list \u2192 exit 0",
+    "[ada] scry-cli --json removed \u2192 exit 0",
+    "[ada] scry-cli --json items restore 1 \u2192 exit 0",
+    "[ada] scry-cli --json items get 1 \u2192 exit 0",
+    "[bob] scry-cli --json items add --question What is zymurgy the study of? --answer Fermentation --idea Zymurgy \u2192 exit 0",
+    "[bob] scry-cli --json stats \u2192 exit 0",
+    "[bob] scry-cli --json items list \u2192 exit 0",
+    "[ada] scry-cli --json items get 4 \u2192 exit 4",
+    "[ada] scry-cli --json items edit 4 --answer Ada was here \u2192 exit 4",
+    "[ada] scry-cli --json items delete 4 \u2192 exit 4",
+    "[ada] scry-cli --json items snooze 4 \u2192 exit 4",
+    "[ada] scry-cli --json review 4 --answer Fermentation \u2192 exit 4",
+    "[ada] scry-cli --json again 4 --answer Fermentation \u2192 exit 4",
+    "[ada] scry-cli --json explain --item 4 \u2192 exit 4",
+    "[ada] scry-cli --json items search zymurgy \u2192 exit 0",
+    "[ada] scry-cli --json items list \u2192 exit 0",
+    "[bob] scry-cli --json items get 1 \u2192 exit 4",
+    "[bob] scry-cli --json explain 1 \u2192 exit 4",
+    "[bob] scry-cli --json items search velocity \u2192 exit 0",
+    "[bob] scry-cli --json items get 4 \u2192 exit 0",
+    "[ada] scry-cli --json items add --question Recite the Delphic maxim --answer Know thyself --idea Mottos --exact \u2192 exit 0",
+    "[ada] scry-cli --json due \u2192 exit 0",
+    "[ada] scry-cli --json again 5 --answer Know thyself \u2192 exit 5",
+    "[ada] scry-cli --json review 5 --answer Know yourself \u2192 exit 0",
+    "the browser shows that judgment with its Again button (same session, two surfaces)",
+    "[ada] scry-cli --json review 5 --answer Know yourself \u2192 exit 0",
+    "[ada] scry-cli --json again 5 --answer know thyself \u2192 exit 0",
+    "the browser shows the agent's practice attempt: 'Practice attempt: the schedule did not move.'",
+    "[ada] scry-cli --json again 5 --answer-file - \u2192 exit 0",
+    "[ada] scry-cli --json items get 5 \u2192 exit 0",
+    "[ada] scry-cli --json again 3 --answer x \u2192 exit 5",
+    "[ada] scry-cli --json again 5 \u2192 exit 2",
+    "[ada] scry-cli --json due \u2192 exit 0",
+    "[ada] scry-cli --json again 5 --answer Know thyself \u2192 exit 5",
+    "[ada] scry-cli --json review 5 --answer Know yourself \u2192 exit 0",
+    "[ada] scry-cli --json items get 5 \u2192 exit 0",
+    "[ada] scry-cli --json items get 1 \u2192 exit 0",
+    "PATCH {\"answer\":\"Smuggled\"} trailing \u2192 400",
+    "PATCH {\"answer\":\"Smuggled\"}{\"exact\":true} \u2192 400",
+    "PATCH {\"answer\":\"Smuggled\"}] \u2192 400",
+    "PATCH {\"question\":\"Smuggled?\"}, \u2192 400",
+    "[ada] scry-cli --json items get 1 \u2192 exit 0",
+    "PATCH with only white space after the value \u2192 200",
+    "POST /api/v1/items with bytes after the value \u2192 400",
+    "POST /api/v1/reviews with bytes after the value \u2192 400",
+    "POST /api/v1/items/ID/again with bytes after the value \u2192 400",
+    "[ada] scry-cli --json items search Smuggled \u2192 exit 0",
+    "[ada] scry-cli --json stats \u2192 exit 0",
+    "[bob] scry-cli --json items snooze 4 \u2192 exit 0",
+    "[bob] scry-cli --json items add --file /tmp/tmp.rtQ21A2Nmq/maxims.json \u2192 exit 0",
+    "[bob] scry-cli --json due \u2192 exit 0",
+    "[bob] scry-cli --json review 6 --answer Know yourself \u2192 exit 0",
+    "[bob] scry-cli --json items add --question What is the SI unit of force? --answer The newton --idea Physics \u2192 exit 0",
+    "[bob] scry-cli --json review 8 --answer The newton \u2192 exit 5",
+    "[bob] scry-cli --json due \u2192 exit 0",
+    "[bob] scry-cli --json items get 8 \u2192 exit 0",
+    "[bob] scry-cli --json again 6 --answer Know thyself \u2192 exit 0",
+    "[bob] scry-cli --json review 7 --answer Nothing in excess \u2192 exit 0",
+    "POST again null \u2192 400",
+    "POST again {\"answer\":null} \u2192 400",
+    "POST again {} \u2192 400",
+    "[bob] scry-cli --json items get 7 \u2192 exit 0",
+    "POST again {\"answer\":\"\"} \u2192 201, a blank practice attempt",
+    "that attempt is practice, judged incorrect, its answer blank",
+    "[bob] scry-cli --json items get 7 \u2192 exit 0",
+    "cy@example.com signed up; token saved to a 0600 file (not shown)",
+    "[cy] scry-cli --json items add --question Recite the Delphic maxim --answer Know thyself --idea Mottos --exact \u2192 exit 0",
+    "[cy] scry-cli --json due \u2192 exit 0",
+    "[cy] scry-cli --json review 9 --answer Know yourself \u2192 exit 0",
+    "the browser presses Again on that judgment",
+    "[cy] scry-cli --json due \u2192 exit 0",
+    "[cy] scry-cli --json items add --question What is the SI unit of force? --answer The newton --idea Physics \u2192 exit 0",
+    "[cy] scry-cli --json review 9 --answer Know yourself \u2192 exit 0",
+    "[cy] scry-cli --json due \u2192 exit 0",
+    "[cy] scry-cli --json items get 10 \u2192 exit 0",
+    "[cy] scry-cli --json items get 9 \u2192 exit 0",
+    "[cy] scry-cli --json again 9 --answer Know thyself \u2192 exit 0",
+    "the browser shows the agent's practice attempt on the same session",
+    "[cy] scry-cli --json items get 9 \u2192 exit 0",
+    "[ada] scry-cli --json ideas \u2192 exit 2",
+    "[ada] scry-cli --json ideas \u2192 exit 2",
+    "the https server was asked twice, with the bearer, over TLS",
+    "the plain-http listener got no request at all: the bearer never crossed in the clear",
+    "[ada] scry-cli --json ideas \u2192 exit 2",
+    "[ada] scry-cli --json ideas \u2192 exit 2",
+    "the plain-http listener was asked twice (SCRY_URL itself, on this machine)",
+    "https port A was asked twice: the http \u2192 https upgrade on the same host is followed",
+    "https port B got no request at all: the bearer never reached another origin",
+    "[ada] scry-cli --json ideas \u2192 exit 0",
+    "dee@example.com signed up; token saved to a 0600 file (not shown)",
+    "[dee] scry-cli --json items add --file /tmp/tmp.rtQ21A2Nmq/cards.json \u2192 exit 0",
+    "[dee] scry-cli --json due \u2192 exit 0",
+    "[dee] scry-cli --json items get 11 \u2192 exit 0",
+    "POST /api/v1/reviews null \u2192 400",
+    "POST /api/v1/reviews  null  \u2192 400",
+    "POST /api/v1/reviews [] \u2192 400",
+    "POST /api/v1/reviews \"x\" \u2192 400",
+    "POST /api/v1/reviews {\"item_id\":11,\"answer\":null} \u2192 400",
+    "POST /api/v1/reviews {\"item_id\":11} \u2192 400",
+    "POST /api/v1/reviews {\"answer\":null,\"item_id\":11} \u2192 400",
+    "POST /api/v1/reviews {\"answer\":\"The newton\"} \u2192 400",
+    "POST /api/v1/reviews {\"item_id\":null,\"answer\":\"The newton\"} \u2192 400",
+    "POST /api/v1/reviews {} \u2192 400",
+    "the 400 for {\"answer\":null} says null is not a value",
+    "[dee] scry-cli --json items get 11 \u2192 exit 0",
+    "the waiting card is byte for byte unchanged (question, answer, schedule)",
+    "[dee] scry-cli --json due \u2192 exit 0",
+    "[dee] scry-cli --json stats \u2192 exit 0",
+    "POST /api/v1/reviews {\"item_id\":11,\"answer\":\"\"} \u2192 201, a blank attempt",
+    "that answer is scored: judged, its answer blank, not practice, the schedule moved once",
+    "[dee] scry-cli --json items get 11 \u2192 exit 0",
+    "[dee] scry-cli --json items get 11 \u2192 exit 0",
+    "PATCH /api/v1/items/11 null \u2192 400",
+    "PATCH /api/v1/items/11 {\"question\":null} \u2192 400",
+    "PATCH /api/v1/items/11 {\"answer\":null} \u2192 400",
+    "PATCH /api/v1/items/11 {\"idea\":null} \u2192 400",
+    "PATCH /api/v1/items/11 {\"exact\":null} \u2192 400",
+    "PATCH /api/v1/items/11 {\"answer\":null,\"question\":\"What is a newton?\"} \u2192 400",
+    "[dee] scry-cli --json items get 11 \u2192 exit 0",
+    "the card is byte for byte unchanged after the refused PATCHes",
+    "POST /api/v1/items null \u2192 400",
+    "POST /api/v1/items {\"items\":null} \u2192 400",
+    "POST /api/v1/items {\"items\":[null]} \u2192 400",
+    "POST /api/v1/items {\"items\":[{\"question\":null,\"answer\":\"A\",\"idea\":\"I\"}]} \u2192 400",
+    "POST /api/v1/items {\"items\":[{\"question\":\"Q?\",\"answer\":\"A\",\"idea\":\"I\",\"summary\":null}]} \u2192 400",
+    "[dee] scry-cli --json stats \u2192 exit 0",
+    "no learner's token appears in this transcript",
+    "no learner's token appears in the server's log",
+    "the server logged the API requests with their learner, by id",
+    "desktop: \"Create token\" made a token (kept off the screen, handed to scry-cli by environment)",
+    "desktop: scry-cli items add (twice) \u2192 exit 0",
+    "desktop: scry-cli due \u2192 the waiting card, and no answer anywhere in it",
+    "desktop: scry-cli review \u2192 verdict \"almost\", a reason, the correct answer and the next card",
+    "desktop: scry-cli explain \u2192 Ask Why? text",
+    "desktop: scry-cli items get shows the learner's browser review in the card's history",
+    "desktop: scry-cli stats counts both reviews (one by the agent, one by the learner)",
+    "desktop: scry-cli items edit \u2192 saved",
+    "desktop: scry-cli due moves on from the judgment the learner left up on the last card; the exact text now waits",
+    "desktop: scry-cli again before the card is answered \u2192 exit 5 (409): there is no judgment to try again from",
+    "desktop: scry-cli review of the exact text \u2192 incorrect, word for word, with a diff, and Again on offer",
+    "desktop: the same scry-cli review again (a lost response) \u2192 exit 0, already_reviewed, the same judgment",
+    "desktop: scry-cli again \u2192 a practice attempt, correct word for word, the schedule unmoved",
+    "desktop: after the learner presses \"Again\", scry-cli due says the exact text is back up for practice",
+    "desktop: the same scry-cli review while the learner's Again is open and a new card is due \u2192 exit 0, already_reviewed, the scored judgment, Again still open",
+    "desktop: scry-cli due after that retry: the same session, the exact text still back up for practice",
+    "desktop: scry-cli items get: one scored review, two practice attempts (one from each side), the schedule where the scored answer put it",
+    "desktop: scry-cli due \u2192 nothing waits behind the judgment, so the session ends",
+    "desktop: scry-cli again once Study has moved on \u2192 exit 5 (409)",
+    "desktop: scry-cli due: the new card waits for an answer",
+    "desktop: scry-cli items get: that blank attempt is the card's one review",
+    "phone: \"Create token\" made a token (kept off the screen, handed to scry-cli by environment)",
+    "phone: scry-cli items add (twice) \u2192 exit 0",
+    "phone: scry-cli due \u2192 the waiting card, and no answer anywhere in it",
+    "phone: scry-cli review \u2192 verdict \"almost\", a reason, the correct answer and the next card",
+    "phone: scry-cli explain \u2192 Ask Why? text",
+    "phone: scry-cli items get shows the learner's browser review in the card's history",
+    "phone: scry-cli stats counts both reviews (one by the agent, one by the learner)",
+    "phone: scry-cli items edit \u2192 saved",
+    "phone: scry-cli due moves on from the judgment the learner left up on the last card; the exact text now waits",
+    "phone: scry-cli again before the card is answered \u2192 exit 5 (409): there is no judgment to try again from",
+    "phone: scry-cli review of the exact text \u2192 incorrect, word for word, with a diff, and Again on offer",
+    "phone: the same scry-cli review again (a lost response) \u2192 exit 0, already_reviewed, the same judgment",
+    "phone: scry-cli again \u2192 a practice attempt, correct word for word, the schedule unmoved",
+    "phone: after the learner presses \"Again\", scry-cli due says the exact text is back up for practice",
+    "phone: the same scry-cli review while the learner's Again is open and a new card is due \u2192 exit 0, already_reviewed, the scored judgment, Again still open",
+    "phone: scry-cli due after that retry: the same session, the exact text still back up for practice",
+    "phone: scry-cli items get: one scored review, two practice attempts (one from each side), the schedule where the scored answer put it",
+    "phone: scry-cli due \u2192 nothing waits behind the judgment, so the session ends",
+    "phone: scry-cli again once Study has moved on \u2192 exit 5 (409)",
+    "phone: scry-cli due: the new card waits for an answer",
+    "phone: scry-cli items get: that blank attempt is the card's one review"
+   ],
+   "evidence": [
+    {
+     "localPath": "media/verify-cli-transcript.txt",
+     "mediaType": "text/plain"
+    },
+    {
+     "localPath": "media/verify-ax-transcript.txt",
+     "mediaType": "text/plain"
+    },
+    {
+     "localPath": "media/ax-desktop-walkthrough.mp4",
+     "mediaType": "video/mp4"
+    },
+    {
+     "localPath": "media/ax-phone-walkthrough.mp4",
+     "mediaType": "video/mp4"
+    },
+    {
+     "localPath": "media/evidence-card.html",
+     "mediaType": "text/html"
+    }
+   ],
+   "note": "Implemented by 532bb858 (#531); no drift found. scripts/verify-cli.sh 170/170 on a real server (bin/scry + bin/scry-cli, test mode, two learners, https->http and cross-port redirect stand-ins; transcript and server log grepped for tokens), and verify-ax.mjs drives scry-cli beside a headed Chrome; on the e8dbbef3 build."
   }
  ]
 }

@@ -230,6 +230,17 @@ func shortenAtWord(s string, n int) string {
 	return strings.TrimRight(cut, " ,;:.") + "…"
 }
 
+// gradeWord is the grade as the explaining model reads it: the grader's own
+// vocabulary ("almost correct" for the middle verdict), which is clearer to a
+// model than the learner's shorter word "Almost" ([S130-1] renames only the
+// word the learner sees).
+func gradeWord(v srs.Verdict) string {
+	if v == srs.Close {
+		return "almost correct"
+	}
+	return v.Label()
+}
+
 // DefaultExplainModel writes on-demand explanations; SCRY_EXPLAIN_MODEL overrides it.
 const DefaultExplainModel = "claude-opus-5-5"
 
@@ -261,7 +272,7 @@ func (c *Claude) Explain(ctx context.Context, in ExplainInput) (retS string, ret
 	}()
 	model := c.explainModel()
 	var user strings.Builder
-	user.WriteString("<card>\n<question>" + in.Question + "</question>\n<expected>" + in.Expected + "</expected>\n<learner_answer>" + in.Answer + "</learner_answer>\n<grade>" + in.Verdict.Label() + "</grade>\n</card>")
+	user.WriteString("<card>\n<question>" + in.Question + "</question>\n<expected>" + in.Expected + "</expected>\n<learner_answer>" + in.Answer + "</learner_answer>\n<grade>" + gradeWord(in.Verdict) + "</grade>\n</card>")
 	if user.Len() > ExplainInputChars {
 		return "", Usage{}, errors.New("explanation input exceeds budget")
 	}
