@@ -1130,8 +1130,10 @@ Pass 2 (cold critic remediation):
   innermost stack frame that names a URL (V8 `at f (url:l:c)`, SpiderMonkey
   and JSC `f@url:l:c`; never V8's message line) and sends it as the source,
   cleaned to scheme, host and path; an extension frame is sent as its scheme
-  alone, which the server keeps local. A reason with no stack (Safari's
-  native DOMExceptions, primitives) carries no source, as before. Sentry
+  alone, which the server keeps local. A reason with no stack (a
+  primitive, or in Chrome a DOMException a script builds with `new
+  DOMException()`; one the browser raises, such as a storage or WebCrypto
+  failure, has a stack through its caller) carries no source. Sentry
   scry #7873228764 (`client unhandled_rejection route=/signin
   code=DOMException`) is the same unguarded `Clerk.load()` on /signin, the
   Sign in panel's page, and could not be told apart from any other

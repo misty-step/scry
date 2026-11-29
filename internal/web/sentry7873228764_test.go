@@ -94,7 +94,8 @@ func TestUnhandledRejectionNamesItsScript(t *testing.T) {
 (async () => {
   current = page("/signin");
   const reject = (reason) => current.fire("unhandledrejection", {reason});
-  // A real V8 DOMException thrown in /static/clerk.js.
+  // A DOMException raised in /static/clerk.js, with the V8 stack node gives
+  // it (Chrome gives the same to the DOMExceptions the browser raises).
   const real = vm.runInContext("(function load() { try { localStorage; } catch (e) {} return new DOMException('x', 'InvalidStateError'); })()",
     current.ctx, {filename: "https://scry.mistystep.io/static/clerk.js"});
   reject(real);
@@ -105,7 +106,8 @@ func TestUnhandledRejectionNamesItsScript(t *testing.T) {
   // A browser extension is named by scheme alone.
   reject({name: "AbortError", stack: "AbortError: y\n    at x (chrome-extension://abcdefghijkl/inject.js:3:9)"});
   reject({name: "TimeoutError", stack: "t@safari-web-extension://ABC-123/content.js:2:1"});
-  // No stack (Safari's native DOMExceptions) and a primitive: no source.
+  // No stack (in Chrome, a DOMException a script builds itself) and a
+  // primitive: no source.
   reject({name: "UnknownError"});
   reject("oops");
   const r = current.reports;

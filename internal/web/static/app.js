@@ -103,7 +103,8 @@
   // "f@url:1:2"), cleaned like any other URI. Only frame lines are read,
   // never the message line V8 puts first. A browser extension is reported
   // by scheme alone, so the server keeps it local. A reason with no stack
-  // (Safari's native DOMExceptions) has no frame, as before.
+  // (a primitive, or in Chrome a DOMException a script builds itself; one
+  // the browser raises has a stack through its caller) has no frame.
   var frameLine = /((?:https?|[a-z]+(?:-web)?-extension):\/\/[^\s()]+?):(\d+):(\d+)\)?\s*$/;
   function frame(v) {
     var stack = "";
