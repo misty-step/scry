@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -46,6 +47,7 @@ type world struct {
 	logs  *lockedBuffer
 	mu    sync.Mutex
 	clock time.Time
+	hits  atomic.Int64 // requests the server has seen ([AX-3]: a refused tool call sends none)
 }
 
 type lockedBuffer struct {
@@ -78,7 +80,11 @@ func newWorld(t *testing.T) *world {
 	w.model = &ai.Fake{Log: log}
 	w.app = &app.App{Store: st, Auth: &auth.Local{DB: st.DB(), Cost: bcrypt.MinCost}, Pay: billing.Fake{}, Model: w.model,
 		Explainer: &ai.FakeExplainer{}, Speech: speech.Fake{}, Alert: &alert.Recorder{}, Log: log, Now: w.now, Cfg: cfg}
-	w.srv = httptest.NewServer(web.New(w.app, log))
+	h := web.New(w.app, log)
+	w.srv = httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		w.hits.Add(1)
+		h.ServeHTTP(rw, r)
+	}))
 	t.Cleanup(func() {
 		w.srv.Close()
 		w.app.WaitDrafts()
@@ -189,6 +195,12 @@ func arr(t *testing.T, m map[string]any, key string) []any {
 }
 
 func num(v any) int64 {
+	switch n := v.(type) {
+	case int64:
+		return n
+	case int:
+		return int64(n)
+	}
 	f, _ := v.(float64)
 	return int64(f)
 }

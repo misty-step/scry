@@ -101,6 +101,9 @@ Study:
   explain REVIEW_ID           Ask Why? about a judged answer
   explain --item ID           ... about a card's latest review
 
+Agents:
+  mcp                         every command above as MCP tools, over stdio
+
 Flags:
   --json       print the API's JSON on stdout (errors: JSON on stderr)
   --url URL    the server, instead of SCRY_URL
@@ -112,19 +115,39 @@ Exit codes:
   6 no active plan or allowance   7 server unavailable or could not judge
 `
 
-// commandHelp is the one-screen help for each command.
+// commandHelp is the one-screen help for each command. Each (sub)command
+// has a sentence of its own: the MCP tool for it ([AX-3], mcp.go) uses
+// that sentence as its description.
 var commandHelp = map[string]string{
-	"health":  "scry-cli health\n  GET /healthz. Exit 0 when the server answers healthy, 7 otherwise. Needs no token.\n",
-	"stats":   "scry-cli stats\n  GET /api/v1/stats: the learner, the library in counts, what is due, reviews, the plan.\n",
-	"ideas":   "scry-cli ideas [--q WORDS]\nscry-cli ideas get ID | delete ID | restore ID\n  The outline of ideas; one idea with its cards; remove one (restorable for 30 days).\n",
-	"items":   "scry-cli items list [--idea ID] [--due] [--limit N] [--offset N]\nscry-cli items search WORDS...\nscry-cli items get ID\nscry-cli items add --question Q --answer A --idea IDEA [--summary S] [--exact] [--source S] [--tag T]... [--related-idea TITLE]...\nscry-cli items add --file cards.json|-\nscry-cli items edit ID [--question Q] [--answer A] [--idea IDEA] [--exact=true|false]\nscry-cli items delete ID | restore ID | snooze ID\n",
-	"removed": "scry-cli removed\n  GET /api/v1/removed: cards and ideas removed in the last 30 days.\n",
-	"shelf":   "scry-cli shelf\nscry-cli shelf add SLUG\n  The starter sets, and adding one to the library.\n",
+	"health": "scry-cli health\n  Ask whether the server is up (GET /healthz); it needs and sends no token.\n  Exit 0 when the server answers healthy, 7 otherwise.\n",
+	"stats":  "scry-cli stats\n  Show the learner, the library in counts, what is due, reviews and the plan (GET /api/v1/stats).\n",
+	"ideas": "scry-cli ideas [--q WORDS]\n  List the outline of ideas, or only those whose title or summary holds WORDS.\n" +
+		"scry-cli ideas get ID\n  Show one idea with its cards, related ideas and resources.\n" +
+		"scry-cli ideas delete ID\n  Remove an idea and its cards, restorable for 30 days.\n" +
+		"scry-cli ideas restore ID\n  Bring back an idea removed in the last 30 days, with its cards.\n",
+	"items": "scry-cli items list [--idea ID] [--due] [--limit N] [--offset N]\n  List cards: one idea's (--idea), only those due today (--due), a page at a time (--limit, 50 by default and at most 200; --offset).\n" +
+		"scry-cli items search WORDS...\n  Find the cards holding every word, in the question, answer or idea.\n" +
+		"scry-cli items get ID\n  Show one card: its schedule, history and related cards.\n" +
+		"scry-cli items add --question Q --answer A --idea IDEA [--summary S] [--exact] [--source S] [--tag T]... [--related-idea TITLE]...\n" +
+		"scry-cli items add --file cards.json|-\n  Add cards straight to the library: one by flags, or a JSON list of cards (or the POST /api/v1/items body) from a file or stdin.\n" +
+		"scry-cli items edit ID [--question Q] [--answer A] [--idea IDEA] [--exact=true|false]\n  Change a card's question, correct answer, idea or exact flag; what is left out keeps its value.\n" +
+		"scry-cli items delete ID\n  Remove a card, restorable for 30 days.\n" +
+		"scry-cli items restore ID\n  Bring back a card removed in the last 30 days.\n" +
+		"scry-cli items snooze ID\n  Put a card away until tomorrow in the learner's time zone.\n",
+	"removed": "scry-cli removed\n  List the cards and ideas removed in the last 30 days, which can still be restored (GET /api/v1/removed).\n",
+	"shelf":   "scry-cli shelf\n  List the starter sets and whether each is in the library.\nscry-cli shelf add SLUG\n  Add one starter set to the library.\n",
 	"due":     "scry-cli due [--idea ID]\n  Press Study: goes on with the open session or plans one (--idea: only that idea).\n  Prints the card waiting for an answer and the queue behind it. Never an answer.\n",
-	"review":  "scry-cli review ID --answer TEXT\nscry-cli review ID --answer-file FILE|-\n  Answer the waiting card (ID from \"due\"). Prints the verdict (correct, almost,\n  incorrect), the one-line reason, the correct answer, the new schedule and the next\n  card. Exit 5 if ID is not the waiting card; 7 if the answer could not be judged\n  (nothing is recorded: send it again). Repeating an answer the session already\n  has (a retry after a lost response) prints the judgment made then, exit 0, with\n  \"already_reviewed\": true under --json; nothing is judged or charged twice.\n",
+	"review":  "scry-cli review ID --answer TEXT\nscry-cli review ID --answer-file FILE|-\n  Answer the waiting card (ID from \"due\") and get the verdict (correct, almost,\n  incorrect), the one-line reason, the correct answer, the new schedule and the next\n  card. Exit 5 if ID is not the waiting card; 7 if the answer could not be judged\n  (nothing is recorded: send it again). Repeating an answer the session already\n  has (a retry after a lost response) prints the judgment made then, exit 0, with\n  \"already_reviewed\": true under --json; nothing is judged or charged twice.\n",
 	"again":   "scry-cli again ID --answer TEXT\nscry-cli again ID --answer-file FILE|-\n  \"Again\" on an exact text (a card judged word for word), as the Study screen\n  offers it: right after \"review ID\", while that judgment is still up, put the card\n  back up and try it once more. The attempt is practice: it is judged word for word\n  and kept in the card's history, and the schedule does not move. It can be repeated.\n  Exit 5 if Again is not on offer for ID (not an exact text, not just answered, or\n  Study has moved on).\n",
-	"explain": "scry-cli explain REVIEW_ID\nscry-cli explain --item ID\n  Ask Why? about a model-judged answer. Never changes the grade or the schedule.\n",
-	"export":  "scry-cli export [--format json|md|csv]\n  Everything in the library, as Settings → Your data downloads it.\n",
+	"explain": "scry-cli explain REVIEW_ID\nscry-cli explain --item ID\n  Ask Why? about a model-judged answer, by its review id or a card's latest review.\n  Never changes the grade or the schedule.\n",
+	"export":  "scry-cli export [--format json|md|csv]\n  Download everything in the library, as Settings → Your data does.\n  Under --json (and as an MCP tool) only --format json.\n",
+	"mcp": "scry-cli mcp\n  Serve every command above to an agent as its own Model Context Protocol (MCP) tools, over stdio.\n" +
+		"  JSON-RPC 2.0, one message per line (MCP 2025-11-25): initialize, ping, tools/list, tools/call.\n" +
+		"  One tool per command (items_add, review, ...), each with a strict JSON Schema; a result is\n" +
+		"  that command's --json output, the token redacted. Stdout carries protocol messages only.\n" +
+		"  It runs until stdin closes, then exits 0. It reads SCRY_URL and SCRY_API_TOKEN (exit 2 if missing).\n" +
+		"  The one line an agent's configuration needs (e.g. mcpServers in .mcp.json):\n" +
+		"    \"scry\": {\"command\": \"scry-cli\", \"args\": [\"mcp\"], \"env\": {\"SCRY_URL\": \"https://scry.example.com\", \"SCRY_API_TOKEN\": \"<your token>\"}}\n",
 }
 
 // takesValue names the command flags that take a value as the next
@@ -276,6 +299,15 @@ func (r *run) main() error {
 		}
 		fmt.Fprintln(r.env.Stdout, "scry-cli "+Version)
 		return nil
+	}
+	if cmd == "mcp" {
+		if len(rest) != 0 {
+			return usageErr("mcp takes no arguments: it reads SCRY_URL and SCRY_API_TOKEN, then serves MCP on stdin and stdout")
+		}
+		if err := r.configure(urlFlag, true); err != nil {
+			return err
+		}
+		return r.serveMCP(urlFlag)
 	}
 	commands := map[string]func([]string) error{
 		"health": r.health, "stats": r.stats, "ideas": r.ideas, "items": r.items, "removed": r.removed,
