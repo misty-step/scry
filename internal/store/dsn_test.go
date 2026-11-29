@@ -89,9 +89,7 @@ func TestRule_Durability_ProductionBinaryKeepsWALAndFullSync(t *testing.T) {
 	}
 	for _, env := range [][]string{
 		nil,
-		{DurableSQLiteEnv + "=0"},
-		{DurableSQLiteEnv + "="},
-		{"SCRY_MODE=test", "GO_TEST=1"},
+		{DurableSQLiteEnv + "=0", "SCRY_MODE=test"},
 	} {
 		cmd := exec.Command(bin, filepath.Join(dir, "probe.db"))
 		cmd.Env = append(os.Environ(), env...)

@@ -34,7 +34,7 @@ func TestRule_Durability_Pass2ColumnsMigrateAndOldSnapshotsRestore(t *testing.T)
 	// Make both the live database and the snapshot look as they did before
 	// this change.
 	for _, p := range []string{path, snap} {
-		db, err := sql.Open("sqlite", "file:"+p)
+		db, err := sql.Open("sqlite", "file:"+p+"?_pragma=synchronous(OFF)") // a throwaway fixture: no fsync
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -787,7 +787,7 @@ func TestSlice36_ExistingDBMigratesCleanly(t *testing.T) {
 	// Make the database and the snapshot what they were before this change.
 	var before string
 	for _, p := range []string{snap, path} {
-		db, err := sql.Open("sqlite", "file:"+p)
+		db, err := sql.Open("sqlite", "file:"+p+"?_pragma=synchronous(OFF)") // a throwaway fixture: no fsync
 		if err != nil {
 			t.Fatal(err)
 		}
