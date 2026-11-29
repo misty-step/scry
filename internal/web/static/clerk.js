@@ -44,6 +44,8 @@ function appearance() {
 }
 
 window.addEventListener("load", async function () {
+ // The resolving screen ([S140-2]) asks Clerk itself (static/resolve.js).
+ if (typeof document.querySelectorAll === "function" && document.querySelectorAll("[data-resolving]").length) return;
  // Clerk owns the hash-routed steps; update only Scry's surrounding copy.
  var target = document.getElementById("clerk-auth");
  var verifying = false;
@@ -71,10 +73,13 @@ window.addEventListener("load", async function () {
  if (!window.Clerk) return;
  await window.Clerk.load();
  if (target) {
+ // [S140-2] The return target is the one the server validated (safeNext)
+ // and wrote into data-next: Study after sign-up, next after sign-in.
+ var returnTo = target.dataset.next || "/study";
  if (window.Clerk.user) {
  var email = window.Clerk.user.primaryEmailAddress;
  if (email && email.verification.status === "verified" && window.Clerk.session && window.Clerk.session.status === "active") {
- location.replace("/study"); return;
+ location.replace(returnTo); return;
  }
  verifying = true; authCopy();
  target.textContent = "Verify your email before continuing. After verification, reload this page.";
@@ -82,7 +87,7 @@ window.addEventListener("load", async function () {
  window.Clerk.mountUserProfile(profile);
  return;
  }
- var options = {signInUrl:"/signin", signUpUrl:"/signup", forceRedirectUrl:"/study", appearance:appearance()};
+ var options = {signInUrl:"/signin", signUpUrl:"/signup", forceRedirectUrl:returnTo, appearance:appearance()};
  if (target.dataset.signup === "true") window.Clerk.mountSignUp(target,options);
  else window.Clerk.mountSignIn(target,options);
  }

@@ -394,3 +394,22 @@ func (c *Clerk) CSRF(subject string) string {
 	h.Write([]byte(subject))
 	return hex.EncodeToString(h.Sum(nil))
 }
+
+// StandinPrefix starts every session token StandinResolve accepts.
+const StandinPrefix = "standin-ok."
+
+// StandinResolve is the offline stand-in for Clerk's token verification,
+// wired only in SCRY_MODE=test with SCRY_TEST_CLERK_STANDIN=1 (boot refuses
+// it in live mode). It accepts "standin-ok.<email>" as a verified, active
+// identity with a stable subject derived from the email, and rejects every
+// other token, so a stand-in clerk.browser.js can play a signed-in,
+// expired or rejected session against the real server.
+func StandinResolve(_ context.Context, token, _ string) (string, string, error) {
+	email, ok := strings.CutPrefix(token, StandinPrefix)
+	if !ok || !strings.Contains(email, "@") || strings.ContainsAny(email, " ;,") {
+		return "", "", ErrBadCredentials
+	}
+	email = strings.ToLower(email)
+	sum := sha256.Sum256([]byte(email))
+	return "user_standin_" + hex.EncodeToString(sum[:8]), email, nil
+}

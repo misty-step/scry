@@ -61,6 +61,10 @@ type rc struct {
 	signedIn bool
 	sub      store.Subscription
 	us       *store.UserStore
+	// [S140-2] Clerk only: a non-zero __client_uat with no verified
+	// __session (marker), and the resolver's arrival and direct-sign-in
+	// cookies (resolve.go).
+	marker, arrival, direct bool
 }
 
 type ctxKey struct{}
@@ -326,6 +330,17 @@ func (s *Server) load(w http.ResponseWriter, r *http.Request) (*rc, bool) {
 				}
 			}
 		}
+		c.arrival = hasCookie(r, arrivalCookie)
+		c.direct = hasCookie(r, directCookie)
+		if c.signedIn {
+			// The arrival the resolver asked for: the session is good now.
+			if c.arrival {
+				s.clearCookie(w, r, arrivalCookie)
+				c.arrival = false
+			}
+		} else {
+			c.marker = clerkMarker(r)
+		}
 	} else {
 		if ck, err := r.Cookie(cookieName); err == nil {
 			if u, se, err := s.App.SessionUser(r.Context(), ck.Value); err == nil {
@@ -387,6 +402,13 @@ func (s *Server) authed(h handler) http.Handler {
 			return
 		}
 		if !c.signedIn {
+			// [S140-2] Signed in a moment ago (Clerk's marker) but the
+			// session token is missing or expired: resolve, never flash
+			// the sign-in screen.
+			if c.marker && isNavigation(r) {
+				s.run(w, r, c, s.resolving)
+				return
+			}
 			http.Redirect(w, r, "/signin?next="+url.QueryEscape(r.URL.RequestURI()), http.StatusSeeOther)
 			return
 		}
@@ -427,7 +449,9 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, c *rc, status in
 	data["TestMode"] = s.App.Cfg.TestMode
 	data["Path"] = r.URL.Path
 	data["Now"] = s.App.Now()
-	data["Theme"] = "system"
+	if _, ok := data["Theme"]; !ok {
+		data["Theme"] = "system"
+	}
 	// Link previews need an absolute image URL: the configured external
 	// origin when there is one, else the origin this request came to.
 	origin := strings.TrimRight(s.BaseURL, "/")
@@ -443,6 +467,7 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, c *rc, status in
 		data["User"] = c.user
 		data["CSRF"] = c.sess.CSRF
 		data["Theme"] = c.user.Theme
+		s.rememberTheme(w, r, c.user.Theme)
 		if sub, err := c.us.Subscription(r.Context()); err == nil && sub.NoCard() {
 			data["Trial"] = s.trialChip(sub)
 		}

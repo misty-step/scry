@@ -1,13 +1,16 @@
 <!doctype html>
-<html lang="en"{{if ne .Theme "system"}} data-theme="{{.Theme}}"{{end}}>
+<html lang="en"{{if ne .Theme "system"}} data-theme="{{.Theme}}"{{end}}{{if .Gutter}} class="gutter-stable"{{end}}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Scry gets what's worth knowing into your head and keeps it there, for the fewest minutes a day.">
 <title>{{if .Title}}{{.Title}} · {{end}}scry</title>
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#12101A" media="(prefers-color-scheme: dark)">
+{{if eq .Theme "light"}}<meta name="theme-color" content="#FFFFFF" data-theme-color>
+{{else if eq .Theme "dark"}}<meta name="theme-color" content="#12101A" data-theme-color>
+{{else}}<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" data-theme-color>
+<meta name="theme-color" content="#12101A" media="(prefers-color-scheme: dark)" data-theme-color>
+{{end}}
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/icon-180.png">
@@ -28,11 +31,12 @@
 <link rel="stylesheet" href="/static/app.css">
 <script src="/static/app.js" defer blocking="render"></script>
 {{block "head" .}}{{end}}
+{{if .Resolving}}<script src="/static/resolve.js" defer></script>{{end}}
 {{if .ClerkKey}}<script defer crossorigin="anonymous" data-clerk-publishable-key="{{.ClerkKey}}" src="{{.ClerkScript}}"></script><script defer src="/static/clerk.js"></script>{{end}}
 </head>
 <body{{if .Session}} class="in-session"{{end}}>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top frame{{if and .User (not .Bare)}} top-app{{end}}">
+<header class="top frame{{if and .User (not .Bare)}} top-app{{end}}{{if .Resolving}}{{if not .BareHeader}} top-app{{end}} top-resolving{{end}}">
   <span class="brand"><a class="wordmark" href="/" aria-label="scry, home">{{mark}}<span class="wordmark-text">scry</span></a>{{if and .Trial (not .Bare)}}<a class="trial-chip" href="/signup/card" data-trial>{{.Trial.Label}} · <span class="trial-act">{{.Trial.Action}}</span></a>{{end}}</span>
   {{if and .User (not .Bare)}}
   <nav class="nav" aria-label="Main">
@@ -42,17 +46,17 @@
     <a href="/billing"{{if eq .Nav "billing"}} aria-current="page"{{end}}>{{icon "billing"}}<span class="nav-label">Billing</span></a>
     <a href="/settings"{{if eq .Nav "settings"}} aria-current="page"{{end}}>{{icon "settings"}}<span class="nav-label">Settings</span></a>
   </nav>
-  {{else if not .User}}
+  {{else if and (not .User) (not .Resolving)}}
   <nav class="nav" aria-label="Account"><a href="/signin">Sign in</a></nav>
   {{end}}
 </header>
 <main id="main" class="frame" tabindex="-1">
 {{template "main" .}}
 </main>
-<footer class="foot frame{{if not .User}} foot-public{{end}}">
+{{if not .Resolving}}<footer class="foot frame{{if not .User}} foot-public{{end}}">
   {{if not .User}}<p class="meta" data-public-foot>Made by Misty Step · Your library and history are yours alone: nobody else can see them.</p>{{end}}
   {{if and .User (not .Bare)}}<p class="micro keys" data-keys>g s study · g l library · g n create · g b billing · / search · esc leave field · tab/enter other actions</p>{{end}}
   {{if .TestMode}}<p class="meta">test mode · no real charges or model · speech is simulated</p>{{end}}
-</footer>
+</footer>{{end}}
 </body>
 </html>

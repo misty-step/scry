@@ -1384,3 +1384,55 @@ a.connected-title { text-decoration: underline; text-decoration-thickness: 1px; 
 @media (prefers-reduced-motion: reduce) {
   .connected::details-content { transition: none !important; }
 }
+
+/* [S140-1] The top of the app is crisp on a phone. Scry draws the header;
+   the phone draws its own status bar and browser bar (signalled by the one
+   applying theme-color in layout.html, kept in step with Settings by
+   app.js). The header is a solid page ground in both modes, with no soft
+   layer on it or in it (no backdrop or other filter, opacity below 1,
+   transform, change hint, blend mode or text shadow; the active
+   underline's clip draw and the mark's own geometry are exempt). Its
+   safe-area inset is added on top of the 48 px brand row and the 56 px
+   signed-out row, never taken out of them, and a fixed solid page strip
+   as tall as that inset sits above the page, so scrolled text and the dot
+   grid pass under it with a hard edge. Where the inset is 0 nothing moves.
+   Pressing anything in the header leaves it where it is: press feedback
+   there is colour only. */
+.top { background-color: var(--page); }
+.top.frame { padding-top: env(safe-area-inset-top, 0px); }
+.top a:active, .top button:active { transform: none; }
+body::before {
+  content: ""; position: fixed; z-index: 1000; top: 0; left: 0; right: 0;
+  height: env(safe-area-inset-top, 0px); background: var(--page); pointer-events: none;
+}
+@media (max-width: 760px) {
+  /* Inactive destinations read in ink-body (ink at 75%, at least 7:1 on
+     page in both modes); the current one stays ink with its underline. */
+  .top-app .nav a:not([aria-current]) { color: var(--ink-body); }
+  /* [S140-2] The resolving screen's header is the brand row alone, sitting
+     exactly where it sits above the navigation on every signed-in page
+     (the card step's bare header keeps its 56 px row). */
+  .top-app.top-resolving { min-height: 0; }
+}
+/* app.js (snapHeader) moves the header's mark, wordmark, trial line and
+   each navigation icon and label onto whole CSS pixels on phones, by
+   relative offsets (never a transform). */
+.top .wordmark, .top .wordmark-text, .top .trial-chip, .top .nav a, .top .nav .icon, .top .nav-label, .top .mark { position: relative; }
+
+/* [S140-2] Opening while signed in: the resolving screen. Only the page
+   ground and the header until "opening" (Meta mono, ink-muted, a polite
+   live region) appears after 400 ms; recovery ("Still opening.", a
+   bordered Try again, a quiet Sign in) replaces it with a cross-fade. No
+   heading, form, spinner, skeleton, error colour or countdown. */
+/* Where scrollbars take space, a destination that scrolls is narrower by
+   one; the resolving screen keeps that gutter, so the header stays put. */
+html.gutter-stable { scrollbar-gutter: stable; }
+.resolving-stage { display: grid; min-height: var(--touch); }
+.resolving-stage > * { grid-area: 1 / 1; animation: resolve-in var(--motion-status) var(--ease) both; }
+.resolving-stage > .is-leaving { animation: resolve-out var(--motion-quick) var(--ease) both; }
+@keyframes resolve-in { from { opacity: 0; } }
+@keyframes resolve-out { to { opacity: 0; } }
+.resolving-opening { color: var(--ink-muted); }
+.resolving-recovery { display: grid; gap: var(--s3); justify-items: start; }
+.resolving-line { color: var(--ink-body); font: 400 var(--body)/1.55 var(--text); }
+.resolving-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }

@@ -1204,6 +1204,67 @@
   // keepalive flush cannot overwrite the later mode. Saves from other tabs,
   // other devices (whatever their clocks) and plain Saves always apply:
   // across tabs the last save to arrive wins.
+  // [S140-1] The browser and home-screen bars follow the one applying
+  // <meta name="theme-color">: the page colour of the mode actually drawn.
+  // A Settings mode gets one unconditional tag; "Follow my system" gets
+  // the light/dark pair, of which exactly one applies. Changed at once
+  // with the mode, before the save reaches the server.
+  var THEME_PAGE = { light: "#FFFFFF", dark: "#12101A" };
+  function syncThemeColor(theme) {
+    var head = doc.head;
+    if (!head) return;
+    $$('meta[name="theme-color"]').forEach(function (m) { m.parentNode.removeChild(m); });
+    var anchor = $('meta[name="color-scheme"]');
+    function add(content, media) {
+      var m = doc.createElement("meta");
+      m.setAttribute("name", "theme-color");
+      m.setAttribute("content", content);
+      if (media) m.setAttribute("media", media);
+      m.setAttribute("data-theme-color", "");
+      head.insertBefore(m, anchor ? anchor.nextSibling : head.firstChild);
+      anchor = m;
+    }
+    if (THEME_PAGE[theme]) add(THEME_PAGE[theme]);
+    else {
+      add(THEME_PAGE.light, "(prefers-color-scheme: light)");
+      add(THEME_PAGE.dark, "(prefers-color-scheme: dark)");
+    }
+  }
+
+  // [S140-1] Whole pixels on a phone: the mark, the wordmark, the trial line
+  // and each navigation icon and label sit on whole CSS pixels. Text widths
+  // are fractional, so whatever follows or is centred beside them can land
+  // between pixels; each is moved by its own fraction with a relative
+  // offset (left/top, never a transform), measured again whenever the
+  // header's size or the fonts change. Desktop is left exactly as it is.
+  var SNAP = ".wordmark, .mark, .wordmark-text, .trial-chip, .nav .icon, .nav-label, .top:not(.top-app) .nav > a";
+  var phone = window.matchMedia ? window.matchMedia("(max-width: 760px)") : null;
+  function snapHeader() {
+    var top = $("header.top");
+    if (!top) return;
+    var els = $$(SNAP, top);
+    els.forEach(function (el) { el.style.left = ""; el.style.top = ""; });
+    if (!phone || !phone.matches) return;
+    // In document order, so an element is measured after any snapped
+    // ancestor (a bare Sign in link) has moved.
+    els.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      // Layout positions are multiples of 1/64 px, so the offsets are too.
+      var dx = Math.round((Math.round(r.left) - r.left) * 64) / 64, dy = Math.round((Math.round(r.top) - r.top) * 64) / 64;
+      if (dx) el.style.left = dx + "px";
+      if (dy) el.style.top = dy + "px";
+    });
+  }
+  function initSnap() {
+    snapHeader();
+    var top = $("header.top");
+    if (top && window.ResizeObserver) new ResizeObserver(function () { snapHeader(); }).observe(top);
+    if (phone && phone.addEventListener) phone.addEventListener("change", snapHeader);
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(snapHeader);
+    window.addEventListener("load", snapHeader);
+    window.addEventListener("pageshow", snapHeader);
+  }
+
   var themeFlush = null;
   function initTheme() {
     var form = $("[data-theme-form]");
@@ -1248,6 +1309,7 @@
         if (!radio.checked) return;
         if (radio.value === "system") doc.documentElement.removeAttribute("data-theme");
         else doc.documentElement.setAttribute("data-theme", radio.value);
+        syncThemeColor(radio.value);
         seq += 1;
         latest = { theme: radio.value, tabId: tabId, seq: seq };
         saveTheme();
@@ -1333,6 +1395,7 @@
   });
 
   function init() {
+    initSnap();
     initTZ();
     initExamples();
     initImport();
