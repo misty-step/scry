@@ -941,7 +941,7 @@ func TestSlice41_PlainCopy_SettingsAndPagePurposes(t *testing.T) {
 	b.signUp("plain@example.com")
 	settings := b.mustGet("/settings")
 	has(t, settings, `<h2 class="title">API Tokens</h2>`, `id="api-tokens"`,
-		"Programmatic access to your account. A token lets your own scripts or tools add cards to your library through the Scry API.", "Token name", "Create token",
+		"Programmatic access to your account. A token lets your own scripts and agents work in your library through the Scry API: read, add, edit and remove cards, and study what is due.", "Token name", "Create token",
 		`<h2 class="title">Study profile</h2>`, "Background and goals used to tailor AI-generated cards.",
 		"Appearance, your study profile, API tokens and your data.")
 	hasNot(t, settings, "can_add", "May add straight to my library", "nbox", "suggest", ">Agents<", "About you",

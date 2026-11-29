@@ -396,7 +396,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
         const set = await s.evaluate(() => ({ titles: [...document.querySelectorAll(".setting h2")].map(h => h.textContent), canAdd: !!document.querySelector("[name=can_add]"), boxes: document.querySelectorAll("#api-tokens input[type=checkbox]").length, body: document.querySelector("main").innerText }));
         assert(set.titles.includes("API Tokens") && set.titles.includes("Study profile") && !set.titles.includes("Agents") && !set.titles.includes("About you"), JSON.stringify(set.titles));
         assert(!set.canAdd && set.boxes === 0, "no can_add checkbox");
-        assert(set.body.includes("Programmatic access to your account. A token lets your own scripts or tools add cards to your library through the Scry API.") && set.body.includes("Background and goals used to tailor AI-generated cards."));
+        assert(set.body.includes("Programmatic access to your account. A token lets your own scripts and agents work in your library through the Scry API: read, add, edit and remove cards, and study what is due.") && set.body.includes("Background and goals used to tailor AI-generated cards."));
         assert(!/May add straight|inbox|suggest/i.test(set.body));
         assert(set.body.includes("curl -X POST") && set.body.includes("/api/v1/items"));
       }

@@ -1,0 +1,207 @@
+#!/usr/bin/env bash
+# verify-cli.sh: proves scry-cli ([AX-2]) and the headless API ([AX-1]) on
+# the real running path.
+#
+# It builds bin/scry and bin/scry-cli, starts the real server in test mode
+# on a throwaway database, signs two learners up the way a browser does,
+# makes each an API token in Settings, and then drives everything through
+# scry-cli --json: health, add, list, search, get, due, review, explain,
+# edit, snooze, delete, restore, stats, the auth failures and two-learner
+# isolation. Every step checks the exit code and the JSON.
+#
+# Tokens are kept in 0600 files under a temp directory and are never
+# printed; the last step greps the whole transcript and the server's log to
+# prove it. Needs go, curl and jq. No keys, no network beyond localhost.
+#
+#   scripts/verify-cli.sh            # exit 0 when every check passes
+#   PORT=8791 scripts/verify-cli.sh  # pick the port
+set -uo pipefail
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+work=$(mktemp -d)
+chmod 700 "$work"
+port=${PORT:-8791}
+export SCRY_URL="http://127.0.0.1:$port"
+cli="$root/bin/scry-cli"
+log="$work/transcript.log"
+pass=0
+fail=0
+server_pid=""
+
+cleanup() {
+  [ -n "$server_pid" ] && kill "$server_pid" 2>/dev/null && wait "$server_pid" 2>/dev/null
+  if [ -n "${KEEP_TRANSCRIPT:-}" ]; then cp "$log" "$KEEP_TRANSCRIPT" 2>/dev/null; fi
+  rm -rf "$work"
+}
+trap cleanup EXIT
+
+say() { printf '%s\n' "$*" | tee -a "$log"; }
+
+# run WHO WANT_EXIT JQ_FILTER -- scry-cli args...
+# WHO is ada, bob, none (no token) or bad (a wrong token). On success the
+# JSON is on stdout; on failure it is on stderr. JQ_FILTER must be true.
+out=""
+run() {
+  local who=$1 want=$2 filter=$3
+  shift 4
+  local token=""
+  case $who in
+    ada | bob) token=$(cat "$work/$who.token") ;;
+    bad) token="scry_this_is_not_a_real_token_0000" ;;
+  esac
+  local stdout stderr code
+  stdout=$(SCRY_API_TOKEN="$token" "$cli" --json "$@" 2>"$work/stderr")
+  code=$?
+  stderr=$(cat "$work/stderr")
+  out=$stdout
+  [ "$code" -ne 0 ] && out=$stderr
+  local shown="${out:0:230}"
+  [ "${#out}" -gt 230 ] && shown="$shown…"
+  if [ "$code" -eq "$want" ] && printf '%s' "$out" | jq -e "$filter" >/dev/null 2>&1; then
+    pass=$((pass + 1))
+    say "ok   [$who] scry-cli --json $* → exit $code"
+    say "       $shown"
+  else
+    fail=$((fail + 1))
+    say "FAIL [$who] scry-cli --json $* → exit $code (want $want and: $filter)"
+    say "       stdout: $stdout"
+    say "       stderr: $stderr"
+  fi
+  # A failure must leave stdout empty; a success must leave stderr empty.
+  if { [ "$code" -ne 0 ] && [ -n "$stdout" ]; } || { [ "$code" -eq 0 ] && [ -n "$stderr" ]; }; then
+    fail=$((fail + 1))
+    say "FAIL [$who] scry-cli $*: stdout carries results only, stderr errors only"
+  fi
+}
+
+field() { printf '%s' "$out" | jq -r "$1"; }
+
+check() { # check DESCRIPTION command...
+  local what=$1
+  shift
+  if "$@" >/dev/null 2>&1; then
+    pass=$((pass + 1))
+    say "ok   $what"
+  else
+    fail=$((fail + 1))
+    say "FAIL $what"
+  fi
+}
+
+say "== build"
+(cd "$root" && make build >/dev/null) || { say "FAIL make build"; exit 1; }
+say "ok   make build: $("$cli" version)"
+
+say "== start the real server (test mode, throwaway database, scripted verdicts: almost, correct, incorrect)"
+SCRY_MODE=test SCRY_DB="$work/scry.db" PORT="$port" SCRY_TEST_JUDGMENTS=close,right,missed \
+  "$root/bin/scry" >"$work/server.log" 2>&1 &
+server_pid=$!
+for _ in $(seq 1 120); do
+  "$cli" health >/dev/null 2>&1 && break
+  sleep 0.5
+done
+
+say "== health (no token)"
+run none 0 '.status == "ok" and .database == "ok" and .mode == "test"' -- health
+
+say "== two learners sign up in the browser's way and each makes a token in Settings"
+signup() { # signup EMAIL NAME
+  local jar="$work/$2.jar"
+  curl -s -c "$jar" -b "$jar" -o /dev/null "$SCRY_URL/signup"
+  curl -s -c "$jar" -b "$jar" -o /dev/null -L --data-urlencode "email=$1" --data-urlencode "password=correct horse battery" "$SCRY_URL/signup"
+  local csrf
+  csrf=$(curl -s -c "$jar" -b "$jar" "$SCRY_URL/settings" | grep -o 'name="csrf" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
+  (umask 077 && curl -s -c "$jar" -b "$jar" --data-urlencode "csrf=$csrf" --data-urlencode "name=verify-cli" "$SCRY_URL/settings/tokens" |
+    grep -o 'scry_[A-Za-z0-9_-]\{20,\}' | head -1 >"$work/$2.token")
+  [ "$(wc -c <"$work/$2.token")" -gt 20 ]
+}
+check "ada@example.com signed up; token saved to a 0600 file (not shown)" signup ada@example.com ada
+check "bob@example.com signed up; token saved to a 0600 file (not shown)" signup bob@example.com bob
+
+say "== auth errors"
+run none 2 '.exit == 2 and (.error | test("SCRY_API_TOKEN"))' -- stats
+run bad 3 '.exit == 3 and .status == 401' -- stats
+run bad 3 '.exit == 3 and .status == 401' -- items add --question "Q?" --answer "A" --idea "I"
+SCRY_URL="http://127.0.0.1:1" run ada 7 '.exit == 7 and (.error | test("cannot reach"))' -- stats
+
+say "== add (flags, then a batch on stdin)"
+run ada 0 '.library.items == 0 and .learner.email == "ada@example.com" and .plan.access == true' -- stats
+run ada 0 '.added == 1 and (.ids | length) == 1' -- items add --question "What does velocity add to speed?" --answer "Direction" --idea "Physics" --source "verify-cli" --tag mechanics
+velocity=$(field '.ids[0]')
+printf '%s' '[{"question":"What is the SI unit of force?","answer":"The newton","idea":"Physics"},{"question":"Who wrote the Meditations?","answer":"Marcus Aurelius","idea":"Stoicism"}]' >"$work/cards.json"
+run ada 0 '.added == 2' -- items add --file "$work/cards.json"
+run ada 5 '.exit == 5 and .status == 422 and (.error | test("needs an answer"))' -- items add --question "No answer?" --answer " " --idea "X"
+
+say "== list, search, get, ideas"
+run ada 0 '.total == 3 and (.items | length) == 3 and .items[0].schedule.new == true' -- items list
+run ada 0 '.total == 3 and (.items | length) == 1' -- items list --limit 1 --offset 1
+run ada 0 '.total == 1 and .items[0].answer == "The newton"' -- items search unit force
+run ada 0 '.total == 3 and (.items | length) == 3' -- items list --due
+run ada 0 '.item.question == "What does velocity add to speed?" and .item.answer == "Direction" and .reviews.total == 0 and (.related | length) == 1' -- items get "$velocity"
+run ada 0 '(.ideas | length) == 2 and .ideas[0].title == "Physics" and .ideas[0].items == 2' -- ideas
+physics=$(field '.ideas[0].id')
+run ada 0 '.idea.title == "Physics" and (.items | length) == 2' -- ideas get "$physics"
+
+say "== due: the waiting card and the queue, never an answer"
+run ada 0 '.session.total == 3 and .due_today == 3 and (.queue | length) == 3 and (.current.question | length) > 0 and ([.. | objects | has("answer")] | any | not)' -- due
+first=$(field '.current.id')
+second=$(field '.queue[1].id')
+third=$(field '.queue[2].id')
+check "the due queue holds none of the answers" bash -c "! printf '%s' '$out' | grep -qE 'Direction|The newton|Marcus Aurelius'"
+
+say "== review: only the waiting card; verdict, reason, correct answer, next card"
+run ada 5 ".exit == 5 and .status == 409 and .current.id == $first" -- review "$second" --answer "out of turn"
+run ada 0 ".review.verdict == \"almost\" and (.review.reason | length) > 0 and (.expected | length) > 0 and .review.explainable == true and .schedule.reps == 1 and .next.id == $second and .session.reviewed == 1" -- review "$first" --answer "my best attempt"
+review=$(field '.review.id')
+run ada 5 ".exit == 5 and .status == 409 and .already_reviewed.id == $review and .current.id == $second" -- review "$first" --answer "my best attempt"
+
+say "== explain (Ask Why?)"
+run ada 0 ".review_id == $review and (.text | length) > 0 and .fallback == false" -- explain "$review"
+run ada 0 '(.text | length) > 0' -- explain --item "$first"
+run ada 4 '.exit == 4 and .status == 404' -- explain 987654
+
+say "== the rest of the session"
+run ada 0 ".review.verdict == \"correct\" and .next.id == $third" -- review "$second" --answer "second answer"
+run ada 0 '.review.verdict == "incorrect" and .next == null and .session.done == true and .session.reviewed == 3 and .due_today == 0' -- review "$third" --answer ""
+run ada 0 '.session == null and .current == null and (.message | length) > 0' -- due
+run ada 0 '.reviews.all.total == 3 and .reviews.all.correct == 1 and .reviews.all.almost == 1 and .reviews.all.incorrect == 1 and .new_cards.presented_today == 3' -- stats
+run ada 0 ".reviews.total == 1 and (.history | length) == 1 and .history[0].id == $review and .item.schedule.new == false" -- items get "$first"
+
+say "== edit, snooze, delete, restore"
+run ada 0 '.saved == true and .item.answer == "Its direction of travel" and .item.idea == "Kinematics"' -- items edit "$velocity" --answer "Its direction of travel" --idea "Kinematics"
+run ada 5 '.exit == 5 and .status == 422 and .field == "question"' -- items edit "$velocity" --question " "
+check "the browser shows the agent's edit (same library, two surfaces)" bash -c "curl -s -b '$work/ada.jar' '$SCRY_URL/library/items/$velocity' | grep -q 'Its direction of travel'"
+run ada 0 '.snoozed == true and .item.schedule.due == "due tomorrow"' -- items snooze "$velocity"
+run ada 0 '.removed == true and .restorable_days == 30' -- items delete "$velocity"
+run ada 4 '.exit == 4 and .status == 404' -- items get "$velocity"
+run ada 0 ".total == 2 and ([.items[].id] | index($velocity) | not)" -- items list
+run ada 0 "(.removed | length) == 1 and .removed[0].kind == \"card\" and .removed[0].id == $velocity" -- removed
+run ada 0 '.restored == true' -- items restore "$velocity"
+run ada 0 '.item.answer == "Its direction of travel"' -- items get "$velocity"
+
+say "== two learners: each token works only in its own library"
+run bob 0 '.added == 1' -- items add --question "What is zymurgy the study of?" --answer "Fermentation" --idea "Zymurgy"
+zymurgy=$(field '.ids[0]')
+run bob 0 '.learner.email == "bob@example.com" and .library.items == 1' -- stats
+run bob 0 '.total == 1 and .items[0].answer == "Fermentation"' -- items list
+run ada 4 '.exit == 4 and .status == 404' -- items get "$zymurgy"
+run ada 4 '.exit == 4 and .status == 404' -- items edit "$zymurgy" --answer "Ada was here"
+run ada 4 '.exit == 4 and .status == 404' -- items delete "$zymurgy"
+run ada 4 '.exit == 4 and .status == 404' -- items snooze "$zymurgy"
+run ada 4 '.exit == 4 and .status == 404' -- review "$zymurgy" --answer "Fermentation"
+run ada 4 '.exit == 4 and .status == 404' -- explain --item "$zymurgy"
+run ada 0 '.total == 0' -- items search zymurgy
+run ada 0 '.total == 3 and ([.items[].answer] | index("Fermentation") | not)' -- items list
+run bob 4 '.exit == 4 and .status == 404' -- items get "$velocity"
+run bob 4 '.exit == 4 and .status == 404' -- explain "$review"
+run bob 0 '.total == 0' -- items search velocity
+run bob 0 '.item.answer == "Fermentation" and (.history | length) == 0 and .item.schedule.new == true' -- items get "$zymurgy"
+
+say "== the token is never printed or logged"
+check "neither token appears in this transcript" bash -c "! grep -qF -f '$work/ada.token' '$log' && ! grep -qF -f '$work/bob.token' '$log'"
+check "neither token appears in the server's log" bash -c "! grep -qF -f '$work/ada.token' '$work/server.log' && ! grep -qF -f '$work/bob.token' '$work/server.log'"
+check "the server logged the API requests with their learner, by id" grep -q '"path":"/api/v1/reviews","status":201' "$work/server.log"
+
+say ""
+say "$pass checks passed, $fail failed"
+[ "$fail" -eq 0 ]

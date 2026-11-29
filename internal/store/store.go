@@ -42,7 +42,13 @@ func Open(path string) (*Store, error) {
 			return nil, err
 		}
 	}
-	db, err := sql.Open("sqlite", dsn(path, fastTestSync()))
+	fast := fastTestSync()
+	if fast {
+		if err := prepareTestDB(path); err != nil {
+			return nil, err
+		}
+	}
+	db, err := sql.Open("sqlite", dsn(path, fast))
 	if err != nil {
 		return nil, err
 	}

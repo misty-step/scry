@@ -1,6 +1,7 @@
 package store
 
 import (
+	"database/sql"
 	"os"
 	"testing"
 )
@@ -47,4 +48,26 @@ func dsn(path string, fastTest bool) string {
 	return "file:" + path + "?_txlock=immediate" +
 		"&_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)" +
 		"&_pragma=synchronous(" + sync + ")&_pragma=foreign_keys(1)"
+}
+
+// prepareTestDB puts a test binary's database into WAL mode before the
+// pool opens it, on a connection that never syncs. Production never calls
+// it.
+//
+// It exists because the driver applies a DSN's pragmas in alphabetical
+// order: on a new file journal_mode(WAL) runs before synchronous(OFF), and
+// converting an empty database to WAL under the default synchronous=FULL
+// fsyncs the rollback journal, the directory and the database (four
+// fsyncs, measured, for every database a test opens). Here the order is
+// the other way round; the journal mode is stored in the file, so the
+// pool's own journal_mode(WAL) then has nothing left to do.
+func prepareTestDB(path string) error {
+	db, err := sql.Open("sqlite", "file:"+path+"?_pragma=busy_timeout(5000)&_pragma=synchronous(OFF)")
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	db.SetMaxOpenConns(1)
+	_, err = db.Exec(`PRAGMA journal_mode = WAL`)
+	return err
 }

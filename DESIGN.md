@@ -337,7 +337,7 @@ Submitting the card step (/signup/card, /billing/card) or Top up never leaves an
 
 ### Settings
 
-A reading page of plain sections: Appearance (selecting a mode applies immediately as well as saving); "Study profile" ("Background and goals used to tailor AI-generated cards."); "API Tokens" ("Programmatic access to your account. A token lets your own scripts or tools add cards to your library through the Scry API."), "Token name", "Create token" and a `curl` example for `POST /api/v1/items`; Recently removed (ideas and cards, each with "Restore"); Your data ("Download Markdown", "Download CSV", "Download JSON" on any plan state; a link to Import a deck); Account. Section buttons stay content-sized on desktop rather than stretching full width.
+A reading page of plain sections: Appearance (selecting a mode applies immediately as well as saving); "Study profile" ("Background and goals used to tailor AI-generated cards."); "API Tokens" ("Programmatic access to your account. A token lets your own scripts and agents work in your library through the Scry API: read, add, edit and remove cards, and study what is due."), "Token name", "Create token" and a `curl` example for `POST /api/v1/items` (the copy names what a token can do, [AX-1]: everything in Library and Study, nothing in Billing or Account); Recently removed (ideas and cards, each with "Restore"); Your data ("Download Markdown", "Download CSV", "Download JSON" on any plan state; a link to Import a deck); Account. Section buttons stay content-sized on desktop rather than stretching full width.
 
 ## Keys
 
