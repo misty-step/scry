@@ -316,6 +316,7 @@ person uses (`internal/web/api.go`).
 | `GET /api/v1/starter-sets`, `POST /api/v1/starter-sets/{slug}` | the starter shelf |
 | `GET /api/v1/due[?idea=]` | pressing Study (or "Study this idea"): the waiting card and the queue, never an answer |
 | `POST /api/v1/reviews` `{"item_id", "answer"}` | answering the waiting card: verdict, reason, correct answer, new schedule, next card |
+| `POST /api/v1/items/{id}/again` `{"answer"}` | "Again" on the exact text just answered: one more attempt, recorded as practice, the schedule unmoved |
 | `GET /api/v1/reviews/{id}`, `POST /api/v1/reviews/{id}/explain` | a judgment from the history; Ask Why? |
 | `GET /api/v1/export[?format=json\|md\|csv]` | Settings → Your data |
 
@@ -323,15 +324,40 @@ Status codes: 200 (201 for something created), 400 malformed JSON, wrong type
 or unknown field, 401 missing/wrong/revoked token, 402 no active plan (stats,
 export, removed and restore still answer, like Settings) or no allowance left
 for a judgment, 404 not in this learner's library, 409 the card named is not
-the one waiting (the body carries `current`, and `already_reviewed` when that
-card was answered in this session, so a retried request is never judged or
-charged twice), 422 a rule broken, in words (`field` on an edit), 503 the judge
+the one waiting (the body carries `current`) or Again is not on offer for it,
+422 a rule broken, in words (`field` on an edit), 503 the judge
 could not be reached (nothing recorded; send the answer again). Errors are
 `{"error": "…"}`. Studying through the API is studying: the same session, the
 same grading chain and allowance, the same daily new-card limit, and the
-browser shows the same waiting card. Not exposed: sign-up and sign-in, Billing,
-token management, the study profile and appearance, AI drafting and bridge
-cards, file import, voice, and an exact text's "Again".
+browser shows the same waiting card.
+
+Three rules worth knowing before writing a client:
+
+- **A body is exactly one JSON value.** Bytes after it other than white space
+  (`{"answer": "x"} trailing`, a second object) are `400` on every route that
+  reads a body, and nothing is edited, added or recorded.
+- **A retried answer is answered, not refused.** Repeating
+  `POST /api/v1/reviews` for a card the session has already scored (the
+  response was lost) returns `200` with the judgment already made and
+  `"already_reviewed": true`, the same `review`, `expected`, `schedule` and
+  `next`. Nothing is judged, charged, recorded or rescheduled again. This holds
+  on the session's last due card, whose answer ended the session, and the retry
+  opens no new session.
+- **Again is the Study screen's Again.** An exact text's word-for-word judgment
+  is the one judgment the API leaves up (every other answer moves on by
+  itself); while it is up, the review response and `GET /api/v1/due` carry
+  `"again": {"item_id", "review_id"}`. `POST /api/v1/items/{id}/again` presses
+  Again and submits the attempt in one request, through the same two session
+  moves as the browser: the attempt is judged word for word, kept in the
+  history with `"practice": true`, and never moves the schedule or touches the
+  allowance. It can be repeated. The next answer moves on from it, and so does
+  `GET /api/v1/due` once no card waits behind it. `422` for a card that is not
+  an exact text; `409` when no judgment of that card is up.
+
+Not exposed: sign-up and sign-in, Billing, token management, the study profile
+and appearance, AI drafting, file import and voice. Next slice, read-only for
+now: bridge cards (draft, accept, release a hold) and linking or unlinking
+ideas after their cards exist.
 
 **scry-cli** (`make build` → `bin/scry-cli`, a static binary with no database
 code) is that API from a shell:
@@ -344,6 +370,7 @@ code) is that API from a shell:
     scry-cli items search velocity --json
     scry-cli due --json                    # .current.id is the waiting card; no answers in it
     scry-cli review 12 --answer "It adds direction" --json   # .review.verdict, .review.reason, .expected, .next
+    scry-cli again 12 --answer "Know thyself"   # an exact text just answered: one more try, as practice
     scry-cli explain 34                    # Ask Why? about review 34 (or: explain --item 12)
     scry-cli items edit 12 --answer "Direction of travel" --idea "Kinematics"
     scry-cli items delete 12 && scry-cli items restore 12
@@ -360,7 +387,9 @@ refused over plain http to another machine unless `SCRY_ALLOW_HTTP=1`, and
 redacted from every message. `scry-cli --help` lists every command;
 `scry-cli <command> --help` covers one. `scripts/verify-cli.sh` proves all of
 it against a real `bin/scry` in test mode (two learners, auth failures,
-isolation, the token never printed or logged).
+isolation, a retried answer mid-session and on the last due card, Again on an
+exact text beside the learner's browser, bytes after a JSON body, the token
+never printed or logged).
 
 POST /api/v1/items adds 1–50 cards
 (`question`, `answer`, `idea`, `summary`, `exact`) straight to the library, all
@@ -429,8 +458,8 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | Story: favorite book core ideas | TestStory_TurnAFavoriteBookIntoASetOfItsCoreIdeas |
 | [S106-3] Import and export decks: Anki .apkg (basic and cloze), UTF-8 CSV/TSV (header optional), Markdown (Scry export or `---` card blocks) up to 20 MiB with bounded unzipping, straight into the library at no allowance cost; unstructured Markdown to the drafting agent; HTML to plain text, media skipped; Markdown, CSV and JSON downloads on any plan state that import back intact | TestS106_3_ImportSectionAndDownloadsAreLinked; TestS106_3_ImportApkgCSVMarkdownIntoLibrary; TestS106_3_UnstructuredMarkdownGoesToDrafting; TestS106_3_ImportRefusedInWords; TestS106_3_ExportRoundTrip; TestS106_3_ExportOnAnyPlanState; internal/deck.TestS106_3_*; internal/store.TestS106_3_StoreImportExportRoundTrip |
 | [S106-6] Nothing else changes; every change is proved headed: the whole suite stays green, and scripts/verify-slice106.mjs walks the landing Specimen, Create from Markdown, imports, exports round-trip, five-destination navigation, /inbox, the API, and Snooze / Edit card / Delete / restore in a headed Chrome at 1440×900 and 390×844, light and dark, with 0 console/page/CSP/request problems and no sideways scroll | go test ./...; scripts/verify-slice106.mjs |
-| [AX-1] My agents work in my library through the API: look (ideas, items with search/idea/due/paging, one card with schedule, history, related questions and resources, stats, removed, export, shelf), change (add, edit, remove, restore, snooze; ideas remove/restore; starter sets), study (`GET /api/v1/due` is pressing Study and never carries an answer; `POST /api/v1/reviews` answers only the waiting card and returns verdict, reason, correct answer, schedule and next card; Ask Why?); the same rules as the pages (one answer = one judge call, one review, one schedule move; a retry is not judged again; 503 records nothing); 401/402/404/409/422/400; a token works only in its owner's library | TestAX1_API_LibraryParity_ListSearchGetEditRemoveRestoreSnooze; TestAX1_API_StudyParity_DueReviewGradeExplain; TestAX1_API_DueFocusedOnOneIdea; TestAX1_API_AuthAndPlanGateEveryRoute; TestAX1_API_TwoLearnersAreIsolated; on a running server: scripts/verify-cli.sh; headed, a learner's Chrome beside the agent's CLI on one library and one session (1440×900 and 390×844): scripts/verify-ax.mjs |
-| [AX-2] `scry-cli`: every command with `--json` (one line of JSON on stdout), results on stdout only and errors on stderr, exit codes 0–7 naming the failure, the token read only from the environment, never printed or logged and redacted when echoed back, no token over plain http to another machine, short help | internal/cli: TestAX2_CLI_OperatesScryEndToEndInJSON; TestAX2_CLI_ExitCodesNameTheFailure; TestAX2_CLI_NeverPrintsOrLogsTheToken; TestAX2_CLI_TwoLearnersAreIsolated; TestAX2_CLI_TextOutputAndHelp; on a running server: scripts/verify-cli.sh |
+| [AX-1] My agents work in my library through the API: look (ideas, items with search/idea/due/paging, one card with schedule, history, related questions and resources, stats, removed, export, shelf), change (add, edit, remove, restore, snooze; ideas remove/restore; starter sets), study (`GET /api/v1/due` is pressing Study and never carries an answer; `POST /api/v1/reviews` answers only the waiting card and returns verdict, reason, correct answer, schedule and next card; Ask Why?); the same rules as the pages (one answer = one judge call, one review, one schedule move; a retry is answered `200` with the judgment already made and is not judged again, on the last due card too; 503 records nothing); Again on an exact text (`POST /api/v1/items/{id}/again`: the Study screen's two session moves, practice, the schedule unmoved); 401/402/404/409/422/400, with bytes after the JSON value a 400 that changes nothing; a token works only in its owner's library | TestAX1_API_LibraryParity_ListSearchGetEditRemoveRestoreSnooze; TestAX1_API_StudyParity_DueReviewGradeExplain; TestAX1_API_StudyAgain_IsTheStudyScreensAgain; TestAX1_API_LostResponseRetryOnTheLastDueCard; TestAX1_API_BytesAfterTheJSONValueAre400AndChangeNothing; TestAX1_API_DueFocusedOnOneIdea; TestAX1_API_AuthAndPlanGateEveryRoute; TestAX1_API_TwoLearnersAreIsolated; on a running server: scripts/verify-cli.sh; headed, a learner's Chrome beside the agent's CLI on one library and one session (1440×900 and 390×844): scripts/verify-ax.mjs |
+| [AX-2] `scry-cli`: every command with `--json` (one line of JSON on stdout), results on stdout only and errors on stderr, exit codes 0–7 naming the failure, a retried `review` exiting 0 with the judgment already made, `again ID --answer` (practice at an exact text), the token read only from the environment, never printed or logged and redacted when echoed back, no token over plain http to another machine, short help | internal/cli: TestAX2_CLI_OperatesScryEndToEndInJSON; TestAX2_CLI_ExitCodesNameTheFailure; TestAX2_CLI_NeverPrintsOrLogsTheToken; TestAX2_CLI_TwoLearnersAreIsolated; TestAX2_CLI_TextOutputAndHelp; on a running server: scripts/verify-cli.sh |
 | Rule: durable in production, fast under test: production is WAL with `synchronous=FULL` and nothing a deployment sets changes it; only a `go test` binary's throwaway databases skip the sync; `SCRY_TEST_DURABLE_SQLITE=1` restores it under test | internal/store: TestRule_Durability_ProductionDSNIsWALWithFullSync; TestRule_Durability_ProductionBinaryKeepsWALAndFullSync; TestFastTests_TestBinaryDatabasesSkipFsyncOnly; TestFastTests_DurableEnvKeepsProductionSettingsUnderTest |
 | [S106-4] No Inbox; the API adds to the library: five destinations, `/inbox` 303 to Library, every token adds (old can_add = 0 too) via /api/v1/items and its /api/v1/suggestions alias, 1–50 per request, old pending suggestions moved into the library | TestS106_4_InboxRedirects303ToLibrary; TestS106_4_NavHasFiveDestinations; TestS106_4_EveryTokenAddsToLibrary; TestS106_4_ItemsBatchLimits1To50; internal/store.TestS106_4_PendingInboxSuggestionsMigrateToLibrary; internal/store.TestS106_4_AddFromAgentFilesStraightIntoTheLibrary; TestDesign_NoInboxPurposeLine_InboxOpensLibrary |
 | Story: due items, typing/speaking, five minutes | TestStory_OpenScry_GetWhatsDue_AnswerByTypingOrSpeaking_DoneInAboutFiveMinutes |

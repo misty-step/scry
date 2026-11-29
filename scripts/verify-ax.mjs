@@ -27,6 +27,23 @@
 //      card's history, and `scry-cli due` has moved on.
 //   6. The agent: `scry-cli items edit`. The learner's card page shows the
 //      new answer.
+//   7. Again. The agent adds an exact text and answers it wrong with
+//      `scry-cli review`: the learner's Study shows that word-for-word
+//      judgment with its "Again" button (the API leaves it up, as the
+//      browser does). The agent repeats the same `review` (a lost
+//      response): exit 0, the same judgment, and it is still on screen.
+//      `scry-cli again ID --answer` is one more attempt: the learner's
+//      Study shows "Practice attempt: the schedule did not move."
+//   8. The learner presses "Again" in the browser and types an attempt.
+//      `scry-cli items get` shows one scored review and two practice
+//      attempts, one made from each side, and the schedule where the
+//      scored answer put it.
+//   9. The agent presses Study (`scry-cli due`): the session ends. The
+//      same `review` once more, on that last due card after the session
+//      ended: exit 0 with the judgment already made, not 409. Again is no
+//      longer on offer (exit 5).
+//  10. A PATCH with bytes after its JSON value is 400 and the learner's
+//      card page shows the card unchanged.
 //
 // Every page is checked for the sideways scroll, console errors, page
 // errors and failed requests. Exit 0 only when every check passes.
@@ -205,6 +222,96 @@ async function run(c, port) {
     await noSideways("the card's page");
     await sleep(900);
     await shot("6-card-page-shows-agent-edit");
+
+    // 7. Again: an exact text. The API leaves its judgment up, as the
+    // browser does, and the learner sees it with its Again button.
+    const ex = cli(base, token, "items", "add", "--question", "Recite the Delphic maxim", "--answer", "Know thyself", "--idea", "Mottos", "--exact");
+    const motto = ex.json?.ids?.[0];
+    const due2 = cli(base, token, "due");
+    check(`${tag} scry-cli due moves on from the judgment the learner left up on the last card; the exact text now waits`,
+      ex.code === 0 && due2.code === 0 && due2.json?.current?.id === motto && due2.json?.current?.exact === true && !due2.json?.again, due2.stdout + due2.stderr);
+    const early = cli(base, token, "again", String(motto), "--answer", "Know thyself");
+    check(`${tag} scry-cli again before the card is answered → exit 5 (409): there is no judgment to try again from`, early.code === 5 && early.json?.status === 409, early.stdout + early.stderr);
+    const scored = cli(base, token, "review", String(motto), "--answer", "Know yourself");
+    const dueAt = scored.json?.schedule?.due_at;
+    check(`${tag} scry-cli review of the exact text → incorrect, word for word, with a diff, and Again on offer`,
+      scored.code === 0 && scored.json?.review?.verdict === "incorrect" && scored.json?.review?.judged_by === "exact" && scored.json?.diff?.length > 0 && scored.json?.again?.item_id === motto,
+      scored.stdout + scored.stderr);
+    await page.goto(base + "/study");
+    await page.locator("[data-review]").waitFor();
+    check(`${tag} the learner's Study shows the agent's word-for-word judgment with its "Again" button`,
+      (await page.locator("[data-again]").count()) === 1 && (await page.locator("[data-verdict]").first().getAttribute("data-verdict")) === "missed");
+    await noSideways("the exact text's review");
+    await sleep(900);
+    await shot("7-exact-judgment-left-up-with-again");
+    // A lost response: the agent sends the same answer again.
+    const lost = cli(base, token, "review", String(motto), "--answer", "Know yourself");
+    check(`${tag} the same scry-cli review again (a lost response) → exit 0, already_reviewed, the same judgment`,
+      lost.code === 0 && lost.json?.already_reviewed === true && lost.json?.review?.id === scored.json?.review?.id && lost.json?.review?.verdict === "incorrect" && lost.json?.again?.item_id === motto,
+      lost.stdout + lost.stderr);
+    await page.reload();
+    check(`${tag} the retry dismissed nothing: the judgment and its "Again" are still on the learner's screen`, (await page.locator("[data-review] [data-again], [data-again]").count()) === 1);
+    const pr = cli(base, token, "again", String(motto), "--answer", "know thyself");
+    check(`${tag} scry-cli again → a practice attempt, correct word for word, the schedule unmoved`,
+      pr.code === 0 && pr.json?.review?.practice === true && pr.json?.review?.verdict === "correct" && pr.json?.review?.id !== scored.json?.review?.id &&
+      pr.json?.schedule?.due_at === dueAt && pr.json?.schedule?.reps === 1 && pr.json?.again?.item_id === motto, pr.stdout + pr.stderr);
+    await page.reload();
+    await page.locator("[data-review]").waitFor();
+    const practiceText = await page.locator("main").innerText();
+    check(`${tag} the learner's Study shows the agent's attempt: "Practice attempt: the schedule did not move."`,
+      practiceText.includes("Practice attempt: the schedule did not move.") && (await page.locator("[data-verdict]").first().getAttribute("data-verdict")) === "right", practiceText.slice(0, 300));
+    await sleep(900);
+    await shot("8-agent-practice-attempt-in-the-browser");
+
+    // 8. The learner presses Again in the browser: the same button, the
+    // same session, the same history.
+    await Promise.all([page.waitForURL("**/study**"), page.locator("[data-again]").click()]);
+    await page.locator("#answer").waitFor();
+    const retrying = cli(base, token, "due");
+    check(`${tag} after the learner presses "Again", scry-cli due says the exact text is back up for practice`,
+      retrying.code === 0 && retrying.json?.current?.id === motto && retrying.json?.again?.retrying === true, retrying.stdout + retrying.stderr);
+    await page.fill("#answer", "Know thyself");
+    await sleep(500);
+    await page.keyboard.press("Enter");
+    await page.locator("[data-review]").waitFor();
+    check(`${tag} the learner's own Again attempt is practice too`, (await page.locator("main").innerText()).includes("Practice attempt: the schedule did not move."));
+    await sleep(700);
+    await shot("9-learner-again-in-the-browser");
+    const hist = cli(base, token, "items", "get", String(motto));
+    check(`${tag} scry-cli items get: one scored review, two practice attempts (one from each side), the schedule where the scored answer put it`,
+      hist.code === 0 && hist.json?.reviews?.total === 1 && hist.json?.reviews?.incorrect === 1 && hist.json?.reviews?.practice === 2 && hist.json?.history?.length === 3 &&
+      hist.json?.history?.[0]?.practice === true && hist.json?.history?.[1]?.practice === true && !hist.json?.history?.[2]?.practice &&
+      hist.json?.item?.schedule?.due_at === dueAt && hist.json?.item?.schedule?.reps === 1, hist.stdout + hist.stderr);
+
+    // 9. Pressing Study ends the session; the retry on that last due card
+    // still gets its judgment (it was a 409 with nothing in it).
+    const ended = cli(base, token, "due");
+    check(`${tag} scry-cli due → nothing waits behind the judgment, so the session ends`, ended.code === 0 && ended.json?.session === null && ended.json?.current === null, ended.stdout + ended.stderr);
+    const lostLast = cli(base, token, "review", String(motto), "--answer", "Know yourself");
+    check(`${tag} the same review on the last due card after the session ended → exit 0, already_reviewed, the scored judgment (not 409)`,
+      lostLast.code === 0 && lostLast.json?.already_reviewed === true && lostLast.json?.review?.id === scored.json?.review?.id && !lostLast.json?.review?.practice &&
+      lostLast.json?.session?.done === true && lostLast.json?.next === null, lostLast.stdout + lostLast.stderr);
+    const gone = cli(base, token, "again", String(motto), "--answer", "Know thyself");
+    check(`${tag} scry-cli again once Study has moved on → exit 5 (409)`, gone.code === 5 && gone.json?.status === 409, gone.stdout + gone.stderr);
+    const after = cli(base, token, "items", "get", String(motto));
+    check(`${tag} neither retry nor the refused Again recorded anything`, after.json?.history?.length === 3 && after.json?.reviews?.total === 1 && after.json?.item?.schedule?.due_at === dueAt, after.stdout);
+    await page.goto(base + "/study");
+    await sleep(700);
+    await shot("10-session-ended");
+
+    // 10. Bytes after the JSON value: 400, and the card is unchanged.
+    const raw = async body => (await fetch(`${base}/api/v1/items/${motto}`, { method: "PATCH", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body })).status;
+    const codes = [await raw('{"answer": "Smuggled"} trailing'), await raw('{"answer": "Smuggled"}{"exact": false}'), await raw('{"answer": "Smuggled"}]')];
+    check(`${tag} PATCH with bytes after its JSON value → 400, three ways`, codes.every(c => c === 400), codes.join(","));
+    check(`${tag} PATCH with only white space after the value → 200`, (await raw('{"answer": "Know thyself"}\n  ')) === 200);
+    await page.goto(`${base}/library/items/${motto}`);
+    const mottoText = await page.locator("main").innerText();
+    const mottoValue = await page.locator("main").evaluate(el => [...el.querySelectorAll("textarea, input")].map(e => e.value).join("\n"));
+    check(`${tag} the learner's card page shows the exact text unchanged, with its practice attempts in the history`,
+      (mottoText + mottoValue).includes("Know thyself") && !(mottoText + mottoValue).includes("Smuggled"), mottoText.slice(0, 300));
+    await noSideways("the exact text's page");
+    await sleep(900);
+    await shot("11-exact-card-unchanged-after-malformed-patch");
 
     // Someone without the token gets nothing.
     const bad = cli(base, "scry_this_is_not_a_real_token_0000", "items", "list");

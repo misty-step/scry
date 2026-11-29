@@ -39,6 +39,8 @@ import (
 // study session as it stands, 422 a field broke a rule (said in words),
 // 503 the judge could not be reached (nothing was recorded). Every error
 // body is {"error": "<a sentence>"}; some add fields a script can act on.
+// A request body is exactly one JSON value (decodeJSON): anything else is
+// a 400 and changes nothing.
 
 // apiCtx is one authenticated API request: the token and its learner.
 type apiCtx struct {
@@ -663,8 +665,9 @@ func (s *Server) apiShelfAdd(w http.ResponseWriter, r *http.Request, a *apiCtx) 
 // An agent studies the way a learner does: one session, one card at a
 // time, in the order Scry planned it ([S111-1]). GET /api/v1/due is
 // pressing Study: it goes on with the open session or plans a new one, and
-// says which card is waiting. POST /api/v1/reviews answers that card. The
-// queue never carries an answer, and a question that would give the
+// says which card is waiting. POST /api/v1/reviews answers that card, and
+// POST /api/v1/items/{id}/again is "Again" on an exact text just answered.
+// The queue never carries an answer, and a question that would give the
 // waiting card's answer away is withheld, as it is on the Study screen.
 
 // apiCard is a card in the study queue: never its answer.
