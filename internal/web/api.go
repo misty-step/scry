@@ -1025,27 +1025,27 @@ func (s *Server) apiReviewAdd(w http.ResponseWriter, r *http.Request, a *apiCtx)
 		return true, nil
 	}
 	// Before anything moves: a retry must not dismiss the judgment it is
-	// asking about (an exact text's is still up, with its "Again"), nor plan
-	// a new session after the last card. Only a card put back up for
-	// practice goes on to be moved on from, as it always was.
+	// asking about (an exact text's is still up, with its "Again"), nor the
+	// card put back up for practice, nor plan a new session after the last
+	// card. That holds for the card being practised too: it was scored in
+	// this session, so its answer repeated here is that judgment again.
+	// Practice attempts go through POST /api/v1/items/{id}/again.
 	open, err := a.us.ActiveSession(ctx)
 	if err != nil {
 		return err
 	}
-	if open == nil || open.RetryItemID != req.ItemID {
-		if done, err := already(); done || err != nil {
-			return err
-		}
-		// A judgment still up (an exact text's, with its "Again") or a card
-		// put back up for practice is moved on from only by an answer to
-		// the card waiting behind it, the one GET /api/v1/due names. Any
-		// other card is refused here, before anything moves, so an answer
-		// sent out of order leaves the judgment and its Again as they were.
-		if open != nil && open.Phase() != store.PhaseAsking {
-			if next := waitingBehind(open); next == nil || next.Item.ID != req.ItemID {
-				s.notCurrent(ctx, w, a, req.ItemID, open)
-				return nil
-			}
+	if done, err := already(); done || err != nil {
+		return err
+	}
+	// A judgment still up (an exact text's, with its "Again") or a card put
+	// back up for practice is moved on from only by an answer to the card
+	// waiting behind it, the one GET /api/v1/due names. Any other card is
+	// refused here, before anything moves, so an answer sent out of order
+	// leaves the judgment and its Again as they were.
+	if open != nil && open.Phase() != store.PhaseAsking {
+		if next := waitingBehind(open); next == nil || next.Item.ID != req.ItemID {
+			s.notCurrent(ctx, w, a, req.ItemID, open)
+			return nil
 		}
 	}
 	sess, err := s.askingSession(ctx, a)

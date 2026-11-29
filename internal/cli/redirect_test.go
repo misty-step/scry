@@ -126,6 +126,10 @@ func TestAX2_CLI_RedirectsNeverCarryTheTokenOffPolicy(t *testing.T) {
 		if strings.HasPrefix(r.URL.Path, "/back/") {
 			target = secure.URL + "/down" + strings.TrimPrefix(r.URL.Path, "/back")
 		}
+		if strings.HasPrefix(r.URL.Path, "/hop/") {
+			// Up to https, then on to another https port of this host.
+			target = secure.URL + "/away" + strings.TrimPrefix(r.URL.Path, "/hop")
+		}
 		http.Redirect(rw, r, target, http.StatusFound)
 	}))
 	defer up.Close()
@@ -137,5 +141,26 @@ func TestAX2_CLI_RedirectsNeverCarryTheTokenOffPolicy(t *testing.T) {
 	}
 	if hits := plainSpy.seen(); len(hits) != 0 {
 		t.Fatalf("the plain-http listener was sent the token after an upgrade: %v", hits)
+	}
+
+	// [AX-2] Pass 4. The upgrade is judged hop by hop, against the request
+	// just before it, not against SCRY_URL: http, up to https on port A of
+	// the same host, then to https on port B of that host. The upgrade is
+	// allowed; the move to port B is another origin and is refused, with
+	// or without SCRY_ALLOW_HTTP, before anything reaches B.
+	for _, allow := range []string{"", "1"} {
+		before := len(upSpy.seen())
+		env := map[string]string{"SCRY_URL": up.URL + "/hop", "SCRY_API_TOKEN": token, "SCRY_ALLOW_HTTP": allow}
+		r := runWith(client, env, "--json", "ideas")
+		if r.code != cli.ExitUsage || r.out != "" || !strings.Contains(r.err, "refusing to follow a redirect") ||
+			!strings.Contains(r.err, other.Listener.Addr().String()) || strings.Contains(r.out+r.err, token) {
+			t.Errorf("http to https port A to https port B (SCRY_ALLOW_HTTP=%q): exit %d, stdout %q, stderr %q", allow, r.code, r.out, r.err)
+		}
+		if len(upSpy.seen()) != before+1 {
+			t.Errorf("the http listener saw %d requests for one command", len(upSpy.seen())-before)
+		}
+	}
+	if hits := otherSpy.seen(); len(hits) != 0 {
+		t.Fatalf("https port B was sent %d requests after the upgrade (the bearer to another origin): %v", len(hits), hits)
 	}
 }

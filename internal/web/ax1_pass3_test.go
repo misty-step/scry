@@ -140,3 +140,89 @@ func TestAX1_API_AgainRefusesANullAnswer(t *testing.T) {
 		t.Errorf("review counts after a blank attempt: %+v", c)
 	}
 }
+
+// [AX-1] Pass 4. A repeated scored answer to the card being practised is
+// that card's judgment again, and nothing moves: the sole exact card of a
+// session is scored, Again is pressed in the browser (the card is put back
+// up, "retrying"), a new card falls due outside the session, and the
+// scored answer is sent again. It is 200 with the original judgment; the
+// session, its open Again and the new card are left as they were, and the
+// practice attempt still goes through POST /api/v1/items/{id}/again.
+func TestAX1_API_RepeatedAnswerKeepsTheOpenAgainOnTheLastCard(t *testing.T) {
+	const email = "repeat-again@example.com"
+	w, b, token := agentWorld(t, email)
+	lib := w.lib(email)
+	status, out := w.api("POST", "/api/v1/items", token, `{"items": [{"question": "Recite the Delphic maxim", "answer": "Know thyself", "idea": "Mottos", "exact": true}]}`)
+	if status != http.StatusCreated {
+		t.Fatalf("exact card: %d %v", status, out)
+	}
+	motto := num(list(t, out["ids"])[0])
+	answer := func(id int64, text string) (int, map[string]any) {
+		return w.api("POST", "/api/v1/reviews", token, fmt.Sprintf(`{"item_id": %d, "answer": %q}`, id, text))
+	}
+	_, due := w.api("GET", "/api/v1/due", token, "")
+	if num(obj(t, due["current"])["id"]) != motto {
+		t.Fatalf("the exact text should wait: %v", due)
+	}
+	sessionID := num(obj(t, due["session"])["id"])
+
+	// The session's only card, scored: its judgment is up, nothing behind it.
+	status, scored := answer(motto, "Know yourself")
+	if status != http.StatusCreated || scored["next"] != nil || num(obj(t, scored["again"])["item_id"]) != motto {
+		t.Fatalf("the scored answer: %d %v", status, scored)
+	}
+	rv := obj(t, scored["review"])
+
+	// Again, pressed in the browser: the card is back up for practice.
+	b.post("/study/next", "again", "1")
+	if phase := w.phaseOf(email); phase != "retrying-exact" {
+		t.Fatalf("the browser's Again left the session %s", phase)
+	}
+	_, due = w.api("GET", "/api/v1/due", token, "")
+	if offer := obj(t, due["again"]); num(offer["item_id"]) != motto || offer["retrying"] != true {
+		t.Fatalf("due after the browser's Again = %v", due)
+	}
+
+	// A new card falls due, in no session.
+	status, out = w.api("POST", "/api/v1/items", token, `{"items": [{"question": "What is the SI unit of force?", "answer": "The newton", "idea": "Physics"}]}`)
+	if status != http.StatusCreated {
+		t.Fatalf("adding a card: %d %v", status, out)
+	}
+	fresh := num(list(t, out["ids"])[0])
+
+	// The scored answer, sent again.
+	status, out = answer(motto, "Know yourself")
+	again := obj(t, out["review"])
+	if status != http.StatusOK || out["already_reviewed"] != true || num(again["id"]) != num(rv["id"]) ||
+		again["verdict"] != rv["verdict"] || again["practice"] != nil || again["answer"] != "Know yourself" {
+		t.Fatalf("the repeated scored answer: %d %v", status, out)
+	}
+	if offer := obj(t, out["again"]); num(offer["item_id"]) != motto || offer["retrying"] != true || num(obj(t, out["session"])["id"]) != sessionID {
+		t.Fatalf("the repeated answer reports Study as %v / %v", out["again"], out["session"])
+	}
+	if phase := w.phaseOf(email); phase != "retrying-exact" {
+		t.Fatalf("the repeated answer moved the session to %s", phase)
+	}
+	_, due = w.api("GET", "/api/v1/due", token, "")
+	if offer := obj(t, due["again"]); num(offer["item_id"]) != motto || offer["retrying"] != true || num(obj(t, due["session"])["id"]) != sessionID {
+		t.Fatalf("due after the repeated answer = %v", due)
+	}
+	if c, _ := lib.ReviewCounts(ctx, motto); c.Total != 1 || c.Practice != 0 {
+		t.Fatalf("the repeated answer was recorded again: %+v", c)
+	}
+	if h, _ := lib.History(ctx, fresh); len(h) != 0 {
+		t.Fatalf("the new card was answered: %v", h)
+	}
+	if w.model.judgeCalls() != 0 {
+		t.Fatalf("the repeated answer reached the model (%d calls)", w.model.judgeCalls())
+	}
+
+	// The practice attempt still goes through, cleanly.
+	status, out = w.api("POST", fmt.Sprintf("/api/v1/items/%d/again", motto), token, `{"answer": "Know thyself"}`)
+	if p := obj(t, out["review"]); status != http.StatusCreated || p["practice"] != true || p["verdict"] != "correct" || num(obj(t, out["session"])["id"]) != sessionID {
+		t.Fatalf("Again after the repeated answer: %d %v", status, out)
+	}
+	if c, _ := lib.ReviewCounts(ctx, motto); c.Total != 1 || c.Practice != 1 {
+		t.Fatalf("review counts after the practice attempt: %+v", c)
+	}
+}

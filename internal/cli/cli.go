@@ -356,12 +356,21 @@ func (e *redirectRefused) Error() string {
 // checkRedirect is the transport policy configure applies to SCRY_URL,
 // applied again to every redirect hop while a token is held, before the
 // hop is requested (net/http copies the Authorization header onto a
-// redirect to the same host, whatever its scheme). A hop must stay on
-// SCRY_URL's origin (scheme, host and port), or be the same host upgraded
-// from http to https; once any hop has been https, no later hop may be
-// plain http. Anything else stops the request there, with nothing sent to
-// the new address. Pointing SCRY_URL at the new address is the explicit
-// opt-in, under configure's own http rules.
+// redirect to the same host, whatever its scheme). Each hop is judged
+// against the request just before it, so a hop that was allowed (an
+// upgrade to https) never widens what a later hop may do:
+//
+//   - http to https: the same host, upgraded. It can happen once, since
+//     nothing after an https hop is plain http again.
+//   - https to https: the same origin exactly (host and port, 443 when
+//     none is written). Another port is another server.
+//   - https to http: never, whatever SCRY_ALLOW_HTTP says.
+//   - http to http: the same origin exactly, under configure's own http
+//     rule (this machine, or SCRY_ALLOW_HTTP=1).
+//
+// Anything else stops the request there, with nothing sent to the new
+// address. Pointing SCRY_URL at the new address is the explicit opt-in,
+// under configure's own http rules.
 func (r *run) checkRedirect(req *http.Request, via []*http.Request) error {
 	if len(via) >= maxRedirects {
 		return fmt.Errorf("stopped after %d redirects", maxRedirects)
@@ -369,28 +378,28 @@ func (r *run) checkRedirect(req *http.Request, via []*http.Request) error {
 	if r.token == "" {
 		return nil
 	}
-	base, err := url.Parse(r.base)
-	if err != nil {
-		return err
-	}
 	to, prev := req.URL, via[len(via)-1].URL
 	refused := &redirectRefused{from: originOf(prev), to: originOf(to)}
-	sameHost := strings.EqualFold(to.Hostname(), base.Hostname())
+	sameHost := strings.EqualFold(to.Hostname(), prev.Hostname())
+	from, next := strings.ToLower(prev.Scheme), strings.ToLower(to.Scheme)
 	switch {
-	case to.Scheme != "https" && to.Scheme != "http":
-		return refused
-	case to.Scheme == "http":
-		for _, v := range via {
-			if v.URL.Scheme == "https" {
-				return refused
-			}
-		}
-		if originOf(to) != originOf(base) {
+	case from == "http" && next == "https":
+		if !sameHost {
 			return refused
 		}
-	case base.Scheme == "https" && originOf(to) != originOf(base):
-		return refused
-	case base.Scheme == "http" && !sameHost:
+	case from == "https" && next == "https":
+		if originOf(to) != originOf(prev) {
+			return refused
+		}
+	case from == "http" && next == "http":
+		if originOf(to) != originOf(prev) {
+			return refused
+		}
+		if !loopback(to.Hostname()) && r.env.Getenv("SCRY_ALLOW_HTTP") != "1" {
+			return refused
+		}
+	default:
+		// https to http, or a scheme that is neither.
 		return refused
 	}
 	return nil

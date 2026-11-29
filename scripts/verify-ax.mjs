@@ -34,7 +34,11 @@
 //      response): exit 0, the same judgment, and it is still on screen.
 //      `scry-cli again ID --answer` is one more attempt: the learner's
 //      Study shows "Practice attempt: the schedule did not move."
-//   8. The learner presses "Again" in the browser and types an attempt.
+//   8. The learner presses "Again" in the browser. While it is open on the
+//      session's last card, a new card falls due and the agent repeats
+//      its scored `review`: exit 0, the same judgment, and the same
+//      session with the card still back up in the learner's browser. The
+//      learner types an attempt.
 //      `scry-cli items get` shows one scored review and two practice
 //      attempts, one made from each side, and the schedule where the
 //      scored answer put it.
@@ -270,6 +274,33 @@ async function run(c, port) {
     const retrying = cli(base, token, "due");
     check(`${tag} after the learner presses "Again", scry-cli due says the exact text is back up for practice`,
       retrying.code === 0 && retrying.json?.current?.id === motto && retrying.json?.again?.retrying === true, retrying.stdout + retrying.stderr);
+    // While the learner's Again is open on the session's last card, a new
+    // card falls due and the agent repeats its scored answer (a lost
+    // response). It gets that judgment back; the session, the learner's
+    // open Again and the new card are left as they were.
+    const sessionID = retrying.json?.session?.id;
+    const fresh = cli(base, token, "items", "add", "--question", "What is the SI unit of force?", "--answer", "The newton", "--idea", "Physics");
+    const freshID = fresh.json?.ids?.[0];
+    const lostRetry = cli(base, token, "review", String(motto), "--answer", "Know yourself");
+    check(`${tag} the same scry-cli review while the learner's Again is open and a new card is due → exit 0, already_reviewed, the scored judgment, Again still open`,
+      fresh.code === 0 && lostRetry.code === 0 && lostRetry.json?.already_reviewed === true && lostRetry.json?.review?.id === scored.json?.review?.id && !lostRetry.json?.review?.practice &&
+      lostRetry.json?.again?.item_id === motto && lostRetry.json?.again?.retrying === true && lostRetry.json?.session?.id === sessionID, lostRetry.stdout + lostRetry.stderr);
+    const stillRetrying = cli(base, token, "due");
+    check(`${tag} scry-cli due after that retry: the same session, the exact text still back up for practice`,
+      stillRetrying.code === 0 && stillRetrying.json?.session?.id === sessionID && stillRetrying.json?.current?.id === motto && stillRetrying.json?.again?.retrying === true,
+      stillRetrying.stdout + stillRetrying.stderr);
+    await page.reload();
+    await page.locator("#answer").waitFor();
+    check(`${tag} the learner's Study still has the exact text up for their practice attempt`,
+      (await page.locator("main").innerText()).includes("Recite the Delphic maxim") && (await page.locator("#answer").count()) === 1);
+    await noSideways("the exact text back up for practice");
+    await sleep(700);
+    await shot("8b-again-open-after-agent-retry");
+    // The new card goes to Recently removed so the rest of the story is the
+    // session's last card, as before.
+    const unfresh = cli(base, token, "items", "delete", String(freshID));
+    const freshHist = cli(base, token, "items", "get", String(freshID));
+    check(`${tag} the new card was never answered by the retry`, unfresh.code === 0 && (freshHist.code !== 0 || (freshHist.json?.history?.length ?? 0) === 0), unfresh.stdout + unfresh.stderr + freshHist.stdout);
     await page.fill("#answer", "Know thyself");
     await sleep(500);
     await page.keyboard.press("Enter");

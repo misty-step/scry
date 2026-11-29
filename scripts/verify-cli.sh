@@ -10,8 +10,11 @@
 # delete, restore, stats, Again on an exact text, the auth failures and
 # two-learner isolation; then raw requests with bytes after the JSON value,
 # an out-of-order answer that leaves an exact text's Again up, Again bodies
-# without an answer, and an https server redirecting the CLI to plain http
-# (needs python3 and openssl for that one; the bearer must never get there).
+# without an answer, a retried answer to the card a browser put back up
+# with Again (the session's last card, a new card due since), an https
+# server redirecting the CLI to plain http, and plain http upgraded to
+# https that then moves to another https port of the same host (needs
+# python3 and openssl for those two; the bearer must never get there).
 # Every step checks the exit code and the JSON.
 #
 # Tokens are kept in 0600 files under a temp directory and are never
@@ -51,7 +54,7 @@ run() {
   shift 4
   local token=""
   case $who in
-    ada | bob) token=$(cat "$work/$who.token") ;;
+    ada | bob | cy) token=$(cat "$work/$who.token") ;;
     bad) token="scry_this_is_not_a_real_token_0000" ;;
   esac
   local stdout stderr code
@@ -283,6 +286,31 @@ check 'POST again {"answer":""} → 201, a blank practice attempt' bobis 201 '{"
 check 'that attempt is practice, judged incorrect, its answer blank' jq -e '.review.practice == true and .review.verdict == "incorrect" and .review.answer == ""' "$work/raw.out"
 run bob 0 ".reviews.total == 1 and .reviews.practice == 1 and (.history | length) == 2" -- items get "$m2"
 
+say "== a retried scored answer while the browser's Again is open on the session's last card: the judgment again, nothing moves"
+check "cy@example.com signed up; token saved to a 0600 file (not shown)" signup cy@example.com cy
+run cy 0 '.added == 1' -- items add --question "Recite the Delphic maxim" --answer "Know thyself" --idea "Mottos" --exact
+sole=$(field '.ids[0]')
+run cy 0 ".current.id == $sole and .session.total == 1" -- due
+cy_session=$(field '.session.id')
+run cy 0 ".review.verdict == \"incorrect\" and .review.judged_by == \"exact\" and .again.item_id == $sole and .next == null" -- review "$sole" --answer "Know yourself"
+cy_scored=$(field '.review.id')
+cy_again() { # Again, pressed in cy's browser on the judgment that is up
+  local csrf
+  csrf=$(curl -s -b "$work/cy.jar" "$SCRY_URL/study?on=1" | grep -A2 'data-next-form' | grep -o 'name="csrf" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//')
+  [ -n "$csrf" ] && curl -s -b "$work/cy.jar" -c "$work/cy.jar" -o /dev/null -L --data-urlencode "csrf=$csrf" --data-urlencode "again=1" "$SCRY_URL/study/next"
+}
+check "the browser presses Again on that judgment" cy_again
+run cy 0 ".again.item_id == $sole and .again.retrying == true and .session.id == $cy_session and .current.id == $sole" -- due
+run cy 0 '.added == 1' -- items add --question "What is the SI unit of force?" --answer "The newton" --idea "Physics"
+cy_fresh=$(field '.ids[0]')
+run cy 0 ".already_reviewed == true and .review.id == $cy_scored and .review.practice == null and .review.answer == \"Know yourself\" and .again.item_id == $sole and .again.retrying == true and .session.id == $cy_session" -- review "$sole" --answer "Know yourself"
+run cy 0 ".again.item_id == $sole and .again.retrying == true and .session.id == $cy_session" -- due
+run cy 0 '.reviews.total == 0 and (.history | length) == 0' -- items get "$cy_fresh"
+run cy 0 ".reviews.total == 1 and .reviews.practice == 0 and (.history | length) == 1" -- items get "$sole"
+run cy 0 ".review.practice == true and .review.verdict == \"correct\" and .session.id == $cy_session and .again.item_id == $sole" -- again "$sole" --answer "Know thyself"
+check "the browser shows the agent's practice attempt on the same session" bash -c "curl -s -b '$work/cy.jar' '$SCRY_URL/study?on=1' | grep -q 'Practice attempt: the schedule did not move.'"
+run cy 0 ".reviews.total == 1 and .reviews.practice == 1 and (.history | length) == 2" -- items get "$sole"
+
 say "== a redirect never carries the token off policy: https → plain http (302) is refused, nothing is sent"
 if command -v python3 >/dev/null && command -v openssl >/dev/null; then
   openssl req -x509 -newkey rsa:2048 -nodes -keyout "$work/tls.key" -out "$work/tls.crt" -days 1 -subj "/CN=127.0.0.1" \
@@ -325,6 +353,56 @@ s.serve_forever()' "$tls_port" "$plain_port" "$work/tls.crt" "$work/tls.key" "$w
   check "the plain-http listener got no request at all: the bearer never crossed in the clear" bash -c "[ ! -s '$work/plain.hits' ]"
   kill "$plain_pid" "$tls_pid" 2>/dev/null
   wait "$plain_pid" "$tls_pid" 2>/dev/null
+
+  say "== hop by hop: plain http → https port A (an upgrade, allowed) → https port B on the same host is refused before B gets anything"
+  up_port=$((port + 3))
+  a_port=$((port + 4))
+  b_port=$((port + 5))
+  # One listener: it records each request (and whether a bearer came, never
+  # its value); with a Location prefix it answers 302 there, else 200.
+  hop='
+import http.server, ssl, sys
+port, location, hits = int(sys.argv[1]), sys.argv[2], sys.argv[3]
+class H(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        with open(hits, "a") as f:
+            f.write("GET %s bearer=%s\n" % (self.path, "yes" if self.headers.get("Authorization") else "no"))
+        if location != "-":
+            self.send_response(302); self.send_header("Location", location + self.path); self.end_headers()
+        else:
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(b"{\"ideas\":[]}")
+    def log_message(self, *a): pass
+s = http.server.HTTPServer(("127.0.0.1", port), H)
+if len(sys.argv) > 4:
+    c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); c.load_cert_chain(sys.argv[4], sys.argv[5])
+    s.socket = c.wrap_socket(s.socket, server_side=True)
+s.serve_forever()'
+  : >"$work/up.hits"
+  : >"$work/a.hits"
+  : >"$work/b.hits"
+  python3 -I -c "$hop" "$up_port" "https://127.0.0.1:$a_port" "$work/up.hits" >/dev/null 2>&1 &
+  up_pid=$!
+  python3 -I -c "$hop" "$a_port" "https://127.0.0.1:$b_port" "$work/a.hits" "$work/tls.crt" "$work/tls.key" >/dev/null 2>&1 &
+  a_pid=$!
+  python3 -I -c "$hop" "$b_port" "-" "$work/b.hits" "$work/tls.crt" "$work/tls.key" >/dev/null 2>&1 &
+  b_pid=$!
+  sleep 1
+  for allow in "" 1; do
+    SSL_CERT_FILE="$work/tls.crt" SCRY_ALLOW_HTTP="$allow" SCRY_URL="http://127.0.0.1:$up_port" \
+      run ada 2 ".exit == 2 and (.error | test(\"refusing to follow a redirect from https://127.0.0.1:$a_port to https://127.0.0.1:$b_port\"))" -- ideas
+  done
+  check "the plain-http listener was asked twice (SCRY_URL itself, on this machine)" bash -c "[ \$(wc -l <'$work/up.hits') -eq 2 ]"
+  check "https port A was asked twice: the http → https upgrade on the same host is followed" bash -c "[ \$(grep -c 'bearer=yes' '$work/a.hits') -eq 2 ]"
+  check "https port B got no request at all: the bearer never reached another origin" bash -c "[ ! -s '$work/b.hits' ]"
+  # The same chain without its last hop is followed, token and all.
+  kill "$a_pid" 2>/dev/null
+  wait "$a_pid" 2>/dev/null
+  python3 -I -c "$hop" "$a_port" "-" "$work/a.hits" "$work/tls.crt" "$work/tls.key" >/dev/null 2>&1 &
+  a_pid=$!
+  sleep 1
+  SSL_CERT_FILE="$work/tls.crt" SCRY_URL="http://127.0.0.1:$up_port" run ada 0 '.ideas == []' -- ideas
+  kill "$up_pid" "$a_pid" "$b_pid" 2>/dev/null
+  wait "$up_pid" "$a_pid" "$b_pid" 2>/dev/null
 else
   say "SKIP python3 or openssl missing: the redirect check runs in go test (TestAX2_CLI_RedirectsNeverCarryTheTokenOffPolicy)"
 fi
