@@ -189,7 +189,10 @@ clerk.js's fixed codes (`stripe_script_missing`, …, `clerk_load_failed`,
 `resource_load_failed`, and `js_error` / `unhandled_rejection` an
 allowlisted error class (a JavaScript error class or any standard
 DOMException name such as `InvalidStateError`, else `DOMException`, …,
-`UnknownError`) with the source and line/column. It logs each report as one
+`UnknownError`) with the source and line/column. An unhandled rejection's
+source is the innermost stack frame that names a URL (an extension's is sent as
+its scheme alone and stays a warn line), so a rejection names the script that
+left it (Sentry scry #7873228764). It logs each report as one
 error line naming kind, route, directive or code, blocked URI or source and
 build SHA, which live mode forwards to Sentry through the existing
 SENTRY_DSN. Identical reports within 10 minutes (the browser's native report

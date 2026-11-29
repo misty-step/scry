@@ -1126,7 +1126,16 @@ Pass 2 (cold critic remediation):
   `client unhandled_rejection route=/ code=DOMException`). Error classes
   include every standard DOMException name, so a rejection that still
   escapes says which DOMException it was; only a nonstandard name is sent
-  as `DOMException`. Sentry receives only the message line, which is built from
+  as `DOMException`. It also says which script left it: app.js reads the
+  innermost stack frame that names a URL (V8 `at f (url:l:c)`, SpiderMonkey
+  and JSC `f@url:l:c`; never V8's message line) and sends it as the source,
+  cleaned to scheme, host and path; an extension frame is sent as its scheme
+  alone, which the server keeps local. A reason with no stack (Safari's
+  native DOMExceptions, primitives) carries no source, as before. Sentry
+  scry #7873228764 (`client unhandled_rejection route=/signin
+  code=DOMException`) is the same unguarded `Clerk.load()` on /signin, the
+  Sign in panel's page, and could not be told apart from any other
+  rejection. Sentry receives only the message line, which is built from
   closed allowlists alone; `script-sample`, `original-policy`, `referrer`
   and any `message` field are never read. Routes are reduced to Scry's
   route templates or `/other` (the brief's list plus `/library/texts/:id`; a
