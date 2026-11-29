@@ -34,7 +34,8 @@ type ankiFixture struct {
 func collection(t testing.TB, fx ankiFixture) []byte {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "collection.anki2")
-	db, err := sql.Open("sqlite", path)
+	// A throwaway fixture: no fsync per statement (see store/dsn.go).
+	db, err := sql.Open("sqlite", "file:"+path+"?_pragma=synchronous(OFF)")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -261,7 +262,7 @@ func TestS106_3_NotAnAnkiDeckRefusedInWords(t *testing.T) {
 
 func emptyDB(t *testing.T) []byte {
 	path := filepath.Join(t.TempDir(), "x.db")
-	db, err := sql.Open("sqlite", path)
+	db, err := sql.Open("sqlite", "file:"+path+"?_pragma=synchronous(OFF)")
 	if err != nil {
 		t.Fatal(err)
 	}
