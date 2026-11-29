@@ -142,14 +142,16 @@ func (s *Server) settingsRestore(w http.ResponseWriter, r *http.Request, c *rc) 
 
 // The API for the learner's own scripts and tools. A script authenticates
 // with a token its learner made in Settings; everything it does lands in
-// that learner's account only.
+// that learner's account only. Adding cards is here; the rest of the
+// headless API (reading, editing, removing, studying) is in api.go.
 
 type agentRequest struct {
 	Source string          `json:"source"`
 	Items  []app.AgentItem `json:"items"`
 }
 
-func (s *Server) agent(w http.ResponseWriter, r *http.Request) (store.AgentToken, bool) {
+// agentToken resolves the request's bearer token to a live API token.
+func (s *Server) agentToken(w http.ResponseWriter, r *http.Request) (store.AgentToken, bool) {
 	bearer, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 	if !ok {
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "send your API token as: Authorization: Bearer scry_…"})
@@ -162,6 +164,15 @@ func (s *Server) agent(w http.ResponseWriter, r *http.Request) (store.AgentToken
 	}
 	if info, ok := r.Context().Value(logKey{}).(*logInfo); ok {
 		info.user = t.UserID
+	}
+	return t, true
+}
+
+// agent is agentToken for a learner with a live plan.
+func (s *Server) agent(w http.ResponseWriter, r *http.Request) (store.AgentToken, bool) {
+	t, ok := s.agentToken(w, r)
+	if !ok {
+		return t, false
 	}
 	// No free tier applies to agents too.
 	if _, err := s.App.Plan(r.Context(), t.UserID); err != nil {
@@ -213,26 +224,4 @@ func (s *Server) apiAdd(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusCreated, map[string]any{"added": len(ids), "ids": ids, "status": "in the library"})
-}
-
-func (s *Server) apiIdeas(w http.ResponseWriter, r *http.Request) {
-	t, ok := s.agent(w, r)
-	if !ok {
-		return
-	}
-	outline, err := s.App.Store.For(t.UserID).Outline(r.Context())
-	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "try again"})
-		return
-	}
-	type idea struct {
-		Number string `json:"number"`
-		Title  string `json:"title"`
-		Items  int    `json:"items"`
-	}
-	out := []idea{}
-	for _, o := range outline {
-		out = append(out, idea{o.Number, o.Title, o.Items})
-	}
-	writeJSON(w, http.StatusOK, map[string]any{"ideas": out})
 }

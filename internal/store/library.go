@@ -240,6 +240,14 @@ func (u *UserStore) Search(ctx context.Context, q string) ([]Item, error) {
 	if len(words) == 0 {
 		return nil, nil
 	}
+	where, args := u.itemsWhere(words)
+	return scanItems(u.s.db.QueryContext(ctx, `SELECT `+itemCols+itemFrom+` WHERE `+where+` ORDER BY i.position, i.id, t.id LIMIT 100`, args...))
+}
+
+// itemsWhere is the WHERE clause for the learner's live items holding
+// every one of words (at most six are used) in their question, answer or
+// idea title.
+func (u *UserStore) itemsWhere(words []string) (string, []any) {
 	if len(words) > 6 {
 		words = words[:6]
 	}
@@ -251,7 +259,113 @@ func (u *UserStore) Search(ctx context.Context, q string) ([]Item, error) {
 		p := "%" + esc.Replace(w) + "%"
 		args = append(args, p, p, p)
 	}
-	return scanItems(u.s.db.QueryContext(ctx, `SELECT `+itemCols+itemFrom+` WHERE `+where+` ORDER BY i.position, i.id, t.id LIMIT 100`, args...))
+	return where, args
+}
+
+// ItemFilter narrows ListItems. The zero filter is the whole library.
+type ItemFilter struct {
+	Words     []string  // every word must be in the question, answer or idea title (Search's rule)
+	IdeaID    int64     // only this idea and the ideas inside it
+	DueBefore time.Time // only cards due before this moment and not held by bridges
+	Limit     int       // page size; 0 means no limit
+	Offset    int
+}
+
+// ListItems lists the learner's items in Library order (ideas as the
+// outline has them, then cards oldest first), a page at a time, with the
+// number of items the filter matches in all.
+func (u *UserStore) ListItems(ctx context.Context, f ItemFilter) ([]Item, int, error) {
+	where, args := u.itemsWhere(f.Words)
+	if f.IdeaID != 0 {
+		where += ` AND (i.id = ? OR i.parent_id = ?)`
+		args = append(args, f.IdeaID, f.IdeaID)
+	}
+	if !f.DueBefore.IsZero() {
+		where += ` AND t.due_at < ? AND` + notHeld
+		args = append(args, ts(f.DueBefore))
+	}
+	var total int
+	if err := u.s.db.QueryRowContext(ctx, `SELECT COUNT(*)`+itemFrom+` WHERE `+where, args...).Scan(&total); err != nil {
+		return nil, 0, err
+	}
+	q := `SELECT ` + itemCols + itemFrom + ` WHERE ` + where + ` ORDER BY i.position, i.id, t.id`
+	if f.Limit > 0 {
+		q += ` LIMIT ? OFFSET ?`
+		args = append(args, f.Limit, max(f.Offset, 0))
+	}
+	items, err := scanItems(u.s.db.QueryContext(ctx, q, args...))
+	return items, total, err
+}
+
+// LibraryStats is the learner's library and history in numbers: facts read
+// from what is stored, nothing scored.
+type LibraryStats struct {
+	Ideas    int // live ideas, at every depth
+	Items    int // live cards
+	Due      int // due before the given moment and not held
+	New      int // never reviewed
+	Held     int // held out of study by bridge cards
+	NextDue  time.Time
+	Reviews  ReviewCounts // every graded review, and practice attempts
+	Today    ReviewCounts // since the start of the learner's day
+	Week     ReviewCounts // the last seven days
+	LastAt   time.Time    // the latest review of any kind
+	Presents int          // new cards first presented on the learner's day
+}
+
+// Stats counts the learner's library and review history. dueBefore is the
+// end of the learner's day, dayStart its beginning, weekStart seven days
+// back, and day the learner's local date (the daily new-card limit's key).
+func (u *UserStore) Stats(ctx context.Context, dueBefore, dayStart, weekStart time.Time, day string) (LibraryStats, error) {
+	var st LibraryStats
+	var err error
+	if st.Items, st.Due, err = u.Counts(ctx, dueBefore); err != nil {
+		return st, err
+	}
+	if err = u.s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM ideas WHERE user_id = ? AND deleted_at = 0`, u.uid).Scan(&st.Ideas); err != nil {
+		return st, err
+	}
+	if err = u.s.db.QueryRowContext(ctx, `
+		SELECT COALESCE(SUM(t.reps = 0), 0), COALESCE(SUM(NOT (`+notHeld+`)), 0)
+		FROM items t JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id
+		WHERE t.user_id = ? AND t.deleted_at = 0 AND i.deleted_at = 0`, u.uid).Scan(&st.New, &st.Held); err != nil {
+		return st, err
+	}
+	if st.NextDue, err = u.NextDue(ctx); err != nil {
+		return st, err
+	}
+	counts := func(since time.Time) (ReviewCounts, error) {
+		var c ReviewCounts
+		err := u.s.db.QueryRowContext(ctx, `
+			SELECT COALESCE(SUM(practice = 0), 0),
+			       COALESCE(SUM(practice = 0 AND verdict = 'right'), 0),
+			       COALESCE(SUM(practice = 0 AND verdict = 'close'), 0),
+			       COALESCE(SUM(practice = 0 AND verdict = 'missed'), 0),
+			       COALESCE(SUM(practice = 1), 0)
+			FROM reviews WHERE user_id = ? AND at >= ?`, u.uid, ts(since)).
+			Scan(&c.Total, &c.Right, &c.Close, &c.Missed, &c.Practice)
+		return c, err
+	}
+	if st.Reviews, err = counts(time.Time{}); err != nil {
+		return st, err
+	}
+	if st.Today, err = counts(dayStart); err != nil {
+		return st, err
+	}
+	if st.Week, err = counts(weekStart); err != nil {
+		return st, err
+	}
+	var last sql.NullInt64
+	if err = u.s.db.QueryRowContext(ctx, `SELECT MAX(at) FROM reviews WHERE user_id = ?`, u.uid).Scan(&last); err != nil {
+		return st, err
+	}
+	st.LastAt = tm(last.Int64)
+	presented, err := u.PresentedOn(ctx, day)
+	if err != nil {
+		return st, err
+	}
+	st.Presents = len(presented)
+	return st, nil
 }
 
 // Counts reports how many items the library holds and how many are due
