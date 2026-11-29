@@ -1,7 +1,6 @@
 package web
 
 import (
-	"encoding/json"
 	"errors"
 	"net/http"
 	"strconv"
@@ -191,9 +190,9 @@ func (s *Server) agentBody(w http.ResponseWriter, r *http.Request) (agentRequest
 	var req agentRequest
 	raw, err := readLimited(r, 1<<20)
 	if err == nil {
-		dec := json.NewDecoder(strings.NewReader(string(raw)))
-		dec.DisallowUnknownFields()
-		err = dec.Decode(&req)
+		// One JSON value, nothing after it (decodeJSON): a malformed body
+		// never adds a card.
+		err = decodeJSON(raw, &req)
 	}
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": `send JSON like {"source": "…", "items": [{"question": "…", "answer": "…", "idea": "…"}]}`})

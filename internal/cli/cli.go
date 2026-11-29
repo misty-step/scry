@@ -96,6 +96,8 @@ Study:
   review ID --answer TEXT     answer the waiting card; prints the verdict,
                               the reason, the correct answer and the next card
                               (--answer-file FILE, or - for stdin)
+  again ID --answer TEXT      "Again" on an exact text just answered: one more
+                              try, as practice (the schedule does not move)
   explain REVIEW_ID           Ask Why? about a judged answer
   explain --item ID           ... about a card's latest review
 
@@ -119,7 +121,8 @@ var commandHelp = map[string]string{
 	"removed": "scry-cli removed\n  GET /api/v1/removed: cards and ideas removed in the last 30 days.\n",
 	"shelf":   "scry-cli shelf\nscry-cli shelf add SLUG\n  The starter sets, and adding one to the library.\n",
 	"due":     "scry-cli due [--idea ID]\n  Press Study: goes on with the open session or plans one (--idea: only that idea).\n  Prints the card waiting for an answer and the queue behind it. Never an answer.\n",
-	"review":  "scry-cli review ID --answer TEXT\nscry-cli review ID --answer-file FILE|-\n  Answer the waiting card (ID from \"due\"). Prints the verdict (correct, almost,\n  incorrect), the one-line reason, the correct answer, the new schedule and the next\n  card. Exit 5 if ID is not the waiting card; 7 if the answer could not be judged\n  (nothing is recorded: send it again).\n",
+	"review":  "scry-cli review ID --answer TEXT\nscry-cli review ID --answer-file FILE|-\n  Answer the waiting card (ID from \"due\"). Prints the verdict (correct, almost,\n  incorrect), the one-line reason, the correct answer, the new schedule and the next\n  card. Exit 5 if ID is not the waiting card; 7 if the answer could not be judged\n  (nothing is recorded: send it again). Repeating an answer the session already\n  has (a retry after a lost response) prints the judgment made then, exit 0, with\n  \"already_reviewed\": true under --json; nothing is judged or charged twice.\n",
+	"again":   "scry-cli again ID --answer TEXT\nscry-cli again ID --answer-file FILE|-\n  \"Again\" on an exact text (a card judged word for word), as the Study screen\n  offers it: right after \"review ID\", while that judgment is still up, put the card\n  back up and try it once more. The attempt is practice: it is judged word for word\n  and kept in the card's history, and the schedule does not move. It can be repeated.\n  Exit 5 if Again is not on offer for ID (not an exact text, not just answered, or\n  Study has moved on).\n",
 	"explain": "scry-cli explain REVIEW_ID\nscry-cli explain --item ID\n  Ask Why? about a model-judged answer. Never changes the grade or the schedule.\n",
 	"export":  "scry-cli export [--format json|md|csv]\n  Everything in the library, as Settings → Your data downloads it.\n",
 }
@@ -262,7 +265,7 @@ func (r *run) main() error {
 	}
 	commands := map[string]func([]string) error{
 		"health": r.health, "stats": r.stats, "ideas": r.ideas, "items": r.items, "removed": r.removed,
-		"shelf": r.shelf, "due": r.due, "review": r.review, "explain": r.explain, "export": r.export,
+		"shelf": r.shelf, "due": r.due, "review": r.review, "again": r.again, "explain": r.explain, "export": r.export,
 	}
 	fn, ok := commands[cmd]
 	if !ok {
@@ -992,6 +995,7 @@ func (r *run) due(args []string) error {
 		}
 		r.printf("Session %s: %s of %s reviewed · %s due today\n", str(s, "id"), str(s, "reviewed"), str(s, "total"), str(m, "due_today"))
 		cur := sub(m, "current")
+		r.againHint(m)
 		if cur == nil {
 			r.printf("No card is waiting.\n")
 			return
@@ -1009,56 +1013,95 @@ func (r *run) due(args []string) error {
 	})
 }
 
-func (r *run) review(args []string) error {
-	fs := flag.NewFlagSet("review", flag.ContinueOnError)
-	answer := fs.String("answer", "", "your answer")
+// answerFlags reads a command's card id and its answer: --answer TEXT, or
+// --answer-file FILE (- for stdin).
+func (r *run) answerFlags(cmd string, args []string) (id int64, answer string, err error) {
+	fs := flag.NewFlagSet(cmd, flag.ContinueOnError)
+	text := fs.String("answer", "", "your answer")
 	file := fs.String("answer-file", "", "a file holding your answer, or - for stdin")
 	rest, err := flags(fs, args)
 	if err != nil {
-		return err
+		return 0, "", err
 	}
 	n, err := oneID("card id", rest)
 	if err != nil {
-		return err
+		return 0, "", err
 	}
 	given := map[string]bool{}
 	fs.Visit(func(f *flag.Flag) { given[f.Name] = true })
 	switch {
 	case given["answer"] && given["answer-file"]:
-		return usageErr("review: give --answer or --answer-file, not both")
+		return 0, "", usageErr("%s: give --answer or --answer-file, not both", cmd)
 	case given["answer-file"]:
 		raw, err := r.readFile(*file)
 		if err != nil {
-			return err
+			return 0, "", err
 		}
-		*answer = string(raw)
+		*text = string(raw)
 	case !given["answer"]:
-		return usageErr("review needs --answer TEXT (or --answer-file FILE; --answer \"\" submits no answer)")
+		return 0, "", usageErr("%s needs --answer TEXT (or --answer-file FILE; --answer \"\" submits no answer)", cmd)
 	}
-	itemID, _ := strconv.ParseInt(n, 10, 64)
-	return r.answer("POST", "/api/v1/reviews", map[string]any{"item_id": itemID, "answer": *answer}, func(m map[string]any) {
-		rv, s := sub(m, "review"), sub(m, "schedule")
-		verdict := str(rv, "verdict")
-		if verdict != "" {
-			verdict = strings.ToUpper(verdict[:1]) + verdict[1:]
-		}
-		r.printf("%s. %s\n", verdict, oneLine(str(rv, "reason")))
-		you := str(rv, "answer")
-		if strings.TrimSpace(you) == "" {
-			you = "(no answer given)"
-		}
-		r.printf("  you wrote: %s\n  correct:   %s\n", oneLine(you), oneLine(str(m, "expected")))
+	id, _ = strconv.ParseInt(n, 10, 64)
+	return id, *text, nil
+}
+
+// againHint says so when "Again" is on offer for an exact text.
+func (r *run) againHint(m map[string]any) {
+	if a := sub(m, "again"); a != nil {
+		r.printf("  try it again (practice): scry-cli again %s --answer \"...\"\n", str(a, "item_id"))
+	}
+}
+
+// judgment prints a judged answer and where Study stands after it.
+func (r *run) judgment(m map[string]any) {
+	rv, s := sub(m, "review"), sub(m, "schedule")
+	verdict := str(rv, "verdict")
+	if verdict != "" {
+		verdict = strings.ToUpper(verdict[:1]) + verdict[1:]
+	}
+	switch {
+	case truthy(m, "already_reviewed"):
+		r.printf("Already answered (review %s); not judged again.\n", str(rv, "id"))
+	case truthy(rv, "practice"):
+		r.printf("Practice: the schedule did not move.\n")
+	}
+	r.printf("%s. %s\n", verdict, oneLine(str(rv, "reason")))
+	you := str(rv, "answer")
+	if strings.TrimSpace(you) == "" {
+		you = "(no answer given)"
+	}
+	r.printf("  you wrote: %s\n  correct:   %s\n", oneLine(you), oneLine(str(m, "expected")))
+	if s != nil {
 		r.printf("  next review %s (%s)\n", str(s, "due"), str(s, "due_at"))
-		if truthy(rv, "explainable") {
-			r.printf("  ask why: scry-cli explain %s\n", str(rv, "id"))
-		}
-		if next := sub(m, "next"); next != nil {
-			r.waiting("Next:", next)
-			return
-		}
-		sess := sub(m, "session")
-		r.printf("Done. %s reviewed · %s still due today\n", str(sess, "reviewed"), str(m, "due_today"))
-	})
+	}
+	if truthy(rv, "explainable") {
+		r.printf("  ask why: scry-cli explain %s\n", str(rv, "id"))
+	}
+	r.againHint(m)
+	if next := sub(m, "next"); next != nil {
+		r.waiting("Next:", next)
+		return
+	}
+	sess := sub(m, "session")
+	r.printf("Done. %s reviewed · %s still due today\n", str(sess, "reviewed"), str(m, "due_today"))
+}
+
+func (r *run) review(args []string) error {
+	itemID, answer, err := r.answerFlags("review", args)
+	if err != nil {
+		return err
+	}
+	return r.answer("POST", "/api/v1/reviews", map[string]any{"item_id": itemID, "answer": answer}, r.judgment)
+}
+
+// again is "Again" on an exact text just answered: one more attempt, as
+// practice.
+func (r *run) again(args []string) error {
+	itemID, answer, err := r.answerFlags("again", args)
+	if err != nil {
+		return err
+	}
+	return r.answer("POST", "/api/v1/items/"+strconv.FormatInt(itemID, 10)+"/again", map[string]any{"answer": answer}, r.judgment)
 }
 
 func (r *run) explain(args []string) error {

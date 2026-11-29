@@ -149,6 +149,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 	mux.HandleFunc("DELETE /api/v1/items/{id}", s.api(true, s.apiItemRemove))
 	mux.HandleFunc("POST /api/v1/items/{id}/restore", s.api(false, s.apiItemRestore))
 	mux.HandleFunc("POST /api/v1/items/{id}/snooze", s.api(true, s.apiItemSnooze))
+	mux.HandleFunc("POST /api/v1/items/{id}/again", s.api(true, s.apiAgain))
 	mux.HandleFunc("GET /api/v1/removed", s.api(false, s.apiRemoved))
 	mux.HandleFunc("GET /api/v1/starter-sets", s.api(true, s.apiShelf))
 	mux.HandleFunc("POST /api/v1/starter-sets/{slug}", s.api(true, s.apiShelfAdd))

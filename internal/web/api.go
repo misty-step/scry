@@ -1,10 +1,12 @@
 package web
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
@@ -100,14 +102,29 @@ func apiField(f string) string {
 	return f
 }
 
-// apiDecode reads a JSON request body (1 MiB at most, no unknown fields).
-// A body that does not parse is answered 400 with hint.
+// decodeJSON reads raw as exactly one JSON value into v: no unknown fields,
+// and nothing after the value but white space. A body like
+// {"answer": "x"} trailing-bytes, or two values one after the other, is
+// malformed and decodes into nothing a handler may act on.
+func decodeJSON(raw []byte, v any) error {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(v); err != nil {
+		return err
+	}
+	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
+		return errors.New("bytes after the JSON value")
+	}
+	return nil
+}
+
+// apiDecode reads a JSON request body (1 MiB at most, one JSON value, no
+// unknown fields, nothing after it). A body that does not parse is answered
+// 400 with hint, and the handler changes nothing.
 func apiDecode(w http.ResponseWriter, r *http.Request, v any, hint string) bool {
 	raw, err := readLimited(r, 1<<20)
 	if err == nil {
-		dec := json.NewDecoder(strings.NewReader(string(raw)))
-		dec.DisallowUnknownFields()
-		err = dec.Decode(v)
+		err = decodeJSON(raw, v)
 	}
 	if err != nil {
 		apiError(w, http.StatusBadRequest, "send JSON like "+hint)
@@ -768,6 +785,9 @@ func (s *Server) studyView(ctx context.Context, a *apiCtx, sess *store.StudySess
 		// from it, as "Next card" does.
 		body["pending_review_id"] = sess.PendingReviewID
 	}
+	if offer := s.againOffer(ctx, a, sess); offer != nil {
+		body["again"] = offer
+	}
 	return body, nil
 }
 
@@ -784,12 +804,21 @@ func (s *Server) apiDue(w http.ResponseWriter, r *http.Request, a *apiCtx) error
 		apiError(w, http.StatusBadRequest, "idea is the number of one of your ideas")
 		return nil
 	}
-	var sess *store.StudySession
-	var err error
-	if idea != 0 {
-		sess, err = s.App.StudyIdea(ctx, a.user, int64(idea))
-	} else {
-		sess, err = s.App.StudyAll(ctx, a.user)
+	study := func() (*store.StudySession, error) {
+		if idea != 0 {
+			return s.App.StudyIdea(ctx, a.user, int64(idea))
+		}
+		return s.App.StudyAll(ctx, a.user)
+	}
+	sess, err := study()
+	if err == nil && sess != nil && sess.Phase() == store.PhasePendingReview && sess.Current() == nil {
+		// A judgment is still up on the session's last card (an exact text
+		// the API held for "Again", or one a browser left) and no card
+		// waits behind it. Pressing Study moves on from it, as "Next card"
+		// does there: the session ends and the next one is planned.
+		if err = s.App.Next(ctx, a.user, false); err == nil {
+			sess, err = study()
+		}
 	}
 	if err != nil {
 		return err
@@ -835,16 +864,97 @@ func (s *Server) notCurrent(ctx context.Context, w http.ResponseWriter, a *apiCt
 			body["current"] = current
 			msg = fmt.Sprintf("Card %d is not the card waiting for an answer; card %d is. Answer that one, or snooze it.", itemID, current.ID)
 		}
-		for _, e := range sess.Entries {
-			if e.Item.ID == itemID && e.Review != nil {
-				// Answered already in this session (a retry after a lost
-				// response): here is that judgment; nothing was charged again.
-				body["already_reviewed"] = reviewView(*e.Review, false)
-			}
-		}
 	}
 	body["error"] = msg
 	writeJSON(w, http.StatusConflict, body)
+}
+
+// answeredBefore is the scored judgment of a card already answered in the
+// learner's session: the open one, or, when none is open, the one that
+// ended last (the answer to a session's last card ends it). It is nil when
+// the card has no answer there.
+func (s *Server) answeredBefore(ctx context.Context, a *apiCtx, itemID int64) (*store.Review, error) {
+	sess, err := a.us.ActiveSession(ctx)
+	if err == nil && sess == nil {
+		sess, err = a.us.LastEndedSession(ctx)
+	}
+	if err != nil || sess == nil {
+		return nil, err
+	}
+	for i := range sess.Entries {
+		if e := &sess.Entries[i]; e.Item.ID == itemID && e.Review != nil {
+			return e.Review, nil
+		}
+	}
+	return nil, nil
+}
+
+// alreadyReviewed answers a repeated POST /api/v1/reviews for a card the
+// session has already scored (a retry after a lost response): 200 with the
+// judgment as it was made, "already_reviewed": true, and where Study
+// stands now. Nothing is judged, charged, recorded or rescheduled.
+func (s *Server) alreadyReviewed(ctx context.Context, w http.ResponseWriter, a *apiCtx, rv store.Review) {
+	it, err := a.us.Item(ctx, rv.ItemID)
+	if err != nil {
+		// Removed since it was answered: the judgment is still the learner's.
+		it = store.Item{ID: rv.ItemID, Prompt: rv.GradedPrompt, Answer: rv.GradedExpected}
+	}
+	body := s.reviewBody(rv, it, a.user)
+	if err != nil {
+		delete(body, "schedule")
+	}
+	body["already_reviewed"] = true
+	body["message"] = fmt.Sprintf("Card %d was already answered in this session. This is the judgment made then; nothing was judged, charged or rescheduled again.", rv.ItemID)
+	s.studyAfter(ctx, a, body)
+	writeJSON(w, http.StatusOK, body)
+}
+
+// againOffer is the exact text "Again" can be asked for right now, as the
+// Study screen offers it: the one whose word-for-word judgment is still up
+// (review_id), or the one already put back up for a practice attempt
+// (retrying). It is nil when Again is not on offer.
+func (s *Server) againOffer(ctx context.Context, a *apiCtx, sess *store.StudySession) map[string]any {
+	switch sess.Phase() {
+	case store.PhaseRetryingExact:
+		return map[string]any{"item_id": sess.RetryItemID, "retrying": true}
+	case store.PhasePendingReview:
+		// The same test app.Next makes before it retries: a word-for-word
+		// judgment of a card that is still an exact text.
+		rv, err := a.us.Review(ctx, sess.PendingReviewID)
+		if err != nil || rv.Judge != "exact" {
+			return nil
+		}
+		if it, err := a.us.Item(ctx, rv.ItemID); err != nil || !it.Exact {
+			return nil
+		}
+		return map[string]any{"item_id": rv.ItemID, "review_id": rv.ID}
+	}
+	return nil
+}
+
+// studyAfter adds where Study stands after an answer to body: the next
+// waiting card (or null), the session, how much is still due today, and
+// "again" when Again is on offer.
+func (s *Server) studyAfter(ctx context.Context, a *apiCtx, body map[string]any) {
+	body["next"] = nil
+	after, err := a.us.ActiveSession(ctx)
+	if err != nil {
+		after = nil
+	}
+	if after != nil {
+		body["session"] = sessionView(after)
+		if current, _ := s.queueView(ctx, a, after); current != nil {
+			body["next"] = current
+		}
+		if offer := s.againOffer(ctx, a, after); offer != nil {
+			body["again"] = offer
+		}
+	} else if ended, err := a.us.LastEndedSession(ctx); err == nil && ended != nil {
+		body["session"] = sessionView(ended)
+	}
+	if _, due, err := a.us.Counts(ctx, app.EndOfDay(a.user, s.App.Now())); err == nil {
+		body["due_today"] = due
+	}
 }
 
 // apiReviewAdd is POST /api/v1/reviews: answer the waiting card.
@@ -857,7 +967,15 @@ func (s *Server) notCurrent(ctx context.Context, w http.ResponseWriter, a *apiCt
 // the allowance; the schedule moves once. The response is the post-answer
 // review: the verdict (correct, almost, incorrect), the one-line reason,
 // the card's correct answer, its new schedule and the next waiting card.
-// The session then moves on by itself, as "Next card" does.
+//
+// The session then moves on by itself, as "Next card" does, with one
+// exception: an exact text's word-for-word judgment stays up, as it does
+// on the Study screen, so that "Again" can be asked for it (apiAgain). The
+// next answer, or GET /api/v1/due once no card waits behind it, moves on.
+//
+// A card the session has already scored is never judged twice: repeating
+// its answer (a retry after a lost response, the session's last card
+// included) returns that judgment, 200 with "already_reviewed": true.
 func (s *Server) apiReviewAdd(w http.ResponseWriter, r *http.Request, a *apiCtx) error {
 	ctx := r.Context()
 	var req struct {
@@ -875,11 +993,37 @@ func (s *Server) apiReviewAdd(w http.ResponseWriter, r *http.Request, a *apiCtx)
 	if _, err := a.us.ItemRemovedAt(ctx, req.ItemID); err != nil {
 		return err
 	}
+	// already answers with the judgment the session already holds for this
+	// card, if it holds one.
+	already := func() (bool, error) {
+		prior, err := s.answeredBefore(ctx, a, req.ItemID)
+		if err != nil || prior == nil {
+			return false, err
+		}
+		s.alreadyReviewed(ctx, w, a, *prior)
+		return true, nil
+	}
+	// Before anything moves: a retry must not dismiss the judgment it is
+	// asking about (an exact text's is still up, with its "Again"), nor plan
+	// a new session after the last card. Only a card put back up for
+	// practice goes on to be moved on from, as it always was.
+	open, err := a.us.ActiveSession(ctx)
+	if err != nil {
+		return err
+	}
+	if open == nil || open.RetryItemID != req.ItemID {
+		if done, err := already(); done || err != nil {
+			return err
+		}
+	}
 	sess, err := s.askingSession(ctx, a)
 	if err != nil {
 		return err
 	}
 	if sess == nil || sess.Current().Item.ID != req.ItemID {
+		if done, err := already(); done || err != nil {
+			return err
+		}
 		s.notCurrent(ctx, w, a, req.ItemID, sess)
 		return nil
 	}
@@ -887,7 +1031,11 @@ func (s *Server) apiReviewAdd(w http.ResponseWriter, r *http.Request, a *apiCtx)
 	switch {
 	case err == nil:
 	case errors.Is(err, app.ErrStale):
-		// Another request (a browser tab, a second agent) got there first.
+		// Another request (a browser tab, a second agent, this answer's own
+		// twin) got there first.
+		if done, err := already(); done || err != nil {
+			return err
+		}
 		sess, serr := a.us.ActiveSession(ctx)
 		if serr != nil {
 			return serr
@@ -912,26 +1060,108 @@ func (s *Server) apiReviewAdd(w http.ResponseWriter, r *http.Request, a *apiCtx)
 	if err != nil {
 		it = sess.Current().Item
 	}
-	if err := s.App.Next(ctx, a.user, false); err != nil {
-		s.Log.ErrorContext(ctx, "api: moving on after an answer failed", "err", err, "user", a.user.ID)
+	if rv.Judge != "exact" {
+		if err := s.App.Next(ctx, a.user, false); err != nil {
+			s.Log.ErrorContext(ctx, "api: moving on after an answer failed", "err", err, "user", a.user.ID)
+		}
 	}
 	body := s.reviewBody(rv, it, a.user)
-	after, err := a.us.ActiveSession(ctx)
+	s.studyAfter(ctx, a, body)
+	writeJSON(w, http.StatusCreated, body)
+	return nil
+}
+
+// apiAgain is POST /api/v1/items/{id}/again: "Again" on an exact text, and
+// the practice attempt that follows it, in one request.
+//
+// It is the Study screen's Again and nothing else: the same two session
+// transitions, through the same two functions. app.Next(again) puts the
+// card back up (PendingReview → RetryingExact), which the store allows
+// only while that card's word-for-word judgment is still up; app.Answer
+// then records the attempt as practice (RetryingExact → PendingReview): in
+// the card's history, never moving its schedule, never reaching a model or
+// the allowance. The attempt's judgment stays up in turn, so Again can be
+// asked again. A card put back up already (in a browser) is answered as it
+// stands.
+//
+// The body is {"answer": "…"}. Anything else is refused and changes
+// nothing: 422 for a card that is not an exact text, 409 when no judgment
+// of that card is up (it was not just answered, or Study has moved on).
+func (s *Server) apiAgain(w http.ResponseWriter, r *http.Request, a *apiCtx) error {
+	ctx := r.Context()
+	id, err := pathID(r)
 	if err != nil {
-		after = nil
+		return err
 	}
-	body["next"] = nil
-	if after != nil {
-		body["session"] = sessionView(after)
-		if current, _ := s.queueView(ctx, a, after); current != nil {
-			body["next"] = current
+	var req struct {
+		Answer string `json:"answer"`
+	}
+	if !apiDecode(w, r, &req, `{"answer": "…"}`) {
+		return nil
+	}
+	it, err := a.us.Item(ctx, id)
+	if err != nil {
+		return err
+	}
+	if !it.Exact {
+		apiError(w, http.StatusUnprocessableEntity, fmt.Sprintf("Again is practice at an exact text, judged word for word. Card %d is not one.", id))
+		return nil
+	}
+	refuse := func() error {
+		body := map[string]any{"current": nil, "error": fmt.Sprintf(
+			"Again isn't on offer for card %d now. It is offered while the card's word-for-word judgment is still up: right after it is answered in Study, before the next answer.", id)}
+		if sess, err := a.us.ActiveSession(ctx); err == nil && sess != nil {
+			if current, _ := s.queueView(ctx, a, sess); current != nil {
+				body["current"] = current
+			}
+			if offer := s.againOffer(ctx, a, sess); offer != nil {
+				body["again"] = offer
+			}
 		}
-	} else if ended, err := a.us.LastEndedSession(ctx); err == nil && ended != nil {
-		body["session"] = sessionView(ended)
+		writeJSON(w, http.StatusConflict, body)
+		return nil
 	}
-	if _, due, err := a.us.Counts(ctx, app.EndOfDay(a.user, s.App.Now())); err == nil {
-		body["due_today"] = due
+	retrying := func() (bool, error) {
+		sess, err := a.us.ActiveSession(ctx)
+		return err == nil && sess != nil && sess.Phase() == store.PhaseRetryingExact && sess.RetryItemID == id, err
 	}
+	sess, err := a.us.ActiveSession(ctx)
+	if err != nil {
+		return err
+	}
+	if sess == nil {
+		return refuse()
+	}
+	if offer := s.againOffer(ctx, a, sess); offer == nil || offer["item_id"] != id {
+		return refuse()
+	}
+	if sess.Phase() == store.PhasePendingReview {
+		// Press "Again".
+		if err := s.App.Next(ctx, a.user, true); err != nil {
+			return err
+		}
+	}
+	// The card is up for practice, or nothing is answered: a move another
+	// request made in between is the same as Again not being on offer.
+	if ok, err := retrying(); err != nil || !ok {
+		if err != nil {
+			return err
+		}
+		return refuse()
+	}
+	rv, err := s.App.Answer(ctx, a.user, id, req.Answer, "typed")
+	if errors.Is(err, app.ErrStale) {
+		return refuse()
+	}
+	if err != nil {
+		return err
+	}
+	// The attempt is recorded. Everything after this only reports it.
+	if cur, err := a.us.Item(ctx, id); err == nil {
+		it = cur
+	}
+	body := s.reviewBody(rv, it, a.user)
+	s.studyAfter(ctx, a, body)
 	writeJSON(w, http.StatusCreated, body)
 	return nil
 }

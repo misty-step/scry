@@ -5,9 +5,11 @@
 # It builds bin/scry and bin/scry-cli, starts the real server in test mode
 # on a throwaway database, signs two learners up the way a browser does,
 # makes each an API token in Settings, and then drives everything through
-# scry-cli --json: health, add, list, search, get, due, review, explain,
-# edit, snooze, delete, restore, stats, the auth failures and two-learner
-# isolation. Every step checks the exit code and the JSON.
+# scry-cli --json: health, add, list, search, get, due, review, a retried
+# review (mid-session and on the last due card), explain, edit, snooze,
+# delete, restore, stats, Again on an exact text, the auth failures and
+# two-learner isolation; then raw requests with bytes after the JSON value.
+# Every step checks the exit code and the JSON.
 #
 # Tokens are kept in 0600 files under a temp directory and are never
 # printed; the last step greps the whole transcript and the server's log to
@@ -153,7 +155,9 @@ say "== review: only the waiting card; verdict, reason, correct answer, next car
 run ada 5 ".exit == 5 and .status == 409 and .current.id == $first" -- review "$second" --answer "out of turn"
 run ada 0 ".review.verdict == \"almost\" and (.review.reason | length) > 0 and (.expected | length) > 0 and .review.explainable == true and .schedule.reps == 1 and .next.id == $second and .session.reviewed == 1" -- review "$first" --answer "my best attempt"
 review=$(field '.review.id')
-run ada 5 ".exit == 5 and .status == 409 and .already_reviewed.id == $review and .current.id == $second" -- review "$first" --answer "my best attempt"
+say "== a retry after a lost response: exit 0 with the judgment already made, never judged twice"
+run ada 0 ".already_reviewed == true and .review.id == $review and .review.verdict == \"almost\" and .next.id == $second and .session.reviewed == 1" -- review "$first" --answer "my best attempt"
+run ada 0 ".reviews.total == 1 and (.history | length) == 1" -- items get "$first"
 
 say "== explain (Ask Why?)"
 run ada 0 ".review_id == $review and (.text | length) > 0 and .fallback == false" -- explain "$review"
@@ -163,6 +167,11 @@ run ada 4 '.exit == 4 and .status == 404' -- explain 987654
 say "== the rest of the session"
 run ada 0 ".review.verdict == \"correct\" and .next.id == $third" -- review "$second" --answer "second answer"
 run ada 0 '.review.verdict == "incorrect" and .next == null and .session.done == true and .session.reviewed == 3 and .due_today == 0' -- review "$third" --answer ""
+last=$(field '.review.id')
+say "== the same retry on the LAST due card, after its answer ended the session (was 409 / exit 5)"
+run ada 0 ".already_reviewed == true and .review.id == $last and .review.verdict == \"incorrect\" and .next == null and .session.done == true and .session.reviewed == 3" -- review "$third" --answer ""
+run ada 0 ".already_reviewed == true and .review.id == $last and .next == null" -- review "$third" --answer ""
+run ada 0 ".reviews.total == 1 and (.history | length) == 1 and .history[0].id == $last" -- items get "$third"
 run ada 0 '.session == null and .current == null and (.message | length) > 0' -- due
 run ada 0 '.reviews.all.total == 3 and .reviews.all.correct == 1 and .reviews.all.almost == 1 and .reviews.all.incorrect == 1 and .new_cards.presented_today == 3' -- stats
 run ada 0 ".reviews.total == 1 and (.history | length) == 1 and .history[0].id == $review and .item.schedule.new == false" -- items get "$first"
@@ -189,6 +198,7 @@ run ada 4 '.exit == 4 and .status == 404' -- items edit "$zymurgy" --answer "Ada
 run ada 4 '.exit == 4 and .status == 404' -- items delete "$zymurgy"
 run ada 4 '.exit == 4 and .status == 404' -- items snooze "$zymurgy"
 run ada 4 '.exit == 4 and .status == 404' -- review "$zymurgy" --answer "Fermentation"
+run ada 4 '.exit == 4 and .status == 404' -- again "$zymurgy" --answer "Fermentation"
 run ada 4 '.exit == 4 and .status == 404' -- explain --item "$zymurgy"
 run ada 0 '.total == 0' -- items search zymurgy
 run ada 0 '.total == 3 and ([.items[].answer] | index("Fermentation") | not)' -- items list
@@ -196,6 +206,49 @@ run bob 4 '.exit == 4 and .status == 404' -- items get "$velocity"
 run bob 4 '.exit == 4 and .status == 404' -- explain "$review"
 run bob 0 '.total == 0' -- items search velocity
 run bob 0 '.item.answer == "Fermentation" and (.history | length) == 0 and .item.schedule.new == true' -- items get "$zymurgy"
+
+say "== Again: an exact text tried again as practice, the Study screen's own Again"
+run ada 0 '.added == 1' -- items add --question "Recite the Delphic maxim" --answer "Know thyself" --idea "Mottos" --exact
+motto=$(field '.ids[0]')
+run ada 0 ".current.id == $motto and .current.exact == true and .session.total == 1 and .again == null" -- due
+run ada 5 ".exit == 5 and .status == 409 and .current.id == $motto" -- again "$motto" --answer "Know thyself"
+run ada 0 ".review.verdict == \"incorrect\" and .review.judged_by == \"exact\" and (.diff | length) > 0 and .again.item_id == $motto and .next == null and .schedule.reps == 1" -- review "$motto" --answer "Know yourself"
+scored=$(field '.review.id')
+due_at=$(field '.schedule.due_at')
+check "the browser shows that judgment with its Again button (same session, two surfaces)" bash -c "curl -s -b '$work/ada.jar' '$SCRY_URL/study?on=1' | grep -q 'data-again'"
+run ada 0 ".already_reviewed == true and .review.id == $scored and .again.item_id == $motto" -- review "$motto" --answer "Know yourself"
+run ada 0 ".review.practice == true and .review.verdict == \"correct\" and .review.judged_by == \"exact\" and .review.id != $scored and .schedule.due_at == \"$due_at\" and .schedule.reps == 1 and .again.item_id == $motto" -- again "$motto" --answer "know thyself"
+check "the browser shows the agent's practice attempt: 'Practice attempt: the schedule did not move.'" bash -c "curl -s -b '$work/ada.jar' '$SCRY_URL/study?on=1' | grep -q 'Practice attempt: the schedule did not move.'"
+run ada 0 '.review.practice == true and .review.verdict == "incorrect" and .review.answer == "Know" and (.diff | length) > 0' -- again "$motto" --answer-file - <<<"Know"
+run ada 0 ".reviews.total == 1 and .reviews.incorrect == 1 and .reviews.practice == 2 and (.history | length) == 3 and .history[0].practice == true and .history[2].id == $scored and .item.schedule.due_at == \"$due_at\" and .item.schedule.reps == 1" -- items get "$motto"
+run ada 5 '.exit == 5 and .status == 422 and (.error | test("exact text"))' -- again "$second" --answer "x"
+run ada 2 '.exit == 2' -- again "$motto"
+run ada 0 '.session == null and .current == null and .again == null' -- due
+run ada 5 '.exit == 5 and .status == 409 and .current == null' -- again "$motto" --answer "Know thyself"
+run ada 0 ".already_reviewed == true and .review.id == $scored and .review.practice == null and .session.done == true" -- review "$motto" --answer "Know yourself"
+run ada 0 ".reviews.total == 1 and .reviews.practice == 2 and (.history | length) == 3" -- items get "$motto"
+
+say "== malformed JSON never changes a card: bytes after the JSON value are 400"
+(umask 077 && printf 'Authorization: Bearer %s\n' "$(cat "$work/ada.token")" >"$work/ada.header")
+raw() { # raw METHOD PATH BODY → the HTTP status (the token goes in a header file, never on a command line)
+  curl -s -o "$work/raw.out" -w '%{http_code}' -X "$1" -H @"$work/ada.header" -H 'Content-Type: application/json' --data-binary "$3" "$SCRY_URL$2"
+}
+is() { # is WANT METHOD PATH BODY
+  [ "$(raw "$2" "$3" "$4")" = "$1" ]
+}
+run ada 0 '.item.answer == "Its direction of travel" and .item.question == "What does velocity add to speed?" and .item.exact == false' -- items get "$velocity"
+check 'PATCH {"answer":"Smuggled"} trailing → 400' is 400 PATCH "/api/v1/items/$velocity" '{"answer":"Smuggled"} trailing'
+check 'PATCH {"answer":"Smuggled"}{"exact":true} → 400' is 400 PATCH "/api/v1/items/$velocity" '{"answer":"Smuggled"}{"exact":true}'
+check 'PATCH {"answer":"Smuggled"}] → 400' is 400 PATCH "/api/v1/items/$velocity" '{"answer":"Smuggled"}]'
+check 'PATCH {"question":"Smuggled?"}, → 400' is 400 PATCH "/api/v1/items/$velocity" '{"question":"Smuggled?"},'
+run ada 0 '.item.answer == "Its direction of travel" and .item.question == "What does velocity add to speed?" and .item.exact == false' -- items get "$velocity"
+check 'PATCH with only white space after the value → 200' is 200 PATCH "/api/v1/items/$velocity" '{"answer":"Its direction of travel"}
+   '
+check 'POST /api/v1/items with bytes after the value → 400' is 400 POST /api/v1/items '{"items":[{"question":"Smuggled?","answer":"No","idea":"Physics"}]} x'
+check 'POST /api/v1/reviews with bytes after the value → 400' is 400 POST /api/v1/reviews "{\"item_id\":$motto,\"answer\":\"x\"} x"
+check 'POST /api/v1/items/ID/again with bytes after the value → 400' is 400 POST "/api/v1/items/$motto/again" '{"answer":"Know thyself"} x'
+run ada 0 '.total == 0' -- items search Smuggled
+run ada 0 '.library.items == 4 and .reviews.all.total == 4 and .reviews.all.practice == 2' -- stats
 
 say "== the token is never printed or logged"
 check "neither token appears in this transcript" bash -c "! grep -qF -f '$work/ada.token' '$log' && ! grep -qF -f '$work/bob.token' '$log'"

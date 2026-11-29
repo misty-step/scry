@@ -274,6 +274,12 @@ func TestAX2_CLI_OperatesScryEndToEndInJSON(t *testing.T) {
 		idStr(sub(t, rv, "next")["id"]) != second || num(sub(t, rv, "schedule")["reps"]) != 1 {
 		t.Fatalf("review = %v", rv)
 	}
+	// A retry after a lost response: exit 0 with the judgment already made.
+	retry := object(t, w.cli(token, "review", idStr(cur["id"]), "--answer", "my best attempt", "--json"))
+	if retry["already_reviewed"] != true || num(sub(t, retry, "review")["id"]) != num(review["id"]) || sub(t, retry, "review")["verdict"] != "almost" ||
+		idStr(sub(t, retry, "next")["id"]) != second {
+		t.Fatalf("review, retried = %v", retry)
+	}
 	// Ask Why?, by review id and by card id.
 	ex := object(t, w.cli(token, "explain", idStr(review["id"]), "--json"))
 	if ex["text"] == "" || ex["fallback"] != false {
@@ -312,9 +318,65 @@ func TestAX2_CLI_OperatesScryEndToEndInJSON(t *testing.T) {
 	}
 	object(t, w.cli(token, "items", "get", third, "--json"))
 
+	// Again: an exact text, the last card due. Its answer is scored; the
+	// retry of that answer is not judged twice; again is practice and can be
+	// repeated; the schedule stays where the scored answer put it.
+	w.advance(48 * time.Hour)
+	for _, id := range []string{first, second, third} {
+		object(t, w.cli(token, "items", "snooze", id, "--json"))
+	}
+	motto := idStr(arr(t, object(t, w.cli(token, "--json", "items", "add", "--question", "Recite the Delphic maxim", "--answer", "Know thyself", "--idea", "Mottos", "--exact")), "ids")[0])
+	if m := object(t, w.cli(token, "due", "--json")); idStr(sub(t, m, "current")["id"]) != motto || m["again"] != nil {
+		t.Fatalf("due before the exact text = %v", m)
+	}
+	f = failure(t, w.cli(token, "again", motto, "--answer", "Know thyself", "--json"), cli.ExitRefused)
+	if num(f["status"]) != 409 || idStr(sub(t, f, "current")["id"]) != motto {
+		t.Fatalf("again before an answer = %v", f)
+	}
+	scored := object(t, w.cli(token, "review", motto, "--answer", "Know yourself", "--json"))
+	if sub(t, scored, "review")["verdict"] != "incorrect" || sub(t, scored, "review")["judged_by"] != "exact" || idStr(sub(t, scored, "again")["item_id"]) != motto ||
+		scored["next"] != nil || len(arr(t, scored, "diff")) == 0 {
+		t.Fatalf("review of the exact text = %v", scored)
+	}
+	dueAt := sub(t, scored, "schedule")["due_at"]
+	retry = object(t, w.cli(token, "review", motto, "--answer", "Know yourself", "--json"))
+	if retry["already_reviewed"] != true || num(sub(t, retry, "review")["id"]) != num(sub(t, scored, "review")["id"]) || idStr(sub(t, retry, "again")["item_id"]) != motto {
+		t.Fatalf("review of the last due card, retried = %v", retry)
+	}
+	practice := object(t, w.cli(token, "again", motto, "--answer", "know thyself", "--json"))
+	if pr := sub(t, practice, "review"); pr["practice"] != true || pr["verdict"] != "correct" || num(pr["id"]) == num(sub(t, scored, "review")["id"]) ||
+		sub(t, practice, "schedule")["due_at"] != dueAt || idStr(sub(t, practice, "again")["item_id"]) != motto {
+		t.Fatalf("again = %v", practice)
+	}
+	practice = object(t, w.cliIn(token, "Know\n", "again", motto, "--answer-file", "-", "--json"))
+	if pr := sub(t, practice, "review"); pr["practice"] != true || pr["verdict"] != "incorrect" || pr["answer"] != "Know" {
+		t.Fatalf("again from stdin = %v", practice)
+	}
+	g = object(t, w.cli(token, "items", "get", motto, "--json"))
+	if rc := sub(t, g, "reviews"); num(rc["total"]) != 1 || num(rc["practice"]) != 2 || len(arr(t, g, "history")) != 3 || sub(t, sub(t, g, "item"), "schedule")["due_at"] != dueAt {
+		t.Fatalf("the exact card after two practice attempts = %v", g)
+	}
+	// Not an exact text: 422. No --answer: usage.
+	if f = failure(t, w.cli(token, "again", first, "--answer", "x", "--json"), cli.ExitRefused); num(f["status"]) != 422 {
+		t.Errorf("again on a model-judged card = %v", f)
+	}
+	failure(t, w.cli(token, "again", motto, "--json"), cli.ExitUsage)
+	// Pressing Study moves on from the last judgment: the session ends, and
+	// with it the offer. The scored judgment is still there for a retry.
+	if m := object(t, w.cli(token, "due", "--json")); m["session"] != nil {
+		t.Errorf("due after the last exact card = %v", m)
+	}
+	if f = failure(t, w.cli(token, "again", motto, "--answer", "Know thyself", "--json"), cli.ExitRefused); num(f["status"]) != 409 {
+		t.Errorf("again after Study moved on = %v", f)
+	}
+	retry = object(t, w.cli(token, "review", motto, "--answer", "Know yourself", "--json"))
+	if retry["already_reviewed"] != true || num(sub(t, retry, "review")["id"]) != num(sub(t, scored, "review")["id"]) || sub(t, retry, "session")["done"] != true || retry["again"] != nil {
+		t.Fatalf("review of the last due card, retried after the session ended = %v", retry)
+	}
+
 	// Stats, the shelf and the export.
 	st := object(t, w.cli(token, "stats", "--json"))
-	if sub(t, st, "learner")["email"] != "agent@example.com" || num(sub(t, st, "library")["items"]) != 3 || num(sub(t, sub(t, st, "reviews"), "all")["total"]) != 2 {
+	if sub(t, st, "learner")["email"] != "agent@example.com" || num(sub(t, st, "library")["items"]) != 4 || num(sub(t, sub(t, st, "reviews"), "all")["total"]) != 3 || num(sub(t, sub(t, st, "reviews"), "all")["practice"]) != 2 {
 		t.Fatalf("stats = %v", st)
 	}
 	shelf := object(t, w.cli(token, "shelf", "--json"))
@@ -559,6 +621,25 @@ func TestAX2_CLI_TextOutputAndHelp(t *testing.T) {
 	if r = w.cli(token, "explain", "1"); r.code != 0 || strings.TrimSpace(r.out) == "" {
 		t.Errorf("explain: %d %q", r.code, r.out)
 	}
+	// A retry after a lost response, on the session's last card: the same
+	// judgment, said to be the one already made.
+	r = w.cli(token, "review", "1", "--answer", "--json")
+	if r.code != 0 || r.err != "" || !strings.HasPrefix(r.out, "Already answered (review 1); not judged again.\nIncorrect. ") || !strings.Contains(r.out, "you wrote: --json") {
+		t.Fatalf("review, retried: exit %d\n%s%s", r.code, r.out, r.err)
+	}
+	// An exact text: the review offers Again, and again is practice.
+	if r := w.cli(token, "items", "add", "--question", "Recite the Delphic maxim", "--answer", "Know thyself", "--idea", "Mottos", "--exact"); r.code != 0 {
+		t.Fatalf("items add --exact: %d %q", r.code, r.err)
+	}
+	r = w.cli(token, "review", "2", "--answer", "Know yourself")
+	if r.code != 0 || !strings.HasPrefix(r.out, "Incorrect. ") || !strings.Contains(r.out, `try it again (practice): scry-cli again 2 --answer`) {
+		t.Fatalf("review of an exact text:\n%s%s", r.out, r.err)
+	}
+	r = w.cli(token, "again", "2", "--answer", "know thyself")
+	if r.code != 0 || r.err != "" || !strings.HasPrefix(r.out, "Practice: the schedule did not move.\nCorrect. ") || !strings.Contains(r.out, "you wrote: know thyself") ||
+		!strings.Contains(r.out, "correct:   Know thyself") || !strings.Contains(r.out, `scry-cli again 2 --answer`) {
+		t.Fatalf("again:\n%s%s", r.out, r.err)
+	}
 	for _, args := range [][]string{{"stats"}, {"ideas"}, {"items", "list"}, {"items", "get", "1"}, {"removed"}, {"shelf"}, {"health"}, {"version"}} {
 		if r := w.cli(token, args...); r.code != 0 || strings.TrimSpace(r.out) == "" || r.err != "" || strings.HasPrefix(strings.TrimSpace(r.out), "{") {
 			t.Errorf("%v: exit %d, stdout %q, stderr %q", args, r.code, r.out, r.err)
@@ -569,7 +650,7 @@ func TestAX2_CLI_TextOutputAndHelp(t *testing.T) {
 	if r.code != 0 || !strings.Contains(r.out, "SCRY_API_TOKEN") || !strings.Contains(r.out, "Exit codes:") || strings.Count(r.out, "\n") > 60 {
 		t.Errorf("--help: exit %d, %d lines", r.code, strings.Count(r.out, "\n"))
 	}
-	for _, cmd := range []string{"health", "stats", "ideas", "items", "removed", "shelf", "due", "review", "explain", "export"} {
+	for _, cmd := range []string{"health", "stats", "ideas", "items", "removed", "shelf", "due", "review", "again", "explain", "export"} {
 		if !strings.Contains(r.out, "\n  "+cmd) {
 			t.Errorf("--help does not list %s", cmd)
 		}
