@@ -176,6 +176,15 @@ func (s *Server) itemView(u store.User, it store.Item, heldBy int) apiItem {
 		Source: it.Source, CreatedAt: apiTime(it.Created), HeldBy: heldBy, Schedule: s.scheduleView(u, it, heldBy)}
 }
 
+// itemViewOf is itemView for one card, reading whether bridges hold it.
+func (s *Server) itemViewOf(ctx context.Context, a *apiCtx, it store.Item) apiItem {
+	bs, err := a.us.BridgeState(ctx, it.ID)
+	if err != nil {
+		return s.itemView(a.user, it, 0)
+	}
+	return s.itemView(a.user, it, bs.HeldBy)
+}
+
 func (s *Server) itemViews(ctx context.Context, a *apiCtx, items []store.Item) ([]apiItem, error) {
 	ids := make([]int64, 0, len(items))
 	for _, it := range items {
@@ -558,7 +567,7 @@ func (s *Server) apiItemRestore(w http.ResponseWriter, r *http.Request, a *apiCt
 	if err != nil {
 		return err
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"restored": true, "item": s.itemView(a.user, it, 0)})
+	writeJSON(w, http.StatusOK, map[string]any{"restored": true, "item": s.itemViewOf(ctx, a, it)})
 	return nil
 }
 
@@ -580,7 +589,7 @@ func (s *Server) apiItemSnooze(w http.ResponseWriter, r *http.Request, a *apiCtx
 	if err != nil {
 		return err
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"snoozed": true, "item": s.itemView(a.user, it, 0)})
+	writeJSON(w, http.StatusOK, map[string]any{"snoozed": true, "item": s.itemViewOf(ctx, a, it)})
 	return nil
 }
 
