@@ -48,6 +48,10 @@
 //      longer on offer (exit 5).
 //  10. A PATCH with bytes after its JSON value is 400 and the learner's
 //      card page shows the card unchanged.
+//  11. No null in a body: POST /api/v1/reviews with a bare null,
+//      {"answer": null}, no answer or a null item_id is 400, and the
+//      learner's Study still waits on the same card with nothing recorded;
+//      {"answer": ""} is a blank attempt, scored.
 //
 // Every page is checked for the sideways scroll, console errors, page
 // errors and failed requests. Exit 0 only when every check passes.
@@ -296,11 +300,16 @@ async function run(c, port) {
     await noSideways("the exact text back up for practice");
     await sleep(700);
     await shot("8b-again-open-after-agent-retry");
-    // The new card goes to Recently removed so the rest of the story is the
+    // The new card was never answered by the retry: read while it is still
+    // in the library (a removed card's page is a 404, which proves nothing).
+    const freshHist = cli(base, token, "items", "get", String(freshID));
+    check(`${tag} the new card was never answered by the retry (read before it is removed)`,
+      freshHist.code === 0 && freshHist.json?.item?.id === freshID && Array.isArray(freshHist.json?.history) && freshHist.json.history.length === 0 &&
+      freshHist.json?.reviews?.total === 0 && freshHist.json?.item?.schedule?.new === true, freshHist.stdout + freshHist.stderr);
+    // Then it goes to Recently removed so the rest of the story is the
     // session's last card, as before.
     const unfresh = cli(base, token, "items", "delete", String(freshID));
-    const freshHist = cli(base, token, "items", "get", String(freshID));
-    check(`${tag} the new card was never answered by the retry`, unfresh.code === 0 && (freshHist.code !== 0 || (freshHist.json?.history?.length ?? 0) === 0), unfresh.stdout + unfresh.stderr + freshHist.stdout);
+    check(`${tag} the new card goes to Recently removed`, unfresh.code === 0 && unfresh.json?.removed === true, unfresh.stdout + unfresh.stderr);
     await page.fill("#answer", "Know thyself");
     await sleep(500);
     await page.keyboard.press("Enter");
@@ -343,6 +352,46 @@ async function run(c, port) {
     await noSideways("the exact text's page");
     await sleep(900);
     await shot("11-exact-card-unchanged-after-malformed-patch");
+
+    // 11. No null in a body: POST /api/v1/reviews with a bare null,
+    // {"answer": null} or no answer is 400 before the session is looked at,
+    // and the learner's Study still waits on the same card with nothing
+    // recorded. {"answer": ""} is a blank attempt, scored.
+    const compass = cli(base, token, "items", "add", "--question", "What does a compass needle point to?", "--answer", "Magnetic north", "--idea", "Navigation");
+    const compassID = compass.json?.ids?.[0];
+    const waits = cli(base, token, "due");
+    check(`${tag} scry-cli due: the new card waits for an answer`, compass.code === 0 && waits.code === 0 && waits.json?.current?.id === compassID, waits.stdout + waits.stderr);
+    const review = async body => {
+      const res = await fetch(`${base}/api/v1/reviews`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body });
+      return { status: res.status, json: await res.json().catch(() => null) };
+    };
+    const nulls = ["null", "[]", `{"item_id": ${compassID}, "answer": null}`, `{"item_id": ${compassID}}`, `{"item_id": null, "answer": "Magnetic north"}`];
+    const refused = [];
+    for (const body of nulls) refused.push((await review(body)).status);
+    check(`${tag} POST /api/v1/reviews with null, [], {"answer": null}, no answer, a null item_id → 400 each`, refused.every(c => c === 400), refused.join(","));
+    const untouched = cli(base, token, "items", "get", String(compassID));
+    const stillWaits = cli(base, token, "due");
+    check(`${tag} nothing was recorded or moved: no review, the schedule new, the same session on the same card`,
+      untouched.code === 0 && untouched.json?.history?.length === 0 && untouched.json?.item?.schedule?.new === true &&
+      stillWaits.json?.current?.id === compassID && stillWaits.json?.session?.id === waits.json?.session?.id && stillWaits.json?.session?.reviewed === 0,
+      untouched.stdout + stillWaits.stdout);
+    await page.goto(base + "/study");
+    await page.locator("#answer").waitFor();
+    check(`${tag} the learner's Study still waits on that card, unanswered`,
+      (await page.locator("main").innerText()).includes("What does a compass needle point to?") && (await page.locator("[data-review]").count()) === 0);
+    await noSideways("Study after the refused null answers");
+    await sleep(700);
+    await shot("12-study-unchanged-after-null-answers");
+    const blank = await review(`{"item_id": ${compassID}, "answer": ""}`);
+    check(`${tag} POST /api/v1/reviews {"answer": ""} → 201, a scored blank attempt`,
+      blank.status === 201 && blank.json?.review?.answer === "" && !blank.json?.review?.practice && blank.json?.schedule?.reps === 1, JSON.stringify(blank));
+    const scoredBlank = cli(base, token, "items", "get", String(compassID));
+    check(`${tag} scry-cli items get: that blank attempt is the card's one review`, scoredBlank.json?.history?.length === 1 && scoredBlank.json?.history?.[0]?.answer === "", scoredBlank.stdout);
+    await page.goto(`${base}/library/items/${compassID}`);
+    await page.locator("main").waitFor();
+    await noSideways("the card's page after the blank attempt");
+    await sleep(700);
+    await shot("13-card-page-after-blank-attempt");
 
     // Someone without the token gets nothing.
     const bad = cli(base, "scry_this_is_not_a_real_token_0000", "items", "list");

@@ -382,12 +382,11 @@ func TestAX1_API_StudyParity_DueReviewGradeExplain(t *testing.T) {
 	if status != http.StatusConflict || num(obj(t, out["current"])["id"]) != curID || !strings.Contains(out["error"].(string), "not the card waiting") {
 		t.Fatalf("answering out of turn: %d %v", status, out)
 	}
-	for _, body := range []string{`{"item_id": 0, "answer": "x"}`, `{"answer": "x"}`} {
-		if status, _ = w.api("POST", "/api/v1/reviews", token, body); status != http.StatusUnprocessableEntity {
-			t.Errorf("POST reviews %s: %d", body, status)
-		}
+	if status, _ = w.api("POST", "/api/v1/reviews", token, `{"item_id": 0, "answer": "x"}`); status != http.StatusUnprocessableEntity {
+		t.Errorf("POST reviews item_id 0: %d", status)
 	}
-	for _, body := range []string{`{"item_id": "7"}`, `{"item_id": 1, "answer": "x", "grade": "correct"}`, `nope`} {
+	// A required field left out or sent as null is malformed, not a rule broken.
+	for _, body := range []string{`{"answer": "x"}`, `{"item_id": null, "answer": "x"}`, `{"item_id": "7"}`, `{"item_id": 1, "answer": "x", "grade": "correct"}`, `nope`} {
 		if status, _ = w.api("POST", "/api/v1/reviews", token, body); status != http.StatusBadRequest {
 			t.Errorf("POST reviews %s: %d, want 400", body, status)
 		}

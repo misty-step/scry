@@ -54,7 +54,7 @@ run() {
   shift 4
   local token=""
   case $who in
-    ada | bob | cy) token=$(cat "$work/$who.token") ;;
+    ada | bob | cy | dee) token=$(cat "$work/$who.token") ;;
     bad) token="scry_this_is_not_a_real_token_0000" ;;
   esac
   local stdout stderr code
@@ -407,9 +407,46 @@ else
   say "SKIP python3 or openssl missing: the redirect check runs in go test (TestAX2_CLI_RedirectsNeverCarryTheTokenOffPolicy)"
 fi
 
+say "== no null in a body: POST /api/v1/reviews with null, {\"answer\":null}, no answer or no item_id is 400 and changes nothing; {\"answer\":\"\"} is a blank attempt"
+check "dee@example.com signed up; token saved to a 0600 file (not shown)" signup dee@example.com dee
+(umask 077 && printf 'Authorization: Bearer %s\n' "$(cat "$work/dee.token")" >"$work/dee.header")
+deeis() { # deeis WANT METHOD PATH BODY: a raw request as dee; the body answered is in raw.out
+  [ "$(curl -s -o "$work/raw.out" -w '%{http_code}' -X "$2" -H @"$work/dee.header" -H 'Content-Type: application/json' --data-binary "$4" "$SCRY_URL$3")" = "$1" ]
+}
+run dee 0 '.added == 2' -- items add --file "$work/cards.json"
+run dee 0 '.session.total == 2 and .session.reviewed == 0 and .current.new == true' -- due
+waiting=$(field '.current.id')
+dee_session=$(field '.session.id')
+run dee 0 '.reviews.total == 0 and (.history | length) == 0 and .item.schedule.new == true and .item.schedule.reps == 0' -- items get "$waiting"
+dee_card=$(printf '%s' "$out" | jq -cS '.item')
+for body in 'null' ' null ' '[]' '"x"' "{\"item_id\":$waiting,\"answer\":null}" "{\"item_id\":$waiting}" "{\"answer\":null,\"item_id\":$waiting}" '{"answer":"The newton"}' '{"item_id":null,"answer":"The newton"}' '{}'; do
+  check "POST /api/v1/reviews $body → 400" deeis 400 POST /api/v1/reviews "$body"
+done
+check 'the 400 for {"answer":null} says null is not a value' bash -c "jq -e '.error | test(\"null is not a value\")' >/dev/null < <(curl -s -X POST -H @'$work/dee.header' --data-binary '{\"item_id\":$waiting,\"answer\":null}' '$SCRY_URL/api/v1/reviews')"
+run dee 0 ".reviews.total == 0 and (.history | length) == 0 and .item.schedule.new == true and .item.schedule.reps == 0" -- items get "$waiting"
+check "the waiting card is byte for byte unchanged (question, answer, schedule)" bash -c "[ '$(printf '%s' "$out" | jq -cS '.item')' = '$dee_card' ]"
+run dee 0 ".current.id == $waiting and .session.id == $dee_session and .session.reviewed == 0 and .pending_review_id == null" -- due
+run dee 0 '.reviews.all.total == 0 and .session.reviewed == 0' -- stats
+check "POST /api/v1/reviews {\"item_id\":$waiting,\"answer\":\"\"} → 201, a blank attempt" deeis 201 POST /api/v1/reviews "{\"item_id\":$waiting,\"answer\":\"\"}"
+check "that answer is scored: judged, its answer blank, not practice, the schedule moved once" jq -e '.review.answer == "" and (.review.verdict | length) > 0 and .review.practice == null and .schedule.reps == 1 and .session.reviewed == 1' "$work/raw.out"
+run dee 0 ".reviews.total == 1 and (.history | length) == 1 and .item.schedule.reps == 1" -- items get "$waiting"
+
+say "== no null in any other body: PATCH and POST /api/v1/items refuse it (400) and change nothing"
+run dee 0 '.item.answer == "The newton"' -- items get "$waiting"
+dee_card=$(printf '%s' "$out" | jq -cS '.item')
+for body in 'null' '{"question":null}' '{"answer":null}' '{"idea":null}' '{"exact":null}' '{"answer":null,"question":"What is a newton?"}'; do
+  check "PATCH /api/v1/items/$waiting $body → 400" deeis 400 PATCH "/api/v1/items/$waiting" "$body"
+done
+run dee 0 '.item.answer == "The newton"' -- items get "$waiting"
+check "the card is byte for byte unchanged after the refused PATCHes" bash -c "[ '$(printf '%s' "$out" | jq -cS '.item')' = '$dee_card' ]"
+for body in 'null' '{"items":null}' '{"items":[null]}' '{"items":[{"question":null,"answer":"A","idea":"I"}]}' '{"items":[{"question":"Q?","answer":"A","idea":"I","summary":null}]}'; do
+  check "POST /api/v1/items $body → 400" deeis 400 POST /api/v1/items "$body"
+done
+run dee 0 '.library.items == 2' -- stats
+
 say "== the token is never printed or logged"
-check "neither token appears in this transcript" bash -c "! grep -qF -f '$work/ada.token' '$log' && ! grep -qF -f '$work/bob.token' '$log'"
-check "neither token appears in the server's log" bash -c "! grep -qF -f '$work/ada.token' '$work/server.log' && ! grep -qF -f '$work/bob.token' '$work/server.log'"
+check "no learner's token appears in this transcript" bash -c "! grep -qF -f '$work/ada.token' '$log' && ! grep -qF -f '$work/bob.token' '$log' && ! grep -qF -f '$work/dee.token' '$log'"
+check "no learner's token appears in the server's log" bash -c "! grep -qF -f '$work/ada.token' '$work/server.log' && ! grep -qF -f '$work/bob.token' '$work/server.log' && ! grep -qF -f '$work/dee.token' '$work/server.log'"
 check "the server logged the API requests with their learner, by id" grep -q '"path":"/api/v1/reviews","status":201' "$work/server.log"
 
 say ""

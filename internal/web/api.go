@@ -104,11 +104,20 @@ func apiField(f string) string {
 	return f
 }
 
-// decodeJSON reads raw as exactly one JSON value into v: no unknown fields,
-// and nothing after the value but white space. A body like
-// {"answer": "x"} trailing-bytes, or two values one after the other, is
-// malformed and decodes into nothing a handler may act on.
+// decodeJSON reads raw as exactly one JSON object into v: no unknown
+// fields, no null anywhere in it, and nothing after the object but white
+// space. A body like {"answer": "x"} trailing-bytes, two values one after
+// the other, a bare null, [] or "x", or a field sent as null
+// ({"answer": null}, {"items": [null]}) is malformed and decodes into
+// nothing a handler may act on. encoding/json would otherwise take a bare
+// null as "nothing to do" and a null field as its zero value (null as "",
+// false or 0), so a missing answer would read as a blank one and a PATCH
+// could not tell null from a field left out. Scry reads no field as null:
+// an optional field is left out instead.
 func decodeJSON(raw []byte, v any) error {
+	if err := objectWithoutNulls(raw); err != nil {
+		return err
+	}
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(v); err != nil {
@@ -116,6 +125,41 @@ func decodeJSON(raw []byte, v any) error {
 	}
 	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
 		return errors.New("bytes after the JSON value")
+	}
+	return nil
+}
+
+// errNull is a request body that is null, or holds a null.
+var errNull = errors.New("null is not a value in a request: leave an optional field out")
+
+// objectWithoutNulls checks that raw starts with a JSON object and that no
+// null appears in it, at any depth. It reads tokens only; whether the rest
+// is well formed is decodeJSON's to say.
+func objectWithoutNulls(raw []byte) error {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	tok, err := dec.Token()
+	if err != nil {
+		return err
+	}
+	if tok == nil {
+		return errNull
+	}
+	if d, ok := tok.(json.Delim); !ok || d != '{' {
+		return errors.New("a request body is a JSON object")
+	}
+	for depth := 1; depth > 0; {
+		tok, err := dec.Token()
+		if err != nil {
+			return err
+		}
+		switch tok {
+		case nil:
+			return errNull
+		case json.Delim('{'), json.Delim('['):
+			depth++
+		case json.Delim('}'), json.Delim(']'):
+			depth--
+		}
 	}
 	return nil
 }
@@ -129,10 +173,20 @@ func apiDecode(w http.ResponseWriter, r *http.Request, v any, hint string) bool 
 		err = decodeJSON(raw, v)
 	}
 	if err != nil {
-		apiError(w, http.StatusBadRequest, "send JSON like "+hint)
+		apiError(w, http.StatusBadRequest, badBodyMsg(hint, err))
 		return false
 	}
 	return true
+}
+
+// badBodyMsg is the 400 sentence for a body that did not decode: the shape
+// to send and, for a null, why it was refused.
+func badBodyMsg(hint string, err error) string {
+	msg := "send JSON like " + hint
+	if errors.Is(err, errNull) {
+		msg += " (" + errNull.Error() + ")"
+	}
+	return msg
 }
 
 func apiTime(t time.Time) string {
@@ -499,7 +553,8 @@ func reviewCountsView(c store.ReviewCounts) map[string]int {
 
 // apiItemEdit is PATCH /api/v1/items/{id}: "Edit card". Any of question,
 // answer, idea (an existing idea by name, or a new one) and exact; a field
-// left out keeps its value. It writes only the card: the schedule, the
+// left out keeps its value. A field sent as null is 400 (decodeJSON): it
+// is neither a value to save nor a field left out, so nothing is written. It writes only the card: the schedule, the
 // history and any judgment already made stay as they are.
 func (s *Server) apiItemEdit(w http.ResponseWriter, r *http.Request, a *apiCtx) error {
 	ctx := r.Context()
@@ -999,25 +1054,36 @@ func (s *Server) studyAfter(ctx context.Context, a *apiCtx, body map[string]any)
 // included) returns that judgment, 200 with "already_reviewed": true.
 func (s *Server) apiReviewAdd(w http.ResponseWriter, r *http.Request, a *apiCtx) error {
 	ctx := r.Context()
+	// Pointers, so a body without item_id or answer is told from one that
+	// sends them: both are required, and a missing one is 400 before the
+	// session is looked at. A null (null, {"answer": null}) never decodes
+	// (decodeJSON). {"answer": ""} is an answer: a blank attempt, as Study
+	// takes it, judged and scored like any other.
 	var req struct {
-		ItemID int64  `json:"item_id"`
-		Answer string `json:"answer"`
+		ItemID *int64  `json:"item_id"`
+		Answer *string `json:"answer"`
 	}
-	if !apiDecode(w, r, &req, `{"item_id": 12, "answer": "…"}`) {
+	const hint = `{"item_id": 12, "answer": "…"}`
+	if !apiDecode(w, r, &req, hint) {
 		return nil
 	}
-	if req.ItemID <= 0 {
+	if req.ItemID == nil || req.Answer == nil {
+		apiError(w, http.StatusBadRequest, "send JSON like "+hint+`: item_id is a number and answer is a string (it may be "")`)
+		return nil
+	}
+	itemID, answer := *req.ItemID, *req.Answer
+	if itemID <= 0 {
 		apiError(w, http.StatusUnprocessableEntity, "item_id is the id of the card waiting for an answer (see GET /api/v1/due)")
 		return nil
 	}
 	// Another learner's card is not found, whatever the session holds.
-	if _, err := a.us.ItemRemovedAt(ctx, req.ItemID); err != nil {
+	if _, err := a.us.ItemRemovedAt(ctx, itemID); err != nil {
 		return err
 	}
 	// already answers with the judgment the session already holds for this
 	// card, if it holds one.
 	already := func() (bool, error) {
-		prior, err := s.answeredBefore(ctx, a, req.ItemID)
+		prior, err := s.answeredBefore(ctx, a, itemID)
 		if err != nil || prior == nil {
 			return false, err
 		}
@@ -1043,8 +1109,8 @@ func (s *Server) apiReviewAdd(w http.ResponseWriter, r *http.Request, a *apiCtx)
 	// refused here, before anything moves, so an answer sent out of order
 	// leaves the judgment and its Again as they were.
 	if open != nil && open.Phase() != store.PhaseAsking {
-		if next := waitingBehind(open); next == nil || next.Item.ID != req.ItemID {
-			s.notCurrent(ctx, w, a, req.ItemID, open)
+		if next := waitingBehind(open); next == nil || next.Item.ID != itemID {
+			s.notCurrent(ctx, w, a, itemID, open)
 			return nil
 		}
 	}
@@ -1052,14 +1118,14 @@ func (s *Server) apiReviewAdd(w http.ResponseWriter, r *http.Request, a *apiCtx)
 	if err != nil {
 		return err
 	}
-	if sess == nil || sess.Current().Item.ID != req.ItemID {
+	if sess == nil || sess.Current().Item.ID != itemID {
 		if done, err := already(); done || err != nil {
 			return err
 		}
-		s.notCurrent(ctx, w, a, req.ItemID, sess)
+		s.notCurrent(ctx, w, a, itemID, sess)
 		return nil
 	}
-	rv, err := s.App.Answer(ctx, a.user, req.ItemID, req.Answer, "typed")
+	rv, err := s.App.Answer(ctx, a.user, itemID, answer, "typed")
 	switch {
 	case err == nil:
 	case errors.Is(err, app.ErrStale):
@@ -1072,7 +1138,7 @@ func (s *Server) apiReviewAdd(w http.ResponseWriter, r *http.Request, a *apiCtx)
 		if serr != nil {
 			return serr
 		}
-		s.notCurrent(ctx, w, a, req.ItemID, sess)
+		s.notCurrent(ctx, w, a, itemID, sess)
 		return nil
 	case errors.Is(err, app.ErrJudgeUnavailable):
 		apiError(w, http.StatusServiceUnavailable, "Couldn't check that just now. Nothing was recorded; send the same answer again.")
@@ -1125,9 +1191,10 @@ func (s *Server) apiAgain(w http.ResponseWriter, r *http.Request, a *apiCtx) err
 	if err != nil {
 		return err
 	}
-	// A pointer, so a body without an answer (null, {}, {"answer": null})
-	// is told from an explicit blank one ({"answer": ""}, a blank attempt
-	// as Study takes it) and refused with 400, changing nothing.
+	// A pointer, so a body without an answer ({}) is told from an explicit
+	// blank one ({"answer": ""}, a blank attempt as Study takes it) and
+	// refused with 400, changing nothing. A null (null, {"answer": null})
+	// never decodes (decodeJSON).
 	var req struct {
 		Answer *string `json:"answer"`
 	}

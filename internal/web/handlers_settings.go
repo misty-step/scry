@@ -195,7 +195,7 @@ func (s *Server) agentBody(w http.ResponseWriter, r *http.Request) (agentRequest
 		err = decodeJSON(raw, &req)
 	}
 	if err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": `send JSON like {"source": "…", "items": [{"question": "…", "answer": "…", "idea": "…"}]}`})
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": badBodyMsg(`{"source": "…", "items": [{"question": "…", "answer": "…", "idea": "…"}]}`, err)})
 		return req, false
 	}
 	return req, true
