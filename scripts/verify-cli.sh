@@ -8,7 +8,10 @@
 # scry-cli --json: health, add, list, search, get, due, review, a retried
 # review (mid-session and on the last due card), explain, edit, snooze,
 # delete, restore, stats, Again on an exact text, the auth failures and
-# two-learner isolation; then raw requests with bytes after the JSON value.
+# two-learner isolation; then raw requests with bytes after the JSON value,
+# an out-of-order answer that leaves an exact text's Again up, Again bodies
+# without an answer, and an https server redirecting the CLI to plain http
+# (needs python3 and openssl for that one; the bearer must never get there).
 # Every step checks the exit code and the JSON.
 #
 # Tokens are kept in 0600 files under a temp directory and are never
@@ -249,6 +252,82 @@ check 'POST /api/v1/reviews with bytes after the value → 400' is 400 POST /api
 check 'POST /api/v1/items/ID/again with bytes after the value → 400' is 400 POST "/api/v1/items/$motto/again" '{"answer":"Know thyself"} x'
 run ada 0 '.total == 0' -- items search Smuggled
 run ada 0 '.library.items == 4 and .reviews.all.total == 4 and .reviews.all.practice == 2' -- stats
+
+say "== an answer out of order is refused before anything moves: the exact text's Again stays up"
+run bob 0 '.snoozed == true' -- items snooze "$zymurgy"
+printf '%s' '[{"question":"Recite the first maxim","answer":"Know thyself","idea":"Maxims","exact":true},{"question":"Recite the second maxim","answer":"Nothing in excess","idea":"Maxims","exact":true}]' >"$work/maxims.json"
+run bob 0 '.added == 2' -- items add --file "$work/maxims.json"
+m1=$(field '.ids[0]')
+m2=$(field '.ids[1]')
+run bob 0 ".current.id == $m1 and .session.total == 2" -- due
+run bob 0 ".review.verdict == \"incorrect\" and .again.item_id == $m1 and .next.id == $m2" -- review "$m1" --answer "Know yourself"
+held=$(field '.review.id')
+run bob 0 '.added == 1' -- items add --question "What is the SI unit of force?" --answer "The newton" --idea "Physics"
+outside=$(field '.ids[0]')
+run bob 5 ".exit == 5 and .status == 409 and .current.id == $m2 and .again.item_id == $m1" -- review "$outside" --answer "The newton"
+run bob 0 ".again.item_id == $m1 and .again.review_id == $held and .pending_review_id == $held and .current.id == $m2" -- due
+run bob 0 '.reviews.total == 0 and (.history | length) == 0' -- items get "$outside"
+run bob 0 ".review.practice == true and .review.verdict == \"correct\" and .again.item_id == $m1" -- again "$m1" --answer "Know thyself"
+run bob 0 ".review.verdict == \"correct\" and .again.item_id == $m2 and .next == null" -- review "$m2" --answer "Nothing in excess"
+
+say "== Again needs an answer: null, {\"answer\":null} and {} are 400; {\"answer\":\"\"} is a blank attempt"
+(umask 077 && printf 'Authorization: Bearer %s\n' "$(cat "$work/bob.token")" >"$work/bob.header")
+bobis() { # bobis WANT BODY: POST /api/v1/items/$m2/again as bob
+  [ "$(curl -s -o "$work/raw.out" -w '%{http_code}' -X POST -H @"$work/bob.header" -H 'Content-Type: application/json' --data-binary "$2" "$SCRY_URL/api/v1/items/$m2/again")" = "$1" ]
+}
+check 'POST again null → 400' bobis 400 'null'
+check 'POST again {"answer":null} → 400' bobis 400 '{"answer":null}'
+check 'POST again {} → 400' bobis 400 '{}'
+run bob 0 ".reviews.total == 1 and .reviews.practice == 0 and (.history | length) == 1" -- items get "$m2"
+check 'POST again {"answer":""} → 201, a blank practice attempt' bobis 201 '{"answer":""}'
+check 'that attempt is practice, judged incorrect, its answer blank' jq -e '.review.practice == true and .review.verdict == "incorrect" and .review.answer == ""' "$work/raw.out"
+run bob 0 ".reviews.total == 1 and .reviews.practice == 1 and (.history | length) == 2" -- items get "$m2"
+
+say "== a redirect never carries the token off policy: https → plain http (302) is refused, nothing is sent"
+if command -v python3 >/dev/null && command -v openssl >/dev/null; then
+  openssl req -x509 -newkey rsa:2048 -nodes -keyout "$work/tls.key" -out "$work/tls.crt" -days 1 -subj "/CN=127.0.0.1" \
+    -addext "subjectAltName=IP:127.0.0.1" >/dev/null 2>&1
+  plain_port=$((port + 1))
+  tls_port=$((port + 2))
+  # The plain-http listener counts requests (and whether a bearer came);
+  # it never writes a header value anywhere.
+  python3 -I -c '
+import http.server, sys
+class H(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        with open(sys.argv[2], "a") as f:
+            f.write("GET %s bearer=%s\n" % (self.path, "yes" if self.headers.get("Authorization") else "no"))
+        self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(b"{\"ideas\":[]}")
+    def log_message(self, *a): pass
+http.server.HTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()' "$plain_port" "$work/plain.hits" >/dev/null 2>&1 &
+  plain_pid=$!
+  # The https server SCRY_URL names: 302 to the plain-http listener.
+  python3 -I -c '
+import http.server, ssl, sys
+class H(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        with open(sys.argv[5], "a") as f:
+            f.write("GET %s bearer=%s\n" % (self.path, "yes" if self.headers.get("Authorization") else "no"))
+        self.send_response(302); self.send_header("Location", "http://127.0.0.1:%s%s" % (sys.argv[2], self.path)); self.end_headers()
+    def log_message(self, *a): pass
+s = http.server.HTTPServer(("127.0.0.1", int(sys.argv[1])), H)
+c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); c.load_cert_chain(sys.argv[3], sys.argv[4])
+s.socket = c.wrap_socket(s.socket, server_side=True)
+s.serve_forever()' "$tls_port" "$plain_port" "$work/tls.crt" "$work/tls.key" "$work/tls.hits" >/dev/null 2>&1 &
+  tls_pid=$!
+  sleep 1
+  : >"$work/plain.hits"
+  for allow in "" 1; do
+    SSL_CERT_FILE="$work/tls.crt" SCRY_ALLOW_HTTP="$allow" SCRY_URL="https://127.0.0.1:$tls_port" \
+      run ada 2 '.exit == 2 and (.error | test("refusing to follow a redirect from https://127.0.0.1:[0-9]+ to http://127.0.0.1:[0-9]+"))' -- ideas
+  done
+  check "the https server was asked twice, with the bearer, over TLS" bash -c "[ \$(grep -c 'bearer=yes' '$work/tls.hits') -eq 2 ]"
+  check "the plain-http listener got no request at all: the bearer never crossed in the clear" bash -c "[ ! -s '$work/plain.hits' ]"
+  kill "$plain_pid" "$tls_pid" 2>/dev/null
+  wait "$plain_pid" "$tls_pid" 2>/dev/null
+else
+  say "SKIP python3 or openssl missing: the redirect check runs in go test (TestAX2_CLI_RedirectsNeverCarryTheTokenOffPolicy)"
+fi
 
 say "== the token is never printed or logged"
 check "neither token appears in this transcript" bash -c "! grep -qF -f '$work/ada.token' '$log' && ! grep -qF -f '$work/bob.token' '$log'"

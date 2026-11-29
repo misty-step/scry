@@ -857,6 +857,19 @@ func (s *Server) askingSession(ctx context.Context, a *apiCtx) (*store.StudySess
 	return nil, nil
 }
 
+// waitingBehind is the card that waits for an answer once the session
+// moves on from the judgment on screen (or the exact text put back up for
+// practice): its first entry not yet answered. It is nil when none waits,
+// and the session ends when it moves on.
+func waitingBehind(sess *store.StudySession) *store.SessionEntry {
+	for i := range sess.Entries {
+		if sess.Entries[i].Review == nil {
+			return &sess.Entries[i]
+		}
+	}
+	return nil
+}
+
 // notCurrent answers 409: the card named is not the one waiting.
 func (s *Server) notCurrent(ctx context.Context, w http.ResponseWriter, a *apiCtx, itemID int64, sess *store.StudySession) {
 	body := map[string]any{"current": nil}
@@ -866,6 +879,11 @@ func (s *Server) notCurrent(ctx context.Context, w http.ResponseWriter, a *apiCt
 		if current != nil {
 			body["current"] = current
 			msg = fmt.Sprintf("Card %d is not the card waiting for an answer; card %d is. Answer that one, or snooze it.", itemID, current.ID)
+		} else if sess.Phase() == store.PhasePendingReview {
+			msg = fmt.Sprintf("Card %d is not waiting for an answer: the session's last judgment is still up and no card waits behind it. GET /api/v1/due moves on and says which card waits.", itemID)
+		}
+		if offer := s.againOffer(ctx, a, sess); offer != nil {
+			body["again"] = offer
 		}
 	}
 	body["error"] = msg
@@ -1018,6 +1036,17 @@ func (s *Server) apiReviewAdd(w http.ResponseWriter, r *http.Request, a *apiCtx)
 		if done, err := already(); done || err != nil {
 			return err
 		}
+		// A judgment still up (an exact text's, with its "Again") or a card
+		// put back up for practice is moved on from only by an answer to
+		// the card waiting behind it, the one GET /api/v1/due names. Any
+		// other card is refused here, before anything moves, so an answer
+		// sent out of order leaves the judgment and its Again as they were.
+		if open != nil && open.Phase() != store.PhaseAsking {
+			if next := waitingBehind(open); next == nil || next.Item.ID != req.ItemID {
+				s.notCurrent(ctx, w, a, req.ItemID, open)
+				return nil
+			}
+		}
 	}
 	sess, err := s.askingSession(ctx, a)
 	if err != nil {
@@ -1096,10 +1125,17 @@ func (s *Server) apiAgain(w http.ResponseWriter, r *http.Request, a *apiCtx) err
 	if err != nil {
 		return err
 	}
+	// A pointer, so a body without an answer (null, {}, {"answer": null})
+	// is told from an explicit blank one ({"answer": ""}, a blank attempt
+	// as Study takes it) and refused with 400, changing nothing.
 	var req struct {
-		Answer string `json:"answer"`
+		Answer *string `json:"answer"`
 	}
 	if !apiDecode(w, r, &req, `{"answer": "…"}`) {
+		return nil
+	}
+	if req.Answer == nil {
+		apiError(w, http.StatusBadRequest, `send JSON like {"answer": "…"}: answer is a string (it may be "")`)
 		return nil
 	}
 	it, err := a.us.Item(ctx, id)
@@ -1152,7 +1188,7 @@ func (s *Server) apiAgain(w http.ResponseWriter, r *http.Request, a *apiCtx) err
 		}
 		return refuse()
 	}
-	rv, err := s.App.Answer(ctx, a.user, id, req.Answer, "typed")
+	rv, err := s.App.Answer(ctx, a.user, id, *req.Answer, "typed")
 	if errors.Is(err, app.ErrStale) {
 		return refuse()
 	}

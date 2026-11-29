@@ -162,10 +162,24 @@ func Run(env Env) int {
 	if env.Getenv == nil {
 		env.Getenv = os.Getenv
 	}
-	r := &run{env: env, http: env.HTTP}
-	if r.http == nil {
-		r.http = &http.Client{Timeout: 90 * time.Second}
+	r := &run{env: env}
+	// A copy, so the redirect policy below is the client's own and an
+	// injected client (a test's) is never changed.
+	c := http.Client{Timeout: 90 * time.Second}
+	if env.HTTP != nil {
+		c = *env.HTTP
 	}
+	inner := c.CheckRedirect
+	c.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+		if err := r.checkRedirect(req, via); err != nil {
+			return err
+		}
+		if inner != nil {
+			return inner(req, via)
+		}
+		return nil
+	}
+	r.http = &c
 	err := r.main()
 	if err == nil {
 		return ExitOK
@@ -328,6 +342,75 @@ func loopback(host string) bool {
 	return ip != nil && ip.IsLoopback()
 }
 
+// maxRedirects is how many redirects one request follows, as net/http's
+// default does.
+const maxRedirects = 10
+
+// redirectRefused is a redirect the token must not follow.
+type redirectRefused struct{ from, to string }
+
+func (e *redirectRefused) Error() string {
+	return fmt.Sprintf("refusing to follow a redirect from %s to %s with the API token: it is only ever sent to the server in SCRY_URL, never to another host or port and never from https to plain http. If the server has moved, set SCRY_URL to its new address", e.from, e.to)
+}
+
+// checkRedirect is the transport policy configure applies to SCRY_URL,
+// applied again to every redirect hop while a token is held, before the
+// hop is requested (net/http copies the Authorization header onto a
+// redirect to the same host, whatever its scheme). A hop must stay on
+// SCRY_URL's origin (scheme, host and port), or be the same host upgraded
+// from http to https; once any hop has been https, no later hop may be
+// plain http. Anything else stops the request there, with nothing sent to
+// the new address. Pointing SCRY_URL at the new address is the explicit
+// opt-in, under configure's own http rules.
+func (r *run) checkRedirect(req *http.Request, via []*http.Request) error {
+	if len(via) >= maxRedirects {
+		return fmt.Errorf("stopped after %d redirects", maxRedirects)
+	}
+	if r.token == "" {
+		return nil
+	}
+	base, err := url.Parse(r.base)
+	if err != nil {
+		return err
+	}
+	to, prev := req.URL, via[len(via)-1].URL
+	refused := &redirectRefused{from: originOf(prev), to: originOf(to)}
+	sameHost := strings.EqualFold(to.Hostname(), base.Hostname())
+	switch {
+	case to.Scheme != "https" && to.Scheme != "http":
+		return refused
+	case to.Scheme == "http":
+		for _, v := range via {
+			if v.URL.Scheme == "https" {
+				return refused
+			}
+		}
+		if originOf(to) != originOf(base) {
+			return refused
+		}
+	case base.Scheme == "https" && originOf(to) != originOf(base):
+		return refused
+	case base.Scheme == "http" && !sameHost:
+		return refused
+	}
+	return nil
+}
+
+// originOf is a URL's scheme, host and port, the port always spelled out,
+// so https://h and https://h:443 are one origin.
+func originOf(u *url.URL) string {
+	port := u.Port()
+	if port == "" {
+		switch strings.ToLower(u.Scheme) {
+		case "https":
+			port = "443"
+		case "http":
+			port = "80"
+		}
+	}
+	return strings.ToLower(u.Scheme) + "://" + net.JoinHostPort(strings.ToLower(u.Hostname()), port)
+}
+
 // call makes one API request and returns the response body of a 2xx.
 // Anything else is a *fail with the exit code for its status.
 func (r *run) call(method, path string, body any) ([]byte, error) {
@@ -355,6 +438,9 @@ func (r *run) call(method, path string, body any) ([]byte, error) {
 		req.Header.Set("Authorization", "Bearer "+r.token)
 	}
 	resp, err := r.http.Do(req)
+	if rr := (*redirectRefused)(nil); errors.As(err, &rr) {
+		return nil, &fail{code: ExitUsage, msg: rr.Error()}
+	}
 	if err != nil {
 		return nil, &fail{code: ExitUnavailable, msg: "cannot reach " + r.base + ": " + netReason(err)}
 	}
