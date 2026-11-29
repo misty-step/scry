@@ -272,7 +272,7 @@ func (c *Claude) Explain(ctx context.Context, in ExplainInput) (retS string, ret
 	}()
 	model := c.explainModel()
 	var user strings.Builder
-	user.WriteString("<card>\n<question>" + in.Question + "</question>\n<expected>" + in.Expected + "</expected>\n<learner_answer>" + in.Answer + "</learner_answer>\n<grade>" + in.Verdict.Label() + "</grade>\n</card>")
+	user.WriteString("<card>\n<question>" + in.Question + "</question>\n<expected>" + in.Expected + "</expected>\n<learner_answer>" + in.Answer + "</learner_answer>\n<grade>" + gradeWord(in.Verdict) + "</grade>\n</card>")
 	if user.Len() > ExplainInputChars {
 		return "", Usage{}, errors.New("explanation input exceeds budget")
 	}
