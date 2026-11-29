@@ -1,6 +1,8 @@
 package web_test
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -176,6 +178,27 @@ func TestStory_ForgotPassword_ResetByEmailThroughClerksSignIn(t *testing.T) {
 	for _, path := range []string{"/", "/no-such-page"} {
 		_, body := b.get(path)
 		has(t, between(t, body, `<header class="top`, "</header>"), `<a href="/signin">Sign in</a>`)
+	}
+}
+
+// A returning browser holds /static/clerk.js for five minutes, so the
+// layout names it by content hash: a deploy that changes clerk.js changes
+// the URL, and /signin never runs a cached pre-deploy script against the
+// new markup.
+func TestClerkScriptURLIsVersionedByContent(t *testing.T) {
+	w := newWorld(t)
+	w.app.Auth = &auth.Clerk{PublishableKey: "pk_test_ZXhhbXBsZS5jbGVyay5hY2NvdW50cy5kZXYk", SecretKey: "stand-in-only"}
+	b := w.browser()
+	for _, path := range []string{"/signin", "/signup"} {
+		m := regexp.MustCompile(`<script defer src="(/static/clerk\.js\?v=([0-9a-f]{12}))"></script>`).FindStringSubmatch(b.mustGet(path))
+		if m == nil {
+			t.Fatalf("%s: clerk.js is not loaded by a content-versioned URL", path)
+		}
+		js, _ := staticAsset(t, w, m[1])
+		plain, _ := staticAsset(t, w, "/static/clerk.js")
+		if sum := sha256.Sum256([]byte(plain)); js != plain || m[2] != hex.EncodeToString(sum[:6]) {
+			t.Errorf("%s: ?v=%s is not the served clerk.js's content hash", path, m[2])
+		}
 	}
 }
 

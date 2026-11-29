@@ -24,7 +24,10 @@
 // Settings Light on a dark system, Dark on a light system, right after a
 // switch), the status-bar style, the manifest colour, ink-body contrast
 // and sideways scroll. At 1440x900 the desktop header is compared pixel
-// for pixel (and box for box) with the --base-bin build's.
+// for pixel (and box for box) with the --base-bin build's. /signin is the
+// one designed exception: there the header's Sign in link is gone, so that
+// page asserts the link is absent (and was present in the base build) and
+// compares everything else, masking only the base link's box.
 //
 // [S140-2] (a Clerk-mode server: Clerk test keys for a made-up instance
 // and SCRY_TEST_CLERK_STANDIN=1, which verifies "standin-ok.<email>"
@@ -194,8 +197,8 @@ async function pngColors(png) {
     return { w: c.width, h: c.height, colors: top.slice(0, 5), bb };
   }, png.toString("base64"));
 }
-async function pngDiff(a, b) {
-  return decoder.evaluate(async ([a64, b64]) => {
+async function pngDiff(a, b, skip = null) {
+  return decoder.evaluate(async ([a64, b64, skip]) => {
     async function load(s) {
       const img = new Image(); img.src = "data:image/png;base64," + s; await img.decode();
       const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
@@ -206,13 +209,15 @@ async function pngDiff(a, b) {
     if (A.w !== B.w || A.h !== B.h) return { size: `${A.w}x${A.h} vs ${B.w}x${B.h}`, diff: -1 };
     let diff = 0, max = 0, over2 = 0;
     for (let i = 0; i < A.d.length; i += 4) {
+      const x = (i / 4) % A.w, y = Math.floor(i / 4 / A.w);
+      if (skip && x >= skip.x && x < skip.x + skip.w && y >= skip.y && y < skip.y + skip.h) continue;
       const m = Math.max(Math.abs(A.d[i] - B.d[i]), Math.abs(A.d[i + 1] - B.d[i + 1]), Math.abs(A.d[i + 2] - B.d[i + 2]));
       if (m) diff++;
       if (m > 2) over2++;
       max = Math.max(max, m);
     }
     return { size: `${A.w}x${A.h}`, diff, max, over2 };
-  }, [a.toString("base64"), b.toString("base64")]);
+  }, [a.toString("base64"), b.toString("base64"), skip]);
 }
 
 function hexToRgb(hex) { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
@@ -509,9 +514,17 @@ async function desktopHeader(c, port) {
         await page.mouse.move(1439, 899);
         await sleep(300);
         const box = await page.evaluate(() => { const b = document.querySelector("header.top").getBoundingClientRect(); return { x: b.x, y: b.y, width: b.width, height: b.height }; });
-        const rects = await page.evaluate(() => [...document.querySelectorAll("header.top, header.top *")].map((e) => { const b = e.getBoundingClientRect(); return `${e.tagName}:${b.x},${b.y},${b.width},${b.height}`; }).join(";"));
+        // rest: the boxes outside the signed-out Sign in nav; link: that nav's box.
+        const { rects, rest, link } = await page.evaluate(() => {
+          const r = (e) => { const b = e.getBoundingClientRect(); return `${e.tagName}:${b.x},${b.y},${b.width},${b.height}`; };
+          const all = [...document.querySelectorAll("header.top, header.top *")];
+          const nav = document.querySelector('header.top nav[aria-label="Account"]');
+          const a = nav && nav.querySelector('a[href="/signin"]');
+          const b = nav && nav.getBoundingClientRect();
+          return { rects: all.map(r).join(";"), rest: all.filter((e) => !nav || !nav.contains(e)).map(r).join(";"), link: a ? { text: a.textContent.trim(), x: Math.floor(b.x), y: Math.floor(b.y), w: Math.ceil(b.right) - Math.floor(b.x), h: Math.ceil(b.bottom) - Math.floor(b.y) } : null };
+        });
         const png = await page.screenshot({ clip: { x: 0, y: 0, width: 1440, height: Math.ceil(box.height) } });
-        got[which][name] = { png, rects, h: box.height };
+        got[which][name] = { png, rects, rest, link, h: box.height };
         if (which === "head") {
           await pageHealth(page, config, `desktop ${name}`, 1440);
           await shot(page, `${config}-${name}`);
@@ -531,11 +544,16 @@ async function desktopHeader(c, port) {
     if (got.base) {
       for (const name of Object.keys(got.head)) {
         const a = got.head[name], b = got.base[name];
-        const d = await pngDiff(a.png, b.png);
+        // /signin omits the redundant Sign in link (DESIGN.md, Phones;
+        // PRODUCT.md [S140-1]); every other route keeps the full comparison.
+        const signin = name === "signin";
+        if (signin) check(config, "[S140-1] desktop 1440×900 signin: the header has no Sign in link (the base build had one) and keeps its height", !a.link && b.link?.text === "Sign in" && a.h === b.h, `head link ${JSON.stringify(a.link)}, base link ${JSON.stringify(b.link)}, height ${a.h} vs ${b.h}`);
+        const d = await pngDiff(a.png, b.png, signin ? b.link : null);
         if (d.diff !== 0 && process.env.S140_DUMP) { fs.writeFileSync(path.join(process.env.S140_DUMP, `${config}-${name}-head.png`), a.png); fs.writeFileSync(path.join(process.env.S140_DUMP, `${config}-${name}-base.png`), b.png); }
         // Glyph antialiasing over the now-opaque ground may round by 1/255.
-        check(config, `[S140-1] desktop 1440×900 ${name}: the header looks the same as the base build's (no pixel differs by more than 2/255 per channel)`, d.diff >= 0 && d.over2 === 0, `${d.size}: ${d.diff} px differ at all, max channel delta ${d.max}/255, ${d.over2} by more than 2`);
-        check(config, `[S140-1] desktop 1440×900 ${name}: every header box is where it was in the base build`, a.rects === b.rects, a.rects === b.rects ? `${a.rects.split(";").length} boxes` : "boxes differ");
+        check(config, `[S140-1] desktop 1440×900 ${name}: the header looks the same as the base build's${signin ? " outside the base Sign in link's box" : ""} (no pixel differs by more than 2/255 per channel)`, d.diff >= 0 && d.over2 === 0, `${d.size}: ${d.diff} px differ at all, max channel delta ${d.max}/255, ${d.over2} by more than 2`);
+        const want = signin ? b.rest : b.rects;
+        check(config, `[S140-1] desktop 1440×900 ${name}: every header box${signin ? " but the Sign in link's" : ""} is where it was in the base build`, a.rects === want, a.rects === want ? `${a.rects.split(";").length} boxes` : "boxes differ");
       }
     } else {
       check(config, "[S140-1] desktop header comparison needs --base-bin", false);
