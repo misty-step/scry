@@ -87,98 +87,113 @@
    "requirementId": "PRODUCT.forgot-password-by-email",
    "source": "PRODUCT.md :: User stories (forgot password); DESIGN.md :: Sign-up and trial",
    "intent": "A returning learner who forgot their password can reset it by email through Clerk's sign-in and sign in with the new password.",
-   "verifiedSha": "3ad38fb6ae6619d76259ce57e930deb9e10c1b56",
-   "verifiedAt": "2026-11-29T15:41:00Z",
+   "verifiedSha": "1bc03023fe186abea816ba7e50020bac3ff1caae",
+   "verifiedAt": "2026-11-29T18:45:00Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
-   "realPathVerified": true,
+   "realPathVerified": false,
    "tests": [
     "TestStory_ForgotPassword_ResetByEmailThroughClerksSignIn",
     "TestClerkFrontendStandIn",
     "TestClerkConfiguredFormsUsePublishableDomain"
    ],
    "walkthroughChecks": [
-    "desktop /signin: exactly 1 \"Sign in\" label before the email field (the #auth-heading)",
-    "desktop /signin: email input wholly within the top 45% of the viewport",
-    "desktop /signin: the email field takes input",
-    "mobile /signin: exactly 1 \"Sign in\" label before the email field (the #auth-heading)",
-    "mobile /signin: email input wholly within the top 45% of the viewport",
-    "mobile /signin: the email field takes input"
+    "cold desktop /signin: Clerk's email input mounted and takes input",
+    "cold mobile /signin: Clerk's email input mounted and takes input",
+    "warm: Clerk's email input is mounted"
    ],
    "evidence": [
     {
-     "localPath": "media/after-signin-d2-results.json",
+     "localPath": "media/pr1bc0302-warm-cache-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/after-desktop-walkthrough.webm",
+     "localPath": "media/pr1bc0302-cold-desktop-walkthrough.webm",
      "mediaType": "video/webm"
     },
     {
-     "localPath": "media/after-mobile-walkthrough.webm",
+     "localPath": "media/pr1bc0302-cold-mobile-walkthrough.webm",
      "mediaType": "video/webm"
     }
    ],
-   "note": "Verified 2026-11-29 on the compiled bin/scry at 3ad38fb (SCRY_MODE=test, Clerk test keys for a made-up instance): real clerk-js 5.128.3 with production's anonymous /v1/environment and /v1/client replayed (media/verify-signin-d2.mjs, media/capture-clerk.mjs), headed Chrome at 1440x900 and 390x844: 28/28 PASS; the same script on the 0987cc6 base fails 12 checks (negative control, media/before-signin-d2-results.json). go test ./... green at 3ad38fb."
+   "note": "Not real-path verified: the emailed reset and signing in with a new password were never exercised. What was exercised (2026-11-29, compiled bin/scry at 1bc0302, SCRY_MODE=test, Clerk test keys for a made-up instance, real clerk-js 5.128.3 over a local HTTPS stand-in replaying production's anonymous /v1/environment and /v1/client, headed Chrome 1440x900 and 390x844): Clerk's SignIn component mounts on /signin and its email input takes input. Nothing was submitted to Clerk, so the 'Forgot password' step, the reset email, the reset code and the new-password sign-in are Clerk's and unverified here; TestStory_ForgotPassword_ResetByEmailThroughClerksSignIn checks only Scry's wiring (mount div, heading, no lede)."
   },
   {
    "requirementId": "DESIGN.signin-restraint",
    "source": "DESIGN.md :: Sign-up and trial; DESIGN.md :: Landing and Phones (signed-out header); PRODUCT.md :: [S140-1]",
    "intent": "/signin: no instructional prose above the Clerk panel, one 'Sign in' heading (#auth-heading), Clerk's headerTitle/headerSubtitle hidden on /signin only, no top-bar Sign in link on /signin only (kept on / and other signed-out pages), email input in the top 45% at 1440x900 and 390x844, public footer kept; /signup unchanged.",
-   "verifiedSha": "3ad38fb6ae6619d76259ce57e930deb9e10c1b56",
-   "verifiedAt": "2026-11-29T15:41:00Z",
+   "verifiedSha": "1bc03023fe186abea816ba7e50020bac3ff1caae",
+   "verifiedAt": "2026-11-29T18:45:00Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
     "TestStory_ForgotPassword_ResetByEmailThroughClerksSignIn",
     "TestClerkFrontendStandIn",
     "TestClerkConfiguredFormsUsePublishableDomain",
-    "TestDesign_ClerkPanelsInheritScrysTokens"
+    "TestDesign_ClerkPanelsInheritScrysTokens",
+    "TestClerkScriptURLIsVersionedByContent"
    ],
    "walkthroughChecks": [
-    "binary boots and /healthz is 200",
-    "desktop /: signed-out header shows \"Sign in\"",
-    "desktop /signin: <= 3 words above the Clerk panel",
-    "desktop /signin: 0 instructional prose (no #auth-lede, no <p> above the panel)",
-    "desktop /signin: exactly 1 \"Sign in\" label before the email field (the #auth-heading)",
-    "desktop /signin: Clerk headerTitle and headerSubtitle hidden",
-    "desktop /signin: no top-bar Sign in link",
-    "desktop /signin: email input wholly within the top 45% of the viewport",
-    "desktop /signin: public footer intact",
-    "desktop /signin: 0 px sideways overflow",
-    "desktop /signin: document title",
-    "desktop /signin: the email field takes input",
-    "desktop /signup: unaffected (heading, lede, trial line, Clerk's own title, header Sign in, footer)",
-    "desktop: 0 console errors, page errors or responses >= 400",
-    "mobile /: signed-out header shows \"Sign in\"",
-    "mobile /signin: <= 3 words above the Clerk panel",
-    "mobile /signin: 0 instructional prose (no #auth-lede, no <p> above the panel)",
-    "mobile /signin: exactly 1 \"Sign in\" label before the email field (the #auth-heading)",
-    "mobile /signin: Clerk headerTitle and headerSubtitle hidden",
-    "mobile /signin: no top-bar Sign in link",
-    "mobile /signin: email input wholly within the top 45% of the viewport",
-    "mobile /signin: public footer intact",
-    "mobile /signin: 0 px sideways overflow",
-    "mobile /signin: document title",
-    "mobile /signin: the email field takes input",
-    "mobile /signup: unaffected (heading, lede, trial line, Clerk's own title, header Sign in, footer)",
-    "mobile: 0 console errors, page errors or responses >= 400",
-    "replay: no unexpected Clerk API request"
+    "warm: master (0987cc6) /signin mounts Clerk's email input",
+    "warm: master /signin fetched unversioned /static/clerk.js from the network",
+    "warm: same origin http://127.0.0.1:18500 now serves the PR binary",
+    "warm: /signin?next=/study loads clerk.js by a content-versioned URL",
+    "warm: that clerk.js came from the network, not the cache",
+    "warm: the stale master /static/clerk.js is still in the HTTP cache (so the cache was warm)",
+    "warm: 0 console errors, page errors, failed requests or responses >= 400",
+    "warm: Clerk's email input is mounted",
+    "warm: one 'Sign in' heading, no lede, next=/study",
+    "cold desktop /signin: Clerk's email input mounted and takes input",
+    "cold desktop /signin: header Sign in link absent",
+    "cold desktop /signin: 0 px sideways overflow",
+    "cold desktop /signin: 0 console errors, page errors, failed requests or responses >= 400",
+    "cold desktop /signup: Clerk's email input mounted and takes input",
+    "cold desktop /signup: header Sign in link present",
+    "cold desktop /signup: 0 px sideways overflow",
+    "cold desktop /signup: 0 console errors, page errors, failed requests or responses >= 400",
+    "cold desktop /: header Sign in link present",
+    "cold desktop /: 0 px sideways overflow",
+    "cold desktop /: 0 console errors, page errors, failed requests or responses >= 400",
+    "cold mobile /signin: Clerk's email input mounted and takes input",
+    "cold mobile /signin: header Sign in link absent",
+    "cold mobile /signin: 0 px sideways overflow",
+    "cold mobile /signin: 0 console errors, page errors, failed requests or responses >= 400",
+    "cold mobile /signup: Clerk's email input mounted and takes input",
+    "cold mobile /signup: header Sign in link present",
+    "cold mobile /signup: 0 px sideways overflow",
+    "cold mobile /signup: 0 console errors, page errors, failed requests or responses >= 400",
+    "cold mobile /: header Sign in link present",
+    "cold mobile /: 0 px sideways overflow",
+    "cold mobile /: 0 console errors, page errors, failed requests or responses >= 400",
+    "[desktop-light] [S140-1] desktop 1440×900 signin: the header has no Sign in link (the base build had one) and keeps its height",
+    "[desktop-dark] [S140-1] desktop 1440×900 signin: the header has no Sign in link (the base build had one) and keeps its height"
    ],
    "evidence": [
     {
-     "localPath": "media/after-signin-d2-results.json",
+     "localPath": "media/pr1bc0302-warm-cache-results.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/after-desktop-walkthrough.webm",
+     "localPath": "media/pr1bc0302-warm-cache-rollout.webm",
      "mediaType": "video/webm"
     },
     {
-     "localPath": "media/after-mobile-walkthrough.webm",
+     "localPath": "media/negative-7473ce7-warm-cache-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/pr1bc0302-cold-desktop-walkthrough.webm",
      "mediaType": "video/webm"
+    },
+    {
+     "localPath": "media/pr1bc0302-cold-mobile-walkthrough.webm",
+     "mediaType": "video/webm"
+    },
+    {
+     "localPath": "media/s140-results-desktop-light+desktop-dark-s140-1.json",
+     "mediaType": "application/json"
     }
    ],
-   "note": "Verified 2026-11-29 on the compiled bin/scry at 3ad38fb (SCRY_MODE=test, Clerk test keys for a made-up instance): real clerk-js 5.128.3 with production's anonymous /v1/environment and /v1/client replayed (media/verify-signin-d2.mjs, media/capture-clerk.mjs), headed Chrome at 1440x900 and 390x844: 28/28 PASS; the same script on the 0987cc6 base fails 12 checks (negative control, media/before-signin-d2-results.json). go test ./... green at 3ad38fb."
+   "note": "Verified 2026-11-29 on the compiled bin/scry at 1bc0302 (SCRY_MODE=test, Clerk test keys for a made-up instance, real clerk-js 5.128.3 over a local HTTPS stand-in replaying production's anonymous /v1/environment and /v1/client; media/verify-signin-warm-cache.mjs), headed Chrome: warm-cache rollout (master 0987cc6 /signin cached /static/clerk.js, same origin swapped to 1bc0302, /signin?next=/study) loads /static/clerk.js?v=<content hash> from the network while the stale copy stays cached, 0 console/page errors, email input mounted; cold /signin, /signup, / at 1440x900 and 390x844: 32/32 PASS. Negative control: the same rollout to the unversioned 7473ce7 throws TypeError and mounts nothing (4 checks fail). verify-slice140 desktop vs 0987cc6: 64/64 (signin asserts the omitted Sign in link and compares the rest); full run 872/872. go test ./... green at 1bc0302."
   },
   {
    "requirementId": "PRODUCT.create-starter-examples",
