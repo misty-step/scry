@@ -296,7 +296,7 @@ every row the learner owns (without token hashes), on any plan state, plus
 ## Agents and keyboard
 
 A learner's agents and scripts work through the headless API ([AX-1]) or its
-CLI ([AX-2]). Settings (API Tokens) creates/revokes API tokens (a name, no
+CLI ([AX-2]). The public, route-generated `/llms.txt` and `/openapi.json` are the authoritative API catalog ([AX-4], `TestAX4_DiscoveryMatchesRegisteredRoutes`). Settings (API Tokens) creates/revokes API tokens (a name, no
 options) and shows a `curl` example for POST /api/v1/items (with the new token
 only on the page that created it). Send `Authorization: Bearer TOKEN`. Every
 route answers JSON, works only in the token owner's library (anything of
