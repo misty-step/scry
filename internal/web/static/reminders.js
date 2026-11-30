@@ -86,12 +86,29 @@
         // Request directly in the switch's click/change gesture (iOS PWA).
         const permission = await Notification.requestPermission();
         if (permission !== "granted") throw new Error("Notifications weren't allowed. Reminders weren't enabled on this device.");
+        const raw = atob(key.replace(/-/g, "+").replace(/_/g, "/"));
+        const applicationServerKey = Uint8Array.from(raw, c => c.charCodeAt(0));
         let sub = await registration.pushManager.getSubscription();
+        const device = remembered();
+        if (sub && device?.endpoint === sub.endpoint && device.account !== section.dataset.account) {
+          throw new Error("This browser already receives reminders for another Scry account.");
+        }
+        const currentKey = sub?.options?.applicationServerKey;
+        if (currentKey) {
+          const current = new Uint8Array(currentKey);
+          if (current.length !== applicationServerKey.length || current.some((byte, i) => byte !== applicationServerKey[i])) {
+            // Key rotations require a new browser subscription. Remove the old
+            // server registration, if this device still holds its capability.
+            if (device?.endpoint === sub.endpoint) {
+              await post("/settings/reminders/revoke", { endpoint: device.endpoint, auth: device.auth });
+              remember(null);
+            }
+            await sub.unsubscribe();
+            sub = null;
+          }
+        }
         if (!sub) {
-          const raw = atob(key.replace(/-/g, "+").replace(/_/g, "/"));
-          sub = created = await registration.pushManager.subscribe({
-            userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, c => c.charCodeAt(0))
-          });
+          sub = created = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
         }
         const data = sub.toJSON();
         await post("/settings/reminders", { enabled: true, endpoint: data.endpoint, keys: data.keys }, csrf);

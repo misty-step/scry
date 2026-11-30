@@ -281,6 +281,10 @@ func (route discoveryRoute) operation(method, path string) object {
 		case method == "head": // HEAD has no response body.
 		case code >= 400 && route.access != publicAPI:
 			response["content"] = content(jsonType, object{"$ref": "#/components/schemas/Error"})
+		case path == "/api/v1/feedback" && code == http.StatusCreated:
+			response["content"] = content(jsonType, schema(object{"id": idSchema}, "id"))
+		case path == "/api/v1/feedback" && code == http.StatusOK:
+			response["content"] = content(jsonType, feedbackListResponse)
 		case path == llmsPath || path == skillPath || path == skillBundlePath:
 			response["content"] = content("text/plain", stringSchema)
 		default:

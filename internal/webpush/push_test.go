@@ -33,7 +33,7 @@ func TestFB1_VAPIDAdapterEncryptsAndRecognizesProviderRevocation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	sub := store.PushSubscription{Endpoint: "https://fcm.googleapis.com/fcm/send/fixture",
+	sub := store.PushSubscription{Endpoint: "https://fcm.googleapis.com/wp/fixture",
 		P256DH: encode(device.PublicKey().Bytes()), Auth: encode(make([]byte, 16))}
 	s.options.HTTPClient.(*http.Client).Transport = routeFixture(func(r *http.Request) (*http.Response, error) {
 		defer r.Body.Close()

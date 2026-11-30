@@ -122,6 +122,7 @@
       setAttachment(url, url ? "Only the preview above will be attached." : removed ? "Screenshot removed." : "No screenshot attached.");
     }
     sent.textContent = "";
+    trigger.textContent = "Feedback";
     dialog.showModal();
   });
   dialog.querySelector("[data-feedback-close]").addEventListener("click", () => dialog.close());

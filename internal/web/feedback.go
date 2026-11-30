@@ -17,13 +17,23 @@ import (
 
 var feedbackPath = regexp.MustCompile(`^/(?:[a-zA-Z0-9_/-]*)$`)
 
+var feedbackPNG = object{"type": "string", "contentEncoding": "base64", "contentMediaType": "image/png",
+	"description": "Optional viewport capture, at most 512 KiB decoded, 1440×1440 maximum."}
+
 var feedbackBody = schema(object{
-	"note":     object{"type": "string", "maxLength": 2000},
-	"path":     object{"type": "string", "maxLength": 240, "description": "Scry pathname only, no query or fragment."},
-	"card_ref": object{"type": "string", "pattern": "^scry#[1-9][0-9]*$"},
-	"screenshot_png": object{"type": "string", "contentEncoding": "base64", "contentMediaType": "image/png",
-		"description": "Optional viewport capture, at most 512 KiB decoded, 1440×1440 maximum."},
+	"note":           object{"type": "string", "maxLength": 2000},
+	"path":           object{"type": "string", "maxLength": 240, "description": "Scry pathname only, no query or fragment."},
+	"card_ref":       object{"type": "string", "pattern": "^scry#[1-9][0-9]*$"},
+	"screenshot_png": feedbackPNG,
 }, "note", "path")
+
+var feedbackListResponse = schema(object{
+	"feedback": array(schema(object{
+		"id": idSchema, "note": stringSchema, "path": stringSchema, "card_ref": stringSchema,
+		"screenshot_png": feedbackPNG, "created_at": object{"type": "string", "format": "date-time"},
+	}, "id", "note", "path", "created_at")),
+	"next_before": idSchema,
+}, "feedback")
 
 func (s *Server) apiFeedbackAdd(w http.ResponseWriter, r *http.Request, a *apiCtx) error {
 	err := s.saveFeedback(w, r, a.us)
@@ -66,8 +76,11 @@ func (s *Server) saveFeedback(w http.ResponseWriter, r *http.Request, us *store.
 		}
 	}
 	if len(in.Screenshot) > 0 {
+		if len(in.Screenshot) > store.MaxFeedbackImage {
+			return invalid("screenshot_png", "Attach a PNG no larger than 512 KiB.")
+		}
 		conf, err := png.DecodeConfig(bytes.NewReader(in.Screenshot))
-		if len(in.Screenshot) > store.MaxFeedbackImage || err != nil || conf.Width > 1440 || conf.Height > 1440 {
+		if err != nil || conf.Width > 1440 || conf.Height > 1440 {
 			return invalid("screenshot_png", "Attach a PNG no larger than 512 KiB and 1440×1440.")
 		}
 		if _, err := png.Decode(bytes.NewReader(in.Screenshot)); err != nil {

@@ -37,11 +37,16 @@ func ValidEndpoint(endpoint string) bool {
 	if strings.Contains(u.Path, "..") || strings.Contains(u.Path, "//") {
 		return false
 	}
+	hasToken := func(prefix string) bool {
+		return strings.HasPrefix(u.Path, prefix) && len(u.Path) > len(prefix)
+	}
 	switch u.Host {
-	case "fcm.googleapis.com", "android.googleapis.com":
-		return strings.HasPrefix(u.Path, "/fcm/send/") && len(u.Path) > len("/fcm/send/")
+	case "fcm.googleapis.com":
+		return hasToken("/fcm/send/") || hasToken("/wp/")
+	case "android.googleapis.com":
+		return hasToken("/fcm/send/")
 	case "updates.push.services.mozilla.com":
-		return strings.HasPrefix(u.Path, "/wpush/v2/") && len(u.Path) > len("/wpush/v2/")
+		return hasToken("/wpush/v2/")
 	case "web.push.apple.com":
 		return len(u.Path) > 1
 	}

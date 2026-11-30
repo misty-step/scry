@@ -6,12 +6,13 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
-import { chromium } from "playwright-core";
+import { chromium, webkit } from "playwright-core";
 
-const [origin, out] = process.argv.slice(2);
+const [origin, out, mode] = process.argv.slice(2);
+const webkitOnly = mode === "--webkit-feedback";
 if (!origin || !out) throw Error("Usage: verify-fb1.mjs <test-origin> <media-directory>");
 await mkdir(out, { recursive: true });
-const browser = await chromium.launch({
+const browser = webkitOnly ? await webkit.launch() : await chromium.launch({
   headless: false, executablePath: process.env.CHROME_BIN || "/usr/bin/google-chrome"
 });
 
@@ -75,7 +76,7 @@ function offlinePushDevice() {
     if (!options.userVisibleOnly || options.applicationServerKey.length !== 65) throw Error("Invalid Web Push options");
     const key = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveKey"]);
     const data = {
-      endpoint: "https://fcm.googleapis.com/fcm/send/fb1-" + crypto.randomUUID(),
+      endpoint: "https://fcm.googleapis.com/wp/fb1-" + crypto.randomUUID(),
       keys: {
         p256dh: encode(await crypto.subtle.exportKey("raw", key.publicKey)),
         auth: encode(crypto.getRandomValues(new Uint8Array(16)))
@@ -84,8 +85,6 @@ function offlinePushDevice() {
     sessionStorage.setItem(storage, JSON.stringify(data));
     return current();
   };
-  window.fb1CSP = [];
-  document.addEventListener("securitypolicyviolation", e => window.fb1CSP.push(e.violatedDirective));
 }
 
 async function verify(mobile, colorScheme) {
@@ -94,10 +93,14 @@ async function verify(mobile, colorScheme) {
   const fixture = await account();
   const ctx = await browser.newContext({
     viewport, colorScheme, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1,
-    storageState: fixture.storageState, recordVideo: { dir: out, size: viewport }
+    storageState: fixture.storageState, ...(webkitOnly ? {} : { recordVideo: { dir: out, size: viewport } })
   });
   try {
-    await ctx.addInitScript(offlinePushDevice);
+    await ctx.addInitScript(() => {
+      window.fb1CSP = [];
+      document.addEventListener("securitypolicyviolation", e => window.fb1CSP.push(e.violatedDirective));
+    });
+    if (!webkitOnly) await ctx.addInitScript(offlinePushDevice);
     const page = await ctx.newPage();
     page.setDefaultTimeout(15000);
     const video = page.video();
@@ -124,9 +127,11 @@ async function verify(mobile, colorScheme) {
       assert.deepEqual(dims.csp, []);
     };
     const shot = async label => {
+      if (webkitOnly) return fits();
+      await page.waitForTimeout(300); // capture the settled sheet and navigation
       await fits();
       await page.screenshot({ path: path.join(out, `${name}-${label}.png`), caret: "initial" });
-      await page.waitForTimeout(700); // keep the end state readable in the video
+      await page.waitForTimeout(400); // keep the end state readable in the video
     };
     const open = () => press(page.getByRole("button", { name: "Feedback", exact: true }));
     const dialog = page.getByRole("dialog", { name: "Feedback" });
@@ -140,9 +145,24 @@ async function verify(mobile, colorScheme) {
     await preview.waitFor();
     assert.ok(await preview.evaluate(async img => { await img.decode(); return img.naturalWidth > 0 && img.naturalHeight > 0; }));
     assert.match(await dialog.locator("[data-feedback-context]").innerText(), new RegExp(`/study · scry#${fixture.item}$`));
+    if (!mobile) {
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden" });
+      assert.equal(await page.evaluate(() => document.activeElement.matches("[data-feedback-open]")), true);
+      await open();
+      await preview.waitFor();
+    }
     await note.fill("The review prompt and controls are clear on this screen.");
     await shot("feedback-preview");
     await ctx.setOffline(false);
+    if (!mobile && colorScheme === "light") {
+      // An unexpected response should leave the draft intact and retryable.
+      await page.route("**/settings/feedback", route => route.fulfill({ status: 200, body: "Try again" }), { times: 1 });
+      await press(dialog.getByRole("button", { name: "Send feedback" }));
+      await dialog.getByText(/Your note is still here/).waitFor();
+      assert.equal(await note.inputValue(), "The review prompt and controls are clear on this screen.");
+      assert.equal(await preview.isVisible(), true);
+    }
     await Promise.all([
       page.waitForResponse(r => r.url().endsWith("/settings/feedback") && r.status() === 201),
       press(dialog.getByRole("button", { name: "Send feedback" }))
@@ -177,6 +197,11 @@ async function verify(mobile, colorScheme) {
     assert.ok(feedback[1].screenshot_png.startsWith("iVBORw0KGgo"));
     assert.ok(feedback.every(f => f.path === "/study" && f.card_ref === `scry#${fixture.item}`));
 
+    if (webkitOnly) {
+      assert.deepEqual(problems, []);
+      console.log(`PASS WebKit headless ${name}: offline preview, removal and persisted feedback; 0 console/page/CSP errors, 0 overflow`);
+      return;
+    }
     await press(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Settings" }));
     await page.waitForURL("**/settings");
     const toggle = page.getByRole("switch", { name: "Review reminders" });
@@ -229,7 +254,7 @@ async function verify(mobile, colorScheme) {
 try {
   const health = await (await fetch(origin + "/healthz")).json();
   assert.equal(health.mode, "test", "Refusing to run against a non-test app");
-  for (const mobile of [false, true]) {
+  for (const mobile of (webkitOnly ? [true] : [false, true])) {
     for (const scheme of ["light", "dark"]) await verify(mobile, scheme);
   }
 } finally { await browser.close(); }
