@@ -201,11 +201,6 @@ func (s *Server) agentBody(w http.ResponseWriter, r *http.Request) (agentRequest
 	return req, true
 }
 
-// apiSuggest is POST /api/v1/suggestions, kept for scripts written when
-// cards waited in an Inbox. There is no Inbox now (S106-4): it is an alias
-// of POST /api/v1/items and adds straight to the library, for every token.
-func (s *Server) apiSuggest(w http.ResponseWriter, r *http.Request) { s.apiAdd(w, r) }
-
 // apiAdd is POST /api/v1/items: 1 to 50 cards (question, answer, idea,
 // summary, exact) go straight into the token owner's library, all or none.
 func (s *Server) apiAdd(w http.ResponseWriter, r *http.Request) {

@@ -104,7 +104,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 		}
 		fileServer.ServeHTTP(w, r)
 	})))
-	mux.HandleFunc("GET /healthz", s.healthz)
+	s.registerDiscovery(mux)
 	if os.Getenv("SCRY_FAULT_DRILL") == "1" && os.Getenv("SCRY_FAULT_DRILL_TOKEN") != "" {
 		secret := os.Getenv("SCRY_FAULT_DRILL_TOKEN")
 		mux.HandleFunc("POST /ops/fault-drill", func(w http.ResponseWriter, r *http.Request) {
@@ -116,7 +116,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 		})
 	}
 	mux.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprint(w, "User-agent: *\nAllow: /$\nAllow: /signup\nDisallow: /\n")
+		fmt.Fprint(w, "User-agent: *\nAllow: /$\nAllow: /signup\nAllow: /llms.txt$\nAllow: /openapi.json$\nDisallow: /\n")
 	})
 	// /favicon.ico holds the brand mark's hinted 16 and 32 px PNGs
 	// ([S113-3]); pages link it beside the adaptive SVG favicon.
@@ -134,33 +134,11 @@ func New(a *app.App, log *slog.Logger) *Server {
 	// Browser CSP reports and client error telemetry: public, CSRF-exempt,
 	// size- and rate-limited, sanitized before it reaches the logs.
 	mux.HandleFunc("POST "+clientErrorPath, s.clientError)
-	mux.HandleFunc("POST /api/v1/suggestions", s.apiSuggest)
-	mux.HandleFunc("POST /api/v1/items", s.apiAdd)
-	// [AX-1] The headless API: every library and study action, for the
-	// learner's own agents (api.go). Reading the plan and exporting work
-	// on any plan state, like Settings; the rest needs a live plan.
-	mux.HandleFunc("GET /api/v1/ideas", s.api(true, s.apiIdeas))
-	mux.HandleFunc("GET /api/v1/ideas/{id}", s.api(true, s.apiIdea))
-	mux.HandleFunc("DELETE /api/v1/ideas/{id}", s.api(true, s.apiIdeaRemove))
-	mux.HandleFunc("POST /api/v1/ideas/{id}/restore", s.api(false, s.apiIdeaRestore))
-	mux.HandleFunc("GET /api/v1/items", s.api(true, s.apiItems))
-	mux.HandleFunc("GET /api/v1/items/{id}", s.api(true, s.apiItem))
-	mux.HandleFunc("PATCH /api/v1/items/{id}", s.api(true, s.apiItemEdit))
-	mux.HandleFunc("DELETE /api/v1/items/{id}", s.api(true, s.apiItemRemove))
-	mux.HandleFunc("POST /api/v1/items/{id}/restore", s.api(false, s.apiItemRestore))
-	mux.HandleFunc("POST /api/v1/items/{id}/snooze", s.api(true, s.apiItemSnooze))
-	mux.HandleFunc("POST /api/v1/items/{id}/again", s.api(true, s.apiAgain))
-	mux.HandleFunc("GET /api/v1/removed", s.api(false, s.apiRemoved))
-	mux.HandleFunc("GET /api/v1/starter-sets", s.api(true, s.apiShelf))
-	mux.HandleFunc("POST /api/v1/starter-sets/{slug}", s.api(true, s.apiShelfAdd))
-	mux.HandleFunc("GET /api/v1/due", s.api(true, s.apiDue))
-	mux.HandleFunc("POST /api/v1/reviews", s.api(true, s.apiReviewAdd))
-	mux.HandleFunc("GET /api/v1/reviews/{id}", s.api(true, s.apiReviewGet))
-	mux.HandleFunc("POST /api/v1/reviews/{id}/explain", s.api(true, s.apiExplain))
-	mux.HandleFunc("GET /api/v1/stats", s.api(false, s.apiStats))
-	mux.HandleFunc("GET /api/v1/export", s.api(false, s.apiExport))
-
-	mux.Handle("GET /{$}", s.public(s.home))
+	mux.Handle("GET /{$}", s.public(func(w http.ResponseWriter, r *http.Request, c *rc) error {
+		w.Header().Add("Link", "</llms.txt>; rel=\"service-doc\"; type=\"text/plain\"")
+		w.Header().Add("Link", "</openapi.json>; rel=\"service-desc\"; type=\"application/json\"")
+		return s.home(w, r, c)
+	}))
 	mux.Handle("GET /signup", s.public(s.signupForm))
 	mux.Handle("POST /signup", s.public(s.signup))
 	mux.Handle("GET /signin", s.public(s.signinForm))
