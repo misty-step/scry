@@ -86,7 +86,7 @@ async function dimensions(page, viewport) {
       "[data-copy-ref]", "[data-explain]", "[data-connected-toggle]", "[data-done-continue]"];
     return {
       viewport: [innerWidth, innerHeight],
-      overflow: document.documentElement.scrollWidth - innerWidth,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       scrollY,
       bounds: Object.fromEntries(present.filter(sel => document.querySelector(sel)).map(sel => [sel, bounds(sel)])),
       csp: window.proofCSP,
@@ -114,6 +114,13 @@ try {
     let browser;
     try {
       const health = await start(base);
+      const skill = await fetch(base + "/skill.md");
+      assert.equal(skill.status, 200);
+      const skillText = await skill.text();
+      assert.match(skillText, /One independently gradable atomic concept per card/);
+      assert.equal(await (await fetch(base + "/skills/scry/SKILL.md")).text(), skillText);
+      assert.match(await (await fetch(base + "/llms.txt")).text(), /Agent Skill\]\(\/skill\.md\)/);
+      assert.equal((await (await fetch(base + "/openapi.json")).json()).openapi, "3.1.0");
       browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || "/usr/bin/google-chrome", headless: false,
         args: ["--no-sandbox", `--window-size=${viewport.width},${viewport.height + 120}`] });
       const data = await fixture(browser, base, db, options);

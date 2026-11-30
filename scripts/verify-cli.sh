@@ -145,7 +145,7 @@ run ada 0 '.total == 3 and (.items | length) == 3 and .items[0].schedule.new == 
 run ada 0 '.total == 3 and (.items | length) == 1' -- items list --limit 1 --offset 1
 run ada 0 '.total == 1 and .items[0].answer == "The newton"' -- items search unit force
 run ada 0 '.total == 3 and (.items | length) == 3' -- items list --due
-run ada 0 '.item.question == "What does velocity add to speed?" and .item.answer == "Direction" and .reviews.total == 0 and (.related | length) == 1' -- items get "$velocity"
+run ada 0 '.item.question == "What does velocity add to speed?" and .item.answer == "Direction" and .reviews.total == 0 and (.related | length) == 1 and .item.ref == ("scry#" + (.item.id|tostring)) and (.item.created_by|length) > 0 and (.item.created_at|length) > 0' -- items get "scry#$velocity"
 run ada 0 '(.ideas | length) == 2 and .ideas[0].title == "Physics" and .ideas[0].items == 2' -- ideas
 physics=$(field '.ideas[0].id')
 run ada 0 '.idea.title == "Physics" and (.items | length) == 2' -- ideas get "$physics"
@@ -183,7 +183,7 @@ run ada 0 '.reviews.all.total == 3 and .reviews.all.correct == 1 and .reviews.al
 run ada 0 ".reviews.total == 1 and (.history | length) == 1 and .history[0].id == $review and .item.schedule.new == false" -- items get "$first"
 
 say "== edit, snooze, delete, restore"
-run ada 0 '.saved == true and .item.answer == "Its direction of travel" and .item.idea == "Kinematics"' -- items edit "$velocity" --answer "Its direction of travel" --idea "Kinematics"
+run ada 0 '.saved == true and .item.answer == "Its direction of travel" and .item.idea == "Kinematics"' -- items edit "scry#$velocity" --answer "Its direction of travel" --idea "Kinematics"
 run ada 5 '.exit == 5 and .status == 422 and .field == "question"' -- items edit "$velocity" --question " "
 check "the browser shows the agent's edit (same library, two surfaces)" bash -c "curl -s -b '$work/ada.jar' '$SCRY_URL/library/items/$velocity' | grep -q 'Its direction of travel'"
 run ada 0 '.snoozed == true and .item.schedule.due == "due tomorrow"' -- items snooze "$velocity"
@@ -199,7 +199,7 @@ run bob 0 '.added == 1' -- items add --question "What is zymurgy the study of?" 
 zymurgy=$(field '.ids[0]')
 run bob 0 '.learner.email == "bob@example.com" and .library.items == 1' -- stats
 run bob 0 '.total == 1 and .items[0].answer == "Fermentation"' -- items list
-run ada 4 '.exit == 4 and .status == 404' -- items get "$zymurgy"
+run ada 4 '.exit == 4 and .status == 404' -- items get "scry#$zymurgy"
 run ada 4 '.exit == 4 and .status == 404' -- items edit "$zymurgy" --answer "Ada was here"
 run ada 4 '.exit == 4 and .status == 404' -- items delete "$zymurgy"
 run ada 4 '.exit == 4 and .status == 404' -- items snooze "$zymurgy"

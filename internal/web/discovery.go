@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"mime"
 	"net/http"
-
 	"net/url"
-	agentSkill "scry/skills/scry"
 	"slices"
 	"strconv"
 	"strings"
+
+	agentSkill "scry/skills/scry"
 )
 
 // [AX-4] This table owns registration and both public catalogs. Keep the
