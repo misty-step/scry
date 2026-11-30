@@ -18,6 +18,20 @@
     </form>
   </section>
 
+  <section class="setting reminders" id="reminders" data-reminders data-account="{{.User.ID}}" data-configured="{{.PushConfigured}}">
+    <h2 class="title">Reminders</h2>
+    <p id="reminders-help">Get a notification when scheduled reviews are due. It shows only the card count and opens Study.</p>
+    <div class="reminders-controls">
+      <label class="check">
+        <input type="checkbox" role="switch" data-reminders-toggle aria-describedby="reminders-help reminders-state"{{if .Reminders}} checked{{end}} disabled>
+        Review reminders
+      </label>
+      <button type="button" class="btn" data-reminders-add hidden>Enable on this device</button>
+      <p class="meta" id="reminders-state" role="status">{{if not .PushConfigured}}Reminders aren't configured on this Scry server.{{else if .Reminders}}On for your account.{{else}}Off. Turn on to allow notifications on this device.{{end}}</p>
+      <noscript><p>JavaScript is needed to change reminders.</p></noscript>
+    </div>
+  </section>
+
   <section class="setting">
     <h2 class="title">Study profile</h2>
     <p>Background and goals used to tailor AI-generated cards.</p>
@@ -88,7 +102,7 @@
     <p class="meta">Markdown and CSV hold every card by idea, and import back intact. JSON holds everything Scry keeps for you, history included. <a class="link" href="/learn#import">Import a deck</a></p>
   </section>
 
-  <section class="setting">
+  <section class="setting" data-capture-private>
     <h2 class="title">Account</h2>
     <p class="meta">Signed in as {{.User.Email}}</p>
     <form method="post" action="/signout" class="inline-form">

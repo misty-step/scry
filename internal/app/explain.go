@@ -68,6 +68,11 @@ func (a *App) Explain(ctx context.Context, u store.User, reviewID int64) (Explan
 		}
 		go func(f *explanationFlight) {
 			defer func() {
+				// This worker is outside the HTTP panic boundary.
+				if recover() != nil {
+					a.Log.Error("explanation worker panicked")
+					f.result, f.err = fallback, nil
+				}
 				close(f.done)
 				a.explaining.Delete(key)
 			}()

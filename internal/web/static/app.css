@@ -1541,3 +1541,5 @@ html.gutter-stable { scrollbar-gutter: stable; }
 @media (prefers-reduced-motion: reduce) {
   .feedback-sheet[open] { animation: none; }
 }
+.reminders-controls { display: grid; justify-items: start; gap: var(--s2); }
+.reminders-controls .check { min-height: var(--touch); }

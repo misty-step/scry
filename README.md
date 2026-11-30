@@ -64,6 +64,32 @@ the browser can request microphone permission and send validated PCM WAV audio
 to this service once recording stops (no repeated live transcription).
 SCRY_TEST_SPEECH supplies a reproducible phrase for voice demos.
 
+## Feedback and Web Push
+
+Learners submit feedback through the signed-in shell or their Settings API
+token. See `/llms.txt` and `/openapi.json` for the API. Screenshots are optional
+base64 PNGs (512 KiB decoded cap); the in-page viewport rendering uses no remote
+assets. The page must already be open to capture offline; sending is online.
+
+Push is optional. With VAPID configured, use HTTPS and opt in via Settings →
+Reminders (on iOS/iPadOS, install Scry on the Home Screen first). The background
+worker checks due FSRS reviews once a minute. It doesn't cache any signed-in
+page. The server removes subscriptions on account disable, verified browser
+revoke or provider expiration (HTTP 404/410). If the browser is closed and
+doesn't emit a revocation event, its permission/push provider suppresses
+delivery; the row is pruned when the provider reports expiry or the device next
+reconciles. A notification accepted before teardown can already be in transit
+(TTL 15 minutes). JSON exports redact subscription credentials and per-user
+restore never reactivates an old opt-in.
+
+For a no-network headed walkthrough, run a fresh test server with
+`SCRY_TEST_WEB_PUSH=1 SCRY_TEST_EXPLAIN=slow`, install browser tooling with
+`npm ci --prefix scripts` and
+`scripts/node_modules/.bin/playwright-core install ffmpeg`, then run
+`node scripts/verify-fb1.mjs <test-origin> <media-directory>` with a display.
+The walkthrough substitutes only the browser push device interface and does
+not contact push services.
+
 ## Environment and adapters
 
 | Variable | Default / purpose |
@@ -77,6 +103,9 @@ SCRY_TEST_SPEECH supplies a reproducible phrase for voice demos.
 | SCRY_TEST_JUDGMENTS | Test mode only: comma-separated verdict script (right, close, missed) |
 | SCRY_TEST_JUDGE_PATHS | Test mode only ([S113-1]): comma-separated grading-chain path script, one per submission in turn, whatever the answer says; any other value stops the boot. `primary` (the default: the primary answers), `primary-unavailable` / `primary-error` / `primary-unparseable` (the first fallback decisions model answers), `chain-unavailable` (every decisions model is unavailable; the escalation LLM answers), `primary-low-confidence` / `primary-low-probability` / `primary-thin-margin` / `primary-none` (the escalation LLM answers and no fallback is asked), `all-fail` (no verdict: "Couldn't check that just now"). Verdicts still come from SCRY_TEST_JUDGMENTS. Each step is a fixture in the real chain orchestrator, with no network call |
 | SCRY_TEST_JUDGE_DELAY | Test mode only: a Go duration (0 to 40s, e.g. 3500ms) each judgment waits before the chain starts, so "checking" and "still checking" can be watched |
+| SCRY_TEST_WEB_PUSH | Test mode only: 1 creates an ephemeral public application key and uses a no-network delivery fixture |
+| SCRY_VAPID_PUBLIC_KEY, SCRY_VAPID_PRIVATE_KEY | Optional live Web Push P-256 key pair (base64url, no padding). Absent or invalid disables enrollment, not Scry. Keep the pair stable across deployments; rotation requires learners to turn reminders off and opt in again. |
+| SCRY_VAPID_SUBJECT | Public HTTPS operator contact URL for Web Push; defaults to https://scry.mistystep.io |
 | SCRY_TEST_EXPLAIN | Test mode only: fail or slow exercises the explanation fallback |
 | SCRY_TEST_CLOCK | Test mode only: start the app clock at an RFC 3339 instant (zone kept) |
 | SCRY_TEST_CHARGE_DELAY | Test mode only: hold each fake top-up charge (e.g. 4s) |
@@ -486,13 +515,15 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | Story: model judging, reason, exact word diff | TestStory_NeverGradeMyself_EveryAnswerJudgedByTheModelWithAOneLineReason; TestStory_TextsIMarkExactAreJudgedWordForWord; TestStory_JevAbstainsOnceAndExactBypassesJev; internal/ai.TestDecisionCorrection_ConfigurableModelAndGradeOnly; internal/ai.TestJev_RoutesAndUntrustedInjection; internal/ai.TestJev_EachFixedChoiceAndRouteSelection; internal/ai.TestJev_FailsClosedWithoutRetries |
 | Story: connected ideas; each item belongs to an idea; on phones the opened idea comes first with a compact collapsible outline | TestStory_SeeHowIdeasConnect_AndEachItemBelongsToAnIdea; TestStory_Library_OnPhonesTheIdeaComesFirstWithACollapsibleOutline |
 | Story: every answer stops on a review that stays framed at the question and judgment | TestStory_Review_StaysFramedAtTheQuestionAndJudgment (plus the real-browser walkthrough below) |
-| Story: the review shows only the current card; an empty answer says "No answer given." and "Skipped — review the answer above." (still graded, G10); the why is in plain words, never the grader's rubric | TestSlice70_Review_ShowsTheCurrentCardOnly; TestSlice70_Review_SkipSaysNoAnswerGivenInPlainWords; TestSlice70_Review_GradedWhyIsPlainNeverTheRubric; TestG10_EmptyAnswerCallsJudgeOnce; internal/ai.TestWhy_PlainSentencesReplaceTheGraderRubric; `scripts/verify-slice70.mjs` |
+| Story: the review shows only the current card; an empty answer says "No answer given." and "Skipped — read the correct answer." (still graded, G10); the why is in plain words, never the grader's rubric | TestSlice70_Review_ShowsTheCurrentCardOnly; TestSlice70_Review_SkipSaysNoAnswerGivenInPlainWords; TestSlice70_Review_GradedWhyIsPlainNeverTheRubric; TestG10_EmptyAnswerCallsJudgeOnce; internal/ai.TestWhy_PlainSentencesReplaceTheGraderRubric; `scripts/verify-slice70.mjs` |
 | Story: the review's schedule (event and interval on one clock, icons, verdict trail; dates in the learner's stored zone, never rewritten by a page view) | TestSlice70_Review_EventAndIntervalAgreeOnTheRunningPath; TestSlice70_Review_ScheduleIconsAndVerdictTrail; TestSlice70_NoPageViewChangesTheTimeZoneOrTheQueue; internal/web.TestSlice70_Telemetry_EventAndIntervalShareOneClock; internal/web.TestSlice70_Telemetry_TrailIsTheLastEightGradedVerdicts; internal/web.TestSlice41_Telemetry_IsFormattedFromTheStoredSchedule |
 | Story: on phones every destination (five: Study, Library, Create, Billing, Settings) is in view in one compact row and Study does not repeat itself; Next card in ink with a keyboard-only focus ring | TestS106_4_NavHasFiveDestinations; TestSlice70_Design_InkNextCardKeyboardRingCompactNav; TestDesign_Slice54_CraftRulesHoldInTheStyleSheet; `scripts/verify-slice70.mjs` (WebKit iPhone 390x844 and Chromium 1440x900, light and dark) |
 | Story: a card missed again and again is offered bridge cards (3+ lapses or the latest two graded answers Incorrect); bridges are drafted, edited, accepted atomically, hold the card out of every due queue until each is answered Correct or Almost Correct once, and can be released by hand (Slice 75) | internal/app.TestSlice75_Detection_Boundaries; internal/app.TestSlice75_Detection_IgnoresPracticeAttempts; internal/app.TestSlice75_Generation_UsesTheParentAndRecentMisses; internal/app.TestSlice75_Accept_ValidatesAndIsIdempotent; internal/app.TestSlice75_Journey_HoldBridgesAndAutomaticReentry; internal/store.TestSlice75_Store_*; internal/ai.TestSlice75_* (incl. TestSlice75_Bridge_RealAdapterDropsSpoilers, TestSlice75_Bridge_RealAdapterDropsSymbolOnlyAnswerLeaks, TestSlice75_ParseBridges_FirstCardsObjectOfSeveral, TestSlice75_Bridge_FallbackModelOnlyOnSuccess, TestSlice75_Bridge_InputIsFittedBeforeDispatch, TestSlice75_ParseBridges_ByteBoundsMatchAcceptance); internal/app.TestSlice75_Generation_OverCapInputNeverStrandsAReservation; internal/app.TestSlice75_Accept_BoundsMatchTheDraftParser; internal/store.TestSlice75_Store_StaleReleaseWhileTrashedIsANoOp; internal/app.TestSlice75_Generation_RealAdapterDropsSpoilers; internal/app.TestSlice75_Generation_RealAdapterDropsSymbolOnlyAnswerLeak; cmd/scry.TestSlice75_TestModeBridgerIsAlwaysTheFixture; TestSlice75_Web_*; `scripts/verify-slice75-strugglometer.mjs` (WebKit iPhone 390x844 and Chromium 1440x900, light and dark) |
 | [S106-5] Manage a card without leaving Study: Edit card changes the question, correct answer and idea (existing, matched case-insensitively, or newly named) with the review and place updating in place; Snooze until tomorrow in the learner's time zone (no review while waiting, next review at least tomorrow after answering); Delete, restorable for 30 days in Settings → Recently removed (ideas and cards); a waiting card never shows its answer | TestS106_5_SnoozeBeforeAnswerRecordsNoReview; TestS106_5_SnoozeAfterAnswerDueAtLeastTomorrow; TestS106_5_DeleteThenRestoreFromSettings; TestS106_5_EditCardMovesToNewOrExistingIdea; TestS106_5_WaitingCardNeverShowsAnswer; TestS106_5_KeysAndIcons; TestS106_5_SessionEndAfterSnoozeOrDelete |
 | [S111-2] Write a full answer: an auto-expanding multiline answer field (labelled "Your answer", rows 3 without script, one row then grown from its content with script, measured on a hidden twin, eased 120 ms, capped at 45vh then scrolling inside, never sideways); Enter checks, Shift+Enter is a new line, Space starts/stops speaking in an empty field; the desktop hint or "Return to check" (`enterkeyhint="send"`) at phone width; dictation is appended after typed text and re-measures; the review keeps line breaks; couldn't check keeps the full draft, line breaks included | TestStory_S111_2_AnswerFieldIsAGrowingTextarea; TestStory_S111_2_EnterChecksShiftEnterNewLineSpaceSpeaks; TestStory_S111_2_DictationIsAppendedAndTheFieldReMeasures; TestStory_S111_2_ReviewShowsTheAnswersLineBreaks; TestStory_S111_2_CouldntCheckKeepsAMultilineDraft |
 | [S113-2] Every wait and every change is shown, calmly: the control that starts a wait is disabled and `aria-busy` at once and its word appears after 400 ms in a polite live region ("checking" pulsing, "still checking" at 3 s, "listening", "transcribing", "saving", "snoozing"/"removing", "importing" with the 2 px progress line, "preparing"); failures say what happened in words, nudge the control once, keep what was typed or chosen and retry in place; Back-restored pages give every control back; every transition is 120–240 ms on one ease-out (`--ease: cubic-bezier(0.2, 0, 0, 1)`, `--motion-*` tokens) with no overshoot, scaling or move over 8 px; reduced motion stills everything | TestStory_S113_2_MotionTokensAreEaseOutWithin120To240ms; TestStory_S113_2_EveryMotionMomentIsDrawn; TestStory_S113_2_LeavingWaitWordFadesOutAndNeverPulsesOverTheNext; TestStory_S113_2_ReducedMotionStopsTranslateScalePulse; TestStory_S113_2_WaitsSayTheirWordWithTheControlDisabled; TestStory_S113_2_FailuresSayWhatHappenedKeepInputAndRetryInPlace; TestStory_S113_2_BackRestoredPagesGiveEveryControlBack |
+| [FB-1] Feedback preview/removal and owned card context; learner-only submission, discovery, export and recovery; opt-in FSRS reminders with count-only payloads and disable/revoke teardown | `scripts/verify-fb1.mjs` (headed Chromium desktop and phone, light/dark); `TestFB1_FeedbackScreenshotRemovalOwnershipDiscoveryAndRecovery`; `TestFB1_PushRoutesRequireOptInAndIsolateTwoLearners`; `TestFB1_RemindersSendOnlyDueReviewCountsAndTearDownDisabledOrRevokedDevices` |
+| PR #540 Why wait label, independent coalesced model work and explanation export/restore | `scripts/verify-fb1.mjs`; `TestPR540_LeaderDisconnectDoesNotAbortSharedExplanationAndRestoreKeepsIt` |
 | Story: private library/history | TestStory_MyLibraryAndHistoryAreMineAlone |
 | Story: clear price/allowance, top-up/cancel | TestStory_PayingUser_KnowsThePriceAndAllowance_CanTopUpOrCancelAnyTime |
 | Rule: no free tier, 7-day no-card trial with a capped allowance | TestRule_NoFreeTier_SevenDayNoCardTrialWithACappedAllowance; TestRule_CardAddedDuringTheTrialKeepsItsEnd; TestRule_NoCardTrialNeverChargesATopup; internal/app.TestSlice36_NoCardTrialExpiresAtPeriodEnd; internal/app.TestSlice36_ConcurrentReservationsCannotPassTheCapOrTheEnd; internal/app.TestSlice36_UpgradeFromTheNoCardTrial; TestSlice36_StaleCardStepConfirmsBeforeChargingAndADeclineKeepsTheTrial; TestSlice36_CardStepWithoutTermsIsNeverCharged; internal/app.TestSlice36_StaleTrialTermsNeverChargeSilently; internal/app.TestSlice36_DeclineInTheLastHourKeepsTheTrial; internal/app.TestSlice36_ConfirmedUpgradeInTheLastHour; internal/app.TestSlice36_SpeechHoldsKeepTheTrialInsideItsCap; internal/app.TestSlice36_OverageNeverStarvesAConcurrentHoldAndStopsTheTrial |
@@ -694,7 +725,7 @@ disposable learners (one fresh sign-up per configuration, studying the NATO
 phonetic alphabet) in Playwright's WebKit as an iPhone (390x844, touch) and in
 system Chrome at 1440x900, each in light and dark: all six destinations in one
 compact phone nav row reachable by Tab, no repeated Study title on the phone,
-a skipped answer ("No answer given.", "Skipped — review the answer above."),
+a skipped answer ("No answer given.", "Skipped — read the correct answer."),
 plain whys with no grader rubric, the review showing the current card only,
 "in 1 day" beside "1 day after this answer", Next card in ink focused without
 a ring after a tap/click and with one 2 px ring under keyboard navigation,

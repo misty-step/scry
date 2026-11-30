@@ -805,7 +805,7 @@
       e.preventDefault();
       if (held(button)) return;
       note.hidden = true;
-      hold(button, "explaining", { now: true });
+      hold(button, "Explaining…", { now: true });
       var fail = function () {
         release(button);
         note.hidden = false;

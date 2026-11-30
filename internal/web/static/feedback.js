@@ -9,7 +9,8 @@
   const attachment = dialog.querySelector("[data-feedback-attachment]");
   const status = dialog.querySelector("[data-feedback-status]");
   const submit = form.querySelector("[type=submit]");
-  let report;
+  const sent = document.querySelector("[data-feedback-sent]");
+  let report, removed = false;
 
   // Reconstruct the visible text and major surfaces at their actual viewport
   // positions. No DOM serialization, screen/media permissions, foreignObject,
@@ -32,15 +33,18 @@
     const visible = r => r.width > 0 && r.height > 0 && r.right > x && r.left < x + width &&
       r.bottom > y && r.top < y + height;
     const range = document.createRange();
+    let remaining = 16000;
 
     function text(node, style) {
       const value = node.data;
-      if (!value.trim()) return;
+      if (!value.trim() || remaining <= 0) return;
       ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
       ctx.fillStyle = style.color;
       ctx.textBaseline = "middle";
       // Range geometry follows real wrapping, including long unbroken words.
       for (const word of value.matchAll(/\S+/gu)) {
+        remaining -= word[0].length;
+        if (remaining < 0) break;
         range.setStart(node, word.index);
         range.setEnd(node, word.index + word[0].length);
         const rects = range.getClientRects();
@@ -80,7 +84,9 @@
         }
       }
       if (el.matches("input, textarea")) return;
+      const closed = el.matches("details:not([open])");
       for (const node of el.childNodes) {
+        if (closed && !(node.nodeType === Node.ELEMENT_NODE && node.matches("summary"))) continue;
         if (node.nodeType === Node.ELEMENT_NODE) paint(node, depth + 1);
         else if (node.nodeType === Node.TEXT_NODE) {
           ctx.globalAlpha = Number(style.opacity);
@@ -104,21 +110,23 @@
 
   trigger.hidden = false;
   trigger.addEventListener("click", () => {
-    if (!report) {
+    if (!submit.disabled) {
       const card = document.querySelector("[data-feedback-card]");
       report = { path: location.pathname };
       if (card) report.card_ref = "scry#" + card.dataset.feedbackCard;
       dialog.querySelector("[data-feedback-context]").textContent =
         report.path + (report.card_ref ? " · " + report.card_ref : "");
       let url = "";
-      try { url = captureView(); } catch (_) { /* feedback still works without the image */ }
+      try { if (!removed) url = captureView(); } catch (_) { /* feedback still works without the image */ }
       if (url) report.screenshot_png = url.split(",")[1];
-      setAttachment(url, url ? "Only the preview above will be attached." : "No screenshot attached.");
+      setAttachment(url, url ? "Only the preview above will be attached." : removed ? "Screenshot removed." : "No screenshot attached.");
     }
+    sent.textContent = "";
     dialog.showModal();
   });
   dialog.querySelector("[data-feedback-close]").addEventListener("click", () => dialog.close());
   dialog.querySelector("[data-feedback-remove]").addEventListener("click", () => {
+    removed = true;
     delete report.screenshot_png;
     setAttachment("", "Screenshot removed.");
     form.elements.note.focus();
@@ -150,8 +158,10 @@
       if (res.status !== 201) throw new Error();
       form.reset();
       report = null;
+      removed = false;
       setAttachment("", "");
       dialog.close();
+      sent.textContent = "Feedback sent.";
       trigger.textContent = "Sent";
       setTimeout(() => { trigger.textContent = "Feedback"; }, 2200);
       status.textContent = "";

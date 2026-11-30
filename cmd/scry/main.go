@@ -27,6 +27,9 @@ package main
 
 import (
 	"context"
+	"crypto/ecdh"
+	"crypto/rand"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"github.com/getsentry/sentry-go"
@@ -51,6 +54,7 @@ import (
 	"scry/internal/srs"
 	"scry/internal/store"
 	"scry/internal/web"
+	"scry/internal/webpush"
 )
 
 // buildSHA is set at link time: -ldflags "-X main.buildSHA=<sha>". When it
@@ -241,6 +245,22 @@ func build(log *slog.Logger) (*app.App, error) {
 		}
 	}
 	a := &app.App{Store: st, Log: log, Now: time.Now, Cfg: cfg}
+	if test {
+		if env("SCRY_TEST_WEB_PUSH", "") == "1" {
+			key, err := ecdh.P256().GenerateKey(rand.Reader)
+			if err != nil {
+				return nil, err
+			}
+			a.Push = webpush.Fixture{Key: base64.RawURLEncoding.EncodeToString(key.PublicKey().Bytes())}
+		}
+	} else if public, private := env("SCRY_VAPID_PUBLIC_KEY", ""), env("SCRY_VAPID_PRIVATE_KEY", ""); public != "" || private != "" {
+		push, err := webpush.New(public, private, env("SCRY_VAPID_SUBJECT", "https://scry.mistystep.io"))
+		if err != nil {
+			log.Warn("invalid Web Push configuration; review reminders unavailable")
+		} else {
+			a.Push = push
+		}
+	}
 
 	// Alerts: a webhook if one is configured, the log otherwise.
 	var notifier alert.Notifier = alert.Log{Logger: log}

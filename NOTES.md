@@ -1950,3 +1950,23 @@ PRODUCT.md had one sentence on the API ([S106-4]: add cards, list ideas). The ta
 - AX-3’s MCP implementation is not on this branch’s master base; the
   skill describes the AX-3 stdio integration when installed, with CLI/API
   fallbacks, rather than claiming a hosted MCP endpoint or changing AX-3.
+
+## FB-1 decisions
+
+- Capture is an offline reconstruction of the visible viewport (positioned text,
+  backgrounds and basic rules), not an OS or pixel-perfect browser screenshot.
+  It deliberately skips raw form values, hidden markup, images/media and known
+  secret/account blocks. Feedback belongs to the learner who submitted it;
+  no email, external issue or cross-learner queue is created.
+- Due reminders are based on FSRS due timestamps for Study-eligible reviewed
+  cards. A minute sweep is enough granularity; every device is capped at
+  one send per rolling 24 hours, and an unchanged overdue backlog is not sent
+  again. Opt-in is represented by active subscription rows; turning off removes
+  all devices. A device revocation only removes that device. Restoring a snapshot
+  restores feedback and explanations but does not re-enable push.
+- Revocation is reconciled by the worker event where available, by permission
+  and subscription checks while using Scry, or by push-provider expiry. A
+  closed/offline browser cannot guarantee immediate notification of a remote
+  database; the browser's permission remains authoritative for display.
+  Production delivery is intended for the single Scry service. Test mode uses
+  an ephemeral fixture key and never sends to third-party push services.
