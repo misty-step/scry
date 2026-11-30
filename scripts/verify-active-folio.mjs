@@ -169,6 +169,7 @@ try {
         if (sel !== "[data-next]" && phone) assert.ok(bottom <= review.bounds["[data-next]"][0] - 7, `${sel} overlaps bar`);
       }
       assert.match(await page.locator("[data-core-answer]").textContent(), /best alternative/);
+      assert.equal(await page.locator("[data-submitted-lead]").textContent(), longMiss.split("\n")[0]);
       assert.equal(await page.locator("[data-submitted]").textContent(), longMiss);
       assert.equal(await page.locator(".card-creator").textContent(), "By Reading agent");
       await page.screenshot({ path: path.join(media, config + "-review.png") });

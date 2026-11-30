@@ -138,6 +138,7 @@ type judgedView struct {
 	Explanation    string // filled in only after the learner asked (no-JS path)
 	Skipped        bool   // nothing was submitted: "No answer given."
 	Long           bool   // the learner's full answer belongs below the core
+	CoreSubmission string // complete first sentence, when a long submission has one
 	CoreAnswer     string // full short answer, first complete sentence, or empty
 	ExtendedAnswer bool
 	CorePrompt     string
@@ -400,6 +401,9 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 			j.Kind = "right"
 		}
 		j.Long = !j.Skipped && longAnswer(j.Answer)
+		if j.Long && j.Kind != "exact" {
+			j.CoreSubmission, _ = reviewLead(j.Answer, longAnswerChars)
+		}
 		j.CoreAnswer, j.ExtendedAnswer = reviewLead(j.Expected, reviewAnswerLeadChars)
 		j.CorePrompt, j.ExtendedPrompt = reviewLead(shown.Item.Prompt, reviewPromptLeadChars)
 		j.Explainable = j.Kind != "exact" && pendingReview.Explainable()

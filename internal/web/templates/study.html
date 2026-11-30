@@ -155,8 +155,9 @@
       {{template "verdict" .}}
       <dl class="compare review-compare">
         <div class="compare-cell">
-          <dt class="meta">Your answer</dt>
+          <dt class="meta compare-label">Your answer{{if .Judged.CoreSubmission}}<a class="link quiet compare-detail" href="#full-comparison">Full answer {{icon "arrow"}}</a>{{end}}</dt>
           {{if .Judged.Skipped}}<dd class="compare-answer compare-empty"><p data-submitted data-skipped>No answer given.</p></dd>
+          {{else if .Judged.CoreSubmission}}<dd class="compare-answer compare-lead{{if eq .Judged.Kind "missed"}} long-struck-text{{end}}" data-submitted-lead>{{.Judged.CoreSubmission}}</dd>
           {{else if or .Judged.Long (eq .Judged.Kind "exact")}}<dd>{{template "review-text-link" .}}</dd>
           {{else}}<dd class="compare-answer{{if eq .Judged.Kind "missed"}} long-struck-text judgment-struck{{end}}" data-submitted>{{.Judged.Answer}}</dd>{{end}}
         </div>

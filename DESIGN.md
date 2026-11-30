@@ -248,7 +248,7 @@ Space or the single round mic control starts listening. Words appear in the answ
 | Skipped (nothing submitted) | Incorrect | "Skipped — read the correct answer." |
 
 - **Correct and Almost:** labelled “Your answer” and “Correct answer” columns (stacked on phones). The middle verdict is “Almost”.
-- **Incorrect:** the learner answer has a missed-red strike; the correct answer is ink. A submitted answer longer than 80 characters or with a line break is linked from the compact comparison to its full, untruncated text below. Longer canonical answers and prompts are preserved in the same reading section. Full text uses Title size and the 1.55 reading line height at no more than 68ch. Blank attempts retain “No answer given.”
+- **Incorrect:** the learner answer has a missed-red strike; the correct answer is ink. A submitted answer longer than 80 characters or with a line break uses a complete lead if one fits, and links from the compact comparison to the full, untruncated text below. Longer canonical answers and prompts are preserved in the same reading section. Full text uses Title size and the 1.55 reading line height at no more than 68ch. Blank attempts retain “No answer given.”
 - **Exact text:** the full comparison carries the labelled word diff with missing words and wrong words beside their replacements. The reason counts differences.
 
 **Why ([REV-2]).** A bordered 44 px secondary control on model-graded reviews. The Meta busy state is “explaining”; saved explanations occupy a distinct reading block with a 2 px left rule. The cached result has the same placement on revisit. Failures leave the verdict and its reason visible with a concise, retryable unavailable state. Exact texts need only their word diff.
