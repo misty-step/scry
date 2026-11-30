@@ -332,7 +332,7 @@ func LatestSnapshot(dir string) (string, time.Time) {
 // Export, per-user restore and the privacy tests all walk this list.
 var userTables = []string{
 	"subscriptions", "subscription_attempts", "reservations", "topups", "ledger", "usage", "ideas", "idea_links", "items", "item_bridges",
-	"study_sessions", "session_items", "first_presentations", "reviews", "drafts", "suggestions", "agent_tokens",
+	"study_sessions", "session_items", "first_presentations", "reviews", "review_explanations", "drafts", "suggestions", "agent_tokens",
 	"learning_resources", "item_tags", "idea_pending_links",
 }
 

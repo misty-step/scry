@@ -58,25 +58,35 @@ func (a *App) Explain(ctx context.Context, u store.User, reviewID int64) (Explan
 	flight := &explanationFlight{done: make(chan struct{})}
 	actual, waiting := a.explaining.LoadOrStore(key, flight)
 	if waiting {
-		other := actual.(*explanationFlight)
-		select {
-		case <-other.done:
-			return other.result, other.err
-		case <-ctx.Done():
-			return Explanation{}, ctx.Err()
+		flight = actual.(*explanationFlight)
+	} else {
+		// The model work belongs to the flight, not the first HTTP request.
+		// Each caller can leave independently; the shared work has its own deadline.
+		timeout := a.Cfg.ExplainTimeout
+		if timeout <= 0 {
+			timeout = ai.ExplainTimeout
 		}
+		go func(f *explanationFlight) {
+			defer func() {
+				close(f.done)
+				a.explaining.Delete(key)
+			}()
+			work, cancel := context.WithTimeout(context.WithoutCancel(ctx), timeout+5*time.Second)
+			defer cancel()
+			// Another leader may have written between our first read and claim.
+			if text, err := us.Explanation(work, r.ID); err != nil || text != "" {
+				f.result, f.err = Explanation{Text: text}, err
+				return
+			}
+			f.result, f.err = a.generateExplanation(work, u, us, r, fallback)
+		}(flight)
 	}
-	defer func() {
-		close(flight.done)
-		a.explaining.Delete(key)
-	}()
-	// Another leader may have written between the first read and the claim.
-	if text, err := us.Explanation(ctx, r.ID); err != nil || text != "" {
-		flight.result, flight.err = Explanation{Text: text}, err
+	select {
+	case <-flight.done:
 		return flight.result, flight.err
+	case <-ctx.Done():
+		return Explanation{}, ctx.Err()
 	}
-	flight.result, flight.err = a.generateExplanation(ctx, u, us, r, fallback)
-	return flight.result, flight.err
 }
 
 func (a *App) generateExplanation(ctx context.Context, u store.User, us *store.UserStore, r store.Review, fallback Explanation) (Explanation, error) {

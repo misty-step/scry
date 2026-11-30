@@ -20,8 +20,8 @@
 //   1. the waiting screen: navigation (all six destinations in view, one row,
 //      reachable by Tab, no sideways scroll) and, on the phone, no Study
 //      title/purpose repeated under the navigation;
-//   2. a skipped (blank) answer: "No answer given.", "Skipped — review the
-//      answer above.", no grader rubric, graded Incorrect (still by the
+//   2. a skipped (blank) answer: "No answer given.", "Skipped — read the
+//      correct answer.", no grader rubric, graded Incorrect (still by the
 //      grader, G10);
 //   3. the review shows the current card only (no scrollback, no "coming
 //      up", no next card's prompt), the schedule's relative time and
@@ -85,7 +85,7 @@ const CONFIGS = [
 
 const RUBRIC = /grader|contradictory|accepted answer|cannot reliably be classified|materially imprecise|irrelevant/i;
 const PLAIN = ["Same meaning as the correct answer.", "Close — part of it is missing or imprecise.", "Not quite — compare it with the correct answer above."];
-const SKIP = "Skipped — review the answer above.";
+const SKIP = "Skipped — read the correct answer.";
 const LONG = "Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey Xray Yankee Zulu, which is the whole alphabet rather than one letter";
 
 const results = [];
