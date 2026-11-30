@@ -22,14 +22,9 @@ import (
 //     come), oldest first, while the day's DailyNewCards first
 //     presentations, counted across every session in the learner's time
 //     zone, allow.
-//  3. The chosen cards are ordered: next is the most urgent due review
-//     from a deck other than the last card's, else the oldest new card
-//     from another deck, else (no other deck has a card left) the last
-//     deck again, due reviews first. The lines of an exact text keep
-//     their order.
-//
-// A new card only ever fills room the reviews left, so one used to break a
-// streak never takes a review's place.
+//  3. Alternate decks within each priority class; exhaust due reviews
+//     before introducing anything new. Keep exact-text lines ordered
+//     within each class.
 const (
 	// ReviewCandidates is how many due reviews a session plan considers.
 	ReviewCandidates = 200
@@ -87,7 +82,7 @@ func planSession(reviews, fresh []store.StudyCandidate, now time.Time, budget fl
 		c := cardCost(it)
 		// The first card always fits, so a budget smaller than one card
 		// still studies something.
-		if n > 0 && spent+c > budget {
+		if n >= 15 || (n > 0 && spent+c > budget) {
 			return false
 		}
 		spent += c
@@ -95,9 +90,15 @@ func planSession(reviews, fresh []store.StudyCandidate, now time.Time, budget fl
 	}
 	var revs, news []planned
 	for _, c := range urgent {
-		if fits(c.Item, len(revs)) {
-			revs = append(revs, planned{c, true})
+		if !fits(c.Item, len(revs)) {
+			break
 		}
+		revs = append(revs, planned{c, true})
+	}
+	if len(revs) < len(urgent) {
+		// A review that needs the next session (e.g. a 30-second exact
+		// line with only 20 seconds left) still takes priority over new.
+		return interleave(revs, nil)
 	}
 	for _, c := range fresh {
 		_, free := presented[c.ID]
@@ -136,21 +137,18 @@ func interleave(revs, news []planned) []planned {
 		return c
 	}
 	for len(revs)+len(news) > 0 {
-		var c planned
-		switch {
-		case pick(revs, false) >= 0:
-			c = take(&revs, pick(revs, false))
-		case pick(news, false) >= 0:
-			c = take(&news, pick(news, false))
-		case len(revs) > 0:
-			c = take(&revs, 0)
-		default:
-			c = take(&news, 0)
+		pool := &revs
+		if len(revs) == 0 {
+			pool = &news
 		}
-		// The lines of an exact text keep their order: the slot this line
-		// won goes to the earliest line of its text still to come.
+		i := pick(*pool, false)
+		if i < 0 {
+			i = 0
+		}
+		c := take(pool, i)
+		// Keep exact lines in order without borrowing from another class.
 		if g, ok := exactGroup(c.Item); ok {
-			c = earliestLine(c, g, &revs, &news)
+			c = earliestLine(c, g, *pool)
 		}
 		out = append(out, c)
 		last, first = c.Deck, false
@@ -160,19 +158,16 @@ func interleave(revs, news []planned) []planned {
 
 // earliestLine swaps c for the earliest line of its exact text still in
 // the pools, putting c back in its pool.
-func earliestLine(c planned, group string, revs, news *[]planned) planned {
-	best, pool, at := c, (*[]planned)(nil), -1
-	for _, p := range []*[]planned{revs, news} {
-		for i, o := range *p {
-			if g, ok := exactGroup(o.Item); ok && g == group && o.LineNo < best.LineNo {
-				best, pool, at = o, p, i
-			}
+func earliestLine(c planned, group string, pool []planned) planned {
+	best, at := c, -1
+	for i, o := range pool {
+		if g, ok := exactGroup(o.Item); ok && g == group && o.LineNo < best.LineNo {
+			best, at = o, i
 		}
 	}
-	if pool == nil {
-		return c
+	if at >= 0 {
+		pool[at] = c
 	}
-	(*pool)[at] = c
 	return best
 }
 
@@ -215,7 +210,12 @@ func (a *App) study(ctx context.Context, u store.User, scope int64, switching bo
 	if s != nil {
 		live := s.Current() != nil || s.Phase() != store.PhaseAsking
 		if live && (!switching || s.Scope == scope) {
-			return s, nil
+			s, err = a.presentCurrent(ctx, u, s)
+			if err != nil || s == nil || s.Current() != nil || s.Phase() != store.PhaseAsking {
+				return s, err
+			}
+			scope = s.Scope
+			live = false
 		}
 		if live {
 			replacing = s
@@ -266,5 +266,35 @@ func (a *App) study(ctx context.Context, u store.User, scope int64, switching bo
 		}
 		return nil, err
 	}
-	return us.ActiveSession(ctx)
+	return a.ResumeStudy(ctx, u)
+}
+
+// ResumeStudy exposes the open session without planning another one. In
+// particular the API uses it to show the next card after grading.
+func (a *App) ResumeStudy(ctx context.Context, u store.User) (*store.StudySession, error) {
+	s, err := a.Store.For(u.ID).ActiveSession(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return a.presentCurrent(ctx, u, s)
+}
+
+func (a *App) presentCurrent(ctx context.Context, u store.User, s *store.StudySession) (*store.StudySession, error) {
+	us := a.Store.For(u.ID)
+	now := a.now()
+	for s != nil && s.Phase() == store.PhaseAsking {
+		cur := s.Current()
+		if cur == nil || cur.Item.Sched.Reps > 0 {
+			break
+		}
+		allowed, err := us.PresentNew(ctx, s.ID, cur.Item.ID, LearnerDay(u, now), now, DailyNewCards)
+		if err != nil || allowed {
+			return s, err
+		}
+		s, err = us.ActiveSession(ctx)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return s, nil
 }

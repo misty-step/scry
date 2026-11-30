@@ -29,6 +29,7 @@ const firstPresentationsSchema = `CREATE TABLE IF NOT EXISTS first_presentations
   day        TEXT NOT NULL,
   session_id INTEGER NOT NULL DEFAULT 0,
   at         INTEGER NOT NULL,
+  shown      INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (user_id, day, item_id)
 )`
 
@@ -207,7 +208,7 @@ func (u *UserStore) StartStudy(ctx context.Context, p SessionPlan) (int64, error
 			// A card presented earlier today keeps the session that first
 			// presented it, so replacing this one never takes it back.
 			if _, err := tx.ExecContext(ctx, `
-				INSERT INTO first_presentations (user_id, item_id, day, session_id, at) VALUES (?, ?, ?, ?, ?)
+				INSERT INTO first_presentations (user_id, item_id, day, session_id, at, shown) VALUES (?, ?, ?, ?, ?, 0)
 				ON CONFLICT (user_id, day, item_id) DO NOTHING`, u.uid, item, p.Day, id, ts(p.Now)); err != nil {
 				return err
 			}
@@ -239,7 +240,68 @@ func (u *UserStore) releaseUnseen(ctx context.Context, tx *sql.Tx, sessionID int
 			return err
 		}
 	}
-	_, err := tx.ExecContext(ctx, `DELETE FROM first_presentations WHERE user_id = ?2 AND session_id = ?1 AND item_id != ?3
+	_, err := tx.ExecContext(ctx, `DELETE FROM first_presentations WHERE user_id = ?2 AND session_id = ?1 AND item_id != ?3 AND shown = 0
 		AND item_id IN (SELECT si.item_id`+live+`)`, sessionID, u.uid, shown)
 	return err
+}
+
+// NextFSRSReview is the earliest scheduled review, excluding new cards and
+// cards that cannot currently be studied (e.g. a parent held by bridges).
+func (u *UserStore) NextFSRSReview(ctx context.Context) (time.Time, error) {
+	var due sql.NullInt64
+	err := u.s.db.QueryRowContext(ctx, `SELECT MIN(t.due_at)`+itemFrom+`
+		WHERE t.user_id = ? AND t.deleted_at = 0 AND i.deleted_at = 0 AND t.reps > 0 AND`+notHeld, u.uid).Scan(&due)
+	return tm(due.Int64), err
+}
+
+// PresentNew records an actual first presentation. The plan holds space
+// for it on the day it was made; an unseen card carried across midnight
+// instead spends space on the day it reaches the learner. A stale tab can
+// neither spend today's space nor bypass it. A false return means this
+// session entry was deferred because the current day's quota is full.
+func (u *UserStore) PresentNew(ctx context.Context, sessionID, itemID int64, day string, now time.Time, limit int) (bool, error) {
+	allowed := true
+	err := u.tx(ctx, func(tx *sql.Tx) error {
+		var reservedDay string
+		err := tx.QueryRowContext(ctx, `SELECT fp.day FROM first_presentations fp
+			JOIN study_sessions ss ON ss.id = fp.session_id AND ss.user_id = fp.user_id
+			JOIN session_items si ON si.session_id = ss.id AND si.user_id = ss.user_id AND si.item_id = fp.item_id
+			WHERE fp.user_id = ? AND fp.session_id = ? AND fp.item_id = ? AND fp.shown = 0
+			  AND ss.ended_at = 0 AND ss.pending_review_id = 0 AND ss.retry_item_id = 0 AND si.review_id = 0`,
+			u.uid, sessionID, itemID).Scan(&reservedDay)
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if reservedDay == day {
+			_, err = tx.ExecContext(ctx, `UPDATE first_presentations SET shown = 1, at = ?
+				WHERE user_id = ? AND session_id = ? AND item_id = ? AND day = ?`, ts(now), u.uid, sessionID, itemID, day)
+			return err
+		}
+		var count int
+		var already bool
+		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*), COALESCE(MAX(item_id = ?), 0) FROM first_presentations
+			WHERE user_id = ? AND day = ?`, itemID, u.uid, day).Scan(&count, &already); err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, `DELETE FROM first_presentations WHERE user_id = ? AND session_id = ? AND item_id = ? AND day = ?`,
+			u.uid, sessionID, itemID, reservedDay); err != nil {
+			return err
+		}
+		if already {
+			return nil
+		}
+		if count >= limit {
+			allowed = false
+			_, err = tx.ExecContext(ctx, `DELETE FROM session_items WHERE user_id = ? AND session_id = ? AND item_id = ? AND review_id = 0`,
+				u.uid, sessionID, itemID)
+			return err
+		}
+		_, err = tx.ExecContext(ctx, `INSERT INTO first_presentations (user_id, item_id, day, session_id, at, shown)
+			VALUES (?, ?, ?, ?, ?, 1)`, u.uid, itemID, day, sessionID, ts(now))
+		return err
+	})
+	return allowed, err
 }

@@ -567,7 +567,7 @@ func explainWorld(t *testing.T, email string, v srs.Verdict) (*world, *browser, 
 	has(t, page, ai.PlainWhy(v))
 	hasNot(t, page, ai.CriterionSentence(v))
 	if v != srs.Right {
-		has(t, page, `data-explain`, "Why?")
+		has(t, page, `data-explain`, `data-explain-label>Why<`)
 	}
 	hist, _ := w.lib(email).History(ctx, it.ID)
 	if len(hist) != 1 {
@@ -591,7 +591,7 @@ func (b *browser) explain(id int64, fetch bool, kv ...string) (int, string) {
 	return b.do(req)
 }
 
-// Ruling: the hot grading path makes no explainer call; "Why?" on a non-
+// Ruling: the hot grading path makes no explainer call; `data-explain-label>Why<` on a non-
 // exact verdict makes one bounded call after the verdict, which says what
 // differed and never touches the grade, review row or schedule.
 func TestExplain_OnDemandAfterTheVerdictNeverChangesIt(t *testing.T) {
@@ -672,7 +672,7 @@ func TestExplain_GuardsAuthOwnershipCSRFAndKind(t *testing.T) {
 	it, _ := b.current(b.mustGet("/study"))
 	w.model.script = []ai.Judgment{{Verdict: srs.Right, Reason: ai.CriterionSentence(srs.Right)}}
 	page := b.answer(it, it.Answer)
-	has(t, page, "data-explain", "Ask Why?", `data-verdict="right"`)
+	has(t, page, "data-explain", `data-explain-label>Why<`, `data-verdict="right"`)
 	lib := w.lib("owner@example.com")
 	hist, _ := lib.History(ctx, it.ID)
 	before := mustItem(t, lib, it.ID).Sched
@@ -686,7 +686,7 @@ func TestExplain_GuardsAuthOwnershipCSRFAndKind(t *testing.T) {
 	}
 }
 
-// Exact texts are judged word for word with their diff in place: no "Why?".
+// Exact texts are judged word for word with their diff in place: no `data-explain-label>Why<`.
 func TestExplain_NotOfferedOnExactTexts(t *testing.T) {
 	w := newWorld(t)
 	w.app.Explainer = &ai.FakeExplainer{}
@@ -741,7 +741,7 @@ func TestExplain_FallsBackToTheCriterionSentence(t *testing.T) {
 			t.Errorf("%s: review changed", name)
 		}
 		_, page := b.explain(rv.ID, false)
-		has(t, page, "A fuller explanation isn't available right now.")
+		has(t, page, "Couldn't explain that just now. Try again.")
 		if name != "allowance" {
 			if res, _ := w.lib("fallback-" + name + "@example.com").ReservedMicros(ctx); res != 0 {
 				t.Errorf("%s: %d micros left reserved", name, res)

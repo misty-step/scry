@@ -364,7 +364,7 @@ var detailsRE = regexp.MustCompile(`(?s)<details class="connected"[^>]*>.*?</det
 // and links that open in a new tab. A card's own page shows the same; an
 // idea's page shows the idea's resources only. A card with neither shows
 // nothing at all.
-func TestStory_S139_2_ReviewShowsRelatedAndResourcesOnlyAfterGrading(t *testing.T) {
+func TestStory_S139_2_ReviewShowsStudyMaterialsOnlyAfterGrading(t *testing.T) {
 	w := newWorld(t)
 	b, token := s139Learner(t, w, "learner@example.com")
 	if st, _ := w.api("POST", "/api/v1/items", token, s139Fixture(t)); st != http.StatusCreated {
@@ -372,7 +372,7 @@ func TestStory_S139_2_ReviewShowsRelatedAndResourcesOnlyAfterGrading(t *testing.
 	}
 	lib := w.lib("learner@example.com")
 	long := s139Item(t, lib, s139Long)
-	spoilers := []string{"Related &amp; resources", "Related & resources", "data-connected", "The road not taken", "A map of one choice",
+	spoilers := []string{"Study materials", "data-connected", "The road not taken", "A map of one choice",
 		"Opportunity cost on Wikipedia", "en.wikipedia.org", s139Same, s139Tagged, s139Exact, s139Linked}
 	body := b.mustGet("/study")
 	var seen []string
@@ -403,51 +403,43 @@ func TestStory_S139_2_ReviewShowsRelatedAndResourcesOnlyAfterGrading(t *testing.
 	review := b.answer(long, "the price")
 	d := detailsRE.FindString(review)
 	if d == "" {
-		t.Fatal("no Related & resources after grading")
+		t.Fatal("no Study materials after grading")
 	}
 	if strings.Contains(d[:strings.Index(d, ">")], " open") {
 		t.Error("the disclosure opens open")
 	}
-	has(t, d, "Related & resources", `<span class="connected-count">· 4 cards</span> <span class="connected-count">· 3 resources</span>`, "Show", "Hide",
-		`href="/library/items/`+strconv.FormatInt(s139Item(t, lib, s139Same).ID, 10)+`"`, "RELATED", "ARTICLE", "EXPLAINER", "DIAGRAM",
+	has(t, d, "Study materials", "· 3 materials", "Show", "Hide", "ARTICLE", "EXPLAINER", "DIAGRAM",
 		`href="https://en.wikipedia.org/wiki/Opportunity_cost" target="_blank" rel="noopener noreferrer nofollow"`, "en.wikipedia.org",
-		"Picture two roads.\nThe one you take", "Opportunity cost · due today")
-	// RELATED rows first, then resources: the card's own, then its idea's.
-	order := []string{s139Same, s139Tagged, s139Exact, s139Linked, "Opportunity cost on Wikipedia", "The road not taken", "A map of one choice"}
+		"Picture two roads.\nThe one you take")
+	hasNot(t, d, `href="/library/items/`, "RELATED", s139Same, s139Tagged, s139Exact, s139Linked)
+	order := []string{"Opportunity cost on Wikipedia", "The road not taken", "A map of one choice"}
 	at := -1
-	for _, o := range order {
-		i := strings.Index(d, o)
+	for _, title := range order {
+		i := strings.Index(d, title)
 		if i <= at {
-			t.Fatalf("%q is out of order in\n%s", o, d)
+			t.Fatalf("%q is out of order in\n%s", title, d)
 		}
 		at = i
 	}
-	// Never a related card's answer (the stand-alone exact card's
-	// question is listed, never its answer).
-	hasNot(t, d, "The best option you gave up", "Giving up some of one thing", "It is spent whatever", "Choose with the road")
-	// Between Ask Why? and the schedule.
-	if a, c, s := strings.Index(review, "data-explain-form"), strings.Index(review, `class="connected"`), strings.Index(review, "data-telemetry"); !(a < c && c < s) {
-		t.Errorf("order: explain %d, connected %d, schedule %d", a, c, s)
-	}
-	// The card's own page shows the same disclosure; the idea page only the
-	// idea's own resources.
+	// Study materials and the detailed schedule cannot obstruct Next.
+	between(t, review, "data-next-form", `class="connected"`)
 	card := b.mustGet("/library/items/" + strconv.FormatInt(long.ID, 10))
-	has(t, detailsRE.FindString(card), "· 4 cards</span>", "· 3 resources</span>", s139Same, "The road not taken")
-	idea := detailsRE.FindString(b.mustGet("/library/ideas/" + strconv.FormatInt(long.IdeaID, 10)))
-	has(t, idea, `<span class="connected-count">· 1 resource</span></span>`, "A map of one choice", "DIAGRAM")
-	hasNot(t, idea, "RELATED", "The road not taken", "cards")
-	// A card with neither related cards nor resources draws nothing.
+	has(t, detailsRE.FindString(card), "· 3 materials", "The road not taken")
+	idea := b.mustGet("/library/ideas/" + strconv.FormatInt(long.IdeaID, 10))
+	materials := between(t, idea, `class="idea-materials"`, "<h3 class=\"section-label meta\">Items")
+	has(t, materials, "A map of one choice", "DIAGRAM")
+	hasNot(t, materials, "The road not taken", s139Same)
 	lone := s139Item(t, lib, s139OneWord)
-	hasNot(t, b.mustGet("/library/items/"+strconv.FormatInt(lone.ID, 10)), "data-connected", "Related & resources")
+	hasNot(t, b.mustGet("/library/items/"+strconv.FormatInt(lone.ID, 10)), "data-connected", "Study materials")
 	sunk := s139Item(t, lib, s139Linked)
-	hasNot(t, b.mustGet("/library/ideas/"+strconv.FormatInt(sunk.IdeaID, 10)), "data-connected")
+	hasNot(t, b.mustGet("/library/ideas/"+strconv.FormatInt(sunk.IdeaID, 10)), "data-connected", "Study materials")
 }
 
 // [S139-2] The Ask Why? fixture for Almost and Incorrect ends in one
 // "Rebuild:" sentence within 280 characters that names the concrete gap:
 // the card's core point set against the learner's answer (for "the price"
 // against opportunity cost, the best alternative given up, not the price).
-// A Correct one has none; exact texts still have no "Ask Why?".
+// A Correct one has none; exact texts still have no `data-explain-label>Why<`.
 func TestStory_S139_2_AskWhyNamesTheGapToRebuild(t *testing.T) {
 	long := strings.Repeat("A long correct answer that goes on and on. ", 12)
 	opportunity := "Opportunity cost is the value of the best alternative you give up when you choose one option over another. It is not the price you pay, but what that same money, time or attention could have done for you elsewhere."
@@ -546,14 +538,18 @@ func TestStory_S139_1_LongAnswerGetsTheWholePage(t *testing.T) {
 			if got := longPairRE.MatchString(review); got != wantLong[it.Prompt] {
 				t.Errorf("%q answered %q: long pair = %v", it.Prompt, a, got)
 			}
+			core := between(t, review, `class="compare review-compare`, "data-next-form")
+			has(t, core, "Your answer", "Correct answer")
 			if wantLong[it.Prompt] {
-				has(t, review, `<p class="meta long-label">Your answer</p>`, `<p class="meta long-label">Correct answer</p>`, `class="long-struck-text" data-submitted>`+strings.TrimSpace(a)+`<`)
-				hasNot(t, review, `class="judgment judgment-struck"`)
-				if strings.Index(review, ">Your answer</p>") > strings.Index(review, ">Correct answer</p>") {
-					t.Errorf("%q: Correct answer above Your answer", it.Prompt)
+				whole := between(t, review, `id="full-comparison"`, "</section>")
+				has(t, whole, `<p class="meta long-label">Correct answer</p>`, it.Answer)
+				if it.Prompt != s139Long {
+					has(t, whole, `<p class="meta long-label">Your answer</p>`, `class="long-struck-text" data-submitted>`+strings.TrimSpace(a)+`<`)
+				} else {
+					has(t, core, "Opportunity cost is the value of the best alternative")
 				}
 			} else {
-				has(t, review, `class="judgment judgment-struck"`, `class="judgment judgment-right"`)
+				has(t, core, "judgment-struck", "judgment-right")
 			}
 		}
 		body = b.next()

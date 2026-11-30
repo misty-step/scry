@@ -691,10 +691,8 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 .trail-close { color: var(--ink); }
 .trail-missed { color: var(--missed); }
 .practice-note { color: var(--ink-muted); }
-/* Edit card and Next card share one row: the edit form opens under its
-   toggle and Next card stays at the right (under the form when narrow). */
+/* Editing and card management stay together below the review core. */
 .review-foot { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--s3) var(--s4); }
-.review-foot .judged-actions { margin-left: auto; }
 .edit-card { max-width: 560px; }
 .edit-card[open] { flex: 1 1 100%; }
 .edit-card summary { list-style: none; width: fit-content; font: 400 var(--meta)/1.4 var(--mono); }
@@ -745,7 +743,7 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
   .review-foot .edit-card:not([open]) summary { width: 100%; }
   .review-foot .edit-toggle, .review-foot .manage-btn { padding: 0 var(--s2); gap: 6px; white-space: nowrap; }
 }
-/* On-demand "Ask Why?": a bordered control, then the explanation as body text. */
+/* On-demand Why: a bordered control, then the explanation as body text. */
 .explain { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); max-width: var(--measure); }
 .explain-btn { font: 400 var(--meta)/1.4 var(--mono); }
 .explain-btn[aria-busy="true"] { color: var(--ink-muted); cursor: progress; }
@@ -1341,7 +1339,7 @@ a.row-main { min-height: var(--touch); }
 .long-struck-text { text-decoration: line-through; text-decoration-color: var(--missed); text-decoration-thickness: 2px; }
 .judged .judgment-long { animation: rise-in var(--motion-arrive) var(--ease) both; }
 
-/* [S139-2] Related & resources: a quiet disclosure, closed each time a
+/* [REV-2] Study materials: a quiet disclosure, closed each time a
    review opens. Closed, one row at least 44 px tall under a 1 px rule:
    the label in Meta mono, the counts in ink-muted, "Show" (or "Hide") at
    the right edge. Open, a hairline-ruled list at the reading measure: no
@@ -1436,3 +1434,75 @@ html.gutter-stable { scrollbar-gutter: stable; }
 .resolving-recovery { display: grid; gap: var(--s3); justify-items: start; }
 .resolving-line { color: var(--ink-body); font: 400 var(--body)/1.55 var(--text); }
 .resolving-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
+
+/* Active Folio review: a compact reading column; management and extended
+   text sit below the primary action, never between a verdict and Next. */
+.session-review { display: block; max-width: 680px; margin-inline: auto; }
+.session-review .judged { gap: 12px; }
+.review-subject, .review-deck { display: flex; align-items: center; gap: var(--s2); }
+.review-subject { justify-content: space-between; padding-bottom: var(--s2); border-bottom: 1px solid var(--line); }
+.review-deck { min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+.review-deck .icon { flex: none; width: 16px; height: 16px; }
+.review-position { flex: none; }
+.session-review .prompt-receded { color: var(--ink); line-height: 1.2; }
+.session-review .verdict { align-items: center; gap: 6px var(--s2); }
+.session-review .why { font-size: var(--body); line-height: 1.35; }
+.review-compare { gap: var(--s2) var(--s4); padding: var(--s2) var(--s3); border: 1px solid var(--line); background: var(--sunken); }
+.review-compare .compare-answer { font-size: 20px; line-height: 1.3; }
+.review-compare .compare-answer[data-submitted] { line-height: 1.3; }
+.review-compare .compare-answer.judgment-struck { color: var(--ink-muted); }
+.review-compare .compare-lead { font-size: var(--body); }
+.review-compare .compare-lead.long-struck-text { color: var(--ink-muted); }
+.compare-label { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.compare-detail { min-height: 24px; color: var(--ink-muted); font: inherit; }
+.compare-detail .icon { width: 14px; height: 14px; }
+.extended-link { font-size: var(--body); }
+.extended-link .icon, .connected-toggle .icon, .idea-materials .icon { width: 16px; height: 16px; vertical-align: middle; }
+.review-schedule .telemetry, .schedule-breakdown .telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.review-schedule .fact, .schedule-breakdown .fact { padding: var(--s2) 12px; }
+.review-schedule .fact-next dd > *, .review-schedule .fact-interval dd > * { display: inline; }
+.review-schedule .fact-interval dd > .fact-note { display: inline; }
+.review-full { display: grid; gap: var(--s3); padding-block: var(--s3); border-top: 1px solid var(--line); }
+.review-full .exact-line { display: block; }
+.session-review .connected { max-width: none; }
+.schedule-breakdown .connected-toggle { justify-content: flex-start; gap: var(--s2); }
+.next-status:empty, .session-review .manage-status:empty { display: none; }
+.session-review .judged-actions { justify-content: space-between; }
+.session-review [data-next] { margin-inline-start: auto; }
+.explanation > .meta { padding-top: var(--s1); }
+
+.card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s2); color: var(--ink-muted); min-width: 0; }
+.card-meta > span { overflow-wrap: anywhere; }
+.card-meta time { white-space: nowrap; }
+.ref-chip { min-height: var(--touch); padding-inline: var(--s2); font: inherit; color: var(--ink); }
+.ref-chip .icon { width: 14px; height: 14px; }
+.copy-feedback { color: var(--ink); }
+.item-row { flex-wrap: wrap; }
+.item-row .card-meta { flex: 0 0 100%; }
+.idea-materials { margin-block: var(--s3); }
+
+.done { max-width: 680px; margin-inline: auto; }
+.done-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--line); }
+.done-summary > div { display: grid; gap: var(--s1); padding: var(--s3); }
+.done-summary > div + div { border-left: 1px solid var(--line); }
+.done-summary dd { grid-row: 1; font: 500 32px/1 var(--text); font-variant-numeric: tabular-nums; }
+.done-summary dt { color: var(--ink-muted); }
+.done-outcomes, .done-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
+.done-outcomes li, .done-next .meta { display: inline-flex; align-items: center; gap: var(--s1); }
+.done-outcomes li:first-child .icon { color: var(--right); }
+.done-outcomes li:last-child .icon { color: var(--missed); }
+.done-next { display: grid; gap: var(--s1); padding-block: var(--s3); border-block: 1px solid var(--line); }
+.done-next .meta { color: var(--ink-muted); }
+.done-actions > .btn { width: fit-content; }
+@media screen and (max-width: 760px) {
+  .session-review .judged { gap: 10px; }
+  .review-compare { padding: var(--s2) 12px; }
+  .review-compare .extended-link { min-height: 28px; }
+  .session-review .prompt-receded { font-size: 22px; }
+  .review-compare .compare-answer { font-size: 18px; }
+  .review-compare .compare-lead { font-size: var(--body); }
+  .review-schedule .fact-next dd > *, .review-schedule .fact-interval dd > * { display: block; }
+  .review-schedule .fact-next dd > .fact-sep { display: none; }
+  .session-review .judged-actions .btn { margin-inline-start: 0; }
+  .done-actions > .btn { width: 100%; }
+}

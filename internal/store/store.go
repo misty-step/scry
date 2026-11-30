@@ -100,6 +100,7 @@ func (s *Store) migrateAdded() error {
 		bridgesIndex,
 		// S111-1: the day's first presentations of new cards.
 		firstPresentationsSchema,
+		explanationsSchema,
 		// [S139-2]: learning resources, related tags and idea links named
 		// before their idea arrives.
 		resourcesSchema,
@@ -112,6 +113,13 @@ func (s *Store) migrateAdded() error {
 		if _, err := s.db.Exec(q); err != nil {
 			return err
 		}
+	}
+	// Existing reservations predate actual presentation tracking.
+	if err := s.addColumn("first_presentations", "shown", "INTEGER NOT NULL DEFAULT 0"); err != nil {
+		return err
+	}
+	if err := s.addColumn("items", "created_by", "TEXT NOT NULL DEFAULT 'learner'"); err != nil {
+		return err
 	}
 	// A reservations table from before the TTL sweep gains created_at; its
 	// old rows read 0 (age unknown) and are released by the next sweep.

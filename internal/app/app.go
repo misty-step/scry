@@ -99,7 +99,7 @@ type App struct {
 	// subInFlight holds the learners whose card step this process has with
 	// the processor right now.
 	subInFlight sync.Map
-	explained   explainCache
+	explaining  sync.Map // explanationKey → *explanationFlight
 }
 
 // FieldError is a mistake the learner can fix, said in words and shown

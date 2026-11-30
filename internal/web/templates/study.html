@@ -2,9 +2,12 @@
         <form method="post" action="/study/explain" class="explain" data-explain-form>
           <input type="hidden" name="csrf" value="{{.CSRF}}">
           <input type="hidden" name="review_id" value="{{.Judged.ReviewID}}">
-          {{if not .Judged.Explanation}}<button class="btn explain-btn" data-explain aria-controls="explanation">{{icon "help"}}<span data-explain-label>Ask Why?</span><span class="sr"> Explain this verdict</span></button>{{end}}
-          <p class="explanation" id="explanation" data-explanation aria-live="polite"{{if not .Judged.Explanation}} hidden{{end}}>{{.Judged.Explanation}}</p>
-          <p class="meta explain-note" data-explain-note{{if not .ExplainFallback}} hidden{{end}}>A fuller explanation isn't available right now.</p>
+          {{if not .Judged.Explanation}}<button class="btn explain-btn" data-explain aria-controls="explanation">{{icon "help"}}<span data-explain-label>Why</span><span class="sr"> Explain this verdict</span></button>{{end}}
+          <div class="explanation" id="explanation" tabindex="-1" data-explanation-block{{if not .Judged.Explanation}} hidden{{end}}>
+            <p data-explanation role="status">{{.Judged.Explanation}}</p>
+            <p class="meta">Based on the question and answer at grading.</p>
+          </div>
+          <p class="meta explain-note" data-explain-note role="status"{{if not .ExplainFallback}} hidden{{end}}>Couldn't explain that just now. Try again.</p>
         </form>
 {{end}}{{end}}
 
@@ -43,21 +46,31 @@
       </div>
 {{end}}
 
-{{define "review"}}
-        {{template "explain" .}}
-        {{with .Bridge}}{{template "struggle" .}}{{end}}
-        {{template "connected" .Connected}}
+{{define "review-schedule"}}
         {{with .Telemetry}}
-        <section class="schedule" aria-label="This card's schedule">
-        <dl class="telemetry" data-telemetry>
+        <section class="schedule review-schedule" aria-label="This card's schedule" data-telemetry>
+        <dl class="telemetry">
           <div class="fact fact-next"><dt>{{icon "calendar"}}Next review</dt><dd data-next-review><time datetime="{{.NextISO}}">{{.NextDate}}</time><span class="fact-sep" aria-hidden="true"> · </span> <span class="fact-note fact-rel" data-next-rel>{{.NextRel}}</span></dd></div>
           {{if .Interval}}<div class="fact fact-interval"><dt>{{icon "interval"}}Interval</dt><dd><span data-interval>{{.Interval}}</span> <span class="fact-note" data-interval-from>{{.After}}</span></dd></div>{{end}}
-          {{if .Stability}}<div class="fact"><dt>{{icon "anchor"}}Stability</dt><dd data-stability>{{.Stability}}</dd></div>
-          <div class="fact"><dt>{{icon "gauge"}}Difficulty</dt><dd data-difficulty>{{.Difficulty}}</dd></div>{{end}}
-          <div class="fact fact-reviews"><dt>{{icon "history"}}Reviews</dt><dd><span data-reviews data-review-total="{{.Total}}">{{.Reviews}}</span>{{if .Trail}}<span class="trail" data-trail role="img" aria-label="Recent verdicts, oldest first: {{range $i, $m := .Trail}}{{if $i}}, {{end}}{{$m.Label}}{{end}}">{{range .Trail}}<span class="trail-mark trail-{{.Verdict}}" data-trail-verdict="{{.Verdict}}">{{icon .Icon}}</span>{{end}}</span>{{end}}</dd></div>
         </dl>
         </section>
         {{end}}
+{{end}}
+
+{{define "review-details"}}
+        {{template "explain" .}}
+        {{template "connected" .Connected}}
+        {{with .Telemetry}}
+        <details class="connected schedule-breakdown">
+          <summary class="connected-toggle">{{icon "history"}} Schedule details</summary>
+          <dl class="telemetry">
+          {{if .Stability}}<div class="fact"><dt>{{icon "anchor"}}Stability</dt><dd data-stability>{{.Stability}}</dd></div>
+          <div class="fact"><dt>{{icon "gauge"}}Difficulty</dt><dd data-difficulty>{{.Difficulty}}</dd></div>{{end}}
+          <div class="fact fact-reviews"><dt>{{icon "history"}}Reviews</dt><dd><span data-reviews data-review-total="{{.Total}}">{{.Reviews}}</span>{{if .Trail}}<span class="trail" data-trail role="img" aria-label="Recent verdicts, oldest first: {{range $i, $m := .Trail}}{{if $i}}, {{end}}{{$m.Label}}{{end}}">{{range .Trail}}<span class="trail-mark trail-{{.Verdict}}" data-trail-verdict="{{.Verdict}}">{{icon .Icon}}</span>{{end}}</span>{{end}}</dd></div>
+          </dl>
+        </details>
+        {{end}}
+        {{with .Bridge}}{{template "struggle" .}}{{end}}
         {{if .Judged.Practice}}<p class="meta practice-note">Practice attempt: the schedule did not move.</p>{{end}}
         <div class="review-foot">
         <details class="edit-card" data-edit{{if .EditOpen}} open{{end}}>
@@ -90,25 +103,32 @@
           </form>
         </details>
         {{template "manage-review" .}}
-        <form method="post" action="/study/next" class="judged-actions" data-next-form>
-          <input type="hidden" name="csrf" value="{{.CSRF}}">
-          {{if eq .Judged.Kind "exact"}}<button class="link" name="again" value="1" data-again>Again</button>{{end}}
-          <button class="btn btn-ink" data-autofocus-no-scroll data-next>{{if .Last}}Finish session{{else}}Next card{{end}}{{icon "arrow"}}</button>
-        </form>
+
         </div>
         <p class="meta status-line manage-status" role="status" aria-live="polite" data-manage-status></p>
         <p class="hints micro">{{if eq .Judged.Kind "exact"}}a again · {{end}}enter or space for {{if .Last}}finish{{else}}next card{{end}}</p>
 {{end}}
 
+{{define "review-next"}}
+        <form method="post" action="/study/next" class="judged-actions" data-next-form>
+          <input type="hidden" name="csrf" value="{{.CSRF}}">
+          {{if eq .Judged.Kind "exact"}}<button class="link" name="again" value="1" data-again>Again</button>{{end}}
+          <button class="btn btn-ink" data-autofocus-no-scroll data-next>{{if .Last}}Finish session{{else}}Next card{{end}}{{icon "arrow"}}</button>
+        </form>
+        <p class="meta status-line manage-status next-status" role="status" data-next-status></p>
+{{end}}
+
+{{define "review-text-link"}}<a class="link quiet extended-link" href="#full-comparison">Read full text {{icon "arrow"}}</a>{{end}}
+
 {{define "main"}}
-<section class="session" data-session>
-  <aside class="session-margin meta" aria-label="Where you are">
+<section class="session{{if .Judged}} session-review{{end}}" data-session>
+  {{if not .Judged}}<aside class="session-margin meta" aria-label="Where you are">
     <span class="margin-mode">{{icon "cards"}}Study</span>
     <span class="margin-purpose">{{.Purpose}}</span>
     {{if .Item}}<span class="margin-idea" data-deck-tag data-study-header>{{.Header}}</span>
     <span class="margin-count">{{.Position}} / {{.Total}}</span>{{end}}
     {{with .Focused}}<span class="margin-focus" data-focused>{{.}} · <a class="link quiet" href="/study" data-study-all>Study all decks</a></span>{{end}}
-  </aside>
+  </aside>{{end}}
 
   <div class="session-flow">
     {{if .Answered}}
@@ -125,39 +145,52 @@
     {{template "studynote" .}}
     {{if .Judged}}
     <div class="current judged judged-{{.Judged.Kind}}" data-judged data-review data-kind="{{.Judged.Kind}}">
-      {{if eq .Judged.Kind "exact"}}
-        <p class="meta exact-label">{{.ExactLabel}}</p>
-        <h1 class="prompt prompt-receded" data-prompt>{{.Item.Prompt}}</h1>
-        {{if .Judged.Skipped}}<p class="meta no-answer" data-skipped>No answer given.</p>{{end}}
-        <p class="exact-line display" data-submitted>{{range .Judged.Ops}}{{if eq .Kind "same"}}<span class="x-same">{{.Word}}</span> {{else if eq .Kind "missing"}}<ins class="x-missing"><span class="sr">missing: </span>{{.Word}}</ins> {{else if eq .Kind "wrong"}}<del class="x-wrong"><span class="sr">you wrote: </span>{{.Word}}</del> <span class="x-fix"><span class="sr">the text has: </span>{{.Fix}}</span> {{else}}<del class="x-wrong"><span class="sr">not in the text: </span>{{.Word}}</del> {{end}}{{end}}</p>
-        <p class="expected"><span class="meta">The text</span> <span data-canonical>{{.Judged.Expected}}</span></p>
-        {{template "verdict" .}}
-      {{else if eq .Judged.Kind "missed"}}
-        <h1 class="prompt prompt-receded" data-prompt>{{.Item.Prompt}}</h1>
-        {{if .Judged.Skipped}}<p class="meta no-answer" data-submitted data-skipped>No answer given.</p>{{end}}
-        {{if .Judged.Long}}
-        {{/* [S139-1]: a long pair stacks at Title size, at the reading
-             measure, and scrolls with the page: never a box of its own. */}}
-        <div class="judgment-pair judgment-long" data-long-pair>
-          {{if not .Judged.Skipped}}<div class="long-answer long-yours"><p class="meta long-label">Your answer</p><p class="long-text long-struck"><span class="sr">Your answer, struck out: </span><span class="long-struck-text" data-submitted>{{.Judged.Answer}}</span></p></div>{{end}}
-          <div class="long-answer long-correct"><p class="meta long-label">Correct answer</p><p class="long-text" data-long-correct><span class="sr">The correct answer: </span><span data-canonical>{{.Judged.Expected}}</span></p></div>
+      <div class="review-subject">
+        <p class="review-deck">{{icon .DeckIcon}}<span data-deck-tag data-study-header>{{.Header}}</span></p>
+        <span class="meta review-position">{{.Position}} / {{.Total}}</span>
+      </div>
+      {{if .Focused}}<p class="meta" data-focused>Focused study · <a class="link quiet" href="/study" data-study-all>Study all decks</a></p>{{end}}
+      <h1 class="prompt prompt-receded" data-core-prompt data-prompt>{{.Judged.CorePrompt}}{{if not .Judged.CorePrompt}}Read the full question below{{end}}</h1>
+      <p data-read-prompt{{if .Judged.CorePrompt}} hidden{{end}}>{{template "review-text-link" .}}</p>
+      {{template "verdict" .}}
+      <dl class="compare review-compare">
+        <div class="compare-cell">
+          <dt class="meta compare-label">Your answer{{if .Judged.CoreSubmission}}<a class="link quiet compare-detail" href="#full-comparison">Full answer {{icon "arrow"}}</a>{{end}}</dt>
+          {{if .Judged.Skipped}}<dd class="compare-answer compare-empty"><p data-submitted data-skipped>No answer given.</p></dd>
+          {{else if .Judged.CoreSubmission}}<dd class="compare-answer compare-lead{{if eq .Judged.Kind "missed"}} long-struck-text{{end}}" data-submitted-lead>{{.Judged.CoreSubmission}}</dd>
+          {{else if or .Judged.Long (eq .Judged.Kind "exact")}}<dd>{{template "review-text-link" .}}</dd>
+          {{else}}<dd class="compare-answer{{if eq .Judged.Kind "missed"}} long-struck-text judgment-struck{{end}}" data-submitted>{{.Judged.Answer}}</dd>{{end}}
         </div>
-        {{else}}
-        <div class="judgment-pair">
-          {{if not .Judged.Skipped}}<p class="judgment judgment-struck"><span class="sr">Your answer, struck out: </span><span class="struck"><span class="struck-text" data-submitted>{{.Judged.Answer}}</span></span></p>{{end}}
-          <p class="judgment judgment-right"><span class="sr">The correct answer: </span><span data-canonical>{{.Judged.Expected}}</span></p>
+        <div class="compare-cell">
+          <dt class="meta">{{if eq .Judged.Kind "exact"}}The text{{else}}Correct answer{{end}}</dt>
+          <dd class="compare-answer{{if eq .Judged.Kind "missed"}} judgment-right{{end}}" data-core-answer{{if not .Judged.CoreAnswer}} hidden{{end}}>{{.Judged.CoreAnswer}}</dd>
+          <dd data-read-answer{{if .Judged.CoreAnswer}} hidden{{end}}>{{template "review-text-link" .}}</dd>
         </div>
+      </dl>
+      {{template "review-schedule" .}}
+      {{template "review-next" .}}
+      {{template "card-meta" .CardMeta}}
+      {{template "review-details" .}}
+
+      <section id="full-comparison" class="review-full" tabindex="-1"
+        {{if and (not .Judged.ExtendedPrompt) (not .Judged.ExtendedAnswer) (not .Judged.Long) (ne .Judged.Kind "exact")}} hidden{{end}}>
+        <h2 class="section-label meta">Full comparison</h2>
+        <div class="long-answer" data-full-prompt{{if not .Judged.ExtendedPrompt}} hidden{{end}}>
+          <p class="meta long-label">Question</p><p class="long-text" data-extended-prompt>{{.Item.Prompt}}</p>
+        </div>
+        {{if eq .Judged.Kind "exact"}}
+          <p class="meta exact-label">{{.ExactLabel}}</p>
+          <p class="exact-line long-text"{{if not .Judged.Skipped}} data-submitted{{end}}>{{range .Judged.Ops}}{{if eq .Kind "same"}}<span class="x-same">{{.Word}}</span> {{else if eq .Kind "missing"}}<ins class="x-missing"><span class="sr">missing: </span>{{.Word}}</ins> {{else if eq .Kind "wrong"}}<del class="x-wrong"><span class="sr">you wrote: </span>{{.Word}}</del> <span class="x-fix"><span class="sr">the text has: </span>{{.Fix}}</span> {{else}}<del class="x-wrong"><span class="sr">not in the text: </span>{{.Word}}</del> {{end}}{{end}}</p>
         {{end}}
-        {{template "verdict" .}}
-      {{else}}
-        <h1 class="prompt prompt-receded" data-prompt>{{.Item.Prompt}}</h1>
-        <dl class="compare">
-          <div class="compare-cell"><dt class="meta">Your answer</dt><dd class="compare-answer{{if .Judged.Skipped}} compare-empty{{end}}" data-submitted>{{if .Judged.Skipped}}No answer given.{{else}}{{.Judged.Answer}}{{end}}</dd></div>
-          <div class="compare-cell"><dt class="meta">Correct answer</dt><dd class="compare-answer" data-canonical>{{.Judged.Expected}}</dd></div>
-        </dl>
-        {{template "verdict" .}}
-      {{end}}
-      {{template "review" .}}
+        <div class="judgment-pair judgment-long"{{if or .Judged.Long .Judged.ExtendedAnswer}} data-long-pair{{end}}>
+          {{if and .Judged.Long (ne .Judged.Kind "exact")}}
+          <div class="long-answer long-yours"><p class="meta long-label">Your answer</p><p class="long-text{{if eq .Judged.Kind "missed"}} long-struck{{end}}"><span{{if eq .Judged.Kind "missed"}} class="long-struck-text"{{end}} data-submitted>{{.Judged.Answer}}</span></p></div>
+          {{end}}
+          <div class="long-answer long-correct" data-full-answer>
+            <p class="meta long-label">Correct answer</p><p class="long-text" data-long-correct><span data-canonical>{{.Judged.Expected}}</span></p>
+          </div>
+        </div>
+      </section>
     </div>
     {{else if .Item}}
     <div class="current asking" data-asking>
@@ -185,6 +218,7 @@
           <button class="btn btn-accent" data-check>Check</button>
         </div>
       </form>
+      {{template "card-meta" .CardMeta}}
       {{template "manage-waiting" .}}
       <p class="hints micro answer-hint" id="answer-hint" data-answer-hint>Enter to check · Shift+Enter for new line · Space to start/stop speaking (empty answer)</p>
     </div>

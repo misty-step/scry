@@ -116,6 +116,7 @@ CREATE TABLE items (
   text_title  TEXT NOT NULL DEFAULT '',
   line_no     INTEGER NOT NULL DEFAULT 0,
   source      TEXT NOT NULL DEFAULT '',
+  created_by  TEXT NOT NULL DEFAULT 'learner',
   created_at  INTEGER NOT NULL,
   due_at      INTEGER NOT NULL,
   stability   REAL NOT NULL DEFAULT 0,

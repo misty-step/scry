@@ -1,8 +1,26 @@
 {{define "main"}}
-<section class="done">
-  <h1 class="display">{{.Head}}</h1>
-  <p class="done-line">{{.Line}}</p>
+<section class="done" data-session-done>
+  <h1 class="display" tabindex="-1">{{.Head}}</h1>
+  {{with .Summary}}
+  <dl class="done-summary">
+    <div><dt>Reviews completed</dt><dd data-done-reviews>{{.Reviews}}</dd></div>
+    <div><dt>New introductions</dt><dd data-done-new>{{.Introductions}}</dd></div>
+  </dl>
+  <ul class="done-outcomes meta" aria-label="Graded outcomes">
+    <li>{{icon "verdict-right"}}{{.Correct}} correct</li>
+    <li>{{icon "verdict-close"}}{{.Almost}} almost</li>
+    <li>{{icon "verdict-missed"}}{{.Incorrect}} incorrect</li>
+  </ul>
+  {{end}}
+  <div class="done-next">
+    <span class="meta">{{icon "calendar"}}Next FSRS review</span>
+    {{if .NextISO}}<time datetime="{{.NextISO}}">{{.NextWindow}}</time>{{else}}<span>No review scheduled yet.</span>{{end}}
+  </div>
+  {{if .Line}}<p class="done-line">{{.Line}}</p>{{end}}
   {{template "studynote" .}}
-  <p><a class="link quiet" href="/learn">Create new cards</a></p>
+  <div class="done-actions">
+    <a class="btn btn-ink" href="{{.ActionHref}}" data-done-continue>{{.Action}}{{icon "arrow"}}</a>
+    {{if ne .ActionHref "/library"}}<a class="link quiet" href="/library">Browse study materials</a>{{end}}
+  </div>
 </section>
 {{end}}

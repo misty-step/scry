@@ -235,10 +235,9 @@ func TestS111_1_FirstCardIsMostUrgent_DecksAlternate_ReviewsBeatNewCards(t *test
 	}
 }
 
-// [S111-1] Proved: a paced new card breaks a streak when only the previous
-// deck has due reviews left, and a new card used that way never takes a
-// review's place: every due review that fits is still in the session.
-func TestS111_1_PacedNewCardBreaksAStreak_NeverTakingAReviewsPlace(t *testing.T) {
+// [SCHED-1] No new introduction can interrupt due reviews, even
+// when a run of reviews comes from the same deck.
+func TestSched1_NewCardsNeverBreakADueReviewStreak(t *testing.T) {
 	w := newDeckWorld(t)
 	w.idea("Geo", "")
 	w.idea("Words", "")
@@ -248,25 +247,9 @@ func TestS111_1_PacedNewCardBreaksAStreak_NeverTakingAReviewsPlace(t *testing.T)
 	}
 	news := []int64{w.fresh("Words", "Words", false), w.fresh("Words", "Words", false)}
 	order := w.study()
-	if len(order) != 6 {
-		t.Fatalf("session = %v", w.names(order))
-	}
-	// Geo, Words(new), Geo, Words(new), Geo, Geo: the new cards break the
-	// Geo streak; the last Geo reviews repeat only once no other deck has a
-	// card left, reviews by urgency.
-	wantDecks := []string{"Geo", "Words", "Geo", "Words", "Geo", "Geo"}
-	for i, d := range wantDecks {
-		if w.deck[order[i]] != d {
-			t.Fatalf("decks = %v, want %v", w.names(order), wantDecks)
-		}
-	}
-	if order[0] != reviews[3] || order[1] != news[0] || order[3] != news[1] {
-		t.Fatalf("order = %v", w.names(order))
-	}
-	for _, r := range reviews {
-		if indexOf(order, r) < 0 {
-			t.Fatalf("review %d lost its place to a new card", r)
-		}
+	want := []int64{reviews[3], reviews[2], reviews[1], reviews[0], news[0], news[1]}
+	if fmt.Sprint(order) != fmt.Sprint(want) {
+		t.Fatalf("order = %v, want %v", order, want)
 	}
 }
 
@@ -284,7 +267,7 @@ func TestS111_1_BacklogOfFifteenReviewsFillsTheSession_NoNewCards(t *testing.T) 
 		d := []string{"A", "B", "C"}[i%3]
 		reviews[w.review(d, d, 3, float64(2+i%7), time.Duration(i+1)*time.Minute)] = true
 	}
-	for i := 0; i < 6; i++ {
+	for i := 0; i < 250; i++ {
 		w.fresh("C", "C", false)
 	}
 	order := w.study()
@@ -354,7 +337,13 @@ func TestS111_1_TenReviewsAndFiveNewCards(t *testing.T) {
 			t.Fatalf("new card %d (among the oldest five) is missing: %v", id, w.names(order))
 		}
 	}
-	w.checkInterleaved(order)
+	for _, id := range order[:10] {
+		if !reviews[id] {
+			t.Fatalf("new card displaced a review: %v", order)
+		}
+	}
+	w.checkInterleaved(order[:10])
+	w.checkInterleaved(order[10:])
 }
 
 // [S111-1] An exact-text line counts 30 seconds: a session of exact lines
@@ -619,5 +608,45 @@ func TestS111_1_StudyThisIdeaHoldsOnlyThatIdeaAndItsSubIdeas(t *testing.T) {
 	}
 	if _, err := w.app.StudyIdea(w.ctx, w.user, 99999); err == nil {
 		t.Fatal("a missing idea is not found")
+	}
+}
+
+func TestSched1_AnOpenSessionSpendsUnseenIntroductionsOnTheirActualLocalDay(t *testing.T) {
+	w := newDeckWorld(t)
+	w.idea("A", "")
+	for range 35 {
+		w.fresh("A", "A", false)
+	}
+	if err := w.us.SetTZ(w.ctx, "America/Chicago"); err != nil {
+		t.Fatal(err)
+	}
+	u, err := w.st.UserByID(w.ctx, w.user.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.user = u
+	local := w.now().In(u.Location())
+	w.advance(time.Date(local.Year(), local.Month(), local.Day(), 23, 50, 0, 0, u.Location()).Sub(w.now()))
+	today := app.LearnerDay(u, w.now())
+	first := w.study() // first card shown yesterday; the other nine are reserved
+	if len(first) != 10 {
+		t.Fatalf("first plan: %v", first)
+	}
+	w.advance(20 * time.Minute)
+	tomorrow := app.LearnerDay(u, w.now())
+	if got := w.finish(); got != 10 {
+		t.Fatalf("overnight session completed %d cards", got)
+	}
+	beforeMidnight, _ := w.us.PresentedOn(w.ctx, today)
+	afterMidnight, _ := w.us.PresentedOn(w.ctx, tomorrow)
+	if len(beforeMidnight) != 1 || beforeMidnight[first[0]] == 0 || len(afterMidnight) != 9 {
+		t.Fatalf("presentations straddling midnight: %v then %v", beforeMidnight, afterMidnight)
+	}
+	if got := w.study(); len(got) != 1 {
+		t.Fatalf("new-day follow-up should introduce one card, got %v", got)
+	}
+	w.finish()
+	if got := w.study(); len(got) != 0 {
+		t.Fatalf("started a session after reaching the local-day limit: %v", got)
 	}
 }

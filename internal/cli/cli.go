@@ -591,6 +591,9 @@ func flags(fs *flag.FlagSet, args []string) ([]string, error) {
 
 // id reads a positive whole number: a card, idea or review id.
 func id(what, s string) (string, error) {
+	if what == "card id" {
+		s = strings.TrimPrefix(s, "scry#")
+	}
 	n, err := strconv.ParseInt(s, 10, 64)
 	if err != nil || n <= 0 {
 		return "", usageErr("%s must be a number like 12, not %q", what, s)

@@ -124,30 +124,60 @@ type answeredRow struct {
 
 // judgedView is the post-answer review on screen.
 type judgedView struct {
-	Kind        string // right, close, missed, exact
-	Verdict     srs.Verdict
-	Badge       string // Correct, Almost Correct, Incorrect
-	Icon        string // the verdict's icon
-	Why         string // the fixed criterion sentence (or the exact diff count)
-	Answer      string // what the learner submitted
-	Expected    string // the card's correct answer, as it stands now
-	Ops         []exact.Op
-	ReviewID    int64
-	Practice    bool   // an "Again" attempt: it did not move the schedule
-	Explainable bool   // model-judged: offer "Ask Why?" on demand
-	Explanation string // filled in only after the learner asked (no-JS path)
-	Skipped     bool   // nothing was submitted: "No answer given."
-	Long        bool   // [S139-1]: an Incorrect pair with a long answer stacks at Title size
+	Kind           string // right, close, missed, exact
+	Verdict        srs.Verdict
+	Badge          string // Correct, Almost Correct, Incorrect
+	Icon           string // the verdict's icon
+	Why            string // the fixed criterion sentence (or the exact diff count)
+	Answer         string // what the learner submitted
+	Expected       string // the card's correct answer, as it stands now
+	Ops            []exact.Op
+	ReviewID       int64
+	Practice       bool   // an "Again" attempt: it did not move the schedule
+	Explainable    bool   // model-judged: offer "Ask Why?" on demand
+	Explanation    string // filled in only after the learner asked (no-JS path)
+	Skipped        bool   // nothing was submitted: "No answer given."
+	Long           bool   // the learner's full answer belongs below the core
+	CoreSubmission string // complete first sentence, when a long submission has one
+	CoreAnswer     string // full short answer, first complete sentence, or empty
+	ExtendedAnswer bool
+	CorePrompt     string
+	ExtendedPrompt bool
 }
 
 // longAnswerChars is where an answer becomes long ([S139-1]): more than 80
 // characters, or any line break.
 const longAnswerChars = 80
 
+const (
+	reviewAnswerLeadChars = 112
+	reviewPromptLeadChars = 176
+)
+
 // longAnswer reports whether an answer is long ([S139-1]).
 func longAnswer(s string) bool {
 	s = strings.TrimSpace(s)
 	return utf8.RuneCountInString(s) > longAnswerChars || strings.ContainsAny(s, "\r\n")
+}
+
+// reviewLead keeps a complete short text or a complete opening sentence.
+// Older/imported cards with no concise lead use an explicit full-text link
+// rather than a clipped excerpt passed off as the answer.
+func reviewLead(s string, max int) (string, bool) {
+	compact := strings.Join(strings.Fields(s), " ")
+	if utf8.RuneCountInString(compact) <= max {
+		return compact, strings.ContainsAny(s, "\r\n")
+	}
+	for i, r := range compact {
+		if r != '.' && r != '?' && r != '!' {
+			continue
+		}
+		end := i + 1 // all three delimiters are ASCII
+		if end < len(compact) && compact[end] == ' ' && utf8.RuneCountInString(compact[:end]) <= max {
+			return compact[:end], true
+		}
+	}
+	return "", true
 }
 
 // verdictBadge is the verdict in words, with its icon.
@@ -156,7 +186,7 @@ func verdictBadge(v srs.Verdict) (label, icon string) {
 	case srs.Right:
 		return "Correct", "verdict-right"
 	case srs.Close:
-		return "Almost Correct", "verdict-close"
+		return "Almost", "verdict-close"
 	}
 	return "Incorrect", "verdict-missed"
 }
@@ -365,14 +395,23 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 			j.Kind, j.Ops = "exact", d.Ops
 		case pendingReview.Verdict == srs.Missed:
 			j.Kind = "missed"
-			// Either answer long makes the pair long ([S139-1]).
-			j.Long = longAnswer(j.Expected) || (!j.Skipped && longAnswer(j.Answer))
 		case pendingReview.Verdict == srs.Close:
 			j.Kind = "close"
 		default:
 			j.Kind = "right"
 		}
+		j.Long = !j.Skipped && longAnswer(j.Answer)
+		if j.Long && j.Kind != "exact" {
+			j.CoreSubmission, _ = reviewLead(j.Answer, longAnswerChars)
+		}
+		j.CoreAnswer, j.ExtendedAnswer = reviewLead(j.Expected, reviewAnswerLeadChars)
+		j.CorePrompt, j.ExtendedPrompt = reviewLead(shown.Item.Prompt, reviewPromptLeadChars)
 		j.Explainable = j.Kind != "exact" && pendingReview.Explainable()
+		if j.Explainable {
+			if cached, err := c.us.Explanation(ctx, pendingReview.ID); err == nil {
+				j.Explanation = cached
+			}
+		}
 		data["Judged"] = j
 		cur = shown
 		// The schedule this answer left the card with, and its history.
@@ -393,7 +432,7 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 				}
 			}
 		}
-		// [S139-2]: related cards and resources, only now that it is graded.
+		// [S139-2]: study materials are shown only after grading.
 		if v := s.cardConnected(ctx, c, shown.Item); v != nil {
 			data["Connected"] = v
 		}
@@ -407,7 +446,7 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 	// it) is held back until the answer is in; a cue that gives the answer
 	// away only by its text's title is shown under a neutral title.
 	//
-	// [S139-2]: nothing of a card's Related & resources appears while it
+	// [S139-2]: nothing of a card's Study materials appears while it
 	// waits, so the question of a card related to it (same idea, a shared
 	// tag or a linked idea; see store.RelatedCards) is in neither list
 	// either. Its row keeps its place under a question-free label, its
@@ -451,6 +490,14 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 	data["Answered"] = rows
 	if cur != nil {
 		data["Item"] = cur.Item
+		// A token name is learner-authored; it can contain the answer.
+		if judged || !leaksAnswer(cur.Item.CreatedBy, []string{cur.Item.Answer}) {
+			data["CardMeta"] = cur.Item
+		} else {
+			safe := cur.Item
+			safe.CreatedBy = "hidden until graded"
+			data["CardMeta"] = safe
+		}
 		// The count is the card's place among the session's cards as they
 		// stand: a card snoozed or removed from the session leaves no gap.
 		data["Position"] = cur.Position
@@ -479,6 +526,12 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 			}
 		}
 		data["Header"] = s.studyHeader(ctx, c, cur.Item, judged, near...)
+		data["DeckIcon"] = "cards"
+		if place, err := c.us.IdeaPlace(ctx, cur.Item.IdeaID); err == nil && judged {
+			if set, ok := starter.Get(strings.TrimPrefix(place.Origin, "starter:")); ok {
+				data["DeckIcon"] = set.Icon
+			}
+		}
 		data["Upcoming"] = up
 	}
 	data["Total"] = len(sess.Entries)
@@ -628,7 +681,10 @@ func (s *Server) studyEdit(w http.ResponseWriter, r *http.Request, c *rc) error 
 	if wantsJSON(r) {
 		// The review shows the card's real place (its answer is in), so the
 		// rail's header follows the card to its idea.
+		corePrompt, extendedPrompt := reviewLead(it.Prompt, reviewPromptLeadChars)
+		coreAnswer, extendedAnswer := reviewLead(it.Answer, reviewAnswerLeadChars)
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "saved": true, "item_id": it.ID, "prompt": it.Prompt, "answer": it.Answer,
+			"core_prompt": corePrompt, "core_answer": coreAnswer, "extended_prompt": extendedPrompt, "extended_answer": extendedAnswer,
 			"idea": it.IdeaTitle, "header": s.studyHeader(r.Context(), c, it, true)})
 		return nil
 	}
@@ -724,19 +780,57 @@ func (s *Server) studyRestore(w http.ResponseWriter, r *http.Request, c *rc) err
 
 // renderRest is the study page when nothing is due.
 func (s *Server) renderRest(w http.ResponseWriter, r *http.Request, c *rc) error {
-	line := "Nothing else is due today."
-	now := s.App.Now()
-	if next, err := c.us.NextDue(r.Context()); err == nil && !next.IsZero() {
-		if next.Before(app.EndOfDay(c.user, now)) {
-			// Cards are due but none is eligible: only new cards are left
-			// and today's first presentations are spent ([S111-1]).
-			line = "That's today's " + strconv.Itoa(app.DailyNewCards) + " new cards. More come tomorrow."
-		} else {
-			line = "Your next review is " + strings.TrimPrefix(dueLabel(c.user, store.Item{Sched: srs.State{Due: next}}, now), "due ") + "."
+	return s.renderDone(w, r, c, nil)
+}
+
+// renderDone uses the same candidate and daily-cap rules as Study. It
+// advertises a continuation without starting or reserving another session.
+func (s *Server) renderDone(w http.ResponseWriter, r *http.Request, c *rc, sess *store.StudySession) error {
+	ctx, now := r.Context(), s.App.Now()
+	next, err := c.us.NextFSRSReview(ctx)
+	if err != nil {
+		return err
+	}
+	reviews, fresh, err := c.us.StudyCandidates(ctx, app.EndOfDay(c.user, now), 0, 1, 200)
+	if err != nil {
+		return err
+	}
+	presented, err := c.us.PresentedOn(ctx, app.LearnerDay(c.user, now))
+	if err != nil {
+		return err
+	}
+	newReady := false
+	for _, it := range fresh {
+		if len(presented) < app.DailyNewCards || presented[it.ID] != 0 {
+			newReady = true
+			break
 		}
 	}
-	return s.render(w, r, c, http.StatusOK, "done.html", map[string]any{"Title": "Nothing due", "Nav": "study", "Head": "Nothing due.", "Line": line,
-		"Note": s.studyNote(r, c)})
+	head, title, line := "Nothing due.", "Nothing due", "You're caught up for today."
+	data := map[string]any{"Nav": "study", "Note": s.studyNote(r, c)}
+	if sess != nil {
+		head, title, line = "Done.", "Done", ""
+		data["Summary"] = s.App.Summarize(sess)
+	}
+	action, href := "Browse study materials", "/library"
+	switch {
+	case len(reviews) > 0:
+		action, href, line = "Continue due reviews", "/study", "More reviews are due today."
+	case newReady:
+		action, href, line = "Study new cards", "/study", "New cards are ready at today's pace."
+	case len(fresh) > 0:
+		line = "That's today's " + strconv.Itoa(app.DailyNewCards) + " new cards. More come tomorrow."
+	}
+	if !next.IsZero() {
+		data["NextISO"] = apiTime(next)
+		data["NextWindow"] = next.In(c.user.Location()).Format("Mon, Jan 2, 2006 · 3:04 PM MST")
+		if !next.After(now) {
+			data["NextWindow"] = "Due now"
+		}
+	}
+	data["Title"], data["Head"], data["Line"] = title, head, line
+	data["Action"], data["ActionHref"] = action, href
+	return s.render(w, r, c, http.StatusOK, "done.html", data)
 }
 
 func (s *Server) afterStudy(w http.ResponseWriter, r *http.Request, c *rc) error {
@@ -803,13 +897,7 @@ func (s *Server) studyDone(w http.ResponseWriter, r *http.Request, c *rc) error 
 		}
 		return back(w, r, studyOn(""))
 	}
-	sum := s.App.Summarize(c.user, sess)
-	line := strconv.Itoa(sum.Reviewed) + " reviewed"
-	if sum.Tomorrow > 0 {
-		line += ", " + strconv.Itoa(sum.Tomorrow) + " to revisit tomorrow"
-	}
-	return s.render(w, r, c, http.StatusOK, "done.html", map[string]any{"Title": "Done", "Nav": "study", "Head": "Done.", "Line": line + ".",
-		"Note": s.studyNote(r, c)})
+	return s.renderDone(w, r, c, sess)
 }
 
 // studyExplain is the on-demand "Ask Why?" on a model-judged answer. It
@@ -851,7 +939,9 @@ func (s *Server) studyExplain(w http.ResponseWriter, r *http.Request, c *rc) err
 	}
 	data := s.studyData(r.Context(), c, sess)
 	if j, ok := data["Judged"].(judgedView); ok && j.ReviewID == id {
-		j.Explanation = ex.Text
+		if !ex.Fallback {
+			j.Explanation = ex.Text
+		}
 		data["Judged"] = j
 		data["ExplainFallback"] = ex.Fallback
 	}

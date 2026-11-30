@@ -69,7 +69,7 @@ const (
 // learner presses Next. Answer never advances or ends the session itself.
 func (a *App) Answer(ctx context.Context, u store.User, itemID int64, answer, via string) (store.Review, error) {
 	us := a.Store.For(u.ID)
-	s, err := us.ActiveSession(ctx)
+	s, err := a.ResumeStudy(ctx, u)
 	if err != nil {
 		return store.Review{}, err
 	}
@@ -348,30 +348,33 @@ func (a *App) Next(ctx context.Context, u store.User, again bool) error {
 	return nil
 }
 
-// Summary is the one line a finished session leaves behind.
+// Summary separates FSRS reviews from first grades and ignores practice retries.
 type Summary struct {
-	Reviewed int
-	Tomorrow int // items that come back tomorrow
+	Reviews, Introductions     int
+	Correct, Almost, Incorrect int
 }
 
-// Summarize counts what a session did.
-func (a *App) Summarize(u store.User, s *store.StudySession) Summary {
+func (a *App) Summarize(s *store.StudySession) Summary {
 	var sum Summary
 	if s == nil {
 		return sum
 	}
-	end := s.Ended
-	if end.IsZero() {
-		end = a.now()
-	}
-	tomorrow := EndOfDay(u, end).Add(24 * time.Hour)
 	for _, e := range s.Entries {
-		if e.Review == nil {
+		if e.Review == nil || e.Review.Practice {
 			continue
 		}
-		sum.Reviewed++
-		if e.Item.Sched.Due.Before(tomorrow) {
-			sum.Tomorrow++
+		if e.Review.Introduction {
+			sum.Introductions++
+		} else {
+			sum.Reviews++
+		}
+		switch e.Review.Verdict {
+		case srs.Right:
+			sum.Correct++
+		case srs.Close:
+			sum.Almost++
+		case srs.Missed:
+			sum.Incorrect++
 		}
 	}
 	return sum

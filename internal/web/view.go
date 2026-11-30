@@ -22,6 +22,7 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 }
 
 var funcs = template.FuncMap{
+	"iso":      apiTime,
 	"date":     func(t time.Time) string { return t.Format("January 2") },
 	"dateY":    func(t time.Time) string { return t.Format("January 2, 2006") },
 	"short":    func(t time.Time) string { return t.Format("Jan 2, 2006") },

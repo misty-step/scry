@@ -106,7 +106,7 @@ Write 4 to 7 ideas (for pasted material, 1 to 12: as many as it really holds). F
 - title: a short name for the idea, at most 48 characters, no colon.
 - summary: one sentence that states the idea itself, at most 140 characters.
 - links: titles of 1 to 3 related ideas, from this outline or from the learner's library, copied exactly.
-- items: 2 to 4 questions. Each question stands alone (name its subject; it will be seen out of context), has one defensible answer, and is not yes/no. Each answer is short and canonical, with the essential part first: what a knowledgeable person would say aloud.
+- items: 2 to 4 questions. Each question stands alone (name its subject; it will be seen out of context), tests strictly one independently gradable concept, and is not yes/no. An integrated relationship can be one concept; split prompts whose parts can be answered right or wrong independently. Each answer is short and canonical, with the essential part first: what a knowledgeable person would say aloud.
 
 Only include what you are confident is correct. If you do not recognise the book or the topic, or the request is not something that can be learned (gibberish, a request for personal or dangerous information), say so instead of guessing.
 

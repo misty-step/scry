@@ -442,9 +442,10 @@ func TestS106_5_KeysAndIcons(t *testing.T) {
 	item, _ := b.current(b.mustGet("/study"))
 	w.model.script = []ai.Judgment{{Verdict: srs.Missed, Reason: "Not it."}}
 	review := b.answer(item, "apple")
-	foot := between(t, review, `class="review-foot"`, `data-next-form`)
+	foot := between(t, review, `class="review-foot"`, `enter or space`)
+	between(t, review, `data-next-form`, `class="review-foot"`)
 	// Bordered secondary controls, each its icon and word, beside Edit card
-	// and before Next card.
+	// below Next card.
 	has(t, foot, `aria-keyshortcuts="E">`, "icon-pencil", "Edit card",
 		`class="btn manage-btn" data-snooze aria-keyshortcuts="S">`, "icon-snooze", "Snooze</button>",
 		`class="btn manage-btn" data-delete>`, "icon-bin", "Delete</button>")
@@ -484,7 +485,7 @@ func TestS106_5_SessionEndAfterSnoozeOrDelete(t *testing.T) {
 	if b.path != "/study/done" {
 		t.Fatalf("after deleting the last card the learner is at %s", b.path)
 	}
-	has(t, page, "Done.", "1 reviewed", "Card removed", fmt.Sprintf(`name="item_id" value="%d"`, two))
+	has(t, page, "Done.", "Reviews completed", `data-done-new>1<`, "Card removed", fmt.Sprintf(`name="item_id" value="%d"`, two))
 
 	// Restored, then snoozed with nothing reviewed: Study says nothing is
 	// due, with the line; no loop.

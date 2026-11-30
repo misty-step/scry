@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Historical proof for the pre-Folio review. Use verify-active-folio.mjs on current builds.
 // verify-slice139.mjs: check Slice 139 ([S139-1], [S139-2]) on the real
 // running path, in a real headed Chrome.
 //

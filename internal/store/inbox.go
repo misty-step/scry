@@ -130,6 +130,7 @@ func (u *UserStore) approve(ctx context.Context, tx *sql.Tx, s Suggestion, now t
 	origin, source := "agent", s.SourceLine()
 	if s.DraftID != 0 {
 		origin = "learn"
+		s.Agent = "Scry"
 	}
 	var ideaID, parentID int64
 	var err error
@@ -147,7 +148,7 @@ func (u *UserStore) approve(ctx context.Context, tx *sql.Tx, s Suggestion, now t
 	} else if err != nil {
 		return 0, err
 	}
-	item := NewItem{IdeaID: ideaID, Prompt: s.Prompt, Answer: s.Answer, Exact: s.Exact, Source: source}
+	item := NewItem{IdeaID: ideaID, Prompt: s.Prompt, Answer: s.Answer, Exact: s.Exact, Source: source, CreatedBy: s.Agent}
 	if s.Exact {
 		item.TextTitle = s.IdeaTitle
 	}
