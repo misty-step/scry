@@ -60,7 +60,7 @@ func (u *UserStore) StudyCandidates(ctx context.Context, before time.Time, scope
 		where += ` AND (i.id = ?3 OR i.parent_id = ?3)`
 	}
 	query := func(cond, order string, limit int) ([]StudyCandidate, error) {
-		rows, err := u.s.db.QueryContext(ctx, `SELECT `+itemCols+`, COALESCE(i.parent_id, i.id)`+itemFrom+where+cond+order+` LIMIT ?4`,
+		rows, err := u.s.db.QueryContext(ctx, `SELECT `+itemCols+`, COALESCE(i.parent_id, i.id)`+itemWithMaterialFrom+where+cond+order+` LIMIT ?4`,
 			u.uid, ts(before), scope, limit)
 		if err != nil {
 			return nil, err

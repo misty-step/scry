@@ -56,6 +56,8 @@ func (s *Server) discoveryRoutes() []discoveryRoute {
 		{"GET " + openAPIPath, "OpenAPI 3.1 description", s.openAPI, nil, publicAPI, []int{200}, nil, nil},
 		{"GET " + apiRoot, "Discovery links; browsers redirect to /llms.txt", s.apiDiscovery, nil, publicAPI, []int{200, 302}, nil, nil},
 		{"GET /api/v1/ideas", "List ideas (topics) in outline order", nil, s.apiIdeas, activePlanAPI, []int{200}, []object{search}, nil},
+		{"POST /api/v1/ideas", "Start an idea with study materials before adding cards", nil, s.apiConceptCreate, activePlanAPI, []int{201, 400, 404, 422}, nil, conceptCreateSchema},
+		{"PATCH /api/v1/ideas/{id}", "Attach or update ideaResources; link or unlink existing ideas by ID", nil, s.apiConceptPatch, activePlanAPI, []int{200, 400, 404, 422}, nil, conceptPatchSchema},
 		{"GET /api/v1/ideas/{id}", "Get an idea, its cards, resources and related ideas", nil, s.apiIdea, activePlanAPI, []int{200, 404}, nil, nil},
 		{"DELETE /api/v1/ideas/{id}", "Remove an idea and its descendants and cards; restorable for 30 days", nil, s.apiIdeaRemove, activePlanAPI, []int{200, 404}, nil, nil},
 		{"POST /api/v1/ideas/{id}/restore", "Restore a recently removed idea", nil, s.apiIdeaRestore, bearerAPI, []int{200, 404}, nil, nil},
@@ -63,8 +65,8 @@ func (s *Server) discoveryRoutes() []discoveryRoute {
 			query("due", "Filter to cards due today with 1 or true.", enum("0", "1", "false", "true")),
 			query("limit", "Page size (50 by default; capped at 200).", object{"type": "integer", "minimum": 0}),
 			query("offset", "Number of cards to skip (default 0).", object{"type": "integer", "minimum": 0})}, nil},
-		{"POST /api/v1/items", "Add 1–50 cards directly to the library, all or none", s.apiAdd, nil, activePlanAPI, []int{201, 400, 422}, nil, addCardsSchema},
-		{"POST /api/v1/suggestions", "Compatibility alias for POST /api/v1/items", s.apiAdd, nil, activePlanAPI, []int{201, 400, 422}, nil, addCardsSchema},
+		{"POST /api/v1/items", "Add 1–50 cards directly to the library, all or none", s.apiAdd, nil, activePlanAPI, []int{201, 400, 404, 422}, nil, addCardsSchema},
+		{"POST /api/v1/suggestions", "Compatibility alias for POST /api/v1/items", s.apiAdd, nil, activePlanAPI, []int{201, 400, 404, 422}, nil, addCardsSchema},
 		{"GET /api/v1/items/{id}", "Get a card with its schedule, review history and related content", nil, s.apiItem, activePlanAPI, []int{200, 404}, nil, nil},
 		{"PATCH /api/v1/items/{id}", "Edit question, answer, idea or exact; omitted fields stay unchanged", nil, s.apiItemEdit, activePlanAPI, []int{200, 400, 404, 422}, nil, object{"type": "object", "properties": cardFields, "additionalProperties": false, "minProperties": 1}},
 		{"DELETE /api/v1/items/{id}", "Remove a card; restorable for 30 days", nil, s.apiItemRemove, activePlanAPI, []int{200, 404}, nil, nil},
@@ -213,7 +215,8 @@ var (
 	resource     = schema(object{"title": stringSchema, "kind": stringSchema, "url": stringSchema, "body": stringSchema})
 	card         = schema(object{"question": stringSchema, "answer": stringSchema, "idea": stringSchema,
 		"exact": object{"type": "boolean"}, "summary": stringSchema, "resources": array(resource), "ideaResources": array(resource),
-		"relatedTags": array(stringSchema), "relatedIdeas": array(stringSchema)}, "question", "answer", "idea")
+		"relatedTags": array(stringSchema), "relatedIdeas": array(stringSchema),
+		"sourceMaterialId": object{"type": "integer", "minimum": 1, "description": "ID of attached material from the named idea (the source for this card)."}}, "question", "answer", "idea")
 	addCardsSchema = schema(object{"source": stringSchema, "items": object{"type": "array", "items": card, "minItems": 1, "maxItems": 50}}, "items")
 )
 
@@ -281,6 +284,11 @@ func (route discoveryRoute) operation(method, path string) object {
 		case method == "head": // HEAD has no response body.
 		case code >= 400 && route.access != publicAPI:
 			response["content"] = content(jsonType, object{"$ref": "#/components/schemas/Error"})
+		case path == "/api/v1/ideas" && method == "post" && code == http.StatusCreated:
+			response["headers"] = object{"Location": object{"schema": stringSchema}}
+			response["content"] = content(jsonType, conceptDetailSchema)
+		case path == "/api/v1/ideas/{id}" && (method == "get" || method == "patch") && code == http.StatusOK:
+			response["content"] = content(jsonType, conceptDetailSchema)
 		case path == "/api/v1/feedback" && code == http.StatusCreated:
 			response["content"] = content(jsonType, schema(object{"id": idSchema}, "id"))
 		case path == "/api/v1/feedback" && code == http.StatusOK:

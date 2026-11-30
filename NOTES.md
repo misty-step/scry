@@ -1970,3 +1970,9 @@ PRODUCT.md had one sentence on the API ([S106-4]: add cards, list ideas). The ta
   database; the browser's permission remains authoritative for display.
   Production delivery is intended for the single Scry service. Test mode uses
   an ephemeral fixture key and never sends to third-party push services.
+
+## MAP-1 choices
+
+- Existing idea links and outline nesting power the map; they do not assert prerequisite direction. Due, held and review states come from stored schedules rather than a mastery rating.
+- Learning resources reuse their existing types, bounds and plain-text rendering. A material edit keeps its identity; explicit provenance belongs to the source, not the card's current deck.
+- The material-first API can start an idea without seeding a quiz card. ID-based link/unlink works on existing ideas; legacy title-based `relatedIdeas` retains pending-link behavior.

@@ -16,6 +16,7 @@ type connectedView struct {
 }
 
 type resourceRow struct {
+	ID                           int64
 	Kind, Title, URL, Host, Body string
 }
 
@@ -25,7 +26,7 @@ func newConnected(rs []store.Resource) *connectedView {
 	}
 	out := &connectedView{Count: plural(len(rs), "material", "materials")}
 	for _, r := range rs {
-		row := resourceRow{Kind: strings.ToUpper(r.Kind), Title: r.Title, Body: r.Body}
+		row := resourceRow{ID: r.ID, Kind: strings.ToUpper(r.Kind), Title: r.Title, Body: r.Body}
 		if u, err := url.Parse(r.URL); err == nil && (u.Scheme == "https" || u.Scheme == "http") && u.Host != "" {
 			row.URL, row.Host = r.URL, u.Hostname()
 		}
@@ -38,15 +39,6 @@ func (s *Server) cardConnected(ctx context.Context, c *rc, it store.Item) *conne
 	res, err := c.us.CardResources(ctx, it.ID)
 	if err != nil {
 		s.Log.ErrorContext(ctx, "card resources failed", "err", err, "item", it.ID)
-		return nil
-	}
-	return newConnected(res)
-}
-
-func (s *Server) ideaConnected(ctx context.Context, c *rc, ideaID int64) *connectedView {
-	res, err := c.us.IdeaResources(ctx, ideaID)
-	if err != nil {
-		s.Log.ErrorContext(ctx, "idea resources failed", "err", err, "idea", ideaID)
 		return nil
 	}
 	return newConnected(res)

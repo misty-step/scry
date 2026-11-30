@@ -176,6 +176,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 
 	mux.Handle("GET /library", s.member(s.library))
 	mux.Handle("GET /library/ideas/{id}", s.member(s.library))
+	mux.Handle("POST /library/ideas/{id}/materials", s.member(s.ideaMaterialAdd))
 	mux.Handle("POST /library/ideas/{id}/remove", s.member(s.ideaRemove))
 	mux.Handle("GET /library/items/{id}", s.member(s.itemPage))
 	mux.Handle("POST /library/items/{id}", s.member(s.itemSave))

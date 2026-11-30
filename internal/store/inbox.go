@@ -33,10 +33,11 @@ type Suggestion struct {
 	// for its idea, related tags for the card, and titles of ideas to link
 	// its idea to. They are attached when the item is added; they are not
 	// kept on the suggestion row.
-	Resources     []Resource
-	IdeaResources []Resource
-	Tags          []string
-	RelatedIdeas  []string
+	Resources        []Resource
+	IdeaResources    []Resource
+	Tags             []string
+	RelatedIdeas     []string
+	SourceMaterialID int64
 }
 
 // SourceLine is the mono line under a suggestion: "from reading agent · The Federalist Papers".
@@ -134,7 +135,15 @@ func (u *UserStore) approve(ctx context.Context, tx *sql.Tx, s Suggestion, now t
 	}
 	var ideaID, parentID int64
 	var err error
-	if s.ParentTitle != "" && !strings.EqualFold(s.ParentTitle, s.IdeaTitle) {
+	if s.SourceMaterialID != 0 {
+		var title string
+		if ideaID, title, err = u.sourceIdea(ctx, tx, s.SourceMaterialID); err != nil {
+			return 0, err
+		}
+		if !sameTitle(title, s.IdeaTitle) {
+			return 0, ErrNotFound
+		}
+	} else if s.ParentTitle != "" && !strings.EqualFold(s.ParentTitle, s.IdeaTitle) {
 		if parentID, _, err = u.ensureIdea(ctx, tx, 0, s.ParentTitle, "", origin, now); err != nil {
 			return 0, err
 		}
@@ -148,7 +157,7 @@ func (u *UserStore) approve(ctx context.Context, tx *sql.Tx, s Suggestion, now t
 	} else if err != nil {
 		return 0, err
 	}
-	item := NewItem{IdeaID: ideaID, Prompt: s.Prompt, Answer: s.Answer, Exact: s.Exact, Source: source, CreatedBy: s.Agent}
+	item := NewItem{IdeaID: ideaID, Prompt: s.Prompt, Answer: s.Answer, Exact: s.Exact, Source: source, CreatedBy: s.Agent, sourceMaterialID: s.SourceMaterialID}
 	if s.Exact {
 		item.TextTitle = s.IdeaTitle
 	}

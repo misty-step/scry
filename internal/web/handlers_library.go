@@ -43,6 +43,7 @@ func (s *Server) itemRows(ctx context.Context, c *rc, items []store.Item, words 
 var libraryFlash = map[string]string{
 	"removed":  "Removed. You can restore it in Settings for 30 days.",
 	"saved":    "Saved.",
+	"material": "Study material added.",
 	"approved": "Approved. It's in your library.",
 	// Slice 75: bridge cards.
 	"held":      "Bridges added. This card is held until each bridge is answered Correct or Almost Correct once.",
@@ -53,12 +54,19 @@ var libraryFlash = map[string]string{
 }
 
 func (s *Server) library(w http.ResponseWriter, r *http.Request, c *rc) error {
+	return s.libraryPage(w, r, c, materialForm{})
+}
+
+func (s *Server) libraryPage(w http.ResponseWriter, r *http.Request, c *rc, form materialForm) error {
 	ctx := r.Context()
 	outline, err := c.us.Outline(ctx)
 	if err != nil {
 		return err
 	}
-	if len(outline) == 0 {
+	if r.PathValue("id") == "" && r.URL.Query().Get("view") == "map" {
+		return s.libraryMap(w, r, c, outline)
+	}
+	if len(outline) == 0 && r.PathValue("id") == "" {
 		return back(w, r, "/shelf")
 	}
 	data := map[string]any{"Title": "Library", "Nav": "library", "Outline": outline, "Flash": libraryFlash[r.URL.Query().Get("ok")]}
@@ -76,8 +84,10 @@ func (s *Server) library(w http.ResponseWriter, r *http.Request, c *rc) error {
 		data["Title"] = "Search: " + q
 		return s.render(w, r, c, http.StatusOK, "library.html", data)
 	}
-	id := outline[0].ID
-	if r.PathValue("id") != "" {
+	var id int64
+	if r.PathValue("id") == "" {
+		id = outline[0].ID
+	} else {
 		if id, err = pathID(r); err != nil {
 			return err
 		}
@@ -104,10 +114,16 @@ func (s *Server) library(w http.ResponseWriter, r *http.Request, c *rc) error {
 	}
 	data["Title"], data["Idea"], data["Related"], data["Items"] = idea.Title, idea, related, s.itemRows(ctx, c, items, nil)
 	data["OpenParent"] = idea.ParentID
-	if v := s.ideaConnected(ctx, c, id); v != nil {
-		data["Connected"] = v
+	materials, err := c.us.IdeaResources(ctx, id)
+	if err != nil {
+		return err
 	}
-	return s.render(w, r, c, http.StatusOK, "library.html", data)
+	data["Connected"], data["MaterialForm"] = newConnected(materials), form
+	status := http.StatusOK
+	if form.Error != "" {
+		status = http.StatusUnprocessableEntity
+	}
+	return s.render(w, r, c, status, "library.html", data)
 }
 
 func (s *Server) ideaRemove(w http.ResponseWriter, r *http.Request, c *rc) error {

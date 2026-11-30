@@ -231,10 +231,11 @@ type AgentItem struct {
 	Exact    bool   `json:"exact"`   // judge word for word
 	// [S139-2], each optional: learning resources for the card and for its
 	// idea, related tags, and titles of ideas to link its idea to.
-	Resources     []AgentResource `json:"resources"`
-	IdeaResources []AgentResource `json:"ideaResources"`
-	RelatedTags   []string        `json:"relatedTags"`
-	RelatedIdeas  []string        `json:"relatedIdeas"`
+	Resources        []AgentResource `json:"resources"`
+	IdeaResources    []AgentResource `json:"ideaResources"`
+	RelatedTags      []string        `json:"relatedTags"`
+	RelatedIdeas     []string        `json:"relatedIdeas"`
+	SourceMaterialID *int64          `json:"sourceMaterialId"`
 }
 
 // AgentResource is one learning resource sent with an API item ([S139-2]).
@@ -312,6 +313,14 @@ func cleanResources(in []AgentResource) []store.Resource {
 	return out
 }
 
+// StudyMaterial validates and normalizes the same fields accepted by legacy card adds.
+func StudyMaterial(r AgentResource) (store.Resource, error) {
+	if err := checkResource("Study material", r); err != nil {
+		return store.Resource{}, err
+	}
+	return cleanResources([]AgentResource{r})[0], nil
+}
+
 // checkConnected validates an item's optional [S139-2] fields.
 func (it AgentItem) checkConnected(n int) error {
 	if len(it.Resources) > MaxAgentResources {
@@ -369,6 +378,9 @@ func (it AgentItem) check(n int) error {
 	case len(it.Summary) > 300:
 		return fmt.Errorf("item %d's summary is too long; keep it within 300 bytes", n)
 	}
+	if it.SourceMaterialID != nil && *it.SourceMaterialID < 1 {
+		return fmt.Errorf("item %d: sourceMaterialId must be a positive material ID", n)
+	}
 	return it.checkConnected(n)
 }
 
@@ -383,10 +395,14 @@ func (a *App) AgentAdd(ctx context.Context, t store.AgentToken, source string, i
 	}
 	sugs := make([]store.Suggestion, 0, len(items))
 	for _, it := range items {
+		var materialID int64
+		if it.SourceMaterialID != nil {
+			materialID = *it.SourceMaterialID
+		}
 		sugs = append(sugs, store.Suggestion{Agent: t.Name, Source: strings.TrimSpace(source), IdeaTitle: it.Idea,
 			IdeaSummary: strings.TrimSpace(it.Summary), Prompt: it.Question, Answer: it.Answer, Exact: it.Exact,
 			Resources: cleanResources(it.Resources), IdeaResources: cleanResources(it.IdeaResources),
-			Tags: it.RelatedTags, RelatedIdeas: it.RelatedIdeas})
+			Tags: it.RelatedTags, RelatedIdeas: it.RelatedIdeas, SourceMaterialID: materialID})
 	}
 	return a.Store.For(t.UserID).AddFromAgent(ctx, sugs, a.now())
 }
