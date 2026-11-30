@@ -7,6 +7,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"scry/internal/ai"
 	"scry/internal/app"
@@ -93,5 +94,64 @@ func TestRev2_WhyCoalescesAndSurvivesSQLiteReopen(t *testing.T) {
 	}
 	if _, err := restarted.Explain(w.ctx, other, r.ID); !errors.Is(err, store.ErrNotFound) {
 		t.Fatalf("cross-learner cache access: %v", err)
+	}
+}
+
+func TestPR540_LeaderDisconnectDoesNotAbortSharedExplanationAndRestoreKeepsIt(t *testing.T) {
+	w := newStudyWorld(t, filepath.Join(t.TempDir(), "scry.db"))
+	defer w.st.Close()
+	id := w.addItems(t, false)[0]
+	if _, err := w.app.Study(w.ctx, w.user); err != nil {
+		t.Fatal(err)
+	}
+	r, err := w.app.Answer(w.ctx, w.user, id, "answer", "typed")
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := &gatedExplainer{entered: make(chan struct{}), resume: make(chan struct{})}
+	w.app.Explainer = g
+	leader, cancel := context.WithCancel(w.ctx)
+	defer cancel()
+	left := make(chan error, 1)
+	go func() {
+		_, err := w.app.Explain(leader, w.user, r.ID)
+		left <- err
+	}()
+	<-g.entered
+	cancel()
+	select {
+	case err := <-left:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("leader: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("leader waited for model work after disconnect")
+	}
+	var result app.Explanation
+	var resultErr error
+	var follower sync.WaitGroup
+	follower.Go(func() { result, resultErr = w.app.Explain(w.ctx, w.user, r.ID) })
+	close(g.resume)
+	follower.Wait()
+	if resultErr != nil || result.Fallback || result.Text == "" || g.calls.Load() != 1 {
+		t.Fatalf("follower: %v %+v, model calls: %d", resultErr, result, g.calls.Load())
+	}
+	snapshot, err := w.st.Snapshot(w.ctx, t.TempDir(), w.now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.st.DB().Exec("DELETE FROM review_explanations"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.st.RestoreUser(w.ctx, snapshot, w.user.Email); err != nil {
+		t.Fatal(err)
+	}
+	got, err := w.us.Explanation(w.ctx, r.ID)
+	if err != nil || got != result.Text {
+		t.Fatalf("restored explanation: %q %v", got, err)
+	}
+	export, err := w.us.Export(w.ctx, w.now())
+	if err != nil || len(export.Tables["review_explanations"]) != 1 || export.Tables["review_explanations"][0]["body"] != got {
+		t.Fatalf("missing explanation in export: %v", err)
 	}
 }

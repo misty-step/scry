@@ -105,6 +105,16 @@ func New(a *app.App, log *slog.Logger) *Server {
 		fileServer.ServeHTTP(w, r)
 	})))
 	s.registerDiscovery(mux)
+	mux.HandleFunc("GET /sw.js", func(w http.ResponseWriter, r *http.Request) {
+		b, err := staticFS.ReadFile("static/sw.js")
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/javascript")
+		w.Header().Set("Cache-Control", "no-cache")
+		_, _ = w.Write(b)
+	})
 	if os.Getenv("SCRY_FAULT_DRILL") == "1" && os.Getenv("SCRY_FAULT_DRILL_TOKEN") != "" {
 		secret := os.Getenv("SCRY_FAULT_DRILL_TOKEN")
 		mux.HandleFunc("POST /ops/fault-drill", func(w http.ResponseWriter, r *http.Request) {
@@ -203,6 +213,10 @@ func New(a *app.App, log *slog.Logger) *Server {
 	mux.Handle("GET /billing/card", s.authed(s.billingCardForm))
 	mux.Handle("POST /billing/card", s.authed(s.billingCard))
 
+	mux.Handle("POST /settings/feedback", s.authed(s.browserFeedback))
+	mux.Handle("GET /settings/reminders/key", s.authed(s.pushKey))
+	mux.Handle("POST /settings/reminders", s.authed(s.pushToggle))
+	mux.HandleFunc("POST /settings/reminders/revoke", s.pushRevoke)
 	mux.Handle("GET /settings", s.authed(s.settings))
 	mux.Handle("POST /settings/theme", s.authed(s.settingsTheme))
 	mux.Handle("POST /settings/about", s.authed(s.settingsAbout))

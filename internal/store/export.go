@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"encoding/base64"
 	"time"
 )
 
@@ -42,11 +43,15 @@ func (u *UserStore) Export(ctx context.Context, now time.Time) (Export, error) {
 			}
 			row := map[string]any{}
 			for i, c := range cols {
-				if c == "token_hash" || c == "user_id" {
+				if c == "token_hash" || c == "user_id" || (t == "push_subscriptions" && (c == "endpoint" || c == "auth_secret" || c == "p256dh")) {
 					continue
 				}
 				if b, ok := vals[i].([]byte); ok {
-					row[c] = string(b)
+					if t == "feedback" && c == "screenshot_png" {
+						row[c] = base64.StdEncoding.EncodeToString(b)
+					} else {
+						row[c] = string(b)
+					}
 				} else {
 					row[c] = vals[i]
 				}

@@ -282,7 +282,9 @@ A card the learner keeps missing (3 or more lapses, or its latest two graded ans
 
 ### Feedback and reminders ([FB-1])
 
-An accessible, thumb-reachable feedback control opens the in-app form with a capture of the current Scry view. It does not cover card text, navigation or the primary study action. The attachment has a preview and removal control before submission; failures preserve the report and allow retry. Settings shows the review reminder preference and permission state. Push is opt-in; each review notification foregrounds the optimal review window and due count without exposing card content.
+A quiet, touch-sized Feedback action lives in the signed-in brand row, outside the five navigation destinations and Study controls. It opens a labelled bottom sheet on phones and a right drawer on desktop, with a native focus trap, Close and Escape; focus returns to the trigger. The form shows its path and optional card reference, a short note field, and the current viewport's rendered text and layout as an optional PNG preview. It does not capture browser chrome, typed field values, external media, the API token display or account email. “Remove screenshot” takes it out in one tap; sending is explicit, and a failure leaves the note and chosen attachment intact.
+
+Settings places **Reminders** just below Appearance. A labelled switch and a quiet status line explain permission, account opt-in and unavailability in words. Permission is requested only through the learner's action. A device can join an opted-in account explicitly; switching off stops all its devices. The review notification reads “Scry · Optimal review window”, with “N cards due for optimal review” (singular when one is due); it opens Study without showing card or account text.
 
 ### Page headers
 
@@ -331,7 +333,7 @@ Nothing leaves an ambiguous pause or a silent failure. The control that started 
 | Snooze or Delete | The pressed action reads "snoozing" or "removing"; the others are disabled | "Couldn't snooze that just now." or "Couldn't remove that just now."; the card and any typed answer stay |
 | Import a deck | "Import" reads "importing", with the 2 px progress line under it | The reason in words; the idea title and, with script, the chosen file stay |
 | Download Markdown, CSV or JSON | The link reads "preparing" until the download begins | "Couldn't prepare that download. Try again." beside it |
-| Draft cards, Why, Build bridge cards | "drafting", "explaining", "building" (see their sections) | As their sections say |
+| Draft cards, Why, Build bridge cards | "drafting", "Explaining…", "building" (see their sections) | As their sections say |
 | Open Scry while signed in ([S140-2]) | In the resolver, "opening" after 400 ms | Recovery, not automatic sign-in (see Sign-up and trial; timing in PRODUCT.md) |
 
 ### Card and billing forms: processing

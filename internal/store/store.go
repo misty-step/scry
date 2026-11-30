@@ -101,6 +101,10 @@ func (s *Store) migrateAdded() error {
 		// S111-1: the day's first presentations of new cards.
 		firstPresentationsSchema,
 		explanationsSchema,
+		feedbackSchema,
+		feedbackIndex,
+		pushSchema,
+		pushOwnerIndex,
 		// [S139-2]: learning resources, related tags and idea links named
 		// before their idea arrives.
 		resourcesSchema,
@@ -332,8 +336,8 @@ func LatestSnapshot(dir string) (string, time.Time) {
 // Export, per-user restore and the privacy tests all walk this list.
 var userTables = []string{
 	"subscriptions", "subscription_attempts", "reservations", "topups", "ledger", "usage", "ideas", "idea_links", "items", "item_bridges",
-	"study_sessions", "session_items", "first_presentations", "reviews", "drafts", "suggestions", "agent_tokens",
-	"learning_resources", "item_tags", "idea_pending_links",
+	"study_sessions", "session_items", "first_presentations", "reviews", "review_explanations", "drafts", "suggestions", "agent_tokens",
+	"learning_resources", "item_tags", "idea_pending_links", "feedback", "push_subscriptions",
 }
 
 // UserTables returns the names of the tables that hold learner-owned rows.
@@ -392,6 +396,11 @@ func (s *Store) RestoreUser(ctx context.Context, snapshot, email string) (int64,
 	}
 	var total int64
 	for _, t := range userTables {
+		// A snapshot cannot prove current device permission or opt-in.
+		// Restore content but require renewed consent for push.
+		if t == "push_subscriptions" {
+			continue
+		}
 		var present int
 		if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM snap.sqlite_master WHERE type = 'table' AND name = ?`, t).Scan(&present); err != nil {
 			return 0, err

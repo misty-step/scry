@@ -12,6 +12,9 @@ import (
 // that goes wrong is alerted, so an outage is noticed without anyone
 // being asked.
 func (a *App) Run(ctx context.Context) {
+	if a.Push != nil {
+		go a.reminderLoop(ctx)
+	}
 	health := time.NewTicker(30 * time.Second)
 	renew := time.NewTicker(time.Minute)
 	sweep := time.NewTicker(time.Hour)

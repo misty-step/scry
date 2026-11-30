@@ -215,8 +215,9 @@
   }
 
   // labelNode is the control's own word: its last text node with letters
-  // (an icon may sit before or after it).
+  // (an icon may sit before or after it), or the text in a dedicated label.
   function labelNode(control) {
+    control = control.querySelector("[data-explain-label]") || control;
     for (var n = control.lastChild; n; n = n.previousSibling) {
       if (n.nodeType === 3 && n.nodeValue.trim()) return n;
     }
@@ -388,7 +389,7 @@
   var go = { s: "/study", l: "/library", n: "/learn", b: "/billing" };
   var pendingG = 0;
   doc.addEventListener("keydown", function (e) {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("#feedback-sheet")) return;
     if (typing(e.target)) {
       if (e.key === "Escape") { e.preventDefault(); e.target.blur(); }
       return;
@@ -804,7 +805,7 @@
       e.preventDefault();
       if (held(button)) return;
       note.hidden = true;
-      hold(button, "explaining", { now: true });
+      hold(button, "Explaining…", { now: true });
       var fail = function () {
         release(button);
         note.hidden = false;
@@ -973,7 +974,7 @@
   // while typing in a field, never with a modifier, and never a key another
   // binding took ("g s" goes to Study).
   doc.addEventListener("keydown", function (e) {
-    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.repeat || typing(e.target)) return;
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.repeat || typing(e.target) || e.target.closest("#feedback-sheet")) return;
     if (!$("[data-session]")) return;
     var key = e.key.toLowerCase();
     if (key === "e" && $("[data-review]")) {

@@ -1506,3 +1506,40 @@ html.gutter-stable { scrollbar-gutter: stable; }
   .session-review .judged-actions .btn { margin-inline-start: 0; }
   .done-actions > .btn { width: 100%; }
 }
+
+/* FB-1: a secondary shell action and a native modal (focus trap and Escape). */
+.feedback-trigger, .feedback-close, .feedback-preview button {
+  min-height: var(--touch);
+  font: 400 var(--meta)/1.3 var(--mono);
+  white-space: nowrap;
+}
+.feedback-sheet {
+  position: fixed; inset: auto 0 0; width: min(100%, 32rem); max-width: 100%;
+  max-height: calc(100% - env(safe-area-inset-top, 0px)); max-height: calc(100dvh - env(safe-area-inset-top, 0px));
+  margin: 0 auto; padding: var(--s3) var(--s4) max(var(--s4), env(safe-area-inset-bottom));
+  background: var(--page); color: var(--ink); border: 1px solid var(--line);
+  overscroll-behavior: contain;
+}
+.feedback-sheet[open] { animation: resolve-in var(--motion-status) var(--ease) both; }
+.feedback-sheet::backdrop { background: rgb(0 0 0 / 35%); }
+.feedback-head, .feedback-preview figcaption { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.feedback-context { overflow-wrap: anywhere; }
+.feedback-preview { margin: 0; min-width: 0; }
+.feedback-preview img {
+  display: block; width: auto; max-width: 100%; height: auto; max-height: min(32vh, 300px);
+  margin-inline: auto; border: 1px solid var(--line);
+}
+.feedback-sheet .actions { align-items: center; }
+@media (min-width: 761px) {
+  .feedback-sheet { inset: 0 0 0 auto; max-height: 100%; height: 100%; margin: 0; }
+}
+@media (max-width: 760px) {
+  .top-app .brand:has(.feedback-trigger) { width: 100%; gap: var(--s2); }
+  .feedback-trigger { margin-left: auto; }
+  .feedback-sheet { padding-inline: var(--s3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feedback-sheet[open] { animation: none; }
+}
+.reminders-controls { display: grid; justify-items: start; gap: var(--s2); }
+.reminders-controls .check { min-height: var(--touch); }
