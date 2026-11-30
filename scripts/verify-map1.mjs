@@ -147,7 +147,7 @@ async function walkthrough(browser, layout, colorScheme) {
   const screenshot = async label => {
     await healthy();
     await page.screenshot({ path: path.join(media, `map1-${name}-${label}.png`), scale: "css", animations: "disabled" });
-    await wait(550);
+    await wait(1000);
   };
   const click = locator => layout.name === "mobile" ? locator.tap() : locator.click();
   try {
@@ -186,6 +186,8 @@ async function walkthrough(browser, layout, colorScheme) {
     await page.getByRole("textbox", { name: "Source URL" }).fill("https://www.rfc-editor.org/rfc/rfc9111.html#section-4.2.1");
     await page.getByRole("textbox", { name: "Note or excerpt" }).fill("If a response is 20 seconds old and its freshness lifetime is 60 seconds, it is still fresh.");
     await healthy();
+    if (name === "desktop-light") await screenshot("quick-add");
+    else await wait(1000);
     await click(page.getByRole("button", { name: "Attach material" }));
     await page.waitForURL(`**/library/ideas/${idea}?ok=material#study-materials`);
     assert.equal(await page.getByText("Study material added.", { exact: true }).isVisible(), true);
@@ -193,16 +195,18 @@ async function walkthrough(browser, layout, colorScheme) {
     assert.equal(ideaAfter.resources[1].title, "Worked example: age vs. lifetime");
     assert.equal(ideaAfter.resources[1].url, "https://www.rfc-editor.org/rfc/rfc9111.html#section-4.2.1");
     await healthy();
-    await wait(500);
+    await wait(900);
 
     await click(page.getByRole("link", { name: "When is a cached response fresh?", exact: true }));
     await page.waitForURL(`**/library/items/${card}`);
     await healthy();
+    if (name === "mobile-dark") await screenshot("cited-card");
+    else await wait(1000);
     await click(page.locator(".material-ref").getByRole("link"));
     await page.waitForURL(`**/library/ideas/${idea}#material-${source}`);
     assert.equal(await page.locator(`#material-${source}:target`).count(), 1);
     await healthy();
-    await wait(650);
+    await wait(1200);
     console.log(`${name}: headed ${layout.viewport.width}x${layout.viewport.height}, map → material form → card → source; 0 console/page/CSP errors and 0px horizontal overflow`);
   } finally {
     await ctx.close();
