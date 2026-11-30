@@ -86,7 +86,16 @@ async function dimensions(page, viewport) {
       "[data-copy-ref]", "[data-explain]", "[data-connected-toggle]", "[data-done-continue]"];
     return {
       viewport: [innerWidth, innerHeight],
-      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      // Chromium can include the native vertical scrollbar in the
+      // root scroll width during the view-transition tail. Check both
+      // the viewport and the rendered body, not that gutter.
+      overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth,
+        document.body.scrollWidth - document.body.clientWidth),
+      outOfColumn: [...document.querySelectorAll("main *")].filter(el => {
+        if (el.classList.contains("sr")) return false;
+        const { left, right, width } = el.getBoundingClientRect();
+        return width > 1 && (left < -0.5 || right > document.documentElement.clientWidth + 0.5);
+      }).length,
       scrollY,
       bounds: Object.fromEntries(present.filter(sel => document.querySelector(sel)).map(sel => [sel, bounds(sel)])),
       csp: window.proofCSP,
@@ -94,6 +103,7 @@ async function dimensions(page, viewport) {
   });
   assert.deepEqual(d.viewport, [viewport.width, viewport.height]);
   assert.equal(d.overflow, 0);
+  assert.equal(d.outOfColumn, 0);
   assert.deepEqual(d.csp, []);
   return d;
 }
