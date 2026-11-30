@@ -1924,3 +1924,5 @@ PRODUCT.md had one sentence on the API ([S106-4]: add cards, list ideas). The ta
 - **Clerk's empty header box keeps its spacing.** Only the title and subtitle are hidden, as specified, so the panel opens with Clerk's header gap above "Email address"; the email input still sits within the top 45% of both viewports.
 - **The header link rule keys on the path.** The top-bar Sign in link is left out when the rendered path is `/signin` (local and Clerk sign-in alike, including a re-rendered failed local sign-in); every other signed-out page keeps it.
 - **clerk.js is named by its content hash.** Static files are cached for five minutes, so the layout loads `/static/clerk.js?v=<first 12 hex of its SHA-256>`; a returning browser with a pre-deploy copy fetches the new file instead of running the old one against the new `/signin` markup. Other static files keep their plain URLs (DESIGN.md is silent; only clerk.js depends on page markup this change removes).
+
+- [AX-4] Discovery uses native text and JSON views; the API root defaults to JSON links unless the client accepts HTML.

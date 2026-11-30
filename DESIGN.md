@@ -152,6 +152,10 @@ Dark (`page` `#12101A`):
 
 ## Key screens and states
 
+### API discovery ([AX-4])
+
+Browsers requesting HTML at `/api/v1` go straight to the native plain-text `/llms.txt` view. OpenAPI stays native JSON; neither document needs site chrome or scripts.
+
 ### Landing
 
 A two-column desktop hero (`minmax(0, 1fr) minmax(0, 1.08fr)`, 48 px gap; one column at 760 px and below) on the drafting band:
