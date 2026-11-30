@@ -389,7 +389,7 @@
   var go = { s: "/study", l: "/library", n: "/learn", b: "/billing" };
   var pendingG = 0;
   doc.addEventListener("keydown", function (e) {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("#feedback-sheet")) return;
     if (typing(e.target)) {
       if (e.key === "Escape") { e.preventDefault(); e.target.blur(); }
       return;
@@ -974,7 +974,7 @@
   // while typing in a field, never with a modifier, and never a key another
   // binding took ("g s" goes to Study).
   doc.addEventListener("keydown", function (e) {
-    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.repeat || typing(e.target)) return;
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.repeat || typing(e.target) || e.target.closest("#feedback-sheet")) return;
     if (!$("[data-session]")) return;
     var key = e.key.toLowerCase();
     if (key === "e" && $("[data-review]")) {

@@ -5,7 +5,7 @@
   <h1 class="title">{{.Item.Prompt}}</h1>
   {{template "card-meta" .Item}}
   {{template "struggle" .Bridge}}
-  <form method="post" action="/library/items/{{.Item.ID}}" class="form">
+  <form method="post" action="/library/items/{{.Item.ID}}" class="form" data-feedback-card="{{.Item.ID}}">
     <input type="hidden" name="csrf" value="{{.CSRF}}">
     <div class="field{{if .Error}} has-error{{end}}">
       <label class="label" for="prompt">Question</label>

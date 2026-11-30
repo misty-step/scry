@@ -203,6 +203,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 	mux.Handle("GET /billing/card", s.authed(s.billingCardForm))
 	mux.Handle("POST /billing/card", s.authed(s.billingCard))
 
+	mux.Handle("POST /settings/feedback", s.authed(s.browserFeedback))
 	mux.Handle("GET /settings", s.authed(s.settings))
 	mux.Handle("POST /settings/theme", s.authed(s.settingsTheme))
 	mux.Handle("POST /settings/about", s.authed(s.settingsAbout))

@@ -121,7 +121,7 @@
 {{define "review-text-link"}}<a class="link quiet extended-link" href="#full-comparison">Read full text {{icon "arrow"}}</a>{{end}}
 
 {{define "main"}}
-<section class="session{{if .Judged}} session-review{{end}}" data-session>
+<section class="session{{if .Judged}} session-review{{end}}" data-session{{if .Item}} data-feedback-card="{{.Item.ID}}"{{end}}>
   {{if not .Judged}}<aside class="session-margin meta" aria-label="Where you are">
     <span class="margin-mode">{{icon "cards"}}Study</span>
     <span class="margin-purpose">{{.Purpose}}</span>

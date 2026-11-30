@@ -78,6 +78,8 @@ func (s *Server) discoveryRoutes() []discoveryRoute {
 		{"POST /api/v1/reviews", "Grade the waiting card and return its verdict, reason, schedule and next card; a retry returns the saved judgment", nil, s.apiReviewAdd, activePlanAPI, []int{200, 201, 400, 404, 409, 422, 503}, nil, schema(object{"item_id": idSchema, "answer": stringSchema}, "item_id", "answer")},
 		{"GET /api/v1/reviews/{id}", "Get a saved review and its judgment", nil, s.apiReviewGet, activePlanAPI, []int{200, 404}, nil, nil},
 		{"POST /api/v1/reviews/{id}/explain", "Ask why a non-exact answer got its verdict", nil, s.apiExplain, activePlanAPI, []int{200, 404, 422, 503}, nil, nil},
+		{"GET /api/v1/feedback", "List your feedback (newest first, 5 per page, including optional base64 PNG; use next_before to continue)", nil, s.apiFeedbackList, bearerAPI, []int{200, 400}, []object{query("before", "Return submissions with IDs below this cursor.", idSchema)}, nil},
+		{"POST /api/v1/feedback", "Save a feedback note with a page path, optional own card ref and optional base64 PNG (returns id)", nil, s.apiFeedbackAdd, bearerAPI, []int{201, 400, 404, 422}, nil, feedbackBody},
 		{"GET /api/v1/stats", "Get library counts, study progress, plan and remaining allowance", nil, s.apiStats, bearerAPI, []int{200}, nil, nil},
 		{"GET /api/v1/export", "Download the learner's data or cards", nil, s.apiExport, bearerAPI, []int{200}, []object{query("format", "Export format (default json).", enum("json", "md", "markdown", "csv"))}, nil},
 	}
