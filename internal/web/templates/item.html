@@ -4,6 +4,7 @@
   <p class="meta"><a class="link quiet" href="/library/ideas/{{.Item.IdeaID}}">{{.Item.IdeaTitle}}</a> · {{.Due}}</p>
   <h1 class="title">{{.Item.Prompt}}</h1>
   {{template "card-meta" .Item}}
+  {{template "material-ref" .Item.Material}}
   {{template "struggle" .Bridge}}
   <form method="post" action="/library/items/{{.Item.ID}}" class="form" data-feedback-card="{{.Item.ID}}">
     <input type="hidden" name="csrf" value="{{.CSRF}}">

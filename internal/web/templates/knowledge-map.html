@@ -1,0 +1,38 @@
+{{define "head"}}{{if .Map.Nodes}}<script src="{{asset "knowledge-map.js"}}" defer></script>{{end}}{{end}}
+{{define "main"}}
+<header class="page-head">
+  <h1 class="title page-title">{{icon "library"}}Library</h1>
+  <p class="purpose">Every card you have, grouped by idea.</p>
+</header>
+{{template "library-views" true}}
+<section class="knowledge-map" aria-labelledby="map-title">
+  <header class="map-header">
+    <div>
+      <h2 class="title" id="map-title">Knowledge Map</h2>
+      <p class="purpose">Follow the connections between ideas. Open any concept to see its study materials and practice cards.</p>
+    </div>
+    <p class="meta map-count">{{plural (len .Map.Nodes) "concept" "concepts"}} <span aria-hidden="true">·</span> {{plural (len .Map.Edges) "connection" "connections"}}</p>
+  </header>
+  {{if .Map.Nodes}}
+  <div class="map-board" data-knowledge-map>
+    <svg class="map-edges" aria-hidden="true" focusable="false">
+      {{range .Map.Edges}}<path data-map-from="{{.A}}" data-map-to="{{.B}}"></path>{{end}}
+    </svg>
+    <ul class="map-nodes" aria-label="Concepts">
+      {{range .Map.Nodes}}
+      <li class="map-cell">
+        <a class="map-node" data-map-node="{{.ID}}" href="/library/ideas/{{.ID}}#study-materials" aria-describedby="map-related-{{.ID}}">
+          <span class="map-num meta">{{.Number}}</span>
+          <span class="map-name">{{.Title}}</span>
+          <span class="map-status meta{{if .Due}} is-due{{end}}">{{.Status}}</span>
+        </a>
+        <span class="sr" id="map-related-{{.ID}}">{{.Description}}</span>
+      </li>
+      {{end}}
+    </ul>
+  </div>
+  {{else}}
+  <p class="lede">No concepts to map yet. <a class="link" href="/shelf">Browse the starter shelf</a> or <a class="link" href="/learn">create or import cards</a>.</p>
+  {{end}}
+</section>
+{{end}}

@@ -260,7 +260,7 @@ func (u *UserStore) BridgeState(ctx context.Context, itemID int64) (BridgeState,
 
 // Bridges lists the active bridge cards holding a parent, in order.
 func (u *UserStore) Bridges(ctx context.Context, parentID int64) ([]Item, error) {
-	return scanItems(u.s.db.QueryContext(ctx, `SELECT `+itemCols+itemFrom+`
+	return scanItems(u.s.db.QueryContext(ctx, `SELECT `+itemCols+itemWithMaterialFrom+`
 		JOIN item_bridges hb ON hb.bridge_item_id = t.id AND hb.user_id = t.user_id
 		WHERE t.user_id = ? AND hb.parent_item_id = ? AND hb.ended_at = 0 AND t.deleted_at = 0 AND i.deleted_at = 0
 		ORDER BY hb.created_at, hb.position`, u.uid, parentID))

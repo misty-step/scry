@@ -20,7 +20,7 @@ card content. A 404 also covers a card outside the learner's library.
   Send only changed fields in `PATCH /api/v1/items/42`. Edits retain the reference,
   creation provenance and review history. Add 1–50 cards with
   `POST /api/v1/items` and an `items` array of objects with `question`,
-  `answer`, and `idea`. Attach useful sources as `resources` or `ideaResources`.
+  `answer`, and `idea`. Use the exposure-first workflow below for sourced cards.
 - **CLI:** `scry-cli --json items get 'scry#42'`, then
   `scry-cli --json items edit 'scry#42' --question '...' --answer '...'`.
   Use `scry-cli items add --file cards.json` for a batch.
@@ -38,6 +38,23 @@ revealing it. Submit their attempt using `POST /api/v1/reviews` with numeric
 `review`. Use the saved review and explanation to give feedback; let FSRS
 choose the spacing. Do not submit an answer on the learner's behalf just to
 move their schedule.
+
+## Exposure → Atomic Recall
+
+1. **Attach the teaching material first.** Look up the learner's concept with
+   `GET /api/v1/ideas?q=…`. For an existing concept, send
+   `PATCH /api/v1/ideas/{id}`; for a new one, send `POST /api/v1/ideas` with
+   its `title`. In either case send `ideaResources` with a `title`, `kind`
+   (such as `article`, `video` or `explainer` for a note), and a cited
+   HTTP(S) `url`, a plain-text `body` excerpt, or both. Cite the actual
+   source; don't invent URLs. Use `linkIdeas` with existing concept IDs
+   when a prerequisite or related idea helps the learner orient.
+2. **Derive a concise recall cue from that material.** Read the material ID
+   from the response's `resources` (or `GET /api/v1/ideas/{id}`). On each
+   derived `POST /api/v1/items` card, send the same concept title in
+   `idea` and that numeric `sourceMaterialId`. The card links back to
+   the exact material. Ask for one independently gradable idea, not a
+   summary of the entire source.
 
 ## Card craft
 

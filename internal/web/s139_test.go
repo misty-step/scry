@@ -432,7 +432,9 @@ func TestStory_S139_2_ReviewShowsStudyMaterialsOnlyAfterGrading(t *testing.T) {
 	lone := s139Item(t, lib, s139OneWord)
 	hasNot(t, b.mustGet("/library/items/"+strconv.FormatInt(lone.ID, 10)), "data-connected", "Study materials")
 	sunk := s139Item(t, lib, s139Linked)
-	hasNot(t, b.mustGet("/library/ideas/"+strconv.FormatInt(sunk.IdeaID, 10)), "data-connected", "Study materials")
+	empty := b.mustGet("/library/ideas/" + strconv.FormatInt(sunk.IdeaID, 10))
+	hasNot(t, empty, "data-connected")
+	has(t, empty, "No study materials attached yet.", "Add study material")
 }
 
 // [S139-2] The Ask Why? fixture for Almost and Incorrect ends in one

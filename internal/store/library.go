@@ -176,7 +176,8 @@ const itemCols = `t.id, t.idea_id, i.title, t.prompt, t.answer, t.exact, t.text_
 const materialJoin = ` LEFT JOIN learning_resources m ON m.id = t.source_material_id AND m.user_id = t.user_id
 	AND EXISTS (SELECT 1 FROM ideas mi WHERE mi.id = m.idea_id AND mi.user_id = m.user_id AND mi.deleted_at = 0) `
 
-const itemFrom = ` FROM items t JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id ` + materialJoin
+const itemFrom = ` FROM items t JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id `
+const itemWithMaterialFrom = itemFrom + materialJoin
 
 func scanItem(row interface{ Scan(...any) error }) (Item, error) {
 	var it Item
@@ -207,14 +208,14 @@ func scanItems(rows *sql.Rows, err error) ([]Item, error) {
 
 // Items lists the items of an idea, including those of the ideas inside it.
 func (u *UserStore) Items(ctx context.Context, ideaID int64) ([]Item, error) {
-	return scanItems(u.s.db.QueryContext(ctx, `SELECT `+itemCols+itemFrom+`
+	return scanItems(u.s.db.QueryContext(ctx, `SELECT `+itemCols+itemWithMaterialFrom+`
 		WHERE t.user_id = ?1 AND t.deleted_at = 0 AND i.deleted_at = 0 AND (i.id = ?2 OR i.parent_id = ?2)
 		ORDER BY (i.id = ?2) DESC, i.position, i.id, t.id`, u.uid, ideaID))
 }
 
 // Item loads one item.
 func (u *UserStore) Item(ctx context.Context, id int64) (Item, error) {
-	return scanItem(u.s.db.QueryRowContext(ctx, `SELECT `+itemCols+itemFrom+`
+	return scanItem(u.s.db.QueryRowContext(ctx, `SELECT `+itemCols+itemWithMaterialFrom+`
 		WHERE t.id = ? AND t.user_id = ? AND t.deleted_at = 0`, id, u.uid))
 }
 
@@ -259,7 +260,7 @@ func (u *UserStore) Search(ctx context.Context, q string) ([]Item, error) {
 		return nil, nil
 	}
 	where, args := u.itemsWhere(words)
-	return scanItems(u.s.db.QueryContext(ctx, `SELECT `+itemCols+itemFrom+` WHERE `+where+` ORDER BY i.position, i.id, t.id LIMIT 100`, args...))
+	return scanItems(u.s.db.QueryContext(ctx, `SELECT `+itemCols+itemWithMaterialFrom+` WHERE `+where+` ORDER BY i.position, i.id, t.id LIMIT 100`, args...))
 }
 
 // itemsWhere is the WHERE clause for the learner's live items holding
@@ -306,7 +307,7 @@ func (u *UserStore) ListItems(ctx context.Context, f ItemFilter) ([]Item, int, e
 	if err := u.s.db.QueryRowContext(ctx, `SELECT COUNT(*)`+itemFrom+` WHERE `+where, args...).Scan(&total); err != nil {
 		return nil, 0, err
 	}
-	q := `SELECT ` + itemCols + itemFrom + ` WHERE ` + where + ` ORDER BY i.position, i.id, t.id`
+	q := `SELECT ` + itemCols + itemWithMaterialFrom + ` WHERE ` + where + ` ORDER BY i.position, i.id, t.id`
 	if f.Limit > 0 {
 		q += ` LIMIT ? OFFSET ?`
 		args = append(args, f.Limit, max(f.Offset, 0))

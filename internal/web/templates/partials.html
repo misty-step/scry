@@ -117,16 +117,78 @@
 </details>
 {{end}}{{end}}
 
-{{define "idea-materials"}}{{with .}}
-<section class="idea-materials" aria-label="Study materials">
-  <h3 class="section-label meta">{{icon "books"}} Study materials</h3>
-  {{template "material-list" .}}
+{{define "library-views"}}
+<nav class="library-views" aria-label="Library views">
+  <a href="/library"{{if not .}} aria-current="page"{{end}}>Concepts</a>
+  <a href="/library?view=map"{{if .}} aria-current="page"{{end}}>Knowledge Map</a>
+</nav>
+{{end}}
+
+{{define "idea-materials"}}
+<section class="idea-materials" id="study-materials" tabindex="-1" aria-labelledby="materials-title">
+  <div class="materials-heading">
+    <h3 class="title" id="materials-title">{{icon "books"}} Study materials</h3>
+    <span class="meta">{{with .Connected}}{{.Count}}{{end}}</span>
+  </div>
+  <p class="purpose">Read, watch, or revisit your notes before practicing.</p>
+  {{if .Connected}}{{template "idea-material-list" .Connected}}{{else}}<p class="meta materials-empty">No study materials attached yet.</p>{{end}}
+  <details class="material-add"{{if .MaterialForm.Error}} open{{end}}>
+    <summary class="link">{{icon "plus"}} Add study material</summary>
+    <form method="post" action="/library/ideas/{{.Idea.ID}}/materials#study-materials" class="material-form">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      {{with .MaterialForm}}
+      <div class="field">
+        <label class="label" for="material-title">Title</label>
+        <input class="input" id="material-title" name="title" maxlength="120" value="{{.Title}}" required>
+      </div>
+      <div class="field">
+        <label class="label" for="material-kind">Type</label>
+        <select class="input" id="material-kind" name="kind">
+          <option value="article"{{if eq .Kind "article"}} selected{{end}}>Article</option>
+          <option value="video"{{if eq .Kind "video"}} selected{{end}}>Video</option>
+          <option value="explainer"{{if eq .Kind "explainer"}} selected{{end}}>Note</option>
+          <option value="diagram"{{if eq .Kind "diagram"}} selected{{end}}>Diagram</option>
+          <option value="link"{{if eq .Kind "link"}} selected{{end}}>Link</option>
+        </select>
+      </div>
+      <div class="field material-wide">
+        <label class="label" for="material-url">Source URL</label>
+        <input class="input" type="url" id="material-url" name="url" maxlength="2048" value="{{.URL}}" placeholder="https://…" aria-describedby="material-hint">
+      </div>
+      <div class="field material-wide">
+        <label class="label" for="material-body">Note or excerpt</label>
+        <textarea class="input" id="material-body" name="body" rows="3" maxlength="1000" aria-describedby="material-hint">{{.Body}}</textarea>
+        <p class="meta" id="material-hint">Add a URL, a note, or both. Excerpts are shown as plain text.</p>
+        {{if .Error}}<p class="field-error" role="alert">{{.Error}}</p>{{end}}
+      </div>
+      {{end}}
+      <button class="btn btn-accent" type="submit">Attach material</button>
+    </form>
+  </details>
 </section>
+{{end}}
+
+{{define "material-ref"}}{{if .ID}}
+  <p class="material-ref meta">Derived from <a class="link" href="/library/ideas/{{.IdeaID}}#material-{{.ID}}">{{.Title}}</a></p>
 {{end}}{{end}}
+
+{{define "idea-material-list"}}
+  <ul class="connected-list" data-connected-list>
+    {{range .Resources}}<li class="connected-row" id="material-{{.ID}}" tabindex="-1" data-connected-row="resource">{{template "material-row" .}}</li>{{end}}
+  </ul>
+{{end}}
 
 {{define "material-list"}}
   <ul class="connected-list" data-connected-list>
-    {{range .Resources}}<li class="connected-row" data-connected-row="resource"><span class="connected-kind">{{.Kind}}</span><div class="connected-main">{{if .URL}}<p class="connected-head"><a class="connected-title" href="{{.URL}}" target="_blank" rel="noopener noreferrer nofollow" data-resource-link>{{.Title}}</a> <span class="connected-host">{{.Host}}</span></p>{{else}}<p class="connected-head"><span class="connected-title">{{.Title}}</span></p>{{end}}{{if .Body}}<p class="connected-body">{{.Body}}</p>{{end}}</div></li>
-    {{end}}
+    {{range .Resources}}<li class="connected-row" data-connected-row="resource">{{template "material-row" .}}</li>{{end}}
   </ul>
+{{end}}
+
+{{define "material-row"}}
+  <span class="connected-kind">{{.Kind}}</span>
+  <div class="connected-main">
+    {{if .URL}}<p class="connected-head"><a class="connected-title" href="{{.URL}}" target="_blank" rel="noopener noreferrer nofollow" data-resource-link>{{.Title}}</a> <span class="connected-host">{{.Host}}</span></p>
+    {{else}}<p class="connected-head"><span class="connected-title">{{.Title}}</span></p>{{end}}
+    {{if .Body}}<p class="connected-body">{{.Body}}</p>{{end}}
+  </div>
 {{end}}

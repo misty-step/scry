@@ -128,6 +128,12 @@ func (s *Server) apiConceptPatch(w http.ResponseWriter, r *http.Request, a *apiC
 }
 
 var (
+	conceptDetailSchema = schema(object{
+		"idea":          object{"type": "object"},
+		"items":         array(object{"type": "object"}),
+		"related_ideas": array(schema(object{"id": idSchema, "title": stringSchema}, "id", "title")),
+		"resources":     array(schema(object{"id": idSchema, "title": stringSchema, "kind": stringSchema, "url": stringSchema, "body": stringSchema}, "id", "title", "kind")),
+	}, "idea", "items", "related_ideas", "resources")
 	conceptMaterialFields = object{
 		"title": object{"type": "string", "minLength": 1, "maxLength": app.MaxResourceTitleChars},
 		"kind":  enum("article", "video", "explainer", "diagram", "link"),

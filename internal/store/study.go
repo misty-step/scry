@@ -247,7 +247,7 @@ func (s *StudySession) Reviewed() int {
 // overdue first, then items never seen, oldest first. A card held by
 // bridge cards is left out until its hold ends (see bridges.go).
 func (u *UserStore) DueItems(ctx context.Context, before time.Time, limit int) ([]Item, error) {
-	return scanItems(u.s.db.QueryContext(ctx, `SELECT `+itemCols+itemFrom+`
+	return scanItems(u.s.db.QueryContext(ctx, `SELECT `+itemCols+itemWithMaterialFrom+`
 		WHERE t.user_id = ? AND t.deleted_at = 0 AND i.deleted_at = 0 AND t.due_at < ? AND`+notHeld+`
 		ORDER BY (t.reps = 0), CASE WHEN t.reps = 0 THEN t.id ELSE t.due_at END, t.id LIMIT ?`, u.uid, ts(before), limit))
 }

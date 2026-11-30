@@ -223,6 +223,7 @@ type apiSchedule struct {
 
 // apiItem is a card as Library shows it: question, answer, idea, schedule.
 type apiItem struct {
+	SourceIdeaID     int64       `json:"source_idea_id,omitempty"`
 	SourceMaterialID int64       `json:"source_material_id,omitempty"`
 	Ref              string      `json:"ref"`
 	CreatedBy        string      `json:"created_by"`
@@ -249,7 +250,7 @@ func (s *Server) scheduleView(u store.User, it store.Item, heldBy int) apiSchedu
 
 func (s *Server) itemView(u store.User, it store.Item, heldBy int) apiItem {
 	return apiItem{ID: it.ID, Ref: it.Ref(), CreatedBy: it.CreatedBy, Question: it.Prompt, Answer: it.Answer, Idea: it.IdeaTitle, IdeaID: it.IdeaID, Exact: it.Exact,
-		Source: it.Source, SourceMaterialID: it.Material.ID, CreatedAt: apiTime(it.Created), HeldBy: heldBy, Schedule: s.scheduleView(u, it, heldBy)}
+		Source: it.Source, SourceMaterialID: it.Material.ID, SourceIdeaID: it.Material.IdeaID, CreatedAt: apiTime(it.Created), HeldBy: heldBy, Schedule: s.scheduleView(u, it, heldBy)}
 }
 
 // itemViewOf is itemView for one card, reading whether bridges hold it.
@@ -392,10 +393,15 @@ func (s *Server) writeAPIIdea(w http.ResponseWriter, r *http.Request, a *apiCtx,
 	if err != nil {
 		return err
 	}
-	if res == nil {
-		res = []store.Resource{}
+	type ideaMaterial struct {
+		ID int64 `json:"id"`
+		store.Resource
 	}
-	writeJSON(w, status, map[string]any{"idea": ideaView(idea), "items": views, "related_ideas": rel, "resources": res})
+	materials := make([]ideaMaterial, 0, len(res))
+	for _, m := range res {
+		materials = append(materials, ideaMaterial{ID: m.ID, Resource: m})
+	}
+	writeJSON(w, status, map[string]any{"idea": ideaView(idea), "items": views, "related_ideas": rel, "resources": materials})
 	return nil
 }
 
