@@ -90,9 +90,10 @@ func planSession(reviews, fresh []store.StudyCandidate, now time.Time, budget fl
 	}
 	var revs, news []planned
 	for _, c := range urgent {
-		if fits(c.Item, len(revs)) {
-			revs = append(revs, planned{c, true})
+		if !fits(c.Item, len(revs)) {
+			break
 		}
+		revs = append(revs, planned{c, true})
 	}
 	if len(revs) < len(urgent) {
 		// A review that needs the next session (e.g. a 30-second exact
@@ -209,7 +210,12 @@ func (a *App) study(ctx context.Context, u store.User, scope int64, switching bo
 	if s != nil {
 		live := s.Current() != nil || s.Phase() != store.PhaseAsking
 		if live && (!switching || s.Scope == scope) {
-			return s, nil
+			s, err = a.presentCurrent(ctx, u, s)
+			if err != nil || s == nil || s.Current() != nil || s.Phase() != store.PhaseAsking {
+				return s, err
+			}
+			scope = s.Scope
+			live = false
 		}
 		if live {
 			replacing = s
@@ -260,5 +266,35 @@ func (a *App) study(ctx context.Context, u store.User, scope int64, switching bo
 		}
 		return nil, err
 	}
-	return us.ActiveSession(ctx)
+	return a.ResumeStudy(ctx, u)
+}
+
+// ResumeStudy exposes the open session without planning another one. In
+// particular the API uses it to show the next card after grading.
+func (a *App) ResumeStudy(ctx context.Context, u store.User) (*store.StudySession, error) {
+	s, err := a.Store.For(u.ID).ActiveSession(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return a.presentCurrent(ctx, u, s)
+}
+
+func (a *App) presentCurrent(ctx context.Context, u store.User, s *store.StudySession) (*store.StudySession, error) {
+	us := a.Store.For(u.ID)
+	now := a.now()
+	for s != nil && s.Phase() == store.PhaseAsking {
+		cur := s.Current()
+		if cur == nil || cur.Item.Sched.Reps > 0 {
+			break
+		}
+		allowed, err := us.PresentNew(ctx, s.ID, cur.Item.ID, LearnerDay(u, now), now, DailyNewCards)
+		if err != nil || allowed {
+			return s, err
+		}
+		s, err = us.ActiveSession(ctx)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return s, nil
 }

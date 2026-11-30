@@ -1926,3 +1926,27 @@ PRODUCT.md had one sentence on the API ([S106-4]: add cards, list ideas). The ta
 - **clerk.js is named by its content hash.** Static files are cached for five minutes, so the layout loads `/static/clerk.js?v=<first 12 hex of its SHA-256>`; a returning browser with a pre-deploy copy fetches the new file instead of running the old one against the new `/signin` markup. Other static files keep their plain URLs (DESIGN.md is silent; only clerk.js depends on page markup this change removes).
 
 - [AX-4] Discovery uses native text and JSON views; the API root defaults to JSON links unless the client accepts HTML.
+
+## Active Folio review, handoff and scheduling (2026-11-29)
+
+- An explanation belongs to an immutable graded attempt, not the editable
+  item. Reopening the same attempt uses its saved explanation even if the
+  visible card has been rewritten; a new attempt after a rewrite explains
+  the new text. Concurrent web/API callers join one flight in the Scry
+  process, and SQLite owns the successful result across restarts.
+- Long imported questions/answers may not have a concise lead. The review
+  uses a complete lead when available and links to full text otherwise;
+  long learner answers and the exact word diff stay below the core, intact.
+  Remote media remain labelled source links, with plain-text equivalents
+  when supplied; Scry does not load arbitrary third-party embeds.
+- “Due” keeps Scry’s existing learner-local due-today boundary. Done shows
+  the exact next FSRS instant in the stored time zone (or “Due now”), not a
+  date derived from new cards. Continuation considers all decks even after
+  a focused session. A reserved but unseen introduction crossing midnight
+  spends a slot on the day it first appears.
+- Existing cards default to learner provenance; it is not inferred from
+  free-form source text. New API cards use the token’s name at creation.
+  Waiting Study omits a creator name when it would leak the answer.
+- AX-3’s MCP implementation is not on this branch’s master base; the
+  skill describes the AX-3 stdio integration when installed, with CLI/API
+  fallbacks, rather than claiming a hosted MCP endpoint or changing AX-3.

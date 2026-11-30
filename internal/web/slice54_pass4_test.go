@@ -125,9 +125,9 @@ func TestStory_Settings_AnOlderThemeSaveArrivingLateNeverOverwritesANewerOne(t *
 
 // DESIGN.md, Post-answer review: submitting an answer reframes the page at
 // the top, so a long question scrolled up while answering on a phone is in
-// view again when its review opens; only that transition resets scroll.
+// view again when its review opens; a completed session is likewise framed at its heading.
 func TestStory_Review_AnswerSubmitReframesALongQuestionAtTheTop(t *testing.T) {
 	w := newWorld(t)
 	js, _ := staticAsset(t, w, "/static/app.js")
-	has(t, js, `swap(r.html, r.url, { top: true, vt: "verdict" });`, "if (opts && opts.top && $(\"[data-review]\")) window.scrollTo(0, 0);")
+	has(t, js, `swap(r.html, r.url, { top: true, vt: "verdict" });`, `if (done || (opts && opts.top && $("[data-review]"))) window.scrollTo(0, 0);`)
 }

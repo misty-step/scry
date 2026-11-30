@@ -58,7 +58,7 @@ func ShownWhy(v srs.Verdict, reason, answer string) string {
 
 // HistoryWhy is a stored judgment's why in a card's history list: the
 // plain sentence in place of a grader criterion, otherwise the stored
-// reason. (The review's skip line points "above", so it is not used here.)
+// reason. The review's skip line is specific to an empty submission.
 func HistoryWhy(v srs.Verdict, reason string) string {
 	if strings.TrimSpace(reason) == "" || isCriterion(reason) {
 		if w := PlainWhy(v); w != "" {

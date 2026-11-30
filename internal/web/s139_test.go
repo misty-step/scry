@@ -538,7 +538,7 @@ func TestStory_S139_1_LongAnswerGetsTheWholePage(t *testing.T) {
 			if got := longPairRE.MatchString(review); got != wantLong[it.Prompt] {
 				t.Errorf("%q answered %q: long pair = %v", it.Prompt, a, got)
 			}
-			core := between(t, review, `class="review-compare`, "data-next-form")
+			core := between(t, review, `class="compare review-compare`, "data-next-form")
 			has(t, core, "Your answer", "Correct answer")
 			if wantLong[it.Prompt] {
 				whole := between(t, review, `id="full-comparison"`, "</section>")

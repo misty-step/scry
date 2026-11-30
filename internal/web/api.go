@@ -1015,7 +1015,7 @@ func (s *Server) againOffer(ctx context.Context, a *apiCtx, sess *store.StudySes
 // "again" when Again is on offer.
 func (s *Server) studyAfter(ctx context.Context, a *apiCtx, body map[string]any) {
 	body["next"] = nil
-	after, err := a.us.ActiveSession(ctx)
+	after, err := s.App.ResumeStudy(ctx, a.user)
 	if err != nil {
 		after = nil
 	}

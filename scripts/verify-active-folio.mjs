@@ -147,8 +147,6 @@ try {
       await settle();
       const review = await dimensions(page, viewport);
       assert.equal(review.scrollY, 0);
-      console.log(JSON.stringify(review));
-      await page.screenshot({ path: path.join(media, config + "-review.png") });
       for (const [sel, [top, bottom]] of Object.entries(review.bounds)) {
         assert.ok(top >= 0 && bottom <= viewport.height && bottom > top, `${config}: ${sel} ${top}..${bottom}`);
         if (sel !== "[data-next]" && phone) assert.ok(bottom <= review.bounds["[data-next]"][0] - 7, `${sel} overlaps bar`);
@@ -190,8 +188,7 @@ try {
       await settle();
       assert.equal(await page.locator("[data-done-reviews]").textContent(), "1");
       assert.equal(await page.locator("[data-done-new]").textContent(), "1");
-      assert.match(await page.locator(".done-outcomes").innerText(), /1 correct.*1 almost|1 correct/s);
-      assert.match(await page.locator(".done-outcomes").innerText(), /1 incorrect/);
+      assert.deepEqual(await page.locator(".done-outcomes li").allTextContents(), ["1 correct", "0 almost", "1 incorrect"]);
       assert.ok(await page.locator(".done-next time").getAttribute("datetime"));
       const done = await dimensions(page, viewport);
       await page.screenshot({ path: path.join(media, config + "-done.png") });

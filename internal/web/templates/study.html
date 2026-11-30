@@ -149,8 +149,9 @@
         <p class="review-deck">{{icon .DeckIcon}}<span data-deck-tag data-study-header>{{.Header}}</span></p>
         <span class="meta review-position">{{.Position}} / {{.Total}}</span>
       </div>
-      {{with .Focused}}<p class="meta" data-focused>{{.}} · <a class="link quiet" href="/study" data-study-all>Study all decks</a></p>{{end}}
+      {{if .Focused}}<p class="meta" data-focused>Focused study · <a class="link quiet" href="/study" data-study-all>Study all decks</a></p>{{end}}
       <h1 class="prompt prompt-receded" data-core-prompt data-prompt>{{.Judged.CorePrompt}}{{if not .Judged.CorePrompt}}Read the full question below{{end}}</h1>
+      <p data-read-prompt{{if .Judged.CorePrompt}} hidden{{end}}>{{template "review-text-link" .}}</p>
       {{template "verdict" .}}
       <dl class="compare review-compare">
         <div class="compare-cell">

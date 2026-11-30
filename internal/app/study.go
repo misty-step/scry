@@ -69,7 +69,7 @@ const (
 // learner presses Next. Answer never advances or ends the session itself.
 func (a *App) Answer(ctx context.Context, u store.User, itemID int64, answer, via string) (store.Review, error) {
 	us := a.Store.For(u.ID)
-	s, err := us.ActiveSession(ctx)
+	s, err := a.ResumeStudy(ctx, u)
 	if err != nil {
 		return store.Review{}, err
 	}

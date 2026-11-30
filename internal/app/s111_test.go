@@ -610,3 +610,43 @@ func TestS111_1_StudyThisIdeaHoldsOnlyThatIdeaAndItsSubIdeas(t *testing.T) {
 		t.Fatal("a missing idea is not found")
 	}
 }
+
+func TestSched1_AnOpenSessionSpendsUnseenIntroductionsOnTheirActualLocalDay(t *testing.T) {
+	w := newDeckWorld(t)
+	w.idea("A", "")
+	for range 35 {
+		w.fresh("A", "A", false)
+	}
+	if err := w.us.SetTZ(w.ctx, "America/Chicago"); err != nil {
+		t.Fatal(err)
+	}
+	u, err := w.st.UserByID(w.ctx, w.user.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.user = u
+	local := w.now().In(u.Location())
+	w.advance(time.Date(local.Year(), local.Month(), local.Day(), 23, 50, 0, 0, u.Location()).Sub(w.now()))
+	today := app.LearnerDay(u, w.now())
+	first := w.study() // first card shown yesterday; the other nine are reserved
+	if len(first) != 10 {
+		t.Fatalf("first plan: %v", first)
+	}
+	w.advance(20 * time.Minute)
+	tomorrow := app.LearnerDay(u, w.now())
+	if got := w.finish(); got != 10 {
+		t.Fatalf("overnight session completed %d cards", got)
+	}
+	beforeMidnight, _ := w.us.PresentedOn(w.ctx, today)
+	afterMidnight, _ := w.us.PresentedOn(w.ctx, tomorrow)
+	if len(beforeMidnight) != 1 || beforeMidnight[first[0]] == 0 || len(afterMidnight) != 9 {
+		t.Fatalf("presentations straddling midnight: %v then %v", beforeMidnight, afterMidnight)
+	}
+	if got := w.study(); len(got) != 1 {
+		t.Fatalf("new-day follow-up should introduce one card, got %v", got)
+	}
+	w.finish()
+	if got := w.study(); len(got) != 0 {
+		t.Fatalf("started a session after reaching the local-day limit: %v", got)
+	}
+}

@@ -148,6 +148,11 @@ type judgedView struct {
 // characters, or any line break.
 const longAnswerChars = 80
 
+const (
+	reviewAnswerLeadChars = 112
+	reviewPromptLeadChars = 176
+)
+
 // longAnswer reports whether an answer is long ([S139-1]).
 func longAnswer(s string) bool {
 	s = strings.TrimSpace(s)
@@ -160,7 +165,7 @@ func longAnswer(s string) bool {
 func reviewLead(s string, max int) (string, bool) {
 	compact := strings.Join(strings.Fields(s), " ")
 	if utf8.RuneCountInString(compact) <= max {
-		return compact, false
+		return compact, strings.ContainsAny(s, "\r\n")
 	}
 	for i, r := range compact {
 		if r != '.' && r != '?' && r != '!' {
@@ -395,8 +400,8 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 			j.Kind = "right"
 		}
 		j.Long = !j.Skipped && longAnswer(j.Answer)
-		j.CoreAnswer, j.ExtendedAnswer = reviewLead(j.Expected, 112)
-		j.CorePrompt, j.ExtendedPrompt = reviewLead(shown.Item.Prompt, 176)
+		j.CoreAnswer, j.ExtendedAnswer = reviewLead(j.Expected, reviewAnswerLeadChars)
+		j.CorePrompt, j.ExtendedPrompt = reviewLead(shown.Item.Prompt, reviewPromptLeadChars)
 		j.Explainable = j.Kind != "exact" && pendingReview.Explainable()
 		if j.Explainable {
 			if cached, err := c.us.Explanation(ctx, pendingReview.ID); err == nil {
@@ -423,7 +428,7 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 				}
 			}
 		}
-		// [S139-2]: related cards and resources, only now that it is graded.
+		// [S139-2]: study materials are shown only after grading.
 		if v := s.cardConnected(ctx, c, shown.Item); v != nil {
 			data["Connected"] = v
 		}
@@ -437,7 +442,7 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 	// it) is held back until the answer is in; a cue that gives the answer
 	// away only by its text's title is shown under a neutral title.
 	//
-	// [S139-2]: nothing of a card's Related & resources appears while it
+	// [S139-2]: nothing of a card's Study materials appears while it
 	// waits, so the question of a card related to it (same idea, a shared
 	// tag or a linked idea; see store.RelatedCards) is in neither list
 	// either. Its row keeps its place under a question-free label, its
@@ -672,8 +677,8 @@ func (s *Server) studyEdit(w http.ResponseWriter, r *http.Request, c *rc) error 
 	if wantsJSON(r) {
 		// The review shows the card's real place (its answer is in), so the
 		// rail's header follows the card to its idea.
-		corePrompt, extendedPrompt := reviewLead(it.Prompt, 176)
-		coreAnswer, extendedAnswer := reviewLead(it.Answer, 112)
+		corePrompt, extendedPrompt := reviewLead(it.Prompt, reviewPromptLeadChars)
+		coreAnswer, extendedAnswer := reviewLead(it.Answer, reviewAnswerLeadChars)
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "saved": true, "item_id": it.ID, "prompt": it.Prompt, "answer": it.Answer,
 			"core_prompt": corePrompt, "core_answer": coreAnswer, "extended_prompt": extendedPrompt, "extended_answer": extendedAnswer,
 			"idea": it.IdeaTitle, "header": s.studyHeader(r.Context(), c, it, true)})

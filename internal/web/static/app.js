@@ -901,6 +901,7 @@
       var prompt = $("[data-core-prompt]"), answer = $("[data-core-answer]"), full = $("#full-comparison");
       if (prompt && full) {
         prompt.textContent = j.core_prompt || "Read the full question below";
+        $("[data-read-prompt]").hidden = !!j.core_prompt;
         answer.textContent = j.core_answer;
         answer.hidden = !j.core_answer;
         $("[data-read-answer]").hidden = !!j.core_answer;
