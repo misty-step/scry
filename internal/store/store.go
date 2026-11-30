@@ -113,6 +113,9 @@ func (s *Store) migrateAdded() error {
 			return err
 		}
 	}
+	if err := s.addColumn("items", "created_by", "TEXT NOT NULL DEFAULT 'learner'"); err != nil {
+		return err
+	}
 	// A reservations table from before the TTL sweep gains created_at; its
 	// old rows read 0 (age unknown) and are released by the next sweep.
 	if err := s.addColumn("reservations", "created_at", "INTEGER NOT NULL DEFAULT 0"); err != nil {

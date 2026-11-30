@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"mime"
 	"net/http"
+
 	"net/url"
+	agentSkill "scry/skills/scry"
 	"slices"
 	"strconv"
 	"strings"
@@ -32,13 +34,15 @@ const (
 )
 
 const (
-	llmsPath    = "/llms.txt"
-	openAPIPath = "/openapi.json"
-	apiRoot     = "/api/v1"
-	jsonType    = "application/json"
-	bearerHelp  = "Authorization: Bearer <token>. Create a personal API token in Scry Settings → API Tokens."
-	rateHelp    = "No per-token HTTP rate limit is enforced by Scry's API. 429 from an intermediary means slow down; honor Retry-After if present. Study allowance exhaustion is 402, not 429."
-	bodyHelp    = "Send one JSON object (up to 1 MiB), with no unknown fields, nulls or trailing values."
+	skillPath       = "/skill.md"
+	skillBundlePath = "/skills/scry/SKILL.md"
+	llmsPath        = "/llms.txt"
+	openAPIPath     = "/openapi.json"
+	apiRoot         = "/api/v1"
+	jsonType        = "application/json"
+	bearerHelp      = "Authorization: Bearer <token>. Create a personal API token in Scry Settings → API Tokens."
+	rateHelp        = "No per-token HTTP rate limit is enforced by Scry's API. 429 from an intermediary means slow down; honor Retry-After if present. Study allowance exhaustion is 402, not 429."
+	bodyHelp        = "Send one JSON object (up to 1 MiB), with no unknown fields, nulls or trailing values."
 )
 
 func (s *Server) discoveryRoutes() []discoveryRoute {
@@ -47,13 +51,15 @@ func (s *Server) discoveryRoutes() []discoveryRoute {
 	return []discoveryRoute{
 		{"GET /healthz", "Readiness, build and adapter status", s.healthz, nil, publicAPI, []int{200, 503}, nil, nil},
 		{"GET " + llmsPath, "Plain-text API guide", s.llms, nil, publicAPI, []int{200}, nil, nil},
+		{"GET " + skillPath, "Built-in Scry Agent Skill", s.agentSkill, nil, publicAPI, []int{200}, nil, nil},
+		{"GET " + skillBundlePath, "Built-in Scry Agent Skill (bundle path)", s.agentSkill, nil, publicAPI, []int{200}, nil, nil},
 		{"GET " + openAPIPath, "OpenAPI 3.1 description", s.openAPI, nil, publicAPI, []int{200}, nil, nil},
 		{"GET " + apiRoot, "Discovery links; browsers redirect to /llms.txt", s.apiDiscovery, nil, publicAPI, []int{200, 302}, nil, nil},
 		{"GET /api/v1/ideas", "List ideas (topics) in outline order", nil, s.apiIdeas, activePlanAPI, []int{200}, []object{search}, nil},
 		{"GET /api/v1/ideas/{id}", "Get an idea, its cards, resources and related ideas", nil, s.apiIdea, activePlanAPI, []int{200, 404}, nil, nil},
 		{"DELETE /api/v1/ideas/{id}", "Remove an idea and its descendants and cards; restorable for 30 days", nil, s.apiIdeaRemove, activePlanAPI, []int{200, 404}, nil, nil},
 		{"POST /api/v1/ideas/{id}/restore", "Restore a recently removed idea", nil, s.apiIdeaRestore, bearerAPI, []int{200, 404}, nil, nil},
-		{"GET /api/v1/items", "List, search and page through cards", nil, s.apiItems, activePlanAPI, []int{200, 400, 404}, []object{search, idea,
+		{"GET /api/v1/items", "List, search and page through cards (ref, created_by and created_at included)", nil, s.apiItems, activePlanAPI, []int{200, 400, 404}, []object{search, idea,
 			query("due", "Filter to cards due today with 1 or true.", enum("0", "1", "false", "true")),
 			query("limit", "Page size (50 by default; capped at 200).", object{"type": "integer", "minimum": 0}),
 			query("offset", "Number of cards to skip (default 0).", object{"type": "integer", "minimum": 0})}, nil},
@@ -101,7 +107,7 @@ func (s *Server) discoveryOrigin(r *http.Request) string {
 	return "https://scry.mistystep.io"
 }
 
-var discoveryLinks = object{"llms": llmsPath, "openapi": openAPIPath, "health": "/healthz"}
+var discoveryLinks = object{"llms": llmsPath, "openapi": openAPIPath, "health": "/healthz", "skill": skillPath}
 
 func (s *Server) apiDiscovery(w http.ResponseWriter, r *http.Request) {
 	w.Header().Add("Vary", "Accept")
@@ -153,6 +159,14 @@ var statusDocs = []statusDoc{
 	{500, "Unexpected server error"}, {503, "Service unavailable (for grading: nothing recorded; retry the same answer)"},
 }
 
+func (s *Server) agentSkill(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	if r.Method != http.MethodHead {
+		fmt.Fprint(w, agentSkill.Markdown)
+	}
+}
+
 func (s *Server) llms(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
@@ -162,6 +176,7 @@ func (s *Server) llms(w http.ResponseWriter, r *http.Request) {
 	}
 	origin := s.discoveryOrigin(r)
 	fmt.Fprintf(w, "# Scry API\n\n> Private libraries and spaced-repetition study.\n\nBase URL: %s\n\n%s\n\n%s", origin, bearerHelp, quickstarts(origin))
+	fmt.Fprintln(w, "\n## Agent Skill\n\n- [Scry Agent Skill](/skill.md): API, CLI, MCP and atomic card craft.")
 	fmt.Fprintln(w, "\n## Public (no token; GET and HEAD)")
 	for _, route := range s.discoveryRoutes() {
 		if route.access == publicAPI {
@@ -220,10 +235,14 @@ func content(media string, schema object) object { return object{media: object{"
 
 func (route discoveryRoute) operation(method, path string) object {
 	parameters := append([]object(nil), route.query...)
+	pathIDSchema := idSchema
+	if strings.HasPrefix(path, "/api/v1/items/{id}") {
+		pathIDSchema = object{"oneOf": []object{idSchema, {"type": "string", "pattern": "^scry#[1-9][0-9]*$", "description": "URL-encode # as %23."}}}
+	}
 	for _, p := range []struct {
 		name   string
 		schema object
-	}{{"id", idSchema}, {"slug", stringSchema}} {
+	}{{"id", pathIDSchema}, {"slug", stringSchema}} {
 		if strings.Contains(path, "{"+p.name+"}") {
 			parameters = append(parameters, object{"name": p.name, "in": "path", "required": true, "schema": p.schema})
 		}
@@ -260,7 +279,7 @@ func (route discoveryRoute) operation(method, path string) object {
 		case method == "head": // HEAD has no response body.
 		case code >= 400 && route.access != publicAPI:
 			response["content"] = content(jsonType, object{"$ref": "#/components/schemas/Error"})
-		case path == llmsPath:
+		case path == llmsPath || path == skillPath || path == skillBundlePath:
 			response["content"] = content("text/plain", stringSchema)
 		default:
 			c := content(jsonType, object{"type": "object"})

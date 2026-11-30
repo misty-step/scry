@@ -1,0 +1,60 @@
+---
+name: scry
+description: Use Scry to teach a concept, write atomic recall cards, inspect or rewrite cards by reference, and practice what is due.
+---
+
+# Scry agent skill
+
+Use the learner's own library and stay within their request. A reference such as
+`scry#42` identifies a card, not its owner, and grants no access. Set `SCRY_URL`
+to the learner's Scry site and inject `SCRY_API_TOKEN` from Settings → API Tokens
+as an environment secret. Never put the token in commands as a literal, logs, or
+card content. A 404 also covers a card outside the learner's library.
+
+## Inspect, create, or rewrite
+
+- **API:** Discover routes in `/llms.txt` and schemas in `/openapi.json`. Use
+  `Authorization: Bearer $SCRY_API_TOKEN`. Read `GET /api/v1/items/42` (or
+  `/api/v1/items/scry%2342`; an unescaped `#` starts a URL fragment).
+  Inspect the question, answer, idea, resources and history before editing.
+  Send only changed fields in `PATCH /api/v1/items/42`. Edits retain the reference,
+  creation provenance and review history. Add 1–50 cards with
+  `POST /api/v1/items` and an `items` array of objects with `question`,
+  `answer`, and `idea`. Attach useful sources as `resources` or `ideaResources`.
+- **CLI:** `scry-cli --json items get 'scry#42'`, then
+  `scry-cli --json items edit 'scry#42' --question '...' --answer '...'`.
+  Use `scry-cli items add --file cards.json` for a batch.
+- **MCP (where AX-3 is installed):** Configure the same environment on a stdio
+  server with command `scry-cli` and args `["mcp"]`. Discover tools with
+  `tools/list`. For `scry#42`, pass the numeric `id: 42` to `items_get`, then
+  use `items_edit` with the fields to change. Use `items_add` for new cards.
+  If your build does not ship `mcp`, use the CLI or API above; there is no
+  hosted MCP endpoint.
+
+To help a learner study, use `GET /api/v1/due`, `scry-cli due`, or MCP `due`.
+Show only the waiting prompt and let the learner retrieve the answer before
+revealing it. Submit their attempt using `POST /api/v1/reviews` with numeric
+`item_id` and string `answer`, `scry-cli review ID --answer TEXT`, or MCP
+`review`. Use the saved review and explanation to give feedback; let FSRS
+choose the spacing. Do not submit an answer on the learner's behalf just to
+move their schedule.
+
+## Card craft
+
+1. **Exposure before quizzing.** Teach the idea first with an explanation,
+   worked example, diagram, or credible source. Connect it to something the
+   learner knows. Attach this as study material, not as an answer-revealing cue.
+2. **Retrieval, then feedback.** Ask for recall in the learner's own words. Give
+   one concrete, unambiguous cue with the context, units, or conditions needed
+   to tell it apart from similar ideas. Keep the answer direct; place extra
+   reasoning and examples in the materials.
+3. **One independently gradable atomic concept per card.** If a learner could
+   correctly answer one clause but independently miss the other, split the card.
+   “Define present value and calculate a bond's duration” tests two different
+   things. “Why do higher rates lower the present value of fixed cash flows?”
+   tests one integrated causal relationship, even though it combines ideas.
+   When rewriting, preserve the card's main concept in place and put any
+   independently gradable second concept on a separate card.
+4. **Space practice.** Review due cards before introducing more. Revisit weak
+   ideas after a delay rather than repeating an answer immediately. For a
+   repeated miss, teach and check the weakest prerequisite on its own.

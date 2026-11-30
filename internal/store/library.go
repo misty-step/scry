@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
@@ -36,9 +37,13 @@ type Item struct {
 	TextTitle string // for a line of an exact text, the text's name
 	LineNo    int
 	Source    string
+	CreatedBy string
 	Created   time.Time
 	Sched     srs.State
 }
+
+// Ref is the stable card reference used for learner and agent handoffs.
+func (it Item) Ref() string { return "scry#" + strconv.FormatInt(it.ID, 10) }
 
 // NewItem is what it takes to add an item.
 type NewItem struct {
@@ -49,6 +54,7 @@ type NewItem struct {
 	TextTitle string
 	LineNo    int
 	Source    string
+	CreatedBy string
 }
 
 // ExactPrompt is the cue for one line of an exact text.
@@ -156,7 +162,7 @@ func (u *UserStore) Related(ctx context.Context, id int64) ([]Idea, error) {
 	return out, rows.Err()
 }
 
-const itemCols = `t.id, t.idea_id, i.title, t.prompt, t.answer, t.exact, t.text_title, t.line_no, t.source,
+const itemCols = `t.id, t.idea_id, i.title, t.prompt, t.answer, t.exact, t.text_title, t.line_no, t.source, t.created_by,
 	t.created_at, t.due_at, t.stability, t.difficulty, t.reps, t.lapses, t.last_review`
 
 const itemFrom = ` FROM items t JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id `
@@ -165,7 +171,7 @@ func scanItem(row interface{ Scan(...any) error }) (Item, error) {
 	var it Item
 	var exact int
 	var created, due, last int64
-	err := row.Scan(&it.ID, &it.IdeaID, &it.IdeaTitle, &it.Prompt, &it.Answer, &exact, &it.TextTitle, &it.LineNo, &it.Source,
+	err := row.Scan(&it.ID, &it.IdeaID, &it.IdeaTitle, &it.Prompt, &it.Answer, &exact, &it.TextTitle, &it.LineNo, &it.Source, &it.CreatedBy,
 		&created, &due, &it.Sched.Stability, &it.Sched.Difficulty, &it.Sched.Reps, &it.Sched.Lapses, &last)
 	it.Exact, it.Created = exact == 1, tm(created)
 	it.Sched.Due, it.Sched.Last = tm(due), tm(last)
@@ -470,11 +476,14 @@ func (u *UserStore) addItem(ctx context.Context, q querier, n NewItem, now time.
 	if strings.TrimSpace(n.Prompt) == "" || strings.TrimSpace(n.Answer) == "" {
 		return 0, errors.New("an item needs a question and an answer")
 	}
+	if n.CreatedBy == "" {
+		n.CreatedBy = "learner"
+	}
 	// New items are due at once. The idea must be this learner's.
 	res, err := q.ExecContext(ctx, `
-		INSERT INTO items (user_id, idea_id, prompt, answer, exact, text_title, line_no, source, created_at, due_at)
-		SELECT ?1, id, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?9 FROM ideas WHERE id = ?2 AND user_id = ?1 AND deleted_at = 0`,
-		u.uid, n.IdeaID, strings.TrimSpace(n.Prompt), strings.TrimSpace(n.Answer), b2i(n.Exact), n.TextTitle, n.LineNo, n.Source, ts(now))
+		INSERT INTO items (user_id, idea_id, prompt, answer, exact, text_title, line_no, source, created_by, created_at, due_at)
+		SELECT ?1, id, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?10 FROM ideas WHERE id = ?2 AND user_id = ?1 AND deleted_at = 0`,
+		u.uid, n.IdeaID, strings.TrimSpace(n.Prompt), strings.TrimSpace(n.Answer), b2i(n.Exact), n.TextTitle, n.LineNo, n.Source, n.CreatedBy, ts(now))
 	if err != nil {
 		return 0, err
 	}

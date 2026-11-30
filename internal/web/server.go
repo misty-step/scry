@@ -544,7 +544,15 @@ func (s *Server) healthz(w http.ResponseWriter, r *http.Request) {
 }
 
 func pathID(r *http.Request) (int64, error) {
-	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	return positivePathID(r.PathValue("id"))
+}
+
+func itemPathID(r *http.Request) (int64, error) {
+	return positivePathID(strings.TrimPrefix(r.PathValue("id"), "scry#"))
+}
+
+func positivePathID(value string) (int64, error) {
+	id, err := strconv.ParseInt(value, 10, 64)
 	if err != nil || id <= 0 {
 		return 0, store.ErrNotFound
 	}

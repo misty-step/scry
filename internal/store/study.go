@@ -300,7 +300,7 @@ func (u *UserStore) session(ctx context.Context, where string) (*StudySession, e
 		var exact int
 		var created, due, last int64
 		if err := rows.Scan(&e.Position, &reviewID, &it.ID, &it.IdeaID, &it.IdeaTitle, &it.Prompt, &it.Answer, &exact, &it.TextTitle,
-			&it.LineNo, &it.Source, &created, &due, &it.Sched.Stability, &it.Sched.Difficulty, &it.Sched.Reps, &it.Sched.Lapses, &last); err != nil {
+			&it.LineNo, &it.Source, &it.CreatedBy, &created, &due, &it.Sched.Stability, &it.Sched.Difficulty, &it.Sched.Reps, &it.Sched.Lapses, &last); err != nil {
 			return nil, err
 		}
 		it.Exact, it.Created = exact == 1, tm(created)

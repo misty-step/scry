@@ -223,6 +223,8 @@ type apiSchedule struct {
 
 // apiItem is a card as Library shows it: question, answer, idea, schedule.
 type apiItem struct {
+	Ref       string      `json:"ref"`
+	CreatedBy string      `json:"created_by"`
 	ID        int64       `json:"id"`
 	Question  string      `json:"question"`
 	Answer    string      `json:"answer"`
@@ -245,7 +247,7 @@ func (s *Server) scheduleView(u store.User, it store.Item, heldBy int) apiSchedu
 }
 
 func (s *Server) itemView(u store.User, it store.Item, heldBy int) apiItem {
-	return apiItem{ID: it.ID, Question: it.Prompt, Answer: it.Answer, Idea: it.IdeaTitle, IdeaID: it.IdeaID, Exact: it.Exact,
+	return apiItem{ID: it.ID, Ref: it.Ref(), CreatedBy: it.CreatedBy, Question: it.Prompt, Answer: it.Answer, Idea: it.IdeaTitle, IdeaID: it.IdeaID, Exact: it.Exact,
 		Source: it.Source, CreatedAt: apiTime(it.Created), HeldBy: heldBy, Schedule: s.scheduleView(u, it, heldBy)}
 }
 
@@ -491,7 +493,7 @@ func (s *Server) apiItems(w http.ResponseWriter, r *http.Request, a *apiCtx) err
 // answers) and its learning resources ([S139-2]).
 func (s *Server) apiItem(w http.ResponseWriter, r *http.Request, a *apiCtx) error {
 	ctx := r.Context()
-	id, err := pathID(r)
+	id, err := itemPathID(r)
 	if err != nil {
 		return err
 	}
@@ -558,7 +560,7 @@ func reviewCountsView(c store.ReviewCounts) map[string]int {
 // history and any judgment already made stay as they are.
 func (s *Server) apiItemEdit(w http.ResponseWriter, r *http.Request, a *apiCtx) error {
 	ctx := r.Context()
-	id, err := pathID(r)
+	id, err := itemPathID(r)
 	if err != nil {
 		return err
 	}
@@ -615,7 +617,7 @@ func (s *Server) apiItemEdit(w http.ResponseWriter, r *http.Request, a *apiCtx) 
 // removed (restorable for 30 days) and an open study session moves on from
 // it. Removing it again changes nothing.
 func (s *Server) apiItemRemove(w http.ResponseWriter, r *http.Request, a *apiCtx) error {
-	id, err := pathID(r)
+	id, err := itemPathID(r)
 	if err != nil {
 		return err
 	}
@@ -630,7 +632,7 @@ func (s *Server) apiItemRemove(w http.ResponseWriter, r *http.Request, a *apiCtx
 // in study. A card whose idea was removed comes back with the idea instead.
 func (s *Server) apiItemRestore(w http.ResponseWriter, r *http.Request, a *apiCtx) error {
 	ctx := r.Context()
-	id, err := pathID(r)
+	id, err := itemPathID(r)
 	if err != nil {
 		return err
 	}
@@ -649,7 +651,7 @@ func (s *Server) apiItemRestore(w http.ResponseWriter, r *http.Request, a *apiCt
 // learner's tomorrow; an open study session moves on from it.
 func (s *Server) apiItemSnooze(w http.ResponseWriter, r *http.Request, a *apiCtx) error {
 	ctx := r.Context()
-	id, err := pathID(r)
+	id, err := itemPathID(r)
 	if err != nil {
 		return err
 	}
@@ -1187,7 +1189,7 @@ func (s *Server) apiReviewAdd(w http.ResponseWriter, r *http.Request, a *apiCtx)
 // of that card is up (it was not just answered, or Study has moved on).
 func (s *Server) apiAgain(w http.ResponseWriter, r *http.Request, a *apiCtx) error {
 	ctx := r.Context()
-	id, err := pathID(r)
+	id, err := itemPathID(r)
 	if err != nil {
 		return err
 	}
