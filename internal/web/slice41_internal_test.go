@@ -270,7 +270,7 @@ func TestSlice41_Telemetry_IsFormattedFromTheStoredSchedule(t *testing.T) {
 	if got := telemetry(u, it, store.ReviewCounts{Total: 1, Right: 1}, nil, false, now); got.NextDate != "Thu, Jan 21, 2027" || got.NextRel != "in 60 days" {
 		t.Errorf("next year: %+v", got)
 	}
-	for v, want := range map[srs.Verdict][2]string{srs.Right: {"Correct", "verdict-right"}, srs.Close: {"Almost Correct", "verdict-close"}, srs.Missed: {"Incorrect", "verdict-missed"}} {
+	for v, want := range map[srs.Verdict][2]string{srs.Right: {"Correct", "verdict-right"}, srs.Close: {"Almost", "verdict-close"}, srs.Missed: {"Incorrect", "verdict-missed"}} {
 		if label, icon := verdictBadge(v); label != want[0] || icon != want[1] {
 			t.Errorf("verdictBadge(%s) = %q, %q", v, label, icon)
 		}
@@ -490,9 +490,9 @@ func TestSlice41_Design_AntiSlopRulesHoldInTheStyleSheet(t *testing.T) {
 	// question (PRODUCT.md: the review never scrolls the question out of
 	// view): exactly one scroll reset, gated on that swap.
 	src := string(js)
-	const reframe = `if (opts && opts.top && $("[data-review]")) window.scrollTo(0, 0);`
+	const reframe = `if (done || (opts && opts.top && $("[data-review]"))) window.scrollTo(0, 0);`
 	if n := strings.Count(src, "scrollTo("); n != 1 || strings.Count(src, reframe) != 1 {
-		t.Errorf("app.js has %d scrollTo calls; want only the review reframe %q", n, reframe)
+		t.Errorf("app.js has %d scrollTo calls; want only the review/Done reframe %q", n, reframe)
 	}
 	for _, bad := range []string{"location.reload", "window.scroll(", "scrollTop ="} {
 		if strings.Contains(src, bad) {

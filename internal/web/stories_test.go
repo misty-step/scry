@@ -345,7 +345,7 @@ func TestStory_OpenScry_GetWhatsDue_AnswerByTypingOrSpeaking_DoneInAboutFiveMinu
 	if b.path != "/study/done" {
 		t.Fatalf("after the last answer the learner is at %s", b.path)
 	}
-	has(t, end, "Done.", fmt.Sprintf("%d reviewed, 2 to revisit tomorrow.", total), "Create new cards")
+	has(t, end, "Done.", fmt.Sprintf(`data-done-new>%d<`, total), "2 incorrect", "Next FSRS review", "Browse study materials")
 
 	// What was missed comes back tomorrow; what was right does not.
 	_, dueTomorrow, _ := lib.Counts(ctx, app.EndOfDay(w.user("learner@example.com"), w.now().Add(24*time.Hour)))
@@ -386,12 +386,12 @@ func TestStory_NeverGradeMyself_EveryAnswerJudgedByTheModelWithAOneLineReason(t 
 	has(t, body, `data-verdict="missed"`, `<span data-verdict-label>Incorrect</span>`, "The model has the final word in this test.")
 	body = b.next()
 
-	// "Close" comes with its one-line why and an on-demand "Why?" (no
+	// "Close" comes with its one-line why and an on-demand `data-explain-label>Why<` (no
 	// automatic close-part highlight on the hot path).
 	third, _ := b.current(body)
 	w.model.script = []ai.Judgment{{Verdict: srs.Close, Reason: "Right word, but it is spelled Charlie."}}
 	body = b.answer(third, "Charly")
-	has(t, body, `data-verdict="close"`, `<span data-verdict-label>Almost Correct</span>`, "Charly", "Right word, but it is spelled Charlie.", "data-explain", "Ask Why?")
+	has(t, body, `data-verdict="close"`, `<span data-verdict-label>Almost</span>`, "Charly", "Right word, but it is spelled Charlie.", "data-explain", `data-explain-label>Why<`)
 	hasNot(t, body, "<mark>")
 	b.next()
 

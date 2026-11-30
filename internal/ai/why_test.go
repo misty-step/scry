@@ -32,7 +32,7 @@ func TestWhy_PlainSentencesReplaceTheGraderRubric(t *testing.T) {
 		}
 	}
 	// An empty answer judged Incorrect is a skip, model-graded or exact.
-	if got := ShownWhy(srs.Missed, CriterionSentence(srs.Missed), "  "); got != SkipWhy || SkipWhy != "Skipped — review the answer above." {
+	if got := ShownWhy(srs.Missed, CriterionSentence(srs.Missed), "  "); got != SkipWhy || SkipWhy != "Skipped — read the correct answer." {
 		t.Errorf("skip: %q", got)
 	}
 	if got := ShownWhy(srs.Missed, "Three words missing.", ""); got != SkipWhy {

@@ -243,3 +243,12 @@ func (u *UserStore) releaseUnseen(ctx context.Context, tx *sql.Tx, sessionID int
 		AND item_id IN (SELECT si.item_id`+live+`)`, sessionID, u.uid, shown)
 	return err
 }
+
+// NextFSRSReview is the earliest scheduled review, excluding new cards and
+// cards that cannot currently be studied (e.g. a parent held by bridges).
+func (u *UserStore) NextFSRSReview(ctx context.Context) (time.Time, error) {
+	var due sql.NullInt64
+	err := u.s.db.QueryRowContext(ctx, `SELECT MIN(t.due_at)`+itemFrom+`
+		WHERE t.user_id = ? AND t.deleted_at = 0 AND i.deleted_at = 0 AND t.reps > 0 AND`+notHeld, u.uid).Scan(&due)
+	return tm(due.Int64), err
+}

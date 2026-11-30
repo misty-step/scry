@@ -20,7 +20,7 @@ var nextRelRE = regexp.MustCompile(`data-next-rel>([^<]+)<`)
 
 // PRODUCT.md (review story): an empty answer is still judged by the grader
 // (G10: no local verdict), and the review says "No answer given." and
-// "Skipped — review the answer above." in place of the grader's rubric.
+// "Skipped — read the correct answer." in place of the grader's rubric.
 func TestSlice70_Review_SkipSaysNoAnswerGivenInPlainWords(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
@@ -149,7 +149,7 @@ func TestSlice70_Review_ScheduleIconsAndVerdictTrail(t *testing.T) {
 	for _, name := range []string{"calendar", "interval", "anchor", "gauge", "history"} {
 		has(t, review, `class="icon icon-`+name+`"`)
 	}
-	has(t, review, `data-trail role="img" aria-label="Recent verdicts, oldest first: Almost Correct"`, `data-trail-verdict="close"`)
+	has(t, review, `data-trail role="img" aria-label="Recent verdicts, oldest first: Almost"`, `data-trail-verdict="close"`)
 	hasNot(t, strings.ToLower(visibleText(review)), "streak", "points", "🔥")
 }
 

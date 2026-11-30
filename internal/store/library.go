@@ -211,6 +211,7 @@ func (u *UserStore) Item(ctx context.Context, id int64) (Item, error) {
 // its own title: the top-level idea above it (itself when it is top-level)
 // and, for an idea inside another, its 1-based place among its siblings.
 type IdeaPlace struct {
+	Origin  string // origin of the top-level idea
 	Title   string // the idea's own title
 	Topic   string // the top-level idea's title
 	Nested  bool   // the idea sits inside a top-level idea
@@ -223,11 +224,11 @@ func (u *UserStore) IdeaPlace(ctx context.Context, ideaID int64) (IdeaPlace, err
 	var parent int64
 	var parentTitle string
 	err := u.s.db.QueryRowContext(ctx, `
-		SELECT i.title, COALESCE(i.parent_id, 0), COALESCE(p.title, ''),
+		SELECT i.title, COALESCE(i.parent_id, 0), COALESCE(p.title, ''), COALESCE(p.origin, i.origin),
 		       (SELECT COUNT(*) FROM ideas s WHERE s.user_id = i.user_id AND s.parent_id = i.parent_id AND s.deleted_at = 0
 		          AND (s.position < i.position OR (s.position = i.position AND s.id <= i.id)))
 		FROM ideas i LEFT JOIN ideas p ON p.id = i.parent_id AND p.user_id = i.user_id
-		WHERE i.id = ? AND i.user_id = ?`, ideaID, u.uid).Scan(&p.Title, &parent, &parentTitle, &p.Ordinal)
+		WHERE i.id = ? AND i.user_id = ?`, ideaID, u.uid).Scan(&p.Title, &parent, &parentTitle, &p.Origin, &p.Ordinal)
 	if err != nil {
 		return IdeaPlace{}, notFound(err)
 	}

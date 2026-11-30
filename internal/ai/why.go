@@ -9,7 +9,7 @@ import (
 // SkipWhy is the one-line why of an empty answer the grader marked
 // Incorrect: a skip. The empty answer is judged like any other (Scry has no
 // local verdict for it); only the words on screen differ.
-const SkipWhy = "Skipped — review the answer above."
+const SkipWhy = "Skipped — read the correct answer."
 
 // NoAnswer is what the review says in place of an answer that was empty.
 const NoAnswer = "No answer given."
@@ -22,7 +22,7 @@ const NoAnswer = "No answer given."
 var plainWhys = map[srs.Verdict]string{
 	srs.Right:  "Same meaning as the correct answer.",
 	srs.Close:  "Close — part of it is missing or imprecise.",
-	srs.Missed: "Not quite — compare it with the correct answer above.",
+	srs.Missed: "Not quite — compare the answers.",
 }
 
 // PlainWhy is the human one-line why for a verdict.

@@ -100,6 +100,7 @@ func (s *Store) migrateAdded() error {
 		bridgesIndex,
 		// S111-1: the day's first presentations of new cards.
 		firstPresentationsSchema,
+		explanationsSchema,
 		// [S139-2]: learning resources, related tags and idea links named
 		// before their idea arrives.
 		resourcesSchema,

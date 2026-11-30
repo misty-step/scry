@@ -539,7 +539,7 @@ func TestD3_PlanEndedWhileTopUpWaitsForTheWriteLockIsRefused(t *testing.T) {
 	}
 }
 
-// Ruling (Pass 2): "Why?" explains the question and expected answer that
+// Ruling (Pass 2): `data-explain-label>Why<` explains the question and expected answer that
 // were actually graded. Editing the card afterwards (say in another tab)
 // changes neither the explanation's inputs nor the grade or schedule.
 func TestExplain_ExplainsTheGradedAnswerAfterTheCardIsEdited(t *testing.T) {
@@ -576,7 +576,7 @@ func TestExplain_ExplainsTheGradedAnswerAfterTheCardIsEdited(t *testing.T) {
 }
 
 // A review recorded before graded inputs were kept cannot know whether its
-// card was edited since, so "Why?" gives the verdict's own sentence.
+// card was edited since, so `data-explain-label>Why<` gives the verdict's own sentence.
 func TestExplain_LegacyReviewWithoutSnapshotFallsBack(t *testing.T) {
 	w, b, rv, ex := explainWorld(t, "legacy@example.com", srs.Close)
 	if _, err := w.store.DB().Exec(`UPDATE reviews SET graded_prompt='', graded_expected='' WHERE id=?`, rv.ID); err != nil {

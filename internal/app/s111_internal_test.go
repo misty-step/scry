@@ -53,14 +53,13 @@ func TestS111_1_PlanRanksAndOrdersCards(t *testing.T) {
 		t.Fatalf("ties by due: %v, want %v", got, want)
 	}
 
-	// Only deck 10 has reviews left: new cards of deck 20 break its streak;
-	// with none left, deck 10 repeats, reviews before its own new card.
+	// New cards cannot break a streak of due reviews, even from another deck.
 	got = ids(planSession([]store.StudyCandidate{
 		review(1, 10, 96*time.Hour, time.Hour),
 		review(2, 10, 72*time.Hour, time.Hour),
 		review(3, 10, 48*time.Hour, time.Hour),
 	}, []store.StudyCandidate{fresh(4, 20, false), fresh(5, 10, false)}, now, 300, 10, nil))
-	if want := []int64{1, 4, 2, 3, 5}; !eq(got, want) {
+	if want := []int64{1, 2, 3, 4, 5}; !eq(got, want) {
 		t.Fatalf("streak breaking: %v, want %v", got, want)
 	}
 

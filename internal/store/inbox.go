@@ -130,6 +130,7 @@ func (u *UserStore) approve(ctx context.Context, tx *sql.Tx, s Suggestion, now t
 	origin, source := "agent", s.SourceLine()
 	if s.DraftID != 0 {
 		origin = "learn"
+		s.Agent = "Scry"
 	}
 	var ideaID, parentID int64
 	var err error

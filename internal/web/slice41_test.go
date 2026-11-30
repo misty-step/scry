@@ -519,7 +519,7 @@ func TestSlice41_Review_EveryAnswerStopsOnTheReviewWithItsFacts(t *testing.T) {
 		typed       string
 	}{
 		{srs.Right, "right", "Correct", "alfa"},
-		{srs.Close, "close", "Almost Correct", "Brave"},
+		{srs.Close, "close", "Almost", "Brave"},
 		{srs.Missed, "missed", "Incorrect", "no idea"},
 	} {
 		body := b.mustGet("/study")
@@ -542,7 +542,7 @@ func TestSlice41_Review_EveryAnswerStopsOnTheReviewWithItsFacts(t *testing.T) {
 		has(t, review,
 			`data-kind="`+c.kind+`"`, `data-verdict="`+string(c.verdict)+`"`, `<span data-verdict-label>`+c.badge+`</span>`,
 			`icon-verdict-`+string(c.verdict), "Reason for "+c.kind+".",
-			"data-explain", "Ask Why?", "data-telemetry", "Next review", "Interval", "Stability", "Difficulty", "Reviews",
+			"data-explain", `data-explain-label>Why<`, "data-telemetry", "Next review", "Interval", "Stability", "Difficulty", "Reviews",
 			"data-edit-toggle", "Edit card", "data-next", "Next card", "enter or space for next card")
 		// Next card is focused by script without scrolling; plain HTML
 		// autofocus would scroll a long review down to it without script.
@@ -626,7 +626,7 @@ func TestSlice41_Review_LastCardAndExactText(t *testing.T) {
 	has(t, review, `data-kind="exact"`, `data-verdict="missed"`, `<span data-verdict-label>Incorrect</span>`,
 		`<del class="x-wrong"><span class="sr">you wrote: </span>yourself</del>`, "data-canonical>Know thyself well<",
 		"data-telemetry", "data-edit-toggle", ">Again</button>", "Next card", "a again · enter or space for next card")
-	hasNot(t, review, "data-explain", "Ask Why?") // the diff already says what differed
+	hasNot(t, review, "data-explain", `data-explain-label>Why<`) // the diff already says what differed
 	// Again is practice: the review of the retry says the schedule stood still.
 	due := mustItem(t, lib, line1.ID).Sched.Due
 	_, body := b.post("/study/next", "again", "1")

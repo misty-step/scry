@@ -244,8 +244,8 @@ Space or the single round mic control starts listening. Words appear in the answ
 | --- | --- | --- |
 | Correct | Correct | "Same meaning as the correct answer." |
 | Almost | Almost | "Close — part of it is missing or imprecise." |
-| Incorrect | Incorrect | "Not quite — compare it with the correct answer above." |
-| Skipped (nothing submitted) | Incorrect | "Skipped — review the answer above." |
+| Incorrect | Incorrect | "Not quite — compare the answers." |
+| Skipped (nothing submitted) | Incorrect | "Skipped — read the correct answer." |
 
 - **Correct and Almost:** labelled “Your answer” and “Correct answer” columns at Title size (stacked on phones). The middle verdict is “Almost” everywhere ([S130-1]).
 - **Incorrect:** the learner answer has a missed-red strike; the correct answer is ink. Short pairs use Judgment size where space permits without breaking the core layout. If either answer exceeds 80 characters or has a line break, the full comparison stacks at Title size (24 px, weight 500, 1.55 line height) with Meta labels, 16 px apart, at no more than 68ch. Blank attempts retain “No answer given.” Line breaks are preserved, and an unbroken token wraps only when wider than its column.

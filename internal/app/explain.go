@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"strings"
-	"sync"
+	"time"
 
 	"scry/internal/ai"
 	"scry/internal/store"
@@ -14,32 +14,19 @@ import (
 // exact text, whose word-by-word diff already says what differed.
 var ErrNotExplainable = errors.New("only model-judged answers can be explained")
 
-// Explanation is what the learner sees after asking "Ask Why?".
+// Explanation is what the learner sees after asking "Why".
 type Explanation struct {
 	Text     string
 	Fallback bool // the explainer was unavailable; Text is the fixed criterion sentence
 }
 
-// explainCache keeps recent explanations so a second click costs nothing.
-type explainCache struct {
-	mu sync.Mutex
-	m  map[int64]string
-}
-
-func (c *explainCache) get(id int64) (string, bool) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	s, ok := c.m[id]
-	return s, ok
-}
-
-func (c *explainCache) put(id int64, s string) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if c.m == nil || len(c.m) > 2000 {
-		c.m = map[int64]string{}
-	}
-	c.m[id] = s
+// A running Scry process shares one in-flight explanation per review across
+// web and API callers. Only successful results go in the durable cache.
+type explanationKey struct{ user, review int64 }
+type explanationFlight struct {
+	done   chan struct{}
+	result Explanation
+	err    error
 }
 
 // Explain writes the on-demand explanation of one of the learner's own
@@ -64,9 +51,35 @@ func (a *App) Explain(ctx context.Context, u store.User, reviewID int64) (Explan
 	// The fallback is the one-line why the review shows, in plain words;
 	// the grader's own criterion wording is never shown.
 	fallback := Explanation{Text: ai.ShownWhy(r.Verdict, r.Reason, r.Answer), Fallback: true}
-	if text, ok := a.explained.get(r.ID); ok {
-		return Explanation{Text: text}, nil
+	if text, err := us.Explanation(ctx, r.ID); err != nil || text != "" {
+		return Explanation{Text: text}, err
 	}
+	key := explanationKey{u.ID, reviewID}
+	flight := &explanationFlight{done: make(chan struct{})}
+	actual, waiting := a.explaining.LoadOrStore(key, flight)
+	if waiting {
+		other := actual.(*explanationFlight)
+		select {
+		case <-other.done:
+			return other.result, other.err
+		case <-ctx.Done():
+			return Explanation{}, ctx.Err()
+		}
+	}
+	defer func() {
+		close(flight.done)
+		a.explaining.Delete(key)
+	}()
+	// Another leader may have written between the first read and the claim.
+	if text, err := us.Explanation(ctx, r.ID); err != nil || text != "" {
+		flight.result, flight.err = Explanation{Text: text}, err
+		return flight.result, flight.err
+	}
+	flight.result, flight.err = a.generateExplanation(ctx, u, us, r, fallback)
+	return flight.result, flight.err
+}
+
+func (a *App) generateExplanation(ctx context.Context, u store.User, us *store.UserStore, r store.Review, fallback Explanation) (Explanation, error) {
 	if a.Explainer == nil {
 		return fallback, nil
 	}
@@ -100,6 +113,11 @@ func (a *App) Explain(ctx context.Context, u store.User, reviewID int64) (Explan
 		a.Log.WarnContext(ctx, "explanation unavailable; showing the criterion sentence", "err", err, "user", u.ID, "review", r.ID)
 		return fallback, nil
 	}
-	a.explained.put(r.ID, text)
+	// Keep a successful result even if the original client disconnected.
+	saveCtx, cancelSave := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+	defer cancelSave()
+	if err := us.SaveExplanation(saveCtx, r.ID, text); err != nil {
+		return Explanation{}, err
+	}
 	return Explanation{Text: text}, nil
 }

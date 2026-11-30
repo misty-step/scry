@@ -321,8 +321,10 @@
       if (nav && here && nav.innerHTML !== here.innerHTML) here.innerHTML = nav.innerHTML;
       if (url && url !== location.href) history.replaceState(null, "", url);
       init();
-      if (opts && opts.top && $("[data-review]")) window.scrollTo(0, 0);
+      var done = $("[data-session-done]");
+      if (done || (opts && opts.top && $("[data-review]"))) window.scrollTo(0, 0);
       if (frameReview()) return;
+      if (done) $("h1", done).focus({ preventScroll: true });
       var focus = $("main [autofocus]");
       if (focus) focus.focus();
     };
@@ -791,39 +793,53 @@
     }
   }
 
-  // The on-demand "Why?": one bounded request after the verdict, shown in
-  // place. It never changes the verdict, and any failure shows the fixed
-  // criterion sentence instead of a dead end.
+  // Why is shared with the API. A failed attempt remains retryable.
   function initExplain() {
     var form = $("[data-explain-form]");
     if (!form) return;
-    var button = $("[data-explain]", form), out = $("[data-explanation]", form), note = $("[data-explain-note]", form);
+    var button = $("[data-explain]", form), out = $("[data-explanation]", form);
+    var note = $("[data-explain-note]", form), block = $("[data-explanation-block]", form);
     if (!button) return;
-    var busy = false;
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      if (busy) return;
-      busy = true;
-      button.setAttribute("aria-busy", "true");
-      button.textContent = "explaining";
-      var show = function (text, fallback) {
-        out.textContent = text;
-        out.hidden = false;
-        if (note) note.hidden = !fallback;
-        button.remove();
-        var next = $("[data-next]");
-        if (next) next.focus({ preventScroll: true });
+      if (held(button)) return;
+      note.hidden = true;
+      hold(button, "explaining", { now: true });
+      var fail = function () {
+        release(button);
+        note.hidden = false;
+        nudge(button);
       };
-      var why = $(".why");
       fetch(form.action, {
         method: "POST", body: new URLSearchParams(new FormData(form)), credentials: "same-origin",
         headers: { "X-Requested-With": "fetch", "Accept": "application/json" }
       }).then(function (res) { return res.json().then(function (j) {
-        if (res.ok && j.text) show(j.text, !!j.fallback);
-        else show(why ? why.textContent : (j.error || ""), true);
-      }); }).catch(function () { show(why ? why.textContent : "", true); });
+        if (!res.ok || j.fallback || !j.text) { fail(); return; }
+        var restoreFocus = button.scryHold.hadFocus && doc.activeElement === doc.body;
+        release(button);
+        block.hidden = false;
+        out.textContent = j.text;
+        if (restoreFocus || doc.activeElement === button) block.focus({ preventScroll: true });
+        button.hidden = true;
+      }); }).catch(fail);
     });
   }
+
+  // Delegate across Study's in-place swaps and Library rows.
+  doc.addEventListener("click", async function (e) {
+    var button = e.target.closest("[data-copy-ref]");
+    if (!button) return;
+    var ref = button.dataset.copyRef, note = $("[data-copy-feedback]", button.parentNode);
+    clearTimeout(button.copyTimer);
+    note.textContent = "";
+    try {
+      await navigator.clipboard.writeText(ref);
+      note.textContent = "Copied";
+    } catch (err) {
+      note.textContent = "Couldn't copy";
+    }
+    button.copyTimer = setTimeout(function () { note.textContent = ""; }, 2500);
+  });
 
   // "Edit card" in the post-answer review: the question, correct answer
   // and idea are saved without leaving the review. What is on screen (the
@@ -881,7 +897,17 @@
       // very large): keep the form where it was in the window.
       var before = save.getBoundingClientRect().top;
       $$("[data-canonical]").forEach(function (el) { el.textContent = j.answer; });
-      $$("[data-prompt]").forEach(function (el) { el.textContent = j.prompt; });
+      $$("[data-extended-prompt]").forEach(function (el) { el.textContent = j.prompt; });
+      var prompt = $("[data-core-prompt]"), answer = $("[data-core-answer]"), full = $("#full-comparison");
+      if (prompt && full) {
+        prompt.textContent = j.core_prompt || "Read the full question below";
+        answer.textContent = j.core_answer;
+        answer.hidden = !j.core_answer;
+        $("[data-read-answer]").hidden = !!j.core_answer;
+        $("[data-full-prompt]").hidden = !j.extended_prompt;
+        full.hidden = !(j.extended_prompt || j.extended_answer || $("[data-submitted]", full) ||
+          $("[data-kind='exact']"));
+      }
       form.elements.prompt.value = j.prompt;
       form.elements.answer.value = j.answer;
       if (j.header) $$("[data-study-header]").forEach(function (el) { el.textContent = j.header; });
@@ -977,7 +1003,7 @@
       var fail = function () {
         release(next);
         giveBack();
-        tell($("[data-manage-status]"), "Couldn't open the next card just now. Try again.");
+        tell($("[data-next-status]"), "Couldn't open the next card just now. Try again.");
         nudge(next);
       };
       post(form, extra).then(function (r) {
