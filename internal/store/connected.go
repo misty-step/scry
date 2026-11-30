@@ -104,10 +104,7 @@ func (u *UserStore) connect(ctx context.Context, tx *sql.Tx, itemID int64, s Sug
 		}
 	}
 	for _, r := range s.IdeaResources {
-		if _, err := tx.ExecContext(ctx, `
-			INSERT OR IGNORE INTO learning_resources (user_id, idea_id, kind, title, url, body, created_at)
-			SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7 WHERE EXISTS (SELECT 1 FROM ideas WHERE id = ?2 AND user_id = ?1)`,
-			u.uid, ideaID, r.Kind, r.Title, r.URL, r.Body, ts(now)); err != nil {
+		if err := u.attachMaterial(ctx, tx, ideaID, r, now); err != nil {
 			return err
 		}
 	}

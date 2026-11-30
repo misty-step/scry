@@ -118,6 +118,13 @@ func (s *Store) migrateAdded() error {
 			return err
 		}
 	}
+	// MAP-1: existing cards have no explicit study material provenance.
+	if err := s.addColumn("items", "source_material_id", "INTEGER REFERENCES learning_resources(id) ON DELETE SET NULL"); err != nil {
+		return err
+	}
+	if _, err := s.db.Exec(`CREATE INDEX IF NOT EXISTS items_source_material ON items(source_material_id) WHERE source_material_id IS NOT NULL`); err != nil {
+		return err
+	}
 	// Existing reservations predate actual presentation tracking.
 	if err := s.addColumn("first_presentations", "shown", "INTEGER NOT NULL DEFAULT 0"); err != nil {
 		return err

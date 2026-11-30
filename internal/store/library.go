@@ -27,6 +27,11 @@ type Idea struct {
 }
 
 // Item is one question in the library with its schedule.
+type MaterialRef struct {
+	ID, IdeaID int64
+	Title      string
+}
+
 type Item struct {
 	ID        int64
 	IdeaID    int64
@@ -40,6 +45,7 @@ type Item struct {
 	CreatedBy string
 	Created   time.Time
 	Sched     srs.State
+	Material  MaterialRef
 }
 
 // Ref is the stable card reference used for learner and agent handoffs.
@@ -47,14 +53,15 @@ func (it Item) Ref() string { return "scry#" + strconv.FormatInt(it.ID, 10) }
 
 // NewItem is what it takes to add an item.
 type NewItem struct {
-	IdeaID    int64
-	Prompt    string
-	Answer    string
-	Exact     bool
-	TextTitle string
-	LineNo    int
-	Source    string
-	CreatedBy string
+	sourceMaterialID int64
+	IdeaID           int64
+	Prompt           string
+	Answer           string
+	Exact            bool
+	TextTitle        string
+	LineNo           int
+	Source           string
+	CreatedBy        string
 }
 
 // ExactPrompt is the cue for one line of an exact text.
@@ -163,16 +170,20 @@ func (u *UserStore) Related(ctx context.Context, id int64) ([]Idea, error) {
 }
 
 const itemCols = `t.id, t.idea_id, i.title, t.prompt, t.answer, t.exact, t.text_title, t.line_no, t.source, t.created_by,
-	t.created_at, t.due_at, t.stability, t.difficulty, t.reps, t.lapses, t.last_review`
+	t.created_at, t.due_at, t.stability, t.difficulty, t.reps, t.lapses, t.last_review,
+	COALESCE(m.id, 0), COALESCE(m.idea_id, 0), COALESCE(m.title, '')`
 
-const itemFrom = ` FROM items t JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id `
+const materialJoin = ` LEFT JOIN learning_resources m ON m.id = t.source_material_id AND m.user_id = t.user_id
+	AND EXISTS (SELECT 1 FROM ideas mi WHERE mi.id = m.idea_id AND mi.user_id = m.user_id AND mi.deleted_at = 0) `
+
+const itemFrom = ` FROM items t JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id ` + materialJoin
 
 func scanItem(row interface{ Scan(...any) error }) (Item, error) {
 	var it Item
 	var exact int
 	var created, due, last int64
 	err := row.Scan(&it.ID, &it.IdeaID, &it.IdeaTitle, &it.Prompt, &it.Answer, &exact, &it.TextTitle, &it.LineNo, &it.Source, &it.CreatedBy,
-		&created, &due, &it.Sched.Stability, &it.Sched.Difficulty, &it.Sched.Reps, &it.Sched.Lapses, &last)
+		&created, &due, &it.Sched.Stability, &it.Sched.Difficulty, &it.Sched.Reps, &it.Sched.Lapses, &last, &it.Material.ID, &it.Material.IdeaID, &it.Material.Title)
 	it.Exact, it.Created = exact == 1, tm(created)
 	it.Sched.Due, it.Sched.Last = tm(due), tm(last)
 	return it, notFound(err)
@@ -482,9 +493,9 @@ func (u *UserStore) addItem(ctx context.Context, q querier, n NewItem, now time.
 	}
 	// New items are due at once. The idea must be this learner's.
 	res, err := q.ExecContext(ctx, `
-		INSERT INTO items (user_id, idea_id, prompt, answer, exact, text_title, line_no, source, created_by, created_at, due_at)
-		SELECT ?1, id, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?10 FROM ideas WHERE id = ?2 AND user_id = ?1 AND deleted_at = 0`,
-		u.uid, n.IdeaID, strings.TrimSpace(n.Prompt), strings.TrimSpace(n.Answer), b2i(n.Exact), n.TextTitle, n.LineNo, n.Source, n.CreatedBy, ts(now))
+		INSERT INTO items (user_id, idea_id, prompt, answer, exact, text_title, line_no, source, created_by, created_at, due_at, source_material_id)
+		SELECT ?1, id, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?10, NULLIF(?11, 0) FROM ideas WHERE id = ?2 AND user_id = ?1 AND deleted_at = 0`,
+		u.uid, n.IdeaID, strings.TrimSpace(n.Prompt), strings.TrimSpace(n.Answer), b2i(n.Exact), n.TextTitle, n.LineNo, n.Source, n.CreatedBy, ts(now), n.sourceMaterialID)
 	if err != nil {
 		return 0, err
 	}

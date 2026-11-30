@@ -218,6 +218,10 @@ func (s *Server) apiAdd(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ids, err := s.App.AgentAdd(r.Context(), t, req.Source, req.Items)
+	if errors.Is(err, store.ErrNotFound) {
+		apiError(w, http.StatusNotFound, "That study material isn't on this idea in your library.")
+		return
+	}
 	if err != nil {
 		writeJSON(w, http.StatusUnprocessableEntity, map[string]string{"error": err.Error()})
 		return

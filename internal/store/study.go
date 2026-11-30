@@ -288,7 +288,7 @@ func (u *UserStore) session(ctx context.Context, where string) (*StudySession, e
 	}
 	rows, err := u.s.db.QueryContext(ctx, `SELECT si.position, si.review_id, `+itemCols+`
 		FROM session_items si JOIN items t ON t.id = si.item_id AND t.user_id = si.user_id
-		JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id
+		JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id`+materialJoin+`
 		WHERE si.session_id = ? AND si.user_id = ? AND ((t.deleted_at = 0 AND`+notHeld+`) OR si.review_id != 0)
 		ORDER BY si.position`, s.ID, u.uid)
 	if err != nil {
@@ -302,7 +302,7 @@ func (u *UserStore) session(ctx context.Context, where string) (*StudySession, e
 		var exact int
 		var created, due, last int64
 		if err := rows.Scan(&e.Position, &reviewID, &it.ID, &it.IdeaID, &it.IdeaTitle, &it.Prompt, &it.Answer, &exact, &it.TextTitle,
-			&it.LineNo, &it.Source, &it.CreatedBy, &created, &due, &it.Sched.Stability, &it.Sched.Difficulty, &it.Sched.Reps, &it.Sched.Lapses, &last); err != nil {
+			&it.LineNo, &it.Source, &it.CreatedBy, &created, &due, &it.Sched.Stability, &it.Sched.Difficulty, &it.Sched.Reps, &it.Sched.Lapses, &last, &it.Material.ID, &it.Material.IdeaID, &it.Material.Title); err != nil {
 			return nil, err
 		}
 		it.Exact, it.Created = exact == 1, tm(created)
