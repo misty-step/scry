@@ -204,10 +204,14 @@ try {
 
       // MAP-1: the map opens the actual concept page at the materials.
       await page.goto(base + "/library");
+      await settle();
       await activate(page.getByRole("link", { name: "Knowledge Map", exact: true }));
+      await page.waitForURL("**/library?view=map");
+      await settle();
       await activate(page.locator(`[data-map-node="${data.idea}"]`), "Enter");
       await page.waitForURL(`**/library/ideas/${data.idea}#study-materials`);
       assert.ok(await page.getByRole("heading", { name: "Study materials" }).isVisible());
+      await settle();
       await activate(page.getByRole("link", { name: "Study this idea" }));
       assert.equal(await page.locator("#prompt").textContent(), reviewQuestion);
       assert.equal(await page.locator("main [data-review-materials]").count(), 0);

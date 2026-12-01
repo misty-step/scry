@@ -97,7 +97,7 @@ func TestSlice70_Review_ShowsTheCurrentCardOnly(t *testing.T) {
 		for _, p := range prompts[:i] {
 			hasNot(t, review, p) // an earlier card
 		}
-		has(t, review, "data-prompt>"+it.Prompt+"<")
+		has(t, review, "data-core-prompt>"+it.Prompt+"<")
 		body = b.next()
 		next, ok := b.current(body)
 		if !ok || next.ID == it.ID {

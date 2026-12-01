@@ -284,7 +284,7 @@ func TestSlice41_Spoiler_AnswerBearingExactTitleIsNeutralUntilAnswered(t *testin
 
 	// A wrong answer: the review names the text, and the next cue.
 	review := b.answer(line1, "Tulips")
-	has(t, review, `data-kind="exact"`, `<p class="meta exact-label">Exact text · Daffodils · line 1</p>`, "data-prompt>Daffodils: how does it begin?</h1>",
+	has(t, review, `data-kind="exact"`, `<p class="meta exact-label">Exact text · Daffodils · line 1</p>`, "data-core-prompt>Daffodils: how does it begin?</span>",
 		"data-canonical>Daffodils<")
 	hasNot(t, review, "Coming up", `<ol class="upcoming"`) // Slice 70: the current card only
 	if got := studyHeader(t, review); got != "Daffodils" {
