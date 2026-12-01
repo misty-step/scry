@@ -12,17 +12,7 @@ import (
 // A deck is a top-level idea (a starter set, a book, a topic): an item's
 // deck is its idea's parent, or the idea itself when it is top-level.
 //
-// first_presentations keeps the daily limit on new cards honest across
-// every session, focused or interleaved. A row says: this never-reviewed
-// card was put in front of the learner on this day (their local date, in
-// their stored time zone). It is written in the same transaction that
-// places the card in a session, and taken back only for a card the
-// learner never saw: when a session is replaced (Study this idea, Study
-// all decks) its new cards still waiting behind the one on screen are
-// released, so switching sessions never spends the day's limit on cards
-// that were not shown. A card answered, snoozed or removed while it was
-// on screen stays counted. The table is additive (CREATE TABLE IF NOT
-// EXISTS on every open), so an older database opens unchanged.
+// first_presentations records actual first exposure, not queue placement.
 const firstPresentationsSchema = `CREATE TABLE IF NOT EXISTS first_presentations (
   user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   item_id    INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,
@@ -56,9 +46,7 @@ func (c candidateScan) Scan(dest ...any) error { return c.rows.Scan(append(dest,
 // the items of that idea and of the ideas inside it (a focused session).
 func (u *UserStore) StudyCandidates(ctx context.Context, before time.Time, scope int64, reviewLimit, newLimit int) (reviews, fresh []StudyCandidate, err error) {
 	where := ` WHERE t.user_id = ?1 AND t.deleted_at = 0 AND i.deleted_at = 0 AND t.due_at < ?2 AND` + notHeld
-	if scope != 0 {
-		where += ` AND (i.id = ?3 OR i.parent_id = ?3)`
-	}
+	where += studyScope
 	query := func(cond, order string, limit int) ([]StudyCandidate, error) {
 		rows, err := u.s.db.QueryContext(ctx, `SELECT `+itemCols+`, COALESCE(i.parent_id, i.id)`+itemWithMaterialFrom+where+cond+order+` LIMIT ?4`,
 			u.uid, ts(before), scope, limit)
@@ -87,11 +75,22 @@ func (u *UserStore) StudyCandidates(ctx context.Context, before time.Time, scope
 	return reviews, fresh, nil
 }
 
-// PresentedOn lists the never-reviewed cards first presented on day (the
-// learner's local date, "2006-01-02"), in any session, each with the
-// session that first presented it.
+// PresentedOn lists the cards first presented on the learner's local day.
 func (u *UserStore) PresentedOn(ctx context.Context, day string) (map[int64]int64, error) {
-	rows, err := u.s.db.QueryContext(ctx, `SELECT item_id, session_id FROM first_presentations WHERE user_id = ? AND day = ?`, u.uid, day)
+	return u.presentations(ctx, u.s.db, `fp.day = ?2`, day)
+}
+
+// PresentedPending lists live cards already presented on any day but not yet
+// scored. The daily charge and headroom reservation cannot be spent twice.
+func (u *UserStore) PresentedPending(ctx context.Context) (map[int64]int64, error) {
+	return u.presentations(ctx, u.s.db, `EXISTS (SELECT 1`+itemFrom+`
+		WHERE t.id = fp.item_id AND t.user_id = fp.user_id AND t.reps = 0 AND
+		t.deleted_at = 0 AND i.deleted_at = 0 AND`+notHeld+`)`)
+}
+
+func (u *UserStore) presentations(ctx context.Context, q querier, filter string, args ...any) (map[int64]int64, error) {
+	rows, err := q.QueryContext(ctx, `SELECT fp.item_id, fp.session_id FROM first_presentations fp
+		WHERE fp.user_id = ?1 AND fp.shown = 1 AND `+filter, append([]any{u.uid}, args...)...)
 	if err != nil {
 		return nil, err
 	}
@@ -107,114 +106,93 @@ func (u *UserStore) PresentedOn(ctx context.Context, day string) (map[int64]int6
 	return out, rows.Err()
 }
 
-// SessionPlan is a session to start: its items in order, which of them
-// are new cards (first presentations), and the daily limit they count
-// against.
+type StudyMode int
+
+const (
+	StudyScheduled StudyMode = iota
+	StudyOverride
+	StudyPractice
+)
+
+// SessionPlan is a session to start, in order. DailyNew and WorkingCap
+// apply to scheduled plans; the override ignores only WorkingCap.
 type SessionPlan struct {
-	Items    []int64
-	New      map[int64]bool // never-reviewed cards among Items
-	Day      string         // the learner's local date, for the daily limit
-	DailyNew int            // first presentations allowed on Day, across every session
-	Scope    int64          // the idea a focused session is over; 0 for every deck
-	Now      time.Time
-	// RequireOne refuses to start a session none of whose items could be
-	// placed (ErrNothingToStudy), leaving the open session as it was.
+	Items      []int64
+	Day        string
+	DailyNew   int
+	WorkingCap int
+	Scope      int64
+	Mode       StudyMode
+	Now        time.Time
 	RequireOne bool
 }
 
-// ErrNothingToStudy is a session plan with nothing left to place.
 var ErrNothingToStudy = errors.New("nothing to study")
 
-// StartStudy opens a session over the plan's items, in order, ending the
-// open one. In the same transaction it releases the open session's new
-// cards the learner never saw, counts the day's first presentations
-// again, places a new card only while the daily limit allows (a card
-// already presented today is free), and records each one placed. Two tabs
-// starting sessions at once therefore never exceed the limit. A plan whose
-// every item has gone (removed, held, or over the limit) starts nothing
-// when RequireOne is set: ErrNothingToStudy, and the open session stays as
-// it was.
+// StartStudy rechecks admission limits under the write lock. Queuing a
+// card does not spend the day or reserve working-set headroom.
 func (u *UserStore) StartStudy(ctx context.Context, p SessionPlan) (int64, error) {
 	var id int64
 	err := u.tx(ctx, func(tx *sql.Tx) error {
-		rows, err := tx.QueryContext(ctx, `SELECT id, pending_review_id, retry_item_id FROM study_sessions WHERE user_id = ? AND ended_at = 0`, u.uid)
+		pending, err := u.presentations(ctx, tx, `EXISTS (SELECT 1 FROM items
+			WHERE id = fp.item_id AND user_id = fp.user_id AND reps = 0)`)
 		if err != nil {
 			return err
 		}
-		var open []sessionRow
-		var openIDs []int64
-		for rows.Next() {
-			var r sessionRow
-			var sid int64
-			if err := rows.Scan(&sid, &r.pending, &r.retry); err != nil {
-				rows.Close()
+		room := len(p.Items)
+		if p.DailyNew > 0 && p.Mode != StudyPractice {
+			today, err := u.presentations(ctx, tx, `fp.day = ?2`, p.Day)
+			if err != nil {
 				return err
 			}
-			open, openIDs = append(open, r), append(openIDs, sid)
-		}
-		rows.Close()
-		if err := rows.Err(); err != nil {
-			return err
-		}
-		for i, sid := range openIDs {
-			if err := u.releaseUnseen(ctx, tx, sid, open[i]); err != nil {
-				return err
+			room = p.DailyNew - len(today)
+			if p.Mode != StudyOverride {
+				active, reserved, err := u.workingSet(ctx, tx, p.Scope)
+				if err != nil {
+					return err
+				}
+				room = min(room, p.WorkingCap-active-reserved)
 			}
 		}
-		// Starting a session ends the open one (EventEnd): like EndSession,
-		// an ended session keeps no judgment on screen and no retry.
+
 		if _, err := tx.ExecContext(ctx, `UPDATE study_sessions SET ended_at = ?, pending_review_id = 0, retry_item_id = 0
 			WHERE user_id = ? AND ended_at = 0`, ts(p.Now), u.uid); err != nil {
 			return err
 		}
-		res, err := tx.ExecContext(ctx, `INSERT INTO study_sessions (user_id, started_at, scope_idea_id) VALUES (?, ?, ?)`, u.uid, ts(p.Now), p.Scope)
+		res, err := tx.ExecContext(ctx, `INSERT INTO study_sessions (user_id, started_at, scope_idea_id, study_mode) VALUES (?, ?, ?, ?)`, u.uid, ts(p.Now), p.Scope, p.Mode)
 		if err != nil {
 			return err
 		}
 		id, _ = res.LastInsertId()
-		var presented int
-		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM first_presentations WHERE user_id = ? AND day = ?`, u.uid, p.Day).Scan(&presented); err != nil {
-			return err
-		}
 		placed := 0
 		for pos, item := range p.Items {
-			fresh := p.New[item]
-			already := false
-			if fresh {
-				var n int
-				if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM first_presentations WHERE user_id = ? AND day = ? AND item_id = ?`,
-					u.uid, p.Day, item).Scan(&n); err != nil {
-					return err
-				}
-				already = n > 0
-				if !already && presented >= p.DailyNew {
-					continue // the day's first presentations are spent
-				}
+			var reps int
+			err := tx.QueryRowContext(ctx, `SELECT t.reps`+itemFrom+`
+				WHERE t.user_id = ?1 AND t.id = ?2 AND t.deleted_at = 0 AND i.deleted_at = 0 AND`+notHeld+studyScope, u.uid, item, p.Scope).Scan(&reps)
+			if errors.Is(err, sql.ErrNoRows) {
+				continue
 			}
-			// The SELECT keeps other learners' items out of the session.
-			res, err := tx.ExecContext(ctx, `
-				INSERT INTO session_items (user_id, session_id, position, item_id)
-				SELECT ?1, ?2, ?3, t.id FROM items t WHERE t.id = ?4 AND t.user_id = ?1 AND t.deleted_at = 0 AND`+notHeld, u.uid, id, pos+1, item)
 			if err != nil {
 				return err
 			}
-			if n, _ := res.RowsAffected(); n == 0 {
-				continue
+			_, shown := pending[item]
+			if p.Mode == StudyPractice {
+				if ok, err := u.activeItem(ctx, tx, item, p.Scope); err != nil {
+					return err
+				} else if !ok {
+					continue
+				}
+			} else if reps == 0 && !shown {
+				if room <= 0 {
+					continue
+				}
+				room--
 			}
-			placed++
-			if !fresh {
-				continue
-			}
-			// A card presented earlier today keeps the session that first
-			// presented it, so replacing this one never takes it back.
-			if _, err := tx.ExecContext(ctx, `
-				INSERT INTO first_presentations (user_id, item_id, day, session_id, at, shown) VALUES (?, ?, ?, ?, ?, 0)
-				ON CONFLICT (user_id, day, item_id) DO NOTHING`, u.uid, item, p.Day, id, ts(p.Now)); err != nil {
+			if _, err := tx.ExecContext(ctx, `INSERT INTO session_items (user_id, session_id, position, item_id)
+				VALUES (?, ?, ?, ?)`, u.uid, id, pos+1, item); err != nil {
 				return err
 			}
-			if !already {
-				presented++
-			}
+			placed++
 		}
 		if placed == 0 && p.RequireOne {
 			return ErrNothingToStudy
@@ -224,83 +202,68 @@ func (u *UserStore) StartStudy(ctx context.Context, p SessionPlan) (int64, error
 	return id, err
 }
 
-// releaseUnseen takes back the first presentations of a session's new
-// cards that the learner never saw: entries still waiting behind the card
-// on screen. In PhaseAsking the card on screen is the first waiting entry
-// and stays counted; with a judgment on screen (or an exact text being
-// retried) every waiting entry is unseen.
-func (u *UserStore) releaseUnseen(ctx context.Context, tx *sql.Tx, sessionID int64, row sessionRow) error {
-	live := ` FROM session_items si JOIN items t ON t.id = si.item_id AND t.user_id = si.user_id
-		JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id
-		WHERE si.session_id = ?1 AND si.user_id = ?2 AND si.review_id = 0 AND t.deleted_at = 0 AND i.deleted_at = 0 AND` + notHeld
-	var shown int64
-	if row.pending == 0 && row.retry == 0 {
-		err := tx.QueryRowContext(ctx, `SELECT si.item_id`+live+` ORDER BY si.position LIMIT 1`, sessionID, u.uid).Scan(&shown)
-		if err != nil && !errors.Is(err, sql.ErrNoRows) {
-			return err
-		}
-	}
-	_, err := tx.ExecContext(ctx, `DELETE FROM first_presentations WHERE user_id = ?2 AND session_id = ?1 AND item_id != ?3 AND shown = 0
-		AND item_id IN (SELECT si.item_id`+live+`)`, sessionID, u.uid, shown)
-	return err
-}
-
-// NextFSRSReview is the earliest scheduled review, excluding new cards and
-// cards that cannot currently be studied (e.g. a parent held by bridges).
-func (u *UserStore) NextFSRSReview(ctx context.Context) (time.Time, error) {
+// NextFSRSReview is the earliest eligible scheduled review in scope.
+func (u *UserStore) NextFSRSReview(ctx context.Context, scope int64) (time.Time, error) {
 	var due sql.NullInt64
 	err := u.s.db.QueryRowContext(ctx, `SELECT MIN(t.due_at)`+itemFrom+`
-		WHERE t.user_id = ? AND t.deleted_at = 0 AND i.deleted_at = 0 AND t.reps > 0 AND`+notHeld, u.uid).Scan(&due)
+		WHERE t.user_id = ?1 AND t.deleted_at = 0 AND i.deleted_at = 0 AND t.reps > 0 AND`+notHeld+studyScope,
+		u.uid, nil, scope).Scan(&due)
 	return tm(due.Int64), err
 }
 
-// PresentNew records an actual first presentation. The plan holds space
-// for it on the day it was made; an unseen card carried across midnight
-// instead spends space on the day it reaches the learner. A stale tab can
-// neither spend today's space nor bypass it. A false return means this
-// session entry was deferred because the current day's quota is full.
-func (u *UserStore) PresentNew(ctx context.Context, sessionID, itemID int64, day string, now time.Time, limit int) (bool, error) {
-	allowed := true
+// PresentNew checks both budgets and records the actual first presentation
+// in the same write transaction. A denied entry is removed from this queue
+// (not the library); a stale reader reloads instead of presenting it.
+func (u *UserStore) PresentNew(ctx context.Context, sessionID, itemID int64, day string, now time.Time, limit, cap int) (bool, error) {
+	allowed := false
 	err := u.tx(ctx, func(tx *sql.Tx) error {
-		var reservedDay string
-		err := tx.QueryRowContext(ctx, `SELECT fp.day FROM first_presentations fp
-			JOIN study_sessions ss ON ss.id = fp.session_id AND ss.user_id = fp.user_id
-			JOIN session_items si ON si.session_id = ss.id AND si.user_id = ss.user_id AND si.item_id = fp.item_id
-			WHERE fp.user_id = ? AND fp.session_id = ? AND fp.item_id = ? AND fp.shown = 0
-			  AND ss.ended_at = 0 AND ss.pending_review_id = 0 AND ss.retry_item_id = 0 AND si.review_id = 0`,
-			u.uid, sessionID, itemID).Scan(&reservedDay)
-		if errors.Is(err, sql.ErrNoRows) {
+		var current, scope int64
+		var mode StudyMode
+		err := tx.QueryRowContext(ctx, `SELECT si.item_id, ss.scope_idea_id, ss.study_mode FROM study_sessions ss
+			JOIN session_items si ON si.session_id = ss.id AND si.user_id = ss.user_id
+			JOIN items t ON t.id = si.item_id AND t.user_id = si.user_id
+			JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id
+			WHERE ss.user_id = ? AND ss.id = ? AND ss.ended_at = 0 AND ss.pending_review_id = 0 AND ss.retry_item_id = 0
+			AND si.review_id = 0 AND t.deleted_at = 0 AND i.deleted_at = 0 AND`+notHeld+`
+			ORDER BY si.position LIMIT 1`, u.uid, sessionID).Scan(&current, &scope, &mode)
+		if errors.Is(err, sql.ErrNoRows) || (err == nil && current != itemID) {
 			return nil
 		}
 		if err != nil {
 			return err
 		}
-		if reservedDay == day {
-			_, err = tx.ExecContext(ctx, `UPDATE first_presentations SET shown = 1, at = ?
-				WHERE user_id = ? AND session_id = ? AND item_id = ? AND day = ?`, ts(now), u.uid, sessionID, itemID, day)
+		var shown bool
+		if err := tx.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM first_presentations
+			WHERE user_id = ? AND item_id = ? AND shown = 1)`, u.uid, itemID).Scan(&shown); err != nil {
 			return err
 		}
-		var count int
-		var already bool
-		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*), COALESCE(MAX(item_id = ?), 0) FROM first_presentations
-			WHERE user_id = ? AND day = ?`, itemID, u.uid, day).Scan(&count, &already); err != nil {
-			return err
-		}
-		if _, err := tx.ExecContext(ctx, `DELETE FROM first_presentations WHERE user_id = ? AND session_id = ? AND item_id = ? AND day = ?`,
-			u.uid, sessionID, itemID, reservedDay); err != nil {
-			return err
-		}
-		if already {
+		if shown {
+			allowed = true
 			return nil
 		}
-		if count >= limit {
-			allowed = false
+		var count int
+		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM first_presentations WHERE user_id = ? AND day = ? AND shown = 1`,
+			u.uid, day).Scan(&count); err != nil {
+			return err
+		}
+		hasRoom := mode == StudyOverride
+		if mode == StudyScheduled {
+			active, reserved, err := u.workingSet(ctx, tx, scope)
+			if err != nil {
+				return err
+			}
+			hasRoom = active+reserved < cap
+		}
+		if !hasRoom || count >= limit {
 			_, err = tx.ExecContext(ctx, `DELETE FROM session_items WHERE user_id = ? AND session_id = ? AND item_id = ? AND review_id = 0`,
 				u.uid, sessionID, itemID)
 			return err
 		}
 		_, err = tx.ExecContext(ctx, `INSERT INTO first_presentations (user_id, item_id, day, session_id, at, shown)
-			VALUES (?, ?, ?, ?, ?, 1)`, u.uid, itemID, day, sessionID, ts(now))
+			VALUES (?, ?, ?, ?, ?, 1)
+			ON CONFLICT (user_id, day, item_id) DO UPDATE SET session_id = excluded.session_id, at = excluded.at, shown = 1`,
+			u.uid, itemID, day, sessionID, ts(now))
+		allowed = err == nil
 		return err
 	})
 	return allowed, err

@@ -166,6 +166,17 @@ func (s *Store) migrateAdded() error {
 	if err := s.addColumn("study_sessions", "scope_idea_id", "INTEGER NOT NULL DEFAULT 0"); err != nil {
 		return err
 	}
+	if err := s.addColumn("study_sessions", "study_mode", "INTEGER NOT NULL DEFAULT 0"); err != nil {
+		return err
+	}
+	for _, q := range []string{
+		`CREATE INDEX IF NOT EXISTS first_presentations_shown_item ON first_presentations(user_id, item_id) WHERE shown = 1`,
+		`CREATE INDEX IF NOT EXISTS reviews_scored_item ON reviews(item_id, at DESC, id DESC) WHERE practice = 0`,
+	} {
+		if _, err := s.db.Exec(q); err != nil {
+			return err
+		}
+	}
 	for _, c := range reviewColumns {
 		if err := s.addColumn("reviews", c[0], c[1]); err != nil {
 			return err
