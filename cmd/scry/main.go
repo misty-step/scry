@@ -103,7 +103,7 @@ func main() {
 	}
 	test := env("SCRY_MODE", "live") == "test"
 	if !test {
-		if err := sentry.Init(sentry.ClientOptions{Dsn: env("SENTRY_DSN", ""), SendDefaultPII: false}); err != nil {
+		if err := sentry.Init(sentry.ClientOptions{Dsn: env("SENTRY_DSN", ""), SendDefaultPII: false, Environment: "live", Release: buildSHA}); err != nil {
 			fmt.Fprintln(os.Stderr, "invalid Sentry configuration")
 			os.Exit(1)
 		}

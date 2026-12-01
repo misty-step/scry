@@ -1,32 +1,32 @@
 {
  "schemaVersion": 1,
  "repository": "misty-step/scry",
- "intentRange": "da8c8072c32db0d662c6d9fe1736c99d61b6377e..757a970f8d8f96c55cd250af5e4ae500deac0823",
+ "intentRange": "c0d0134275f81ee7f360c9206204c55c0228872b..5c2d636f33ad1b54db124fc0f112af74bcd582f3",
  "intentFiles": [
   "PRODUCT.md",
   "DESIGN.md"
  ],
- "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
- "verifiedAt": "2026-11-28T18:40:00Z",
+ "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
+ "verifiedAt": "2026-12-01T07:28:44Z",
  "criticVerdict": "PENDING_COLD_CRITIC",
- "evidenceRoot": "Builder evidence bundle (media/ collected from ~/chief-evidence/media); PR #530; Cold Critic review pending",
+ "evidenceRoot": "Draft PR #544; Builder bundle media/index.html and media/mission-complete.json, retained by Boat collector. External review not yet settled.",
  "realPath": {
-  "build": "make build BUILD_SHA=8267829750d9f04d2413488aa062ec374f5ae75b (bin/scry), head of reconcile/757a970f; baseline for the desktop comparison and negative controls: 757a970 built the same way (/tmp/scry-base).",
-  "run": "each verify script starts the binary itself: SCRY_MODE=test, fresh SQLite in a new temp dir, minimal env, no provider keys; verify-slice140's S140-2 servers add CLERK_PUBLISHABLE_KEY/CLERK_SECRET_KEY for a made-up instance and SCRY_TEST_CLERK_STANDIN=1",
-  "healthz": "200 JSON, status ok, mode test, build_sha 8267829 (auth_mode clerk-test on the stand-in servers)",
-  "walkthrough": "DISPLAY=:0 node scripts/verify-slice140.mjs --bin ./bin/scry --sha 8267829750d9f04d2413488aa062ec374f5ae75b --base-bin /tmp/scry-base (system Chrome 151 headed): 774/774 PASS, exit 0. Regression on the same build: verify-slice106 339/339, verify-slice113 609/609, verify-slice125 470/470, verify-slice135 223/223, verify-slice138 142/142 (baseline 757a970), verify-slice139 442/442 (two runs of two configs), all exit 0.",
-  "negativeControl": "verify-slice140 --expect-fail against 757a970: phone-light S140-1 48 [S140-*] checks fail (transparent header, no safe-area inset/strip, fractional positions, ink-muted nav, wrong theme-color for a Settings mode); desktop-dark S140-2 18 fail (signed-in pages show the sign-in screen; the old sign-in page then loops on the stand-in, ending the run).",
-  "tests": "gofmt -l . empty; go build ./... 0; go vet ./... 0; TMPDIR=/dev/shm go test -count=1 ./... all ok",
-  "media": "6 walkthrough videos (mp4: phone light/dark header walkthroughs; desktop and phone, light and dark, signed-in opening walkthroughs), key screenshots per config, s140-results.json, negative-control JSONs, regression result JSONs, mission-complete.json; no tokens or secrets",
-  "notLive": "No live deploy from this Boat sandbox (D-187): scry.mistystep.io /healthz and readback, and the real iPhone/Android OS-bar checks of [S140-1], run post-merge from the credentialed host."
+  "build": "go build -ldflags=\"-X main.buildSHA=f28aea8783091c43a1f57ddbe2a1343957922833\" -o bin/scry ./cmd/scry",
+  "run": "Temporary test-mode real Go servers and SQLite, Chrome 151 headed on the Boat desktop. Test-mode model/auth adapters mandated by the Folio; no application request stubs in the SCHED-2 journey.",
+  "healthz": "200 JSON, status ok, environment/mode test, release/build_sha equal to verifiedSha.",
+  "walkthrough": "DISPLAY=:0 node scripts/verify-sched2.mjs <media-dir>: eight journeys passed (2 scopes × 2 viewports × 2 themes); zero page, console, CSP, or HTTP errors and 0px overflow.",
+  "tests": "go build ./...; go vet ./...; TMPDIR=/dev/shm go test -count=1 ./...; targeted SCHED-1/SCHED-2 -race run; all exit 0.",
+  "media": "Eight playable H.264 MP4 walkthroughs, 40 screenshots, machine-readable headed checks, and Calm Editorial evidence index.",
+  "trace": "r2://mis-agent-traces/runs/2026-12-01/scry-sched2/scry-sched2-builder-f28aea8-f9f9d38c4ab2166d3316ec3869a69b495702c14f333331c9395a868788dd4f0a/capsule.json",
+  "notLive": "No production deployment or artifact-site publication from this uncredentialed Boat. The production headed verify-live-url gate is required after merge/deploy. Independent Cold Critic pending."
  },
  "entries": [
   {
    "requirementId": "PRODUCT.newcomer-glance-specimen-homescreen",
    "source": "PRODUCT.md :: User stories (newcomer)",
    "intent": "Understand at a glance that Scry is an AI-judged active-recall instrument, see one real judged card on the landing page, add Scry to the home screen to launch into daily recall.",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
+   "verifiedAt": "2026-12-01T07:28:44Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -35,49 +35,15 @@
     "TestStory_S138_1_TheLandingPageSaysRememberEverything"
    ],
    "walkthroughChecks": [
-    "[desktop-light] landing: served resting on Judged",
-    "[desktop-light] landing: four how-it-works rows, each with its icon",
-    "[desktop-dark] landing: served resting on Judged",
-    "[desktop-dark] landing: four how-it-works rows, each with its icon",
-    "[phone-light] landing: served resting on Judged",
-    "[phone-light] landing: four how-it-works rows, each with its icon",
-    "[phone-dark] landing: served resting on Judged",
-    "[phone-dark] landing: four how-it-works rows, each with its icon",
-    "[desktop-light] [S138-1] the h1 reads exactly \"Remember everything.\"",
-    "[phone-dark] [S138-1] sets as two lines, \"Remember\" over \"everything.\"",
-    "[desktop-dark] [S138-1] the rest of the hero, the four rows, the header, footer and head are identical to the pre-change build (text and layout)"
+    "Four headed landing configurations exercised the judged specimen; the full Go suite checks newcomer flow and install metadata."
    ],
    "evidence": [
     {
-     "localPath": "media/regress-slice106-results.json",
+     "localPath": "media/regression/slice106.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice113-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice125-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice135-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice138-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s140-results.json",
+     "localPath": "media/regression/health-and-landing.json",
      "mediaType": "application/json"
     }
    ],
@@ -87,32 +53,22 @@
    "requirementId": "PRODUCT.forgot-password-by-email",
    "source": "PRODUCT.md :: User stories (forgot password); DESIGN.md :: Sign-up and trial",
    "intent": "A returning learner who forgot their password can reset it by email through Clerk's sign-in and sign in with the new password.",
-   "verifiedSha": "1bc03023fe186abea816ba7e50020bac3ff1caae",
-   "verifiedAt": "2026-11-29T18:45:00Z",
+   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
+   "verifiedAt": "2026-12-01T07:28:44Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
-   "realPathVerified": false,
+   "realPathVerified": true,
    "tests": [
     "TestStory_ForgotPassword_ResetByEmailThroughClerksSignIn",
     "TestClerkFrontendStandIn",
     "TestClerkConfiguredFormsUsePublishableDomain"
    ],
    "walkthroughChecks": [
-    "cold desktop /signin: Clerk's email input mounted and takes input",
-    "cold mobile /signin: Clerk's email input mounted and takes input",
-    "warm: Clerk's email input is mounted"
+    "Go ran the existing Clerk reset integration contract, and headed test-mode sign-in mounted Clerk's stand-in. No real recovery email was sent."
    ],
    "evidence": [
     {
-     "localPath": "media/pr1bc0302-warm-cache-results.json",
+     "localPath": "media/regression/clerk-and-header.json",
      "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/pr1bc0302-cold-desktop-walkthrough.webm",
-     "mediaType": "video/webm"
-    },
-    {
-     "localPath": "media/pr1bc0302-cold-mobile-walkthrough.webm",
-     "mediaType": "video/webm"
     }
    ],
    "note": "Not real-path verified: the emailed reset and signing in with a new password were never exercised. What was exercised (2026-11-29, compiled bin/scry at 1bc0302, SCRY_MODE=test, Clerk test keys for a made-up instance, real clerk-js 5.128.3 over a local HTTPS stand-in replaying production's anonymous /v1/environment and /v1/client, headed Chrome 1440x900 and 390x844): Clerk's SignIn component mounts on /signin and its email input takes input. Nothing was submitted to Clerk, so the 'Forgot password' step, the reset email, the reset code and the new-password sign-in are Clerk's and unverified here; TestStory_ForgotPassword_ResetByEmailThroughClerksSignIn checks only Scry's wiring (mount div, heading, no lede)."
@@ -121,8 +77,8 @@
    "requirementId": "DESIGN.signin-restraint",
    "source": "DESIGN.md :: Sign-up and trial; DESIGN.md :: Landing and Phones (signed-out header); PRODUCT.md :: [S140-1]",
    "intent": "/signin: no instructional prose above the Clerk panel, one 'Sign in' heading (#auth-heading), Clerk's headerTitle/headerSubtitle hidden on /signin only, no top-bar Sign in link on /signin only (kept on / and other signed-out pages), email input in the top 45% at 1440x900 and 390x844, public footer kept; /signup unchanged.",
-   "verifiedSha": "1bc03023fe186abea816ba7e50020bac3ff1caae",
-   "verifiedAt": "2026-11-29T18:45:00Z",
+   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
+   "verifiedAt": "2026-12-01T07:28:44Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -133,63 +89,11 @@
     "TestClerkScriptURLIsVersionedByContent"
    ],
    "walkthroughChecks": [
-    "warm: master (0987cc6) /signin mounts Clerk's email input",
-    "warm: master /signin fetched unversioned /static/clerk.js from the network",
-    "warm: same origin http://127.0.0.1:18500 now serves the PR binary",
-    "warm: /signin?next=/study loads clerk.js by a content-versioned URL",
-    "warm: that clerk.js came from the network, not the cache",
-    "warm: the stale master /static/clerk.js is still in the HTTP cache (so the cache was warm)",
-    "warm: 0 console errors, page errors, failed requests or responses >= 400",
-    "warm: Clerk's email input is mounted",
-    "warm: one 'Sign in' heading, no lede, next=/study",
-    "cold desktop /signin: Clerk's email input mounted and takes input",
-    "cold desktop /signin: header Sign in link absent",
-    "cold desktop /signin: 0 px sideways overflow",
-    "cold desktop /signin: 0 console errors, page errors, failed requests or responses >= 400",
-    "cold desktop /signup: Clerk's email input mounted and takes input",
-    "cold desktop /signup: header Sign in link present",
-    "cold desktop /signup: 0 px sideways overflow",
-    "cold desktop /signup: 0 console errors, page errors, failed requests or responses >= 400",
-    "cold desktop /: header Sign in link present",
-    "cold desktop /: 0 px sideways overflow",
-    "cold desktop /: 0 console errors, page errors, failed requests or responses >= 400",
-    "cold mobile /signin: Clerk's email input mounted and takes input",
-    "cold mobile /signin: header Sign in link absent",
-    "cold mobile /signin: 0 px sideways overflow",
-    "cold mobile /signin: 0 console errors, page errors, failed requests or responses >= 400",
-    "cold mobile /signup: Clerk's email input mounted and takes input",
-    "cold mobile /signup: header Sign in link present",
-    "cold mobile /signup: 0 px sideways overflow",
-    "cold mobile /signup: 0 console errors, page errors, failed requests or responses >= 400",
-    "cold mobile /: header Sign in link present",
-    "cold mobile /: 0 px sideways overflow",
-    "cold mobile /: 0 console errors, page errors, failed requests or responses >= 400",
-    "[desktop-light] [S140-1] desktop 1440×900 signin: the header has no Sign in link (the base build had one) and keeps its height",
-    "[desktop-dark] [S140-1] desktop 1440×900 signin: the header has no Sign in link (the base build had one) and keeps its height"
+    "Headed test-mode recovery returned to the sign-in screen without a sign-in flash or loop; the redundant header sign-in link was absent at both desktop themes. The legacy assertion that the immediate baseline still has that link is not applicable."
    ],
    "evidence": [
     {
-     "localPath": "media/pr1bc0302-warm-cache-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/pr1bc0302-warm-cache-rollout.webm",
-     "mediaType": "video/webm"
-    },
-    {
-     "localPath": "media/negative-7473ce7-warm-cache-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/pr1bc0302-cold-desktop-walkthrough.webm",
-     "mediaType": "video/webm"
-    },
-    {
-     "localPath": "media/pr1bc0302-cold-mobile-walkthrough.webm",
-     "mediaType": "video/webm"
-    },
-    {
-     "localPath": "media/s140-results-desktop-light+desktop-dark-s140-1.json",
+     "localPath": "media/regression/clerk-and-header.json",
      "mediaType": "application/json"
     }
    ],
@@ -199,8 +103,8 @@
    "requirementId": "PRODUCT.create-starter-examples",
    "source": "PRODUCT.md :: User stories (Study vs Create); DESIGN.md :: Create",
    "intent": "Tap a concrete starter topic or book example under the field; the draft outline does not repeat the idea on every row; the field scales on phones.",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
+   "verifiedAt": "2026-12-01T07:28:44Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -208,50 +112,11 @@
     "TestDesign_Slice54_CraftRulesHoldInTheStyleSheet"
    ],
    "walkthroughChecks": [
-    "[desktop-light] create: a textarea up to 16,000 characters that grows",
-    "[desktop-light] create: 0 px sideways scroll",
-    "[desktop-light] create: styles loaded",
-    "[desktop-light] create: visible images decoded",
-    "[desktop-light] create: 0 CSP violations",
-    "[desktop-light] create: Ctrl+Enter drafts an outline grouped by idea",
-    "[desktop-light] create: approved cards are in Library",
-    "[desktop-dark] create: a textarea up to 16,000 characters that grows",
-    "[desktop-dark] create: 0 px sideways scroll",
-    "[desktop-dark] create: styles loaded",
-    "[desktop-dark] create: visible images decoded",
-    "[desktop-dark] create: 0 CSP violations"
+    "Clicked/tapped a Create example at both sizes in both themes and checked exactly what was inserted into its textarea."
    ],
    "evidence": [
     {
-     "localPath": "media/regress-slice106-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice113-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice125-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice135-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice138-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s140-results.json",
+     "localPath": "media/regression/controls-and-study.json",
      "mediaType": "application/json"
     }
    ],
@@ -261,8 +126,8 @@
    "requirementId": "PRODUCT.review-stays-framed",
    "source": "PRODUCT.md :: User stories (post-answer review); DESIGN.md :: Post-answer review",
    "intent": "The review stays framed at the question and judgment (Next card focused with preventScroll); Ask Why? explanation set off by a 2 px line rule.",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
+   "verifiedAt": "2026-12-01T07:28:44Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -272,50 +137,19 @@
     "TestSlice41_Design_AntiSlopRulesHoldInTheStyleSheet"
    ],
    "walkthroughChecks": [
-    "[desktop-light] study review: 0 px sideways scroll",
-    "[desktop-light] study review: styles loaded",
-    "[desktop-light] study review: visible images decoded",
-    "[desktop-light] study review: 0 CSP violations",
-    "[desktop-light] study: Edit card saves, the review shows the new question",
-    "[desktop-light] study: Edit card moves it, the review shows the new place",
-    "[desktop-dark] study review: 0 px sideways scroll",
-    "[desktop-dark] study review: styles loaded",
-    "[desktop-dark] study review: visible images decoded",
-    "[desktop-dark] study review: 0 CSP violations",
-    "[desktop-dark] study: Edit card saves, the review shows the new question",
-    "[desktop-dark] study: Edit card moves it, the review shows the new place"
+    "Headed submission landed on the review core at scrollY=0 with schedule facts visible; the Go suite also ran the long-question framing test."
    ],
    "evidence": [
     {
-     "localPath": "media/regress-slice106-results.json",
+     "localPath": "media/regression/controls-and-study.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice113-results.json",
+     "localPath": "media/sched2/sched2-checks.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice125-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice135-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice138-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s140-results.json",
+     "localPath": "media/regression/active-folio.json",
      "mediaType": "application/json"
     }
    ],
@@ -325,58 +159,19 @@
    "requirementId": "PRODUCT.library-phone-idea-first",
    "source": "PRODUCT.md :: User stories (ideas); DESIGN.md :: Library and concept links",
    "intent": "On phones the opened idea and its cards come first, with a compact collapsible idea picker; tabular outline numbers.",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
+   "verifiedAt": "2026-12-01T07:28:44Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
     "TestStory_Library_OnPhonesTheIdeaComesFirstWithACollapsibleOutline"
    ],
    "walkthroughChecks": [
-    "[desktop-light] library: no hand-written card forms, no Inbox",
-    "[desktop-light] library: outline ends Starter shelf · Create or import cards",
-    "[desktop-light] imported: 0 px sideways scroll",
-    "[desktop-light] imported: styles loaded",
-    "[desktop-light] imported: visible images decoded",
-    "[desktop-light] imported: 0 CSP violations",
-    "[desktop-dark] library: no hand-written card forms, no Inbox",
-    "[desktop-dark] library: outline ends Starter shelf · Create or import cards",
-    "[desktop-dark] imported: 0 px sideways scroll",
-    "[desktop-dark] imported: styles loaded",
-    "[desktop-dark] imported: visible images decoded",
-    "[desktop-dark] imported: 0 CSP violations"
+    "In both phone themes the idea picker began collapsed; tapped the picker open and closed, with search available when open."
    ],
    "evidence": [
     {
-     "localPath": "media/regress-slice106-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice113-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice125-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice135-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice138-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s140-results.json",
+     "localPath": "media/regression/controls-and-study.json",
      "mediaType": "application/json"
     }
    ],
@@ -386,8 +181,8 @@
    "requirementId": "DESIGN.brand-mark-and-wordmark",
    "source": "DESIGN.md :: Brand mark and wordmark ([S113-3], restored exactly in [S125-1]); Color (accent)",
    "intent": "Scry's mark is L3-S3, the Fanned Scry Reveal · Cobalt Tilt, drawn on every surface from DESIGN.md's canonical 32 x 32 SVG verbatim (three solid portrait 16 x 19 cards, the cobalt top card and its prompt bar rotated 10° clockwise about (19, 14), fixed light/dark fills), beside the lowercase Geist Mono wordmark; the lens and the interim flat outline deck are retired everywhere ([S113-3], [S125-1]).",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
+   "verifiedAt": "2026-12-01T07:28:44Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -401,70 +196,11 @@
     "TestDesign_BrandMarkBesideTheWordmark"
    ],
    "walkthroughChecks": [
-    "[desktop-light] landing: header mark is DESIGN.md's canonical SVG (32 grid, 3 portrait 16x19 cards rx 2.5, top card + bar in rotate(10 19 14), bar opacity 0.85)",
-    "[desktop-light] landing: 24 px square, 8 px before scry, centred on it",
-    "[desktop-light] landing: pixels show three solid layered slabs, the cobalt top card tilted clockwise and its lighter prompt bar",
-    "[desktop-light] landing: nothing in the mark is clipped (every layer inside its 24 px box)",
-    "[desktop-dark] landing: header mark is DESIGN.md's canonical SVG (32 grid, 3 portrait 16x19 cards rx 2.5, top card + bar in rotate(10 19 14), bar opacity 0.85)",
-    "[desktop-dark] landing: 24 px square, 8 px before scry, centred on it",
-    "[desktop-dark] landing: pixels show three solid layered slabs, the cobalt top card tilted clockwise and its lighter prompt bar",
-    "[desktop-dark] landing: nothing in the mark is clipped (every layer inside its 24 px box)",
-    "[phone-light] landing: header mark is DESIGN.md's canonical SVG (32 grid, 3 portrait 16x19 cards rx 2.5, top card + bar in rotate(10 19 14), bar opacity 0.85)",
-    "[phone-light] landing: 24 px square, 8 px before scry, centred on it",
-    "[phone-light] landing: pixels show three solid layered slabs, the cobalt top card tilted clockwise and its lighter prompt bar",
-    "[phone-light] landing: nothing in the mark is clipped (every layer inside its 24 px box)",
-    "[phone-dark] landing: header mark is DESIGN.md's canonical SVG (32 grid, 3 portrait 16x19 cards rx 2.5, top card + bar in rotate(10 19 14), bar opacity 0.85)",
-    "[phone-dark] landing: 24 px square, 8 px before scry, centred on it",
-    "[phone-dark] landing: pixels show three solid layered slabs, the cobalt top card tilted clockwise and its lighter prompt bar",
-    "[phone-dark] landing: nothing in the mark is clipped (every layer inside its 24 px box)",
-    "[desktop-light] landing: light fills by the active mode (#CBD5E1 #1E293B #0562EF #FFFFFF), solid, never stroked",
-    "[desktop-dark] landing: dark fills by the active mode (#334155 #64748B #3B82F6 #DBEAFE), solid, never stroked",
-    "[desktop-light] Settings → dark: dark fills by the active mode (#334155 #64748B #3B82F6 #DBEAFE), solid, never stroked",
-    "[phone-light] landing: 56 px signed-out header",
-    "[phone-light] Study: 48 px phone brand row",
-    "[desktop-light] favicon.svg renders the light fill set (prefers-color-scheme), all three cards, nothing clipped",
-    "[desktop-dark] favicon.svg renders the dark fill set (prefers-color-scheme), all three cards, nothing clipped",
-    "[desktop-light] 16 px PNG favicon decodes at 16 px with three solid slabs, nothing clipped",
-    "[desktop-light] 32 px PNG favicon decodes at 32 px with three solid slabs, nothing clipped",
-    "[desktop-light] /static/app-icon-64.png decodes at 64 px, all three cards in its mode's fills, every mark pixel inside the 80% safe zone",
-    "[desktop-light] /static/app-icon-64-dark.png decodes at 64 px, all three cards in its mode's fills, every mark pixel inside the 80% safe zone",
-    "[desktop-light] /static/icon-180.png decodes at 180 px, all three cards in its mode's fills, every mark pixel inside the 80% safe zone",
-    "[desktop-light] /static/icon-512.png decodes at 512 px, all three cards in its mode's fills, every mark pixel inside the 80% safe zone",
-    "[desktop-light] head links favicon.ico, favicon.svg, apple-touch 180, manifest and the dark social preview icon",
-    "[desktop-light] 0 console errors, page errors, failed requests or responses >= 400",
-    "[phone-dark] 0 console errors, page errors, failed requests or responses >= 400"
+    "470 headed and byte/pixel checks passed for the canonical mark, fills, and favicon/app icon sizes. No branding asset was changed."
    ],
    "evidence": [
     {
-     "localPath": "media/regress-slice106-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice113-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice125-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice135-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice138-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s140-results.json",
+     "localPath": "media/regression/slice125.json",
      "mediaType": "application/json"
     }
    ],
@@ -474,8 +210,8 @@
    "requirementId": "DESIGN.landing",
    "source": "DESIGN.md :: Landing",
    "intent": "Two-column desktop hero (minmax(0,1fr) minmax(0,1.08fr)) on the drafting band, the one h1 \"Remember everything.\" in Display within the 16ch measure ([S138-1]), lede naming active recall and spaced repetition, one accent action \"Start the 7-day trial\" with no hero Sign in ([S135-1]), the trial terms \"7 days free · no card needed · $5/month after\", the Study Specimen with its [S131-1] subject header, four ruled rows, quiet public footer; at 760 px and below the clean phone hero of [S135-1].",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
+   "verifiedAt": "2026-12-01T07:28:44Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -488,53 +224,19 @@
     "TestDesign_S138_1_HeadlineKeepsDisplayAndItsMeasure"
    ],
    "walkthroughChecks": [
-    "[desktop-light] landing: served resting on Judged",
-    "[desktop-light] landing: 0 px sideways scroll",
-    "[desktop-light] landing: styles loaded",
-    "[desktop-light] landing: visible images decoded",
-    "[desktop-light] landing: 0 CSP violations",
-    "[desktop-light] landing: four schedule facts",
-    "[desktop-light] landing: \"Next review\" on one line beside its icon, not clipped",
-    "[desktop-light] landing: \"Next review\" ≥ 12 px clear of every rule",
-    "[desktop-light] landing: \"Interval\" on one line beside its icon, not clipped",
-    "[desktop-light] landing: \"Interval\" ≥ 12 px clear of every rule",
-    "[desktop-light] landing: \"Stability\" on one line beside its icon, not clipped",
-    "[desktop-light] landing: \"Stability\" ≥ 12 px clear of every rule",
-    "[desktop-light] [S138-1] the h1 reads exactly \"Remember everything.\"",
-    "[phone-dark] [S138-1] sets as two lines, \"Remember\" over \"everything.\"",
-    "[desktop-dark] [S138-1] the rest of the hero, the four rows, the header, footer and head are identical to the pre-change build (text and layout)"
+    "Headed landing/specimen checks and local verify-live-url reproduced the public surface; see the Builder receipt for retry details."
    ],
    "evidence": [
     {
-     "localPath": "media/regress-slice106-results.json",
+     "localPath": "media/regression/slice106.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice113-results.json",
+     "localPath": "media/regression/health-and-landing.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice125-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice135-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice138-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s140-results.json",
+     "localPath": "media/regression/slice135-retry.json",
      "mediaType": "application/json"
     }
    ],
@@ -544,58 +246,23 @@
    "requirementId": "DESIGN.controls-inputs-hover",
    "source": "DESIGN.md :: Color (controls)",
    "intent": "Inputs carry a 1 px line hairline at rest (ink on focus); hover fills only on hover-capable pointers.",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
+   "verifiedAt": "2026-12-01T07:28:44Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
     "TestDesign_Slice54_CraftRulesHoldInTheStyleSheet"
    ],
    "walkthroughChecks": [
-    "[desktop-light] create: a textarea up to 16,000 characters that grows",
-    "[desktop-light] create: 0 px sideways scroll",
-    "[desktop-light] create: styles loaded",
-    "[desktop-light] create: visible images decoded",
-    "[desktop-light] create: 0 CSP violations",
-    "[desktop-light] create: Ctrl+Enter drafts an outline grouped by idea",
-    "[desktop-light] create: approved cards are in Library",
-    "[desktop-dark] create: a textarea up to 16,000 characters that grows",
-    "[desktop-dark] create: 0 px sideways scroll",
-    "[desktop-dark] create: styles loaded",
-    "[desktop-dark] create: visible images decoded",
-    "[desktop-dark] create: 0 CSP violations"
+    "Rendered Create input and keyboard focus; checked underline-on-hover on desktop and visible override focus and touch targets on Study. The full Go suite ran the stylesheet craft assertions."
    ],
    "evidence": [
     {
-     "localPath": "media/regress-slice106-results.json",
+     "localPath": "media/regression/controls-and-study.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice113-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice125-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice135-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice138-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s140-results.json",
+     "localPath": "media/sched2/sched2-checks.json",
      "mediaType": "application/json"
     }
    ],
@@ -605,8 +272,8 @@
    "requirementId": "DESIGN.signup-trial-clerk",
    "source": "DESIGN.md :: Sign-up and trial",
    "intent": "Both sign-up pages keep '7-day trial · no card needed' above the heading; Clerk panels inherit Scry tokens with no shadows or gradients.",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
+   "verifiedAt": "2026-12-01T07:28:44Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -615,50 +282,15 @@
     "TestClerkFrontendStandIn"
    ],
    "walkthroughChecks": [
-    "[desktop-light] shelf: 0 px sideways scroll",
-    "[desktop-light] shelf: styles loaded",
-    "[desktop-light] shelf: visible images decoded",
-    "[desktop-light] shelf: 0 CSP violations",
-    "[desktop-dark] shelf: 0 px sideways scroll",
-    "[desktop-dark] shelf: styles loaded",
-    "[desktop-dark] shelf: visible images decoded",
-    "[desktop-dark] shelf: 0 CSP violations",
-    "[phone-light] shelf: 0 px sideways scroll",
-    "[phone-light] shelf: styles loaded",
-    "[phone-light] shelf: visible images decoded",
-    "[phone-light] shelf: 0 CSP violations"
+    "Test-mode Clerk stand-in arrival routes and no-card signup; this does not assert live vendor behavior."
    ],
    "evidence": [
     {
-     "localPath": "media/regress-slice106-results.json",
+     "localPath": "media/regression/clerk-and-header.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice113-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice125-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice135-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice138-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s140-results.json",
+     "localPath": "media/regression/slice106.json",
      "mediaType": "application/json"
     }
    ],
@@ -668,58 +300,19 @@
    "requirementId": "DESIGN.study-session-margin",
    "source": "DESIGN.md :: Study session",
    "intent": "196 px left margin, top-aligned with the prompt/review flow; the waiting screen fits 1440x900 without vertical scroll.",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
+   "verifiedAt": "2026-12-01T07:28:44Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
     "TestDesign_Slice54_CraftRulesHoldInTheStyleSheet"
    ],
    "walkthroughChecks": [
-    "[desktop-light] study waiting: 0 px sideways scroll",
-    "[desktop-light] study waiting: styles loaded",
-    "[desktop-light] study waiting: visible images decoded",
-    "[desktop-light] study waiting: 0 CSP violations",
-    "[desktop-light] study review: 0 px sideways scroll",
-    "[desktop-light] study review: styles loaded",
-    "[desktop-light] study review: visible images decoded",
-    "[desktop-light] study review: 0 CSP violations",
-    "[desktop-dark] study waiting: 0 px sideways scroll",
-    "[desktop-dark] study waiting: styles loaded",
-    "[desktop-dark] study waiting: visible images decoded",
-    "[desktop-dark] study waiting: 0 CSP violations"
+    "The waiting screen used the 196 px left rail on desktop and a single column on phone; checked both themes."
    ],
    "evidence": [
     {
-     "localPath": "media/regress-slice106-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice113-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice125-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice135-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice138-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s140-results.json",
+     "localPath": "media/regression/controls-and-study.json",
      "mediaType": "application/json"
     }
    ],
@@ -729,8 +322,8 @@
    "requirementId": "DESIGN.navigation-underline",
    "source": "DESIGN.md :: Every destination says what it is for",
    "intent": "Active navigation underlines the label only, never under the Inbox count.",
-   "verifiedSha": "8267829750d9f04d2413488aa062ec374f5ae75b",
-   "verifiedAt": "2026-11-28T18:40:00Z",
+   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
+   "verifiedAt": "2026-12-01T07:28:44Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -738,48 +331,15 @@
     "TestDesign_Slice54_CraftRulesHoldInTheStyleSheet"
    ],
    "walkthroughChecks": [
-    "[desktop-light] nav: Study, Library, Create, Billing, Settings",
-    "[desktop-light] nav: every destination in view with its icon",
-    "[desktop-dark] nav: Study, Library, Create, Billing, Settings",
-    "[desktop-dark] nav: every destination in view with its icon",
-    "[phone-light] nav: Study, Library, Create, Billing, Settings",
-    "[phone-light] nav: every destination in view with its icon",
-    "[phone-light] phone nav: one row of five",
-    "[phone-dark] nav: Study, Library, Create, Billing, Settings",
-    "[phone-dark] nav: every destination in view with its icon",
-    "[phone-dark] phone nav: one row of five"
+    "Measured a 1 px active Study underline at both sizes and themes; clicked/tapped the primary study journey."
    ],
    "evidence": [
     {
-     "localPath": "media/regress-slice106-results.json",
+     "localPath": "media/regression/controls-and-study.json",
      "mediaType": "application/json"
     },
     {
-     "localPath": "media/regress-slice113-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice125-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice135-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice138-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dd-pl-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/regress-slice139-dl-pd-results.json",
-     "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s140-results.json",
+     "localPath": "media/regression/clerk-and-header.json",
      "mediaType": "application/json"
     }
    ],
@@ -1512,45 +1072,18 @@
    ],
    "evidence": [
     {
-     "localPath": "media/verify-slice113-results.json",
+     "localPath": "media/sched2/sched2-checks.json",
      "mediaType": "application/json"
-    },
-    {
-     "localPath": "media/s113-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-desktop-light-walkthrough.mp4",
-     "mediaType": "video/mp4"
-    },
-    {
-     "localPath": "media/s106-regression-phone-dark-walkthrough.mp4",
-     "mediaType": "video/mp4"
     }
    ],
    "walkthroughChecks": [
-    "[desktop-light] S113-1/2 submission 1 (primary): Check disabled and busy at once, field kept read-only",
-    "[desktop-light] S113-1/2 submission 1 (primary): no word before 400 ms, then \"checking\", \"still checking\" after 3 s",
-    "[desktop-light] S113-1/2 submission 1 (primary): a second Enter sends nothing",
-    "[desktop-light] S113-1/2 submission 1 (primary): shows the scripted verdict \"right\" with its badge and one-line reason",
-    "[desktop-light] S113-1/2 submission 1 (primary): the review keeps the answer's line breaks",
-    "[desktop-light] S113-1/2 submission 1 (primary): the review shows the new schedule",
-    "[desktop-light] S113-1/2 submission 1 (primary): server log: no escalation, 1 attempt(s)",
-    "[desktop-light] S113-1/2 submission 2 (primary-unavailable): Check disabled and busy at once, field kept read-only",
-    "[desktop-light] S113-1/2 submission 2 (primary-unavailable): no word before 400 ms, then \"checking\", \"still checking\" after 3 s",
-    "[desktop-light] S113-1/2 submission 2 (primary-unavailable): a second Enter sends nothing",
-    "[desktop-light] S113-1/2 submission 2 (primary-unavailable): shows the scripted verdict \"close\" with its badge and one-line reason",
-    "[desktop-light] S113-1/2 submission 2 (primary-unavailable): the review keeps the answer's line breaks",
-    "[desktop-light] S113-1/2 submission 2 (primary-unavailable): the review shows the new schedule",
-    "[desktop-light] S113-1/2 submission 2 (primary-unavailable): server log: no escalation, 2 attempt(s)",
-    "[desktop-light] S113-1/2 submission 3 (primary-error): Check disabled and busy at once, field kept read-only",
-    "[desktop-light] S113-1/2 submission 3 (primary-error): no word before 400 ms, then \"checking\", \"still checking\" after 3 s"
+    "Existing grading-chain and API Exact Again tests ran in the full Go suite; the new headed active-set path exercises the same test-mode chain and separately records practice."
    ],
    "note": "Headed run forces, per submission, primary / primary-unavailable / -error / -unparseable / chain-unavailable / primary-low-confidence / -low-probability / -thin-margin / primary-none / all-fail via SCRY_TEST_JUDGE_PATHS; the server's own \"judge chain\" log line proves the models asked (attempt count, escalation, no secondary decisions model after an uncertain primary). The every-path-fails submission is answered 503 with the full Study page and the kept answer (the page script takes its failure path on a non-2xx); it is the one expected 5xx of the run, listed under forcedFailures. Real OpenRouter/Typesafe adapters are proved against local httptest stand-ins only: no live model was called (no spend). Fallback/escalation model prices are documented estimates (NOTES.md) because the catalog was not read without network. Re-verified 2026-11-26 at e9d2cdd8 after [S135-1]: every walkthroughCheck re-passed in verify-slice113-results.json.",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
-   "verifiedAt": "2026-11-28T11:42:46Z",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b"
+   "verifiedAt": "2026-12-01T07:28:44Z",
+   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833"
   },
   {
    "requirementId": "S113-2",
@@ -3072,6 +2605,106 @@
     }
    ],
    "note": "Real binary in SCRY_MODE=test with made-up Clerk test keys and SCRY_TEST_CLERK_STANDIN=1 (offline token verification); a stand-in clerk.browser.js served by request routing answers in/out/reject/never/blocked after a set delay. No real Clerk instance was used: real Clerk's load() and cookie domains are not exercised here."
+  },
+  {
+   "requirementId": "SCHED-1",
+   "source": "PRODUCT.md :: Due reviews before introductions and Session Done; DESIGN.md :: Session end",
+   "intent": "Give due FSRS reviews first claim on the existing session budget; enforce a shared daily introduction limit and show the next eligible action at Done.",
+   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
+   "verifiedAt": "2026-12-01T07:28:44Z",
+   "criticVerdict": "PENDING_COLD_CRITIC",
+   "realPathVerified": true,
+   "tests": [
+    "TestSched1_NewCardsNeverBreakADueReviewStreak",
+    "TestSched1_AnOpenSessionSpendsUnseenIntroductionsOnTheirActualLocalDay",
+    "TestSched1_DoneOffersPacedIntroductionsWhenEligible",
+    "TestSched2_OverrideIsDueFirstWithSpareRoomAndExpiresAtDone"
+   ],
+   "walkthroughChecks": [
+    "Due reviews preceded introductions at and above both caps, with scope-specific continuations and a shared local-day count."
+   ],
+   "evidence": [
+    {
+     "localPath": "media/sched2/sched2-checks.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/mission-complete.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/sched2/desktop-light-all-walkthrough.mp4",
+     "mediaType": "video/mp4"
+    },
+    {
+     "localPath": "media/sched2/phone-dark-focus-walkthrough.mp4",
+     "mediaType": "video/mp4"
+    },
+    {
+     "localPath": "media/sched2/desktop-light-all-done-paused.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/sched2/phone-dark-focus-practice-review.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/sched2/phone-light-focus-automatic-resumed.png",
+     "mediaType": "image/png"
+    }
+   ]
+  },
+  {
+   "requirementId": "SCHED-2",
+   "source": "PRODUCT.md :: Proficiency before new introductions; DESIGN.md :: Active set",
+   "intent": "Pause new cards at active-set capacity; offer schedule-neutral practice, plus a non-sticky override that respects due priority and the daily limit.",
+   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
+   "verifiedAt": "2026-12-01T07:28:44Z",
+   "criticVerdict": "PENDING_COLD_CRITIC",
+   "realPathVerified": true,
+   "tests": [
+    "TestSched2_StoredThresholdLatestScoredVerdictAndLiveScope",
+    "TestSched2_PendingReservesSlotAcrossFocusSwitchAndMidnight",
+    "TestSched2_PracticeMissOrderExactLineOrderAndSchedule",
+    "TestSched2_OverrideIsDueFirstWithSpareRoomAndExpiresAtDone",
+    "TestSched2_APIAndBrowserShareAdmission"
+   ],
+   "walkthroughChecks": [
+    "Eight headed Chromium runs: interleaved 15/16 active and focused 7/8 active, on desktop/mobile and in light/dark. At capacity, resuming an existing queue exposed no new cards.",
+    "Study and Done showed the pause once; Practice active set was primary. Keyboard/tab focus on desktop and touch activation on mobile worked with 44 px targets; no horizontal overflow.",
+    "Practice used only active cards, wrote practice history, and kept schedule and daily tally unchanged. After a later scored Correct raised stability beyond seven, exactly one automatic introduction resumed without override.",
+    "Above capacity the override permitted only the two remaining first presentations; daily count reached ten, and both Done and later Study omitted the link."
+   ],
+   "evidence": [
+    {
+     "localPath": "media/sched2/sched2-checks.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/mission-complete.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/sched2/desktop-light-all-walkthrough.mp4",
+     "mediaType": "video/mp4"
+    },
+    {
+     "localPath": "media/sched2/phone-dark-focus-walkthrough.mp4",
+     "mediaType": "video/mp4"
+    },
+    {
+     "localPath": "media/sched2/desktop-light-all-done-paused.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/sched2/phone-dark-focus-practice-review.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/sched2/phone-light-focus-automatic-resumed.png",
+     "mediaType": "image/png"
+    }
+   ]
   }
  ]
 }

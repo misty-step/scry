@@ -34,58 +34,54 @@ func TestS111_1_Store_StartStudyNeverExceedsTheDailyLimit(t *testing.T) {
 		}
 		ids = append(ids, id)
 	}
-	plan := func(items []int64) SessionPlan {
-		p := SessionPlan{Items: items, New: map[int64]bool{}, Day: "2026-11-20", DailyNew: 10, Now: now, RequireOne: true}
-		for _, id := range items {
-			p.New[id] = true
+	plan := func(items []int64, day string) SessionPlan {
+		return SessionPlan{Items: items, Day: day, DailyNew: 10, WorkingCap: 15, Now: now, RequireOne: true}
+	}
+	day := "2026-11-20"
+	s1, err := a.StartStudy(ctx, plan(ids[:7], day))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ok, err := a.PresentNew(ctx, s1, ids[0], day, now, 10, 15, true); !ok || err != nil {
+		t.Fatalf("first was not shown: %v %v", ok, err)
+	}
+	s2, err := a.StartStudy(ctx, plan(ids[7:], day))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ok, err := a.PresentNew(ctx, s1, ids[1], day, now, 10, 15, true); ok || err != nil {
+		t.Fatalf("stale session presented a card: %v %v", ok, err)
+	}
+	got, _ := a.PresentedOn(ctx, day)
+	if len(got) != 1 || got[ids[0]] != s1 {
+		t.Fatalf("queue changed actual presentations: %v", got)
+	}
+	// Nine more pending cards (some on another device in a replaced session).
+	for _, card := range ids[5:14] {
+		s2, err = a.StartStudy(ctx, plan([]int64{card}, day))
+		if err != nil {
+			t.Fatal(err)
 		}
-		return p
+		if ok, err := a.PresentNew(ctx, s2, card, day, now, 10, 15, true); !ok || err != nil {
+			t.Fatalf("presentation %d: %v %v", card, ok, err)
+		}
 	}
-	// Two tabs plan at once from the same empty count: 7 and 7. The second
-	// replaces the first, whose waiting cards behind the one on screen
-	// were never shown and are released: 1 (shown) + 7.
-	if _, err := a.StartStudy(ctx, plan(ids[:7])); err != nil {
-		t.Fatal(err)
-	}
-	s2, err := a.StartStudy(ctx, plan(ids[7:]))
-	if err != nil {
-		t.Fatal(err)
-	}
-	got, _ := a.PresentedOn(ctx, "2026-11-20")
-	if len(got) != 8 || got[ids[0]] == 0 || got[ids[1]] != 0 {
-		t.Fatalf("presented = %v", got)
-	}
-	if err := a.EndSession(ctx, s2, now); err != nil {
-		t.Fatal(err)
-	}
-	// Over a day with 8 presented, a plan of 7: the card already presented
-	// is free, two more fit, the rest wait for tomorrow.
-	s3, err := a.StartStudy(ctx, plan(ids[:7]))
-	if err != nil {
-		t.Fatal(err)
-	}
-	sess, _ := a.ActiveSession(ctx)
-	if sess.ID != s3 || len(sess.Entries) != 3 {
-		t.Fatalf("session holds %d cards, want 3 (one already presented, two left in the day)", len(sess.Entries))
-	}
-	if got, _ := a.PresentedOn(ctx, "2026-11-20"); len(got) != 10 {
+	if got, _ := a.PresentedOn(ctx, day); len(got) != 10 {
 		t.Fatalf("%d first presentations, want 10", len(got))
 	}
-	if err := a.EndSession(ctx, s3, now); err != nil {
-		t.Fatal(err)
-	}
-	// A plan with nothing placeable starts nothing.
-	if _, err := a.StartStudy(ctx, plan(ids[3:7])); err != ErrNothingToStudy {
+	if _, err := a.StartStudy(ctx, plan(ids[1:5], day)); err != ErrNothingToStudy {
 		t.Fatalf("over the limit = %v, want ErrNothingToStudy", err)
 	}
-	if open, _ := a.ActiveSession(ctx); open != nil {
-		t.Fatal("a refused plan opened a session")
-	}
-	// The next day is a new count.
-	next := plan(ids[3:7])
-	next.Day = "2026-11-21"
-	if _, err := a.StartStudy(ctx, next); err != nil {
+	tomorrow := "2026-11-21"
+	s2, err = a.StartStudy(ctx, plan(ids[:5], tomorrow))
+	if err != nil {
 		t.Fatal(err)
+	}
+	if ok, err := a.PresentNew(ctx, s2, ids[0], tomorrow, now, 10, 15, true); !ok || err != nil {
+		t.Fatalf("reopened across midnight: %v %v", ok, err)
+	}
+	if got, _ := a.PresentedOn(ctx, tomorrow); len(got) != 0 {
+		t.Fatalf("reopen spent tomorrow's allowance: %v", got)
 	}
 	// Bob's day is his own.
 	if got, _ := b.PresentedOn(ctx, "2026-11-20"); len(got) != 0 {

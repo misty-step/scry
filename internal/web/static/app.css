@@ -1660,3 +1660,13 @@ html.gutter-stable { scrollbar-gutter: stable; }
   .map-name { font-size: var(--body); }
   .material-form { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* SCHED-2: a quiet, stacked choice in the after-study column. */
+.active-set-actions { flex-direction: column; align-items: flex-start; }
+.active-set-override {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink-muted);
+  text-decoration: underline;
+}

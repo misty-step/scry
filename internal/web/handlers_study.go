@@ -351,6 +351,13 @@ func (s *Server) studyHeader(ctx context.Context, c *rc, it store.Item, answered
 }
 
 func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession) map[string]any {
+	if entries, err := s.App.PreviewQueue(ctx, c.user, sess); err == nil {
+		preview := *sess
+		preview.Entries = entries
+		sess = &preview
+	} else {
+		s.Log.ErrorContext(ctx, "study: reading eligible queue", "err", err)
+	}
 	data := map[string]any{"Title": "Study", "Nav": "study", "Session": true, "Purpose": studyPurpose}
 	var answered []*store.SessionEntry
 	var shown *store.SessionEntry
@@ -413,6 +420,7 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 			}
 		}
 		data["Judged"] = j
+		data["ActivePractice"] = sess.Mode == store.StudyPractice
 		cur = shown
 		// The schedule this answer left the card with, and its history.
 		counts, err := c.us.ReviewCounts(ctx, shown.Item.ID)
@@ -585,6 +593,9 @@ func (s *Server) study(w http.ResponseWriter, r *http.Request, c *rc) error {
 	if r.URL.Query().Get("on") == "1" {
 		start = s.App.Study
 	}
+	if r.URL.Query().Get("choose") != "" {
+		return s.studyChoice(w, r, c, 0)
+	}
 	sess, err := start(r.Context(), c.user)
 	if err != nil {
 		return err
@@ -600,7 +611,7 @@ func (s *Server) study(w http.ResponseWriter, r *http.Request, c *rc) error {
 			return s.render(w, r, c, http.StatusOK, "study_empty.html", map[string]any{"Title": "Study", "Nav": "study", "Purpose": studyPurpose,
 				"Note": s.studyNote(r, c)})
 		}
-		return s.renderRest(w, r, c)
+		return s.renderDone(w, r, c, nil, 0)
 	}
 	data := s.studyData(r.Context(), c, sess)
 	if _, judged := data["Judged"]; judged && r.URL.Query().Get("saved") == "1" {
@@ -778,33 +789,25 @@ func (s *Server) studyRestore(w http.ResponseWriter, r *http.Request, c *rc) err
 	return back(w, r, studyOn("note=restored"))
 }
 
-// renderRest is the study page when nothing is due.
-func (s *Server) renderRest(w http.ResponseWriter, r *http.Request, c *rc) error {
-	return s.renderDone(w, r, c, nil)
+const activeSetPause = "New cards are paused. Your active set is full."
+
+func scopedStudy(scope int64) string {
+	if scope != 0 {
+		return "/study/idea/" + strconv.FormatInt(scope, 10)
+	}
+	return "/study"
 }
 
-// renderDone uses the same candidate and daily-cap rules as Study. It
-// advertises a continuation without starting or reserving another session.
-func (s *Server) renderDone(w http.ResponseWriter, r *http.Request, c *rc, sess *store.StudySession) error {
+// renderDone advertises the same choices as Study without reserving cards.
+func (s *Server) renderDone(w http.ResponseWriter, r *http.Request, c *rc, sess *store.StudySession, scope int64) error {
 	ctx, now := r.Context(), s.App.Now()
-	next, err := c.us.NextFSRSReview(ctx)
+	next, err := c.us.NextFSRSReview(ctx, scope)
 	if err != nil {
 		return err
 	}
-	reviews, fresh, err := c.us.StudyCandidates(ctx, app.EndOfDay(c.user, now), 0, 1, 200)
+	choices, err := s.App.StudyChoices(ctx, c.user, scope)
 	if err != nil {
 		return err
-	}
-	presented, err := c.us.PresentedOn(ctx, app.LearnerDay(c.user, now))
-	if err != nil {
-		return err
-	}
-	newReady := false
-	for _, it := range fresh {
-		if len(presented) < app.DailyNewCards || presented[it.ID] != 0 {
-			newReady = true
-			break
-		}
 	}
 	head, title, line := "Nothing due.", "Nothing due", "You're caught up for today."
 	data := map[string]any{"Nav": "study", "Note": s.studyNote(r, c)}
@@ -814,11 +817,23 @@ func (s *Server) renderDone(w http.ResponseWriter, r *http.Request, c *rc, sess 
 	}
 	action, href := "Browse study materials", "/library"
 	switch {
-	case len(reviews) > 0:
-		action, href, line = "Continue due reviews", "/study", "More reviews are due today."
-	case newReady:
-		action, href, line = "Study new cards", "/study", "New cards are ready at today's pace."
-	case len(fresh) > 0:
+	case choices.Due:
+		action, href, line = "Continue due reviews", scopedStudy(scope), "More reviews are due today."
+	case choices.Practice:
+		action, href, line = "Practice active set", scopedStudy(scope)+"?choose=practice", ""
+		data["PracticeChoice"] = true
+		if choices.Paused {
+			if sess == nil {
+				head, title = "Study.", "Study"
+			}
+			line = activeSetPause
+		}
+		if choices.Override {
+			data["OverrideHref"] = scopedStudy(scope) + "?choose=introduce"
+		}
+	case choices.New:
+		action, href, line = "Study new cards", scopedStudy(scope), "New cards are ready at today's pace."
+	case choices.Unseen:
 		line = "That's today's " + strconv.Itoa(app.DailyNewCards) + " new cards. More come tomorrow."
 	}
 	if !next.IsZero() {
@@ -897,7 +912,7 @@ func (s *Server) studyDone(w http.ResponseWriter, r *http.Request, c *rc) error 
 		}
 		return back(w, r, studyOn(""))
 	}
-	return s.renderDone(w, r, c, sess)
+	return s.renderDone(w, r, c, sess, sess.Scope)
 }
 
 // studyExplain is the on-demand "Ask Why?" on a model-judged answer. It
@@ -943,6 +958,7 @@ func (s *Server) studyExplain(w http.ResponseWriter, r *http.Request, c *rc) err
 			j.Explanation = ex.Text
 		}
 		data["Judged"] = j
+		data["ActivePractice"] = sess.Mode == store.StudyPractice
 		data["ExplainFallback"] = ex.Fallback
 	}
 	return s.render(w, r, c, http.StatusOK, "study.html", data)
@@ -989,12 +1005,42 @@ func (s *Server) studyIdea(w http.ResponseWriter, r *http.Request, c *rc) error 
 	if err != nil {
 		return err
 	}
+	if r.URL.Query().Get("choose") != "" {
+		return s.studyChoice(w, r, c, id)
+	}
 	sess, err := s.App.StudyIdea(r.Context(), c.user, id)
 	if err != nil {
 		return err
 	}
 	if sess == nil {
+		choices, err := s.App.StudyChoices(r.Context(), c.user, id)
+		if err != nil {
+			return err
+		}
+		if choices.Practice {
+			return s.renderDone(w, r, c, nil, id)
+		}
 		return back(w, r, "/library/ideas/"+strconv.FormatInt(id, 10)+"?ok=nothingdue")
+	}
+	return back(w, r, studyOn(""))
+}
+
+func (s *Server) studyChoice(w http.ResponseWriter, r *http.Request, c *rc, scope int64) error {
+	var mode store.StudyMode
+	switch r.URL.Query().Get("choose") {
+	case "practice":
+		mode = store.StudyPractice
+	case "introduce":
+		mode = store.StudyOverride
+	default:
+		return back(w, r, scopedStudy(scope))
+	}
+	sess, err := s.App.ChooseStudy(r.Context(), c.user, scope, mode)
+	if err != nil {
+		return err
+	}
+	if sess == nil {
+		return back(w, r, scopedStudy(scope))
 	}
 	return back(w, r, studyOn(""))
 }

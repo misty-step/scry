@@ -69,6 +69,7 @@ type StudySession struct {
 	// Scope is the idea a focused session ("Study this idea") is over,
 	// with the ideas inside it; 0 for a session across every deck.
 	Scope   int64
+	Mode    StudyMode
 	Entries []SessionEntry
 }
 
@@ -273,8 +274,8 @@ func (u *UserStore) session(ctx context.Context, where string) (*StudySession, e
 	var s StudySession
 	var started, ended int64
 	err := u.s.db.QueryRowContext(ctx, `
-		SELECT id, started_at, ended_at, pending_review_id, retry_item_id, scope_idea_id FROM study_sessions WHERE user_id = ? AND `+where, u.uid).
-		Scan(&s.ID, &started, &ended, &s.PendingReviewID, &s.RetryItemID, &s.Scope)
+		SELECT id, started_at, ended_at, pending_review_id, retry_item_id, scope_idea_id, study_mode FROM study_sessions WHERE user_id = ? AND `+where, u.uid).
+		Scan(&s.ID, &started, &ended, &s.PendingReviewID, &s.RetryItemID, &s.Scope, &s.Mode)
 	if err == sql.ErrNoRows {
 		return nil, nil
 	}
@@ -289,7 +290,7 @@ func (u *UserStore) session(ctx context.Context, where string) (*StudySession, e
 	rows, err := u.s.db.QueryContext(ctx, `SELECT si.position, si.review_id, `+itemCols+`
 		FROM session_items si JOIN items t ON t.id = si.item_id AND t.user_id = si.user_id
 		JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id`+materialJoin+`
-		WHERE si.session_id = ? AND si.user_id = ? AND ((t.deleted_at = 0 AND`+notHeld+`) OR si.review_id != 0)
+		WHERE si.session_id = ? AND si.user_id = ? AND ((t.deleted_at = 0 AND i.deleted_at = 0 AND`+notHeld+`) OR si.review_id != 0)
 		ORDER BY si.position`, s.ID, u.uid)
 	if err != nil {
 		return nil, err
@@ -377,14 +378,16 @@ func (u *UserStore) History(ctx context.Context, itemID int64) ([]Review, error)
 // sessionRow is a session's state as read inside a write transaction.
 type sessionRow struct {
 	ended, pending, retry int64
+	scope                 int64
+	mode                  StudyMode
 }
 
 func (r sessionRow) phase() SessionPhase { return phaseOf(r.ended, r.pending, r.retry) }
 
 func (u *UserStore) lockedSession(ctx context.Context, tx *sql.Tx, id int64) (sessionRow, error) {
 	var r sessionRow
-	err := tx.QueryRowContext(ctx, `SELECT ended_at, pending_review_id, retry_item_id FROM study_sessions WHERE id = ? AND user_id = ?`, id, u.uid).
-		Scan(&r.ended, &r.pending, &r.retry)
+	err := tx.QueryRowContext(ctx, `SELECT ended_at, pending_review_id, retry_item_id, scope_idea_id, study_mode FROM study_sessions WHERE id = ? AND user_id = ?`, id, u.uid).
+		Scan(&r.ended, &r.pending, &r.retry, &r.scope, &r.mode)
 	return r, notFound(err)
 }
 
@@ -417,11 +420,18 @@ func (u *UserStore) guardAnswer(ctx context.Context, tx *sql.Tx, r Review, hold 
 		return err
 	}
 	from, ev := row.phase(), answerEvent(r, hold)
+	// An active-set attempt follows the same asking → pending transition
+	// as a scored answer. Exact Again remains a separate transition.
+	if row.mode == StudyPractice && from == PhaseAsking && r.Practice && hold {
+		ev = EventAnswerHeld
+	} else if row.mode == StudyPractice && from == PhaseAsking {
+		return &TransitionError{From: from, Event: ev, Reason: "active-set practice cannot score an answer"}
+	}
 	if _, err := Transition(from, ev); err != nil {
 		return err
 	}
 	refuse := func(reason string) error { return &TransitionError{From: from, Event: ev, Reason: reason} }
-	if r.Practice {
+	if r.Practice && from == PhaseRetryingExact {
 		if !hold {
 			return refuse("a practice attempt is always held on screen")
 		}
@@ -446,7 +456,7 @@ func (u *UserStore) guardAnswer(ctx context.Context, tx *sql.Tx, r Review, hold 
 	err = tx.QueryRowContext(ctx, `
 		SELECT si.item_id FROM session_items si JOIN items t ON t.id = si.item_id AND t.user_id = si.user_id
 		JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id
-		WHERE si.session_id = ? AND si.user_id = ? AND si.review_id = 0 AND t.deleted_at = 0 AND`+notHeld+`
+		WHERE si.session_id = ? AND si.user_id = ? AND si.review_id = 0 AND t.deleted_at = 0 AND i.deleted_at = 0 AND`+notHeld+`
 		ORDER BY si.position LIMIT 1`,
 		r.SessionID, u.uid).Scan(&current)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
@@ -454,6 +464,15 @@ func (u *UserStore) guardAnswer(ctx context.Context, tx *sql.Tx, r Review, hold 
 	}
 	if current != r.ItemID {
 		return refuse("the item is not the current item of this session")
+	}
+	if row.mode == StudyPractice {
+		ok, err := u.activeItem(ctx, tx, r.ItemID, row.scope)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			return refuse("the item is no longer in the active set")
+		}
 	}
 	return nil
 }
@@ -502,6 +521,8 @@ func (u *UserStore) RecordReview(ctx context.Context, r Review, next srs.State, 
 				ts(next.Due), next.Stability, next.Difficulty, next.Reps, next.Lapses, ts(next.Last), r.ItemID, u.uid); err != nil {
 				return err
 			}
+		}
+		if !r.Practice || (hold && r.SessionID != 0) {
 			if _, err := tx.ExecContext(ctx, `
 				UPDATE session_items SET review_id = ? WHERE session_id = ? AND user_id = ? AND item_id = ? AND review_id = 0`,
 				id, r.SessionID, u.uid, r.ItemID); err != nil {
