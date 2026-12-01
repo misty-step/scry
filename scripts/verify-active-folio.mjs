@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
 import { once } from "node:events";
+import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -16,15 +17,20 @@ const bin = path.resolve(process.env.SCRY_BIN || "bin/scry");
 const port0 = Number(process.env.SCRY_PROOF_PORT || 18171);
 fs.mkdirSync(media, { recursive: true });
 
-const reviewQuestion = "What is the opportunity cost of a choice?";
-const reviewAnswer = "It is the value of the best alternative you give up. That alternative might use the same time, money or attention in a different way.";
+const questionLead = "What did J. Rivera find at 2.5 seconds?";
+const reviewQuestion = questionLead + " " + "The imported lab notes describe the timing and conditions in detail. ".repeat(3).trim();
+const answerLead = "Dr. Rivera found a measurable delay.";
+const reviewAnswer = answerLead + " " + "The control group showed no change in timing. ".repeat(3).trim();
+const longMiss = "Dr. Rivera compared the results.\n" + "unbroken".repeat(34) + "\nI missed the delay.";
+const practiceNote = "Practice only. Your review schedule hasn't changed.";
 const shapes = [
   { question: reviewQuestion, answer: reviewAnswer, idea: "Decision making",
-    resources: [{ kind: "article", title: "Opportunity cost — Wikipedia", url: "https://en.wikipedia.org/wiki/Opportunity_cost" }],
-    ideaResources: [{ kind: "diagram", title: "One choice, two paths", body: "Chosen: spend an hour reading.\nBest forgone alternative: spend it practicing." }] },
+    resources: [{ kind: "article", title: "Test design handbook", url: "https://example.org/test-design" }],
+    ideaResources: [{ kind: "diagram", title: "One test, two groups", body: "Test group: compare the timing.\nControl group: compare against baseline." }] },
   { question: "What should you exclude from a forward-looking decision?", answer: "Costs you cannot recover.", idea: "Decision making" },
-  { question: "What does a larger sample reduce in an estimate?", answer: "Sampling variation.", idea: "Evidence and uncertainty" },
-  { question: "What does a randomized trial try to balance across groups?", answer: "Confounding factors.", idea: "Evidence and uncertainty" },
+  { question: "What does a larger sample reduce in an estimate?", answer: "Sampling variation.", idea: "Decision making" },
+  { question: "What does a randomized trial try to balance across groups?", answer: "Confounding factors.", idea: "Decision making" },
+  { question: "Recite the test design motto.", answer: "Measure twice before you conclude", idea: "Decision making", exact: true },
 ];
 
 async function start(base) {
@@ -44,7 +50,7 @@ async function fixture(browser, base, db, options) {
     const page = await ctx.newPage(); // deliberately not recorded: includes throwaway credentials
     await page.goto(base + "/signup");
     await page.locator("#email").fill("folio@example.test");
-    await page.locator("#password").fill("synthetic fixture password");
+    await page.locator("#password").fill(randomBytes(24).toString("hex"));
     await Promise.all([page.waitForURL("**/shelf"), page.locator("main button.btn-accent").click()]);
     await page.goto(base + "/settings");
     await page.locator("input[name=name]").fill("Reading agent");
@@ -61,14 +67,8 @@ async function fixture(browser, base, db, options) {
     assert.equal(item.created_by, "Reading agent");
     assert.ok(item.created_at);
     assert.equal(item.ref, `scry#${ids[0]}`);
-    // One overdue card in the focused idea, plus one more due today outside it.
-    execFileSync("python3", ["-c", `
-import sqlite3,sys,time
-with sqlite3.connect(sys.argv[1]) as conn:
-    now=int(time.time())
-    for id,due in ((int(sys.argv[2]),now-3600),(int(sys.argv[3]),now+120)):
-        assert conn.execute("UPDATE items SET reps=1,stability=3,difficulty=5,last_review=?,due_at=? WHERE id=?", (now-86400*4,due,id)).rowcount==1
-`, db, String(ids[0]), String(ids[2])]);
+    // Age one synthetic card so the walkthrough must review it before introducing the other four.
+    age(db, ids[0]);
     return { state: await ctx.storageState(), id: item.id, idea: item.idea_id, api, ctx };
   } catch (err) {
     await ctx.close();
@@ -76,35 +76,29 @@ with sqlite3.connect(sys.argv[1]) as conn:
   }
 }
 
+function age(db, id) {
+  execFileSync("python3", ["-c", `
+import sqlite3,sys,time
+with sqlite3.connect(sys.argv[1]) as conn:
+    now=int(time.time())
+    assert conn.execute("UPDATE items SET reps=1,stability=3,difficulty=5,last_review=?,due_at=? WHERE id=?", (now-86400*4,now-3600,int(sys.argv[2]))).rowcount==1
+`, db, String(id)]);
+}
+
 async function dimensions(page, viewport) {
-  const d = await page.evaluate(() => {
-    const bounds = sel => {
-      const box = document.querySelector(sel).getBoundingClientRect();
-      return [Math.round(box.top * 100) / 100, Math.round(box.bottom * 100) / 100];
-    };
-    const present = ["[data-next]", ".review-subject", "[data-core-prompt]", ".verdict", ".review-compare", ".review-schedule",
-      "[data-copy-ref]", "[data-explain]", "[data-connected-toggle]", "[data-done-continue]"];
-    return {
-      viewport: [innerWidth, innerHeight],
-      // Chromium can include the native vertical scrollbar in the
-      // root scroll width during the view-transition tail. Check both
-      // the viewport and the rendered body, not that gutter.
-      overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth,
-        document.body.scrollWidth - document.body.clientWidth),
-      outOfColumn: [...document.querySelectorAll("main *")].filter(el => {
-        if (el.classList.contains("sr")) return false;
-        const { left, right, width } = el.getBoundingClientRect();
-        return width > 1 && (left < -0.5 || right > document.documentElement.clientWidth + 0.5);
-      }).length,
-      scrollY,
-      bounds: Object.fromEntries(present.filter(sel => document.querySelector(sel)).map(sel => [sel, bounds(sel)])),
-      csp: window.proofCSP,
-    };
-  });
-  assert.deepEqual(d.viewport, [viewport.width, viewport.height]);
-  assert.equal(d.overflow, 0);
-  assert.equal(d.outOfColumn, 0);
-  assert.deepEqual(d.csp, []);
+  const d = await page.evaluate(() => ({
+    viewport: [innerWidth, innerHeight],
+    overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth, document.body.scrollWidth - document.body.clientWidth),
+    outOfColumn: [...document.querySelectorAll("main *")].filter(el => {
+      if (el.classList.contains("sr")) return false;
+      const { left, right, width } = el.getBoundingClientRect();
+      return width > 1 && (left < -0.5 || right > document.documentElement.clientWidth + 0.5);
+    }).length,
+    csp: window.proofCSP,
+    styles: Array.from(document.styleSheets).some(sheet => sheet.href?.endsWith("/static/app.css") && sheet.cssRules.length > 10),
+    imageFailures: [...document.images].filter(el => el.getBoundingClientRect().width && !(el.complete && el.naturalWidth > 0)).length,
+  }));
+  assert.deepEqual(d, { viewport: [viewport.width, viewport.height], overflow: 0, outOfColumn: 0, csp: [], styles: true, imageFailures: 0 });
   return d;
 }
 
@@ -117,20 +111,17 @@ try {
     const options = { viewport, colorScheme, isMobile: phone, hasTouch: phone, deviceScaleFactor: 1 };
     const port = port0 + i, base = `http://127.0.0.1:${port}`, db = path.join(tmp, config + ".db");
     const child = spawn(bin, [], {
-      env: { PATH: process.env.PATH, HOME: tmp, PORT: String(port), SCRY_MODE: "test", SCRY_DB: db, SCRY_TEST_JUDGMENTS: "missed,right,right" },
+      env: { PATH: process.env.PATH, HOME: tmp, PORT: String(port), SCRY_MODE: "test", SCRY_DB: db, SCRY_TEST_JUDGMENTS: "missed,right,close,missed,right,right" },
       stdio: "ignore",
     });
     const childExit = once(child, "exit");
     let browser;
     try {
       const health = await start(base);
-      const skill = await fetch(base + "/skill.md");
-      assert.equal(skill.status, 200);
-      const skillText = await skill.text();
-      assert.match(skillText, /One independently gradable atomic concept per card/);
-      assert.equal(await (await fetch(base + "/skills/scry/SKILL.md")).text(), skillText);
-      assert.match(await (await fetch(base + "/llms.txt")).text(), /Agent Skill\]\(\/skill\.md\)/);
-      assert.equal((await (await fetch(base + "/openapi.json")).json()).openapi, "3.1.0");
+      assert.equal(health.status, "ok");
+      assert.equal(health.environment, "test");
+      assert.equal(health.release, health.build_sha);
+      if (process.env.SCRY_VERIFY_SHA) assert.equal(health.release, process.env.SCRY_VERIFY_SHA);
       browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || "/usr/bin/google-chrome", headless: false,
         args: ["--no-sandbox", `--window-size=${viewport.width},${viewport.height + 120}`] });
       const data = await fixture(browser, base, db, options);
@@ -140,105 +131,213 @@ try {
         window.proofCSP = [];
         document.addEventListener("securitypolicyviolation", e => window.proofCSP.push(e.violatedDirective));
       });
-      const page = await ctx.newPage(), problems = [];
+      const page = await ctx.newPage(), problems = [], journey = [];
       const video = page.video();
       page.on("console", m => { if (m.type() === "error") problems.push("console: " + m.text()); });
-      page.on("pageerror", e => problems.push("page: " + e.message));
+      page.on("pageerror", e => problems.push("page at " + new URL(page.url()).pathname + ": " + e.name + ": " + e.message + " " + e.stack));
       page.on("response", r => { if (r.status() >= 400) problems.push(`HTTP ${r.status()} ${new URL(r.url()).pathname}`); });
-      const settle = async () => { await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(260); };
-      const activate = locator => phone ? locator.tap() : locator.click();
+      page.on("requestfailed", r => { if (r.failure()?.errorText !== "net::ERR_ABORTED") problems.push("request failed " + r.failure()?.errorText); });
+      const cdp = await ctx.newCDPSession(page);
+      if (phone) await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { bottom: 24 } });
+      const settle = async () => { await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(280); };
+      const activate = (loc, key = null) => phone ? loc.tap() : key ? loc.press(key) : loc.click();
+      const shot = async name => {
+        await settle();
+        await dimensions(page, viewport);
+        await page.screenshot({ path: path.join(media, config + "-" + name + ".png") });
+        await page.waitForTimeout(550);
+      };
+      const schedule = page.locator(".schedule-strip");
+      const next = () => page.locator("[data-next]");
+      const why = page.getByRole("button", { name: "Why", exact: true });
+      const materials = page.getByRole("button", { name: "Study materials", exact: true });
+      const submit = async (answer, verdict) => {
+        await page.locator("#answer").fill(answer);
+        if (phone) await activate(page.getByRole("button", { name: "Check", exact: true }));
+        else await page.locator("#answer").press("Enter");
+        await next().waitFor();
+        await settle();
+        assert.equal(await page.locator("[data-verdict-label]").textContent(), verdict);
+      };
+      const assertArrival = async () => {
+        const d = await dimensions(page, viewport);
+        const info = await page.evaluate(() => {
+          const box = el => { const r = el.getBoundingClientRect(); return { x:r.x, y:r.y, w:r.width, h:r.height, bottom:r.bottom }; };
+          const css = (sel, attr) => getComputedStyle(document.querySelector(sel))[attr];
+          const boxes = Object.fromEntries([...document.querySelectorAll(".review-subject, .review-schedule, .review-dock, .review-compare, .verdict, main h1, .compare-cell, [data-next], .dock-secondary:not([hidden])")]
+            .map((el, i) => [el.className + "-" + i, box(el)]));
+          return {
+            boxes, scrollY, h1: document.querySelectorAll("h1").length,
+            grid: getComputedStyle(document.querySelector("main"), "::before").content,
+            paper: getComputedStyle(document.body).backgroundColor,
+            dockPad: css(".review-dock", "paddingBottom"),
+            compareBackground: css(".review-compare", "backgroundColor"),
+            cells: [...document.querySelectorAll(".compare-cell")].map(box),
+            questions: box(document.querySelector("main h1")),
+            breadcrumb: box(document.querySelector(".review-subject")),
+            verdict: box(document.querySelector(".verdict")),
+            dock: box(document.querySelector(".review-dock")),
+            targetSizes: [...document.querySelectorAll("[data-review] :is(button, a, summary)")]
+              .filter(el => el.getClientRects().length).map(el => [el.textContent.trim(), box(el)]),
+          };
+        });
+        assert.equal(info.scrollY, 0);
+        assert.equal(info.h1, 1);
+        assert.equal(info.grid, "none");
+        assert.equal(info.paper, colorScheme === "dark" ? "rgb(18, 16, 26)" : "rgb(255, 255, 255)");
+        assert.equal(info.compareBackground, "rgba(0, 0, 0, 0)");
+        assert.ok(info.breadcrumb.bottom <= info.questions.y && info.questions.bottom <= info.verdict.y);
+        for (const [name, b] of Object.entries(info.boxes)) assert.ok(b.y >= 0 && b.bottom <= viewport.height && b.h > 0, `${config}: ${name} ${JSON.stringify(b)}`);
+        for (const [name, b] of info.targetSizes) assert.ok(b.w >= 44 && b.h >= 44, `undersized ${name} (${b.w}×${b.h})`);
+        const [your, canonical] = info.cells;
+        if (phone) {
+          assert.ok(your.bottom <= canonical.y);
+          assert.equal(info.dock.bottom, viewport.height);
+          assert.equal(info.dockPad, "32px");
+          assert.ok(info.boxes[Object.keys(info.boxes).find(k => k.startsWith("review-schedule"))].bottom < info.dock.y);
+        } else {
+          assert.equal(your.y, canonical.y);
+          assert.equal(your.w, canonical.w);
+        }
+        return { ...d, ...info };
+      };
 
-      await page.goto(base + `/library/ideas/${data.idea}`);
-      assert.equal(await page.locator(".item-row [data-copy-ref]").count(), 2);
+      // MAP-1: the map opens the actual concept page at the materials.
+      await page.goto(base + "/library");
+      await settle();
+      await activate(page.getByRole("link", { name: "Knowledge Map", exact: true }));
+      await page.waitForURL("**/library?view=map");
+      await settle();
+      await activate(page.locator(`[data-map-node="${data.idea}"]`), "Enter");
+      await page.waitForURL(`**/library/ideas/${data.idea}#study-materials`);
+      assert.ok(await page.getByRole("heading", { name: "Study materials" }).isVisible());
+      await settle();
       await activate(page.getByRole("link", { name: "Study this idea" }));
       assert.equal(await page.locator("#prompt").textContent(), reviewQuestion);
-      assert.equal(await page.locator("[data-connected]").count(), 0);
-      const answer = page.locator("#answer");
-      const longMiss = "I thought it was just the amount paid at the register.\n" +
-        "For example, if a ticket costs twelve dollars, I assumed that was the whole cost and there was nothing else to compare.\n" +
-        "I did not account for the best alternative use of my time or money when I chose the ticket.";
-      await answer.pressSequentially(longMiss.split("\n")[0], { delay: 13 });
-      await answer.fill(longMiss);
-      await activate(page.getByRole("button", { name: "Check", exact: true }));
-      await page.getByRole("button", { name: "Next card" }).waitFor();
-      await settle();
-      const review = await dimensions(page, viewport);
-      assert.equal(review.scrollY, 0);
-      for (const [sel, [top, bottom]] of Object.entries(review.bounds)) {
-        assert.ok(top >= 0 && bottom <= viewport.height && bottom > top, `${config}: ${sel} ${top}..${bottom}`);
-        if (sel !== "[data-next]" && phone) assert.ok(bottom <= review.bounds["[data-next]"][0] - 7, `${sel} overlaps bar`);
-      }
-      assert.match(await page.locator("[data-core-answer]").textContent(), /best alternative/);
-      assert.equal(await page.locator("[data-submitted-lead]").textContent(), longMiss.split("\n")[0]);
-      assert.equal(await page.locator("[data-submitted]").textContent(), longMiss);
-      assert.equal(await page.locator(".card-creator").textContent(), "By Reading agent");
-      await page.screenshot({ path: path.join(media, config + "-review.png") });
+      assert.equal(await page.locator("main [data-review-materials]").count(), 0);
+      assert.equal(await page.locator(".waiting-deck .icon").count(), 1);
+      journey.push("Map opens at concept materials; waiting card is spoiler-safe; overdue review comes first.");
 
-      const chip = page.getByRole("button", { name: `Copy scry#${data.id}` });
-      await activate(chip);
-      await page.getByRole("status").filter({ hasText: /^Copied$/ }).waitFor();
-      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), `scry#${data.id}`);
-      assert.equal(await page.locator("[data-connected]").evaluate(el => el.open), false);
-      await activate(page.locator("[data-connected-toggle]"));
-      await page.getByRole("link", { name: "Opportunity cost — Wikipedia" }).waitFor();
-      assert.equal(await page.locator("[data-connected] a[href^='/library/items/']").count(), 0);
-      await page.waitForTimeout(350);
-      await activate(page.locator("[data-connected-toggle]"));
-      await activate(page.getByRole("button", { name: /Why/ }));
-      const explanation = page.locator("[data-explanation]");
-      await explanation.waitFor();
-      assert.match(await explanation.textContent(), /Rebuild:/);
+      await submit(longMiss, "Incorrect");
+      assert.equal(await page.locator("[data-review-path]").textContent(), "Decision making");
+      assert.equal(await page.locator("h1").innerText(), questionLead);
+      assert.equal(await page.locator("[data-submitted-lead]").textContent(), longMiss.split("\n")[0]);
+      assert.equal(await page.locator("[data-core-answer]").textContent(), answerLead);
+      assert.equal(await why.getAttribute("aria-expanded"), "false");
+      assert.equal(await materials.getAttribute("aria-expanded"), "false");
+      const review = await assertArrival();
+      await shot("review");
+      await activate(schedule, "Space");
+      assert.ok(await page.locator(".schedule-list").isVisible());
+      assert.equal(await schedule.locator("svg").count(), 2);
       const reviewID = await page.locator("input[name=review_id]").inputValue();
+      const judged = await data.api("GET", `reviews/${reviewID}`);
+      assert.equal(await page.locator(".verdict .why").textContent(), judged.review.reason);
+      assert.equal(Date.parse(await page.locator(".schedule-list time").getAttribute("datetime")), Date.parse(judged.schedule.due_at));
+      await activate(schedule, "Enter");
+      assert.equal(await page.locator(".schedule-list").isVisible(), false);
+      await activate(materials, "Enter");
+      assert.equal(await materials.getAttribute("aria-expanded"), "true");
+      assert.ok(await page.getByRole("link", { name: "Test design handbook" }).isVisible());
+      assert.equal(await page.locator("#review-materials a[href^='/library/items/']").count(), 0);
+      if (!phone) assert.equal(await materials.evaluate(el => document.activeElement === el), true);
+      await activate(materials, "Space");
+      const explained = page.waitForResponse(r => r.url().endsWith("/study/explain"));
+      await activate(why, "Enter");
+      assert.equal((await explained).status(), 200);
+      const explanation = page.locator("[data-explanation]");
+      await page.waitForFunction(() => document.querySelector("[data-explanation]").textContent.includes("Rebuild:"));
+      if (!phone) assert.equal(await why.evaluate(el => document.activeElement === el), true);
       const cached = await data.api("POST", `reviews/${reviewID}/explain`);
       assert.equal(cached.text, await explanation.textContent());
-      assert.equal(cached.fallback, false);
-      await settle();
-      await page.reload();
-      await explanation.waitFor();
+      let repeatedWhy = 0;
+      page.on("request", r => { if (r.url().endsWith("/study/explain")) repeatedWhy++; });
+      await activate(why, "Space");
+      await activate(why, "Enter");
       assert.equal(await explanation.textContent(), cached.text);
-      await settle();
+      await page.reload();
+      assert.equal(await why.getAttribute("aria-expanded"), "false");
+      await activate(why, "Enter");
+      assert.equal(await explanation.textContent(), cached.text);
+      assert.equal(repeatedWhy, 0);
+      const chip = page.getByRole("button", { name: `Copy scry#${data.id}` });
+      await activate(chip, "Enter");
+      await page.getByRole("status").filter({ hasText: /^Copied$/ }).waitFor();
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), `scry#${data.id}`);
+      await activate(page.getByRole("link", { name: "Full answer", exact: true }), "Enter");
+      assert.equal(await page.locator("#full-submission [data-submitted]").textContent(), longMiss);
+      assert.equal(await page.locator("#full-question .long-text").textContent(), reviewQuestion);
+      assert.equal(await page.locator("#full-canonical .long-text").textContent(), reviewAnswer);
+      await shot("full-answer");
+      if (phone) assert.ok((await next().boundingBox()).y < viewport.height);
+      journey.push("Long intact text, target sizes, schedule facts and accessible drawers; stable clipboard ref and API/Why parity.");
 
-      await activate(page.getByRole("button", { name: "Next card" }));
-      await settle();
-      await page.locator("#answer").fill("Costs that cannot be recovered.");
-      await activate(page.getByRole("button", { name: "Check", exact: true }));
-      const { ids: [continuation] } = await data.api("POST", "items", { items: [{ ...shapes[2], idea: "Decision making" }] });
-      execFileSync("python3", ["-c", `
-import sqlite3,sys,time
-with sqlite3.connect(sys.argv[1]) as conn:
-    now=int(time.time())
-    conn.execute("UPDATE items SET reps=1,stability=3,difficulty=5,last_review=?,due_at=? WHERE id=?", (now-86400*4,now-1,sys.argv[2]))
-`, db, String(continuation)]);
-      await page.getByRole("button", { name: "Finish session" }).waitFor();
-      await settle();
-      await activate(page.getByRole("button", { name: "Finish session" }));
-      const action = page.getByRole("link", { name: "Continue due reviews" });
-      await action.waitFor();
-      await settle();
-      assert.equal(await page.locator("[data-done-reviews]").textContent(), "1");
-      assert.equal(await page.locator("[data-done-new]").textContent(), "1");
-      assert.deepEqual(await page.locator(".done-outcomes li").allTextContents(), ["1 correct", "0 almost", "1 incorrect"]);
-      assert.ok(await page.locator(".done-next time").getAttribute("datetime"));
-      const done = await dimensions(page, viewport);
-      await page.screenshot({ path: path.join(media, config + "-done.png") });
-      await page.waitForTimeout(500);
-      await activate(action);
-      assert.equal(await page.locator("#prompt").textContent(), shapes[2].question);
-      await settle();
-      await dimensions(page, viewport);
+      // Return to the top without changing the pending review or its state.
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await activate(next(), "Space");
+      await submit(shapes[1].answer, "Correct");
+      await assertArrival();
+      await activate(next(), "Enter");
+      await submit("Some variation.", "Almost");
+      await assertArrival();
+      await activate(next(), "Enter");
+      await submit("", "Incorrect");
+      assert.equal(await page.locator("[data-skipped]").textContent(), "No answer given.");
+      assert.match(await page.locator(".verdict").textContent(), /Skipped/);
+      await assertArrival();
+      await activate(next(), "Enter");
+      await submit("Measure before you conclude", "Incorrect");
+      await assertArrival();
+      assert.equal(await why.count(), 0);
+      await activate(page.getByRole("link", { name: "Word comparison" }), "Enter");
+      assert.equal(await page.locator("#word-comparison ins").count(), 1);
+      assert.match(await page.locator(".verdict").textContent(), /missing/i);
+      const exactID = await page.locator("[data-review]").evaluate(el => Number(el.closest("[data-session]").dataset.feedbackCard));
+      const exact = await data.api("GET", `items/${exactID}`);
+      await activate(page.getByRole("button", { name: "Again", exact: true }), "Enter");
+      await submit(shapes[4].answer, "Correct");
+      assert.match(await page.locator(".practice-note").textContent(), /schedule did not move/);
+      assert.deepEqual((await data.api("GET", `items/${exactID}`)).item.schedule, exact.item.schedule);
+      journey.push("Correct, Almost, blank and exact text; exact Again preserves its schedule.");
+
+      const continuation = { question: "Which review still falls due?", answer: "The stored due card.", idea: "Decision making" };
+      const { ids: [dueID] } = await data.api("POST", "items", { items: [continuation] });
+      age(db, dueID);
+      await activate(next(), "Enter");
+      await activate(page.getByRole("link", { name: "Continue due reviews" }), "Enter");
+      assert.equal(await page.locator("#prompt").textContent(), continuation.question);
+      await submit(continuation.answer, "Correct");
+      await activate(next(), "Enter");
+      await activate(page.getByRole("link", { name: "Practice active set" }), "Enter");
+      const askingID = await page.locator("#answer").evaluate(el => Number(el.closest("[data-session]").dataset.feedbackCard));
+      const before = (await data.api("GET", `items/${askingID}`)).item;
+      await submit(before.answer, "Correct");
+      assert.equal(await page.locator(".practice-note").count(), 1);
+      assert.equal(await page.locator(".practice-note").textContent(), practiceNote);
+      assert.equal(await page.getByText("Study new cards", {exact:true}).count(), 0);
+      await assertArrival();
+      await activate(schedule, "Space");
+      assert.equal(await page.locator(".practice-note").textContent(), practiceNote);
+      assert.ok(await page.locator(".schedule-list").isVisible());
+      assert.equal(await schedule.getAttribute("aria-expanded"), "true");
+      assert.ok(await schedule.evaluate(el => el.nextElementSibling.matches(".practice-note")));
+      assert.deepEqual((await data.api("GET", `items/${askingID}`)).item.schedule, before.schedule);
+      await shot("practice");
+      await activate(next(), "Enter");
+      journey.push("Finish, continue due reviews first, then active-set practice with one note and unchanged schedule.");
       assert.deepEqual(problems, []);
       await ctx.close();
       await video.saveAs(path.join(media, config + "-walkthrough.webm"));
       await data.ctx.close();
-      report[config] = { chromium: browser.version(), build: health.build_sha, review, done, problems };
-      console.log(config + " PASS: " + JSON.stringify(report[config]));
+      report[config] = { chromium: browser.version(), release: health.release, review, journey, problems };
+      fs.writeFileSync(path.join(media, "headed-checks.json"), JSON.stringify(report, null, 2) + "\n");
+      console.log(config + " PASS: " + journey.join(" "));
     } finally {
       if (browser) await browser.close();
       child.kill();
       await childExit;
     }
   }
-  fs.writeFileSync(path.join(media, "headed-checks.json"), JSON.stringify(report, null, 2) + "\n");
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

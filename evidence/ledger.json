@@ -1,24 +1,24 @@
 {
  "schemaVersion": 1,
  "repository": "misty-step/scry",
- "intentRange": "c0d0134275f81ee7f360c9206204c55c0228872b..5c2d636f33ad1b54db124fc0f112af74bcd582f3",
+ "intentRange": "31961794e13dadb3461e00705eabc29eaf02879b..211b85175bcc1015ccc13e67214872b5438b68b4",
  "intentFiles": [
   "PRODUCT.md",
   "DESIGN.md"
  ],
- "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
- "verifiedAt": "2026-12-01T07:28:44Z",
+ "verifiedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+ "verifiedAt": "2026-12-01T17:11:06.074Z",
  "criticVerdict": "PENDING_COLD_CRITIC",
- "evidenceRoot": "Draft PR #544; Builder bundle media/index.html and media/mission-complete.json, retained by Boat collector. External review not yet settled.",
+ "evidenceRoot": "Draft PR #546; Boat bundle media/index.html and media/mission-complete.json.",
  "realPath": {
-  "build": "go build -ldflags=\"-X main.buildSHA=f28aea8783091c43a1f57ddbe2a1343957922833\" -o bin/scry ./cmd/scry",
-  "run": "Temporary test-mode real Go servers and SQLite, Chrome 151 headed on the Boat desktop. Test-mode model/auth adapters mandated by the Folio; no application request stubs in the SCHED-2 journey.",
-  "healthz": "200 JSON, status ok, environment/mode test, release/build_sha equal to verifiedSha.",
-  "walkthrough": "DISPLAY=:0 node scripts/verify-sched2.mjs <media-dir>: eight journeys passed (2 scopes × 2 viewports × 2 themes); zero page, console, CSP, or HTTP errors and 0px overflow.",
-  "tests": "go build ./...; go vet ./...; TMPDIR=/dev/shm go test -count=1 ./...; targeted SCHED-1/SCHED-2 -race run; all exit 0.",
-  "media": "Eight playable H.264 MP4 walkthroughs, 40 screenshots, machine-readable headed checks, and Calm Editorial evidence index.",
-  "trace": "r2://mis-agent-traces/runs/2026-12-01/scry-sched2/scry-sched2-builder-f28aea8-f9f9d38c4ab2166d3316ec3869a69b495702c14f333331c9395a868788dd4f0a/capsule.json",
-  "notLive": "No production deployment or artifact-site publication from this uncredentialed Boat. The production headed verify-live-url gate is required after merge/deploy. Independent Cold Critic pending."
+  "build": "go build -ldflags=\"-X main.buildSHA=b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1\" -o /tmp/scry-proof-bin ./cmd/scry",
+  "run": "Temporary test-mode real Go servers and SQLite, system Chrome headed on the Boat desktop. Built-in test adapters; no mocked or stubbed HTTP in the primary walkthroughs.",
+  "healthz": "200 JSON, status ok, environment/mode test and release/build_sha equal to verifiedSha.",
+  "walkthrough": "scripts/verify-active-folio.mjs: 4/4 journeys (390×844 touch with 24px bottom inset and 1440×900, both themes); zero page, console, CSP or 4xx/5xx errors and 0px overflow.",
+  "tests": "go build ./...; go vet ./...; TMPDIR=/dev/shm go test -count=1 ./...; all exit 0.",
+  "media": "Four WebM walkthroughs, 12 screenshots, headed-checks.json and Calm Editorial evidence index.",
+  "trace": "pending_export — no native run capsule or verified R2 URI was supplied to this worker.",
+  "notLive": "No production deployment, external critic verdict, or artifact-site publication from this Boat. Post-merge headed production gate is required with /healthz."
  },
  "entries": [
   {
@@ -28,16 +28,21 @@
    "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
    "verifiedAt": "2026-12-01T07:28:44Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
-   "realPathVerified": true,
+   "realPathVerified": false,
    "tests": [
     "TestStory_Newcomer_SeesAJudgedCardAtAGlanceAndCanAddScryToTheHomeScreen",
     "TestStory_Newcomer_SignUpStartTrialAndStudyWithinAMinute",
     "TestStory_S138_1_TheLandingPageSaysRememberEverything"
    ],
    "walkthroughChecks": [
+    "Headed landing displayed the judged specimen and trial action; the Go suite checks manifest/icon wiring. A real home-screen installation was not performed.",
     "Four headed landing configurations exercised the judged specimen; the full Go suite checks newcomer flow and install metadata."
    ],
    "evidence": [
+    {
+     "localPath": "media/regression/s135-results.json",
+     "mediaType": "application/json"
+    },
     {
      "localPath": "media/regression/slice106.json",
      "mediaType": "application/json"
@@ -47,7 +52,9 @@
      "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "lastCheckedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "lastCheckedAt": "2026-12-01T17:11:06.074Z",
+   "note": "Partial or local-only verification; do not treat as end-to-end coverage. Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "PRODUCT.forgot-password-by-email",
@@ -56,13 +63,14 @@
    "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
    "verifiedAt": "2026-12-01T07:28:44Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
-   "realPathVerified": true,
+   "realPathVerified": false,
    "tests": [
     "TestStory_ForgotPassword_ResetByEmailThroughClerksSignIn",
     "TestClerkFrontendStandIn",
     "TestClerkConfiguredFormsUsePublishableDomain"
    ],
    "walkthroughChecks": [
+    "Re-ran the Go integration contract. No live Clerk email was requested or sent; mailbox delivery and reset completion are not verified.",
     "Go ran the existing Clerk reset integration contract, and headed test-mode sign-in mounted Clerk's stand-in. No real recovery email was sent."
    ],
    "evidence": [
@@ -71,7 +79,9 @@
      "mediaType": "application/json"
     }
    ],
-   "note": "Not real-path verified: the emailed reset and signing in with a new password were never exercised. What was exercised (2026-11-29, compiled bin/scry at 1bc0302, SCRY_MODE=test, Clerk test keys for a made-up instance, real clerk-js 5.128.3 over a local HTTPS stand-in replaying production's anonymous /v1/environment and /v1/client, headed Chrome 1440x900 and 390x844): Clerk's SignIn component mounts on /signin and its email input takes input. Nothing was submitted to Clerk, so the 'Forgot password' step, the reset email, the reset code and the new-password sign-in are Clerk's and unverified here; TestStory_ForgotPassword_ResetByEmailThroughClerksSignIn checks only Scry's wiring (mount div, heading, no lede)."
+   "lastCheckedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "lastCheckedAt": "2026-12-01T17:11:06.074Z",
+   "note": "Partial or local-only verification; do not treat as end-to-end coverage. Historical verification notes (not claims about the current revision): Not real-path verified: the emailed reset and signing in with a new password were never exercised. What was exercised (2026-11-29, compiled bin/scry at 1bc0302, SCRY_MODE=test, Clerk test keys for a made-up instance, real clerk-js 5.128.3 over a local HTTPS stand-in replaying production's anonymous /v1/environment and /v1/client, headed Chrome 1440x900 and 390x844): Clerk's SignIn component mounts on /signin and its email input takes input. Nothing was submitted to Clerk, so the 'Forgot password' step, the reset email, the reset code and the new-password sign-in are Clerk's and unverified here; TestStory_ForgotPassword_ResetByEmailThroughClerksSignIn checks only Scry's wiring (mount div, heading, no lede)."
   },
   {
    "requirementId": "DESIGN.signin-restraint",
@@ -80,7 +90,7 @@
    "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
    "verifiedAt": "2026-12-01T07:28:44Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
-   "realPathVerified": true,
+   "realPathVerified": false,
    "tests": [
     "TestStory_ForgotPassword_ResetByEmailThroughClerksSignIn",
     "TestClerkFrontendStandIn",
@@ -89,22 +99,29 @@
     "TestClerkScriptURLIsVersionedByContent"
    ],
    "walkthroughChecks": [
+    "Headed test-mode Sign in had one heading and no redundant top-bar link; email input was within the top 45% in all four cases. Live Clerk panel layout was not re-verified.",
     "Headed test-mode recovery returned to the sign-in screen without a sign-in flash or loop; the redundant header sign-in link was absent at both desktop themes. The legacy assertion that the immediate baseline still has that link is not applicable."
    ],
    "evidence": [
+    {
+     "localPath": "media/regression/surfaces.json",
+     "mediaType": "application/json"
+    },
     {
      "localPath": "media/regression/clerk-and-header.json",
      "mediaType": "application/json"
     }
    ],
-   "note": "Verified 2026-11-29 on the compiled bin/scry at 1bc0302 (SCRY_MODE=test, Clerk test keys for a made-up instance, real clerk-js 5.128.3 over a local HTTPS stand-in replaying production's anonymous /v1/environment and /v1/client; media/verify-signin-warm-cache.mjs), headed Chrome: warm-cache rollout (master 0987cc6 /signin cached /static/clerk.js, same origin swapped to 1bc0302, /signin?next=/study) loads /static/clerk.js?v=<content hash> from the network while the stale copy stays cached, 0 console/page errors, email input mounted; cold /signin, /signup, / at 1440x900 and 390x844: 32/32 PASS. Negative control: the same rollout to the unversioned 7473ce7 throws TypeError and mounts nothing (4 checks fail). verify-slice140 desktop vs 0987cc6: 64/64 (signin asserts the omitted Sign in link and compares the rest); full run 872/872. go test ./... green at 1bc0302."
+   "lastCheckedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "lastCheckedAt": "2026-12-01T17:11:06.074Z",
+   "note": "Partial or local-only verification; do not treat as end-to-end coverage. Historical verification notes (not claims about the current revision): Verified 2026-11-29 on the compiled bin/scry at 1bc0302 (SCRY_MODE=test, Clerk test keys for a made-up instance, real clerk-js 5.128.3 over a local HTTPS stand-in replaying production's anonymous /v1/environment and /v1/client; media/verify-signin-warm-cache.mjs), headed Chrome: warm-cache rollout (master 0987cc6 /signin cached /static/clerk.js, same origin swapped to 1bc0302, /signin?next=/study) loads /static/clerk.js?v=<content hash> from the network while the stale copy stays cached, 0 console/page errors, email input mounted; cold /signin, /signup, / at 1440x900 and 390x844: 32/32 PASS. Negative control: the same rollout to the unversioned 7473ce7 throws TypeError and mounts nothing (4 checks fail). verify-slice140 desktop vs 0987cc6: 64/64 (signin asserts the omitted Sign in link and compares the rest); full run 872/872. go test ./... green at 1bc0302."
   },
   {
    "requirementId": "PRODUCT.create-starter-examples",
    "source": "PRODUCT.md :: User stories (Study vs Create); DESIGN.md :: Create",
    "intent": "Tap a concrete starter topic or book example under the field; the draft outline does not repeat the idea on every row; the field scales on phones.",
-   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
-   "verifiedAt": "2026-12-01T07:28:44Z",
+   "verifiedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "verifiedAt": "2026-12-01T17:11:06.074Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -112,22 +129,27 @@
     "TestDesign_Slice54_CraftRulesHoldInTheStyleSheet"
    ],
    "walkthroughChecks": [
+    "Pressed a real Create example in each viewport/theme and verified the text inserted into the field. The Go suite checks draft-row rendering.",
     "Clicked/tapped a Create example at both sizes in both themes and checked exactly what was inserted into its textarea."
    ],
    "evidence": [
+    {
+     "localPath": "media/regression/surfaces.json",
+     "mediaType": "application/json"
+    },
     {
      "localPath": "media/regression/controls-and-study.json",
      "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "note": "Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "PRODUCT.review-stays-framed",
    "source": "PRODUCT.md :: User stories (post-answer review); DESIGN.md :: Post-answer review",
-   "intent": "The review stays framed at the question and judgment (Next card focused with preventScroll); Ask Why? explanation set off by a 2 px line rule.",
-   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
-   "verifiedAt": "2026-12-01T07:28:44Z",
+   "intent": "Review arrives at the question and judgment with continuation focused without scrolling; Why opens in a labelled supplementary drawer.",
+   "verifiedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "verifiedAt": "2026-12-01T17:11:06.074Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -137,9 +159,14 @@
     "TestSlice41_Design_AntiSlopRulesHoldInTheStyleSheet"
    ],
    "walkthroughChecks": [
+    "Review arrived at scrollY=0 with question, verdict and actions visible. Why opens a separate labelled drawer as required by the 2026-12-01 ruling.",
     "Headed submission landed on the review core at scrollY=0 with schedule facts visible; the Go suite also ran the long-question framing test."
    ],
    "evidence": [
+    {
+     "localPath": "media/headed-checks.json",
+     "mediaType": "application/json"
+    },
     {
      "localPath": "media/regression/controls-and-study.json",
      "mediaType": "application/json"
@@ -153,36 +180,41 @@
      "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "note": "Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "PRODUCT.library-phone-idea-first",
    "source": "PRODUCT.md :: User stories (ideas); DESIGN.md :: Library and concept links",
    "intent": "On phones the opened idea and its cards come first, with a compact collapsible idea picker; tabular outline numbers.",
-   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
-   "verifiedAt": "2026-12-01T07:28:44Z",
+   "verifiedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "verifiedAt": "2026-12-01T17:11:06.074Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
     "TestStory_Library_OnPhonesTheIdeaComesFirstWithACollapsibleOutline"
    ],
    "walkthroughChecks": [
+    "Both phone themes opened the Library with the idea picker collapsed; opening it exposed search, and closing it returned to the idea.",
     "In both phone themes the idea picker began collapsed; tapped the picker open and closed, with search available when open."
    ],
    "evidence": [
+    {
+     "localPath": "media/regression/surfaces.json",
+     "mediaType": "application/json"
+    },
     {
      "localPath": "media/regression/controls-and-study.json",
      "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "note": "Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "DESIGN.brand-mark-and-wordmark",
    "source": "DESIGN.md :: Brand mark and wordmark ([S113-3], restored exactly in [S125-1]); Color (accent)",
    "intent": "Scry's mark is L3-S3, the Fanned Scry Reveal · Cobalt Tilt, drawn on every surface from DESIGN.md's canonical 32 x 32 SVG verbatim (three solid portrait 16 x 19 cards, the cobalt top card and its prompt bar rotated 10° clockwise about (19, 14), fixed light/dark fills), beside the lowercase Geist Mono wordmark; the lens and the interim flat outline deck are retired everywhere ([S113-3], [S125-1]).",
-   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
-   "verifiedAt": "2026-12-01T07:28:44Z",
+   "verifiedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "verifiedAt": "2026-12-01T17:11:06.074Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -196,22 +228,27 @@
     "TestDesign_BrandMarkBesideTheWordmark"
    ],
    "walkthroughChecks": [
+    "Read the canonical mark from the real header in all viewport/theme cases; exact Folio SVG bytes and existing favicon/app-icon tests passed. No mark assets changed.",
     "470 headed and byte/pixel checks passed for the canonical mark, fills, and favicon/app icon sizes. No branding asset was changed."
    ],
    "evidence": [
+    {
+     "localPath": "media/regression/surfaces.json",
+     "mediaType": "application/json"
+    },
     {
      "localPath": "media/regression/slice125.json",
      "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "note": "Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "DESIGN.landing",
    "source": "DESIGN.md :: Landing",
    "intent": "Two-column desktop hero (minmax(0,1fr) minmax(0,1.08fr)) on the drafting band, the one h1 \"Remember everything.\" in Display within the 16ch measure ([S138-1]), lede naming active recall and spaced repetition, one accent action \"Start the 7-day trial\" with no hero Sign in ([S135-1]), the trial terms \"7 days free · no card needed · $5/month after\", the Study Specimen with its [S131-1] subject header, four ruled rows, quiet public footer; at 760 px and below the clean phone hero of [S135-1].",
-   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
-   "verifiedAt": "2026-12-01T07:28:44Z",
+   "verifiedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "verifiedAt": "2026-12-01T17:11:06.074Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -224,9 +261,14 @@
     "TestDesign_S138_1_HeadlineKeepsDisplayAndItsMeasure"
    ],
    "walkthroughChecks": [
+    "The real public landing shows Remember everything., a single trial action, a single header Sign in link, and the unchanged Study Specimen in both viewports and themes.",
     "Headed landing/specimen checks and local verify-live-url reproduced the public surface; see the Builder receipt for retry details."
    ],
    "evidence": [
+    {
+     "localPath": "media/regression/s135-results.json",
+     "mediaType": "application/json"
+    },
     {
      "localPath": "media/regression/slice106.json",
      "mediaType": "application/json"
@@ -240,7 +282,7 @@
      "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "note": "Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "DESIGN.controls-inputs-hover",
@@ -249,14 +291,19 @@
    "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
    "verifiedAt": "2026-12-01T07:28:44Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
-   "realPathVerified": true,
+   "realPathVerified": false,
    "tests": [
     "TestDesign_Slice54_CraftRulesHoldInTheStyleSheet"
    ],
    "walkthroughChecks": [
+    "Rendered and exercised the Create input and review touch targets; stylesheet tests passed. Full pointer-mode hover matrix not re-recorded.",
     "Rendered Create input and keyboard focus; checked underline-on-hover on desktop and visible override focus and touch targets on Study. The full Go suite ran the stylesheet craft assertions."
    ],
    "evidence": [
+    {
+     "localPath": "media/regression/surfaces.json",
+     "mediaType": "application/json"
+    },
     {
      "localPath": "media/regression/controls-and-study.json",
      "mediaType": "application/json"
@@ -266,7 +313,9 @@
      "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "lastCheckedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "lastCheckedAt": "2026-12-01T17:11:06.074Z",
+   "note": "Partial or local-only verification; do not treat as end-to-end coverage. Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "DESIGN.signup-trial-clerk",
@@ -275,16 +324,21 @@
    "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
    "verifiedAt": "2026-12-01T07:28:44Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
-   "realPathVerified": true,
+   "realPathVerified": false,
    "tests": [
     "TestStory_ForgotPassword_ResetByEmailThroughClerksSignIn",
     "TestDesign_ClerkPanelsInheritScrysTokens",
     "TestClerkFrontendStandIn"
    ],
    "walkthroughChecks": [
+    "Four real local no-card trial sign-ups reached the Starter shelf. Actual Clerk-hosted panels and production cutover were not exercised.",
     "Test-mode Clerk stand-in arrival routes and no-card signup; this does not assert live vendor behavior."
    ],
    "evidence": [
+    {
+     "localPath": "media/regression/surfaces.json",
+     "mediaType": "application/json"
+    },
     {
      "localPath": "media/regression/clerk-and-header.json",
      "mediaType": "application/json"
@@ -294,36 +348,43 @@
      "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "lastCheckedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "lastCheckedAt": "2026-12-01T17:11:06.074Z",
+   "note": "Partial or local-only verification; do not treat as end-to-end coverage. Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "DESIGN.study-session-margin",
    "source": "DESIGN.md :: Study session",
-   "intent": "196 px left margin, top-aligned with the prompt/review flow; the waiting screen fits 1440x900 without vertical scroll.",
-   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
-   "verifiedAt": "2026-12-01T07:28:44Z",
+   "intent": "Waiting Study uses a 196px left rail and the subject row sits above the prompt; review uses the Calm Typographic Sheet.",
+   "verifiedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "verifiedAt": "2026-12-01T17:11:06.074Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
     "TestDesign_Slice54_CraftRulesHoldInTheStyleSheet"
    ],
    "walkthroughChecks": [
+    "Measured the waiting-study 196px desktop rail; it no longer duplicates the deck or count. The phone uses a single column; the review uses the flat sheet.",
     "The waiting screen used the 196 px left rail on desktop and a single column on phone; checked both themes."
    ],
    "evidence": [
+    {
+     "localPath": "media/regression/surfaces.json",
+     "mediaType": "application/json"
+    },
     {
      "localPath": "media/regression/controls-and-study.json",
      "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "note": "Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "DESIGN.navigation-underline",
    "source": "DESIGN.md :: Every destination says what it is for",
    "intent": "Active navigation underlines the label only, never under the Inbox count.",
-   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
-   "verifiedAt": "2026-12-01T07:28:44Z",
+   "verifiedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "verifiedAt": "2026-12-01T17:11:06.074Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -331,9 +392,14 @@
     "TestDesign_Slice54_CraftRulesHoldInTheStyleSheet"
    ],
    "walkthroughChecks": [
+    "Headed Study navigation measured a 1px underline under the active label in both viewports and themes.",
     "Measured a 1 px active Study underline at both sizes and themes; clicked/tapped the primary study journey."
    ],
    "evidence": [
+    {
+     "localPath": "media/regression/surfaces.json",
+     "mediaType": "application/json"
+    },
     {
      "localPath": "media/regression/controls-and-study.json",
      "mediaType": "application/json"
@@ -343,7 +409,7 @@
      "mediaType": "application/json"
     }
    ],
-   "note": "Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
+   "note": "Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297."
   },
   {
    "requirementId": "DESIGN.inbox-purpose",
@@ -1331,8 +1397,8 @@
    "requirementId": "S135-1",
    "source": "PRODUCT.md :: [S135-1]; DESIGN.md :: Landing, Landing on phones ([S135-1]), Shape and texture, Sign-up and trial, Phones",
    "intent": "Landing clean on a phone: at 760 px and below the drafting band runs edge to edge with only top/bottom rules and no ruler ticks, content and the Specimen border 16 px from the screen edges; one full-width >= 48 px \"Start the 7-day trial\" and no hero Sign in on any width (Sign in once, in the header); terms \"7 days free · no card needed · $5/month after\" on one line, breaking only between phrases; Prompt and Answer drawn as the phone Study screen so no stage leaves a blank run > 24 px and the Specimen keeps one height; desktop unchanged apart from the single action and the terms.",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "verifiedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "verifiedAt": "2026-12-01T17:11:06.074Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -1343,6 +1409,7 @@
     "scripts/verify-slice135.mjs"
    ],
    "walkthroughChecks": [
+    "The real landing and Specimen stayed unchanged in both sizes and themes.",
     "[desktop-dark] \"Sign in\" shows once, in the header at the top right, never in the hero",
     "[desktop-dark] 0 console errors, page errors, failed requests or responses >= 400",
     "[desktop-dark] Specimen keeps one height in every stage (nothing below jumps)",
@@ -1477,6 +1544,10 @@
    ],
    "evidence": [
     {
+     "localPath": "media/regression/s135-results.json",
+     "mediaType": "application/json"
+    },
+    {
      "localPath": "media/s135-results.json",
      "mediaType": "application/json"
     },
@@ -1537,15 +1608,15 @@
      "mediaType": "image/png"
     }
    ],
-   "note": "Negative control: verify-slice135.mjs against the master binary (574828c2) fails 55 of 136 checks. A 320 px phone breaks the terms into \"7 days free · no card needed ·\" / \"$5/month after\" (text-wrap: balance has little room, since the only break points are after the separators)."
+   "note": "Historical verification notes (not claims about the current revision): Negative control: verify-slice135.mjs against the master binary (574828c2) fails 55 of 136 checks. A 320 px phone breaks the terms into \"7 days free · no card needed ·\" / \"$5/month after\" (text-wrap: balance has little room, since the only break points are after the separators)."
   },
   {
    "requirementId": "S131-1",
    "source": "PRODUCT.md :: [S131-1]; DESIGN.md :: Study session: Subject header; Landing (Specimen)",
    "intent": "Every Study card names its deck in a subject header (deck icon + name + spoiler-safe section, count at the right), and the landing Specimen shows the same header (\"Mental models · Set 1\" with layers icon, \"4 / 11\").",
    "coverage": "partial: landing Specimen only",
-   "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
-   "verifiedAt": "2026-11-28T11:42:46Z",
+   "verifiedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "verifiedAt": "2026-12-01T17:11:06.074Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -1553,6 +1624,7 @@
     "TestS106_1_LandingSpecimenStepsAndRestsOnJudged"
    ],
    "walkthroughChecks": [
+    "Verified the waiting row across NATO, Mental models and Kitchen numbers at both sizes in both themes; measured 16px icons and observed opacity animation on deck changes. Reviews show their concept path, not the waiting row.",
     "[desktop-dark] Specimen subject header: layers icon, \"Mental models · Set 1\", \"4 / 11\", no \"Study ·\"",
     "[desktop-dark] subject header does not move between stages",
     "[desktop-dark] subject header: 16 px icon 8 px before the name; name in ink, weight 500; section in mono; count on the name's line, 16 px clear",
@@ -1568,6 +1640,10 @@
    ],
    "evidence": [
     {
+     "localPath": "media/regression/surfaces.json",
+     "mediaType": "application/json"
+    },
+    {
      "localPath": "media/s135-results.json",
      "mediaType": "application/json"
     },
@@ -1580,7 +1656,7 @@
      "mediaType": "image/png"
     }
    ],
-   "note": "NOT COVERED here: the subject header on real Study cards (per-deck subject icons, neutral tag icon, spoiler-safe icon drop, in-review reveal, 120/160 ms cross-fade, phone layout). Study still shows the old rail place line. Slice 131 (#520) has no reconcile PR yet; it needs its own reconcile slice."
+   "note": "Historical verification notes (not claims about the current revision): NOT COVERED here: the subject header on real Study cards (per-deck subject icons, neutral tag icon, spoiler-safe icon drop, in-review reveal, 120/160 ms cross-fade, phone layout). Study still shows the old rail place line. Slice 131 (#520) has no reconcile PR yet; it needs its own reconcile slice."
   },
   {
    "requirementId": "S130-1",
@@ -1743,8 +1819,8 @@
    "requirementId": "S139-1",
    "source": "PRODUCT.md :: [S139-1] (and [S106-6]); DESIGN.md :: Motion (Verdict), Post-answer review (One page, one scroll; Incorrect with a long answer), Phones",
    "intent": "A long answer gets the whole page: an Incorrect pair with either answer long (>80 characters or a line break) stacks \"Your answer\" over \"Correct answer\" 16 px apart, in Text at Title size (24 px, 500) with a 1.55 line height, at most 68ch or the column, line breaks kept, a 2 px missed-red strike that fades in; two short answers keep Judgment size; the page is at least 100dvh and scrolls with the window; nothing in the review scrolls inside itself, clips or scrolls sideways; 1440x900 first window holds question, answers, badge and why, page <= 1800 px; 390x844 page <= 2532 px with Next card pinned; every control reached by scrolling the page.",
-   "verifiedSha": "d8a272bb59ca31afa0ffe55c776b933477c51793",
-   "verifiedAt": "2026-11-28T12:16:00Z",
+   "verifiedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "verifiedAt": "2026-12-01T17:11:06.074Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -1753,6 +1829,7 @@
     "scripts/verify-slice139.mjs"
    ],
    "walkthroughChecks": [
+    "Long and exact reviews, compact full-sentence leads and intact linked text; both viewports/themes, safe-area inset and 44px secondary controls.",
     "[desktop-light] [S139-1] api: a card whose correct answer is one unbroken 299-character URL is added (201)",
     "[desktop-light] [S139-1] the long card is graded Incorrect with another card still to come",
     "[desktop-light] [S139-1] both answers stack, \"Your answer\" over \"Correct answer\"",
@@ -1894,6 +1971,10 @@
    ],
    "evidence": [
     {
+     "localPath": "media/headed-checks.json",
+     "mediaType": "application/json"
+    },
+    {
      "localPath": "media/s139-desktop-light-walkthrough.mp4",
      "mediaType": "video/mp4"
     },
@@ -2002,14 +2083,14 @@
      "mediaType": "image/png"
     }
    ],
-   "note": "Fixture: testdata/s139/fixture.json (correct answer 323 characters, three sentences), shared by the Go tests and the headed walkthrough. verify-slice113's line-break probe now also reads the long pair's .long-struck-text. Repair pass 2: a missed correct answer that is one unbroken 299-character URL wraps inside its column (every level of the pair a minmax(0, 1fr) track with min-width: 0, overflow-wrap: anywhere); document scrollWidth is checked against the configured viewport width (390 on phones), not only innerWidth."
+   "note": "Historical verification notes (not claims about the current revision): Fixture: testdata/s139/fixture.json (correct answer 323 characters, three sentences), shared by the Go tests and the headed walkthrough. verify-slice113's line-break probe now also reads the long pair's .long-struck-text. Repair pass 2: a missed correct answer that is one unbroken 299-character URL wraps inside its column (every level of the pair a minmax(0, 1fr) track with min-width: 0, overflow-wrap: anywhere); document scrollWidth is checked against the configured viewport width (390 on phones), not only innerWidth."
   },
   {
    "requirementId": "S139-2",
    "source": "PRODUCT.md :: [S139-2], [S106-4], grading story (Ask Why?); DESIGN.md :: Motion (Related & resources), Post-answer review 4-5, Library",
    "intent": "POST /api/v1/items (and /api/v1/suggestions) accepts optional resources, ideaResources, relatedTags, relatedIdeas (old shape unchanged 201; rule breaks 422 naming item and field, all or none; unknown fields, wrong types, >1 MiB stay 400); related cards (same idea, shared tag, linked idea; <= 5; never itself, removed cards or exact lines; never across learners) and resources in a closed Related & resources disclosure after grading only, on the card page, and resources-only on the idea page; resources/tags survive Recently removed and are in the JSON export; Ask Why? on Almost/Incorrect ends in one Rebuild: sentence within 280 characters.",
-   "verifiedSha": "d8a272bb59ca31afa0ffe55c776b933477c51793",
-   "verifiedAt": "2026-11-28T12:16:00Z",
+   "verifiedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "verifiedAt": "2026-12-01T17:11:06.074Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -2028,6 +2109,7 @@
     "TestFakeExplanation_AlmostNamesTheMissingSentence"
    ],
    "walkthroughChecks": [
+    "Study materials are absent before grading and a closed labelled drawer afterward; only teaching resources are listed. No third-party resource was prefetched.",
     "[desktop-light] [S139-2] api: a request in the old shape gets the same 201 response",
     "[desktop-light] [S139-2] api: a javascript: url is refused with 422 naming the item and field",
     "[desktop-light] [S139-2] api: an unknown kind is refused with 422",
@@ -2175,6 +2257,10 @@
    ],
    "evidence": [
     {
+     "localPath": "media/headed-checks.json",
+     "mediaType": "application/json"
+    },
+    {
      "localPath": "media/s139-desktop-light-walkthrough.mp4",
      "mediaType": "video/mp4"
     },
@@ -2283,7 +2369,7 @@
      "mediaType": "text/html"
     }
    ],
-   "note": "Repair pass 2 (Cold Critic findings): while a card waits, the whole page markup, its scrollback and coming-up list included, holds no related question; a related card keeps its row there as 'Card N' (its number in the session). Only lines of an exact text (line_no > 0) are left out of related cards; stand-alone exact Q&A cards are listed (the fixture's exact card makes it 4 related cards). relatedIdeas titles match with Unicode case folding in Go (Énergie <-> énergie). The test explainer's Rebuild sentence names the card's point against the learner's answer. See NOTES.md. Repair pass 3 (d8a272b): the test-mode Ask Why? names the first sentence of the expected answer the learner did not cover; the Cold Critic repro (Almost: \"Both describe how fast something moves.\" to \"... Velocity also includes direction.\") now ends \"Rebuild: the card's point is “Velocity also includes direction”, not “Both describe how fast something moves.”.\" and never sets a phrase against itself; headed per config in verify-slice139 (*-almost)."
+   "note": "Historical verification notes (not claims about the current revision): Repair pass 2 (Cold Critic findings): while a card waits, the whole page markup, its scrollback and coming-up list included, holds no related question; a related card keeps its row there as 'Card N' (its number in the session). Only lines of an exact text (line_no > 0) are left out of related cards; stand-alone exact Q&A cards are listed (the fixture's exact card makes it 4 related cards). relatedIdeas titles match with Unicode case folding in Go (Énergie <-> énergie). The test explainer's Rebuild sentence names the card's point against the learner's answer. See NOTES.md. Repair pass 3 (d8a272b): the test-mode Ask Why? names the first sentence of the expected answer the learner did not cover; the Cold Critic repro (Almost: \"Both describe how fast something moves.\" to \"... Velocity also includes direction.\") now ends \"Rebuild: the card's point is “Velocity also includes direction”, not “Both describe how fast something moves.”.\" and never sets a phrase against itself; headed per config in verify-slice139 (*-almost)."
   },
   {
    "requirementId": "S140-1",
@@ -2610,8 +2696,8 @@
    "requirementId": "SCHED-1",
    "source": "PRODUCT.md :: Due reviews before introductions and Session Done; DESIGN.md :: Session end",
    "intent": "Give due FSRS reviews first claim on the existing session budget; enforce a shared daily introduction limit and show the next eligible action at Done.",
-   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
-   "verifiedAt": "2026-12-01T07:28:44Z",
+   "verifiedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "verifiedAt": "2026-12-01T17:11:06.074Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -2621,9 +2707,14 @@
     "TestSched2_OverrideIsDueFirstWithSpareRoomAndExpiresAtDone"
    ],
    "walkthroughChecks": [
+    "Opened the due review ahead of four introductions; finished and continued to a newly due card in the same scope before practice.",
     "Due reviews preceded introductions at and above both caps, with scope-specific continuations and a shared local-day count."
    ],
    "evidence": [
+    {
+     "localPath": "media/headed-checks.json",
+     "mediaType": "application/json"
+    },
     {
      "localPath": "media/sched2/sched2-checks.json",
      "mediaType": "application/json"
@@ -2658,8 +2749,8 @@
    "requirementId": "SCHED-2",
    "source": "PRODUCT.md :: Proficiency before new introductions; DESIGN.md :: Active set",
    "intent": "Pause new cards at active-set capacity; offer schedule-neutral practice, plus a non-sticky override that respects due priority and the daily limit.",
-   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833",
-   "verifiedAt": "2026-12-01T07:28:44Z",
+   "verifiedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "verifiedAt": "2026-12-01T17:11:06.074Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -2670,12 +2761,17 @@
     "TestSched2_APIAndBrowserShareAdmission"
    ],
    "walkthroughChecks": [
+    "Entered an active-set practice review after due work, saw the single note collapsed and open, and compared the API schedule before and after the practice grade.",
     "Eight headed Chromium runs: interleaved 15/16 active and focused 7/8 active, on desktop/mobile and in light/dark. At capacity, resuming an existing queue exposed no new cards.",
     "Study and Done showed the pause once; Practice active set was primary. Keyboard/tab focus on desktop and touch activation on mobile worked with 44 px targets; no horizontal overflow.",
     "Practice used only active cards, wrote practice history, and kept schedule and daily tally unchanged. After a later scored Correct raised stability beyond seven, exactly one automatic introduction resumed without override.",
     "Above capacity the override permitted only the two remaining first presentations; daily count reached ten, and both Done and later Study omitted the link."
    ],
    "evidence": [
+    {
+     "localPath": "media/headed-checks.json",
+     "mediaType": "application/json"
+    },
     {
      "localPath": "media/sched2/sched2-checks.json",
      "mediaType": "application/json"
@@ -2703,6 +2799,117 @@
     {
      "localPath": "media/sched2/phone-light-focus-automatic-resumed.png",
      "mediaType": "image/png"
+    }
+   ]
+  },
+  {
+   "requirementId": "AX-1",
+   "source": "PRODUCT.md :: Agent experience",
+   "intent": "API grading, stored schedule, retries and Why parity survive the browser layout change.",
+   "tests": [
+    "TestAX1_API_StudyParity_DueReviewGradeExplain",
+    "TestAX1_API_LostResponseRetryOnTheLastDueCard"
+   ],
+   "criticVerdict": "PENDING_COLD_CRITIC",
+   "realPathVerified": true,
+   "walkthroughChecks": [
+    "Browser and API returned the same stored grade reason, due instant and Why result. CLI retry and API auto-advance were separately exercised against the test-mode app."
+   ],
+   "verifiedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "verifiedAt": "2026-12-01T17:11:06.074Z",
+   "evidence": [
+    {
+     "localPath": "media/headed-checks.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/regression/ax-checks.txt",
+     "mediaType": "text/plain"
+    }
+   ]
+  },
+  {
+   "requirementId": "AX-5",
+   "source": "DESIGN.md :: Reference",
+   "intent": "Copy the stable private card reference beside its provenance.",
+   "tests": [
+    "TestAx5_PublicAgentSkillAndPrivateStableRef"
+   ],
+   "criticVerdict": "PENDING_COLD_CRITIC",
+   "realPathVerified": true,
+   "walkthroughChecks": [
+    "Pressed the reference, saw Copied status, and compared the clipboard to the API reference in four headed configurations."
+   ],
+   "verifiedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "verifiedAt": "2026-12-01T17:11:06.074Z",
+   "evidence": [
+    {
+     "localPath": "media/headed-checks.json",
+     "mediaType": "application/json"
+    }
+   ]
+  },
+  {
+   "requirementId": "MAP-1",
+   "source": "DESIGN.md :: Disclosure drawers; PRODUCT.md :: Concept map",
+   "intent": "Concept navigation opens at teaching materials before practice.",
+   "tests": [],
+   "criticVerdict": "PENDING_COLD_CRITIC",
+   "realPathVerified": true,
+   "walkthroughChecks": [
+    "Opened the real concept from Knowledge Map at #study-materials and started Study from that concept in all four journeys."
+   ],
+   "verifiedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "verifiedAt": "2026-12-01T17:11:06.074Z",
+   "evidence": [
+    {
+     "localPath": "media/headed-checks.json",
+     "mediaType": "application/json"
+    }
+   ]
+  },
+  {
+   "requirementId": "REV-1",
+   "source": "DESIGN.md :: Post-answer review — Calm Typographic Sheet",
+   "intent": "Question, plain verdict, compact comparison, stored schedule and dock appear together on arrival.",
+   "tests": [
+    "TestREV1_ReviewLeadNeverStopsAtAbbreviationInitialOrDecimal",
+    "TestStory_S139_1_LongAnswerGetsTheWholePage",
+    "TestSlice70_Review_ShowsTheCurrentCardOnly"
+   ],
+   "criticVerdict": "PENDING_COLD_CRITIC",
+   "realPathVerified": true,
+   "walkthroughChecks": [
+    "Headed measurements cover flat paper, answer stacks/columns, complete leads, exact and blank attempts, and intact document links."
+   ],
+   "verifiedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "verifiedAt": "2026-12-01T17:11:06.074Z",
+   "evidence": [
+    {
+     "localPath": "media/headed-checks.json",
+     "mediaType": "application/json"
+    }
+   ]
+  },
+  {
+   "requirementId": "REV-2",
+   "source": "DESIGN.md :: Disclosure drawers",
+   "intent": "Why and Study materials start closed and open without advancing.",
+   "tests": [
+    "TestRev2_WebAndAPIShareSavedWhy",
+    "TestStory_S139_2_ReviewShowsStudyMaterialsOnlyAfterGrading"
+   ],
+   "criticVerdict": "PENDING_COLD_CRITIC",
+   "realPathVerified": true,
+   "walkthroughChecks": [
+    "Reopened Why without a network call across reload using the shared cache; tapped or keyed both drawers without changing cards."
+   ],
+   "verifiedSha": "b3c15e7e34c6fcc18e64896d7ab6cda4d4e553d1",
+   "verifiedAt": "2026-12-01T17:11:06.074Z",
+   "evidence": [
+    {
+     "localPath": "media/headed-checks.json",
+     "mediaType": "application/json"
     }
    ]
   }

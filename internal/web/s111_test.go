@@ -263,7 +263,7 @@ func TestS111_1_Web_WaitingCardsShowOnlySafeDeckTags(t *testing.T) {
 		t.Fatalf("deck tag = %q, want the neutral %q", got, "Set 1")
 	}
 	review := b.answer(it, "Louvre")
-	if got := studyHeader(t, review); got != "Paris weekend · Museums" {
+	if got := studyHeader(t, review); got != "Paris weekend / Museums" {
 		t.Fatalf("review place = %q", got)
 	}
 	body = b.next()

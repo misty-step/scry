@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 
 	"scry/internal/ai"
@@ -126,12 +127,12 @@ type answeredRow struct {
 type judgedView struct {
 	Kind           string // right, close, missed, exact
 	Verdict        srs.Verdict
-	Badge          string // Correct, Almost Correct, Incorrect
-	Icon           string // the verdict's icon
+	Badge          string // Correct, Almost, Incorrect
 	Why            string // the fixed criterion sentence (or the exact diff count)
 	Answer         string // what the learner submitted
 	Expected       string // the card's correct answer, as it stands now
 	Ops            []exact.Op
+	ExactCount     string
 	ReviewID       int64
 	Practice       bool   // an "Again" attempt: it did not move the schedule
 	Explainable    bool   // model-judged: offer "Ask Why?" on demand
@@ -173,11 +174,39 @@ func reviewLead(s string, max int) (string, bool) {
 			continue
 		}
 		end := i + 1 // all three delimiters are ASCII
-		if end < len(compact) && compact[end] == ' ' && utf8.RuneCountInString(compact[:end]) <= max {
+		if end >= len(compact) || compact[end] != ' ' {
+			continue // includes decimal points and internal abbreviation dots
+		}
+		if r == '.' && reviewAbbreviation(compact[:i]) {
+			continue
+		}
+		if utf8.RuneCountInString(compact[:end]) <= max {
 			return compact[:end], true
 		}
+		break // the first complete sentence doesn't fit
 	}
 	return "", true
+}
+
+// Prefer the complete original to a speculative break in a name, title or
+// abbreviation. An initial is never a sentence boundary in a compact lead.
+func reviewAbbreviation(beforePeriod string) bool {
+	word := beforePeriod[strings.LastIndexByte(beforePeriod, ' ')+1:]
+	word = strings.TrimLeft(word, "\"'“‘([{")
+	switch strings.ToLower(word) {
+	case "mr", "mrs", "ms", "mx", "dr", "prof", "rev", "hon", "st", "sr", "jr",
+		"gen", "capt", "lt", "col", "sgt", "mt", "vs", "etc", "fig", "eq", "no", "vol",
+		"approx", "dept", "est", "inc", "ltd", "jan", "feb", "mar", "apr", "jun", "jul",
+		"aug", "sep", "sept", "oct", "nov", "dec":
+		return true
+	}
+	for part := range strings.SplitSeq(word, ".") {
+		r, n := utf8.DecodeRuneInString(part)
+		if !unicode.IsLetter(r) || n != len(part) {
+			return false
+		}
+	}
+	return true
 }
 
 // verdictBadge is the verdict in words, with its icon.
@@ -200,18 +229,20 @@ func verdictBadge(v srs.Verdict) (label, icon string) {
 // instants, so "today" can never sit beside "1 day". The event says how
 // long from now; the interval says how long after the graded answer.
 type telemetryView struct {
-	NextDate   string // "Tue, Nov 24", in the learner's time zone
-	NextRel    string // "in 1 day", "in 5 hours", "due now"
-	NextISO    string // RFC 3339 instant, for <time datetime>
-	Interval   string // "1 day": the gap from the last graded review to the next
-	After      string // "after this answer": what the interval is measured from
-	Stability  string // "3.7 days": FSRS stability
-	Difficulty string // "5.2 / 10": FSRS difficulty
-	Reviews    string // "3 · 2 correct · 0 almost · 1 incorrect"
-	Trail      []trailMark
-	Total      int
-	Lapses     int
-	Practice   int // practice attempts, which never move the schedule
+	NextShort     string
+	IntervalShort string
+	NextDate      string // "Tue, Nov 24", in the learner's time zone
+	NextRel       string // "in 1 day", "in 5 hours", "due now"
+	NextISO       string // RFC 3339 instant, for <time datetime>
+	Interval      string // "1 day": the gap from the last graded review to the next
+	After         string // "after this answer": what the interval is measured from
+	Stability     string // "3.7 days": FSRS stability
+	Difficulty    string // "5.2 / 10": FSRS difficulty
+	Reviews       string // "3 · 2 correct · 0 almost · 1 incorrect"
+	Trail         []trailMark
+	Total         int
+	Lapses        int
+	Practice      int // practice attempts, which never move the schedule
 }
 
 // trailMark is one recent verdict in the "Reviews" fact: a record of what
@@ -232,16 +263,24 @@ func daysLabel(n int) string { return plural(n, "day", "days") }
 // it reads in minutes, from 1 to 21 rounded hours in hours, and from 22
 // rounded hours (21 h 30 min) up in whole days, rounded.
 func spanLabel(d time.Duration) string {
-	if d < 0 {
-		d = 0
-	}
+	n, unit := spanParts(d)
+	return plural(n, unit, unit+"s")
+}
+
+func spanParts(d time.Duration) (int, string) {
+	d = max(d, 0)
 	switch h := int(math.Round(d.Hours())); {
 	case h < 1:
-		return plural(max(int(math.Ceil(d.Minutes())), 1), "minute", "minutes")
+		return max(int(math.Ceil(d.Minutes())), 1), "minute"
 	case h < 22:
-		return plural(h, "hour", "hours")
+		return h, "hour"
 	}
-	return daysLabel(max(int(math.Round(d.Hours()/24)), 1))
+	return max(int(math.Round(d.Hours()/24)), 1), "day"
+}
+
+func shortSpan(d time.Duration) string {
+	n, unit := spanParts(d)
+	return strconv.Itoa(n) + unit[:1]
 }
 
 // untilLabel is how long from now the next review is.
@@ -256,10 +295,17 @@ func telemetry(u store.User, it store.Item, counts store.ReviewCounts, history [
 	due := it.Sched.Due.In(u.Location())
 	t := telemetryView{NextRel: untilLabel(it.Sched.Due, now), NextISO: due.Format(time.RFC3339), NextDate: due.Format("Mon, Jan 2"),
 		Total: counts.Total, Lapses: it.Sched.Lapses, Practice: counts.Practice}
-	if due.Year() != now.In(u.Location()).Year() {
+	t.NextShort = "Due now"
+	if it.Sched.Due.IsZero() {
+		t.NextShort, t.NextRel, t.NextISO, t.NextDate = "Next review unavailable", "next review unavailable", "", ""
+	} else if it.Sched.Due.After(now) {
+		t.NextShort = "Next in " + shortSpan(it.Sched.Due.Sub(now))
+	}
+	if !due.IsZero() && due.Year() != now.In(u.Location()).Year() {
 		t.NextDate = due.Format("Mon, Jan 2, 2006")
 	}
 	if !it.Sched.Last.IsZero() && it.Sched.Due.After(it.Sched.Last) {
+		t.IntervalShort = shortSpan(it.Sched.Due.Sub(it.Sched.Last)) + " interval"
 		t.Interval, t.After = spanLabel(it.Sched.Due.Sub(it.Sched.Last)), "after this answer"
 		if practice {
 			t.After = "after the last graded answer"
@@ -320,34 +366,32 @@ func exactLabel(it store.Item, answered, retry bool) string {
 // studyPurpose is Study's one-line purpose, shown in the session rail.
 const studyPurpose = "Recall what's due today"
 
-// studyHeader names where the current card sits. While the card waits for
-// its answer the label is spoiler-safe (see spoiler.go): never the idea's
-// own title, and never a topic sharing a word with the answer to this card
-// or to a card beside it. Once the answer is in, it is the real place.
-//
-// In an interleaved session ([S111-1]) this place line is the waiting
-// card's quiet deck tag. The cards beside it on screen come from other
-// decks, so near (the answers of the cards listed as coming up) is
-// checked too: the tag falls back to a neutral one, or to none.
-func (s *Server) studyHeader(ctx context.Context, c *rc, it store.Item, answered bool, near ...string) string {
+// waitingSubject picks a spoiler-safe label and keeps the starter icon only
+// if that label actually names its deck. The opaque topic ID is used solely
+// to distinguish deck transitions; it never includes hidden text.
+func waitingSubject(ctx context.Context, c *rc, it store.Item, place store.IdeaPlace, near ...string) (string, string) {
 	answers := append([]string{it.Answer}, near...)
-	place, err := c.us.IdeaPlace(ctx, it.IdeaID)
-	if err != nil {
-		// The idea is gone (removed mid-session): name no topic at all.
-		return spoilerSafeHeader(store.IdeaPlace{}, answers)
-	}
-	if answered {
-		return revealedHeader(place)
-	}
 	siblings, err := c.us.Items(ctx, it.IdeaID)
 	if err != nil {
-		// Without the sibling answers the topic cannot be cleared.
-		return spoilerSafeHeader(store.IdeaPlace{Nested: place.Nested, Ordinal: place.Ordinal}, answers)
+		return spoilerSafeHeader(store.IdeaPlace{Nested: place.Nested, Ordinal: place.Ordinal}, answers), "cards"
 	}
 	for _, sib := range siblings {
 		answers = append(answers, sib.Answer)
 	}
-	return spoilerSafeHeader(place, answers)
+	label := spoilerSafeHeader(place, answers)
+	if label == place.Topic || (place.Topic != "" && label == place.Topic+" · "+neutralSetLabel(place)) {
+		if set, ok := starter.Get(strings.TrimPrefix(place.Origin, "starter:")); ok {
+			return label, set.Icon
+		}
+	}
+	return label, "cards"
+}
+
+func reviewPath(place store.IdeaPlace) string {
+	if place.Nested && place.Topic != "" {
+		return place.Topic + " / " + place.Title
+	}
+	return place.Title
 }
 
 func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession) map[string]any {
@@ -396,10 +440,13 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 			Why:      ai.ShownWhy(pendingReview.Verdict, pendingReview.Reason, pendingReview.Answer),
 			Skipped:  strings.TrimSpace(pendingReview.Answer) == "",
 			Expected: shown.Item.Answer, ReviewID: pendingReview.ID, Practice: pendingReview.Practice}
-		j.Badge, j.Icon = verdictBadge(pendingReview.Verdict)
+		j.Badge, _ = verdictBadge(pendingReview.Verdict)
 		switch {
-		case shown.Item.Exact && len(d.Ops) > 0:
+		case shown.Item.Exact:
 			j.Kind, j.Ops = "exact", d.Ops
+			if j.Skipped {
+				j.ExactCount = ai.HistoryWhy(pendingReview.Verdict, pendingReview.Reason)
+			}
 		case pendingReview.Verdict == srs.Missed:
 			j.Kind = "missed"
 		case pendingReview.Verdict == srs.Close:
@@ -408,7 +455,7 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 			j.Kind = "right"
 		}
 		j.Long = !j.Skipped && longAnswer(j.Answer)
-		if j.Long && j.Kind != "exact" {
+		if j.Long {
 			j.CoreSubmission, _ = reviewLead(j.Answer, longAnswerChars)
 		}
 		j.CoreAnswer, j.ExtendedAnswer = reviewLead(j.Expected, reviewAnswerLeadChars)
@@ -533,12 +580,12 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 				}
 			}
 		}
-		data["Header"] = s.studyHeader(ctx, c, cur.Item, judged, near...)
-		data["DeckIcon"] = "cards"
-		if place, err := c.us.IdeaPlace(ctx, cur.Item.IdeaID); err == nil && judged {
-			if set, ok := starter.Get(strings.TrimPrefix(place.Origin, "starter:")); ok {
-				data["DeckIcon"] = set.Icon
-			}
+		place, _ := c.us.IdeaPlace(ctx, cur.Item.IdeaID)
+		data["DeckKey"] = place.TopicID
+		if judged {
+			data["Header"] = reviewPath(place)
+		} else {
+			data["Header"], data["DeckIcon"] = waitingSubject(ctx, c, cur.Item, place, near...)
 		}
 		data["Upcoming"] = up
 	}
@@ -690,13 +737,13 @@ func (s *Server) studyEdit(w http.ResponseWriter, r *http.Request, c *rc) error 
 		return err
 	}
 	if wantsJSON(r) {
-		// The review shows the card's real place (its answer is in), so the
-		// rail's header follows the card to its idea.
+		// Edits update the visible text and concept, not the review snapshot.
+		place, _ := c.us.IdeaPlace(r.Context(), it.IdeaID)
 		corePrompt, extendedPrompt := reviewLead(it.Prompt, reviewPromptLeadChars)
 		coreAnswer, extendedAnswer := reviewLead(it.Answer, reviewAnswerLeadChars)
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "saved": true, "item_id": it.ID, "prompt": it.Prompt, "answer": it.Answer,
 			"core_prompt": corePrompt, "core_answer": coreAnswer, "extended_prompt": extendedPrompt, "extended_answer": extendedAnswer,
-			"idea": it.IdeaTitle, "header": s.studyHeader(r.Context(), c, it, true)})
+			"idea": it.IdeaTitle, "header": reviewPath(place)})
 		return nil
 	}
 	return back(w, r, studyOn("saved=1"))
@@ -959,7 +1006,7 @@ func (s *Server) studyExplain(w http.ResponseWriter, r *http.Request, c *rc) err
 		}
 		data["Judged"] = j
 		data["ActivePractice"] = sess.Mode == store.StudyPractice
-		data["ExplainFallback"] = ex.Fallback
+		data["ExplainOpen"], data["ExplainFallback"] = true, ex.Fallback
 	}
 	return s.render(w, r, c, http.StatusOK, "study.html", data)
 }
