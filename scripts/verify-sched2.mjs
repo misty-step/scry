@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
+import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -66,7 +67,7 @@ async function prepare(browser, options, base, db, cap, focus) {
   const page = await ctx.newPage(); // signup / token never enter the recording
   await page.goto(base + "/signup");
   await page.locator("#email").fill("sched2@example.test");
-  await page.locator("#password").fill("temporary fixture password");
+  await page.locator("#password").fill(randomBytes(18).toString("hex"));
   await Promise.all([page.waitForURL("**/shelf"), page.locator("main button.btn-accent").click()]);
   await page.goto(base + "/settings");
   await page.locator("input[name=name]").fill("Practice proof");
@@ -110,6 +111,7 @@ async function prepare(browser, options, base, db, cap, focus) {
     { question: "What is implicit practice?", answer: "Incidental repetition.", idea: "Learning design" },
   ] });
   const { item } = await api("GET", "items/" + ids[0]);
+  const { learner } = await api("GET", "stats");
   dbRun(db, `
 ids,cap=args['ids'],args['cap']
 for i,card in enumerate(ids[:cap-1]):
@@ -125,8 +127,8 @@ d.execute("insert into item_bridges (user_id,parent_item_id,bridge_item_id,accep
           (uid,ids[cap+12],ids[cap+13],now))
 for card in ids[cap+2:cap+9]:
     score(card, 15, 'right')
-    d.execute("insert into first_presentations (user_id,item_id,day,at,shown) values (?,?,date('now'),?,1)",(uid,card,now-60))
-`, { ids, cap, focus, outside });
+    d.execute("insert into first_presentations (user_id,item_id,day,at,shown) values (?,?,?,?,1)",(uid,card,args['day'],now-60))
+`, { ids, cap, focus, outside, day: learner.day });
   return { ctx, state: await ctx.storageState(), api, ids, idea: item.idea_id, items };
 }
 

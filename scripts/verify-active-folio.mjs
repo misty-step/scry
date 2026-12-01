@@ -192,12 +192,14 @@ try {
       const cached = await data.api("POST", `reviews/${reviewID}/explain`);
       assert.equal(cached.text, await explanation.textContent());
       assert.equal(cached.fallback, false);
+      await settle();
       await page.reload();
       await explanation.waitFor();
       assert.equal(await explanation.textContent(), cached.text);
       await settle();
 
       await activate(page.getByRole("button", { name: "Next card" }));
+      await settle();
       await page.locator("#answer").fill("Costs that cannot be recovered.");
       await activate(page.getByRole("button", { name: "Check", exact: true }));
       const { ids: [continuation] } = await data.api("POST", "items", { items: [{ ...shapes[2], idea: "Decision making" }] });
@@ -207,6 +209,8 @@ with sqlite3.connect(sys.argv[1]) as conn:
     now=int(time.time())
     conn.execute("UPDATE items SET reps=1,stability=3,difficulty=5,last_review=?,due_at=? WHERE id=?", (now-86400*4,now-1,sys.argv[2]))
 `, db, String(continuation)]);
+      await page.getByRole("button", { name: "Finish session" }).waitFor();
+      await settle();
       await activate(page.getByRole("button", { name: "Finish session" }));
       const action = page.getByRole("link", { name: "Continue due reviews" });
       await action.waitFor();
