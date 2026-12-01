@@ -1,0 +1,24 @@
+version: 1
+extends: misty-step-standard-v2
+repo: misty-step/scry
+domain: business
+surfaces:
+  health_url: https://scry.mistystep.io/healthz
+  public_site:
+    visibility: public
+    url: https://scry.mistystep.io
+    releases_path: /releases
+  verification:
+    test:
+      - go
+      - test
+      - ./...
+    formal:
+      - ./scripts/verify-formal.sh
+overrides:
+  loops:
+    release_on_intent:
+      enabled: true
+      semver_major: 0
+    verification_formal:
+      enabled: true

@@ -105,3 +105,13 @@ func TestSched1_DoneOffersPacedIntroductionsWhenEligible(t *testing.T) {
 	has(t, done, `data-done-reviews>0<`, `data-done-new>1<`, "1 correct", "Study new cards", "Next FSRS review", "<time datetime=")
 	hasNot(t, done, "Continue due reviews", "Create new cards")
 }
+
+// Design (Post-answer review, Thumb dock): the dock's Why control keeps the
+// same 4 px (--s1) gap between its help icon and label as the schedule facts.
+func TestDesign_Rev2_WhyIconAndLabelSpacing(t *testing.T) {
+	w := newWorld(t)
+	css := w.browser().mustGet("/static/app.css")
+	has(t, css,
+		".review-dock .dock-secondary { justify-content: center; gap: var(--s1); padding-inline: var(--s1); font-size: var(--body); }",
+		".schedule-facts, .schedule-facts > span { display: inline-flex; align-items: center; gap: var(--s1); }")
+}

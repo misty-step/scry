@@ -1488,7 +1488,7 @@ body.in-review { min-height: 100dvh; }
 .review-schedule .practice-note { padding: 0; margin: 0; }
 
 .review-dock { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
-.review-dock .dock-secondary { justify-content: center; padding-inline: var(--s1); font-size: var(--body); }
+.review-dock .dock-secondary { justify-content: center; gap: var(--s1); padding-inline: var(--s1); font-size: var(--body); }
 .review-dock .dock-secondary[aria-expanded="true"] { text-decoration: underline; text-underline-offset: 4px; }
 .review-dock .judged-actions { margin-inline-start: auto; }
 .review-drawer { min-width: 0; padding-block: var(--s2); border-top: 1px solid var(--line); }
