@@ -297,7 +297,7 @@ func telemetry(u store.User, it store.Item, counts store.ReviewCounts, history [
 		Total: counts.Total, Lapses: it.Sched.Lapses, Practice: counts.Practice}
 	t.NextShort = "Due now"
 	if it.Sched.Due.IsZero() {
-		t.NextShort, t.NextISO, t.NextDate = "Next review unavailable", "", ""
+		t.NextShort, t.NextRel, t.NextISO, t.NextDate = "Next review unavailable", "next review unavailable", "", ""
 	} else if it.Sched.Due.After(now) {
 		t.NextShort = "Next in " + shortSpan(it.Sched.Due.Sub(now))
 	}

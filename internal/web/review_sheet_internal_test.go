@@ -41,7 +41,7 @@ func TestSCHED2_ReviewStripSeparatesNowFromLastScoredReview(t *testing.T) {
 		}
 	}
 	unknown := telemetry(store.User{}, store.Item{}, store.ReviewCounts{}, nil, false, due)
-	if unknown.NextISO != "" || unknown.NextDate != "" || unknown.IntervalShort != "" || unknown.NextShort != "Next review unavailable" {
+	if unknown.NextISO != "" || unknown.NextDate != "" || unknown.IntervalShort != "" || unknown.NextShort != "Next review unavailable" || unknown.NextRel != "next review unavailable" {
 		t.Errorf("rendered invented schedule: %+v", unknown)
 	}
 }
