@@ -278,7 +278,11 @@ A card the learner keeps missing (3 or more lapses, or its latest two graded ans
 
 ### Session end
 
-**Done ([SCHED-1]).** The session gives way to a single Display heading, a compact summary of completed work and verdict totals, then the next optimal review time in the learner’s local time (or an explicit no-review-scheduled state). One primary continuation reflects what is eligible: remaining due cards take priority; otherwise a study action such as paced introductions or materials takes precedence over creation while cards remain queued. No charts, scores or celebration.
+**Done ([SCHED-1], [SCHED-2]).** The session gives way to a single Display heading, a compact summary of completed work and verdict totals, then the next optimal review time in the learner’s local time (or an explicit no-review-scheduled state). One primary continuation reflects what is eligible: remaining due cards take priority; otherwise the active-set rules below apply before falling back to paced introductions or materials. Creation does not take precedence while cards remain queued. No charts, scores or celebration.
+
+**Active set ([SCHED-2]).** When the working set is full, unseen cards are queued and no scheduled reviews are eligible under [SCHED-1], show “New cards are paused. Your active set is full.” once, in Body text in the main column. In Study it goes below the heading (not in the rail or in a waiting card); in Done it goes after the next-review line and before the continuation. Put the filled “Practice active set” action directly below the status. Put the underlined “Introduce new cards anyway” link on its own row below that action, in readable ink-muted with visible keyboard focus; omit it when the daily allowance is exhausted. Keep that order on desktop and phone, with 44 px targets. In other practice-only states, show only “Practice active set”, with no pause status or override. While due reviews are eligible, keep the existing due-review continuation primary and omit this block. When automatic introductions resume, remove the pause status and override without a replacement announcement. No meter, score, badge or celebration.
+
+**Active-set practice review.** Below the unchanged schedule facts, in Meta text, show “Practice only. Your review schedule hasn't changed.” Use this line instead of any other practice schedule note. Keep the existing review core and primary continuation; do not put the Study/Done override on the review.
 
 ### Feedback and reminders ([FB-1])
 
