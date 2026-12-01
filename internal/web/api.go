@@ -812,7 +812,8 @@ func (s *Server) queueView(ctx context.Context, a *apiCtx, sess *store.StudySess
 	}
 	for i := range queue {
 		if queue[i].ID == cur.Item.ID {
-			queue[i].Deck = s.studyHeader(ctx, a.rc, cur.Item, false, near...)
+			place, _ := a.us.IdeaPlace(ctx, cur.Item.IdeaID)
+			queue[i].Deck, _ = waitingSubject(ctx, a.rc, cur.Item, place, near...)
 			c := queue[i]
 			current = &c
 		}

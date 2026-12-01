@@ -223,6 +223,7 @@ func (u *UserStore) Item(ctx context.Context, id int64) (Item, error) {
 // its own title: the top-level idea above it (itself when it is top-level)
 // and, for an idea inside another, its 1-based place among its siblings.
 type IdeaPlace struct {
+	TopicID int64  // top-level idea ID
 	Origin  string // origin of the top-level idea
 	Title   string // the idea's own title
 	Topic   string // the top-level idea's title
@@ -244,9 +245,9 @@ func (u *UserStore) IdeaPlace(ctx context.Context, ideaID int64) (IdeaPlace, err
 	if err != nil {
 		return IdeaPlace{}, notFound(err)
 	}
-	p.Topic = p.Title
+	p.TopicID, p.Topic = ideaID, p.Title
 	if parent != 0 {
-		p.Nested, p.Topic = true, parentTitle
+		p.Nested, p.TopicID, p.Topic = true, parent, parentTitle
 	} else {
 		p.Ordinal = 0
 	}

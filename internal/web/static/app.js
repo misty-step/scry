@@ -314,7 +314,12 @@
     var main = $("main", next);
     if (!main) { location.href = url; return; }
     var apply = function () {
+      var oldSession = $("[data-deck-key]");
       $("main").innerHTML = main.innerHTML;
+      var newSession = $("[data-deck-key]"), deck = $("[data-waiting-deck]");
+      if (deck && oldSession && newSession && oldSession.dataset.deckKey !== newSession.dataset.deckKey && !still.matches) {
+        deck.classList.add("deck-arriving");
+      }
       doc.title = next.title;
       doc.body.className = next.body.className;
       // The active underline draws in only when the destination changes.
@@ -354,8 +359,7 @@
 
   // The post-answer review stays framed at the question and its judgment
   // (DESIGN.md, Post-answer review): "Next card" takes focus without
-  // scrolling, so loud Judgment type never pushes the question or the top
-  // bar out of view. The button carries no HTML autofocus (a browser
+  // scrolling, so the question and its verdict stay in view. The button carries no HTML autofocus (a browser
   // without script would scroll a sentence-length review down to it); it
   // is marked data-autofocus-no-scroll and focused only here.
   function frameReview() {
@@ -642,6 +646,7 @@
     var nextForm = $("[data-next-form]");
     if (nextForm) initNext(nextForm);
     initExplain();
+    initReviewMaterials();
     initEdit();
     initManage();
     growAnswer = null;
@@ -794,34 +799,71 @@
     }
   }
 
-  // Why is shared with the API. A failed attempt remains retryable.
+  // Keep the dock control focused. If a drawer starts below the dock,
+  // give its heading room above it without opening a second scroll pane.
+  function revealDrawer(block) {
+    var dock = $(".review-dock");
+    var bottom = phone && phone.matches ? dock.getBoundingClientRect().top : innerHeight;
+    if (block.getBoundingClientRect().bottom > bottom) block.scrollIntoView({ block: "start" });
+  }
+
+  function initReviewMaterials() {
+    var toggle = $("[data-connected-toggle][aria-controls='review-materials']");
+    if (!toggle) return;
+    var drawer = $("#review-materials");
+    $("[data-materials-fallback]", drawer).hidden = true;
+    toggle.hidden = false;
+    toggle.addEventListener("click", function () {
+      drawer.open = !drawer.open;
+      toggle.setAttribute("aria-expanded", String(drawer.open));
+      if (drawer.open) revealDrawer(drawer);
+    });
+  }
+
+  // Why uses the API's durable cache. Opening the same drawer repeatedly
+  // only submits once after success; a failure stays visible and retryable.
   function initExplain() {
-    var form = $("[data-explain-form]");
-    if (!form) return;
-    var button = $("[data-explain]", form), out = $("[data-explanation]", form);
-    var note = $("[data-explain-note]", form), block = $("[data-explanation-block]", form);
-    if (!button) return;
+    var form = $("[data-explain-form]"), button = $("[data-explain]");
+    if (!form || !button || !window.fetch) return;
+    var out = $("[data-explanation]"), block = $("[data-explanation-block]");
+    var note = $("[data-explain-note]"), retry = $("[data-explain-retry]");
+    var provenance = $("[data-explain-provenance]"), waiting = false;
+    function open(value) {
+      block.hidden = !value;
+      button.setAttribute("aria-expanded", String(value));
+      if (value) revealDrawer(block);
+    }
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      if (held(button)) return;
-      note.hidden = true;
-      hold(button, "Explaining…", { now: true });
-      var fail = function () {
-        release(button);
-        note.hidden = false;
-        nudge(button);
-      };
+      if (waiting) return;
+      if (e.submitter !== retry && !block.hidden) { open(false); return; }
+      open(true);
+      if (out.textContent.trim()) return;
+      waiting = true;
+      button.setAttribute("aria-disabled", "true");
+      retry.setAttribute("aria-disabled", "true");
+      note.textContent = "explaining";
+      function settled() {
+        waiting = false;
+        button.removeAttribute("aria-disabled");
+        retry.removeAttribute("aria-disabled");
+      }
+      function fail() {
+        settled();
+        note.textContent = "Couldn't explain that just now. Try again.";
+        retry.hidden = false;
+      }
       fetch(form.action, {
         method: "POST", body: new URLSearchParams(new FormData(form)), credentials: "same-origin",
         headers: { "X-Requested-With": "fetch", "Accept": "application/json" }
       }).then(function (res) { return res.json().then(function (j) {
         if (!res.ok || j.fallback || !j.text) { fail(); return; }
-        var restoreFocus = button.scryHold.hadFocus && doc.activeElement === doc.body;
-        release(button);
-        block.hidden = false;
+        settled();
+        note.textContent = "";
         out.textContent = j.text;
-        if (restoreFocus || doc.activeElement === button) block.focus({ preventScroll: true });
-        button.hidden = true;
+        provenance.hidden = false;
+        if (doc.activeElement === retry) button.focus({ preventScroll: true });
+        retry.hidden = true;
       }); }).catch(fail);
     });
   }
@@ -894,25 +936,26 @@
     function saved(j) {
       release(save);
       tell(failed, "");
-      // The text above the form may grow or shrink (a missed answer is set
-      // very large): keep the form where it was in the window.
+      // An edited lead can wrap differently: keep the form in place.
       var before = save.getBoundingClientRect().top;
       $$("[data-canonical]").forEach(function (el) { el.textContent = j.answer; });
       $$("[data-extended-prompt]").forEach(function (el) { el.textContent = j.prompt; });
       var prompt = $("[data-core-prompt]"), answer = $("[data-core-answer]"), full = $("#full-comparison");
       if (prompt && full) {
-        prompt.textContent = j.core_prompt || "Read the full question below";
-        $("[data-read-prompt]").hidden = !!j.core_prompt;
+        prompt.textContent = j.core_prompt || "Question in full";
+        $("[data-read-prompt]").hidden = !j.extended_prompt;
         answer.textContent = j.core_answer;
         answer.hidden = !j.core_answer;
-        $("[data-read-answer]").hidden = !!j.core_answer;
+        $("[data-read-answer]").hidden = !j.extended_answer;
+        $("[data-full-answer]").hidden = !j.extended_answer;
         $("[data-full-prompt]").hidden = !j.extended_prompt;
         full.hidden = !(j.extended_prompt || j.extended_answer || $("[data-submitted]", full) ||
           $("[data-kind='exact']"));
       }
       form.elements.prompt.value = j.prompt;
       form.elements.answer.value = j.answer;
-      if (j.header) $$("[data-study-header]").forEach(function (el) { el.textContent = j.header; });
+      var path = $("[data-review-path]");
+      if (path) path.textContent = j.header;
       if (j.idea && form.elements.idea) {
         form.elements.idea.value = j.idea;
         // A newly named idea is offered from now on, too.
@@ -995,7 +1038,7 @@
   // Next card: the review fades out and the next card rises in (S113-2).
   // If it cannot be opened, the review stays and the line under it says so.
   function initNext(form) {
-    var next = $("[data-next]", form), again = $("[data-again]", form);
+    var next = $("[data-next]", form), again = $("[data-again]");
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (held(next)) return;
@@ -1014,6 +1057,13 @@
       }, fail);
     });
   }
+
+  doc.addEventListener("focusin", function (e) {
+    var dock = $(".review-dock");
+    if (!dock || !phone || !phone.matches || dock.contains(e.target) || !e.target.closest("[data-review]")) return;
+    var covered = e.target.getBoundingClientRect().bottom - dock.getBoundingClientRect().top;
+    if (covered > -8) window.scrollBy(0, covered + 8);
+  });
 
   // ---- Draft rows --------------------------------------------------------
 
