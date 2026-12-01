@@ -16,7 +16,7 @@ import (
 
 // Slice 70: iPhone dogfooding polish on the Study review flow.
 
-var nextRelRE = regexp.MustCompile(`data-next-rel>([^<]+)<`)
+var nextRelRE = regexp.MustCompile(`data-next-rel aria-label="[^"]*">([^<]+)<`)
 
 // PRODUCT.md (review story): an empty answer is still judged by the grader
 // (G10: no local verdict), and the review says "No answer given." and
@@ -33,8 +33,8 @@ func TestSlice70_Review_SkipSaysNoAnswerGivenInPlainWords(t *testing.T) {
 	if w.model.judgeCalls() != before+1 {
 		t.Fatalf("the empty answer was judged %d times, want once by the grader", w.model.judgeCalls()-before)
 	}
-	has(t, review, `data-verdict="missed"`, "<span data-verdict-label>Incorrect</span>",
-		`data-skipped>No answer given.</p>`, `<span class="why">`+ai.SkipWhy+`</span>`, "data-canonical>"+it.Answer+"<")
+	has(t, review, `data-verdict="missed"`, "data-verdict-label>Incorrect</strong>",
+		`data-skipped>No answer given.</dd>`, `<span class="why">`+ai.SkipWhy+`</span>`, "data-canonical>"+it.Answer+"<")
 	hasNot(t, review, ai.CriterionSentence(srs.Missed), "grader", "judgment-struck")
 	// The stored reason is the grader's own criterion, unchanged.
 	hist, _ := w.lib("skip70@example.com").History(ctx, it.ID)
@@ -121,18 +121,18 @@ func TestSlice70_Review_EventAndIntervalAgreeOnTheRunningPath(t *testing.T) {
 	it, _ := b.current(b.mustGet("/study"))
 	w.model.script = []ai.Judgment{{Verdict: srs.Missed, Reason: ai.CriterionSentence(srs.Missed)}}
 	review := b.answer(it, "wrong")
-	if m := nextRelRE.FindStringSubmatch(review); m == nil || m[1] != "in 1 day" {
+	if m := nextRelRE.FindStringSubmatch(review); m == nil || m[1] != "Next in 1d" {
 		t.Fatalf("right after answering: %v", m)
 	}
-	has(t, review, "data-interval>1 day<", "data-interval-from>after this answer<")
+	has(t, review, `data-interval aria-label="1 day interval">1d interval<`)
 	w.advance(20 * time.Hour)
 	again := b.mustGet("/study")
-	if m := nextRelRE.FindStringSubmatch(again); m == nil || m[1] != "in 4 hours" {
+	if m := nextRelRE.FindStringSubmatch(again); m == nil || m[1] != "Next in 4h" {
 		t.Fatalf("reopened 20 hours later: %v", m)
 	}
-	has(t, again, "data-interval>1 day<")
-	schedule := regexp.MustCompile(`(?s)<dl class="telemetry".*?</dl>`).FindString(again)
-	has(t, schedule, "data-next-rel>in 4 hours<")
+	has(t, again, `data-interval aria-label="1 day interval">1d interval<`)
+	schedule := regexp.MustCompile(`(?s)<summary class="schedule-strip".*?</summary>`).FindString(again)
+	has(t, schedule, "Next in 4h")
 	hasNot(t, strings.ToLower(schedule), "today")
 }
 
@@ -146,7 +146,7 @@ func TestSlice70_Review_ScheduleIconsAndVerdictTrail(t *testing.T) {
 	it, _ := b.current(b.mustGet("/study"))
 	w.model.script = []ai.Judgment{{Verdict: srs.Close, Reason: ai.CriterionSentence(srs.Close)}}
 	review := b.answer(it, "almost")
-	for _, name := range []string{"calendar", "interval", "anchor", "gauge", "history"} {
+	for _, name := range []string{"calendar", "stopwatch"} {
 		has(t, review, `class="icon icon-`+name+`"`)
 	}
 	has(t, review, `data-trail role="img" aria-label="Recent verdicts, oldest first: Almost"`, `data-trail-verdict="close"`)

@@ -45,12 +45,12 @@ func (b *browser) postJSON(path string, kv ...string) (int, map[string]any, stri
 
 var (
 	railRE       = regexp.MustCompile(`(?s)<aside class="session-margin.*?</aside>`)
-	headerRE     = regexp.MustCompile(`data-study-header>([^<]*)<`)
+	headerRE     = regexp.MustCompile(`(?:data-study-header|data-review-path)>([^<]*)<`)
 	upcomingRE   = regexp.MustCompile(`(?s)<ol class="upcoming".*?</ol>`)
 	tagRE        = regexp.MustCompile(`<[^>]+>`)
 	canonicalRE  = regexp.MustCompile(`(?s)data-canonical>(.*?)<`)
 	submittedRE  = regexp.MustCompile(`(?s)data-submitted>(.*?)<`)
-	nextReviewRE = regexp.MustCompile(`(?s)data-next-review><time datetime="([0-9TZ:+-]+)">([^<]+)</time>.*?data-next-rel>([^<]+)<`)
+	nextReviewRE = regexp.MustCompile(`(?s)data-next-rel aria-label="([^"]*)"[^>]*>[^<]*<.*?data-next-review><time datetime="([0-9TZ:+-]+)">([^<]+)</time>`)
 )
 
 func studyHeader(t *testing.T, body string) string {
@@ -102,7 +102,9 @@ func TestSlice41_Spoiler_StudyScreenShowsNoAnswerBeforeItIsGiven(t *testing.T) {
 		t.Fatalf("place line = %q, want the topic and a neutral set number", got)
 	}
 	rail := railRE.FindString(body)
-	has(t, rail, "Study", "Recall what's due today", "1 / ")
+	has(t, rail, "Study", "Recall what's due today")
+	hasNot(t, rail, "1 / ", "data-deck-tag")
+	has(t, body, `data-session-count>1 / `, `class="icon icon-radio"`)
 	text := visibleText(body)
 	for _, a := range append(answers, "Alpha", "Letters A–I", "Alfa to India") {
 		if showsWord(text, a) {
@@ -117,7 +119,7 @@ func TestSlice41_Spoiler_StudyScreenShowsNoAnswerBeforeItIsGiven(t *testing.T) {
 	// Once the answer is in, the review names the real place.
 	first, _ := b.current(body)
 	review := b.answer(first, "Alfa")
-	if got := studyHeader(t, review); got != "NATO phonetic alphabet · Letters A–I" {
+	if got := studyHeader(t, review); got != "NATO phonetic alphabet / Letters A–I" {
 		t.Errorf("place line in the review = %q", got)
 	}
 	// The next card is spoiler-safe again, and still no sibling answer shows
@@ -540,9 +542,9 @@ func TestSlice41_Review_EveryAnswerStopsOnTheReviewWithItsFacts(t *testing.T) {
 			t.Fatalf("%s: the next card is already on screen", c.kind)
 		}
 		has(t, review,
-			`data-kind="`+c.kind+`"`, `data-verdict="`+string(c.verdict)+`"`, `<span data-verdict-label>`+c.badge+`</span>`,
-			`icon-verdict-`+string(c.verdict), "Reason for "+c.kind+".",
-			"data-explain", `data-explain-label>Why<`, "data-telemetry", "Next review", "Interval", "Stability", "Difficulty", "Reviews",
+			`data-kind="`+c.kind+`"`, `data-verdict="`+string(c.verdict)+`"`, `data-verdict-label>`+c.badge+`</strong>`,
+			"Reason for "+c.kind+".",
+			"data-explain", `data-explain-label>Why<`, "data-telemetry", "Next review", "interval", "Stability", "Difficulty", "Reviews",
 			"data-edit-toggle", "Edit card", "data-next", "Next card", "enter or space for next card")
 		// Next card is focused by script without scrolling; plain HTML
 		// autofocus would scroll a long review down to it without script.
@@ -554,11 +556,8 @@ func TestSlice41_Review_EveryAnswerStopsOnTheReviewWithItsFacts(t *testing.T) {
 		if got := canonicalRE.FindStringSubmatch(review); got == nil || got[1] != item.Answer {
 			t.Errorf("%s: correct answer shown as %v, want %q", c.kind, got, item.Answer)
 		}
-		if c.kind == "missed" {
-			has(t, review, "judgment-struck", "struck-text", "judgment-right") // the loud moment is kept
-		} else {
-			has(t, review, "Your answer", "Correct answer")
-		}
+		has(t, review, "Your answer", "Correct answer")
+		hasNot(t, review, "judgment-struck", "struck-text", "judgment-right", "verdict-badge")
 
 		// The schedule on screen is the stored one.
 		stored := mustItem(t, lib, item.ID)
@@ -573,15 +572,11 @@ func TestSlice41_Review_EveryAnswerStopsOnTheReviewWithItsFacts(t *testing.T) {
 		if days > 1 {
 			wantRel = fmt.Sprintf("in %d days", days)
 		}
-		if m[1] != due.Format(time.RFC3339) || m[2] != due.Format("Mon, Jan 2") || m[3] != wantRel {
+		if m[2] != due.Format(time.RFC3339) || m[3] != due.Format("Mon, Jan 2") || m[1] != wantRel {
 			t.Errorf("%s: next review shown as %q %q %q; stored due %s", c.kind, m[1], m[2], m[3], due)
 		}
-		wantInterval := "1 day"
-		if days > 1 {
-			wantInterval = fmt.Sprintf("%d days", days)
-		}
 		has(t, review,
-			`data-interval>`+wantInterval+`<`,
+			fmt.Sprintf(`">%dd interval<`, days),
 			`data-stability>`+strconv.FormatFloat(stored.Sched.Stability, 'f', 1, 64)+` days<`,
 			`data-difficulty>`+strconv.FormatFloat(stored.Sched.Difficulty, 'f', 1, 64)+` / 10<`,
 			`data-review-total="1"`)
@@ -623,7 +618,7 @@ func TestSlice41_Review_LastCardAndExactText(t *testing.T) {
 	w.addExactText("exact@example.com", "Motto", "Know thyself well\nNothing in excess")
 	line1, _ := b.current(b.mustGet("/study"))
 	review := b.answer(line1, "Know yourself well")
-	has(t, review, `data-kind="exact"`, `data-verdict="missed"`, `<span data-verdict-label>Incorrect</span>`,
+	has(t, review, `data-kind="exact"`, `data-verdict="missed"`, `data-verdict-label>Incorrect</strong>`,
 		`<del class="x-wrong"><span class="sr">you wrote: </span>yourself</del>`, "data-canonical>Know thyself well<",
 		"data-telemetry", "data-edit-toggle", ">Again</button>", "Next card", "a again · enter or space for next card")
 	hasNot(t, review, "data-explain", `data-explain-label>Why<`) // the diff already says what differed

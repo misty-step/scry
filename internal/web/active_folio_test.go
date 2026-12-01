@@ -78,7 +78,7 @@ func TestRev2_WebAndAPIShareSavedWhy(t *testing.T) {
 	}
 	page := b.mustGet("/study")
 	has(t, page, "Rebuild:", "Based on the question and answer at grading.")
-	hasNot(t, page, "data-explain-label>Why<")
+	has(t, page, `data-explain aria-expanded="false" aria-controls="explanation"`, `data-explanation-block hidden`, "data-explain-label>Why<")
 	if status, _ := b.explain(rv.ID, true); status != http.StatusOK || ex.Calls() != 1 {
 		t.Fatalf("web re-request: %d, %d calls", status, ex.Calls())
 	}

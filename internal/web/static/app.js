@@ -647,6 +647,7 @@
     if (nextForm) initNext(nextForm);
     initExplain();
     initReviewMaterials();
+    initReviewSchedule();
     initEdit();
     initManage();
     growAnswer = null;
@@ -803,8 +804,30 @@
   // give its heading room above it without opening a second scroll pane.
   function revealDrawer(block) {
     var dock = $(".review-dock");
-    var bottom = phone && phone.matches ? dock.getBoundingClientRect().top : innerHeight;
-    if (block.getBoundingClientRect().bottom > bottom) block.scrollIntoView({ block: "start" });
+    if (phone && phone.matches && block.getBoundingClientRect().bottom > dock.getBoundingClientRect().top) {
+      block.scrollIntoView({ block: "start" });
+    }
+  }
+
+  // The practice note remains directly under the strip, even when the
+  // schedule facts open. Without JS, the same contents use native details.
+  function initReviewSchedule() {
+    var details = $(".review-schedule .schedule-breakdown");
+    if (!details || !details.nextElementSibling) return;
+    var summary = $(".schedule-strip", details), list = $(".schedule-list", details);
+    var toggle = doc.createElement("button");
+    toggle.type = "button";
+    toggle.className = summary.className;
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-controls", list.id);
+    toggle.append.apply(toggle, summary.childNodes);
+    details.after(details.nextElementSibling, list);
+    list.hidden = true;
+    details.replaceWith(toggle);
+    toggle.addEventListener("click", function () {
+      list.hidden = !list.hidden;
+      toggle.setAttribute("aria-expanded", String(!list.hidden));
+    });
   }
 
   function initReviewMaterials() {

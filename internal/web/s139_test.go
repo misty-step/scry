@@ -401,14 +401,14 @@ func TestStory_S139_2_ReviewShowsStudyMaterialsOnlyAfterGrading(t *testing.T) {
 	}
 	w.model.script = []ai.Judgment{{Verdict: srs.Missed, Reason: ai.CriterionSentence(srs.Missed)}}
 	review := b.answer(long, "the price")
-	d := detailsRE.FindString(review)
+	d := regexp.MustCompile(`(?s)<details[^>]*data-review-materials.*?</details>`).FindString(review)
 	if d == "" {
 		t.Fatal("no Study materials after grading")
 	}
 	if strings.Contains(d[:strings.Index(d, ">")], " open") {
 		t.Error("the disclosure opens open")
 	}
-	has(t, d, "Study materials", "· 3 materials", "Show", "Hide", "ARTICLE", "EXPLAINER", "DIAGRAM",
+	has(t, d, "Study materials", "ARTICLE", "EXPLAINER", "DIAGRAM",
 		`href="https://en.wikipedia.org/wiki/Opportunity_cost" target="_blank" rel="noopener noreferrer nofollow"`, "en.wikipedia.org",
 		"Picture two roads.\nThe one you take")
 	hasNot(t, d, `href="/library/items/`, "RELATED", s139Same, s139Tagged, s139Exact, s139Linked)
@@ -422,7 +422,7 @@ func TestStory_S139_2_ReviewShowsStudyMaterialsOnlyAfterGrading(t *testing.T) {
 		at = i
 	}
 	// Study materials and the detailed schedule cannot obstruct Next.
-	between(t, review, "data-next-form", `class="connected"`)
+	between(t, review, "data-next-form", `id="review-materials"`)
 	card := b.mustGet("/library/items/" + strconv.FormatInt(long.ID, 10))
 	has(t, detailsRE.FindString(card), "· 3 materials", "The road not taken")
 	idea := b.mustGet("/library/ideas/" + strconv.FormatInt(long.IdeaID, 10))
@@ -500,87 +500,34 @@ func TestStory_S139_2_AskWhyNamesTheGapToRebuild(t *testing.T) {
 	// proves it on the running app too).
 }
 
-var longPairRE = regexp.MustCompile(`data-long-pair`)
-
-// [S139-1] A long answer gets the whole page: an Incorrect pair with either
-// answer long (more than 80 characters, or a line break) stacks "Your
-// answer" over "Correct answer" at Title size, never in a box; two short
-// answers keep Judgment size. The styles say Title size with a 1.55 line
-// height at the reading measure, a 2 px strike, kept line breaks, and no
-// scroll box, clip or fade anywhere in the review.
+// [S139-1] Compact review leads never replace the intact text. A learner
+// with line breaks gets a Full answer control and the same exact text below.
 func TestStory_S139_1_LongAnswerGetsTheWholePage(t *testing.T) {
 	w := newWorld(t)
 	b, token := s139Learner(t, w, "long@example.com")
 	if st, _ := w.api("POST", "/api/v1/items", token, s139Fixture(t)); st != http.StatusCreated {
 		t.Fatal(st)
 	}
-	answers := map[string]string{
-		s139Long:    "the price",                           // short wrong answer, long correct one: stacks
-		s139Same:    "the best\noption",                    // 80 or fewer characters with a line break: stacks
-		s139Tagged:  strings.Repeat("a longer answer ", 6), // a long learner answer, short correct one: stacks
-		s139Linked:  "no",                                  // two short answers: Judgment size
-		s139OneWord: "Fixed",                               // two short answers: Judgment size
-	}
-	wantLong := map[string]bool{s139Long: true, s139Same: true, s139Tagged: true}
-	body := b.mustGet("/study")
-	done := 0
-	for i := 0; i < 20; i++ {
+	answer := "Dr. Rivera compared the results.\n" + strings.Repeat("x", 180)
+	for body := b.mustGet("/study"); ; body = b.next() {
 		it, ok := b.current(body)
 		if !ok {
-			break
-		}
-		a, ok := answers[it.Prompt]
-		if !ok {
-			a = "x"
+			t.Fatal("no long-answer fixture in the session")
 		}
 		w.model.script = []ai.Judgment{{Verdict: srs.Missed, Reason: ai.CriterionSentence(srs.Missed)}}
-		review := b.answer(it, a)
-		if _, isExact := map[string]bool{s139Exact: true}[it.Prompt]; !isExact {
-			done++
-			if got := longPairRE.MatchString(review); got != wantLong[it.Prompt] {
-				t.Errorf("%q answered %q: long pair = %v", it.Prompt, a, got)
-			}
-			core := between(t, review, `class="compare review-compare`, "data-next-form")
-			has(t, core, "Your answer", "Correct answer")
-			if wantLong[it.Prompt] {
-				whole := between(t, review, `id="full-comparison"`, "</section>")
-				has(t, whole, `<p class="meta long-label">Correct answer</p>`, it.Answer)
-				if it.Prompt != s139Long {
-					has(t, whole, `<p class="meta long-label">Your answer</p>`, `class="long-struck-text" data-submitted>`+strings.TrimSpace(a)+`<`)
-				} else {
-					has(t, core, "Opportunity cost is the value of the best alternative")
-				}
-			} else {
-				has(t, core, "judgment-struck", "judgment-right")
-			}
+		review := b.answer(it, answer)
+		if it.Prompt != s139Long {
+			continue
 		}
-		body = b.next()
-	}
-	if done != 5 {
-		t.Fatalf("reviewed %d model-graded cards", done)
-	}
-	css := b.mustGet("/static/app.css")
-	has(t, css,
-		// An unbroken URL wraps inside its column and never widens the page:
-		// every level is a minmax(0, 1fr) track with min-width: 0.
-		".judgment-pair.judgment-long { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--s3); min-width: 0; max-width: 100%; }",
-		".long-answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s1); min-width: 0; max-width: 100%; }",
-		"font: 500 var(--title)/1.55 var(--text)",
-		"min-width: 0; max-width: min(var(--measure), 100%); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;",
-		"text-decoration-color: var(--missed); text-decoration-thickness: 2px;",
-		".judged .judgment-long { animation: rise-in",
-		"--title: 24px;", "--measure: 68ch;", "min-height: 100dvh;")
-	// The strike on a long answer fades in with it; it is not drawn by clip.
-	if strings.Contains(css, ".long-struck-text { animation") {
-		t.Error("the long strike draws instead of fading in")
-	}
-	// Nothing in the review is a box: no height, max-height or overflow on
-	// the review's own classes.
-	for _, sel := range []string{".long-text", ".long-answer", ".judgment-long", ".connected-row", ".connected-list", ".connected-body", ".compare-answer", ".explanation", ".telemetry", ".review-foot"} {
-		re := regexp.MustCompile(`(?m)^` + regexp.QuoteMeta(sel) + `[ ,{][^}]*\b(max-height|overflow-y: (auto|scroll)|overflow: (auto|scroll|hidden)|height:)`)
-		if m := re.FindString(css); m != "" {
-			t.Errorf("%s is a box: %s", sel, m)
-		}
+		core := between(t, review, `class="compare review-compare`, "data-next-form")
+		has(t, core, "Your answer", "Correct answer", "Dr. Rivera compared the results.",
+			`href="#full-submission">Full answer`, `href="#full-canonical">Full correct answer`,
+			"Opportunity cost is the value of the best alternative")
+		hasNot(t, core, "judgment-struck", "judgment-right", answer)
+		full := between(t, review, `id="full-comparison"`, "</section>")
+		has(t, full, `id="full-submission" tabindex="-1"`, `id="full-canonical" tabindex="-1"`,
+			`data-submitted>`+answer+`<`, it.Answer)
+		break
 	}
 }
 

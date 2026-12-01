@@ -278,7 +278,7 @@ var (
 	itemRE   = regexp.MustCompile(`(?s)data-answer-form.*?name="item_id" value="(\d+)"`)
 	reviewRE = regexp.MustCompile(`(?s)data-edit-form.*?name="item_id" value="(\d+)"`)
 	promptRE = regexp.MustCompile(`(?s)<h1 class="prompt[^"]*"[^>]*>(.*?)</h1>`)
-	countRE  = regexp.MustCompile(`<span class="margin-count">(\d+) / (\d+)</span>`)
+	countRE  = regexp.MustCompile(`<span class="meta" data-session-count>(\d+) / (\d+)</span>`)
 )
 
 // current reads the item waiting for an answer off the study page.

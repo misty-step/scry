@@ -1982,3 +1982,7 @@ PRODUCT.md had one sentence on the API ([S106-4]: add cards, list ideas). The ta
 - The current day-based FSRS-4.5 stores New/Review rather than learning/relearning stages. No parallel lifecycle or mastery score was introduced.
 - Exact-text practice uses the existing word-for-word and Again judgment paths. Active-set practice may enter through the browser choice; the API can resume that session but ordinary `GET /api/v1/due` never opts into practice or the override on the learner's behalf.
 - Earlier exact lines can take the slot of a lower-stability later line. Most recent missed means the timestamp of the last scored Incorrect, even if an Almost followed it. Practice-only Done counts practice attempts separately from scheduled reviews and introductions.
+
+### Calm Typographic Sheet
+- Semantic judgments do not identify phrase spans in the grading response. No guessed emphasis is applied; exact-text edits are marked from their stored diff.
+- Third-party materials remain source links with their attached text. The review does not prefetch or embed external media under Scry's existing same-origin CSP.

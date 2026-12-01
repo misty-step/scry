@@ -105,7 +105,7 @@ func TestS106_5_SnoozeBeforeAnswerRecordsNoReview(t *testing.T) {
 	if !ok || next.ID == item.ID || sessionHas(t, lib, item.ID) {
 		t.Fatalf("the session did not move on from the snoozed card (next %d)", next.ID)
 	}
-	has(t, page, fmt.Sprintf(`<span class="margin-count">1 / %d</span>`, total-1))
+	has(t, page, fmt.Sprintf(`<span class="meta" data-session-count>1 / %d</span>`, total-1))
 	// It is not due again today.
 	if due, _ := lib.DueItems(ctx, tomorrow, 200); func() bool {
 		for _, it := range due {
@@ -337,14 +337,14 @@ func TestS106_5_EditCardMovesToNewOrExistingIdea(t *testing.T) {
 	form := between(t, review, "data-edit-form", "</form>")
 	has(t, form, `<label class="label" for="edit-idea">Idea</label>`, `name="idea" value="Letters A–I"`, `list="edit-ideas"`,
 		`<option value="Letters J–R">`, `<option value="NATO phonetic alphabet">`)
-	has(t, review, `data-study-header>NATO phonetic alphabet · Letters A–I<`)
+	has(t, review, `data-review-path>NATO phonetic alphabet / Letters A–I<`)
 	hist, _ := lib.History(ctx, item.ID)
 	sched := mustItem(t, lib, item.ID).Sched
 	id := strconv.FormatInt(item.ID, 10)
 
 	// An existing idea, named in another case.
 	status, out, _ := b.postJSON("/study/edit", "item_id", id, "prompt", "NATO: A", "answer", "Alfa", "idea", "letters j–r")
-	if status != 200 || out["saved"] != true || out["idea"] != "Letters J–R" || out["header"] != "NATO phonetic alphabet · Letters J–R" {
+	if status != 200 || out["saved"] != true || out["idea"] != "Letters J–R" || out["header"] != "NATO phonetic alphabet / Letters J–R" {
 		t.Fatalf("edit to an existing idea: %d %v", status, out)
 	}
 	moved := mustItem(t, lib, item.ID)
@@ -353,7 +353,7 @@ func TestS106_5_EditCardMovesToNewOrExistingIdea(t *testing.T) {
 	}
 	// A new name: a new idea, inside the same top-level idea.
 	status, out, _ = b.postJSON("/study/edit", "item_id", id, "prompt", "NATO: A", "answer", "Alfa", "idea", "  First  letters ")
-	if status != 200 || out["saved"] != true || out["idea"] != "First letters" || out["header"] != "NATO phonetic alphabet · First letters" {
+	if status != 200 || out["saved"] != true || out["idea"] != "First letters" || out["header"] != "NATO phonetic alphabet / First letters" {
 		t.Fatalf("edit to a new idea: %d %v", status, out)
 	}
 	moved = mustItem(t, lib, item.ID)
@@ -371,7 +371,7 @@ func TestS106_5_EditCardMovesToNewOrExistingIdea(t *testing.T) {
 	if rid, ok := b.reviewed(page); !ok || rid != item.ID {
 		t.Fatal("the edit left the review")
 	}
-	has(t, page, `data-study-header>NATO phonetic alphabet · First letters<`, `name="idea" value="First letters"`, `data-verdict="missed"`)
+	has(t, page, `data-review-path>NATO phonetic alphabet / First letters<`, `name="idea" value="First letters"`, `data-verdict="missed"`)
 
 	// An empty field is refused in words under it.
 	status, out, _ = b.postJSON("/study/edit", "item_id", id, "prompt", "NATO: A", "answer", "Alfa", "idea", "   ")
@@ -398,7 +398,7 @@ func TestS106_5_EditCardMovesToNewOrExistingIdea(t *testing.T) {
 	if status != 200 || b.path != "/study" {
 		t.Fatalf("edit by form post: %d at %s", status, b.path)
 	}
-	has(t, page, "data-edit open", "Saved", `data-study-header>NATO phonetic alphabet · Letters A–I<`, "This grade and its schedule stay as they are.")
+	has(t, page, "data-edit open", "Saved", `data-review-path>NATO phonetic alphabet / Letters A–I<`, "This grade and its schedule stay as they are.")
 	if got := mustItem(t, lib, item.ID); got.IdeaTitle != "Letters A–I" || got.Prompt != "NATO alphabet: A" {
 		t.Fatalf("stored card = %+v", got)
 	}

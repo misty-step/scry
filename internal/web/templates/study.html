@@ -57,7 +57,7 @@
               </span>
               <span class="schedule-label">Schedule details</span>
             </summary>
-            <dl class="schedule-list">
+            <dl class="schedule-list" id="review-schedule-details">
               {{if .NextDate}}<div><dt>Next review</dt><dd data-next-review><time datetime="{{.NextISO}}">{{.NextDate}}</time></dd></div>{{end}}
               {{if .Stability}}<div><dt>Stability</dt><dd data-stability>{{.Stability}}</dd></div>
               <div><dt>Difficulty</dt><dd data-difficulty>{{.Difficulty}}</dd></div>{{end}}
@@ -117,7 +117,7 @@
 
 {{define "review-next"}}
         <div class="review-dock" role="group" aria-label="Review actions">
-          {{if .Judged.Explainable}}<button class="link quiet dock-secondary" type="submit" form="review-explain" data-explain aria-expanded="{{if .ExplainOpen}}true{{else}}false{{end}}" aria-controls="explanation">Why</button>{{end}}
+          {{if .Judged.Explainable}}<button class="link quiet dock-secondary" type="submit" form="review-explain" data-explain aria-expanded="{{if .ExplainOpen}}true{{else}}false{{end}}" aria-controls="explanation">{{icon "help"}}<span data-explain-label>Why</span></button>{{end}}
           {{if .Connected}}<button class="link quiet dock-secondary" type="button" data-connected-toggle aria-expanded="false" aria-controls="review-materials" hidden>Study materials</button>{{end}}
           <form method="post" action="/study/next" class="judged-actions" id="review-next" data-next-form>
             <input type="hidden" name="csrf" value="{{.CSRF}}">
@@ -204,7 +204,7 @@
     <div class="current asking" data-asking>
       <div class="waiting-subject" data-subject-header>
         <p class="waiting-deck" data-waiting-deck>{{if .Header}}{{icon .DeckIcon}}{{end}}<span data-deck-tag data-study-header>{{.Header}}</span></p>
-        <span class="meta">{{.Position}} / {{.Total}}</span>
+        <span class="meta" data-session-count>{{.Position}} / {{.Total}}</span>
       </div>
       {{with .Focused}}<p class="meta phone-focus" data-focused>{{.}} · <a class="link quiet" href="/study" data-study-all>Study all decks</a></p>{{end}}
       {{if .ExactLabel}}<p class="meta exact-label">{{.ExactLabel}}</p>{{end}}

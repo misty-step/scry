@@ -336,7 +336,7 @@ func TestStory_S113_2_EveryMotionMomentIsDrawn(t *testing.T) {
 		"@keyframes strike { from { clip-path: inset(0 100% 0 0); }", ".struck-text { animation: strike 200ms var(--ease) both; }",
 		".judged .judgment-right, .judged .compare, .judged .expected, .judged .verdict { animation: rise-in var(--motion-arrive) var(--ease) both; }",
 		// Card advance, Snooze and Delete: view transitions on the card.
-		".current, .done, .empty-state { view-transition-name: card; }",
+		".current:not(.judged), .done, .empty-state { view-transition-name: card; }",
 		"::view-transition-old(card) { animation: card-out var(--motion-quick) var(--ease) both; }",
 		"::view-transition-new(card) { animation: card-in var(--motion-arrive) var(--ease) both; }",
 		`html[data-vt="leave"]::view-transition-old(card) { animation: card-leave var(--motion-leave) var(--ease) both; }`,
