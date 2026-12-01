@@ -295,7 +295,9 @@ func TestS111_1_Web_TenNewCardsADay_ReopeningStudySaysSo(t *testing.T) {
 	if len(seen) != app.DailyNewCards {
 		t.Fatalf("%d new cards presented in one day, want %d", len(seen), app.DailyNewCards)
 	}
-	has(t, b.mustGet("/study"), "That's today's 10 new cards. More come tomorrow.")
+	line := b.mustGet("/study")
+	has(t, line, "Practice active set")
+	hasNot(t, line, "Introduce new cards anyway")
 	w.advance(24 * time.Hour)
 	if _, ok := b.current(b.mustGet("/study")); !ok {
 		t.Fatal("no card the next day")

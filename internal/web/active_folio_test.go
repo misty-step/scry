@@ -92,12 +92,13 @@ func TestSched1_DoneOffersPacedIntroductionsWhenEligible(t *testing.T) {
 	w := newWorld(t)
 	b, token := s139Learner(t, w, "paced@example.com")
 	ids := w.addCards(token, "Focused deck", "Why use a clock?", "To measure time")
-	w.addCards(token, "Other deck", "What is the next topic?", "Spaced practice")
 	item, err := w.lib("paced@example.com").Item(ctx, ids[0])
 	if err != nil {
 		t.Fatal(err)
 	}
 	b.mustGet(fmt.Sprintf("/study/idea/%d", item.IdeaID))
+	// A newly added card in the same scope belongs to the continuation.
+	w.addCards(token, "Focused deck", "What is the next topic?", "Spaced practice")
 	w.model.script = []ai.Judgment{{Verdict: srs.Right, Reason: ai.CriterionSentence(srs.Right)}}
 	b.answer(item, item.Answer)
 	done := b.next()

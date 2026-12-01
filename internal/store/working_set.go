@@ -48,3 +48,22 @@ func (u *UserStore) ActivePractice(ctx context.Context, scope int64) ([]Item, er
 			ORDER BY at DESC, id DESC LIMIT 1
 		) DESC, t.id`, u.uid, nil, scope))
 }
+
+// CheckPractice defers a queued card if it has since left the active set.
+func (u *UserStore) CheckPractice(ctx context.Context, sessionID, itemID int64) (bool, error) {
+	var eligible bool
+	err := u.tx(ctx, func(tx *sql.Tx) error {
+		s, err := u.lockedSession(ctx, tx, sessionID)
+		if err != nil || s.phase() != PhaseAsking || s.mode != StudyPractice {
+			return err
+		}
+		eligible, err = u.activeItem(ctx, tx, itemID, s.scope)
+		if err != nil || eligible {
+			return err
+		}
+		_, err = tx.ExecContext(ctx, `DELETE FROM session_items WHERE user_id = ? AND session_id = ? AND item_id = ? AND review_id = 0`,
+			u.uid, sessionID, itemID)
+		return err
+	})
+	return eligible, err
+}

@@ -124,6 +124,7 @@ type SessionPlan struct {
 	Scope      int64
 	Mode       StudyMode
 	Now        time.Time
+	DueBefore  time.Time // zero for practice and manually assembled sessions
 	RequireOne bool
 }
 
@@ -168,7 +169,7 @@ func (u *UserStore) StartStudy(ctx context.Context, p SessionPlan) (int64, error
 		for pos, item := range p.Items {
 			var reps int
 			err := tx.QueryRowContext(ctx, `SELECT t.reps`+itemFrom+`
-				WHERE t.user_id = ?1 AND t.id = ?2 AND t.deleted_at = 0 AND i.deleted_at = 0 AND`+notHeld+studyScope, u.uid, item, p.Scope).Scan(&reps)
+				WHERE t.user_id = ?1 AND t.id = ?2 AND t.deleted_at = 0 AND i.deleted_at = 0 AND (?4 = 0 OR t.due_at < ?4) AND`+notHeld+studyScope, u.uid, item, p.Scope, ts(p.DueBefore)).Scan(&reps)
 			if errors.Is(err, sql.ErrNoRows) {
 				continue
 			}
@@ -214,7 +215,7 @@ func (u *UserStore) NextFSRSReview(ctx context.Context, scope int64) (time.Time,
 // PresentNew checks both budgets and records the actual first presentation
 // in the same write transaction. A denied entry is removed from this queue
 // (not the library); a stale reader reloads instead of presenting it.
-func (u *UserStore) PresentNew(ctx context.Context, sessionID, itemID int64, day string, now time.Time, limit, cap int) (bool, error) {
+func (u *UserStore) PresentNew(ctx context.Context, sessionID, itemID int64, day string, now time.Time, limit, cap int, show bool) (bool, error) {
 	allowed := false
 	err := u.tx(ctx, func(tx *sql.Tx) error {
 		var current, scope int64
@@ -258,6 +259,10 @@ func (u *UserStore) PresentNew(ctx context.Context, sessionID, itemID int64, day
 			_, err = tx.ExecContext(ctx, `DELETE FROM session_items WHERE user_id = ? AND session_id = ? AND item_id = ? AND review_id = 0`,
 				u.uid, sessionID, itemID)
 			return err
+		}
+		if !show {
+			allowed = true
+			return nil
 		}
 		_, err = tx.ExecContext(ctx, `INSERT INTO first_presentations (user_id, item_id, day, session_id, at, shown)
 			VALUES (?, ?, ?, ?, ?, 1)

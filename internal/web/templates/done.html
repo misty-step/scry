@@ -3,8 +3,9 @@
   <h1 class="display" tabindex="-1">{{.Head}}</h1>
   {{with .Summary}}
   <dl class="done-summary">
+    {{if .Practice}}<div><dt>Practice attempts</dt><dd data-done-practice>{{.Practice}}</dd></div>{{else}}
     <div><dt>Reviews completed</dt><dd data-done-reviews>{{.Reviews}}</dd></div>
-    <div><dt>New introductions</dt><dd data-done-new>{{.Introductions}}</dd></div>
+    <div><dt>New introductions</dt><dd data-done-new>{{.Introductions}}</dd></div>{{end}}
   </dl>
   <ul class="done-outcomes meta" aria-label="Graded outcomes">
     <li>{{icon "verdict-right"}}{{.Correct}} correct</li>
@@ -12,15 +13,16 @@
     <li>{{icon "verdict-missed"}}{{.Incorrect}} incorrect</li>
   </ul>
   {{end}}
-  <div class="done-next">
+  {{if or .Summary (not .PracticeChoice)}}<div class="done-next">
     <span class="meta">{{icon "calendar"}}Next FSRS review</span>
     {{if .NextISO}}<time datetime="{{.NextISO}}">{{.NextWindow}}</time>{{else}}<span>No review scheduled yet.</span>{{end}}
-  </div>
+  </div>{{end}}
   {{if .Line}}<p class="done-line">{{.Line}}</p>{{end}}
-  {{template "studynote" .}}
-  <div class="done-actions">
+  {{if not .PracticeChoice}}{{template "studynote" .}}{{end}}
+  <div class="done-actions{{if .PracticeChoice}} active-set-actions{{end}}">
     <a class="btn btn-ink" href="{{.ActionHref}}" data-done-continue>{{.Action}}{{icon "arrow"}}</a>
-    {{if ne .ActionHref "/library"}}<a class="link quiet" href="/library">Browse study materials</a>{{end}}
+    {{if .OverrideHref}}<a class="link quiet active-set-override" href="{{.OverrideHref}}">Introduce new cards anyway</a>{{else if and (not .PracticeChoice) (ne .ActionHref "/library")}}<a class="link quiet" href="/library">Browse study materials</a>{{end}}
   </div>
+  {{if .PracticeChoice}}{{template "studynote" .}}{{end}}
 </section>
 {{end}}

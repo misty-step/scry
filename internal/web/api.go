@@ -772,6 +772,14 @@ func sessionView(sess *store.StudySession) apiSession {
 // waiting card ([S139-2]), and no answer is ever included.
 func (s *Server) queueView(ctx context.Context, a *apiCtx, sess *store.StudySession) (current *apiCard, queue []apiCard) {
 	queue = []apiCard{}
+	entries, err := s.App.PreviewQueue(ctx, a.user, sess)
+	if err != nil {
+		s.Log.ErrorContext(ctx, "api: reading eligible study queue", "err", err)
+		return nil, queue
+	}
+	preview := *sess
+	preview.Entries = entries
+	sess = &preview
 	cur := sess.Current()
 	if cur == nil {
 		return nil, queue
@@ -882,7 +890,7 @@ func (s *Server) apiDue(w http.ResponseWriter, r *http.Request, a *apiCtx) error
 		return s.App.StudyAll(ctx, a.user)
 	}
 	sess, err := study()
-	if err == nil && sess != nil && sess.Phase() == store.PhasePendingReview && sess.Current() == nil {
+	if err == nil && sess != nil && sess.Phase() == store.PhasePendingReview && func() bool { card, _ := s.queueView(ctx, a, sess); return card == nil }() {
 		// A judgment is still up on the session's last card (an exact text
 		// the API held for "Again", or one a browser left) and no card
 		// waits behind it. Pressing Study moves on from it, as "Next card"
@@ -898,8 +906,19 @@ func (s *Server) apiDue(w http.ResponseWriter, r *http.Request, a *apiCtx) error
 	if err != nil {
 		return err
 	}
-	if sess == nil && idea != 0 {
-		body["message"] = "Nothing in this idea is due today."
+	if sess == nil {
+		choices, err := s.App.StudyChoices(ctx, a.user, int64(idea))
+		if err != nil {
+			return err
+		}
+		switch {
+		case choices.Paused:
+			body["message"] = activeSetPause
+		case choices.Practice:
+			body["message"] = "Practice active set"
+		case idea != 0:
+			body["message"] = "Nothing in this idea is due today."
+		}
 	}
 	writeJSON(w, http.StatusOK, body)
 	return nil
@@ -1122,7 +1141,13 @@ func (s *Server) apiReviewAdd(w http.ResponseWriter, r *http.Request, a *apiCtx)
 	// refused here, before anything moves, so an answer sent out of order
 	// leaves the judgment and its Again as they were.
 	if open != nil && open.Phase() != store.PhaseAsking {
-		if next := waitingBehind(open); next == nil || next.Item.ID != itemID {
+		entries, err := s.App.PreviewQueue(ctx, a.user, open)
+		if err != nil {
+			return err
+		}
+		preview := *open
+		preview.Entries = entries
+		if next := waitingBehind(&preview); next == nil || next.Item.ID != itemID {
 			s.notCurrent(ctx, w, a, itemID, open)
 			return nil
 		}
@@ -1361,6 +1386,21 @@ func (s *Server) apiExplain(w http.ResponseWriter, r *http.Request, a *apiCtx) e
 // read from what is stored; no streaks, points or scores.
 func (s *Server) apiStats(w http.ResponseWriter, r *http.Request, a *apiCtx) error {
 	ctx := r.Context()
+	idea, ok := queryInt(r, "idea", 0)
+	if !ok {
+		apiError(w, http.StatusBadRequest, "idea is the number of one of your ideas")
+		return nil
+	}
+	if idea != 0 {
+		if _, err := a.us.Idea(ctx, int64(idea)); err != nil {
+			return err
+		}
+	}
+	active, _, err := a.us.WorkingSet(ctx, int64(idea))
+	if err != nil {
+		return err
+	}
+	cap := app.WorkingCap(int64(idea))
 	now := s.App.Now()
 	end := app.EndOfDay(a.user, now)
 	loc := a.user.Location()
@@ -1390,9 +1430,10 @@ func (s *Server) apiStats(w http.ResponseWriter, r *http.Request, a *apiCtx) err
 			"due_today": st.Due, "next_due_at": apiTime(st.NextDue)},
 		"reviews": map[string]any{"all": reviewCountsView(st.Reviews), "today": reviewCountsView(st.Today),
 			"last_7_days": reviewCountsView(st.Week), "last_review_at": apiTime(st.LastAt)},
-		"new_cards": map[string]any{"presented_today": st.Presents, "daily_limit": app.DailyNewCards},
-		"plan":      plan,
-		"session":   nil,
+		"new_cards":   map[string]any{"presented_today": st.Presents, "daily_limit": app.DailyNewCards},
+		"working_set": map[string]any{"active": active, "cap": cap, "new_cards_gated": active >= cap},
+		"plan":        plan,
+		"session":     nil,
 	}
 	if sess, err := a.us.ActiveSession(ctx); err == nil && sess != nil {
 		body["session"] = sessionView(sess)

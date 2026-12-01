@@ -426,6 +426,7 @@ func TestS111_1_AtMostTenFirstPresentationsADay_AcrossReopenAndFocusedStudy(t *t
 		w.app.Next(w.ctx, w.user, false)
 	}
 	s, _ := w.us.ActiveSession(w.ctx)
+	s, _ = w.app.ResumeStudy(w.ctx, w.user)
 	see([]int64{s.Current().Item.ID}) // the fourth card is on screen
 	focused, err := w.app.StudyIdea(w.ctx, w.user, w.ideas["B"])
 	if err != nil || focused == nil || focused.Scope != w.ideas["B"] {
@@ -515,8 +516,8 @@ func TestS111_1_DailyLimitFollowsTheLearnersTimeZone(t *testing.T) {
 	if day2 := app.LearnerDay(w.user, w.now()); day2 == day1 {
 		t.Fatalf("the learner's day did not turn at their midnight: %s", day2)
 	}
-	if s, _ := w.app.Study(w.ctx, w.user); s == nil || len(s.Entries) != 10 {
-		t.Fatal("no new cards after the learner's midnight")
+	if s, _ := w.app.Study(w.ctx, w.user); s == nil || len(s.Entries) != 5 {
+		t.Fatal("new day should have five introductions with ten active cards")
 	}
 }
 

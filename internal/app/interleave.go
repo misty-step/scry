@@ -174,13 +174,13 @@ func earliestLine(c planned, group string, pool []planned) planned {
 // Study returns the learner's open session, or starts one across every
 // deck ([S111-1]). It returns nil when no card is eligible.
 func (a *App) Study(ctx context.Context, u store.User) (*store.StudySession, error) {
-	return a.study(ctx, u, 0, false)
+	return a.study(ctx, u, 0, false, store.StudyScheduled)
 }
 
 // StudyAll is "Study all decks": it leaves a focused session for one
 // across every deck. A session already across every deck goes on.
 func (a *App) StudyAll(ctx context.Context, u store.User) (*store.StudySession, error) {
-	return a.study(ctx, u, 0, true)
+	return a.study(ctx, u, 0, true, store.StudyScheduled)
 }
 
 // StudyIdea is "Study this idea" in Library: a focused session over only
@@ -192,7 +192,7 @@ func (a *App) StudyIdea(ctx context.Context, u store.User, ideaID int64) (*store
 	if _, err := a.Store.For(u.ID).Idea(ctx, ideaID); err != nil {
 		return nil, err
 	}
-	return a.study(ctx, u, ideaID, true)
+	return a.study(ctx, u, ideaID, true, store.StudyScheduled)
 }
 
 // study goes on with the open session or plans a new one over scope (0:
@@ -200,28 +200,30 @@ func (a *App) StudyIdea(ctx context.Context, u store.User, ideaID int64) (*store
 // over another scope is replaced (when anything in scope is eligible);
 // without it the open session goes on whatever its scope, so every
 // redirect back to /study keeps a focused session going.
-func (a *App) study(ctx context.Context, u store.User, scope int64, switching bool) (*store.StudySession, error) {
+func (a *App) study(ctx context.Context, u store.User, scope int64, switching bool, mode store.StudyMode) (*store.StudySession, error) {
 	us := a.Store.For(u.ID)
 	s, err := us.ActiveSession(ctx)
 	if err != nil {
 		return nil, err
 	}
-	var replacing *store.StudySession
 	if s != nil {
 		live := s.Current() != nil || s.Phase() != store.PhaseAsking
-		if live && (!switching || s.Scope == scope) {
-			s, err = a.presentCurrent(ctx, u, s)
+		if live && (mode == s.Mode || mode == store.StudyScheduled) && (!switching || s.Scope == scope) {
+			s, err = a.presentCurrent(ctx, u, s, true)
 			if err != nil || s == nil || s.Current() != nil || s.Phase() != store.PhaseAsking {
 				return s, err
 			}
 			scope = s.Scope
 			live = false
 		}
-		if live {
-			replacing = s
-		} else if err := us.EndSession(ctx, s.ID, a.now()); err != nil && !errors.Is(err, store.ErrIllegalTransition) {
-			return nil, err
+		if !live {
+			if err := us.EndSession(ctx, s.ID, a.now()); err != nil && !errors.Is(err, store.ErrIllegalTransition) {
+				return nil, err
+			}
 		}
+	}
+	if mode == store.StudyPractice {
+		return a.startPractice(ctx, u, scope)
 	}
 	now := a.now()
 	reviews, fresh, err := us.StudyCandidates(ctx, EndOfDay(u, now), scope, ReviewCandidates, newCandidates)
@@ -229,36 +231,21 @@ func (a *App) study(ctx context.Context, u store.User, scope int64, switching bo
 		return nil, err
 	}
 	day := LearnerDay(u, now)
-	presented, err := us.PresentedOn(ctx, day)
+	facts, err := a.admission(ctx, u, scope)
 	if err != nil {
 		return nil, err
 	}
-	if replacing != nil {
-		// The session being replaced gives back the new cards it placed
-		// that were never on screen (StartStudy releases them in the same
-		// transaction), so the plan may use that room.
-		shown := int64(0)
-		if replacing.Phase() == store.PhaseAsking {
-			if c := replacing.Current(); c != nil {
-				shown = c.Item.ID
-			}
-		}
-		for _, e := range replacing.Entries {
-			if e.Review == nil && e.Item.ID != shown && presented[e.Item.ID] == replacing.ID {
-				delete(presented, e.Item.ID)
-			}
-		}
+	if mode == store.StudyOverride && (!facts.Gated() || facts.DailyLeft == 0) {
+		return nil, nil
 	}
-	plan := planSession(reviews, fresh, now, a.Cfg.SessionBudget.Seconds(), DailyNewCards-len(presented), presented)
+	left := facts.room(mode)
+	plan := planSession(reviews, fresh, now, a.Cfg.SessionBudget.Seconds(), left, facts.Shown)
 	if len(plan) == 0 {
 		return nil, nil
 	}
-	p := store.SessionPlan{New: map[int64]bool{}, Day: day, DailyNew: DailyNewCards, Scope: scope, Now: now, RequireOne: true}
+	p := store.SessionPlan{Day: day, DailyNew: DailyNewCards, WorkingCap: facts.Cap, Scope: scope, Mode: mode, Now: now, DueBefore: EndOfDay(u, now), RequireOne: true}
 	for _, c := range plan {
 		p.Items = append(p.Items, c.ID)
-		if !c.review {
-			p.New[c.ID] = true
-		}
 	}
 	if _, err := us.StartStudy(ctx, p); err != nil {
 		if errors.Is(err, store.ErrNothingToStudy) {
@@ -276,18 +263,27 @@ func (a *App) ResumeStudy(ctx context.Context, u store.User) (*store.StudySessio
 	if err != nil {
 		return nil, err
 	}
-	return a.presentCurrent(ctx, u, s)
+	return a.presentCurrent(ctx, u, s, true)
 }
 
-func (a *App) presentCurrent(ctx context.Context, u store.User, s *store.StudySession) (*store.StudySession, error) {
+func (a *App) presentCurrent(ctx context.Context, u store.User, s *store.StudySession, show bool) (*store.StudySession, error) {
 	us := a.Store.For(u.ID)
 	now := a.now()
 	for s != nil && s.Phase() == store.PhaseAsking {
 		cur := s.Current()
-		if cur == nil || cur.Item.Sched.Reps > 0 {
+		if cur == nil {
 			break
 		}
-		allowed, err := us.PresentNew(ctx, s.ID, cur.Item.ID, LearnerDay(u, now), now, DailyNewCards)
+		var allowed bool
+		var err error
+		switch {
+		case s.Mode == store.StudyPractice:
+			allowed, err = us.CheckPractice(ctx, s.ID, cur.Item.ID)
+		case cur.Item.Sched.Reps > 0:
+			return s, nil
+		default:
+			allowed, err = us.PresentNew(ctx, s.ID, cur.Item.ID, LearnerDay(u, now), now, DailyNewCards, WorkingCap(s.Scope), show)
+		}
 		if err != nil || allowed {
 			return s, err
 		}

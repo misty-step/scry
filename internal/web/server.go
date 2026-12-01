@@ -543,7 +543,7 @@ func (s *Server) healthz(w http.ResponseWriter, r *http.Request) {
 	rd := s.App.Readiness()
 	body := map[string]any{
 		"status": "ok", "database": "ok", "db": true,
-		"build_sha": rd.BuildSHA, "mode": rd.Mode,
+		"build_sha": rd.BuildSHA, "mode": rd.Mode, "release": rd.BuildSHA, "environment": rd.Mode,
 		"grading": rd.Grading, "drafting": rd.Drafting, "explainer": rd.Explainer, "speech": rd.Speech,
 		"billing_mode": rd.BillingMode, "auth_mode": rd.AuthMode,
 		"providers": rd.Providers, "models": rd.Models, "grading_chain": rd.GradingChain, "speech_route": rd.SpeechRoute, "warnings": rd.Warnings,

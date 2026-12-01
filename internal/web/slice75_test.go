@@ -238,6 +238,10 @@ func TestSlice75_Web_BridgeReviewSaysWhenTheParentReturns(t *testing.T) {
 	for i, days := 0, 0; i < 80; i++ {
 		body := alice.mustGet("/study")
 		it, ok := alice.current(body)
+		if !ok && strings.Contains(body, "Introduce new cards anyway") {
+			body = alice.mustGet("/study?choose=introduce")
+			it, ok = alice.current(body)
+		}
 		if !ok && days < 4 {
 			// S111-1: at most 10 new cards a day; the bridges, the newest
 			// cards, may wait for a later day.
@@ -290,6 +294,10 @@ func TestSlice75_Web_BridgeReviewNamesTheCardItLeadsTo(t *testing.T) {
 	for i, days := 0, 0; i < 80; i++ {
 		body = alice.mustGet("/study")
 		it, ok := alice.current(body)
+		if !ok && strings.Contains(body, "Introduce new cards anyway") {
+			body = alice.mustGet("/study?choose=introduce")
+			it, ok = alice.current(body)
+		}
 		if !ok && days < 4 {
 			// S111-1: at most 10 new cards a day; the bridges, the newest
 			// cards, may wait for a later day.

@@ -53,6 +53,7 @@
           <div class="fact fact-next"><dt>{{icon "calendar"}}Next review</dt><dd data-next-review><time datetime="{{.NextISO}}">{{.NextDate}}</time><span class="fact-sep" aria-hidden="true"> · </span> <span class="fact-note fact-rel" data-next-rel>{{.NextRel}}</span></dd></div>
           {{if .Interval}}<div class="fact fact-interval"><dt>{{icon "interval"}}Interval</dt><dd><span data-interval>{{.Interval}}</span> <span class="fact-note" data-interval-from>{{.After}}</span></dd></div>{{end}}
         </dl>
+        {{if $.ActivePractice}}<p class="meta practice-note">Practice only. Your review schedule hasn't changed.</p>{{end}}
         </section>
         {{end}}
 {{end}}
@@ -71,7 +72,7 @@
         </details>
         {{end}}
         {{with .Bridge}}{{template "struggle" .}}{{end}}
-        {{if .Judged.Practice}}<p class="meta practice-note">Practice attempt: the schedule did not move.</p>{{end}}
+        {{if and .Judged.Practice (not .ActivePractice)}}<p class="meta practice-note">Practice attempt: the schedule did not move.</p>{{end}}
         <div class="review-foot">
         <details class="edit-card" data-edit{{if .EditOpen}} open{{end}}>
           <summary class="btn edit-toggle" data-edit-toggle aria-keyshortcuts="E">{{icon "pencil"}}Edit card</summary>

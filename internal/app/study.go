@@ -85,8 +85,8 @@ func (a *App) Answer(ctx context.Context, u store.User, itemID int64, answer, vi
 		return store.Review{}, ErrStale
 	}
 	item := cur.Item
-	practice := phase == store.PhaseRetryingExact
-	if practice {
+	practice := s.Mode == store.StudyPractice || phase == store.PhaseRetryingExact
+	if phase == store.PhaseRetryingExact {
 		// A retry is practice at an exact text. If the item has since been
 		// removed or edited so it is no longer exact, there is nothing to
 		// practise word for word: the retry is dropped (never judged by the
@@ -343,6 +343,13 @@ func (a *App) Next(ctx context.Context, u store.User, again bool) error {
 		return err
 	}
 	if retry == 0 {
+		after, err := us.ActiveSession(ctx)
+		if err != nil {
+			return err
+		}
+		if _, err := a.presentCurrent(ctx, u, after, false); err != nil {
+			return err
+		}
 		a.endIfDone(ctx, us)
 	}
 	return nil
@@ -350,8 +357,8 @@ func (a *App) Next(ctx context.Context, u store.User, again bool) error {
 
 // Summary separates FSRS reviews from first grades and ignores practice retries.
 type Summary struct {
-	Reviews, Introductions     int
-	Correct, Almost, Incorrect int
+	Reviews, Introductions, Practice int
+	Correct, Almost, Incorrect       int
 }
 
 func (a *App) Summarize(s *store.StudySession) Summary {
@@ -360,10 +367,12 @@ func (a *App) Summarize(s *store.StudySession) Summary {
 		return sum
 	}
 	for _, e := range s.Entries {
-		if e.Review == nil || e.Review.Practice {
+		if e.Review == nil {
 			continue
 		}
-		if e.Review.Introduction {
+		if e.Review.Practice {
+			sum.Practice++
+		} else if e.Review.Introduction {
 			sum.Introductions++
 		} else {
 			sum.Reviews++
