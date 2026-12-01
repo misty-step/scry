@@ -44,7 +44,7 @@ One family of inline SVG line icons, drawn on a 24 px grid: `stroke="currentColo
 - **Counts:** an item count is a compact card-stack icon and the number in tabular figures ("26 cards").
 - **Actions and verdicts:** Add (plus), Added (check), Start studying and Next card (arrow), Why (question mark), Edit card (pencil), Snooze (a crescent moon), Delete (a bin); Correct (check in a circle), Almost (a tilde in a circle), Incorrect (a cross in a circle).
 - **Bridge cards:** Repeated miss and Build bridge cards (a bridge: a deck on two piers over an arch), Held by N bridges (a pause mark in a circle), Release hold (a play mark in a circle), Remove a drafted bridge (a cross). 16 px beside their words, in the words' color.
-- **Schedule facts:** Next review (calendar), Interval (stopwatch in the review strip), Stability (an anchor), Difficulty (a gauge), Reviews (a clock with a turning arrow). In review only the calendar and stopwatch appear, beside their text in ink-muted.
+- **Schedule facts:** Next review (calendar), Interval (a span between two stops; stopwatch in the review strip), Stability (an anchor), Difficulty (a gauge), Reviews (a clock with a turning arrow). Outside the review strip, render these at 14 px in ink-muted beside their mono label; in the strip only the calendar and stopwatch appear.
 - **How Scry works:** the landing page's four rows each have a 20 px icon beside the Title: a clock (the five-minute daily loop), a check in a circle (judged on understanding, and exact texts), layered books (starter sets, Markdown capture, imports), a lock (private, exports, API tokens).
 
 ## Color
