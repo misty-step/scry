@@ -134,7 +134,7 @@ try {
       const page = await ctx.newPage(), problems = [], journey = [];
       const video = page.video();
       page.on("console", m => { if (m.type() === "error") problems.push("console: " + m.text()); });
-      page.on("pageerror", e => problems.push("page: " + e.message));
+      page.on("pageerror", e => problems.push("page at " + new URL(page.url()).pathname + ": " + e.name + ": " + e.message + " " + e.stack));
       page.on("response", r => { if (r.status() >= 400) problems.push(`HTTP ${r.status()} ${new URL(r.url()).pathname}`); });
       page.on("requestfailed", r => { if (r.failure()?.errorText !== "net::ERR_ABORTED") problems.push("request failed " + r.failure()?.errorText); });
       const cdp = await ctx.newCDPSession(page);
@@ -216,7 +216,7 @@ try {
 
       await submit(longMiss, "Incorrect");
       assert.equal(await page.locator("[data-review-path]").textContent(), "Decision making");
-      assert.equal(await page.locator("h1").textContent(), questionLead);
+      assert.equal(await page.locator("h1").innerText(), questionLead);
       assert.equal(await page.locator("[data-submitted-lead]").textContent(), longMiss.split("\n")[0]);
       assert.equal(await page.locator("[data-core-answer]").textContent(), answerLead);
       assert.equal(await why.getAttribute("aria-expanded"), "false");

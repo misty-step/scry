@@ -965,8 +965,10 @@
       $$("[data-extended-prompt]").forEach(function (el) { el.textContent = j.prompt; });
       var prompt = $("[data-core-prompt]"), answer = $("[data-core-answer]"), full = $("#full-comparison");
       if (prompt && full) {
-        prompt.textContent = j.core_prompt || "Question in full";
-        $("[data-read-prompt]").hidden = !j.extended_prompt;
+        prompt.textContent = j.core_prompt;
+        prompt.hidden = !j.core_prompt;
+        $("[data-prompt-fallback]").hidden = !!j.core_prompt;
+        $("[data-read-prompt]").hidden = !j.core_prompt || !j.extended_prompt;
         answer.textContent = j.core_answer;
         answer.hidden = !j.core_answer;
         $("[data-read-answer]").hidden = !j.extended_answer;

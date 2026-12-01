@@ -154,8 +154,7 @@
         <p data-review-path>{{.Header}}</p>
         <span>{{.Position}} / {{.Total}}</span>
       </div>
-      <h1 class="prompt display" data-core-prompt data-prompt>{{.Judged.CorePrompt}}{{if not .Judged.CorePrompt}}Question in full{{end}}</h1>
-      <p data-read-prompt{{if not .Judged.ExtendedPrompt}} hidden{{end}}><a class="link quiet extended-link" href="#full-question">Full question {{icon "arrow"}}</a></p>
+      <h1 class="prompt display" data-prompt><span data-core-prompt{{if not .Judged.CorePrompt}} hidden{{end}}>{{.Judged.CorePrompt}}</span><a class="link prompt-fallback" href="#full-question" data-prompt-fallback{{if .Judged.CorePrompt}} hidden{{end}}>Read the full question {{icon "arrow"}}</a></h1>
       {{template "verdict" .}}
       <dl class="compare review-compare">
         <div class="compare-cell">
@@ -176,6 +175,7 @@
       {{template "review-next" .}}
       {{template "review-details" .}}
       {{template "card-meta" .CardMeta}}
+      <p data-read-prompt{{if not (and .Judged.CorePrompt .Judged.ExtendedPrompt)}} hidden{{end}}><a class="link quiet extended-link" href="#full-question">Full question {{icon "arrow"}}</a></p>
       {{if .Focused}}<p class="meta" data-focused>Focused study · <a class="link quiet" href="/study" data-study-all>Study all decks</a></p>{{end}}
       {{template "studynote" .}}
 

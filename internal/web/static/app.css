@@ -1457,6 +1457,9 @@ body.in-review { min-height: 100dvh; }
 .review-subject { color: var(--ink-muted); }
 .review-subject p { min-width: 0; overflow-wrap: anywhere; }
 .session-review .prompt { max-width: none; }
+.session-review .prompt-fallback { min-width: var(--touch); min-height: var(--touch); }
+.session-review .ref-chip { border-color: transparent; padding-inline: var(--s1); }
+.review-dock .dock-secondary .icon { width: 16px; height: 16px; }
 .session-review .verdict { display: block; line-height: 1.45; }
 .session-review .verdict strong { font-weight: 650; margin-inline-end: var(--s1); }
 .session-review .why { font-size: inherit; }

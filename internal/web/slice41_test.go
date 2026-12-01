@@ -337,7 +337,7 @@ func TestSlice41_Spoiler_NeutralExactTitleCanBeTheAnswer(t *testing.T) {
 
 	review := b.answer(line, "Not the line")
 	has(t, review, `<p class="meta exact-label">Exact text · Exact text · line 1</p>`,
-		"data-prompt>Exact text: how does it begin?</h1>", "data-canonical>Exact text<")
+		"data-core-prompt>Exact text: how does it begin?</span>", "data-canonical>Exact text<")
 	if got := studyHeader(t, review); got != "Exact text" {
 		t.Errorf("review rail = %q, want Exact text", got)
 	}
@@ -359,7 +359,7 @@ func TestSlice41_Spoiler_EditedExactPromptDoesNotRepeatOwedAnswerOnAgain(t *test
 	if status != http.StatusOK {
 		t.Fatalf("edit status = %d", status)
 	}
-	has(t, review, "data-prompt>"+edited+"</h1>")
+	has(t, review, "data-core-prompt>"+edited+"</span>")
 	_, body := b.post("/study/next", "again", "1")
 	again, ok := b.current(body)
 	if !ok || again.ID != line.ID {
@@ -368,7 +368,7 @@ func TestSlice41_Spoiler_EditedExactPromptDoesNotRepeatOwedAnswerOnAgain(t *test
 	hasNot(t, strings.ToLower(body), "daffodils")
 	has(t, body, `id="prompt">Line 1 — recite from memory</h1>`,
 		`<p class="meta exact-label">Exact text · line 1 · again</p>`)
-	has(t, b.answer(again, "Daffodils"), "data-prompt>"+edited+"</h1>", "data-canonical>Daffodils<")
+	has(t, b.answer(again, "Daffodils"), "data-core-prompt>"+edited+"</span>", "data-canonical>Daffodils<")
 }
 
 // Pass 2 (B3): a card confirmation that arrives for a superseded attempt
