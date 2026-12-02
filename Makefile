@@ -1,6 +1,6 @@
 PORT ?= 8080
 
-.PHONY: run test build vet verify-formal eval docker clean
+.PHONY: run test build vet verify-formal eval eval-trials docker clean
 
 # Start Scry on PORT in test mode, with seeded demo data. No keys needed.
 run:
@@ -36,6 +36,14 @@ EVAL_MAX_SPEND ?= 1.35
 EVAL_ARGS ?= --surface all
 eval:
 	go run ./evals/cmd/scry-eval --out $(EVAL_OUT) --max-spend $(EVAL_MAX_SPEND) $(EVAL_ARGS)
+
+# Colocated evals (offline, no key): Ring 1 product invariants and Ring 2
+# cold-agent AX goals against a real local server, as eval-trial/v1 JSONL.
+#   make eval-trials
+#   make eval-trials TRIALS_ARGS="--k 3 --out /tmp/trials.jsonl"
+TRIALS_ARGS ?=
+eval-trials:
+	go run ./evals/cmd/scry-trials $(TRIALS_ARGS)
 
 docker:
 	docker build --build-arg BUILD_SHA=$(BUILD_SHA) -t scry .

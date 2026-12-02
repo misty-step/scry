@@ -18,6 +18,7 @@ Use Go 1.27.4 (go.mod supports automatic toolchain installation).
     make build                # static bin/scry, bin/scry-watch and bin/scry-cli
     scripts/verify-cli.sh     # real server + scry-cli end to end (needs curl, jq)
     DISPLAY=:0 node scripts/verify-ax.mjs   # headed Chrome beside scry-cli: one library, two ways in
+    make eval-trials          # colocated product + agent-experience evals -> eval-trial/v1 JSONL (evals/README.md)
 
 **Tests are fast on any disk, and production is exactly as durable as before.**
 Every test opens its own throwaway SQLite database, and the fsync after each
