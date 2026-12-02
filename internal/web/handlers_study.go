@@ -161,6 +161,18 @@ func longAnswer(s string) bool {
 	return utf8.RuneCountInString(s) > longAnswerChars || strings.ContainsAny(s, "\r\n")
 }
 
+// Exported for the colocated product evals (evals/product), which pin the
+// compact-lead rules against real failure cases ("Dr." and other
+// abbreviations, decimals, initials) without rendering a page.
+const (
+	ReviewAnswerLeadChars = reviewAnswerLeadChars
+	ReviewPromptLeadChars = reviewPromptLeadChars
+)
+
+// ReviewLead is reviewLead: the compact review's lead of s within max
+// characters, and whether anything was left out of it.
+func ReviewLead(s string, max int) (string, bool) { return reviewLead(s, max) }
+
 // reviewLead keeps a complete short text or a complete opening sentence.
 // Older/imported cards with no concise lead use an explicit full-text link
 // rather than a clipped excerpt passed off as the answer.
