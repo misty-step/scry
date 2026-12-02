@@ -5,7 +5,7 @@ framework):
 
 | | What | Runs | Key / network |
 | - | - | - | - |
-| **Colocated eval rings** | Ring 1 `evals/product`: product, domain and in-app AI invariants. Ring 2 `evals/ax`: cold-agent goals against a real local Scry server. Both emit `eval-trial/v1` receipts. | every `go test ./...` | none |
+| **Colocated eval rings** | Ring 1 `evals/product`: product, domain and in-app AI invariants. Ring 2 `evals/ax`: cold-agent goals against a real local Scry server (and the built binary). Both emit `eval-trial/v1` receipts. | every `go test ./...` | none |
 | **Live micro-eval bench** | `evals/` + `evals/cmd/scry-eval`: candidate models on OpenRouter for grading, "Why?", drafting and speech | only `make eval` | `OPENROUTER_API_KEY`, spends money |
 
 ## Colocated eval rings
@@ -102,7 +102,8 @@ below are where answer quality is measured.
 
 Each goal starts a real Scry: the production handler (`web.New`) on a
 loopback TCP listener over a fresh temporary SQLite database, with the same
-test-mode adapters `make run` uses and a clock the goal controls. The agent
+test-mode adapters `make run` uses and a clock the goal controls. One goal
+goes further and runs the built `cmd/scry` binary itself as a process. The agent
 knows only the URL and an API token; it learns the card schema from
 `GET /api/v1` → `/openapi.json` and works through `/api/v1` (and
 `scry-cli`, in process, over the same HTTP). Nothing on the HTTP path is
@@ -116,6 +117,7 @@ mocked.
 | `ax-malformed-payload-clarity` | (agent mistakes) | 21 malformed requests (not JSON, trailing value, bare array, unknown fields, null, wrong type, empty, 51 items, too long, no idea, no/wrong token, bad `idea`, wrong card, empty/unknown PATCH, …) each get the right status and a JSON error sentence naming what to send; nothing is written; the judge is never called | actionable-error ratio |
 | `ax-review-retry-and-outage` | "If Scry can't check it, try again; never double-grade." | judge down → 503 "send the same answer again", nothing recorded, same card waits; retry → 201; lost-response retry → 200 `already_reviewed` with the same review, no second judgment | judge calls, recovered |
 | `ax-cli-cold-agent` | "Do it from a shell." | `scry-cli --json` health/add/due/review/stats succeed with one JSON object on stdout; retry is safe; exit codes 4 (not found), 3 (bad token), 5 (refused); the token is never printed | commands, exit codes |
+| `ax-real-binary-note-to-cards` | "Same note, against Scry itself." | builds `./cmd/scry` and runs it as a process (`SCRY_MODE=test`, seeded demo, temp SQLite, an environment holding no credential of this machine): healthz, malformed 400 with the shape, 6 cards created, PATCH, DELETE; after a SIGTERM restart on the same database the cards, the edit and the removal (still restorable) are all there | build, boot-to-healthy and shutdown times, round trips and latency per run |
 
 ## Live model micro-eval bench
 

@@ -29,6 +29,7 @@ var goals = []goal{
 	{"ax-malformed-payload-clarity", "(Agent mistakes) Every malformed request is refused in words that say what to send, and writes nothing.", goalMalformedClarity, "errors"},
 	{"ax-review-retry-and-outage", "Answer my card; if Scry can't check it, try again, and never double-grade it.", goalRetryOutage, "study"},
 	{"ax-cli-cold-agent", "Do the same from a shell with scry-cli: add cards, study one, read stats.", goalCLI, "cli"},
+	{"ax-real-binary-note-to-cards", "Same note, against the scry binary itself; it survives a restart.", goalRealBinary, "binary"},
 }
 
 // TestAXGoals runs every goal against its own fresh server and, with
