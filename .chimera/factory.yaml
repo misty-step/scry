@@ -1,0 +1,24 @@
+version: 1
+extends: misty-step-standard-v2
+repo: misty-step/scry
+domain: business
+surfaces:
+  health_url: https://scry.mistystep.io/healthz
+  # Public flips on (with releases_path: /releases) once /releases is live;
+  # the v2 schema requires releases_path for any public site.
+  public_site:
+    visibility: private
+    url: https://scry.mistystep.io
+  verification:
+    test:
+      - make
+      - test
+    formal:
+      - ./scripts/verify-formal.sh
+overrides:
+  loops:
+    release_on_intent:
+      enabled: true
+      semver_major: 0
+    verification_formal:
+      enabled: true
