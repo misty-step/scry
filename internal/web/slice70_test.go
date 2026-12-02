@@ -105,8 +105,8 @@ func TestSlice70_Review_ShowsTheCurrentCardOnly(t *testing.T) {
 		}
 		hasNot(t, review, next.Prompt) // the next card was not previewed
 	}
-	// While a card waits, the scrollback and coming-up list are as before.
-	has(t, body, `<ol class="scrollback"`, `<ol class="upcoming"`)
+	// STUDY-1: while a card waits, it too is the current card only.
+	hasNot(t, body, `<ol class="scrollback"`, `<ol class="upcoming"`, "Coming up")
 }
 
 // The observed "Next review Nov 23 · today" beside "Interval 1 day": the
@@ -181,8 +181,10 @@ func TestSlice70_Design_InkNextCardKeyboardRingCompactNav(t *testing.T) {
 	}
 	phone := css[strings.Index(css, "@media (max-width: 760px)"):]
 	phone = phone[:strings.Index(phone, "\n}\n")]
-	has(t, phone, "grid-template-columns: repeat(5, minmax(0, 1fr));", ".margin-mode, .margin-purpose { display: none; }",
+	has(t, phone, "grid-template-columns: repeat(5, minmax(0, 1fr));",
 		".telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }")
+	// STUDY-1: there is no rail to trim on phones (or anywhere).
+	hasNot(t, css, ".session-margin", ".margin-mode", ".margin-purpose")
 	hasNot(t, phone, "overflow-x: auto;")
 	js, _ := staticAsset(t, w, "/static/app.js")
 	has(t, js, `root.classList.add("js-focus")`, `root.classList.add("kbd-nav")`, `root.classList.remove("kbd-nav")`,
@@ -190,9 +192,11 @@ func TestSlice70_Design_InkNextCardKeyboardRingCompactNav(t *testing.T) {
 	// No page view writes the learner's time zone (see
 	// TestSlice70_NoPageViewChangesTheTimeZoneOrTheQueue).
 	hasNot(t, js, "/settings/tz", "data-tz\"", "syncTZ")
-	// Empty Study on phones: the kicker is visually hidden (kept for screen
-	// readers); the visible heading stays.
-	has(t, phone, ".study-kicker {\n    position: absolute; width: 1px; height: 1px;")
+	// Empty Study: the kicker is visually hidden at every width (STUDY-1:
+	// no Study rail or label at any width; kept for screen readers); the
+	// visible heading stays.
+	has(t, css, ".study-kicker {\n  position: absolute; width: 1px; height: 1px;")
+	hasNot(t, cssRule(t, css, ".study-kicker"), "display: none")
 	empty := w.browser()
 	empty.signUp("empty70@example.com")
 	has(t, empty.mustGet("/study"), `<p class="meta page-kicker study-kicker" data-study-kicker>`,

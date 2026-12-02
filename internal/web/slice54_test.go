@@ -339,7 +339,7 @@ func TestDesign_SettingsAppearanceAppliesAtOnceAndButtonsAreContentSized(t *test
 
 // DESIGN.md: inputs keep a line hairline at rest; hover fills only on
 // hover-capable pointers; the active nav underlines its label only; the
-// study margin is 196 px and top-aligned; phones get a 56 px brand row, one
+// study session is one centered 720 px column with no rail (STUDY-1); phones get a 56 px brand row, one
 // compact navigation row (Slice 70: all six destinations, no scrolling) and
 // safe-area clearance.
 func TestDesign_Slice54_CraftRulesHoldInTheStyleSheet(t *testing.T) {
@@ -353,8 +353,7 @@ func TestDesign_Slice54_CraftRulesHoldInTheStyleSheet(t *testing.T) {
 		".input:focus { border-color: var(--ink);",
 		"@media (hover: hover) {",
 		".nav a[aria-current] .nav-label::after {", "animation: underline-in var(--motion-status) var(--ease) both;",
-		"grid-template-columns: 196px minmax(0, 1fr); align-items: start;",
-		".session-margin { display: flex; flex-direction: column; gap: var(--s1); align-self: start;",
+		"display: block; max-width: 720px; margin-inline: auto;",
 		"grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);",
 		".hero::before", `mask: url("/static/grid.svg")`,
 		".mark { width: 24px; height: 24px;", ".mark-top { fill: var(--mark-top); }",

@@ -513,6 +513,14 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 /* Study with an empty library: its own screen with the two ways forward. */
 .empty-state { display: grid; gap: var(--s3); align-content: center; justify-items: start; min-height: 50vh; animation: arrive var(--motion-arrive) var(--ease) both; }
 .empty-state .actions { margin-top: var(--s3); gap: var(--s3); }
+/* STUDY-1: Empty Study's "Study · Recall what's due today" kicker is not
+   repeated under the navigation that already marks Study, at any width.
+   It stays for screen readers (visually hidden, as .sr), and the page
+   opens on its visible h1 "No cards to study yet.". */
+.study-kicker {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
 
 /* ---- Study session ----------------------------------------------------- */
 
@@ -534,28 +542,16 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
   mask: url("/static/tick.svg") left top / 8px var(--grid) repeat-y, url("/static/tick.svg") right top / 8px var(--grid) repeat-y;
 }
 
+/* STUDY-1: one card, one centered column. No rail at any width: the
+   waiting card and its review share the same left edge and width, so
+   answering never shifts the prompt sideways. */
 .session {
   position: relative; z-index: 1;
-  display: grid; grid-template-columns: 196px minmax(0, 1fr); align-items: start; gap: var(--s5);
+  display: block; max-width: 720px; margin-inline: auto;
 }
 .in-session main.frame { padding-top: var(--s6); padding-bottom: var(--s6); }
-.session-margin { display: flex; flex-direction: column; gap: var(--s1); align-self: start; padding-left: var(--s3); }
-.margin-mode { display: flex; align-items: center; gap: 6px; color: var(--ink); }
-.margin-mode .icon { width: 16px; height: 16px; }
-.margin-purpose { color: var(--ink-muted); margin-bottom: var(--s3); }
-.margin-idea { color: var(--ink-muted); overflow-wrap: anywhere; }
-.margin-count { color: var(--ink); }
 .session-flow { display: flex; flex-direction: column; justify-content: flex-start; gap: var(--s5); min-width: 0; }
 
-.scrollback { display: grid; gap: var(--s1); }
-.answered {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s3); align-items: baseline;
-  color: var(--ink-muted);
-}
-/* Only the card that just receded rises into the scrollback. */
-.scrollback .answered:last-child { animation: recede var(--motion-arrive) var(--ease) both; }
-.answered-q { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.scrollback .answered:nth-last-child(n+6) { display: none; }
 
 .current { display: grid; gap: var(--s3); }
 /* Saving an edit keeps the form where it is in the window by its own
@@ -623,11 +619,6 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 }
 
 .hints { text-align: right; max-width: none; }
-/* Coming up: readable (ink-muted, 4.5:1 or better in both modes) and
-   secondary by its Meta size, never by ghost opacity. */
-.upcoming { display: grid; gap: var(--s1); font: 400 var(--meta)/1.4 var(--mono); color: var(--ink-muted); }
-.upcoming li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.upcoming li:nth-child(n+4) { display: none; }
 
 /* Judged */
 .verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s3); max-width: none; }
@@ -692,40 +683,79 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 .trail-missed { color: var(--missed); }
 .practice-note { color: var(--ink-muted); }
 /* Editing and card management stay together below the review core. */
-.review-foot { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--s3) var(--s4); }
+.review-foot { align-items: flex-start; }
 .edit-card { max-width: 560px; }
 .edit-card[open] { flex: 1 1 100%; }
-.edit-card summary { list-style: none; width: fit-content; font: 400 var(--meta)/1.4 var(--mono); }
+.edit-card summary { list-style: none; width: fit-content; }
 .edit-card summary::-webkit-details-marker { display: none; }
-.edit-card[open] summary { border-color: var(--ink); }
 .edit-form { margin-top: var(--s3); max-width: none; }
 .edit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
 .edit-status { display: inline-flex; align-items: center; gap: 6px; color: var(--right); }
 .edit-status .icon { width: 16px; height: 16px; }
-.edit-card summary .icon { width: 16px; height: 16px; }
-/* S106-5: Snooze and Delete. In the review, bordered secondary controls
-   beside Edit card (a 16 px icon and the word, Meta mono); while a card
-   waits, quiet text actions under the answer line. The quiet line after
-   either sits above the next card. */
+/* STUDY-1, S106-5, AX-5: Card utilities. One quiet row: Snooze then
+   Delete (after Edit card in the review) from the column's left edge, and
+   Copy ID at the row's right end. Icon beside word, 8 px apart, at least
+   16 px between actions; unbordered at rest, visibly lighter than Check
+   and Next card. When Copy ID wraps on a narrow screen it starts the next
+   line at the left (space-between with one item on a line). */
 .manage-form { display: contents; }
-.manage-btn { font: 400 var(--meta)/1.4 var(--mono); }
-.manage-btn .icon { width: 16px; height: 16px; }
-.manage-quiet { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s4); max-width: none; }
-/* S113-2: "Couldn't snooze that just now." sits beside the actions (in the
-   review, on its own reserved line under them), never pushing the page. */
-.manage-quiet .manage-status { flex: 1 1 12em; min-height: 1.4em; color: var(--ink); }
+.card-utilities {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 0 var(--s3); max-width: none; min-width: 0;
+}
+.utility-main { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s3); min-width: 0; margin-inline-start: calc(-1 * var(--s2)); }
+.utility {
+  display: inline-flex; align-items: center; gap: var(--s2);
+  min-height: var(--touch); padding: 0 var(--s2);
+  border: 0; border-radius: 4px; background: transparent; cursor: pointer;
+  font: 500 var(--body)/1.35 var(--text); color: var(--ink-body); white-space: nowrap;
+  transition: color var(--motion-quick) var(--ease), background-color var(--motion-quick) var(--ease), transform var(--motion-quick) var(--ease);
+}
+.utility .icon { width: 18px; height: 18px; flex: none; }
+.utility:focus-visible, .edit-card[open] > .utility { color: var(--ink); }
+.utility:active { transform: translateY(1px); }
+.utility:disabled { color: var(--ink-muted); cursor: progress; transform: none; }
+.copy-id-cell { display: inline-flex; min-width: 0; }
+.copy-id {
+  display: inline-flex; align-items: center; gap: var(--s2);
+  min-height: var(--touch); padding: 0 var(--s2); margin-inline-end: calc(-1 * var(--s2));
+  border: 0; border-radius: 4px; background: none; cursor: pointer;
+  font: 400 var(--meta)/1.4 var(--mono); color: var(--ink-muted); white-space: nowrap;
+  transition: color var(--motion-quick) var(--ease);
+}
+.copy-id:focus-visible { color: var(--ink); }
+.copy-id-glyph, .copy-id-words { display: inline-grid; }
+.copy-id-glyph > *, .copy-id-words > * { grid-area: 1 / 1; transition: opacity 140ms var(--ease); }
+.copy-id-glyph > * { display: inline-flex; }
+.copy-id .icon { width: 16px; height: 16px; }
+/* "Copy ID" and "Copied" share one cell, so the cross-fade never moves
+   the row; the rare "Couldn't copy" takes the cell's place on its own. */
+.copy-id [data-copy-glyph="done"], .copy-id [data-copy-word="done"] { opacity: 0; }
+.copy-id [data-copy-word="fail"] { display: none; }
+.copy-id.is-copied [data-copy-glyph="copy"], .copy-id.is-copied [data-copy-word="idle"] { opacity: 0; }
+.copy-id.is-copied [data-copy-glyph="done"], .copy-id.is-copied [data-copy-word="done"] { opacity: 1; }
+.copy-id.is-failed [data-copy-word="idle"], .copy-id.is-failed [data-copy-word="done"] { display: none; }
+.copy-id.is-failed [data-copy-word="fail"] { display: inline; animation: fade-in 140ms var(--ease) both; }
+.copy-id-words { justify-items: start; }
+@media (prefers-reduced-motion: reduce) {
+  .copy-id-glyph > *, .copy-id-words > * { transition: none; }
+  .copy-id.is-failed [data-copy-word="fail"] { animation: none; }
+}
+/* S113-2: "Couldn't snooze that just now." sits on its own reserved line
+   under the actions, never pushing the page. */
+.card-utilities .manage-status { flex: 1 1 100%; min-height: 1.4em; color: var(--ink); }
 .judged > .manage-status { min-height: 1.4em; color: var(--ink); max-width: none; }
 .edit-fail { color: var(--ink); }
 .download-status { min-height: 1.4em; color: var(--ink); }
 .import-progress { max-width: 560px; }
-.manage-quiet .link { font: 400 var(--meta)/1.4 var(--mono); }
 .study-note { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s2); color: var(--ink-muted); max-width: none; }
 .study-note-form { display: inline-flex; }
 .study-note .link { font: inherit; }
 /* Open, Edit card takes the whole row (its form keeps its measure), so
-   Snooze and Delete stay together beside Next card under the form. */
-.review-foot > .edit-card[open] { max-width: none; }
-.review-foot > .edit-card[open] .edit-form { max-width: 560px; }
+   Snooze and Delete stay together under the form. */
+.review-foot .edit-card[open] { max-width: none; }
+.review-foot .edit-card[open] .edit-form { max-width: 560px; }
+.review-foot .utility-main:has(> .edit-card[open]) { flex: 1 1 100%; }
 /* Settings → Recently removed: an idea's title or a card's question, then
    what it is and when it was removed; on phones the title has its own line. */
 .removed-row { flex-wrap: wrap; column-gap: var(--s3); }
@@ -734,14 +764,11 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
   .rows .removed-row > .removed-title { flex: 1 1 100%; }
   .removed-row > .removed-detail { flex: 1; min-width: 0; }
 }
-/* Phones: Edit card, Snooze and Delete share one row of equal columns,
-   in the flow above the pinned Next card bar's clearance. ("screen and"
-   keeps the main phone block the one plain 760 px query.) */
+/* Phones: every utility is at least 44x44 CSS px, in the flow above the
+   pinned Check / Next card bar's clearance. ("screen and" keeps the main
+   phone block the one plain 760 px query.) */
 @media screen and (max-width: 760px) {
-  .review-foot { column-gap: var(--s2); }
-  .review-foot > .edit-card:not([open]), .review-foot .manage-btn { flex: 1 1 0; min-width: 0; }
-  .review-foot .edit-card:not([open]) summary { width: 100%; }
-  .review-foot .edit-toggle, .review-foot .manage-btn { padding: 0 var(--s2); gap: 6px; white-space: nowrap; }
+  .utility, .copy-id { min-width: var(--touch); }
 }
 /* On-demand Why: a bordered control, then the explanation as body text. */
 .explain { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); max-width: var(--measure); }
@@ -1111,24 +1138,12 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
   .field-row { grid-template-columns: 1fr 1fr; }
 
   .in-session main.frame { padding-top: var(--s4); }
-  .session { grid-template-columns: 1fr; gap: var(--s3); min-height: calc(100dvh - 240px); }
+  .session { min-height: calc(100dvh - 240px); }
   /* Everything in the session, the end of a long review included, scrolls
      clear of the pinned Check / Next card bar: the bar's height (16 + 44 +
      16 px and its 1 px rule) plus the safe-area inset plus 24 px. */
   body.in-session { padding-bottom: calc(var(--touch) + 2 * var(--s3) + 1px + var(--s4) + env(safe-area-inset-bottom, 0px)); }
   .session-flow { gap: var(--s4); }
-  .session-margin { flex-flow: row wrap; justify-content: space-between; gap: 2px var(--s3); padding: 0; align-self: start; }
-  /* The navigation already marks Study: the rail keeps only the place
-     and the count. */
-  .margin-mode, .margin-purpose { display: none; }
-  /* Empty Study too: the kicker is not repeated under the navigation that
-     already marks Study. It stays for screen readers (visually hidden, as
-     .sr), and the page keeps its visible h1 "No cards to study yet.". */
-  .study-kicker {
-    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
-    overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
-  }
-  .margin-idea { flex: 1 1 60%; min-width: 0; }
   .compare { grid-template-columns: minmax(0, 1fr); }
   .telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fact { padding: 10px 12px 12px; }
@@ -1136,8 +1151,6 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
   .shelf-bar { padding: var(--s3) var(--s3) calc(var(--s3) + env(safe-area-inset-bottom, 0px)); }
   .shelf-bar .btn { flex: 1; }
   .empty-state .actions .btn { flex: 1 1 100%; }
-  .scrollback .answered:nth-last-child(n+3) { display: none; }
-  .upcoming li:nth-child(n+2) { display: none; }
   .hints { display: none; }
   /* S111-2: "Return to check" under the field; 18 px type, 12 px sides. */
   .answer-hint-phone { display: block; }
@@ -1182,6 +1195,10 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
   .btn-accent:hover { background: var(--accent); border-color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
   .btn-ink:hover { background: var(--ink); border-color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
   .link:hover { color: var(--ink); }
+  /* STUDY-1: Snooze, Delete and Edit card take a sunken fill on hover;
+     Copy ID only turns ink. */
+  .utility:hover { color: var(--ink); background: var(--sunken); }
+  .copy-id:hover { color: var(--ink); }
   .tile:hover { background: var(--sunken); }
   .tile:hover .tile-title .icon { color: var(--ink); }
   .tile-add:hover { border-color: var(--accent); color: var(--accent); background: var(--page); }
@@ -1300,13 +1317,12 @@ a.row-main { min-height: var(--touch); }
 
 /* S111-1: the focused-session line under the count, and "Study this idea"
    beside an idea's title. Quiet Meta mono, ink-muted, no badge. */
-.margin-focus { color: var(--ink-muted); overflow-wrap: anywhere; }
-.margin-focus .link { font: inherit; min-height: 0; display: inline; }
+.focus-line { color: var(--ink-muted); overflow-wrap: anywhere; }
+.focus-line .link { font: inherit; }
 .idea-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s1) var(--s3); }
 .idea-head .idea-title { min-width: 0; overflow-wrap: anywhere; }
 .study-idea { gap: 6px; font: 400 var(--meta)/1.4 var(--mono); text-decoration: none; }
 .study-idea .icon { width: 16px; height: 16px; }
-@media (max-width: 760px) { .margin-focus { flex: 1 1 100%; } }
 
 /* S113-3 / S125-1 brand ------------------------------------------------
    L3-S3, the canonical 32 x 32 mark scaled whole to 24 px, centred on the
@@ -1448,7 +1464,6 @@ html.gutter-stable { scrollbar-gutter: stable; }
 .deck-arriving { animation: fade-in var(--motion-status) var(--ease) both; }
 ::view-transition-group(study-deck), ::view-transition-new(study-deck) { animation: none; }
 ::view-transition-old(study-deck) { animation: card-out var(--motion-quick) var(--ease) both; }
-.phone-focus { display: none; }
 
 /* REV-1: flat paper, one reading measure, one rule before the comparison. */
 body.in-review { min-height: 100dvh; }
@@ -1458,7 +1473,6 @@ body.in-review { min-height: 100dvh; }
 .review-subject p { min-width: 0; overflow-wrap: anywhere; }
 .session-review .prompt { max-width: none; }
 .session-review .prompt-fallback { min-width: var(--touch); min-height: var(--touch); }
-.session-review .ref-chip { border-color: transparent; padding-inline: var(--s1); }
 .review-dock .dock-secondary .icon { width: 16px; height: 16px; }
 .session-review .verdict { display: block; line-height: 1.45; }
 .session-review .verdict strong { font-weight: 650; margin-inline-end: var(--s1); }
@@ -1466,7 +1480,7 @@ body.in-review { min-height: 100dvh; }
 .review-compare { padding: var(--s2) 0 0; border-bottom: 0; gap: var(--s2) var(--s4); }
 .review-compare .compare-answer,
 .review-compare .compare-answer[data-submitted] { font: 400 var(--body)/1.4 var(--text); white-space: pre-wrap; }
-.extended-link, .review-dock .dock-secondary, .review-drawer a, .review-drawer button, .session-review .ref-chip,
+.extended-link, .review-dock .dock-secondary, .review-drawer a, .review-drawer button,
 .session-review [data-again] { min-width: var(--touch); min-height: var(--touch); }
 .extended-link { font-size: var(--body); }
 .extended-link .icon, .connected-toggle .icon, .idea-materials .icon { width: 16px; height: 16px; vertical-align: middle; }
@@ -1531,8 +1545,6 @@ body.in-review { min-height: 100dvh; }
 .done-next .meta { color: var(--ink-muted); }
 .done-actions > .btn { width: fit-content; }
 @media screen and (max-width: 760px) {
-  .desktop-focus { display: none; }
-  .phone-focus { display: block; }
   .session-review .judged { gap: var(--s2); }
   body.in-session.in-review {
     --review-dock-space: calc(3 * var(--touch) + 2 * var(--s2) + 1px + env(safe-area-inset-bottom, 0px));

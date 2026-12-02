@@ -462,8 +462,9 @@ func TestSlice41_Design_AntiSlopRulesHoldInTheStyleSheet(t *testing.T) {
 	// Pass 2 (B2): "coming up" is readable text, secondary by its size.
 	// Ghost opacity (20% / 22% ink, under 2:1) colors hairlines and the dot
 	// grid, never text.
-	if !strings.Contains(css, `.upcoming { display: grid; gap: var(--s1); font: 400 var(--meta)/1.4 var(--mono); color: var(--ink-muted); }`) {
-		t.Error("app.css: the upcoming items are not Meta type in ink-muted")
+	// STUDY-1: no "coming up" list and no scrollback remain to style.
+	if strings.Contains(css, ".upcoming") || strings.Contains(css, ".scrollback") {
+		t.Error("app.css: still styles a coming-up list or scrollback (STUDY-1)")
 	}
 	if m := regexp.MustCompile(`(?m)(^|[\s;{])color:\s*var\(--ink-ghost\)`).FindString(css); m != "" {
 		t.Errorf("app.css colors text with ink-ghost: %q", m)

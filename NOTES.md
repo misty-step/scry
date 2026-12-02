@@ -1986,3 +1986,10 @@ PRODUCT.md had one sentence on the API ([S106-4]: add cards, list ideas). The ta
 ### Calm Typographic Sheet
 - Semantic judgments do not identify phrase spans in the grading response. No guessed emphasis is applied; exact-text edits are marked from their stored diff.
 - Third-party materials remain source links with their attached text. The review does not prefetch or embed external media under Scry's existing same-origin CSP.
+
+### STUDY-1 — Study shows only the current card
+- DESIGN.md asks for "the page's Study heading and purpose" to stay for screen readers. The prompt (waiting) and question (review) remain the page's only `h1`, so the hidden heading is an `h2` "Study" with the purpose line, in a visually hidden `<header>` before the card.
+- The subject header's spoiler check ([S131-1], "unchanged") used to weigh the answers of the next three queued cards because their cues were on screen. They no longer are, but the check keeps those answers so no header that was safe-guarded before becomes less conservative.
+- DESIGN.md gives Snooze and Delete 18 px icons and Copy ID a 16 px one; Edit card in the review takes the same quiet 18 px utility style as Snooze and Delete, since Card management asks for "one quiet icon-and-label row ... unbordered at rest".
+- "Couldn't copy" replaces the label without a reserved width, so "Copy ID" sits flush at the row's right end at rest; only "Copy ID" and "Copied" share a cross-faded cell.
+- Library rows and the card's own page keep the boxed `scry#<id>` reference with creator and date ([AX-5] provenance stays there); only the Study screen changed.

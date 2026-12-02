@@ -505,7 +505,8 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | [S138-1] The landing page says "Remember everything.": the one `h1` reads exactly "Remember everything." in Display type within the hero's 16ch measure (two lines, "Remember" over "everything."); the page `<title>` and `og:title` read "Remember everything · scry"; "Keep what's worth knowing" appears nowhere a visitor can see it; the lede, trial action, trial terms, Specimen, rows and site description are unchanged | TestStory_S138_1_TheLandingPageSaysRememberEverything; TestDesign_S138_1_HeadlineKeepsDisplayAndItsMeasure; TestStory_Newcomer_SeesAJudgedCardAtAGlanceAndCanAddScryToTheHomeScreen; scripts/verify-slice138.mjs checks it headed against the pre-change build |
 | [REV-1] Compact review core and Next on arrival; the untruncated full comparison stays in the window's scroll | TestStory_S139_1_LongAnswerGetsTheWholePage; TestREV1_ReviewLeadNeverStopsAtAbbreviationInitialOrDecimal; TestSlice70_Review_ShowsTheCurrentCardOnly; headed: scripts/verify-active-folio.mjs |
 | [REV-2] Why is retryable, shared across web/API, and durably keyed to one graded attempt. Study materials teach the idea and never list sibling quiz cards; they are withheld until grading | TestRev2_WhyCoalescesAndSurvivesSQLiteReopen; TestRev2_WebAndAPIShareSavedWhy; TestStory_S139_2_ReviewShowsStudyMaterialsOnlyAfterGrading; TestStory_S139_2_AskWhyNamesTheGapToRebuild |
-| [AX-5] Copyable references and immutable provenance, private inspection/rewrites, public agent skill | TestAx5_PublicAgentSkillAndPrivateStableRef; headed: scripts/verify-active-folio.mjs |
+| [AX-5] Copyable references and immutable provenance, private inspection/rewrites, public agent skill; in Study the reference is the quiet Copy ID action and provenance stays on the card's own page | TestAx5_PublicAgentSkillAndPrivateStableRef; TestStory_STUDY1_StudyShowsOnlyTheCurrentCard; headed: scripts/verify-active-folio.mjs, scripts/verify-study1.mjs |
+| [STUDY-1] Study shows only the card in front of me: no rail or visible Study label/purpose (kept for screen readers), one centered 720 px column shared with the review, no answered or upcoming cards, the count as the only sense of place, no creator line or date on Study (still on the card's page), one understated Copy ID (`scry#<id>` in its tooltip and name, "Copied" announced without moving focus), Snooze and Delete as quiet icon-and-label utilities lighter than Check; Feedback still carries the card reference; `GET /api/v1/due` still lists the queue | TestStory_STUDY1_StudyShowsOnlyTheCurrentCard; TestStory_STUDY1_CardUtilitiesOrderAndShape; TestStory_STUDY1_FocusedLineUnderTheSubjectHeader; TestStory_STUDY1_OneCenteredColumnNoRail; TestStory_STUDY1_APIStillListsTheQueue; TestD9_TheWhyLivesInTheReviewAndTheAnsweredCardLeaves; headed: scripts/verify-study1.mjs |
 | [SCHED-1] Due-first sessions, a shared local-day cap, and Done with outcomes, next FSRS window and eligible continuations | TestSched1_NewCardsNeverBreakADueReviewStreak; TestSched1_AnOpenSessionSpendsUnseenIntroductionsOnTheirActualLocalDay; TestSched1_DoneOffersPacedIntroductionsWhenEligible; headed: scripts/verify-active-folio.mjs |
 | [SCHED-2] Scoped active working set, headroom at first presentation, schedule-neutral practice and a session-local override | TestSched2_StoredThresholdLatestScoredVerdictAndLiveScope; TestSched2_PendingReservesSlotAcrossFocusSwitchAndMidnight; TestSched2_PracticeMissOrderExactLineOrderAndSchedule; TestSched2_OverrideIsDueFirstWithSpareRoomAndExpiresAtDone; TestSched2_APIAndBrowserShareAdmission; headed: scripts/verify-sched2.mjs |
 | [MAP-1] Concept materials before cards, map links and due facts, source provenance, authenticated attachment/updates and two-learner isolation, discovery, restart and recovery | `TestStory_MAP1_*` (web and store); headed `scripts/verify-map1.mjs` |
@@ -686,7 +687,21 @@ and setup (including synthetic credentials) is never recorded.
     (cd scripts && npx playwright-core install ffmpeg)
     DISPLAY=:0 node scripts/verify-active-folio.mjs /tmp/scry-folio-evidence
 
+For [STUDY-1], run the headed Study walkthrough. It checks every waiting
+card and review of a ten-card session (no rail, one centered column, no
+answered or upcoming rows, no creator line or date, the count), copies with
+Copy ID and reads the clipboard and announcement, opens Feedback for the card
+reference, grades Correct, Almost and Incorrect, then Snoozes and Deletes
+(restorable in Settings) and opens the card's own page. It records a video and
+screenshots per config at 1440×900 and 390×844, light and dark:
+
+    make build BUILD_SHA=$(git rev-parse HEAD)
+    DISPLAY=:0 SCRY_VERIFY_SHA=$(git rev-parse HEAD) node scripts/verify-study1.mjs /tmp/scry-study1-evidence
+
 `scripts/verify-slice139.mjs` is the historical proof for the pre-Folio review.
+`scripts/browser-smoke.cjs`, `verify-slice41.mjs` and `verify-slice70.mjs`
+predate [STUDY-1] and still look for the removed rail, scrollback and
+"coming up" list; they are historical.
 
 `scripts/verify-slice140.mjs` checks the phone top bar ([S140-1]) and opening
 while signed in ([S140-2]) in a real headed Chrome, each config against its own

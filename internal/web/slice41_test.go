@@ -44,7 +44,7 @@ func (b *browser) postJSON(path string, kv ...string) (int, map[string]any, stri
 }
 
 var (
-	railRE       = regexp.MustCompile(`(?s)<aside class="session-margin.*?</aside>`)
+	railRE       = regexp.MustCompile(`(?s)<header class="sr" data-study-heading>.*?</header>`)
 	headerRE     = regexp.MustCompile(`(?:data-study-header|data-review-path)>([^<]*)<`)
 	upcomingRE   = regexp.MustCompile(`(?s)<ol class="upcoming".*?</ol>`)
 	tagRE        = regexp.MustCompile(`<[^>]+>`)
@@ -101,8 +101,10 @@ func TestSlice41_Spoiler_StudyScreenShowsNoAnswerBeforeItIsGiven(t *testing.T) {
 	if got := studyHeader(t, body); got != "NATO phonetic alphabet · Set 1" {
 		t.Fatalf("place line = %q, want the topic and a neutral set number", got)
 	}
+	// STUDY-1: no rail; Study's heading and purpose are for screen readers.
+	hasNot(t, body, `class="session-margin`)
 	rail := railRE.FindString(body)
-	has(t, rail, "Study", "Recall what's due today")
+	has(t, rail, "<h2>Study</h2>", "Recall what's due today")
 	hasNot(t, rail, "1 / ", "data-deck-tag")
 	has(t, body, `data-session-count>1 / `, `class="icon icon-radio"`)
 	text := visibleText(body)
@@ -226,14 +228,14 @@ func TestSlice41_Spoiler_ShortExactAnswerIsNotShownInComingUp(t *testing.T) {
 	if !line1.Exact || line1.Answer != "Go" || line1.LineNo != 1 {
 		t.Fatalf("line 1 = %+v", line1)
 	}
-	has(t, body, "Exact text · Studio notes · line 1", "Studio notes: how does it begin?", "Coming up",
-		"<li>Studio notes: what follows “Stay the course”</li>") // line 3's cue quotes line 2, not the answer owed
-	hasNot(t, body, "what follows “Go”", "“Go”")
+	// STUDY-1: no "coming up" list at all, so no neighbouring cue shows.
+	has(t, body, "Exact text · Studio notes · line 1", "Studio notes: how does it begin?")
+	hasNot(t, body, "what follows “Go”", "“Go”", "Coming up", "what follows “Stay the course”")
 	if showsWord(visibleText(body), "Go") {
 		t.Errorf("the study page shows the answer \"Go\" before it is given:\n%s", visibleText(body))
 	}
-	if n := strings.Count(upcomingRE.FindString(body), "<li>"); n != 1 {
-		t.Errorf("%d cues are coming up, want only line 3's", n)
+	if upcomingRE.MatchString(body) {
+		t.Error("the waiting card has a coming-up list")
 	}
 	// Once "Go" is in, the cue that quotes it is shown.
 	review := b.answer(line1, "Go")
@@ -276,11 +278,8 @@ func TestSlice41_Spoiler_AnswerBearingExactTitleIsNeutralUntilAnswered(t *testin
 		t.Errorf("rail = %q, want \"Current set\"", got)
 	}
 	has(t, body, "<title>Study · scry</title>", `<p class="meta exact-label">Exact text · line 1</p>`,
-		`<h1 class="prompt display" id="prompt">Exact text: how does it begin?</h1>`,
-		"Coming up", "<li>Exact text: what follows “I wandered lonely as a cloud”</li>")
-	if n := strings.Count(upcomingRE.FindString(body), "<li>"); n != 1 {
-		t.Errorf("%d cues are coming up, want only line 3's (line 2's quotes the answer)", n)
-	}
+		`<h1 class="prompt display" id="prompt">Exact text: how does it begin?</h1>`)
+	hasNot(t, body, "Coming up", `<ol class="upcoming"`, "I wandered lonely as a cloud") // STUDY-1
 
 	// A wrong answer: the review names the text, and the next cue.
 	review := b.answer(line1, "Tulips")
@@ -299,8 +298,8 @@ func TestSlice41_Spoiler_AnswerBearingExactTitleIsNeutralUntilAnswered(t *testin
 		t.Fatalf("Again did not bring line 1 back: %+v", again)
 	}
 	noTitle("line 1 again", body)
-	has(t, body, `<p class="meta exact-label">Exact text · line 1 · again</p>`, `id="prompt">Exact text: how does it begin?</h1>`,
-		`<span class="answered-q">Exact text: how does it begin?</span>`)
+	has(t, body, `<p class="meta exact-label">Exact text · line 1 · again</p>`, `id="prompt">Exact text: how does it begin?</h1>`)
+	hasNot(t, body, `class="answered`, `<ol class="scrollback"`) // STUDY-1: only the current card
 
 	// Answered again, the practice review names the text.
 	review = b.answer(again, "Daffodils")
@@ -313,8 +312,8 @@ func TestSlice41_Spoiler_AnswerBearingExactTitleIsNeutralUntilAnswered(t *testin
 	if line2.Answer != "I wandered lonely as a cloud" {
 		t.Fatalf("line 2 = %+v", line2)
 	}
-	has(t, body, `<p class="meta exact-label">Exact text · Daffodils · line 2</p>`, `id="prompt">Daffodils: what follows “Daffodils”</h1>`,
-		`<span class="answered-q">Daffodils: how does it begin?</span>`)
+	has(t, body, `<p class="meta exact-label">Exact text · Daffodils · line 2</p>`, `id="prompt">Daffodils: what follows “Daffodils”</h1>`)
+	hasNot(t, body, `class="answered`, `<ol class="scrollback"`) // STUDY-1: only the current card
 	hasNot(t, body, "I wandered lonely as a cloud", "Coming up")
 }
 
@@ -515,7 +514,7 @@ func TestSlice41_Review_EveryAnswerStopsOnTheReviewWithItsFacts(t *testing.T) {
 	lib := w.lib("review@example.com")
 	user := w.user("review@example.com")
 
-	for i, c := range []struct {
+	for _, c := range []struct {
 		verdict     srs.Verdict
 		kind, badge string
 		typed       string
@@ -596,8 +595,9 @@ func TestSlice41_Review_EveryAnswerStopsOnTheReviewWithItsFacts(t *testing.T) {
 		if !ok || next.ID == item.ID {
 			t.Fatalf("%s: Next card did not bring the next card", c.kind)
 		}
-		if strings.Count(after, `<li class="answered">`) != i+1 {
-			t.Errorf("%s: scrollback has %d rows, want %d", c.kind, strings.Count(after, `<li class="answered">`), i+1)
+		// STUDY-1: the next card stands alone: no rows for answered cards.
+		if n := strings.Count(after, `<li class="answered">`); n != 0 {
+			t.Errorf("%s: the next card shows %d answered rows, want none", c.kind, n)
 		}
 	}
 

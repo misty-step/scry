@@ -116,13 +116,6 @@ func (s *Server) shelfAdd(w http.ResponseWriter, r *http.Request, c *rc) error {
 	return back(w, r, "/shelf?added="+set.Slug+"#"+set.Slug)
 }
 
-// answeredRow is one receded line of the scrollback.
-type answeredRow struct {
-	Prompt  string
-	Answer  string
-	Verdict srs.Verdict
-}
-
 // judgedView is the post-answer review on screen.
 type judgedView struct {
 	Kind           string // right, close, missed, exact
@@ -363,7 +356,8 @@ func exactLabel(it store.Item, answered, retry bool) string {
 	return ""
 }
 
-// studyPurpose is Study's one-line purpose, shown in the session rail.
+// studyPurpose is Study's one-line purpose. [STUDY-1]: there is no rail;
+// Study's heading and this line are for screen readers only.
 const studyPurpose = "Recall what's due today"
 
 // waitingSubject picks a spoiler-safe label and keeps the starter icon only
@@ -403,7 +397,6 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 		s.Log.ErrorContext(ctx, "study: reading eligible queue", "err", err)
 	}
 	data := map[string]any{"Title": "Study", "Nav": "study", "Session": true, "Purpose": studyPurpose}
-	var answered []*store.SessionEntry
 	var shown *store.SessionEntry
 	remaining := 0
 	for i := range sess.Entries {
@@ -414,9 +407,7 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 		}
 		if e.Review.ID == sess.PendingReviewID {
 			shown = e
-			continue
 		}
-		answered = append(answered, e)
 	}
 	var pendingReview *store.Review
 	if sess.PendingReviewID != 0 {
@@ -495,18 +486,11 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 		data["EditPrompt"], data["EditAnswer"], data["EditIdea"] = shown.Item.Prompt, shown.Item.Answer, shown.Item.IdeaTitle
 		data["IdeaTitles"], data["EditField"] = ideaChoices(ctx, c), ""
 	}
-	// While a card waits, no cue on the screen may quote its answer: not
-	// in the scrollback above it, and not in the "coming up" list below.
-	// Such a cue (the next line of an exact text quotes the line before
-	// it) is held back until the answer is in; a cue that gives the answer
-	// away only by its text's title is shown under a neutral title.
-	//
-	// [S139-2]: nothing of a card's Study materials appears while it
-	// waits, so the question of a card related to it (same idea, a shared
-	// tag or a linked idea; see store.RelatedCards) is in neither list
-	// either. Its row keeps its place under a question-free label, its
-	// number in this session ("Card 3"), until this card is graded. If the
-	// relation cannot be read, every row is shown that way.
+	// [STUDY-1]: the Study screen shows only the current card: no answered
+	// rows above it and no upcoming cards below it, while it waits or in
+	// its review. The subject header's spoiler check still weighs the
+	// answers of the next few cards (and so of the cards related to this
+	// one, [S139-2]), exactly as before, so [S131-1] is unchanged.
 	var related map[int64]bool
 	relatedOK := true
 	if !judged && cur != nil {
@@ -528,31 +512,10 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 		}
 		return cueWhile(it, cur.Item.Answer)
 	}
-	var rows []answeredRow
-	for _, e := range answered {
-		if prompt, ok := cue(e.Item); ok {
-			rows = append(rows, answeredRow{Prompt: prompt, Answer: e.Review.Answer, Verdict: e.Review.Verdict})
-		}
-	}
-	if n := len(rows); n > 6 {
-		rows = rows[n-6:]
-	}
-	// The post-answer review is the current card only: no earlier card
-	// above it and no next card below it (DESIGN.md, Post-answer review).
-	if judged {
-		rows = nil
-	}
-	data["Answered"] = rows
 	if cur != nil {
+		// [STUDY-1], [AX-5]: no creator line or creation date on the Study
+		// screen (they stay on the card's own page); only Copy ID.
 		data["Item"] = cur.Item
-		// A token name is learner-authored; it can contain the answer.
-		if judged || !leaksAnswer(cur.Item.CreatedBy, []string{cur.Item.Answer}) {
-			data["CardMeta"] = cur.Item
-		} else {
-			safe := cur.Item
-			safe.CreatedBy = "hidden until graded"
-			data["CardMeta"] = safe
-		}
 		// The count is the card's place among the session's cards as they
 		// stand: a card snoozed or removed from the session leaves no gap.
 		data["Position"] = cur.Position
@@ -568,14 +531,13 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 		if !judged {
 			data["Prompt"] = waitingPrompt(cur.Item)
 		}
-		var up, near []string
+		var near []string
 		for _, e := range sess.Entries {
 			if judged {
 				break
 			}
-			if e.Review == nil && e.Position > cur.Position && len(up) < 3 {
-				if prompt, ok := cue(e.Item); ok {
-					up = append(up, prompt)
+			if e.Review == nil && e.Position > cur.Position && len(near) < 3 {
+				if _, ok := cue(e.Item); ok {
 					near = append(near, e.Item.Answer)
 				}
 			}
@@ -587,7 +549,6 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 		} else {
 			data["Header"], data["DeckIcon"] = waitingSubject(ctx, c, cur.Item, place, near...)
 		}
-		data["Upcoming"] = up
 	}
 	data["Total"] = len(sess.Entries)
 	if sess.Scope != 0 {
