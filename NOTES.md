@@ -2033,7 +2033,7 @@ F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master an
 
 ## Study and Review craft
 
-- The Settings section links use standard page navigation. Billing renders in the Settings shell at the original `/billing` URL, preserving existing card and plan form targets.
+- The Settings section links use standard page navigation. Billing renders in the Settings shell at the original `/billing` URL, preserving existing card and plan form targets. The ledger places allowance and history side by side from 1000 px and stacks them on narrower screens.
 - The solid footer starts below the initial viewport and follows the content on longer pages. Feedback captures the viewport at activation, including the learner's current scroll position.
 - Keyboard shortcuts use a native disclosure and list only actions relevant to the waiting card or review, followed by the navigation keys. Pointer entry animates for 160 ms. Keyboard entry and reduced motion are instant.
 - The checking indicator shares the existing 400 ms delay so quick grades do not flash. It stays still under reduced motion and continues beside the “still checking” label after 3 seconds.

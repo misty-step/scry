@@ -1036,6 +1036,12 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 /* ---- Billing ----------------------------------------------------------- */
 
 .ledger { max-width: 760px; display: grid; gap: var(--s4); }
+.billing-columns, .billing-usage, .billing-history { display: grid; align-content: start; gap: var(--s3); min-width: 0; }
+@media (min-width: 1000px) {
+  .settings-billing { max-width: 920px; }
+  .settings-billing .ledger { max-width: none; }
+  .billing-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6); }
+}
 .ledger-plan, .allowance-line { font-size: var(--reading); color: var(--ink); }
 .ledger-alert { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); padding: var(--s3) 0 var(--s3) var(--s3); border-left: 1px solid var(--ink); color: var(--ink); max-width: none; }
 .allowance { display: grid; gap: var(--s3); padding: var(--s4) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -1044,7 +1050,7 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 .meter-fill { fill: var(--accent); }
 .topup { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
 .covers { color: var(--ink-muted); }
-.ledger .section-label { margin: var(--s4) 0 0; }
+.ledger .section-label { margin: 0; }
 .history td { padding: var(--s3) var(--s3) var(--s3) 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
 .history tr:first-child td { border-top: 1px solid var(--line); }
 .history .amount { text-align: right; padding-right: 0; color: var(--ink); font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
