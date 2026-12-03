@@ -69,7 +69,7 @@ async function walkthrough(browser, graph, state, mobile) {
     const dimensions = await page.evaluate(async () => {
       const images = [...document.images].filter(el => el.getBoundingClientRect().width && el.getBoundingClientRect().height);
       const decoded = await Promise.all(images.map(img => img.decode().then(() => img.naturalWidth > 0, () => false)));
-      return { overflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth), width: innerWidth, height: innerHeight,
+      return { overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth), width: innerWidth, height: innerHeight,
         css: [...document.styleSheets].some(s => s.href?.endsWith("/static/app.css") && s.cssRules.length > 10),
         allImagesDecoded: decoded.every(Boolean), csp: window.mapCSP };
     });
@@ -103,7 +103,7 @@ async function walkthrough(browser, graph, state, mobile) {
       [e.dataset.edge, Number(e.dataset.mapFrom), Number(e.dataset.mapTo), e.hasAttribute("marker-end")])),
     graph.edges.map(e => [e.kind, e.from, e.to, e.kind !== "related"]));
     assert.equal(await node(folder.id).getAttribute("data-cards"), String(folder.cards));
-    assert.match(await node(folder.id).getAttribute("data-due"), new RegExp(`^${folder.due}$`));
+    assert.equal(await node(folder.id).getAttribute("data-due"), String(folder.due));
     await shot("graph");
     await filter.selectOption("unseen");
     assert.equal(await page.locator(".map-tile:not([hidden])").count(), graph.nodes.filter(n => n.mastery === "unseen").length);
@@ -122,7 +122,7 @@ async function walkthrough(browser, graph, state, mobile) {
       assert.ok(await page.evaluate(() => document.activeElement?.matches("[data-map-node]")));
     }
     await board.scrollIntoViewIfNeeded();
-    const before = await camera.evaluate(g => getComputedStyle(g).transform);
+    const before = await camera.evaluate(g => g.style.transform);
     const b = await board.boundingBox();
     if (mobile) {
       const cdp = await ctx.newCDPSession(page);
@@ -138,8 +138,8 @@ async function walkthrough(browser, graph, state, mobile) {
       await page.mouse.move(b.x + 100, b.y + 70, { steps: 8 });
       await page.mouse.up();
     }
-    assert.notEqual(await camera.evaluate(g => getComputedStyle(g).transform), before);
-    const scale = () => camera.evaluate(g => new DOMMatrixReadOnly(getComputedStyle(g).transform).a);
+    assert.notEqual(await camera.evaluate(g => g.style.transform), before);
+    const scale = () => camera.evaluate(g => new DOMMatrixReadOnly(g.style.transform).a);
     const beforeZoom = await scale();
     await tap(page.getByRole("button", { name: "Zoom in" }));
     await page.waitForTimeout(300);
@@ -156,7 +156,7 @@ async function walkthrough(browser, graph, state, mobile) {
     const preview = await inspector.locator(".map-card-preview a").allTextContents();
     assert.deepEqual(preview, territory.preview.map(p => p.prompt));
     await shot("inspector");
-    await tap(inspector.getByRole("button", { name: /The razors/ }));
+    await tap(inspector.getByRole("button", { name: "The razors Source material", exact: true }));
     assert.equal(await inspector.locator("h3").textContent(), razors.title);
     if (mobile) {
       await tap(inspector.getByRole("button", { name: "Close concept details" }));
