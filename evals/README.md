@@ -60,6 +60,16 @@ One JSON object per line, exactly these keys:
   check names. Every recorded string passes through `trial.Scrub` (Scry API
   tokens, `sk-…` keys, bearer headers, passwords), and `trial.ValidateLine`
   refuses to write a row that still contains one.
+- Go test output is redacted the same way: a failed check prints the same
+  scrubbed `name: detail` to `t.Errorf` that its receipt carries, and a
+  panic inside a case fails that trial with its scrubbed message and stack
+  instead of re-panicking the raw value.
+- `ValidateLine` (and so `--validate`) is strict: exactly the schema's keys,
+  none of them `null` (`"duration_ms": null` is refused, not read as 0), no
+  key repeated in any object (`"ok":false,…,"ok":true` is refused, not read
+  as passing), and no secret-shaped string in the raw bytes, in any decoded
+  key or value, or in the row re-encoded without escapes (so
+  `"scry\u005f…"` is refused).
 
 Pipe them into any `eval-trial/v1` aggregator: the file is plain JSONL, so
 `cat`, `jq` or an uploader works as is.
@@ -109,6 +119,24 @@ knows only the URL and an API token; it learns the card schema from
 `scry-cli`, in process, over the same HTTP). Nothing on the HTTP path is
 mocked.
 
+Every server an eval starts listens on loopback only. The binary goal runs
+`cmd/scry` with `SCRY_HOST=127.0.0.1` and, after each boot, proves
+`127.0.0.1:PORT` is the process's only listening socket three ways: the
+address it logged as bound, its listening sockets as the kernel reports them
+(`/proc/<pid>/net/tcp{,6}` on Linux), and a refused connection to PORT on
+every non-loopback address of the machine. `TestLoopbackCheckCatchesAWildcardBinary`
+starts the binary without `SCRY_HOST` (every interface) and requires all
+three to fail.
+
+Goals fail closed. A before/after comparison reads `GET /api/v1/export`
+through a helper that stops the case unless it is a 200 whose `tables`
+holds `items`, `ideas` and `reviews` as arrays; stats and `/due` reads used
+as evidence likewise require a 200 with the field present; and every
+`POST /api/v1/items` must answer 201 with `added` and exactly that many
+distinct positive `ids`, or the case stops. `TestGoalsFailClosed` injects a
+503 or strips `ids` (in process, or through a loopback proxy in front of
+the binary) and requires each goal to stop at the named check.
+
 | Goal (`case_id`) | The learner asked | Hard checks (fail the test) | Diagnostic metrics |
 | - | - | - | - |
 | `ax-batch-cards-from-note` | "Turn my note into flashcards." | a wrong guess (Anki-style `cards/front/back`) is a 400 that shows the body to send; discovery gives `question,answer,idea` and `maxItems` 50; the note's unfinished fact is a 422 naming item 7 and adds nothing; the corrected batch makes exactly six new cards, as written, in one idea | round trips, errors before success, actionable-error ratio, recovered, latency |
@@ -117,7 +145,7 @@ mocked.
 | `ax-malformed-payload-clarity` | (agent mistakes) | 21 malformed requests (not JSON, trailing value, bare array, unknown fields, null, wrong type, empty, 51 items, too long, no idea, no/wrong token, bad `idea`, wrong card, empty/unknown PATCH, …) each get the right status and a JSON error sentence naming what to send; nothing is written; the judge is never called | actionable-error ratio |
 | `ax-review-retry-and-outage` | "If Scry can't check it, try again; never double-grade." | judge down → 503 "send the same answer again", nothing recorded, same card waits; retry → 201; lost-response retry → 200 `already_reviewed` with the same review, no second judgment | judge calls, recovered |
 | `ax-cli-cold-agent` | "Do it from a shell." | `scry-cli --json` health/add/due/review/stats succeed with one JSON object on stdout; retry is safe; exit codes 4 (not found), 3 (bad token), 5 (refused); the token is never printed | commands, exit codes |
-| `ax-real-binary-note-to-cards` | "Same note, against Scry itself." | builds `./cmd/scry` and runs it as a process (`SCRY_MODE=test`, seeded demo, temp SQLite, an environment holding no credential of this machine): healthz, malformed 400 with the shape, 6 cards created, PATCH, DELETE; after a SIGTERM restart on the same database the cards, the edit and the removal (still restorable) are all there | build, boot-to-healthy and shutdown times, round trips and latency per run |
+| `ax-real-binary-note-to-cards` | "Same note, against Scry itself." | builds `./cmd/scry` and runs it as a process (`SCRY_MODE=test`, `SCRY_HOST=127.0.0.1`, seeded demo, temp SQLite, an environment holding no credential of this machine): bound to 127.0.0.1:PORT only (logged, kernel, off-loopback refused), healthz, malformed 400 with the shape, 6 cards created, PATCH, DELETE; after a SIGTERM restart on the same database the cards, the edit and the removal (still restorable) are all there | build, boot-to-healthy and shutdown times, round trips and latency per run |
 
 ## Live model micro-eval bench
 
