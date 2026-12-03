@@ -1993,3 +1993,12 @@ PRODUCT.md had one sentence on the API ([S106-4]: add cards, list ideas). The ta
 - DESIGN.md gives Snooze and Delete 18 px icons and Copy ID a 16 px one; Edit card in the review takes the same quiet 18 px utility style as Snooze and Delete, since Card management asks for "one quiet icon-and-label row ... unbordered at rest".
 - "Couldn't copy" replaces the label without a reserved width, so "Copy ID" sits flush at the row's right end at rest; only "Copy ID" and "Copied" share a cross-faded cell.
 - Library rows and the card's own page keep the boxed `scry#<id>` reference with creator and date ([AX-5] provenance stays there); only the Study screen changed.
+
+## FB-1 — Feedback events to Chimera
+
+- PRODUCT.md names the target and secret but not their variables: `SCRY_FEEDBACK_WEBHOOK_URL` and `SCRY_FEEDBACK_WEBHOOK_SECRET`, honoured in test and live mode alike (an operator-chosen target, not a paid adapter).
+- Header names are unspecified: `X-Scry-Signature` (`sha256=<hex>`, the same hex-HMAC shape Sentry hooks use), `X-Scry-Event-Id` and `X-Scry-Event`. The event ID is a random UUIDv4 in the body's `id` field.
+- "Bounded exponential backoff" is 10 attempts, waits 30 s doubling to a 1 h cap (about three hours end to end). Redirects count as a failure rather than being followed with the signed body.
+- A half or malformed configuration (one setting, a relative or non-http(s) URL, or credentials in the URL) is treated as unset — no event is queued — and logged once as an error naming neither value; it never stops Scry or a submission.
+- The outbox keeps the note text the event carries. It has no foreign key to `feedback` so a per-user restore (which replaces feedback rows) neither blocks on nor deletes queued events; Scry has no account-deletion path today.
+- `/healthz` adds `feedback_events` with the target host and outbox counts so failed events are visible to the operator without the path, query or secret.
