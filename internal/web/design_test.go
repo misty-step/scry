@@ -121,9 +121,16 @@ func TestD11_KeyboardShortcutsLiveInOneDisclosure(t *testing.T) {
 			t.Errorf("missing shortcut entry %s", entry)
 		}
 	}
-	for _, hint := range []string{"data-answer-hint", "Return to check", "enter or space for", "g i inbox"} {
+	for _, hint := range []string{"data-answer-hint", "answer-hint-phone\" data", "hints micro", "enter or space for", "g i inbox"} {
 		if strings.Contains(string(study), hint) {
 			t.Errorf("the Study canvas still includes %q", hint)
+		}
+	}
+	// S111-2: the key hint stays for assistive technology only, never as
+	// visible text under the field.
+	for _, hint := range []string{`<p class="sr" id="answer-hint">Enter to check`, `<p class="sr" id="answer-hint-phone">Return to check</p>`} {
+		if !strings.Contains(string(study), hint) {
+			t.Errorf("the answer field's visually hidden key hint %q is missing", hint)
 		}
 	}
 }

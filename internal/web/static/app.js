@@ -636,6 +636,20 @@
   window.addEventListener("resize", function () { if (growAnswer) growAnswer(); });
   window.addEventListener("orientationchange", function () { if (growAnswer) growAnswer(); });
 
+  // S111-2: the field names its key hint for assistive technology (both
+  // hints are visually hidden): the desktop hint, or "Return to check" at
+  // phone width. Without script it names the desktop hint.
+  var phoneWidth = window.matchMedia ? window.matchMedia("(max-width: 760px)") : null;
+  function pickHint() {
+    var input = $("[data-answer-input]");
+    if (!input || !phoneWidth) return;
+    input.setAttribute("aria-describedby", (phoneWidth.matches ? "answer-hint-phone" : "answer-hint") + " status");
+  }
+  if (phoneWidth) {
+    if (phoneWidth.addEventListener) phoneWidth.addEventListener("change", pickHint);
+    else if (phoneWidth.addListener) phoneWidth.addListener(pickHint);
+  }
+
   // Spoken words are added after what is already typed: one space between,
   // or on the current line when it ends in a line break; the caret after.
   function appendSpoken(input, text) {
@@ -674,6 +688,7 @@
     var check = $("[data-check]", form);
 
     growAnswer = answerField(input);
+    pickHint();
 
     function say(text) { tell(status, text); }
 
