@@ -36,6 +36,36 @@ type mapNode struct {
 	store.Idea
 	Status, Description string
 	Due                 bool
+	Cards               int // the idea's own cards and all its descendants' (F10)
+}
+
+// conceptTally is one concept's schedule facts with its card count.
+type conceptTally struct{ items, due, held, reviewed int }
+
+// rollUp sums each idea's own cards and schedule facts into it and every
+// ancestor (F10), so a folder whose cards all sit in sub-concepts reports
+// them instead of "No cards yet". A malformed parent cycle is walked once.
+func rollUp(outline []store.Idea, facts map[int64]store.ConceptFacts) map[int64]conceptTally {
+	parent := make(map[int64]int64, len(outline))
+	for _, i := range outline {
+		parent[i.ID] = i.ParentID
+	}
+	total := make(map[int64]conceptTally, len(outline))
+	for _, i := range outline {
+		f := facts[i.ID]
+		own := conceptTally{items: i.Items, due: f.Due, held: f.Held, reviewed: f.Reviewed}
+		seen := map[int64]bool{}
+		for id := i.ID; id != 0 && !seen[id]; id = parent[id] {
+			seen[id] = true
+			t := total[id]
+			t.items += own.items
+			t.due += own.due
+			t.held += own.held
+			t.reviewed += own.reviewed
+			total[id] = t
+		}
+	}
+	return total
 }
 
 type knowledgeMap struct {
@@ -64,6 +94,7 @@ func makeKnowledgeMap(outline []store.Idea, links []store.ConceptEdge, facts map
 		ideas[i.ID] = i
 	}
 	view := knowledgeMap{}
+	totals := rollUp(outline, facts)
 	neighbors := map[int64][]int64{}
 	seenEdges := map[store.ConceptEdge]bool{}
 	addEdge := func(a, b int64) {
@@ -97,18 +128,18 @@ func makeKnowledgeMap(outline []store.Idea, links []store.ConceptEdge, facts map
 			for len(queue) > 0 {
 				id := queue[0]
 				queue = queue[1:]
-				i, f := ideas[id], facts[id]
-				n := mapNode{Idea: i, Due: f.Due > 0}
+				i, f := ideas[id], totals[id]
+				n := mapNode{Idea: i, Due: f.due > 0, Cards: f.items}
 				switch {
-				case f.Due > 0:
-					n.Status = fmt.Sprintf("%d due today", f.Due)
-				case f.Held > 0:
-					n.Status = fmt.Sprintf("%d held", f.Held)
-				case i.Items == 0:
+				case f.due > 0:
+					n.Status = fmt.Sprintf("%d due today", f.due)
+				case f.held > 0:
+					n.Status = fmt.Sprintf("%d held", f.held)
+				case f.items == 0:
 					n.Status = "No cards yet"
-				case f.Reviewed == 0:
+				case f.reviewed == 0:
 					n.Status = "Not reviewed yet"
-				case f.Reviewed < i.Items:
+				case f.reviewed < f.items:
 					n.Status = "Reviewing"
 				default:
 					n.Status = "Up to date"
@@ -127,6 +158,9 @@ func makeKnowledgeMap(outline []store.Idea, links []store.ConceptEdge, facts map
 						}
 					}
 					n.Description += "."
+				}
+				if sub := f.items - i.Items; sub > 0 {
+					n.Description = fmt.Sprintf("%s, %d in sub-concepts. ", plural(f.items, "card", "cards"), sub) + n.Description
 				}
 				view.Nodes = append(view.Nodes, n)
 			}

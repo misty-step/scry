@@ -34,6 +34,12 @@
   --close: #EEF17C;
   --close-fill: #EEF17C;
   --missed: #C23B26;
+  /* F3: a missing word in an exact text's word comparison is a pill: ink
+     on the highlighter (17:1) with a 2 px olive edge (5.6:1 on page), so
+     it is legible and unmistakable, never a 1.2:1 yellow underline. */
+  --missing-fill: #EEF17C;
+  --missing-ink: #0B1015;
+  --missing-edge: #6E6A00;
   --grid-opacity: 0.06;
   /* The brand mark's own fixed fills (DESIGN.md, Brand mark; [S125-1]):
      not theme tokens, only the light/dark pair switches. */
@@ -104,6 +110,9 @@
     --on-accent: #12101A;
     --right: #5FD39A;
     --close-fill: rgb(238 241 124 / 30%);
+    --missing-fill: #545337; /* the close highlighter at 30% on page, opaque */
+    --missing-ink: #FFFFFF;
+    --missing-edge: #EEF17C;
     --missed: #FF7A66;
     --mark-back: #334155;
     --mark-middle: #64748B;
@@ -124,6 +133,9 @@
   --on-accent: #12101A;
   --right: #5FD39A;
   --close-fill: rgb(238 241 124 / 30%);
+  --missing-fill: #545337; /* the close highlighter at 30% on page, opaque */
+  --missing-ink: #FFFFFF;
+  --missing-edge: #EEF17C;
   --missed: #FF7A66;
   --mark-back: #334155;
   --mark-middle: #64748B;
@@ -219,9 +231,13 @@ p { max-width: var(--measure); }
 
 /* Every destination says what it is for in one plain line. */
 .purpose { color: var(--ink-body); font-size: var(--body); max-width: var(--measure); }
-.page-head { display: grid; gap: var(--s1); margin-bottom: var(--s4); }
-.page-title { display: flex; align-items: center; gap: var(--s2); }
-.page-title .icon { width: 20px; height: 20px; color: var(--ink-muted); }
+/* F9: one page title for every destination (Library, Create, Billing,
+   Settings) and Done: Display type (40-48 px, 32 px on phones) with the
+   destination's icon in ink-muted at 0.6em, 0.3em before the name, then the
+   purpose line 8 px below and 32 px before the page's content. */
+.page-head { display: grid; gap: var(--s2); margin-bottom: var(--s5); }
+.page-title { display: flex; align-items: center; gap: 0.3em; }
+.page-title .icon { width: 0.6em; height: 0.6em; color: var(--ink-muted); }
 .page-kicker { display: flex; align-items: center; gap: 6px; }
 .page-kicker .icon { width: 16px; height: 16px; }
 
@@ -719,6 +735,11 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 .utility:active { transform: translateY(1px); }
 .utility:disabled { color: var(--ink-muted); cursor: progress; transform: none; }
 .copy-id-cell { display: inline-flex; min-width: 0; }
+/* Like .utility-main, the cell hangs Copy ID's 8 px padding into the
+   gutter, so when it wraps to its own line on a phone its icon starts on
+   the column's left edge with Edit card's, not 8 px in. Sharing a line,
+   space-between still pins it to the right end. */
+.card-utilities > .copy-id-cell { margin-inline-start: calc(-1 * var(--s2)); }
 .copy-id {
   display: inline-flex; align-items: center; gap: var(--s2);
   min-height: var(--touch); padding: 0 var(--s2); margin-inline-end: calc(-1 * var(--s2));
@@ -966,6 +987,9 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 
 .learn { display: grid; align-content: center; min-height: 50vh; }
 .learn .page-head { margin-bottom: var(--s5); }
+/* Inside a page that is itself a grid, the gap gives part of the 32 px. */
+.ledger > .page-head { margin-bottom: var(--s2); }
+.reading > .page-head, .done > .page-head { margin-bottom: var(--s3); }
 .ask { display: grid; gap: var(--s3); }
 /* S106-2: one multi-line field in Body type, about six lines tall, that
    grows with what is typed or pasted (script sets its height, up to about
@@ -1140,8 +1164,10 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
   .plain-row { grid-template-columns: 1fr; }
   .field-row { grid-template-columns: 1fr 1fr; }
 
-  .in-session main.frame { padding-top: var(--s4); }
-  .session { min-height: calc(100dvh - 240px); }
+  /* F2: the card starts at the top of the sheet. No reserved height and
+     no empty band of dot grid above it, so a waiting card at 390x844 fits
+     the first viewport with nothing to scroll before the learner types. */
+  .in-session main.frame { padding-top: var(--s3); padding-bottom: var(--s3); }
   /* Everything in the session, the end of a long review included, scrolls
      clear of the pinned Check / Next card bar: the bar's height (16 + 44 +
      16 px and its 1 px rule) plus the safe-area inset plus 24 px. */
@@ -1202,6 +1228,7 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
      Copy ID only turns ink. */
   .utility:hover { color: var(--ink); background: var(--sunken); }
   .copy-id:hover { color: var(--ink); }
+  .feedback-trigger:hover { color: var(--ink); }
   .tile:hover { background: var(--sunken); }
   .tile:hover .tile-title .icon { color: var(--ink); }
   .tile-add:hover { border-color: var(--accent); color: var(--accent); background: var(--page); }
@@ -1505,7 +1532,9 @@ body.in-review { min-height: 100dvh; }
 .review-schedule .practice-note { padding: 0; margin: 0; }
 
 .review-dock { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
-.review-dock .dock-secondary { justify-content: center; padding-inline: var(--s1); font-size: var(--body); }
+/* F13: the icon never touches its word ("? Why"): 8 px between them, as
+   every icon-and-label pair in Scry. */
+.review-dock .dock-secondary { justify-content: center; gap: var(--s2); padding-inline: var(--s1); font-size: var(--body); }
 .review-dock .dock-secondary[aria-expanded="true"] { text-decoration: underline; text-underline-offset: 4px; }
 .review-dock .judged-actions { margin-inline-start: auto; }
 .review-drawer { min-width: 0; padding-block: var(--s2); border-top: 1px solid var(--line); }
@@ -1515,22 +1544,25 @@ body.in-review { min-height: 100dvh; }
 [data-explain-note]:empty, .next-status:empty, .session-review .manage-status:empty { display: none; }
 .review-full { display: grid; gap: var(--s3); padding-block: var(--s3); border-top: 1px solid var(--line); }
 .review-full .exact-line { display: block; }
+/* F7: below the fold the full comparison reads at the main comparison's
+   own scale (Body 16 px / 400, 1.55 line height), never louder than it. */
+.review-full > .section-label { margin: 0; }
+.review-full .long-text { font: 400 var(--body)/1.55 var(--text); letter-spacing: 0; color: var(--ink); }
 .review-full .x-missing {
-  padding: 0; background: none;
-  text-decoration: underline var(--close-fill) 0.18em;
-  text-underline-offset: 0.16em;
+  padding: 0 0.28em; border-radius: var(--radius-control);
+  background: var(--missing-fill); color: var(--missing-ink);
+  border-bottom: 2px solid var(--missing-edge);
+  font-weight: 500; text-decoration: none;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 .review-full .exact-line:target .x-missing, #word-comparison:target .x-missing {
-  animation: review-underline var(--motion-arrive) var(--ease) both;
+  animation: fade-in var(--motion-arrive) var(--ease) both;
 }
-@keyframes review-underline { from { text-decoration-color: transparent; } }
 
 .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s2); color: var(--ink-muted); min-width: 0; }
 .card-meta > span { overflow-wrap: anywhere; }
 .card-meta time { white-space: nowrap; }
-.ref-chip { min-height: var(--touch); padding-inline: var(--s2); font: inherit; color: var(--ink); }
-.ref-chip .icon { width: 14px; height: 14px; }
-.copy-feedback { color: var(--ink); }
+.card-meta .copy-id { margin-inline: 0; padding-inline: 0; }
 .item-row { flex-wrap: wrap; }
 .item-row .card-meta { flex: 0 0 100%; }
 
@@ -1572,11 +1604,24 @@ body.in-review { min-height: 100dvh; }
 }
 
 /* FB-1: a secondary shell action and a native modal (focus trap and Escape). */
-.feedback-trigger, .feedback-close, .feedback-preview button {
+.feedback-close, .feedback-preview button {
   min-height: var(--touch);
   font: 400 var(--meta)/1.3 var(--mono);
   white-space: nowrap;
 }
+/* The Feedback trigger reads as one more quiet item of the navigation's
+   type: its 16 px icon 6 px before a Meta mono word in ink-muted, ink on
+   hover and focus. No underline, box, fill or heavier weight. */
+.feedback-trigger {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: var(--touch); padding: 0; margin: 0;
+  border: 0; background: none; cursor: pointer;
+  font: 400 var(--meta)/1.4 var(--mono); color: var(--ink-muted); text-decoration: none; white-space: nowrap;
+  transition: color var(--motion-quick) var(--ease);
+}
+.feedback-trigger[hidden] { display: none; }
+.feedback-trigger .icon { width: 16px; height: 16px; }
+.feedback-trigger:focus-visible { color: var(--ink); }
 .feedback-sheet {
   position: fixed; inset: auto 0 0; width: min(100%, 32rem); max-width: 100%;
   max-height: calc(100% - env(safe-area-inset-top, 0px)); max-height: calc(100dvh - env(safe-area-inset-top, 0px));

@@ -191,6 +191,7 @@ func (a *App) SeedDemo(ctx context.Context) error {
 			return err
 		}
 	}
-	a.Log.InfoContext(ctx, "demo data seeded", "email", DemoEmail, "password", DemoPassword)
+	// F14: never the account's email or password, in any log.
+	a.Log.InfoContext(ctx, "demo data seeded", "account", "demo")
 	return nil
 }

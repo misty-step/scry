@@ -345,7 +345,7 @@ func TestStory_OpenScry_GetWhatsDue_AnswerByTypingOrSpeaking_DoneInAboutFiveMinu
 	if b.path != "/study/done" {
 		t.Fatalf("after the last answer the learner is at %s", b.path)
 	}
-	has(t, end, "Done.", fmt.Sprintf(`data-done-new>%d<`, total), "2 incorrect", "Next FSRS review", "Practice active set")
+	has(t, end, "Done.", fmt.Sprintf(`data-done-new>%d<`, total), "2 incorrect", "Next review", "Practice active set")
 
 	// What was missed comes back tomorrow; what was right does not.
 	_, dueTomorrow, _ := lib.Counts(ctx, app.EndOfDay(w.user("learner@example.com"), w.now().Add(24*time.Hour)))

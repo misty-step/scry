@@ -1,7 +1,9 @@
 {{define "main"}}
 <section class="ledger">
-  <h1 class="display">Billing</h1>
-  <p class="purpose">Your plan, what you have used and what you have been charged.</p>
+  <header class="page-head">
+    <h1 class="display page-title">{{icon "billing"}}Billing</h1>
+    <p class="purpose">Your plan, what you have used and what you have been charged.</p>
+  </header>
   {{template "flash" .}}
   <p class="ledger-plan">{{.B.Plan}}</p>
 

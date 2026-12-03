@@ -1,7 +1,9 @@
 {{define "main"}}
 <section class="reading settings">
-  <h1 class="display">Settings</h1>
-  <p class="purpose">Appearance, your study profile, API tokens and your data.</p>
+  <header class="page-head">
+    <h1 class="display page-title">{{icon "settings"}}Settings</h1>
+    <p class="purpose">Appearance, your study profile, API tokens and your data.</p>
+  </header>
   {{template "flash" .}}
 
   <section class="setting">

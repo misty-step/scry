@@ -10,6 +10,8 @@
   const status = dialog.querySelector("[data-feedback-status]");
   const submit = form.querySelector("[type=submit]");
   const sent = document.querySelector("[data-feedback-sent]");
+  // The trigger is an icon and its word; only the word changes.
+  const label = trigger.querySelector("[data-feedback-label]") || trigger;
   let report, removed = false;
 
   // Reconstruct the visible text and major surfaces at their actual viewport
@@ -122,7 +124,7 @@
       setAttachment(url, url ? "Only the preview above will be attached." : removed ? "Screenshot removed." : "No screenshot attached.");
     }
     sent.textContent = "";
-    trigger.textContent = "Feedback";
+    label.textContent = "Feedback";
     dialog.showModal();
   });
   dialog.querySelector("[data-feedback-close]").addEventListener("click", () => dialog.close());
@@ -163,8 +165,8 @@
       setAttachment("", "");
       dialog.close();
       sent.textContent = "Feedback sent.";
-      trigger.textContent = "Sent";
-      setTimeout(() => { trigger.textContent = "Feedback"; }, 2200);
+      label.textContent = "Sent";
+      setTimeout(() => { label.textContent = "Feedback"; }, 2200);
       status.textContent = "";
     } catch (_) {
       status.textContent = "Couldn't send feedback. Your note is still here; try again.";

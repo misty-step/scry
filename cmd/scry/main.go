@@ -673,16 +673,13 @@ func serve(log *slog.Logger) error {
 	if released > 0 {
 		log.Warn("released stale allowance reservations left by an unclean stop", "count", released)
 	}
-	seeded := false
 	if shouldSeedDemo(a) {
 		if err := a.SeedDemo(ctx); err != nil {
 			return fmt.Errorf("seed demo data: %w", err)
 		}
-		seeded = true
 	}
 
 	srv := web.New(a, log)
-	srv.DemoHint = seeded
 	srv.BaseURL = env("SCRY_BASE_URL", "")
 	srv.Secure = strings.HasPrefix(srv.BaseURL, "https://")
 	httpSrv := &http.Server{

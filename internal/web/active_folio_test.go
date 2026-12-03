@@ -102,6 +102,6 @@ func TestSched1_DoneOffersPacedIntroductionsWhenEligible(t *testing.T) {
 	w.model.script = []ai.Judgment{{Verdict: srs.Right, Reason: ai.CriterionSentence(srs.Right)}}
 	b.answer(item, item.Answer)
 	done := b.next()
-	has(t, done, `data-done-reviews>0<`, `data-done-new>1<`, "1 correct", "Study new cards", "Next FSRS review", "<time datetime=")
+	has(t, done, `data-done-reviews>0<`, `data-done-new>1<`, "1 correct", "Study new cards", "Next review", "<time datetime=")
 	hasNot(t, done, "Continue due reviews", "Create new cards")
 }

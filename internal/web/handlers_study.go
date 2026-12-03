@@ -144,9 +144,37 @@ type judgedView struct {
 const longAnswerChars = 80
 
 const (
-	reviewAnswerLeadChars = 112
 	reviewPromptLeadChars = 176
+	// reviewCanonicalChars (F8): a correct answer up to this long is shown
+	// whole in the review's Correct answer cell, so an Almost or Incorrect
+	// verdict always puts the canonical text in front of the learner rather
+	// than only a "Full correct answer" link.
+	reviewCanonicalChars = 320
 )
+
+// reviewCanonical is the review's Correct answer: the whole canonical text
+// (its own line breaks kept) when it is up to reviewCanonicalChars, else a
+// complete opening sentence that fits, else nothing and the full-text link.
+// extended reports whether the intact text also belongs below the fold.
+func reviewCanonical(s string) (core string, extended bool) {
+	whole := strings.TrimSpace(s)
+	if utf8.RuneCountInString(whole) <= reviewCanonicalChars {
+		return whole, false
+	}
+	// Longer: as many complete opening sentences as fit, never a clipped one.
+	compact := strings.Join(strings.Fields(s), " ")
+	end := 0
+	for i, r := range compact {
+		if !sentenceEnd(compact, i, r) {
+			continue
+		}
+		if utf8.RuneCountInString(compact[:i+1]) > reviewCanonicalChars {
+			break
+		}
+		end = i + 1
+	}
+	return compact[:end], true
+}
 
 // longAnswer reports whether an answer is long ([S139-1]).
 func longAnswer(s string) bool {
@@ -163,22 +191,30 @@ func reviewLead(s string, max int) (string, bool) {
 		return compact, strings.ContainsAny(s, "\r\n")
 	}
 	for i, r := range compact {
-		if r != '.' && r != '?' && r != '!' {
+		if !sentenceEnd(compact, i, r) {
 			continue
 		}
 		end := i + 1 // all three delimiters are ASCII
-		if end >= len(compact) || compact[end] != ' ' {
-			continue // includes decimal points and internal abbreviation dots
-		}
-		if r == '.' && reviewAbbreviation(compact[:i]) {
-			continue
-		}
 		if utf8.RuneCountInString(compact[:end]) <= max {
 			return compact[:end], true
 		}
 		break // the first complete sentence doesn't fit
 	}
 	return "", true
+}
+
+// sentenceEnd reports whether r at byte i of a whitespace-compacted text
+// ends a sentence: a '.', '?' or '!' followed by a space, where a period is
+// not a decimal point, an internal abbreviation dot, a title or an initial.
+func sentenceEnd(compact string, i int, r rune) bool {
+	if r != '.' && r != '?' && r != '!' {
+		return false
+	}
+	end := i + 1 // all three delimiters are ASCII
+	if end >= len(compact) || compact[end] != ' ' {
+		return false
+	}
+	return r != '.' || !reviewAbbreviation(compact[:i])
 }
 
 // Prefer the complete original to a speculative break in a name, title or
@@ -449,7 +485,7 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 		if j.Long {
 			j.CoreSubmission, _ = reviewLead(j.Answer, longAnswerChars)
 		}
-		j.CoreAnswer, j.ExtendedAnswer = reviewLead(j.Expected, reviewAnswerLeadChars)
+		j.CoreAnswer, j.ExtendedAnswer = reviewCanonical(j.Expected)
 		j.CorePrompt, j.ExtendedPrompt = reviewLead(shown.Item.Prompt, reviewPromptLeadChars)
 		j.Explainable = j.Kind != "exact" && pendingReview.Explainable()
 		if j.Explainable {
@@ -701,7 +737,7 @@ func (s *Server) studyEdit(w http.ResponseWriter, r *http.Request, c *rc) error 
 		// Edits update the visible text and concept, not the review snapshot.
 		place, _ := c.us.IdeaPlace(r.Context(), it.IdeaID)
 		corePrompt, extendedPrompt := reviewLead(it.Prompt, reviewPromptLeadChars)
-		coreAnswer, extendedAnswer := reviewLead(it.Answer, reviewAnswerLeadChars)
+		coreAnswer, extendedAnswer := reviewCanonical(it.Answer)
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "saved": true, "item_id": it.ID, "prompt": it.Prompt, "answer": it.Answer,
 			"core_prompt": corePrompt, "core_answer": coreAnswer, "extended_prompt": extendedPrompt, "extended_answer": extendedAnswer,
 			"idea": it.IdeaTitle, "header": reviewPath(place)})
