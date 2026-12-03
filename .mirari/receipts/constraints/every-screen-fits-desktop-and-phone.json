@@ -1,0 +1,16 @@
+{
+  "schema": "mirari.receipt/v1",
+  "unit": "constraints/every-screen-fits-desktop-and-phone",
+  "tier": "property",
+  "verdict": "pass",
+  "check": "make build >/dev/null && DISPLAY=${DISPLAY:-:0} RECORD=0 node scripts/verify-ux-review.mjs bin/scry \"$(mktemp -d)\" desktop-light,desktop-dark,phone-light,phone-dark",
+  "unit_blob": "a7d9f9cf21c92d12aa9d43e72f566ea3a52d9f46",
+  "covers_hash": "889d4beda05c3ad5dc560bcd3ab25978d1b3714d47d2bfaded5428ceeb841610",
+  "ground": {
+    "cmd/scry": "b8f4bcf843c4d32f5c6e6a6eae226e210c307459",
+    "internal/web": "135a9542e008d7d893c3125cb63f44ea9922065a",
+    "scripts/verify-ux-review.mjs": "e1f33a77cb0037941365fd0bd032b445ac6d05f6"
+  },
+  "commit": "11aa97753e040faef383e2e2a3f1ae95aa21a86e",
+  "recorded_at": "2026-12-03T19:54:46Z"
+}

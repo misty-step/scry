@@ -1,0 +1,20 @@
+{
+  "schema": "mirari.receipt/v1",
+  "unit": "invariants/fsrs-and-core-tests-stay-green",
+  "tier": "property",
+  "verdict": "pass",
+  "check": "go vet ./... && go test -count=1 ./...",
+  "unit_blob": "1c393fd99696c611f5c74021374e292c3e1cf263",
+  "covers_hash": "907b61c86003c369eecb81d388c59f8b1554774c8d2ee245a942451968f50b1b",
+  "ground": {
+    "cmd": "67b701d321bdc4d40fcdafc1ddfc1153464a50b7",
+    "evals": "7bbd5156098095a8faab689514d0b61ff98fcf69",
+    "go.mod": "9b3412e9bf11a5b0927705e0a2fe2c4969ad9b33",
+    "go.sum": "f65f2d0c379f782751260d0aeb7e8953e36d9214",
+    "internal": "8fb6f6972a7e1bf0c8b7377081a109ed391be592",
+    "skills": "f6ebab9aee2e4376a2cd552021f89951487c3240",
+    "testdata": "a2366e9eaa7358be17d32f292c901e05a5a20c99"
+  },
+  "commit": "11aa97753e040faef383e2e2a3f1ae95aa21a86e",
+  "recorded_at": "2026-12-03T19:54:46Z"
+}
