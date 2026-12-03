@@ -93,7 +93,11 @@ func (u *UserStore) tx(ctx context.Context, fn func(tx *sql.Tx) error) error {
 // Outline returns the learner's ideas in reading order, numbered like a
 // table of contents, with sub-ideas nested one level.
 func (u *UserStore) Outline(ctx context.Context) ([]Idea, error) {
-	rows, err := u.s.db.QueryContext(ctx, `
+	return u.outline(ctx, u.s.db)
+}
+
+func (u *UserStore) outline(ctx context.Context, q querier) ([]Idea, error) {
+	rows, err := q.QueryContext(ctx, `
 		SELECT i.id, COALESCE(i.parent_id, 0), i.title, i.summary, i.origin,
 		       (SELECT COUNT(*) FROM items t WHERE t.idea_id = i.id AND t.user_id = i.user_id AND t.deleted_at = 0)
 		FROM ideas i WHERE i.user_id = ? AND i.deleted_at = 0

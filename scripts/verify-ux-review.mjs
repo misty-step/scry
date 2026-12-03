@@ -313,15 +313,15 @@ for (const [i, config] of cases.entries()) {
     await go("/library?view=map", "Knowledge Map");
     await page.waitForTimeout(400);
     const map = await page.evaluate(() => {
-      const nodes = [...document.querySelectorAll(".map-node")].map(a => ({ num: a.querySelector(".map-num").textContent.trim(), name: a.querySelector(".map-name").textContent.trim(),
-        status: a.querySelector(".map-status").textContent.trim(), desc: document.getElementById(a.getAttribute("aria-describedby"))?.textContent.trim() }));
+      const nodes = [...document.querySelectorAll("[data-map-node]")].map(a => ({ num: a.dataset.outlineNumber, name: a.querySelector(".map-name").textContent.trim(),
+        cards: Number(a.dataset.cards), due: Number(a.dataset.due), desc: document.getElementById(a.getAttribute("aria-describedby"))?.textContent.trim() }));
       return nodes;
     });
     const parents = map.filter(n => map.some(c => c.num.startsWith(n.num + ".")));
-    const sumDue = p => map.filter(c => c.num.startsWith(p.num + ".")).reduce((s, c) => s + (parseInt(c.status) || 0), 0);
-    const bad = parents.filter(p => /No cards yet/i.test(p.status + p.desc) || !/\d+ cards?, \d+ in sub-concepts/.test(p.desc) || (parseInt(p.status) || 0) < sumDue(p));
+    const sumDue = p => map.filter(c => c.num.startsWith(p.num + ".")).reduce((s, c) => s + c.due, 0);
+    const bad = parents.filter(p => !p.cards || !/\d+ cards?, \d+ in sub-concepts/.test(p.desc) || p.due < sumDue(p));
     check("F10 Knowledge Map: every parent folder rolls up its descendants (no 'No cards yet', due >= children's)",
-      parents.length >= 3 && bad.length === 0, { parents: parents.map(p => `${p.num} ${p.name}: ${p.status} · ${p.desc.split(".")[0]}`), bad });
+      parents.length >= 3 && bad.length === 0, { parents: parents.map(p => `${p.num} ${p.name}: ${p.due} due · ${p.desc.split(".")[0]}`), bad });
     await title("Map");
     await shot("map", { fullPage: false });
     await pause(600);

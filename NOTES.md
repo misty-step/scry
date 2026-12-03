@@ -1973,9 +1973,17 @@ PRODUCT.md had one sentence on the API ([S106-4]: add cards, list ideas). The ta
 
 ## MAP-1 choices
 
-- Existing idea links and outline nesting power the map; they do not assert prerequisite direction. Due, held and review states come from stored schedules rather than a mastery rating.
+- Existing idea links and outline nesting describe related ideas and containment. Due, held and review facts come from stored schedules.
 - Learning resources reuse their existing types, bounds and plain-text rendering. A material edit keeps its identity; explicit provenance belongs to the source, not the card's current deck.
 - The material-first API can start an idea without seeding a quiz card. ID-based link/unlink works on existing ideas; legacy title-based `relatedIdeas` retains pending-link behavior.
+
+### Connected Knowledge Map
+
+- The stored outline points from folder to child and is labelled as containment. Existing related-idea links remain neutral. An active or cleared bridge points toward the concept of the card it leads to. Cross-concept material provenance points from the source toward the card's current concept. A same-concept bridge is an inspector card relationship. Released or removed bridges have no map connection.
+- The mastery labels use the learner's end-of-day cutoff and the same seven-day stability and latest scored Correct criterion used to leave the working set. A due reviewed card takes precedence. A first introduction can contribute to the due count while the concept is Unseen. A hold suppresses due counts and prevents mastery, and repeated practice does not stand in for scored history.
+- Large graphs open on the component with the most dependency edges at a readable scale. Fit to view includes all the learner's concepts. Cycles share a layer, and stand-alone concepts keep their own positions without fabricated links.
+- Search jumps by title and clears a conflicting mastery filter. The inspector offers focused Study for concepts with cards and Study materials for every concept. The question preview uses at most three cards in outline order, including descendant questions for folders.
+- The demo uses normal provenance, card moves, bridge and review writes. Its additional cards are snoozed past the seed day to preserve the introductory Study flow. The Knowledge Map JSON is available via the same active-plan bearer boundary as other Library reads.
 
 ## SCHED-2 — Working-set choices
 

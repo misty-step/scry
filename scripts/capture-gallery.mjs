@@ -1,7 +1,7 @@
 // capture-gallery.mjs: captures Scry's living gallery (gallery/screens, gallery/stories)
 // from the real binary (SCRY_MODE=test, seeded demo data, 127.0.0.1) in headed Chrome.
 //
-//   make build && DISPLAY=:0 node scripts/capture-gallery.mjs [bin/scry] [gallery-dir]
+//   make build && DISPLAY=:0 node scripts/capture-gallery.mjs [bin/scry] [gallery-dir] [--screens-only]
 //
 // Screens are 1x PNGs at exactly 1440x900 (desktop) and 390x844 (phone), light theme.
 // Walkthroughs are recorded at 1440x900 and transcoded with ffmpeg to small H.264 MP4s and WebP posters.
@@ -14,10 +14,13 @@ import os from "node:os";
 import path from "node:path";
 import { chromium } from "playwright-core";
 
-const bin = path.resolve(process.argv[2] || process.env.SCRY_BIN || "bin/scry");
-const out = path.resolve(process.argv[3] || "gallery");
+const args = process.argv.slice(2);
+const screensOnly = args.includes("--screens-only");
+const [binary, directory] = args.filter(arg => arg !== "--screens-only");
+const bin = path.resolve(binary || process.env.SCRY_BIN || "bin/scry");
+const out = path.resolve(directory || "gallery");
 const screensDir = path.join(out, "screens"), storiesDir = path.join(out, "stories");
-for (const d of [screensDir, storiesDir]) fs.mkdirSync(d, { recursive: true });
+for (const d of screensOnly ? [screensDir] : [screensDir, storiesDir]) fs.mkdirSync(d, { recursive: true });
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "scry-gallery-"));
 process.on("exit", () => fs.rmSync(tmp, { recursive: true, force: true }));
 // Read from the seed constants (never printed by the app) only to sign in.
@@ -109,7 +112,7 @@ for (const [label, viewport, phone] of [["desktop", DESKTOP, false], ["mobile", 
     await s.scrollToDiff();
     await shot("review-diff");
     await s.page.goto(base + "/library?view=map");
-    await s.page.waitForSelector(".map-node");
+    await s.page.waitForSelector("[data-map-board]:not([hidden])");
     await shot("knowledge-map");
     await s.page.goto(base + "/library");
     await shot("library");
@@ -133,6 +136,11 @@ async function walkthrough(id, steps) {
     const duration = +execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp4]).toString().trim();
     summary.stories[id] = { path: path.relative(process.cwd(), mp4), sha256: sha(mp4), bytes: fs.statSync(mp4).size, duration_sec: Math.round(duration * 10) / 10, poster: path.relative(process.cwd(), poster) };
   });
+}
+
+if (screensOnly) {
+  console.log(JSON.stringify(summary, null, 2));
+  process.exit(0);
 }
 
 await walkthrough("study-and-review-flow", async (s, base) => {
@@ -174,7 +182,7 @@ await walkthrough("knowledge-map-and-library", async (s, base) => {
   await s.settle();
   await page.waitForTimeout(2000);        // Done: "Next review"
   await page.goto(base + "/library?view=map");
-  await page.waitForSelector(".map-node");
+  await page.waitForSelector("[data-map-board]:not([hidden])");
   await page.waitForTimeout(2200);        // parent folders roll up descendant counts
   await page.mouse.wheel(0, 500);
   await page.waitForTimeout(1500);

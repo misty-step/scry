@@ -59,12 +59,12 @@ func (s *Server) library(w http.ResponseWriter, r *http.Request, c *rc) error {
 
 func (s *Server) libraryPage(w http.ResponseWriter, r *http.Request, c *rc, form materialForm) error {
 	ctx := r.Context()
+	if r.PathValue("id") == "" && r.URL.Query().Get("view") == "map" {
+		return s.libraryMap(w, r, c)
+	}
 	outline, err := c.us.Outline(ctx)
 	if err != nil {
 		return err
-	}
-	if r.PathValue("id") == "" && r.URL.Query().Get("view") == "map" {
-		return s.libraryMap(w, r, c, outline)
 	}
 	if len(outline) == 0 && r.PathValue("id") == "" {
 		return back(w, r, "/shelf")

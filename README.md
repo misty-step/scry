@@ -79,7 +79,7 @@ Scry keeps its promises with [Mirari](https://github.com/misty-step/mirari) (v0.
 |---|---|
 | `stories/study-current-card-in-focus` | `TestStory_STUDY1_*`, `TestUX_F2_*`, `TestUX_F6_*`, `TestD11_KeyboardShortcutsLiveInOneDisclosure`, `TestStudyCraft_CheckingIndicatorRespectsReducedMotion` + headed Chrome |
 | `stories/review-exact-and-almost-answers` | `TestUX_F3_*`, `TestUX_F7_*`, `TestUX_F8_*`, `TestStudyCraft_ReviewAdaptsComparisonToAnswerShape`, `TestSlice75_Web_PostAnswerCueAndPreview`, `./internal/exact` |
-| `stories/browse-knowledge-map-with-rollups` | `TestUX_F10_*`, `TestStory_MAP1_*` |
+| `stories/browse-knowledge-map-with-rollups` | `TestUX_F10_*`, `TestStory_MAP1_*` (web and store), headed map verification |
 | `stories/manage-library-and-cards` | `TestUX_F5_*`, `TestUX_F6_*`, `TestUX_F9_*`, `TestUX_F12_*`, `TestUX_F13_*` |
 | `stories/manage-settings-and-billing` | `TestS106_4_NavHasFourPrimaryDestinations`, `TestStudyCraft_SettingsContainsBillingAtTheExistingRoute` |
 | `stories/send-signed-feedback-to-chimera` | `TestUX_F1_*`, `TestFB1_Feedback*`, `TestFB1_FailingTarget*`, `TestFB1_SlowTarget*`, `TestFB1_NoEventWithout*` |
@@ -538,6 +538,14 @@ Pass an attached material's ID as `sourceMaterialId` when adding a derived
 card; the card links back to the material. See `/llms.txt`, `/openapi.json`
 and `/skill.md`.
 
+The map uses arrows for bridge prerequisites, source-material dependencies
+and outline nesting. It keeps related ideas undirected. Select a concept to
+see its learning paths and preview up to three questions, or open a focused
+Study session. Use arrow keys to navigate nodes, Enter for details and Escape
+to close. The map has search, a mastery filter, zoom and an outline view.
+The bearer-authenticated `GET /api/v1/ideas/map` exposes the same concepts,
+mastery, rolled-up schedule facts and typed relationships.
+
 To repeat the headed verification: `go build -o bin/scry ./cmd/scry`,
 `npm ci --prefix scripts`, `(cd scripts && npx playwright-core install ffmpeg)`,
 then `node scripts/verify-map1.mjs` with a desktop display (or under
@@ -585,6 +593,7 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | UX review F8: after Almost, the canonical correct answer is shown inline | TestUX_F8_AlmostShowsTheCorrectAnswerTextInline; TestUX_F8_ReviewShowsTheCanonicalAnswerInline |
 | UX review F9: Library, Create, Billing, Settings and Done share one page-title scale and rhythm | TestUX_F9_PageTitlesShareOneScaleAndRhythm |
 | UX review F10: Knowledge Map folders roll up descendant cards and due counts | TestUX_F10_KnowledgeMapRollsUpDescendantCounts; TestUX_F10_KnowledgeMapFolderCountsItsDescendants |
+| [MAP-1] Connected graph, FSRS mastery, bridge and source direction, spoiler-safe previews and private HTML/JSON | `TestStory_MAP1_ConnectedMap*`, `TestStory_MAP1_Mastery*` |
 | UX review F12: Done says "Next review", not "Next FSRS review" | TestUX_F12_DoneSaysNextReviewWithoutAlgorithmJargon |
 | UX review F13: the Why icon keeps an 8 px gap from its word | TestUX_F13_WhyIconNeverTouchesItsWord |
 | UX review F14: no demo credentials on `/signin` or in the seed logs | TestUX_F14_NoDemoCredentialsOnSigninOrInSeedLogs |

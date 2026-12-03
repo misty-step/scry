@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"scry/internal/srs"
@@ -92,10 +93,11 @@ func (a *App) SeedDemo(ctx context.Context) error {
 		for i, it := range items {
 			// A spread of histories, so some items are due today, some later
 			// and some have never been seen.
-			var plan []struct {
+			type demoReview struct {
 				daysAgo int
 				v       srs.Verdict
 			}
+			var plan []demoReview
 			k := i % 6
 			if slug == "kitchen-numbers" {
 				// Sparse: one card due today, one missed yesterday, the rest
@@ -111,39 +113,28 @@ func (a *App) SeedDemo(ctx context.Context) error {
 			}
 			switch k {
 			case 0:
-				plan = append(plan, struct {
-					daysAgo int
-					v       srs.Verdict
-				}{5, srs.Right}) // due yesterday: due today
+				plan = []demoReview{{5, srs.Right}} // due yesterday: due today
 			case 1:
-				plan = append(plan, struct {
-					daysAgo int
-					v       srs.Verdict
-				}{17, srs.Right}, struct {
-					daysAgo int
-					v       srs.Verdict
-				}{13, srs.Right}) // well learned
+				plan = []demoReview{{17, srs.Right}, {13, srs.Right}} // well learned
 			case 2:
-				plan = append(plan, struct {
-					daysAgo int
-					v       srs.Verdict
-				}{6, srs.Right}, struct {
-					daysAgo int
-					v       srs.Verdict
-				}{1, srs.Missed}) // missed yesterday: back today
+				plan = []demoReview{{6, srs.Right}, {1, srs.Missed}} // missed yesterday: back today
 			case 3:
-				plan = append(plan, struct {
-					daysAgo int
-					v       srs.Verdict
-				}{2, srs.Right}) // due in a couple of days
+				plan = []demoReview{{2, srs.Right}} // due in a couple of days
 			case 4:
-				plan = append(plan, struct {
-					daysAgo int
-					v       srs.Verdict
-				}{9, srs.Close}, struct {
-					daysAgo int
-					v       srs.Verdict
-				}{7, srs.Right})
+				plan = []demoReview{{9, srs.Close}, {7, srs.Right}}
+			}
+			if slug == "mental-models" {
+				switch it.IdeaTitle {
+				case "The razors":
+					plan = []demoReview{{18, srs.Right}, {14, srs.Right}, {6, srs.Right}}
+				case "Map and territory":
+					// Mix first introductions with short, future review
+					// intervals to show a concept still being learned.
+					plan = nil
+					if i%2 == 0 {
+						plan = []demoReview{{2, srs.Right}}
+					}
+				}
 			}
 			state := it.Sched
 			for _, p := range plan {
@@ -177,7 +168,7 @@ func (a *App) SeedDemo(ctx context.Context) error {
 		{Agent: "reading agent", Source: "The Federalist Papers", IdeaTitle: "Faction",
 			Prompt: "According to Federalist No. 10, what are the two ways of removing the causes of faction?", Answer: "Destroying liberty, or giving everyone the same opinions and interests"},
 		{Agent: "reading agent", Source: "The Federalist Papers", IdeaTitle: "Separation of powers", IdeaSummary: "Each branch must have the means and the motive to resist the others.",
-			Prompt: "Complete Madison's line from Federalist No. 51: \"Ambition must be made to…\"", Answer: "…counteract ambition"},
+			Prompt: "Complete Madison's line from Federalist No. 51: \"Ambition must be made to…\"", Answer: "…counteract ambition", RelatedIdeas: []string{"Faction"}},
 		{Agent: "reading agent", Source: "The Federalist Papers", IdeaTitle: "Separation of powers",
 			Prompt: "Which Federalist paper argues for \"energy in the executive\", and who wrote it?", Answer: "Federalist No. 70, by Alexander Hamilton"},
 		{Agent: "conversation agent", Source: "Chat about sourdough, " + now.AddDate(0, 0, -2).Format("Jan 2"), IdeaTitle: "Ratios worth knowing",
@@ -191,7 +182,91 @@ func (a *App) SeedDemo(ctx context.Context) error {
 			return err
 		}
 	}
+	if err := seedMapConnections(ctx, us, now); err != nil {
+		return err
+	}
 	// F14: never the account's email or password, in any log.
 	a.Log.InfoContext(ctx, "demo data seeded", "account", "demo")
+	return nil
+}
+
+// Keep the new prompts out of the first day's demo Study queue so its
+// existing review walkthrough still starts on the same cards.
+func seedMapConnections(ctx context.Context, us *store.UserStore, now time.Time) error {
+	outline, err := us.Outline(ctx)
+	if err != nil {
+		return err
+	}
+	ideas := map[string]int64{}
+	for _, idea := range outline {
+		if idea.Origin == "starter:mental-models" {
+			ideas[idea.Title] = idea.ID
+		}
+	}
+	tomorrow := now.AddDate(0, 0, 1)
+	for _, edge := range []struct {
+		from, to, title, note, question, answer string
+	}{
+		{"The razors", "Map and territory", "The cost of a simpler model", "Keep the fewest assumptions that still fit the observations.",
+			"What makes a simpler map useful?", "It keeps the details needed for the decision."},
+		{"Map and territory", "Odds, payoffs and base rates", "Where a model applies", "A model built on one reference group may fail in another.",
+			"What should you check before borrowing a base rate?", "Whether the reference group matches your situation."},
+		{"Second-order thinking", "Odds, payoffs and base rates", "Expected consequences", "Weigh each possible consequence by both its likelihood and its impact.",
+			"How can you compare uncertain downstream effects?", "Weight each effect by its probability."},
+	} {
+		material := store.Resource{Kind: "explainer", Title: edge.title, Body: edge.note}
+		if err := us.ChangeIdeaConnections(ctx, ideas[edge.from], store.IdeaConnections{Materials: []store.Resource{material}}, now); err != nil {
+			return err
+		}
+		sources, err := us.IdeaResources(ctx, ideas[edge.from])
+		if err != nil {
+			return err
+		}
+		var sourceID int64
+		for _, source := range sources {
+			if source.Title == material.Title {
+				sourceID = source.ID
+				break
+			}
+		}
+		if sourceID == 0 {
+			return fmt.Errorf("demo map: missing source material %q", material.Title)
+		}
+		ids, err := us.AddFromAgent(ctx, []store.Suggestion{{
+			IdeaTitle: edge.from, Prompt: edge.question, Answer: edge.answer, SourceMaterialID: sourceID,
+		}}, now)
+		if err != nil {
+			return err
+		}
+		if _, err := us.EditItemIdea(ctx, ids[0], edge.question, edge.answer, edge.to, now); err != nil {
+			return err
+		}
+		if err := us.SnoozeItem(ctx, ids[0], tomorrow); err != nil {
+			return err
+		}
+	}
+	parent, err := us.AddItem(ctx, store.NewItem{IdeaID: ideas["Second-order thinking"],
+		Prompt: "How do you use a premortem to think through second-order effects?",
+		Answer: "Imagine the plan failed, work backward to its causes, then examine what each cause would set in motion.",
+	}, now)
+	if err != nil {
+		return err
+	}
+	cards := []store.BridgeCard{
+		{Prompt: "What do you assume at the start of a premortem?", Answer: "That the plan has already failed."},
+		{Prompt: "What is a second-order effect?", Answer: "A consequence of a consequence."},
+	}
+	bridges, err := us.AcceptBridges(ctx, parent, "demo-map-premortem", cards, now)
+	if err != nil {
+		return err
+	}
+	if _, err := us.EditItemIdea(ctx, bridges.Bridges[0], cards[0].Prompt, cards[0].Answer, "Reasoning from the ground up", now); err != nil {
+		return err
+	}
+	for _, id := range append(bridges.Bridges, parent) {
+		if err := us.SnoozeItem(ctx, id, tomorrow); err != nil {
+			return err
+		}
+	}
 	return nil
 }

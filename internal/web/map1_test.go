@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+
+	"scry/internal/store"
 )
 
 func TestStory_MAP1_MaterialsBeforeRecallAndLearnerIsolation(t *testing.T) {
@@ -123,6 +125,73 @@ func TestStory_MAP1_MaterialsBeforeRecallAndLearnerIsolation(t *testing.T) {
 	hasNot(t, alice.mustGet("/library?view=map"), "Opportunity cost")
 	api(aliceToken, "POST", as+"/restore", "", 200)
 	has(t, alice.mustGet(page), "Worked example", "The next best alternative", "Derived from")
+}
+
+func TestStory_MAP1_ConnectedMapHTMLAndJSONShareLivePrivateTopology(t *testing.T) {
+	w := newWorld(t)
+	alice, token := s139Learner(t, w, "map-graph@example.com")
+	_, otherToken := s139Learner(t, w, "map-outsider@example.com")
+	us := w.lib("map-graph@example.com")
+	now := w.now()
+	create := func(parent int64, title string) int64 {
+		t.Helper()
+		id, err := us.CreateIdea(ctx, parent, title, "", "", now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	folder := create(0, "Reasoning and decisions")
+	foundation := create(folder, "Foundations")
+	advanced := create(folder, "Decision trees")
+	item, err := us.AddItem(ctx, store.NewItem{IdeaID: advanced, Prompt: "Where does each branch lead?", Answer: "private canonical answer"}, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	accepted, err := us.AcceptBridges(ctx, item, "connected-map", []store.BridgeCard{
+		{Prompt: "What is a branch?", Answer: "private bridge answer"},
+	}, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := us.EditItemIdea(ctx, accepted.Bridges[0], "What is a branch?", "private bridge answer", "Foundations", now); err != nil {
+		t.Fatal(err)
+	}
+	if err := us.ChangeIdeaConnections(ctx, foundation, store.IdeaConnections{Link: []int64{advanced}}, now); err != nil {
+		t.Fatal(err)
+	}
+
+	page := alice.mustGet("/library?view=map")
+	has(t, page, "Knowledge Map", "data-map-graph", "data-map-node", "data-map-inspector",
+		fmt.Sprintf(`data-map-node="%d" data-node-id="%d" data-outline-number="1" data-mastery="unseen" data-cards="2" data-due="1"`, folder, folder),
+		fmt.Sprintf(`data-edge="bridge" data-map-from="%d" data-map-to="%d"`, foundation, advanced),
+		fmt.Sprintf(`data-map-jump="%d"`, foundation), fmt.Sprintf(`href="/study/idea/%d"`, advanced),
+		"Study this concept", "Card preview", "Where does each branch lead?", "2 cards, 2 in sub-concepts.")
+	hasNot(t, page, "private canonical answer", "private bridge answer")
+
+	if status, _ := w.api("GET", "/api/v1/ideas/map", "", ""); status != http.StatusUnauthorized {
+		t.Fatalf("anonymous map = %d", status)
+	}
+	if status, body := w.api("GET", "/api/v1/ideas/map", otherToken, ""); status != http.StatusOK ||
+		len(list(t, body["nodes"])) != 0 || len(list(t, body["edges"])) != 0 || len(list(t, body["bridges"])) != 0 {
+		t.Fatalf("other learner map: %d %v", status, body)
+	}
+	status, body := w.api("GET", "/api/v1/ideas/map", token, "")
+	if status != http.StatusOK || len(list(t, body["nodes"])) != 3 || len(list(t, body["edges"])) != 4 ||
+		len(list(t, body["bridges"])) != 1 {
+		t.Fatalf("map: %d %v", status, body)
+	}
+	root := obj(t, list(t, body["nodes"])[0])
+	if root["id"] != float64(folder) || root["cards"] != float64(2) || root["due"] != float64(1) ||
+		root["descendant_cards"] != float64(2) || root["mastery"] != "unseen" {
+		t.Fatalf("root JSON rollup = %+v", root)
+	}
+	if all := fmt.Sprint(body); strings.Contains(all, "private canonical answer") || strings.Contains(all, "private bridge answer") {
+		t.Fatal("map serialized a card answer")
+	}
+	if got := alice.mustGet("/openapi.json"); !strings.Contains(got, `"/api/v1/ideas/map"`) {
+		t.Fatal("map endpoint missing from discovery")
+	}
 }
 
 func TestStory_MAP1_DiscoveryDescribesMaterialsAndProvenance(t *testing.T) {

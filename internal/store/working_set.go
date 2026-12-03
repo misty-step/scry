@@ -18,7 +18,8 @@ const latestScoreJoin = ` JOIN reviews r ON r.id = (
 	ORDER BY at DESC, id DESC LIMIT 1
 )`
 
-const activeScore = ` AND (t.stability < 7 OR r.verdict IN ('close', 'missed'))`
+const stableScore = `t.stability >= 7 AND r.verdict = 'right'`
+const activeScore = ` AND NOT (` + stableScore + `)`
 
 func (u *UserStore) WorkingSet(ctx context.Context, scope int64) (active, pending int, err error) {
 	return u.workingSet(ctx, u.s.db, scope)

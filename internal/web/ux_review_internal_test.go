@@ -78,7 +78,7 @@ func TestUX_F10_KnowledgeMapRollsUpDescendantCounts(t *testing.T) {
 		t.Errorf("middle folder rollup = %+v, want 9 cards, 4 due", got)
 	}
 
-	view := makeKnowledgeMap(outline, nil, facts)
+	view := makeKnowledgeMap(store.ConceptMap{Outline: outline, Facts: facts})
 	byID := map[int64]mapNode{}
 	for _, n := range view.Nodes {
 		byID[n.ID] = n
