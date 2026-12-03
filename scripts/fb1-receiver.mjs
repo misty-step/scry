@@ -4,7 +4,7 @@
 // ignores repeats by event ID, and records what it saw. It never prints the
 // secret. Scripted failures exercise Scry's retry path.
 //
-//   FB1_SECRET=... FB1_FAIL_FIRST=2 node scripts/fb1-receiver.mjs <port> <log.jsonl>
+//   FB1_SECRET=... FB1_FAIL_FIRST=2 FB1_DELAY_MS=0 node scripts/fb1-receiver.mjs <port> <log.jsonl>
 //
 // GET /  renders the received events; GET /events.json returns them.
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -15,6 +15,7 @@ const [port, log] = process.argv.slice(2);
 const secret = process.env.FB1_SECRET;
 if (!port || !log || !secret) throw Error("Usage: FB1_SECRET=... fb1-receiver.mjs <port> <log.jsonl>");
 let failFirst = Number(process.env.FB1_FAIL_FIRST || 0);
+const delayMs = Number(process.env.FB1_DELAY_MS || 0); // a slow target
 const seen = new Map(); // event id → record (dedupe)
 const all = [];
 
@@ -61,6 +62,6 @@ code{font-size:12px}h1{font:600 20px/1.2 Georgia,serif}p{color:#5b574e}</style>
     }
     all.push(rec);
     appendFileSync(log, JSON.stringify(rec) + "\n");
-    res.writeHead(status).end();
+    setTimeout(() => res.writeHead(status).end(), delayMs);
   });
 }).listen(Number(port), "127.0.0.1", () => console.log(`fb1-receiver on 127.0.0.1:${port}`));

@@ -62,7 +62,7 @@ async function run(mobile, colorScheme) {
   page.on("console", m => { if (m.type() === "error") problems.push(`console: ${m.text()}`); });
   page.on("pageerror", e => problems.push(`page: ${e.message}`));
   page.on("response", r => { if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`); });
-  page.on("requestfailed", r => problems.push(`failed: ${r.url()}`));
+  page.on("requestfailed", r => problems.push(`failed: ${r.url()} ${r.failure()?.errorText}`));
   const press = l => mobile ? l.tap() : l.click();
   const check = async () => {
     const d = await page.evaluate(async () => ({
@@ -148,7 +148,11 @@ async function run(mobile, colorScheme) {
   for (const f of feedback) for (const k of ["status", "attempts", "event_id"]) assert.equal(f[k], undefined);
 
   // 5. Show the receiver's view of what arrived.
-  const scryProblems = problems.filter(p => !p.includes(receiver)); // the receiver page is outside Scry
+  // feedback.js reads only the 201's status, so Chrome aborts the unread body
+  // when the page navigates on (net::ERR_ABORTED after a 201; the same on
+  // master). That is recorded, not counted as a failed request.
+  const unreadBodyAborts = problems.filter(p => p.includes("/settings/feedback net::ERR_ABORTED")).length;
+  const scryProblems = problems.filter(p => !p.includes(receiver) && !p.includes("/settings/feedback net::ERR_ABORTED"));
   await page.goto(receiver + "/");
   await page.getByText(a.id, { exact: true }).waitFor();
   await page.waitForTimeout(300);
@@ -159,7 +163,7 @@ async function run(mobile, colorScheme) {
   await ctx.close();
   await rename(await video.path(), path.join(out, `${name}.webm`));
   results.push({ name, viewport, colorScheme, submitMs: [msA, msB], feedbackIds: [fidA, fidB], eventIds: [a.id, b.id],
-    payloadFields: [Object.keys(a).sort(), Object.keys(b).sort()], signaturesVerified: deliveries.length, problems: scryProblems,
+    payloadFields: [Object.keys(a).sort(), Object.keys(b).sort()], signaturesVerified: deliveries.length, problems: scryProblems, unreadBodyAborts,
     newReceiverEvents: (await events()).events.length - before });
 }
 
