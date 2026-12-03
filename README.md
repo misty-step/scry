@@ -543,6 +543,7 @@ and outline nesting. It keeps related ideas undirected. Select a concept to
 see its learning paths and preview up to three questions, or open a focused
 Study session. Use arrow keys to navigate nodes, Enter for details and Escape
 to close. The map has search, a mastery filter, zoom and an outline view.
+Fit to view (or 0 on the graph) clears the mastery filter to fit every concept.
 The bearer-authenticated `GET /api/v1/ideas/map` exposes the same concepts,
 mastery, rolled-up schedule facts and typed relationships.
 
@@ -552,6 +553,9 @@ then `node scripts/verify-map1.mjs` with a desktop display (or under
 `xvfb-run -a`). The script runs Scry with a fresh SQLite database and test
 adapters, captures four viewport/theme combinations, and never records the
 sign-up or Settings token screens.
+Run `node scripts/verify-connected-map.mjs bin/scry /path/to/evidence` to
+exercise whole-map fit, search, gestures, the inspector, and the no-JavaScript
+outline against seeded Scry on desktop and phone.
 
 Create (/learn) takes a topic, a question, a book's title, or up to 16,000
 characters of pasted Markdown, prose or notes (line breaks kept); "Draft cards"
