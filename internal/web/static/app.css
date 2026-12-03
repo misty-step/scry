@@ -161,7 +161,7 @@ body {
   font: 400 var(--body)/1.55 var(--text);
   font-feature-settings: "ss01" 0;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1, h2, h3, p, ul, ol, dl, dt, dd, figure, fieldset, pre { margin: 0; padding: 0; }
