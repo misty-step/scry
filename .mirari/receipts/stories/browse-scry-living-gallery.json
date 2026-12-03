@@ -4,12 +4,12 @@
   "tier": "property",
   "verdict": "pass",
   "check": "\"${MIRARI_BIN:-mirari}\" gallery check && \"${MIRARI_BIN:-mirari}\" gallery render --check",
-  "unit_blob": "792af52861006fff1a920567a10291a8bf2eb42a",
-  "covers_hash": "adadd6895129bf169a6e82a24478d7b7397954d12c84fe29705c0619f2068401",
+  "unit_blob": "ba6ee38ebdfccf55877d730bd1508073983af948",
+  "covers_hash": "0daa35c2e6b3c7f55f318fa39c8674856a3378f0b3c7671e17f1b3046f40db1e",
   "ground": {
-    "gallery": "08d04aaf309a12ad27e6d2573b749e1053edf742",
-    "scripts/capture-gallery.mjs": "823642300cbf7b867bbd6456d47a49a28bba97b9"
+    "gallery": "ba36eb3a81f4a47b1b26f2164a6759174f830f77",
+    "scripts/capture-gallery.mjs": "558168f98adffd47e406502efc30f7e23775582b"
   },
-  "commit": "11aa97753e040faef383e2e2a3f1ae95aa21a86e",
-  "recorded_at": "2026-12-03T19:54:46Z"
+  "commit": "593071282fd4c0a215d2fba92afa12f0d47e28ef",
+  "recorded_at": "2026-12-03T20:37:56Z"
 }

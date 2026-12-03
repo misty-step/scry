@@ -5,12 +5,12 @@
   "verdict": "pass",
   "check": "make build >/dev/null && DISPLAY=${DISPLAY:-:0} RECORD=0 node scripts/verify-ux-review.mjs bin/scry \"$(mktemp -d)\" desktop-light,desktop-dark,phone-light,phone-dark",
   "unit_blob": "a7d9f9cf21c92d12aa9d43e72f566ea3a52d9f46",
-  "covers_hash": "889d4beda05c3ad5dc560bcd3ab25978d1b3714d47d2bfaded5428ceeb841610",
+  "covers_hash": "41ee710d45f5c4d6909dd141d8f43d3b2d0c326bad736ac8043340e4e520464e",
   "ground": {
     "cmd/scry": "b8f4bcf843c4d32f5c6e6a6eae226e210c307459",
-    "internal/web": "135a9542e008d7d893c3125cb63f44ea9922065a",
-    "scripts/verify-ux-review.mjs": "e1f33a77cb0037941365fd0bd032b445ac6d05f6"
+    "internal/web": "8bf358d50b28cc5bb87c741c8734a2b9d093a2a9",
+    "scripts/verify-ux-review.mjs": "e2532cf82adc68566e531c8536d1ab3949bb1c3f"
   },
-  "commit": "11aa97753e040faef383e2e2a3f1ae95aa21a86e",
-  "recorded_at": "2026-12-03T19:54:46Z"
+  "commit": "593071282fd4c0a215d2fba92afa12f0d47e28ef",
+  "recorded_at": "2026-12-03T20:37:56Z"
 }

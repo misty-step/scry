@@ -3,15 +3,15 @@
   "unit": "stories/study-current-card-in-focus",
   "tier": "property",
   "verdict": "pass",
-  "check": "go test -count=1 ./internal/web -run 'TestStory_STUDY1_|TestUX_F2_|TestUX_F6_' && make build >/dev/null && DISPLAY=${DISPLAY:-:0} RECORD=0 node scripts/verify-ux-review.mjs bin/scry \"$(mktemp -d)\" desktop-light,phone-light",
-  "unit_blob": "a5c3d9c8c175c3d08c57dda62097c759b1a96a42",
-  "covers_hash": "99c7a106c7e3fb02077932d536fa91f76a5d98106bb6dfa5e42aafab2d895a06",
+  "check": "go test -count=1 ./internal/web -run 'TestStory_STUDY1_|TestUX_F2_|TestUX_F6_|TestD11_KeyboardShortcuts|TestStudyCraft_CheckingIndicator' && make build >/dev/null && DISPLAY=${DISPLAY:-:0} RECORD=0 node scripts/verify-ux-review.mjs bin/scry \"$(mktemp -d)\" desktop-light,phone-light",
+  "unit_blob": "2a4ea257079f1a8792177b3c83cf277dc7bf2b4d",
+  "covers_hash": "5f254612a787db104bc3abcb2c395ee338b47ae771cc834ab213bd1ff0ff82d3",
   "ground": {
     "cmd/scry": "b8f4bcf843c4d32f5c6e6a6eae226e210c307459",
     "internal/app": "7ceae8b9342902a4250777f7c3071a2effc38ca2",
-    "internal/web": "135a9542e008d7d893c3125cb63f44ea9922065a",
-    "scripts/verify-ux-review.mjs": "e1f33a77cb0037941365fd0bd032b445ac6d05f6"
+    "internal/web": "8bf358d50b28cc5bb87c741c8734a2b9d093a2a9",
+    "scripts/verify-ux-review.mjs": "e2532cf82adc68566e531c8536d1ab3949bb1c3f"
   },
-  "commit": "11aa97753e040faef383e2e2a3f1ae95aa21a86e",
-  "recorded_at": "2026-12-03T19:54:46Z"
+  "commit": "593071282fd4c0a215d2fba92afa12f0d47e28ef",
+  "recorded_at": "2026-12-03T20:38:51Z"
 }
