@@ -1221,7 +1221,8 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
 
 @media (hover: hover) {
   @media (pointer: fine) {
-    .session :is(.utility, .copy-id, .shortcuts-trigger):hover:not(:disabled) { background: var(--sunken); color: var(--ink); }
+    .session :is(.utility, .shortcuts-trigger):hover:not(:disabled) { background: var(--sunken); color: var(--ink); }
+    .session .copy-id:hover { color: var(--ink); } /* a plain text button: ink, never a fill */
     .session :is(.dock-secondary, .review-bridge .btn):hover:not(:disabled) { background: var(--sunken); }
     .session .review-dock .btn-ink:hover:not(:disabled) {
       background: color-mix(in srgb, var(--ink) 88%, var(--page)); text-decoration: none;
@@ -1576,6 +1577,7 @@ body.in-review { min-height: 100dvh; }
 }
 .session [aria-busy="true"]:is(.utility, .btn) { cursor: progress; }
 .session .copy-id { margin: 0; color: var(--ink-body); }
+.session .copy-id:focus-visible { color: var(--ink); }
 .session :is(.utility, .copy-id, .review-dock .btn, .review-bridge .btn, .shortcuts-trigger) .icon { width: 16px; height: 16px; }
 .settings-nav { display: flex; gap: var(--s4); margin-bottom: var(--s5); border-bottom: 1px solid var(--line); }
 .settings-nav a {

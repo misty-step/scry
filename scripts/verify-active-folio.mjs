@@ -173,6 +173,7 @@ try {
             dockPad: css(".review-dock", "paddingBottom"),
             compareBackground: css(".review-compare", "backgroundColor"),
             cells: [...document.querySelectorAll(".compare-cell")].map(box),
+            comparison: document.querySelector(".review-compare")?.dataset.comparison,
             questions: box(document.querySelector("main h1")),
             breadcrumb: box(document.querySelector(".review-subject")),
             verdict: box(document.querySelector(".verdict")),
@@ -195,9 +196,13 @@ try {
           assert.equal(info.dock.bottom, viewport.height);
           assert.equal(info.dockPad, "32px");
           assert.ok(info.boxes[Object.keys(info.boxes).find(k => k.startsWith("review-schedule"))].bottom < info.dock.y);
-        } else {
+        } else if (info.comparison === "balanced") {
+          // Since #559 the desktop comparison adapts: balanced columns only for comparable answers.
           assert.equal(your.y, canonical.y);
           assert.equal(your.w, canonical.w);
+        } else {
+          assert.ok(["stacked", "compact"].includes(info.comparison), info.comparison);
+          assert.ok(your.bottom <= canonical.y + 0.5, `${info.comparison}: ${JSON.stringify(info.cells)}`);
         }
         return { ...d, ...info };
       };
@@ -222,14 +227,15 @@ try {
       assert.equal(await page.locator("[data-review-path]").textContent(), "Decision making");
       assert.equal(await page.locator("h1").innerText(), questionLead);
       assert.equal(await page.locator("[data-submitted-lead]").textContent(), longMiss.split("\n")[0]);
-      assert.equal(await page.locator("[data-core-answer]").textContent(), answerLead);
+      // Since #555 a canonical answer within the 320-character budget (and, since #559, six lines) is shown whole.
+      assert.equal(await page.locator("[data-core-answer]").textContent(), reviewAnswer);
       assert.equal(await why.getAttribute("aria-expanded"), "false");
       assert.equal(await materials.getAttribute("aria-expanded"), "false");
       const review = await assertArrival();
       await shot("review");
       await activate(schedule, "Space");
       assert.ok(await page.locator(".schedule-list").isVisible());
-      assert.equal(await schedule.locator("svg").count(), 2);
+      assert.equal(await schedule.locator("svg").count(), 3); // calendar, stopwatch and (since #559) the Schedule details chevron
       const reviewID = await page.locator("input[name=review_id]").inputValue();
       const judged = await data.api("GET", `reviews/${reviewID}`);
       assert.equal(await page.locator(".verdict .why").textContent(), judged.review.reason);

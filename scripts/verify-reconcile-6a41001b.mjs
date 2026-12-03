@@ -171,6 +171,30 @@ async function journey(c, srv) {
   await pageChecks(c.name, page, "study waiting");
   await shot("study-waiting");
 
+  // Copy ID: body type, ink-body at rest, ink on keyboard focus and on hover, never a fill.
+  if (!c.phone) {
+    const copyState = () => page.evaluate(() => { const e = document.querySelector("[data-copy-id]"), cs = getComputedStyle(e), root = getComputedStyle(document.documentElement);
+      const probe = document.createElement("span"); document.body.append(probe);
+      probe.style.color = "var(--ink)"; const ink = getComputedStyle(probe).color; probe.style.color = "var(--ink-body)"; const body = getComputedStyle(probe).color; probe.remove();
+      return { color: cs.color, bg: cs.backgroundColor, border: cs.borderTopWidth, ink, body, fv: e.matches(":focus-visible") }; });
+    await page.mouse.move(1, 1); await page.waitForTimeout(200);
+    const rest = await copyState();
+    check(c.name, "Copy ID rests in ink-body with no fill or border", rest.color === rest.body && /rgba\(0, 0, 0, 0\)|transparent/.test(rest.bg) && rest.border === "0px", JSON.stringify(rest));
+    await page.locator("[data-check]").focus();
+    for (let k = 0; k < 3; k++) await page.keyboard.press("Tab");
+    await page.waitForTimeout(200);
+    const foc = await copyState();
+    check(c.name, "Copy ID turns ink on keyboard focus, no fill", foc.fv && foc.color === foc.ink && /rgba\(0, 0, 0, 0\)|transparent/.test(foc.bg), JSON.stringify(foc));
+    await page.evaluate(() => document.activeElement.blur());
+    await page.locator("[data-copy-id]").hover(); await page.waitForTimeout(250);
+    const hov = await copyState();
+    check(c.name, "Copy ID turns ink on hover, no fill", hov.color === hov.ink && /rgba\(0, 0, 0, 0\)|transparent/.test(hov.bg), JSON.stringify(hov));
+    await page.locator(".utility", { hasText: "Snooze" }).hover(); await page.waitForTimeout(250);
+    const sz = await page.locator(".utility", { hasText: "Snooze" }).evaluate(e => getComputedStyle(e).backgroundColor);
+    check(c.name, "Snooze keeps its sunken hover fill", !/rgba\(0, 0, 0, 0\)|transparent/.test(sz), sz);
+    await page.mouse.move(1, 1);
+  }
+
   // Keyboard shortcuts disclosure.
   const trig = page.locator(".shortcuts-trigger");
   await tap(trig);
