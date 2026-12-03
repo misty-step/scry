@@ -1,0 +1,147 @@
+{
+  "schema": "mirari.gallery/v1",
+  "screens": [
+    {
+      "id": "study",
+      "title": "Study: the current card in focus",
+      "route": "/study",
+      "promise": "stories/study-current-card-in-focus",
+      "viewport_desktop": {
+        "path": "gallery/screens/study-desktop.png",
+        "width": 1440,
+        "height": 900,
+        "sha256": "6b7526e3caf0ce040bda692402440272d8a010c4fa321fa2dfb35d8f417bfada"
+      },
+      "viewport_mobile": {
+        "path": "gallery/screens/study-mobile.png",
+        "width": 390,
+        "height": 844,
+        "sha256": "5b4612f5aa8d8b6956160f2aa40502d5af9634de9e09fc76a41f2d7a3ef8c0a4"
+      },
+      "covers": [
+        "internal/web",
+        "internal/app",
+        "scripts/capture-gallery.mjs"
+      ],
+      "captured_at": "2026-12-03T19:53:37Z",
+      "commit": "b42938d4bb0a8689346c7100db62d7f07f9ebd49"
+    },
+    {
+      "id": "review-diff",
+      "title": "Review: missing word and full comparison",
+      "route": "/study/idea/17 (exact text, one word missing)",
+      "promise": "stories/review-exact-and-almost-answers",
+      "viewport_desktop": {
+        "path": "gallery/screens/review-diff-desktop.png",
+        "width": 1440,
+        "height": 900,
+        "sha256": "f59bb367fb8b0ff74709ceb70eef5306680f5255365e82557d77a2d89c3d40a4"
+      },
+      "viewport_mobile": {
+        "path": "gallery/screens/review-diff-mobile.png",
+        "width": 390,
+        "height": 844,
+        "sha256": "5645c4bea4cfec44524ffb9e8ebf21bf783b51090e3b207b8f87d49613ee1121"
+      },
+      "covers": [
+        "internal/web",
+        "internal/exact",
+        "scripts/capture-gallery.mjs"
+      ],
+      "captured_at": "2026-12-03T19:53:37Z",
+      "commit": "b42938d4bb0a8689346c7100db62d7f07f9ebd49"
+    },
+    {
+      "id": "knowledge-map",
+      "title": "Knowledge Map with rollups",
+      "route": "/library?view=map",
+      "promise": "stories/browse-knowledge-map-with-rollups",
+      "viewport_desktop": {
+        "path": "gallery/screens/knowledge-map-desktop.png",
+        "width": 1440,
+        "height": 900,
+        "sha256": "36d18f0a1aef28e7be6f4eb5040efb6a3294d03ffab35a0ca7861442744e3b53"
+      },
+      "viewport_mobile": {
+        "path": "gallery/screens/knowledge-map-mobile.png",
+        "width": 390,
+        "height": 844,
+        "sha256": "3bfdd41851b7f25e3fa58be43b1dac587ff630d912a9012c015084d4c860740a"
+      },
+      "covers": [
+        "internal/web",
+        "internal/store",
+        "scripts/capture-gallery.mjs"
+      ],
+      "captured_at": "2026-12-03T19:53:37Z",
+      "commit": "b42938d4bb0a8689346c7100db62d7f07f9ebd49"
+    },
+    {
+      "id": "library",
+      "title": "Library",
+      "route": "/library",
+      "promise": "stories/manage-library-and-cards",
+      "viewport_desktop": {
+        "path": "gallery/screens/library-desktop.png",
+        "width": 1440,
+        "height": 900,
+        "sha256": "02d965032d11950dbc8a1cdf13ddd7669561ad0514337a4bf57ead5068e78f52"
+      },
+      "viewport_mobile": {
+        "path": "gallery/screens/library-mobile.png",
+        "width": 390,
+        "height": 844,
+        "sha256": "fc91ee772891f01b30e4e295e7e1f7e398bd85589d065cac132709f3fcb1b4cb"
+      },
+      "covers": [
+        "internal/web",
+        "internal/store",
+        "scripts/capture-gallery.mjs"
+      ],
+      "captured_at": "2026-12-03T19:53:37Z",
+      "commit": "b42938d4bb0a8689346c7100db62d7f07f9ebd49"
+    }
+  ],
+  "stories": [
+    {
+      "id": "study-and-review-flow",
+      "title": "Answer cards: an almost answer, a missing word, no sideways shift",
+      "promise": "stories/study-current-card-in-focus",
+      "video": {
+        "path_or_url": "gallery/stories/study-and-review-flow.mp4",
+        "media_type": "video/mp4",
+        "duration_sec": 13.8,
+        "sha256": "ba3daab90742071de108f839b423342c1d4d71300f936a857ae766ae8a71bbf3"
+      },
+      "poster": "gallery/stories/study-and-review-flow.webp",
+      "covers": [
+        "internal/web",
+        "internal/app",
+        "internal/exact",
+        "scripts/capture-gallery.mjs"
+      ],
+      "captured_at": "2026-12-03T19:53:37Z",
+      "commit": "b42938d4bb0a8689346c7100db62d7f07f9ebd49"
+    },
+    {
+      "id": "knowledge-map-and-library",
+      "title": "Done, the Knowledge Map rollups, the Library and Feedback",
+      "promise": "stories/browse-knowledge-map-with-rollups",
+      "video": {
+        "path_or_url": "gallery/stories/knowledge-map-and-library.mp4",
+        "media_type": "video/mp4",
+        "duration_sec": 21.3,
+        "sha256": "9d1133fd387378ec5ad68a7254d18259d77051a34e0251b2bdbe3c009ba9c6eb"
+      },
+      "poster": "gallery/stories/knowledge-map-and-library.webp",
+      "covers": [
+        "internal/web",
+        "internal/app",
+        "internal/store",
+        "scripts/capture-gallery.mjs"
+      ],
+      "captured_at": "2026-12-03T19:53:37Z",
+      "commit": "b42938d4bb0a8689346c7100db62d7f07f9ebd49"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 PORT ?= 8080
 
-.PHONY: run test build vet verify-formal eval docker clean
+.PHONY: run test build vet verify-formal eval docker clean gallery promises
 
 # Start Scry on PORT in test mode, with seeded demo data. No keys needed.
 run:
@@ -39,6 +39,20 @@ eval:
 
 docker:
 	docker build --build-arg BUILD_SHA=$(BUILD_SHA) -t scry .
+
+# Living gallery: recapture gallery/screens and gallery/stories from the real
+# binary in headed Chrome (needs DISPLAY, /usr/bin/google-chrome, ffmpeg and
+# scripts/node_modules), then update gallery/manifest.json and run
+# `mirari gallery render`. See README "Promises and the living gallery".
+gallery: build
+	DISPLAY=$${DISPLAY:-:0} node scripts/capture-gallery.mjs bin/scry gallery
+
+# Mirari: PRODUCT.md matches intent/, the gallery is intact, every promise is proved.
+MIRARI ?= mirari
+promises:
+	$(MIRARI) render --check
+	$(MIRARI) gallery check
+	$(MIRARI) gate
 
 clean:
 	rm -rf bin data

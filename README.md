@@ -66,6 +66,39 @@ the browser can request microphone permission and send validated PCM WAV audio
 to this service once recording stops (no repeated live transcription).
 SCRY_TEST_SPEECH supplies a reproducible phrase for voice demos.
 
+## Promises and the living gallery
+
+Scry keeps its promises with [Mirari](https://github.com/misty-step/mirari) (v0.2). `PRODUCT.md` is rendered from `intent/` and is never edited by hand:
+
+- `intent/overview.md` holds Scry's full product contract word for word (every anchor such as [STUDY-1] or [FB-1] is unchanged).
+- `intent/stories/`, `intent/constraints/` and `intent/invariants/` hold atomic promises, one plain file each. Each declares `proof: property`, a runnable `check:` (a named `go test` run, the headed-Chrome proof `scripts/verify-ux-review.mjs`, or `mirari gallery check`), and the paths it `covers:`. Any change to those paths marks the promise stale until it is recorded again.
+- `.mirari/receipts/` holds the latest receipt of each promise, written by `mirari record`.
+- `gallery/` is the living gallery: real 1440×900 and 390×844 captures of Study, the review's word comparison, the Knowledge Map and the Library, plus two H.264 walkthroughs. `gallery/manifest.json` pins every file by SHA-256 and the commit it was captured from. `gallery/index.html` is rendered from the manifest and opens from a checkout.
+
+| Promise | Check |
+|---|---|
+| `stories/study-current-card-in-focus` | `TestStory_STUDY1_*`, `TestUX_F2_*`, `TestUX_F6_*` + headed Chrome (desktop and phone, light) |
+| `stories/review-exact-and-almost-answers` | `TestUX_F3_*`, `TestUX_F7_*`, `TestUX_F8_*`, `./internal/exact` |
+| `stories/browse-knowledge-map-with-rollups` | `TestUX_F10_*`, `TestStory_MAP1_*` |
+| `stories/manage-library-and-cards` | `TestUX_F5_*`, `TestUX_F6_*`, `TestUX_F9_*`, `TestUX_F12_*`, `TestUX_F13_*` |
+| `stories/send-signed-feedback-to-chimera` | `TestUX_F1_*`, `TestFB1_Feedback*`, `TestFB1_FailingTarget*`, `TestFB1_SlowTarget*`, `TestFB1_NoEventWithout*` |
+| `stories/browse-scry-living-gallery` | `mirari gallery check` and `mirari gallery render --check` |
+| `constraints/signin-never-leaks-demo-credentials` | `TestUX_F14_*` |
+| `constraints/every-screen-fits-desktop-and-phone` | `scripts/verify-ux-review.mjs` in headed Chrome, all four configs |
+| `invariants/fsrs-and-core-tests-stay-green` | `go vet ./...` and `go test -count=1 ./...` |
+
+```sh
+mirari render                                       # after editing intent/
+MIRARI_BIN=mirari DISPLAY=:0 mirari record --all    # run every check, write receipts
+mirari status                                       # proved, stale, failing or unproved, and why
+mirari gate                                         # exit 0 only when every promise is proved
+mirari gallery --json                               # the gallery for agents (mirari.gallery-index/v1)
+make gallery                                        # recapture screens and walkthroughs (headed Chrome + ffmpeg)
+make promises MIRARI=mirari                         # render --check, gallery check, gate
+```
+
+The browser checks need `DISPLAY`, `/usr/bin/google-chrome` and `playwright-core` in `scripts/node_modules` (`cd scripts && npm ci`).
+
 ## Feedback and Web Push
 
 Learners submit feedback through the signed-in shell or their Settings API

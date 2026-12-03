@@ -1,6 +1,10 @@
+<!-- Rendered by `mirari render` from intent/. Edit intent/, not this file. -->
+
 # Scry
 
 Scry gets what's worth knowing into your head and keeps it there, for the fewest minutes a day. It is built for Phaedrus and usable by anyone.
+
+This page is rendered by `mirari render` from `intent/`. The sections up to *Not now* are Scry's full product contract, kept word for word in `intent/overview.md`; every anchor such as [STUDY-1] or [FB-1] still means what it always meant. The *Stories*, *Constraints* and *Invariants* at the end are atomic promises: one plain file each under `intent/`, each with a runnable check, proved by a receipt in `.mirari/receipts/` and shown in the living gallery at `gallery/index.html`. Edit `intent/`, never this file.
 
 ## Learning model
 
@@ -146,3 +150,45 @@ Calm, precise and warm, in the style of Warp and Supermemory. No game mechanics.
 ## Not now
 
 Never: public decks, classrooms, streaks or points. Libraries stay private. Not now: performance prediction for untested concepts, generated audio or video, or deck import from links, images or video.
+
+## Stories
+
+### Browse the Knowledge Map with rollups
+
+In the Knowledge Map, a parent folder counts the cards, and the cards due today, of every concept beneath it. A folder whose cards live in its sub-concepts never says "No cards yet", and a screen reader hears how many of its cards sit in sub-concepts.
+
+### Browse Scry's living gallery
+
+`gallery/index.html` shows Study, the review's word comparison, the Knowledge Map and the Library as they look on a desktop (1440×900) and on a phone (390×844). It also plays two short walkthroughs captured from the real app in Chrome: answering cards through to an almost answer and a missing word, and browsing the Knowledge Map, Library, Done and Feedback. Every capture is pinned by its SHA-256 digest, and agents can query the gallery with `mirari gallery --json`.
+
+### Manage the library and its cards
+
+Every card has the same quiet Copy ID, with no boxed reference chip. Edit card, Snooze and Delete look and act the same whether the card is waiting or in review. Library, Create, Billing, Settings, Done and the Knowledge Map share one display title at the same size and offset. When a session ends, Done says "Next review" in plain words, without algorithm jargon.
+
+### Review exact and almost answers
+
+After I answer, the review tells me plainly how close I was. When an exact text is missing a word, that word stands out in the word comparison as a pill I can read easily in light and in dark (WCAG AA). When I am almost right, the canonical answer is shown inline, so I don't have to follow a link to see it. The full comparison is set at the same size as the main comparison, never louder.
+
+### Send signed feedback to Chimera
+
+From any signed-in page I can open Feedback from a quiet item in the navigation. It captures the view I am looking at in my own browser, with no server and no network, and only that preview is attached. Each saved note also becomes one `feedback.created` webhook to Chimera, signed with HMAC-SHA256 and sent from a durable outbox that retries on failure ([FB-1]). Sending never slows down or loses my submission, and the event never carries the screenshot, an email address or a secret.
+
+### Study the current card in focus
+
+When I study, I see one card and nothing else: no earlier questions, no peek at what comes next, and no empty left column. The card sits in one centered column, and when my answer is judged the prompt stays exactly where it was, moving 0 px sideways, so my eyes never have to find it again ([STUDY-1]). On a phone the waiting card starts right under the navigation, with nothing to scroll past before I can answer.
+
+## Constraints
+
+### Every screen fits a desktop and a phone
+
+Every screen fits at 1440×900 and at 390×844, in light and in dark, with 0 px of sideways scrolling. Moving through sign-in, Study, the review, Done, the Library, a card, the Knowledge Map, Create, Settings and Billing raises no console errors, no Content Security Policy violations and no unexpected HTTP errors. A real headed Chrome measures this against the real binary.
+
+### Sign-in never leaks demo credentials
+
+The demo account's email and password never appear on `/signin`, before or after a failed attempt, and never in the startup or seed logs. The seeded account still works for anyone who reads the constants in the code.
+
+## Invariants
+
+### FSRS and the core tests stay green
+
+`go vet ./...` and `go test ./...` pass on every commit, including FSRS scheduling, exact-text judging, billing, auth and every story and rule test the README names.
