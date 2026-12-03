@@ -187,6 +187,11 @@ func TestUX_F6_CardToolsLookTheSameWaitingAndInReview(t *testing.T) {
 	rule := cssRule(t, css, ".utility")
 	has(t, rule, "gap: var(--s2);", "border: 0;", "background: transparent;", "font: 500 var(--body)/1.35 var(--text); color: var(--ink-body);")
 	hasNot(t, rule, "text-decoration: underline", "width: 100%")
+	// Wrapped onto its own line at 390 px (Edit card, Snooze and Delete fill
+	// the first), Copy ID's icon starts on the column edge with the tools'
+	// icons: the cell hangs its padding into the gutter as .utility-main does.
+	has(t, cssRule(t, css, ".utility-main"), "margin-inline-start: calc(-1 * var(--s2));")
+	has(t, cssRule(t, css, ".card-utilities > .copy-id-cell"), "margin-inline-start: calc(-1 * var(--s2));")
 }
 
 // F7: the Full comparison below the fold reads at the main comparison's

@@ -735,6 +735,11 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 .utility:active { transform: translateY(1px); }
 .utility:disabled { color: var(--ink-muted); cursor: progress; transform: none; }
 .copy-id-cell { display: inline-flex; min-width: 0; }
+/* Like .utility-main, the cell hangs Copy ID's 8 px padding into the
+   gutter, so when it wraps to its own line on a phone its icon starts on
+   the column's left edge with Edit card's, not 8 px in. Sharing a line,
+   space-between still pins it to the right end. */
+.card-utilities > .copy-id-cell { margin-inline-start: calc(-1 * var(--s2)); }
 .copy-id {
   display: inline-flex; align-items: center; gap: var(--s2);
   min-height: var(--touch); padding: 0 var(--s2); margin-inline-end: calc(-1 * var(--s2));

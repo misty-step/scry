@@ -546,7 +546,7 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | UX review F2: the phone waiting card starts at the top with nothing to scroll; the next card never inherits the review's scroll | TestUX_F2_PhoneStudyCardStartsAtTheTopWithNothingToScroll |
 | UX review F3: missing words in an exact text's word comparison are an AA pill in light and dark | TestUX_F3_MissingWordsAreLegibleInLightAndDark |
 | UX review F5: a quiet Copy ID instead of a boxed `scry#N` chip; no creator line or date in Study | TestUX_F5_QuietCopyIDInsteadOfBoxedReferenceChip |
-| UX review F6: Edit card, Snooze and Delete look the same waiting and in review | TestUX_F6_CardToolsLookTheSameWaitingAndInReview |
+| UX review F6: Edit card, Snooze and Delete look the same waiting and in review; a wrapped Copy ID starts on the column edge with them | TestUX_F6_CardToolsLookTheSameWaitingAndInReview; headed (all UX review findings, 1440×900 and 390×844, light and dark): scripts/verify-ux-review.mjs |
 | UX review F7: the Full comparison is never louder than the main comparison | TestUX_F7_FullComparisonIsNotLouderThanTheMainComparison |
 | UX review F8: after Almost, the canonical correct answer is shown inline | TestUX_F8_AlmostShowsTheCorrectAnswerTextInline; TestUX_F8_ReviewShowsTheCanonicalAnswerInline |
 | UX review F9: Library, Create, Billing, Settings and Done share one page-title scale and rhythm | TestUX_F9_PageTitlesShareOneScaleAndRhythm |
