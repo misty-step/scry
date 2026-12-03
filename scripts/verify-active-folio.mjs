@@ -222,7 +222,9 @@ try {
       assert.equal(await page.locator("[data-review-path]").textContent(), "Decision making");
       assert.equal(await page.locator("h1").innerText(), questionLead);
       assert.equal(await page.locator("[data-submitted-lead]").textContent(), longMiss.split("\n")[0]);
-      assert.equal(await page.locator("[data-core-answer]").textContent(), answerLead);
+      // F8 (UX review 2026-12-03): a canonical answer up to 320 characters is
+      // shown whole in the Correct answer cell, not as its 112-character lead.
+      assert.equal(await page.locator("[data-core-answer]").textContent(), reviewAnswer);
       assert.equal(await why.getAttribute("aria-expanded"), "false");
       assert.equal(await materials.getAttribute("aria-expanded"), "false");
       const review = await assertArrival();
