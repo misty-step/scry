@@ -5,13 +5,13 @@
   "verdict": "pass",
   "check": "go test -count=1 ./internal/web -run 'TestStory_STUDY1_|TestUX_F2_|TestUX_F6_|TestD11_KeyboardShortcuts|TestStudyCraft_CheckingIndicator' && make build >/dev/null && DISPLAY=${DISPLAY:-:0} RECORD=0 node scripts/verify-ux-review.mjs bin/scry \"$(mktemp -d)\" desktop-light,phone-light",
   "unit_blob": "2a4ea257079f1a8792177b3c83cf277dc7bf2b4d",
-  "covers_hash": "5f254612a787db104bc3abcb2c395ee338b47ae771cc834ab213bd1ff0ff82d3",
+  "covers_hash": "45e76179e607c80a0c40bb52d3316980f879a63ab54b708632292d85b33304ec",
   "ground": {
     "cmd/scry": "b8f4bcf843c4d32f5c6e6a6eae226e210c307459",
-    "internal/app": "7ceae8b9342902a4250777f7c3071a2effc38ca2",
-    "internal/web": "8bf358d50b28cc5bb87c741c8734a2b9d093a2a9",
-    "scripts/verify-ux-review.mjs": "e2532cf82adc68566e531c8536d1ab3949bb1c3f"
+    "internal/app": "d66343c7761d83cd75d8ef067060f50846b8ecc6",
+    "internal/web": "3379c59dc55fa94fee736361f074c8728dd01cbe",
+    "scripts/verify-ux-review.mjs": "499d596f469635a6f32c23e9ef6ec2a500846018"
   },
-  "commit": "593071282fd4c0a215d2fba92afa12f0d47e28ef",
-  "recorded_at": "2026-12-03T20:38:51Z"
+  "commit": "2ee73e8656eba411b0edbf61f5d5afc3be35869a",
+  "recorded_at": "2026-12-03T22:12:23Z"
 }

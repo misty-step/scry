@@ -158,11 +158,11 @@ async function walkthrough(browser, layout, colorScheme) {
     assert.equal(await page.locator(".map-edges path").count(), 6);
     assert.equal(await page.locator(".map-node").count(), 6);
     const node = page.locator(`[data-map-node="${idea}"]`);
-    assert.match(await node.textContent(), /1 due today/);
-    assert.match(await page.getByRole("link", { name: /Conditional requests/ }).textContent(), /No cards yet/);
+    assert.equal(await node.getAttribute("data-due"), "1");
+    assert.match(await page.locator("[data-map-node]").filter({ hasText: "Conditional requests" }).textContent(), /No cards yet/);
     await screenshot("knowledge-map");
     if (layout.name === "desktop") {
-      await page.getByRole("link", { name: "Knowledge Map", exact: true }).focus();
+      await page.getByRole("button", { name: "Outline", exact: true }).focus();
       await page.keyboard.press("Tab");
       assert.equal(await node.evaluate(el => el === document.activeElement && el.matches(":focus-visible")), true);
       assert.equal(await page.locator(".map-edges .is-linked").count(), 3);
@@ -171,6 +171,7 @@ async function walkthrough(browser, layout, colorScheme) {
     } else {
       await click(node);
     }
+    await click(page.locator("[data-map-inspector]").getByRole("link", { name: "Study materials", exact: true }));
     await page.waitForURL(`**/library/ideas/${idea}#study-materials`);
     const materials = page.getByRole("heading", { name: "Study materials" });
     assert.equal(await materials.isVisible(), true);

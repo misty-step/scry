@@ -56,6 +56,7 @@ func (s *Server) discoveryRoutes() []discoveryRoute {
 		{"GET " + openAPIPath, "OpenAPI 3.1 description", s.openAPI, nil, publicAPI, []int{200}, nil, nil},
 		{"GET " + apiRoot, "Discovery links; browsers redirect to /llms.txt", s.apiDiscovery, nil, publicAPI, []int{200, 302}, nil, nil},
 		{"GET /api/v1/ideas", "List ideas (topics) in outline order", nil, s.apiIdeas, activePlanAPI, []int{200}, []object{search}, nil},
+		{"GET /api/v1/ideas/map", "Get the Knowledge Map's concepts, card counts, mastery and typed connections", nil, s.apiKnowledgeMap, activePlanAPI, []int{200}, nil, nil},
 		{"POST /api/v1/ideas", "Start an idea with study materials before adding cards", nil, s.apiConceptCreate, activePlanAPI, []int{201, 400, 404, 422}, nil, conceptCreateSchema},
 		{"PATCH /api/v1/ideas/{id}", "Attach or update ideaResources; link or unlink existing ideas by ID", nil, s.apiConceptPatch, activePlanAPI, []int{200, 400, 404, 422}, nil, conceptPatchSchema},
 		{"GET /api/v1/ideas/{id}", "Get an idea, its cards, resources and related ideas", nil, s.apiIdea, activePlanAPI, []int{200, 404}, nil, nil},

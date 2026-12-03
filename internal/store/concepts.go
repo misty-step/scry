@@ -100,15 +100,22 @@ func (u *UserStore) attachMaterial(ctx context.Context, tx *sql.Tx, id int64, r 
 	return err
 }
 
-// ConceptFacts are deliberately schedule facts, not a mastery score.
+// ConceptFacts are counts for an idea's own cards, before any outline rollup.
 type ConceptFacts struct {
-	Reviewed, Due, Held int
+	Reviewed, Due, Held, ReviewDue, Stable int
 }
 
-func (u *UserStore) ConceptSchedule(ctx context.Context, dueBefore time.Time) (map[int64]ConceptFacts, error) {
-	rows, err := u.s.db.QueryContext(ctx, `SELECT t.idea_id, SUM(t.reps > 0),
-		SUM(t.due_at < ? AND `+notHeld+`), SUM(NOT (`+notHeld+`)) FROM items t JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id
-		WHERE t.user_id = ? AND t.deleted_at = 0 AND i.deleted_at = 0 GROUP BY t.idea_id`, ts(dueBefore), u.uid)
+const conceptItems = ` FROM items t JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id`
+const liveConceptItems = ` WHERE t.user_id = ? AND t.deleted_at = 0 AND i.deleted_at = 0`
+
+func (u *UserStore) conceptSchedule(ctx context.Context, q querier, dueBefore time.Time) (map[int64]ConceptFacts, error) {
+	rows, err := q.QueryContext(ctx, `WITH facts AS (
+		SELECT t.idea_id, t.reps > 0 AS reviewed, t.due_at < ? AS due,
+			`+notHeld+` AS available, t.reps > 0 AND COALESCE(`+stableScore+`, 0) AS stable`+conceptItems+`
+		LEFT`+latestScoreJoin+liveConceptItems+`
+	) SELECT idea_id, SUM(reviewed), SUM(due AND available), SUM(NOT available),
+		SUM(reviewed AND due AND available), SUM(stable AND NOT due AND available)
+	FROM facts GROUP BY idea_id`, ts(dueBefore), u.uid)
 	if err != nil {
 		return nil, err
 	}
@@ -117,7 +124,7 @@ func (u *UserStore) ConceptSchedule(ctx context.Context, dueBefore time.Time) (m
 	for rows.Next() {
 		var id int64
 		var f ConceptFacts
-		if err := rows.Scan(&id, &f.Reviewed, &f.Due, &f.Held); err != nil {
+		if err := rows.Scan(&id, &f.Reviewed, &f.Due, &f.Held, &f.ReviewDue, &f.Stable); err != nil {
 			return nil, err
 		}
 		out[id] = f
@@ -129,8 +136,8 @@ func (u *UserStore) ConceptSchedule(ctx context.Context, dueBefore time.Time) (m
 // are already available from the outline; neither implies a prerequisite direction.
 type ConceptEdge struct{ A, B int64 }
 
-func (u *UserStore) ConceptEdges(ctx context.Context) ([]ConceptEdge, error) {
-	rows, err := u.s.db.QueryContext(ctx, `SELECT l.a_id, l.b_id FROM idea_links l
+func (u *UserStore) conceptEdges(ctx context.Context, q querier) ([]ConceptEdge, error) {
+	rows, err := q.QueryContext(ctx, `SELECT l.a_id, l.b_id FROM idea_links l
 		JOIN ideas a ON a.id = l.a_id AND a.user_id = l.user_id
 		JOIN ideas b ON b.id = l.b_id AND b.user_id = l.user_id
 		WHERE l.user_id = ? AND a.deleted_at = 0 AND b.deleted_at = 0 ORDER BY l.a_id, l.b_id`, u.uid)
@@ -147,6 +154,115 @@ func (u *UserStore) ConceptEdges(ctx context.Context) ([]ConceptEdge, error) {
 		edges = append(edges, e)
 	}
 	return edges, rows.Err()
+}
+
+type ConceptCard struct {
+	ID     int64  `json:"id"`
+	Prompt string `json:"prompt"`
+}
+
+type ConceptBridge struct {
+	From, To     int64
+	Bridge, Lead ConceptCard
+	Active       bool
+}
+
+type ConceptMap struct {
+	Outline []Idea
+	Facts   map[int64]ConceptFacts
+	Related []ConceptEdge
+	Sources []ConceptEdge   // source concept to the current home of a derived card
+	Bridges []ConceptBridge // bridge card's concept to the card it leads to
+	Cards   map[int64][]ConceptCard
+}
+
+// Map reads one learner's live graph within a single SQLite snapshot. Card
+// previews contain questions only, with at most three per idea.
+func (u *UserStore) Map(ctx context.Context, dueBefore time.Time) (ConceptMap, error) {
+	var out ConceptMap
+	tx, err := u.s.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		return out, err
+	}
+	defer tx.Rollback()
+	if out.Outline, err = u.outline(ctx, tx); err != nil || len(out.Outline) == 0 {
+		return out, err
+	}
+	if out.Facts, err = u.conceptSchedule(ctx, tx, dueBefore); err != nil {
+		return out, err
+	}
+	if out.Related, err = u.conceptEdges(ctx, tx); err != nil {
+		return out, err
+	}
+	if err = u.conceptDependencies(ctx, tx, &out); err != nil {
+		return out, err
+	}
+	if err = u.conceptPreviews(ctx, tx, &out); err != nil {
+		return out, err
+	}
+	return out, tx.Commit()
+}
+
+func (u *UserStore) conceptDependencies(ctx context.Context, q querier, out *ConceptMap) error {
+	rows, err := q.QueryContext(ctx, `SELECT DISTINCT a.id, t.idea_id`+conceptItems+`
+		JOIN learning_resources m ON m.id = t.source_material_id AND m.user_id = t.user_id
+		JOIN ideas a ON a.id = m.idea_id AND a.user_id = m.user_id`+liveConceptItems+`
+		AND a.deleted_at = 0 AND a.id != t.idea_id ORDER BY a.id, t.idea_id`, u.uid)
+	if err != nil {
+		return err
+	}
+	for rows.Next() {
+		var e ConceptEdge
+		if err := rows.Scan(&e.A, &e.B); err != nil {
+			rows.Close()
+			return err
+		}
+		out.Sources = append(out.Sources, e)
+	}
+	if err := rows.Close(); err != nil {
+		return err
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	rows, err = q.QueryContext(ctx, `SELECT b.idea_id, t.idea_id, b.id, b.prompt, t.id, t.prompt, h.ended_at = 0`+conceptItems+`
+		JOIN item_bridges h ON h.parent_item_id = t.id AND h.user_id = t.user_id
+		JOIN items b ON b.id = h.bridge_item_id AND b.user_id = h.user_id
+		JOIN ideas a ON a.id = b.idea_id AND a.user_id = b.user_id`+liveConceptItems+`
+		AND a.deleted_at = 0 AND b.deleted_at = 0 AND (h.ended_at = 0 OR h.end_reason = 'mastered')
+		ORDER BY b.idea_id, t.idea_id, h.id`, u.uid)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var b ConceptBridge
+		if err := rows.Scan(&b.From, &b.To, &b.Bridge.ID, &b.Bridge.Prompt, &b.Lead.ID, &b.Lead.Prompt, &b.Active); err != nil {
+			return err
+		}
+		out.Bridges = append(out.Bridges, b)
+	}
+	return rows.Err()
+}
+
+func (u *UserStore) conceptPreviews(ctx context.Context, q querier, out *ConceptMap) error {
+	rows, err := q.QueryContext(ctx, `SELECT idea_id, id, prompt FROM (
+		SELECT t.idea_id, t.id, t.prompt, ROW_NUMBER() OVER (PARTITION BY t.idea_id ORDER BY t.id) AS position`+
+		conceptItems+liveConceptItems+`) WHERE position <= 3 ORDER BY idea_id, position`, u.uid)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	out.Cards = make(map[int64][]ConceptCard, len(out.Outline))
+	for rows.Next() {
+		var id int64
+		var card ConceptCard
+		if err := rows.Scan(&id, &card.ID, &card.Prompt); err != nil {
+			return err
+		}
+		out.Cards[id] = append(out.Cards[id], card)
+	}
+	return rows.Err()
 }
 
 func (u *UserStore) sourceIdea(ctx context.Context, tx *sql.Tx, materialID int64) (int64, string, error) {

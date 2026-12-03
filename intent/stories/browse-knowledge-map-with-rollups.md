@@ -1,8 +1,10 @@
 ---
 proof: property
-check: go test -count=1 ./internal/web -run 'TestUX_F10_|TestStory_MAP1_'
-covers: internal/web internal/store
+check: go test -count=1 ./internal/web ./internal/store -run 'TestUX_F10_|TestStory_MAP1_'
+covers: internal/web internal/store internal/app
 ---
-# Browse the Knowledge Map with rollups
+# Browse the connected Knowledge Map
 
-In the Knowledge Map, a parent folder counts the cards, and the cards due today, of every concept beneath it. A folder whose cards live in its sub-concepts never says "No cards yet", and a screen reader hears how many of its cards sit in sub-concepts.
+In Library I can follow real connections between concepts in the Knowledge Map. Selecting a concept shows the prerequisite and downstream paths and opens details with links I can jump to, questions I can preview, and an action to study that concept. I can move between concepts by keyboard, search by title, filter by mastery, pan and zoom, fit the whole graph, or switch to an outline with the same details.
+
+A parent folder includes the cards, and the cards due today, of every concept beneath it. A folder whose cards live in sub-concepts shows their count, and a screen reader hears how many cards sit in sub-concepts. The mastery labels reflect scored review history, FSRS stability and due dates.

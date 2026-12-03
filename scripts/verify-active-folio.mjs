@@ -209,6 +209,7 @@ try {
       await page.waitForURL("**/library?view=map");
       await settle();
       await activate(page.locator(`[data-map-node="${data.idea}"]`), "Enter");
+      await activate(page.locator("[data-map-inspector]").getByRole("link", { name: "Study materials", exact: true }), "Enter");
       await page.waitForURL(`**/library/ideas/${data.idea}#study-materials`);
       assert.ok(await page.getByRole("heading", { name: "Study materials" }).isVisible());
       await settle();

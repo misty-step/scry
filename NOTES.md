@@ -1973,9 +1973,17 @@ PRODUCT.md had one sentence on the API ([S106-4]: add cards, list ideas). The ta
 
 ## MAP-1 choices
 
-- Existing idea links and outline nesting power the map; they do not assert prerequisite direction. Due, held and review states come from stored schedules rather than a mastery rating.
+- Existing idea links and outline nesting describe related ideas and containment. Due, held and review facts come from stored schedules.
 - Learning resources reuse their existing types, bounds and plain-text rendering. A material edit keeps its identity; explicit provenance belongs to the source, not the card's current deck.
 - The material-first API can start an idea without seeding a quiz card. ID-based link/unlink works on existing ideas; legacy title-based `relatedIdeas` retains pending-link behavior.
+
+### Connected Knowledge Map
+
+- The stored outline points from folder to child and is labelled as containment. Existing related-idea links remain neutral. An active or cleared bridge points toward the concept of the card it leads to. Cross-concept material provenance points from the source toward the card's current concept. A same-concept bridge is an inspector card relationship. Released or removed bridges have no map connection.
+- The mastery labels use the learner's end-of-day cutoff and the same seven-day stability and latest scored Correct criterion used to leave the working set. A due reviewed card takes precedence. A first introduction can contribute to the due count while the concept is Unseen. A hold suppresses due counts and prevents mastery, and repeated practice does not stand in for scored history.
+- Large graphs open on the component with the most dependency edges at a readable scale. Fit to view includes all the learner's concepts. Cycles share a layer, and stand-alone concepts keep their own positions without fabricated links.
+- Search jumps by title and clears a conflicting mastery filter. The inspector offers focused Study for concepts with cards and Study materials for every concept. The question preview uses at most three cards in outline order, including descendant questions for folders.
+- The demo uses normal provenance, card moves, bridge and review writes. Its additional cards are snoozed past the seed day to preserve the introductory Study flow. The Knowledge Map JSON is available via the same active-plan bearer boundary as other Library reads.
 
 ## SCHED-2 — Working-set choices
 
@@ -2040,3 +2048,7 @@ F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master an
 - A single-line submission under 48 characters uses a compact strip beside a substantially larger or multiline canonical answer. Other mismatched lengths stack. The compact review shows up to six canonical lines before relying on its existing full-comparison link.
 - The review bridge helper keeps the established wording and stays beside its single action where space allows. The card detail and deck cues use their existing treatments.
 - Poster captures use a frame from the last second of each encoded gallery walkthrough.
+
+### Gallery provenance for the connected map
+
+- The refreshed stills point to the source commit used by the capture script. The existing walkthroughs keep their timestamps and digests. Their original capture commit was a pre-squash SHA absent from this checkout, so the manifest points to the merged commit that introduced those exact video files.
