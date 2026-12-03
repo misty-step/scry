@@ -5,12 +5,12 @@
   "verdict": "pass",
   "check": "go test -count=1 ./internal/web -run 'TestUX_F3_|TestUX_F7_|TestUX_F8_|TestStudyCraft_Review|TestSlice75_Web_PostAnswerCue' && go test -count=1 ./internal/exact",
   "unit_blob": "db069f773ffe593d37938600fd7da40cf60e596c",
-  "covers_hash": "8d5724a5e46e00d371c6da8d8a0295ee8e6ed13a0689fe0810ab7f7f828162b8",
+  "covers_hash": "ca1de9037a10ccd363869c609a5233dba63ddea25093f78458a7759db591b624",
   "ground": {
     "internal/ai": "e46fea62348af77061c9e1da1e71b65a61b9d0cb",
     "internal/exact": "1a7b00dc0fb0c1a960839b0c9f4e10ba4c9d5d44",
-    "internal/web": "8bf358d50b28cc5bb87c741c8734a2b9d093a2a9"
+    "internal/web": "3379c59dc55fa94fee736361f074c8728dd01cbe"
   },
-  "commit": "593071282fd4c0a215d2fba92afa12f0d47e28ef",
-  "recorded_at": "2026-12-03T20:37:56Z"
+  "commit": "2ee73e8656eba411b0edbf61f5d5afc3be35869a",
+  "recorded_at": "2026-12-03T22:10:13Z"
 }

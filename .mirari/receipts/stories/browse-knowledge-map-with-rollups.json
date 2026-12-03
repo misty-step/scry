@@ -3,13 +3,14 @@
   "unit": "stories/browse-knowledge-map-with-rollups",
   "tier": "property",
   "verdict": "pass",
-  "check": "go test -count=1 ./internal/web -run 'TestUX_F10_|TestStory_MAP1_'",
-  "unit_blob": "f5f4ab602ad67ff6222ad19429238092b2d1affc",
-  "covers_hash": "cbce5994aecac5697d807e7beccc5ffb0b83d73e52bb511fdf2ec81204d47f98",
+  "check": "go test -count=1 ./internal/web ./internal/store -run 'TestUX_F10_|TestStory_MAP1_'",
+  "unit_blob": "34898d26590bd13c29a4dc378db5d8bac7ad4540",
+  "covers_hash": "5f7a59696dc020662949c993f709a495b7dd92cd9f579cfe3475ed0c3ba15977",
   "ground": {
-    "internal/store": "a1e9aff717097e9835dbb3137644f2af65c2eb10",
-    "internal/web": "8bf358d50b28cc5bb87c741c8734a2b9d093a2a9"
+    "internal/app": "d66343c7761d83cd75d8ef067060f50846b8ecc6",
+    "internal/store": "fd4719bfa20d6f5c868bc9570671a857f3417fff",
+    "internal/web": "3379c59dc55fa94fee736361f074c8728dd01cbe"
   },
-  "commit": "593071282fd4c0a215d2fba92afa12f0d47e28ef",
-  "recorded_at": "2026-12-03T20:37:56Z"
+  "commit": "2ee73e8656eba411b0edbf61f5d5afc3be35869a",
+  "recorded_at": "2026-12-03T22:10:13Z"
 }
