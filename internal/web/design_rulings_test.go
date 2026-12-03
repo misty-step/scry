@@ -9,9 +9,9 @@ import (
 
 // The one-line why belongs to the post-answer review: it is shown while
 // the review of that answer is on screen, for right answers as for any
-// other, and once the learner moves on the answered card is one receded
-// line in the scrollback with its verdict tag and nothing else.
-func TestD9_TheWhyLivesInTheReviewAndTheScrollbackStaysOneLine(t *testing.T) {
+// other, and once the learner moves on the answered card leaves the screen
+// entirely ([STUDY-1]: no scrollback row, no verdict tag).
+func TestD9_TheWhyLivesInTheReviewAndTheAnsweredCardLeaves(t *testing.T) {
 	w := newWorld(t)
 	w.model.script = []ai.Judgment{{Verdict: srs.Right, Reason: "First reason."}, {Verdict: srs.Right, Reason: "Second reason."}, {Verdict: srs.Missed, Reason: "Miss reason."}}
 	b := w.browser()
@@ -22,8 +22,8 @@ func TestD9_TheWhyLivesInTheReviewAndTheScrollbackStaysOneLine(t *testing.T) {
 	has(t, body, "First reason.", "data-review", `data-verdict="right"`)
 	body = b.next()
 	hasNot(t, body, "First reason.", "data-review")
-	if strings.Count(body, `<li class="answered">`) != 1 {
-		t.Fatal("the answered card should be one line of scrollback")
+	if strings.Contains(body, `<li class="answered">`) || strings.Contains(body, `class="tag tag-`) {
+		t.Fatal("the answered card should leave the Study screen (STUDY-1)")
 	}
 	item, _ = b.current(body)
 	body = b.answer(item, "second")

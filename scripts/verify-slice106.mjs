@@ -388,7 +388,7 @@ async function learner(browser, config, opts, phone) {
   await page.fill("#edit-idea", "Edited in Study");
   await page.click("[data-edit-save]");
   await page.waitForSelector("[data-edit-status]:not([hidden])");
-  const after = { q: (await page.textContent("[data-prompt]")).trim(), place: (await page.textContent("[data-study-header]")).trim(), verdict: await page.textContent("[data-verdict-label]") };
+  const after = { q: (await page.textContent("[data-prompt]")).trim(), place: (await page.textContent("[data-review-path]")).trim(), verdict: await page.textContent("[data-verdict-label]") };
   check(config, "study: Edit card saves, the review shows the new question", after.q === newQ, after.q);
   check(config, "study: Edit card moves it, the review shows the new place", /Edited in Study/.test(after.place), after.place);
   await shot(page, `${config}-study-edit-saved`);

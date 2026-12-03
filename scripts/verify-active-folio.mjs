@@ -260,9 +260,10 @@ try {
       await activate(why, "Enter");
       assert.equal(await explanation.textContent(), cached.text);
       assert.equal(repeatedWhy, 0);
-      const chip = page.getByRole("button", { name: `Copy scry#${data.id}` });
+      // STUDY-1: the review's reference is the quiet Copy ID utility.
+      const chip = page.getByRole("button", { name: `Copy ID scry#${data.id}` });
       await activate(chip, "Enter");
-      await page.getByRole("status").filter({ hasText: /^Copied$/ }).waitFor();
+      await page.getByRole("status").filter({ hasText: new RegExp(`^Copied scry#${data.id}$`) }).waitFor();
       assert.equal(await page.evaluate(() => navigator.clipboard.readText()), `scry#${data.id}`);
       await activate(page.getByRole("link", { name: "Full answer", exact: true }), "Enter");
       assert.equal(await page.locator("#full-submission [data-submitted]").textContent(), longMiss);

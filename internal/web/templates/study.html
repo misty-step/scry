@@ -16,33 +16,29 @@
         <p class="verdict"><strong data-verdict="{{.Judged.Verdict}}" data-verdict-label>{{.Judged.Badge}}</strong> <span class="why">{{.Judged.Why}}{{with .Judged.ExactCount}} {{.}}{{end}}</span></p>
 {{end}}
 
-{{/* S106-5: Snooze and Delete. Each form carries only the card's id: no
-     question, no answer, so a waiting card never shows its answer here. */}}
-{{define "manage-review"}}
-        <form method="post" action="/study/snooze" class="manage-form" data-manage-form>
-          <input type="hidden" name="csrf" value="{{.CSRF}}">
-          <input type="hidden" name="item_id" value="{{.Item.ID}}">
-          <button class="btn manage-btn" data-snooze aria-keyshortcuts="S">{{icon "snooze"}}Snooze</button>
-        </form>
-        <form method="post" action="/study/delete" class="manage-form" data-manage-form>
-          <input type="hidden" name="csrf" value="{{.CSRF}}">
-          <input type="hidden" name="item_id" value="{{.Item.ID}}">
-          <button class="btn manage-btn" data-delete>{{icon "bin"}}Delete</button>
-        </form>
+{{/* S106-5, STUDY-1: Snooze and Delete. Each form carries only the card's
+     id: no question, no answer, so a waiting card never shows its answer
+     here. In the waiting card and in the review they are the same quiet
+     icon-and-label utilities (DESIGN.md, Study session: Card utilities). */}}
+{{define "manage"}}
+          <form method="post" action="/study/snooze" class="manage-form" data-manage-form>
+            <input type="hidden" name="csrf" value="{{.CSRF}}">
+            <input type="hidden" name="item_id" value="{{.Item.ID}}">
+            <button class="utility" data-snooze aria-keyshortcuts="S">{{icon "snooze"}}Snooze</button>
+          </form>
+          <form method="post" action="/study/delete" class="manage-form" data-manage-form>
+            <input type="hidden" name="csrf" value="{{.CSRF}}">
+            <input type="hidden" name="item_id" value="{{.Item.ID}}">
+            <button class="utility" data-delete>{{icon "bin"}}Delete</button>
+          </form>
 {{end}}
 
-{{define "manage-waiting"}}
-      <div class="manage-quiet meta" data-manage>
-        <form method="post" action="/study/snooze" data-manage-form>
-          <input type="hidden" name="csrf" value="{{.CSRF}}">
-          <input type="hidden" name="item_id" value="{{.Item.ID}}">
-          <button class="link quiet" data-snooze aria-keyshortcuts="S">Snooze</button>
-        </form>
-        <form method="post" action="/study/delete" data-manage-form>
-          <input type="hidden" name="csrf" value="{{.CSRF}}">
-          <input type="hidden" name="item_id" value="{{.Item.ID}}">
-          <button class="link quiet" data-delete>Delete</button>
-        </form>
+{{define "utilities-waiting"}}
+      <div class="card-utilities" data-card-utilities data-manage>
+        <div class="utility-main">
+{{template "manage" .}}
+        </div>
+        {{template "copy-id" .Item}}
         <p class="meta status-line manage-status" role="status" aria-live="polite" data-manage-status></p>
       </div>
 {{end}}
@@ -78,9 +74,10 @@
           </details>
         {{end}}
         {{with .Bridge}}{{template "struggle" .}}{{end}}
-        <div class="review-foot">
+        <div class="review-foot card-utilities" data-card-utilities>
+        <div class="utility-main">
         <details class="edit-card" data-edit{{if .EditOpen}} open{{end}}>
-          <summary class="btn edit-toggle" data-edit-toggle aria-keyshortcuts="E">{{icon "pencil"}}Edit card</summary>
+          <summary class="utility edit-toggle" data-edit-toggle aria-keyshortcuts="E">{{icon "pencil"}}Edit card</summary>
           <form method="post" action="/study/edit" class="form edit-form" data-edit-form novalidate>
             <input type="hidden" name="csrf" value="{{.CSRF}}">
             <input type="hidden" name="item_id" value="{{.Item.ID}}">
@@ -108,8 +105,9 @@
             <p class="meta">This grade and its schedule stay as they are.</p>
           </form>
         </details>
-        {{template "manage-review" .}}
-
+{{template "manage" .}}
+        </div>
+        {{template "copy-id" .Item}}
         </div>
         <p class="meta status-line manage-status" role="status" aria-live="polite" data-manage-status></p>
         <p class="hints micro">{{if eq .Judged.Kind "exact"}}a again · {{end}}enter or space for {{if .Last}}finish{{else}}next card{{end}}</p>
@@ -129,24 +127,11 @@
 
 {{define "main"}}
 <section class="session{{if .Judged}} session-review{{end}}" data-session{{if .Item}} data-feedback-card="{{.Item.ID}}" data-deck-key="{{.DeckKey}}"{{end}}>
-  {{if not .Judged}}<aside class="session-margin meta" aria-label="Where you are">
-    <span class="margin-mode">{{icon "cards"}}Study</span>
-    <span class="margin-purpose">{{.Purpose}}</span>
-    {{with .Focused}}<span class="margin-focus desktop-focus" data-focused>{{.}} · <a class="link quiet" href="/study" data-study-all>Study all decks</a></span>{{end}}
-  </aside>{{end}}
+  {{/* STUDY-1: the navigation already marks Study, so Study's heading and
+       purpose are for screen readers only: no rail, at any width. */}}
+  <header class="sr" data-study-heading><h2>Study</h2><p>{{.Purpose}}</p></header>
 
   <div class="session-flow">
-    {{if .Answered}}
-    <ol class="scrollback" aria-label="Answered">
-      {{range .Answered}}
-      <li class="answered">
-        <span class="answered-q">{{.Prompt}}</span>
-        <span class="tag tag-{{.Verdict}}">{{.Verdict.Label}}</span>
-      </li>
-      {{end}}
-    </ol>
-    {{end}}
-
     {{if not .Judged}}{{template "studynote" .}}{{end}}
     {{if .Judged}}
     <div class="current judged judged-{{.Judged.Kind}}" data-judged data-review data-kind="{{.Judged.Kind}}">
@@ -174,7 +159,6 @@
       {{template "review-schedule" .}}
       {{template "review-next" .}}
       {{template "review-details" .}}
-      {{template "card-meta" .CardMeta}}
       <p data-read-prompt{{if not (and .Judged.CorePrompt .Judged.ExtendedPrompt)}} hidden{{end}}><a class="link quiet extended-link" href="#full-question">Full question {{icon "arrow"}}</a></p>
       {{if .Focused}}<p class="meta" data-focused>Focused study · <a class="link quiet" href="/study" data-study-all>Study all decks</a></p>{{end}}
       {{template "studynote" .}}
@@ -206,7 +190,7 @@
         <p class="waiting-deck" data-waiting-deck>{{if .Header}}{{icon .DeckIcon}}{{end}}<span data-deck-tag data-study-header>{{.Header}}</span></p>
         <span class="meta" data-session-count>{{.Position}} / {{.Total}}</span>
       </div>
-      {{with .Focused}}<p class="meta phone-focus" data-focused>{{.}} · <a class="link quiet" href="/study" data-study-all>Study all decks</a></p>{{end}}
+      {{with .Focused}}<p class="meta focus-line" data-focused>{{.}} · <a class="link quiet" href="/study" data-study-all>Study all decks</a></p>{{end}}
       {{if .ExactLabel}}<p class="meta exact-label">{{.ExactLabel}}</p>{{end}}
       <h1 class="prompt display" id="prompt">{{.Prompt}}</h1>
       <form method="post" action="/study/answer" class="answer" data-answer-form autocomplete="off">
@@ -231,17 +215,11 @@
           <button class="btn btn-accent" data-check>Check</button>
         </div>
       </form>
-      {{template "card-meta" .CardMeta}}
-      {{template "manage-waiting" .}}
+      {{template "utilities-waiting" .}}
       <p class="hints micro answer-hint" id="answer-hint" data-answer-hint>Enter to check · Shift+Enter for new line · Space to start/stop speaking (empty answer)</p>
     </div>
     {{end}}
 
-    {{if .Upcoming}}
-    <ol class="upcoming" aria-label="Coming up">
-      {{range .Upcoming}}<li>{{.}}</li>{{end}}
-    </ol>
-    {{end}}
   </div>
 </section>
 {{end}}

@@ -411,9 +411,11 @@ func TestS106_5_WaitingCardNeverShowsAnswer(t *testing.T) {
 	b.addSet("nato-alphabet")
 	page := b.mustGet("/study")
 	item, _ := b.current(page)
-	actions := between(t, page, "data-manage>", "</div>")
-	has(t, actions, `action="/study/snooze"`, `action="/study/delete"`, fmt.Sprintf(`name="item_id" value="%d"`, item.ID), ">Snooze</button>", ">Delete</button>")
-	hasNot(t, actions, item.Answer, item.Prompt, "<svg", `class="btn`)
+	actions := between(t, page, "data-manage>", "data-manage-status")
+	has(t, actions, `action="/study/snooze"`, `action="/study/delete"`, fmt.Sprintf(`name="item_id" value="%d"`, item.ID), "Snooze</button>", "Delete</button>",
+		// STUDY-1: each a quiet icon beside its word, never a bordered button.
+		`<button class="utility" data-snooze aria-keyshortcuts="S">`, "icon-snooze", `<button class="utility" data-delete>`, "icon-bin")
+	hasNot(t, actions, item.Answer, item.Prompt, `class="btn`)
 	hasNot(t, page, item.Answer, "data-canonical")
 	// Under the answer line, after the answer form.
 	if strings.Index(page, "data-manage>") < strings.Index(page, "data-answer-line") {
@@ -442,17 +444,18 @@ func TestS106_5_KeysAndIcons(t *testing.T) {
 	item, _ := b.current(b.mustGet("/study"))
 	w.model.script = []ai.Judgment{{Verdict: srs.Missed, Reason: "Not it."}}
 	review := b.answer(item, "apple")
-	foot := between(t, review, `class="review-foot"`, `enter or space`)
-	between(t, review, `data-next-form`, `class="review-foot"`)
-	// Bordered secondary controls, each its icon and word, beside Edit card
-	// below Next card.
+	foot := between(t, review, `class="review-foot`, `enter or space`)
+	between(t, review, `data-next-form`, `class="review-foot`)
+	// STUDY-1: one quiet icon-and-label row (unbordered, never boxed
+	// buttons), Edit card then Snooze then Delete, below Next card.
 	has(t, foot, `aria-keyshortcuts="E">`, "icon-pencil", "Edit card",
-		`class="btn manage-btn" data-snooze aria-keyshortcuts="S">`, "icon-snooze", "Snooze</button>",
-		`class="btn manage-btn" data-delete>`, "icon-bin", "Delete</button>")
+		`class="utility" data-snooze aria-keyshortcuts="S">`, "icon-snooze", "Snooze</button>",
+		`class="utility" data-delete>`, "icon-bin", "Delete</button>")
+	hasNot(t, foot, "manage-btn", `class="btn edit-toggle"`)
 	has(t, review, "enter or space for next card")
 
 	css, _ := os.ReadFile("static/app.css")
-	has(t, string(css), ".manage-btn .icon { width: 16px; height: 16px; }", ".edit-card summary .icon { width: 16px; height: 16px; }")
+	has(t, string(css), ".utility .icon { width: 18px; height: 18px; flex: none; }", ".copy-id .icon { width: 16px; height: 16px; }")
 	js, _ := os.ReadFile("static/app.js")
 	src := string(js)
 	keys := between(t, src, "// Keys: in the review E opens Edit card", "function initNext")

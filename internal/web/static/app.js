@@ -898,18 +898,29 @@
     var ref = button.dataset.copyRef, note = $("[data-copy-feedback]", button.parentNode);
     clearTimeout(button.copyTimer);
     note.textContent = "";
+    // STUDY-1: Study's Copy ID turns its icon to a check and reads "Copied"
+    // for about 2 s, and the polite region says "Copied scry#<id>"; focus
+    // stays on the button. Library rows keep their own "Copied" line.
+    var study = button.hasAttribute("data-copy-id");
+    button.classList.remove("is-copied", "is-failed");
     try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error("no clipboard");
       await navigator.clipboard.writeText(ref);
-      note.textContent = "Copied";
+      if (study) button.classList.add("is-copied");
+      note.textContent = study ? "Copied " + ref : "Copied";
     } catch (err) {
+      if (study) button.classList.add("is-failed");
       note.textContent = "Couldn't copy";
     }
-    button.copyTimer = setTimeout(function () { note.textContent = ""; }, 2500);
+    button.copyTimer = setTimeout(function () {
+      note.textContent = "";
+      button.classList.remove("is-copied", "is-failed");
+    }, study ? 2000 : 2500);
   });
 
   // "Edit card" in the post-answer review: the question, correct answer
   // and idea are saved without leaving the review. What is on screen (the
-  // question, the correct answer and the place in the rail) is updated in
+  // question, the correct answer and the breadcrumb) is updated in
   // place and "Saved" is shown; the grade and schedule are never touched.
   // A refused field is said in words under that field. While it saves,
   // "Save card" is disabled and reads "saving" (S113-2); if the save cannot

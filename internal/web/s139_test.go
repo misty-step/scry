@@ -387,17 +387,17 @@ func TestStory_S139_2_ReviewShowsStudyMaterialsOnlyAfterGrading(t *testing.T) {
 		}
 		body = b.answerNext(it, "x")
 	}
-	// The waiting page's whole raw markup, not only its text, the
-	// session's scrollback and "coming up" list included: a related card
-	// keeps its row there under a question-free label ("Card 3").
+	// The waiting page's whole raw markup, not only its text. [STUDY-1]:
+	// the Study screen shows no other card at all, so no related card's
+	// question or question-free row is beside it.
 	_, raw := b.get("/study")
 	for _, s := range spoilers {
 		if strings.Contains(raw, s) {
 			t.Errorf("while the card waits the page holds %q", s)
 		}
 	}
-	if !regexp.MustCompile(`<li>Card \d+</li>|<span class="answered-q">Card \d+</span>`).MatchString(raw) {
-		t.Errorf("no question-free row for a related card in the scrollback or coming up:\n%s", regexp.MustCompile(`(?s)<ol class="(scrollback|upcoming)".*?</ol>`).FindAllString(raw, -1))
+	if m := regexp.MustCompile(`(?s)<ol class="(scrollback|upcoming)".*?</ol>`).FindAllString(raw, -1); len(m) > 0 {
+		t.Errorf("the waiting card shows other cards beside it:\n%s", m)
 	}
 	w.model.script = []ai.Judgment{{Verdict: srs.Missed, Reason: ai.CriterionSentence(srs.Missed)}}
 	review := b.answer(long, "the price")

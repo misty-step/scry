@@ -80,6 +80,11 @@ func TestSched2_APIAndBrowserShareAdmission(t *testing.T) {
 	if body := due(); body["session"] != nil || len(body["queue"].([]any)) != 0 {
 		t.Fatalf("ordinary API Study bypassed the gate: %v", body)
 	}
+	// [STUDY-1]: on Study itself the pause status opens the centered column
+	// under the visually hidden Study heading; no visible "Study." heading.
+	study := b.mustGet(browserRoute)
+	has(t, study, `<header class="sr" data-study-heading><h1 tabindex="-1">Study</h1><p>Recall what`, "New cards are paused. Your active set is full.", "Practice active set")
+	hasNot(t, study, `<h1 class="display" tabindex="-1">Study.</h1>`, `class="session-margin`)
 	page = b.mustGet(browserRoute + "?choose=practice")
 	card, ok := b.current(page)
 	if !ok {

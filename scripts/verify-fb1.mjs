@@ -174,11 +174,15 @@ async function verify(mobile, colorScheme) {
     const whyWord = why.locator("[data-explain-label]");
     await why.waitFor();
     if (!mobile && colorScheme === "light") {
+      // REV-1: Why keeps its label; the drawer says "explaining" while the
+      // control is aria-disabled, then shows the explanation.
       await press(why);
-      assert.equal(await whyWord.innerText(), "Explaining…");
-      assert.equal(await why.isDisabled(), true);
-      await page.waitForFunction(() => document.querySelector("[data-explain-label]")?.textContent === "Why");
-      assert.equal(await why.isEnabled(), true);
+      await page.waitForFunction(() => document.querySelector("[data-explain-note]")?.textContent === "explaining");
+      assert.equal(await whyWord.innerText(), "Why");
+      assert.equal(await why.getAttribute("aria-disabled"), "true");
+      // SCRY_TEST_EXPLAIN=slow passes the deadline: the retryable fallback.
+      await page.waitForFunction(() => !document.querySelector("[data-explain]").hasAttribute("aria-disabled"), null, { timeout: 60000 });
+      assert.match(await page.locator("[data-explain-note]").innerText(), /^(|Couldn't explain that just now\. Try again\.)$/);
     }
     await open();
     await preview.waitFor();
