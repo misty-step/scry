@@ -308,7 +308,7 @@ async function reviewShot(page, config, name) {
 
 // ---- motion rules -------------------------------------------------------
 
-const LOOPS = /^(breathe|spin|slide|specimen)/; // the checking pulse, the processing marks
+const LOOPS = /^(checking-spin|spin|slide|specimen)/; // the checking indicator, the processing marks
 function bezier(e) {
   const m = /cubic-bezier\(([^)]+)\)/.exec(e || "");
   return m ? m[1].split(",").map(Number) : null;
@@ -424,7 +424,7 @@ async function submit(page, config, srv, k, lines, opts = {}) {
     check(config, `S113-2 submission ${k + 1}: "still checking" stands alone when captured (no overlap with "checking")`, ww.length === 1 && ww[0].word === "still checking" && ww[0].op >= 0.6, JSON.stringify(ww));
     await page.screenshot({ path: path.join(MEDIA, `${config}-study-still-checking.png`) });
     const leaving = await page.evaluate(() => window.__leaving || []);
-    check(config, `S113-2 submission ${k + 1}: the leaving "checking" drops its pulse and fades out (status-out)`, leaving.length > 0 && leaving.every((l) => !l.pulsing && /^status-out/.test(l.anim)), JSON.stringify(leaving.slice(-2)));
+    check(config, `S113-2 submission ${k + 1}: the leaving "checking" fades out (status-out)`, leaving.length > 0 && leaving.every((l) => !l.pulsing && /^status-out/.test(l.anim)), JSON.stringify(leaving.slice(-2)));
   }
   if (path_ === "all-fail") {
     await page.waitForSelector("#status[data-failed]", { timeout: 15000 });

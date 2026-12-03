@@ -58,14 +58,15 @@
      struggling card, "Held by N bridges" and "Release hold" on a held one,
      and a note on a bridge card. Given a bridgeView. */}}
 {{define "struggle"}}
-{{if .Struggle.Offer}}
+{{if and .Struggle.Offer (eq .From "study")}}
+<div class="review-bridge" data-struggle>
+  {{template "bridge-build" .}}
+  <p class="meta" id="review-bridge-cue" data-struggle-cue>Repeated miss — scaffold prerequisite bridges?</p>
+</div>
+{{else if .Struggle.Offer}}
 <div class="struggle" data-struggle>
   <p class="struggle-line" data-struggle-cue>{{icon "bridge"}}<span>Repeated miss — scaffold prerequisite bridges?</span></p>
-  <form method="post" action="/library/items/{{.ItemID}}/bridges/draft" class="struggle-form" data-bridge-build>
-    <input type="hidden" name="csrf" value="{{.CSRF}}">
-    <input type="hidden" name="from" value="{{.From}}">
-    <button class="btn struggle-btn" data-build-bridges>{{icon "bridge"}}<span data-build-label>Build bridge cards</span></button>
-  </form>
+  {{template "bridge-build" .}}
 </div>
 {{else if .Struggle.HeldBy}}
 <div class="struggle is-held" data-hold data-held-by="{{.Struggle.HeldBy}}">
@@ -204,4 +205,20 @@
     {{else}}<p class="connected-head"><span class="connected-title">{{.Title}}</span></p>{{end}}
     {{if .Body}}<p class="connected-body">{{.Body}}</p>{{end}}
   </div>
+{{end}}
+
+
+{{define "settings-nav"}}
+<nav class="settings-nav" aria-label="Settings sections">
+  <a href="/settings"{{if not .BillingSection}} aria-current="page"{{end}}>General</a>
+  <a href="/billing"{{if .BillingSection}} aria-current="page"{{end}}>Billing</a>
+</nav>
+{{end}}
+
+{{define "bridge-build"}}
+<form method="post" action="/library/items/{{.ItemID}}/bridges/draft" class="struggle-form" data-bridge-build>
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <input type="hidden" name="from" value="{{.From}}">
+  <button class="btn struggle-btn" data-build-bridges{{if eq .From "study"}} aria-describedby="review-bridge-cue"{{end}}>{{icon "bridge"}}<span data-build-label>Build bridge cards</span></button>
+</form>
 {{end}}

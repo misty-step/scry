@@ -444,7 +444,7 @@ func TestS106_5_KeysAndIcons(t *testing.T) {
 	item, _ := b.current(b.mustGet("/study"))
 	w.model.script = []ai.Judgment{{Verdict: srs.Missed, Reason: "Not it."}}
 	review := b.answer(item, "apple")
-	foot := between(t, review, `class="review-foot`, `enter or space`)
+	foot := between(t, review, `class="review-foot`, `data-manage-status`)
 	between(t, review, `data-next-form`, `class="review-foot`)
 	// STUDY-1: one quiet icon-and-label row (unbordered, never boxed
 	// buttons), Edit card then Snooze then Delete, below Next card.
@@ -452,7 +452,7 @@ func TestS106_5_KeysAndIcons(t *testing.T) {
 		`class="utility" data-snooze aria-keyshortcuts="S">`, "icon-snooze", "Snooze</button>",
 		`class="utility" data-delete>`, "icon-bin", "Delete</button>")
 	hasNot(t, foot, "manage-btn", `class="btn edit-toggle"`)
-	has(t, review, "enter or space for next card")
+	has(t, review, "<dt>Next card</dt><dd><kbd>Enter</kbd> / <kbd>Space</kbd>")
 
 	css, _ := os.ReadFile("static/app.css")
 	has(t, string(css), ".utility .icon { width: 18px; height: 18px; flex: none; }", ".copy-id .icon { width: 16px; height: 16px; }")

@@ -60,16 +60,16 @@ func contrast(a, b string) float64 {
 	return (la + 0.05) / (lb + 0.05)
 }
 
-// F1: the Feedback trigger is one more quiet item in the navigation's own
-// type (16 px icon, 6 px gap, Meta mono, ink-muted), never an underlined
-// link, box or heavier word beside the wordmark.
-func TestUX_F1_FeedbackLinkMatchesTheQuietNav(t *testing.T) {
+// Feedback uses the footer's quiet type and the existing feedback script.
+func TestUX_F1_FeedbackLivesInTheQuietFooter(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
 	b.signUp("f1@example.com")
 	page := b.mustGet("/library")
-	trigger := between(t, page, `<button type="button" class="feedback-trigger"`, `</button>`)
-	has(t, trigger, "data-feedback-open", `aria-label="Feedback"`, "icon-feedback", `<span class="nav-label" data-feedback-label>Feedback</span>`)
+	footer := between(t, page, `<footer class="foot-app">`, "</footer>")
+	hasNot(t, between(t, page, `<header class="top`, "</header>"), "data-feedback-open", `href="/billing"`)
+	trigger := between(t, footer, `<button type="button" class="feedback-trigger"`, `</button>`)
+	has(t, trigger, "data-feedback-open", `aria-label="Feedback"`, "icon-feedback", `<span data-feedback-label>Feedback</span>`)
 	hasNot(t, trigger, "link quiet", `class="btn`)
 	css, _ := staticAsset(t, w, "/static/app.css")
 	rule := cssRule(t, css, ".feedback-trigger")
@@ -238,12 +238,16 @@ func TestUX_F9_PageTitlesShareOneScaleAndRhythm(t *testing.T) {
 		"/library":          `<h1 class="display page-title"><svg class="icon icon-library"`,
 		"/library?view=map": `<h1 class="display page-title"><svg class="icon icon-library"`,
 		"/learn":            `<h1 class="display page-title"><svg class="icon icon-create"`,
-		"/billing":          `<h1 class="display page-title"><svg class="icon icon-billing"`,
+		"/billing":          `<h1 class="display page-title"><svg class="icon icon-settings"`,
 		"/settings":         `<h1 class="display page-title"><svg class="icon icon-settings"`,
 	} {
 		page := b.mustGet(path)
 		head := between(t, page, `<header class="page-head">`, `</header>`)
-		has(t, head, want, `<p class="purpose">`)
+		has(t, head, want)
+		if path == "/billing" {
+			head = between(t, page, `id="billing-title">`, "</header>")
+		}
+		has(t, head, `<p class="purpose">`)
 		hasNot(t, page, `<h1 class="title`)
 	}
 	done := b.finish(func(it store.Item) string { return it.Answer })

@@ -198,13 +198,13 @@ try {
         check(`${at}: no creator line or creation date, no printed scry#<id>`, !s.byLine && s.mainTimes === 0 && !s.visibleRef, { byLine: s.byLine, times: s.mainTimes, visibleRef: s.visibleRef });
         const ref = "scry#" + s.current;
         check(`${at}: Copy ID is a plain text button named "Copy ID ${ref}" with the ID in its tooltip`, s.copy && s.copy.name === "Copy ID " + ref && s.copy.title === ref && s.copy.ref === ref &&
-          s.copy.label.join() === "Copy ID" && s.copy.border === "0px" && /rgba\(0, 0, 0, 0\)|transparent/.test(s.copy.bg) && /Geist Mono|mono/i.test(s.copy.font), s.copy);
+          s.copy.label.join() === "Copy ID" && s.copy.border === "0px" && /rgba\(0, 0, 0, 0\)|transparent/.test(s.copy.bg) && !/Geist Mono/i.test(s.copy.font), s.copy);
         const last = s.utilities.at(-1);
         const want = review ? ["Edit card", "Snooze", "Delete"] : ["Snooze", "Delete"];
         const quiet = s.utilities.slice(0, -1);
         check(`${at}: utilities ${want.join(", ")} then Copy ID at the row's right end, each icon beside its word`,
           quiet.map(u => u.label).join() === want.join() && last.label.startsWith("Copy ID") && s.utilities.every(u => u.icon) &&
-          quiet.every(u => Math.round(u.iconSize.w) === 18) && Math.round(last.iconSize.w) === 16 &&
+          quiet.every(u => Math.round(u.iconSize.w) === 16) && Math.round(last.iconSize.w) === 16 &&
           (last.box.y > quiet[0].box.bottom - 1 || last.box.x > quiet.at(-1).box.right), s.utilities.map(u => [u.label, u.box]));
         check(`${at}: Snooze/Delete unbordered, weight 500, lighter than the filled ${review ? "Next card" : "Check"}`,
           quiet.every(u => u.border === "0px" && /rgba\(0, 0, 0, 0\)/.test(u.bg) && u.weight === "500") && !/rgba\(0, 0, 0, 0\)/.test(s.primary.bg), { utilities: quiet.map(u => [u.label, u.border, u.bg, u.weight]), primary: s.primary.bg });

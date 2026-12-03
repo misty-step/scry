@@ -115,7 +115,7 @@ func TestStory_STUDY1_CardUtilitiesOrderAndShape(t *testing.T) {
 	b.addSet("nato-alphabet")
 	page := b.mustGet("/study")
 	item, _ := b.current(page)
-	order := []string{`data-answer-line`, `data-check>Check</button>`, `data-card-utilities`, `data-snooze`, `data-delete`, `data-copy-id`, `data-manage-status`, `data-answer-hint>`}
+	order := []string{`data-answer-line`, `data-check>Check</button>`, `data-card-utilities`, `data-snooze`, `data-delete`, `data-copy-id`, `data-shortcuts`, `data-manage-status`}
 	last := -1
 	for _, mark := range order {
 		i := strings.Index(page, mark)

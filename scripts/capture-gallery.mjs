@@ -4,7 +4,7 @@
 //   make build && DISPLAY=:0 node scripts/capture-gallery.mjs [bin/scry] [gallery-dir]
 //
 // Screens are 1x PNGs at exactly 1440x900 (desktop) and 390x844 (phone), light theme.
-// Walkthroughs are recorded at 1440x900 and transcoded with ffmpeg to small H.264 MP4s.
+// Walkthroughs are recorded at 1440x900 and transcoded with ffmpeg to small H.264 MP4s and WebP posters.
 // Prints a JSON summary (paths, sha256, size, duration) for gallery/manifest.json.
 import { spawn, execFileSync } from "node:child_process";
 import { once } from "node:events";
@@ -19,6 +19,7 @@ const out = path.resolve(process.argv[3] || "gallery");
 const screensDir = path.join(out, "screens"), storiesDir = path.join(out, "stories");
 for (const d of [screensDir, storiesDir]) fs.mkdirSync(d, { recursive: true });
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "scry-gallery-"));
+process.on("exit", () => fs.rmSync(tmp, { recursive: true, force: true }));
 // Read from the seed constants (never printed by the app) only to sign in.
 const seed = fs.readFileSync(new URL("../internal/app/seed.go", import.meta.url), "utf8");
 const demoEmail = seed.match(/DemoEmail\s*=\s*"([^"]+)"/)[1], demoPass = seed.match(/DemoPassword\s*=\s*"([^"]+)"/)[1];
@@ -28,12 +29,12 @@ let portSeq = 18400;
 
 async function withServer(name, fn) {
   const port = portSeq++, base = `http://127.0.0.1:${port}`;
-  const child = spawn(bin, [], { env: { PATH: process.env.PATH, HOME: tmp, PORT: String(port), SCRY_MODE: "test", SCRY_SEED_DEMO: "1",
+  const child = spawn(bin, [], { env: { PATH: process.env.PATH, PORT: String(port), SCRY_MODE: "test", SCRY_SEED_DEMO: "1",
     SCRY_DB: path.join(tmp, name + ".db"), SCRY_TEST_JUDGMENTS: "close" }, stdio: ["ignore", "ignore", "ignore"] });
   try {
     for (let i = 0; ; i++) {
       try { if ((await fetch(base + "/healthz")).ok) break; } catch {}
-      if (i > 200) throw new Error("server never became healthy");
+      if (i > 600) throw new Error("server never became healthy");
       await new Promise(r => setTimeout(r, 50));
     }
     return await fn(base);
@@ -126,8 +127,11 @@ async function walkthrough(id, steps) {
     const mp4 = path.join(storiesDir, id + ".mp4");
     execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", webm, "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "30",
       "-r", "12", "-pix_fmt", "yuv420p", "-vf", "scale=1280:-2", "-movflags", "+faststart", mp4]);
+    const poster = path.join(storiesDir, id + ".webp");
+    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-sseof", "-1", "-i", mp4, "-frames:v", "1",
+      "-c:v", "libwebp", "-quality", "85", poster]);
     const duration = +execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp4]).toString().trim();
-    summary.stories[id] = { path: path.relative(process.cwd(), mp4), sha256: sha(mp4), bytes: fs.statSync(mp4).size, duration_sec: Math.round(duration * 10) / 10 };
+    summary.stories[id] = { path: path.relative(process.cwd(), mp4), sha256: sha(mp4), bytes: fs.statSync(mp4).size, duration_sec: Math.round(duration * 10) / 10, poster: path.relative(process.cwd(), poster) };
   });
 }
 
@@ -135,6 +139,10 @@ await walkthrough("study-and-review-flow", async (s, base) => {
   const { page } = s;
   await s.signIn();
   await page.waitForTimeout(1500);
+  const keys = page.locator(".shortcuts-trigger");
+  await keys.click();
+  await page.waitForTimeout(1400);
+  await page.keyboard.press("Escape");
   await s.answer("Alpha", 90);            // model-judged card: Almost, canonical answer inline
   await page.waitForTimeout(2500);
   await page.goto(base + "/study/idea/17"); // exact text: missing-word pills
@@ -176,7 +184,7 @@ await walkthrough("knowledge-map-and-library", async (s, base) => {
   const fb = page.locator("[data-feedback-open]");
   await fb.hover();
   await page.waitForTimeout(600);
-  await fb.click();                       // nav Feedback opens the feedback sheet
+  await fb.click();                       // footer Feedback opens the feedback sheet
   await page.waitForTimeout(2500);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(800);

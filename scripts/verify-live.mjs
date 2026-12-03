@@ -18,7 +18,7 @@
 // (/study answers 200 itself, even for an empty library). --local-signup
 // checks that a new sign-up lands straight in Scry (/shelf or /study, no
 // card step) with the no-card trial's status line in the chrome, that the
-// navigation reads Study, Library, Create, Billing, Settings with an
+// navigation reads Study, Library, Create, Settings with an
 // icon each, and that Study with the new, empty library is its own screen
 // with its two ways forward (never a silent redirect). Prints one JSON summary on
 // stdout; exits 0 only when every check passes.
@@ -314,7 +314,7 @@ async function signedInPages(ctx, base, opt, mode) {
 }
 
 // emptyStudy checks what a brand-new learner sees: the navigation with its
-// five labelled, icon-carrying destinations (Create, not Learn), and Study
+// four labelled, icon-carrying destinations (Create, not Learn), and Study
 // with an empty library as its own screen with both ways forward.
 async function emptyStudy(ctx, base, opt, mode) {
   const page = await ctx.newPage();
@@ -330,8 +330,8 @@ async function emptyStudy(ctx, base, opt, mode) {
     check(mode + ": GET /study with an empty library answers 200 on /study (no redirect)", res.status() === 200 && seen.path === "/study", { status: res.status(), path: seen.path });
     check(mode + ": empty Study says so and offers a starter set and Create", seen.empty && seen.head.trim() === "No cards to study yet." &&
       seen.ctas.join(",") === "/shelf,/learn", { head: seen.head.trim(), ctas: seen.ctas });
-    check(mode + ": navigation reads Study, Library, Create, Billing, Settings, each with an icon",
-      seen.nav.map(n => n.label).join(",") === "Study,Library,Create,Billing,Settings" && seen.nav.every(n => n.icon), seen.nav);
+    check(mode + ": navigation reads Study, Library, Create, Settings, each with an icon",
+      seen.nav.map(n => n.label).join(",") === "Study,Library,Create,Settings" && seen.nav.every(n => n.icon), seen.nav);
   } catch (err) {
     check(mode + ": empty Study", false, String(err.message || err).split("\n")[0]);
   } finally {

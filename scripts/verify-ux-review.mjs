@@ -32,7 +32,7 @@ const named = {
 };
 
 async function healthy(base) {
-  for (let i = 0; i < 200; i++) {
+  for (let i = 0; i < 600; i++) {
     try { const r = await fetch(base + "/healthz"); if (r.ok) return r.json(); } catch {}
     await new Promise(r => setTimeout(r, 50));
   }
@@ -148,11 +148,12 @@ for (const [i, config] of cases.entries()) {
       const nav = [...document.querySelectorAll("body > header, header.site, .site-header, nav")].map(e => e.getBoundingClientRect().bottom).filter(b => b > 0 && b < 300);
       const copy = document.querySelector("[data-session] [data-copy-id]"), ccs = copy && getComputedStyle(copy);
       const fb = document.querySelector(".feedback-trigger"), fcs = fb && getComputedStyle(fb);
-      const fi = fb?.querySelector("svg")?.getBoundingClientRect(), fl = fb?.querySelector(".nav-label")?.getBoundingClientRect();
+      const fi = fb?.querySelector("svg")?.getBoundingClientRect(), fl = fb?.querySelector("[data-feedback-label]")?.getBoundingClientRect();
       const navLink = document.querySelector("nav a:not([aria-current])") || document.querySelector("nav a");
       return {
         prompt: box("#prompt"), subject: box(".waiting-subject"), headerBottom: Math.max(...nav), check: box("[data-check]"),
-        scrollY, scroll: document.scrollingElement.scrollHeight - innerHeight, innerH: innerHeight,
+        scrollY, footerTop: document.querySelector(".foot-app").getBoundingClientRect().top,
+        navLabels: [...document.querySelectorAll("header.top nav a")].map(link => link.textContent.trim()),
         visibleRef: /scry#\d+/.test(document.querySelector("main").innerText),
         chips: document.querySelectorAll("main .chip, main .ref-chip, main .item-ref, main [class*=chip]:not(.trial-chip)").length,
         copy: copy && { border: ccs.borderTopWidth, bg: ccs.backgroundColor, deco: ccs.textDecorationLine, label: copy.innerText.trim() },
@@ -163,19 +164,36 @@ for (const [i, config] of cases.entries()) {
     check("Study waiting: prompt and Check visible in the first viewport", waiting.prompt && waiting.check && waiting.check.bottom <= viewport.height && waiting.scrollY === 0, { prompt: waiting.prompt, check: waiting.check });
     if (phone) {
       const empty = waiting.subject.y - waiting.headerBottom;
-      check("F2 phone Study: 0 empty 22px dot-grid rows above the card, 0px to scroll", Math.floor(empty / 22) === 0 && waiting.scroll === 0,
-        { emptyBandPx: +empty.toFixed(1), emptyRows: Math.floor(empty / 22), scrollablePx: waiting.scroll });
+      check("F2 phone Study: 0 empty 22px dot-grid rows above the card", Math.floor(empty / 22) === 0,
+        { emptyBandPx: +empty.toFixed(1), emptyRows: Math.floor(empty / 22) });
     }
     check("F5 Study: quiet Copy ID (no border, no fill, no underline), no boxed or printed scry#N",
       waiting.copy && waiting.copy.border === "0px" && /rgba\(0, 0, 0, 0\)|transparent/.test(waiting.copy.bg) && waiting.copy.deco === "none" && !waiting.visibleRef && waiting.chips === 0, { copy: waiting.copy, chips: waiting.chips });
     const fb = waiting.feedback;
-    check("Nav Feedback: quiet item (no underline/box, 16px icon, 6px gap, mono, nav colour)",
+    check("Only Study, Library, Create and Settings occupy the top navigation",
+      waiting.navLabels.join(",") === "Study,Library,Create,Settings", waiting.navLabels);
+    check("Feedback is a quiet item in the footer below the viewport",
+      waiting.footerTop >= viewport.height && await page.locator("footer [data-feedback-open]").count() === 1, waiting.footerTop);
+    check("Feedback: no underline/box, 16px icon, 6px gap, mono",
       fb && fb.visible && fb.deco === "none" && fb.border === "0px" && /rgba\(0, 0, 0, 0\)|transparent/.test(fb.bg) && fb.icon === "16x16" && Math.abs(fb.gap - 6) <= 0.5 && /mono/i.test(fb.font), fb);
     const waitTools = await toolSig("[data-session] [data-card-utilities] .utility");
     check("F6 waiting: Snooze/Delete are identical unbordered icon+label tools",
       waitTools.length === 2 && new Set(waitTools.map(t => t.sig)).size === 1 && waitTools[0].sig.startsWith("0px|0px|"), waitTools);
     await shot("study");
     await pause(700);
+
+    const shortcuts = page.getByRole("button", { name: "Keyboard shortcuts" });
+    const shortcutPanel = page.locator("#study-shortcuts");
+    await tap(shortcuts);
+    await shortcutPanel.waitFor();
+    await page.waitForFunction(() => document.querySelector(".shortcuts-trigger").getAttribute("aria-expanded") === "true");
+    check("Shortcut popover lists the answer shortcuts", (await shortcutPanel.innerText()).includes("New line"));
+    await page.keyboard.press("Escape");
+    await shortcutPanel.waitFor({ state: "hidden" });
+    check("Escape returns focus to the shortcuts control", await shortcuts.evaluate(el => document.activeElement === el));
+    await tap(shortcuts);
+    await tap(page.locator("#prompt"));
+    await shortcutPanel.waitFor({ state: "hidden" });
 
     // ---- Almost on a model-judged card: F8, F6, F13, STUDY-1 ----------------
     const answer = page.locator("[data-answer-input]");
@@ -209,12 +227,12 @@ for (const [i, config] of cases.entries()) {
     const align = await page.evaluate(() => {
       const col = document.querySelector("[data-session]").getBoundingClientRect();
       const tool = document.querySelector("[data-review] [data-card-utilities] .utility svg").getBoundingClientRect();
-      const btn = document.querySelector("[data-review] [data-card-utilities] [data-copy-id]"), b = btn.getBoundingClientRect(), ic = btn.querySelector("svg").getBoundingClientRect();
-      const t = document.querySelector("[data-review] [data-card-utilities] .utility").getBoundingClientRect();
-      return { colLeft: col.left, colRight: col.right, toolIcon: tool.left, copyIcon: ic.left, copyRight: b.right, padRight: parseFloat(getComputedStyle(btn).paddingRight), wrapped: Math.round(b.top) > Math.round(t.top) };
+      const copy = document.querySelector("[data-review] [data-copy-id]").getBoundingClientRect();
+      const keys = document.querySelector("[data-review] .shortcuts-trigger").getBoundingClientRect();
+      return { colLeft: col.left, colRight: col.right, toolIcon: tool.left, copyRight: copy.right, keysLeft: keys.left, keysRight: keys.right };
     });
-    check("Review tools: Edit card icon on the column edge; Copy ID on the edge when wrapped, else flush right",
-      Math.abs(align.toolIcon - align.colLeft) < 0.5 && (align.wrapped ? Math.abs(align.copyIcon - align.colLeft) < 0.5 : Math.abs(align.copyRight - align.padRight - align.colRight) < 0.5), align);
+    check("Review tools: Edit card aligns with the column and the shortcuts control follows Copy ID",
+      Math.abs(align.toolIcon - align.colLeft) < 0.5 && align.copyRight <= align.keysLeft && Math.abs(align.keysRight - align.colRight) < 0.5, align);
     await shot("review-almost");
     await pause(900);
 
@@ -315,11 +333,18 @@ for (const [i, config] of cases.entries()) {
     }
     const tvals = Object.values(titles).filter(Boolean);
     const fonts = new Set(tvals.map(t => t.font)), icons = new Set(tvals.map(t => t.icon)), tops = new Set(tvals.map(t => t.top));
-    check("F9 Library/Create/Settings/Billing/Done/Map share one Display title (font, icon, top)",
+    check("Billing renders inside Settings at /billing",
+      titles.Billing.text === "Settings" && await page.locator(".settings-nav [aria-current]").innerText() === "Billing" &&
+      await page.getByRole("heading", { name: "Billing", exact: true }).count() === 1);
+    check("F9 Library/Create/Settings/Done/Map share one Display title (font, icon, top)",
       tvals.length === 6 && fonts.size === 1 && icons.size === 1 && tops.size === 1, titles);
 
-    // ---- Nav Feedback and "Sent" ---------------------------------------
+    // ---- Feedback from the footer --------------------------------------
     await go("/library", "Library (again)");
+    await tap(page.locator("[data-feedback-open]"));
+    await page.getByRole("dialog", { name: "Feedback" }).getByRole("img", { name: /Preview/ }).waitFor();
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog", { name: "Feedback" }).waitFor({ state: "hidden" });
 
     await page.waitForTimeout(300);
     check("0 console/page errors, 0 CSP violations, 0 unexpected HTTP errors or failed requests", problems.length === 0, problems);

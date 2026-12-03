@@ -132,6 +132,7 @@ type judgedView struct {
 	Explanation    string // filled in only after the learner asked (no-JS path)
 	Skipped        bool   // nothing was submitted: "No answer given."
 	Long           bool   // the learner's full answer belongs below the core
+	Comparison     string // balanced columns, stacked, or a compact submitted answer
 	CoreSubmission string // complete first sentence, when a long submission has one
 	CoreAnswer     string // full short answer, first complete sentence, or empty
 	ExtendedAnswer bool
@@ -150,6 +151,7 @@ const (
 	// verdict always puts the canonical text in front of the learner rather
 	// than only a "Full correct answer" link.
 	reviewCanonicalChars = 320
+	reviewCanonicalLines = 6
 )
 
 // reviewCanonical is the review's Correct answer: the whole canonical text
@@ -158,7 +160,8 @@ const (
 // extended reports whether the intact text also belongs below the fold.
 func reviewCanonical(s string) (core string, extended bool) {
 	whole := strings.TrimSpace(s)
-	if utf8.RuneCountInString(whole) <= reviewCanonicalChars {
+	lines := strings.ReplaceAll(whole, "\r\n", "\n")
+	if utf8.RuneCountInString(whole) <= reviewCanonicalChars && strings.Count(lines, "\n")+strings.Count(lines, "\r") < reviewCanonicalLines {
 		return whole, false
 	}
 	// Longer: as many complete opening sentences as fit, never a clipped one.
@@ -174,6 +177,20 @@ func reviewCanonical(s string) (core string, extended bool) {
 		end = i + 1
 	}
 	return compact[:end], true
+}
+
+// reviewComparison chooses the layout from answer length and line breaks.
+func reviewComparison(submitted, expected string) string {
+	submitted, expected = strings.TrimSpace(submitted), strings.TrimSpace(expected)
+	a, b := utf8.RuneCountInString(submitted), utf8.RuneCountInString(expected)
+	multiA, multiB := strings.ContainsAny(submitted, "\r\n"), strings.ContainsAny(expected, "\r\n")
+	if !multiA && a < 48 && (multiB || b >= 48 && b > 2*a) {
+		return "compact"
+	}
+	if multiA && multiB || multiA == multiB && max(a, b) <= 2*min(a, b) {
+		return "balanced"
+	}
+	return "stacked"
 }
 
 // longAnswer reports whether an answer is long ([S139-1]).
@@ -328,7 +345,7 @@ func telemetry(u store.User, it store.Item, counts store.ReviewCounts, history [
 	if it.Sched.Due.IsZero() {
 		t.NextShort, t.NextRel, t.NextISO, t.NextDate = "Next review unavailable", "next review unavailable", "", ""
 	} else if it.Sched.Due.After(now) {
-		t.NextShort = "Next in " + shortSpan(it.Sched.Due.Sub(now))
+		t.NextShort = "Next " + t.NextRel
 	}
 	if !due.IsZero() && due.Year() != now.In(u.Location()).Year() {
 		t.NextDate = due.Format("Mon, Jan 2, 2006")
@@ -486,6 +503,7 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 			j.CoreSubmission, _ = reviewLead(j.Answer, longAnswerChars)
 		}
 		j.CoreAnswer, j.ExtendedAnswer = reviewCanonical(j.Expected)
+		j.Comparison = reviewComparison(j.Answer, j.Expected)
 		j.CorePrompt, j.ExtendedPrompt = reviewLead(shown.Item.Prompt, reviewPromptLeadChars)
 		j.Explainable = j.Kind != "exact" && pendingReview.Explainable()
 		if j.Explainable {

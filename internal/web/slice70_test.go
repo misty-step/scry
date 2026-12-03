@@ -121,18 +121,18 @@ func TestSlice70_Review_EventAndIntervalAgreeOnTheRunningPath(t *testing.T) {
 	it, _ := b.current(b.mustGet("/study"))
 	w.model.script = []ai.Judgment{{Verdict: srs.Missed, Reason: ai.CriterionSentence(srs.Missed)}}
 	review := b.answer(it, "wrong")
-	if m := nextRelRE.FindStringSubmatch(review); m == nil || m[1] != "Next in 1d" {
+	if m := nextRelRE.FindStringSubmatch(review); m == nil || m[1] != "Next in 1 day" {
 		t.Fatalf("right after answering: %v", m)
 	}
 	has(t, review, `data-interval aria-label="1 day interval">1d interval<`)
 	w.advance(20 * time.Hour)
 	again := b.mustGet("/study")
-	if m := nextRelRE.FindStringSubmatch(again); m == nil || m[1] != "Next in 4h" {
+	if m := nextRelRE.FindStringSubmatch(again); m == nil || m[1] != "Next in 4 hours" {
 		t.Fatalf("reopened 20 hours later: %v", m)
 	}
 	has(t, again, `data-interval aria-label="1 day interval">1d interval<`)
 	schedule := regexp.MustCompile(`(?s)<summary class="schedule-strip".*?</summary>`).FindString(again)
-	has(t, schedule, "Next in 4h")
+	has(t, schedule, "Next in 4 hours")
 	hasNot(t, strings.ToLower(schedule), "today")
 }
 
@@ -181,7 +181,7 @@ func TestSlice70_Design_InkNextCardKeyboardRingCompactNav(t *testing.T) {
 	}
 	phone := css[strings.Index(css, "@media (max-width: 760px)"):]
 	phone = phone[:strings.Index(phone, "\n}\n")]
-	has(t, phone, "grid-template-columns: repeat(5, minmax(0, 1fr));",
+	has(t, phone, "grid-template-columns: repeat(4, minmax(0, 1fr));",
 		".telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }")
 	// STUDY-1: there is no rail to trim on phones (or anywhere).
 	hasNot(t, css, ".session-margin", ".margin-mode", ".margin-purpose")

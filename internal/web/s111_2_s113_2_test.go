@@ -39,13 +39,10 @@ func TestStory_S111_2_AnswerFieldIsAGrowingTextarea(t *testing.T) {
 	b.addSet("nato-alphabet")
 	page := b.mustGet("/study")
 	field := between(t, page, "<textarea class=\"answer-input\"", "</textarea>")
-	// A labelled multiline field: three rows without script, the key hint
-	// exposed to assistive technology, Return sends on a touch keyboard.
+	// Three rows without script, status announced, Return sends on a touch keyboard.
 	has(t, field, `id="answer"`, `name="answer"`, `rows="3"`, `placeholder="Type your answer"`, `enterkeyhint="send"`,
-		`aria-describedby="answer-hint status"`, "autofocus")
-	has(t, page, `<label class="sr" for="answer">Your answer</label>`,
-		`id="answer-hint" data-answer-hint>Enter to check · Shift+Enter for new line · Space to start/stop speaking (empty answer)</p>`,
-		`id="answer-hint-phone" data-answer-hint-phone>Return to check</p>`)
+		`aria-describedby="status"`, "autofocus")
+	has(t, page, `<label class="sr" for="answer">Your answer</label>`, `aria-label="Keyboard shortcuts"`)
 	hasNot(t, page, `<input class="answer-input`, "data-caret")
 
 	css, _ := staticAsset(t, w, "/static/app.css")
@@ -61,7 +58,7 @@ func TestStory_S111_2_AnswerFieldIsAGrowingTextarea(t *testing.T) {
 	has(t, css, ".js-focus.kbd-nav .answer-input:focus-visible {\n  border-color: var(--ink); outline: none;\n}",
 		".answer-input::placeholder { color: var(--ink-muted); opacity: 1; }",
 		".answer-input[data-grown] {\n  transition: height var(--motion-quick) var(--ease),",
-		".answer-hint-phone { display: block; }", ".answer-input { padding: 12px; }")
+		".answer-input { padding: 12px; }")
 
 	// Script: one row, then the height from the content, measured on a
 	// hidden twin so the visible field never collapses; re-measured on
@@ -73,7 +70,6 @@ func TestStory_S111_2_AnswerFieldIsAGrowingTextarea(t *testing.T) {
 	hasNot(t, grow, `input.style.height = "auto"`, `input.style.height = ""`)
 	has(t, js, `window.addEventListener("resize", function () { if (growAnswer) growAnswer(); });`,
 		`window.addEventListener("orientationchange"`, "growAnswer = answerField(input);")
-	has(t, funcBody(t, js, "pickHint"), `"answer-hint-phone" : "answer-hint"`)
 	has(t, css, ".answer-measure {", "height: 0 !important;", "visibility: hidden;")
 }
 
@@ -229,8 +225,8 @@ func TestStory_S113_2_MotionTokensAreEaseOutWithin120To240ms(t *testing.T) {
 		}
 	}
 	// The repeating marks DESIGN allows: the processing spinner and
-	// progress line, and the checking pulse. Nothing else loops.
-	loops := map[string]bool{"spin": true, "slide": true, "breathe": true}
+	// progress line, and the checking indicator. Nothing else loops.
+	loops := map[string]bool{"spin": true, "slide": true, "checking-spin": true}
 	src := regexp.MustCompile(`(?s)/\*.*?\*/`).ReplaceAllString(css, "")
 	decls := regexp.MustCompile(`(?m)(?:^|[\s;{])((?:transition|animation)(?:-duration|-timing-function)?)\s*:\s*([^;}]+)`).FindAllStringSubmatch(src, -1)
 	if len(decls) < 40 {
@@ -250,7 +246,7 @@ func TestStory_S113_2_MotionTokensAreEaseOutWithin120To240ms(t *testing.T) {
 					loop = true
 				}
 				if tok == "infinite" && !loop {
-					t.Errorf("%s: %q loops, and only the processing marks and the checking pulse may", prop, item)
+					t.Errorf("%s: %q loops, and only the processing marks and the checking indicator may", prop, item)
 				}
 			}
 			var times []float64
@@ -295,10 +291,10 @@ func TestStory_S113_2_MotionTokensAreEaseOutWithin120To240ms(t *testing.T) {
 			}
 		}
 	}
-	// Nothing scales, and nothing moves more than 8 px (the processing
-	// line's slide is a loop of its own track).
-	if regexp.MustCompile(`scale\w*\(`).MatchString(src) {
-		t.Error("app.css scales something; text, controls and cards never scale")
+	// Only the Study press, shortcut entrance and checking entrance scale.
+	other := strings.NewReplacer("scale(0.98)", "", "scale(0.97)", "", "scale(0.94)", "").Replace(src)
+	if regexp.MustCompile(`scale\w*\(`).MatchString(other) {
+		t.Error("app.css contains a scale outside the approved Study motion")
 	}
 	for _, m := range regexp.MustCompile(`translate[XY]?\(([^()]*(?:\([^()]*\)[^()]*)*)\)`).FindAllStringSubmatch(src, -1) {
 		v := mc.resolve(m[1])
@@ -329,9 +325,9 @@ func TestStory_S113_2_EveryMotionMomentIsDrawn(t *testing.T) {
 		// Hover, press and keyboard focus: 120 ms; the ring fades in.
 		".btn:active { transform: translateY(1px); }", "transform var(--motion-quick) var(--ease);",
 		":focus-visible { animation: ring-in var(--motion-quick) var(--ease); }", "@keyframes ring-in { from { outline-color: transparent; } }",
-		// Checking: fades in (160 ms) and breathes 60%-100% on 1.6 s.
-		".wait-word.is-pulsing { animation: fade-in var(--motion-status) var(--ease) both, breathe var(--motion-pulse) ease-in-out var(--motion-status) infinite; }",
-		"@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }",
+		// Checking: a short indicator entrance and a slow rotation while pending.
+		"animation: checking-in 200ms var(--ease-out) both;",
+		".checking-indicator .icon { animation: checking-spin var(--motion-pulse) linear infinite; }",
 		// Verdict: the strike draws by clip once; the rest rises 4 px.
 		"@keyframes strike { from { clip-path: inset(0 100% 0 0); }", ".struck-text { animation: strike 200ms var(--ease) both; }",
 		".judged .judgment-right, .judged .compare, .judged .expected, .judged .verdict { animation: rise-in var(--motion-arrive) var(--ease) both; }",
@@ -403,7 +399,7 @@ func TestStory_S113_2_WaitsSayTheirWordWithTheControlDisabled(t *testing.T) {
 		`control.setAttribute("aria-disabled", "true");`, "h.timer = setTimeout(show, WAIT_DELAY);")
 	has(t, js, "var WAIT_DELAY = 400;")
 	// Each flow's word.
-	has(t, js, `waitWord(status, "checking", true); }, WAIT_DELAY);`, `waitWord(status, "still checking", true); }, 3000);`,
+	has(t, js, `waitWord(status, "checking"); }, WAIT_DELAY);`, `waitWord(status, "still checking"); }, 3000);`,
 		`waitWord(status, "listening");`, `waitWord(status, "transcribing");`, `hold(save, "saving", { live: failed });`,
 		`snooze: ["snoozing",`, `delete: ["removing",`, `hold(button, "importing", { now: true, live: status });`,
 		`hold(a, "preparing", { live: status });`)
@@ -480,35 +476,12 @@ func TestStory_S113_2_BackRestoredPagesGiveEveryControlBack(t *testing.T) {
 	has(t, funcBody(t, js, "release"), `control.removeAttribute("aria-busy");`, `control.removeAttribute("data-waiting");`, "control.disabled = false;")
 }
 
-// When "still checking" cross-fades in over "checking", the leaving word
-// must fade out, not keep pulsing on top of the new one. Both rules have the
-// same specificity, so .is-leaving must come after .is-pulsing in the sheet
-// (the later rule wins for a span holding both classes), it takes no
-// pointer events, and waitWord drops the pulse from the word it retires
-// before marking it leaving.
-func TestStory_S113_2_LeavingWaitWordFadesOutAndNeverPulsesOverTheNext(t *testing.T) {
+// The indicator persists while the label changes and the old text leaves the live region.
+func TestStory_S113_2_CheckingLabelCrossfadesWhileIndicatorContinues(t *testing.T) {
 	w := newWorld(t)
 	css, _ := staticAsset(t, w, "/static/app.css")
-	pulsing := strings.Index(css, ".wait-word.is-pulsing {")
-	leaving := strings.Index(css, ".wait-word.is-leaving {")
-	if pulsing < 0 || leaving < 0 {
-		t.Fatalf("app.css is missing a wait-word rule (pulsing at %d, leaving at %d)", pulsing, leaving)
-	}
-	if leaving < pulsing {
-		t.Error(".wait-word.is-leaving comes before .wait-word.is-pulsing, so a leaving pulsing word keeps breathing over the next word")
-	}
-	if strings.Count(css, ".wait-word.is-leaving") != 1 {
-		t.Error(".wait-word.is-leaving is declared more than once")
-	}
-	rule := css[leaving:]
-	rule = rule[:strings.Index(rule, "}")+1]
-	has(t, rule, "animation: status-out var(--motion-quick) var(--ease) both;", "pointer-events: none;")
-
+	has(t, cssRule(t, css, ".wait-word.is-leaving"), "animation: status-out var(--motion-quick) var(--ease) both;", "pointer-events: none;")
+	has(t, css, `.answer-status:has([data-wait-word="checking"], [data-wait-word="still checking"])`)
 	js, _ := staticAsset(t, w, "/static/app.js")
-	ww := funcBody(t, js, "waitWord")
-	drop := strings.Index(ww, `old.classList.remove("is-pulsing");`)
-	mark := strings.Index(ww, `old.classList.add("is-leaving");`)
-	if drop < 0 || mark < 0 || drop > mark {
-		t.Errorf("waitWord must remove is-pulsing from the old word before adding is-leaving (remove at %d, add at %d)", drop, mark)
-	}
+	has(t, funcBody(t, js, "waitWord"), `old.classList.add("is-leaving");`, `old.setAttribute("aria-hidden", "true");`, "old.remove()")
 }

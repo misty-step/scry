@@ -5,4 +5,4 @@ covers: internal/web
 ---
 # Manage the library and its cards
 
-Every card has the same quiet Copy ID, with no boxed reference chip. Edit card, Snooze and Delete look and act the same whether the card is waiting or in review. Library, Create, Billing, Settings, Done and the Knowledge Map share one display title at the same size and offset. When a session ends, Done says "Next review" in plain words, without algorithm jargon.
+Every card has the same quiet Copy ID, with no boxed reference chip. Edit card, Snooze and Delete look and act the same whether the card is waiting or in review. Library, Create, Settings, Done and the Knowledge Map share one display title at the same size and offset. When a session ends, Done says "Next review" in plain words, without algorithm jargon.
