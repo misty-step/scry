@@ -92,11 +92,17 @@ func (s *Server) saveFeedback(w http.ResponseWriter, r *http.Request, us *store.
 	if err != nil {
 		return err
 	}
+	// The same bytes writeJSON sends, with an explicit length so that the
+	// flush below puts the whole, ordinary (non-chunked) answer on the wire.
+	body := []byte(`{"id":` + strconv.FormatInt(f.ID, 10) + "}\n")
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	writeJSON(w, http.StatusCreated, map[string]int64{"id": f.ID})
+	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
+	w.WriteHeader(http.StatusCreated)
+	_, _ = w.Write(body)
 	if queue {
-		// [FB-1]: the learner has their answer first; delivery runs on the
-		// background loop and can never change it.
+		// [FB-1]: the learner has their answer first; only then is the
+		// background delivery loop woken, and nothing it does can change it.
 		_ = http.NewResponseController(w).Flush()
 		s.App.KickFeedbackEvents()
 	}

@@ -136,6 +136,28 @@ func TestFB1_FeedbackArrivesAsSignedEventWithOnlyItsFieldsAndReadExportUnchanged
 	if code, out := w.api("POST", "/api/v1/feedback", tok, `{"note":"From my script.","path":"/library"}`); code != 201 || num(out["id"]) <= 0 {
 		t.Fatalf("API feedback: %d", code)
 	}
+	// The answer is complete and ordinary before delivery is woken: an
+	// explicit length (not chunked) and the same {"id":N} body as before.
+	req, _ := http.NewRequest("POST", w.srv.URL+"/api/v1/feedback", strings.NewReader(`{"note":"Framing check.","path":"/study"}`))
+	req.Header.Set("Authorization", "Bearer "+tok)
+	req.Header.Set("Content-Type", "application/json")
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	framed, _ := io.ReadAll(res.Body)
+	res.Body.Close()
+	var created map[string]int64
+	if res.StatusCode != 201 || len(res.TransferEncoding) != 0 || res.ContentLength != int64(len(framed)) ||
+		json.Unmarshal(framed, &created) != nil || len(created) != 1 || created["id"] <= 0 || res.Header.Get("Cache-Control") != "no-store" {
+		t.Fatalf("201 framing: %d %v %d %q", res.StatusCode, res.TransferEncoding, res.ContentLength, framed)
+	}
+	if _, err := w.store.DB().Exec("DELETE FROM feedback_events WHERE feedback_id=?", created["id"]); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.store.DB().Exec("DELETE FROM feedback WHERE id=?", created["id"]); err != nil {
+		t.Fatal(err)
+	}
 	// The same committed write: each saved submission already has exactly
 	// one pending event before anything is sent.
 	evs := w.outbox()
