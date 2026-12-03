@@ -46,10 +46,17 @@ func TestMonitoringDedupTriageFixQuietDurability(t *testing.T) {
 	}
 	send(t, w)
 	send(t, w)
-	if e = w.Tick(context.Background(), time.Now()); e != nil {
+	in := w.active()
+	if in == nil {
+		t.Fatal("expected an open incident after two signals")
+	}
+	// The first probe runs at the last signal, regardless of how long the
+	// durable webhook writes took on the test filesystem.
+	lastSignal := in.LastSignal
+	if e = w.Tick(context.Background(), lastSignal); e != nil {
 		t.Fatal(e)
 	}
-	if len(w.State.Incidents) != 1 || w.active().Count != 2 || calls != 1 {
+	if len(w.State.Incidents) != 1 || w.active() == nil || w.active().Count != 2 || calls != 1 {
 		t.Fatal(w.State)
 	}
 	b, _ := os.ReadFile(filepath.Join(dir, "brief"))
@@ -63,7 +70,7 @@ func TestMonitoringDedupTriageFixQuietDurability(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	if e = w.Tick(context.Background(), time.Now().Add(2*time.Second)); e != nil {
+	if e = w.Tick(context.Background(), lastSignal.Add(2*time.Second)); e != nil {
 		t.Fatal(e)
 	}
 	if w.active() != nil || w.State.Incidents[0].Recovered.IsZero() {
@@ -105,7 +112,9 @@ func TestStory_ContinuousMonitoringFaultDrillRestartRecovery(t *testing.T) {
 	defer func() { proc.Process.Kill(); proc.Wait() }()
 	ready := func() {
 		t.Helper()
-		for i := 0; i < 100; i++ {
+		// Starting the real service includes SQLite migrations on the temp filesystem.
+		deadline := time.Now().Add(30 * time.Second)
+		for time.Now().Before(deadline) {
 			r, e := http.Get(health)
 			if e == nil {
 				r.Body.Close()
