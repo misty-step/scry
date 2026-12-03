@@ -1,7 +1,7 @@
 {{define "main"}}
 <section class="done" data-session-done>
   {{if .HeadHidden}}<header class="sr" data-study-heading><h1 tabindex="-1">{{.Head}}</h1><p>{{.Purpose}}</p></header>
-  {{else}}<h1 class="display" tabindex="-1">{{.Head}}</h1>{{end}}
+  {{else}}<header class="page-head"><h1 class="display page-title" tabindex="-1">{{icon "cards"}}{{.Head}}</h1></header>{{end}}
   {{with .Summary}}
   <dl class="done-summary">
     {{if .Practice}}<div><dt>Practice attempts</dt><dd data-done-practice>{{.Practice}}</dd></div>{{else}}
@@ -15,7 +15,7 @@
   </ul>
   {{end}}
   {{if or .Summary (not .PracticeChoice)}}<div class="done-next">
-    <span class="meta">{{icon "calendar"}}Next FSRS review</span>
+    <span class="meta">{{icon "calendar"}}Next review</span>
     {{if .NextISO}}<time datetime="{{.NextISO}}">{{.NextWindow}}</time>{{else}}<span>No review scheduled yet.</span>{{end}}
   </div>{{end}}
   {{if .Line}}<p class="done-line">{{.Line}}</p>{{end}}

@@ -100,12 +100,14 @@
   -H "Content-Type: application/json" \
   -d '{"source": "The Federalist Papers", "items": [{"question": "Who wrote Federalist No. 10?", "answer": "James Madison", "idea": "Faction"}]}'</pre>{{end}}
 
+{{/* AX-5, F5: provenance and creation date stay on Library rows and the
+     card's own page (never in Study), with the same quiet Copy ID as Study:
+     no boxed scry#<id> chip anywhere. */}}
 {{define "card-meta"}}
 <div class="card-meta meta" data-card-meta>
-  <button type="button" class="btn ref-chip" data-copy-ref="{{.Ref}}" aria-label="Copy {{.Ref}}">{{icon "copy"}}<span>{{.Ref}}</span></button>
   <span class="card-creator">By {{.CreatedBy}}</span>
   <time datetime="{{iso .Created}}" title="{{iso .Created}}">{{short .Created}}</time>
-  <span class="copy-feedback" data-copy-feedback role="status"></span>
+  {{template "copy-id" .}}
 </div>
 {{end}}
 

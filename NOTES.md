@@ -1992,7 +1992,7 @@ PRODUCT.md had one sentence on the API ([S106-4]: add cards, list ideas). The ta
 - The subject header's spoiler check ([S131-1], "unchanged") used to weigh the answers of the next three queued cards because their cues were on screen. They no longer are, but the check keeps those answers so no header that was safe-guarded before becomes less conservative.
 - DESIGN.md gives Snooze and Delete 18 px icons and Copy ID a 16 px one; Edit card in the review takes the same quiet 18 px utility style as Snooze and Delete, since Card management asks for "one quiet icon-and-label row ... unbordered at rest".
 - "Couldn't copy" replaces the label without a reserved width, so "Copy ID" sits flush at the row's right end at rest; only "Copy ID" and "Copied" share a cross-faded cell.
-- Library rows and the card's own page keep the boxed `scry#<id>` reference with creator and date ([AX-5] provenance stays there); only the Study screen changed.
+- Library rows and the card's own page keep creator and date ([AX-5] provenance stays there). Since the 2026-12-03 UX review (F5) their reference is the same quiet Copy ID as Study, not a boxed `scry#<id>` chip.
 
 ## FB-1 — Feedback events to Chimera
 
@@ -2002,3 +2002,21 @@ PRODUCT.md had one sentence on the API ([S106-4]: add cards, list ideas). The ta
 - A half or malformed configuration (one setting, a relative or non-http(s) URL, or credentials in the URL) is treated as unset — no event is queued — and logged once as an error naming neither value; it never stops Scry or a submission.
 - The outbox keeps the note text the event carries. It has no foreign key to `feedback` so a per-user restore (which replaces feedback rows) neither blocks on nor deletes queued events; Scry has no account-deletion path today.
 - `/healthz` adds `feedback_events` with the target host and outbox counts so failed events are visible to the operator without the path, query or secret.
+
+## UX review 2026-12-03 (F1–F14)
+
+F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master and are unchanged. Each finding below has a `TestUX_F<n>_…` test in `internal/web/ux_review_test.go` or `ux_review_internal_test.go`.
+
+- **Nav Feedback link.** DESIGN.md says only "a quiet, touch-sized Feedback action" in the brand row. It now matches the navigation's type: a 16 px speech-bubble icon (new `feedback` icon, same 24 px grid and 1.75 stroke), 6 px gap, Meta mono in ink-muted, ink on hover or focus, no underline or box. "Sent" replaces only the word, never the icon.
+- **F2 (phone Study top).** No DESIGN.md number for the top inset. The phone session's `min-height: calc(100dvh - 240px)` made a short waiting card's page taller than 844 px. It is gone, and the in-session padding on phones is 16 px top and bottom. The one allowed `scrollTo` now also reframes a newly arrived waiting card at the top, so a scrolled review's offset never carries over. At 390×844 the waiting page is exactly the viewport's height with scrollY 0 on every card.
+- **F3 (missing words).** DESIGN.md asks for an underline in the `close` color, which measures 1.2:1 on white. The review's word comparison now marks a missing word as a pill: `--missing-fill` with `--missing-ink` text (17:1 light, 7.8:1 dark) and a 2 px `--missing-edge` bottom rule (5.6:1 light, 15:1 dark against page). The dark fill is the 30% highlighter made opaque (#545337) so its contrast is testable. The house rule bans `box-shadow`, so the edge is a border.
+- **F5.** Study already showed only Copy ID (STUDY-1). Library rows and the card page now use the same `copy-id` control, so the boxed chip is gone everywhere. Creator and date stay there per [AX-5].
+- **F6.** The waiting card and the review already shared the `.utility` controls. `TestUX_F6_…` now pins that both states render identical unbordered icon-and-label buttons, with no `btn` or `link` class.
+- **F7.** The full comparison's `.long-text` was Title 24 px/500. In the review it is now Body 16 px/400 (line height 1.55), and the "Full comparison" label loses its 48 px top margin.
+- **F8 (canonical answer inline).** DESIGN.md's long-content rule used to put a 112-character lead or a "Full correct answer" link in the Correct answer cell. Now the whole canonical answer, with its line breaks, shows inline up to 320 characters (`reviewCanonicalChars`). Beyond that the cell shows as many complete opening sentences as fit within 320 characters, and the intact text stays below the fold. It never shows a clipped sentence. The question and the learner's answer keep their existing lead rules.
+- **F9 (page titles).** DESIGN.md's type table gives page titles the Display step, but Library and Create used Title with an icon while Billing and Settings used Display without one. All five destinations now use Display with the destination's own nav icon at 0.6em in ink-muted. Done uses the Study icon. Each title sits in a `.page-head` with the purpose line 8 px below it and 32 px before content.
+- **F10.** PRODUCT.md [MAP-1] does not say whether a concept's facts include its sub-concepts. Map nodes now roll up the cards, due, held and reviewed counts of every descendant. The screen-reader description adds "N cards, M in sub-concepts." A malformed parent cycle is counted once.
+- **F12.** Done reads "Next review". DESIGN.md's schedule vocabulary already uses that label.
+- **F13.** The dock's Why control gets the 8 px icon–label gap that every other icon-and-word pair uses.
+- **F14.** `/signin` no longer shows the seeded demo account, and the seed log line carries `"account":"demo"` instead of the email and password. README points to the `DemoEmail`/`DemoPassword` constants instead of printing them. The headed `scripts/verify-*.mjs` drivers still type the known demo password, because they are test fixtures and print nothing.
+

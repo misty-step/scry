@@ -153,14 +153,7 @@ func (s *Server) signinForm(w http.ResponseWriter, r *http.Request, c *rc) error
 		}
 		return s.clerkForm(w, r, c, provider)
 	}
-	return s.render(w, r, c, http.StatusOK, "signin.html", map[string]any{"Title": "Sign in", "Bare": true, "Next": r.URL.Query().Get("next"), "Demo": s.demo()})
-}
-
-func (s *Server) demo() map[string]string {
-	if !s.DemoHint {
-		return nil
-	}
-	return map[string]string{"Email": app.DemoEmail, "Password": app.DemoPassword}
+	return s.render(w, r, c, http.StatusOK, "signin.html", map[string]any{"Title": "Sign in", "Bare": true, "Next": r.URL.Query().Get("next")})
 }
 
 // safeNext is a same-origin path to return to, else Study. "/\host" is
@@ -180,7 +173,7 @@ func (s *Server) signin(w http.ResponseWriter, r *http.Request, c *rc) error {
 	email, password := strings.TrimSpace(r.FormValue("email")), r.FormValue("password")
 	fail := func(msg string, status int) error {
 		return s.render(w, r, c, status, "signin.html", map[string]any{
-			"Title": "Sign in", "Bare": true, "Email": email, "Error": msg, "Next": r.FormValue("next"), "Demo": s.demo()})
+			"Title": "Sign in", "Bare": true, "Email": email, "Error": msg, "Next": r.FormValue("next")})
 	}
 	if s.tooMany(clientIP(r) + "|" + strings.ToLower(email)) {
 		return fail("Too many attempts. Wait a few minutes and try again.", http.StatusTooManyRequests)

@@ -36,10 +36,9 @@ var staticFS embed.FS
 
 // Server serves Scry.
 type Server struct {
-	App      *app.App
-	Log      *slog.Logger
-	DemoHint bool // show the demo account on the sign-in page (seeded test mode)
-	Secure   bool // set cookies Secure (behind TLS)
+	App    *app.App
+	Log    *slog.Logger
+	Secure bool // set cookies Secure (behind TLS)
 	// BaseURL is SCRY_BASE_URL, Scry's external origin. Client telemetry
 	// attributes /static/ assets on it to Scry; the request Host never is.
 	BaseURL string

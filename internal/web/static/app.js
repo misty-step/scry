@@ -328,7 +328,9 @@
       if (url && url !== location.href) history.replaceState(null, "", url);
       init();
       var done = $("[data-session-done]");
-      if (done || (opts && opts.top && $("[data-review]"))) window.scrollTo(0, 0);
+      // F2: a new waiting card (after Next card, Snooze or Delete) starts at
+      // the top too; the longer review's scroll offset never carries over.
+      if (done || $("[data-asking]") || (opts && opts.top && $("[data-review]"))) window.scrollTo(0, 0);
       if (frameReview()) return;
       if (done) $("h1", done).focus({ preventScroll: true });
       var focus = $("main [autofocus]");
@@ -898,9 +900,9 @@
     var ref = button.dataset.copyRef, note = $("[data-copy-feedback]", button.parentNode);
     clearTimeout(button.copyTimer);
     note.textContent = "";
-    // STUDY-1: Study's Copy ID turns its icon to a check and reads "Copied"
-    // for about 2 s, and the polite region says "Copied scry#<id>"; focus
-    // stays on the button. Library rows keep their own "Copied" line.
+    // STUDY-1, F5: Copy ID (in Study, Library rows and the card's page)
+    // turns its icon to a check and reads "Copied" for about 2 s, and the
+    // polite region says "Copied scry#<id>"; focus stays on the button.
     var study = button.hasAttribute("data-copy-id");
     button.classList.remove("is-copied", "is-failed");
     try {
