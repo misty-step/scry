@@ -1,6 +1,7 @@
 {{define "main"}}
 <section class="done" data-session-done>
-  <h1 class="display" tabindex="-1">{{.Head}}</h1>
+  {{if .HeadHidden}}<header class="sr" data-study-heading><h1 tabindex="-1">{{.Head}}</h1><p>{{.Purpose}}</p></header>
+  {{else}}<h1 class="display" tabindex="-1">{{.Head}}</h1>{{end}}
   {{with .Summary}}
   <dl class="done-summary">
     {{if .Practice}}<div><dt>Practice attempts</dt><dd data-done-practice>{{.Practice}}</dd></div>{{else}}

@@ -832,7 +832,11 @@ func (s *Server) renderDone(w http.ResponseWriter, r *http.Request, c *rc, sess 
 		data["PracticeChoice"] = true
 		if choices.Paused {
 			if sess == nil {
-				head, title = "Study.", "Study"
+				// [STUDY-1], [SCHED-2]: the pause status opens the centered
+				// Study column, directly below the visually hidden Study
+				// heading (the navigation already marks Study).
+				head, title = "Study", "Study"
+				data["HeadHidden"], data["Purpose"] = true, studyPurpose
 			}
 			line = activeSetPause
 		}
