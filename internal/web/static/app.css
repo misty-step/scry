@@ -145,7 +145,10 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* A card that grows the page past the viewport must not summon a classic
+   scrollbar that shifts the centred column, nor open a transient
+   horizontal scroll while grading. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scrollbar-gutter: stable; overflow-x: clip; }
 
 body {
   margin: 0;
