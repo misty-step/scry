@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"math"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -83,8 +84,12 @@ func newServer(tc *trial.Case) *server {
 		Explainer: &ai.FakeExplainer{}, Bridger: &ai.FakeBridger{}, Speech: speech.Fake{}, Alert: &alert.Recorder{},
 		Log: log, Now: s.now, Cfg: cfg,
 	}
-	srv := httptest.NewServer(web.New(s.app, log))
+	srv := httptest.NewServer(withFault(web.New(s.app, log)))
 	s.URL = srv.URL
+	if ip := net.ParseIP(strings.Split(strings.TrimPrefix(srv.URL, "http://"), ":")[0]); !tc.Check("server.loopback", ip != nil && ip.IsLoopback(), "the eval server listens on %s, not loopback", srv.URL) {
+		srv.Close()
+		t.FailNow()
+	}
 	t.Cleanup(func() {
 		srv.Close()
 		s.app.WaitDrafts()
@@ -284,4 +289,89 @@ func actionable(msg string, hints ...string) bool {
 		}
 	}
 	return false
+}
+
+// Fail-closed reads. A goal that compares a before and an after state, or
+// acts on the ids a create returned, must never treat an error answer or a
+// missing field as "nothing changed": these helpers fail the case at once.
+
+// must sends one request and stops the case unless it answered want with a
+// JSON object body.
+func (a *agent) must(name string, want int, method, path string, body any) resp {
+	a.tc.T().Helper()
+	r := a.do(method, path, body)
+	if !a.tc.Check(name+".status", r.Status == want, "%s %s answered %d, want %d: %s", method, path, r.Status, want, tail(string(r.Raw), 300)) ||
+		!a.tc.Check(name+".json_object", r.Body != nil, "%s %s did not answer a JSON object: %s", method, path, tail(string(r.Raw), 300)) {
+		a.tc.T().FailNow()
+	}
+	return r
+}
+
+// snapshot is a learner's items, ideas and reviews as one canonical JSON
+// string, read from GET /api/v1/export. Anything but a 200 whose tables
+// object holds all three as arrays stops the case: a 503 can never pass
+// as an unchanged library.
+type snapshot struct {
+	JSON                  string
+	Items, Ideas, Reviews int
+}
+
+func (a *agent) snapshot(name string) snapshot {
+	a.tc.T().Helper()
+	r := a.must(name+".export", 200, "GET", "/api/v1/export?format=json", nil)
+	tables, ok := r.Body["tables"].(map[string]any)
+	if !a.tc.Check(name+".export_tables", ok, "export has no tables object: %s", tail(string(r.Raw), 300)) {
+		a.tc.T().FailNow()
+	}
+	pick := map[string]any{}
+	n := map[string]int{}
+	for _, k := range []string{"items", "ideas", "reviews"} {
+		rows, isList := tables[k].([]any)
+		if !a.tc.Check(name+".export_"+k, isList, "export tables.%s is %T, not an array", k, tables[k]) {
+			a.tc.T().FailNow()
+		}
+		pick[k], n[k] = rows, len(rows)
+	}
+	raw, err := json.Marshal(pick)
+	if err != nil {
+		a.tc.Fatal(name+".export_encode", err)
+	}
+	return snapshot{JSON: string(raw), Items: n["items"], Ideas: n["ideas"], Reviews: n["reviews"]}
+}
+
+// statsNum reads one number from GET /api/v1/stats and stops the case
+// unless the answer is a 200 carrying that number.
+func (a *agent) statsNum(name, query string, keys ...string) int64 {
+	a.tc.T().Helper()
+	r := a.must(name+".stats", 200, "GET", "/api/v1/stats"+query, nil)
+	v, ok := dig(r.Body, keys...).(float64)
+	if !a.tc.Check(name+".stats_field", ok, "stats has no number at %s: %s", strings.Join(keys, "."), tail(string(r.Raw), 300)) {
+		a.tc.T().FailNow()
+	}
+	return int64(v)
+}
+
+// createdIDs checks a POST /api/v1/items answer: 201, added == want, and
+// exactly want ids, each a distinct positive integer. Anything else stops
+// the case; a goal can never "succeed" by skipping the steps that needed
+// the ids.
+func createdIDs(tc *trial.Case, name string, r resp, want int) []int64 {
+	tc.T().Helper()
+	raw := list(r.Body["ids"])
+	ok := tc.Check(name+".201", r.Status == 201, "status %d: %s", r.Status, tail(string(r.Raw), 300))
+	ok = tc.Check(name+".added", num(r.Body["added"]) == int64(want), "added %v, want %d: %s", r.Body["added"], want, tail(string(r.Raw), 300)) && ok
+	ok = tc.Check(name+".ids", want > 0 && len(raw) == want, "%d ids, want exactly %d: %s", len(raw), want, tail(string(r.Raw), 300)) && ok
+	seen := map[int64]bool{}
+	var ids []int64
+	for _, v := range raw {
+		f, isNum := v.(float64)
+		id := int64(f)
+		ok = tc.Check(name+".id_valid", isNum && f == float64(id) && id > 0 && !seen[id], "id %v is not a new positive integer", v) && ok
+		seen[id] = true
+		ids = append(ids, id)
+	}
+	if !ok {
+		tc.T().FailNow()
+	}
+	return ids
 }

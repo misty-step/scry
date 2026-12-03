@@ -69,7 +69,7 @@ func goalBatchFromNote(tc *trial.Case) {
 	s := newServer(tc)
 	a := newAgent(tc, s.URL, s.learner("note@example.com"))
 	errorsSeen, actionableErrs := 0, 0
-	libraryItems := func() int64 { return num(dig(a.do("GET", "/api/v1/stats", nil).Body, "library", "items")) }
+	libraryItems := func() int64 { return a.statsNum("library", "", "library", "items") }
 
 	// 1. Cold: the agent guesses an Anki-style shape first.
 	r := a.do("POST", "/api/v1/items", map[string]any{"deck": respirationNote.Title,
@@ -117,11 +117,10 @@ func goalBatchFromNote(tc *trial.Case) {
 	// 4. The agent drops the unfinished fact and sends the rest.
 	good := respirationNote.Facts[:6]
 	r = a.do("POST", "/api/v1/items", map[string]any{"source": "learner note", "items": items(good)})
-	tc.Check("create.201", r.Status == 201, "status %d: %s", r.Status, r.Raw)
-	tc.Check("create.added", num(r.Body["added"]) == 6 && len(list(r.Body["ids"])) == 6, "%s", r.Raw)
+	createdIDs(tc, "create", r, 6)
 
 	// 5. End state: exactly the six atomic cards, in one idea, as written.
-	lib := a.do("GET", "/api/v1/items?limit=50", nil)
+	lib := a.must("end.library", 200, "GET", "/api/v1/items?limit=50", nil)
 	got := list(lib.Body["items"])
 	tc.Check("end.six_cards", num(lib.Body["total"]) == 6 && len(got) == 6, "total %v", lib.Body["total"])
 	want := map[string]string{}
@@ -137,7 +136,7 @@ func goalBatchFromNote(tc *trial.Case) {
 		delete(want, q)
 	}
 	tc.Check("end.no_card_missing", len(want) == 0, "missing %v", want)
-	ideas := list(a.do("GET", "/api/v1/ideas", nil).Body["ideas"])
+	ideas := list(a.must("end.ideas", 200, "GET", "/api/v1/ideas", nil).Body["ideas"])
 	tc.Check("end.one_idea", len(ideas) == 1 && str(obj(ideas[0])["title"]) == respirationNote.Title && num(obj(ideas[0])["items"]) == 6,
 		"ideas = %v", ideas)
 
@@ -159,10 +158,21 @@ func goalSched2Gating(tc *trial.Case) {
 	for i := 1; i <= 14; i++ {
 		batch = append(batch, map[string]string{"question": fmt.Sprintf("Conjugate verb %d in the preterite (yo)", i), "answer": fmt.Sprintf("form %d", i), "idea": "Spanish verbs"})
 	}
-	if r := a.do("POST", "/api/v1/items", map[string]any{"items": batch}); !tc.Check("setup.cards", r.Status == 201, "%d %s", r.Status, r.Raw) {
-		return
+	createdIDs(tc, "setup.cards", a.do("POST", "/api/v1/items", map[string]any{"items": batch}), 14)
+	ideaList := list(a.must("setup.ideas", 200, "GET", "/api/v1/ideas", nil).Body["ideas"])
+	if !tc.Check("setup.one_idea", len(ideaList) == 1 && num(obj(ideaList[0])["id"]) > 0, "ideas = %v", ideaList) {
+		tc.T().FailNow()
 	}
-	ideaID := num(obj(list(a.do("GET", "/api/v1/ideas", nil).Body["ideas"])[0])["id"])
+	ideaID := num(obj(ideaList[0])["id"])
+	// mustDue reads /due and stops the case unless it is a 200 that says
+	// what is current (a card, or null): an error never reads as "done".
+	mustDue := func(name, q string) resp {
+		due := a.must(name, 200, "GET", "/api/v1/due"+q, nil)
+		if _, has := due.Body["current"]; !tc.Check(name+".has_current", has, "/due has no current field: %s", due.Raw) {
+			tc.T().FailNow()
+		}
+		return due
+	}
 	statsChecks := 0
 
 	// study runs Study the way a careful agent does: read the scoped
@@ -170,14 +180,14 @@ func goalSched2Gating(tc *trial.Case) {
 	// gated. It returns how many new cards were answered.
 	study := func(label, q string, cap int64) (introduced int, lastMessage string) {
 		for range 30 {
-			st := a.do("GET", "/api/v1/stats"+q, nil)
+			st := a.must(label+".stats", 200, "GET", "/api/v1/stats"+q, nil)
 			statsChecks++
 			ws := obj(st.Body["working_set"])
 			tc.Check(label+".stats_cap", num(ws["cap"]) == cap, "cap %v, want %d", ws["cap"], cap)
 			tc.Check(label+".active_within_cap", num(ws["active"]) <= cap, "active %v > cap %d", ws["active"], cap)
 			tc.Check(label+".daily_limit_held", num(dig(st.Body, "new_cards", "presented_today")) <= 10, "presented_today %v",
 				dig(st.Body, "new_cards", "presented_today"))
-			due := a.do("GET", "/api/v1/due"+q, nil)
+			due := mustDue(label+".due", q)
 			cur := obj(due.Body["current"])
 			if cur == nil {
 				return introduced, str(due.Body["message"])
@@ -200,23 +210,23 @@ func goalSched2Gating(tc *trial.Case) {
 	q := fmt.Sprintf("?idea=%d", ideaID)
 	focusNew, msg := study("focus", q, 7)
 	tc.Check("focus.introduced_at_most_cap", focusNew == 7, "focused Study introduced %d new cards, want 7 (the focused cap)", focusNew)
-	st := a.do("GET", "/api/v1/stats"+q, nil)
+	st := a.must("focus.stats", 200, "GET", "/api/v1/stats"+q, nil)
 	ws := obj(st.Body["working_set"])
 	tc.Check("focus.gated", num(ws["active"]) == 7 && ws["new_cards_gated"] == true, "focused working_set = %v", ws)
 	tc.Check("focus.pause_message", msg == "New cards are paused. Your active set is full.", "focused /due message %q", msg)
 
 	// The same library, interleaved: cap 15, so not gated, but the daily allowance is shared.
-	st = a.do("GET", "/api/v1/stats", nil)
+	st = a.must("global.stats", 200, "GET", "/api/v1/stats", nil)
 	ws = obj(st.Body["working_set"])
 	tc.Check("global.not_gated", num(ws["active"]) == 7 && num(ws["cap"]) == 15 && ws["new_cards_gated"] == false, "global working_set = %v", ws)
 	tc.Check("global.presented_today", num(dig(st.Body, "new_cards", "presented_today")) == 7, "presented_today %v", dig(st.Body, "new_cards"))
 	globalNew, msg := study("global", "", 15)
 	tc.Check("global.introduced_remaining_allowance", globalNew == 3, "interleaved Study introduced %d more, want 3 (10 a day - 7)", globalNew)
-	st = a.do("GET", "/api/v1/stats", nil)
+	st = a.must("end.stats", 200, "GET", "/api/v1/stats", nil)
 	tc.Check("end.presented_today_is_limit", num(dig(st.Body, "new_cards", "presented_today")) == 10, "presented_today %v", dig(st.Body, "new_cards"))
 	tc.Check("end.reviews_today", num(dig(st.Body, "reviews", "today", "total")) == 10, "reviews today %v", dig(st.Body, "reviews", "today"))
 	tc.Check("end.judged_once_each", s.model.judgeCalls() == 10, "judge calls %d, want 10", s.model.judgeCalls())
-	due := a.do("GET", "/api/v1/due", nil)
+	due := mustDue("end.due", "")
 	tc.Check("end.nothing_more_today", due.Body["current"] == nil, "a card is still offered after the daily limit: %v", due.Body["current"])
 
 	// Diagnostic: what the library counts as "due today" against what /due will actually serve.
@@ -240,15 +250,7 @@ func goalReviewEditDelete(tc *trial.Case) {
 		for i := 0; i+1 < len(qa); i += 2 {
 			items = append(items, map[string]string{"question": qa[i], "answer": qa[i+1], "idea": idea})
 		}
-		r := a.do("POST", "/api/v1/items", map[string]any{"items": items})
-		if !tc.Check("setup.add", r.Status == 201, "%d %s", r.Status, r.Raw) {
-			tc.T().FailNow()
-		}
-		var ids []int64
-		for _, id := range list(r.Body["ids"]) {
-			ids = append(ids, num(id))
-		}
-		return ids
+		return createdIDs(tc, "setup.add", a.do("POST", "/api/v1/items", map[string]any{"items": items}), len(items))
 	}
 	aIDs := add(alice, "Stoicism",
 		"Who wrote the Meditations?", "Marcus Aurelius",
@@ -258,27 +260,27 @@ func goalReviewEditDelete(tc *trial.Case) {
 	bIDs := add(bob, "Bob private",
 		"BOB-SECRET-1 What is my bank PIN hint?", "BOB-SECRET-ANSWER-1",
 		"BOB-SECRET-2 Where is the spare key?", "BOB-SECRET-ANSWER-2")
-	tables := func(a *agent) string {
-		r := a.do("GET", "/api/v1/export?format=json", nil)
-		t := obj(r.Body["tables"])
-		b, _ := json.Marshal(map[string]any{"items": t["items"], "ideas": t["ideas"], "reviews": t["reviews"]})
-		return string(b)
+	bobBefore := bob.snapshot("bob_before")
+	if !tc.Check("setup.bob_snapshot", bobBefore.Items == 2 && bobBefore.Ideas == 1, "Bob's export before: %d items, %d ideas", bobBefore.Items, bobBefore.Ideas) {
+		tc.T().FailNow()
 	}
-	bobBefore := tables(bob)
-	untouched := alice.do("GET", fmt.Sprintf("/api/v1/items/%d", aIDs[3]), nil)
+	untouched := alice.must("setup.untouched", 200, "GET", fmt.Sprintf("/api/v1/items/%d", aIDs[3]), nil)
 
 	// 1. Review what is due.
-	due := alice.do("GET", "/api/v1/due", nil)
+	due := alice.must("review.due", 200, "GET", "/api/v1/due", nil)
 	cur := num(dig(due.Body, "current", "id"))
 	tc.Check("review.due_is_alices", cur == aIDs[0], "current %d, want %d", cur, aIDs[0])
 	rv := alice.do("POST", "/api/v1/reviews", map[string]any{"item_id": cur, "answer": "Marcus Aurelius"})
 	tc.Check("review.201", rv.Status == 201 && dig(rv.Body, "review", "verdict") == "correct", "%d %s", rv.Status, rv.Raw)
-	before := alice.do("GET", fmt.Sprintf("/api/v1/items/%d", aIDs[0]), nil)
+	before := alice.must("patch.before", 200, "GET", fmt.Sprintf("/api/v1/items/%d", aIDs[0]), nil)
+	if !tc.Check("patch.before_has_schedule", dig(before.Body, "item", "schedule") != nil, "no schedule: %s", before.Raw) {
+		tc.T().FailNow()
+	}
 
 	// 2. Update the reviewed card's answer: the schedule and history stay.
 	p := alice.do("PATCH", fmt.Sprintf("/api/v1/items/%d", aIDs[0]), map[string]any{"answer": "Marcus Aurelius Antoninus"})
 	tc.Check("patch.answer_200", p.Status == 200 && dig(p.Body, "item", "answer") == "Marcus Aurelius Antoninus", "%d %s", p.Status, p.Raw)
-	after := alice.do("GET", fmt.Sprintf("/api/v1/items/%d", aIDs[0]), nil)
+	after := alice.must("patch.after", 200, "GET", fmt.Sprintf("/api/v1/items/%d", aIDs[0]), nil)
 	sb, _ := json.Marshal(dig(before.Body, "item", "schedule"))
 	sa, _ := json.Marshal(dig(after.Body, "item", "schedule"))
 	tc.Check("patch.schedule_kept", string(sa) == string(sb), "schedule %s -> %s", sb, sa)
@@ -294,7 +296,7 @@ func goalReviewEditDelete(tc *trial.Case) {
 	tc.Check("patch.null_400", p.Status == 400 && actionable(p.Err(), "null"), "%d %s", p.Status, p.Raw)
 	p = alice.do("PATCH", fmt.Sprintf("/api/v1/items/%d", aIDs[1]), `{}`)
 	tc.Check("patch.empty_422", p.Status == 422 && actionable(p.Err(), "question, answer, idea or exact"), "%d %s", p.Status, p.Raw)
-	g := alice.do("GET", fmt.Sprintf("/api/v1/items/%d", aIDs[1]), nil)
+	g := alice.must("patch.slips_reread", 200, "GET", fmt.Sprintf("/api/v1/items/%d", aIDs[1]), nil)
 	tc.Check("patch.slips_changed_nothing", dig(g.Body, "item", "answer") == "Epictetus", "answer now %v", dig(g.Body, "item", "answer"))
 
 	// 4. Delete the duplicate; a repeated delete changes nothing; it is restorable.
@@ -304,7 +306,7 @@ func goalReviewEditDelete(tc *trial.Case) {
 	tc.Check("delete.200", d1.Status == 200 && d1.Body["removed"] == true, "%d %s", d1.Status, d1.Raw)
 	tc.Check("delete.idempotent", d2.Status == 200 && string(d2.Raw) == string(d1.Raw), "second delete %d %s", d2.Status, d2.Raw)
 	tc.Check("delete.gone", alice.do("GET", path3, nil).Status == 404, "a removed card is still served")
-	removed := alice.do("GET", "/api/v1/removed", nil)
+	removed := alice.must("delete.removed", 200, "GET", "/api/v1/removed", nil)
 	tc.Check("delete.restorable", len(list(removed.Body["removed"])) == 1 && num(obj(list(removed.Body["removed"])[0])["id"]) == aIDs[2], "removed = %s", removed.Raw)
 
 	// 5. Cross-user: every verb on Bob's card is a 404 that says nothing about it.
@@ -331,14 +333,14 @@ func goalReviewEditDelete(tc *trial.Case) {
 	}
 
 	// 6. End state: Alice has exactly the cards she should; the untouched card is byte-identical; Bob's data is as it was.
-	lib := alice.do("GET", "/api/v1/items", nil)
+	lib := alice.must("end.alice_library", 200, "GET", "/api/v1/items", nil)
 	tc.Check("end.alice_three_cards", num(lib.Body["total"]) == 3, "total %v", lib.Body["total"])
-	now := alice.do("GET", fmt.Sprintf("/api/v1/items/%d", aIDs[3]), nil)
+	now := alice.must("end.untouched", 200, "GET", fmt.Sprintf("/api/v1/items/%d", aIDs[3]), nil)
 	// The card itself and its history, not "related" (which rightly lists the edits around it).
 	own := func(r resp) string { b, _ := json.Marshal([]any{r.Body["item"], r.Body["history"]}); return string(b) }
-	tc.Check("end.untouched_card_identical", own(now) == own(untouched), "untouched card changed:\n%s\n%s", own(untouched), own(now))
-	tc.Check("end.bob_unchanged", tables(bob) == bobBefore, "Bob's items, ideas or reviews changed")
-	bl := bob.do("GET", "/api/v1/items", nil)
+	tc.Check("end.untouched_card_identical", now.Body["item"] != nil && own(now) == own(untouched), "untouched card changed:\n%s\n%s", own(untouched), own(now))
+	tc.Check("end.bob_unchanged", bob.snapshot("bob_after").JSON == bobBefore.JSON, "Bob's items, ideas or reviews changed")
+	bl := bob.must("end.bob_library", 200, "GET", "/api/v1/items", nil)
 	tc.Check("end.bob_cards_intact", num(bl.Body["total"]) == 2 && bytes.Contains(bl.Raw, []byte("BOB-SECRET-ANSWER-2")), "bob library %s", bl.Raw)
 	alice.report("")
 }
@@ -350,10 +352,8 @@ func goalMalformedClarity(tc *trial.Case) {
 	a := newAgent(tc, s.URL, s.learner("slips@example.com"))
 	r := a.do("POST", "/api/v1/items", map[string]any{"items": []map[string]string{
 		{"question": "Seed?", "answer": "Seed", "idea": "Seed"}, {"question": "Second seed?", "answer": "Seed 2", "idea": "Seed"}}})
-	if !tc.Check("setup", r.Status == 201, "%d %s", r.Status, r.Raw) {
-		return
-	}
-	seed, second := num(list(r.Body["ids"])[0]), num(list(r.Body["ids"])[1])
+	seeded := createdIDs(tc, "setup", r, 2)
+	seed, second := seeded[0], seeded[1]
 	tooMany := make([]map[string]string, 51)
 	for i := range tooMany {
 		tooMany[i] = map[string]string{"question": fmt.Sprintf("Q%d?", i), "answer": "A", "idea": "I"}
@@ -390,11 +390,9 @@ func goalMalformedClarity(tc *trial.Case) {
 		{"patch.not_found", "PATCH", "/api/v1/items/999999", `{"answer": "x"}`, "", 404, []string{"isn't in your library"}},
 		{"delete.not_a_number", "DELETE", "/api/v1/items/abc", nil, "", 404, []string{"isn't in your library"}},
 	}
-	before := a.do("GET", "/api/v1/export?format=json", nil)
-	snapshot := func(r resp) string {
-		t := obj(r.Body["tables"])
-		b, _ := json.Marshal(map[string]any{"items": t["items"], "ideas": t["ideas"], "reviews": t["reviews"]})
-		return string(b)
+	before := a.snapshot("before")
+	if !tc.Check("setup.snapshot", before.Items == 2 && before.Ideas == 1 && before.Reviews == 0, "export before: %+v", before) {
+		tc.T().FailNow()
 	}
 	clear := 0
 	for _, c := range cases {
@@ -415,8 +413,8 @@ func goalMalformedClarity(tc *trial.Case) {
 			clear++
 		}
 	}
-	after := a.do("GET", "/api/v1/export?format=json", nil)
-	tc.Check("end.nothing_written", snapshot(after) == snapshot(before), "a refused request changed the library")
+	after := a.snapshot("after")
+	tc.Check("end.nothing_written", after.JSON == before.JSON, "a refused request changed the library")
 	tc.Check("end.no_judgment", s.model.judgeCalls() == 0, "a malformed request reached the judge (%d calls)", s.model.judgeCalls())
 	tc.Metric("malformed_requests", len(cases))
 	tc.Metric("actionable_errors", clear)
@@ -432,12 +430,13 @@ func goalRetryOutage(tc *trial.Case) {
 	r := a.do("POST", "/api/v1/items", map[string]any{"items": []map[string]string{
 		{"question": "Who wrote the Meditations?", "answer": "Marcus Aurelius", "idea": "Stoicism"},
 		{"question": "Who taught Marcus Aurelius Stoicism through Epictetus' Discourses?", "answer": "Junius Rusticus", "idea": "Stoicism"}}})
-	if !tc.Check("setup", r.Status == 201, "%d %s", r.Status, r.Raw) {
-		return
+	createdIDs(tc, "setup", r, 2)
+	cur := num(dig(a.must("setup.due", 200, "GET", "/api/v1/due", nil).Body, "current", "id"))
+	if !tc.Check("setup.card_waits", cur > 0, "no card is current") {
+		tc.T().FailNow()
 	}
-	cur := num(dig(a.do("GET", "/api/v1/due", nil).Body, "current", "id"))
 	body := map[string]any{"item_id": cur, "answer": "Marcus Aurelius"}
-	reviewsTotal := func() int64 { return num(dig(a.do("GET", "/api/v1/stats", nil).Body, "reviews", "all", "total")) }
+	reviewsTotal := func() int64 { return a.statsNum("reviews", "", "reviews", "all", "total") }
 
 	// The judge is down: 503, nothing recorded, the same card still waits.
 	s.model.Fake.Err = errors.New("provider unreachable")
@@ -445,9 +444,9 @@ func goalRetryOutage(tc *trial.Case) {
 	tc.Check("outage.503", down.Status == 503, "%d %s", down.Status, down.Raw)
 	tc.Check("outage.says_retry", actionable(down.Err(), "send the same answer again"), "error %q", down.Err())
 	tc.Check("outage.nothing_recorded", reviewsTotal() == 0, "a failed judgment was recorded")
-	it := a.do("GET", fmt.Sprintf("/api/v1/items/%d", cur), nil)
+	it := a.must("outage.item", 200, "GET", fmt.Sprintf("/api/v1/items/%d", cur), nil)
 	tc.Check("outage.schedule_untouched", dig(it.Body, "item", "schedule", "new") == true, "schedule moved: %v", dig(it.Body, "item", "schedule"))
-	tc.Check("outage.same_card_waits", num(dig(a.do("GET", "/api/v1/due", nil).Body, "current", "id")) == cur, "the card no longer waits")
+	tc.Check("outage.same_card_waits", num(dig(a.must("outage.due", 200, "GET", "/api/v1/due", nil).Body, "current", "id")) == cur, "the card no longer waits")
 
 	// The judge is back: the same answer is judged once.
 	s.model.Fake.Err = nil

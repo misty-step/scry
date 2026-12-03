@@ -21,14 +21,18 @@
 package trial
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
+	"runtime/debug"
 	"sort"
 	"strconv"
 	"strings"
@@ -83,7 +87,10 @@ type Case struct {
 }
 
 // Check records one hard check. A false check fails the test and lands in
-// the receipt's failing_checks as "name: detail".
+// the receipt's failing_checks as "name: detail". The name and detail are
+// scrubbed once, and that same scrubbed text is what both the receipt and
+// the Go test output (t.Errorf) carry: a response body or log tail that
+// echoes a token cannot leak it through either.
 func (c *Case) Check(name string, ok bool, format string, args ...any) bool {
 	c.t.Helper()
 	c.mu.Lock()
@@ -92,15 +99,15 @@ func (c *Case) Check(name string, ok bool, format string, args ...any) bool {
 	if ok {
 		return true
 	}
-	detail := fmt.Sprintf(format, args...)
-	msg := Scrub(name)
+	safeName, detail := Scrub(name), Scrub(fmt.Sprintf(format, args...))
+	msg := safeName
 	if detail != "" {
-		msg += ": " + Scrub(detail)
+		msg += ": " + detail
 	}
 	c.mu.Lock()
 	c.failing = append(c.failing, msg)
 	c.mu.Unlock()
-	c.t.Errorf("check %s failed: %s", name, detail)
+	c.t.Errorf("check %s failed: %s", safeName, detail)
 	return false
 }
 
@@ -149,7 +156,8 @@ func K() int {
 
 // Run runs one case K() times as subtests named trial-N and records a
 // receipt for each trial. The case's own failures fail the test; a panic
-// or FailNow inside fn is still recorded as a failing trial.
+// or FailNow inside fn is still recorded as a failing trial (a panic fails
+// the trial with its scrubbed message rather than crashing the binary).
 func Run(t *testing.T, suite, caseID string, arm Arm, fn func(c *Case)) {
 	t.Helper()
 	k := K()
@@ -165,7 +173,13 @@ func Run(t *testing.T, suite, caseID string, arm Arm, fn func(c *Case)) {
 			defer func() {
 				r := recover()
 				if r != nil {
-					c.failing = append(c.failing, Scrub(fmt.Sprintf("panic: %v", r)))
+					// A panic is not re-raised: Go would print the original
+					// value (and a token it quotes) even after a scrubbed
+					// re-panic. It fails this trial instead, with the
+					// scrubbed value and stack in the test log.
+					msg := "panic: " + Scrub(fmt.Sprintf("%v", r))
+					c.failing = append(c.failing, msg)
+					t.Errorf("%s\n%s", msg, Scrub(string(debug.Stack())))
 				} else if !completed && len(c.failing) == 0 {
 					c.failing = append(c.failing, "aborted: the case stopped before finishing")
 				}
@@ -185,9 +199,6 @@ func Run(t *testing.T, suite, caseID string, arm Arm, fn func(c *Case)) {
 				}
 				if err := Emit(rec); err != nil {
 					t.Errorf("eval receipt: %v", err)
-				}
-				if r != nil {
-					panic(r)
 				}
 			}()
 			fn(c)
@@ -268,17 +279,30 @@ var required = []string{"schema", "ts", "repo", "suite", "case_id", "commit", "a
 	"trial", "k", "ok", "duration_ms", "metrics", "failing_checks"}
 
 // ValidateLine checks one JSONL row against eval-trial/v1 strictly: exactly
-// the schema's keys with the right types, trial within 1..k, a failing row
-// with at least one failing check and a passing row with none, and no
-// secret-shaped string anywhere.
+// the schema's keys with the right types (none of them null), no key
+// repeated in any object, trial within 1..k, a failing row with at least
+// one failing check and a passing row with none, and no secret-shaped
+// string anywhere: not in the raw bytes, not in any decoded key or value
+// (so a JSON escape such as "scry\u005f..." cannot hide one), and not in
+// the row re-encoded without escapes.
 func ValidateLine(line []byte) error {
+	if err := noDuplicateKeys(line); err != nil {
+		return err
+	}
 	var raw map[string]json.RawMessage
 	if err := json.Unmarshal(line, &raw); err != nil {
 		return fmt.Errorf("not a JSON object: %w", err)
 	}
+	if raw == nil {
+		return errors.New("not a JSON object: null")
+	}
 	for _, k := range required {
-		if _, ok := raw[k]; !ok {
+		v, ok := raw[k]
+		if !ok {
 			return fmt.Errorf("missing key %q", k)
+		}
+		if string(bytes.TrimSpace(v)) == "null" {
+			return fmt.Errorf("%s is null", k)
 		}
 	}
 	if len(raw) != len(required) {
@@ -319,8 +343,96 @@ func ValidateLine(line []byte) error {
 	if _, err := time.Parse(time.RFC3339Nano, r.TS); err != nil {
 		return fmt.Errorf("ts: %w", err)
 	}
-	if loc := secretShapes.FindIndex(line); loc != nil {
+	if secretShapes.Match(line) {
 		return errors.New("row contains a secret-shaped string")
+	}
+	var decoded any
+	dec = json.NewDecoder(bytes.NewReader(line))
+	dec.UseNumber()
+	if err := dec.Decode(&decoded); err != nil {
+		return fmt.Errorf("not a JSON object: %w", err)
+	}
+	if secretIn(decoded) {
+		return errors.New("row contains a secret-shaped string (JSON-escaped)")
+	}
+	var plain bytes.Buffer
+	enc := json.NewEncoder(&plain)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(decoded); err != nil || secretShapes.Match(plain.Bytes()) {
+		return errors.New("row contains a secret-shaped string (JSON-escaped)")
+	}
+	return nil
+}
+
+// secretIn reports whether any decoded key or string value is secret-shaped.
+func secretIn(v any) bool {
+	switch x := v.(type) {
+	case string:
+		return secretShapes.MatchString(x)
+	case map[string]any:
+		for k, e := range x {
+			if secretShapes.MatchString(k) || secretIn(e) {
+				return true
+			}
+		}
+	case []any:
+		for _, e := range x {
+			if secretIn(e) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// noDuplicateKeys walks the JSON tokens of line and refuses an object that
+// names a key twice (encoding/json would silently keep the last one, so
+// `"ok":false,...,"ok":true` would read as a passing row).
+func noDuplicateKeys(line []byte) error {
+	dec := json.NewDecoder(bytes.NewReader(line))
+	dec.UseNumber()
+	var walk func(path string) error
+	walk = func(path string) error {
+		tok, err := dec.Token()
+		if err != nil {
+			return fmt.Errorf("not a JSON object: %w", err)
+		}
+		switch tok {
+		case json.Delim('{'):
+			seen := map[string]bool{}
+			for dec.More() {
+				kt, err := dec.Token()
+				if err != nil {
+					return fmt.Errorf("not a JSON object: %w", err)
+				}
+				k, _ := kt.(string)
+				if seen[k] {
+					return fmt.Errorf("duplicate key %q in %s", k, path)
+				}
+				seen[k] = true
+				if err := walk(path + "." + k); err != nil {
+					return err
+				}
+			}
+			_, err = dec.Token() // '}'
+		case json.Delim('['):
+			for i := 0; dec.More(); i++ {
+				if err := walk(fmt.Sprintf("%s[%d]", path, i)); err != nil {
+					return err
+				}
+			}
+			_, err = dec.Token() // ']'
+		}
+		if err != nil {
+			return fmt.Errorf("not a JSON object: %w", err)
+		}
+		return nil
+	}
+	if err := walk("row"); err != nil {
+		return err
+	}
+	if _, err := dec.Token(); err != io.EOF {
+		return errors.New("not a JSON object: trailing data after the row")
 	}
 	return nil
 }
@@ -380,4 +492,76 @@ func ValidateFile(path string) (Summary, error) {
 		}
 	}
 	return s, nil
+}
+
+// Outcome is what a probed case did: whether it failed, the failing checks
+// its receipt would carry, and every message it wrote to the test log.
+type Outcome struct {
+	Failed  bool
+	Stopped bool // FailNow (or Fatal) ended the case early
+	Failing []string
+	Log     []string
+}
+
+// probeTB is the testing.TB a probed case runs on: failures are recorded
+// instead of failing the real test; everything else (TempDir, Cleanup,
+// Name) is the real test's.
+type probeTB struct {
+	testing.TB
+	mu      sync.Mutex
+	failed  bool
+	stopped bool
+	log     []string
+}
+
+func (p *probeTB) Helper() {}
+func (p *probeTB) Fail() {
+	p.mu.Lock()
+	p.failed = true
+	p.mu.Unlock()
+}
+func (p *probeTB) Failed() bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.failed
+}
+func (p *probeTB) record(s string) {
+	p.mu.Lock()
+	p.log = append(p.log, s)
+	p.mu.Unlock()
+}
+func (p *probeTB) Logf(format string, args ...any)   { p.record(fmt.Sprintf(format, args...)) }
+func (p *probeTB) Log(args ...any)                   { p.record(fmt.Sprintln(args...)) }
+func (p *probeTB) Errorf(format string, args ...any) { p.Logf(format, args...); p.Fail() }
+func (p *probeTB) Error(args ...any)                 { p.Log(args...); p.Fail() }
+func (p *probeTB) Fatalf(format string, args ...any) { p.Errorf(format, args...); p.FailNow() }
+func (p *probeTB) Fatal(args ...any)                 { p.Error(args...); p.FailNow() }
+func (p *probeTB) FailNow() {
+	p.Fail()
+	p.mu.Lock()
+	p.stopped = true
+	p.mu.Unlock()
+	runtime.Goexit()
+}
+func (p *probeTB) SkipNow()                         { runtime.Goexit() }
+func (p *probeTB) Skip(args ...any)                 { runtime.Goexit() }
+func (p *probeTB) Skipf(format string, args ...any) { runtime.Goexit() }
+
+// Probe runs fn as a case without failing t and reports what it did. It
+// exists for tests that prove a check fails closed: that a 503 or a
+// missing field fails the case (and how), rather than passing it.
+func Probe(t testing.TB, fn func(c *Case)) Outcome {
+	p := &probeTB{TB: t}
+	c := &Case{t: p, metrics: map[string]any{}}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		fn(c)
+	}()
+	<-done
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return Outcome{Failed: p.failed, Stopped: p.stopped, Failing: append([]string(nil), c.failing...), Log: append([]string(nil), p.log...)}
 }

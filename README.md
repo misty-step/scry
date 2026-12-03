@@ -95,7 +95,8 @@ not contact push services.
 
 | Variable | Default / purpose |
 | --- | --- |
-| PORT | 8080; binds all interfaces |
+| PORT | 8080 |
+| SCRY_HOST | Unset: binds every interface (containers). `127.0.0.1` binds loopback only; the AX evals run the binary this way and check the bound address. The startup log line "scry is listening" names the address actually bound. |
 | SCRY_MODE | Bare binary defaults to live and fails without credentials. **Use test for this delivery.** make run and image set test. |
 | SCRY_DB | data/scry.db; make run uses data/demo.db unless overridden |
 | SCRY_SEED_DEMO | 1 seeds demo, only in test mode |
