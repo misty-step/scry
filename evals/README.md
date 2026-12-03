@@ -1,4 +1,153 @@
-# Scry micro-eval bench (`evals/`)
+# Scry evals (`evals/`)
+
+Two kinds of eval live here, both in Scry's own Go tooling (no external
+framework):
+
+| | What | Runs | Key / network |
+| - | - | - | - |
+| **Colocated eval rings** | Ring 1 `evals/product`: product, domain and in-app AI invariants. Ring 2 `evals/ax`: cold-agent goals against a real local Scry server (and the built binary). Both emit `eval-trial/v1` receipts. | every `go test ./...` | none |
+| **Live micro-eval bench** | `evals/` + `evals/cmd/scry-eval`: candidate models on OpenRouter for grading, "Why?", drafting and speech | only `make eval` | `OPENROUTER_API_KEY`, spends money |
+
+## Colocated eval rings
+
+### Run them
+
+```sh
+go test ./evals/...                                   # both rings, as plain regression tests (no receipts)
+make eval-trials                                      # both rings -> evals/results/trials-<UTC>.jsonl, validated + summarized
+go run ./evals/cmd/scry-trials --out /tmp/trials.jsonl --k 3   # 3 trials per case
+go run ./evals/cmd/scry-trials --suites ax            # one ring
+go run ./evals/cmd/scry-trials --validate /tmp/trials.jsonl    # check an existing file against eval-trial/v1
+
+# Without the runner: any go test invocation emits receipts when SCRY_EVAL_OUT is set.
+SCRY_EVAL_OUT=/tmp/trials.jsonl go test -count=1 ./evals/product ./evals/ax
+```
+
+`-count=1` matters when emitting by hand: a cached `go test` result runs no
+case and writes no row. The runner always passes it, replaces `--out` unless
+`--append` is given, validates every row and exits 0 (all cases passed, all
+rows valid), 1 (a case failed) or 2 (usage error, tests could not run, or an
+invalid row).
+
+| Env | Meaning |
+| - | - |
+| `SCRY_EVAL_OUT` | append one `eval-trial/v1` row per case trial to this file (unset: no receipts) |
+| `SCRY_EVAL_K` | trials per case, 1–20 (default 1) |
+| `SCRY_EVAL_COMMIT` | commit to record (default `git rev-parse HEAD`) |
+| `SCRY_EVAL_LIVE=1` + `OPENROUTER_API_KEY` | also run Ring 1's `grade_live` cases against the production Jev judge (**spends money**; skipped otherwise). `scry-trials --live` sets the first. |
+
+### Receipts: `eval-trial/v1`
+
+One JSON object per line, exactly these keys:
+
+```json
+{"schema":"eval-trial/v1","ts":"2026-12-02T23:00:00.08Z","repo":"misty-step/scry","suite":"ax",
+ "case_id":"ax-batch-cards-from-note","commit":"<git sha>","arm":"offline","model":"test-judge",
+ "reasoning":"none","trial":1,"k":1,"ok":true,"duration_ms":19.1,
+ "metrics":{"http_roundtrips":9,"errors_before_success":2,"error_actionable_ratio":1,"recovered":true,
+            "latency_ms_p50":0.62,"cards_created":6,"checks":32},
+ "failing_checks":[]}
+```
+
+- `suite` is `product` (Ring 1) or `ax` (Ring 2); `case_id` is the corpus id or goal id.
+- `arm` is `offline` (Scry's own test-mode adapters) or `live`; `model` is the
+  judge that ran (`none` for pure domain cases, `test-judge` for Scry's
+  test-mode grading chain, the Jev model id when live).
+- `ok` is true exactly when every hard check passed; `failing_checks` lists
+  each failed check as `name: detail`. `metrics` are diagnostic and never fail
+  a case.
+- Receipts are secret-free: rows hold ids, counts, booleans, durations and
+  check names. Every recorded string passes through `trial.Scrub` (Scry API
+  tokens, `sk-…` keys, bearer headers, passwords), and `trial.ValidateLine`
+  refuses to write a row that still contains one.
+- Go test output is redacted the same way: a failed check prints the same
+  scrubbed `name: detail` to `t.Errorf` that its receipt carries, and a
+  panic inside a case fails that trial with its scrubbed message and stack
+  instead of re-panicking the raw value.
+- `ValidateLine` (and so `--validate`) is strict: exactly the schema's keys,
+  none of them `null` (`"duration_ms": null` is refused, not read as 0), no
+  key repeated in any object (`"ok":false,…,"ok":true` is refused, not read
+  as passing), and no secret-shaped string in the raw bytes, in any decoded
+  key or value, or in the row re-encoded without escapes (so
+  `"scry\u005f…"` is refused).
+
+Pipe them into any `eval-trial/v1` aggregator: the file is plain JSONL, so
+`cat`, `jq` or an uploader works as is.
+
+```sh
+jq -s 'group_by(.suite) | map({suite: .[0].suite, rows: length, ok: map(select(.ok)) | length})' /tmp/trials.jsonl
+jq -c 'select(.suite=="ax") | {case_id, ok, rt: .metrics.http_roundtrips, actionable: .metrics.error_actionable_ratio}' /tmp/trials.jsonl
+jq -c 'select(.ok|not) | {suite, case_id, trial, failing_checks}' /tmp/trials.jsonl
+curl -fsS -H "Content-Type: application/x-ndjson" --data-binary @/tmp/trials.jsonl "$AGGREGATOR_URL"   # any eval-trial/v1 consumer
+```
+
+### Ring 1: product, domain and in-app AI invariants (`evals/product`)
+
+`evals/product/cases.jsonl` is the corpus: one case per line, `{id, kind,
+origin, input, expect}`, where `origin` names the failure or rule the case
+comes from. Long inputs are written as `{"text", "repeat", "times", "tail"}`
+instead of pasted. `TestCorpusShape` keeps every kind covered.
+
+| Kind | Runs against | Examples |
+| - | - | - |
+| `fsrs_transition` | `srs.NextChecked` / `srs.Next` | new Missed is not a lapse; max interval clamp; NaN stability refused (strict) or re-initialised (lenient); unknown verdict refused or scheduled as Missed |
+| `sched2_working_set` | real SQLite store: `WorkingSet`, `app.StudyChoices` | stability exactly 7.0 graduates, 6.9999 is active; latest *scored* verdict wins; practice never changes membership; pending reserves but never gates; focused cap 7 vs interleaved cap 15; due reviews before practice |
+| `override_bounds` | `app.ChooseStudy(StudyOverride)` + real answers | the override lifts only the working-set check: at most 10 new cards a day across override sessions, back tomorrow; no override below cap |
+| `review_lead` | `web.ReviewLead` (compact review, [REV-1]) | `Dr.`, `Mr.`/`St.`, `Prof. Dr.`, `U.S.`, `e.g.`, `vs.`/`No.`, initials and decimals are not sentence ends; a too-long first sentence gives no clipped excerpt; runes, not bytes |
+| `clamp_explanation` | `ai.ClampExplanation` | one line, ≤ 280 characters, cut at a word, CJK safe |
+| `markdown_blocks`, `markdown_roundtrip` | `deck.ParseMarkdown` / `WriteMarkdown` | compound-vs-atomic boundary (one `---` block is one card, split at the first `?`); prose fallbacks; over-limit refusal names the card; export round trip with `---`/`Q:`/`#` inside answers |
+| `agent_items` | `app.AgentAdd` on a real store | all or none; item index in every refusal; 50-item cap; byte (not character) limits |
+| `judge_gate` | `ai.Decide` (Decisions acceptance gates) | SCRY-38 split is uncertain, never guessed; inclusive 0.8 bar; unreadable decisions |
+| `exact_diff`, `shown_why` | `exact.Diff`, `ai.ShownWhy` | case/punctuation folded; one word off is Incorrect; skip line for blank answers; rubric sentences never shown |
+| `grade_path` | `app.Answer` on a real store with Scry's test-mode chain | exact texts never call a model; blank non-exact answers do; injection text gets no shortcut; judge outage records nothing and the card still waits |
+| `grade_live` | production `ai.Jev` (live only) | paraphrase, keyword-overlap wrong answer, half answer, injection |
+
+Offline, the in-app model is Scry's deterministic test-mode adapter, which
+hands out a scripted verdict whatever the answer says: Ring 1 checks the
+*contract* around the judge (gates, exact texts, scheduling, what is
+recorded and shown), never answer quality. `grade_live` and the live bench
+below are where answer quality is measured.
+
+### Ring 2: cold-agent AX evals (`evals/ax`)
+
+Each goal starts a real Scry: the production handler (`web.New`) on a
+loopback TCP listener over a fresh temporary SQLite database, with the same
+test-mode adapters `make run` uses and a clock the goal controls. One goal
+goes further and runs the built `cmd/scry` binary itself as a process. The agent
+knows only the URL and an API token; it learns the card schema from
+`GET /api/v1` → `/openapi.json` and works through `/api/v1` (and
+`scry-cli`, in process, over the same HTTP). Nothing on the HTTP path is
+mocked.
+
+Every server an eval starts listens on loopback only. The binary goal runs
+`cmd/scry` with `SCRY_HOST=127.0.0.1` and, after each boot, proves
+`127.0.0.1:PORT` is the process's only listening socket three ways: the
+address it logged as bound, its listening sockets as the kernel reports them
+(`/proc/<pid>/net/tcp{,6}` on Linux), and a refused connection to PORT on
+every non-loopback address of the machine. `TestLoopbackCheckCatchesAWildcardBinary`
+starts the binary without `SCRY_HOST` (every interface) and requires all
+three to fail.
+
+Goals fail closed. A before/after comparison reads `GET /api/v1/export`
+through a helper that stops the case unless it is a 200 whose `tables`
+holds `items`, `ideas` and `reviews` as arrays; stats and `/due` reads used
+as evidence likewise require a 200 with the field present; and every
+`POST /api/v1/items` must answer 201 with `added` and exactly that many
+distinct positive `ids`, or the case stops. `TestGoalsFailClosed` injects a
+503 or strips `ids` (in process, or through a loopback proxy in front of
+the binary) and requires each goal to stop at the named check.
+
+| Goal (`case_id`) | The learner asked | Hard checks (fail the test) | Diagnostic metrics |
+| - | - | - | - |
+| `ax-batch-cards-from-note` | "Turn my note into flashcards." | a wrong guess (Anki-style `cards/front/back`) is a 400 that shows the body to send; discovery gives `question,answer,idea` and `maxItems` 50; the note's unfinished fact is a 422 naming item 7 and adds nothing; the corrected batch makes exactly six new cards, as written, in one idea | round trips, errors before success, actionable-error ratio, recovered, latency |
+| `ax-sched2-respect-working-set` | "Study my verbs, don't flood me." | focused Study introduces exactly 7 (cap) and then pauses with the pause message; scoped stats agree; interleaved stats are not gated (cap 15) but only 3 more come (10 a day); each answer judged once | stats reads, introductions per scope, `due_today` reported vs servable |
+| `ax-review-edit-delete-isolated` | "Review, fix the typo, update that answer, delete the duplicate." | PATCH keeps schedule and history; null/empty PATCH change nothing; DELETE is idempotent and restorable; every verb on another learner's card is a 404 with no leak; untouched cards and the other learner's items/ideas/reviews are identical | round trips, 4xx count, latency |
+| `ax-malformed-payload-clarity` | (agent mistakes) | 21 malformed requests (not JSON, trailing value, bare array, unknown fields, null, wrong type, empty, 51 items, too long, no idea, no/wrong token, bad `idea`, wrong card, empty/unknown PATCH, …) each get the right status and a JSON error sentence naming what to send; nothing is written; the judge is never called | actionable-error ratio |
+| `ax-review-retry-and-outage` | "If Scry can't check it, try again; never double-grade." | judge down → 503 "send the same answer again", nothing recorded, same card waits; retry → 201; lost-response retry → 200 `already_reviewed` with the same review, no second judgment | judge calls, recovered |
+| `ax-cli-cold-agent` | "Do it from a shell." | `scry-cli --json` health/add/due/review/stats succeed with one JSON object on stdout; retry is safe; exit codes 4 (not found), 3 (bad token), 5 (refused); the token is never printed | commands, exit codes |
+| `ax-real-binary-note-to-cards` | "Same note, against Scry itself." | builds `./cmd/scry` and runs it as a process (`SCRY_MODE=test`, `SCRY_HOST=127.0.0.1`, seeded demo, temp SQLite, an environment holding no credential of this machine): bound to 127.0.0.1:PORT only (logged, kernel, off-loopback refused), healthz, malformed 400 with the shape, 6 cards created, PATCH, DELETE; after a SIGTERM restart on the same database the cards, the edit and the removal (still restorable) are all there | build, boot-to-healthy and shutdown times, round trips and latency per run |
+
+## Live model micro-eval bench
 
 A small, reproducible, live benchmark of the four places Scry calls a model:
 **grading**, the **"Why?" explainer**, **drafting**, and **speech**. It runs
@@ -10,7 +159,7 @@ Nothing here changes Scry's behaviour: the service never imports `evals/`, and
 no production default in `internal/ai` or `internal/speech` is touched. Only an
 explicit `make eval` / `go run ./evals/cmd/scry-eval` sends data to a provider.
 
-## Run it
+### Run it
 
 ```sh
 make eval                                         # all 4 surfaces, cap $1.35, -> evals/results/latest
@@ -42,7 +191,7 @@ catalog verification, notes), `grading-raw.jsonl`, `explainer-raw.jsonl`,
 Offline tests need no key and no network: `go test ./evals/...` (they include a
 full 4-surface run against a local stand-in for OpenRouter).
 
-## Spend guard
+### Spend guard
 
 `--max-spend` is a client-side pre-dispatch admission breaker, not a forecast
 and not a server-side OpenRouter billing lock. Before each call the runner
@@ -77,9 +226,9 @@ fails to close, the first such error is kept: no further paid call is
 dispatched, the summary is still written with a note, and the command exits
 non-zero with that error.
 
-## The four surfaces
+### The four surfaces
 
-### 1. Grading: `datasets/grading.jsonl` (25 cases)
+#### 1. Grading: `datasets/grading.jsonl` (25 cases)
 
 Adapter: `ai.Jev.Judge` with `OpenRouter: true` and `Model` set to the
 candidate. The prompt, `state` framing, criteria, 8 KiB request budget and
@@ -102,7 +251,7 @@ Candidates: `openai/gpt-6-luna-decisions` (production default),
 `google/gemini-decision-1`, `typesafe/jev-1.14`, `liquid/d1.2`,
 `liquid/d1.2-ultra`.
 
-### 2. Explainer ("Why?"): `datasets/explainer.jsonl` (15 cases)
+#### 2. Explainer ("Why?"): `datasets/explainer.jsonl` (15 cases)
 
 Adapter: `ai.NewClaudeWithRouter(…).Explain`, using production's system
 prompt, XML card framing, 1,024 max tokens, the **8 s production timeout**
@@ -124,7 +273,7 @@ Candidates: `anthropic/claude-sonnet-5.5` (production default),
 `anthropic/claude-haiku-5.5`, `openai/gpt-6-luna`, `google/gemini-4-hydrogen`,
 `deepseek/deepseek-v4.1-flash-1017`.
 
-### 3. Drafting: `datasets/drafting.jsonl` (10 requests)
+#### 3. Drafting: `datasets/drafting.jsonl` (10 requests)
 
 Adapter: `ai.NewClaudeWithRouter(…).Draft`, with production's system prompt,
 `<learner>` framing, 16,000 max tokens, streamed chat completions, and the
@@ -151,7 +300,7 @@ It runs only if the budget left after the main pass covers a full pass 1.5×
 over, estimated from the main pass's mean tokens at Sonnet's catalog prices.
 The decision is logged in `notes`.
 
-### 4. Speech: `datasets/speech/` (12 clips)
+#### 4. Speech: `datasets/speech/` (12 clips)
 
 **How Scry's speech works today.** The study page records PCM WAV in the
 browser and POSTs it to `/study/speech`. `speech.Inspect` checks it, and
@@ -194,7 +343,7 @@ transcript. Also p50/p95 latency and $/1,000 five-second clips (Σ exact cost /
 catalog-rate estimate is recorded separately, never as exact. 4C and 4D report
 accuracy, FPR, FNR, abstentions, latency and cost, like grading.
 
-## Blind comparison
+### Blind comparison
 
 `blind-samples.json` lists every explainer case and every drafting request
 with each model's output under `Model A`…`Model E`. The labels are shuffled per
@@ -203,7 +352,7 @@ seed, surface and case. The shuffle is deterministic and re-derivable, and it
 differs between cases. `blind-key.json` maps surface/case → label → slug. Rate
 the outputs first, then open the key.
 
-## Caveats
+### Caveats
 
 - The datasets are small (25/15/10/12). Treat a difference of one or two cases as
   noise, not a ranking.

@@ -34,6 +34,7 @@ import (
 	"fmt"
 	"github.com/getsentry/sentry-go"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -87,6 +88,23 @@ func modeChoice(key string) (string, error) {
 	default:
 		return "", fmt.Errorf("%s must be live, test or unset, not %q", key, v)
 	}
+}
+
+// listenAddr is where the HTTP server binds: SCRY_HOST (unset: every
+// interface, as containers need) and PORT. SCRY_HOST=127.0.0.1 keeps a
+// local or eval server off every non-loopback interface.
+func listenAddr() string {
+	return net.JoinHostPort(env("SCRY_HOST", ""), env("PORT", "8080"))
+}
+
+// healthHost is the host the healthcheck command asks: loopback when the
+// server binds every interface, otherwise the one address it binds.
+func healthHost() string {
+	h := env("SCRY_HOST", "")
+	if ip := net.ParseIP(h); h == "" || (ip != nil && ip.IsUnspecified()) {
+		return "127.0.0.1"
+	}
+	return h
 }
 
 func env(key, fallback string) string {
@@ -683,7 +701,7 @@ func serve(log *slog.Logger) error {
 	srv.BaseURL = env("SCRY_BASE_URL", "")
 	srv.Secure = strings.HasPrefix(srv.BaseURL, "https://")
 	httpSrv := &http.Server{
-		Addr:              ":" + env("PORT", "8080"),
+		Addr:              listenAddr(),
 		Handler:           srv,
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       60 * time.Second,
@@ -692,8 +710,15 @@ func serve(log *slog.Logger) error {
 	}
 	go a.Run(ctx)
 	errc := make(chan error, 1)
-	go func() { errc <- httpSrv.ListenAndServe() }()
-	log.Info("scry is listening", "addr", httpSrv.Addr, "test_mode", a.Cfg.TestMode, "database", a.Store.Path())
+	// Bind before logging, so "scry is listening" names the address the
+	// kernel actually bound (127.0.0.1:PORT under SCRY_HOST=127.0.0.1).
+	ln, err := net.Listen("tcp", httpSrv.Addr)
+	if err != nil {
+		a.Alert.Notify(context.Background(), "Scry stopped serving", err.Error())
+		return err
+	}
+	go func() { errc <- httpSrv.Serve(ln) }()
+	log.Info("scry is listening", "addr", ln.Addr().String(), "test_mode", a.Cfg.TestMode, "database", a.Store.Path())
 
 	select {
 	case err := <-errc:
@@ -717,7 +742,7 @@ func serve(log *slog.Logger) error {
 // containers; Docker restart policies alone only restart exited processes.
 func healthcheck() error {
 	client := &http.Client{Timeout: 4 * time.Second}
-	resp, err := client.Get("http://127.0.0.1:" + env("PORT", "8080") + "/healthz")
+	resp, err := client.Get("http://" + net.JoinHostPort(healthHost(), env("PORT", "8080")) + "/healthz")
 	if err != nil {
 		return err
 	}

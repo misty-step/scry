@@ -170,3 +170,22 @@ func TestTestModeDisablesOperatorErrorReporting(t *testing.T) {
 		t.Fatal("live mode lost Sentry reporting")
 	}
 }
+
+func TestListenAddrHonorsSCRY_HOST(t *testing.T) {
+	for _, c := range []struct{ host, port, addr, health string }{
+		{"", "", ":8080", "127.0.0.1"},
+		{"", "18080", ":18080", "127.0.0.1"},
+		{"127.0.0.1", "18080", "127.0.0.1:18080", "127.0.0.1"},
+		{"::1", "18080", "[::1]:18080", "::1"},
+		{"0.0.0.0", "18080", "0.0.0.0:18080", "127.0.0.1"},
+	} {
+		t.Setenv("SCRY_HOST", c.host)
+		t.Setenv("PORT", c.port)
+		if got := listenAddr(); got != c.addr {
+			t.Errorf("SCRY_HOST=%q PORT=%q: listenAddr %q, want %q", c.host, c.port, got, c.addr)
+		}
+		if got := healthHost(); got != c.health {
+			t.Errorf("SCRY_HOST=%q: healthHost %q, want %q", c.host, got, c.health)
+		}
+	}
+}

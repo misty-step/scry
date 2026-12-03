@@ -18,6 +18,7 @@ Use Go 1.27.4 (go.mod supports automatic toolchain installation).
     make build                # static bin/scry, bin/scry-watch and bin/scry-cli
     scripts/verify-cli.sh     # real server + scry-cli end to end (needs curl, jq)
     DISPLAY=:0 node scripts/verify-ax.mjs   # headed Chrome beside scry-cli: one library, two ways in
+    make eval-trials          # colocated product + agent-experience evals -> eval-trial/v1 JSONL (evals/README.md)
 
 **Tests are fast on any disk, and production is exactly as durable as before.**
 Every test opens its own throwaway SQLite database, and the fsync after each
@@ -128,7 +129,8 @@ a restart with an event pending, and a missing secret.
 
 | Variable | Default / purpose |
 | --- | --- |
-| PORT | 8080; binds all interfaces |
+| PORT | 8080 |
+| SCRY_HOST | Unset: binds every interface (containers). `127.0.0.1` binds loopback only; the AX evals run the binary this way and check the bound address. The startup log line "scry is listening" names the address actually bound. |
 | SCRY_MODE | Bare binary defaults to live and fails without credentials. **Use test for this delivery.** make run and image set test. |
 | SCRY_DB | data/scry.db; make run uses data/demo.db unless overridden |
 | SCRY_SEED_DEMO | 1 seeds demo, only in test mode |

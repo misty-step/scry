@@ -105,7 +105,9 @@ func TestStory_ContinuousMonitoringFaultDrillRestartRecovery(t *testing.T) {
 	defer func() { proc.Process.Kill(); proc.Wait() }()
 	ready := func() {
 		t.Helper()
-		for i := 0; i < 100; i++ {
+		// A cold boot of the built binary takes seconds under a parallel
+		// `go test ./...`; 5 s made this test flaky, so allow 30 s.
+		for i := 0; i < 600; i++ {
 			r, e := http.Get(health)
 			if e == nil {
 				r.Body.Close()
