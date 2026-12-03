@@ -3,6 +3,7 @@ package web_test
 import (
 	"fmt"
 	"net/http"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -68,4 +69,21 @@ func TestStudyCraft_CheckingIndicatorRespectsReducedMotion(t *testing.T) {
 	js, _ := staticAsset(t, w, "/static/app.js")
 	has(t, funcBody(t, js, "initStudy"), "hold(check);", "input.readOnly = true;", "release(check);",
 		`waitWord(status, "checking")`, `waitWord(status, "still checking")`)
+}
+
+// DESIGN.md, Card utilities: Copy ID is a plain text button in the utility
+// bar's body type, "turning ink on hover and focus", with no hairline box,
+// border, chip, pill or fill. Only Snooze, Delete (and Edit card) take the
+// sunken hover fill.
+func TestStudyCraft_CopyIDTurnsInkOnHoverAndFocusWithoutAFill(t *testing.T) {
+	w := newWorld(t)
+	css, _ := staticAsset(t, w, "/static/app.css")
+	has(t, css, ".session .copy-id { margin: 0; color: var(--ink-body); }\n.session .copy-id:focus-visible { color: var(--ink); }",
+		".session .copy-id:hover { color: var(--ink); }",
+		".session :is(.utility, .shortcuts-trigger):hover:not(:disabled) { background: var(--sunken); color: var(--ink); }")
+	for _, m := range regexp.MustCompile(`(?m)^[^{}\n]*\.copy-id[^{}\n]*:(?:hover|focus-visible)[^{}\n]*\{[^}]*\}`).FindAllString(css, -1) {
+		if strings.Contains(m, "background") || strings.Contains(m, "border") {
+			t.Errorf("Copy ID takes a fill or border on hover or focus: %s", m)
+		}
+	}
 }

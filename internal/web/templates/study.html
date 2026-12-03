@@ -231,9 +231,14 @@
              break (the HTML parser drops the first one). */}}
         <div class="answer-line" data-answer-line>
           <label class="sr" for="answer">Your answer</label>
-          <textarea class="answer-input" id="answer" name="answer" rows="3" placeholder="Type your answer" autofocus autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-describedby="status" data-answer-input>
+          <textarea class="answer-input" id="answer" name="answer" rows="3" placeholder="Type your answer" autofocus autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-describedby="answer-hint status" data-answer-input>
 {{.Draft}}</textarea>
         </div>
+        {{/* S111-2: the field's key hint, for assistive technology only;
+             sighted learners find the keys under Keyboard shortcuts. app.js
+             names the phone hint at 760 px and below. */}}
+        <p class="sr" id="answer-hint">Enter to check · Shift+Enter for new line · Space to start/stop speaking (empty answer)</p>
+        <p class="sr" id="answer-hint-phone">Return to check</p>
         <div class="answer-status">
           <span class="checking-indicator" data-checking-indicator aria-hidden="true">{{icon "spinner"}}</span>
           <p class="status meta status-line" id="status" role="status" aria-live="polite" data-status{{if .Message}} data-failed{{end}}>{{if .Message}}{{.Message}} {{if .MessageLink}}<a class="link" href="{{if .MessageHref}}{{.MessageHref}}{{else}}/billing{{end}}">{{.MessageLink}}</a>{{end}}{{end}}</p>

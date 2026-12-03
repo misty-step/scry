@@ -39,10 +39,14 @@ func TestStory_S111_2_AnswerFieldIsAGrowingTextarea(t *testing.T) {
 	b.addSet("nato-alphabet")
 	page := b.mustGet("/study")
 	field := between(t, page, "<textarea class=\"answer-input\"", "</textarea>")
-	// Three rows without script, status announced, Return sends on a touch keyboard.
+	// A labelled multiline field: three rows without script, the key hint
+	// exposed to assistive technology (visually hidden; DESIGN.md moves the
+	// visible keys into Keyboard shortcuts), Return sends on a touch keyboard.
 	has(t, field, `id="answer"`, `name="answer"`, `rows="3"`, `placeholder="Type your answer"`, `enterkeyhint="send"`,
-		`aria-describedby="status"`, "autofocus")
-	has(t, page, `<label class="sr" for="answer">Your answer</label>`, `aria-label="Keyboard shortcuts"`)
+		`aria-describedby="answer-hint status"`, "autofocus")
+	has(t, page, `<label class="sr" for="answer">Your answer</label>`, `aria-label="Keyboard shortcuts"`,
+		`<p class="sr" id="answer-hint">Enter to check · Shift+Enter for new line · Space to start/stop speaking (empty answer)</p>`,
+		`<p class="sr" id="answer-hint-phone">Return to check</p>`)
 	hasNot(t, page, `<input class="answer-input`, "data-caret")
 
 	css, _ := staticAsset(t, w, "/static/app.css")
@@ -71,6 +75,9 @@ func TestStory_S111_2_AnswerFieldIsAGrowingTextarea(t *testing.T) {
 	has(t, js, `window.addEventListener("resize", function () { if (growAnswer) growAnswer(); });`,
 		`window.addEventListener("orientationchange"`, "growAnswer = answerField(input);")
 	has(t, css, ".answer-measure {", "height: 0 !important;", "visibility: hidden;")
+	// At phone width the field names "Return to check" instead.
+	has(t, funcBody(t, js, "pickHint"), `"answer-hint-phone" : "answer-hint"`)
+	has(t, js, `window.matchMedia("(max-width: 760px)")`, "growAnswer = answerField(input);\n    pickHint();")
 }
 
 func TestStory_S111_2_EnterChecksShiftEnterNewLineSpaceSpeaks(t *testing.T) {

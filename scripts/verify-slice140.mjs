@@ -367,8 +367,9 @@ async function phonePage(page, cdp, config, label, url, { scroll = false } = {})
       const inkBody = parseColor(f.inkBody);
       const bad = f.inactive.filter((d) => d.color !== f.inkBody || d.icon !== f.inkBody || d.label !== f.inkBody);
       const ratios = f.inactive.map((d) => contrast(over(parseColor(d.color), pageRgb), pageRgb));
-      check(config, `[S140-1] ${L}: inactive destinations (icon and label) compute to ink-body (ink at 75%)`, f.inactive.length === 4 && bad.length === 0 && Math.abs(inkBody.a - 0.75) < 0.01, bad.map((d) => `${d.name} ${d.color}`).join(" | ") || f.inkBody);
-      check(config, `[S140-1] ${L}: inactive destinations are at least 7:1 against page`, ratios.length === 4 && ratios.every((x) => x >= 7), ratios.map((x) => x.toFixed(2)).join(" "));
+      // Four primary destinations since #559 (Billing moved to Settings and the footer): three are inactive.
+      check(config, `[S140-1] ${L}: inactive destinations (icon and label) compute to ink-body (ink at 75%)`, f.inactive.length === 3 && bad.length === 0 && Math.abs(inkBody.a - 0.75) < 0.01, bad.map((d) => `${d.name} ${d.color}`).join(" | ") || f.inkBody);
+      check(config, `[S140-1] ${L}: inactive destinations are at least 7:1 against page`, ratios.length === 3 && ratios.every((x) => x >= 7), ratios.map((x) => x.toFixed(2)).join(" "));
       check(config, `[S140-1] ${L}: the current destination is ink with its underlined label`, f.current && f.current.color === f.ink && f.current.underline === "1px", JSON.stringify(f.current));
     }
     const applying = f.metas.filter((m) => m.applies);

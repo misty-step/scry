@@ -367,7 +367,9 @@ async function journey(c, port) {
     await page.fill("#password", "know-thyself");
     await Promise.all([page.waitForNavigation(), page.click("button.btn-accent")]);
     for (const [href, label] of [["/study", "Study"], ["/library", "Library"], ["/learn", "Create"], ["/billing", "Billing"], ["/settings", "Settings"]]) {
-      await Promise.all([page.waitForURL((u) => u.pathname.startsWith(href)), page.click(`header nav a[href='${href}']`)]);
+      // Since #559 Billing is a Settings section reached from the footer, not the header.
+      const link = href === "/billing" ? "footer.foot-app a[href='/billing']" : `header nav a[href='${href}']`;
+      await Promise.all([page.waitForURL((u) => u.pathname.startsWith(href)), page.click(link)]);
       await sleep(350);
       await headerMark(page, config, label, mode, c.phone ? { rowH: 48, rowLabel: "phone brand row" } : {});
       await pageHealth(page, config, label);

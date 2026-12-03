@@ -167,7 +167,7 @@ try {
             railNodes: document.querySelectorAll(".session-margin, aside, .margin-mode, .margin-purpose").length,
             // Visible means a rendered box larger than the 1 px .sr clip.
             visiblePurpose: [...main.querySelectorAll("*")].some(el => [...el.childNodes].some(n => n.nodeType === 3 && /Recall what.s due today|^\s*Study\s*$/.test(n.nodeValue)) &&
-              el.getBoundingClientRect().width > 1 && !el.closest(".sr")),
+              el.getBoundingClientRect().width > 1 && !el.closest(".sr") && el.checkVisibility()), // a closed disclosure (Keyboard shortcuts) is not visible
             rows: document.querySelectorAll(".scrollback, .upcoming, .answered, .tag").length,
             otherQuestions: questions.filter(q => text.includes(q)),
             count: (document.querySelector(review ? ".review-subject > span" : "[data-session-count]")?.textContent || "").trim(),
@@ -185,6 +185,9 @@ try {
             leftEdge: box(document.querySelector(review ? ".review-subject" : ".waiting-subject")).x,
             promptLeft: box(document.querySelector(review ? "[data-prompt]" : "#prompt")).x,
             scrollH: document.scrollingElement.scrollHeight, innerH: innerHeight,
+            // Since #559 the solid footer starts below the initial viewport, so the
+            // document scrolls; the waiting card itself must end inside it.
+            cardBottom: Math.max(...[...document.querySelectorAll("[data-asking] > *")].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().bottom + scrollY)),
             dockless: review ? !document.querySelector(".review-dock [data-copy-id], .review-dock [data-snooze], .review-dock [data-delete]") : true,
           };
         }, { questions, review });
@@ -212,7 +215,7 @@ try {
         check(`${at}: utility targets ${phone ? "at least 44x44" : "at least 44 px tall"}, no overlap`, tooSmall.length === 0 &&
           s.utilities.every((a, i) => s.utilities.every((b, j) => i >= j || a.box.right <= b.box.x + 0.5 || b.box.right <= a.box.x + 0.5 || a.box.bottom <= b.box.y + 0.5 || b.box.bottom <= a.box.y + 0.5)), tooSmall);
         if (review) check(`${at}: Copy ID, Snooze and Delete are not in the primary dock`, s.dockless);
-        if (!review && !phone) check(`${at}: the waiting card fits 1440x900 without vertical scroll`, s.scrollH <= s.innerH, { scrollHeight: s.scrollH, innerHeight: s.innerH });
+        if (!review && !phone) check(`${at}: the waiting card fits the initial 1440x900 viewport`, s.cardBottom <= s.innerH, { cardBottom: s.cardBottom, scrollHeight: s.scrollH, innerHeight: s.innerH });
         await generic(at);
         return s;
       };
@@ -230,12 +233,17 @@ try {
         const order = [];
         for (let k = 0; k < 3; k++) { await page.keyboard.press("Tab"); order.push(await page.evaluate(() => document.activeElement.textContent.trim().replace(/\s+/g, " "))); }
         check("waiting: utilities follow Check in keyboard order", order[0] === "Snooze" && order[1] === "Delete" && order[2].startsWith("Copy ID"), order);
-        // Hover turns Copy ID ink.
+        // Keyboard focus and hover turn Copy ID ink; measure its rest colour unfocused and unhovered.
+        const focusColor = await page.locator("[data-copy-id]").evaluate(el => getComputedStyle(el).color);
+        await page.evaluate(() => document.activeElement.blur());
+        await page.mouse.move(1, 1);
+        await page.waitForTimeout(250);
         const before = await page.locator("[data-copy-id]").evaluate(el => getComputedStyle(el).color);
+        check("waiting: Copy ID turns ink on keyboard focus", focusColor !== before, { focusColor, before });
         await page.locator("[data-copy-id]").hover();
         await page.waitForTimeout(250);
         const after = await page.locator("[data-copy-id]").evaluate(el => getComputedStyle(el).color);
-        check("waiting: Copy ID is ink-muted at rest and turns ink on hover", before !== after, { before, after });
+        check("waiting: Copy ID is quieter at rest and turns ink on hover", before !== after, { before, after });
       }
 
       // Copy ID: clipboard, "Copied" (check icon), polite announcement, focus kept.
