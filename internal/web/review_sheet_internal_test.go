@@ -32,8 +32,8 @@ func TestSCHED2_ReviewStripSeparatesNowFromLastScoredReview(t *testing.T) {
 	it := store.Item{Sched: srs.State{Last: due.Add(-24 * time.Hour), Due: due, Reps: 1}}
 	counts := store.ReviewCounts{Total: 1, Practice: 1}
 	for offset, expected := range map[time.Duration]string{
-		-21*time.Hour - 30*time.Minute: "Next in 1d", -21*time.Hour - 29*time.Minute: "Next in 21h",
-		-6 * time.Hour: "Next in 6h", -12 * time.Minute: "Next in 12m", 0: "Due now",
+		-21*time.Hour - 30*time.Minute: "Next in 1 day", -21*time.Hour - 29*time.Minute: "Next in 21 hours",
+		-6 * time.Hour: "Next in 6 hours", -12 * time.Minute: "Next in 12 minutes", 0: "Due now",
 	} {
 		s := telemetry(store.User{}, it, counts, nil, true, due.Add(offset))
 		if s.NextShort != expected || s.IntervalShort != "1d interval" || s.NextISO != due.Format(time.RFC3339) {

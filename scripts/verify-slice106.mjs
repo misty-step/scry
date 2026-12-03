@@ -17,7 +17,7 @@
 //          the four schedule facts each sit on one line beside an icon, at
 //          least 12 px clear of every rule; the four how-it-works rows have
 //          icons; reduced motion stays on Judged; without script Judged.
-//   S106-4 five destinations in navigation, no Inbox anywhere; /inbox ends
+//   S106-4 four destinations in navigation, no Inbox anywhere; /inbox ends
 //          on Library; an API token from Settings adds cards through
 //          /api/v1/items and /api/v1/suggestions; /api/v1/ideas lists them.
 //   S106-2 Create: Markdown pasted into the textarea, Ctrl+Enter, a draft
@@ -262,17 +262,17 @@ async function learner(browser, config, opts, phone) {
   await signUp(page, email);
   await pageHealth(page, config, "shelf");
 
-  // S106-4: five destinations, all in view; no Inbox.
+  // S106-4: four destinations, all in view; no Inbox.
   const nav = await page.$$eval(".nav a", (as) => as.map((a) => {
     const b = a.getBoundingClientRect();
     return { t: a.textContent.trim(), inView: b.left >= 0 && b.right <= window.innerWidth + 0.5 && b.width > 0, icon: !!a.querySelector("svg") };
   }));
   const labels = nav.map((n) => n.t).join(",");
-  check(config, "nav: Study, Library, Create, Billing, Settings", labels === "Study,Library,Create,Billing,Settings", labels);
+  check(config, "nav: Study, Library, Create, Settings", labels === "Study,Library,Create,Settings", labels);
   check(config, "nav: every destination in view with its icon", nav.every((n) => n.inView && n.icon));
   if (phone) {
     const rowsN = await page.$$eval(".nav a", (as) => new Set(as.map((a) => Math.round(a.getBoundingClientRect().top))).size);
-    check(config, "phone nav: one row of five", rowsN === 1);
+    check(config, "phone nav: one row of four", rowsN === 1);
   }
   await shot(page, `${config}-shelf-nav`);
 

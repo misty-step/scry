@@ -71,6 +71,12 @@ func TestSlice75_Web_PostAnswerCueAndPreview(t *testing.T) {
 	has(t, review, "data-review", `data-struggle-cue`, "Repeated miss — scaffold prerequisite bridges?", "Build bridge cards",
 		`action="/library/items/`+strconv.FormatInt(p.ID, 10)+`/bridges/draft"`, `name="from" value="study"`,
 		`class="icon icon-bridge"`, `stroke="currentColor"`)
+	if got := strings.Count(review, "data-build-bridges"); got != 1 {
+		t.Fatalf("review has %d bridge actions, want one", got)
+	}
+	action := between(t, review, `<div class="review-bridge"`, "</div>")
+	has(t, action, "data-bridge-build", `aria-describedby="review-bridge-cue"`, "data-struggle-cue")
+	hasNot(t, review, `class="struggle" data-struggle`)
 	before, _, _ := w.lib("alice@example.com").Counts(context.Background(), w.now())
 	status, preview := alice.post("/library/items/"+strconv.FormatInt(p.ID, 10)+"/bridges/draft", "from", "study")
 	if status != http.StatusOK {

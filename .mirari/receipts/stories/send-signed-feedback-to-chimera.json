@@ -4,13 +4,13 @@
   "tier": "property",
   "verdict": "pass",
   "check": "go test -count=1 ./internal/web -run 'TestUX_F1_|TestFB1_Feedback|TestFB1_FailingTarget|TestFB1_SlowTarget|TestFB1_NoEventWithout'",
-  "unit_blob": "7dd47d00089d73674bb83a20ba1ebaea3131180c",
-  "covers_hash": "24810de7fc732b6ab23bd43afde279249618896cc5f148fee3d4746f90f8f5d2",
+  "unit_blob": "10bbae2999c83941afa4f909a3db130a8040088a",
+  "covers_hash": "9deb33ee41d095c4c0912e138cab680981eac1b8c6597c285d5728888a53ffdd",
   "ground": {
     "internal/app": "7ceae8b9342902a4250777f7c3071a2effc38ca2",
     "internal/store": "a1e9aff717097e9835dbb3137644f2af65c2eb10",
-    "internal/web": "135a9542e008d7d893c3125cb63f44ea9922065a"
+    "internal/web": "8bf358d50b28cc5bb87c741c8734a2b9d093a2a9"
   },
-  "commit": "11aa97753e040faef383e2e2a3f1ae95aa21a86e",
-  "recorded_at": "2026-12-03T19:54:46Z"
+  "commit": "593071282fd4c0a215d2fba92afa12f0d47e28ef",
+  "recorded_at": "2026-12-03T20:37:56Z"
 }

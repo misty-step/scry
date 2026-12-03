@@ -3,14 +3,14 @@
   "unit": "stories/review-exact-and-almost-answers",
   "tier": "property",
   "verdict": "pass",
-  "check": "go test -count=1 ./internal/web -run 'TestUX_F3_|TestUX_F7_|TestUX_F8_' && go test -count=1 ./internal/exact",
-  "unit_blob": "b4c0bb283c3e75da6e55219bdbedc373d0eee2b4",
-  "covers_hash": "a9105d80d3fbe5f776105eb368b2e1c36499f31208234d57e77977efdeae8711",
+  "check": "go test -count=1 ./internal/web -run 'TestUX_F3_|TestUX_F7_|TestUX_F8_|TestStudyCraft_Review|TestSlice75_Web_PostAnswerCue' && go test -count=1 ./internal/exact",
+  "unit_blob": "db069f773ffe593d37938600fd7da40cf60e596c",
+  "covers_hash": "8d5724a5e46e00d371c6da8d8a0295ee8e6ed13a0689fe0810ab7f7f828162b8",
   "ground": {
     "internal/ai": "e46fea62348af77061c9e1da1e71b65a61b9d0cb",
     "internal/exact": "1a7b00dc0fb0c1a960839b0c9f4e10ba4c9d5d44",
-    "internal/web": "135a9542e008d7d893c3125cb63f44ea9922065a"
+    "internal/web": "8bf358d50b28cc5bb87c741c8734a2b9d093a2a9"
   },
-  "commit": "11aa97753e040faef383e2e2a3f1ae95aa21a86e",
-  "recorded_at": "2026-12-03T19:54:46Z"
+  "commit": "593071282fd4c0a215d2fba92afa12f0d47e28ef",
+  "recorded_at": "2026-12-03T20:37:56Z"
 }

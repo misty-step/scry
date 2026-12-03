@@ -103,21 +103,27 @@ func TestD8_ReadingMeasure(t *testing.T) {
 	}
 }
 
-func TestD11_KeyHints(t *testing.T) {
-	b, _ := templateFS.ReadFile("templates/layout.html")
-	for _, hint := range []string{"g s study", "g l library", "g n create", "g b billing", "/ search", "esc leave field", "tab/enter other actions"} {
-		if !strings.Contains(string(b), hint) {
-			t.Errorf("missing key hint %s", hint)
+func TestD11_KeyboardShortcutsLiveInOneDisclosure(t *testing.T) {
+	layout, _ := templateFS.ReadFile("templates/layout.html")
+	if strings.Contains(string(layout), "data-keys") {
+		t.Fatal("the shell still prints key hints")
+	}
+	study, _ := templateFS.ReadFile("templates/study.html")
+	for _, entry := range []string{
+		`aria-label="Keyboard shortcuts" aria-expanded="false" aria-controls="study-shortcuts"`,
+		"<dt>Check answer</dt><dd><kbd>Enter</kbd>",
+		"<dt>New line</dt><dd><kbd>Shift</kbd> + <kbd>Enter</kbd>",
+		"<dt>Study</dt><dd><kbd>G</kbd> then <kbd>S</kbd>",
+		"<dt>Billing</dt><dd><kbd>G</kbd> then <kbd>B</kbd>",
+		"<dt>Try the line again</dt><dd><kbd>A</kbd>",
+	} {
+		if !strings.Contains(string(study), entry) {
+			t.Errorf("missing shortcut entry %s", entry)
 		}
 	}
-	// S106-4: there is no Inbox, so no g i.
-	if strings.Contains(string(b), "g i inbox") || strings.Contains(string(b), "inbox") {
-		t.Error("the key hints still offer g i inbox")
-	}
-	b, _ = templateFS.ReadFile("templates/study.html")
-	for _, hint := range []string{"a again", "enter or space for", "Enter to check · Shift+Enter for new line", "Space to start/stop speaking (empty answer)", "Return to check"} {
-		if !strings.Contains(string(b), hint) {
-			t.Errorf("missing study hint %s", hint)
+	for _, hint := range []string{"data-answer-hint", "Return to check", "enter or space for", "g i inbox"} {
+		if strings.Contains(string(study), hint) {
+			t.Errorf("the Study canvas still includes %q", hint)
 		}
 	}
 }

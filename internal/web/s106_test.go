@@ -82,11 +82,11 @@ func TestS106_4_InboxRedirects303ToLibrary(t *testing.T) {
 	has(t, page, "Every card you have, grouped by idea.")
 }
 
-// S106-4 and the phone story: the navigation holds five destinations —
-// Study, Library, Create, Billing, Settings — with no Inbox in it, in the
-// headers, the key hints or the keys themselves, and on phones it is five
+// S106-4 and the phone story: the navigation holds four destinations —
+// Study, Library, Create, Settings — with no Inbox in it, in the
+// headers, the key hints or the keys themselves, and on phones it is four
 // equal columns.
-func TestS106_4_NavHasFiveDestinations(t *testing.T) {
+func TestS106_4_NavHasFourPrimaryDestinations(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
 	b.signUp("nav@example.com")
@@ -103,21 +103,21 @@ func TestS106_4_NavHasFiveDestinations(t *testing.T) {
 		for _, m := range labelRE.FindAllStringSubmatch(nav[1], -1) {
 			labels = append(labels, m[1])
 		}
-		if got := strings.Join(labels, ","); got != "Study,Library,Create,Billing,Settings" {
+		if got := strings.Join(labels, ","); got != "Study,Library,Create,Settings" {
 			t.Errorf("%s navigation = %s", path, got)
 		}
-		if strings.Count(nav[1], "<a ") != 5 {
-			t.Errorf("%s navigation has %d links, want 5", path, strings.Count(nav[1], "<a "))
+		if strings.Count(nav[1], "<a ") != 4 {
+			t.Errorf("%s navigation has %d links, want 4", path, strings.Count(nav[1], "<a "))
 		}
 		hasNot(t, page, `href="/inbox"`, "icon-inbox", `class="count"`, "g i inbox")
-		has(t, page, "g s study · g l library · g n create · g b billing")
+		hasNot(t, nav[1], "/billing", "Feedback")
 		if strings.Contains(strings.ToLower(visibleText(page)), "inbox") {
 			t.Errorf("%s still says Inbox", path)
 		}
 	}
 	css, _ := os.ReadFile("static/app.css")
-	if !strings.Contains(string(css), "grid-template-columns: repeat(5, minmax(0, 1fr))") || strings.Contains(string(css), "repeat(6, minmax(0, 1fr))") {
-		t.Error("the phone navigation is not five equal columns")
+	if !strings.Contains(string(css), "grid-template-columns: repeat(4, minmax(0, 1fr))") {
+		t.Error("the phone navigation is not four equal columns")
 	}
 	js, _ := os.ReadFile("static/app.js")
 	if strings.Contains(string(js), `"/inbox"`) || !strings.Contains(string(js), `var go = { s: "/study", l: "/library", n: "/learn", b: "/billing" };`) {

@@ -97,7 +97,7 @@
       }
     }
 
-    for (const el of document.querySelectorAll("body > header, body > main, body > footer")) paint(el, 0);
+    for (const el of document.querySelectorAll("body > header, body > main, body > footer, .app-viewport > header, .app-viewport > main")) paint(el, 0);
     const url = canvas.toDataURL("image/png");
     const base64 = url.split(",")[1];
     return base64 && base64.length <= 699052 ? url : "";

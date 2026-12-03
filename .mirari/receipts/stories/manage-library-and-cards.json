@@ -4,11 +4,11 @@
   "tier": "property",
   "verdict": "pass",
   "check": "go test -count=1 ./internal/web -run 'TestUX_F5_|TestUX_F6_|TestUX_F9_|TestUX_F12_|TestUX_F13_'",
-  "unit_blob": "6f293d939808e807f9e133aa45467910c882410d",
-  "covers_hash": "76c6bfa443392506e924e9185706f3c7af3e0b230835c0040806e1d4c028dd82",
+  "unit_blob": "309e54330b748f65591959a604baefaa73b4aaed",
+  "covers_hash": "c5ae18bd20504867cdf1c905aa792fe5aa3bc1e3edbceefcbdbcde7946dfe5c9",
   "ground": {
-    "internal/web": "135a9542e008d7d893c3125cb63f44ea9922065a"
+    "internal/web": "8bf358d50b28cc5bb87c741c8734a2b9d093a2a9"
   },
-  "commit": "11aa97753e040faef383e2e2a3f1ae95aa21a86e",
-  "recorded_at": "2026-12-03T19:54:46Z"
+  "commit": "593071282fd4c0a215d2fba92afa12f0d47e28ef",
+  "recorded_at": "2026-12-03T20:37:56Z"
 }

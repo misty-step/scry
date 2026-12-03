@@ -254,7 +254,7 @@ func TestSlice41_Telemetry_IsFormattedFromTheStoredSchedule(t *testing.T) {
 	it := store.Item{Sched: srs.State{Stability: 3.7145, Difficulty: 5.1618, Reps: 3, Lapses: 1, Last: now, Due: now.Add(4 * 24 * time.Hour)}}
 	history := []store.Review{{Verdict: srs.Right}, {Verdict: srs.Missed, Practice: true}, {Verdict: srs.Missed}, {Verdict: srs.Right}}
 	got := telemetry(u, it, store.ReviewCounts{Total: 3, Right: 2, Close: 0, Missed: 1, Practice: 1}, history, false, now)
-	want := telemetryView{NextShort: "Next in 4d", IntervalShort: "4d interval", NextDate: "Thu, Nov 26", NextRel: "in 4 days", NextISO: "2026-11-26T10:00:00-05:00", Interval: "4 days", After: "after this answer",
+	want := telemetryView{NextShort: "Next in 4 days", IntervalShort: "4d interval", NextDate: "Thu, Nov 26", NextRel: "in 4 days", NextISO: "2026-11-26T10:00:00-05:00", Interval: "4 days", After: "after this answer",
 		Stability: "3.7 days", Difficulty: "5.2 / 10", Reviews: "3 · 2 correct · 0 almost · 1 incorrect", Total: 3, Lapses: 1, Practice: 1,
 		Trail: []trailMark{{srs.Right, "Correct", "verdict-right"}, {srs.Missed, "Incorrect", "verdict-missed"}, {srs.Right, "Correct", "verdict-right"}}}
 	if !reflect.DeepEqual(got, want) {
@@ -470,9 +470,9 @@ func TestSlice41_Design_AntiSlopRulesHoldInTheStyleSheet(t *testing.T) {
 		t.Errorf("app.css colors text with ink-ghost: %q", m)
 	}
 	// The only looping marks are the two processing ones and (S113-2) the
-	// checking pulse, and reduced motion stills everything.
+	// checking indicator, and reduced motion stills everything.
 	if n := strings.Count(css, "infinite"); n != 3 {
-		t.Errorf("%d looping animations, want the spinner, the progress line and the checking pulse only", n)
+		t.Errorf("%d looping animations, want the spinner, the progress line and the checking indicator only", n)
 	}
 	if !strings.Contains(css, "@media (prefers-reduced-motion: reduce)") || !strings.Contains(css, "animation: none !important;") {
 		t.Error("reduced motion no longer stills animations")

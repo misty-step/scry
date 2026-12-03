@@ -2029,3 +2029,14 @@ F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master an
 - **Gallery commit.** Each manifest entry's `commit` is the commit that added the capture script, whose `internal/` tree is identical to the code captured. Entries cover the code they show (`internal/web` and the relevant `internal/*` package, plus the capture script), never `gallery/` itself.
 - **Videos.** Playwright records WebM at 1440x900. ffmpeg transcodes it to H.264 MP4 (1280 px wide, 12 fps, CRF 30) to stay well under the 1.2 MB budget. A WebP poster from the middle of each walkthrough shows before playback.
 
+
+
+## Study and Review craft
+
+- The Settings section links use standard page navigation. Billing renders in the Settings shell at the original `/billing` URL, preserving existing card and plan form targets. The ledger places allowance and history side by side from 1000 px and stacks them on narrower screens.
+- The solid footer starts below the initial viewport and follows the content on longer pages. Feedback captures the viewport at activation, including the learner's current scroll position.
+- Keyboard shortcuts use a native disclosure and list only actions relevant to the waiting card or review, followed by the navigation keys. Pointer entry animates for 160 ms. Keyboard entry and reduced motion are instant.
+- The checking indicator shares the existing 400 ms delay so quick grades do not flash. It stays still under reduced motion and continues beside the “still checking” label after 3 seconds.
+- A single-line submission under 48 characters uses a compact strip beside a substantially larger or multiline canonical answer. Other mismatched lengths stack. The compact review shows up to six canonical lines before relying on its existing full-comparison link.
+- The review bridge helper keeps the established wording and stays beside its single action where space allows. The card detail and deck cues use their existing treatments.
+- Poster captures use a frame from the last second of each encoded gallery walkthrough.

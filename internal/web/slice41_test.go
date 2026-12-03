@@ -544,7 +544,7 @@ func TestSlice41_Review_EveryAnswerStopsOnTheReviewWithItsFacts(t *testing.T) {
 			`data-kind="`+c.kind+`"`, `data-verdict="`+string(c.verdict)+`"`, `data-verdict-label>`+c.badge+`</strong>`,
 			"Reason for "+c.kind+".",
 			"data-explain", `data-explain-label>Why<`, "data-telemetry", "Next review", "interval", "Stability", "Difficulty", "Reviews",
-			"data-edit-toggle", "Edit card", "data-next", "Next card", "enter or space for next card")
+			"data-edit-toggle", "Edit card", "data-next", "Next card", "<dt>Next card</dt><dd><kbd>Enter</kbd> / <kbd>Space</kbd>")
 		// Next card is focused by script without scrolling; plain HTML
 		// autofocus would scroll a long review down to it without script.
 		has(t, review, `<button class="btn btn-ink" data-autofocus-no-scroll data-next>`) // Slice 70: archival ink, not the accent
@@ -620,7 +620,7 @@ func TestSlice41_Review_LastCardAndExactText(t *testing.T) {
 	review := b.answer(line1, "Know yourself well")
 	has(t, review, `data-kind="exact"`, `data-verdict="missed"`, `data-verdict-label>Incorrect</strong>`,
 		`<del class="x-wrong"><span class="sr">you wrote: </span>yourself</del>`, "data-canonical>Know thyself well<",
-		"data-telemetry", "data-edit-toggle", ">Again</button>", "Next card", "a again · enter or space for next card")
+		"data-telemetry", "data-edit-toggle", ">Again</button>", "Next card", "<dt>Try the line again</dt><dd><kbd>A</kbd>")
 	hasNot(t, review, "data-explain", `data-explain-label>Why<`) // the diff already says what differed
 	// Again is practice: the review of the retry says the schedule stood still.
 	due := mustItem(t, lib, line1.ID).Sched.Due
@@ -637,7 +637,7 @@ func TestSlice41_Review_LastCardAndExactText(t *testing.T) {
 		t.Fatal("Next card did not bring line 2")
 	}
 	last := b.answer(line2, "Nothing in excess")
-	has(t, last, "Finish session", "enter or space for finish")
+	has(t, last, "Finish session", "<dt>Finish session</dt><dd><kbd>Enter</kbd> / <kbd>Space</kbd>")
 	hasNot(t, last, "Next card<")
 	b.next()
 	if b.path != "/study/done" {
@@ -788,7 +788,7 @@ func TestSlice41_Nav_StudyAndCreateAreUnmistakable(t *testing.T) {
 			`<a href="/study"`, `icon-cards`, `<span class="nav-label">Study</span>`,
 			`icon-library`, `<span class="nav-label">Library</span>`,
 			`<a href="/learn"`, `icon-create`, `<span class="nav-label">Create</span>`,
-			`icon-billing`, `<span class="nav-label">Billing</span>`, `icon-settings`, `<span class="nav-label">Settings</span>`,
+			`icon-settings`, `<span class="nav-label">Settings</span>`,
 		} {
 			if !strings.Contains(nav, want) {
 				t.Errorf("%s: the navigation is missing %s", path, want)
@@ -797,10 +797,9 @@ func TestSlice41_Nav_StudyAndCreateAreUnmistakable(t *testing.T) {
 		if strings.Contains(nav, "Learn") || strings.Contains(nav, "Inbox") {
 			t.Errorf("%s: the navigation still says Learn or Inbox", path)
 		}
-		if strings.Count(nav, "<svg") != 5 || strings.Count(nav, `aria-hidden="true"`) != 5 {
+		if strings.Count(nav, "<svg") != 4 || strings.Count(nav, `aria-hidden="true"`) != 4 {
 			t.Errorf("%s: want one hidden icon per destination, got %d", path, strings.Count(nav, "<svg"))
 		}
-		has(t, page, "g n create")
 		hasNot(t, page, "g n learn")
 	}
 	create := b.mustGet("/learn")

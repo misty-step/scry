@@ -542,7 +542,7 @@ func (s *Server) billing(w http.ResponseWriter, r *http.Request, c *rc) error {
 		flash = "Topped up. " + money(s.App.Cfg.TopupMicros/10000) + " of credit was added."
 	}
 	return s.render(w, r, c, http.StatusOK, "billing.html", map[string]any{
-		"Title": "Billing", "Nav": "billing", "B": s.billingView(c, sub, ledger, reserved), "Flash": flash,
+		"Title": "Billing · Settings", "Nav": "settings", "BillingSection": true, "B": s.billingView(c, sub, ledger, reserved), "Flash": flash,
 		"TopupCapped": count >= store.TopupCap, "TopupReset": reset.Format("January 2, 2006") + " UTC",
 		"TopupToken": s.topupFormToken(c),
 		"TopupPrice": s.App.Cfg.TopupCents, "Price": s.App.Cfg.PriceCents, "TopupError": r.URL.Query().Get("declined"),
@@ -634,7 +634,7 @@ func (s *Server) billingCardData(r *http.Request, c *rc) (map[string]any, store.
 		data["Title"] = "Add a card"
 	}
 	data["Bare"] = false
-	data["Nav"] = "billing"
+	data["Nav"] = "settings"
 	data["Update"] = true
 	data["Restart"] = !s.App.HasAccess(sub)
 	return data, sub, nil

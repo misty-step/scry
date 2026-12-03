@@ -5,11 +5,11 @@
   "verdict": "pass",
   "check": "go test -count=1 ./internal/web -run 'TestUX_F10_|TestStory_MAP1_'",
   "unit_blob": "f5f4ab602ad67ff6222ad19429238092b2d1affc",
-  "covers_hash": "46f2d99f63793787623e9af3ca9ee536b51a2af86697a156773ad18a0c85a985",
+  "covers_hash": "cbce5994aecac5697d807e7beccc5ffb0b83d73e52bb511fdf2ec81204d47f98",
   "ground": {
     "internal/store": "a1e9aff717097e9835dbb3137644f2af65c2eb10",
-    "internal/web": "135a9542e008d7d893c3125cb63f44ea9922065a"
+    "internal/web": "8bf358d50b28cc5bb87c741c8734a2b9d093a2a9"
   },
-  "commit": "11aa97753e040faef383e2e2a3f1ae95aa21a86e",
-  "recorded_at": "2026-12-03T19:54:46Z"
+  "commit": "593071282fd4c0a215d2fba92afa12f0d47e28ef",
+  "recorded_at": "2026-12-03T20:37:56Z"
 }

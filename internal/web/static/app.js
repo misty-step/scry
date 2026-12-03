@@ -189,7 +189,7 @@
 
   // waitWord says a wait's word in a status line. A later word ("still
   // checking", "transcribing") cross-fades in over the last, in place.
-  function waitWord(el, word, pulse) {
+  function waitWord(el, word) {
     if (!el) return;
     clearTimeout(el.tellTimer);
     el.classList.remove("is-out", "is-in");
@@ -202,12 +202,11 @@
     }
     var old = box.lastElementChild;
     var w = doc.createElement("span");
-    w.className = "wait-word" + (pulse ? " is-pulsing" : "");
+    w.className = "wait-word";
     w.setAttribute("data-wait-word", word);
     w.textContent = word;
     box.appendChild(w);
     if (old) {
-      old.classList.remove("is-pulsing");
       old.classList.add("is-leaving");
       old.setAttribute("aria-hidden", "true");
       setTimeout(function () { old.remove(); }, still.matches ? 0 : 120);
@@ -390,12 +389,38 @@
     }, function (err) { clearTimeout(timer); throw err; });
   }
 
+  // Native details supplies the trigger's keyboard interaction and a no-script
+  // disclosure. Sync its explicit ARIA state and add light dismissal.
+  function initShortcuts() {
+    var shortcuts = $("[data-shortcuts]");
+    if (!shortcuts) return;
+    var trigger = $("summary", shortcuts);
+    trigger.addEventListener("click", function (e) {
+      shortcuts.toggleAttribute("data-instant", e.detail === 0);
+    });
+    shortcuts.addEventListener("toggle", function () {
+      trigger.setAttribute("aria-expanded", String(shortcuts.open));
+    });
+  }
+
+  doc.addEventListener("pointerdown", function (e) {
+    var shortcuts = $("[data-shortcuts][open]");
+    if (shortcuts && !shortcuts.contains(e.target)) shortcuts.open = false;
+  });
+  doc.addEventListener("keydown", function (e) {
+    var shortcuts = e.key === "Escape" && $("[data-shortcuts][open]");
+    if (!shortcuts) return;
+    e.preventDefault();
+    shortcuts.open = false;
+    $("summary", shortcuts).focus({ preventScroll: true });
+  }, true);
+
   // ---- Global keys -------------------------------------------------------
 
   var go = { s: "/study", l: "/library", n: "/learn", b: "/billing" };
   var pendingG = 0;
   doc.addEventListener("keydown", function (e) {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("#feedback-sheet")) return;
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.target.closest("#feedback-sheet")) return;
     if (typing(e.target)) {
       if (e.key === "Escape") { e.preventDefault(); e.target.blur(); }
       return;
@@ -611,19 +636,6 @@
   window.addEventListener("resize", function () { if (growAnswer) growAnswer(); });
   window.addEventListener("orientationchange", function () { if (growAnswer) growAnswer(); });
 
-  // The field names its key hint for assistive technology: the desktop hint,
-  // or "Return to check" at phone width (where the other hints are hidden).
-  var phoneWidth = window.matchMedia ? window.matchMedia("(max-width: 760px)") : null;
-  function pickHint() {
-    var input = $("[data-answer-input]");
-    if (!input || !phoneWidth) return;
-    input.setAttribute("aria-describedby", (phoneWidth.matches ? "answer-hint-phone" : "answer-hint") + " status");
-  }
-  if (phoneWidth) {
-    if (phoneWidth.addEventListener) phoneWidth.addEventListener("change", pickHint);
-    else if (phoneWidth.addListener) phoneWidth.addListener(pickHint);
-  }
-
   // Spoken words are added after what is already typed: one space between,
   // or on the current line when it ends in a line break; the caret after.
   function appendSpoken(input, text) {
@@ -662,7 +674,6 @@
     var check = $("[data-check]", form);
 
     growAnswer = answerField(input);
-    pickHint();
 
     function say(text) { tell(status, text); }
 
@@ -687,8 +698,8 @@
     mic.addEventListener("click", function () { toggleVoice(); input.focus(); });
 
     // Checking (S113-2): Check is disabled and busy at once, the field keeps
-    // its text and height (read-only while it is judged), "checking" pulses
-    // under it after 400 ms and "still checking" cross-fades in after 3 s.
+    // its text and height. The indicator and "checking" appear after 400 ms,
+    // then "still checking" replaces the label after 3 s.
     // If grading cannot finish, or no answer comes back, the line says so,
     // the field nudges once and keeps the answer exactly as written, and
     // Enter retries.
@@ -711,8 +722,8 @@
       };
       var send = function () {
         tell(status, "");
-        slow = setTimeout(function () { waitWord(status, "checking", true); }, WAIT_DELAY);
-        slower = setTimeout(function () { waitWord(status, "still checking", true); }, 3000);
+        slow = setTimeout(function () { waitWord(status, "checking"); }, WAIT_DELAY);
+        slower = setTimeout(function () { waitWord(status, "still checking"); }, 3000);
         post(form, null, 90000).then(function (r) {
           if (!r.ok) { fail(statusFrom(r.html)); return; }
           settle();
@@ -1520,6 +1531,7 @@
     initShelf();
     initBusy();
     initStudy();
+    initShortcuts();
     initRows();
     initDraft();
     initBridges();

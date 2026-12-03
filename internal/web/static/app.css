@@ -89,7 +89,8 @@
   --motion-leave: 180ms;  /* Snooze or Delete leaving, the error nudge */
   --motion-arrive: 200ms; /* verdict, the next card, Edit card drawer, Specimen stages */
   --motion-draw: 240ms;   /* an idea's link lines */
-  --motion-pulse: 1.6s;   /* the checking pulse's slow cycle (it repeats) */
+  --motion-pulse: 1.6s;   /* checking indicator rotation */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --rise: 4px;            /* status lines and the verdict rise this far */
   --rise-card: 8px;       /* the next card rises, a leaving card moves left, this far */
   --nudge: 4px;           /* an error nudges its control this far, once */
@@ -211,6 +212,13 @@ main.frame { flex: 1; padding-top: var(--section); padding-bottom: var(--section
   border: 1px solid var(--line); border-radius: var(--radius-control);
 }
 .skip:focus { top: var(--s3); }
+
+.app-viewport { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.foot-app { background: var(--sunken); border-top: 1px solid var(--line); }
+.foot-app .foot { align-items: center; padding-block: var(--s2); }
+.foot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s4); }
+.foot-actions .link { text-decoration: none; font: 400 var(--meta)/1.4 var(--mono); }
+.foot-mode { flex: 1 1 100%; padding-bottom: var(--s2); }
 
 /* ---- Type steps -------------------------------------------------------- */
 
@@ -615,8 +623,6 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
   height: 0 !important; min-height: 0 !important; max-height: none !important; overflow: hidden !important;
   transition: none !important;
 }
-/* Phones: "Return to check" under the field, in place of the key hints. */
-.answer-hint-phone { display: none; max-width: none; }
 
 .status { min-height: 1.4em; color: var(--ink); max-width: var(--measure); }
 .answer-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--s3); }
@@ -636,8 +642,6 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 .is-listening .answer-input, .is-listening .answer-input:focus, .js-focus.kbd-nav .is-listening .answer-input:focus-visible {
   border-color: var(--accent); outline: 1px solid var(--accent); outline-offset: -2px;
 }
-
-.hints { text-align: right; max-width: none; }
 
 /* Judged */
 .verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s3); max-width: none; }
@@ -695,7 +699,7 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 .fact-next dd > .fact-sep { display: none; }
 /* The trail of recent verdicts: a record, never a streak count. */
 .trail { display: inline-flex; align-items: center; gap: 6px; }
-.trail-mark { display: inline-flex; }
+.trail-mark { display: inline-flex; align-items: center; }
 .trail-mark .icon { width: 14px; height: 14px; }
 .trail-right { color: var(--right); }
 .trail-close { color: var(--ink); }
@@ -1032,6 +1036,12 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 /* ---- Billing ----------------------------------------------------------- */
 
 .ledger { max-width: 760px; display: grid; gap: var(--s4); }
+.billing-columns, .billing-usage, .billing-history { display: grid; align-content: start; gap: var(--s3); min-width: 0; }
+@media (min-width: 1000px) {
+  .reading.settings-billing { max-width: 920px; }
+  .settings-billing .ledger { max-width: none; }
+  .billing-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6); }
+}
 .ledger-plan, .allowance-line { font-size: var(--reading); color: var(--ink); }
 .ledger-alert { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); padding: var(--s3) 0 var(--s3) var(--s3); border-left: 1px solid var(--ink); color: var(--ink); max-width: none; }
 .allowance { display: grid; gap: var(--s3); padding: var(--s4) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -1040,7 +1050,7 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 .meter-fill { fill: var(--accent); }
 .topup { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
 .covers { color: var(--ink-muted); }
-.ledger .section-label { margin: var(--s4) 0 0; }
+.ledger .section-label { margin: 0; }
 .history td { padding: var(--s3) var(--s3) var(--s3) 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
 .history tr:first-child td { border-top: 1px solid var(--line); }
 .history .amount { text-align: right; padding-right: 0; color: var(--ink); font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -1088,7 +1098,7 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
      destination is in view: nothing scrolls sideways or wraps. */
   .top-app .brand { min-height: 48px; }
   .top-app .nav {
-    flex: 1 0 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0;
+    flex: 1 0 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0;
     height: 52px; margin: 0 calc(-1 * var(--s3)); padding: 0 var(--s1);
     border-top: 1px solid var(--line);
   }
@@ -1160,7 +1170,6 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
   .setting .form > .btn { justify-self: stretch; }
   .idea-picker { display: block; margin-bottom: var(--s4); }
   .pane-outline { display: none; }
-  .keys { display: none; }
   .plain-row { grid-template-columns: 1fr; }
   .field-row { grid-template-columns: 1fr 1fr; }
 
@@ -1180,9 +1189,6 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
   .shelf-bar { padding: var(--s3) var(--s3) calc(var(--s3) + env(safe-area-inset-bottom, 0px)); }
   .shelf-bar .btn { flex: 1; }
   .empty-state .actions .btn { flex: 1 1 100%; }
-  .hints { display: none; }
-  /* S111-2: "Return to check" under the field; 18 px type, 12 px sides. */
-  .answer-hint-phone { display: block; }
   .answer-input { padding: 12px; }
   /* The mic and Check sit at the bottom, under the thumb. */
   .answer-actions {
@@ -1214,6 +1220,14 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
    On touch screens a tapped control never stays highlighted. */
 
 @media (hover: hover) {
+  @media (pointer: fine) {
+    .session :is(.utility, .copy-id, .shortcuts-trigger):hover:not(:disabled) { background: var(--sunken); color: var(--ink); }
+    .session :is(.dock-secondary, .review-bridge .btn):hover:not(:disabled) { background: var(--sunken); }
+    .session .review-dock .btn-ink:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--ink) 88%, var(--page)); text-decoration: none;
+    }
+    .settings-nav a:hover, .schedule-strip:hover .schedule-label { color: var(--ink); }
+  }
   .library-views a:hover { color: var(--ink); }
   .map-node:hover .map-name { text-decoration: underline; text-underline-offset: 3px; }
   .trial-chip:hover .trial-act { text-decoration: underline; text-underline-offset: 3px; }
@@ -1256,17 +1270,14 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
 .status-line.is-out { animation: status-out var(--motion-quick) var(--ease) both; }
 
 /* A wait's word ("checking", "saving", "snoozing", "importing",
-   "preparing"): Meta mono, fading in where it is said. "checking" then
-   breathes between 60% and 100% on a slow 1.6 s cycle until the verdict;
-   "still checking" cross-fades in over it, in place. */
+   "preparing"): Meta mono, fading in where it is said. The longer wait
+   label cross-fades in over it, in place. */
 .wait-words { display: inline-grid; vertical-align: top; }
 .wait-words > * { grid-area: 1 / 1; }
 .wait-word { font: 400 var(--meta)/1.4 var(--mono); animation: fade-in var(--motion-status) var(--ease) both; }
-.wait-word.is-pulsing { animation: fade-in var(--motion-status) var(--ease) both, breathe var(--motion-pulse) ease-in-out var(--motion-status) infinite; }
 /* Leaving comes after pulsing so a leaving "checking" always fades out
    (same specificity: the later rule wins), and it never takes a click. */
 .wait-word.is-leaving { animation: status-out var(--motion-quick) var(--ease) both; pointer-events: none; }
-@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
 [data-waiting] { cursor: progress; }
 
 /* An error nudges the field or control it names once: 4 px to the side and
@@ -1508,6 +1519,13 @@ body.in-review { min-height: 100dvh; }
 .session-review .verdict strong { font-weight: 650; margin-inline-end: var(--s1); }
 .session-review .why { font-size: inherit; }
 .review-compare { padding: var(--s2) 0 0; border-bottom: 0; gap: var(--s2) var(--s4); }
+.review-compare[data-comparison="stacked"],
+.review-compare[data-comparison="compact"] { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+.review-compare[data-comparison="compact"] > :first-child {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s2);
+  width: fit-content; max-width: 100%; padding: 6px var(--s2);
+  background: var(--sunken); border-radius: var(--radius-control);
+}
 .review-compare .compare-answer,
 .review-compare .compare-answer[data-submitted] { font: 400 var(--body)/1.4 var(--text); white-space: pre-wrap; }
 .extended-link, .review-dock .dock-secondary, .review-drawer a, .review-drawer button,
@@ -1525,18 +1543,88 @@ body.in-review { min-height: 100dvh; }
 .schedule-facts, .schedule-facts > span { display: inline-flex; align-items: center; gap: var(--s1); }
 .schedule-facts { flex-wrap: wrap; gap: 0 var(--s3); }
 .schedule-facts .icon { width: 16px; height: 16px; color: var(--ink-muted); }
-.schedule-label { color: var(--ink-muted); text-decoration: underline; text-underline-offset: 3px; }
+.schedule-label { display: inline-flex; align-items: center; gap: var(--s1); color: var(--ink-muted); }
+.schedule-label .icon { width: 14px; height: 14px; }
+.schedule-breakdown[open] .schedule-label .icon, .schedule-strip[aria-expanded="true"] .schedule-label .icon { transform: rotate(180deg); }
+.schedule-facts [data-next-rel] { color: var(--ink); font-weight: 600; }
+.schedule-facts [data-interval] { color: var(--ink-body); }
 .schedule-list { display: grid; gap: var(--s1); font: 400 var(--meta)/1.4 var(--mono); padding-block: var(--s2); }
-.schedule-list > div { display: flex; flex-wrap: wrap; gap: 2px var(--s2); }
+.schedule-list > div { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s2); }
+.schedule-list dd { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .schedule-list dt { min-width: 13ch; color: var(--ink-muted); }
 .review-schedule .practice-note { padding: 0; margin: 0; }
 
 .review-dock { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
 /* F13: the icon never touches its word ("? Why"): 8 px between them, as
    every icon-and-label pair in Scry. */
-.review-dock .dock-secondary { justify-content: center; gap: var(--s2); padding-inline: var(--s1); font-size: var(--body); }
+.review-dock .dock-secondary { gap: var(--s2); }
 .review-dock .dock-secondary[aria-expanded="true"] { text-decoration: underline; text-underline-offset: 4px; }
 .review-dock .judged-actions { margin-inline-start: auto; }
+.review-bridge { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.review-bridge .meta { max-width: none; }
+.utility-end { display: inline-flex; align-items: center; gap: var(--s2); margin-inline-start: auto; }
+.session :is(.utility, .copy-id, .review-dock .btn, .review-bridge .btn, .shortcuts-trigger) {
+  min-height: var(--touch); padding-inline: var(--s2);
+  border-radius: var(--radius-control); font: 500 var(--body)/1.35 var(--text);
+  transition: transform 160ms var(--ease-out), color 120ms var(--ease-out), background-color 120ms var(--ease-out), border-color 120ms var(--ease-out);
+}
+.session :is(.utility, .copy-id, .review-dock .btn, .review-bridge .btn, .shortcuts-trigger):active:not(:disabled) {
+  transform: scale(0.98); transition-duration: 120ms;
+}
+.session :is(.utility, .review-dock .btn, .review-bridge .btn):is(:disabled, [aria-busy="true"]) {
+  color: var(--ink-muted); background: transparent; transform: none;
+}
+.session [aria-busy="true"]:is(.utility, .btn) { cursor: progress; }
+.session .copy-id { margin: 0; color: var(--ink-body); }
+.session :is(.utility, .copy-id, .review-dock .btn, .review-bridge .btn, .shortcuts-trigger) .icon { width: 16px; height: 16px; }
+.settings-nav { display: flex; gap: var(--s4); margin-bottom: var(--s5); border-bottom: 1px solid var(--line); }
+.settings-nav a {
+  display: inline-flex; align-items: center; min-height: var(--touch); padding-inline: var(--s1);
+  border-bottom: 1px solid transparent; margin-bottom: -1px; color: var(--ink-muted); text-decoration: none;
+}
+.settings-nav a[aria-current] { border-color: var(--ink); color: var(--ink); font-weight: 500; }
+.settings .page-head:has(+ .settings-nav) { margin-bottom: var(--s3); }
+
+.shortcuts { position: relative; }
+.shortcuts-trigger {
+  display: grid; place-items: center; width: var(--touch); list-style: none;
+  color: var(--ink-muted); cursor: pointer;
+}
+.shortcuts-trigger::-webkit-details-marker { display: none; }
+.shortcuts[open] .shortcuts-trigger { background: var(--sunken); color: var(--ink); }
+.shortcuts-popover {
+  position: absolute; z-index: 4; inset: calc(100% + var(--s1)) 0 auto auto;
+  width: min(320px, calc(100vw - 2 * var(--s4))); padding: var(--s3);
+  border: 1px solid var(--line); border-radius: var(--radius-surface); background: var(--raised);
+  transform-origin: calc(100% - var(--touch) / 2) top;
+  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+@starting-style {
+  .shortcuts[open]:not([data-instant]) .shortcuts-popover { opacity: 0; transform: scale(0.97); }
+}
+.shortcuts-popover h2 { color: var(--ink); font-weight: 600; margin-bottom: var(--s2); }
+.shortcuts-popover dl { display: grid; gap: var(--s1); font-size: var(--meta); }
+.shortcuts-popover dl + dl { border-top: 1px solid var(--line); padding-top: var(--s2); margin-top: var(--s2); }
+.shortcuts-popover dl > div { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.shortcuts-popover dd { flex: none; color: var(--ink-muted); }
+.shortcuts-popover kbd { border: 1px solid var(--line); border-radius: var(--radius-control); padding-inline: 3px; font: inherit; font-family: var(--mono); }
+
+.answer-status { position: relative; }
+.checking-indicator { display: none; position: absolute; left: 0; top: 2px; color: var(--ink-muted); }
+.checking-indicator .icon { display: block; width: 14px; height: 14px; }
+.answer-status:has([data-wait-word="checking"], [data-wait-word="still checking"]) .status:not(.is-out) { padding-inline-start: var(--s4); }
+.answer-status:has([data-wait-word="checking"], [data-wait-word="still checking"]):not(:has(.is-out)) .checking-indicator {
+  display: block; animation: checking-in 200ms var(--ease-out) both;
+}
+.checking-indicator .icon { animation: checking-spin var(--motion-pulse) linear infinite; }
+@keyframes checking-in { from { opacity: 0; transform: scale(0.94); } }
+@keyframes checking-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  .shortcuts-popover, .checking-indicator, .checking-indicator .icon { transition: none; animation: none !important; }
+  .session :is(.utility, .copy-id, .review-dock .btn, .review-bridge .btn, .shortcuts-trigger):active:not(:disabled) { transform: none; }
+  .shortcuts-popover { opacity: 1 !important; transform: none !important; }
+}
+
 .review-drawer { min-width: 0; padding-block: var(--s2); border-top: 1px solid var(--line); }
 .review-drawer > h2 { margin-bottom: var(--s2); }
 .review-drawer:not([hidden]), .schedule-breakdown[open] .schedule-list, .review-schedule > .schedule-list:not([hidden]) { animation: fade-in var(--motion-arrive) var(--ease) both; }
@@ -1609,8 +1697,7 @@ body.in-review { min-height: 100dvh; }
   font: 400 var(--meta)/1.3 var(--mono);
   white-space: nowrap;
 }
-/* The Feedback trigger reads as one more quiet item of the navigation's
-   type: its 16 px icon 6 px before a Meta mono word in ink-muted, ink on
+/* The Feedback trigger shares the footer's quiet type: its 16 px icon 6 px before a Meta mono word in ink-muted, ink on
    hover and focus. No underline, box, fill or heavier weight. */
 .feedback-trigger {
   display: inline-flex; align-items: center; gap: 6px;
@@ -1643,8 +1730,6 @@ body.in-review { min-height: 100dvh; }
   .feedback-sheet { inset: 0 0 0 auto; max-height: 100%; height: 100%; margin: 0; }
 }
 @media (max-width: 760px) {
-  .top-app .brand:has(.feedback-trigger) { width: 100%; gap: var(--s2); }
-  .feedback-trigger { margin-left: auto; }
   .feedback-sheet { padding-inline: var(--s3); }
 }
 @media (prefers-reduced-motion: reduce) {

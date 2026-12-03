@@ -10,21 +10,21 @@
         "path": "gallery/screens/study-desktop.png",
         "width": 1440,
         "height": 900,
-        "sha256": "6b7526e3caf0ce040bda692402440272d8a010c4fa321fa2dfb35d8f417bfada"
+        "sha256": "e3ac43ec1b247973755a6186b19f1087b4468c5bcd347d630467187318cfe314"
       },
       "viewport_mobile": {
         "path": "gallery/screens/study-mobile.png",
         "width": 390,
         "height": 844,
-        "sha256": "5b4612f5aa8d8b6956160f2aa40502d5af9634de9e09fc76a41f2d7a3ef8c0a4"
+        "sha256": "95555ddde7103769461a4861ea3e508914c0418d7591477ecfd88276bd769508"
       },
       "covers": [
         "internal/web",
         "internal/app",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-03T19:53:37Z",
-      "commit": "b42938d4bb0a8689346c7100db62d7f07f9ebd49"
+      "captured_at": "2026-12-03T20:37:15Z",
+      "commit": "33e7481fbb0d04699fe8f7b51990fdf984b01c54"
     },
     {
       "id": "review-diff",
@@ -35,21 +35,21 @@
         "path": "gallery/screens/review-diff-desktop.png",
         "width": 1440,
         "height": 900,
-        "sha256": "f59bb367fb8b0ff74709ceb70eef5306680f5255365e82557d77a2d89c3d40a4"
+        "sha256": "d85275f1d43c9d080f7718e6d27f0545d546b3d6d296f78624a26a0465a84f2f"
       },
       "viewport_mobile": {
         "path": "gallery/screens/review-diff-mobile.png",
         "width": 390,
         "height": 844,
-        "sha256": "5645c4bea4cfec44524ffb9e8ebf21bf783b51090e3b207b8f87d49613ee1121"
+        "sha256": "57d94cbd0c1c87afd532f2da371162b928b3bc468028ad78d7733a1a31b4190b"
       },
       "covers": [
         "internal/web",
         "internal/exact",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-03T19:53:37Z",
-      "commit": "b42938d4bb0a8689346c7100db62d7f07f9ebd49"
+      "captured_at": "2026-12-03T20:37:15Z",
+      "commit": "33e7481fbb0d04699fe8f7b51990fdf984b01c54"
     },
     {
       "id": "knowledge-map",
@@ -60,21 +60,21 @@
         "path": "gallery/screens/knowledge-map-desktop.png",
         "width": 1440,
         "height": 900,
-        "sha256": "36d18f0a1aef28e7be6f4eb5040efb6a3294d03ffab35a0ca7861442744e3b53"
+        "sha256": "f1a889e2cea8affef49f3c5fae0eb4e3e48e05843a4f0ca7e78b1585c212621b"
       },
       "viewport_mobile": {
         "path": "gallery/screens/knowledge-map-mobile.png",
         "width": 390,
         "height": 844,
-        "sha256": "3bfdd41851b7f25e3fa58be43b1dac587ff630d912a9012c015084d4c860740a"
+        "sha256": "d8da16a9aa36ee47b1b35e6442065faaf32f525be701418cf82b7a4c2e72d81c"
       },
       "covers": [
         "internal/web",
         "internal/store",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-03T19:53:37Z",
-      "commit": "b42938d4bb0a8689346c7100db62d7f07f9ebd49"
+      "captured_at": "2026-12-03T20:37:15Z",
+      "commit": "33e7481fbb0d04699fe8f7b51990fdf984b01c54"
     },
     {
       "id": "library",
@@ -85,21 +85,21 @@
         "path": "gallery/screens/library-desktop.png",
         "width": 1440,
         "height": 900,
-        "sha256": "02d965032d11950dbc8a1cdf13ddd7669561ad0514337a4bf57ead5068e78f52"
+        "sha256": "d584a9901b5353df1cde2b5f14147266d124b5b55cacfa5bf394723b70e5d434"
       },
       "viewport_mobile": {
         "path": "gallery/screens/library-mobile.png",
         "width": 390,
         "height": 844,
-        "sha256": "fc91ee772891f01b30e4e295e7e1f7e398bd85589d065cac132709f3fcb1b4cb"
+        "sha256": "a7e601f4897ede471d3667ba1037037b1b5acf75a9bf31e860b5fdc13033ff65"
       },
       "covers": [
         "internal/web",
         "internal/store",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-03T19:53:37Z",
-      "commit": "b42938d4bb0a8689346c7100db62d7f07f9ebd49"
+      "captured_at": "2026-12-03T20:37:15Z",
+      "commit": "33e7481fbb0d04699fe8f7b51990fdf984b01c54"
     }
   ],
   "stories": [
@@ -110,8 +110,8 @@
       "video": {
         "path_or_url": "gallery/stories/study-and-review-flow.mp4",
         "media_type": "video/mp4",
-        "duration_sec": 13.8,
-        "sha256": "ba3daab90742071de108f839b423342c1d4d71300f936a857ae766ae8a71bbf3"
+        "duration_sec": 18.3,
+        "sha256": "c1e433f0cbaf62920e196b6dac712239c093d333f90eb2f0efd43fd7a5b01317"
       },
       "poster": "gallery/stories/study-and-review-flow.webp",
       "covers": [
@@ -120,8 +120,8 @@
         "internal/exact",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-03T19:53:37Z",
-      "commit": "b42938d4bb0a8689346c7100db62d7f07f9ebd49"
+      "captured_at": "2026-12-03T20:37:15Z",
+      "commit": "33e7481fbb0d04699fe8f7b51990fdf984b01c54"
     },
     {
       "id": "knowledge-map-and-library",
@@ -130,8 +130,8 @@
       "video": {
         "path_or_url": "gallery/stories/knowledge-map-and-library.mp4",
         "media_type": "video/mp4",
-        "duration_sec": 21.3,
-        "sha256": "9d1133fd387378ec5ad68a7254d18259d77051a34e0251b2bdbe3c009ba9c6eb"
+        "duration_sec": 28.8,
+        "sha256": "c38508e6c9c0003ff523eacec34bab10eddd9b0720f374512ee46dd87ab03479"
       },
       "poster": "gallery/stories/knowledge-map-and-library.webp",
       "covers": [
@@ -140,8 +140,8 @@
         "internal/store",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-03T19:53:37Z",
-      "commit": "b42938d4bb0a8689346c7100db62d7f07f9ebd49"
+      "captured_at": "2026-12-03T20:37:15Z",
+      "commit": "33e7481fbb0d04699fe8f7b51990fdf984b01c54"
     }
   ]
 }
