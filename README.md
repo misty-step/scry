@@ -73,7 +73,7 @@ Scry keeps its promises with [Mirari](https://github.com/misty-step/mirari) (v0.
 - `intent/overview.md` holds Scry's full product contract word for word (every anchor such as [STUDY-1] or [FB-1] is unchanged).
 - `intent/stories/`, `intent/constraints/` and `intent/invariants/` hold atomic promises, one plain file each. Each declares `proof: property`, a runnable `check:` (a named `go test` run, the headed-Chrome proof `scripts/verify-ux-review.mjs`, or `mirari gallery check`), and the paths it `covers:`. Any change to those paths marks the promise stale until it is recorded again.
 - `.mirari/receipts/` holds the latest receipt of each promise, written by `mirari record`.
-- `gallery/` is the living gallery: real 1440×900 and 390×844 captures of Study, the review's word comparison, the Knowledge Map and the Library, plus two H.264 walkthroughs. `gallery/manifest.json` pins every file by SHA-256 and the commit it was captured from. `gallery/index.html` is rendered from the manifest and opens from a checkout.
+- `gallery/` is the living gallery: real 1440×900 and 390×844 captures of Study, the review's word comparison, the Knowledge Map and the Library, plus two H.264 walkthroughs. `gallery/manifest.json` pins every file by SHA-256 and the commit it was captured from. That commit must be on `master`: a squash merge drops branch commits, so after merging, point each entry's `commit` at the merge commit (its covered tree is identical), run `mirari gallery render`, and record `stories/browse-scry-living-gallery` again. `gallery/index.html` is rendered from the manifest and opens from a checkout.
 
 | Promise | Check |
 |---|---|

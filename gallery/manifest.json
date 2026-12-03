@@ -24,7 +24,7 @@
         "scripts/capture-gallery.mjs"
       ],
       "captured_at": "2026-12-03T19:53:37Z",
-      "commit": "b42938d4bb0a8689346c7100db62d7f07f9ebd49"
+      "commit": "1a7db102e11f563491bf9dd36413d33f7e84a497"
     },
     {
       "id": "review-diff",
@@ -49,7 +49,7 @@
         "scripts/capture-gallery.mjs"
       ],
       "captured_at": "2026-12-03T19:53:37Z",
-      "commit": "b42938d4bb0a8689346c7100db62d7f07f9ebd49"
+      "commit": "1a7db102e11f563491bf9dd36413d33f7e84a497"
     },
     {
       "id": "knowledge-map",
@@ -74,7 +74,7 @@
         "scripts/capture-gallery.mjs"
       ],
       "captured_at": "2026-12-03T19:53:37Z",
-      "commit": "b42938d4bb0a8689346c7100db62d7f07f9ebd49"
+      "commit": "1a7db102e11f563491bf9dd36413d33f7e84a497"
     },
     {
       "id": "library",
@@ -99,7 +99,7 @@
         "scripts/capture-gallery.mjs"
       ],
       "captured_at": "2026-12-03T19:53:37Z",
-      "commit": "b42938d4bb0a8689346c7100db62d7f07f9ebd49"
+      "commit": "1a7db102e11f563491bf9dd36413d33f7e84a497"
     }
   ],
   "stories": [
@@ -121,7 +121,7 @@
         "scripts/capture-gallery.mjs"
       ],
       "captured_at": "2026-12-03T19:53:37Z",
-      "commit": "b42938d4bb0a8689346c7100db62d7f07f9ebd49"
+      "commit": "1a7db102e11f563491bf9dd36413d33f7e84a497"
     },
     {
       "id": "knowledge-map-and-library",
@@ -141,7 +141,7 @@
         "scripts/capture-gallery.mjs"
       ],
       "captured_at": "2026-12-03T19:53:37Z",
-      "commit": "b42938d4bb0a8689346c7100db62d7f07f9ebd49"
+      "commit": "1a7db102e11f563491bf9dd36413d33f7e84a497"
     }
   ]
 }
