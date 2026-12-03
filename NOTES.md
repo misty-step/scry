@@ -2048,3 +2048,7 @@ F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master an
 - A single-line submission under 48 characters uses a compact strip beside a substantially larger or multiline canonical answer. Other mismatched lengths stack. The compact review shows up to six canonical lines before relying on its existing full-comparison link.
 - The review bridge helper keeps the established wording and stays beside its single action where space allows. The card detail and deck cues use their existing treatments.
 - Poster captures use a frame from the last second of each encoded gallery walkthrough.
+
+### Gallery provenance for the connected map
+
+- The refreshed stills point to the source commit used by the capture script. The existing walkthroughs keep their timestamps and digests. Their original capture commit was a pre-squash SHA absent from this checkout, so the manifest points to the merged commit that introduced those exact video files.

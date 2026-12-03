@@ -10,21 +10,21 @@
         "path": "gallery/screens/study-desktop.png",
         "width": 1440,
         "height": 900,
-        "sha256": "e3ac43ec1b247973755a6186b19f1087b4468c5bcd347d630467187318cfe314"
+        "sha256": "2a4de45db05620cde04cb3e1bc02d4b2dcebee1148c8bef729e1b7f55577eb5f"
       },
       "viewport_mobile": {
         "path": "gallery/screens/study-mobile.png",
         "width": 390,
         "height": 844,
-        "sha256": "95555ddde7103769461a4861ea3e508914c0418d7591477ecfd88276bd769508"
+        "sha256": "7f03c61d7dfb2cf6fcbbf6bde130e5fc178c9999d4458c537160d33d7c492b9b"
       },
       "covers": [
         "internal/web",
         "internal/app",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-03T20:37:15Z",
-      "commit": "33e7481fbb0d04699fe8f7b51990fdf984b01c54"
+      "captured_at": "2026-12-03T22:07:19Z",
+      "commit": "96f0f090f6d347677a7c4dfcbc803779cbac91ab"
     },
     {
       "id": "review-diff",
@@ -45,36 +45,38 @@
       },
       "covers": [
         "internal/web",
+        "internal/app",
         "internal/exact",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-03T20:37:15Z",
-      "commit": "33e7481fbb0d04699fe8f7b51990fdf984b01c54"
+      "captured_at": "2026-12-03T22:07:19Z",
+      "commit": "96f0f090f6d347677a7c4dfcbc803779cbac91ab"
     },
     {
       "id": "knowledge-map",
-      "title": "Knowledge Map with rollups",
+      "title": "Connected Knowledge Map",
       "route": "/library?view=map",
       "promise": "stories/browse-knowledge-map-with-rollups",
       "viewport_desktop": {
         "path": "gallery/screens/knowledge-map-desktop.png",
         "width": 1440,
         "height": 900,
-        "sha256": "f1a889e2cea8affef49f3c5fae0eb4e3e48e05843a4f0ca7e78b1585c212621b"
+        "sha256": "0079a1dda0cc344cc2d648ea3dbd210d3fbf9e0f915fce88dda44e5f6b6945fd"
       },
       "viewport_mobile": {
         "path": "gallery/screens/knowledge-map-mobile.png",
         "width": 390,
         "height": 844,
-        "sha256": "d8da16a9aa36ee47b1b35e6442065faaf32f525be701418cf82b7a4c2e72d81c"
+        "sha256": "848e4bd7dfa3cdecea70f19e8d8e380d0f0ddb874363ce2d5d8aee6396a200f9"
       },
       "covers": [
         "internal/web",
+        "internal/app",
         "internal/store",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-03T20:37:15Z",
-      "commit": "33e7481fbb0d04699fe8f7b51990fdf984b01c54"
+      "captured_at": "2026-12-03T22:07:19Z",
+      "commit": "96f0f090f6d347677a7c4dfcbc803779cbac91ab"
     },
     {
       "id": "library",
@@ -85,7 +87,7 @@
         "path": "gallery/screens/library-desktop.png",
         "width": 1440,
         "height": 900,
-        "sha256": "d584a9901b5353df1cde2b5f14147266d124b5b55cacfa5bf394723b70e5d434"
+        "sha256": "453826b637a8bdf049ab28af4801d76d9279f4393d963d5fde80f110ef916fb9"
       },
       "viewport_mobile": {
         "path": "gallery/screens/library-mobile.png",
@@ -95,11 +97,12 @@
       },
       "covers": [
         "internal/web",
+        "internal/app",
         "internal/store",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-03T20:37:15Z",
-      "commit": "33e7481fbb0d04699fe8f7b51990fdf984b01c54"
+      "captured_at": "2026-12-03T22:07:19Z",
+      "commit": "96f0f090f6d347677a7c4dfcbc803779cbac91ab"
     }
   ],
   "stories": [
@@ -121,7 +124,7 @@
         "scripts/capture-gallery.mjs"
       ],
       "captured_at": "2026-12-03T20:37:15Z",
-      "commit": "33e7481fbb0d04699fe8f7b51990fdf984b01c54"
+      "commit": "6a41001b78c696ecbb8d7fd316af42835d2d320a"
     },
     {
       "id": "knowledge-map-and-library",
@@ -141,7 +144,7 @@
         "scripts/capture-gallery.mjs"
       ],
       "captured_at": "2026-12-03T20:37:15Z",
-      "commit": "33e7481fbb0d04699fe8f7b51990fdf984b01c54"
+      "commit": "6a41001b78c696ecbb8d7fd316af42835d2d320a"
     }
   ]
 }
