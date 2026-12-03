@@ -1038,7 +1038,7 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 .ledger { max-width: 760px; display: grid; gap: var(--s4); }
 .billing-columns, .billing-usage, .billing-history { display: grid; align-content: start; gap: var(--s3); min-width: 0; }
 @media (min-width: 1000px) {
-  .settings-billing { max-width: 920px; }
+  .reading.settings-billing { max-width: 920px; }
   .settings-billing .ledger { max-width: none; }
   .billing-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6); }
 }
