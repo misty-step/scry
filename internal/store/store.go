@@ -103,6 +103,9 @@ func (s *Store) migrateAdded() error {
 		explanationsSchema,
 		feedbackSchema,
 		feedbackIndex,
+		// [FB-1]: the feedback.created outbox.
+		feedbackEventsSchema,
+		feedbackEventsIndexes,
 		pushSchema,
 		pushOwnerIndex,
 		// [S139-2]: learning resources, related tags and idea links named

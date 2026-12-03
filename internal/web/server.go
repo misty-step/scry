@@ -247,6 +247,9 @@ func (w *statusWriter) WriteHeader(code int) {
 	w.ResponseWriter.WriteHeader(code)
 }
 
+// Unwrap lets http.ResponseController reach the connection (Flush).
+func (w *statusWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
+
 func (w *statusWriter) Write(b []byte) (int, error) {
 	if w.status == 0 {
 		w.status = http.StatusOK
@@ -547,6 +550,7 @@ func (s *Server) healthz(w http.ResponseWriter, r *http.Request) {
 		"grading": rd.Grading, "drafting": rd.Drafting, "explainer": rd.Explainer, "speech": rd.Speech,
 		"billing_mode": rd.BillingMode, "auth_mode": rd.AuthMode,
 		"providers": rd.Providers, "models": rd.Models, "grading_chain": rd.GradingChain, "speech_route": rd.SpeechRoute, "warnings": rd.Warnings,
+		"feedback_events": s.App.FeedbackEventsStatus(r.Context()),
 	}
 	if err := s.App.Health(r.Context()); err != nil {
 		s.Log.ErrorContext(r.Context(), "health check failed", "err", err)

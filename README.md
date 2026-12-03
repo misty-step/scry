@@ -90,6 +90,38 @@ For a no-network headed walkthrough, run a fresh test server with
 The walkthrough substitutes only the browser push device interface and does
 not contact push services.
 
+### Feedback events to Chimera
+
+With `SCRY_FEEDBACK_WEBHOOK_URL` and `SCRY_FEEDBACK_WEBHOOK_SECRET` both set,
+saving feedback (browser or API) also writes one `feedback.created` event to
+the `feedback_events` outbox table in the same SQLite transaction. After the
+201 has been written, a background loop (also on start and every 15 s) POSTs
+each due event as `application/json` with these headers:
+
+| Header | Value |
+| --- | --- |
+| `X-Scry-Signature` | `sha256=` + hex HMAC-SHA256 of the exact request body, keyed with the secret |
+| `X-Scry-Event-Id` | the event's unique ID (also `id` in the body); receivers ignore repeats by it |
+| `X-Scry-Event` | `feedback.created` |
+
+The body is exactly `{"id","type","feedback_id","path","card_ref"?,"note","has_screenshot","created_at"}`.
+It never carries the screenshot bytes (fetch them through `/api/v1/feedback`),
+an email address, a token or the secret. Any 2xx marks the event delivered.
+A timeout (10 s), network error, redirect or other status is retried after
+30 s, 1 m, 2 m … capped at 1 h, for at most 10 attempts (about three hours),
+continuing across restarts; an exhausted event stays in the outbox with
+`status='failed'` and an error log line for the operator. Retries only resend
+the stored event; the feedback row is never written again. Inspect the
+outbox with `sqlite3 "$SCRY_DB" "SELECT id,feedback_id,status,attempts,last_error FROM feedback_events"`.
+The outbox is not learner data: export, per-user restore and
+`/api/v1/feedback` never include it, and a restore leaves queued events alone.
+`node scripts/verify-fb1-events.mjs <origin> <media-dir> <receiver-log>`
+drives the real feedback form headed while a local signature-checking
+receiver (`scripts/fb1-receiver.mjs`) stands in for Chimera, and
+`scripts/verify-fb1-events-failures.sh <scry-binary> <transcript>` runs the
+real binary through a failing (503, 503), slow (4 s) and unreachable target,
+a restart with an event pending, and a missing secret.
+
 ## Environment and adapters
 
 | Variable | Default / purpose |
@@ -106,6 +138,7 @@ not contact push services.
 | SCRY_TEST_WEB_PUSH | Test mode only: 1 creates an ephemeral public application key and uses a no-network delivery fixture |
 | SCRY_VAPID_PUBLIC_KEY, SCRY_VAPID_PRIVATE_KEY | Optional live Web Push P-256 key pair (base64url, no padding). Absent or invalid disables enrollment, not Scry. Keep the pair stable across deployments; rotation requires learners to turn reminders off and opt in again. |
 | SCRY_VAPID_SUBJECT | Public HTTPS operator contact URL for Web Push; defaults to https://scry.mistystep.io |
+| SCRY_FEEDBACK_WEBHOOK_URL, SCRY_FEEDBACK_WEBHOOK_SECRET | Optional, any mode ([FB-1]): the Chimera target (absolute http(s) URL) and its HMAC signing secret. With both set, each saved feedback queues one `feedback.created` event in the SQLite outbox and a background loop POSTs it signed. With either unset no event is queued; a half or malformed pair logs one error naming neither value and leaves events off. `/healthz` shows `feedback_events` (configured, target host, pending/delivered/failed), never the path, query or secret |
 | SCRY_TEST_EXPLAIN | Test mode only: fail or slow exercises the explanation fallback |
 | SCRY_TEST_CLOCK | Test mode only: start the app clock at an RFC 3339 instant (zone kept) |
 | SCRY_TEST_CHARGE_DELAY | Test mode only: hold each fake top-up charge (e.g. 4s) |
@@ -541,6 +574,7 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | [S111-2] Write a full answer: an auto-expanding multiline answer field (labelled "Your answer", rows 3 without script, one row then grown from its content with script, measured on a hidden twin, eased 120 ms, capped at 45vh then scrolling inside, never sideways); Enter checks, Shift+Enter is a new line, Space starts/stops speaking in an empty field; the desktop hint or "Return to check" (`enterkeyhint="send"`) at phone width; dictation is appended after typed text and re-measures; the review keeps line breaks; couldn't check keeps the full draft, line breaks included | TestStory_S111_2_AnswerFieldIsAGrowingTextarea; TestStory_S111_2_EnterChecksShiftEnterNewLineSpaceSpeaks; TestStory_S111_2_DictationIsAppendedAndTheFieldReMeasures; TestStory_S111_2_ReviewShowsTheAnswersLineBreaks; TestStory_S111_2_CouldntCheckKeepsAMultilineDraft |
 | [S113-2] Every wait and every change is shown, calmly: the control that starts a wait is disabled and `aria-busy` at once and its word appears after 400 ms in a polite live region ("checking" pulsing, "still checking" at 3 s, "listening", "transcribing", "saving", "snoozing"/"removing", "importing" with the 2 px progress line, "preparing"); failures say what happened in words, nudge the control once, keep what was typed or chosen and retry in place; Back-restored pages give every control back; every transition is 120–240 ms on one ease-out (`--ease: cubic-bezier(0.2, 0, 0, 1)`, `--motion-*` tokens) with no overshoot, scaling or move over 8 px; reduced motion stills everything | TestStory_S113_2_MotionTokensAreEaseOutWithin120To240ms; TestStory_S113_2_EveryMotionMomentIsDrawn; TestStory_S113_2_LeavingWaitWordFadesOutAndNeverPulsesOverTheNext; TestStory_S113_2_ReducedMotionStopsTranslateScalePulse; TestStory_S113_2_WaitsSayTheirWordWithTheControlDisabled; TestStory_S113_2_FailuresSayWhatHappenedKeepInputAndRetryInPlace; TestStory_S113_2_BackRestoredPagesGiveEveryControlBack |
 | [FB-1] Feedback preview/removal and owned card context; learner-only submission, discovery, export and recovery; opt-in FSRS reminders with count-only payloads and disable/revoke teardown | `scripts/verify-fb1.mjs` (headed Chromium desktop and phone, light/dark); `TestFB1_FeedbackScreenshotRemovalOwnershipDiscoveryAndRecovery`; `TestFB1_PushRoutesRequireOptInAndIsolateTwoLearners`; `TestFB1_RemindersSendOnlyDueReviewCountsAndTearDownDisabledOrRevokedDevices` |
+| [FB-1] Feedback arrives as a signed `feedback.created` event from a same-commit SQLite outbox, only the listed fields, never the PNG, email, token or secret; delivery after the response, 2xx delivered, bounded exponential retry across restarts, exhausted events kept failed, no event without both settings; read, export and recovery unchanged | `TestFB1_FeedbackArrivesAsSignedEventWithOnlyItsFieldsAndReadExportUnchanged`; `TestFB1_FailingTargetRetriesWithBoundedBackoffThenKeepsEventFailed`; `TestFB1_SlowTargetNeverDelaysSubmissionAndPendingEventsSurviveRestart`; `TestFB1_NoEventWithoutBothTargetAndSecret`; `scripts/verify-fb1-events.mjs` (headed Chromium desktop and phone against a real signature-checking receiver); `scripts/verify-fb1-events-failures.sh` (real binary: retry, slow, unreachable, restart, secret unset) |
 | PR #540 Why wait label, independent coalesced model work and explanation export/restore | `scripts/verify-fb1.mjs`; `TestPR540_LeaderDisconnectDoesNotAbortSharedExplanationAndRestoreKeepsIt` |
 | Story: private library/history | TestStory_MyLibraryAndHistoryAreMineAlone |
 | Story: clear price/allowance, top-up/cancel | TestStory_PayingUser_KnowsThePriceAndAllowance_CanTopUpOrCancelAnyTime |
