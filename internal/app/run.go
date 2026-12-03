@@ -15,6 +15,9 @@ func (a *App) Run(ctx context.Context) {
 	if a.Push != nil {
 		go a.reminderLoop(ctx)
 	}
+	if a.FeedbackHook != nil {
+		go a.feedbackEventLoop(ctx)
+	}
 	health := time.NewTicker(30 * time.Second)
 	renew := time.NewTicker(time.Minute)
 	sweep := time.NewTicker(time.Hour)

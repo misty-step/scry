@@ -87,12 +87,19 @@ func (s *Server) saveFeedback(w http.ResponseWriter, r *http.Request, us *store.
 			return invalid("screenshot_png", "That PNG could not be read.")
 		}
 	}
-	f, err := us.AddFeedback(r.Context(), store.Feedback{Note: in.Note, Path: in.Path, CardRef: in.CardRef, Screenshot: in.Screenshot}, s.App.Now())
+	queue := s.App.FeedbackEventsEnabled()
+	f, err := us.AddFeedback(r.Context(), store.Feedback{Note: in.Note, Path: in.Path, CardRef: in.CardRef, Screenshot: in.Screenshot}, s.App.Now(), queue)
 	if err != nil {
 		return err
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, http.StatusCreated, map[string]int64{"id": f.ID})
+	if queue {
+		// [FB-1]: the learner has their answer first; delivery runs on the
+		// background loop and can never change it.
+		_ = http.NewResponseController(w).Flush()
+		s.App.KickFeedbackEvents()
+	}
 	return nil
 }
 

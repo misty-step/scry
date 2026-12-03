@@ -28,17 +28,6 @@ type Feedback struct {
 	CreatedAt  time.Time `json:"created_at"`
 }
 
-func (u *UserStore) AddFeedback(ctx context.Context, f Feedback, now time.Time) (Feedback, error) {
-	f.CreatedAt = now.UTC()
-	res, err := u.s.db.ExecContext(ctx, `INSERT INTO feedback(user_id,note,path,card_ref,screenshot_png,created_at)
-		VALUES (?,?,?,?,?,?)`, u.uid, f.Note, f.Path, f.CardRef, f.Screenshot, ts(now))
-	if err != nil {
-		return Feedback{}, err
-	}
-	f.ID, err = res.LastInsertId()
-	return f, err
-}
-
 // Feedback returns the newest submissions first. before=0 starts at the newest.
 func (u *UserStore) Feedback(ctx context.Context, before int64, limit int) ([]Feedback, error) {
 	rows, err := u.s.db.QueryContext(ctx, `SELECT id,note,path,card_ref,screenshot_png,created_at FROM feedback

@@ -101,7 +101,10 @@ type App struct {
 	subInFlight sync.Map
 	explaining  sync.Map   // explanationKey → *explanationFlight
 	Push        PushSender // optional Web Push delivery adapter
-	pushChange  sync.Mutex
+	// FeedbackHook delivers [FB-1] feedback.created events; nil means none
+	// are queued or sent.
+	FeedbackHook *FeedbackHook
+	pushChange   sync.Mutex
 }
 
 // FieldError is a mistake the learner can fix, said in words and shown

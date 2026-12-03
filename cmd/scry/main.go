@@ -262,6 +262,16 @@ func build(log *slog.Logger) (*app.App, error) {
 		}
 	}
 
+	// [FB-1]: feedback.created events go to Chimera only with both a target
+	// and a signing secret. Half or malformed configuration turns events off
+	// (it never stops Scry or a submission) and says so without either value.
+	if hook, herr := app.NewFeedbackHook(env("SCRY_FEEDBACK_WEBHOOK_URL", ""), env("SCRY_FEEDBACK_WEBHOOK_SECRET", "")); herr != nil {
+		log.Error("feedback events are off: SCRY_FEEDBACK_WEBHOOK_URL and SCRY_FEEDBACK_WEBHOOK_SECRET must both be set, the URL absolute http(s)")
+	} else if hook != nil {
+		a.FeedbackHook = hook
+		log.Info("feedback events on", "target_host", hook.TargetHost())
+	}
+
 	// Alerts: a webhook if one is configured, the log otherwise.
 	var notifier alert.Notifier = alert.Log{Logger: log}
 	if url := env("ALERT_WEBHOOK_URL", ""); url != "" && !test {

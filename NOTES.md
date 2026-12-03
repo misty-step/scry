@@ -1986,3 +1986,12 @@ PRODUCT.md had one sentence on the API ([S106-4]: add cards, list ideas). The ta
 ### Calm Typographic Sheet
 - Semantic judgments do not identify phrase spans in the grading response. No guessed emphasis is applied; exact-text edits are marked from their stored diff.
 - Third-party materials remain source links with their attached text. The review does not prefetch or embed external media under Scry's existing same-origin CSP.
+
+## FB-1 — Feedback events to Chimera
+
+- PRODUCT.md names the target and secret but not their variables: `SCRY_FEEDBACK_WEBHOOK_URL` and `SCRY_FEEDBACK_WEBHOOK_SECRET`, honoured in test and live mode alike (an operator-chosen target, not a paid adapter).
+- Header names are unspecified: `X-Scry-Signature` (`sha256=<hex>`, the same hex-HMAC shape Sentry hooks use), `X-Scry-Event-Id` and `X-Scry-Event`. The event ID is a random UUIDv4 in the body's `id` field.
+- "Bounded exponential backoff" is 10 attempts, waits 30 s doubling to a 1 h cap (about three hours end to end). Redirects count as a failure rather than being followed with the signed body.
+- A half or malformed configuration (one setting, a relative or non-http(s) URL, or credentials in the URL) is treated as unset — no event is queued — and logged once as an error naming neither value; it never stops Scry or a submission.
+- The outbox keeps the note text the event carries. It has no foreign key to `feedback` so a per-user restore (which replaces feedback rows) neither blocks on nor deletes queued events; Scry has no account-deletion path today.
+- `/healthz` adds `feedback_events` with the target host and outbox counts so failed events are visible to the operator without the path, query or secret.
