@@ -11,7 +11,7 @@
       {{else}}
       <div><dt>Check answer</dt><dd><kbd>Enter</kbd></dd></div>
       <div><dt>New line</dt><dd><kbd>Shift</kbd> + <kbd>Enter</kbd></dd></div>
-      <div><dt>Dictate (empty answer)</dt><dd><kbd>Space</kbd></dd></div>
+      <div><dt>{{if .Cloze}}Reveal (empty answer){{else}}Dictate (empty answer){{end}}</dt><dd><kbd>Space</kbd></dd></div>
       {{end}}
       <div><dt>Snooze card</dt><dd><kbd>S</kbd></dd></div>
       <div><dt>Leave field or close shortcuts</dt><dd><kbd>Esc</kbd></dd></div>
@@ -98,9 +98,27 @@
         {{with .Connected}}
           <details class="review-drawer" id="review-materials" data-review-materials>
             <summary class="link quiet" data-materials-fallback>Study materials</summary>
-            <h2 class="meta" id="review-materials-title">Study materials</h2>
-            <div aria-labelledby="review-materials-title">{{template "material-list" .}}</div>
+            <div aria-label="Study materials">{{template "material-list" .}}</div>
           </details>
+        {{end}}
+        {{with .RelatedBridges}}
+        <details class="review-drawer recall-bridges" data-related-bridges>
+          <summary class="recall-bridges-toggle">
+            <span>{{icon "bridge"}} Related Bridges</span>{{icon "chevron"}}
+          </summary>
+          <ul class="recall-bridge-list">
+            {{range .}}
+            <li class="recall-bridge-row">
+              <div>
+                <p class="meta recall-relation">{{.Relation}}</p>
+                <p class="recall-bridge-title">{{.Title}}</p>
+                {{if .Excerpt}}<p class="recall-bridge-excerpt">{{.Excerpt}}</p>{{end}}
+              </div>
+              <a class="link quiet recall-inspect" href="{{.URL}}" target="_blank" rel="noopener" aria-label="Inspect {{.Title}} (opens in a new tab)">Inspect {{icon "arrow"}}</a>
+            </li>
+            {{end}}
+          </ul>
+        </details>
         {{end}}
         <div class="review-foot card-utilities" data-card-utilities>
         <div class="utility-main">
@@ -163,24 +181,24 @@
   <div class="session-flow">
     {{if not .Judged}}{{template "studynote" .}}{{end}}
     {{if .Judged}}
-    <div class="current judged judged-{{.Judged.Kind}}" data-judged data-review data-kind="{{.Judged.Kind}}">
+    <div class="current judged judged-{{.Judged.Kind}}" data-judged data-review data-kind="{{.Judged.Kind}}"{{if .Cloze}} data-cloze-revealed{{end}}>
       <div class="review-subject meta">
         <p data-review-path>{{.Header}}</p>
         <span>{{.Position}} / {{.Total}}</span>
       </div>
-      <h1 class="prompt display" data-prompt><span data-core-prompt{{if not .Judged.CorePrompt}} hidden{{end}}>{{.Judged.CorePrompt}}</span><a class="link prompt-fallback" href="#full-question" data-prompt-fallback{{if .Judged.CorePrompt}} hidden{{end}}>Read the full question {{icon "arrow"}}</a></h1>
+      <h1 class="prompt display" data-prompt><span data-core-prompt{{if not .Judged.CorePrompt}} hidden{{end}}>{{reviewContent .Judged.CorePrompt .Item.Exact}}</span><a class="link prompt-fallback" href="#full-question" data-prompt-fallback{{if .Judged.CorePrompt}} hidden{{end}}>Read the full question {{icon "arrow"}}</a></h1>
       {{template "verdict" .}}
       <dl class="compare review-compare" data-comparison="{{.Judged.Comparison}}">
         <div class="compare-cell">
           <dt class="meta">Your answer</dt>
           {{if .Judged.Skipped}}<dd class="compare-answer compare-empty" data-submitted data-skipped>No answer given.</dd>
-          {{else if .Judged.Long}}<dd class="compare-answer" data-submitted-lead{{if not .Judged.CoreSubmission}} hidden{{end}}>{{.Judged.CoreSubmission}}</dd>
+          {{else if .Judged.Long}}<dd class="compare-answer" data-submitted-lead{{if not .Judged.CoreSubmission}} hidden{{end}}>{{reviewContent .Judged.CoreSubmission .Item.Exact}}</dd>
           <dd><a class="link quiet extended-link" href="#full-submission">Full answer {{icon "arrow"}}</a></dd>
-          {{else}}<dd class="compare-answer" data-submitted>{{.Judged.Answer}}</dd>{{end}}
+          {{else}}<dd class="compare-answer" data-submitted>{{reviewContent .Judged.Answer .Item.Exact}}</dd>{{end}}
         </div>
         <div class="compare-cell">
           <dt class="meta">Correct answer</dt>
-          <dd class="compare-answer" data-core-answer{{if not .Judged.CoreAnswer}} hidden{{end}}>{{.Judged.CoreAnswer}}</dd>
+          <dd class="compare-answer" data-core-answer{{if not .Judged.CoreAnswer}} hidden{{end}}>{{reviewContent .Judged.CoreAnswer .Item.Exact}}</dd>
           <dd data-read-answer{{if not .Judged.ExtendedAnswer}} hidden{{end}}><a class="link quiet extended-link" href="#full-canonical">Full correct answer {{icon "arrow"}}</a></dd>
           {{if eq .Judged.Kind "exact"}}<dd><a class="link quiet extended-link" href="#word-comparison">Word comparison {{icon "arrow"}}</a></dd>{{end}}
         </div>
@@ -196,13 +214,13 @@
         {{if and (not .Judged.ExtendedPrompt) (not .Judged.ExtendedAnswer) (not .Judged.Long) (ne .Judged.Kind "exact")}} hidden{{end}}>
         <h2 class="section-label meta">Full comparison</h2>
         <div class="long-answer" id="full-question" tabindex="-1" data-full-prompt{{if not .Judged.ExtendedPrompt}} hidden{{end}}>
-          <p class="meta long-label">Question</p><p class="long-text" data-extended-prompt>{{.Item.Prompt}}</p>
+          <p class="meta long-label">Question</p><div class="long-text" data-extended-prompt>{{reviewContent .Item.Prompt .Item.Exact}}</div>
         </div>
         {{if .Judged.Long}}
-          <div class="long-answer" id="full-submission" tabindex="-1"><p class="meta long-label">Your answer</p><p class="long-text" data-submitted>{{.Judged.Answer}}</p></div>
+          <div class="long-answer" id="full-submission" tabindex="-1"><p class="meta long-label">Your answer</p><div class="long-text" data-submitted>{{reviewContent .Judged.Answer .Item.Exact}}</div></div>
         {{end}}
         <div class="long-answer" id="full-canonical" tabindex="-1" data-full-answer{{if not .Judged.ExtendedAnswer}} hidden{{end}}>
-          <p class="meta long-label">Correct answer</p><p class="long-text" data-long-correct><span data-canonical>{{.Judged.Expected}}</span></p>
+          <p class="meta long-label">Correct answer</p><div class="long-text" data-long-correct><span data-canonical>{{reviewContent .Judged.Expected .Item.Exact}}</span></div>
         </div>
         {{if eq .Judged.Kind "exact"}}
           <div class="long-answer" id="word-comparison" tabindex="-1">
@@ -220,8 +238,8 @@
       </div>
       {{with .Focused}}<p class="meta focus-line" data-focused>{{.}} · <a class="link quiet" href="/study" data-study-all>Study all decks</a></p>{{end}}
       {{if .ExactLabel}}<p class="meta exact-label">{{.ExactLabel}}</p>{{end}}
-      <h1 class="prompt display" id="prompt">{{.Prompt}}</h1>
-      <form method="post" action="/study/answer" class="answer" data-answer-form autocomplete="off">
+      <h1 class="prompt display" id="prompt">{{reviewContent .Prompt .Item.Exact}}</h1>
+      <form method="post" action="/study/answer" class="answer" data-answer-form{{if .Cloze}} data-cloze{{end}} autocomplete="off">
         <input type="hidden" name="csrf" value="{{.CSRF}}">
         <input type="hidden" name="item_id" value="{{.Item.ID}}">
         <input type="hidden" name="via" value="typed" data-via>
@@ -243,7 +261,7 @@
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
           </button>
           <button class="btn btn-accent" data-check>Check</button>
-          <button type="submit" class="btn answer-reveal" name="reveal" value="1" data-reveal>Reveal</button>
+          <button type="submit" class="btn answer-reveal" name="reveal" value="1" data-reveal{{if .Cloze}} aria-keyshortcuts="Space"{{end}}>Reveal{{if .Cloze}}<kbd class="recall-space" aria-hidden="true">Space</kbd>{{end}}</button>
         </div>
       </form>
       {{template "utilities-waiting" .}}

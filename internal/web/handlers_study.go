@@ -179,6 +179,20 @@ func reviewCanonical(s string) (core string, extended bool) {
 	return compact[:end], true
 }
 
+func reviewPromptContent(text string, exact bool) (string, bool) {
+	lead, extended := reviewLead(text, reviewPromptLeadChars)
+	return richReviewLead(text, exact, lead, extended)
+}
+
+func reviewAnswerContent(text string, exact bool) (string, bool) {
+	lead, extended := reviewCanonical(text)
+	return richReviewLead(text, exact, lead, extended)
+}
+
+func isReviewCloze(item store.Item) bool {
+	return !item.Exact && strings.Contains(item.Prompt, "[…]")
+}
+
 // reviewComparison chooses the layout from answer length and line breaks.
 func reviewComparison(submitted, expected string) string {
 	submitted, expected = strings.TrimSpace(submitted), strings.TrimSpace(expected)
@@ -500,11 +514,12 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 		}
 		j.Long = !j.Skipped && longAnswer(j.Answer)
 		if j.Long {
-			j.CoreSubmission, _ = reviewLead(j.Answer, longAnswerChars)
+			lead, extended := reviewLead(j.Answer, longAnswerChars)
+			j.CoreSubmission, _ = richReviewLead(j.Answer, shown.Item.Exact, lead, extended)
 		}
-		j.CoreAnswer, j.ExtendedAnswer = reviewCanonical(j.Expected)
+		j.CoreAnswer, j.ExtendedAnswer = reviewAnswerContent(j.Expected, shown.Item.Exact)
 		j.Comparison = reviewComparison(j.Answer, j.Expected)
-		j.CorePrompt, j.ExtendedPrompt = reviewLead(shown.Item.Prompt, reviewPromptLeadChars)
+		j.CorePrompt, j.ExtendedPrompt = reviewPromptContent(shown.Item.Prompt, shown.Item.Exact)
 		j.Explainable = j.Kind != "exact" && pendingReview.Explainable()
 		if j.Explainable {
 			if cached, err := c.us.Explanation(ctx, pendingReview.ID); err == nil {
@@ -512,6 +527,7 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 			}
 		}
 		data["Judged"] = j
+		data["Cloze"] = isReviewCloze(shown.Item)
 		data["ActivePractice"] = sess.Mode == store.StudyPractice
 		cur = shown
 		// The schedule this answer left the card with, and its history.
@@ -529,6 +545,7 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 				bv := bridgeViewFor(ctx, c, it, app.StruggleOf(it, history, bs), "study")
 				bv.Cleared = clearedLine(ctx, c, *pendingReview)
 				data["Bridge"] = bv
+				data["RelatedBridges"] = relatedBridges(ctx, c, it, bv)
 			}
 		}
 		// [S139-2]: study materials are shown only after grading.
@@ -570,6 +587,7 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 		data["Prompt"] = cur.Item.Prompt
 		if !judged {
 			data["Prompt"] = waitingPrompt(cur.Item)
+			data["Cloze"] = isReviewCloze(cur.Item)
 		}
 		var near []string
 		if !judged {
@@ -746,11 +764,13 @@ func (s *Server) studyEdit(w http.ResponseWriter, r *http.Request, c *rc) error 
 	if wantsJSON(r) {
 		// Edits update the visible text and concept, not the review snapshot.
 		place, _ := c.us.IdeaPlace(r.Context(), it.IdeaID)
-		corePrompt, extendedPrompt := reviewLead(it.Prompt, reviewPromptLeadChars)
-		coreAnswer, extendedAnswer := reviewCanonical(it.Answer)
+		corePrompt, extendedPrompt := reviewPromptContent(it.Prompt, it.Exact)
+		coreAnswer, extendedAnswer := reviewAnswerContent(it.Answer, it.Exact)
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "saved": true, "item_id": it.ID, "prompt": it.Prompt, "answer": it.Answer,
 			"core_prompt": corePrompt, "core_answer": coreAnswer, "extended_prompt": extendedPrompt, "extended_answer": extendedAnswer,
-			"idea": it.IdeaTitle, "header": reviewPath(place)})
+			"prompt_html": reviewContent(it.Prompt, it.Exact), "answer_html": reviewContent(it.Answer, it.Exact),
+			"core_prompt_html": reviewContent(corePrompt, it.Exact), "core_answer_html": reviewContent(coreAnswer, it.Exact),
+			"cloze": isReviewCloze(it), "idea": it.IdeaTitle, "header": reviewPath(place)})
 		return nil
 	}
 	return back(w, r, studyOn("saved=1"))
