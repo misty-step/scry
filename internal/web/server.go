@@ -300,7 +300,7 @@ func (s *Server) observe(next http.Handler) http.Handler {
 func (s *Server) secure(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
-		h.Set("Content-Security-Policy", s.policy())
+		h.Set("Content-Security-Policy", s.pagePolicy(true))
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "same-origin")
 		h.Set("Permissions-Policy", "microphone=(self), camera=(), geolocation=()")
@@ -451,7 +451,7 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, c *rc, status in
 	if data == nil {
 		data = map[string]any{}
 	}
-	if provider, ok := s.App.Auth.(*auth.Clerk); ok && provider.Configured() {
+	if provider, ok := s.App.Auth.(*auth.Clerk); ok && provider.Configured() && page != "landing.html" {
 		data["ClerkKey"] = provider.PublishableKey
 		data["ClerkScript"] = "https://" + provider.Domain() + "/npm/@clerk/clerk-js@5/dist/clerk.browser.js"
 	}

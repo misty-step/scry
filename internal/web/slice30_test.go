@@ -214,8 +214,8 @@ func TestSlice30CSPComposesStripeAndClerk(t *testing.T) {
 			if loc := h.Get("Location"); loc != "/signin?next=%2Fsignup%2Fcard" {
 				t.Fatalf("redirect to %q", loc)
 			}
-			// Every route gets the same, deterministic policy.
-			for _, path := range []string{"/", "/signin", "/signup", "/healthz", "/signup/card"} {
+			// The shared policy is deterministic on routes that use it.
+			for _, path := range []string{"/signin", "/signup", "/healthz", "/signup/card"} {
 				if _, again, _ := r.policy(path); again != policy {
 					t.Fatalf("policy on %s differs:\n%s\n%s", path, again, policy)
 				}

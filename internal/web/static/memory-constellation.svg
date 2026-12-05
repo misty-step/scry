@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" fill="none">
+  <title>Threads and stars of the Scry memory constellation</title>
+  <defs>
+    <pattern id="grain" width="17" height="17" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="3" r=".72" fill="white" opacity=".29"/>
+    </pattern>
+    <radialGradient id="field">
+      <stop stop-color="white" stop-opacity="0"/>
+      <stop offset=".42" stop-color="white" stop-opacity=".2"/>
+      <stop offset=".78" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity=".13"/>
+    </radialGradient>
+    <mask id="fade"><rect width="1440" height="900" fill="url(#field)"/></mask>
+    <path id="star" d="M0-9 1.8-1.8 9 0 1.8 1.8 0 9-1.8 1.8-9 0-1.8-1.8Z" fill="white"/>
+    <g id="node" stroke="white">
+      <circle r="5" opacity=".4"/>
+      <circle r="1.7" fill="white" stroke="none"/>
+    </g>
+  </defs>
+  <rect width="1440" height="900" fill="url(#grain)" mask="url(#fade)"/>
+  <g stroke="white">
+    <g opacity=".25">
+      <ellipse cx="720" cy="436" rx="618" ry="267" transform="rotate(-16 720 436)"/>
+      <ellipse cx="720" cy="436" rx="647" ry="318" transform="rotate(18 720 436)" stroke-dasharray="2 7"/>
+      <ellipse cx="719" cy="432" rx="443" ry="318" transform="rotate(35 719 432)"/>
+      <ellipse cx="684" cy="460" rx="660" ry="183" transform="rotate(-28 684 460)" stroke-dasharray="2 9"/>
+    </g>
+    <g opacity=".47" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m-20 247 113-42 91 56 60 118 128-51 70-176 128-46 84 77m-470 78 120-58 138-51m-349 53 24 174 127 0 51 142-123 81-66 128m66-128 158 71 95 89 112-44 133 102m-296-147 47-112"/>
+      <path d="m903 69 102 73 148 109 116-62 116 78 82-25m-314 9 45 183 122 22 65-189m-187 167-86 89 89 65-62 141-149 2-98 58m309-201 119-132 117 85m-236 47 119 95-59 80-122-34m122 34 104 44"/>
+    </g>
+    <g opacity=".3" stroke-dasharray="2 6">
+      <path d="m117 379 55 223 249-41m116 157 133 102 222-31"/>
+      <path d="m1005 142 122-37 142 84m-157 334 27 206 181-46"/>
+    </g>
+  </g>
+  <g>
+    <use href="#node" x="93" y="205"/><use href="#node" x="184" y="261"/>
+    <use href="#node" x="117" y="379"/><use href="#node" x="372" y="328"/>
+    <use href="#node" x="442" y="152"/><use href="#node" x="570" y="106"/>
+    <use href="#node" x="295" y="521"/><use href="#node" x="106" y="730"/>
+    <use href="#node" x="330" y="673"/><use href="#node" x="425" y="762"/>
+    <use href="#node" x="670" y="820"/><use href="#node" x="421" y="561"/>
+    <use href="#node" x="903" y="69"/><use href="#node" x="1005" y="142"/>
+    <use href="#node" x="1269" y="189"/><use href="#node" x="1385" y="267"/>
+    <use href="#node" x="1198" y="434"/><use href="#node" x="1112" y="523"/>
+    <use href="#node" x="1320" y="456"/><use href="#node" x="1139" y="729"/>
+    <use href="#node" x="990" y="731"/><use href="#node" x="892" y="789"/>
+    <use href="#node" x="1365" y="807"/>
+  </g>
+  <g opacity=".86">
+    <use href="#star" transform="translate(304 203) scale(1.16)"/>
+    <use href="#star" transform="translate(172 602) scale(1.4)"/>
+    <use href="#star" transform="translate(537 718) scale(.71)"/>
+    <use href="#star" transform="translate(654 183) scale(.55)"/>
+    <use href="#star" transform="translate(1127 105) scale(.74)"/>
+    <use href="#star" transform="translate(1320 683) scale(1.5)"/>
+    <use href="#star" transform="translate(1261 763) scale(.52)"/>
+    <use href="#star" transform="translate(147 118) scale(.65)"/>
+    <use href="#star" transform="translate(767 113) scale(.57)"/>
+    <use href="#star" transform="translate(795 766) scale(.7)"/>
+    <use href="#star" transform="translate(948 321) scale(.62)"/>
+    <use href="#star" transform="translate(485 379) scale(.7)"/>
+  </g>
+</svg>

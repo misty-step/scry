@@ -31,7 +31,7 @@ func TestStory_Newcomer_SignUpStartTrialAndStudyWithinAMinute(t *testing.T) {
 	// Find Scry.
 	home := b.mustGet("/")
 	pages++
-	has(t, home, "Scry gets what's worth knowing into your head and keeps it there", `href="/signup"`, "7-day trial")
+	has(t, home, "Scry gets what's worth knowing into your head and keeps it there", `href="/signup"`, "7 days free")
 	_, robots := b.get("/robots.txt")
 	has(t, robots, "Allow: /$")
 

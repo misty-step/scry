@@ -76,7 +76,7 @@ func TestStory_S140_2_SignedOutKeepsTodays303AndLandingPage(t *testing.T) {
 			t.Fatalf("%v: /study = %d %q, want 303 to /signin?next=%%2Fstudy", cookies, r.status, r.location)
 		}
 		r = open(t, w, "/", cookies)
-		if r.status != http.StatusOK || !strings.Contains(r.body, "Remember everything.") || strings.Contains(r.body, "data-resolving") {
+		if r.status != http.StatusOK || !strings.Contains(tagless(r.body), "Remember everything.") || strings.Contains(r.body, "data-resolving") {
 			t.Fatalf("%v: / is not the landing page (%d)", cookies, r.status)
 		}
 		r = open(t, w, "/signin", cookies)

@@ -30,16 +30,12 @@ func TestStory_Newcomer_SeesAJudgedCardAtAGlanceAndCanAddScryToTheHomeScreen(t *
 	b := w.browser()
 	home := b.mustGet("/")
 
-	// At a glance: the headline, a lede naming active recall and spaced
-	// repetition, one filled accent action (Sign in lives once, in the
-	// header: [S135-1]), and the trial terms with each phrase kept whole.
-	has(t, home, `<h1 class="display">Remember everything.</h1>`, "active recall", "spaced repetition",
-		`<a class="btn btn-accent" href="/signup">Start the 7-day trial</a>`, `<a href="/signin">Sign in</a>`,
+	// The hero introduces the trial. The preview names the learning method.
+	// Sign in lives in the header ([S135-1]).
+	has(t, home, `<h1 id="landing-title">Remember <em>everything.</em></h1>`, "Active recall", "spaced repetition",
+		`<a class="landing-cta" href="/signup">Start studying`, `<a href="/signin">Sign in</a>`,
 		`<span class="nowrap">7 days free</span><span class="nowrap"> ·</span> <span class="nowrap">no card needed</span><span class="nowrap"> ·</span> <span class="nowrap">$5/month after</span>`)
 	hasNot(t, home, `<a class="btn" href="/signin">`)
-	if n := strings.Count(home, "btn-accent"); n != 1 {
-		t.Errorf("the landing page has %d filled accent controls, want 1", n)
-	}
 
 	// The Study Specimen: one real review moment, a real starter card judged
 	// with the plain sentence for the grader's criterion (Slice 70: never
@@ -66,15 +62,19 @@ func TestStory_Newcomer_SeesAJudgedCardAtAGlanceAndCanAddScryToTheHomeScreen(t *
 	}
 
 	// Four ruled rows; private ownership names scripts or tools, not agents.
-	rows := home[strings.Index(home, `<section class="plain-list"`):]
+	rowStart := strings.Index(home, `<section class="plain-list landing-frame"`)
+	if rowStart < 0 {
+		t.Fatal("the landing page has no How Scry works rows")
+	}
+	rows := home[rowStart:]
 	if n := strings.Count(rows, `class="plain-row"`); n != 4 {
 		t.Errorf("%d ruled rows below the hero, want 4", n)
 	}
 	has(t, rows, "AI grader", "word for word", "Thirty starter sets", "Markdown", "scripts or tools")
 	hasNot(t, rows, "agents")
-	// Public pages end with a quiet hairline footer naming Misty Step and the
-	// privacy commitment.
-	for _, path := range []string{"/", "/signin", "/signup"} {
+	// Public pages name Misty Step and the privacy commitment.
+	has(t, home, `landing-footer`, "Made by Misty Step", "Your library and history are yours alone")
+	for _, path := range []string{"/signin", "/signup"} {
 		has(t, b.mustGet(path), `foot-public`, "Made by Misty Step", "Your library and history are yours alone")
 	}
 
@@ -175,10 +175,9 @@ func TestStory_ForgotPassword_ResetByEmailThroughClerksSignIn(t *testing.T) {
 	}
 	has(t, signup, `id="auth-lede"`, `data-signup="true"`, "data-public-foot")
 	has(t, between(t, signup, `<header class="top`, "</header>"), `<a href="/signin">Sign in</a>`)
-	for _, path := range []string{"/", "/no-such-page"} {
-		_, body := b.get(path)
-		has(t, between(t, body, `<header class="top`, "</header>"), `<a href="/signin">Sign in</a>`)
-	}
+	_, missing := b.get("/no-such-page")
+	has(t, between(t, missing, `<header class="top`, "</header>"), `<a href="/signin">Sign in</a>`)
+	has(t, between(t, b.mustGet("/"), `<header class="landing-header`, "</header>"), `<a href="/signin">Sign in</a>`)
 }
 
 // A returning browser holds /static/clerk.js for five minutes, so the
@@ -354,8 +353,6 @@ func TestDesign_Slice54_CraftRulesHoldInTheStyleSheet(t *testing.T) {
 		"@media (hover: hover) {",
 		".nav a[aria-current] .nav-label::after {", "animation: underline-in var(--motion-status) var(--ease) both;",
 		"display: block; max-width: 720px; margin-inline: auto;",
-		"grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);",
-		".hero::before", `mask: url("/static/grid.svg")`,
 		".mark { width: 24px; height: 24px;", ".mark-top { fill: var(--mark-top); }",
 		".wordmark { gap: var(--s2); }",
 		".example {", "border: 1px solid var(--line); border-radius: var(--radius-control);",

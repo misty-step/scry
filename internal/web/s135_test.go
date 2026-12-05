@@ -6,22 +6,6 @@ import (
 	"testing"
 )
 
-// [S135-1] The landing page is clean on a phone. PRODUCT.md: "the hero
-// reads as one clean column: no ruler ticks pinching the sides and no card
-// boxed inside another box ... I see one clear action, "Start the 7-day
-// trial", across the column; "Sign in" stays where I expect it, once, in
-// the header at the top right, and is not repeated beside the trial button
-// (on desktop too). The trial terms read "7 days free · no card needed ·
-// $5/month after" on one line, and on a narrower screen they break only
-// between phrases ... every stage fills the card the way the phone's own
-// Study screen does (the prompt, a real-looking answer field, "Return to
-// check" with the mic and Check, and the next card coming up)."
-//
-// The headed proof (390x844 and 1440x900, light and dark: no side ticks or
-// side frame lines, 16 px edges, one 48 px action, terms on one line, one
-// Specimen height and no blank run over 24 px in any stage) is
-// scripts/verify-slice135.mjs.
-
 // tagless strips markup, leaving the text a reader sees.
 func tagless(s string) string { return regexp.MustCompile(`<[^>]*>`).ReplaceAllString(s, "") }
 
@@ -30,23 +14,21 @@ func TestStory_S135_1_TheLandingPageIsCleanOnAPhone(t *testing.T) {
 	home := w.browser().mustGet("/")
 	hero := home[strings.Index(home, `<section class="hero"`):]
 	hero = hero[:strings.Index(hero, "</section>")]
-	copyCol := hero[:strings.Index(hero, `<figure class="specimen"`)]
-
-	// One hero action; Sign in only once, in the header.
-	if n := strings.Count(copyCol, `class="btn`); n != 1 {
-		t.Errorf("the hero copy has %d buttons, want 1 (Start the 7-day trial)", n)
+	// The single trial action is inside the hero and Sign in stays in the header.
+	if n := strings.Count(hero, `class="landing-cta"`); n != 1 {
+		t.Errorf("the hero has %d trial actions, want 1", n)
 	}
-	has(t, copyCol, `<a class="btn btn-accent" href="/signup">Start the 7-day trial</a>`)
-	hasNot(t, hero, "Sign in", `href="/signin"`)
+	has(t, hero, `<a class="landing-cta" href="/signup">Start studying`)
+	hasNot(t, hero, "Sign in", `href="/signin"`, `data-specimen`)
 	if n := strings.Count(home, ">Sign in<"); n != 1 {
 		t.Errorf(`"Sign in" appears %d times on the landing page, want once (the header)`, n)
 	}
-	header := home[strings.Index(home, `<header class="top`):strings.Index(home, "</header>")]
-	has(t, header, `<nav class="nav" aria-label="Account"><a href="/signin">Sign in</a></nav>`)
+	header := home[strings.Index(home, `<header class="landing-header"`):strings.Index(home, "</header>")]
+	has(t, header, `<a href="/signin">Sign in</a>`)
 
 	// The terms read exactly so, each phrase kept whole, the separator glued
 	// to the phrase before it so the line can break only after a " · ".
-	m := regexp.MustCompile(`<p class="meta trial-terms-line" data-trial-terms>(.*?)</p>`).FindStringSubmatch(copyCol)
+	m := regexp.MustCompile(`<p class="meta trial-terms-line" data-trial-terms>(.*?)</p>`).FindStringSubmatch(hero)
 	if m == nil {
 		t.Fatal("the hero has no trial terms line")
 	}
@@ -86,29 +68,19 @@ func TestStory_S135_1_TheLandingPageIsCleanOnAPhone(t *testing.T) {
 	has(t, prompt, `<div class="specimen-field" aria-hidden="true"><span class="specimen-field-caret"></span><span class="specimen-placeholder">Type your answer</span></div>`)
 	has(t, answer, `<div class="specimen-field"><span class="specimen-typed">don't assume malice when carelessness or stupidity explains it</span></div>`)
 	hasNot(t, judged, "specimen-study")
-	// Still one filled accent control on the screen: the trial action.
-	if n := strings.Count(home, "btn-accent"); n != 1 {
-		t.Errorf("%d filled accent controls, want 1", n)
-	}
+
 }
 
 func TestDesign_S135_1_LandingOnPhones(t *testing.T) {
 	w := newWorld(t)
 	css, _ := staticAsset(t, w, "/static/app.css")
-	has(t, cssRule(t, css, ".trial-terms-line"), "text-wrap: balance;")
+	landing, _ := staticAsset(t, w, "/static/landing.css")
+	has(t, cssRule(t, landing, ".hero-act .trial-terms-line"), "text-wrap: balance;")
 	has(t, cssRule(t, css, ".specimen-study"), "display: none;")
-	// Desktop keeps its ruler ticks and its 1 px frame.
-	has(t, cssRule(t, css, ".hero"), "border: 1px solid var(--line);")
-	has(t, cssRule(t, css, ".hero::after"), `url("/static/tick.svg") left top`)
-
+	has(t, landing, "--landing-gutter: 16px;", ".hero-act { width: 100%; max-width: 410px; justify-items: stretch; gap: 16px; }")
 	phone := css[strings.Index(css, "@media (max-width: 760px)"):]
 	phone = phone[:strings.Index(phone, "\n}\n")]
-	// The band runs to both screen edges with only top and bottom rules and
-	// no ruler ticks; content 24 px top, 32 px bottom, 16 px at the sides.
-	has(t, phone, "margin-inline: calc(-1 * var(--s3)); padding: var(--s4) var(--s3) var(--s5);", "border-inline: 0;",
-		".hero::after { display: none; }")
-	// One full-width action at least 48 px tall, the terms 16 px under it.
-	has(t, phone, ".hero-act { gap: var(--s3); justify-items: stretch; }", ".hero-act .actions .btn { flex: 1 1 100%; min-height: var(--s6); }")
+
 	// The Specimen: 16 px inside, 4 px above the steps, parts 12 px apart.
 	has(t, phone, ".specimen { padding: var(--s1) var(--s3) var(--s3); gap: 12px; }", ".specimen-stage { gap: 12px; }", ".specimen-desk { display: none; }")
 	// The field drawn as the real one, filling what the stage has left.

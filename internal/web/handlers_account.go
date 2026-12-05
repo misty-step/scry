@@ -26,8 +26,14 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request, c *rc) error {
 	if c.marker && isNavigation(r) {
 		return s.resolving(w, r, c) // [S140-2]
 	}
+	theme := "system"
+	if ck, err := r.Cookie("scry_landing_theme"); err == nil && (ck.Value == "light" || ck.Value == "dark") {
+		theme = ck.Value
+	}
+	w.Header().Set("Content-Security-Policy", s.pagePolicy(false))
 	return s.render(w, r, c, http.StatusOK, "landing.html", map[string]any{
-		"Title": "Remember everything", "Price": s.App.Cfg.PriceCents, "TrialDays": s.App.Cfg.TrialDays, "Bare": true,
+		"Title": "Remember everything", "Price": s.App.Cfg.PriceCents, "TrialDays": s.App.Cfg.TrialDays,
+		"Bare": true, "Landing": true, "Theme": theme,
 		"Specimen": landingSpecimen(),
 	})
 }
