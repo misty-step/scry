@@ -93,6 +93,16 @@ func New(a *app.App, log *slog.Logger) *Server {
 		serveAsset(w, r, assets)
 	})
 	s.registerDiscovery(mux)
+	mux.HandleFunc("GET /offline", func(w http.ResponseWriter, r *http.Request) {
+		page, err := staticFS.ReadFile("static/offline.html")
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Cache-Control", "public, max-age=300")
+		_, _ = w.Write(page)
+	})
 	mux.HandleFunc("GET /sw.js", func(w http.ResponseWriter, r *http.Request) {
 		b, err := staticFS.ReadFile("static/sw.js")
 		if err != nil {
@@ -205,6 +215,9 @@ func New(a *app.App, log *slog.Logger) *Server {
 	mux.Handle("POST /settings/feedback", s.authed(s.browserFeedback))
 	mux.Handle("GET /settings/reminders/key", s.authed(s.pushKey))
 	mux.Handle("POST /settings/reminders", s.authed(s.pushToggle))
+	mux.Handle("POST /settings/reminders/schedule", s.authed(s.reminderSchedule))
+	mux.Handle("POST /settings/reminders/device", s.authed(s.pushDeviceStatus))
+	mux.Handle("POST /settings/reminders/test", s.authed(s.testReminder))
 	mux.HandleFunc("POST /settings/reminders/revoke", s.pushRevoke)
 	mux.Handle("GET /settings", s.authed(s.settings))
 	mux.Handle("POST /settings/theme", s.authed(s.settingsTheme))

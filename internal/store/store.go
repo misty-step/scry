@@ -132,6 +132,7 @@ func (s *Store) migrateAdded() error {
 		feedbackEventsIndexes,
 		pushSchema,
 		pushOwnerIndex,
+		reminderSettingsSchema,
 		// [S139-2]: learning resources, related tags and idea links named
 		// before their idea arrives.
 		resourcesSchema,
@@ -175,6 +176,9 @@ func (s *Store) migrateAdded() error {
 	}
 	// Slice 36 pass 2: a plan's period overage (Settle's write-off).
 	if err := s.addColumn("subscriptions", "period_overage_micros", "INTEGER NOT NULL DEFAULT 0"); err != nil {
+		return err
+	}
+	if err := s.addColumn("push_subscriptions", "test_at", "INTEGER NOT NULL DEFAULT 0"); err != nil {
 		return err
 	}
 	for _, c := range topupColumns {
@@ -391,7 +395,7 @@ func LatestSnapshot(dir string) (string, time.Time) {
 var userTables = []string{
 	"subscriptions", "subscription_attempts", "reservations", "topups", "ledger", "usage", "ideas", "idea_links", "items", "item_bridges",
 	"study_sessions", "session_items", "first_presentations", "reviews", "agent_review_receipts", "review_explanations", "drafts", "suggestions", "agent_tokens",
-	"learning_resources", "item_tags", "idea_pending_links", "feedback", "push_subscriptions",
+	"learning_resources", "item_tags", "idea_pending_links", "feedback", "push_subscriptions", "reminder_settings",
 }
 
 // UserTables returns the names of the tables that hold learner-owned rows.

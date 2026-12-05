@@ -626,6 +626,7 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 
 .status { min-height: 1.4em; color: var(--ink); max-width: var(--measure); }
 .answer-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--s3); }
+.answer-actions .answer-reveal { border-color: var(--line); }
 /* The single round control in Scry. */
 .mic {
   width: var(--touch); height: var(--touch); padding: 0;
@@ -1177,10 +1178,13 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
      no empty band of dot grid above it, so a waiting card at 390x844 fits
      the first viewport with nothing to scroll before the learner types. */
   .in-session main.frame { padding-top: var(--s3); padding-bottom: var(--s3); }
-  /* Everything in the session, the end of a long review included, scrolls
-     clear of the pinned Check / Next card bar: the bar's height (16 + 44 +
-     16 px and its 1 px rule) plus the safe-area inset plus 24 px. */
-  body.in-session { padding-bottom: calc(var(--touch) + 2 * var(--s3) + 1px + var(--s4) + env(safe-area-inset-bottom, 0px)); }
+  /* The waiting card scrolls clear of the mic, Check and Reveal dock,
+     including the dock's clearance above an open keyboard. */
+  body.in-session {
+    --answer-safe-area: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--keyboard-inset, 0px)));
+    --answer-dock-space: calc(var(--touch) + 2 * var(--s2) + 1px + var(--answer-safe-area));
+    padding-bottom: calc(var(--answer-dock-space) + var(--s4) + var(--keyboard-inset, 0px));
+  }
   .session-flow { gap: var(--s4); }
   .compare { grid-template-columns: minmax(0, 1fr); }
   .telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1189,14 +1193,16 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
   .shelf-bar { padding: var(--s3) var(--s3) calc(var(--s3) + env(safe-area-inset-bottom, 0px)); }
   .shelf-bar .btn { flex: 1; }
   .empty-state .actions .btn { flex: 1 1 100%; }
-  .answer-input { padding: 12px; }
+  :where(input:not([type="hidden"]), select, textarea) { font-size: max(16px, 1em); }
+  .answer-input { padding: 12px; font-size: max(16px, var(--answer)); max-height: var(--answer-limit, 45vh); }
+  .asking :is(:focus, [id]) { scroll-margin-block-end: calc(var(--answer-dock-space) + var(--s2)); }
   /* The mic and Check sit at the bottom, under the thumb. */
   .answer-actions {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 2;
-    padding: var(--s3); padding-bottom: max(var(--s3), env(safe-area-inset-bottom));
+    position: fixed; inset: auto 0 var(--keyboard-inset, 0px); z-index: 2; gap: var(--s2);
+    padding: var(--s2) var(--s3) calc(var(--s2) + var(--answer-safe-area));
     background: var(--page); border-top: 1px solid var(--line);
   }
-  .answer-actions .btn, .judged-actions .btn { flex: 1; }
+  .answer-actions [data-check], .judged-actions .btn { flex: 1; }
   .judgment-pair { flex-direction: column; gap: var(--s3); }
 
   .library { grid-template-columns: 1fr; }
@@ -1675,7 +1681,8 @@ body.in-review { min-height: 100dvh; }
 @media screen and (max-width: 760px) {
   .session-review .judged { gap: var(--s2); }
   body.in-session.in-review {
-    --review-dock-space: calc(3 * var(--touch) + 2 * var(--s2) + 1px + env(safe-area-inset-bottom, 0px));
+    --review-dock-fallback: calc(2 * var(--touch) + 3 * var(--s2) + 1px + env(safe-area-inset-bottom, 0px));
+    --review-dock-space: var(--measured-review-dock, var(--review-dock-fallback));
     padding-bottom: calc(var(--review-dock-space) + var(--s4));
   }
   .session-review :is(:focus, [id]) { scroll-margin-block-end: calc(var(--review-dock-space) + var(--s2)); }
@@ -1688,9 +1695,6 @@ body.in-review { min-height: 100dvh; }
   .review-dock [data-next] { padding-inline: var(--s2); }
   .session-review .struggle { border: 0; padding-inline: 0; margin-inline: 0; }
   .done-actions > .btn { width: 100%; }
-}
-@media (min-width: 390px) and (max-width: 760px) {
-  body.in-session.in-review { --review-dock-space: calc(var(--touch) + 2 * var(--s2) + 1px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .session-review .review-drawer, .session-review .schedule-list, .review-full .x-missing { animation: none !important; }
@@ -1740,8 +1744,12 @@ body.in-review { min-height: 100dvh; }
 @media (prefers-reduced-motion: reduce) {
   .feedback-sheet[open] { animation: none; }
 }
+.reminders { scroll-margin-block-start: calc(var(--s3) + env(safe-area-inset-top, 0px)); }
 .reminders-controls { display: grid; justify-items: start; gap: var(--s2); }
-.reminders-controls .check { min-height: var(--touch); }
+.reminder-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+.reminder-fields .input { min-inline-size: 0; }
+.reminder-zone { grid-column: 1 / -1; }
+.reminder-actions .btn { flex: 1 1 auto; }
 
 /* MAP-1: exposure in the concept pane; a separate map in the Library. */
 .library-views {

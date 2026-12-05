@@ -23,13 +23,22 @@ func (s *Server) settingsData(r *http.Request, c *rc) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
+	reminder, err := c.us.ReminderSettings(r.Context())
+	if err != nil {
+		return nil, err
+	}
+	if reminder.Timezone == "" || reminder.Timezone == "Local" {
+		reminder.Timezone = "UTC"
+	}
 	scheme := "https"
 	if r.TLS == nil && r.Header.Get("X-Forwarded-Proto") != "https" {
 		scheme = "http"
 	}
 	return map[string]any{
 		"Reminders": reminders, "PushConfigured": s.App.Push != nil,
-		"Title": "Settings", "Nav": "settings", "Tokens": tokens, "Removed": removed, "Origin": scheme + "://" + r.Host,
+		"ReminderTime": reminderClock(reminder.Minute), "ReminderZone": reminder.Timezone, "ReminderThreshold": reminder.Threshold,
+		"RemindersSaved": r.URL.Query().Get("ok") == "reminders",
+		"Title":          "Settings", "Nav": "settings", "Tokens": tokens, "Removed": removed, "Origin": scheme + "://" + r.Host,
 		"Flash": map[string]string{"theme": "Appearance saved.", "about": "Study profile saved.",
 			"revoked": "That token no longer works.", "restored": "Restored to your library."}[r.URL.Query().Get("ok")],
 	}, nil

@@ -1,6 +1,11 @@
 // Scry's progressive enhancement. Every page works without this file;
 // with it, the keyboard does more and the study session never reloads.
 
+// Register the public offline shell even on browsers without Web Push.
+if ("serviceWorker" in navigator) {
+  window.scryWorker = navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(function () { return null; });
+}
+
 // Client telemetry: a blocked resource, a script error or an unhandled
 // rejection is reported to /api/client-error so it reaches the operator
 // instead of failing silently. Reports carry fixed codes and error class
@@ -619,14 +624,42 @@
   // Phones: as the field grows it stays in view above the keyboard and the
   // pinned Check bar.
   function keepInView(input, h) {
-    if (doc.activeElement !== input || !window.visualViewport) return;
+    if (doc.activeElement !== input || !window.visualViewport || !phone?.matches) return;
     var vv = window.visualViewport, bar = $(".answer-actions");
     var cover = bar && getComputedStyle(bar).position === "fixed" ? bar.offsetHeight : 0;
     var bottom = input.getBoundingClientRect().top + h;
     var limit = vv.offsetTop + vv.height - cover - 8;
     if (bottom > limit) window.scrollBy(0, bottom - limit);
   }
-  window.addEventListener("resize", function () { if (growAnswer) growAnswer(); });
+  function positionComposer() {
+    var viewport = window.visualViewport;
+    var input = $("[data-answer-input]");
+    if (!viewport) return input;
+    var inset = input && phone?.matches && viewport.scale === 1
+      ? Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop)) : 0;
+    if (inset > 0) {
+      doc.body.style.setProperty("--keyboard-inset", inset + "px");
+      doc.body.style.setProperty("--answer-limit", Math.floor(viewport.height * 0.45) + "px");
+    } else {
+      doc.body.style.removeProperty("--keyboard-inset");
+      doc.body.style.removeProperty("--answer-limit");
+    }
+    return input;
+  }
+
+  var dockObserver = window.ResizeObserver && new ResizeObserver(function (entries) {
+    var dock = entries[0].target;
+    if (dock.isConnected) doc.body.style.setProperty("--measured-review-dock", dock.offsetHeight + "px");
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("scroll", positionComposer);
+    window.visualViewport.addEventListener("resize", function () {
+      var input = positionComposer();
+      if (growAnswer) growAnswer();
+      if (input) keepInView(input, input.offsetHeight);
+    });
+  }
+  window.addEventListener("resize", function () { positionComposer(); if (growAnswer) growAnswer(); });
   window.addEventListener("orientationchange", function () { if (growAnswer) growAnswer(); });
 
   // Spoken words are added after what is already typed: one space between,
@@ -651,6 +684,11 @@
   function initStudy() {
     var form = $("[data-answer-form]");
     var nextForm = $("[data-next-form]");
+    if (dockObserver) {
+      dockObserver.disconnect();
+      doc.body.style.removeProperty("--measured-review-dock");
+      if (nextForm) dockObserver.observe(nextForm.closest(".review-dock"));
+    }
     if (nextForm) initNext(nextForm);
     initExplain();
     initReviewMaterials();
@@ -658,6 +696,7 @@
     initEdit();
     initManage();
     growAnswer = null;
+    positionComposer();
     if (!form) return;
 
     var input = $("[data-answer-input]", form);
@@ -665,6 +704,7 @@
     var via = $("[data-via]", form);
     var mic = $("[data-mic]", form);
     var check = $("[data-check]", form);
+    var reveal = $("[data-reveal]", form);
 
     growAnswer = answerField(input);
 
@@ -698,14 +738,18 @@
     // Enter retries.
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      if (held(check)) return;
-      hold(check);
+      if (held(check) || held(reveal)) return;
+      var revealing = e.submitter === reveal;
+      var trigger = revealing ? reveal : check;
+      hold(trigger);
+      var giveBack = setAside([revealing ? check : reveal]);
       input.readOnly = true;
       var slow = 0, slower = 0;
       var settle = function () { clearTimeout(slow); clearTimeout(slower); };
       var fail = function (nodes) {
         settle();
-        release(check);
+        release(trigger);
+        giveBack();
         input.readOnly = false;
         tell(status, nodes || COULDNT_CHECK);
         status.setAttribute("data-failed", "");
@@ -717,7 +761,7 @@
         tell(status, "");
         slow = setTimeout(function () { waitWord(status, "checking"); }, WAIT_DELAY);
         slower = setTimeout(function () { waitWord(status, "still checking"); }, 3000);
-        post(form, null, 90000).then(function (r) {
+        post(form, revealing ? { reveal: "1" } : null, 90000).then(function (r) {
           if (!r.ok) { fail(statusFrom(r.html)); return; }
           settle();
           swap(r.html, r.url, { top: true, vt: "verdict" });
@@ -1029,7 +1073,7 @@
         var line = $("[data-manage-status]") || manageLine(form);
         tell(line, "");
         hold(button, manageWords[kind][0], { live: line });
-        var giveBack = setAside($$("[data-snooze], [data-delete], [data-restore], [data-check], [data-next], [data-again], [data-edit-save]")
+        var giveBack = setAside($$("[data-snooze], [data-delete], [data-restore], [data-check], [data-reveal], [data-next], [data-again], [data-edit-save]")
           .filter(function (b) { return b !== button; }));
         var fail = function () {
           release(button);

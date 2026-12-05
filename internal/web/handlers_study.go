@@ -919,8 +919,12 @@ func (s *Server) afterStudy(w http.ResponseWriter, r *http.Request, c *rc) error
 
 func (s *Server) studyAnswer(w http.ResponseWriter, r *http.Request, c *rc) error {
 	itemID, _ := strconv.ParseInt(r.FormValue("item_id"), 10, 64)
-	answer := r.FormValue("answer")
-	_, err := s.App.Answer(r.Context(), c.user, itemID, answer, r.FormValue("via"))
+	draft, via := r.FormValue("answer"), r.FormValue("via")
+	answer := draft
+	if r.FormValue("reveal") == "1" {
+		answer, via = "", "typed"
+	}
+	_, err := s.App.Answer(r.Context(), c.user, itemID, answer, via)
 	if err == nil || errors.Is(err, app.ErrStale) {
 		return s.afterStudy(w, r, c)
 	}
@@ -945,7 +949,7 @@ func (s *Server) studyAnswer(w http.ResponseWriter, r *http.Request, c *rc) erro
 		return back(w, r, studyOn(""))
 	}
 	data := s.studyData(r.Context(), c, sess)
-	data["Message"], data["MessageLink"], data["MessageHref"], data["Draft"] = msg, link, href, answer
+	data["Message"], data["MessageLink"], data["MessageHref"], data["Draft"] = msg, link, href, draft
 	return s.render(w, r, c, status, "study.html", data)
 }
 

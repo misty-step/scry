@@ -2,9 +2,14 @@ package web
 
 import (
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
+	"strconv"
+	"strings"
+	"time"
 
+	"scry/internal/app"
 	"scry/internal/store"
 	"scry/internal/webpush"
 )
@@ -16,6 +21,76 @@ func (s *Server) pushKey(w http.ResponseWriter, r *http.Request, c *rc) error {
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, http.StatusOK, map[string]string{"public_key": key})
+	return nil
+}
+
+func (s *Server) reminderSchedule(w http.ResponseWriter, r *http.Request, c *rc) error {
+	clock := r.FormValue("time")
+	tz := strings.TrimSpace(r.FormValue("timezone"))
+	threshold := r.FormValue("threshold")
+	t, timeErr := time.Parse("15:04", clock)
+	n, countErr := strconv.Atoi(threshold)
+	zone, zoneErr := time.LoadLocation(tz)
+	if timeErr != nil || len(clock) != 5 || zoneErr != nil || len(tz) > 80 || tz == "" || zone == time.Local ||
+		countErr != nil || n < 1 || n > 9999 {
+		data, err := s.settingsData(r, c)
+		if err != nil {
+			return err
+		}
+		data["ReminderError"] = "Enter a time, an IANA time zone such as America/New_York, and a card count from 1 to 9999."
+		data["ReminderTime"], data["ReminderZone"], data["ReminderThreshold"] = clock, tz, threshold
+		return s.render(w, r, c, http.StatusUnprocessableEntity, "settings.html", data)
+	}
+	if err := c.us.SetReminderSettings(r.Context(), store.ReminderSettings{Minute: t.Hour()*60 + t.Minute(), Timezone: tz, Threshold: n}); err != nil {
+		return err
+	}
+	return back(w, r, "/settings?ok=reminders#reminders")
+}
+
+func reminderClock(minute int) string {
+	return fmt.Sprintf("%02d:%02d", minute/60, minute%60)
+}
+
+type pushDevice struct {
+	Endpoint string `json:"endpoint"`
+	Auth     string `json:"auth"`
+}
+
+func (s *Server) pushDeviceStatus(w http.ResponseWriter, r *http.Request, c *rc) error {
+	w.Header().Set("Cache-Control", "no-store")
+	var in pushDevice
+	if !readPushDevice(w, r, &in) {
+		return nil
+	}
+	enabled, active, err := c.us.PushDeviceStatus(r.Context(), in.Endpoint, in.Auth)
+	if err != nil {
+		return err
+	}
+	writeJSON(w, http.StatusOK, map[string]bool{"enabled": enabled, "active": active})
+	return nil
+}
+
+func (s *Server) testReminder(w http.ResponseWriter, r *http.Request, c *rc) error {
+	w.Header().Set("Cache-Control", "no-store")
+	var in pushDevice
+	if !readPushDevice(w, r, &in) {
+		return nil
+	}
+	switch err := s.App.SendTestReminder(r.Context(), c.user.ID, in.Endpoint, in.Auth); {
+	case err == nil:
+		w.WriteHeader(http.StatusNoContent)
+	case errors.Is(err, webpush.ErrGone), errors.Is(err, store.ErrNotFound):
+		apiError(w, http.StatusGone, "Enable reminders on this device before sending a test.")
+	case errors.Is(err, app.ErrPushRateLimited):
+		w.Header().Set("Retry-After", "60")
+		apiError(w, http.StatusTooManyRequests, "Wait a minute before sending another test reminder.")
+	case errors.Is(err, app.ErrPushUnavailable):
+		apiError(w, http.StatusServiceUnavailable, "Review reminders are not configured.")
+	case errors.Is(err, app.ErrPushDelivery):
+		apiError(w, http.StatusBadGateway, "Couldn't send the test reminder. Try again in a minute.")
+	default:
+		return err
+	}
 	return nil
 }
 
@@ -63,13 +138,9 @@ func (s *Server) pushToggle(w http.ResponseWriter, r *http.Request, c *rc) error
 // token. This write-only capability endpoint accepts an endpoint and its
 // random auth secret, never a user ID, and never reveals whether it existed.
 func (s *Server) pushRevoke(w http.ResponseWriter, r *http.Request) {
-	var in struct {
-		Endpoint string `json:"endpoint"`
-		Auth     string `json:"auth"`
-	}
+	var in pushDevice
 	w.Header().Set("Cache-Control", "no-store")
-	if !pushJSON(w, r, &in) || !webpush.ValidEndpoint(in.Endpoint) || !webpush.ValidAuth(in.Auth) {
-		apiError(w, http.StatusBadRequest, "Invalid unsubscribe request.")
+	if !readPushDevice(w, r, &in) {
 		return
 	}
 	if err := s.App.RevokePush(r.Context(), in.Endpoint, in.Auth); err != nil {
@@ -77,6 +148,14 @@ func (s *Server) pushRevoke(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func readPushDevice(w http.ResponseWriter, r *http.Request, in *pushDevice) bool {
+	if pushJSON(w, r, in) && webpush.ValidEndpoint(in.Endpoint) && webpush.ValidAuth(in.Auth) {
+		return true
+	}
+	apiError(w, http.StatusBadRequest, "Invalid device subscription.")
+	return false
 }
 
 func pushJSON(w http.ResponseWriter, r *http.Request, out any) bool {

@@ -66,6 +66,6 @@ func TestStudyCraft_CheckingIndicatorRespectsReducedMotion(t *testing.T) {
 	has(t, css, "animation: checking-in 200ms var(--ease-out) both;", "@keyframes checking-spin { to { transform: rotate(1turn); } }",
 		".shortcuts-popover, .checking-indicator, .checking-indicator .icon { transition: none; animation: none !important; }")
 	js, _ := staticAsset(t, w, "/static/app.js")
-	has(t, funcBody(t, js, "initStudy"), "hold(check);", "input.readOnly = true;", "release(check);",
+	has(t, funcBody(t, js, "initStudy"), "hold(trigger);", "input.readOnly = true;", "release(trigger);",
 		`waitWord(status, "checking")`, `waitWord(status, "still checking")`)
 }
