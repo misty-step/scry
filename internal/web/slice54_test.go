@@ -355,7 +355,7 @@ func TestDesign_Slice54_CraftRulesHoldInTheStyleSheet(t *testing.T) {
 		".nav a[aria-current] .nav-label::after {", "animation: underline-in var(--motion-status) var(--ease) both;",
 		"display: block; max-width: 720px; margin-inline: auto;",
 		"grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);",
-		".hero::before", `mask: url("/static/grid.svg")`,
+		".bench::before", `mask: url("/static/grid.svg")`,
 		".mark { width: 24px; height: 24px;", ".mark-top { fill: var(--mark-top); }",
 		".wordmark { gap: var(--s2); }",
 		".example {", "border: 1px solid var(--line); border-radius: var(--radius-control);",

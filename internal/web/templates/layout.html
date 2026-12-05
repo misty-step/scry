@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"{{if ne .Theme "system"}} data-theme="{{.Theme}}"{{end}}{{if .Gutter}} class="gutter-stable"{{end}}>
+<html lang="en"{{if ne .Theme "system"}} data-theme="{{.Theme}}"{{end}}{{if and (not .User) (not .Resolving)}} data-public{{end}}{{if .Gutter}} class="gutter-stable"{{end}}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -35,10 +35,10 @@
 {{if .Resolving}}<script src="/static/resolve.js" defer></script>{{end}}
 {{if .ClerkKey}}<script defer crossorigin="anonymous" data-clerk-publishable-key="{{.ClerkKey}}" src="{{.ClerkScript}}"></script><script defer src="{{asset "clerk.js"}}"></script>{{end}}
 </head>
-<body{{if .Session}} class="in-session{{if .Judged}} in-review{{end}}"{{end}}>
+<body{{if .Session}} class="in-session{{if .Judged}} in-review{{end}}"{{else if .Landing}} class="is-landing"{{end}}>
 <a class="skip" href="#main">Skip to content</a>
 {{if .User}}<div class="app-viewport">{{end}}
-<header class="top frame{{if and .User (not .Bare)}} top-app{{end}}{{if .Resolving}}{{if not .BareHeader}} top-app{{end}} top-resolving{{end}}">
+<header class="top frame{{if .Landing}} top-stage{{end}}{{if and .User (not .Bare)}} top-app{{end}}{{if .Resolving}}{{if not .BareHeader}} top-app{{end}} top-resolving{{end}}">
   <span class="brand"><a class="wordmark" href="/" aria-label="scry, home">{{mark}}<span class="wordmark-text">scry</span></a>{{if and .Trial (not .Bare)}}<a class="trial-chip" href="/signup/card" data-trial>{{.Trial.Label}} · <span class="trial-act">{{.Trial.Action}}</span></a>{{end}}</span>
   {{if and .User (not .Bare)}}
   <nav class="nav" aria-label="Main">
@@ -47,6 +47,19 @@
     <a href="/learn"{{if eq .Nav "learn"}} aria-current="page"{{end}} title="Create: generate cards with AI">{{icon "create"}}<span class="nav-label">Create</span></a>
     <a href="/settings"{{if eq .Nav "settings"}} aria-current="page"{{end}}>{{icon "settings"}}<span class="nav-label">Settings</span></a>
   </nav>
+  {{else if and .Landing (not .User)}}
+  {{/* S141-2: on the landing stage the header also carries the compact
+       theme toggle (Auto, Light, Dark, Auto), 36 x 36 and icon only. It is
+       shown by app.js, which owns the choice; without script it stays
+       hidden and the page follows the system. */}}
+  <div class="top-tools">
+    <nav class="nav" aria-label="Account"><a href="/signin">Sign in</a></nav>
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Theme: Auto. Switch to Light." title="Theme: Auto" hidden>
+      <svg class="tt-icon tt-auto" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none"/></svg>
+      <svg class="tt-icon tt-light" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+      <svg class="tt-icon tt-dark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"/></svg>
+    </button>
+  </div>
   {{else if and (not .User) (not .Resolving) (ne .Path "/signin")}}
   <nav class="nav" aria-label="Account"><a href="/signin">Sign in</a></nav>
   {{end}}
@@ -69,6 +82,8 @@
     {{if .TestMode}}<p class="meta foot-mode">test mode · no real charges or model · speech is simulated</p>{{end}}
   </div>
 </footer>
+{{else if .Landing}}
+{{template "grand-foot" .}}
 {{else if not .Resolving}}
 <footer class="foot frame foot-public">
   <p class="meta" data-public-foot>Made by Misty Step · Your library and history are yours alone: nobody else can see them.</p>
@@ -102,3 +117,56 @@
 {{end}}
 </body>
 </html>
+
+{{/* S141-3: the landing page's full-bodied footer. A closing line and a
+     bordered action (the hero keeps the screen's one accent fill), three
+     columns of links (external ones open in a new tab with
+     rel="noopener noreferrer"), the craft colophon with Scry's privacy
+     commitment, and the giant "scry" wordmark cut by the page's bottom
+     edge, beside the emblem whose eye follows the pointer. */}}
+{{define "grand-foot"}}
+<footer class="foot-public grand" data-grand-foot>
+  <div class="frame grand-top">
+    <div class="grand-pitch">
+      <p class="micro grand-kicker">Five minutes from now</p>
+      <p class="grand-line">Learn it once.<br>Keep it for good.</p>
+      <p class="grand-act"><a class="btn grand-btn" href="/signup">Start the {{.TrialDays}}-day trial{{icon "arrow"}}</a><span class="meta grand-terms">{{.TrialDays}} days free · no card needed</span></p>
+    </div>
+    <nav class="grand-links" aria-label="Footer">
+      <div class="grand-col">
+        <p class="micro grand-head">Scry</p>
+        <ul>
+          <li><a href="#specimen">See it judge</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="/signup">Start free</a></li>
+        </ul>
+      </div>
+      <div class="grand-col">
+        <p class="micro grand-head">For builders</p>
+        <ul>
+          <li><a href="/llms.txt">Guide for your scripts</a></li>
+          <li><a href="/openapi.json">API reference</a></li>
+          <li><a href="https://github.com/misty-step/scry" target="_blank" rel="noopener noreferrer">Source on GitHub<span class="sr"> (opens in a new tab)</span><span class="grand-out" aria-hidden="true">↗</span></a></li>
+        </ul>
+      </div>
+      <div class="grand-col">
+        <p class="micro grand-head">Misty Step</p>
+        <ul>
+          <li><a href="https://mistystep.io" target="_blank" rel="noopener noreferrer">The studio<span class="sr"> (opens in a new tab)</span><span class="grand-out" aria-hidden="true">↗</span></a></li>
+          <li><a href="https://github.com/misty-step" target="_blank" rel="noopener noreferrer">More from us<span class="sr"> (opens in a new tab)</span><span class="grand-out" aria-hidden="true">↗</span></a></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+  <div class="frame grand-colophon">
+    <p class="meta" data-public-foot>Made by Misty Step · Your library and history are yours alone: nobody else can see them.</p>
+    <p class="meta grand-craft">Set in Geist and Geist Mono, ruled on a 22 px grid, lit by a few dozen recall stars and served by one small Go program. No ads, no trackers.</p>
+    {{if .TestMode}}<p class="meta">test mode · no real charges or model · speech is simulated</p>{{end}}
+    <a class="meta grand-up" href="#main">Back to the top<span aria-hidden="true"> ↑</span></a>
+  </div>
+  <div class="grand-stamp" aria-hidden="true">
+    <p class="grand-word" data-grand-word><span>s</span><span>c</span><span>r</span><span>y</span></p>
+    {{emblem 160 "grand-emblem"}}
+  </div>
+</footer>
+{{end}}

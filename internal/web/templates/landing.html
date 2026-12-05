@@ -1,15 +1,39 @@
+{{define "head"}}<script src="{{asset "landing.js"}}" defer></script>{{end}}
+
 {{define "main"}}
-<section class="hero" aria-label="Scry">
-  <div class="hero-copy">
-    <h1 class="display">Remember everything.</h1>
-    <p class="lede">Scry is active recall with spaced repetition: each day it asks you what's due, you answer by typing or speaking, and every answer is judged at once, so what matters stays in your head for about five minutes a day.</p>
-    {{/* S135-1: one hero action; "Sign in" lives once, in the header. The
-         terms keep each phrase whole: a separator is glued to the phrase
-         before it, so the line breaks only after a " · ". */}}
-    <div class="hero-act">
-      <p class="actions"><a class="btn btn-accent" href="/signup">Start the {{.TrialDays}}-day trial</a></p>
-      <p class="meta trial-terms-line" data-trial-terms><span class="nowrap">{{.TrialDays}} days free</span><span class="nowrap"> ·</span> <span class="nowrap">no card needed</span><span class="nowrap"> ·</span> <span class="nowrap">{{money .Price}}/month after</span></p>
+{{/* S141-1: the art-directed stage. A full-viewport (100svh) hero whose
+     ground is the recall constellation (landing.js draws it on the canvas;
+     without script, or under reduced motion, the stage is still and the
+     copy is complete). The copy is the hero: one headline, one human lede,
+     one filled action and the trial terms. The Study Specimen now has its
+     own drafting band just below ([S106-1], [S135-1]). */}}
+<section class="hero stage" aria-label="Scry" data-stage>
+  <canvas class="stage-canvas" data-constellation aria-hidden="true"></canvas>
+  <div class="stage-inner">
+    <div class="hero-copy">
+      <p class="stage-kicker">{{emblem 28 "stage-emblem"}}<span class="micro">Scry · a memory for what you learn</span></p>
+      <h1 class="display">Remember everything.</h1>
+      <p class="lede stage-lede">Each day Scry asks you what you're about to forget. Whisper the answer or type it, and it's judged in a heartbeat, with one plain line saying why. Five minutes a day, and what you learn stays yours for good.</p>
+      {{/* S135-1: one hero action; "Sign in" lives once, in the header. The
+           terms keep each phrase whole: a separator is glued to the phrase
+           before it, so the line breaks only after a " · ". */}}
+      <div class="hero-act">
+        <p class="actions"><a class="btn btn-accent" href="/signup">Start the {{.TrialDays}}-day trial</a></p>
+        <p class="meta trial-terms-line" data-trial-terms><span class="nowrap">{{.TrialDays}} days free</span><span class="nowrap"> ·</span> <span class="nowrap">no card needed</span><span class="nowrap"> ·</span> <span class="nowrap">{{money .Price}}/month after</span></p>
+      </div>
     </div>
+  </div>
+  <div class="stage-foot">
+    <p class="micro stage-legend" data-stage-legend>Each time you remember, it drifts further out: <span class="nowrap">tomorrow</span> → <span class="nowrap">in 3 days</span> → <span class="nowrap">next week</span> → <span class="nowrap">next month</span> → <span class="nowrap">next season</span>.</p>
+    <a class="micro stage-cue" href="#specimen">See one answer judged<span aria-hidden="true"> ↓</span></a>
+  </div>
+</section>
+<div class="frame landing-body" data-stage-end>
+<section class="bench" id="specimen" aria-labelledby="bench-title">
+  <div class="bench-copy">
+    <p class="micro bench-kicker">One real card, start to finish</p>
+    <h2 class="title bench-title" id="bench-title">See one answer judged.</h2>
+    <p class="bench-lede">This is active recall with spaced repetition, minus the homework. Say it your own way: Scry checks that you understood, not that you matched every word, then decides when you'll see the card again.</p>
   </div>
   {{with .Specimen}}
   <figure class="specimen" aria-label="An example: one card from its prompt to its judgment" data-specimen>
@@ -51,13 +75,15 @@
   </figure>
   {{end}}
 </section>
-<section class="plain-list" aria-label="How Scry works">
+<section class="plain-list" id="how" aria-label="How Scry works">
   <div class="plain-row"><h2 class="title plain-title">{{icon "clock"}}Five minutes, then done.</h2><p>Open Scry, answer what's due by typing or speaking, and close it. It decides what you need to see today so you don't have to.</p></div>
   <div class="plain-row"><h2 class="title plain-title">{{icon "verdict-right"}}You never grade yourself.</h2><p>An AI grader judges every answer on understanding, not on case or punctuation, with one line saying why. Texts you want word for word, like a creed or a poem, are checked word for word.</p></div>
   <div class="plain-row"><h2 class="title plain-title">{{icon "books"}}Start with something good.</h2><p>Thirty starter sets, from the NATO alphabet to the core ideas of every major subject. Or paste your notes or Markdown and Scry drafts the cards, or import a deck from Anki, CSV or Markdown.</p></div>
   <div class="plain-row"><h2 class="title plain-title">{{icon "lock"}}Yours alone.</h2><p>Your library and history are private to you, and you can export them anytime as Markdown, CSV or JSON. Your own scripts or tools can add cards through an API token, straight into your library.</p></div>
 </section>
+</div>
 {{end}}
+
 
 {{/* S135-1, phones: Prompt and Answer drawn as the phone's own Study
      screen. The field, "Return to check", the mic, Check and one card

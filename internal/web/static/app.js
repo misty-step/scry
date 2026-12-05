@@ -1392,6 +1392,52 @@
     window.addEventListener("pageshow", snapHeader);
   }
 
+  // [S141-2] Signed out, the landing header's compact toggle steps the
+  // colour mode Auto -> Light -> Dark -> Auto. The choice is this browser's
+  // own (localStorage, never a cookie or the server) and applies on every
+  // signed-out page (html[data-public]) before first paint, because this
+  // file blocks rendering. A signed-in learner's mode comes from Settings
+  // and is never touched here. The mode switches in place: no view
+  // transition, just the tokens' own colours.
+  var PUBLIC_THEME_KEY = "scry:public-theme", PUBLIC_NEXT = { auto: "light", light: "dark", dark: "auto" };
+  var PUBLIC_NAME = { auto: "Auto", light: "Light", dark: "Dark" };
+  function publicTheme() {
+    try {
+      var v = window.localStorage.getItem(PUBLIC_THEME_KEY);
+      return v === "light" || v === "dark" ? v : "auto";
+    } catch (err) { return "auto"; }
+  }
+  function applyPublicTheme(choice) {
+    var root = doc.documentElement;
+    root.setAttribute("data-mode-choice", choice);
+    if (choice === "auto") root.removeAttribute("data-theme");
+    else root.setAttribute("data-theme", choice);
+    syncThemeColor(choice === "auto" ? "system" : choice);
+    $$("[data-theme-toggle]").forEach(function (b) {
+      var name = PUBLIC_NAME[choice], next = PUBLIC_NAME[PUBLIC_NEXT[choice]];
+      b.setAttribute("aria-label", "Theme: " + name + ". Switch to " + next + ".");
+      b.setAttribute("title", "Theme: " + name);
+    });
+  }
+  function initPublicTheme() {
+    var root = doc.documentElement;
+    if (!root || !root.hasAttribute || !root.hasAttribute("data-public")) return;
+    var choice = publicTheme();
+    applyPublicTheme(choice);
+    $$("[data-theme-toggle]").forEach(function (b) {
+      b.hidden = false;
+      b.addEventListener("click", function () {
+        choice = PUBLIC_NEXT[choice] || "light";
+        try {
+          if (choice === "auto") window.localStorage.removeItem(PUBLIC_THEME_KEY);
+          else window.localStorage.setItem(PUBLIC_THEME_KEY, choice);
+        } catch (err) { /* private mode: this page still switches */ }
+        applyPublicTheme(choice);
+        root.dispatchEvent(new CustomEvent("scry:theme"));
+      });
+    });
+  }
+
   var themeFlush = null;
   function initTheme() {
     var form = $("[data-theme-form]");
@@ -1522,6 +1568,7 @@
   });
 
   function init() {
+    initPublicTheme();
     initSnap();
     initTZ();
     initExamples();

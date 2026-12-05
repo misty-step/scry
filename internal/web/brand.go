@@ -1,6 +1,9 @@
 package web
 
-import "html/template"
+import (
+	"fmt"
+	"html/template"
+)
 
 // Scry's brand mark, L3-S3, the Fanned Scry Reveal · Cobalt Tilt (DESIGN.md,
 // Brand mark and wordmark; [S113-3], restored exactly in [S125-1]). The
@@ -38,4 +41,25 @@ func brandMark() template.HTML {
 		s += part
 	}
 	return template.HTML(s + `</svg>`)
+}
+
+// emblem is the Scry companion emblem ([S141-1]): a prism eye over a recall
+// arc, drawn on the mark's 32 x 32 grid in the M2 · C1 family's own fills
+// (the cobalt iris is the mark's top card, the prism facet its prompt bar).
+// The eye outline is a hairline in the current ink; the arc ends on a node, the
+// card coming back round. It is decorative wherever it appears (the hero
+// kicker and the footer), so it is hidden from assistive tech. The iris
+// group carries data-emblem-iris so landing.js can let the footer's eye
+// follow the pointer by a pixel or two.
+func emblem(size int, class string) template.HTML {
+	return template.HTML(fmt.Sprintf(`<svg class="emblem %s" viewBox="0 0 32 32" width="%d" height="%d" fill="none" aria-hidden="true" focusable="false">`+
+		`<path class="emblem-lid" d="M3 16C8 8.5 24 8.5 29 16C24 23.5 8 23.5 3 16Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>`+
+		`<g class="emblem-iris" data-emblem-iris>`+
+		`<circle class="emblem-pupil" cx="16" cy="16" r="5.2" fill="#0562EF"/>`+
+		`<path class="emblem-facet" d="M16 12.4L19.3 18.1H12.7Z" fill="#FFFFFF" opacity="0.9"/>`+
+		`</g>`+
+		`<path class="emblem-arc" d="M6.5 25.5A13 13 0 0 0 25.5 25.5" stroke="#0562EF" stroke-width="1.6" stroke-linecap="round"/>`+
+		`<circle class="emblem-node" cx="25.5" cy="25.5" r="1.9" fill="#0562EF"/>`+
+		`<circle class="emblem-seed" cx="6.5" cy="25.5" r="1.1" fill="currentColor"/>`+
+		`</svg>`, template.HTMLEscapeString(class), size, size))
 }

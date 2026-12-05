@@ -369,32 +369,33 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 .column .form { margin-top: var(--s2); max-width: none; }
 .trial-terms { color: var(--ink); }
 
-/* The landing hero sits on the drafting band (DESIGN.md, Shape and
-   Landing): a sunken wash in a 1 px line frame with the study session's
-   faint 22 px dot grid and calibrated ruler ticks down both edges (a short
-   tick every 22 px, a long one every fifth). No gradient, glow or shadow. */
-.hero {
+/* The Study Specimen's bench sits on the drafting band (DESIGN.md, Shape
+   and Landing; since [S141-1] just below the landing stage): a sunken wash
+   in a 1 px line frame with the study session's faint 22 px dot grid and
+   calibrated ruler ticks down both edges (a short tick every 22 px, a long
+   one every fifth). No gradient, glow or shadow. */
+.bench {
   position: relative;
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: center; gap: var(--s6);
   padding: clamp(var(--s4), 4vw, var(--s6)); margin-bottom: var(--section);
   background: var(--sunken); border: 1px solid var(--line);
 }
-.hero::before, .hero::after {
+.bench::before, .bench::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; background-color: var(--ink);
 }
-.hero::before {
+.bench::before {
   opacity: var(--grid-opacity);
   -webkit-mask: url("/static/grid.svg") 0 0 / var(--grid) var(--grid);
   mask: url("/static/grid.svg") 0 0 / var(--grid) var(--grid);
 }
-.hero::after {
+.bench::after {
   opacity: 0.2;
   -webkit-mask: url("/static/tick.svg") left top / 8px var(--grid) repeat-y, url("/static/tick.svg") right top / 8px var(--grid) repeat-y,
     url("/static/tick-major.svg") left top / 14px calc(5 * var(--grid)) repeat-y, url("/static/tick-major.svg") right top / 14px calc(5 * var(--grid)) repeat-y;
   mask: url("/static/tick.svg") left top / 8px var(--grid) repeat-y, url("/static/tick.svg") right top / 8px var(--grid) repeat-y,
     url("/static/tick-major.svg") left top / 14px calc(5 * var(--grid)) repeat-y, url("/static/tick-major.svg") right top / 14px calc(5 * var(--grid)) repeat-y;
 }
-.hero > * { position: relative; z-index: 1; }
+.bench > * { position: relative; z-index: 1; }
 .hero-copy { display: grid; gap: var(--s4); align-content: center; }
 .hero .display { max-width: 16ch; }
 /* S138-1: "Remember everything." sets as "Remember" over "everything." on
@@ -1114,12 +1115,12 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
      runs to both screen edges (cancelling the page's 16 px padding) with
      only top and bottom rules and no ruler ticks; its content sits 16 px
      from the edges, aligned with the header and the rows below. */
-  .hero {
+  .bench {
     grid-template-columns: minmax(0, 1fr); gap: var(--s5);
     margin-inline: calc(-1 * var(--s3)); padding: var(--s4) var(--s3) var(--s5);
     border-inline: 0;
   }
-  .hero::after { display: none; }
+  .bench::after { display: none; }
   .hero-act { gap: var(--s3); justify-items: stretch; }
   .hero-act .actions .btn { flex: 1 1 100%; min-height: var(--s6); }
   /* The Specimen: 16 px inside (4 px above the 44 px steps), parts 12 px
@@ -1220,6 +1221,18 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
    On touch screens a tapped control never stays highlighted. */
 
 @media (hover: hover) {
+  /* [S141-2] [S141-3] the landing stage, its toggle and the grand footer. */
+  .stage-cue:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .theme-toggle:hover { color: var(--ink); border-color: var(--ink-ghost); }
+  .grand .grand-btn:hover { background: transparent; border-color: var(--grand-ink); }
+  .grand-col a:hover::after { clip-path: inset(0 0 0 0); }
+  .grand-word span:hover { font-weight: 800; color: var(--grand-accent); }
+  .grand-col a:hover .grand-out { color: var(--grand-accent); }
+  /* The footer's arrows lean the way they point, only when motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .grand-btn:hover .icon { translate: 4px 0; }
+    .grand-col a:hover .grand-out { translate: 2px -2px; }
+  }
   @media (pointer: fine) {
     .session :is(.utility, .copy-id, .shortcuts-trigger):hover:not(:disabled) { background: var(--sunken); color: var(--ink); }
     .session :is(.dock-secondary, .review-bridge .btn):hover:not(:disabled) { background: var(--sunken); }
@@ -2133,3 +2146,177 @@ main:has(.knowledge-map) > .library-views { margin-bottom: var(--s3); }
   color: var(--ink-muted);
   text-decoration: underline;
 }
+
+/* ---- Landing stage, header reveal, theme toggle, grand footer ----------
+   [S141-1] [S141-2] [S141-3] (DESIGN.md, Landing). The landing page alone
+   opens on a full-viewport stage drawn by landing.js: the recall
+   constellation on a canvas behind the hero copy. Everything here is
+   scoped to body.is-landing / .stage / .grand, so no other page changes. */
+
+.stage {
+  --stage-ground: #F6F7FA;
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: 100vh; min-height: 100svh;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto;
+  background: var(--stage-ground);
+}
+.grand {
+  --grand-ground: #0B1015;
+  --grand-ink: #F5F7FA;
+  --grand-body: rgb(245 247 250 / 80%);
+  --grand-muted: rgb(245 247 250 / 64%);
+  --grand-line: rgb(245 247 250 / 14%);
+  --grand-ghost: rgb(245 247 250 / 34%);
+  --grand-accent: #7DAEFF;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .stage { --stage-ground: #0C0A12; }
+  :root:not([data-theme="light"]) .grand {
+    --grand-ground: #08070D; --grand-ink: #F2F0F7; --grand-body: rgb(242 240 247 / 80%);
+    --grand-muted: rgb(242 240 247 / 62%); --grand-line: rgb(242 240 247 / 12%); --grand-ghost: rgb(242 240 247 / 30%);
+    --grand-accent: #6EA2FF;
+  }
+}
+:root[data-theme="dark"] .stage { --stage-ground: #0C0A12; }
+:root[data-theme="dark"] .grand {
+  --grand-ground: #08070D; --grand-ink: #F2F0F7; --grand-body: rgb(242 240 247 / 80%);
+  --grand-muted: rgb(242 240 247 / 62%); --grand-line: rgb(242 240 247 / 12%); --grand-ghost: rgb(242 240 247 / 30%);
+  --grand-accent: #6EA2FF;
+}
+
+/* The landing page runs edge to edge: the stage is full bleed and the
+   sections below it sit back in the 1120 px frame. */
+.is-landing main.frame { max-width: none; padding: 0; }
+.is-landing [id] { scroll-margin-top: 72px; }
+@media (prefers-reduced-motion: no-preference) {
+  html:has(body.is-landing) { scroll-behavior: smooth; }
+}
+.landing-body { padding-top: var(--section); padding-bottom: var(--section); }
+
+/* The stage's own faint dot grid, the drafting band's 22 px grid, under the
+   constellation. The canvas fills the stage and never takes a pointer. */
+.stage::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-color: var(--ink); opacity: var(--grid-opacity);
+  -webkit-mask: url("/static/grid.svg") 0 0 / var(--grid) var(--grid);
+  mask: url("/static/grid.svg") 0 0 / var(--grid) var(--grid);
+}
+.stage-canvas { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.stage-inner {
+  position: relative; z-index: 1; width: 100%; max-width: var(--frame); margin: 0 auto;
+  padding: calc(56px + var(--s7)) var(--s4) var(--s6);
+  display: grid; align-content: center;
+}
+.stage .hero-copy { max-width: 620px; gap: var(--s4); }
+.stage .display { font-size: clamp(56px, 7.2vw, 112px); line-height: 0.95; letter-spacing: -0.045em; }
+.stage-kicker { display: inline-flex; align-items: center; gap: 10px; max-width: none; color: var(--ink); }
+.stage-kicker .micro { color: var(--ink-muted); }
+.stage-lede { font-size: clamp(17px, 1.3vw, 20px); line-height: 1.5; max-width: 33em; color: var(--ink-body); }
+.stage-foot {
+  position: relative; z-index: 1; width: 100%; max-width: var(--frame); margin: 0 auto;
+  padding: var(--s2) var(--s4) var(--s3);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s4);
+}
+.stage-legend { max-width: none; color: var(--ink-muted); }
+.stage-cue { min-height: var(--touch); display: inline-flex; align-items: center; gap: 6px; color: var(--ink); text-decoration: none; }
+
+/* The companion emblem: the mark's own fixed fills, the eye outline in ink. */
+.emblem { flex: none; color: var(--ink); overflow: visible; }
+.emblem-pupil, .emblem-node { fill: var(--mark-top); }
+.emblem-arc { stroke: var(--mark-top); }
+.emblem-facet { fill: var(--mark-bar); }
+.emblem-iris { transition: transform var(--motion-arrive) var(--ease); }
+
+/* The Specimen's bench below the stage: copy beside the Specimen. */
+.bench-copy { display: grid; gap: var(--s3); align-content: center; }
+.bench-kicker { color: var(--ink-muted); }
+.bench-title { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; letter-spacing: -0.025em; }
+.bench-lede { font-size: var(--reading); }
+
+/* [S141-2] The header over the stage: no ground and no rule while the
+   stage is under it at the very top; a page-coloured veil (82%, no blur or
+   filter) once the page moves; the solid page ground and the 1 px line
+   rule once the stage has scrolled away. Without script it is not fixed,
+   so it scrolls away with the stage and never covers anything. */
+.top.top-stage {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 30; max-width: none; margin: 0;
+  padding-inline: max(var(--s4), calc((100% - var(--frame)) / 2 + var(--s4)));
+  background-color: transparent; border-bottom-color: transparent;
+  transition: background-color var(--motion-arrive) var(--ease), border-color var(--motion-arrive) var(--ease);
+}
+.stage-live .top.top-stage { position: fixed; }
+.top.top-stage.is-veiled { background-color: color-mix(in srgb, var(--page) 82%, transparent); }
+.top.top-stage.is-solid { background-color: var(--page); border-bottom-color: var(--line); }
+.top-tools { display: flex; align-items: center; gap: var(--s3); }
+
+/* The compact theme toggle: 36 x 36, icon only, a 44 px touch target. One
+   icon shows the current choice (Auto, Light, Dark); they cross-fade. */
+.theme-toggle {
+  position: relative; display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  background: transparent; color: var(--ink-muted); cursor: pointer;
+  border: 1px solid var(--line); border-radius: var(--radius-control);
+  transition: color var(--motion-quick) var(--ease), border-color var(--motion-quick) var(--ease);
+}
+.theme-toggle::after { content: ""; position: absolute; inset: -4px; }
+.tt-icon { grid-area: 1 / 1; opacity: 0; transition: opacity var(--motion-status) var(--ease); }
+.tt-auto, [data-mode-choice="light"] .tt-light, [data-mode-choice="dark"] .tt-dark { opacity: 1; }
+[data-mode-choice="light"] .tt-auto, [data-mode-choice="dark"] .tt-auto { opacity: 0; }
+
+/* [S141-3] The grand footer: an ink slab in light mode, a deeper night
+   slab in dark, closing on the giant wordmark cut by the page's edge. */
+.grand { position: relative; overflow: hidden; background: var(--grand-ground); color: var(--grand-body); border-top: 1px solid var(--grand-line); }
+.grand .meta, .grand .micro { color: var(--grand-muted); }
+.grand a { color: var(--grand-ink); }
+.grand-top { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: var(--s6); padding-top: var(--s7); padding-bottom: var(--s6); }
+.grand-line { margin-top: var(--s3); max-width: none; font: 500 clamp(40px, 4.4vw, 64px)/1 var(--text); letter-spacing: -0.035em; color: var(--grand-ink); }
+.grand-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s4); margin-top: var(--s5); max-width: none; }
+.grand .grand-btn { min-height: var(--s6); padding: 0 var(--s4); background: transparent; color: var(--grand-ink); border-color: var(--grand-ghost); }
+.grand-btn .icon { width: 16px; height: 16px; transition: translate var(--motion-status) var(--ease); }
+.grand-links { display: grid; grid-template-columns: repeat(3, max-content); justify-content: space-between; gap: var(--s4); align-content: start; padding-top: var(--s2); }
+.grand-head { margin-bottom: var(--s2); }
+.grand-col ul { display: grid; gap: 2px; }
+.grand-col a { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; text-decoration: none; white-space: nowrap; }
+.grand-col a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 1px; background: currentColor;
+  clip-path: inset(0 100% 0 0); transition: clip-path var(--motion-status) var(--ease);
+}
+.grand-out { font: 400 var(--meta)/1 var(--mono); color: var(--grand-muted); transition: translate var(--motion-status) var(--ease), color var(--motion-status) var(--ease); }
+.grand-colophon {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5);
+  padding-top: var(--s3); padding-bottom: var(--s3); border-top: 1px solid var(--grand-line);
+}
+.grand-colophon p { max-width: 62ch; }
+.grand-up { margin-left: auto; min-height: var(--touch); display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.grand-stamp {
+  max-width: var(--frame); margin: 0 auto; padding: var(--s3) var(--s4) 0;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s4);
+}
+.grand-word {
+  display: flex; max-width: none; margin: 0 0 -0.14em -0.05em;
+  font: 600 clamp(140px, 28vw, 400px)/0.8 var(--text); letter-spacing: -0.07em; color: var(--grand-ink);
+  user-select: none; -webkit-user-select: none;
+}
+.grand-word span { display: inline-block; transition: font-weight var(--motion-draw) var(--ease), color var(--motion-draw) var(--ease); }
+.grand-emblem { width: clamp(72px, 12vw, 168px); height: auto; margin-bottom: clamp(24px, 4vw, 64px); color: var(--grand-ink); }
+.grand .emblem-pupil, .grand .emblem-node { fill: var(--grand-accent); }
+.grand .emblem-arc { stroke: var(--grand-accent); }
+
+
+@media (max-width: 760px) {
+  .top.top-stage { padding-inline: var(--s3); }
+  .stage-inner { align-content: start; padding: calc(56px + var(--s5)) var(--s3) var(--s4); }
+  .stage .hero-copy { gap: var(--s3); }
+  .stage .display { font-size: clamp(44px, 13vw, 56px); }
+  .stage-foot { padding: 0 var(--s3) var(--s2); }
+  .stage-legend { display: none; }
+  .grand-top { grid-template-columns: minmax(0, 1fr); gap: var(--s5); padding-top: var(--s7); padding-bottom: var(--s5); }
+  .grand-links { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; }
+  .grand-col a { white-space: normal; }
+  .grand-up { margin-left: 0; }
+  .grand-stamp { padding: var(--s4) var(--s3) 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top.top-stage, .tt-icon, .theme-toggle, .emblem-iris, .grand-word span, .grand-out, .grand-btn .icon, .grand-col a::after { transition: none; }
+}
+.foot-public.grand { padding-top: 0; }

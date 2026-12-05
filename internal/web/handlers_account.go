@@ -28,7 +28,7 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request, c *rc) error {
 	}
 	return s.render(w, r, c, http.StatusOK, "landing.html", map[string]any{
 		"Title": "Remember everything", "Price": s.App.Cfg.PriceCents, "TrialDays": s.App.Cfg.TrialDays, "Bare": true,
-		"Specimen": landingSpecimen(),
+		"Specimen": landingSpecimen(), "Landing": true,
 	})
 }
 

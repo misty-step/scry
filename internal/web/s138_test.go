@@ -45,7 +45,8 @@ func TestStory_S138_1_TheLandingPageSaysRememberEverything(t *testing.T) {
 
 	// Everything else in the hero and the head stays.
 	has(t, home,
-		"Scry is active recall with spaced repetition",
+		// [S141-1] rewrote the lede in plain, human words.
+		"Whisper the answer or type it, and it",
 		`<a class="btn btn-accent" href="/signup">Start the 7-day trial</a>`,
 		`<figure class="specimen"`,
 		`<meta name="description" content="Scry gets what's worth knowing into your head and keeps it there, for the fewest minutes a day.">`,
