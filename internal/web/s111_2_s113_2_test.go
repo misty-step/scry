@@ -360,11 +360,16 @@ func TestStory_S113_2_EveryMotionMomentIsDrawn(t *testing.T) {
 	has(t, js, `swap(r.html, r.url, { vt: "card" });`, `swap(r.html, r.url, { vt: kind === "restore" ? "card" : "leave" });`,
 		`swap(r.html, r.url, { top: true, vt: "verdict" });`,
 		// The underline only draws again when the destination changes.
-		"if (nav && here && nav.innerHTML !== here.innerHTML) here.innerHTML = nav.innerHTML;",
+		"if (nav && here && nav.innerHTML !== here.innerHTML) {", "here.innerHTML = nav.innerHTML;")
+	transition, _ := staticAsset(t, w, "/static/transition.js")
+	has(t, transition,
 		// A destination switch the browser skips is not an error.
 		`window.addEventListener("pagereveal", settled);`, `window.addEventListener("pageswap", settled);`)
 	layout := w.browser().mustGet("/")
-	has(t, layout, `<script src="/static/app.js" defer blocking="render"></script>`)
+	has(t, layout, `<script src="/static/transition.js?v=`, `defer blocking="render"></script>`, `<script src="/static/app.js?v=`)
+	if !regexp.MustCompile(`<script src="/static/app\.js\?v=[0-9a-f]{12}" defer></script>`).MatchString(layout) {
+		t.Fatal("the main enhancement script must defer without blocking paint")
+	}
 }
 
 func TestStory_S113_2_ReducedMotionStopsTranslateScalePulse(t *testing.T) {

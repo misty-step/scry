@@ -66,6 +66,35 @@ the browser can request microphone permission and send validated PCM WAV audio
 to this service once recording stops (no repeated live transcription).
 SCRY_TEST_SPEECH supplies a reproducible phrase for voice demos.
 
+
+## Performance benchmark
+
+Run the harness with Node, system Chrome, and an active desktop display.
+It starts the real HTTP handler on loopback with local test adapters and a
+disposable 600-card SQLite library. The fixture uses WAL and full commit
+sync, including for the batch review writes.
+
+```sh
+npm ci --prefix scripts
+DISPLAY=:0 node scripts/bench-perf.mjs /tmp/scry-after.json
+git worktree add --detach /tmp/scry-perf-before 1e8f3a6
+DISPLAY=:0 node scripts/bench-perf.mjs /tmp/scry-before.json /tmp/scry-perf-before
+node scripts/compare-perf.mjs /tmp/scry-before.json /tmp/scry-after.json "${EVOKE_OUT:-/tmp/scry-perf}"
+```
+
+The baseline commit adds benchmark instrumentation to the master application.
+The same driver measures HTML TTFB, completed batch requests, cold Chrome
+transfers, Review LCP, Check interaction latency, and frame intervals. Each
+JSON run contains raw samples, encoding and cache headers, and the actual
+SQLite plans. To pool repetitions, pass comma-separated paths for each side
+to the comparison script. Use `CHROME_BIN` to select the browser executable or
+`SCRY_PERF_BROWSER_RUNS` to reduce the Chrome trial count for a quick check.
+
+`TestStudyQueryPlansUseIndexedLookups` guards hot SQL against full-table scans and
+unexpected sorts. The asset tests cover versioned CSS, fonts, compression,
+validators, and private HTML. The headed benchmark also checks keyboard disclosure
+behavior after Study replaces a Review in place.
+
 ## Promises and the living gallery
 
 Scry keeps its promises with [Mirari](https://github.com/misty-step/mirari) (v0.2). `PRODUCT.md` is rendered from `intent/` and is never edited by hand:

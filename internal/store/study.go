@@ -248,13 +248,15 @@ func (s *StudySession) Reviewed() int {
 	return n
 }
 
+const dueItemsSQL = `SELECT ` + itemCols + itemWithMaterialFrom + `
+		WHERE t.user_id = ? AND t.deleted_at = 0 AND i.deleted_at = 0 AND t.due_at < ? AND` + notHeld + `
+		ORDER BY (t.reps = 0), CASE WHEN t.reps = 0 THEN t.id ELSE t.due_at END, t.id LIMIT ?`
+
 // DueItems lists items due before the given moment: reviews first, most
 // overdue first, then items never seen, oldest first. A card held by
 // bridge cards is left out until its hold ends (see bridges.go).
 func (u *UserStore) DueItems(ctx context.Context, before time.Time, limit int) ([]Item, error) {
-	return scanItems(u.s.db.QueryContext(ctx, `SELECT `+itemCols+itemWithMaterialFrom+`
-		WHERE t.user_id = ? AND t.deleted_at = 0 AND i.deleted_at = 0 AND t.due_at < ? AND`+notHeld+`
-		ORDER BY (t.reps = 0), CASE WHEN t.reps = 0 THEN t.id ELSE t.due_at END, t.id LIMIT ?`, u.uid, ts(before), limit))
+	return scanItems(u.s.db.QueryContext(ctx, dueItemsSQL, u.uid, ts(before), limit))
 }
 
 // StartSession opens a session over the given items, in order, ending
@@ -269,10 +271,25 @@ func (u *UserStore) ActiveSession(ctx context.Context) (*StudySession, error) {
 	return u.session(ctx, `ended_at = 0 ORDER BY id DESC LIMIT 1`)
 }
 
+// HasActiveSession reports whether the learner has an open study session.
+func (u *UserStore) HasActiveSession(ctx context.Context) (bool, error) {
+	var exists bool
+	err := u.s.db.QueryRowContext(ctx, `SELECT EXISTS (
+		SELECT 1 FROM study_sessions WHERE user_id = ? AND ended_at = 0
+	)`, u.uid).Scan(&exists)
+	return exists, err
+}
+
 // LastEndedSession returns the most recently finished session, or nil.
 func (u *UserStore) LastEndedSession(ctx context.Context) (*StudySession, error) {
 	return u.session(ctx, `ended_at > 0 ORDER BY ended_at DESC, id DESC LIMIT 1`)
 }
+
+const sessionEntriesSQL = `SELECT si.position, si.review_id, ` + itemCols + `
+		FROM session_items si JOIN items t ON t.id = si.item_id AND t.user_id = si.user_id
+		JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id` + materialJoin + `
+		WHERE si.session_id = ? AND si.user_id = ? AND ((t.deleted_at = 0 AND i.deleted_at = 0 AND` + notHeld + `) OR si.review_id != 0)
+		ORDER BY si.position`
 
 func (u *UserStore) session(ctx context.Context, where string) (*StudySession, error) {
 	var s StudySession
@@ -291,11 +308,7 @@ func (u *UserStore) session(ctx context.Context, where string) (*StudySession, e
 	if err != nil {
 		return nil, err
 	}
-	rows, err := u.s.db.QueryContext(ctx, `SELECT si.position, si.review_id, `+itemCols+`
-		FROM session_items si JOIN items t ON t.id = si.item_id AND t.user_id = si.user_id
-		JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id`+materialJoin+`
-		WHERE si.session_id = ? AND si.user_id = ? AND ((t.deleted_at = 0 AND i.deleted_at = 0 AND`+notHeld+`) OR si.review_id != 0)
-		ORDER BY si.position`, s.ID, u.uid)
+	rows, err := u.s.db.QueryContext(ctx, sessionEntriesSQL, s.ID, u.uid)
 	if err != nil {
 		return nil, err
 	}
@@ -339,8 +352,10 @@ func scanReview(row interface{ Scan(...any) error }) (Review, error) {
 	return r, notFound(err)
 }
 
+const sessionReviewsSQL = `SELECT ` + reviewCols + ` FROM reviews WHERE session_id = ? AND user_id = ? AND session_id <> 0`
+
 func (u *UserStore) sessionReviews(ctx context.Context, sessionID int64) (map[int64]Review, error) {
-	rows, err := u.s.db.QueryContext(ctx, `SELECT `+reviewCols+` FROM reviews WHERE session_id = ? AND user_id = ?`, sessionID, u.uid)
+	rows, err := u.s.db.QueryContext(ctx, sessionReviewsSQL, sessionID, u.uid)
 	if err != nil {
 		return nil, err
 	}
@@ -361,9 +376,11 @@ func (u *UserStore) Review(ctx context.Context, id int64) (Review, error) {
 	return scanReview(u.s.db.QueryRowContext(ctx, `SELECT `+reviewCols+` FROM reviews WHERE id = ? AND user_id = ?`, id, u.uid))
 }
 
+const reviewHistorySQL = `SELECT ` + reviewCols + ` FROM reviews WHERE item_id = ? AND user_id = ? ORDER BY at DESC, id DESC LIMIT 50`
+
 // History lists the reviews of one item, newest first.
 func (u *UserStore) History(ctx context.Context, itemID int64) ([]Review, error) {
-	rows, err := u.s.db.QueryContext(ctx, `SELECT `+reviewCols+` FROM reviews WHERE item_id = ? AND user_id = ? ORDER BY at DESC, id DESC LIMIT 50`, itemID, u.uid)
+	rows, err := u.s.db.QueryContext(ctx, reviewHistorySQL, itemID, u.uid)
 	if err != nil {
 		return nil, err
 	}
@@ -525,11 +542,17 @@ func (u *UserStore) RecordReview(ctx context.Context, r Review, next srs.State, 
 	return id, err
 }
 
+const insertStudyReviewSQL = `
+		INSERT INTO reviews (user_id, item_id, session_id, at, answer, verdict, reason, detail, via, judge, practice, graded_prompt, graded_expected, introduction, duration_ms, notes)
+		SELECT ?1, id, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, (?11 = 0 AND reps = 0), ?14, ?15 FROM items WHERE id = ?2 AND user_id = ?1`
+
+const updateStudyScheduleSQL = `
+			UPDATE items SET due_at = ?, stability = ?, difficulty = ?, reps = ?, lapses = ?, last_review = ?
+			WHERE id = ? AND user_id = ?`
+
 // writeReview persists the judgment and its FSRS and bridge effects in the caller's transaction.
 func (u *UserStore) writeReview(ctx context.Context, tx *sql.Tx, r Review, next srs.State) (int64, error) {
-	res, err := tx.ExecContext(ctx, `
-		INSERT INTO reviews (user_id, item_id, session_id, at, answer, verdict, reason, detail, via, judge, practice, graded_prompt, graded_expected, introduction, duration_ms, notes)
-		SELECT ?1, id, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, (?11 = 0 AND reps = 0), ?14, ?15 FROM items WHERE id = ?2 AND user_id = ?1`,
+	res, err := tx.StmtContext(ctx, u.s.insertReview).ExecContext(ctx,
 		u.uid, r.ItemID, r.SessionID, ts(r.At), r.Answer, string(r.Verdict), r.Reason, r.Detail, r.Via, r.Judge, b2i(r.Practice),
 		r.GradedPrompt, r.GradedExpected, r.DurationMS, r.Notes)
 	if err != nil {
@@ -550,9 +573,7 @@ func (u *UserStore) writeReview(ctx context.Context, tx *sql.Tx, r Review, next 
 		}
 	}
 	if !r.Practice {
-		if _, err := tx.ExecContext(ctx, `
-			UPDATE items SET due_at = ?, stability = ?, difficulty = ?, reps = ?, lapses = ?, last_review = ?
-			WHERE id = ? AND user_id = ?`,
+		if _, err := tx.StmtContext(ctx, u.s.updateSchedule).ExecContext(ctx,
 			ts(next.Due), next.Stability, next.Difficulty, next.Reps, next.Lapses, ts(next.Last), r.ItemID, u.uid); err != nil {
 			return 0, err
 		}

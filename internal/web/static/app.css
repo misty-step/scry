@@ -1315,6 +1315,10 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
 ::view-transition-new(top-bar) { animation: none; }
 ::view-transition-old(card) { animation: card-out var(--motion-quick) var(--ease) both; }
 ::view-transition-new(card) { animation: card-in var(--motion-arrive) var(--ease) both; }
+/* A same-document Study action animates the card alone. Avoid snapshotting
+   and cross-fading the full page as well as the card. */
+html[data-vt] { view-transition-name: none; }
+html[data-vt="card"] .current.judged { view-transition-name: card; }
 html[data-vt="verdict"]::view-transition-new(card) { animation: none; }
 html[data-vt="leave"]::view-transition-old(card) { animation: card-leave var(--motion-leave) var(--ease) both; }
 

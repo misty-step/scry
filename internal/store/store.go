@@ -31,8 +31,11 @@ var ErrNotFound = errors.New("not found")
 // Store is the database handle for system-wide work: accounts, sessions,
 // health and backup. Learner data goes through For.
 type Store struct {
-	db   *sql.DB
-	path string
+	agentDue, agentReviewItem, removeAgentSessionItems *sql.Stmt
+	agentReceipt, insertAgentReceipt                   *sql.Stmt
+	insertReview, updateSchedule, masterBridge         *sql.Stmt
+	db                                                 *sql.DB
+	path                                               string
 }
 
 // Open opens (and if needed creates and migrates) the database at path.
@@ -57,6 +60,27 @@ func Open(path string) (*Store, error) {
 	if err := s.migrate(); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("migrate %s: %w", path, err)
+	}
+	// These statements recur for each card in a review batch. Keep their
+	// compiled form on the pool and bind it to each caller's transaction.
+	for _, q := range []struct {
+		dest  **sql.Stmt
+		query string
+	}{
+		{&s.agentDue, agentDueSQL},
+		{&s.agentReviewItem, agentReviewItemSQL},
+		{&s.removeAgentSessionItems, removeAgentSessionItemsSQL},
+		{&s.agentReceipt, agentReceiptSQL},
+		{&s.insertAgentReceipt, insertAgentReceiptSQL},
+		{&s.insertReview, insertStudyReviewSQL},
+		{&s.updateSchedule, updateStudyScheduleSQL},
+		{&s.masterBridge, masterBridgeSQL},
+	} {
+		*q.dest, err = db.Prepare(q.query)
+		if err != nil {
+			db.Close()
+			return nil, fmt.Errorf("prepare study statement: %w", err)
+		}
 	}
 	return s, nil
 }
@@ -177,6 +201,13 @@ func (s *Store) migrateAdded() error {
 		agentReviewReceiptIndex,
 		`CREATE INDEX IF NOT EXISTS first_presentations_shown_item ON first_presentations(user_id, item_id) WHERE shown = 1`,
 		`CREATE INDEX IF NOT EXISTS reviews_scored_item ON reviews(item_id, at DESC, id DESC) WHERE practice = 0`,
+		`CREATE INDEX IF NOT EXISTS reviews_study_latest ON reviews(item_id, user_id, at DESC, id DESC, verdict) WHERE practice = 0`,
+		`CREATE INDEX IF NOT EXISTS reviews_study_history ON reviews(item_id, user_id, at DESC, id DESC)`,
+		`CREATE INDEX IF NOT EXISTS reviews_study_session ON reviews(user_id, session_id) WHERE session_id <> 0`,
+		`CREATE INDEX IF NOT EXISTS session_items_study_pending ON session_items(user_id, item_id, session_id) WHERE review_id = 0`,
+		`CREATE INDEX IF NOT EXISTS items_study_review_due ON items(user_id, due_at, id, idea_id) WHERE deleted_at = 0 AND reps != 0`,
+		`CREATE INDEX IF NOT EXISTS items_study_new_id ON items(user_id, id, due_at, idea_id) WHERE deleted_at = 0 AND reps = 0`,
+		`CREATE INDEX IF NOT EXISTS items_study_new_created ON items(user_id, created_at, id, due_at, idea_id) WHERE deleted_at = 0 AND reps = 0`,
 	} {
 		if _, err := s.db.Exec(q); err != nil {
 			return err

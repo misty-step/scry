@@ -38,6 +38,13 @@ type candidateScan struct {
 
 func (c candidateScan) Scan(dest ...any) error { return c.rows.Scan(append(dest, c.deck)...) }
 
+const studyCandidateCols = `SELECT ` + itemCols + `, COALESCE(i.parent_id, i.id)`
+const studyCandidateFilter = materialJoin + liveStudy + ` AND t.due_at < ?2`
+const studyDueReviewsSQL = studyCandidateCols + agentReviewFrom + studyCandidateFilter +
+	` AND t.reps != 0 AND t.reps > 0 ORDER BY t.due_at, t.id LIMIT ?4`
+const studyDueFreshSQL = studyCandidateCols + ` FROM items t INDEXED BY items_study_new_created` + studyIdeaJoin + studyCandidateFilter +
+	` AND t.reps = 0 ORDER BY t.created_at, t.id LIMIT ?4`
+
 // StudyCandidates lists what a session may hold: due reviews (reviewed
 // at least once, due before the given moment), earliest due first, at
 // most reviewLimit of them; and new cards (never reviewed) whose time has
@@ -45,10 +52,8 @@ func (c candidateScan) Scan(dest ...any) error { return c.rows.Scan(append(dest,
 // or snoozed past the moment is left out. scope, when not zero, keeps only
 // the items of that idea and of the ideas inside it (a focused session).
 func (u *UserStore) StudyCandidates(ctx context.Context, before time.Time, scope int64, reviewLimit, newLimit int) (reviews, fresh []StudyCandidate, err error) {
-	where := ` WHERE t.user_id = ?1 AND t.deleted_at = 0 AND i.deleted_at = 0 AND t.due_at < ?2 AND` + notHeld
-	where += studyScope
-	query := func(cond, order string, limit int) ([]StudyCandidate, error) {
-		rows, err := u.s.db.QueryContext(ctx, `SELECT `+itemCols+`, COALESCE(i.parent_id, i.id)`+itemWithMaterialFrom+where+cond+order+` LIMIT ?4`,
+	query := func(statement string, limit int) ([]StudyCandidate, error) {
+		rows, err := u.s.db.QueryContext(ctx, statement,
 			u.uid, ts(before), scope, limit)
 		if err != nil {
 			return nil, err
@@ -66,10 +71,10 @@ func (u *UserStore) StudyCandidates(ctx context.Context, before time.Time, scope
 		}
 		return out, rows.Err()
 	}
-	if reviews, err = query(` AND t.reps > 0`, ` ORDER BY t.due_at, t.id`, reviewLimit); err != nil {
+	if reviews, err = query(studyDueReviewsSQL, reviewLimit); err != nil {
 		return nil, nil, err
 	}
-	if fresh, err = query(` AND t.reps = 0`, ` ORDER BY t.created_at, t.id`, newLimit); err != nil {
+	if fresh, err = query(studyDueFreshSQL, newLimit); err != nil {
 		return nil, nil, err
 	}
 	return reviews, fresh, nil

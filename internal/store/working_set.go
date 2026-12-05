@@ -23,7 +23,17 @@ const latestScoreJoin = ` JOIN reviews r ON r.id = (
 const stableScore = `t.stability >= 7 AND r.verdict = 'right'`
 const activeScore = ` AND NOT (` + stableScore + `)`
 
-const countActiveStudy = `SELECT COUNT(*)` + itemFrom + latestScoreJoin + liveStudy + activeScore
+// Read the latest verdict from the covering index. A card with no scored
+// review gives NULL and is excluded, as in latestScoreJoin.
+const countActiveStudy = `SELECT COUNT(*) FROM items t
+	WHERE t.user_id = ?1 AND t.deleted_at = 0 AND (
+		SELECT NOT (` + stableScore + `) FROM reviews r INDEXED BY reviews_study_latest
+		WHERE r.item_id = t.id AND r.user_id = t.user_id AND r.practice = 0
+		ORDER BY r.at DESC, r.id DESC LIMIT 1
+	) AND ` + notHeld + ` AND EXISTS (
+		SELECT 1 FROM ideas i WHERE i.id = t.idea_id AND i.user_id = t.user_id AND i.deleted_at = 0
+		` + studyScope + `
+	)`
 const countPendingStudy = `SELECT COUNT(*)` + itemFrom + liveStudy + ` AND t.reps = 0 AND EXISTS (SELECT 1 FROM first_presentations fp
 	WHERE fp.user_id = t.user_id AND fp.item_id = t.id AND fp.shown = 1)`
 

@@ -16,12 +16,16 @@ import (
 
 // Measure the production-shaped SQLite path without race instrumentation;
 // the behavioral HTTP tests in api_agent_study_test.go also run under -race.
-func seedAgentBatchBenchmark(tb testing.TB) (*world, string) {
+const perfEmail = "benchmark-batch@example.com"
+
+func seedPerfFixture(tb testing.TB) (*world, *browser, string) {
 	tb.Helper()
 	tb.Setenv(store.DurableSQLiteEnv, "1")
 	w := newWorld(tb)
-	lib, token := newBatchLearner(w, "benchmark-batch@example.com")
-	user := w.user("benchmark-batch@example.com")
+	browser := w.browser()
+	browser.signUp(perfEmail)
+	lib, token := w.lib(perfEmail), w.token(perfEmail)
+	user := w.user(perfEmail)
 	now := w.now()
 	for deck := range 12 {
 		idea, err := lib.CreateIdea(ctx, 0, fmt.Sprintf("Recall deck %d", deck), "Seeded review and introduction cards", "agent", now)
@@ -58,7 +62,7 @@ func seedAgentBatchBenchmark(tb testing.TB) (*world, string) {
 			tb.Fatal(err)
 		}
 	}
-	return w, token
+	return w, browser, token
 }
 
 func timeAgentBatchGET(tb testing.TB, w *world, token string) time.Duration {
@@ -90,7 +94,7 @@ func timeAgentBatchGET(tb testing.TB, w *world, token string) time.Duration {
 }
 
 func TestAgentBatch_LatencyP95Under50ms(t *testing.T) {
-	w, token := seedAgentBatchBenchmark(t)
+	w, _, token := seedPerfFixture(t)
 	for range 10 {
 		timeAgentBatchGET(t, w, token)
 	}
@@ -107,7 +111,7 @@ func TestAgentBatch_LatencyP95Under50ms(t *testing.T) {
 }
 
 func BenchmarkAgentBatchDueHTTP600Cards(b *testing.B) {
-	w, token := seedAgentBatchBenchmark(b)
+	w, _, token := seedPerfFixture(b)
 	for range 10 {
 		timeAgentBatchGET(b, w, token)
 	}

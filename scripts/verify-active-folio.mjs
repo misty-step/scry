@@ -96,7 +96,7 @@ async function dimensions(page, viewport) {
       return width > 1 && (left < -0.5 || right > document.documentElement.clientWidth + 0.5);
     }).length,
     csp: window.proofCSP,
-    styles: Array.from(document.styleSheets).some(sheet => sheet.href?.endsWith("/static/app.css") && sheet.cssRules.length > 10),
+    styles: Array.from(document.styleSheets).some(sheet => (sheet.href && new URL(sheet.href).pathname === "/static/app.css") && sheet.cssRules.length > 10),
     imageFailures: [...document.images].filter(el => el.getBoundingClientRect().width && !(el.complete && el.naturalWidth > 0)).length,
   }));
   assert.deepEqual(d, { viewport: [viewport.width, viewport.height], overflow: 0, outOfColumn: 0, csp: [], styles: true, imageFailures: 0 });

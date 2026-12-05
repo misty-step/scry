@@ -3,6 +3,7 @@
 package web
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"crypto/subtle"
@@ -87,22 +88,10 @@ func New(a *app.App, log *slog.Logger) *Server {
 	}
 
 	mux := http.NewServeMux()
-	static, _ := fs.Sub(staticFS, "static")
-	fileServer := http.FileServer(http.FS(static))
-	mux.Handle("GET /static/", http.StripPrefix("/static/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Neither is in Go's built-in type table, and the image has no mime.types.
-		if strings.HasSuffix(r.URL.Path, ".webmanifest") {
-			w.Header().Set("Content-Type", "application/manifest+json")
-		} else if strings.HasSuffix(r.URL.Path, ".ico") {
-			w.Header().Set("Content-Type", "image/x-icon")
-		}
-		if strings.HasPrefix(r.URL.Path, "fonts/") {
-			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-		} else {
-			w.Header().Set("Cache-Control", "public, max-age=300")
-		}
-		fileServer.ServeHTTP(w, r)
-	})))
+	assets := embeddedAssets()
+	mux.HandleFunc("GET /static/", func(w http.ResponseWriter, r *http.Request) {
+		serveAsset(w, r, assets)
+	})
 	s.registerDiscovery(mux)
 	mux.HandleFunc("GET /sw.js", func(w http.ResponseWriter, r *http.Request) {
 		b, err := staticFS.ReadFile("static/sw.js")
@@ -460,9 +449,6 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, c *rc, status in
 	if !ok {
 		return fmt.Errorf("no template %q", page)
 	}
-	if data == nil {
-		data = map[string]any{}
-	}
 	data["TestMode"] = s.App.Cfg.TestMode
 	data["Path"] = r.URL.Path
 	data["Now"] = s.App.Now()
@@ -485,22 +471,28 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, c *rc, status in
 		data["CSRF"] = c.sess.CSRF
 		data["Theme"] = c.user.Theme
 		s.rememberTheme(w, r, c.user.Theme)
-		if sub, err := c.us.Subscription(r.Context()); err == nil && sub.NoCard() {
+		sub := c.sub
+		if sub.UserID == 0 {
+			sub, _ = c.us.Subscription(r.Context())
+		}
+		if sub.UserID != 0 && sub.NoCard() {
 			data["Trial"] = s.trialChip(sub)
 		}
 	}
 	if _, ok := data["Title"]; !ok {
 		data["Title"] = ""
 	}
-	var buf strings.Builder
-	if err := t.Execute(&buf, data); err != nil {
+	buf := pageBuffers.Get().(*bytes.Buffer)
+	defer func() {
+		if buf.Cap() <= 64<<10 {
+			buf.Reset()
+			pageBuffers.Put(buf)
+		}
+	}()
+	if err := t.Execute(buf, data); err != nil {
 		return err
 	}
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.Header().Set("Cache-Control", "no-store")
-	w.WriteHeader(status)
-	_, err := w.Write([]byte(buf.String()))
-	return err
+	return writeHTML(w, r, status, buf.Bytes(), c != nil && c.signedIn)
 }
 
 // trialChip is the chrome's quiet line for a no-card trial: how much is
