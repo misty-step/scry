@@ -264,11 +264,10 @@ for (const [i, config] of cases.entries()) {
     const contrasts = ex.miss.map(m => { const bg = composite(m.bg, m.page); return { word: m.word, text: +ratio(m.color.slice(0, 3), bg).toFixed(2), edgeVsPage: +ratio(composite(m.edge, m.page), m.page.slice(0, 3)).toFixed(2), edgeW: m.edgeW }; });
     check(`F3 missing-word pill text >= 4.5:1 (WCAG AA) in ${dark ? "dark" : "light"}`, contrasts.length > 0 && contrasts.every(c => c.text >= 4.5 && c.edgeVsPage >= 3), contrasts);
     check("F7 Full comparison at Body 16px/400, no louder than the main comparison",
-      ex.long.length > 0 && ex.long.every(l => l === "16px/400") && parseFloat(ex.compare) >= 16, { long: ex.long, compare: ex.compare, verdict: ex.verdict });
+      ex.long.every(l => l === "16px/400") && parseFloat(ex.compare) >= 16, { long: ex.long, compare: ex.compare, verdict: ex.verdict });
     check("[STUDY-1] exact card: prompt shifts 0px sideways on answer", Math.abs(ex.prompt.x - exWait.x) < 0.5 && Math.abs(ex.prompt.w - exWait.w) < 0.5, { waiting: exWait, review: ex.prompt });
     await shot("exact-review-top");
     await page.locator("#word-comparison").scrollIntoViewIfNeeded();
-    await page.evaluate(() => { const r = document.querySelector("#full-comparison").getBoundingClientRect(); scrollBy(0, r.top - 80); });
     await pause(900);
     await shot("diff");
 

@@ -297,7 +297,8 @@ try {
       await submit("Measure before you conclude", "Incorrect");
       await assertArrival();
       assert.equal(await why.count(), 0);
-      await activate(page.getByRole("link", { name: "Word comparison" }), "Enter");
+      // Review S1: the word diff is in "Your answer" itself, on arrival.
+      assert.ok(await page.locator("#word-comparison").isVisible());
       assert.equal(await page.locator("#word-comparison ins").count(), 1);
       assert.match(await page.locator(".verdict").textContent(), /missing/i);
       const exactID = await page.locator("[data-review]").evaluate(el => Number(el.closest("[data-session]").dataset.feedbackCard));

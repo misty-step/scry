@@ -116,13 +116,14 @@ async function measure(page, viewport) {
   }), viewport.width);
 }
 
-const configs = ["desktop-light", "desktop-dark", "phone-light", "phone-dark"].filter(c => !only || only.split(",").includes(c));
+const configs = ["desktop-light", "desktop-dark", "phone-light", "phone-dark", ...(VIDEO ? ["walkthrough"] : [])].filter(c => !only || only.split(",").includes(c));
 const report = {};
 let failures = 0;
 for (const [i, config] of configs.entries()) {
   const phone = config.startsWith("phone");
   const viewport = phone ? { width: 390, height: 844 } : { width: 1440, height: 900 };
   const colorScheme = config.endsWith("dark") ? "dark" : "light";
+  const record = config === "walkthrough";
   const options = { viewport, colorScheme, isMobile: phone, hasTouch: phone, deviceScaleFactor: phone ? 2 : 1 };
   const port = port0 + i, base = `http://127.0.0.1:${port}`, db = path.join(tmp, config + ".db");
   const child = spawn(bin, [], { env: { PATH: process.env.PATH, HOME: tmp, PORT: String(port), SCRY_MODE: "test", SCRY_DB: db, SCRY_TEST_JUDGMENTS: judgments }, stdio: "ignore" });
@@ -134,7 +135,6 @@ for (const [i, config] of configs.entries()) {
     browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || "/usr/bin/google-chrome", headless: false,
       args: ["--no-sandbox", `--window-size=${viewport.width},${viewport.height + 120}`] });
     const storageState = await fixture(browser, base, db, options);
-    const record = VIDEO && config === "desktop-light";
     const ctx = await browser.newContext({ ...options, storageState, permissions: ["clipboard-read", "clipboard-write"],
       ...(record ? { recordVideo: { dir: tmp, size: viewport } } : {}) });
     await ctx.addInitScript(() => {
@@ -164,11 +164,13 @@ for (const [i, config] of configs.entries()) {
     await shot("prompt");
     await pause(900);
     for (const card of cards) {
+      // The walkthrough ends in dark mode: the last two reviews in dark.
+      if (record && card.key === "math") { await page.emulateMedia({ colorScheme: "dark" }); await settle(200); }
       const prompt = (await page.locator("#prompt").textContent()).trim();
       console.log(`[${config}] card: ${prompt.slice(0, 50)}`);
       assert.equal(prompt.includes(card.question.slice(0, 20)) || card.exact, true, `${config}: expected ${card.key}, saw ${prompt}`);
       const field = page.locator("#answer");
-      if (record) { await field.click(); await field.pressSequentially(card.submit.replace(/\n/g, ""), { delay: card.submit.length > 30 ? 18 : 70 }); if (card.submit.includes("\n")) await field.fill(card.submit); }
+      if (record) { await field.click(); await field.pressSequentially(card.submit.replace(/\n/g, " "), { delay: card.submit.length > 30 ? 12 : 60 }); if (card.submit.includes("\n")) await field.fill(card.submit); }
       else await field.fill(card.submit);
       await pause(300);
       if (phone) await page.getByRole("button", { name: "Check", exact: true }).tap();
@@ -190,9 +192,14 @@ for (const [i, config] of configs.entries()) {
           await page.evaluate(() => scrollTo(0, 0));
         }
       }
-      if (card.key === "exact") {
-        const wc = page.locator("#word-comparison");
-        if (await wc.isVisible()) { await wc.scrollIntoViewIfNeeded(); await shot("exact-full"); await page.evaluate(() => scrollTo(0, 0)); }
+      if (card.key === "almost" && !phone) {
+        // Why: on-demand, in its drawer, without advancing.
+        const why = page.getByRole("button", { name: "Why", exact: true });
+        await why.click();
+        await page.locator("[data-explanation]:not(:empty)").waitFor({ timeout: 5000 }).catch(() => {});
+        await settle(300);
+        await shot("almost-why");
+        await pause(1200);
       }
       const next = page.locator("[data-next]");
       if (phone) await next.tap(); else await next.press("Enter");
@@ -204,6 +211,7 @@ for (const [i, config] of configs.entries()) {
     const video = page.video();
     await ctx.close();
     if (record && video) fs.copyFileSync(await video.path(), path.join(out, "walkthrough.webm"));
+    // Keyboard first: every state above was reached with Enter on desktop.
   } catch (err) {
     failures++;
     console.log(`FAIL [${config}] ${err.stack}`);

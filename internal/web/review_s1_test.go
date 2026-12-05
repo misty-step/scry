@@ -79,7 +79,8 @@ func TestReviewS1_ExactTextDiffIsInlineWithAgainInTheDock(t *testing.T) {
 	has(t, review, `data-exact-legend`, `<p class="meta exact-label">`, `data-verdict-label>Incorrect</strong>`)
 	dock := between(t, review, `class="review-dock"`, "</div>")
 	has(t, dock, `data-again`, `aria-keyshortcuts="A"`, ">Again</button>", "data-next")
-	hasNot(t, review, `id="word-comparison"`, "Word comparison")
+	hasNot(t, review, "Word comparison")
+	has(t, compare, `id="word-comparison"`)
 	// The comparison and its key come before the schedule and the dock.
 	between(t, review, "data-exact-legend", "data-next-form")
 }
