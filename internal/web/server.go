@@ -484,6 +484,11 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, c *rc, status in
 		data["User"] = c.user
 		data["CSRF"] = c.sess.CSRF
 		data["Theme"] = c.user.Theme
+		data["ThemeLabel"], data["NextTheme"], data["NextThemeLabel"] = themeCycle(c.user.Theme)
+		data["ThemeReturn"] = r.URL.RequestURI()
+		if r.Method != http.MethodGet && page == "settings.html" {
+			data["ThemeReturn"] = "/settings"
+		}
 		s.rememberTheme(w, r, c.user.Theme)
 		if sub, err := c.us.Subscription(r.Context()); err == nil && sub.NoCard() {
 			data["Trial"] = s.trialChip(sub)

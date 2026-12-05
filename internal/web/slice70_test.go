@@ -154,7 +154,7 @@ func TestSlice70_Review_ScheduleIconsAndVerdictTrail(t *testing.T) {
 }
 
 // Next card is filled in archival ink (not the accent); the focus ring is
-// keyboard-only; on phones the six destinations sit in one compact row and
+// keyboard-only; on phones Study and the utilities sit in one compact row and
 // Study does not repeat its title and purpose under the navigation; the
 // review clears the pinned bar.
 func TestSlice70_Design_InkNextCardKeyboardRingCompactNav(t *testing.T) {
@@ -181,7 +181,7 @@ func TestSlice70_Design_InkNextCardKeyboardRingCompactNav(t *testing.T) {
 	}
 	phone := css[strings.Index(css, "@media (max-width: 760px)"):]
 	phone = phone[:strings.Index(phone, "\n}\n")]
-	has(t, phone, "grid-template-columns: repeat(4, minmax(0, 1fr));",
+	has(t, phone, "grid-template-columns: minmax(0, 1fr) auto; height: 52px;",
 		".telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }")
 	// STUDY-1: there is no rail to trim on phones (or anywhere).
 	hasNot(t, css, ".session-margin", ".margin-mode", ".margin-purpose")

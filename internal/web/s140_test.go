@@ -335,7 +335,7 @@ func TestStory_S140_1_OneApplyingThemeColorForTheRenderedMode(t *testing.T) {
 		t.Fatal("the manifest theme_color must stay #12101A")
 	}
 	js := readStatic(t, "app.js")
-	if !strings.Contains(js, "syncThemeColor(radio.value);") || !strings.Contains(js, `var THEME_PAGE = { light: "#FFFFFF", dark: "#12101A" };`) {
+	if !strings.Contains(js, "syncThemeColor(mode);") || !strings.Contains(js, `var THEME_PAGE = { light: "#FFFFFF", dark: "#12101A" };`) {
 		t.Fatal("app.js must update theme-color at once when Settings changes the mode")
 	}
 }

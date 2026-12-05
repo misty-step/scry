@@ -20,6 +20,10 @@ var iconPaths = map[string]string{
 	"create":   `<path d="M11 5l1.9 6.1L19 13l-6.1 1.9L11 21l-1.9-6.1L3 13l6.1-1.9z"/><path d="M19 2.5v4M17 4.5h4"/>`,
 	"billing":  `<rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3 10h18M7 14.5h3"/>`,
 	"settings": `<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>`,
+	"more":     `<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>`,
+	"auto":     `<circle cx="12" cy="12" r="8"/><path d="M12 4v16M15 8v8M17.5 10v4"/>`,
+	"sun":      `<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4m10.6 10.6 1.4 1.4m0-13.4-1.4 1.4M6.7 17.3l-1.4 1.4"/>`,
+	"external": `<path d="M9 15l9-9M10 6h8v8"/>`,
 
 	// Actions and states
 	"plus":      `<path d="M12 5v14M5 12h14"/>`,
@@ -28,6 +32,7 @@ var iconPaths = map[string]string{
 	"copy":      `<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>`,
 	"feedback":  `<path d="M4 5.5h16v10H10l-4 3.5v-3.5H4z"/><path d="M8 9.5h8M8 12h5"/>`,
 	"keyboard":  `<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M10.3 10h.01M13.7 10h.01M17 10h.01M7 14h.01M10 14h4M17 14h.01"/>`,
+	"mic":       `<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>`,
 	"chevron":   `<path d="m8 10 4 4 4-4"/>`,
 	"help":      `<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2-2.4 3.8M12 17h.01"/>`,
 	"pencil":    `<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/>`,

@@ -797,8 +797,8 @@ func TestSlice41_Nav_StudyAndCreateAreUnmistakable(t *testing.T) {
 		if strings.Contains(nav, "Learn") || strings.Contains(nav, "Inbox") {
 			t.Errorf("%s: the navigation still says Learn or Inbox", path)
 		}
-		if strings.Count(nav, "<svg") != 4 || strings.Count(nav, `aria-hidden="true"`) != 4 {
-			t.Errorf("%s: want one hidden icon per destination, got %d", path, strings.Count(nav, "<svg"))
+		if strings.Count(nav, "<svg") != 5 || strings.Count(nav, `<svg class="icon`) != 5 {
+			t.Errorf("%s: want one icon per destination and a More icon, got %d", path, strings.Count(nav, "<svg"))
 		}
 		hasNot(t, page, "g n learn")
 	}
@@ -934,15 +934,14 @@ func TestSlice41_PlainCopy_SettingsAndPagePurposes(t *testing.T) {
 	b := w.browser()
 	b.signUp("plain@example.com")
 	settings := b.mustGet("/settings")
-	has(t, settings, `<h2 class="title">API Tokens</h2>`, `id="api-tokens"`,
+	has(t, settings, `<h3 class="setting-label">API Tokens</h3>`, `id="api-tokens"`,
 		"Programmatic access to your account. A token lets your own scripts and agents work in your library through the Scry API: read, add, edit and remove cards, and study what is due.", "Token name", "Create token",
-		`<h2 class="title">Study profile</h2>`, "Background and goals used to tailor AI-generated cards.",
+		`<h3 class="setting-label">Study profile</h3>`, "Background and goals used to tailor AI-generated cards.",
 		"Appearance, your study profile, API tokens and your data.")
 	hasNot(t, settings, "can_add", "May add straight to my library", "nbox", "suggest", ">Agents<", "About you",
 		"In your own words", "New agent's name", "Scry shapes new material to this")
 	// The form has exactly one visible field: the token's name.
-	form := settings[strings.Index(settings, `action="/settings/tokens"`):]
-	form = form[:strings.Index(form, "</form>")]
+	form := between(t, settings, `action="/settings/tokens#api-tokens"`, "</form>")
 	if strings.Count(form, "<input") != 2 || strings.Contains(form, "checkbox") { // csrf + name
 		t.Errorf("the Create token form has more than a name: %s", form)
 	}

@@ -43,6 +43,19 @@ func (s *Server) settings(w http.ResponseWriter, r *http.Request, c *rc) error {
 	return s.render(w, r, c, http.StatusOK, "settings.html", data)
 }
 
+// themeCycle describes the current mode and the next press of the header
+// control, including when JavaScript is unavailable.
+func themeCycle(theme string) (label, next, nextLabel string) {
+	switch theme {
+	case "light":
+		return "Light", "dark", "Dark"
+	case "dark":
+		return "Dark", "system", "Auto"
+	default:
+		return "Auto", "light", "Light"
+	}
+}
+
 func (s *Server) settingsTheme(w http.ResponseWriter, r *http.Request, c *rc) error {
 	theme := r.FormValue("theme")
 	if theme != "light" && theme != "dark" {
@@ -61,6 +74,13 @@ func (s *Server) settingsTheme(w http.ResponseWriter, r *http.Request, c *rc) er
 	}
 	if _, err := c.us.SetUserTheme(r.Context(), theme, tab, seq); err != nil {
 		return err
+	}
+	if r.Header.Get("X-Requested-With") == "fetch" {
+		w.WriteHeader(http.StatusNoContent)
+		return nil
+	}
+	if to := r.FormValue("return_to"); to != "" {
+		return back(w, r, safeNext(to))
 	}
 	return back(w, r, "/settings?ok=theme")
 }
@@ -109,7 +129,7 @@ func (s *Server) settingsToken(w http.ResponseWriter, r *http.Request, c *rc) er
 	}
 	status := http.StatusOK
 	if fe != nil {
-		data["TokenError"], status = fe.Msg, http.StatusUnprocessableEntity
+		data["TokenError"], data["TokenName"], status = fe.Msg, name, http.StatusUnprocessableEntity
 	} else {
 		// Shown once, on this response only. Scry keeps only its hash.
 		data["NewToken"], data["NewTokenName"] = token, strings.TrimSpace(name)

@@ -415,6 +415,25 @@
     $("summary", shortcuts).focus({ preventScroll: true });
   }, true);
 
+  doc.addEventListener("click", function (e) {
+    var more = $("[data-nav-more][open]");
+    if (more && !more.contains(e.target)) more.open = false;
+  });
+  doc.addEventListener("focusin", function (e) {
+    var more = $("[data-nav-more][open]");
+    if (more && !more.contains(e.target)) more.open = false;
+  });
+  doc.addEventListener("keydown", function (e) {
+    var more = e.key === "Escape" && $("[data-nav-more][open]");
+    if (!more || e.defaultPrevented) return;
+    e.preventDefault();
+    more.open = false;
+    $("summary", more).focus({ preventScroll: true });
+  });
+  doc.addEventListener("toggle", function (e) {
+    if (e.target.matches("[data-nav-more]")) snapHeader();
+  }, true);
+
   // ---- Global keys -------------------------------------------------------
 
   var go = { s: "/study", l: "/library", n: "/learn", b: "/billing" };
@@ -931,6 +950,28 @@
     }, study ? 2000 : 2500);
   });
 
+  function initTokenCopy() {
+    var button = $("[data-token-copy]");
+    if (!button) return;
+    var token = $("[data-token-value]"), note = $("[data-token-status]");
+    button.hidden = false;
+    button.addEventListener("click", async function () {
+      note.textContent = "";
+      $("span", button).textContent = "Copy token";
+      try {
+        await navigator.clipboard.writeText(token.textContent);
+        $("span", button).textContent = "Copied";
+        note.textContent = "Token copied to clipboard.";
+      } catch (err) {
+        var range = doc.createRange(), selection = window.getSelection();
+        range.selectNodeContents(token);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        note.textContent = "Token selected. Copy it with your keyboard or device controls.";
+      }
+    });
+  }
+
   // "Edit card" in the post-answer review: the question, correct answer
   // and idea are saved without leaving the review. What is on screen (the
   // question, the correct answer and the breadcrumb) is updated in
@@ -1364,7 +1405,7 @@
   // between pixels; each is moved by its own fraction with a relative
   // offset (left/top, never a transform), measured again whenever the
   // header's size or the fonts change. Desktop is left exactly as it is.
-  var SNAP = ".wordmark, .mark, .wordmark-text, .trial-chip, .nav .icon, .nav-label, .top:not(.top-app) .nav > a";
+  var SNAP = ".wordmark, .mark, .wordmark-text, .trial-chip, .nav .icon, .nav-queue, .nav-label, .top:not(.top-app) .nav > a";
   var phone = window.matchMedia ? window.matchMedia("(max-width: 760px)") : null;
   function snapHeader() {
     var top = $("header.top");
@@ -1394,9 +1435,15 @@
 
   var themeFlush = null;
   function initTheme() {
-    var form = $("[data-theme-form]");
-    themeFlush = null;
-    if (!form) return;
+    var preferences = $("[data-theme-form]"), toggle = $("[data-theme-switch]");
+    var form = preferences || toggle;
+    if (!form || !window.fetch) return;
+    var button = toggle && $("button", toggle);
+    var announcement = toggle && $("[data-theme-announcement]", toggle);
+    var radios = preferences ? $$("input[name=theme]", preferences) : [];
+    var status = preferences ? $("[data-theme-form-status]", preferences) : $("[data-theme-status]", toggle);
+    var names = { system: "Auto", light: "Light", dark: "Dark" };
+    var next = { system: "light", light: "dark", dark: "system" };
     var saving = false, pending = false, latest = null;
     const tabId = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + "-" + String(Math.random()).slice(2));
     let seq = 0;
@@ -1412,10 +1459,16 @@
       if (saving) { pending = true; return; }
       saving = true;
       pending = false;
+      var choice = latest;
       fetch(form.action, {
-        method: "POST", body: body(latest), credentials: "same-origin",
+        method: "POST", body: body(choice), keepalive: true, credentials: "same-origin",
         headers: { "X-Requested-With": "fetch" }
-      }).catch(function () { /* the Save button still posts the plain way */ })
+      }).then(function (res) {
+        if (res.status !== 204) throw new Error("theme save failed");
+        if (choice === latest && preferences) status.textContent = "Appearance saved.";
+      }).catch(function () {
+        if (choice === latest) status.textContent = "Couldn’t save appearance. Change mode to retry.";
+      })
         .then(function () {
           saving = false;
           if (pending) saveTheme();
@@ -1431,15 +1484,31 @@
         }).catch(function () {});
       } catch (err) { /* nothing else to try */ }
     };
-    $$("input[name=theme]", form).forEach(function (radio) {
+    function chooseTheme(mode) {
+      if (mode === "system") root.removeAttribute("data-theme");
+      else root.setAttribute("data-theme", mode);
+      syncThemeColor(mode);
+      if (button) {
+        var label = "Theme: " + names[mode] + ". Switch to " + names[next[mode]] + ".";
+        button.dataset.themeChoice = mode;
+        button.value = next[mode];
+        button.title = label;
+        button.setAttribute("aria-label", label);
+        if (!preferences) announcement.textContent = "Theme set to " + names[mode] + ".";
+      }
+      radios.forEach(function (radio) { radio.checked = radio.value === mode; });
+      status.textContent = preferences ? "Saving appearance…" : "";
+      seq += 1;
+      latest = { theme: mode, tabId: tabId, seq: seq };
+      saveTheme();
+    }
+    if (toggle) toggle.addEventListener("submit", function (e) {
+      e.preventDefault();
+      chooseTheme(button.value);
+    });
+    radios.forEach(function (radio) {
       radio.addEventListener("change", function () {
-        if (!radio.checked) return;
-        if (radio.value === "system") doc.documentElement.removeAttribute("data-theme");
-        else doc.documentElement.setAttribute("data-theme", radio.value);
-        syncThemeColor(radio.value);
-        seq += 1;
-        latest = { theme: radio.value, tabId: tabId, seq: seq };
-        saveTheme();
+        if (radio.checked) chooseTheme(radio.value);
       });
     });
   }
@@ -1527,7 +1596,6 @@
     initExamples();
     initImport();
     initDownloads();
-    initTheme();
     initShelf();
     initBusy();
     initStudy();
@@ -1538,6 +1606,8 @@
   }
 
   init();
+  initTheme();
+  initTokenCopy();
   frameReview();
 })();
 

@@ -60,7 +60,17 @@ func newCSPRig(t *testing.T, stripe, clerk bool) *cspRig {
 	}
 	r := &cspRig{t: t, logs: &syncBuffer{}, clock: time.Date(2026, 11, 21, 9, 0, 0, 0, time.UTC)}
 	log := slog.New(alert.SentryHandler{
-		Handler: slog.NewJSONHandler(r.logs, &slog.HandlerOptions{Level: slog.LevelDebug}),
+		Handler: slog.NewJSONHandler(r.logs, &slog.HandlerOptions{
+			Level: slog.LevelDebug,
+			ReplaceAttr: func(_ []string, attr slog.Attr) slog.Attr {
+				// Random server-generated IDs can contain a forbidden substring
+				// by chance, such as the payment fixture's last four digits.
+				if attr.Key == "request_id" {
+					return slog.Attr{}
+				}
+				return attr
+			},
+		}),
 		Capture: func(m string) { r.mu.Lock(); r.sent = append(r.sent, m); r.mu.Unlock() },
 	})
 	cfg := app.DefaultConfig()

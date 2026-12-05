@@ -317,7 +317,7 @@ func TestDesign_SettingsAppearanceAppliesAtOnceAndButtonsAreContentSized(t *test
 	page := b.mustGet("/settings")
 	has(t, page, `<form method="post" action="/settings/theme" class="form" data-theme-form>`)
 	js, _ := staticAsset(t, w, "/static/app.js")
-	has(t, js, "function initTheme()", `doc.documentElement.setAttribute("data-theme", radio.value)`, `doc.documentElement.removeAttribute("data-theme")`)
+	has(t, js, "function initTheme()", `root.setAttribute("data-theme", mode)`, `root.removeAttribute("data-theme")`)
 	// Saves are serialized: one POST in flight, later changes coalesce into a
 	// single follow-up that reads the form (the latest choice) when it is sent.
 	has(t, js, "if (saving) { pending = true; return; }", "if (pending) saveTheme();")
@@ -340,7 +340,7 @@ func TestDesign_SettingsAppearanceAppliesAtOnceAndButtonsAreContentSized(t *test
 // DESIGN.md: inputs keep a line hairline at rest; hover fills only on
 // hover-capable pointers; the active nav underlines its label only; the
 // study session is one centered 720 px column with no rail (STUDY-1); phones get a 56 px brand row, one
-// compact navigation row (Slice 70: all six destinations, no scrolling) and
+// compact navigation row (Study, More, Settings and appearance) and
 // safe-area clearance.
 func TestDesign_Slice54_CraftRulesHoldInTheStyleSheet(t *testing.T) {
 	w := newWorld(t)
@@ -373,9 +373,9 @@ func TestDesign_Slice54_CraftRulesHoldInTheStyleSheet(t *testing.T) {
 	}
 	phone := css[strings.Index(css, "@media (max-width: 760px)"):]
 	phone = phone[:strings.Index(phone, "\n}\n")]
-	// Slice 70: signed in, one compact 52 px row holds all four destinations
-	// (S106-4; no sideways scroll), and the session clears the pinned bar.
-	has(t, phone, "min-height: 56px;", ".top-app .nav {", "grid-template-columns: repeat(4, minmax(0, 1fr));", "height: 52px;",
+	// A compact 52 px row gives Study its own space beside the utilities.
+	// The session still clears the pinned bar.
+	has(t, phone, "min-height: 56px;", ".top-app .nav {", "grid-template-columns: minmax(0, 1fr) auto; height: 52px;",
 		"calc(var(--s3) + env(safe-area-inset-bottom, 0px))", "body.in-session { padding-bottom: calc(var(--touch) + 2 * var(--s3) + 1px + var(--s4) + env(safe-area-inset-bottom, 0px)); }")
 	// S106-2: the Create field is Body type on every screen, so its
 	// placeholder never clips at 390 px (no Display size to scale down).

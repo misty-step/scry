@@ -82,46 +82,30 @@ func TestS106_4_InboxRedirects303ToLibrary(t *testing.T) {
 	has(t, page, "Every card you have, grouped by idea.")
 }
 
-// S106-4 and the phone story: the navigation holds four destinations —
-// Study, Library, Create, Settings — with no Inbox in it, in the
-// headers, the key hints or the keys themselves, and on phones it is four
-// equal columns.
-func TestS106_4_NavHasFourPrimaryDestinations(t *testing.T) {
+// S106-4 and authenticated chrome: Study and Settings are on the bar,
+// Library and Create are in a native disclosure, and there is no Inbox.
+func TestS106_4_NavPrioritizesStudyAndKeepsEveryDestination(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
 	b.signUp("nav@example.com")
 	b.addSet("kitchen-numbers")
-	navRE := regexp.MustCompile(`(?s)<nav class="nav" aria-label="Main">(.*?)</nav>`)
-	labelRE := regexp.MustCompile(`<span class="nav-label">([^<]+)</span>`)
 	for _, path := range []string{"/study", "/library", "/learn", "/billing", "/settings", "/shelf"} {
 		page := b.mustGet(path)
-		nav := navRE.FindStringSubmatch(page)
-		if nav == nil {
-			t.Fatalf("%s has no main navigation", path)
-		}
-		var labels []string
-		for _, m := range labelRE.FindAllStringSubmatch(nav[1], -1) {
-			labels = append(labels, m[1])
-		}
-		if got := strings.Join(labels, ","); got != "Study,Library,Create,Settings" {
-			t.Errorf("%s navigation = %s", path, got)
-		}
-		if strings.Count(nav[1], "<a ") != 4 {
-			t.Errorf("%s navigation has %d links, want 4", path, strings.Count(nav[1], "<a "))
-		}
+		nav := between(t, page, `<nav class="nav" aria-label="Main">`, "</nav>")
+		more := between(t, nav, "data-nav-more>", "</details>")
+		has(t, more, `href="/library"`, `href="/learn"`, "<kbd>G</kbd><kbd>L</kbd>", "<kbd>G</kbd><kbd>N</kbd>")
+		bar := strings.Replace(nav, more, "", 1)
+		has(t, bar, `href="/study"`, `href="/settings"`, "Today’s queue")
+		hasNot(t, bar, `href="/library"`, `href="/learn"`)
 		hasNot(t, page, `href="/inbox"`, "icon-inbox", `class="count"`, "g i inbox")
-		hasNot(t, nav[1], "/billing", "Feedback")
-		if strings.Contains(strings.ToLower(visibleText(page)), "inbox") {
-			t.Errorf("%s still says Inbox", path)
+		hasNot(t, nav, "/billing", "Feedback")
+		if strings.Count(nav, "<a ") != 4 || strings.Contains(strings.ToLower(visibleText(page)), "inbox") {
+			t.Errorf("%s must retain four destinations and no Inbox", path)
 		}
-	}
-	css, _ := os.ReadFile("static/app.css")
-	if !strings.Contains(string(css), "grid-template-columns: repeat(4, minmax(0, 1fr))") {
-		t.Error("the phone navigation is not four equal columns")
 	}
 	js, _ := os.ReadFile("static/app.js")
 	if strings.Contains(string(js), `"/inbox"`) || !strings.Contains(string(js), `var go = { s: "/study", l: "/library", n: "/learn", b: "/billing" };`) {
-		t.Error("the g-keys still reach an Inbox")
+		t.Error("the g-keys must reach the four retained destinations")
 	}
 }
 
@@ -138,7 +122,7 @@ func TestS106_4_EveryTokenAddsToLibrary(t *testing.T) {
 	lib := w.lib("owner@example.com")
 
 	settings := b.mustGet("/settings")
-	has(t, settings, `<h2 class="title">API Tokens</h2>`,
+	has(t, settings, `<h3 class="setting-label">API Tokens</h3>`,
 		"Programmatic access to your account. A token lets your own scripts and agents work in your library through the Scry API: read, add, edit and remove cards, and study what is due.",
 		"Token name", "Create token", "curl -X POST "+w.srv.URL+"/api/v1/items", `Authorization: Bearer scry_…"`)
 	hasNot(t, settings, "can_add", "nbox", "suggest", "May add straight")

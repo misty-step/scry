@@ -50,20 +50,19 @@ func TestStory_S113_3_S125_1_OneL3S3MarkEverywhere(t *testing.T) {
 	for path, page := range pages {
 		has(t, page, mark)
 		has(t, page, head...)
-		// One mark per page, only in the header beside the wordmark: never
-		// on the accent, never alone, never animated.
-		if n := strings.Count(page, `<svg class="mark"`); n != 1 {
-			t.Errorf("%s shows the mark %d times", path, n)
+		top := between(t, page, `<header`, `</header>`)
+		if strings.Count(top, `<svg class="mark"`) != 1 || !strings.Contains(top, mark) {
+			t.Errorf("%s: want one canonical mark in the header beside scry", path)
 		}
-		top := page[strings.Index(page, `<header`):strings.Index(page, `</header>`)]
-		if !strings.Contains(top, mark) {
-			t.Errorf("%s: the mark is not in the header beside scry", path)
+		if strings.Contains(page, `<footer class="foot-app">`) {
+			footer := between(t, page, `<footer class="foot-app">`, "</footer>")
+			has(t, footer, between(t, mark, `<svg class="mark"`, `<span class="wordmark-text">`))
 		}
 		// Neither the lens nor the interim flat outline deck ships anywhere.
 		hasNot(t, page, "mark-focal", `r="2.25"`, "/static/icon.svg", "<animate", "mark-far", "mark-near", "mark-face", `width="14" height="10"`)
 	}
 	// The Study navigation keeps its own monochrome line icon.
-	has(t, pages["/study"], `<a href="/study" aria-current="page" title="Study: recall what's due today"><svg class="icon icon-cards"`)
+	has(t, pages["/study"], `<a href="/study" aria-current="page" class="nav-study" title="Study: recall what's due today">`, `<span class="nav-study-icon"><svg class="icon icon-cards"`)
 
 	// The browser tab: the adaptive SVG favicon (the canonical 32 x 32 grid
 	// with both fill sets) and /favicon.ico with the hinted 16 and 32 px PNGs.
