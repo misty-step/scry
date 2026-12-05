@@ -68,17 +68,20 @@ func (u *UserStore) agentDue(ctx context.Context, q querier, p AgentStudy, exclu
 		return AgentDue{}, err
 	}
 	rows, err := q.QueryContext(ctx, `
-		WITH candidates AS (
+		WITH candidates AS MATERIALIZED (
 			SELECT t.id, (t.reps = 0) AS fresh,
 				CASE WHEN t.reps = 0 THEN t.id ELSE t.due_at END AS priority,
 				`+unshownNew+` AS unseen
 			`+itemFrom+liveStudy+`
 			AND t.due_at < ?2 AND t.id NOT IN (SELECT value FROM json_each(?8) WHERE value IS NOT NULL)
-		), ranked AS (
-			SELECT *, ROW_NUMBER() OVER (PARTITION BY unseen ORDER BY priority, id) AS rank
-			FROM candidates
 		), eligible AS MATERIALIZED (
-			SELECT id, fresh, priority FROM ranked WHERE unseen = 0 OR rank <= (`+studyRoom+`)
+			SELECT id, fresh, priority FROM candidates WHERE unseen = 0
+			UNION ALL
+			SELECT id, fresh, priority FROM (
+				SELECT id, fresh, priority FROM candidates WHERE unseen = 1 ORDER BY id
+				LIMIT (SELECT CASE WHEN EXISTS (SELECT 1 FROM candidates WHERE unseen = 1)
+					THEN `+studyRoom+` ELSE 0 END)
+			)
 		), page AS (
 			SELECT * FROM eligible ORDER BY fresh, priority, id LIMIT ?4
 		)

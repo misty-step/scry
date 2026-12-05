@@ -151,7 +151,11 @@ func (s *Store) TokenByHash(ctx context.Context, hash string, now time.Time) (Ag
 		return t, notFound(err)
 	}
 	t.Created, t.LastUsed = tm(created), tm(used)
-	_, _ = s.db.ExecContext(ctx, `UPDATE agent_tokens SET last_used = ? WHERE id = ?`, ts(now), t.ID)
+	// Access timestamps have second precision. Bursts on one bearer can
+	// reuse that second without taking SQLite's writer lock on every read.
+	if at := ts(now); at > used {
+		_, _ = s.db.ExecContext(ctx, `UPDATE agent_tokens SET last_used = ? WHERE id = ? AND last_used < ? AND revoked_at = 0`, at, t.ID, at)
+	}
 	return t, nil
 }
 
