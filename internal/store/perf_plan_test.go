@@ -22,7 +22,7 @@ func perfStudyQueries(user, session, item, before int64) []perfQuery {
 		{"agent review item", agentReviewItemSQL, []any{user, item, 0}},
 		{"agent scoped batch", agentDueSQL, []any{user, before, 42, 10, day, 10, 7, "[1,2]"}},
 		{"agent review receipt", agentReceiptSQL, []any{user, "retry-key"}},
-		{"agent dequeue reviewed item", removeAgentSessionItemSQL, []any{user, item, StudyPractice}},
+		{"agent dequeue reviewed item", removeAgentSessionItemsSQL, []any{user, "[1,2]", StudyPractice}},
 		{"due items", dueItemsSQL, []any{user, before, 10}},
 		{"study due reviews", studyDueReviewsSQL, []any{user, before, 0, 200}},
 		{"study due new", studyDueFreshSQL, []any{user, before, 0, 200}},

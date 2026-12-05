@@ -31,11 +31,11 @@ var ErrNotFound = errors.New("not found")
 // Store is the database handle for system-wide work: accounts, sessions,
 // health and backup. Learner data goes through For.
 type Store struct {
-	agentDue, agentReviewItem, removeAgentSessionItem *sql.Stmt
-	agentReceipt, insertAgentReceipt                  *sql.Stmt
-	insertReview, updateSchedule                      *sql.Stmt
-	db                                                *sql.DB
-	path                                              string
+	agentDue, agentReviewItem, removeAgentSessionItems *sql.Stmt
+	agentReceipt, insertAgentReceipt                   *sql.Stmt
+	insertReview, updateSchedule, masterBridge         *sql.Stmt
+	db                                                 *sql.DB
+	path                                               string
 }
 
 // Open opens (and if needed creates and migrates) the database at path.
@@ -69,11 +69,12 @@ func Open(path string) (*Store, error) {
 	}{
 		{&s.agentDue, agentDueSQL},
 		{&s.agentReviewItem, agentReviewItemSQL},
-		{&s.removeAgentSessionItem, removeAgentSessionItemSQL},
+		{&s.removeAgentSessionItems, removeAgentSessionItemsSQL},
 		{&s.agentReceipt, agentReceiptSQL},
 		{&s.insertAgentReceipt, insertAgentReceiptSQL},
 		{&s.insertReview, insertStudyReviewSQL},
 		{&s.updateSchedule, updateStudyScheduleSQL},
+		{&s.masterBridge, masterBridgeSQL},
 	} {
 		*q.dest, err = db.Prepare(q.query)
 		if err != nil {

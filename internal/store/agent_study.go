@@ -190,18 +190,36 @@ func (u *UserStore) RecordAgentReviews(ctx context.Context, p AgentStudy, inputs
 			}
 		}
 		seen := make(map[int64]bool, len(inputs))
-		exclude := make([]int64, 0, len(inputs))
+		var reviewed []int64
 		for i, input := range inputs {
 			result, err := u.recordAgentReview(ctx, tx, p, input, seen[input.ItemID], grade)
 			if err != nil {
 				return &AgentReviewError{i, err}
 			}
 			results = append(results, result)
-			exclude = append(exclude, input.ItemID)
+			if !result.Replayed {
+				reviewed = append(reviewed, input.ItemID)
+			}
 			seen[input.ItemID] = true
+		}
+		if len(reviewed) != 0 {
+			// Remove only newly scored cards from any browser queue. The
+			// transaction keeps an in-flight browser answer from slipping
+			// past the existing current-card guard.
+			items, err := json.Marshal(reviewed)
+			if err != nil {
+				return err
+			}
+			if _, err := tx.StmtContext(ctx, u.s.removeAgentSessionItems).ExecContext(ctx, u.uid, string(items), StudyPractice); err != nil {
+				return err
+			}
 		}
 		if p.Limit == 0 {
 			return nil
+		}
+		exclude := make([]int64, 0, len(inputs))
+		for _, input := range inputs {
+			exclude = append(exclude, input.ItemID)
 		}
 		stmt := tx.StmtContext(ctx, u.s.agentDue)
 		defer stmt.Close()
@@ -291,7 +309,8 @@ func (u *UserStore) agentReviewReceipt(ctx context.Context, tx *sql.Tx, keys []s
 const agentReviewItemSQL = `SELECT ` + itemCols + `, ` + unshownNew + itemWithMaterialFrom +
 	liveStudy + ` AND t.id = ?2`
 
-const removeAgentSessionItemSQL = `DELETE FROM session_items WHERE user_id = ?1 AND item_id = ?2 AND review_id = 0
+const removeAgentSessionItemsSQL = `DELETE FROM session_items WHERE user_id = ?1 AND review_id = 0
+		AND item_id IN (SELECT value FROM json_each(?2))
 		AND session_id IN (SELECT id FROM study_sessions WHERE user_id = ?1 AND ended_at = 0 AND study_mode <> ?3)`
 
 func (u *UserStore) applyAgentReview(ctx context.Context, tx *sql.Tx, p AgentStudy, in AgentReview, seen bool,
@@ -331,10 +350,5 @@ func (u *UserStore) applyAgentReview(ctx context.Context, tx *sql.Tx, p AgentStu
 	if err != nil {
 		return result, err
 	}
-	// A browser may have queued this card before the agent scored it.
-	// Removing only unscored scheduled entries also makes an in-flight
-	// interactive answer fail the existing current-card guard.
-	_, err = tx.StmtContext(ctx, u.s.removeAgentSessionItem).ExecContext(ctx,
-		u.uid, it.ID, StudyPractice)
-	return AgentReviewResult{Review: r, Schedule: next}, err
+	return AgentReviewResult{Review: r, Schedule: next}, nil
 }

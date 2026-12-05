@@ -198,9 +198,11 @@ func (u *UserStore) ReleaseHold(ctx context.Context, parentID int64, now time.Ti
 // masterBridge ends the bridge row of an item answered Correct or Almost
 // Correct, inside the transaction that records the answer. Once a parent's
 // last active bridge is mastered it is no longer held.
+const masterBridgeSQL = `UPDATE item_bridges SET ended_at = ?, end_reason = 'mastered'
+	WHERE user_id = ? AND bridge_item_id = ? AND ended_at = 0`
+
 func (u *UserStore) masterBridge(ctx context.Context, tx *sql.Tx, itemID int64, at time.Time) error {
-	_, err := tx.ExecContext(ctx, `UPDATE item_bridges SET ended_at = ?, end_reason = 'mastered'
-		WHERE user_id = ? AND bridge_item_id = ? AND ended_at = 0`, ts(at), u.uid, itemID)
+	_, err := tx.StmtContext(ctx, u.s.masterBridge).ExecContext(ctx, ts(at), u.uid, itemID)
 	return err
 }
 
