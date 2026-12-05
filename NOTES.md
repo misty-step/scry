@@ -2087,3 +2087,11 @@ F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master an
 - The existing public discovery and CSP serve Scry's API and provider integrations. The shared website promise also calls for a Markdown homepage and same-origin scripts and styles. The audit recorded those gaps against the package wording.
 - The gallery verifier checks each manifest entry. The shared gallery and video promises ask for every surface and user-facing story. The audit treated media integrity and coverage as separate checks, using desktop and phone captures for the documented flows.
 - Shared secret hygiene covers personal details and absolute home-directory paths in addition to credentials. The audit checked tracked filenames, scanned the reachable branch history with redaction, and recorded a failing receipt for existing paths in this log.
+
+## Footer and Library polish preview
+
+- The standalone showcase uses the requested warm-paper palette and Instrument Serif for display type, with Geist and the canonical Scry mark retained in the interface. The requested bridge pills and 36 px theme toggle apply to this preview.
+- The fixture supplies sample decks and retention histories. A short reveal-and-rate loop consumes due cards and respects the local daily cap. The Go app continues to handle model grading and FSRS scheduling.
+- The predicted workload uses an illustrative curve calibrated at 18 reviews per day at 90% retention, clipped to the selected review cap. Push reminder time is a saved preference in the preview. Service-backed push delivery remains part of the Go app.
+- Browser storage keeps the preview's cards, bridge selections, ratings and preferences. Bridge suggestions come from the selected deck. Code uses monospace, Math uses typographic notation, and Cloze uses double braces to mark the hidden words.
+- The sibling directory links to Misty Step, Mirari, and the studio's project listing.
