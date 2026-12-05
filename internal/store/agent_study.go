@@ -62,13 +62,19 @@ const agentDueFilter = liveStudy + ` AND t.due_at < ?2
 // Find the two ordered pages using the due indexes before loading card
 // details. Only the bounded final page needs a sort across the two classes.
 // The separate counts share its snapshot and preserve the new-card quota.
-const agentDueSQL = `
+const agentDueSQL = agentDueStart + agentDueFilter + agentDuePage + `(SELECT COUNT(*) FROM admitted)` + agentDueEnd
+
+const agentVoiceDueSQL = agentDueStart + liveStudy + ` AND t.due_at < ?2` + agentDuePage +
+	`(SELECT COUNT(*) FROM admitted WHERE id NOT IN (SELECT value FROM json_each(?8)))` + agentDueEnd
+
+const agentDueStart = `
 	WITH review_page AS MATERIALIZED (
 		SELECT t.id, t.due_at AS priority` + agentReviewFrom + agentDueFilter + `
 		AND t.reps != 0 ORDER BY t.due_at, t.id LIMIT ?4
 	), unseen AS MATERIALIZED (
-		SELECT t.id` + agentNewFrom + liveStudy + ` AND t.due_at < ?2
-		AND (?9 OR t.id NOT IN (SELECT value FROM json_each(?8)))
+		SELECT t.id` + agentNewFrom
+
+const agentDuePage = `
 		AND t.reps = 0 AND NOT ` + shownStudy + ` ORDER BY t.id LIMIT MAX(0, ?6)
 	), admitted AS MATERIALIZED (
 		SELECT id FROM unseen
@@ -88,7 +94,9 @@ const agentDueSQL = `
 	SELECT 0, 0, '', '', '', 0, '', 0, '', '', 0, 0, 0.0, 0.0, 0, 0, 0, 0, 0, '',
 		0, '', (SELECT COUNT(*)` + agentReviewFrom + agentDueFilter + ` AND t.reps != 0)
 			+ (SELECT COUNT(*)` + agentNewFrom + agentDueFilter + ` AND t.reps = 0 AND ` + shownStudy + `)
-			+ (SELECT COUNT(*) FROM admitted WHERE id NOT IN (SELECT value FROM json_each(?8))),
+			+ `
+
+const agentDueEnd = `,
 		` + scopeExists + `, -1, 0
 	ORDER BY batch_class, batch_priority, 1`
 
@@ -99,15 +107,18 @@ const agentNewFrom = ` FROM items t INDEXED BY items_study_new_id` + studyIdeaJo
 // AgentDue returns the bounded page and eligible count from a single SQLite
 // snapshot. It neither enters a browser session nor spends a presentation.
 func (u *UserStore) AgentDue(ctx context.Context, p AgentStudy, exclude []int64) (AgentDue, error) {
-	return u.agentDue(ctx, u.s.agentDue.QueryContext, p, exclude, false)
+	return u.agentDue(ctx, u.s.agentDue.QueryContext, p, exclude)
 }
 
 // AgentVoiceDue excludes buffered cards without freeing their reserved new-card slots.
 func (u *UserStore) AgentVoiceDue(ctx context.Context, p AgentStudy, exclude []int64) (AgentDue, error) {
-	return u.agentDue(ctx, u.s.agentDue.QueryContext, p, exclude, true)
+	if len(exclude) == 0 {
+		return u.AgentDue(ctx, p, nil)
+	}
+	return u.agentDue(ctx, u.s.agentVoiceDue.QueryContext, p, exclude)
 }
 
-func (u *UserStore) agentDue(ctx context.Context, query func(context.Context, ...any) (*sql.Rows, error), p AgentStudy, exclude []int64, reserveBuffered bool) (AgentDue, error) {
+func (u *UserStore) agentDue(ctx context.Context, query func(context.Context, ...any) (*sql.Rows, error), p AgentStudy, exclude []int64) (AgentDue, error) {
 	excluded := "[]"
 	if len(exclude) != 0 {
 		raw, err := json.Marshal(exclude)
@@ -117,7 +128,7 @@ func (u *UserStore) agentDue(ctx context.Context, query func(context.Context, ..
 		excluded = string(raw)
 	}
 	rows, err := query(ctx,
-		u.uid, ts(p.DueBefore), p.Scope, p.Limit, p.Day, p.DailyNew, p.WorkingCap, excluded, reserveBuffered)
+		u.uid, ts(p.DueBefore), p.Scope, p.Limit, p.Day, p.DailyNew, p.WorkingCap, excluded)
 	if err != nil {
 		return AgentDue{}, err
 	}
@@ -235,20 +246,22 @@ func (u *UserStore) RecordAgentReviewsWithLookahead(ctx context.Context, p Agent
 		for _, input := range inputs {
 			exclude = append(exclude, input.ItemID)
 		}
-		stmt := tx.StmtContext(ctx, u.s.agentDue)
-		defer stmt.Close()
 		if p.Limit > 0 {
+			stmt := tx.StmtContext(ctx, u.s.agentDue)
+			defer stmt.Close()
 			var err error
-			next, err = u.agentDue(ctx, stmt.QueryContext, p, exclude, false)
+			next, err = u.agentDue(ctx, stmt.QueryContext, p, exclude)
 			if err != nil {
 				return err
 			}
 		}
 		if voiceLimit > 0 {
+			stmt := tx.StmtContext(ctx, u.s.agentVoiceDue)
+			defer stmt.Close()
 			voiceStudy := p
 			voiceStudy.Limit = voiceLimit
 			var err error
-			voice, err = u.agentDue(ctx, stmt.QueryContext, voiceStudy, append(exclude, buffered...), true)
+			voice, err = u.agentDue(ctx, stmt.QueryContext, voiceStudy, append(exclude, buffered...))
 			return err
 		}
 		return nil
