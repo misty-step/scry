@@ -56,6 +56,31 @@ const shownStudy = `EXISTS (SELECT 1 FROM first_presentations fp
 const unshownNew = `(t.reps = 0 AND NOT ` + shownStudy + `)`
 const scopeExists = `(?3 = 0 OR EXISTS (SELECT 1 FROM ideas WHERE user_id = ?1 AND id = ?3 AND deleted_at = 0))`
 
+const agentDueSQL = `
+		WITH candidates AS MATERIALIZED (
+			SELECT t.id, (t.reps = 0) AS fresh,
+				CASE WHEN t.reps = 0 THEN t.id ELSE t.due_at END AS priority,
+				` + unshownNew + ` AS unseen
+			` + itemFrom + liveStudy + `
+			AND t.due_at < ?2 AND t.id NOT IN (SELECT value FROM json_each(?8) WHERE value IS NOT NULL)
+		), eligible AS MATERIALIZED (
+			SELECT id, fresh, priority FROM candidates WHERE unseen = 0
+			UNION ALL
+			SELECT id, fresh, priority FROM (
+				SELECT id, fresh, priority FROM candidates WHERE unseen = 1 ORDER BY id
+				LIMIT (SELECT CASE WHEN EXISTS (SELECT 1 FROM candidates WHERE unseen = 1)
+					THEN ` + studyRoom + ` ELSE 0 END)
+			)
+		), page AS (
+			SELECT * FROM eligible ORDER BY fresh, priority, id LIMIT ?4
+		)
+		SELECT ` + itemCols + `, COALESCE(i.parent_id, i.id), i.summary, 0, 1, page.fresh AS batch_class, page.priority AS batch_priority
+		` + itemWithMaterialFrom + ` JOIN page ON page.id = t.id
+		UNION ALL
+		SELECT 0, 0, '', '', '', 0, '', 0, '', '', 0, 0, 0.0, 0.0, 0, 0, 0, 0, 0, '',
+			0, '', (SELECT COUNT(*) FROM eligible), ` + scopeExists + `, -1, 0
+		ORDER BY batch_class, batch_priority, 1`
+
 // AgentDue returns the bounded page and eligible count from a single SQLite
 // snapshot. It neither enters a browser session nor spends a presentation.
 func (u *UserStore) AgentDue(ctx context.Context, p AgentStudy, exclude []int64) (AgentDue, error) {
@@ -67,30 +92,7 @@ func (u *UserStore) agentDue(ctx context.Context, q querier, p AgentStudy, exclu
 	if err != nil {
 		return AgentDue{}, err
 	}
-	rows, err := q.QueryContext(ctx, `
-		WITH candidates AS MATERIALIZED (
-			SELECT t.id, (t.reps = 0) AS fresh,
-				CASE WHEN t.reps = 0 THEN t.id ELSE t.due_at END AS priority,
-				`+unshownNew+` AS unseen
-			`+itemFrom+liveStudy+`
-			AND t.due_at < ?2 AND t.id NOT IN (SELECT value FROM json_each(?8) WHERE value IS NOT NULL)
-		), eligible AS MATERIALIZED (
-			SELECT id, fresh, priority FROM candidates WHERE unseen = 0
-			UNION ALL
-			SELECT id, fresh, priority FROM (
-				SELECT id, fresh, priority FROM candidates WHERE unseen = 1 ORDER BY id
-				LIMIT (SELECT CASE WHEN EXISTS (SELECT 1 FROM candidates WHERE unseen = 1)
-					THEN `+studyRoom+` ELSE 0 END)
-			)
-		), page AS (
-			SELECT * FROM eligible ORDER BY fresh, priority, id LIMIT ?4
-		)
-		SELECT `+itemCols+`, COALESCE(i.parent_id, i.id), i.summary, 0, 1, page.fresh AS batch_class, page.priority AS batch_priority
-		`+itemWithMaterialFrom+` JOIN page ON page.id = t.id
-		UNION ALL
-		SELECT 0, 0, '', '', '', 0, '', 0, '', '', 0, 0, 0.0, 0.0, 0, 0, 0, 0, 0, '',
-			0, '', (SELECT COUNT(*) FROM eligible), `+scopeExists+`, -1, 0
-		ORDER BY batch_class, batch_priority, 1`,
+	rows, err := q.QueryContext(ctx, agentDueSQL,
 		u.uid, ts(p.DueBefore), p.Scope, p.Limit, p.Day, p.DailyNew, p.WorkingCap, string(excluded))
 	if err != nil {
 		return AgentDue{}, err
@@ -262,12 +264,14 @@ func (u *UserStore) agentReviewReceipt(ctx context.Context, tx *sql.Tx, keys []s
 	return result, err
 }
 
+const agentReviewItemSQL = `SELECT ` + itemCols + `, ` + unshownNew + itemWithMaterialFrom +
+	liveStudy + ` AND t.id = ?2`
+
 func (u *UserStore) applyAgentReview(ctx context.Context, tx *sql.Tx, p AgentStudy, in AgentReview, seen bool,
 	grade func(Item, AgentReview, time.Time) (Review, srs.State, error)) (AgentReviewResult, error) {
 	var result AgentReviewResult
 	var unseen bool
-	it, err := scanItem(itemScan{tx.QueryRowContext(ctx, `SELECT `+itemCols+`, `+unshownNew+itemWithMaterialFrom+
-		liveStudy+` AND t.id = ?2`, u.uid, in.ItemID, p.Scope), []any{&unseen}})
+	it, err := scanItem(itemScan{tx.QueryRowContext(ctx, agentReviewItemSQL, u.uid, in.ItemID, p.Scope), []any{&unseen}})
 	if err != nil {
 		return result, err
 	}
