@@ -13,23 +13,27 @@ const liveStudy = ` WHERE t.user_id = ?1 AND t.deleted_at = 0 AND i.deleted_at =
 // This FSRS-4.5 implementation has only New and Review states (no
 // learning/relearning steps). A scored verdict must exist. Use the same
 // latest-first order as the scored history, never practice or rounded days.
+// The partial index gives one ordered lookup per card. The user-history
+// index would scan the learner's full history for every candidate.
 const latestScoreJoin = ` JOIN reviews r ON r.id = (
-	SELECT id FROM reviews WHERE item_id = t.id AND user_id = t.user_id AND practice = 0
+	SELECT id FROM reviews INDEXED BY reviews_scored_item WHERE item_id = t.id AND user_id = t.user_id AND practice = 0
 	ORDER BY at DESC, id DESC LIMIT 1
 )`
 
 const stableScore = `t.stability >= 7 AND r.verdict = 'right'`
 const activeScore = ` AND NOT (` + stableScore + `)`
 
+const countActiveStudy = `SELECT COUNT(*)` + itemFrom + latestScoreJoin + liveStudy + activeScore
+const countPendingStudy = `SELECT COUNT(*)` + itemFrom + liveStudy + ` AND t.reps = 0 AND EXISTS (SELECT 1 FROM first_presentations fp
+	WHERE fp.user_id = t.user_id AND fp.item_id = t.id AND fp.shown = 1)`
+
 func (u *UserStore) WorkingSet(ctx context.Context, scope int64) (active, pending int, err error) {
 	return u.workingSet(ctx, u.s.db, scope)
 }
 
 func (u *UserStore) workingSet(ctx context.Context, q querier, scope int64) (active, pending int, err error) {
-	err = q.QueryRowContext(ctx, `SELECT
-		(SELECT COUNT(*)`+itemFrom+latestScoreJoin+liveStudy+activeScore+`),
-		(SELECT COUNT(*)`+itemFrom+liveStudy+` AND t.reps = 0 AND EXISTS (SELECT 1 FROM first_presentations fp
-			WHERE fp.user_id = t.user_id AND fp.item_id = t.id AND fp.shown = 1))`, u.uid, nil, scope).Scan(&active, &pending)
+	err = q.QueryRowContext(ctx, `SELECT (`+countActiveStudy+`), (`+countPendingStudy+`)`,
+		u.uid, nil, scope).Scan(&active, &pending)
 	return
 }
 

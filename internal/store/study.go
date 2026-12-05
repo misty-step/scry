@@ -22,8 +22,10 @@ type Review struct {
 	Detail       string // JSON: close parts, or the word-for-word diff
 	Via          string // typed or spoken
 	Judge        string // which judge decided: a model id, or "exact"
-	Introduction bool   // first graded answer for an unscheduled card
-	Practice     bool   // an "Again" attempt; it does not move the schedule
+	DurationMS   *int64
+	Notes        string
+	Introduction bool // first graded answer for an unscheduled card
+	Practice     bool // an "Again" attempt; it does not move the schedule
 	// The question and expected answer exactly as they were when this
 	// answer was judged. Editing the item later does not change them, so
 	// an explanation of this verdict explains what was actually graded.
@@ -37,6 +39,8 @@ var reviewColumns = [][2]string{
 	{"introduction", "INTEGER NOT NULL DEFAULT -1"},
 	{"graded_prompt", "TEXT NOT NULL DEFAULT ''"},
 	{"graded_expected", "TEXT NOT NULL DEFAULT ''"},
+	{"duration_ms", "INTEGER"},
+	{"notes", "TEXT NOT NULL DEFAULT ''"},
 }
 
 // SessionEntry is one item of a study session and, once answered, its review.
@@ -321,7 +325,7 @@ const reviewCols = `id, item_id, session_id, at, answer, verdict, reason, detail
 	CASE WHEN introduction < 0 THEN (practice = 0 AND NOT EXISTS (
 		SELECT 1 FROM reviews prior WHERE prior.item_id = reviews.item_id AND prior.user_id = reviews.user_id
 			AND prior.id < reviews.id AND prior.practice = 0
-	)) ELSE introduction END`
+	)) ELSE introduction END, duration_ms, notes`
 
 func scanReview(row interface{ Scan(...any) error }) (Review, error) {
 	var r Review
@@ -329,7 +333,7 @@ func scanReview(row interface{ Scan(...any) error }) (Review, error) {
 	var practice, introduction int
 	var verdict string
 	err := row.Scan(&r.ID, &r.ItemID, &r.SessionID, &at, &r.Answer, &verdict, &r.Reason, &r.Detail, &r.Via, &r.Judge, &practice,
-		&r.GradedPrompt, &r.GradedExpected, &introduction)
+		&r.GradedPrompt, &r.GradedExpected, &introduction, &r.DurationMS, &r.Notes)
 	r.At, r.Verdict, r.Practice = tm(at), srs.Verdict(verdict), practice == 1
 	r.Introduction = introduction == 1
 	return r, notFound(err)
@@ -495,42 +499,20 @@ func (u *UserStore) RecordReview(ctx context.Context, r Review, next srs.State, 
 				return err
 			}
 		}
-		res, err := tx.ExecContext(ctx, `
-			INSERT INTO reviews (user_id, item_id, session_id, at, answer, verdict, reason, detail, via, judge, practice, graded_prompt, graded_expected, introduction)
-			SELECT ?1, id, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, (?11 = 0 AND reps = 0) FROM items WHERE id = ?2 AND user_id = ?1`,
-			u.uid, r.ItemID, r.SessionID, ts(r.At), r.Answer, string(r.Verdict), r.Reason, r.Detail, r.Via, r.Judge, b2i(r.Practice),
-			r.GradedPrompt, r.GradedExpected)
+		var err error
+		id, err = u.writeReview(ctx, tx, r, next)
 		if err != nil {
 			return err
 		}
-		if n, _ := res.RowsAffected(); n == 0 {
-			return ErrNotFound
+		if r.SessionID == 0 {
+			return nil
 		}
-		id, _ = res.LastInsertId()
-		if !r.Practice && (r.Verdict == srs.Right || r.Verdict == srs.Close) {
-			// A bridge card's first Correct or Almost Correct ends its
-			// bridge; the parent it held is released once none is left.
-			if err := u.masterBridge(ctx, tx, r.ItemID, r.At); err != nil {
-				return err
-			}
-		}
-		if !r.Practice {
-			if _, err := tx.ExecContext(ctx, `
-				UPDATE items SET due_at = ?, stability = ?, difficulty = ?, reps = ?, lapses = ?, last_review = ?
-				WHERE id = ? AND user_id = ?`,
-				ts(next.Due), next.Stability, next.Difficulty, next.Reps, next.Lapses, ts(next.Last), r.ItemID, u.uid); err != nil {
-				return err
-			}
-		}
-		if !r.Practice || (hold && r.SessionID != 0) {
+		if !r.Practice || hold {
 			if _, err := tx.ExecContext(ctx, `
 				UPDATE session_items SET review_id = ? WHERE session_id = ? AND user_id = ? AND item_id = ? AND review_id = 0`,
 				id, r.SessionID, u.uid, r.ItemID); err != nil {
 				return err
 			}
-		}
-		if r.SessionID == 0 {
-			return nil
 		}
 		pending := int64(0)
 		if hold {
@@ -541,6 +523,41 @@ func (u *UserStore) RecordReview(ctx context.Context, r Review, next srs.State, 
 		return err
 	})
 	return id, err
+}
+
+// writeReview persists the judgment and its FSRS and bridge effects in the caller's transaction.
+func (u *UserStore) writeReview(ctx context.Context, tx *sql.Tx, r Review, next srs.State) (int64, error) {
+	res, err := tx.ExecContext(ctx, `
+		INSERT INTO reviews (user_id, item_id, session_id, at, answer, verdict, reason, detail, via, judge, practice, graded_prompt, graded_expected, introduction, duration_ms, notes)
+		SELECT ?1, id, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, (?11 = 0 AND reps = 0), ?14, ?15 FROM items WHERE id = ?2 AND user_id = ?1`,
+		u.uid, r.ItemID, r.SessionID, ts(r.At), r.Answer, string(r.Verdict), r.Reason, r.Detail, r.Via, r.Judge, b2i(r.Practice),
+		r.GradedPrompt, r.GradedExpected, r.DurationMS, r.Notes)
+	if err != nil {
+		return 0, err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return 0, ErrNotFound
+	}
+	id, err := res.LastInsertId()
+	if err != nil {
+		return 0, err
+	}
+	if !r.Practice && (r.Verdict == srs.Right || r.Verdict == srs.Close) {
+		// A bridge card's first Correct or Almost Correct ends its
+		// bridge; the parent it held is released once none is left.
+		if err := u.masterBridge(ctx, tx, r.ItemID, r.At); err != nil {
+			return 0, err
+		}
+	}
+	if !r.Practice {
+		if _, err := tx.ExecContext(ctx, `
+			UPDATE items SET due_at = ?, stability = ?, difficulty = ?, reps = ?, lapses = ?, last_review = ?
+			WHERE id = ? AND user_id = ?`,
+			ts(next.Due), next.Stability, next.Difficulty, next.Reps, next.Lapses, ts(next.Last), r.ItemID, u.uid); err != nil {
+			return 0, err
+		}
+	}
+	return id, nil
 }
 
 // SessionObserved is the state of a session a caller read before deciding

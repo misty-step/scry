@@ -173,6 +173,8 @@ func (s *Store) migrateAdded() error {
 		return err
 	}
 	for _, q := range []string{
+		agentReviewReceiptsSchema,
+		agentReviewReceiptIndex,
 		`CREATE INDEX IF NOT EXISTS first_presentations_shown_item ON first_presentations(user_id, item_id) WHERE shown = 1`,
 		`CREATE INDEX IF NOT EXISTS reviews_scored_item ON reviews(item_id, at DESC, id DESC) WHERE practice = 0`,
 	} {
@@ -357,7 +359,7 @@ func LatestSnapshot(dir string) (string, time.Time) {
 // Export, per-user restore and the privacy tests all walk this list.
 var userTables = []string{
 	"subscriptions", "subscription_attempts", "reservations", "topups", "ledger", "usage", "ideas", "idea_links", "items", "item_bridges",
-	"study_sessions", "session_items", "first_presentations", "reviews", "review_explanations", "drafts", "suggestions", "agent_tokens",
+	"study_sessions", "session_items", "first_presentations", "reviews", "agent_review_receipts", "review_explanations", "drafts", "suggestions", "agent_tokens",
 	"learning_resources", "item_tags", "idea_pending_links", "feedback", "push_subscriptions",
 }
 

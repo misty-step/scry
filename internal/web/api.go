@@ -115,7 +115,11 @@ func apiField(f string) string {
 // could not tell null from a field left out. Scry reads no field as null:
 // an optional field is left out instead.
 func decodeJSON(raw []byte, v any) error {
-	if err := objectWithoutNulls(raw); err != nil {
+	return decodeJSONValue(raw, v, '{')
+}
+
+func decodeJSONValue(raw []byte, v any, root json.Delim) error {
+	if err := valueWithoutNulls(raw, root); err != nil {
 		return err
 	}
 	dec := json.NewDecoder(bytes.NewReader(raw))
@@ -132,10 +136,10 @@ func decodeJSON(raw []byte, v any) error {
 // errNull is a request body that is null, or holds a null.
 var errNull = errors.New("null is not a value in a request: leave an optional field out")
 
-// objectWithoutNulls checks that raw starts with a JSON object and that no
+// valueWithoutNulls checks that raw starts with the required JSON container and no
 // null appears in it, at any depth. It reads tokens only; whether the rest
 // is well formed is decodeJSON's to say.
-func objectWithoutNulls(raw []byte) error {
+func valueWithoutNulls(raw []byte, root json.Delim) error {
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	tok, err := dec.Token()
 	if err != nil {
@@ -144,8 +148,8 @@ func objectWithoutNulls(raw []byte) error {
 	if tok == nil {
 		return errNull
 	}
-	if d, ok := tok.(json.Delim); !ok || d != '{' {
-		return errors.New("a request body is a JSON object")
+	if d, ok := tok.(json.Delim); !ok || d != root {
+		return errors.New("unexpected JSON container")
 	}
 	for depth := 1; depth > 0; {
 		tok, err := dec.Token()
@@ -214,6 +218,7 @@ type apiSchedule struct {
 	DueAt         string  `json:"due_at"`
 	Due           string  `json:"due"` // "due today", "due tomorrow", "in 6 days", or "held"
 	New           bool    `json:"new"` // never reviewed
+	State         string  `json:"state"`
 	Reps          int     `json:"reps"`
 	Lapses        int     `json:"lapses"`
 	StabilityDays float64 `json:"stability_days"`
@@ -244,7 +249,7 @@ func (s *Server) scheduleView(u store.User, it store.Item, heldBy int) apiSchedu
 	if heldBy > 0 {
 		due = "held"
 	}
-	return apiSchedule{DueAt: apiTime(it.Sched.Due), Due: due, New: it.Sched.Reps == 0, Reps: it.Sched.Reps, Lapses: it.Sched.Lapses,
+	return apiSchedule{DueAt: apiTime(it.Sched.Due), Due: due, New: it.Sched.New(), State: it.Sched.CardState().String(), Reps: it.Sched.Reps, Lapses: it.Sched.Lapses,
 		StabilityDays: it.Sched.Stability, Difficulty: it.Sched.Difficulty, LastReviewAt: apiTime(it.Sched.Last)}
 }
 
@@ -1002,7 +1007,7 @@ func (s *Server) answeredBefore(ctx context.Context, a *apiCtx, itemID int64) (*
 // session has already scored (a retry after a lost response): 200 with the
 // judgment as it was made, "already_reviewed": true, and where Study
 // stands now. Nothing is judged, charged, recorded or rescheduled.
-func (s *Server) alreadyReviewed(ctx context.Context, w http.ResponseWriter, a *apiCtx, rv store.Review) {
+func (s *Server) alreadyReviewed(ctx context.Context, w http.ResponseWriter, a *apiCtx, rv store.Review, prefetch reviewPrefetch) error {
 	it, err := a.us.Item(ctx, rv.ItemID)
 	if err != nil {
 		// Removed since it was answered: the judgment is still the learner's.
@@ -1015,7 +1020,11 @@ func (s *Server) alreadyReviewed(ctx context.Context, w http.ResponseWriter, a *
 	body["already_reviewed"] = true
 	body["message"] = fmt.Sprintf("Card %d was already answered in this session. This is the judgment made then; nothing was judged, charged or rescheduled again.", rv.ItemID)
 	s.studyAfter(ctx, a, body)
+	if err := s.addLegacyPrefetch(ctx, a, body, rv.ItemID, prefetch); err != nil {
+		return err
+	}
 	writeJSON(w, http.StatusOK, body)
+	return nil
 }
 
 // againOffer is the exact text "Again" can be asked for right now, as the
@@ -1109,6 +1118,19 @@ func (s *Server) apiReviewAdd(w http.ResponseWriter, r *http.Request, a *apiCtx)
 		apiError(w, http.StatusUnprocessableEntity, "item_id is the id of the card waiting for an answer (see GET /api/v1/due)")
 		return nil
 	}
+	var prefetch reviewPrefetch
+	if r.URL.Query().Has("prefetch") || r.URL.Query().Has("include_next") {
+		var ok bool
+		prefetch, ok = parseReviewPrefetch(w, r)
+		if !ok {
+			return nil
+		}
+		if prefetch.limit > 0 && prefetch.scope != 0 {
+			if _, err := a.us.Idea(ctx, prefetch.scope); err != nil {
+				return err
+			}
+		}
+	}
 	// Another learner's card is not found, whatever the session holds.
 	if _, err := a.us.ItemRemovedAt(ctx, itemID); err != nil {
 		return err
@@ -1120,8 +1142,7 @@ func (s *Server) apiReviewAdd(w http.ResponseWriter, r *http.Request, a *apiCtx)
 		if err != nil || prior == nil {
 			return false, err
 		}
-		s.alreadyReviewed(ctx, w, a, *prior)
-		return true, nil
+		return true, s.alreadyReviewed(ctx, w, a, *prior, prefetch)
 	}
 	// Before anything moves: a retry must not dismiss the judgment it is
 	// asking about (an exact text's is still up, with its "Again"), nor the
@@ -1204,6 +1225,9 @@ func (s *Server) apiReviewAdd(w http.ResponseWriter, r *http.Request, a *apiCtx)
 	}
 	body := s.reviewBody(rv, it, a.user)
 	s.studyAfter(ctx, a, body)
+	if err := s.addLegacyPrefetch(ctx, a, body, rv.ItemID, prefetch); err != nil {
+		return err
+	}
 	writeJSON(w, http.StatusCreated, body)
 	return nil
 }
