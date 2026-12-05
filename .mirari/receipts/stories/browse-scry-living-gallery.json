@@ -5,11 +5,11 @@
   "verdict": "pass",
   "check": "\"${MIRARI_BIN:-mirari}\" gallery check && \"${MIRARI_BIN:-mirari}\" gallery render --check",
   "unit_blob": "ba6ee38ebdfccf55877d730bd1508073983af948",
-  "covers_hash": "8b91389ccf4044fda4e1a53f09a95d75545421efdd3cc3645aabf49de65a1e93",
+  "covers_hash": "9c0049082480f487c94f206b98c23710fc7b0c3f9827a74fbea0d0796493ef13",
   "ground": {
-    "gallery": "b5c99b2daf40ba203155e21cc5296d53bddb2036",
+    "gallery": "22428bcb28021fe336fffc53259d869c0f3a9d86",
     "scripts/capture-gallery.mjs": "4c5c39ced4f49af765c3fc8bd5473a965add9662"
   },
-  "commit": "bc5a0a2ee05145af9f3bd77b1c822bf401149494",
-  "recorded_at": "2026-12-05T07:10:07Z"
+  "commit": "62087d9a3dc866a90b647edf5f3dc44e4523a997",
+  "recorded_at": "2026-12-05T07:36:43Z"
 }
