@@ -17,15 +17,14 @@
 //   step -> "Start the 7-day trial" opens sign-up -> back -> header
 //   "Sign in" -> typed demo sign-in -> Study opens on a card.
 //
-// Phone: the drafting band runs edge to edge with only top and bottom
-// rules and no ruler ticks; headline, action, terms and the Specimen's
-// border sit 16 px from both screen edges, aligned with the header; one
-// hero action, full width and at least 48 px tall, the terms 16 px under
+// Phone: the stage and the Specimen's drafting band run edge to edge.
+// The band has only top and bottom rules and no ruler ticks. The stage
+// has one trial action, full width and at least 48 px tall, the terms 16 px under
 // it on one line; the Specimen is 358 px wide with 16 px inside (4 px above
 // the steps); every stage keeps one Specimen height, its subject header
 // does not move, and no stage leaves a blank run over 24 px between two of
 // its parts or under its last part. Desktop: one hero action, no Sign in
-// beside it, the terms on one line, ticks and side frame kept. A narrow
+// beside it, the terms on one line, and ticks on the drafting band. A narrow
 // phone (320 px) breaks the terms into two phrase-whole lines, and under
 // reduced motion the Specimen rests on Judged and never moves. On every
 // page: 0 px sideways scroll, styles loaded, images decoded, 0 CSP
@@ -122,14 +121,15 @@ async function pageHealth(page, config, label) {
 
 // ---- measurements -------------------------------------------------------
 
-// The hero and its copy column, measured in the live page.
+// The hero copy and the Specimen's drafting band, measured in the live page.
 const heroMetrics = () => {
   const q = (s, r = document) => r.querySelector(s);
   const box = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, w: b.width, h: b.height }; };
-  const hero = q(".hero"), cs = getComputedStyle(hero), after = getComputedStyle(hero, "::after"), before = getComputedStyle(hero, "::before");
+  const hero = q(".landing-stage"), band = q(".landing-practice"), bs = getComputedStyle(band);
+  const after = getComputedStyle(band, "::after"), before = getComputedStyle(band, "::before");
   const vw = document.documentElement.clientWidth;
   const visible = (e) => { const s = getComputedStyle(e); const b = e.getBoundingClientRect(); return s.display !== "none" && s.visibility !== "hidden" && b.width > 0 && b.height > 0; };
-  const heroBtns = [...hero.querySelectorAll("a, button")].filter((e) => !e.closest("[data-specimen]") && visible(e));
+  const heroBtns = [...hero.querySelectorAll(".hero-copy a, .hero-copy button")].filter(visible);
   const btn = q(".hero .btn-accent"), terms = q("[data-trial-terms]") || q(".trial-terms-line"), h1 = q(".hero h1"), spec = q("[data-specimen]");
   const label = document.createRange(); label.selectNodeContents(btn);
   const lb = label.getBoundingClientRect(), bb = btn.getBoundingClientRect();
@@ -138,13 +138,13 @@ const heroMetrics = () => {
   const lineCount = new Set([...all.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size;
   const phraseRects = [...terms.querySelectorAll(".nowrap")].map((s) => s.getClientRects().length);
   const signins = [...document.querySelectorAll("a, button")].filter((e) => /^\s*sign in\s*$/i.test(e.textContent) && visible(e));
-  const wm = q("header .wordmark");
+  const nav = q("header.top");
   const lineH = parseFloat(getComputedStyle(terms).lineHeight);
   const lines = [];
   for (const top of termTops) lines.push([...terms.querySelectorAll(".nowrap")].filter((s) => Math.round(s.getClientRects()[0].top) === top).map((s) => s.textContent).join(""));
   return {
-    vw, hero: box(hero), border: [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth],
-    padding: [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft], bg: cs.backgroundColor,
+    vw, vh: window.innerHeight, hero: box(hero), band: box(band), nav: box(nav),
+    border: [bs.borderTopWidth, bs.borderRightWidth, bs.borderBottomWidth, bs.borderLeftWidth],
     ticks: after.display !== "none" && after.content !== "none" ? after.maskImage || after.webkitMaskImage || "" : "",
     dots: before.maskImage || before.webkitMaskImage || "",
     heroBtns: heroBtns.map((e) => e.textContent.trim()), btn: box(btn), btnBg: getComputedStyle(btn).backgroundColor,
@@ -152,7 +152,7 @@ const heroMetrics = () => {
     terms: box(terms), termsText: terms.textContent.replace(/\s+/g, " ").trim(), termLines: lineCount, lines, phraseRects, lineH,
     termsColor: getComputedStyle(terms).color, termsFont: getComputedStyle(terms).fontFamily, termsWrap: getComputedStyle(terms).textWrap || getComputedStyle(terms).textWrapStyle || "",
     h1: box(h1), spec: box(spec), lede: box(q(".hero .lede")),
-    signins: signins.map((e) => ({ inHeader: !!e.closest("header"), ...box(e) })), wordmark: box(wm),
+    signins: signins.map((e) => ({ inHeader: !!e.closest("header"), ...box(e) })),
   };
 };
 
@@ -239,32 +239,31 @@ async function journey(c, port) {
     await page.mouse.move(1, 1).catch(() => {});
     await sleep(500);
     await page.screenshot({ path: path.join(MEDIA, `s135-${config}-landing.png`) });
-    await page.locator(".hero").screenshot({ path: path.join(MEDIA, `s135-${config}-hero.png`) });
+    await page.locator(".landing-stage").screenshot({ path: path.join(MEDIA, `s135-${config}-hero.png`) });
     await pageHealth(page, config, "landing");
     const m = await page.evaluate(heroMetrics);
 
     check(config, "hero: exactly one action, \"Start the 7-day trial\"", m.heroBtns.length === 1 && m.heroBtns[0] === "Start the 7-day trial", m.heroBtns);
     check(config, "\"Sign in\" shows once, in the header at the top right, never in the hero",
-      m.signins.length === 1 && m.signins[0].inHeader && m.signins[0].r >= m.spec.r - 1 && m.signins[0].r > m.vw / 2, { signins: m.signins, specRight: m.spec.r });
+      m.signins.length === 1 && m.signins[0].inHeader && m.nav.r - m.signins[0].r <= 16 && m.signins[0].r > m.vw / 2, m.signins);
     check(config, `trial terms read exactly "${TERMS}"`, m.termsText === TERMS, m.termsText);
     check(config, "trial terms sit on one line", m.termLines === 1 && m.terms.h <= m.lineH * 1.5, { lines: m.lines, h: m.terms.h });
     check(config, "trial terms: Meta mono, ink-muted, balanced, each phrase whole", /Geist Mono/.test(m.termsFont) && /balance/.test(m.termsWrap) && m.phraseRects.every((n) => n === 1),
       { font: m.termsFont.slice(0, 12), color: m.termsColor, wrap: m.termsWrap, rects: m.phraseRects });
-    check(config, "hero keeps its dot grid on the sunken wash", /grid\.svg/.test(m.dots), m.dots.slice(0, 60));
+    check(config, "hero fills a viewport", near(m.hero.h, m.vh), m.hero);
+    check(config, "the drafting band keeps its dot grid", /grid\.svg/.test(m.dots), m.dots.slice(0, 60));
 
     if (c.phone) {
-      check(config, "phone: the band runs to both screen edges", near(m.hero.l, 0) && near(m.hero.r, m.vw), m.hero);
+      check(config, "phone: the band runs to both screen edges", near(m.band.l, 0) && near(m.band.r, m.vw), m.band);
       check(config, "phone: only top and bottom 1 px rules, no side frame lines", m.border[0] === "1px" && m.border[2] === "1px" && m.border[1] === "0px" && m.border[3] === "0px", m.border);
-      check(config, "phone: no ruler ticks on the hero", m.ticks === "", m.ticks);
-      check(config, "phone: band padded 24 px top, 32 px bottom, 16 px sides", m.padding.join(" ") === "24px 16px 32px 16px", m.padding);
-      const edges = { h1: m.h1.l, lede: m.lede.l, btn: [m.btn.l, m.vw - m.btn.r], terms: m.terms.l, spec: [m.spec.l, m.vw - m.spec.r], wordmark: m.wordmark.l };
-      check(config, "phone: headline, lede, action, terms and the Specimen's border sit 16 px from the screen edges, aligned with the header",
-        [m.h1.l, m.lede.l, m.btn.l, m.vw - m.btn.r, m.terms.l, m.spec.l, m.vw - m.spec.r, m.wordmark.l].every((v) => near(v, 16)), edges);
+      check(config, "phone: no ruler ticks on the drafting band", m.ticks === "", m.ticks);
+      const edges = { btn: [m.btn.l, m.vw - m.btn.r], spec: [m.spec.l, m.vw - m.spec.r], nav: [m.nav.l, m.vw - m.nav.r] };
+      check(config, "phone: trial action, Specimen and navbar sit 16 px from both screen edges",
+        Object.values(edges).flat().every((v) => near(v, 16)), edges);
       check(config, "phone: the action spans the column, at least 48 px tall, its label centred", near(m.btn.w, m.vw - 32) && m.btn.h >= 48 && Math.abs(m.labelCentre) <= 1, { w: m.btn.w, h: m.btn.h, centre: m.labelCentre });
       check(config, "phone: the terms line is 16 px under the action", near(m.terms.t - m.btn.b, 16), m.terms.t - m.btn.b);
     } else {
-      check(config, "desktop: hero keeps its 1 px frame on all four sides", m.border.every((b) => b === "1px"), m.border);
-      check(config, "desktop: hero keeps its ruler ticks", /tick\.svg/.test(m.ticks) && /tick-major\.svg/.test(m.ticks), m.ticks.slice(0, 60));
+      check(config, "desktop: the drafting band keeps its ruler ticks", /tick\.svg/.test(m.ticks) && /tick-major\.svg/.test(m.ticks), m.ticks.slice(0, 60));
       check(config, "desktop: the action keeps its size (not stretched)", m.btn.w < 300 && m.btn.h >= 44, { w: m.btn.w, h: m.btn.h });
     }
 

@@ -66,14 +66,13 @@ func TestStory_Newcomer_SeesAJudgedCardAtAGlanceAndCanAddScryToTheHomeScreen(t *
 	}
 
 	// Four ruled rows; private ownership names scripts or tools, not agents.
-	rows := home[strings.Index(home, `<section class="plain-list"`):]
+	rows := home[strings.Index(home, `<div class="plain-list"`):]
 	if n := strings.Count(rows, `class="plain-row"`); n != 4 {
 		t.Errorf("%d ruled rows below the hero, want 4", n)
 	}
 	has(t, rows, "AI grader", "word for word", "Thirty starter sets", "Markdown", "scripts or tools")
 	hasNot(t, rows, "agents")
-	// Public pages end with a quiet hairline footer naming Misty Step and the
-	// privacy commitment.
+	// Public footers name Misty Step and give the privacy commitment.
 	for _, path := range []string{"/", "/signin", "/signup"} {
 		has(t, b.mustGet(path), `foot-public`, "Made by Misty Step", "Your library and history are yours alone")
 	}
@@ -354,8 +353,6 @@ func TestDesign_Slice54_CraftRulesHoldInTheStyleSheet(t *testing.T) {
 		"@media (hover: hover) {",
 		".nav a[aria-current] .nav-label::after {", "animation: underline-in var(--motion-status) var(--ease) both;",
 		"display: block; max-width: 720px; margin-inline: auto;",
-		"grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);",
-		".hero::before", `mask: url("/static/grid.svg")`,
 		".mark { width: 24px; height: 24px;", ".mark-top { fill: var(--mark-top); }",
 		".wordmark { gap: var(--s2); }",
 		".example {", "border: 1px solid var(--line); border-radius: var(--radius-control);",

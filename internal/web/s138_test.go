@@ -61,15 +61,12 @@ func TestDesign_S138_1_HeadlineKeepsDisplayAndItsMeasure(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !regexp.MustCompile(`\.hero \.display \{ max-width: 16ch; \}`).Match(css) {
-		t.Error("the hero headline lost its 16ch measure")
-	}
+	w := newWorld(t)
+	landing, _ := staticAsset(t, w, "/static/landing.css")
 	// Since [S135-1] the phone column is the whole 16ch, which holds both
 	// words on one line; the headline is as wide as its longest word so it
 	// always sets as "Remember" over "everything.".
-	if !regexp.MustCompile(`\.hero \.display \{ width: min-content; \}`).Match(css) {
-		t.Error("the hero headline is not min-content wide, so it can set on one line on phones")
-	}
+	has(t, cssRule(t, landing, ".hero-copy .display"), "max-width: 16ch;", "width: min-content;")
 	if !regexp.MustCompile(`\.display \{ font: 500 var\(--display\)/1\.1 var\(--text\);`).Match(css) {
 		t.Error("the Display type role changed")
 	}

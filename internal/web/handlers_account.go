@@ -26,6 +26,7 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request, c *rc) error {
 	if c.marker && isNavigation(r) {
 		return s.resolving(w, r, c) // [S140-2]
 	}
+	w.Header().Set("Content-Security-Policy", s.policy(false))
 	return s.render(w, r, c, http.StatusOK, "landing.html", map[string]any{
 		"Title": "Remember everything", "Price": s.App.Cfg.PriceCents, "TrialDays": s.App.Cfg.TrialDays, "Bare": true,
 		"Specimen": landingSpecimen(),

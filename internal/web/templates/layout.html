@@ -28,16 +28,22 @@
 <meta name="twitter:card" content="summary">
 <link rel="preload" href="/static/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
+{{if .Landing}}
+<link rel="stylesheet" href="{{asset "app.css"}}">
+<script src="{{asset "app.js"}}" defer blocking="render"></script>
+{{else}}
 <link rel="stylesheet" href="/static/app.css">
 <script src="/static/app.js" defer blocking="render"></script>
+{{end}}
 {{block "head" .}}{{end}}
 {{if .User}}<script src="{{asset "feedback.js"}}" defer></script>{{end}}{{if and .User (not .Bare)}}<script src="{{asset "reminders.js"}}" defer></script>{{end}}
 {{if .Resolving}}<script src="/static/resolve.js" defer></script>{{end}}
 {{if .ClerkKey}}<script defer crossorigin="anonymous" data-clerk-publishable-key="{{.ClerkKey}}" src="{{.ClerkScript}}"></script><script defer src="{{asset "clerk.js"}}"></script>{{end}}
 </head>
-<body{{if .Session}} class="in-session{{if .Judged}} in-review{{end}}"{{end}}>
+<body{{if .Landing}} class="landing"{{else if .Session}} class="in-session{{if .Judged}} in-review{{end}}"{{end}}>
 <a class="skip" href="#main">Skip to content</a>
 {{if .User}}<div class="app-viewport">{{end}}
+{{block "header" .}}
 <header class="top frame{{if and .User (not .Bare)}} top-app{{end}}{{if .Resolving}}{{if not .BareHeader}} top-app{{end}} top-resolving{{end}}">
   <span class="brand"><a class="wordmark" href="/" aria-label="scry, home">{{mark}}<span class="wordmark-text">scry</span></a>{{if and .Trial (not .Bare)}}<a class="trial-chip" href="/signup/card" data-trial>{{.Trial.Label}} · <span class="trial-act">{{.Trial.Action}}</span></a>{{end}}</span>
   {{if and .User (not .Bare)}}
@@ -51,6 +57,7 @@
   <nav class="nav" aria-label="Account"><a href="/signin">Sign in</a></nav>
   {{end}}
 </header>
+{{end}}
 <main id="main" class="frame" tabindex="-1">
 {{template "main" .}}
 </main>
@@ -70,10 +77,12 @@
   </div>
 </footer>
 {{else if not .Resolving}}
+{{block "public-footer" .}}
 <footer class="foot frame foot-public">
   <p class="meta" data-public-foot>Made by Misty Step · Your library and history are yours alone: nobody else can see them.</p>
   {{if .TestMode}}<p class="meta">test mode · no real charges or model · speech is simulated</p>{{end}}
 </footer>
+{{end}}
 {{end}}
 {{if .User}}
 <dialog id="feedback-sheet" class="feedback-sheet" aria-labelledby="feedback-title">

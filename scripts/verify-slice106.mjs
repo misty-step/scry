@@ -180,7 +180,7 @@ async function landing(browser, config, opts) {
     check(config, `landing: "${f.label}" on one line beside its icon, not clipped`, f.oneLine && f.icon && !f.clipped);
     check(config, `landing: "${f.label}" ≥ 12 px clear of every rule`, f.clear >= 12 - 0.5, `${f.clear.toFixed(1)}px`);
   }
-  const rows = await page.$$eval(".plain-list .plain-row", (rs) => rs.map((r) => !!r.querySelector("h2 svg")));
+  const rows = await page.$$eval(".plain-list .plain-row", (rs) => rs.map((r) => !!r.querySelector(".plain-title svg")));
   check(config, "landing: four how-it-works rows, each with its icon", rows.length === 4 && rows.every(Boolean));
   const body = await page.textContent("body");
   check(config, "landing: no Inbox, no approval queue in the copy", !/inbox|until you approve/i.test(body));

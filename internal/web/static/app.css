@@ -369,47 +369,6 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 .column .form { margin-top: var(--s2); max-width: none; }
 .trial-terms { color: var(--ink); }
 
-/* The landing hero sits on the drafting band (DESIGN.md, Shape and
-   Landing): a sunken wash in a 1 px line frame with the study session's
-   faint 22 px dot grid and calibrated ruler ticks down both edges (a short
-   tick every 22 px, a long one every fifth). No gradient, glow or shadow. */
-.hero {
-  position: relative;
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: center; gap: var(--s6);
-  padding: clamp(var(--s4), 4vw, var(--s6)); margin-bottom: var(--section);
-  background: var(--sunken); border: 1px solid var(--line);
-}
-.hero::before, .hero::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; background-color: var(--ink);
-}
-.hero::before {
-  opacity: var(--grid-opacity);
-  -webkit-mask: url("/static/grid.svg") 0 0 / var(--grid) var(--grid);
-  mask: url("/static/grid.svg") 0 0 / var(--grid) var(--grid);
-}
-.hero::after {
-  opacity: 0.2;
-  -webkit-mask: url("/static/tick.svg") left top / 8px var(--grid) repeat-y, url("/static/tick.svg") right top / 8px var(--grid) repeat-y,
-    url("/static/tick-major.svg") left top / 14px calc(5 * var(--grid)) repeat-y, url("/static/tick-major.svg") right top / 14px calc(5 * var(--grid)) repeat-y;
-  mask: url("/static/tick.svg") left top / 8px var(--grid) repeat-y, url("/static/tick.svg") right top / 8px var(--grid) repeat-y,
-    url("/static/tick-major.svg") left top / 14px calc(5 * var(--grid)) repeat-y, url("/static/tick-major.svg") right top / 14px calc(5 * var(--grid)) repeat-y;
-}
-.hero > * { position: relative; z-index: 1; }
-.hero-copy { display: grid; gap: var(--s4); align-content: center; }
-.hero .display { max-width: 16ch; }
-/* S138-1: "Remember everything." sets as "Remember" over "everything." on
-   every width. Since [S135-1] the phone column is the full 16ch (345 px at
-   32 px), wide enough for both words on one line, so the headline is only
-   as wide as its longest word, still inside the 16ch measure: it can break
-   only between words, never inside one. */
-.hero .display { width: min-content; }
-.nowrap { white-space: nowrap; }
-/* S135-1: the one hero action over the trial terms. Each phrase of the
-   terms stays whole (its separator glued to it), and the line breaks only
-   after a " · ", balanced, so no word is ever alone on a line. */
-.hero-act { display: grid; gap: var(--s4); justify-items: start; }
-.hero-act .actions { max-width: none; }
-.trial-terms-line { max-width: none; text-wrap: balance; }
 /* The Study Specimen: one card stepped from its prompt to its judgment, in
    type, hairlines and line icons on a raised panel. The three stages share
    one grid cell, so the panel keeps the tallest stage's height and nothing
@@ -1110,18 +1069,6 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
   .top-app .nav .nav-label { max-width: 100%; }
   .top-app .nav a[aria-current] .nav-label { text-underline-offset: 3px; }
   .js-focus.kbd-nav .top-app .nav a:focus-visible, .top-app .nav a:focus-visible { outline-offset: -3px; }
-  /* S135-1, Landing on phones: one clean column with one frame. The band
-     runs to both screen edges (cancelling the page's 16 px padding) with
-     only top and bottom rules and no ruler ticks; its content sits 16 px
-     from the edges, aligned with the header and the rows below. */
-  .hero {
-    grid-template-columns: minmax(0, 1fr); gap: var(--s5);
-    margin-inline: calc(-1 * var(--s3)); padding: var(--s4) var(--s3) var(--s5);
-    border-inline: 0;
-  }
-  .hero::after { display: none; }
-  .hero-act { gap: var(--s3); justify-items: stretch; }
-  .hero-act .actions .btn { flex: 1 1 100%; min-height: var(--s6); }
   /* The Specimen: 16 px inside (4 px above the 44 px steps), parts 12 px
      apart, the subject header 12 px above the prompt. */
   .specimen { padding: var(--s1) var(--s3) var(--s3); gap: 12px; }
@@ -1234,7 +1181,6 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
   .trial-chip:hover .trial-act { text-decoration: underline; text-underline-offset: 3px; }
   .nav a:hover { color: var(--ink); }
   .specimen-step:not(:disabled):hover { color: var(--ink); }
-  .hero .btn:not(.btn-accent):hover { background: var(--raised); }
   .btn:hover { background: var(--sunken); border-color: var(--ink); }
   .btn-accent:hover { background: var(--accent); border-color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
   .btn-ink:hover { background: var(--ink); border-color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }

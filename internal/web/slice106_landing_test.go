@@ -95,14 +95,13 @@ func TestS106_1_LandingSpecimenStepsAndRestsOnJudged(t *testing.T) {
 	phone = phone[:strings.Index(phone, "\n}\n")]
 	has(t, phone, ".specimen { padding: var(--s1) var(--s3) var(--s3); gap: 12px; }")
 
-	// The hero grid and its drafting band: sunken wash, 1 px line frame,
-	// the dot grid and ruler ticks; one column at 760 px and below.
-	hero := cssRule(t, css, ".hero")
-	has(t, hero, "grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);", "gap: var(--s6);", "background: var(--sunken);", "border: 1px solid var(--line);")
-	hasNot(t, hero, "gradient", "shadow")
-	has(t, cssRule(t, css, ".hero::before"), `mask: url("/static/grid.svg")`, "opacity: var(--grid-opacity);")
-	has(t, cssRule(t, css, ".hero::after"), `url("/static/tick.svg") left top`, `url("/static/tick.svg") right top`, `url("/static/tick-major.svg")`)
-	has(t, phone, "grid-template-columns: minmax(0, 1fr); gap: var(--s5);")
+	// The Specimen's drafting band follows the full-height opening stage.
+	landing, _ := staticAsset(t, w, "/static/landing.css")
+	has(t, cssRule(t, landing, ".landing-practice"), "background: var(--sunken);", "border-block: 1px solid var(--line);")
+	has(t, cssRule(t, landing, ".landing-practice::before"), `mask: url("/static/grid.svg")`, "opacity: var(--grid-opacity);")
+	has(t, cssRule(t, landing, ".landing-practice::after"), `url("/static/tick.svg") left top`, `url("/static/tick.svg") right top`, `url("/static/tick-major.svg")`)
+	has(t, cssRule(t, landing, ".landing-practice-inner"), "grid-template-columns: minmax(0, .8fr) minmax(0, 1fr);")
+	has(t, landing, ".landing-practice-inner { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }")
 	if svg, _ := staticAsset(t, w, "/static/tick-major.svg"); !strings.Contains(svg, `<svg`) {
 		t.Error("the long ruler tick is missing")
 	}
@@ -146,9 +145,9 @@ func TestS106_1_SpecimenScheduleGridCSS(t *testing.T) {
 func TestS106_1_HowScryWorksRowsHaveIcons(t *testing.T) {
 	w := newWorld(t)
 	home := w.browser().mustGet("/")
-	rows := home[strings.Index(home, `<section class="plain-list" aria-label="How Scry works">`):]
+	rows := home[strings.Index(home, `<div class="plain-list">`):]
 	rows = rows[:strings.Index(rows, "</section>")]
-	got := regexp.MustCompile(`<div class="plain-row"><h2 class="title plain-title"><svg class="icon icon-([a-z-]+)"[^>]*aria-hidden="true"[^>]*>.*?</svg>([^<]+)</h2><p>([^<]+)</p></div>`).FindAllStringSubmatch(rows, -1)
+	got := regexp.MustCompile(`<div class="plain-row"><h3 class="title plain-title"><svg class="icon icon-([a-z-]+)"[^>]*aria-hidden="true"[^>]*>.*?</svg>([^<]+)</h3><p>([^<]+)</p></div>`).FindAllStringSubmatch(rows, -1)
 	if len(got) != 4 {
 		t.Fatalf("%d How Scry works rows with an icon, want 4", len(got))
 	}

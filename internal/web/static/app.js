@@ -1367,7 +1367,7 @@
   var SNAP = ".wordmark, .mark, .wordmark-text, .trial-chip, .nav .icon, .nav-label, .top:not(.top-app) .nav > a";
   var phone = window.matchMedia ? window.matchMedia("(max-width: 760px)") : null;
   function snapHeader() {
-    var top = $("header.top");
+    var top = $("header.top:not([data-landing-nav])");
     if (!top) return;
     var els = $$(SNAP, top);
     els.forEach(function (el) { el.style.left = ""; el.style.top = ""; });
@@ -1384,7 +1384,7 @@
   }
   function initSnap() {
     snapHeader();
-    var top = $("header.top");
+    var top = $("header.top:not([data-landing-nav])");
     if (top && window.ResizeObserver) new ResizeObserver(function () { snapHeader(); }).observe(top);
     if (phone && phone.addEventListener) phone.addEventListener("change", snapHeader);
     if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(snapHeader);

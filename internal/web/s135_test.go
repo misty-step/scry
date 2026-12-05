@@ -95,20 +95,20 @@ func TestStory_S135_1_TheLandingPageIsCleanOnAPhone(t *testing.T) {
 func TestDesign_S135_1_LandingOnPhones(t *testing.T) {
 	w := newWorld(t)
 	css, _ := staticAsset(t, w, "/static/app.css")
-	has(t, cssRule(t, css, ".trial-terms-line"), "text-wrap: balance;")
+	landing, _ := staticAsset(t, w, "/static/landing.css")
+	has(t, cssRule(t, landing, ".trial-terms-line"), "text-wrap: balance;")
 	has(t, cssRule(t, css, ".specimen-study"), "display: none;")
-	// Desktop keeps its ruler ticks and its 1 px frame.
-	has(t, cssRule(t, css, ".hero"), "border: 1px solid var(--line);")
-	has(t, cssRule(t, css, ".hero::after"), `url("/static/tick.svg") left top`)
+	has(t, cssRule(t, landing, ".landing-stage"), "min-height: 100svh;", "var(--s3) var(--s4);")
+	has(t, cssRule(t, landing, ".landing-practice"), "border-block: 1px solid var(--line);")
 
 	phone := css[strings.Index(css, "@media (max-width: 760px)"):]
 	phone = phone[:strings.Index(phone, "\n}\n")]
-	// The band runs to both screen edges with only top and bottom rules and
-	// no ruler ticks; content 24 px top, 32 px bottom, 16 px at the sides.
-	has(t, phone, "margin-inline: calc(-1 * var(--s3)); padding: var(--s4) var(--s3) var(--s5);", "border-inline: 0;",
-		".hero::after { display: none; }")
+	landingPhone := landing[strings.Index(landing, "@media (max-width: 760px)"):]
+	landingPhone = landingPhone[:strings.Index(landingPhone, "\n}\n")]
+	has(t, landingPhone, ".landing-practice::after { display: none; }")
 	// One full-width action at least 48 px tall, the terms 16 px under it.
-	has(t, phone, ".hero-act { gap: var(--s3); justify-items: stretch; }", ".hero-act .actions .btn { flex: 1 1 100%; min-height: var(--s6); }")
+	has(t, cssRule(t, landing, ".hero-act"), "gap: var(--s3);")
+	has(t, landingPhone, ".hero-act { justify-items: stretch; }", ".hero-act .actions .btn { flex: 1 1 100%; min-height: var(--s6); }")
 	// The Specimen: 16 px inside, 4 px above the steps, parts 12 px apart.
 	has(t, phone, ".specimen { padding: var(--s1) var(--s3) var(--s3); gap: 12px; }", ".specimen-stage { gap: 12px; }", ".specimen-desk { display: none; }")
 	// The field drawn as the real one, filling what the stage has left.

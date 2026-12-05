@@ -1,62 +1,168 @@
+{{define "head"}}
+<link rel="stylesheet" href="{{asset "landing.css"}}">
+<script src="{{asset "landing.js"}}" defer blocking="render"></script>
+{{end}}
+
+{{define "header"}}
+<header class="top landing-top" data-landing-nav>
+  <a class="wordmark" href="/" aria-label="scry, home">{{mark}}<span class="wordmark-text">scry</span></a>
+  <nav class="landing-links" aria-label="Explore Scry">
+    <a href="#practice">Study preview</a>
+    <a href="#features">How it works</a>
+    <a href="#trial">Pricing</a>
+  </nav>
+  <div class="landing-account">
+    <button class="landing-theme" type="button" aria-label="Theme: Auto. Switch to Light" data-landing-theme data-mode="auto" hidden>
+      <svg data-theme-icon="auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="13" rx="2"/><path d="M8 21h8m-4-3.5V21"/></svg>
+      <svg data-theme-icon="light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg>
+      <svg data-theme-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1a9 9 0 1 0 9.9 9.9Z"/></svg>
+    </button>
+    <nav class="nav" aria-label="Account"><a href="/signin">Sign in</a></nav>
+  </div>
+</header>
+{{end}}
+
 {{define "main"}}
 <section class="hero" aria-label="Scry">
-  <div class="hero-copy">
-    <h1 class="display">Remember everything.</h1>
-    <p class="lede">Scry is active recall with spaced repetition: each day it asks you what's due, you answer by typing or speaking, and every answer is judged at once, so what matters stays in your head for about five minutes a day.</p>
-    {{/* S135-1: one hero action; "Sign in" lives once, in the header. The
-         terms keep each phrase whole: a separator is glued to the phrase
-         before it, so the line breaks only after a " · ". */}}
-    <div class="hero-act">
-      <p class="actions"><a class="btn btn-accent" href="/signup">Start the {{.TrialDays}}-day trial</a></p>
-      <p class="meta trial-terms-line" data-trial-terms><span class="nowrap">{{.TrialDays}} days free</span><span class="nowrap"> ·</span> <span class="nowrap">no card needed</span><span class="nowrap"> ·</span> <span class="nowrap">{{money .Price}}/month after</span></p>
+  <div class="landing-stage" data-landing-stage>
+    <canvas class="landing-constellation" data-constellation aria-hidden="true"></canvas>
+    <div class="landing-orb" aria-hidden="true"></div>
+    <div class="hero-copy">
+      <div class="landing-wordmark" aria-hidden="true">SCRY
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round">
+          <path d="M12 2 22 12 12 22 2 12Z"/><circle cx="12" cy="12" r="3"/>
+        </svg>
+      </div>
+      <h1 class="display">Remember everything.</h1>
+      <p class="lede">Scry is active recall with spaced repetition: each day it asks you what's due, you answer by typing or speaking, and every answer is judged at once, so what matters stays in your head for about five minutes a day.</p>
+      <div class="hero-act" id="trial">
+        <p class="actions"><a class="btn btn-accent" href="/signup">Start the {{.TrialDays}}-day trial</a></p>
+        <p class="meta trial-terms-line" data-trial-terms><span class="nowrap">{{.TrialDays}} days free</span><span class="nowrap"> ·</span> <span class="nowrap">no card needed</span><span class="nowrap"> ·</span> <span class="nowrap">{{money .Price}}/month after</span></p>
+      </div>
     </div>
+    <a href="#practice" class="landing-cue">See a review {{icon "chevron"}}</a>
   </div>
   {{with .Specimen}}
-  <figure class="specimen" aria-label="An example: one card from its prompt to its judgment" data-specimen>
-    <div class="specimen-steps" role="group" aria-label="Show a step">
-      <button type="button" class="specimen-step" data-specimen-step="prompt" aria-pressed="false" disabled>1 · Prompt</button>
-      <button type="button" class="specimen-step" data-specimen-step="answer" aria-pressed="false" disabled>2 · Answer</button>
-      <button type="button" class="specimen-step" data-specimen-step="judged" aria-pressed="true" disabled>3 · Judged</button>
+  <div class="landing-practice" id="practice">
+    <div class="frame landing-practice-inner">
+      <div class="landing-practice-copy">
+        <h2 class="display">See a review in action.</h2>
+        <p>Try each step of a real card. See how Scry checks the answer and schedules the next review.</p>
+      </div>
+      <figure class="specimen" aria-label="An example: one card from its prompt to its judgment" data-specimen>
+        <div class="specimen-steps" role="group" aria-label="Show a step">
+          <button type="button" class="specimen-step" data-specimen-step="prompt" aria-pressed="false" disabled>1 · Prompt</button>
+          <button type="button" class="specimen-step" data-specimen-step="answer" aria-pressed="false" disabled>2 · Answer</button>
+          <button type="button" class="specimen-step" data-specimen-step="judged" aria-pressed="true" disabled>3 · Judged</button>
+        </div>
+        {{/* S131-1: the subject header, the same in every stage. */}}
+        <p class="specimen-place" data-subject-header><span class="specimen-deck">{{icon .DeckIcon}}<span class="specimen-deck-text"><span class="specimen-deck-name">{{.Deck}}</span> <span class="specimen-section">· {{.Section}}</span></span></span> <span class="specimen-count"><span aria-hidden="true">{{.Count}}</span><span class="sr">{{.CountSpoken}}</span></span></p>
+        <div class="specimen-stages">
+          <div class="specimen-stage" data-specimen-stage="prompt">
+            <p class="specimen-prompt">{{.Prompt}}</p>
+            <p class="specimen-line specimen-desk"><span class="specimen-caret"></span><span class="sr">An empty answer line</span></p>
+            <p class="micro specimen-hint specimen-desk">type or speak your answer</p>
+            {{template "specimen-study" (dict "Stage" "prompt" "S" .)}}
+          </div>
+          <div class="specimen-stage" data-specimen-stage="answer">
+            <p class="specimen-prompt">{{.Prompt}}</p>
+            <p class="specimen-line specimen-desk"><span class="specimen-typed">{{.Answer}}</span></p>
+            <p class="micro specimen-hint specimen-desk">enter to check</p>
+            {{template "specimen-study" (dict "Stage" "answer" "S" .)}}
+          </div>
+          <div class="specimen-stage is-shown" data-specimen-stage="judged">
+            <p class="specimen-prompt">{{.Prompt}}</p>
+            <dl class="compare specimen-compare">
+              <div class="compare-cell"><dt class="meta">Your answer</dt><dd class="compare-answer">{{.Answer}}</dd></div>
+              <div class="compare-cell"><dt class="meta">Correct answer</dt><dd class="compare-answer">{{.Expected}}</dd></div>
+            </dl>
+            <p class="verdict"><span class="verdict-badge verdict-{{.Verdict}}">{{icon .Icon}}<span>{{.Badge}}</span></span> <span class="why">{{.Why}}</span></p>
+            <dl class="specimen-schedule" aria-label="This card's schedule">
+              <div class="specimen-fact"><dt>{{icon "calendar"}}Next review</dt><dd>in 3 days</dd></div>
+              <div class="specimen-fact"><dt>{{icon "interval"}}Interval</dt><dd>3 days</dd></div>
+              <div class="specimen-fact"><dt>{{icon "anchor"}}Stability</dt><dd>3.4 days</dd></div>
+              <div class="specimen-fact"><dt>{{icon "gauge"}}Difficulty</dt><dd>4.9 / 10</dd></div>
+            </dl>
+          </div>
+        </div>
+      </figure>
     </div>
-    {{/* S131-1: the subject header, the same in every stage. */}}
-    <p class="specimen-place" data-subject-header><span class="specimen-deck">{{icon .DeckIcon}}<span class="specimen-deck-text"><span class="specimen-deck-name">{{.Deck}}</span> <span class="specimen-section">· {{.Section}}</span></span></span> <span class="specimen-count"><span aria-hidden="true">{{.Count}}</span><span class="sr">{{.CountSpoken}}</span></span></p>
-    <div class="specimen-stages">
-      <div class="specimen-stage" data-specimen-stage="prompt">
-        <p class="specimen-prompt">{{.Prompt}}</p>
-        <p class="specimen-line specimen-desk"><span class="specimen-caret"></span><span class="sr">An empty answer line</span></p>
-        <p class="micro specimen-hint specimen-desk">type or speak your answer</p>
-        {{template "specimen-study" (dict "Stage" "prompt" "S" .)}}
-      </div>
-      <div class="specimen-stage" data-specimen-stage="answer">
-        <p class="specimen-prompt">{{.Prompt}}</p>
-        <p class="specimen-line specimen-desk"><span class="specimen-typed">{{.Answer}}</span></p>
-        <p class="micro specimen-hint specimen-desk">enter to check</p>
-        {{template "specimen-study" (dict "Stage" "answer" "S" .)}}
-      </div>
-      <div class="specimen-stage is-shown" data-specimen-stage="judged">
-        <p class="specimen-prompt">{{.Prompt}}</p>
-        <dl class="compare specimen-compare">
-          <div class="compare-cell"><dt class="meta">Your answer</dt><dd class="compare-answer">{{.Answer}}</dd></div>
-          <div class="compare-cell"><dt class="meta">Correct answer</dt><dd class="compare-answer">{{.Expected}}</dd></div>
-        </dl>
-        <p class="verdict"><span class="verdict-badge verdict-{{.Verdict}}">{{icon .Icon}}<span>{{.Badge}}</span></span> <span class="why">{{.Why}}</span></p>
-        <dl class="specimen-schedule" aria-label="This card's schedule">
-          <div class="specimen-fact"><dt>{{icon "calendar"}}Next review</dt><dd>in 3 days</dd></div>
-          <div class="specimen-fact"><dt>{{icon "interval"}}Interval</dt><dd>3 days</dd></div>
-          <div class="specimen-fact"><dt>{{icon "anchor"}}Stability</dt><dd>3.4 days</dd></div>
-          <div class="specimen-fact"><dt>{{icon "gauge"}}Difficulty</dt><dd>4.9 / 10</dd></div>
-        </dl>
-      </div>
-    </div>
-  </figure>
+  </div>
   {{end}}
 </section>
-<section class="plain-list" aria-label="How Scry works">
-  <div class="plain-row"><h2 class="title plain-title">{{icon "clock"}}Five minutes, then done.</h2><p>Open Scry, answer what's due by typing or speaking, and close it. It decides what you need to see today so you don't have to.</p></div>
-  <div class="plain-row"><h2 class="title plain-title">{{icon "verdict-right"}}You never grade yourself.</h2><p>An AI grader judges every answer on understanding, not on case or punctuation, with one line saying why. Texts you want word for word, like a creed or a poem, are checked word for word.</p></div>
-  <div class="plain-row"><h2 class="title plain-title">{{icon "books"}}Start with something good.</h2><p>Thirty starter sets, from the NATO alphabet to the core ideas of every major subject. Or paste your notes or Markdown and Scry drafts the cards, or import a deck from Anki, CSV or Markdown.</p></div>
-  <div class="plain-row"><h2 class="title plain-title">{{icon "lock"}}Yours alone.</h2><p>Your library and history are private to you, and you can export them anytime as Markdown, CSV or JSON. Your own scripts or tools can add cards through an API token, straight into your library.</p></div>
+<section class="frame landing-features" id="features" aria-labelledby="features-title">
+  <h2 class="display" id="features-title">How Scry works.</h2>
+  <div class="plain-list">
+    <div class="plain-row"><h3 class="title plain-title">{{icon "clock"}}Five minutes, then done.</h3><p>Open Scry, answer what's due by typing or speaking, and close it. It decides what you need to see today so you don't have to.</p></div>
+    <div class="plain-row"><h3 class="title plain-title">{{icon "verdict-right"}}You never grade yourself.</h3><p>An AI grader judges every answer on understanding, not on case or punctuation, with one line saying why. Texts you want word for word, like a creed or a poem, are checked word for word.</p></div>
+    <div class="plain-row"><h3 class="title plain-title">{{icon "books"}}Start with something good.</h3><p>Thirty starter sets, from the NATO alphabet to the core ideas of every major subject. Or paste your notes or Markdown and Scry drafts the cards, or import a deck from Anki, CSV or Markdown.</p></div>
+    <div class="plain-row"><h3 class="title plain-title">{{icon "lock"}}Yours alone.</h3><p>Your library and history are private to you, and you can export them anytime as Markdown, CSV or JSON. Your own scripts or tools can add cards through an API token, straight into your library.</p></div>
+  </div>
 </section>
+{{end}}
+
+{{define "public-footer"}}
+<footer class="landing-footer foot-public" id="company">
+  <div class="landing-footer-inner">
+    <div class="landing-footer-top">
+      <div class="landing-footer-note">
+        <p class="meta" data-public-foot>Made by Misty Step</p>
+        <h2>Make it stick.</h2>
+        <p id="privacy">Your library and history are yours alone: nobody else can see them.</p>
+        <a class="landing-footer-trial" href="/signup">Start your trial <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="landing-footer-stone" aria-hidden="true">
+        <svg viewBox="0 0 320 280" fill="none">
+          <defs>
+            <linearGradient id="stone-face" x1="80" y1="60" x2="221" y2="207" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#A9C6FF"/><stop offset=".26" stop-color="#4D8DFF"/><stop offset=".65" stop-color="#0562EF"/><stop offset="1" stop-color="#173E9E"/>
+            </linearGradient>
+            <linearGradient id="stone-side" x1="177" y1="163" x2="238" y2="232" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#183976"/><stop offset="1" stop-color="#10162B"/>
+            </linearGradient>
+          </defs>
+          <path d="M18 146h284M160 12v252" stroke="#719CE8" stroke-opacity=".24" stroke-dasharray="2 6"/>
+          <ellipse cx="160" cy="152" rx="138" ry="51" transform="rotate(-17 160 152)" stroke="#719CE8" stroke-opacity=".4"/>
+          <ellipse cx="160" cy="152" rx="114" ry="42" transform="rotate(25 160 152)" stroke="#719CE8" stroke-opacity=".26"/>
+          <circle cx="28" cy="172" r="3" fill="#A9C6FF"/>
+          <circle cx="272" cy="202" r="2" fill="#719CE8"/>
+          <path d="m160 31 101 104-15 30-86 89-99-103-3-16Z" fill="#142547" stroke="#466499"/>
+          <path d="m261 135-15 30-86 89v-18Z" fill="url(#stone-side)"/>
+          <path d="m160 31 101 104-101 101L58 135Z" fill="url(#stone-face)" stroke="#779CE5"/>
+          <path d="M160 31 58 135h26l76-78 78 78h23Z" fill="#C5D8FF" fill-opacity=".29"/>
+          <path d="m261 135-101 101v-21l78-80Z" fill="#0B183C" fill-opacity=".5"/>
+          <path d="m160 57 78 78-78 80-76-80Z" stroke="#B6D1FF" stroke-opacity=".6"/>
+          <path d="m160 97 38 38-38 38-38-38Z" stroke="#ECF3FF" stroke-opacity=".91" stroke-width="1.5"/>
+          <circle cx="160" cy="135" r="11" stroke="#ECF3FF" stroke-opacity=".91" stroke-width="1.5"/>
+          <circle cx="160" cy="135" r="2.5" fill="#ECF3FF"/>
+        </svg>
+      </div>
+      <nav class="landing-footer-nav" aria-label="Footer">
+        <div>
+          <h3 class="meta">Product</h3>
+          <ul>
+            <li><a href="#practice">Study preview</a></li>
+            <li><a href="#features">How it works</a></li>
+            <li><a href="#trial">Pricing</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="meta">Studio</h3>
+          <ul>
+            <li><a href="https://mistystep.io/" target="_blank" rel="noopener noreferrer">Misty Step <span aria-hidden="true">↗</span></a></li>
+            <li><a href="#privacy">Privacy</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="landing-footer-base">
+      <p class="meta">© {{.Now.Year}} Misty Step</p>
+      {{if .TestMode}}<p class="meta">Test mode · no real charges or model · speech is simulated</p>{{end}}
+      <a class="meta" href="#main">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+    <div class="landing-footer-wordmark" aria-hidden="true">MISTY STEP</div>
+  </div>
+</footer>
 {{end}}
 
 {{/* S135-1, phones: Prompt and Answer drawn as the phone's own Study
