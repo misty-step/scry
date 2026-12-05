@@ -1226,3 +1226,10 @@ and [drafting SSE](https://platform.claude.com/docs/en/build-with-claude/streami
 | Slice 30: app.js reports violations/errors/rejections as fixed codes and error classes (no message text), de-duplicated, capped at 5 per page; stripe.js shows an actionable message and reports when Stripe.js is missing or the card field never loads | TestSlice30AppJSReportsClientErrors; TestSlice30StripeJSFailsLoudly |
 | Slice 12: /healthz build SHA, mode and provider readiness, no secrets; 503 on database failure | cmd/scry.TestHealthzAcrossModes; cmd/scry.TestHealthzDatabaseFailure; cmd/scry.TestBuildSHA; TestHealthzReadinessFields |
 | Slice 12: scry-watch never counts its own shutdown as an outage | internal/watch.TestCanceledProbeIsNotAnOutage |
+
+### Tour-de-Force showcase
+
+Run `python3 -m http.server 8089 --bind 127.0.0.1 --directory web/public`
+and open `http://127.0.0.1:8089/tour-de-force-preview.html`. This standalone
+control preview uses local fonts and demo data. Study the sample cards with
+Space and 1–4, or switch between Study Stage and Unauth Hero in place.

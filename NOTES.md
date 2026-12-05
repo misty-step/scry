@@ -2087,3 +2087,9 @@ F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master an
 - The existing public discovery and CSP serve Scry's API and provider integrations. The shared website promise also calls for a Markdown homepage and same-origin scripts and styles. The audit recorded those gaps against the package wording.
 - The gallery verifier checks each manifest entry. The shared gallery and video promises ask for every surface and user-facing story. The audit treated media integrity and coverage as separate checks, using desktop and phone captures for the documented flows.
 - Shared secret hygiene covers personal details and absolute home-directory paths in addition to credentials. The audit checked tracked filenames, scanned the reachable branch history with redaction, and recorded a failing receipt for existing paths in this log.
+
+## Tour-de-Force control preview
+
+- The standalone showcase starts in Study Stage and Light mode. Unauth Hero is a local view of the same prototype. The theme and study state last for the current page session.
+- The supplied design dump used violet and viewport-spanning gaps. The control preview uses the requested Signal Cobalt and keeps the review and dock together in the first desktop viewport. On phones the dock stacks under the card.
+- The demo uses fictional excerpts and illustrative FSRS intervals. A rating advances the sample queue, and bridging creates a session-only Library card carrying the current source excerpt. The showcase runs independently of the Go service and its scheduler.

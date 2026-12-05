@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scry — Tour-de-Force Preview</title>
+  <link rel="icon" href="assets/scry-lens.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/tour.css">
+  <script src="assets/tour.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="lens" viewBox="0 0 48 48">
+      <path d="M24 2 44 14v20L24 46 4 34V14Z M24 2v13l20 19M4 14l20 19v13M4 34l20-19 20-1M24 33l20 1M4 14l20 1M24 33l20-19" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <path d="m24 15 9 9-9 9-9-9Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="theme-icon" viewBox="0 0 24 24"><path d="M20 15a8.4 8.4 0 0 1-11-11 8.4 8.4 0 1 0 11 11Z"/></symbol>
+    <symbol id="sun-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+  </svg>
+  <div class="hero" id="top">
+    <header class="site-header frame">
+      <a class="brand" href="#top" aria-label="Scry home"><svg aria-hidden="true"><use href="#lens"/></svg>Scry</a>
+      <nav aria-label="Primary">
+        <a href="#top" id="study-link" aria-current="page">Study</a>
+        <a href="#library">Library</a>
+        <a href="#bridges" id="bridges-link">Bridges</a>
+        <div class="settings">
+          <button id="settings-toggle" aria-expanded="false" aria-controls="settings-panel">Settings</button>
+          <div id="settings-panel" class="settings-panel" hidden>
+            <div>Scheduler <span>FSRS preview</span></div>
+            <label for="hints">Keyboard hints <input type="checkbox" id="hints" checked></label>
+          </div>
+        </div>
+      </nav>
+      <button class="theme" id="theme" aria-label="Dark mode" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#theme-icon"/></svg></button>
+    </header>
+    <main class="frame hero-main">
+      <div class="ambient" aria-hidden="true">
+        <svg viewBox="0 0 400 320" fill="none">
+          <path d="M200 14 356 88v144l-156 74-156-74V88Z M200 14v292M44 88l312 144m0-144L44 232M0 160h400" stroke="currentColor" opacity=".27"/>
+          <circle cx="200" cy="160" r="118" stroke="currentColor" stroke-dasharray="2 6" opacity=".55"/>
+          <circle cx="200" cy="160" r="143" stroke="currentColor" opacity=".25"/>
+          <g class="facet"><use href="#lens" x="125" y="85" width="150" height="150"/></g>
+          <path d="M193 14h14m-7-7v14m-7 285h14m-7-7v14M37 88h14m298 144h14" stroke="currentColor"/>
+        </svg>
+      </div>
+      <div class="intro">
+        <h1 id="hero-heading">Make it <em>stick.</em></h1>
+        <p id="hero-description">Recall what matters before it slips away.</p>
+      </div>
+      <div class="modebar">
+        <div class="modes" role="group" aria-label="Preview mode">
+          <button type="button" data-mode="study" aria-pressed="true">Study Stage</button>
+          <button type="button" data-mode="hero" aria-pressed="false">Unauth Hero</button>
+        </div>
+        <span class="mono mode-note">Tour-de-Force preview</span>
+      </div>
+      <section id="study" class="workspace" aria-label="Study stage">
+        <article class="card">
+          <header class="card-header mono"><span><span class="signal"></span><span id="deck">The Liturgies of Vel-Mhor</span></span><span id="position">01 / 03</span></header>
+          <div class="card-content">
+            <p class="mono muted" id="face">Prompt</p>
+            <h2 id="question">What are the primary duties of the High Priestess?</h2>
+            <p id="answer" hidden></p>
+          </div>
+          <div class="card-controls">
+            <button type="button" class="primary" id="flip" aria-expanded="false" aria-controls="answer">Reveal answer <kbd>Space</kbd></button>
+            <div id="ratings" class="ratings" role="group" aria-label="FSRS recall ratings" hidden>
+              <button data-rate="0"><kbd>1</kbd> Again <small></small></button>
+              <button data-rate="1"><kbd>2</kbd> Hard <small></small></button>
+              <button data-rate="2"><kbd>3</kbd> Good <small></small></button>
+              <button data-rate="3"><kbd>4</kbd> Easy <small></small></button>
+            </div>
+            <p class="mono status" id="status" role="status">Recall first, then reveal.</p>
+          </div>
+        </article>
+        <aside class="rail" id="bridges" aria-labelledby="rail-title">
+          <header class="rail-header">
+            <h2 id="rail-title">Related materials</h2>
+            <button id="rail-toggle" aria-controls="rail-body" aria-expanded="true" aria-label="Collapse related materials" title="Collapse related materials">−</button>
+          </header>
+          <div id="rail-body">
+            <div class="source">
+              <span class="mono muted">Source excerpt</span>
+              <p id="source"></p>
+            </div>
+            <div class="related">
+              <span class="mono muted">Bridges</span>
+              <ul id="related-list"></ul>
+            </div>
+            <button id="bridge" class="bridge-action" aria-label="Bridge to new card">Bridge card <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+          </div>
+        </aside>
+      </section>
+      <section id="visitor" class="visitor" aria-label="Unauthenticated preview" hidden>
+        <button class="primary" data-start>Try a review <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+      </section>
+    </main>
+  </div>
+  <section id="library" class="library frame" aria-labelledby="library-title">
+    <div><h2 id="library-title">The Library</h2><p>Open a card from the preview collection.</p></div>
+    <ul id="library-list"></ul>
+  </section>
+  <footer class="footer">
+    <div class="footer-inner frame">
+      <div class="footer-top">
+        <h2>Keep what<br> <em>matters.</em></h2>
+        <button class="footer-action" data-start>Start studying <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+      <div class="footer-brand" aria-hidden="true"><span>Scry</span><svg><use href="#lens"/></svg></div>
+      <div class="colophon mono">
+        <span>© 2026 Misty Step</span>
+        <span class="shortcuts"><span><kbd>Space</kbd> Reveal</span><span><kbd>1–4</kbd> Rate</span><span><kbd>S</kbd> Study</span><span><kbd>L</kbd> Library</span><span><kbd>B</kbd> Bridges</span></span>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
