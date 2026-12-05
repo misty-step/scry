@@ -20,7 +20,8 @@ fs.mkdirSync(media, { recursive: true });
 const questionLead = "What did J. Rivera find at 2.5 seconds?";
 const reviewQuestion = questionLead + " " + "The imported lab notes describe the timing and conditions in detail. ".repeat(3).trim();
 const answerLead = "Dr. Rivera found a measurable delay.";
-const reviewAnswer = answerLead + " " + "The control group showed no change in timing. ".repeat(3).trim();
+// Only the first sentence fits in the 320-character inline allowance.
+const reviewAnswer = answerLead + " The control group showed no change in timing after the researchers repeated the measurement at each baseline interval, adjusted for the starting conditions and the rate of the intervention, checked the timing instrument against a second clock, and evaluated the results from every site using the same measurement procedure.";
 const longMiss = "Dr. Rivera compared the results.\n" + "unbroken".repeat(34) + "\nI missed the delay.";
 const practiceNote = "Practice only. Your review schedule hasn't changed.";
 const shapes = [
@@ -172,6 +173,7 @@ try {
             paper: getComputedStyle(document.body).backgroundColor,
             dockPad: css(".review-dock", "paddingBottom"),
             compareBackground: css(".review-compare", "backgroundColor"),
+            comparison: document.querySelector(".review-compare").dataset.comparison,
             cells: [...document.querySelectorAll(".compare-cell")].map(box),
             questions: box(document.querySelector("main h1")),
             breadcrumb: box(document.querySelector(".review-subject")),
@@ -190,14 +192,17 @@ try {
         for (const [name, b] of Object.entries(info.boxes)) assert.ok(b.y >= 0 && b.bottom <= viewport.height && b.h > 0, `${config}: ${name} ${JSON.stringify(b)}`);
         for (const [name, b] of info.targetSizes) assert.ok(b.w >= 44 && b.h >= 44, `undersized ${name} (${b.w}×${b.h})`);
         const [your, canonical] = info.cells;
-        if (phone) {
+        assert.ok(["balanced", "compact", "stacked"].includes(info.comparison));
+        if (phone || info.comparison !== "balanced") {
           assert.ok(your.bottom <= canonical.y);
-          assert.equal(info.dock.bottom, viewport.height);
-          assert.equal(info.dockPad, "32px");
-          assert.ok(info.boxes[Object.keys(info.boxes).find(k => k.startsWith("review-schedule"))].bottom < info.dock.y);
         } else {
           assert.equal(your.y, canonical.y);
           assert.equal(your.w, canonical.w);
+        }
+        if (phone) {
+          assert.equal(info.dock.bottom, viewport.height);
+          assert.equal(info.dockPad, "32px");
+          assert.ok(info.boxes[Object.keys(info.boxes).find(k => k.startsWith("review-schedule"))].bottom < info.dock.y);
         }
         return { ...d, ...info };
       };
@@ -230,7 +235,8 @@ try {
       await shot("review");
       await activate(schedule, "Space");
       assert.ok(await page.locator(".schedule-list").isVisible());
-      assert.equal(await schedule.locator("svg").count(), 2);
+      assert.equal(await schedule.locator(".schedule-facts svg").count(), 2);
+      assert.equal(await schedule.locator(".schedule-label svg").count(), 1);
       const reviewID = await page.locator("input[name=review_id]").inputValue();
       const judged = await data.api("GET", `reviews/${reviewID}`);
       assert.equal(await page.locator(".verdict .why").textContent(), judged.review.reason);
