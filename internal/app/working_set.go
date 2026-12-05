@@ -128,13 +128,20 @@ func (a *App) startPractice(ctx context.Context, u store.User, scope int64) (*st
 // entries an API client can preview behind a held judgment or current card.
 // It neither records a presentation nor changes the session.
 func (a *App) PreviewQueue(ctx context.Context, u store.User, sess *store.StudySession) ([]store.SessionEntry, error) {
+	first := slices.IndexFunc(sess.Entries, func(e store.SessionEntry) bool {
+		return e.Review == nil && e.Item.Sched.Reps == 0
+	})
+	if first < 0 {
+		return sess.Entries, nil
+	}
 	f, err := a.admission(ctx, u, sess.Scope)
 	if err != nil {
 		return nil, err
 	}
 	room := f.room(sess.Mode)
-	var out []store.SessionEntry
-	for _, e := range sess.Entries {
+	out := make([]store.SessionEntry, first, len(sess.Entries))
+	copy(out, sess.Entries[:first])
+	for _, e := range sess.Entries[first:] {
 		_, shown := f.Shown[e.Item.ID]
 		if e.Review == nil && e.Item.Sched.Reps == 0 && !shown {
 			if room <= 0 {

@@ -523,13 +523,12 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 			// offered bridge cards here, after its answer is in (never while
 			// it waits); a held or bridge card says so.
 			if bs, err := c.us.BridgeState(ctx, shown.Item.ID); err == nil {
-				if it, err := c.us.Item(ctx, shown.Item.ID); err == nil {
-					// An active bridge's review names the card it leads up
-					// to, as the bridge's own page does (DESIGN.md, Held).
-					bv := bridgeViewFor(ctx, c, it, app.StruggleOf(it, history, bs), "study")
-					bv.Cleared = clearedLine(ctx, c, *pendingReview)
-					data["Bridge"] = bv
-				}
+				// An active bridge's review names the card it leads up
+				// to, as the bridge's own page does (DESIGN.md, Held).
+				it := shown.Item
+				bv := bridgeViewFor(ctx, c, it, app.StruggleOf(it, history, bs), "study")
+				bv.Cleared = clearedLine(ctx, c, *pendingReview)
+				data["Bridge"] = bv
 			}
 		}
 		// [S139-2]: study materials are shown only after grading.
@@ -553,19 +552,6 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 			relatedOK = false
 		}
 	}
-	place := map[int64]int{}
-	for i := range sess.Entries {
-		place[sess.Entries[i].Item.ID] = i + 1
-	}
-	cue := func(it store.Item) (string, bool) {
-		if judged || cur == nil {
-			return it.Prompt, true
-		}
-		if !relatedOK || related[it.ID] {
-			return "Card " + strconv.Itoa(place[it.ID]), true
-		}
-		return cueWhile(it, cur.Item.Answer)
-	}
 	if cur != nil {
 		// [STUDY-1], [AX-5]: no creator line or creation date on the Study
 		// screen (they stay on the card's own page); only Copy ID.
@@ -586,14 +572,20 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 			data["Prompt"] = waitingPrompt(cur.Item)
 		}
 		var near []string
-		for _, e := range sess.Entries {
-			if judged {
-				break
-			}
-			if e.Review == nil && e.Position > cur.Position && len(near) < 3 {
-				if _, ok := cue(e.Item); ok {
-					near = append(near, e.Item.Answer)
+		if !judged {
+			for _, e := range sess.Entries {
+				if len(near) == 3 {
+					break
 				}
+				if e.Review != nil || e.Position <= cur.Position {
+					continue
+				}
+				if relatedOK && !related[e.Item.ID] {
+					if _, ok := cueWhile(e.Item, cur.Item.Answer); !ok {
+						continue
+					}
+				}
+				near = append(near, e.Item.Answer)
 			}
 		}
 		place, _ := c.us.IdeaPlace(ctx, cur.Item.IdeaID)
@@ -915,11 +907,11 @@ func (s *Server) renderDone(w http.ResponseWriter, r *http.Request, c *rc, sess 
 }
 
 func (s *Server) afterStudy(w http.ResponseWriter, r *http.Request, c *rc) error {
-	sess, err := c.us.ActiveSession(r.Context())
+	active, err := c.us.HasActiveSession(r.Context())
 	if err != nil {
 		return err
 	}
-	if sess == nil {
+	if !active {
 		return back(w, r, "/study/done")
 	}
 	return back(w, r, studyOn(""))

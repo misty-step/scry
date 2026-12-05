@@ -38,9 +38,12 @@ type candidateScan struct {
 
 func (c candidateScan) Scan(dest ...any) error { return c.rows.Scan(append(dest, c.deck)...) }
 
-const studyCandidatesSQL = `SELECT ` + itemCols + `, COALESCE(i.parent_id, i.id)` + itemWithMaterialFrom + liveStudy + ` AND t.due_at < ?2`
-const studyDueReviewsSQL = studyCandidatesSQL + ` AND t.reps > 0 ORDER BY t.due_at, t.id LIMIT ?4`
-const studyDueFreshSQL = studyCandidatesSQL + ` AND t.reps = 0 ORDER BY t.created_at, t.id LIMIT ?4`
+const studyCandidateCols = `SELECT ` + itemCols + `, COALESCE(i.parent_id, i.id)`
+const studyCandidateFilter = materialJoin + liveStudy + ` AND t.due_at < ?2`
+const studyDueReviewsSQL = studyCandidateCols + agentReviewFrom + studyCandidateFilter +
+	` AND t.reps != 0 AND t.reps > 0 ORDER BY t.due_at, t.id LIMIT ?4`
+const studyDueFreshSQL = studyCandidateCols + ` FROM items t INDEXED BY items_study_new_created` + studyIdeaJoin + studyCandidateFilter +
+	` AND t.reps = 0 ORDER BY t.created_at, t.id LIMIT ?4`
 
 // StudyCandidates lists what a session may hold: due reviews (reviewed
 // at least once, due before the given moment), earliest due first, at

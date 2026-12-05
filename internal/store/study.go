@@ -271,6 +271,15 @@ func (u *UserStore) ActiveSession(ctx context.Context) (*StudySession, error) {
 	return u.session(ctx, `ended_at = 0 ORDER BY id DESC LIMIT 1`)
 }
 
+// HasActiveSession reports whether the learner has an open study session.
+func (u *UserStore) HasActiveSession(ctx context.Context) (bool, error) {
+	var exists bool
+	err := u.s.db.QueryRowContext(ctx, `SELECT EXISTS (
+		SELECT 1 FROM study_sessions WHERE user_id = ? AND ended_at = 0
+	)`, u.uid).Scan(&exists)
+	return exists, err
+}
+
 // LastEndedSession returns the most recently finished session, or nil.
 func (u *UserStore) LastEndedSession(ctx context.Context) (*StudySession, error) {
 	return u.session(ctx, `ended_at > 0 ORDER BY ended_at DESC, id DESC LIMIT 1`)
@@ -343,7 +352,7 @@ func scanReview(row interface{ Scan(...any) error }) (Review, error) {
 	return r, notFound(err)
 }
 
-const sessionReviewsSQL = `SELECT ` + reviewCols + ` FROM reviews WHERE session_id = ? AND user_id = ?`
+const sessionReviewsSQL = `SELECT ` + reviewCols + ` FROM reviews WHERE session_id = ? AND user_id = ? AND session_id <> 0`
 
 func (u *UserStore) sessionReviews(ctx context.Context, sessionID int64) (map[int64]Review, error) {
 	rows, err := u.s.db.QueryContext(ctx, sessionReviewsSQL, sessionID, u.uid)
@@ -533,11 +542,17 @@ func (u *UserStore) RecordReview(ctx context.Context, r Review, next srs.State, 
 	return id, err
 }
 
+const insertStudyReviewSQL = `
+		INSERT INTO reviews (user_id, item_id, session_id, at, answer, verdict, reason, detail, via, judge, practice, graded_prompt, graded_expected, introduction, duration_ms, notes)
+		SELECT ?1, id, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, (?11 = 0 AND reps = 0), ?14, ?15 FROM items WHERE id = ?2 AND user_id = ?1`
+
+const updateStudyScheduleSQL = `
+			UPDATE items SET due_at = ?, stability = ?, difficulty = ?, reps = ?, lapses = ?, last_review = ?
+			WHERE id = ? AND user_id = ?`
+
 // writeReview persists the judgment and its FSRS and bridge effects in the caller's transaction.
 func (u *UserStore) writeReview(ctx context.Context, tx *sql.Tx, r Review, next srs.State) (int64, error) {
-	res, err := tx.ExecContext(ctx, `
-		INSERT INTO reviews (user_id, item_id, session_id, at, answer, verdict, reason, detail, via, judge, practice, graded_prompt, graded_expected, introduction, duration_ms, notes)
-		SELECT ?1, id, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, (?11 = 0 AND reps = 0), ?14, ?15 FROM items WHERE id = ?2 AND user_id = ?1`,
+	res, err := tx.StmtContext(ctx, u.s.insertReview).ExecContext(ctx,
 		u.uid, r.ItemID, r.SessionID, ts(r.At), r.Answer, string(r.Verdict), r.Reason, r.Detail, r.Via, r.Judge, b2i(r.Practice),
 		r.GradedPrompt, r.GradedExpected, r.DurationMS, r.Notes)
 	if err != nil {
@@ -558,9 +573,7 @@ func (u *UserStore) writeReview(ctx context.Context, tx *sql.Tx, r Review, next 
 		}
 	}
 	if !r.Practice {
-		if _, err := tx.ExecContext(ctx, `
-			UPDATE items SET due_at = ?, stability = ?, difficulty = ?, reps = ?, lapses = ?, last_review = ?
-			WHERE id = ? AND user_id = ?`,
+		if _, err := tx.StmtContext(ctx, u.s.updateSchedule).ExecContext(ctx,
 			ts(next.Due), next.Stability, next.Difficulty, next.Reps, next.Lapses, ts(next.Last), r.ItemID, u.uid); err != nil {
 			return 0, err
 		}
