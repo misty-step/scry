@@ -36,6 +36,8 @@ var funcs = template.FuncMap{
 	"yPct":     func(i, n int) string { return fmt.Sprintf("%.2f%%", (float64(i)+0.5)/float64(n)*100) },
 	"truncate": truncate,
 	"icon":     icon,
+	"rich":     richHTML,
+	"fixHTML":  fixHTML,
 	"mark":     brandMark,
 	"asset":    assetURL,
 	// why is the one-line why a learner reads for a stored review: plain

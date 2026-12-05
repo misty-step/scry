@@ -662,6 +662,7 @@
     initExplain();
     initReviewMaterials();
     initReviewSchedule();
+    initReviewCraft();
     initEdit();
     initManage();
     growAnswer = null;
@@ -843,6 +844,25 @@
     });
   }
 
+  // Review craft: code blocks offer Copy code once script can copy; an
+  // exact text's ribbon switches between its differences and the clean
+  // line by its two buttons or D. Focus stays where it was.
+  function initReviewCraft() {
+    $$("[data-code-block] .copy-code[hidden]").forEach(function (b) { b.hidden = false; });
+    var ribbon = $("[data-diff-ribbon]");
+    if (!ribbon) return;
+    var toggle = $("[data-diff-toggle]", ribbon);
+    toggle.hidden = false;
+    $$("[data-diff-show]", toggle).forEach(function (button) {
+      button.addEventListener("click", function () { showDiff(ribbon, button.dataset.diffShow); });
+    });
+  }
+  function showDiff(ribbon, view) {
+    ribbon.dataset.diffView = view;
+    $$("[data-diff-pane]", ribbon).forEach(function (pane) { pane.hidden = pane.dataset.diffPane !== view; });
+    $$("[data-diff-show]", ribbon).forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.diffShow === view)); });
+  }
+
   function initReviewMaterials() {
     var toggle = $("[data-connected-toggle][aria-controls='review-materials']");
     if (!toggle) return;
@@ -920,7 +940,8 @@
       if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error("no clipboard");
       await navigator.clipboard.writeText(ref);
       if (study) button.classList.add("is-copied");
-      note.textContent = study ? "Copied " + ref : "Copied";
+      var label = button.dataset.copyLabel;
+      note.textContent = study ? (label ? "Copied " + label : "Copied " + ref) : "Copied";
     } catch (err) {
       if (study) button.classList.add("is-failed");
       note.textContent = "Couldn't copy";
@@ -1076,6 +1097,12 @@
       edit.open = true;
       var field = $("#edit-prompt", edit);
       if (field) field.focus();
+      return;
+    }
+    var ribbon = key === "d" && $("[data-diff-ribbon]");
+    if (ribbon) {
+      e.preventDefault();
+      showDiff(ribbon, ribbon.dataset.diffView === "clean" ? "diff" : "clean");
       return;
     }
     if (key === "s") {

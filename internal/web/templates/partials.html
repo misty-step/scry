@@ -203,7 +203,7 @@
   <div class="connected-main">
     {{if .URL}}<p class="connected-head"><a class="connected-title" href="{{.URL}}" target="_blank" rel="noopener noreferrer nofollow" data-resource-link>{{.Title}}</a> <span class="connected-host">{{.Host}}</span></p>
     {{else}}<p class="connected-head"><span class="connected-title">{{.Title}}</span></p>{{end}}
-    {{if .Body}}<p class="connected-body">{{.Body}}</p>{{end}}
+    {{if .Body}}{{if eq .Kind "DIAGRAM" "CHART"}}<pre class="connected-body connected-figure" role="img" aria-label="{{.Title}}: {{.Body}}">{{.Body}}</pre>{{else}}<p class="connected-body">{{.Body}}</p>{{end}}{{end}}
   </div>
 {{end}}
 

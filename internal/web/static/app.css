@@ -1255,6 +1255,12 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
   .btn-approve:hover { background: var(--accent); color: var(--on-accent); }
   .example:hover { border-color: var(--ink); color: var(--ink); }
   .connected-toggle:hover .connected-name { text-decoration-line: underline; }
+  /* Review craft */
+  .related-link:hover { background: var(--sunken); }
+  .diff-tab:hover { color: var(--ink); }
+  .session .code-block .copy-code:hover { color: var(--ink); }
+  .related-link:hover .related-name { text-decoration-color: currentColor; }
+  .related-link:hover .related-kind { color: var(--ink); }
 }
 
 /* ---- Motion ([S113-2]) ---------------------------------------------------
@@ -2132,4 +2138,163 @@ main:has(.knowledge-map) > .library-views { margin-bottom: var(--s3); }
   min-height: 44px;
   color: var(--ink-muted);
   text-decoration: underline;
+}
+
+/* ---- Review content craft ([REV-1]) -------------------------------------
+   Every kind of answer is set as what it is: the verdict word with its
+   line icon and a stroke that draws once; a short miss beside the full
+   insight; balanced columns ruled apart; code as a numbered, copyable well;
+   math typeset; an exact text's word-by-word ribbon; connected ideas after
+   the dock. Hairlines, words and one ease-out; no fills but the wells and
+   the missing-word highlighter, no shadows, no springs. */
+
+/* The verdict: its icon in the verdict's colour, the bold word in ink, a
+   2 px stroke drawn left to right once (clip), the reason after it. */
+.session-review .verdict-word { position: relative; display: inline-flex; align-items: center; gap: 6px; margin-inline-end: var(--s2); vertical-align: bottom; }
+.session-review .verdict-word strong { margin: 0; }
+.session-review .verdict-word .icon { width: 18px; height: 18px; flex: none; }
+.session-review .verdict-word::after {
+  content: ""; position: absolute; inset: auto 0 -3px 24px; height: 2px; background: var(--ink);
+  animation: verdict-draw var(--motion-draw) var(--ease) 80ms both;
+}
+.session-review [data-verdict-line="right"] .verdict-word .icon,
+.session-review [data-verdict-line="right"] .verdict-word::after { color: var(--right); background-color: transparent; }
+.session-review [data-verdict-line="right"] .verdict-word::after { background: var(--right); }
+.session-review [data-verdict-line="close"] .verdict-word .icon { color: var(--ink); }
+.session-review [data-verdict-line="close"] .verdict-word::after { background: var(--missing-edge); }
+.session-review [data-verdict-line="missed"] .verdict-word .icon { color: var(--missed); }
+.session-review [data-verdict-line="missed"] .verdict-word::after { background: var(--missed); }
+@keyframes verdict-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* A short answer ("idk") beside a longer one: the learner's words sit in
+   the small labelled strip, and the correct answer takes the stage at a
+   reading size, set off by a 2 px ink rule. */
+.review-compare[data-comparison="compact"] > .compare-cell:last-child .compare-answer:not([hidden]):not(:has(.code-block, .math-block)) {
+  font: 400 19px/1.55 var(--text); color: var(--ink);
+  padding-inline-start: var(--s3); border-inline-start: 2px solid var(--ink);
+}
+.review-compare[data-comparison="compact"] .compare-empty { color: var(--ink-muted); }
+/* Comparable answers: two balanced columns with a hairline between. */
+@media (min-width: 761px) {
+  .review-compare[data-comparison="balanced"] > .compare-cell + .compare-cell {
+    border-inline-start: 1px solid var(--line); padding-inline-start: var(--s4); margin-inline-start: calc(-1 * var(--s4) + 1px);
+  }
+}
+
+/* Code: a sunken well, square, the language and Copy code on a ruled
+   head, numbered lines in Geist Mono that wrap rather than scroll. */
+.compare-answer:has(.code-block), .long-text:has(.code-block) { white-space: normal; }
+.code-block { margin: var(--s2) 0; min-width: 0; border: 1px solid var(--line); background: var(--sunken); white-space: normal; }
+.code-head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s2);
+  min-height: var(--touch); padding-inline-start: var(--s3); border-bottom: 1px solid var(--line);
+}
+.code-lang { font: 400 var(--meta)/1.4 var(--mono); color: var(--ink-muted); text-transform: lowercase; }
+.session .code-block .copy-code { font: 400 var(--meta)/1.4 var(--mono); color: var(--ink-body); gap: 6px; }
+.code-body {
+  margin: 0; padding: var(--s2) var(--s3) var(--s3) var(--s2); counter-reset: code-line;
+  font: 400 14px/1.65 var(--mono); color: var(--ink); tab-size: 4;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.code-body:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.code-line { display: grid; grid-template-columns: 3ch minmax(0, 1fr); column-gap: var(--s3); min-height: 1.65em; }
+.code-line::before {
+  counter-increment: code-line; content: counter(code-line);
+  color: var(--ink-muted); text-align: end; user-select: none; font-variant-numeric: tabular-nums;
+}
+.code-inline { font: 400 0.9em var(--mono); padding: 0 4px; background: var(--sunken); border-radius: var(--radius-control); overflow-wrap: anywhere; }
+
+/* Math: typeset in Geist with real superscripts, subscripts, fractions
+   and roots; display math stands on its own line by a 2 px rule. */
+.math { font-family: var(--text); font-variant-numeric: tabular-nums; }
+.math sup, .math sub { font-size: 0.68em; line-height: 0; }
+.math-text { font-family: var(--text); }
+.math-block {
+  display: block; width: fit-content; max-width: 100%; margin: var(--s1) 0;
+  padding: var(--s1) 0 var(--s1) var(--s3); border-inline-start: 2px solid var(--line);
+  font-size: 26px; line-height: 1.6; letter-spacing: 0.01em; overflow-wrap: anywhere;
+}
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: 0.84em; line-height: 1.2; margin-inline: 0.12em; }
+.frac-num { border-bottom: 1px solid currentColor; padding-inline: 0.18em; }
+.sqrt { border-top: 1px solid currentColor; padding-inline: 0.08em; }
+
+/* Exact texts: the word-by-word ribbon in the first view. */
+.diff-ribbon { display: grid; gap: var(--s2); padding-top: var(--s3); border-top: 1px solid var(--line); min-width: 0; scroll-margin-top: var(--s5); }
+.diff-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s3); }
+.diff-title { display: grid; gap: 2px; min-width: 0; }
+.diff-title .exact-label { color: var(--ink-muted); max-width: none; }
+.diff-legend { color: var(--ink); font-variant-numeric: tabular-nums; max-width: none; }
+.diff-toggle { display: inline-flex; border: 1px solid var(--ink-ghost); border-radius: var(--radius-control); }
+.diff-tab {
+  min-height: var(--touch); min-width: var(--touch); padding-inline: var(--s3);
+  border: 0; border-radius: 3px; background: transparent; color: var(--ink-muted);
+  font: 400 var(--meta)/1.4 var(--mono); cursor: pointer;
+  transition: color 120ms var(--ease-out), background-color 120ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.diff-tab + .diff-tab { border-inline-start: 1px solid var(--ink-ghost); border-radius: 0 3px 3px 0; }
+.diff-tab:first-child { border-radius: 3px 0 0 3px; }
+.diff-tab[aria-pressed="true"] { background: var(--sunken); color: var(--ink); font-weight: 500; }
+.diff-tab:active { transform: scale(0.98); transition-duration: 120ms; }
+.diff-line, .diff-clean { max-width: none; font: 400 20px/1.75 var(--text); color: var(--ink); overflow-wrap: anywhere; }
+.diff-line .x-same { color: var(--ink-body); }
+.diff-line .x-missing {
+  padding: 0 0.28em; border-radius: var(--radius-control);
+  background: var(--missing-fill); color: var(--missing-ink); border-bottom: 2px solid var(--missing-edge);
+  font-weight: 500; text-decoration: none;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  animation: mark-draw var(--motion-draw) var(--ease) 120ms both;
+}
+.diff-line .x-wrong { color: var(--ink-muted); text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--missed); }
+.diff-line .x-extra { text-decoration-style: double; }
+.diff-line .x-char { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.diff-ribbon[data-diff-view="clean"] .diff-clean { animation: fade-in var(--motion-quick) var(--ease) both; }
+.diff-ribbon[data-diff-view="diff"] .diff-line { animation: fade-in var(--motion-quick) var(--ease) both; }
+.diff-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); }
+.diff-key { color: var(--ink-muted); font-size: var(--micro); letter-spacing: 0.04em; }
+.diff-key kbd { border: 1px solid var(--line); border-radius: var(--radius-control); padding-inline: 4px; font: inherit; }
+@keyframes mark-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@media (max-width: 760px) {
+  .diff-line, .diff-clean { font-size: 18px; }
+  .diff-toggle { width: 100%; }
+  .diff-tab { flex: 1; }
+}
+
+/* Connected ideas: after the dock, quiet ruled rows that each open an
+   idea's page; the title is a concept link in accent. */
+.review-related { display: grid; gap: var(--s1); padding-top: var(--s3); border-top: 1px solid var(--line); min-width: 0; animation: fade-in var(--motion-arrive) var(--ease) 80ms both; }
+.review-related > h2 { color: var(--ink-muted); }
+.related-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.related-list > li + li { border-top: 1px solid var(--line); }
+.related-link {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s3);
+  min-height: 56px; padding: var(--s2); margin-inline: calc(-1 * var(--s2));
+  color: inherit; text-decoration: none; border-radius: var(--radius-control);
+  transition: background-color 120ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.related-link:active { transform: translateY(1px); }
+.related-text { display: grid; gap: 2px; min-width: 0; }
+.related-name {
+  color: var(--accent); font: 500 var(--body)/1.4 var(--text); overflow-wrap: anywhere;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: transparent;
+  transition: text-decoration-color 120ms var(--ease-out);
+}
+.related-summary { color: var(--ink-body); font: 400 14px/1.45 var(--text); overflow-wrap: anywhere; }
+.related-kind { display: inline-flex; align-items: center; gap: var(--s1); white-space: nowrap; color: var(--ink-muted); }
+.related-kind { transition: color 120ms var(--ease-out); }
+.related-kind .icon { width: 16px; height: 16px; }
+.related-link:focus-visible .related-name { text-decoration-color: currentColor; }
+@media (max-width: 420px) { .related-kind { font-size: 0; gap: 0; } .related-kind .icon { width: 18px; height: 18px; } }
+
+/* Diagrams and charts in Study materials keep their drawn lines. */
+.connected-figure { margin: var(--s1) 0 0; padding: var(--s3); background: var(--sunken); border: 1px solid var(--line); font: 400 13px/1.5 var(--mono); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+  .session-review .verdict-word::after, .diff-line .x-missing, .diff-ribbon .diff-line, .diff-ribbon .diff-clean, .review-related { animation: none !important; }
+  .diff-tab, .related-link, .related-kind { transition: none; }
+  .diff-tab:active, .related-link:active { transform: none; }
+}
+@media (max-width: 760px) {
+  .code-body { font-size: 13px; padding-inline-end: var(--s2); }
+  .code-line { grid-template-columns: 2ch minmax(0, 1fr); column-gap: var(--s2); }
+  .math-block { font-size: 22px; }
 }

@@ -138,7 +138,22 @@ type judgedView struct {
 	ExtendedAnswer bool
 	CorePrompt     string
 	ExtendedPrompt bool
+	Diff           diffStats // an exact text's word comparison, counted
+	Rich           bool      // the correct answer holds code or math
 }
+
+// relatedIdea is one idea the card's own idea connects to, offered after
+// grading as a next place to read ([REV-1] review craft): its title and
+// one-line summary, never a quiz card or another card's answer.
+type relatedIdea struct {
+	ID      int64
+	Title   string
+	Summary string
+	Inside  bool // an idea inside this one, rather than a linked one
+}
+
+// reviewRelatedMax caps the connected ideas listed under a review.
+const reviewRelatedMax = 3
 
 // longAnswerChars is where an answer becomes long ([S139-1]): more than 80
 // characters, or any line break.
@@ -161,6 +176,11 @@ const (
 func reviewCanonical(s string) (core string, extended bool) {
 	whole := strings.TrimSpace(s)
 	lines := strings.ReplaceAll(whole, "\r\n", "\n")
+	// Code and display math cannot be cut at a sentence: up to a bound
+	// they are shown whole, set as what they are.
+	if hasRich(whole) && utf8.RuneCountInString(whole) <= reviewRichChars && strings.Count(lines, "\n") < reviewRichLines {
+		return whole, false
+	}
 	if utf8.RuneCountInString(whole) <= reviewCanonicalChars && strings.Count(lines, "\n")+strings.Count(lines, "\r") < reviewCanonicalLines {
 		return whole, false
 	}
@@ -488,6 +508,7 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 		switch {
 		case shown.Item.Exact:
 			j.Kind, j.Ops = "exact", d.Ops
+			j.Diff = exactStats(d.Ops)
 			if j.Skipped {
 				j.ExactCount = ai.HistoryWhy(pendingReview.Verdict, pendingReview.Reason)
 			}
@@ -503,6 +524,7 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 			j.CoreSubmission, _ = reviewLead(j.Answer, longAnswerChars)
 		}
 		j.CoreAnswer, j.ExtendedAnswer = reviewCanonical(j.Expected)
+		j.Rich = hasRich(j.Expected) || strings.Contains(j.Expected, "$") || strings.Contains(j.Expected, "`")
 		j.Comparison = reviewComparison(j.Answer, j.Expected)
 		j.CorePrompt, j.ExtendedPrompt = reviewLead(shown.Item.Prompt, reviewPromptLeadChars)
 		j.Explainable = j.Kind != "exact" && pendingReview.Explainable()
@@ -531,6 +553,11 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 					data["Bridge"] = bv
 				}
 			}
+		}
+		// After grading, the ideas this card's idea connects to: titles
+		// and summaries only, never another card's question or answer.
+		if rel := s.reviewRelated(ctx, c, shown.Item); len(rel) > 0 {
+			data["Related"] = rel
 		}
 		// [S139-2]: study materials are shown only after grading.
 		if v := s.cardConnected(ctx, c, shown.Item); v != nil {
@@ -1118,4 +1145,32 @@ func studyOn(q string) string {
 		return "/study?on=1"
 	}
 	return "/study?on=1&" + q
+}
+
+// reviewRelated lists up to reviewRelatedMax ideas connected to the
+// card's idea: linked ideas first, then ideas inside it. A failed read
+// leaves the strip out; the review never depends on it.
+func (s *Server) reviewRelated(ctx context.Context, c *rc, it store.Item) []relatedIdea {
+	if it.IdeaID == 0 {
+		return nil
+	}
+	ideas, err := c.us.Related(ctx, it.IdeaID)
+	if err != nil {
+		s.Log.ErrorContext(ctx, "review: related ideas", "err", err, "idea", it.IdeaID)
+		return nil
+	}
+	var linked, inside []relatedIdea
+	for _, idea := range ideas {
+		r := relatedIdea{ID: idea.ID, Title: idea.Title, Summary: idea.Summary, Inside: idea.ParentID == it.IdeaID}
+		if r.Inside {
+			inside = append(inside, r)
+		} else {
+			linked = append(linked, r)
+		}
+	}
+	out := append(linked, inside...)
+	if len(out) > reviewRelatedMax {
+		out = out[:reviewRelatedMax]
+	}
+	return out
 }

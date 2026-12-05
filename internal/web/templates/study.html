@@ -6,7 +6,8 @@
     <dl>
       {{if .Judged}}
       <div><dt>{{if .Last}}Finish session{{else}}Next card{{end}}</dt><dd><kbd>Enter</kbd> / <kbd>Space</kbd></dd></div>
-      {{if eq .Judged.Kind "exact"}}<div><dt>Try the line again</dt><dd><kbd>A</kbd></dd></div>{{end}}
+      {{if eq .Judged.Kind "exact"}}<div><dt>Try the line again</dt><dd><kbd>A</kbd></dd></div>
+      <div><dt>Differences or clean text</dt><dd><kbd>D</kbd></dd></div>{{end}}
       <div><dt>Edit card</dt><dd><kbd>E</kbd></dd></div>
       {{else}}
       <div><dt>Check answer</dt><dd><kbd>Enter</kbd></dd></div>
@@ -42,7 +43,7 @@
 {{end}}{{end}}
 
 {{define "verdict"}}
-        <p class="verdict"><strong data-verdict="{{.Judged.Verdict}}" data-verdict-label>{{.Judged.Badge}}</strong> <span class="why">{{.Judged.Why}}{{with .Judged.ExactCount}} {{.}}{{end}}</span></p>
+        <p class="verdict" data-verdict-line="{{.Judged.Verdict}}"><span class="verdict-word">{{icon (print "verdict-" .Judged.Verdict)}}<strong data-verdict="{{.Judged.Verdict}}" data-verdict-label>{{.Judged.Badge}}</strong></span> <span class="why">{{.Judged.Why}}{{with .Judged.ExactCount}} {{.}}{{end}}</span></p>
 {{end}}
 
 {{/* S106-5, STUDY-1: Snooze and Delete. Each form carries only the card's
@@ -153,6 +154,46 @@
         {{with .Bridge}}{{template "struggle" .}}{{end}}
 {{end}}
 
+{{/* The exact text's word-by-word ribbon, in the review's first view: a
+     legend in words, then each word of the line as matched, missing,
+     swapped (with the letters that differ marked) or extra. "Clean text"
+     shows the line as it stands; D switches between the two. The strike,
+     highlight and words carry the meaning; color only backs them up. */}}
+{{define "diff-ribbon"}}
+      <section class="diff-ribbon" id="word-comparison" tabindex="-1" aria-labelledby="diff-title" data-diff-ribbon data-diff-view="diff">
+        <div class="diff-head">
+          <div class="diff-title" id="diff-title">
+            <p class="meta exact-label">{{.ExactLabel}}</p>
+            <p class="meta diff-legend" data-diff-legend>{{.Judged.Diff.Legend}}</p>
+          </div>
+          <div class="diff-toggle" role="group" aria-label="Show the line as" data-diff-toggle hidden>
+            <button type="button" class="diff-tab" aria-pressed="true" data-diff-show="diff" aria-keyshortcuts="D">Differences</button>
+            <button type="button" class="diff-tab" aria-pressed="false" data-diff-show="clean" aria-keyshortcuts="D">Clean text</button>
+          </div>
+        </div>
+        <p class="exact-line diff-line" data-diff-pane="diff">{{range .Judged.Ops}}{{if eq .Kind "same"}}<span class="x-same">{{.Word}}</span> {{else if eq .Kind "missing"}}<ins class="x-missing"><span class="sr">missing: </span>{{.Word}}</ins> {{else if eq .Kind "wrong"}}<span class="x-swap"><del class="x-wrong"><span class="sr">you wrote: </span>{{.Word}}</del> <ins class="x-missing"><span class="sr">the text has: </span>{{fixHTML .Word .Fix}}</ins></span> {{else}}<del class="x-wrong x-extra"><span class="sr">not in the text: </span>{{.Word}}</del> {{end}}{{end}}</p>
+        <p class="diff-clean" data-diff-pane="clean" hidden>{{.Judged.Expected}}</p>
+        <div class="diff-foot">
+          <button class="link quiet" form="review-next" name="again" value="1" data-again aria-keyshortcuts="A">Again</button>
+          <span class="meta diff-key" aria-hidden="true"><kbd>A</kbd> try the line again</span>
+        </div>
+      </section>
+{{end}}
+
+{{/* After grading, the ideas this card's idea connects to: where to read
+     next. Titles and summaries only, never a quiz card or an answer. */}}
+{{define "review-related"}}{{with .Related}}
+        <nav class="review-related" aria-labelledby="review-related-title" data-review-related>
+          <h2 class="meta" id="review-related-title">Connected ideas</h2>
+          <ul class="related-list">
+            {{range .}}<li><a class="related-link" href="/library/ideas/{{.ID}}" data-related-idea>
+              <span class="related-text"><span class="related-name">{{.Title}}</span>{{if .Summary}}<span class="related-summary">{{.Summary}}</span>{{end}}</span>
+              <span class="related-kind meta">{{if .Inside}}Inside this idea{{else}}Linked idea{{end}}{{icon "arrow"}}</span>
+            </a></li>{{end}}
+          </ul>
+        </nav>
+{{end}}{{end}}
+
 {{define "main"}}
 <section class="session{{if .Judged}} session-review{{end}}" data-session{{if .Item}} data-feedback-card="{{.Item.ID}}" data-deck-key="{{.DeckKey}}"{{end}}>
   {{/* STUDY-1: the navigation already marks Study, so Study's heading and
@@ -169,7 +210,7 @@
       </div>
       <h1 class="prompt display" data-prompt><span data-core-prompt{{if not .Judged.CorePrompt}} hidden{{end}}>{{.Judged.CorePrompt}}</span><a class="link prompt-fallback" href="#full-question" data-prompt-fallback{{if .Judged.CorePrompt}} hidden{{end}}>Read the full question {{icon "arrow"}}</a></h1>
       {{template "verdict" .}}
-      <dl class="compare review-compare" data-comparison="{{.Judged.Comparison}}">
+      <dl class="compare review-compare" data-comparison="{{.Judged.Comparison}}"{{if .Judged.Rich}} data-rich{{end}}>
         <div class="compare-cell">
           <dt class="meta">Your answer</dt>
           {{if .Judged.Skipped}}<dd class="compare-answer compare-empty" data-submitted data-skipped>No answer given.</dd>
@@ -179,20 +220,21 @@
         </div>
         <div class="compare-cell">
           <dt class="meta">Correct answer</dt>
-          <dd class="compare-answer" data-core-answer{{if not .Judged.CoreAnswer}} hidden{{end}}>{{.Judged.CoreAnswer}}</dd>
+          <dd class="compare-answer" data-core-answer{{if not .Judged.CoreAnswer}} hidden{{end}}>{{rich .Judged.CoreAnswer}}</dd>
           <dd data-read-answer{{if not .Judged.ExtendedAnswer}} hidden{{end}}><a class="link quiet extended-link" href="#full-canonical">Full correct answer {{icon "arrow"}}</a></dd>
-          {{if eq .Judged.Kind "exact"}}<dd><a class="link quiet extended-link" href="#word-comparison">Word comparison {{icon "arrow"}}</a></dd>{{end}}
         </div>
       </dl>
+      {{if eq .Judged.Kind "exact"}}{{template "diff-ribbon" .}}{{end}}
       {{template "review-schedule" .}}
       {{template "review-next" .}}
+      {{template "review-related" .}}
       {{template "review-details" .}}
       <p data-read-prompt{{if not (and .Judged.CorePrompt .Judged.ExtendedPrompt)}} hidden{{end}}><a class="link quiet extended-link" href="#full-question">Full question {{icon "arrow"}}</a></p>
       {{if .Focused}}<p class="meta" data-focused>Focused study · <a class="link quiet" href="/study" data-study-all>Study all decks</a></p>{{end}}
       {{template "studynote" .}}
 
       <section id="full-comparison" class="review-full" tabindex="-1"
-        {{if and (not .Judged.ExtendedPrompt) (not .Judged.ExtendedAnswer) (not .Judged.Long) (ne .Judged.Kind "exact")}} hidden{{end}}>
+        {{if and (not .Judged.ExtendedPrompt) (not .Judged.ExtendedAnswer) (not .Judged.Long)}} hidden{{end}}>
         <h2 class="section-label meta">Full comparison</h2>
         <div class="long-answer" id="full-question" tabindex="-1" data-full-prompt{{if not .Judged.ExtendedPrompt}} hidden{{end}}>
           <p class="meta long-label">Question</p><p class="long-text" data-extended-prompt>{{.Item.Prompt}}</p>
@@ -201,15 +243,8 @@
           <div class="long-answer" id="full-submission" tabindex="-1"><p class="meta long-label">Your answer</p><p class="long-text" data-submitted>{{.Judged.Answer}}</p></div>
         {{end}}
         <div class="long-answer" id="full-canonical" tabindex="-1" data-full-answer{{if not .Judged.ExtendedAnswer}} hidden{{end}}>
-          <p class="meta long-label">Correct answer</p><p class="long-text" data-long-correct><span data-canonical>{{.Judged.Expected}}</span></p>
+          <p class="meta long-label">Correct answer</p><div class="long-text" data-long-correct><span data-canonical>{{rich .Judged.Expected}}</span></div>
         </div>
-        {{if eq .Judged.Kind "exact"}}
-          <div class="long-answer" id="word-comparison" tabindex="-1">
-            <p class="meta exact-label">{{.ExactLabel}}</p>
-            <p class="exact-line long-text">{{range .Judged.Ops}}{{if eq .Kind "same"}}<span class="x-same">{{.Word}}</span> {{else if eq .Kind "missing"}}<ins class="x-missing"><span class="sr">missing: </span>{{.Word}}</ins> {{else if eq .Kind "wrong"}}<del class="x-wrong"><span class="sr">you wrote: </span>{{.Word}}</del> <ins class="x-missing"><span class="sr">the text has: </span>{{.Fix}}</ins> {{else}}<del class="x-wrong"><span class="sr">not in the text: </span>{{.Word}}</del> {{end}}{{end}}</p>
-            <button class="link quiet" form="review-next" name="again" value="1" data-again>Again</button>
-          </div>
-        {{end}}
       </section>
     </div>
     {{else if .Item}}
