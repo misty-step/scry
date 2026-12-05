@@ -437,8 +437,17 @@ if ("serviceWorker" in navigator) {
       return;
     }
     // In the post-answer review, Space also moves on to the next card.
+    if (e.key === " " && e.repeat && next) {
+      e.preventDefault();
+      return;
+    }
     if (e.key === " " && !nativeControl && next) {
       e.preventDefault(); next.click(); return;
+    }
+    if (e.key === " " && !nativeControl && answer && answer.hasAttribute("data-cloze")) {
+      e.preventDefault();
+      if (!e.repeat) pressReveal($("[data-reveal]", answer));
+      return;
     }
     if (e.key === " " && !nativeControl && $("[data-mic]")) {
       e.preventDefault(); $("[data-mic]").click(); return;
@@ -681,7 +690,19 @@ if ("serviceWorker" in navigator) {
     return Array.prototype.map.call(el.childNodes, function (n) { return doc.importNode(n, true); });
   }
 
+  function pressReveal(button) {
+    if (!button || button.disabled) return;
+    button.classList.add("key-pressed");
+    setTimeout(function () { button.classList.remove("key-pressed"); }, 160);
+    button.click();
+  }
+
+  function enableCodeCopy() {
+    $$("[data-copy-code][hidden]").forEach(function (button) { button.hidden = false; });
+  }
+
   function initStudy() {
+    enableCodeCopy();
     var form = $("[data-answer-form]");
     var nextForm = $("[data-next-form]");
     if (dockObserver) {
@@ -724,8 +745,11 @@ if ("serviceWorker" in navigator) {
         return;
       }
       if (e.key === " " && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && !input.readOnly && (voice || input.value === "")) {
+        if (e.isComposing || e.keyCode === 229) return;
         e.preventDefault();
-        toggleVoice();
+        if (e.repeat) return;
+        if (form.hasAttribute("data-cloze") && !voice) pressReveal(reveal);
+        else toggleVoice();
       }
     });
     mic.addEventListener("click", function () { toggleVoice(); input.focus(); });
@@ -941,6 +965,32 @@ if ("serviceWorker" in navigator) {
     });
   }
 
+  doc.addEventListener("click", async function (e) {
+    var button = e.target.closest("[data-copy-code]");
+    if (!button || button.copyPending) return;
+    var block = button.closest(".recall-code");
+    var status = $("[data-code-status]", block);
+    clearTimeout(button.copyTimer);
+    status.textContent = "";
+    button.copyPending = true;
+    try {
+      await navigator.clipboard.writeText($(".recall-code-body", block).textContent);
+      button.textContent = "Copied";
+      button.classList.add("is-copied");
+      status.textContent = "Code copied";
+    } catch (err) {
+      button.textContent = "Retry";
+      button.classList.remove("is-copied");
+      status.textContent = "Couldn't copy code.";
+    } finally {
+      button.copyPending = false;
+      button.copyTimer = setTimeout(function () {
+        button.textContent = "Copy";
+        button.classList.remove("is-copied");
+      }, 2000);
+    }
+  });
+
   // Delegate across Study's in-place swaps and Library rows.
   doc.addEventListener("click", async function (e) {
     var button = e.target.closest("[data-copy-ref]");
@@ -1022,15 +1072,15 @@ if ("serviceWorker" in navigator) {
       tell(failed, "");
       // An edited lead can wrap differently: keep the form in place.
       var before = save.getBoundingClientRect().top;
-      $$("[data-canonical]").forEach(function (el) { el.textContent = j.answer; });
-      $$("[data-extended-prompt]").forEach(function (el) { el.textContent = j.prompt; });
+      $$("[data-canonical]").forEach(function (el) { el.innerHTML = j.answer_html; });
+      $$("[data-extended-prompt]").forEach(function (el) { el.innerHTML = j.prompt_html; });
       var prompt = $("[data-core-prompt]"), answer = $("[data-core-answer]"), full = $("#full-comparison");
       if (prompt && full) {
-        prompt.textContent = j.core_prompt;
+        prompt.innerHTML = j.core_prompt_html;
         prompt.hidden = !j.core_prompt;
         $("[data-prompt-fallback]").hidden = !!j.core_prompt;
         $("[data-read-prompt]").hidden = !j.core_prompt || !j.extended_prompt;
-        answer.textContent = j.core_answer;
+        answer.innerHTML = j.core_answer_html;
         answer.hidden = !j.core_answer;
         $("[data-read-answer]").hidden = !j.extended_answer;
         $("[data-full-answer]").hidden = !j.extended_answer;
@@ -1038,6 +1088,8 @@ if ("serviceWorker" in navigator) {
         full.hidden = !(j.extended_prompt || j.extended_answer || $("[data-submitted]", full) ||
           $("[data-kind='exact']"));
       }
+      enableCodeCopy();
+      $("[data-review]").toggleAttribute("data-cloze-revealed", j.cloze);
       form.elements.prompt.value = j.prompt;
       form.elements.answer.value = j.answer;
       var path = $("[data-review-path]");

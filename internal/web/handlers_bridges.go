@@ -222,3 +222,40 @@ func clearedLine(ctx context.Context, c *rc, rv store.Review) string {
 	}
 	return "Bridge cleared · " + plural(bs.HeldBy, "bridge still holds", "bridges still hold") + " the card it leads to."
 }
+
+// relatedBridge is an inspectable excerpt. Card relationships carry only
+// the prompt. Concept relationships carry only the concept's own summary.
+type relatedBridge struct {
+	Relation, Title, Excerpt, URL string
+}
+
+func relatedBridges(ctx context.Context, c *rc, item store.Item, bridge bridgeView) []relatedBridge {
+	var rows []relatedBridge
+	if parent := bridge.Parent; parent != nil {
+		rows = append(rows, relatedBridge{"Applies in", parent.IdeaTitle, parent.Prompt, itemPath(parent.ID)})
+	}
+	if bridge.Struggle.HeldBy > 0 {
+		children, _ := c.us.Bridges(ctx, item.ID)
+		for _, child := range children {
+			rows = append(rows, relatedBridge{"Builds on", child.IdeaTitle, child.Prompt, itemPath(child.ID)})
+		}
+	}
+	if source := item.Material; source.ID != 0 {
+		resources, _ := c.us.IdeaResources(ctx, source.IdeaID)
+		for _, resource := range resources {
+			if resource.ID == source.ID {
+				rows = append(rows, relatedBridge{"Derived from", source.Title, resource.Body, "/library/ideas/" +
+					strconv.FormatInt(source.IdeaID, 10) + "#material-" + strconv.FormatInt(source.ID, 10)})
+				break
+			}
+		}
+	}
+	ideas, _ := c.us.Related(ctx, item.IdeaID)
+	for _, idea := range ideas {
+		if len(rows) >= 5 {
+			break
+		}
+		rows = append(rows, relatedBridge{"Related concept", idea.Title, idea.Summary, "/library/ideas/" + strconv.FormatInt(idea.ID, 10)})
+	}
+	return rows
+}
