@@ -97,12 +97,13 @@ behavior after Study replaces a Review in place.
 
 ## Promises and the living gallery
 
-Scry keeps its promises with [Mirari](https://github.com/misty-step/mirari) (v0.2). `PRODUCT.md` is rendered from `intent/` and is never edited by hand:
+Scry keeps its promises with [Mirari](https://github.com/misty-step/mirari), pinned at `ce2d2e18bb35e2a5c279fa6cc25d45e25117feb7`. `PRODUCT.md` is rendered from Scry's `intent/` and is never edited by hand.
 
 - `intent/overview.md` holds Scry's full product contract word for word (every anchor such as [STUDY-1] or [FB-1] is unchanged).
 - `intent/stories/`, `intent/constraints/` and `intent/invariants/` hold atomic promises, one plain file each. Each declares `proof: property`, a runnable `check:` (a named `go test` run, the headed-Chrome proof `scripts/verify-ux-review.mjs`, or `mirari gallery check`), and the paths it `covers:`. Any change to those paths marks the promise stale until it is recorded again.
 - `.mirari/receipts/` holds the latest receipt of each promise, written by `mirari record`.
-- `gallery/` is the living gallery: real 1440×900 and 390×844 captures of Study, the review's word comparison, the Knowledge Map and the Library, plus two H.264 walkthroughs. `gallery/manifest.json` pins every file by SHA-256 and the commit it was captured from. `gallery/index.html` is rendered from the manifest and opens from a checkout.
+- `mirari.yaml` adopts Misty Step's shared `foundations` package. `mirari pkg sync` vendors the pinned package and `mirari pkg verify` checks the committed lock offline. Its receipts live under `.mirari/receipts/foundations/`.
+- `gallery/` has real 1440×900 and 390×844 captures of Home, Study, the review's word comparison, the Knowledge Map and the Library, plus desktop and phone H.264 walkthroughs for Study and for the Map and Library. `gallery/manifest.json` pins media by SHA-256 and names the source commit. `gallery/index.html` is rendered from the manifest and opens from a checkout.
 
 | Promise | Check |
 |---|---|
@@ -118,16 +119,33 @@ Scry keeps its promises with [Mirari](https://github.com/misty-step/mirari) (v0.
 | `invariants/fsrs-and-core-tests-stay-green` | `go vet ./...` and `go test -count=1 ./...` |
 
 ```sh
-mirari render                                       # after editing intent/
-MIRARI_BIN=mirari DISPLAY=:0 mirari record --all    # run every check, write receipts
-mirari status                                       # proved, stale, failing or unproved, and why
-mirari gate                                         # exit 0 only when every promise is proved
+make product-check MIRARI=mirari                     # check the local contract in isolation
+mirari pkg verify                                    # verify the shared package offline
+MIRARI_BIN=mirari DISPLAY=:0 mirari record stories/browse-scry-living-gallery
+mirari status                                        # inspect all Scry and shared promises
+mirari gate                                          # candidate gate; use a release target for canaries
 mirari gallery --json                               # the gallery for agents (mirari.gallery-index/v1)
 make gallery                                        # recapture screens and walkthroughs (headed Chrome + ffmpeg)
-make promises MIRARI=mirari                         # render --check, gallery check, gate
+make promises MIRARI=mirari                         # product check, package verify, gallery check, gate
 ```
 
-The browser checks need `DISPLAY`, `/usr/bin/google-chrome` and `playwright-core` in `scripts/node_modules` (`cd scripts && npm ci`).
+To update `PRODUCT.md` after editing Scry's intent, copy `intent/` to a temporary directory outside the checkout, run `mirari render` there, and copy the rendered file back. Running `mirari render` at the repository root would also include the shared package. Shared promises require explicit evidence when recording a verdict. The production canary also requires `--release` and `--served-sha`.
+
+The browser checks need `DISPLAY`, `/usr/bin/google-chrome` and `playwright-core` in `scripts/node_modules` (`cd scripts && npm ci`). Video capture also needs the system `ffmpeg` and Playwright's recorder (`cd scripts && npx playwright-core install ffmpeg`). After capture, update the manifest with the media summary and source commit, then run `mirari gallery render` and `mirari gallery check`.
+
+### Foundations audit
+
+The production HTTP checks ran on 2026-12-05 against release `6efb38e5`. The shared receipts record the full wording of each promise as failing wherever the evidence shows a gap. `mirari gallery check` verifies the declared media. The coverage of the gallery and the videos is assessed against the package separately.
+
+| Shared promise | Verified behavior and remaining gap |
+| --- | --- |
+| Public website | Production `/` and `/llms.txt` returned HTTP 200 over HTTPS. `TestAX4_DiscoveryMatchesRegisteredRoutes` verifies route-generated discovery. Local Home, Sign in and Sign up passed 36 combinations of desktop and phone widths, light, dark and system themes, and motion preferences with zero browser errors or horizontal overflow. Production `/index.md` returned 404, and the production CSP allows provider script origins and inline styles. |
+| Health and observability | Production `/healthz` returned HTTP 200 with `status`, `environment` and `release`. It omitted `service`. `TestHealthzAcrossModes`, `TestHealthzDatabaseFailure` and `TestSentryLivePathSendsErrorLevel` passed. Production trace delivery was outside the observed canary. |
+| Living visual gallery | The manifest covers five surfaces at desktop and phone widths. Flows such as Create, account Settings and Billing still lack gallery coverage. |
+| Headless agent CLI | `cmd/scry-cli` is the headless client and `cmd/scry` is the service. `scry-cli --json health` succeeded against the local app. The AX-2 suite verifies authenticated operations, JSON, isolation and exit codes. Browser-only workflows such as managing billing lack CLI parity. The documented exit codes also include 3–7. |
+| Video walkthrough proof | The gallery has H.264 fast-start recordings at both viewport sizes for Study and Review and for the Map and Library. Other user-facing stories still lack recordings. |
+| Brand alignment | `DESIGN.md` and the S125-1 tests specify and verify Scry's L3-S3 logo and Geist fonts. Scry shares the cobalt accents with the pinned Misty Step site kit, which uses a different mark and Instrument Serif and IBM Plex typography. Production also allows third-party provider scripts for integrations. |
+| Secret hygiene | `git ls-files` found no tracked environment or private-key files by name. A redacted Gitleaks v8.24.3 scan of the tracked tree and reachable branch history flagged test fixtures and receipt hashes for review. Existing `NOTES.md` entries contain absolute home-directory paths, which the shared promise explicitly prohibits. |
 
 ## Feedback and Web Push
 

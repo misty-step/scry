@@ -2,6 +2,30 @@
   "schema": "mirari.gallery/v1",
   "screens": [
     {
+      "id": "home",
+      "title": "Scry home",
+      "route": "/",
+      "promise": "foundations/constraints/public-website",
+      "viewport_desktop": {
+        "width": 1440,
+        "height": 900,
+        "path": "gallery/screens/home-desktop.png",
+        "sha256": "ed9cb47d82eedf15cb75f4e66dac02de11347013e7098301643ae07e46059ec2"
+      },
+      "viewport_mobile": {
+        "width": 390,
+        "height": 844,
+        "path": "gallery/screens/home-mobile.png",
+        "sha256": "dc95c2ac1eec4f402906f3bf0f6124ec709e646709157f0919ba01b90784b2f2"
+      },
+      "covers": [
+        "internal/web",
+        "scripts/capture-gallery.mjs"
+      ],
+      "captured_at": "2026-12-05T06:53:12Z",
+      "commit": "c3c0534baf473b44594af715e9342ea7c7052d5f"
+    },
+    {
       "id": "study",
       "title": "Study: the current card in focus",
       "route": "/study",
@@ -10,21 +34,21 @@
         "path": "gallery/screens/study-desktop.png",
         "width": 1440,
         "height": 900,
-        "sha256": "2a4de45db05620cde04cb3e1bc02d4b2dcebee1148c8bef729e1b7f55577eb5f"
+        "sha256": "0a5e1be60dd8c0460a497eca1dbbd71d8934f3727d73fdf281fe33d8d557c2a7"
       },
       "viewport_mobile": {
         "path": "gallery/screens/study-mobile.png",
         "width": 390,
         "height": 844,
-        "sha256": "7f03c61d7dfb2cf6fcbbf6bde130e5fc178c9999d4458c537160d33d7c492b9b"
+        "sha256": "d043158abee0282d1db38664f7dc6aa8c67dda48b5bd32fd88db1451d38e94e3"
       },
       "covers": [
         "internal/web",
         "internal/app",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-03T22:07:19Z",
-      "commit": "96f0f090f6d347677a7c4dfcbc803779cbac91ab"
+      "captured_at": "2026-12-05T06:53:13Z",
+      "commit": "c3c0534baf473b44594af715e9342ea7c7052d5f"
     },
     {
       "id": "review-diff",
@@ -35,13 +59,13 @@
         "path": "gallery/screens/review-diff-desktop.png",
         "width": 1440,
         "height": 900,
-        "sha256": "d85275f1d43c9d080f7718e6d27f0545d546b3d6d296f78624a26a0465a84f2f"
+        "sha256": "f888e4bb5171583b4724e8cfd370739c7acd18a7bd8f949096acc11894e69fb6"
       },
       "viewport_mobile": {
         "path": "gallery/screens/review-diff-mobile.png",
         "width": 390,
         "height": 844,
-        "sha256": "57d94cbd0c1c87afd532f2da371162b928b3bc468028ad78d7733a1a31b4190b"
+        "sha256": "09a0d1f7d81203e089e042374474509a6eae2e0790a3c332c1bdb91af18a2da6"
       },
       "covers": [
         "internal/web",
@@ -49,8 +73,8 @@
         "internal/exact",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-03T22:07:19Z",
-      "commit": "96f0f090f6d347677a7c4dfcbc803779cbac91ab"
+      "captured_at": "2026-12-05T06:53:14Z",
+      "commit": "c3c0534baf473b44594af715e9342ea7c7052d5f"
     },
     {
       "id": "knowledge-map",
@@ -61,13 +85,13 @@
         "path": "gallery/screens/knowledge-map-desktop.png",
         "width": 1440,
         "height": 900,
-        "sha256": "0079a1dda0cc344cc2d648ea3dbd210d3fbf9e0f915fce88dda44e5f6b6945fd"
+        "sha256": "bbae980ea24b99afd88dea186134cc8e744d311003ae58b40f583c9d43fc6612"
       },
       "viewport_mobile": {
         "path": "gallery/screens/knowledge-map-mobile.png",
         "width": 390,
         "height": 844,
-        "sha256": "848e4bd7dfa3cdecea70f19e8d8e380d0f0ddb874363ce2d5d8aee6396a200f9"
+        "sha256": "6f3611724c636da8a3da8dda204f28abe3bb4062b685c47f9d3fc7b3c0723e93"
       },
       "covers": [
         "internal/web",
@@ -75,8 +99,8 @@
         "internal/store",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-03T22:07:19Z",
-      "commit": "96f0f090f6d347677a7c4dfcbc803779cbac91ab"
+      "captured_at": "2026-12-05T06:53:15Z",
+      "commit": "c3c0534baf473b44594af715e9342ea7c7052d5f"
     },
     {
       "id": "library",
@@ -87,7 +111,7 @@
         "path": "gallery/screens/library-desktop.png",
         "width": 1440,
         "height": 900,
-        "sha256": "453826b637a8bdf049ab28af4801d76d9279f4393d963d5fde80f110ef916fb9"
+        "sha256": "b7e20c400a4f367ac3633024a109f4d4d355c052bffb9fdd3207ec13a51e0d72"
       },
       "viewport_mobile": {
         "path": "gallery/screens/library-mobile.png",
@@ -101,20 +125,20 @@
         "internal/store",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-03T22:07:19Z",
-      "commit": "96f0f090f6d347677a7c4dfcbc803779cbac91ab"
+      "captured_at": "2026-12-05T06:53:15Z",
+      "commit": "c3c0534baf473b44594af715e9342ea7c7052d5f"
     }
   ],
   "stories": [
     {
       "id": "study-and-review-flow",
-      "title": "Answer cards: an almost answer, a missing word, no sideways shift",
+      "title": "Answer cards: an almost answer, a missing word, no sideways shift (Desktop)",
       "promise": "stories/study-current-card-in-focus",
       "video": {
         "path_or_url": "gallery/stories/study-and-review-flow.mp4",
         "media_type": "video/mp4",
-        "duration_sec": 18.3,
-        "sha256": "c1e433f0cbaf62920e196b6dac712239c093d333f90eb2f0efd43fd7a5b01317"
+        "duration_sec": 16.1,
+        "sha256": "0a08585711f148ba2b643fd1e17beb3dd499154316a4504ac27144ef141ebad0"
       },
       "poster": "gallery/stories/study-and-review-flow.webp",
       "covers": [
@@ -123,18 +147,38 @@
         "internal/exact",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-03T20:37:15Z",
-      "commit": "6a41001b78c696ecbb8d7fd316af42835d2d320a"
+      "captured_at": "2026-12-05T06:53:35Z",
+      "commit": "c3c0534baf473b44594af715e9342ea7c7052d5f"
+    },
+    {
+      "id": "study-and-review-flow-mobile",
+      "title": "Answer cards: an almost answer, a missing word, no sideways shift (Phone)",
+      "promise": "stories/study-current-card-in-focus",
+      "video": {
+        "path_or_url": "gallery/stories/study-and-review-flow-mobile.mp4",
+        "media_type": "video/mp4",
+        "duration_sec": 15.3,
+        "sha256": "77e31f26bc672367ebca2392832615037961197ad331501e7fae9d18c134a98e"
+      },
+      "poster": "gallery/stories/study-and-review-flow-mobile.webp",
+      "covers": [
+        "internal/web",
+        "internal/app",
+        "internal/exact",
+        "scripts/capture-gallery.mjs"
+      ],
+      "captured_at": "2026-12-05T06:53:52Z",
+      "commit": "c3c0534baf473b44594af715e9342ea7c7052d5f"
     },
     {
       "id": "knowledge-map-and-library",
-      "title": "Done, the Knowledge Map rollups, the Library and Feedback",
+      "title": "Done, the Knowledge Map rollups, the Library and Feedback (Desktop)",
       "promise": "stories/browse-knowledge-map-with-rollups",
       "video": {
         "path_or_url": "gallery/stories/knowledge-map-and-library.mp4",
         "media_type": "video/mp4",
-        "duration_sec": 28.8,
-        "sha256": "c38508e6c9c0003ff523eacec34bab10eddd9b0720f374512ee46dd87ab03479"
+        "duration_sec": 20.8,
+        "sha256": "85292ccc1949c431ae06cd58477bf6e343ec68e892df1203518f086657287031"
       },
       "poster": "gallery/stories/knowledge-map-and-library.webp",
       "covers": [
@@ -143,8 +187,28 @@
         "internal/store",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-03T20:37:15Z",
-      "commit": "6a41001b78c696ecbb8d7fd316af42835d2d320a"
+      "captured_at": "2026-12-05T06:54:16Z",
+      "commit": "c3c0534baf473b44594af715e9342ea7c7052d5f"
+    },
+    {
+      "id": "knowledge-map-and-library-mobile",
+      "title": "Done, the Knowledge Map rollups, the Library and Feedback (Phone)",
+      "promise": "stories/browse-knowledge-map-with-rollups",
+      "video": {
+        "path_or_url": "gallery/stories/knowledge-map-and-library-mobile.mp4",
+        "media_type": "video/mp4",
+        "duration_sec": 19.7,
+        "sha256": "f22af490bdde5d16e3387e8c0fb58f9c8b25811d362ffc4caa91e96e500cc3cd"
+      },
+      "poster": "gallery/stories/knowledge-map-and-library-mobile.webp",
+      "covers": [
+        "internal/web",
+        "internal/app",
+        "internal/store",
+        "scripts/capture-gallery.mjs"
+      ],
+      "captured_at": "2026-12-05T06:54:37Z",
+      "commit": "c3c0534baf473b44594af715e9342ea7c7052d5f"
     }
   ]
 }
