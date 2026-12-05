@@ -1,113 +1,174 @@
 {{define "main"}}
-<section class="reading settings">
+<section class="reading settings settings-console">
   <header class="page-head">
     <h1 class="display page-title">{{icon "settings"}}Settings</h1>
     <p class="purpose">Appearance, your study profile, API tokens and your data.</p>
   </header>
   {{template "settings-nav" .}}
+  {{/* S3: four groups, in the order a learner reaches for them. A quiet
+       index jumps to each; every group is one ruled block with its name
+       and one plain line at the left and its settings at the right. */}}
+  <nav class="setting-index" aria-label="Settings groups">
+    <a href="#study-scheduling">{{icon "cards"}}Study &amp; scheduling</a>
+    <a href="#voice-tokens">{{icon "mic"}}Voice &amp; API tokens</a>
+    <a href="#appearance-notifications">{{icon "sun"}}Appearance &amp; notifications</a>
+    <a href="#account-billing">{{icon "billing"}}Account &amp; billing</a>
+  </nav>
   {{template "flash" .}}
 
-  <section class="setting">
-    <h2 class="title">Appearance</h2>
-    <form method="post" action="/settings/theme" class="form" data-theme-form>
-      <input type="hidden" name="csrf" value="{{.CSRF}}">
-      <fieldset class="choices">
-        <legend class="label">Mode</legend>
-        <label class="check"><input type="radio" name="theme" value="system"{{if eq .User.Theme "system"}} checked{{end}}> Follow my system</label>
-        <label class="check"><input type="radio" name="theme" value="light"{{if eq .User.Theme "light"}} checked{{end}}> Light</label>
-        <label class="check"><input type="radio" name="theme" value="dark"{{if eq .User.Theme "dark"}} checked{{end}}> Dark</label>
-      </fieldset>
-      <button class="btn">Save appearance</button>
-    </form>
-  </section>
-
-  <section class="setting reminders" id="reminders" data-reminders data-account="{{.User.ID}}" data-configured="{{.PushConfigured}}">
-    <h2 class="title">Reminders</h2>
-    <p id="reminders-help">Get a notification when scheduled reviews are due. It shows only the card count and opens Study.</p>
-    <div class="reminders-controls">
-      <label class="check">
-        <input type="checkbox" role="switch" data-reminders-toggle aria-describedby="reminders-help reminders-state"{{if .Reminders}} checked{{end}} disabled>
-        Review reminders
-      </label>
-      <button type="button" class="btn" data-reminders-add hidden>Enable on this device</button>
-      <p class="meta" id="reminders-state" role="status">{{if not .PushConfigured}}Reminders aren't configured on this Scry server.{{else if .Reminders}}On for your account.{{else}}Off. Turn on to allow notifications on this device.{{end}}</p>
-      <noscript><p>JavaScript is needed to change reminders.</p></noscript>
+  <section class="setting-group" id="study-scheduling" aria-labelledby="study-scheduling-title">
+    <header class="setting-group-head">
+      <h2 class="title" id="study-scheduling-title">{{icon "cards"}}Study &amp; scheduling</h2>
+      <p>What Scry tailors to you, and the day your reviews fall on.</p>
+    </header>
+    <div class="setting-group-body">
+      <section class="setting" aria-labelledby="study-profile-title">
+        <h3 id="study-profile-title">Study profile</h3>
+        <p class="setting-note">Background and goals used to tailor AI-generated cards.</p>
+        <form method="post" action="/settings/about" class="form" data-tz-form>
+          <input type="hidden" name="csrf" value="{{.CSRF}}">
+          <input type="hidden" name="tz" value="">
+          <div class="field">
+            <label class="label" for="about">Background and goals</label>
+            <textarea class="input" id="about" name="about" rows="4" maxlength="1000">{{.User.About}}</textarea>
+          </div>
+          <button class="btn">Save profile</button>
+        </form>
+      </section>
+      <section class="setting" aria-labelledby="schedule-title">
+        <h3 id="schedule-title">Schedule</h3>
+        <dl class="setting-facts">
+          <div><dt>Your day</dt><dd>{{if .User.TZ}}{{.User.TZ}}{{else}}Set from this browser when you save your profile{{end}}</dd></div>
+          <div><dt>Reviews</dt><dd>Each card comes back just before you would forget it; a miss brings it back sooner.</dd></div>
+          <div><dt>Keys</dt><dd><kbd>g</kbd> <kbd>s</kbd> opens Study from anywhere</dd></div>
+        </dl>
+      </section>
     </div>
   </section>
 
-  <section class="setting">
-    <h2 class="title">Study profile</h2>
-    <p>Background and goals used to tailor AI-generated cards.</p>
-    <form method="post" action="/settings/about" class="form" data-tz-form>
-      <input type="hidden" name="csrf" value="{{.CSRF}}">
-      <input type="hidden" name="tz" value="">
-      <div class="field">
-        <label class="label" for="about">Background and goals</label>
-        <textarea class="input" id="about" name="about" rows="4" maxlength="1000">{{.User.About}}</textarea>
-      </div>
-      <button class="btn">Save profile</button>
-    </form>
-  </section>
-
-  <section class="setting" id="api-tokens">
-    <h2 class="title">API Tokens</h2>
-    <p>Programmatic access to your account. A token lets your own scripts and agents work in your library through the Scry API: read, add, edit and remove cards, and study what is due.</p>
-    {{if .NewToken}}
-    <div class="token-new" data-capture-private role="status">
-      <p><strong>Token for {{.NewTokenName}}.</strong> Copy it now; Scry keeps only a fingerprint and can't show it again.</p>
-      <p class="mono token-value">{{.NewToken}}</p>
-      {{template "apiexample" .}}
+  <section class="setting-group" id="voice-tokens" aria-labelledby="voice-tokens-title">
+    <header class="setting-group-head">
+      <h2 class="title" id="voice-tokens-title">{{icon "mic"}}Voice &amp; API tokens</h2>
+      <p>Answer aloud in Study, or let your own agent, such as Muse, study with you.</p>
+    </header>
+    <div class="setting-group-body">
+      <section class="setting" aria-labelledby="voice-title">
+        <h3 id="voice-title">Voice</h3>
+        <p class="setting-note">Press the mic beside Check, or <kbd>Space</kbd> while a card waits, and say your answer. It is judged like a typed one.{{if .TestMode}} In test mode speech is simulated.{{end}}</p>
+      </section>
+      <section class="setting" id="api-tokens" aria-labelledby="api-tokens-title">
+        <h3 id="api-tokens-title">API Tokens</h3>
+        <p class="setting-note">Programmatic access to your account. A token lets your own scripts and agents work in your library through the Scry API: read, add, edit and remove cards, and study what is due.</p>
+        {{if .NewToken}}
+        <div class="token-new" data-capture-private role="status">
+          <p><strong>Token for {{.NewTokenName}}.</strong> Copy it now; Scry keeps only a fingerprint and can't show it again.</p>
+          <div class="token-copy">
+            <p class="mono token-value" id="new-token">{{.NewToken}}</p>
+            <button type="button" class="btn copy-btn" data-copy="#new-token" data-copy-label="Copy token">{{icon "copy"}}<span data-copy-text>Copy token</span></button>
+          </div>
+          <p class="sr" role="status" aria-live="polite" data-copy-status></p>
+          {{template "apiexample" .}}
+        </div>
+        {{end}}
+        {{if .Tokens}}
+        <ul class="rows">
+          {{range .Tokens}}
+          <li class="row token-row">
+            <span>{{.Name}}</span>
+            <span class="meta">created {{short .Created}} · {{if .LastUsed.IsZero}}never used{{else}}last used {{short .LastUsed}}{{end}}</span>
+            <form method="post" action="/settings/tokens/{{.ID}}/revoke"><input type="hidden" name="csrf" value="{{$.CSRF}}"><button class="link quiet" aria-label="Revoke the token for {{.Name}}">Revoke</button></form>
+          </li>
+          {{end}}
+        </ul>
+        {{end}}
+        <form method="post" action="/settings/tokens" class="form token-form">
+          <input type="hidden" name="csrf" value="{{.CSRF}}">
+          <div class="field{{if .TokenError}} has-error{{end}}">
+            <label class="label" for="name">Token name</label>
+            <input class="input" id="name" name="name" placeholder="Muse on my phone" maxlength="40" required>
+            {{if .TokenError}}<p class="field-error" role="alert">{{.TokenError}}</p>{{end}}
+          </div>
+          <button class="btn">Create token</button>
+        </form>
+        {{if not .NewToken}}{{template "apiexample" .}}{{end}}
+        <p class="meta">Voice agents start a session with <code>GET /api/v1/study/batch?limit=10</code>: ten due cards, answers kept private until you have tried.</p>
+      </section>
     </div>
-    {{end}}
-    {{if .Tokens}}
-    <ul class="rows">
-      {{range .Tokens}}
-      <li class="row token-row">
-        <span>{{.Name}}</span>
-        <span class="meta">created {{short .Created}} · {{if .LastUsed.IsZero}}never used{{else}}last used {{short .LastUsed}}{{end}}</span>
-        <form method="post" action="/settings/tokens/{{.ID}}/revoke"><input type="hidden" name="csrf" value="{{$.CSRF}}"><button class="link quiet" aria-label="Revoke the token for {{.Name}}">Revoke</button></form>
-      </li>
+  </section>
+
+  <section class="setting-group" id="appearance-notifications" aria-labelledby="appearance-notifications-title">
+    <header class="setting-group-head">
+      <h2 class="title" id="appearance-notifications-title">{{icon "sun"}}Appearance &amp; notifications</h2>
+      <p>How Scry looks on this account, and when it may tap you on the shoulder.</p>
+    </header>
+    <div class="setting-group-body">
+      <section class="setting" aria-labelledby="appearance-title">
+        <h3 id="appearance-title">Appearance</h3>
+        <form method="post" action="/settings/theme" class="form" data-theme-form>
+          <input type="hidden" name="csrf" value="{{.CSRF}}">
+          <fieldset class="choices choices-segmented">
+            <legend class="label">Mode · also the toggle at the top right</legend>
+            <label class="check"><input type="radio" name="theme" value="system"{{if eq .User.Theme "system"}} checked{{end}}>{{icon "theme-auto"}}Auto<span class="sr">: follow my system</span></label>
+            <label class="check"><input type="radio" name="theme" value="light"{{if eq .User.Theme "light"}} checked{{end}}>{{icon "sun"}}Light</label>
+            <label class="check"><input type="radio" name="theme" value="dark"{{if eq .User.Theme "dark"}} checked{{end}}>{{icon "moon"}}Dark</label>
+          </fieldset>
+          <button class="btn" data-theme-save>Save appearance</button>
+        </form>
+      </section>
+
+      <section class="setting reminders" id="reminders" data-reminders data-account="{{.User.ID}}" data-configured="{{.PushConfigured}}" aria-labelledby="reminders-title">
+        <h3 id="reminders-title">Reminders</h3>
+        <p class="setting-note" id="reminders-help">Get a notification when scheduled reviews are due. It shows only the card count and opens Study.</p>
+        <div class="reminders-controls">
+          <label class="check">
+            <input type="checkbox" role="switch" data-reminders-toggle aria-describedby="reminders-help reminders-state"{{if .Reminders}} checked{{end}} disabled>
+            Review reminders
+          </label>
+          <button type="button" class="btn" data-reminders-add hidden>Enable on this device</button>
+          <p class="meta" id="reminders-state" role="status">{{if not .PushConfigured}}Reminders aren't configured on this Scry server.{{else if .Reminders}}On for your account.{{else}}Off. Turn on to allow notifications on this device.{{end}}</p>
+          <noscript><p>JavaScript is needed to change reminders.</p></noscript>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="setting-group" id="account-billing" aria-labelledby="account-billing-title">
+    <header class="setting-group-head">
+      <h2 class="title" id="account-billing-title">{{icon "billing"}}Account &amp; billing</h2>
+      <p>Who you are signed in as, your plan, and everything Scry keeps for you.</p>
+    </header>
+    <div class="setting-group-body">
+      <section class="setting" data-capture-private aria-labelledby="account-title">
+        <h3 id="account-title">Account</h3>
+        <dl class="setting-facts">
+          <div><dt>Signed in as</dt><dd>{{.User.Email}}</dd></div>
+          <div><dt>Plan</dt><dd><a class="link" href="/billing">Plan, usage and card</a></dd></div>
+        </dl>
+      </section>
+
+      <section class="setting" aria-labelledby="your-data-title">
+        <h3 id="your-data-title">Your data</h3>
+        <p class="setting-note">Your library and history are yours alone. Nobody else can see them, and you can take a full copy whenever you like.</p>
+        {{/* S113-2: with script each link fetches its file and reads
+             "preparing" until the download begins; without, it is a plain link. */}}
+        <p class="export-links" data-export-links><a class="btn" href="/settings/export?format=md" download data-download>Download Markdown</a> <a class="btn" href="/settings/export?format=csv" download data-download>Download CSV</a> <a class="btn" href="/settings/export?format=json" download data-download>Download JSON</a></p>
+        <p class="meta status-line download-status" role="status" aria-live="polite" data-download-status></p>
+        <p class="meta">Markdown and CSV hold every card by idea, and import back intact. JSON holds everything Scry keeps for you, history included. <a class="link" href="/learn#import">Import a deck</a></p>
+      </section>
+
+      {{if .Removed}}
+      <section class="setting" data-recently-removed aria-labelledby="removed-title">
+        <h3 id="removed-title">Recently removed</h3>
+        <p class="setting-note">Removed ideas and cards are kept for 30 days.</p>
+        <ul class="rows">
+          {{range .Removed}}
+          <li class="row token-row removed-row" data-removed="{{.Kind}}"><span class="removed-title">{{.Title}}</span><span class="meta removed-detail">{{.Detail}} · removed {{short .Removed}}</span>
+            <form method="post" action="/settings/restore/{{.ID}}"><input type="hidden" name="csrf" value="{{$.CSRF}}">{{if eq .Kind "card"}}<input type="hidden" name="kind" value="card">{{end}}<button class="link" aria-label="Restore {{.Title}}">Restore</button></form></li>
+          {{end}}
+        </ul>
+      </section>
       {{end}}
-    </ul>
-    {{end}}
-    <form method="post" action="/settings/tokens" class="form">
-      <input type="hidden" name="csrf" value="{{.CSRF}}">
-      <div class="field{{if .TokenError}} has-error{{end}}">
-        <label class="label" for="name">Token name</label>
-        <input class="input" id="name" name="name" placeholder="reading script" maxlength="40" required>
-        {{if .TokenError}}<p class="field-error" role="alert">{{.TokenError}}</p>{{end}}
-      </div>
-      <button class="btn">Create token</button>
-    </form>
-    {{if not .NewToken}}{{template "apiexample" .}}{{end}}
-  </section>
-
-  {{if .Removed}}
-  <section class="setting" data-recently-removed>
-    <h2 class="title">Recently removed</h2>
-    <p>Removed ideas and cards are kept for 30 days.</p>
-    <ul class="rows">
-      {{range .Removed}}
-      <li class="row token-row removed-row" data-removed="{{.Kind}}"><span class="removed-title">{{.Title}}</span><span class="meta removed-detail">{{.Detail}} · removed {{short .Removed}}</span>
-        <form method="post" action="/settings/restore/{{.ID}}"><input type="hidden" name="csrf" value="{{$.CSRF}}">{{if eq .Kind "card"}}<input type="hidden" name="kind" value="card">{{end}}<button class="link" aria-label="Restore {{.Title}}">Restore</button></form></li>
-      {{end}}
-    </ul>
-  </section>
-  {{end}}
-
-  <section class="setting">
-    <h2 class="title">Your data</h2>
-    <p>Your library and history are yours alone. Nobody else can see them, and you can take a full copy whenever you like.</p>
-    {{/* S113-2: with script each link fetches its file and reads
-         "preparing" until the download begins; without, it is a plain link. */}}
-    <p class="export-links" data-export-links><a class="btn" href="/settings/export?format=md" download data-download>Download Markdown</a> <a class="btn" href="/settings/export?format=csv" download data-download>Download CSV</a> <a class="btn" href="/settings/export?format=json" download data-download>Download JSON</a></p>
-    <p class="meta status-line download-status" role="status" aria-live="polite" data-download-status></p>
-    <p class="meta">Markdown and CSV hold every card by idea, and import back intact. JSON holds everything Scry keeps for you, history included. <a class="link" href="/learn#import">Import a deck</a></p>
-  </section>
-
-  <section class="setting" data-capture-private>
-    <h2 class="title">Account</h2>
-    <p class="meta">Signed in as {{.User.Email}}</p>
+    </div>
   </section>
 </section>
 {{end}}

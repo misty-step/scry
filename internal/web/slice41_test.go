@@ -786,8 +786,8 @@ func TestSlice41_Nav_StudyAndCreateAreUnmistakable(t *testing.T) {
 		nav = nav[:strings.Index(nav, "</nav>")]
 		for _, want := range []string{
 			`<a href="/study"`, `icon-cards`, `<span class="nav-label">Study</span>`,
-			`icon-library`, `<span class="nav-label">Library</span>`,
-			`<a href="/learn"`, `icon-create`, `<span class="nav-label">Create</span>`,
+			`icon-library`, `<span class="nav-item-label">Library</span>`,
+			`<a href="/learn"`, `icon-create`, `<span class="nav-item-label">Create</span>`,
 			`icon-settings`, `<span class="nav-label">Settings</span>`,
 		} {
 			if !strings.Contains(nav, want) {
@@ -797,8 +797,11 @@ func TestSlice41_Nav_StudyAndCreateAreUnmistakable(t *testing.T) {
 		if strings.Contains(nav, "Learn") || strings.Contains(nav, "Inbox") {
 			t.Errorf("%s: the navigation still says Learn or Inbox", path)
 		}
-		if strings.Count(nav, "<svg") != 4 || strings.Count(nav, `aria-hidden="true"`) != 4 {
-			t.Errorf("%s: want one hidden icon per destination, got %d", path, strings.Count(nav, "<svg"))
+		// S3: one hidden icon per destination (Study, Library, Create,
+		// Settings) plus the More menu's own two (its dots and chevron); the
+		// key hints (g s, g l, g n) are hidden too.
+		if strings.Count(nav, "<svg") != 6 || strings.Count(nav, `aria-hidden="true"`) != 9 {
+			t.Errorf("%s: want one hidden icon per destination and two for More, got %d", path, strings.Count(nav, "<svg"))
 		}
 		hasNot(t, page, "g n learn")
 	}
@@ -934,9 +937,9 @@ func TestSlice41_PlainCopy_SettingsAndPagePurposes(t *testing.T) {
 	b := w.browser()
 	b.signUp("plain@example.com")
 	settings := b.mustGet("/settings")
-	has(t, settings, `<h2 class="title">API Tokens</h2>`, `id="api-tokens"`,
+	has(t, settings, `<h3 id="api-tokens-title">API Tokens</h3>`, `id="api-tokens"`,
 		"Programmatic access to your account. A token lets your own scripts and agents work in your library through the Scry API: read, add, edit and remove cards, and study what is due.", "Token name", "Create token",
-		`<h2 class="title">Study profile</h2>`, "Background and goals used to tailor AI-generated cards.",
+		`<h3 id="study-profile-title">Study profile</h3>`, "Background and goals used to tailor AI-generated cards.",
 		"Appearance, your study profile, API tokens and your data.")
 	hasNot(t, settings, "can_add", "May add straight to my library", "nbox", "suggest", ">Agents<", "About you",
 		"In your own words", "New agent's name", "Scry shapes new material to this")

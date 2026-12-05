@@ -485,6 +485,8 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, c *rc, status in
 		data["CSRF"] = c.sess.CSRF
 		data["Theme"] = c.user.Theme
 		s.rememberTheme(w, r, c.user.Theme)
+		data["StudioNote"] = studioNote(s.App.Now())
+		data["BuildSHA"] = s.App.Cfg.BuildSHA
 		if sub, err := c.us.Subscription(r.Context()); err == nil && sub.NoCard() {
 			data["Trial"] = s.trialChip(sub)
 		}

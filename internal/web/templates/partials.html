@@ -95,11 +95,13 @@
 
 {{/* S106-4: how a script adds cards. It carries the token only on the
      response that created it; otherwise a placeholder, never a stored one. */}}
-{{define "apiexample"}}<p class="meta">Send 1 to 50 cards at a time to <code>POST /api/v1/items</code>; they go straight into your library.</p>
+{{define "apiexample"}}<div class="code-block">
+    <div class="code-block-head"><p class="meta">Send 1 to 50 cards at a time to <code>POST /api/v1/items</code>; they go straight into your library.</p><button type="button" class="link copy-btn" data-copy="[data-api-example]" data-copy-label="Copy example">{{icon "copy"}}<span data-copy-text>Copy example</span></button></div>
     <pre class="mono code" data-api-example>curl -X POST {{.Origin}}/api/v1/items \
   -H "Authorization: Bearer {{if .NewToken}}{{.NewToken}}{{else}}scry_…{{end}}" \
   -H "Content-Type: application/json" \
-  -d '{"source": "The Federalist Papers", "items": [{"question": "Who wrote Federalist No. 10?", "answer": "James Madison", "idea": "Faction"}]}'</pre>{{end}}
+  -d '{"source": "The Federalist Papers", "items": [{"question": "Who wrote Federalist No. 10?", "answer": "James Madison", "idea": "Faction"}]}'</pre>
+    <p class="sr" role="status" aria-live="polite" data-copy-status></p></div>{{end}}
 
 {{/* AX-5, F5: provenance and creation date stay on Library rows and the
      card's own page (never in Study), with the same quiet Copy ID as Study:

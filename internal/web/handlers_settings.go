@@ -62,6 +62,11 @@ func (s *Server) settingsTheme(w http.ResponseWriter, r *http.Request, c *rc) er
 	if _, err := c.us.SetUserTheme(r.Context(), theme, tab, seq); err != nil {
 		return err
 	}
+	// The header's toggle (S3) carries the page it was pressed on, so a
+	// plain save returns there; the Settings form carries none.
+	if next := r.FormValue("next"); next != "" {
+		return back(w, r, themeReturn(next))
+	}
 	return back(w, r, "/settings?ok=theme")
 }
 

@@ -181,7 +181,8 @@ func TestSlice70_Design_InkNextCardKeyboardRingCompactNav(t *testing.T) {
 	}
 	phone := css[strings.Index(css, "@media (max-width: 760px)"):]
 	phone = phone[:strings.Index(phone, "\n}\n")]
-	has(t, phone, "grid-template-columns: repeat(4, minmax(0, 1fr));",
+	// S3: the phone navigation is three equal columns (Study, More, Settings).
+	has(t, phone, "grid-template-columns: repeat(3, minmax(0, 1fr));",
 		".telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }")
 	// STUDY-1: there is no rail to trim on phones (or anywhere).
 	hasNot(t, css, ".session-margin", ".margin-mode", ".margin-purpose")

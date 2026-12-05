@@ -82,17 +82,18 @@ func TestS106_4_InboxRedirects303ToLibrary(t *testing.T) {
 	has(t, page, "Every card you have, grouped by idea.")
 }
 
-// S106-4 and the phone story: the navigation holds four destinations —
-// Study, Library, Create, Settings — with no Inbox in it, in the
-// headers, the key hints or the keys themselves, and on phones it is four
-// equal columns.
+// S106-4 and the phone story, as re-centred by S3: the navigation reaches
+// four destinations — Study, Library, Create, Settings — with no Inbox in
+// it, in the headers, the key hints or the keys themselves. Study and
+// Settings sit in the bar; Library and Create sit in its More menu. On
+// phones the bar is three equal columns: Study, More, Settings.
 func TestS106_4_NavHasFourPrimaryDestinations(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
 	b.signUp("nav@example.com")
 	b.addSet("kitchen-numbers")
 	navRE := regexp.MustCompile(`(?s)<nav class="nav" aria-label="Main">(.*?)</nav>`)
-	labelRE := regexp.MustCompile(`<span class="nav-label">([^<]+)</span>`)
+	labelRE := regexp.MustCompile(`<span class="nav-(?:item-)?label">([^<]+)</span>`)
 	for _, path := range []string{"/study", "/library", "/learn", "/billing", "/settings", "/shelf"} {
 		page := b.mustGet(path)
 		nav := navRE.FindStringSubmatch(page)
@@ -103,7 +104,7 @@ func TestS106_4_NavHasFourPrimaryDestinations(t *testing.T) {
 		for _, m := range labelRE.FindAllStringSubmatch(nav[1], -1) {
 			labels = append(labels, m[1])
 		}
-		if got := strings.Join(labels, ","); got != "Study,Library,Create,Settings" {
+		if got := strings.Join(labels, ","); got != "Study,More,Library,Create,Settings" {
 			t.Errorf("%s navigation = %s", path, got)
 		}
 		if strings.Count(nav[1], "<a ") != 4 {
@@ -116,8 +117,8 @@ func TestS106_4_NavHasFourPrimaryDestinations(t *testing.T) {
 		}
 	}
 	css, _ := os.ReadFile("static/app.css")
-	if !strings.Contains(string(css), "grid-template-columns: repeat(4, minmax(0, 1fr))") {
-		t.Error("the phone navigation is not four equal columns")
+	if !strings.Contains(string(css), "grid-template-columns: repeat(3, minmax(0, 1fr))") {
+		t.Error("the phone navigation is not three equal columns")
 	}
 	js, _ := os.ReadFile("static/app.js")
 	if strings.Contains(string(js), `"/inbox"`) || !strings.Contains(string(js), `var go = { s: "/study", l: "/library", n: "/learn", b: "/billing" };`) {
@@ -138,7 +139,7 @@ func TestS106_4_EveryTokenAddsToLibrary(t *testing.T) {
 	lib := w.lib("owner@example.com")
 
 	settings := b.mustGet("/settings")
-	has(t, settings, `<h2 class="title">API Tokens</h2>`,
+	has(t, settings, `<h3 id="api-tokens-title">API Tokens</h3>`,
 		"Programmatic access to your account. A token lets your own scripts and agents work in your library through the Scry API: read, add, edit and remove cards, and study what is due.",
 		"Token name", "Create token", "curl -X POST "+w.srv.URL+"/api/v1/items", `Authorization: Bearer scry_…"`)
 	hasNot(t, settings, "can_add", "nbox", "suggest", "May add straight")

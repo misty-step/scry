@@ -215,10 +215,10 @@ main.frame { flex: 1; padding-top: var(--section); padding-bottom: var(--section
 
 .app-viewport { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 .foot-app { background: var(--sunken); border-top: 1px solid var(--line); }
-.foot-app .foot { align-items: center; padding-block: var(--s2); }
+.foot-app .foot { display: block; padding-block: 0; }
 .foot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s4); }
 .foot-actions .link { text-decoration: none; font: 400 var(--meta)/1.4 var(--mono); }
-.foot-mode { flex: 1 1 100%; padding-bottom: var(--s2); }
+.foot-mode { flex: 1 1 100%; padding-bottom: var(--s3); }
 
 /* ---- Type steps -------------------------------------------------------- */
 
@@ -1093,23 +1093,25 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
   .top { flex-wrap: wrap; align-items: center; gap: 0 var(--s3); min-height: 56px; }
   .brand { min-height: 55px; flex-wrap: nowrap; gap: var(--s3); } /* + the 1 px hairline = 56 px */
   .nav { gap: 0 var(--s3); }
-  /* Signed in: a 48 px brand row over one compact 52 px row holding all five
-     destinations as equal columns (icon over its Micro label), so every
-     destination is in view: nothing scrolls sideways or wraps. */
+  /* Signed in (S3): a 48 px brand row (with the theme toggle at its right)
+     over one compact 52 px row of three equal columns, Study, More and
+     Settings (icon over its Micro label), so every destination is one tap
+     or two away: nothing scrolls sideways or wraps. */
   .top-app .brand { min-height: 48px; }
   .top-app .nav {
-    flex: 1 0 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0;
+    flex: 1 0 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0;
     height: 52px; margin: 0 calc(-1 * var(--s3)); padding: 0 var(--s1);
     border-top: 1px solid var(--line);
   }
-  .top-app .nav a {
+  .top-app .nav > a, .top-app .nav-more-toggle {
     position: relative; flex-direction: column; justify-content: center; gap: 3px;
     min-width: 0; min-height: 52px; padding: 0 2px;
     font: 400 var(--micro)/1.2 var(--mono); letter-spacing: 0.02em; white-space: nowrap;
   }
   .top-app .nav .nav-label { max-width: 100%; }
   .top-app .nav a[aria-current] .nav-label { text-underline-offset: 3px; }
-  .js-focus.kbd-nav .top-app .nav a:focus-visible, .top-app .nav a:focus-visible { outline-offset: -3px; }
+  .js-focus.kbd-nav .top-app .nav a:focus-visible, .top-app .nav a:focus-visible,
+  .top-app .nav-more-toggle:focus-visible { outline-offset: -3px; }
   /* S135-1, Landing on phones: one clean column with one frame. The band
      runs to both screen edges (cancelling the page's 16 px padding) with
      only top and bottom rules and no ruler ticks; its content sits 16 px
@@ -1244,6 +1246,13 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
   .utility:hover { color: var(--ink); background: var(--sunken); }
   .copy-id:hover { color: var(--ink); }
   .feedback-trigger:hover { color: var(--ink); }
+  .nav-more-toggle:hover, .theme-toggle:hover { color: var(--ink); }
+  .theme-toggle:hover { border-color: var(--ink); }
+  .nav-menu a:hover { background: var(--sunken); color: var(--ink); }
+  .foot-index a:hover, .foot-colophon a:hover, .foot-mark:hover { color: var(--ink); }
+  .foot-mark:hover .foot-ruler::after { left: calc(100% - 2px); }
+  .setting-index a:hover { color: var(--ink); }
+  .copy-btn:hover { color: var(--ink); }
   .tile:hover { background: var(--sunken); }
   .tile:hover .tile-title .icon { color: var(--ink); }
   .tile-add:hover { border-color: var(--accent); color: var(--accent); background: var(--page); }
@@ -2132,4 +2141,242 @@ main:has(.knowledge-map) > .library-views { margin-bottom: var(--s3); }
   min-height: 44px;
   color: var(--ink-muted);
   text-decoration: underline;
+}
+
+/* ---- S3: the signed-in chrome ------------------------------------------
+   The header is centred on Study, the daily job: Study reads first and in
+   ink, in Text type with its key; Library and Create sit in one quiet More
+   menu after a hairline; Settings stays; one 36 px Auto / Light / Dark
+   toggle closes the row. Nothing in the header moves (S140-1): colour,
+   border and fill change only, and the menu appears at once. */
+
+/* The header is its own layer, so the More menu always lies over the page. */
+.top-app { position: relative; z-index: 40; }
+.top-app .nav { align-items: center; margin-left: auto; }
+.nav > a[href="/study"] {
+  font: 500 15px/1.4 var(--text); letter-spacing: -0.005em; color: var(--ink); gap: var(--s2);
+}
+/* On desktop Study sits at the centre of the bar, over the study column,
+   placed by offset (never a transform, S140-1). */
+@media (min-width: 761px) {
+  .top-app .nav > a[href="/study"] {
+    position: absolute; left: calc(50% - 64px); width: 128px; justify-content: center;
+    top: calc(env(safe-area-inset-top, 0px) + (var(--s7) - var(--touch)) / 2);
+  }
+  .nav-more { padding-left: 0; border-left: 0; }
+}
+.nav > a[href="/study"] .icon { width: 16px; height: 16px; }
+.nav-key {
+  font: 400 var(--micro)/1 var(--mono); letter-spacing: 0.04em; color: var(--ink-muted);
+  border: 1px solid var(--line); border-radius: var(--radius-control); padding: 3px 5px;
+}
+.nav-more { position: relative; display: inline-flex; align-items: center; padding-left: var(--s4); border-left: 1px solid var(--line); }
+.nav-more-toggle {
+  list-style: none; cursor: pointer; user-select: none;
+  font: 400 var(--meta)/1.4 var(--mono); color: var(--ink-muted);
+  min-height: var(--touch); min-width: var(--touch); display: inline-flex; align-items: center; gap: 6px;
+  transition: color var(--motion-quick) var(--ease);
+}
+.nav-more-toggle::-webkit-details-marker { display: none; }
+.nav-more-toggle .icon { width: 16px; height: 16px; }
+.nav-more-toggle .icon-chevron { width: 14px; height: 14px; margin-left: -2px; }
+.nav-more[open] > .nav-more-toggle, .nav-more[data-current] > .nav-more-toggle { color: var(--ink); }
+.nav-more[data-current] > .nav-more-toggle .nav-label { position: relative; }
+.nav-more[data-current] > .nav-more-toggle .nav-label::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: currentColor;
+  animation: underline-in var(--motion-status) var(--ease) both;
+}
+.nav-menu {
+  position: absolute; z-index: 30; top: calc(100% + 10px); right: calc(-1 * var(--s2));
+  display: grid; width: 320px; padding: var(--s1);
+  background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius-control);
+}
+:root[data-theme="dark"] .nav-menu { border-color: rgb(var(--ink-rgb) / 22%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nav-menu { border-color: rgb(var(--ink-rgb) / 22%); } }
+.nav-menu a {
+  display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: var(--s3);
+  min-height: 56px; padding: var(--s2) var(--s3); border-radius: var(--radius-control);
+  color: var(--ink-body); text-decoration: none;
+  transition: background-color var(--motion-quick) var(--ease), color var(--motion-quick) var(--ease);
+}
+.nav-menu a .icon { width: 18px; height: 18px; }
+.nav-item { display: grid; gap: 2px; min-width: 0; }
+.nav-item-label { font: 500 var(--body)/1.3 var(--text); color: var(--ink); }
+.nav-item-hint { font: 400 var(--meta)/1.35 var(--mono); color: var(--ink-muted); }
+.nav-menu a[aria-current] { background: var(--sunken); color: var(--ink); }
+.nav-menu a[aria-current] .nav-item-label { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+
+/* The one Auto / Light / Dark toggle: a 36 px square, bordered like a
+   secondary control, its 44 px touch target drawn by ::after. It shows the
+   mode in force: a split disc for Auto, a sun, a moon. */
+.theme-toggle-form { display: inline-flex; align-items: center; margin-left: var(--s3); }
+.theme-toggle {
+  position: relative; display: inline-grid; place-items: center; flex: none;
+  width: 36px; height: 36px; padding: 0; cursor: pointer;
+  color: var(--ink-body); background: var(--page);
+  border: 1px solid var(--line); border-radius: var(--radius-control);
+  transition: color var(--motion-quick) var(--ease), border-color var(--motion-quick) var(--ease);
+}
+.theme-toggle::after { content: ""; position: absolute; inset: -4px; }
+.theme-toggle .icon { width: 18px; height: 18px; display: none; }
+.theme-toggle[data-mode="system"] .icon-theme-auto,
+.theme-toggle[data-mode="light"] .icon-sun,
+.theme-toggle[data-mode="dark"] .icon-moon { display: block; }
+
+@media (max-width: 760px) {
+  .top-app .brand { flex: 1 1 auto; }
+  .top-app .theme-toggle-form { order: 1; margin-left: 0; }
+  .top-app .nav { order: 2; margin-left: calc(-1 * var(--s3)); }
+  .nav > a[href="/study"] { font: 400 var(--micro)/1.2 var(--mono); letter-spacing: 0.02em; gap: 3px; }
+  .nav-key { display: none; }
+  .nav-more { position: static; display: block; padding-left: 0; border-left: 0; min-width: 0; }
+  .top-app .nav-more-toggle { display: flex; min-height: 52px; height: 52px; font: 400 var(--micro)/1.2 var(--mono); }
+  .top-app .nav-more-toggle .icon-chevron { display: none; }
+  .top-app .nav-more-toggle:not([aria-current]) { color: var(--ink-body); }
+  .nav-more[open] > .nav-more-toggle, .nav-more[data-current] > .nav-more-toggle { color: var(--ink); }
+  .top-app { position: relative; }
+  .nav-menu { top: 100%; left: 0; right: 0; width: auto; border-radius: 0; border-inline: 0; padding: var(--s1) var(--s2); }
+  .nav-more-toggle .nav-label { max-width: 100%; }
+}
+
+/* The studio footer: a quiet bar for the things used in passing, then
+   the studio below it, the big mono wordmark over a ruler whose accent
+   cursor glides to its end on hover, the day's note on memory, the index
+   and a colophon. Solid sunken ground and hairlines, flat. */
+.foot-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4);
+  min-height: 56px; padding-block: var(--s1);
+}
+.foot-keys {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); margin: 0;
+  font: 400 var(--micro)/1.4 var(--mono); letter-spacing: 0.04em; color: var(--ink-muted);
+}
+.foot-keys .icon { width: 16px; height: 16px; }
+.foot-keys kbd, .setting kbd {
+  display: inline-block; min-width: 18px; padding: 1px 4px; text-align: center;
+  font: inherit; color: var(--ink-body); background: var(--page);
+  border: 1px solid var(--line); border-bottom-width: 2px; border-radius: var(--radius-control);
+}
+.foot-studio {
+  display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 1.1fr); gap: var(--s5);
+  padding: var(--s6) 0 var(--s5); border-top: 1px solid var(--line);
+}
+.foot-sign { display: grid; align-content: start; gap: var(--s3); }
+.foot-mark {
+  display: inline-grid; justify-self: start; gap: var(--s2); color: var(--ink); text-decoration: none;
+  font: 500 clamp(56px, 7vw, 88px)/0.9 var(--mono); letter-spacing: -0.06em;
+  transition: color var(--motion-quick) var(--ease);
+}
+.foot-ruler { position: relative; display: block; height: 12px; }
+.foot-mark > .foot-ruler::before {
+  content: ""; position: absolute; inset: 0; background: var(--ink-muted);
+  -webkit-mask: url("/static/tick-h.svg") left top / 11px 12px repeat-x, url("/static/tick-h-major.svg") left top / 55px 12px repeat-x;
+  mask: url("/static/tick-h.svg") left top / 11px 12px repeat-x, url("/static/tick-h-major.svg") left top / 55px 12px repeat-x;
+}
+.foot-mark > .foot-ruler::after {
+  content: ""; position: absolute; top: 0; left: 0; width: 2px; height: 12px; background: var(--accent);
+  transition: left var(--motion-draw) var(--ease-out);
+}
+.foot-mark:focus-visible .foot-ruler::after { left: calc(100% - 2px); }
+.foot-note { margin: 0; max-width: 34ch; font: 400 var(--reading)/1.5 var(--text); color: var(--ink-body); text-wrap: pretty; }
+.foot-index { display: grid; align-content: start; gap: 0; }
+.foot-index a, .foot-colophon a {
+  display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--touch);
+  color: var(--ink-body); text-decoration: none; font: 400 var(--body)/1.3 var(--text);
+  transition: color var(--motion-quick) var(--ease);
+}
+.foot-index a { border-bottom: 1px solid var(--line); }
+.foot-index .icon { width: 16px; height: 16px; color: var(--ink-muted); }
+.foot-colophon { display: grid; align-content: start; gap: 0; margin: 0; }
+.foot-colophon > div {
+  display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: var(--s3);
+  min-height: var(--touch); border-bottom: 1px solid var(--line);
+}
+.foot-colophon dt { font: 400 var(--meta)/1.4 var(--mono); color: var(--ink-muted); }
+.foot-colophon dd { margin: 0; color: var(--ink-body); min-width: 0; overflow-wrap: anywhere; }
+.foot-colophon a { min-height: 0; gap: 6px; }
+.foot-colophon a .icon { width: 14px; height: 14px; color: var(--ink-muted); }
+.foot-colophon .mono { font-size: var(--meta); }
+@media (max-width: 960px) {
+  .foot-studio { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .foot-sign { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .foot-keys { display: none; }
+  .foot-studio { grid-template-columns: minmax(0, 1fr); gap: var(--s4); padding: var(--s5) 0 var(--s4); }
+  .foot-colophon > div { grid-template-columns: 104px minmax(0, 1fr); }
+  .foot-mark { font-size: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .foot-mark > .foot-ruler::after { transition: none; }
+}
+
+/* ---- S3: Settings, a calm preferences console ----------------------------
+   Four groups, each a ruled block: its name at the left in Title type with
+   one plain line, its settings at the right as label-and-control rows. On
+   desktop a quiet index of the four groups sits under the header. */
+.settings-console { max-width: 960px; }
+.setting-index {
+  display: flex; flex-wrap: wrap; gap: 0 var(--s4); margin: 0 0 var(--s4);
+  font: 400 var(--meta)/1.4 var(--mono);
+}
+.setting-index a {
+  display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch);
+  color: var(--ink-muted); text-decoration: none; transition: color var(--motion-quick) var(--ease);
+}
+.setting-index .icon { width: 16px; height: 16px; }
+.setting-group {
+  display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: var(--s5);
+  padding: var(--s6) 0; border-top: 1px solid var(--line); scroll-margin-top: var(--s4);
+}
+.setting-group-head { display: grid; align-content: start; gap: var(--s2); }
+.setting-group-head h2 { display: flex; align-items: center; gap: var(--s2); }
+.setting-group-head h2 .icon { width: 20px; height: 20px; color: var(--ink-muted); }
+.setting-group-head p { color: var(--ink-muted); font-size: 15px; margin: 0; }
+.setting-group-body { display: grid; gap: 0; min-width: 0; }
+.setting-group-body > .setting { padding: var(--s4) 0; border-top: 1px solid var(--line); }
+.setting-group-body > .setting:first-child { padding-top: 0; border-top: 0; }
+.setting h3 { font: 500 18px/1.3 var(--text); letter-spacing: -0.005em; color: var(--ink); margin: 0; }
+.setting .setting-note { color: var(--ink-body); margin: 0; }
+.choices-segmented { display: inline-grid; grid-auto-flow: column; gap: 0; padding: 0; margin: 0; border: 0; }
+.choices-segmented legend { margin-bottom: var(--s2); }
+.choices-segmented .check {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: var(--touch);
+  padding: 0 var(--s3); border: 1px solid var(--line); margin-left: -1px; cursor: pointer; color: var(--ink-body);
+}
+.choices-segmented .check:first-of-type { border-radius: var(--radius-control) 0 0 var(--radius-control); margin-left: 0; }
+.choices-segmented .check:last-of-type { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+.choices-segmented .check:has(input:checked) { color: var(--ink); border-color: var(--ink); position: relative; z-index: 1; background: var(--sunken); }
+.choices-segmented .check:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.choices-segmented input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.choices-segmented .icon { width: 16px; height: 16px; }
+.setting-facts { display: grid; gap: 0; margin: 0; }
+.setting-facts > div { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: var(--s3); padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+.setting-facts > div:last-child { border-bottom: 0; }
+.setting-facts dt { font: 400 var(--meta)/1.5 var(--mono); color: var(--ink-muted); }
+.setting-facts dd { margin: 0; color: var(--ink-body); min-width: 0; overflow-wrap: anywhere; }
+.token-new { border: 1px solid var(--line); }
+.token-copy { display: flex; align-items: stretch; gap: 0; min-width: 0; }
+.token-copy .token-value {
+  flex: 1 1 auto; min-width: 0; margin: 0; padding: var(--s2) var(--s3); background: var(--page);
+  border: 1px solid var(--line); border-right: 0; border-radius: var(--radius-control) 0 0 var(--radius-control);
+  display: flex; align-items: center;
+}
+.token-copy .copy-btn { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+.copy-btn { gap: 6px; white-space: nowrap; }
+.copy-btn .icon { width: 16px; height: 16px; }
+.code-block { position: relative; display: grid; gap: var(--s2); min-width: 0; }
+.code-block .code { margin: 0; overflow-x: auto; }
+.code-block-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.copy-btn.link { display: inline-flex; align-items: center; min-height: var(--touch); border: 0; background: none; padding: 0; cursor: pointer; font: 400 var(--meta)/1.4 var(--mono); color: var(--ink-muted); }
+.token-form { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s3); }
+.token-form .field { flex: 1 1 240px; margin: 0; }
+.setting-signout { margin: 0; }
+@media (max-width: 760px) {
+  .setting-group { grid-template-columns: minmax(0, 1fr); gap: var(--s4); padding: var(--s5) 0; }
+  .setting-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s3); }
+  .setting-facts > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .choices-segmented { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: row; }
+  .choices-segmented .check { padding: 0 var(--s2); }
+  .token-form .btn { width: 100%; }
 }

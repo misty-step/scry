@@ -373,9 +373,9 @@ func TestDesign_Slice54_CraftRulesHoldInTheStyleSheet(t *testing.T) {
 	}
 	phone := css[strings.Index(css, "@media (max-width: 760px)"):]
 	phone = phone[:strings.Index(phone, "\n}\n")]
-	// Slice 70: signed in, one compact 52 px row holds all four destinations
-	// (S106-4; no sideways scroll), and the session clears the pinned bar.
-	has(t, phone, "min-height: 56px;", ".top-app .nav {", "grid-template-columns: repeat(4, minmax(0, 1fr));", "height: 52px;",
+	// Slice 70, S3: signed in, one compact 52 px row holds Study, More and
+	// Settings (no sideways scroll), and the session clears the pinned bar.
+	has(t, phone, "min-height: 56px;", ".top-app .nav {", "grid-template-columns: repeat(3, minmax(0, 1fr));", "height: 52px;",
 		"calc(var(--s3) + env(safe-area-inset-bottom, 0px))", "body.in-session { padding-bottom: calc(var(--touch) + 2 * var(--s3) + 1px + var(--s4) + env(safe-area-inset-bottom, 0px)); }")
 	// S106-2: the Create field is Body type on every screen, so its
 	// placeholder never clips at 390 px (no Display size to scale down).

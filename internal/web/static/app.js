@@ -1393,8 +1393,26 @@
   }
 
   var themeFlush = null;
+  // S3: the header's one Auto / Light / Dark toggle steps through the
+  // modes in that order. It applies the mode at once (no view transition:
+  // the page simply redraws in the new colours) and saves through the same
+  // serialized, numbered saver as the Settings radios, which it keeps in
+  // step. Without script it is a plain form that saves and comes back.
+  var THEME_NEXT = { system: "light", light: "dark", dark: "system" };
+  var THEME_NAME = { system: "Auto", light: "Light", dark: "Dark" };
+  function syncToggle(theme) {
+    var button = $("[data-theme-toggle]");
+    if (!button) return;
+    var next = THEME_NEXT[theme] || "light";
+    button.setAttribute("data-mode", theme);
+    button.value = next;
+    button.setAttribute("aria-label", "Appearance: " + THEME_NAME[theme] + ". Switch to " + THEME_NAME[next]);
+    button.title = "Appearance: " + THEME_NAME[theme] + " · switch to " + THEME_NAME[next];
+  }
+
   function initTheme() {
-    var form = $("[data-theme-form]");
+    var form = $("[data-theme-form]") || $("[data-theme-toggle-form]");
+    var toggle = $("[data-theme-toggle-form]");
     themeFlush = null;
     if (!form) return;
     var saving = false, pending = false, latest = null;
@@ -1403,6 +1421,7 @@
     // The body is built when the POST is sent, from the choice it carries.
     function body(choice) {
       var b = new URLSearchParams(new FormData(form));
+      b.delete("next");
       b.set("theme", choice.theme);
       b.set("theme_tab", choice.tabId);
       b.set("theme_seq", String(choice.seq));
@@ -1437,9 +1456,78 @@
         if (radio.value === "system") doc.documentElement.removeAttribute("data-theme");
         else doc.documentElement.setAttribute("data-theme", radio.value);
         syncThemeColor(radio.value);
+        syncToggle(radio.value);
         seq += 1;
         latest = { theme: radio.value, tabId: tabId, seq: seq };
         saveTheme();
+      });
+    });
+    if (!toggle) return;
+    toggle.addEventListener("submit", function (e) {
+      var button = $("[data-theme-toggle]", toggle);
+      if (!button) return;
+      e.preventDefault();
+      var theme = THEME_NEXT[button.getAttribute("data-mode")] ? button.value : "light";
+      if (theme === "system") doc.documentElement.removeAttribute("data-theme");
+      else doc.documentElement.setAttribute("data-theme", theme);
+      syncThemeColor(theme);
+      syncToggle(theme);
+      $$("input[name=theme]").forEach(function (radio) { radio.checked = radio.value === theme; });
+      var status = $("[data-theme-status]", toggle);
+      if (status) status.textContent = "Appearance: " + THEME_NAME[theme];
+      seq += 1;
+      latest = { theme: theme, tabId: tabId, seq: seq };
+      saveTheme();
+    });
+  }
+
+  // S3: the header's More menu (Library and Create) is a native
+  // <details>; script only closes it on Escape (focus back on More), on a
+  // press outside it, and when focus leaves it.
+  function initNavMore() {
+    var more = $("[data-nav-more]");
+    if (!more) return;
+    var summary = $("summary", more);
+    function sync() { summary.setAttribute("aria-expanded", String(more.open)); }
+    sync();
+    more.addEventListener("toggle", sync);
+    doc.addEventListener("pointerdown", function (e) {
+      if (more.open && !more.contains(e.target)) more.open = false;
+    });
+    more.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !more.open) return;
+      e.preventDefault();
+      e.stopPropagation();
+      more.open = false;
+      summary.focus({ preventScroll: true });
+    });
+    more.addEventListener("focusout", function (e) {
+      if (more.open && e.relatedTarget && !more.contains(e.relatedTarget)) more.open = false;
+    });
+  }
+
+  // S3: Copy buttons in Settings copy the text of the element they name
+  // (a new token, the curl example) without printing it again; the label
+  // reads "Copied" for 2 s and a polite status says so.
+  function initCopy() {
+    $$("[data-copy]").forEach(function (button) {
+      var label = $("[data-copy-text]", button) || button;
+      var idle = button.getAttribute("data-copy-label") || label.textContent;
+      var timer = 0;
+      button.addEventListener("click", async function () {
+        var target = $(button.getAttribute("data-copy"));
+        var scope = button.closest(".token-new, .code-block, .setting");
+        var status = scope && $("[data-copy-status]", scope);
+        var said = "Couldn't copy";
+        try {
+          if (!target || !navigator.clipboard || !navigator.clipboard.writeText) throw new Error("no clipboard");
+          await navigator.clipboard.writeText(target.textContent.trim());
+          said = "Copied";
+        } catch (err) { /* said stays "Couldn't copy" */ }
+        label.textContent = said;
+        if (status) status.textContent = said;
+        clearTimeout(timer);
+        timer = setTimeout(function () { label.textContent = idle; }, 2000);
       });
     });
   }
@@ -1528,6 +1616,8 @@
     initImport();
     initDownloads();
     initTheme();
+    initNavMore();
+    initCopy();
     initShelf();
     initBusy();
     initStudy();

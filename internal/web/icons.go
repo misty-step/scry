@@ -20,6 +20,17 @@ var iconPaths = map[string]string{
 	"create":   `<path d="M11 5l1.9 6.1L19 13l-6.1 1.9L11 21l-1.9-6.1L3 13l6.1-1.9z"/><path d="M19 2.5v4M17 4.5h4"/>`,
 	"billing":  `<rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3 10h18M7 14.5h3"/>`,
 	"settings": `<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>`,
+	// S3 chrome: the More menu that holds Library and Create (three dots on
+	// a rule, so it never reads as a destination of its own), the header's
+	// one Auto / Light / Dark toggle (a split disc, a sun, a moon), a
+	// microphone for Voice in Settings, and an arrow out of a box for the
+	// footer's external links.
+	"more":       `<path d="M5 12h.01M12 12h.01M19 12h.01"/><path d="M3 18h18"/>`,
+	"theme-auto": `<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M12 8l4.5-3M12 12.5l7-4.5M12 17l6.5-4"/>`,
+	"sun":        `<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>`,
+	"moon":       `<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/><path d="M17 3.5v3M15.5 5h3"/>`,
+	"mic":        `<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/>`,
+	"external":   `<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>`,
 
 	// Actions and states
 	"plus":      `<path d="M12 5v14M5 12h14"/>`,
