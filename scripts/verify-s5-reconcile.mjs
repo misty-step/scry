@@ -117,7 +117,8 @@ for (const [i, config] of configs.entries()) {
     const cdp = await ctx.newCDPSession(page);
     await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 47, topMax: 47, bottom: 34, bottomMax: 34 } });
   }
-  const shot = name => page.screenshot({ path: path.join(media, `${config}-${name}.png`) });
+  // Each key moment holds briefly so the recorded walkthrough can be followed by eye.
+  const shot = async name => { await page.screenshot({ path: path.join(media, `${config}-${name}.png`) }); await pause(1200); };
   const press = loc => phone ? loc.tap() : loc.click();
   const bottomLimit = viewport.height - (phone ? 34 : 0);
   try {
