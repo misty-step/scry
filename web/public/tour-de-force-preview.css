@@ -129,8 +129,8 @@ cite { display: block; color: var(--muted); }
   .brand { font-size: 29px; }
   .brand img { width: 23px; height: 23px; }
   .utilities { gap: 5px; }
-  .hero { min-height: calc(100svh - 60px); padding: 29px 0 32px; }
-  .hero-heading { margin-bottom: 20px; }
+  .hero { min-height: calc(100svh - 60px); padding: 25px 0 32px; }
+  .hero-heading { margin-bottom: 16px; }
   h1 { font-size: clamp(49px, 13.8vw, 72px); line-height: 1; }
   .hero-heading p { font-size: 16px; margin: 10px auto 1px; max-width: 33ch; }
   .workspace, .workspace.rail-collapsed { grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -138,6 +138,8 @@ cite { display: block; color: var(--muted); }
   .card-face { min-height: 182px; padding: 18px 14px; }
   .rating { padding: 8px; gap: 5px; }
   .source, .related-card, .bridge-action { padding-inline: 14px; }
+  .source, .related-card { padding-block: 9px; }
+  .related-card { min-height: 50px; }
   .bridge-action { min-height: 48px; }
   .explore { padding-block: 42px; }
   .explore-grid { grid-template-columns: 1fr; }
