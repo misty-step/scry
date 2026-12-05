@@ -81,9 +81,9 @@ func (p *csp) clerk(origin string) {
 	p.add("style-src", "'unsafe-inline'")
 }
 
-// policy is the Content-Security-Policy for every response: the page's own
-// origin, plus exactly what each configured third party needs.
-func (s *Server) policy() string {
+// policy restricts resources to Scry's origin and, on pages that support
+// integrations, adds the sources the configured providers need.
+func (s *Server) policy(providerSources bool) string {
 	p := newCSP()
 	p.add("default-src", "'self'")
 	p.add("script-src", "'self'")
@@ -91,11 +91,13 @@ func (s *Server) policy() string {
 	p.add("img-src", "'self'", "data:")
 	p.add("font-src", "'self'")
 	p.add("connect-src", "'self'")
-	if s.App.Pay != nil && s.App.Pay.PublishableKey() != "" {
-		p.stripe()
-	}
-	if provider, ok := s.App.Auth.(*auth.Clerk); ok && provider.Configured() {
-		p.clerk("https://" + provider.Domain())
+	if providerSources {
+		if s.App.Pay != nil && s.App.Pay.PublishableKey() != "" {
+			p.stripe()
+		}
+		if provider, ok := s.App.Auth.(*auth.Clerk); ok && provider.Configured() {
+			p.clerk("https://" + provider.Domain())
+		}
 	}
 	if len(p.sources["frame-src"]) == 0 {
 		p.add("frame-src", "'none'")

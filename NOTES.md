@@ -517,7 +517,7 @@ against any network provider; no live model accuracy or robustness is claimed.
 
 **Evaluation date:** 2026-11-17 PT. **Dataset:** testdata/judge-eval.jsonl,
 **60 samples per evaluated model**. Results were supplied by the owner in
-/home/user/judge-eval-results.json; this follow-up did not run live requests.
+<home>/judge-eval-results.json; this follow-up did not run live requests.
 The JSON reports requested slugs; resolved identifiers below are from the
 owner's accompanying report, not inferred from aliases.
 
@@ -708,7 +708,7 @@ Desktop/mobile check found two D6 details: the flex pair needs min-width:0
 inside its grid track to prevent intrinsic-width overflow, and the 200ms
 strike animation must release its clip afterwards so wrapped lines remain
 visible. Both are corrected without changing timing or reduced motion.
-Screenshots under /home/user/verify/accepted-design show full long answers
+Screenshots under <home>/verify/accepted-design show full long answers
 stacking, and the newest right reason disappearing after the next answer.
 The mobile fixed Next behavior is unchanged (D12 is outside this work).
 Smoke also exercises primary navigation, search, Escape, Space start/stop,
@@ -718,7 +718,7 @@ Final t3579u verification: go build ./..., go vet ./..., and fresh
 go test -race -count=1 ./... all PASS (/tmp/design-final-tests.log).
 Chromium smoke PASS (/tmp/design-smoke.log), including actual keyboard flows.
 Visually checked D6 long/short pairs and D9 newest/receded states at 1280x800
-and 390x844; screenshots are in /home/user/verify/accepted-design/.
+and 390x844; screenshots are in <home>/verify/accepted-design/.
 D6 geometry also passed at 900 and 600 pixels. Reading-page paragraph measure
 checks passed on Billing and Settings. The preview and port 18080 were not used.
 
@@ -2077,3 +2077,13 @@ F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master an
 - The durable claim covers one batch per account, with delivery attempted once on each eligible device. A restart, timeout or opt-out and renewed opt-in cannot repeat the batch that day. An ambiguous transport failure can lead to a missed reminder. A successful delivery suppresses repeats of an unchanged backlog.
 - An explicit test is sent only to the current opted-in browser. It can show zero due cards, is rate-limited per device and has separate delivery history and a separate notification tag. Settings are exported and recoverable. Restored accounts opt in again on each device.
 - Browser proofs use the test-mode push adapter and a browser subscription fixture. Go tests exercise encrypted VAPID requests and delivery status handling through a fake transport. Headed Chrome emulates iOS viewport geometry and feature availability. A physical iPhone and live push provider are outside that verification.
+
+## Shared Foundations adoption
+
+- The pinned Mirari renderer combines local and vendored intent. Scry's `PRODUCT.md` and `DESIGN.md` remain the product and design contracts. `make product-check` renders against the local intent in isolation, and Mirari evaluates both sets of promises at the gate.
+- Scry's design contract specifies the L3-S3 mark, Geist and its own theme. The pinned shared brand promise specifies the Misty Step kit without describing how product-specific marks or typefaces qualify. The audit verified Scry's design and treated the kit differences as an open requirement.
+- Scry's API and CLI contracts define learner and agent workflows and distinct failure exit codes. The shared CLI promise calls for all browser workflows and a common exit-code contract. The audit kept the existing client behavior and recorded the gap.
+- The shared readiness promise names a `service` field and asks for production observability. The audit used the existing `/healthz` route and the release it reported. Sentry was tested through the in-process transport, and production trace delivery still needs evidence.
+- The existing public discovery and CSP serve Scry's API and provider integrations. The shared website promise also calls for a Markdown homepage and same-origin scripts and styles. The audit recorded those gaps against the package wording.
+- The gallery verifier checks each manifest entry. The shared gallery and video promises ask for every surface and user-facing story. The audit treated media integrity and coverage as separate checks, using desktop and phone captures for the documented flows.
+- Shared secret hygiene covers personal details and absolute home-directory paths in addition to credentials. The audit checked tracked filenames, scanned the reachable branch history with redaction, and recorded a failing receipt for existing paths in this log.

@@ -1,27 +1,27 @@
 {
-  "schema": "mirari.receipt/v1",
+  "schema": "mirari.receipt/v2",
   "unit": "stories/study-in-batches-with-an-agent",
   "tier": "property",
   "verdict": "pass",
   "check": "go test -count=1 -v ./internal/web -run 'TestAgentBatch_|TestAX1_API_AuthAndPlanGateEveryRoute'",
   "unit_blob": "e8525ef72193606949a7e16e8bacfa916621ef97",
-  "covers_hash": "7ee31337ca65ba30a3165ecd7795f0c32279e598a99fd59dca6f70b5ab592088",
+  "covers_hash": "48648b87545eedecce6b87d9465cd3c0f74770b667a6a0f2eae00e60c6009706",
   "ground": {
     "internal/app/agent_study.go": "53d9a610db36fcf65db92799aa5972e1705471b2",
     "internal/app/study.go": "2e11d16b5a11820f4aef97262a94df5a52f01529",
-    "internal/store/agent_study.go": "04073ab838aa27a7a9f1fe2fe2e88e6e64ebb91b",
-    "internal/store/store.go": "719d2573029e2e8d95539bd6f9166e1f5ed6e757",
-    "internal/store/study.go": "48669d9adf9d96f198c28e811ea909af819d4d65",
+    "internal/store/agent_study.go": "c19f8313443682396d409a5e30b5207052d2be0a",
+    "internal/store/store.go": "ee50836a35042b56f80334f3df2e35bdffa3a4da",
+    "internal/store/study.go": "0a3c6fc07708c70208a4aab1ec923a9f22a5e11d",
     "internal/store/users.go": "66965eb8bb006d6782d372b6e6f8dac5a0990178",
-    "internal/store/working_set.go": "0858f74b0272bcb628d26c62a500fb06ab2d12f1",
+    "internal/store/working_set.go": "7cd59e9e07c9c4fd22a76f0fc4bd8b94b85ca431",
     "internal/web/api.go": "aa2b7746f39fef944c29c8ba2e0a9ea259257511",
     "internal/web/api_agent_study.go": "5895866adaffde331c1e44d1b30d5172e637040c",
-    "internal/web/api_agent_study_benchmark_test.go": "5b435198665cdeef05d69ffb28670a464b8a7415",
+    "internal/web/api_agent_study_benchmark_test.go": "f430795a31c244479c2eab021d1b76bb53b4cadf",
     "internal/web/api_agent_study_test.go": "90216ee4ceb861218c24494db8845e7cfc735e4e",
-    "internal/web/discovery.go": "10b740e2abda61c3d9325477f6b12a5bfaf2fe1e",
+    "internal/web/discovery.go": "e09d2d3e57d9977f73048149d15084fc97c64459",
     "internal/web/discovery_agent_study.go": "8f5bb92278afdd72f9fbb9220f222fa8e8c2edfb",
     "skills/scry/SKILL.md": "c993f81f7a2e718a38f0dc9bba32c55d748efc21"
   },
-  "commit": "2bd9e01f0a875c7ed1e5401e2db4c2631ff7517c",
-  "recorded_at": "2026-12-05T02:37:55Z"
+  "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a",
+  "recorded_at": "2026-12-05T07:04:44Z"
 }

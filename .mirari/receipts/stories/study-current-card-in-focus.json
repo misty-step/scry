@@ -1,17 +1,17 @@
 {
-  "schema": "mirari.receipt/v1",
+  "schema": "mirari.receipt/v2",
   "unit": "stories/study-current-card-in-focus",
   "tier": "property",
   "verdict": "pass",
   "check": "go test -count=1 ./internal/web -run 'TestStory_STUDY1_|TestUX_F2_|TestUX_F6_|TestD11_KeyboardShortcuts|TestStudyCraft_CheckingIndicator' && make build >/dev/null && DISPLAY=${DISPLAY:-:0} RECORD=0 node scripts/verify-ux-review.mjs bin/scry \"$(mktemp -d)\" desktop-light,phone-light",
   "unit_blob": "2a4ea257079f1a8792177b3c83cf277dc7bf2b4d",
-  "covers_hash": "ed1fc62da46c3025d9b6d1e20ba91f0a8c2207d5571b13999fa4bd3af97899a6",
+  "covers_hash": "264cc1bce7b0419cf9ba506945c9ea1b580d4418c288a1274f807860d682b2cf",
   "ground": {
     "cmd/scry": "b8f4bcf843c4d32f5c6e6a6eae226e210c307459",
-    "internal/app": "86f08449c5e460835451792fe2a6b6b5ed372d14",
-    "internal/web": "cf91fd2ba0ea54815d2e3b685cd3e517b6047a77",
+    "internal/app": "aee4b30d9c46cd05e0950c888d170528daac3b30",
+    "internal/web": "3d60358dae33bf538be070f88eec53184439efce",
     "scripts/verify-ux-review.mjs": "499d596f469635a6f32c23e9ef6ec2a500846018"
   },
-  "commit": "2bd9e01f0a875c7ed1e5401e2db4c2631ff7517c",
-  "recorded_at": "2026-12-05T02:37:55Z"
+  "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a",
+  "recorded_at": "2026-12-05T07:04:44Z"
 }

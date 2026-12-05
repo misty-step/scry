@@ -1,14 +1,14 @@
 {
-  "schema": "mirari.receipt/v1",
+  "schema": "mirari.receipt/v2",
   "unit": "stories/manage-library-and-cards",
   "tier": "property",
   "verdict": "pass",
   "check": "go test -count=1 ./internal/web -run 'TestUX_F5_|TestUX_F6_|TestUX_F9_|TestUX_F12_|TestUX_F13_'",
   "unit_blob": "309e54330b748f65591959a604baefaa73b4aaed",
-  "covers_hash": "d50a416e9c7e33c8ca093297f90d8fddd211cab8cc5b957832a41dff9fc05d99",
+  "covers_hash": "4944cef115daf8b8010c682add542de2fd03bef76aa02541afab1e44f2df3f33",
   "ground": {
-    "internal/web": "cf91fd2ba0ea54815d2e3b685cd3e517b6047a77"
+    "internal/web": "3d60358dae33bf538be070f88eec53184439efce"
   },
-  "commit": "2bd9e01f0a875c7ed1e5401e2db4c2631ff7517c",
-  "recorded_at": "2026-12-05T02:37:55Z"
+  "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a",
+  "recorded_at": "2026-12-05T07:04:44Z"
 }

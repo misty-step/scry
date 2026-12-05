@@ -104,6 +104,8 @@ for (const [label, viewport, phone] of [["desktop", DESKTOP, false], ["mobile", 
       await s.page.screenshot({ path: file });
       summary.screens[`${name}-${label}`] = { path: path.relative(process.cwd(), file), sha256: sha(file) };
     };
+    await s.page.goto(base + "/");
+    await shot("home");
     await s.signIn();
     await shot("study");
     await s.page.goto(base + "/study/idea/17");
@@ -121,15 +123,15 @@ for (const [label, viewport, phone] of [["desktop", DESKTOP, false], ["mobile", 
 }
 
 // ---- Walkthroughs ------------------------------------------------------------
-async function walkthrough(id, steps) {
+async function walkthrough(id, viewport, phone, steps) {
   const raw = fs.mkdtempSync(path.join(tmp, id + "-"));
   await withServer("story-" + id, async base => {
-    const s = await session(base, DESKTOP, false, raw);
+    const s = await session(base, viewport, phone, raw);
     await steps(s, base);
     const webm = await s.close();
     const mp4 = path.join(storiesDir, id + ".mp4");
     execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", webm, "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "30",
-      "-r", "12", "-pix_fmt", "yuv420p", "-vf", "scale=1280:-2", "-movflags", "+faststart", mp4]);
+      "-r", "12", "-pix_fmt", "yuv420p", "-vf", `scale=${phone ? PHONE.width : 1280}:-2`, "-movflags", "+faststart", mp4]);
     const poster = path.join(storiesDir, id + ".webp");
     execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-sseof", "-1", "-i", mp4, "-frames:v", "1",
       "-c:v", "libwebp", "-quality", "85", poster]);
@@ -143,12 +145,12 @@ if (screensOnly) {
   process.exit(0);
 }
 
-await walkthrough("study-and-review-flow", async (s, base) => {
+async function studyAndReview(s, base) {
   const { page } = s;
   await s.signIn();
   await page.waitForTimeout(1500);
   const keys = page.locator(".shortcuts-trigger");
-  await keys.click();
+  await s.tap(keys);
   await page.waitForTimeout(1400);
   await page.keyboard.press("Escape");
   await s.answer("Alpha", 90);            // model-judged card: Almost, canonical answer inline
@@ -163,9 +165,9 @@ await walkthrough("study-and-review-flow", async (s, base) => {
     scrollBy({ top: r.top - 96, behavior: "smooth" });
   });
   await page.waitForTimeout(3000);
-});
+}
 
-await walkthrough("knowledge-map-and-library", async (s, base) => {
+async function mapAndLibrary(s, base) {
   const { page } = s;
   await s.signIn();
   await page.goto(base + "/study/idea/17");
@@ -184,19 +186,22 @@ await walkthrough("knowledge-map-and-library", async (s, base) => {
   await page.goto(base + "/library?view=map");
   await page.waitForSelector("[data-map-board]:not([hidden])");
   await page.waitForTimeout(2200);        // parent folders roll up descendant counts
-  await page.mouse.wheel(0, 500);
+  await page.evaluate(() => scrollBy({ top: 500, behavior: "smooth" }));
   await page.waitForTimeout(1500);
   await page.goto(base + "/library");
   await s.settle();
   await page.waitForTimeout(2000);        // Library rows with quiet Copy ID
   const fb = page.locator("[data-feedback-open]");
-  await fb.hover();
-  await page.waitForTimeout(600);
-  await fb.click();                       // footer Feedback opens the feedback sheet
+  await s.tap(fb);                        // footer Feedback opens the feedback sheet
   await page.waitForTimeout(2500);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(800);
-});
+}
+
+for (const [id, steps] of [["study-and-review-flow", studyAndReview], ["knowledge-map-and-library", mapAndLibrary]]) {
+  await walkthrough(id, DESKTOP, false, steps);
+  await walkthrough(`${id}-mobile`, PHONE, true, steps);
+}
 
 for (const [k, v] of Object.entries(summary.stories)) {
   if (v.bytes > 1.2 * 1024 * 1024) throw new Error(`${k} is ${v.bytes} bytes, over 1.2 MB`);

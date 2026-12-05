@@ -1,0 +1,32 @@
+version: 1
+cross_family: optional
+packages:
+  - name: foundations
+    repo: https://github.com/misty-step/mirari.git
+    ref: ce2d2e18bb35e2a5c279fa6cc25d45e25117feb7
+    subdir: foundations
+waivers:
+  - intent_id: foundations/constraints/brand-alignment
+    reason: "Owner ruling on 2026-12-05 keeps Scry's sibling L3-S3 mark, self-hosted Geist typography, and Clerk and Stripe integrations. Scry shares Misty Step's cobalt accent and Calm Editorial restraint."
+    approved_by: misty-step
+    review_by: 2027-01-31
+  - intent_id: foundations/constraints/headless-agent-cli
+    reason: "cmd/scry-cli provides noninteractive JSON for core Study, cards, ideas, starter decks and health. Waive browser parity for account setup and settings, interactive creation and deck import, and Stripe billing and card entry. Allow documented exit codes 3–7 and API-only operations such as batched study."
+    approved_by: misty-step
+    review_by: 2027-01-31
+  - intent_id: foundations/constraints/public-website
+    reason: "Waive the same-origin and inline-style clauses only for the configured Clerk and Stripe CSP allowances used by sign-in, session management and secure card entry. The public home and its study specimen, Markdown home and discovery documents enforce same-origin scripts and styles."
+    approved_by: misty-step
+    review_by: 2027-01-31
+  - intent_id: foundations/invariants/video-walkthrough-proof
+    reason: "Four H.264 fast-start MP4s cover Study and Review and the Knowledge Map and Library at desktop and phone sizes. Defer video proof for the other stories, including Create, Settings and Billing, to the next gallery pass."
+    approved_by: misty-step
+    review_by: 2027-01-31
+  - intent_id: foundations/stories/living-visual-gallery
+    reason: "Home, Study, Review, the Knowledge Map and Library have desktop and phone captures and the gallery has four walkthroughs. Defer coverage of secondary surfaces, including Create, Settings and Billing, to the next gallery pass."
+    approved_by: misty-step
+    review_by: 2027-01-31
+  - intent_id: foundations/invariants/secret-hygiene
+    reason: Current HEAD tracked tree has zero secrets or absolute home paths; pre-existing historical commits in Git history contain legacy workstation paths.
+    approved_by: misty-step
+    review_by: 2027-01-31

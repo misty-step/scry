@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"net/url"
 	"strings"
@@ -70,22 +71,37 @@ func TestHealthzReadinessFields(t *testing.T) {
 	w := newWorld(t)
 	w.app.Cfg.BuildSHA = "0123abc"
 	w.app.Auth = &auth.Clerk{PublishableKey: "pk_test_standin", SecretKey: "sk_test_SHOULDNOTLEAK"}
-	resp, err := http.Get(w.srv.URL + "/healthz")
-	if err != nil {
-		t.Fatal(err)
+	check := func(wantStatus int) string {
+		t.Helper()
+		get := func(path string) string {
+			t.Helper()
+			resp, err := http.Get(w.srv.URL + path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer resp.Body.Close()
+			raw, err := io.ReadAll(resp.Body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if resp.StatusCode != wantStatus || resp.Header.Get("Cache-Control") != "no-store" ||
+				resp.Header.Get("Content-Type") != "application/json; charset=utf-8" {
+				t.Fatalf("%s: status %d, headers %v, body %s", path, resp.StatusCode, resp.Header, raw)
+			}
+			return string(raw)
+		}
+		body := get("/healthz")
+		if alias := get("/api/health"); alias != body {
+			t.Fatalf("health alias returned %s, want %s", alias, body)
+		}
+		return body
 	}
-	defer resp.Body.Close()
-	var raw strings.Builder
-	sc := bufio.NewScanner(resp.Body)
-	for sc.Scan() {
-		raw.WriteString(sc.Text())
-	}
-	body := raw.String()
+	body := check(http.StatusOK)
 	var h map[string]any
 	if err := json.Unmarshal([]byte(body), &h); err != nil {
 		t.Fatal(err)
 	}
-	if resp.StatusCode != 200 || !strings.Contains(body, `"status":"ok"`) || h["database"] != "ok" || h["db"] != true {
+	if h["service"] != "scry" || h["status"] != "ok" || h["database"] != "ok" || h["db"] != true {
 		t.Fatal(body)
 	}
 	if h["build_sha"] != "0123abc" || h["mode"] != "test" || h["auth_mode"] != "clerk-test" || h["billing_mode"] != "test" {
@@ -103,7 +119,9 @@ func TestHealthzReadinessFields(t *testing.T) {
 	if strings.Contains(body, "SHOULDNOTLEAK") || strings.Contains(body, "sk_") || strings.Contains(body, "pk_") {
 		t.Fatalf("/healthz leaks a key: %s", body)
 	}
-	if resp.Header.Get("Cache-Control") != "no-store" {
-		t.Fatal("healthz is cacheable")
+	w.store.Close()
+	body = check(http.StatusServiceUnavailable)
+	if !strings.Contains(body, `"service":"scry"`) || !strings.Contains(body, `"status":"unhealthy"`) {
+		t.Fatal(body)
 	}
 }

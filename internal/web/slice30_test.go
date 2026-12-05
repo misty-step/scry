@@ -214,10 +214,22 @@ func TestSlice30CSPComposesStripeAndClerk(t *testing.T) {
 			if loc := h.Get("Location"); loc != "/signin?next=%2Fsignup%2Fcard" {
 				t.Fatalf("redirect to %q", loc)
 			}
-			// Every route gets the same, deterministic policy.
-			for _, path := range []string{"/", "/signin", "/signup", "/healthz", "/signup/card"} {
+			// Provider-enabled pages keep a deterministic policy.
+			for _, path := range []string{"/signin", "/signup", "/signup/card"} {
 				if _, again, _ := r.policy(path); again != policy {
 					t.Fatalf("policy on %s differs:\n%s\n%s", path, again, policy)
+				}
+			}
+			for _, path := range []string{"/", "/index.md", "/llms.txt", "/openapi.json"} {
+				status, publicPolicy, headers := r.policy(path)
+				if status != http.StatusOK {
+					t.Fatalf("%s: status %d, want 200", path, status)
+				}
+				publicCSP := parseCSP(t, publicPolicy)
+				exactly(t, publicCSP, "script-src", "'self'")
+				exactly(t, publicCSP, "style-src", "'self'")
+				if path == "/" && !strings.Contains(strings.Join(headers.Values("Link"), " "), "</index.md>") {
+					t.Error("landing response is missing its Markdown alternate")
 				}
 			}
 			csp := parseCSP(t, policy)

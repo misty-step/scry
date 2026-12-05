@@ -97,12 +97,13 @@ behavior after Study replaces a Review in place.
 
 ## Promises and the living gallery
 
-Scry keeps its promises with [Mirari](https://github.com/misty-step/mirari) (v0.2). `PRODUCT.md` is rendered from `intent/` and is never edited by hand:
+Scry keeps its promises with [Mirari](https://github.com/misty-step/mirari), pinned at `ce2d2e18bb35e2a5c279fa6cc25d45e25117feb7`. `PRODUCT.md` is rendered from Scry's `intent/` and is never edited by hand.
 
 - `intent/overview.md` holds Scry's full product contract word for word (every anchor such as [STUDY-1] or [FB-1] is unchanged).
 - `intent/stories/`, `intent/constraints/` and `intent/invariants/` hold atomic promises, one plain file each. Each declares `proof: property`, a runnable `check:` (a named `go test` run, the headed-Chrome proof `scripts/verify-ux-review.mjs`, or `mirari gallery check`), and the paths it `covers:`. Any change to those paths marks the promise stale until it is recorded again.
 - `.mirari/receipts/` holds the latest receipt of each promise, written by `mirari record`.
-- `gallery/` is the living gallery: real 1440×900 and 390×844 captures of Study, the review's word comparison, the Knowledge Map and the Library, plus two H.264 walkthroughs. `gallery/manifest.json` pins every file by SHA-256 and the commit it was captured from. `gallery/index.html` is rendered from the manifest and opens from a checkout.
+- `mirari.yaml` adopts Misty Step's shared `foundations` package. `mirari pkg sync` vendors the pinned package and `mirari pkg verify` checks the committed lock offline. Its receipts live under `.mirari/receipts/foundations/`.
+- `gallery/` has real 1440×900 and 390×844 captures of Home, Study, the review's word comparison, the Knowledge Map and the Library, plus desktop and phone H.264 walkthroughs for Study and for the Map and Library. `gallery/manifest.json` pins media by SHA-256 and names the source commit. `gallery/index.html` is rendered from the manifest and opens from a checkout.
 
 | Promise | Check |
 |---|---|
@@ -118,16 +119,64 @@ Scry keeps its promises with [Mirari](https://github.com/misty-step/mirari) (v0.
 | `invariants/fsrs-and-core-tests-stay-green` | `go vet ./...` and `go test -count=1 ./...` |
 
 ```sh
-mirari render                                       # after editing intent/
-MIRARI_BIN=mirari DISPLAY=:0 mirari record --all    # run every check, write receipts
-mirari status                                       # proved, stale, failing or unproved, and why
-mirari gate                                         # exit 0 only when every promise is proved
+make product-check MIRARI=mirari                     # check the local contract in isolation
+mirari pkg verify                                    # verify the shared package offline
+MIRARI_BIN=mirari DISPLAY=:0 mirari record stories/browse-scry-living-gallery
+mirari status                                        # inspect all Scry and shared promises
+mirari gate                                          # candidate gate; use a release target for canaries
 mirari gallery --json                               # the gallery for agents (mirari.gallery-index/v1)
 make gallery                                        # recapture screens and walkthroughs (headed Chrome + ffmpeg)
-make promises MIRARI=mirari                         # render --check, gallery check, gate
+make promises MIRARI=mirari                         # product check, package verify, gallery check, gate
 ```
 
-The browser checks need `DISPLAY`, `/usr/bin/google-chrome` and `playwright-core` in `scripts/node_modules` (`cd scripts && npm ci`).
+To update `PRODUCT.md` after editing Scry's intent, copy `intent/` to a temporary directory outside the checkout, run `mirari render` there, and copy the rendered file back. Running `mirari render` at the repository root would also include the shared package. Shared promises require explicit evidence when recording a verdict. The production canary also requires `--release` and `--served-sha`.
+
+The browser checks need `DISPLAY`, `/usr/bin/google-chrome` and `playwright-core` in `scripts/node_modules` (`cd scripts && npm ci`). Video capture also needs the system `ffmpeg` and Playwright's recorder (`cd scripts && npx playwright-core install ffmpeg`). After capture, update the manifest with the media summary and source commit, then run `mirari gallery render` and `mirari gallery check`.
+
+### Foundations audit
+
+The production baseline was checked on 2026-12-05 against release `6efb38e5`.
+The candidate was checked on a loopback server built at `5880036` in test
+mode. The five waivers in `mirari.yaml` document the product exceptions,
+approved by Misty Step for review by 2027-01-31.
+
+| Shared promise | Verified behavior and remaining gap |
+| --- | --- |
+| Public website | Candidate `/`, `/llms.txt`, `/index.md` and `/openapi.json` returned HTTP 200 with same-origin script and style policies. Home passed 16 headed Chrome combinations of viewport, theme and motion with zero horizontal overflow or console errors. `TestAX4_DiscoveryMatchesRegisteredRoutes` checks the Markdown links and generated catalog. `TestSlice30CSPComposesStripeAndClerk` checks that the public policy stays strict with both providers configured. The configured browser CSP allows provider origins and inline styles for Clerk and Stripe. Production `/` and `/llms.txt` returned 200 over HTTPS and `/index.md` returned 404. |
+| Health and observability | The [health canary](#health-canary) records both the candidate check and the production baseline. |
+| Living visual gallery | The manifest covers Home, Study, Review, the Knowledge Map and Library at desktop and phone widths. Secondary surfaces including Create, Settings and Billing are queued for the next gallery pass. |
+| Headless agent CLI | `scry-cli --json health` succeeded against the candidate. The AX-2 suite verifies authenticated core Study, card, idea and starter deck commands, JSON, isolation and exit codes. Account setup and settings, interactive creation and import, and Stripe billing and card entry still use the browser. Batched study is available through the API. The CLI has documented exit codes 3–7. |
+| Video walkthrough proof | Four H.264 fast-start recordings cover Study and Review and the Map and Library at both viewport sizes. Secondary stories are queued for the next gallery pass. |
+| Brand alignment | `DESIGN.md` and the S125-1 tests specify and verify Scry's L3-S3 logo and Geist fonts. Scry shares the cobalt accents with the pinned Misty Step site kit, which uses a different mark and Instrument Serif and IBM Plex typography. Production also allows third-party provider scripts for integrations. |
+| Secret hygiene | The [secret-hygiene checks](#secret-hygiene-checks) document the current tree and the branch history. |
+
+#### Health canary
+
+- **Candidate `5880036`, local test mode.** Both health endpoints returned
+  HTTP 200 and byte-for-byte identical JSON, including `status: ok`,
+  `service: scry`, `environment: test` and `release: 5880036`. The server
+  wrote structured request records with status, request ID and duration.
+  `TestHealthzReadinessFields` also checks identical 503 responses when
+  SQLite cannot be written. The reliability test checks structured failure
+  logs and alerts, and `TestSentryLivePathSendsErrorLevel` checks the Sentry
+  error transport with a local recorder.
+- **Production baseline `6efb38e5`.** [Production health](https://scry.mistystep.io/healthz)
+  returned HTTP 200 with `status: ok`, `environment: live` and
+  `release: 6efb38e5`. The `service` field was absent and
+  `/api/health` returned 404. Production logs and trace delivery remain
+  unverified. The candidate gate leaves this canary pending for a release.
+
+#### Secret-hygiene checks
+
+- **Current tracked tree PASS.** The tracked-file scan found no absolute
+  workstation home paths after the notes and formal-verification paths
+  were cleaned. The file inventory found no tracked environment files or
+  private-key files. A redacted Gitleaks v8.24.3 scan of a Git archive
+  flagged synthetic test fixtures and generated receipt hashes.
+- **Reachable branch history FAIL for absolute home paths.** Older commits
+  retain workstation paths. A redacted Gitleaks scan of reachable branch
+  history flagged synthetic fixtures and receipt hashes. The shared
+  invariant covers history as well as the current tree.
 
 ## Feedback and Web Push
 

@@ -1,15 +1,15 @@
 {
-  "schema": "mirari.receipt/v1",
+  "schema": "mirari.receipt/v2",
   "unit": "stories/browse-scry-living-gallery",
   "tier": "property",
   "verdict": "pass",
   "check": "\"${MIRARI_BIN:-mirari}\" gallery check && \"${MIRARI_BIN:-mirari}\" gallery render --check",
   "unit_blob": "ba6ee38ebdfccf55877d730bd1508073983af948",
-  "covers_hash": "8e4a24936b8a72651630d92908290b55c62adfdea67065daada60f9305f06712",
+  "covers_hash": "8b91389ccf4044fda4e1a53f09a95d75545421efdd3cc3645aabf49de65a1e93",
   "ground": {
-    "gallery": "842dbf708ab5ea501bc0e71db08354fe43103583",
-    "scripts/capture-gallery.mjs": "0d42db07f259ff0ac01ff918ea1d7a18cb1e3b72"
+    "gallery": "b5c99b2daf40ba203155e21cc5296d53bddb2036",
+    "scripts/capture-gallery.mjs": "4c5c39ced4f49af765c3fc8bd5473a965add9662"
   },
-  "commit": "2bd9e01f0a875c7ed1e5401e2db4c2631ff7517c",
-  "recorded_at": "2026-12-05T02:37:55Z"
+  "commit": "bc5a0a2ee05145af9f3bd77b1c822bf401149494",
+  "recorded_at": "2026-12-05T07:10:07Z"
 }

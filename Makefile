@@ -1,6 +1,6 @@
 PORT ?= 8080
 
-.PHONY: run test build vet verify-formal eval docker clean gallery promises
+.PHONY: run test build vet verify-formal eval docker clean gallery product-check promises
 
 # Start Scry on PORT in test mode, with seeded demo data. No keys needed.
 run:
@@ -47,10 +47,20 @@ docker:
 gallery: build
 	DISPLAY=$${DISPLAY:-:0} node scripts/capture-gallery.mjs bin/scry gallery
 
-# Mirari: PRODUCT.md matches intent/, the gallery is intact, every promise is proved.
+# The pinned Mirari renderer includes shared packages. Check Scry's contract
+# in a temporary directory containing only its local intent and PRODUCT.md.
 MIRARI ?= mirari
-promises:
-	$(MIRARI) render --check
+product-check:
+	@set -eu; \
+	mirari=$$(realpath "$$(command -v "$(MIRARI)")"); \
+	contract_dir=$$(mktemp -d); \
+	trap 'rm -r -- "$$contract_dir"' EXIT; \
+	cp -R intent PRODUCT.md "$$contract_dir"; \
+	cd "$$contract_dir"; \
+	"$$mirari" render --check
+
+promises: product-check
+	$(MIRARI) pkg verify
 	$(MIRARI) gallery check
 	$(MIRARI) gate
 

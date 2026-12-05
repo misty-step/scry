@@ -1,16 +1,16 @@
 {
-  "schema": "mirari.receipt/v1",
+  "schema": "mirari.receipt/v2",
   "unit": "stories/review-exact-and-almost-answers",
   "tier": "property",
   "verdict": "pass",
   "check": "go test -count=1 ./internal/web -run 'TestUX_F3_|TestUX_F7_|TestUX_F8_|TestStudyCraft_Review|TestSlice75_Web_PostAnswerCue' && go test -count=1 ./internal/exact",
   "unit_blob": "db069f773ffe593d37938600fd7da40cf60e596c",
-  "covers_hash": "6512a532dcbfd6a1db86798090dfdfa26422ac7f4fe3c1cc04e85e3ef47ff581",
+  "covers_hash": "2170ec748d6396046788260942774e4097b3c0d89b34bf14072f4f6a3be020c7",
   "ground": {
     "internal/ai": "e46fea62348af77061c9e1da1e71b65a61b9d0cb",
     "internal/exact": "1a7b00dc0fb0c1a960839b0c9f4e10ba4c9d5d44",
-    "internal/web": "cf91fd2ba0ea54815d2e3b685cd3e517b6047a77"
+    "internal/web": "3d60358dae33bf538be070f88eec53184439efce"
   },
-  "commit": "2bd9e01f0a875c7ed1e5401e2db4c2631ff7517c",
-  "recorded_at": "2026-12-05T02:37:55Z"
+  "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a",
+  "recorded_at": "2026-12-05T07:04:44Z"
 }

@@ -1,0 +1,42 @@
+{
+  "schema": "mirari.receipt/v2",
+  "unit": "foundations/constraints/headless-agent-cli",
+  "tier": "property",
+  "verdict": "fail",
+  "unit_blob": "8e6f3fbb8cde2e48ec505a1b00d2cd4e2f33f910",
+  "covers_hash": "14379fad5e6eb941506764588373e349342ead7c999ef3079231b9dfefefaef6",
+  "ground": {
+    ".dockerignore": "f026529a1576e12b187bf8e7e41084323a593547",
+    ".gitignore": "36f25210a02e4720a631b5e6202065c6ea841b46",
+    "AGENTS.md": "67f71a882b537972a727961229a296767d8278b8",
+    "AUDIT-STARTER.md": "51af0b8f5f5d0bdf891d819df2e80aa8aedb5bb4",
+    "DESIGN.md": "33ef7e8237ab6ffa979c6706375026668f20e0e4",
+    "Dockerfile": "7ce496c3f3003a9185834c7c486b49bd0aa02a51",
+    "Makefile": "170d9bbf046316972eb2657b2d45331832d7338f",
+    "NOTES.md": "94f696906e30188e7c5116d9b4f4210b2c40b3f6",
+    "PRODUCT.md": "09ca796a380dcc65ca87e6a4477aa52fa0568ee2",
+    "README.md": "708fa26ffe45d30b300a76675bec9765319ed8fc",
+    "SPEC.md": "bfb0c11ba01695fb6229d2f613f18adf163103bf",
+    "cmd": "67b701d321bdc4d40fcdafc1ddfc1153464a50b7",
+    "deploy": "a05fe6a7858f3a551a36993fdab6a7dc6bd8c1bc",
+    "evals": "7bbd5156098095a8faab689514d0b61ff98fcf69",
+    "evidence": "3a33bd4c401ce8a0ba1a0ff8ed2e24e923b7b393",
+    "gallery": "b5c99b2daf40ba203155e21cc5296d53bddb2036",
+    "go.mod": "d7cd8e8c26a9cc56c42f90001f2c137920be8bcd",
+    "go.sum": "18250b0d7e27d8c3770da761b70c6082cf940a64",
+    "intent": "0911bd4a2b5382f6a154af46a508cf7c84721e55",
+    "internal": "5be87ecbf94a50f2cd31c1d22cf7520e3b6f4615",
+    "mirari.yaml": "df98760bacb6516c4b0b58148bbf23c43c279676",
+    "scripts": "b07bac8175bf1c74e0751c7524e70bcb7244baf9",
+    "skills": "fa7d443f5f987899decc97f54a67dd0dfad7e87f",
+    "specs": "02bcfcc651f84a88c480a6c37cfb2dc2b648cc7c",
+    "testdata": "a2366e9eaa7358be17d32f292c901e05a5a20c99"
+  },
+  "commit": "bc5a0a2ee05145af9f3bd77b1c822bf401149494",
+  "recorded_at": "2026-12-05T07:10:39Z",
+  "evidence": {
+    "audit": "README.md#foundations-audit",
+    "commands": "internal/cli/cli.go",
+    "tests": "internal/cli/cli_test.go"
+  }
+}

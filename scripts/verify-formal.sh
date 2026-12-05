@@ -52,7 +52,7 @@ run() {
 find_quint() {
 	command -v quint >/dev/null 2>&1 && return 0
 	local env
-	for env in "${QUINT_ENV:-}" "$HOME/chief-evidence/quint-env.sh" /home/user/chief-evidence/quint-env.sh; do
+	for env in "${QUINT_ENV:-}" "$HOME/chief-evidence/quint-env.sh"; do
 		if [ -n "$env" ] && [ -f "$env" ]; then
 			# shellcheck disable=SC1090
 			. "$env"

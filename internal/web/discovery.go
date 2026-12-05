@@ -34,6 +34,9 @@ const (
 )
 
 const (
+	healthPath      = "/healthz"
+	healthAlias     = "/api/health"
+	indexPath       = "/index.md"
 	skillPath       = "/skill.md"
 	skillBundlePath = "/skills/scry/SKILL.md"
 	llmsPath        = "/llms.txt"
@@ -49,7 +52,9 @@ func (s *Server) discoveryRoutes() []discoveryRoute {
 	idea := query("idea", "Idea ID (0 for all ideas).", object{"type": "integer", "minimum": 0})
 	search := query("q", "Match all search words.", stringSchema)
 	return []discoveryRoute{
-		{"GET /healthz", "Readiness, build and adapter status", s.healthz, nil, publicAPI, []int{200, 503}, nil, nil},
+		{"GET " + healthPath, "Readiness, build and adapter status", s.healthz, nil, publicAPI, []int{200, 503}, nil, nil},
+		{"GET " + healthAlias, "Alias for " + healthPath, s.healthz, nil, publicAPI, []int{200, 503}, nil, nil},
+		{"GET " + indexPath, "Markdown edition of the Scry home page", s.markdownIndex, nil, publicAPI, []int{200}, nil, nil},
 		{"GET " + llmsPath, "Plain-text API guide", s.llms, nil, publicAPI, []int{200}, nil, nil},
 		{"GET " + skillPath, "Built-in Scry Agent Skill", s.agentSkill, nil, publicAPI, []int{200}, nil, nil},
 		{"GET " + skillBundlePath, "Built-in Scry Agent Skill (bundle path)", s.agentSkill, nil, publicAPI, []int{200}, nil, nil},
@@ -115,7 +120,7 @@ func (s *Server) discoveryOrigin(r *http.Request) string {
 	return "https://scry.mistystep.io"
 }
 
-var discoveryLinks = object{"llms": llmsPath, "openapi": openAPIPath, "health": "/healthz", "skill": skillPath}
+var discoveryLinks = object{"index": indexPath, "llms": llmsPath, "openapi": openAPIPath, "health": healthPath, "skill": skillPath}
 
 func (s *Server) apiDiscovery(w http.ResponseWriter, r *http.Request) {
 	w.Header().Add("Vary", "Accept")
@@ -173,6 +178,26 @@ func (s *Server) agentSkill(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodHead {
 		fmt.Fprint(w, agentSkill.Markdown)
 	}
+}
+
+func (s *Server) markdownIndex(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/markdown; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	if r.Method == http.MethodHead {
+		return
+	}
+	fmt.Fprintf(w, `# Scry
+
+Remember what matters in about five minutes a day. Scry uses active recall and
+spaced repetition to ask what is due. Type or speak your answer and get an
+immediate judgment with a one-line reason. Texts marked exact are checked
+word for word. Your library and study history are private.
+
+[Start a trial](/signup) · [Sign in](/signin)
+
+- [API guide](%s)
+- [OpenAPI description](%s)
+`, llmsPath, openAPIPath)
 }
 
 func (s *Server) llms(w http.ResponseWriter, r *http.Request) {
@@ -308,6 +333,8 @@ func (route discoveryRoute) operation(method, path string) object {
 			response["content"] = content(jsonType, feedbackListResponse)
 		case path == llmsPath || path == skillPath || path == skillBundlePath:
 			response["content"] = content("text/plain", stringSchema)
+		case path == indexPath:
+			response["content"] = content("text/markdown", stringSchema)
 		default:
 			c := content(jsonType, object{"type": "object"})
 			if path == apiRoot {
