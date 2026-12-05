@@ -366,7 +366,13 @@ func TestStory_S113_2_EveryMotionMomentIsDrawn(t *testing.T) {
 		// A destination switch the browser skips is not an error.
 		`window.addEventListener("pagereveal", settled);`, `window.addEventListener("pageswap", settled);`)
 	layout := w.browser().mustGet("/")
-	has(t, layout, `<script src="/static/transition.js?v=`, `defer blocking="render"></script>`, `<script src="/static/app.js?v=`)
+	// The handler must run before the first rendering opportunity, when
+	// pagereveal fires: a deferred script can execute after it, leaving a
+	// skipped arrival transition's rejections unhandled.
+	if !regexp.MustCompile(`<script src="/static/transition\.js\?v=[0-9a-f]{12}" blocking="render"></script>`).MatchString(layout) {
+		t.Fatal("transition.js must be a parser-blocking script so it listens before pagereveal")
+	}
+	has(t, layout, `<script src="/static/app.js?v=`)
 	if !regexp.MustCompile(`<script src="/static/app\.js\?v=[0-9a-f]{12}" defer></script>`).MatchString(layout) {
 		t.Fatal("the main enhancement script must defer without blocking paint")
 	}
