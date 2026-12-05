@@ -752,6 +752,9 @@ function run(beaconWorks) {
   assert.equal(r.beacons.length, 5);
   // Without sendBeacon, fetch with keepalive.
   r = run(false);
+  // A rejection transition.js already settled (a skipped view transition) is not news.
+  r.winHandlers.unhandledrejection({defaultPrevented: true, reason: {name: "AbortError", message: "Transition was skipped"}});
+  assert.equal(r.fetches.length, 0);
   r.winHandlers.unhandledrejection({reason: "alice's private reason"});
   assert.equal(r.fetches.length, 1);
   assert.equal(r.fetches[0][0], "/api/client-error");

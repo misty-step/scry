@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"net/http"
+	"os/exec"
 	"testing"
 
 	"scry/internal/webpush"
@@ -122,5 +123,39 @@ func TestS5_OfflineShellUsesPublicAssetsAndCanonicalInstallMetadata(t *testing.T
 	}
 	if contentType != "application/manifest+json" {
 		t.Fatalf("manifest MIME: %q", contentType)
+	}
+}
+
+// S5 made a service worker serve every navigation. A cross-document view
+// transition the browser skips before the new page is revealed then reaches
+// pagereveal with no viewTransition, and its rejection surfaced as an
+// uncaught page error. transition.js settles exactly that rejection.
+func TestS5_SkippedNavigationTransitionIsSettledNotReported(t *testing.T) {
+	if _, err := exec.LookPath("node"); err != nil {
+		t.Skip("node is needed for the transition.js stand-in")
+	}
+	cmd := exec.Command("node", "-e", `
+const vm = require("node:vm"), fs = require("node:fs"), assert = require("node:assert/strict");
+const handlers = {};
+vm.runInNewContext(fs.readFileSync("static/transition.js", "utf8"), {window: {addEventListener(ev, fn) { handlers[ev] = fn; }}});
+assert.deepEqual(Object.keys(handlers).sort(), ["pagereveal", "pageswap", "unhandledrejection"]);
+const reject = reason => { const e = {reason, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }}; handlers.unhandledrejection(e); return e.defaultPrevented; };
+assert.equal(reject({name: "AbortError", message: "Transition was skipped"}), true);
+assert.equal(reject({name: "AbortError", message: "Skipping view transition because viewport size changed."}), true);
+// Every other rejection still reaches app.js's reporter.
+assert.equal(reject({name: "AbortError", message: "signal is aborted without reason"}), false);
+assert.equal(reject({name: "TypeError", message: "transition is not a function"}), false);
+assert.equal(reject(new Error("Failed to fetch")), false);
+assert.equal(reject("Transition was skipped"), false);
+assert.equal(reject(undefined), false);
+// A transition exposed on pagereveal/pageswap still has its promises settled.
+let caught = 0;
+const p = {catch() { caught++; }};
+handlers.pagereveal({viewTransition: {ready: p, finished: p, updateCallbackDone: p}});
+handlers.pageswap({viewTransition: null});
+assert.equal(caught, 3);
+`)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("transition.js: %v\n%s", err, out)
 	}
 }

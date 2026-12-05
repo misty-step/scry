@@ -96,6 +96,7 @@ if ("serviceWorker" in navigator) {
   }, true);
 
   window.addEventListener("unhandledrejection", function (e) {
+    if (e.defaultPrevented) return; // settled by transition.js: a skipped view transition
     send({ kind: "unhandled_rejection", errorClass: errorClass(e.reason, "", "UnhandledRejection") });
   });
 
