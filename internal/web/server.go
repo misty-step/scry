@@ -27,6 +27,7 @@ import (
 	"scry/internal/app"
 	"scry/internal/auth"
 	"scry/internal/store"
+	preview "scry/web"
 )
 
 //go:embed templates/*.html
@@ -88,6 +89,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 	}
 
 	mux := http.NewServeMux()
+	preview.RegisterPreview(mux)
 	assets := embeddedAssets()
 	mux.HandleFunc("GET /static/", func(w http.ResponseWriter, r *http.Request) {
 		serveAsset(w, r, assets)
@@ -304,7 +306,7 @@ func (s *Server) secure(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
 		switch r.URL.Path {
-		case indexPath, llmsPath, openAPIPath:
+		case indexPath, llmsPath, openAPIPath, preview.PreviewPath:
 			h.Set("Content-Security-Policy", s.policy(false))
 		default:
 			h.Set("Content-Security-Policy", s.policy(true))

@@ -2087,3 +2087,7 @@ F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master an
 - The existing public discovery and CSP serve Scry's API and provider integrations. The shared website promise also calls for a Markdown homepage and same-origin scripts and styles. The audit recorded those gaps against the package wording.
 - The gallery verifier checks each manifest entry. The shared gallery and video promises ask for every surface and user-facing story. The audit treated media integrity and coverage as separate checks, using desktop and phone captures for the documented flows.
 - Shared secret hygiene covers personal details and absolute home-directory paths in addition to credentials. The audit checked tracked filenames, scanned the reachable branch history with redaction, and recorded a failing receipt for existing paths in this log.
+
+## Footer, library, composer, and settings preview
+
+The showcase is public and uses sample decks. It stores created cards, due counts, and preferences in this browser. The source does not specify a destination for new cards, so the preview saves them to Distributed Systems and offers them first when studying that deck. The sample review intervals and workload estimates illustrate the UI. Reminder time is a preview preference. The studio directory links to the available preview sections and the supplied Misty Step homepage.

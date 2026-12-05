@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scry — Quiet Craft for Lasting Memory</title>
+  <link rel="stylesheet" href="scry-preview/preview.css" />
+  <link rel="icon" href="/favicon.ico" />
+  <script src="scry-preview/preview.js" defer></script>
+</head>
+<body>
+  <header class="site-header" id="top">
+    <div class="container">
+      <nav class="nav-bar" aria-label="Primary">
+        <a href="#top" class="brand-mark">
+          <span class="emblem-lens" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M12 3.5v4.5M12 16v4.5M3.5 12h4.5M16 12h4.5" opacity="0.45" />
+              <circle cx="12" cy="12" r="2.5" fill="var(--accent)" stroke="none" />
+            </svg>
+          </span>
+          <span>Scry</span>
+        </a>
+
+        <div class="nav-links">
+          <a href="#library">Library</a>
+          <a href="#composer">Composer</a>
+          <a href="#settings">Settings</a>
+        </div>
+
+        <div class="nav-actions">
+          <button type="button" class="btn btn-icon" id="headerThemeBtn" aria-label="Toggle theme" title="Toggle theme">
+            <svg class="theme-sun" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <line x1="12" y1="2" x2="12" y2="5" />
+              <line x1="12" y1="19" x2="12" y2="22" />
+              <line x1="4.93" y1="4.93" x2="7.05" y2="7.05" />
+              <line x1="16.95" y1="16.95" x2="19.07" y2="19.07" />
+              <line x1="2" y1="12" x2="5" y2="12" />
+              <line x1="19" y1="12" x2="22" y2="12" />
+              <line x1="4.93" y1="19.07" x2="7.05" y2="16.95" />
+              <line x1="16.95" y1="7.05" x2="19.07" y2="4.93" />
+            </svg>
+            <svg class="theme-moon" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />
+            </svg>
+          </button>
+          <a href="#composer" class="btn btn-primary">New card</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section class="hero-intro">
+        <div class="hero-copy">
+          <h1 class="hero-title">Quiet craft for <em>lasting</em> memory.</h1>
+          <p class="hero-subtitle">See what’s due, connect what you know, and set a pace you can keep.</p>
+        </div>
+        <div class="hero-cta-row">
+          <button type="button" class="btn btn-primary" id="heroStudyBtn">Study due</button>
+          <a href="#settings" class="btn">Open settings</a>
+        </div>
+      </section>
+
+      <!-- 1. LIBRARY & DECK EXPLORER -->
+      <section class="showcase-section" id="library">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Your library</h2>
+            <p class="section-desc">Find a deck, see how much you remember, and review what’s due.</p>
+          </div>
+        </div>
+
+        <div class="library-toolbar">
+          <div class="search-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="20" y1="20" x2="16.2" y2="16.2" />
+            </svg>
+            <input type="text" id="deckSearch" placeholder="Search decks or tags..." aria-label="Search decks or tags" />
+            <span class="search-kbd">/</span>
+          </div>
+
+          <div class="tag-filter-row" id="tagFilters" role="group" aria-label="Filter decks by tag">
+            <button type="button" class="tag-btn active" data-tag="All">All</button>
+            <button type="button" class="tag-btn" data-tag="Systems">Systems</button>
+            <button type="button" class="tag-btn" data-tag="Design">Design</button>
+            <button type="button" class="tag-btn" data-tag="Math">Math</button>
+            <button type="button" class="tag-btn" data-tag="Languages">Languages</button>
+          </div>
+        </div>
+
+        <div class="deck-grid" id="deckGrid" aria-live="polite"></div>
+      </section>
+
+      <!-- 2. IN-APP CARD CREATE & BRIDGE COMPOSER -->
+      <section class="showcase-section" id="composer">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Make a card</h2>
+            <p class="section-desc">Draft a card and link it to ideas you already know.</p>
+          </div>
+        </div>
+
+        <div class="composer-shell">
+          <div class="composer-editor">
+            <div class="segmented-group" id="modalityGroup" role="group" aria-label="Card modality">
+              <button type="button" class="seg-btn active" data-mode="prose">Prose</button>
+              <button type="button" class="seg-btn" data-mode="cloze">Cloze</button>
+              <button type="button" class="seg-btn" data-mode="code">Code</button>
+              <button type="button" class="seg-btn" data-mode="math">Math</button>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="frontInput">
+                <span>Front prompt</span>
+                <span class="field-hint" id="modeHint">Plain prose</span>
+              </label>
+              <textarea id="frontInput" class="composer-textarea" rows="3"></textarea>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="backInput">
+                <span>Back response</span>
+                <span class="field-hint">Recall target</span>
+              </label>
+              <textarea id="backInput" class="composer-textarea" rows="3"></textarea>
+            </div>
+
+            <div class="bridges-block">
+              <div class="field-label">
+                <span>Related cards</span>
+                <span class="field-hint" id="bridgeCountHint">2 linked</span>
+              </div>
+              <div class="bridge-pills" id="bridgePills"></div>
+            </div>
+
+            <div class="composer-actions">
+              <span class="save-status" id="saveStatus" aria-live="polite"></span>
+              <button type="button" class="btn btn-primary" id="saveBridgeBtn">Save bridge</button>
+            </div>
+          </div>
+
+          <div class="composer-preview">
+            <div class="preview-bar">
+              <span class="preview-label" id="previewModeLabel">Prose preview</span>
+              <div class="segmented-group" id="previewFaceGroup">
+                <button type="button" class="seg-btn active" data-face="front">Front</button>
+                <button type="button" class="seg-btn" data-face="back">Back</button>
+              </div>
+            </div>
+
+            <div class="preview-card" id="previewCard">
+              <div class="preview-face-tag">
+                <span id="previewFaceName">Front</span>
+                <span>New card</span>
+              </div>
+              <div class="preview-body" id="previewBody"></div>
+              <div class="preview-bridges" id="previewBridges"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. QUIET SETTINGS & PREFERENCES -->
+      <section class="showcase-section" id="settings">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Set your pace</h2>
+            <p class="section-desc">Choose how much to review, when to be reminded, and how the page looks.</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="setting-card">
+            <div class="setting-head">
+              <h3 class="setting-name">Daily review cap</h3>
+              <span class="setting-value" id="capValue">50 cards</span>
+            </div>
+            <p class="setting-desc">Limit how many cards you review per day.</p>
+            <div class="setting-seg" data-setting="cap">
+              <button type="button" class="seg-btn" data-val="25">25</button>
+              <button type="button" class="seg-btn active" data-val="50">50</button>
+              <button type="button" class="seg-btn" data-val="100">100</button>
+              <button type="button" class="seg-btn" data-val="200">200</button>
+            </div>
+          </div>
+
+          <div class="setting-card">
+            <div class="setting-head">
+              <h3 class="setting-name">FSRS target retention</h3>
+              <span class="setting-value" id="retentionValue">90%</span>
+            </div>
+            <p class="setting-desc">Choose how often you want to recall a card.</p>
+            <div class="setting-seg" data-setting="retention">
+              <button type="button" class="seg-btn" data-val="85">85%</button>
+              <button type="button" class="seg-btn" data-val="88">88%</button>
+              <button type="button" class="seg-btn active" data-val="90">90%</button>
+              <button type="button" class="seg-btn" data-val="92">92%</button>
+              <button type="button" class="seg-btn" data-val="95">95%</button>
+            </div>
+            <div class="workload-meter">
+              <span id="workloadText">~42 rev/day · 9 min</span>
+              <div class="workload-bar-track">
+                <div class="workload-bar-fill" id="workloadFill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-card">
+            <div class="setting-head">
+              <h3 class="setting-name">Reminder time</h3>
+              <span class="setting-value" id="reminderValue">09:00</span>
+            </div>
+            <p class="setting-desc">Save a reminder time for this preview.</p>
+            <div class="setting-seg" data-setting="reminder">
+              <button type="button" class="seg-btn" data-val="07:30">07:30</button>
+              <button type="button" class="seg-btn active" data-val="09:00">09:00</button>
+              <button type="button" class="seg-btn" data-val="18:30">18:30</button>
+              <button type="button" class="seg-btn" data-val="Off">Off</button>
+            </div>
+          </div>
+
+          <div class="setting-card">
+            <div class="setting-head">
+              <h3 class="setting-name">Theme</h3>
+              <span class="setting-value" id="themeValue">Light</span>
+            </div>
+            <p class="setting-desc">Choose a theme or follow your device.</p>
+            <div class="setting-seg" data-setting="theme">
+              <button type="button" class="seg-btn" data-val="auto">Auto</button>
+              <button type="button" class="seg-btn active" data-val="light">Light</button>
+              <button type="button" class="seg-btn" data-val="dark">Dark</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 4. EXPRESSIVE ARCHITECTURAL FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="shortcut-rail" aria-label="Keyboard shortcuts">
+        <div class="shortcut-item"><kbd class="kbd-key">Space</kbd> <span>Flip card</span></div>
+        <div class="shortcut-item"><kbd class="kbd-key">1–4</kbd> <span>Rate recall</span></div>
+        <div class="shortcut-item"><kbd class="kbd-key">B</kbd> <span>Bridge composer</span></div>
+        <div class="shortcut-item"><kbd class="kbd-key">/</kbd> <span>Search library</span></div>
+      </div>
+
+      <div class="footer-columns">
+        <div>
+          <h2 class="colophon-title">Memory colophon</h2>
+          <div class="colophon-stats">
+            <span>Decks <strong id="colophonDecks">6</strong></span>
+            <span>Due now <strong id="colophonDue">41</strong></span>
+            <span>Target <strong id="colophonRetention">90%</strong></span>
+            <span>Engine <strong>FSRS-5</strong></span>
+          </div>
+        </div>
+
+        <div class="studio-directory">
+          <div class="studio-links">
+            <a href="#library">Scry</a>
+            <a href="https://mistystep.io" target="_blank" rel="noopener noreferrer">Misty Step ↗</a>
+            <a href="#composer">Create a card</a>
+            <a href="#settings">Settings</a>
+          </div>
+          <div class="footer-legal">© 2026 Scry · Crafted by Misty Step</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="giant-wordmark-wrap" aria-hidden="true">
+      <div class="giant-wordmark">Scry</div>
+    </div>
+  </footer>
+
+  <!-- Quiet Study Modal -->
+  <dialog class="study-overlay" id="studyOverlay" aria-labelledby="studyDeckTitle">
+    <div class="study-sheet">
+      <div class="study-top">
+        <span id="studyDeckTitle">Deck</span>
+        <button type="button" class="btn" id="closeStudyBtn">Close</button>
+      </div>
+      <div class="study-card-body">
+        <div class="study-question" id="studyQuestion"></div>
+        <div class="study-answer" id="studyAnswer" hidden></div>
+      </div>
+      <div class="study-controls" id="studyControls">
+        <button type="button" class="btn btn-primary" id="revealBtn">Show answer</button>
+        <div class="rating-row" id="ratingRow" hidden>
+          <button type="button" class="rate-btn" data-rate="1">Again<span>1 · 10m</span></button>
+          <button type="button" class="rate-btn" data-rate="2">Hard<span>2 · 2d</span></button>
+          <button type="button" class="rate-btn" data-rate="3">Good<span>3 · 6d</span></button>
+          <button type="button" class="rate-btn" data-rate="4">Easy<span>4 · 14d</span></button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+</body>
+</html>
