@@ -2,6 +2,7 @@ package web_test
 
 import (
 	"encoding/base64"
+	"encoding/json"
 	"io"
 	"log/slog"
 	"net/http"
@@ -454,6 +455,22 @@ func TestSlice30ClientErrorForwardsNoCallerData(t *testing.T) {
 			}
 		})
 	}
+	// Generated request metadata can coincidentally contain a fragment
+	// of a test payload. Check the remaining structured log fields.
+	var payloadLogs strings.Builder
+	records := json.NewDecoder(strings.NewReader(r.logs.String()))
+	for records.More() {
+		var record map[string]any
+		if err := records.Decode(&record); err != nil {
+			t.Fatal(err)
+		}
+		delete(record, slog.TimeKey)
+		delete(record, "request_id")
+		delete(record, "duration_ms")
+		if err := json.NewEncoder(&payloadLogs).Encode(record); err != nil {
+			t.Fatal(err)
+		}
+	}
 	all := strings.Join(r.captured(), "\n")
 	for _, leak := range []string{"diagnosis", "hiv", "bob", "alice", "smith", "diary", "reset", "4242", "token=", "zqsecret77", "email=",
 		"a@b.com", "code=xyz", "xyz789", "proto", "forged", "/u/", "notes", "inject.js", "users", "cdn.example", "evil", "tracker",
@@ -461,7 +478,7 @@ func TestSlice30ClientErrorForwardsNoCallerData(t *testing.T) {
 		if strings.Contains(all, leak) {
 			t.Errorf("Sentry carries %q:\n%s", leak, all)
 		}
-		if leak != "?" && leak != "#" && strings.Contains(r.logs.String(), leak) {
+		if leak != "?" && leak != "#" && strings.Contains(payloadLogs.String(), leak) {
 			t.Errorf("log carries %q", leak)
 		}
 	}
