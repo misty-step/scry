@@ -275,6 +275,10 @@ func TestSlice75_Web_BridgeReviewSaysWhenTheParentReturns(t *testing.T) {
 	w.model.mu.Unlock()
 	review := alice.answer(cur, "Only bridge a")
 	has(t, review, "Bridge cleared · the card it leads to is back in your reviews, on its own schedule.")
+	// Track C-1: clearing ends the hold, not the recorded relationship, so
+	// Related Bridges still names the card the bridge led to.
+	drawer := between(t, review, "data-related-bridges", "</details>")
+	has(t, drawer, "Applies in", p.Prompt, `href="/library/items/`+pid+`"`)
 	if st, _ := w.lib("alice@example.com").BridgeState(context.Background(), p.ID); st.HeldBy != 0 {
 		t.Fatalf("held by %d after the last bridge", st.HeldBy)
 	}

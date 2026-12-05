@@ -545,7 +545,17 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 				bv := bridgeViewFor(ctx, c, it, app.StruggleOf(it, history, bs), "study")
 				bv.Cleared = clearedLine(ctx, c, *pendingReview)
 				data["Bridge"] = bv
-				data["RelatedBridges"] = relatedBridges(ctx, c, it, bv)
+				// Clearing a bridge ends its hold, not the recorded
+				// relationship: the drawer still names the card it led to.
+				related := bv
+				if related.Parent == nil && bv.Cleared != "" {
+					if parent, _, _, err := c.us.BridgeEnd(ctx, it.ID); err == nil && parent != 0 {
+						if p, err := c.us.Item(ctx, parent); err == nil {
+							related.Parent = &p
+						}
+					}
+				}
+				data["RelatedBridges"] = relatedBridges(ctx, c, it, related)
 			}
 		}
 		// [S139-2]: study materials are shown only after grading.
