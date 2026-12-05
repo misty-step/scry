@@ -1,7 +1,7 @@
 ---
 proof: property
 check: go test -count=1 -v ./internal/web -run 'TestAgentBatch_|TestAX1_API_AuthAndPlanGateEveryRoute'
-covers: internal/app/agent_study.go internal/app/study.go internal/store/agent_study.go internal/store/store.go internal/store/study.go internal/store/users.go internal/store/working_set.go internal/web/api.go internal/web/api_agent_study.go internal/web/api_agent_study_test.go internal/web/discovery.go internal/web/discovery_agent_study.go skills/scry/SKILL.md
+covers: internal/app/agent_study.go internal/app/study.go internal/store/agent_study.go internal/store/store.go internal/store/study.go internal/store/users.go internal/store/working_set.go internal/web/api.go internal/web/api_agent_study.go internal/web/api_agent_study_test.go internal/web/api_agent_study_benchmark_test.go internal/web/discovery.go internal/web/discovery_agent_study.go skills/scry/SKILL.md
 ---
 # Study in batches with an agent [AGENT-BATCH]
 
