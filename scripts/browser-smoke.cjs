@@ -230,14 +230,6 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     await s.keyboard.press("Enter"); await s.waitForSelector("[data-review]");
     let r = await review();
     assert.equal(r.kind, "right"); assert.equal(r.verdict, "right"); assert.equal(r.label, "Correct"); assert(r.badgeIcon);
-    // Disclosure enhancements must bind again when the fetched Review
-    // replaces the waiting card's DOM.
-    const shortcut = s.locator("[data-shortcuts] > summary");
-    await shortcut.press("Enter");
-    await s.waitForSelector('[data-shortcuts][open] > summary[aria-expanded="true"]');
-    await shortcut.press("Escape");
-    await s.waitForSelector('[data-shortcuts]:not([open]) > summary[aria-expanded="false"]');
-
     assert.equal(r.why, "Your answer expresses the same idea.");
     assert.equal(r.submitted, spoken); assert.equal(r.canonical, "Alfa"); assert.equal(r.prompt, "NATO alphabet: A");
     assert.equal(r.askWhy, "Ask Why?"); assert.equal(r.next, "Next card"); assert.equal(r.edit, "Edit card"); assert(!r.asking);

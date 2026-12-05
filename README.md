@@ -92,8 +92,8 @@ to the comparison script. Use `CHROME_BIN` to select the browser executable or
 
 `TestStudyQueryPlansUseIndexedLookups` guards hot SQL against full-table scans and
 unexpected sorts. The asset tests cover versioned CSS, fonts, compression,
-validators, and private HTML. Run the keyboard and Review browser smoke with
-`SCRY_BROWSER_SMOKE=1 go test ./internal/web -run TestReviewBrowserSmoke`.
+validators, and private HTML. The headed benchmark also checks keyboard disclosure
+behavior after Study replaces a Review in place.
 
 ## Promises and the living gallery
 

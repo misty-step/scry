@@ -207,6 +207,16 @@ async function browserStudy(state) {
       // Below Chrome's 16 ms reporting threshold, duration is interval-censored.
       samples.push({ lcp, ...sample, inpMS: sample.submit.length ? Math.max(...sample.submit.map(e => e.ms)) : null });
       console.log(`Chrome ${i + 1}/${config.browserRuns}  Review LCP ${lcp.ms.toFixed(0)} ms  submit INP ${samples.at(-1).inpMS ?? "<16"} ms`);
+      if (i === config.browserRuns - 1) {
+        // This Review came from an in-place swap. Its keyboard disclosure
+        // must regain the same ARIA behavior as the initial server page.
+        const shortcut = page.locator("[data-shortcuts] > summary");
+        await shortcut.press("Enter");
+        await page.locator('[data-shortcuts][open] > summary[aria-expanded="true"]').waitFor();
+        await shortcut.press("Escape");
+        await page.locator('[data-shortcuts]:not([open]) > summary[aria-expanded="false"]').waitFor();
+        console.log("Review keyboard disclosure passed after an in-place swap");
+      }
     } finally {
       await context.close();
     }
