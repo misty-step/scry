@@ -97,7 +97,7 @@ behavior after Study replaces a Review in place.
 
 ## Promises and the living gallery
 
-Scry keeps its promises with [Mirari](https://github.com/misty-step/mirari), pinned at `ce2d2e18bb35e2a5c279fa6cc25d45e25117feb7`. `PRODUCT.md` is rendered from Scry's `intent/` and is never edited by hand.
+Scry keeps its promises with [Mirari](https://github.com/misty-step/mirari), renderer revision `046729c6df01282212a9a7a918afa545fc0b3941`. `PRODUCT.md` is rendered from Scry's `intent/` and is never edited by hand.
 
 - `intent/overview.md` holds Scry's full product contract word for word (every anchor such as [STUDY-1] or [FB-1] is unchanged).
 - `intent/stories/`, `intent/constraints/` and `intent/invariants/` hold atomic promises, one plain file each. Each declares `proof: property`, a runnable `check:` (a named `go test` run, the headed-Chrome proof `scripts/verify-ux-review.mjs`, or `mirari gallery check`), and the paths it `covers:`. Any change to those paths marks the promise stale until it is recorded again.
@@ -116,10 +116,11 @@ Scry keeps its promises with [Mirari](https://github.com/misty-step/mirari), pin
 | `stories/browse-scry-living-gallery` | `mirari gallery check` and `mirari gallery render --check` |
 | `constraints/signin-never-leaks-demo-credentials` | `TestUX_F14_*` |
 | `constraints/every-screen-fits-desktop-and-phone` | `scripts/verify-ux-review.mjs` in headed Chrome, all four configs |
+| `invariants/no-self-grading` | `TestNoSelfGradingControls` and `scripts/verify-no-self-grading.mjs` in Chrome |
 | `invariants/fsrs-and-core-tests-stay-green` | `go vet ./...` and `go test -count=1 ./...` |
 
 ```sh
-make product-check MIRARI=mirari                     # check the local contract in isolation
+make product-check MIRARI=mirari                     # check the rendered contract and shared promises
 mirari pkg verify                                    # verify the shared package offline
 MIRARI_BIN=mirari DISPLAY=:0 mirari record stories/browse-scry-living-gallery
 mirari status                                        # inspect all Scry and shared promises
@@ -129,7 +130,9 @@ make gallery                                        # recapture screens and walk
 make promises MIRARI=mirari                         # product check, package verify, gallery check, gate
 ```
 
-To update `PRODUCT.md` after editing Scry's intent, copy `intent/` to a temporary directory outside the checkout, run `mirari render` there, and copy the rendered file back. Running `mirari render` at the repository root would also include the shared package. Shared promises require explicit evidence when recording a verdict. The production canary also requires `--release` and `--served-sha`.
+After editing Scry's intent, run `mirari render` at the repository root to regenerate `PRODUCT.md` with the pinned shared promises. Shared promises require explicit evidence when recording a verdict. The production canary also requires `--release` and `--served-sha`.
+
+To replay the no-self-grading check, install the browser dependencies with `npm ci --prefix scripts`, start a fresh test-mode Scry database with `SCRY_TEST_JUDGMENTS=right,close,missed`, then run `node scripts/verify-no-self-grading.mjs http://127.0.0.1:8080` with Chrome 151 installed. The script prints a JSON report for both viewport sizes in light and dark.
 
 The browser checks need `DISPLAY`, `/usr/bin/google-chrome` and `playwright-core` in `scripts/node_modules` (`cd scripts && npm ci`). Video capture also needs the system `ffmpeg` and Playwright's recorder (`cd scripts && npx playwright-core install ffmpeg`). After capture, update the manifest with the media summary and source commit, then run `mirari gallery render` and `mirari gallery check`.
 

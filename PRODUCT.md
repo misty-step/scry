@@ -6,6 +6,8 @@ Scry gets what's worth knowing into your head and keeps it there, for the fewest
 
 This page is rendered by `mirari render` from `intent/`. The sections up to *Not now* are Scry's full product contract, kept word for word in `intent/overview.md`; every anchor such as [STUDY-1] or [FB-1] still means what it always meant. The *Stories*, *Constraints* and *Invariants* at the end are atomic promises: one plain file each under `intent/`, each with a runnable check, proved by a receipt in `.mirari/receipts/` and shown in the living gallery at `gallery/index.html`. Edit `intent/`, never this file.
 
+**No self-grading.** Every graded recall starts with a learner answer. Scry judges it by exact-text word diff or AI verdict (Correct, Almost, Incorrect) and schedules scored reviews automatically with FSRS. Manual ratings never appear in Study, review, the landing Specimen, or design concepts.
+
 ## Learning model
 
 [MAP-1] Learning starts with exposure: a concept-driven knowledge map connects ideas, prerequisites and cited, retrieved or generated study materials. Atomic recall checks one concept at a time and FSRS keeps it retrievable. Higher-order work then combines those concepts to reason, solve problems and apply knowledge in new contexts. Decks group practice; the map gives it meaning.
@@ -195,6 +197,12 @@ An agent records ordered model-graded attempts in one durable transaction using 
 
 Voice agents can explicitly start with five cards, speak the concise plain-text prompts, and refill asynchronously using the cursor or queued card IDs. The batch review envelope can save grades and return voice-ready lookahead in the same response, skipping the reviewed and still-buffered cards.
 
+### See every screen in a living visual gallery
+
+*Shared from the `foundations` package.*
+
+The owner opens one gallery page and sees every screen of the product as it looks on a desktop and on a phone, with a walkthrough video of every story beside it. Each capture names the promise it shows and the commit it was taken at. A capture whose screen has changed since is marked stale, and a capture whose file is missing or broken is refused, so the gallery never shows a screen that is no longer true.
+
 ## Constraints
 
 ### Every screen fits a desktop and a phone
@@ -205,8 +213,50 @@ Every screen fits at 1440×900 and at 390×844, in light and in dark, with 0 px 
 
 The demo account's email and password never appear on `/signin`, before or after a failed attempt, and never in the startup or seed logs. The seeded account still works for anyone who reads the constants in the code.
 
+### Public pages wear the Misty Step brand
+
+*Shared from the `foundations` package.*
+
+Every public page uses the Misty Step brand kit: its logo mark, its color and spacing tokens, and its typefaces, served from the product's own origin. No page loads a font, script or style from a third-party CDN. Light and dark themes both come from the same tokens, and motion stays brief, quiet and optional.
+
+### Agents drive the product headless
+
+*Shared from the `foundations` package.*
+
+Everything a person can do with the product, an agent can do from a command line with no prompt, no browser and no window. Every command takes its input as arguments, writes JSON on request, and exits 0 on success, 1 when the answer is no and 2 on bad input. No command waits for a keypress or asks a question.
+
+### The product has one public website
+
+*Shared from the `foundations` package.*
+
+The product has one public website on its own domain, served over HTTPS. Every page loads with no console errors under a strict Content Security Policy: scripts and styles come only from files on the same origin, and nothing runs inline. No page scrolls sideways at 390 or 1440 pixels wide, in light, dark or the system's theme, with motion on or reduced. Every link to another site opens in a new tab and carries `rel="noopener noreferrer"`. The site publishes `llms.txt` and a Markdown twin of its home page, so an agent reads it without a browser.
+
 ## Invariants
 
 ### FSRS and the core tests stay green
 
 `go vet ./...` and `go test ./...` pass on every commit, including FSRS scheduling, exact-text judging, billing, auth and every story and rule test the README names.
+
+### No self-grading
+
+Scry never renders manual self-grading controls on the study screen, post-answer review sheet, landing Specimen, or in any design concept. Again, Hard, Good, Easy, Knew it, Missed it, and 1–4 ratings are never choices for scoring recall.
+
+A graded recall always starts with an answer the learner produces (text, voice, code, cloze, or other recall input). Scry grades the submitted answer with a word-for-word diff for exact texts or an AI verdict of Correct, Almost, or Incorrect. Scry applies the grade to FSRS scheduling automatically for scheduled reviews.
+
+### Every deployed service reports its own health
+
+*Shared from the `foundations` package.*
+
+Every deployed service answers `GET /healthz` with JSON naming its `status`, its `service`, its `environment` and its `release`, and with nothing secret. The release it names is the commit it is running. Its logs and traces are switched on where it runs, so a failure in production is seen without first redeploying it.
+
+### No secret is ever committed
+
+*Shared from the `foundations` package.*
+
+No file committed to the repository holds a secret, a token, a private key, a personal email address, a private hostname, the name of a password vault or a path inside someone's home folder. Secrets reach the product only through its host's secret store at run time. A repository that keeps this promise can be made public at any moment without a rewrite of its history.
+
+### Every user-facing story is proved on video
+
+*Shared from the `foundations` package.*
+
+Every story a person can see is proved by a walkthrough video of the real product in a real browser, recorded at a desktop and at a phone size. The video is H.264 in an MP4 that starts playing before it finishes loading. A video too heavy for Git is stored by its SHA-256 in object storage, and the receipt keeps that hash, its size and its link, so the proof stays small, offline and checkable.

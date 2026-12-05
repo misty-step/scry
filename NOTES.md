@@ -1,5 +1,11 @@
 # NOTES
 
+## No self-grading invariant
+
+The label “Again” is reserved for the existing exact-text retry described by [AX-1]. It opens a fresh answer attempt and the existing grade and schedule stay in place. Reveal is an unscored skip. The requirement to produce an answer applies to graded recall, and automatic FSRS updates apply to scheduled reviews. Practice attempts keep their existing scheduling rules.
+
+Chrome verification used the real local HTTP service and test-mode grading fixtures. The report records that run. Mirari requires a different-model-family verifier to issue a passing D-192 receipt, so this change uses the full Go suite and render check as the requested fallback.
+
 ## Handoff (2026-11-17, MIS-1210)
 
 The first build lane (Claude Code, Fable 5.2) stopped on a usage limit at commit 9d2437a plus `internal/web/rules_test.go`, now committed. You continue on the same branch. The contract is `PRODUCT.md` (what Scry does) and `DESIGN.md` (how it looks and feels), and `AGENTS.md` holds the build rules. Those three files and this note are your only sources.
