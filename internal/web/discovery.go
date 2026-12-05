@@ -83,9 +83,9 @@ func (s *Server) discoveryRoutes() []discoveryRoute {
 		{"GET /api/v1/starter-sets", "List starter sets", nil, s.apiShelf, activePlanAPI, []int{200}, nil, nil},
 		{"POST /api/v1/starter-sets/{slug}", "Add a starter set by slug; repeated adds change nothing", nil, s.apiShelfAdd, activePlanAPI, []int{200, 201, 404}, nil, nil},
 		{"GET /api/v1/due", "Start or continue Study: get the waiting card (current) and queue, without answers", nil, s.apiDue, activePlanAPI, []int{200, 400, 404}, []object{idea}, nil},
-		{"GET " + studyBatchPath, "Get a due-card page with canonical answers, source metadata and current FSRS state", nil, s.apiStudyBatch, activePlanAPI, []int{200, 400, 404}, []object{studyLimitQuery, idea}, nil},
+		{"GET " + studyBatchPath, "Get a due-card page with canonical answers, source metadata and current FSRS state", nil, s.apiStudyBatch, activePlanAPI, []int{200, 400, 404}, []object{studyLimitQuery, idea, studyCursorQuery, studyExcludeQuery}, nil},
 		{"POST " + studyReviewPath, "Save one agent-graded review and optionally prefetch due cards", nil, s.apiAgentReviewAdd, activePlanAPI, []int{200, 201, 400, 404, 409, 422}, []object{prefetchQuery, includeNextQuery, idea}, studyInput},
-		{"POST " + studyReviewsPath, "Atomically save 1–25 agent-graded reviews in input order and optionally prefetch due cards", nil, s.apiAgentReviewsAdd, activePlanAPI, []int{200, 400, 404, 409, 422}, []object{prefetchQuery, includeNextQuery, idea}, studyReviewsInput},
+		{"POST " + studyReviewsPath, "Atomically save 1–25 agent-graded reviews in input order and optionally prefetch due cards", nil, s.apiAgentReviewsAdd, activePlanAPI, []int{200, 400, 404, 409, 422}, []object{prefetchQuery, includeNextQuery, idea, voiceLimitQuery}, studyReviewsInput},
 		{"POST /api/v1/reviews", "Grade the waiting card and return its verdict, reason, schedule and next card; a retry returns the saved judgment", nil, s.apiReviewAdd, activePlanAPI, []int{200, 201, 400, 404, 409, 422, 503}, []object{prefetchQuery, includeNextQuery, idea}, schema(object{"item_id": idSchema, "answer": stringSchema}, "item_id", "answer")},
 		{"GET /api/v1/reviews/{id}", "Get a saved review and its judgment", nil, s.apiReviewGet, activePlanAPI, []int{200, 404}, nil, nil},
 		{"POST /api/v1/reviews/{id}/explain", "Ask why a non-exact answer got its verdict", nil, s.apiExplain, activePlanAPI, []int{200, 404, 422, 503}, nil, nil},
@@ -198,6 +198,7 @@ word for word. Your library and study history are private.
 - [API guide](%s)
 - [OpenAPI description](%s)
 `, llmsPath, openAPIPath)
+	fmt.Fprint(w, "\n"+agentStudyGuide)
 }
 
 func (s *Server) llms(w http.ResponseWriter, r *http.Request) {
@@ -319,7 +320,7 @@ func (route discoveryRoute) operation(method, path string) object {
 		case path == studyReviewPath:
 			response["content"] = content(jsonType, schema(object{"review": studyReviewResult, "prefetch": studyBatchResponse}, "review"))
 		case path == studyReviewsPath:
-			response["content"] = content(jsonType, schema(object{"reviews": array(studyReviewResult), "prefetch": studyBatchResponse}, "reviews"))
+			response["content"] = content(jsonType, schema(object{"reviews": array(studyReviewResult), "prefetch": studyBatchResponse, "next_batch": studyBatchResponse}, "reviews"))
 		case path == "/api/v1/reviews" && method == "post":
 			response["content"] = content(jsonType, object{"type": "object", "properties": object{"prefetch": studyBatchResponse}})
 		case path == "/api/v1/ideas" && method == "post" && code == http.StatusCreated:

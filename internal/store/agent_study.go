@@ -67,7 +67,8 @@ const agentDueSQL = `
 		SELECT t.id, t.due_at AS priority` + agentReviewFrom + agentDueFilter + `
 		AND t.reps != 0 ORDER BY t.due_at, t.id LIMIT ?4
 	), unseen AS MATERIALIZED (
-		SELECT t.id` + agentNewFrom + agentDueFilter + `
+		SELECT t.id` + agentNewFrom + liveStudy + ` AND t.due_at < ?2
+		AND (?9 OR t.id NOT IN (SELECT value FROM json_each(?8)))
 		AND t.reps = 0 AND NOT ` + shownStudy + ` ORDER BY t.id LIMIT MAX(0, ?6)
 	), admitted AS MATERIALIZED (
 		SELECT id FROM unseen
@@ -87,7 +88,7 @@ const agentDueSQL = `
 	SELECT 0, 0, '', '', '', 0, '', 0, '', '', 0, 0, 0.0, 0.0, 0, 0, 0, 0, 0, '',
 		0, '', (SELECT COUNT(*)` + agentReviewFrom + agentDueFilter + ` AND t.reps != 0)
 			+ (SELECT COUNT(*)` + agentNewFrom + agentDueFilter + ` AND t.reps = 0 AND ` + shownStudy + `)
-			+ (SELECT COUNT(*) FROM admitted),
+			+ (SELECT COUNT(*) FROM admitted WHERE id NOT IN (SELECT value FROM json_each(?8))),
 		` + scopeExists + `, -1, 0
 	ORDER BY batch_class, batch_priority, 1`
 
@@ -98,10 +99,15 @@ const agentNewFrom = ` FROM items t INDEXED BY items_study_new_id` + studyIdeaJo
 // AgentDue returns the bounded page and eligible count from a single SQLite
 // snapshot. It neither enters a browser session nor spends a presentation.
 func (u *UserStore) AgentDue(ctx context.Context, p AgentStudy, exclude []int64) (AgentDue, error) {
-	return u.agentDue(ctx, u.s.agentDue.QueryContext, p, exclude)
+	return u.agentDue(ctx, u.s.agentDue.QueryContext, p, exclude, false)
 }
 
-func (u *UserStore) agentDue(ctx context.Context, query func(context.Context, ...any) (*sql.Rows, error), p AgentStudy, exclude []int64) (AgentDue, error) {
+// AgentVoiceDue excludes buffered cards without freeing their reserved new-card slots.
+func (u *UserStore) AgentVoiceDue(ctx context.Context, p AgentStudy, exclude []int64) (AgentDue, error) {
+	return u.agentDue(ctx, u.s.agentDue.QueryContext, p, exclude, true)
+}
+
+func (u *UserStore) agentDue(ctx context.Context, query func(context.Context, ...any) (*sql.Rows, error), p AgentStudy, exclude []int64, reserveBuffered bool) (AgentDue, error) {
 	excluded := "[]"
 	if len(exclude) != 0 {
 		raw, err := json.Marshal(exclude)
@@ -111,7 +117,7 @@ func (u *UserStore) agentDue(ctx context.Context, query func(context.Context, ..
 		excluded = string(raw)
 	}
 	rows, err := query(ctx,
-		u.uid, ts(p.DueBefore), p.Scope, p.Limit, p.Day, p.DailyNew, p.WorkingCap, excluded)
+		u.uid, ts(p.DueBefore), p.Scope, p.Limit, p.Day, p.DailyNew, p.WorkingCap, excluded, reserveBuffered)
 	if err != nil {
 		return AgentDue{}, err
 	}
@@ -177,8 +183,16 @@ func (e *AgentReviewError) Unwrap() error { return e.Err }
 // grade is local code. A remote model call must run before this transaction.
 func (u *UserStore) RecordAgentReviews(ctx context.Context, p AgentStudy, inputs []AgentReview,
 	grade func(Item, AgentReview, time.Time) (Review, srs.State, error)) ([]AgentReviewResult, AgentDue, error) {
+	results, next, _, err := u.RecordAgentReviewsWithLookahead(ctx, p, inputs, 0, nil, grade)
+	return results, next, err
+}
+
+// RecordAgentReviewsWithLookahead computes both requested pages in the review
+// transaction. The legacy page and the voice buffer have independent filters.
+func (u *UserStore) RecordAgentReviewsWithLookahead(ctx context.Context, p AgentStudy, inputs []AgentReview,
+	voiceLimit int, buffered []int64, grade func(Item, AgentReview, time.Time) (Review, srs.State, error)) ([]AgentReviewResult, AgentDue, AgentDue, error) {
 	results := make([]AgentReviewResult, 0, len(inputs))
-	var next AgentDue
+	var next, voice AgentDue
 	err := u.tx(ctx, func(tx *sql.Tx) error {
 		if p.Scope != 0 {
 			var valid bool
@@ -214,7 +228,7 @@ func (u *UserStore) RecordAgentReviews(ctx context.Context, p AgentStudy, inputs
 				return err
 			}
 		}
-		if p.Limit == 0 {
+		if p.Limit == 0 && voiceLimit == 0 {
 			return nil
 		}
 		exclude := make([]int64, 0, len(inputs))
@@ -223,14 +237,26 @@ func (u *UserStore) RecordAgentReviews(ctx context.Context, p AgentStudy, inputs
 		}
 		stmt := tx.StmtContext(ctx, u.s.agentDue)
 		defer stmt.Close()
-		var err error
-		next, err = u.agentDue(ctx, stmt.QueryContext, p, exclude)
-		return err
+		if p.Limit > 0 {
+			var err error
+			next, err = u.agentDue(ctx, stmt.QueryContext, p, exclude, false)
+			if err != nil {
+				return err
+			}
+		}
+		if voiceLimit > 0 {
+			voiceStudy := p
+			voiceStudy.Limit = voiceLimit
+			var err error
+			voice, err = u.agentDue(ctx, stmt.QueryContext, voiceStudy, append(exclude, buffered...), true)
+			return err
+		}
+		return nil
 	})
 	if err != nil {
-		return nil, AgentDue{}, err
+		return nil, AgentDue{}, AgentDue{}, err
 	}
-	return results, next, nil
+	return results, next, voice, nil
 }
 
 const insertAgentReceiptSQL = `INSERT INTO agent_review_receipts (user_id, retry_key, review_id, fingerprint, schedule)
