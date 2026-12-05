@@ -1,6 +1,12 @@
 # Scry implementation specification
 
-[PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md) are the product and design contracts. This file records implementation invariants for the shared Study path; [README.md](README.md) maps stories to test commands.
+[PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md) are the product and design contracts. This file records implementation invariants for Library and Study; [README.md](README.md) maps stories to test commands.
+
+## MAP-1 — Connected Knowledge Map
+
+- Library and the active-plan bearer endpoint `GET /api/v1/ideas/map` use the same live, learner-scoped SQLite snapshot and local end-of-day cutoff. Rollups count each descendant's cards once. Held cards contribute to totals but neither due counts nor mastery. A due reviewed card takes precedence; no reviewed cards means Unseen. Mastered requires every card to be non-held and not due, with at least seven days of FSRS stability and a latest scored Correct review. Practice attempts do not replace scored reviews.
+- Source edges go from a material's concept to the derived card's current concept. Active and cleared bridges go from the bridge card's concept to the lead card's concept; within a concept they appear as inspector card relationships. Outline edges point from parent to child and do not imply prerequisites. Related links are undirected. Question previews are capped at three in outline order, including descendants.
+- Graph layout groups cycles into one layer and does not invent links for isolated concepts. The default viewport favors the component with the most dependency edges when the whole graph would be too small to read. **Fit to view** (also graph key `0`) dismisses details, resets mastery to All, and fits the entire graph, including disconnected concepts. Selecting a search result clears a conflicting mastery filter. Without JavaScript, the outline remains usable and opens each concept directly at Study materials.
 
 ## SCHED-1 and SCHED-2 — Study admission
 

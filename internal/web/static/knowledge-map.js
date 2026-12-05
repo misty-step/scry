@@ -133,6 +133,15 @@ function initKnowledgeMap(map) {
     paint(centered(bounds, space), animate);
   }
 
+  function fitAll(animate) {
+    closeInspector(false);
+    if (filter.value !== "all") {
+      filter.value = "all";
+      refreshFilter();
+    }
+    fit(animate);
+  }
+
   function zoom(factor, point, animate) {
     if (!cameraState) return;
     const space = viewport();
@@ -348,7 +357,7 @@ function initKnowledgeMap(map) {
     if (Object.hasOwn(arrows, event.key)) step(id, ...arrows[event.key]);
     else if (event.key === "+" || event.key === "=") zoom(1.22, null, false);
     else if (event.key === "-") zoom(1 / 1.22, null, false);
-    else if (event.key === "0") fit(false);
+    else if (event.key === "0") fitAll(false);
     else return;
     event.preventDefault();
   }
@@ -395,8 +404,7 @@ function initKnowledgeMap(map) {
   });
   find("fit").addEventListener("click", event => {
     setKeyboard(event.detail === 0);
-    closeInspector(false);
-    fit(true);
+    fitAll(true);
   });
   for (const button of toolbar.querySelectorAll("[data-map-zoom]")) {
     button.addEventListener("click", event => {

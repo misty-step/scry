@@ -154,8 +154,8 @@ async function walkthrough(browser, layout, colorScheme) {
     await page.goto(base + "/library");
     await click(page.getByRole("link", { name: "Knowledge Map", exact: true }));
     await page.waitForURL("**/library?view=map");
-    await page.waitForFunction(() => Array.from(document.querySelectorAll(".map-edges path")).every(p => p.getAttribute("d")));
-    assert.equal(await page.locator(".map-edges path").count(), 6);
+    await page.waitForFunction(() => Array.from(document.querySelectorAll(".map-edges [data-edge]")).every(p => p.getAttribute("d")));
+    assert.equal(await page.locator(".map-edges [data-edge]").count(), 6);
     assert.equal(await page.locator(".map-node").count(), 6);
     const node = page.locator(`[data-map-node="${idea}"]`);
     assert.equal(await node.getAttribute("data-due"), "1");
@@ -165,7 +165,7 @@ async function walkthrough(browser, layout, colorScheme) {
       await page.getByRole("button", { name: "Outline", exact: true }).focus();
       await page.keyboard.press("Tab");
       assert.equal(await node.evaluate(el => el === document.activeElement && el.matches(":focus-visible")), true);
-      assert.equal(await page.locator(".map-edges .is-linked").count(), 3);
+      assert.equal(await page.locator(".map-edges [data-edge].is-linked").count(), 3);
       await wait(500);
       await page.keyboard.press("Enter");
     } else {
