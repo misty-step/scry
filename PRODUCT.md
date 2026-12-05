@@ -193,6 +193,8 @@ When I study by voice with an agent such as Muse, it can start with ten due card
 
 An agent records ordered model-graded attempts in one durable transaction using the same FSRS rules as interactive study. It includes a one-line model reason when available. Scry verifies exact cards word for word. A rejected review rolls back the batch. Per-attempt retry keys prevent duplicate scheduling and retrieve the original review and schedule when reused with the same submission. A single or batch review can return the next eligible due cards in the same response. The existing session API also offers explicit prefetch, and clients find the workflow in the public API guide, OpenAPI and Scry Agent Skill.
 
+Voice agents can explicitly start with five cards, speak the concise plain-text prompts, and refill asynchronously using the cursor or queued card IDs. The batch review envelope can save grades and return voice-ready lookahead in the same response, skipping the reviewed and still-buffered cards.
+
 ## Constraints
 
 ### Every screen fits a desktop and a phone

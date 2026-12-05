@@ -41,8 +41,15 @@ move their schedule.
 
 ## Voice study with prefetch
 
-Prefetch 10 due cards with `GET /api/v1/study/batch?limit=10` at session
-start. Ask only the question, use a model to grade the learner's recall, and
+For voice study, start with five cards using `GET /api/v1/study/batch?limit=5`.
+Read `voice.spoken_prompt` aloud and queue model grades locally while asking the next buffered card.
+When the buffer reaches `prefetch.recommended_refill_at`, send the queued reviews
+to `POST /api/v1/study/reviews/batch` with `prefetch_next: true`, the still-buffered
+`exclude_card_ids`, and a stable `client_review_id` per review. Append the cards
+from `next_batch` by ID. The same request saves grades and refills the buffer.
+
+For a larger opening buffer, use `GET /api/v1/study/batch?limit=10`.
+Ask only the question, use a model to grade the learner's recall, and
 keep the canonical answer private until the learner has attempted it. Put the
 model's one-line reason in `notes`. For exact cards send `response_text` so
 Scry can verify the word-for-word grade.

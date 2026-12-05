@@ -22,15 +22,18 @@ const (
 	studyReviewsPath = "/api/v1/study/reviews/batch"
 	studyBatchSize   = 25
 	studyDefaultSize = 10
+	voiceDefaultSize = 5
+	voiceMaxRefill   = 20
 )
 
 type apiBatchCard struct {
 	apiItem
-	DeckID              int64  `json:"deck_id"`
-	IdeaSummary         string `json:"idea_summary,omitempty"`
-	SourceMaterialTitle string `json:"source_material_title,omitempty"`
-	TextTitle           string `json:"text_title,omitempty"`
-	LineNumber          int    `json:"line_number,omitempty"`
+	DeckID              int64     `json:"deck_id"`
+	IdeaSummary         string    `json:"idea_summary,omitempty"`
+	SourceMaterialTitle string    `json:"source_material_title,omitempty"`
+	TextTitle           string    `json:"text_title,omitempty"`
+	LineNumber          int       `json:"line_number,omitempty"`
+	Voice               voiceCard `json:"voice"`
 }
 
 type apiStudyBatch struct {
@@ -40,15 +43,17 @@ type apiStudyBatch struct {
 	TotalDue   int            `json:"total_due"`
 	ServerTime string         `json:"server_time"`
 	LatencyMS  float64        `json:"latency_ms"`
+	Prefetch   voicePrefetch  `json:"prefetch"`
 }
 
-func (s *Server) batchView(a *apiCtx, due store.AgentDue, now time.Time, elapsed time.Duration) apiStudyBatch {
+func (s *Server) batchView(a *apiCtx, due store.AgentDue, now time.Time, elapsed time.Duration, excluded ...int64) apiStudyBatch {
 	out := apiStudyBatch{Cards: make([]apiBatchCard, 0, len(due.Cards)), BatchSize: len(due.Cards),
 		HasMore: due.Total > len(due.Cards), TotalDue: due.Total, ServerTime: apiTime(now), LatencyMS: float64(elapsed) / float64(time.Millisecond)}
 	for _, card := range due.Cards {
 		out.Cards = append(out.Cards, apiBatchCard{apiItem: s.itemView(a.user, card.Item, 0), DeckID: card.DeckID,
-			IdeaSummary: card.IdeaSummary, SourceMaterialTitle: card.Material.Title, TextTitle: card.TextTitle, LineNumber: card.LineNo})
+			IdeaSummary: card.IdeaSummary, SourceMaterialTitle: card.Material.Title, TextTitle: card.TextTitle, LineNumber: card.LineNo, Voice: spokenCard(card)})
 	}
+	out.Prefetch = newVoicePrefetch(due, excluded)
 	return out
 }
 
@@ -61,11 +66,16 @@ func (s *Server) apiStudyBatch(w http.ResponseWriter, r *http.Request, a *apiCtx
 		return nil
 	}
 	p := app.AgentStudyOptions(a.user, s.App.Now(), scope, int(min(limit, studyBatchSize)))
-	due, err := a.us.AgentDue(r.Context(), p, nil)
+	exclude, err := voiceExclusions(r.URL.Query())
+	if err != nil {
+		apiError(w, http.StatusBadRequest, err.Error())
+		return nil
+	}
+	due, err := a.us.AgentVoiceDue(r.Context(), p, exclude)
 	if err != nil {
 		return err
 	}
-	writeJSON(w, http.StatusOK, s.batchView(a, due, p.Now, time.Since(start)))
+	writeJSON(w, http.StatusOK, s.batchView(a, due, p.Now, time.Since(start), exclude...))
 	return nil
 }
 
@@ -203,14 +213,17 @@ func (s *Server) apiAgentReviewAdd(w http.ResponseWriter, r *http.Request, a *ap
 	if !apiDecode(w, r, &input, `{"card_id": 12, "rating": "correct", "client_review_id": "unique-id"}`) {
 		return nil
 	}
-	return s.submitAgentReviews(w, r, a, []apiAgentReviewInput{input}, false)
+	return s.submitAgentReviews(w, r, a, []apiAgentReviewInput{input}, false, 0, nil)
 }
 
 func (s *Server) apiAgentReviewsAdd(w http.ResponseWriter, r *http.Request, a *apiCtx) error {
 	const hint = `[{"card_id": 12, "rating": "correct", "client_review_id": "unique-id"}]`
 	raw, err := readLimited(r, 1<<20)
 	var req struct {
-		Reviews []apiAgentReviewInput `json:"reviews"`
+		Reviews        []apiAgentReviewInput `json:"reviews"`
+		PrefetchLimit  int64                 `json:"prefetch_limit"`
+		PrefetchNext   bool                  `json:"prefetch_next"`
+		ExcludeCardIDs []int64               `json:"exclude_card_ids"`
 	}
 	if err == nil {
 		if bytes.HasPrefix(bytes.TrimSpace(raw), []byte("[")) {
@@ -223,10 +236,18 @@ func (s *Server) apiAgentReviewsAdd(w http.ResponseWriter, r *http.Request, a *a
 		apiError(w, http.StatusBadRequest, badBodyMsg(hint, err))
 		return nil
 	}
-	return s.submitAgentReviews(w, r, a, req.Reviews, true)
+	limit, ok := studyQueryInt(r, "prefetch_limit", req.PrefetchLimit)
+	if !ok || req.PrefetchLimit < 0 || !validVoiceIDs(req.ExcludeCardIDs) {
+		apiError(w, http.StatusBadRequest, "prefetch_limit must be non-negative and exclude_card_ids must contain positive card IDs")
+		return nil
+	}
+	if limit == 0 && req.PrefetchNext {
+		limit = voiceDefaultSize
+	}
+	return s.submitAgentReviews(w, r, a, req.Reviews, true, int(min(limit, voiceMaxRefill)), req.ExcludeCardIDs)
 }
 
-func (s *Server) submitAgentReviews(w http.ResponseWriter, r *http.Request, a *apiCtx, inputs []apiAgentReviewInput, batch bool) error {
+func (s *Server) submitAgentReviews(w http.ResponseWriter, r *http.Request, a *apiCtx, inputs []apiAgentReviewInput, batch bool, voiceLimit int, buffered []int64) error {
 	start := time.Now()
 	prefetch, ok := parseReviewPrefetch(w, r)
 	if !ok {
@@ -245,7 +266,7 @@ func (s *Server) submitAgentReviews(w http.ResponseWriter, r *http.Request, a *a
 		}
 		reviews = append(reviews, review)
 	}
-	results, due, err := s.App.AgentReviews(r.Context(), a.user, p, reviews)
+	results, due, next, err := s.App.AgentReviewsWithLookahead(r.Context(), a.user, p, reviews, voiceLimit, buffered)
 	if err != nil {
 		return agentReviewError(w, err)
 	}
@@ -263,8 +284,18 @@ func (s *Server) submitAgentReviews(w http.ResponseWriter, r *http.Request, a *a
 			status = http.StatusCreated
 		}
 	}
-	if p.Limit > 0 {
-		body["prefetch"] = s.batchView(a, due, p.Now, time.Since(start))
+	if p.Limit > 0 || voiceLimit > 0 {
+		reviewed := make([]int64, 0, len(reviews))
+		for _, review := range reviews {
+			reviewed = append(reviewed, review.ItemID)
+		}
+		elapsed := time.Since(start)
+		if p.Limit > 0 {
+			body["prefetch"] = s.batchView(a, due, p.Now, elapsed, reviewed...)
+		}
+		if voiceLimit > 0 {
+			body["next_batch"] = s.batchView(a, next, p.Now, elapsed, append(reviewed, buffered...)...)
+		}
 	}
 	writeJSON(w, status, body)
 	return nil
@@ -303,6 +334,6 @@ func (s *Server) addLegacyPrefetch(ctx context.Context, a *apiCtx, body map[stri
 	if err != nil {
 		return err
 	}
-	body["prefetch"] = s.batchView(a, due, p.Now, time.Since(start))
+	body["prefetch"] = s.batchView(a, due, p.Now, time.Since(start), reviewed)
 	return nil
 }

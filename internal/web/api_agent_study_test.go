@@ -425,3 +425,98 @@ func TestAgentBatch_ScopedBridgeAndInteractiveQueue(t *testing.T) {
 		t.Fatalf("agent-scored entries still in interactive Study: %v %v", session, err)
 	}
 }
+
+func TestAgentBatch_VoiceCursorAndPiggybackedRefill(t *testing.T) {
+	const email = "voice-buffer@example.com"
+	w, _, token := agentWorld(t, email)
+	var qa []string
+	for range 12 {
+		qa = append(qa, "What does **len** return?!\n```go\nlen(items)\n```", `<b>Count</b> $n+1$.`)
+	}
+	ids := w.addCards(token, "Go collection sizes", qa...)
+	status, out := w.api(http.MethodGet, batchStudyPath+"?limit=5", token, "")
+	if status != 200 || !slices.Equal(batchIDs(t, out), ids[:5]) {
+		t.Fatalf("initial buffer: %d %v", status, out)
+	}
+	first := obj(t, list(t, out["cards"])[0])
+	if v := obj(t, first["voice"]); v["spoken_prompt"] != "What does len return? len(items)" ||
+		v["spoken_answer"] != "Count n plus 1." || v["bridge_cue"] != "This card is part of Go collection sizes." ||
+		!strings.Contains(first["question"].(string), "```go") {
+		t.Fatalf("voice and canonical text: %v", first)
+	}
+	prefetch := obj(t, out["prefetch"])
+	if prefetch["has_more"] != true || num(prefetch["recommended_refill_at"]) != 2 || prefetch["cursor"] == "" {
+		t.Fatalf("initial prefetch: %v", prefetch)
+	}
+	status, out = w.api(http.MethodGet, batchStudyPath+"?limit=2&cursor="+prefetch["cursor"].(string), token, "")
+	if status != 200 || !slices.Equal(batchIDs(t, out), ids[5:7]) {
+		t.Fatalf("cursor page: %d %v", status, out)
+	}
+	cursor := obj(t, out["prefetch"])["cursor"].(string)
+	status, out = w.api(http.MethodGet, fmt.Sprintf("%s?cursor=%s&exclude_ids=%d,%d", batchStudyPath, cursor, ids[7], ids[8]), token, "")
+	if status != 200 || !slices.Equal(batchIDs(t, out), ids[9:10]) || obj(t, out["prefetch"])["has_more"] != false {
+		t.Fatalf("cumulative cursor and exclusion respect the new-card cap: %d %v", status, out)
+	}
+	for _, query := range []string{"?cursor=???", "?cursor=", "?exclude_ids=1,0"} {
+		if status, _ := w.api(http.MethodGet, batchStudyPath+query, token, ""); status != 400 {
+			t.Errorf("%s status %d", query, status)
+		}
+	}
+
+	review := fmt.Sprintf(`{"card_id":%d,"rating":3,"client_review_id":"voice-attempt","notes":"Gives the count."}`, ids[0])
+	excluded := fmt.Sprintf("[%d,%d,%d,%d]", ids[1], ids[2], ids[3], ids[4])
+	var reviewID any
+	for i, config := range []struct{ query, option string }{
+		{"?prefetch=1", `"prefetch_next":true`},
+		{"", `"prefetch_limit":5`},
+		{"?prefetch_limit=5", `"prefetch_next":false`},
+	} {
+		body := fmt.Sprintf(`{"reviews":[%s],%s,"exclude_card_ids":%s}`, review, config.option, excluded)
+		status, out := w.api(http.MethodPost, batchReviewPath+config.query, token, body)
+		if status != 200 {
+			t.Fatalf("commit and refill: %d %v", status, out)
+		}
+		receipt := obj(t, list(t, out["reviews"])[0])
+		if i == 0 {
+			reviewID = receipt["review_id"]
+			if !slices.Equal(batchIDs(t, obj(t, out["prefetch"])), ids[1:2]) {
+				t.Fatalf("legacy prefetch changed: %v", out)
+			}
+		}
+		if receipt["review_id"] != reviewID || receipt["replayed"] != (i != 0) {
+			t.Fatalf("idempotency: %v", receipt)
+		}
+		next := obj(t, out["next_batch"])
+		if !slices.Equal(batchIDs(t, next), ids[5:10]) || obj(t, next["prefetch"])["has_more"] != false ||
+			obj(t, obj(t, list(t, next["cards"])[0])["voice"])["spoken_answer"] != "Count n plus 1." {
+			t.Fatalf("refill: %v", next)
+		}
+	}
+	if history, err := w.lib(email).History(ctx, ids[0]); err != nil || len(history) != 1 {
+		t.Fatalf("duplicate grade: %v %v", history, err)
+	}
+	status, out = w.api(http.MethodPost, batchReviewPath, token, "["+review+"]")
+	if _, present := out["next_batch"]; status != 200 || present {
+		t.Fatalf("legacy response: %d %v", status, out)
+	}
+}
+
+func TestAgentBatch_VoiceDiscovery(t *testing.T) {
+	w := newWorld(t)
+	for _, path := range []string{"/llms.txt", "/index.md", "/skill.md", "/openapi.json"} {
+		resp, err := w.srv.Client().Get(w.srv.URL + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		raw, err := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if err != nil || resp.StatusCode != 200 {
+			t.Fatalf("%s: %d %v", path, resp.StatusCode, err)
+		}
+		for _, want := range []string{batchStudyPath + "?limit=5", batchReviewPath, "voice.spoken_prompt", "prefetch_next", "exclude_card_ids", "client_review_id", "next_batch"} {
+			if !strings.Contains(string(raw), want) {
+				t.Errorf("%s missing %q", path, want)
+			}
+		}
+	}
+}

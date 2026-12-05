@@ -2094,3 +2094,10 @@ F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master an
 - A literal `[…]` is the established unhinted Anki cloze mask. Each mask stays a fixed placeholder before grading. The canonical answer becomes the highlighted reveal, including answers covering more than one blank. Older Anki imports store a hint as ordinary bracketed text, so hints without an ellipsis use the ordinary Review controls. Space in an empty cloze field reveals through the existing blank-attempt route. The microphone remains available through its button.
 - The existing Study contract schedules from the model's three verdicts, including a blank reveal, and gives exact texts their word-for-word exception. The stage shows the actual next interval in tabular figures. Manual 1–4 ratings would add a second grading and scheduling path and need their own product rule.
 - The Related Bridges drawer opens after grading. Its labels come from recorded relationships: a prerequisite bridge, its parent, an explicit source, or a connected concept. Concept links have no authored directional or contrast type. Inspect opens a new tab so the current review stays in place. The existing bridge-building action remains explicit.
+
+## Voice batch study
+
+- The existing due page defaults to ten cards. Voice guidance explicitly requests five.
+- Voice text preserves the words and common math operations in the stored content. It uses local formatting rules and trims to 240 Unicode characters. Deck context supplies the bridge cue without loading a second relationship graph.
+- A cursor carries the cumulative set of excluded IDs for paging within the current scope. For a long-running session, send the current buffered IDs with the batch commit to start a fresh cursor. Buffered unseen cards keep their places in the current new-card allowance.
+- Voice lookahead defaults to five when requested, caps explicit limits at twenty, and uses the query limit when both query and body specify one. Legacy prefetch retains its own limit and exclusions when both are requested.

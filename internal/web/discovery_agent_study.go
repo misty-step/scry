@@ -2,7 +2,11 @@ package web
 
 const agentStudyGuide = `## Low-latency voice and agent study
 
-Prefetch 10 due cards with GET /api/v1/study/batch?limit=10 at session start. Keep grading and review commits asynchronous or batched via POST /api/v1/study/reviews/batch while already asking the next prefetched card so the learner never waits between questions.
+For voice agents such as Muse, prefetch five due cards with GET /api/v1/study/batch?limit=5. Read voice.spoken_prompt aloud. Queue model grades locally and ask the next prefetched question while the grades are saving.
+
+When the buffer reaches prefetch.recommended_refill_at, flush in the background with POST /api/v1/study/reviews/batch. Send {"reviews":[{"card_id":12,"rating":"correct","client_review_id":"a-unique-attempt-id","notes":"Identifies the defining property."}],"prefetch_next":true,"exclude_card_ids":[13,14]}. The same response saves reviews and returns next_batch with up to five voice-ready cards. Use prefetch_limit to request a different size (up to 20). Merge by card ID, keeping any card that became current during the request out of the refill. Reuse each client_review_id and its review payload on retry.
+
+For a separate background fetch, pass prefetch.cursor as cursor, or send comma-separated buffered IDs as exclude_ids. Keep the same idea scope when continuing a cursor. When prefetch.has_more is false there is no further page in that snapshot. For a larger initial buffer, GET /api/v1/study/batch?limit=10 requests the existing default.
 
 Reveal the question first. Keep the canonical answer and source metadata private until the learner has attempted recall. Use a model to judge ordinary cards and put its one-line reason in notes. For exact cards, send response_text with the word-for-word grade so Scry can verify it.
 
@@ -15,13 +19,21 @@ var (
 	prefetchQuery     = query("prefetch", "Return this many due cards after review (default 0, capped at 25). Overrides include_next.", object{"type": "integer", "minimum": 0, "default": 0})
 	includeNextQuery  = query("include_next", "Shorthand for prefetch=1 when prefetch is omitted.", object{"type": "boolean"})
 	studyLimitQuery   = query("limit", "Positive limit, capped at 25.", object{"type": "integer", "minimum": 1, "default": studyDefaultSize})
+	voiceLimitQuery   = query("prefetch_limit", "Size of next_batch (capped at 20). Overrides the body limit.", voiceLimitSchema)
+	studyCursorQuery  = query("cursor", "Opaque exclusion cursor from the preceding batch.", stringSchema)
+	studyExcludeQuery = query("exclude_ids", "Comma-separated card IDs to skip. Can be combined with cursor.", stringSchema)
+	voiceLimitSchema  = object{"type": "integer", "minimum": 0}
 	studyDateTime     = object{"type": "string", "format": "date-time"}
 	studyRating       = object{"oneOf": []object{enum("correct", "almost", "incorrect", "good", "hard", "again", "right", "close", "missed"), {"type": "integer", "minimum": 1, "maximum": 3}}}
 	studyKey          = object{"type": "string", "minLength": 1, "maxLength": 128, "description": "Per-attempt retry key, at most 128 bytes. Both key fields share the learner's namespace."}
 	studyInput        = agentStudyInputSchema()
 	studyReviewsInput = object{"oneOf": []object{
 		{"type": "array", "items": studyInput, "minItems": 1, "maxItems": studyBatchSize},
-		schema(object{"reviews": object{"type": "array", "items": studyInput, "minItems": 1, "maxItems": studyBatchSize}}, "reviews"),
+		schema(object{
+			"reviews":        object{"type": "array", "items": studyInput, "minItems": 1, "maxItems": studyBatchSize},
+			"prefetch_next":  object{"type": "boolean", "description": "Return next_batch with five cards unless a positive limit is supplied."},
+			"prefetch_limit": voiceLimitSchema, "exclude_card_ids": array(idSchema),
+		}, "reviews"),
 	}}
 	studySchedule = schema(object{
 		"due_at": studyDateTime, "due": stringSchema, "new": object{"type": "boolean"}, "state": enum("new", "review"),
@@ -34,12 +46,14 @@ var (
 		"text_title": stringSchema, "line_number": idSchema, "source": stringSchema, "created_by": stringSchema,
 		"created_at": studyDateTime, "source_idea_id": idSchema, "source_material_id": idSchema, "source_material_title": stringSchema,
 		"schedule": studySchedule,
-	}, "id", "ref", "question", "answer", "idea", "idea_id", "deck_id", "exact", "created_by", "created_at", "schedule")
+		"voice":    schema(object{"spoken_prompt": stringSchema, "spoken_answer": stringSchema, "bridge_cue": stringSchema}, "spoken_prompt", "spoken_answer", "bridge_cue"),
+	}, "id", "ref", "question", "answer", "idea", "idea_id", "deck_id", "exact", "created_by", "created_at", "schedule", "voice")
 	studyBatchResponse = schema(object{
 		"cards": array(studyCard), "batch_size": object{"type": "integer"}, "has_more": object{"type": "boolean"},
 		"total_due": object{"type": "integer"}, "server_time": studyDateTime,
+		"prefetch":   schema(object{"cursor": stringSchema, "recommended_refill_at": object{"type": "integer"}, "has_more": object{"type": "boolean"}}, "cursor", "recommended_refill_at", "has_more"),
 		"latency_ms": object{"type": "number", "description": "Server processing time after authentication, through the due query. In POST responses this also includes processing the review request."},
-	}, "cards", "batch_size", "has_more", "total_due", "server_time", "latency_ms")
+	}, "cards", "batch_size", "has_more", "total_due", "server_time", "latency_ms", "prefetch")
 	studyReviewResult = schema(object{
 		"card_id": idSchema, "review_id": idSchema, "rating": enum("correct", "almost", "incorrect"), "reason": stringSchema,
 		"reviewed_at": studyDateTime, "duration_ms": object{"type": "integer"}, "schedule": studySchedule, "replayed": object{"type": "boolean"},

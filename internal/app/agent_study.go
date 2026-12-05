@@ -19,7 +19,12 @@ func AgentStudyOptions(u store.User, now time.Time, scope int64, limit int) stor
 // AgentReviews records model judgments already made by an agent. For exact
 // texts Scry computes the word-for-word judgment from the supplied attempt.
 func (a *App) AgentReviews(ctx context.Context, u store.User, p store.AgentStudy, inputs []store.AgentReview) ([]store.AgentReviewResult, store.AgentDue, error) {
-	return a.Store.For(u.ID).RecordAgentReviews(ctx, p, inputs, func(item store.Item, in store.AgentReview, at time.Time) (store.Review, srs.State, error) {
+	results, due, _, err := a.AgentReviewsWithLookahead(ctx, u, p, inputs, 0, nil)
+	return results, due, err
+}
+
+func (a *App) AgentReviewsWithLookahead(ctx context.Context, u store.User, p store.AgentStudy, inputs []store.AgentReview, voiceLimit int, buffered []int64) ([]store.AgentReviewResult, store.AgentDue, store.AgentDue, error) {
+	return a.Store.For(u.ID).RecordAgentReviewsWithLookahead(ctx, p, inputs, voiceLimit, buffered, func(item store.Item, in store.AgentReview, at time.Time) (store.Review, srs.State, error) {
 		r := store.Review{ItemID: item.ID, At: at, Verdict: in.Verdict, Via: "spoken", Judge: "agent",
 			GradedPrompt: item.Prompt, GradedExpected: item.Answer, DurationMS: in.DurationMS, Notes: in.Notes}
 		if in.Response != nil {
