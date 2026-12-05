@@ -797,6 +797,16 @@ records a walkthrough per config and an icon board (needs
     make build BUILD_SHA=$(git rev-parse HEAD)
     DISPLAY=:0 node scripts/verify-slice125.mjs --bin ./bin/scry --sha $(git rev-parse HEAD) --media /tmp/s125
 
+`scripts/verify-landing-s2.mjs` checks the signed-out landing page in headed
+Chrome. It boots a compiled Scry in test mode with a disposable seeded SQLite
+database, verifies the theme cycle, local requests, CSP, and zero horizontal
+overflow, and captures four PNGs and a 13.2-second walkthrough. It uses system
+Chrome, ffmpeg and ffprobe.
+
+    npm ci --prefix scripts
+    go build -o bin/scry ./cmd/scry
+    DISPLAY=:0 node scripts/verify-landing-s2.mjs bin/scry "$EVOKE_OUT"
+
 `scripts/verify-slice138.mjs` checks the landing headline ([S138-1]) in a real
 headed Chrome at desktop 1440x900 and phone 390x844 (touch, DPR 2), light and
 dark, each against its own fresh test-mode Scry: the page's one `h1` reads
@@ -804,9 +814,8 @@ exactly "Remember everything." in Display type, sets as "Remember" over
 "everything." with no word broken and nothing clipped or scrolling sideways;
 `document.title` and `og:title` are "Remember everything · scry"; neither the
 page text nor the served HTML holds "Keep what's worth knowing". With
-`--baseline-bin` (a build of the commit before the change) it reads the rest of
-the hero, the four rows, the header, footer and head from that build too and
-requires them to be identical. The walkthrough steps the Specimen, opens
+`--baseline-bin` is the historical comparison mode for builds around that
+headline change. The walkthrough steps the Specimen, opens
 "Start the 7-day trial", returns, and signs in from the header into Study.
 `--expect-fail` turns it into a negative control against an old build.
 

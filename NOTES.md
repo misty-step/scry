@@ -1,5 +1,13 @@
 # NOTES
 
+## S2 signed-out landing
+
+- The reference's opening stage takes one small viewport height at the proof sizes and can grow on shorter screens. The existing product headline, trial terms and lede sit over the constellation. The interactive Study Specimen moves directly below it onto its drafting band, followed by the four product capability rows.
+- The night sky is the stage in both color modes. The surrounding page, trial action and scrolled navigation use the active mode's tokens. The orb and faceted footer are specific to this public composition. The diamond is a decorative companion to the canonical fanned-card mark in the header.
+- The compact toggle starts on Auto and remembers an explicit preference in that browser for the landing page. The icon is 36 px square with a 44 px hit area. The navigation island gets its solid surface after 64 px of scroll. The constellation settles within five seconds, responds to pointer motion and draws a still image under reduced motion.
+- The supplied artwork is procedural and vector, and the fonts use Scry's embedded Geist files. The trial goes to the existing sign-up flow. The footer's Privacy link goes to the in-page privacy commitment, and Misty Step opens the studio home page.
+- Successful landing responses serve a same-origin CSP even when Clerk and Stripe are configured. The resolver, sign-up, sign-in and billing pages retain their integration policy. The headed S2 verifier checks both color modes, the fallback for reduced motion and the recorded navigation sequence.
+
 ## Handoff (2026-11-17, MIS-1210)
 
 The first build lane (Claude Code, Fable 5.2) stopped on a usage limit at commit 9d2437a plus `internal/web/rules_test.go`, now committed. You continue on the same branch. The contract is `PRODUCT.md` (what Scry does) and `DESIGN.md` (how it looks and feels), and `AGENTS.md` holds the build rules. Those three files and this note are your only sources.
