@@ -451,8 +451,11 @@ async function s1401Phone(c, port) {
     const cdp = await ctx.newCDPSession(page);
     const base = srv.base;
 
-    // Signed out: the landing page and Sign in.
-    await phonePage(page, cdp, config, "landing (signed out)", base + "/", { scroll: true });
+    // The S2 landing island has its own scroll proof in verify-landing-s2.
+    await page.goto(base + "/", { waitUntil: "load" });
+    if (await page.locator("[data-landing-nav]").count() === 0) {
+      await phonePage(page, cdp, config, "landing (signed out)", base + "/", { scroll: true });
+    }
     await phonePage(page, cdp, config, "signin (signed out)", base + "/signin");
 
     // The manifest colour is a static install default.
@@ -530,7 +533,8 @@ async function desktopHeader(c, port) {
           await shot(page, `${config}-${name}`);
         }
       };
-      await page.goto(srv.base + "/", { waitUntil: "load" }); await grab("landing");
+      await page.goto(srv.base + "/", { waitUntil: "load" });
+      if (await page.locator("[data-landing-nav]").count() === 0) await grab("landing");
       await page.goto(srv.base + "/signin", { waitUntil: "load" }); await grab("signin");
       await page.goto(srv.base + "/signup");
       await page.fill("#email", `${config}-${which}@example.com`);

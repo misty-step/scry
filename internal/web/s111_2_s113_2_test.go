@@ -339,7 +339,7 @@ func TestStory_S113_2_EveryMotionMomentIsDrawn(t *testing.T) {
 		"transform: translateX(calc(-1 * var(--rise-card)))", "::view-transition-group(top-bar), ::view-transition-group(card) { animation: none; }",
 		// Destination switch: a cross-fade under a still header, and the
 		// active underline drawn by clip.
-		"@view-transition { navigation: auto; }", ".top { view-transition-name: top-bar; }",
+		".top { view-transition-name: top-bar; }",
 		"::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--motion-status);",
 		"animation: underline-in var(--motion-status) var(--ease) both;",
 		// Edit card: height and opacity (200 ms); "Saved" fades in (160 ms).
@@ -363,8 +363,19 @@ func TestStory_S113_2_EveryMotionMomentIsDrawn(t *testing.T) {
 		"if (nav && here && nav.innerHTML !== here.innerHTML) here.innerHTML = nav.innerHTML;",
 		// A destination switch the browser skips is not an error.
 		`window.addEventListener("pagereveal", settled);`, `window.addEventListener("pageswap", settled);`)
-	layout := w.browser().mustGet("/")
-	has(t, layout, `<script src="/static/app.js" defer blocking="render"></script>`)
+	b := w.browser()
+	home := b.mustGet("/")
+	if !regexp.MustCompile(`<script src="/static/app\.js\?v=[0-9a-f]{12}" defer blocking="render"></script>`).MatchString(home) {
+		t.Error("landing needs the versioned app script to block rendering")
+	}
+	signin := b.mustGet("/signin")
+	has(t, signin, `<script src="/static/app.js" defer blocking="render"></script>`)
+	navigation, _ := staticAsset(t, w, "/static/navigation.css")
+	has(t, navigation, "@media (prefers-reduced-motion: no-preference)", "@view-transition { navigation: auto; }")
+	hasNot(t, home, "/static/navigation.css")
+	hasNot(t, signin, "/static/navigation.css")
+	b.signUpNoCard("motion@example.com")
+	has(t, b.mustGet("/study"), `href="/static/navigation.css?v=`)
 }
 
 func TestStory_S113_2_ReducedMotionStopsTranslateScalePulse(t *testing.T) {
@@ -373,7 +384,6 @@ func TestStory_S113_2_ReducedMotionStopsTranslateScalePulse(t *testing.T) {
 	reduced := css[strings.Index(css, "/* ---- Reduced motion"):]
 	has(t, reduced, "*, *::before, *::after {\n    animation: none !important;\n    transition: none !important;",
 		".btn:active, .tile-add:active, .example:active, .mic:active { transform: none; }",
-		"@view-transition { navigation: none; }",
 		"::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }",
 		".edit-card::details-content { transition: none !important; }")
 	// No transform is left standing outside a motion: under reduced motion

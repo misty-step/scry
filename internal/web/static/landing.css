@@ -1,6 +1,4 @@
 /* The public stage uses the canonical palette and Geist faces from app.css. */
-@view-transition { navigation: none; }
-
 .landing {
   --night: #0B1015;
   --night-ink: #FFFFFF;

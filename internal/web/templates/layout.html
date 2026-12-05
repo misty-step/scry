@@ -33,6 +33,7 @@
 <script src="{{asset "app.js"}}" defer blocking="render"></script>
 {{else}}
 <link rel="stylesheet" href="/static/app.css">
+{{if .User}}<link rel="stylesheet" href="{{asset "navigation.css"}}">{{end}}
 <script src="/static/app.js" defer blocking="render"></script>
 {{end}}
 {{block "head" .}}{{end}}

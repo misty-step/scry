@@ -7,6 +7,7 @@
 - The compact toggle starts on Auto and remembers an explicit preference in that browser for the landing page. The icon is 36 px square with a 44 px hit area. The navigation island gets its solid surface after 64 px of scroll. The constellation settles within five seconds, responds to pointer motion and draws a still image under reduced motion.
 - The supplied artwork is procedural and vector, and the fonts use Scry's embedded Geist files. The trial goes to the existing sign-up flow. The footer's Privacy link goes to the in-page privacy commitment, and Misty Step opens the studio home page.
 - Successful landing responses serve a same-origin CSP even when Clerk and Stripe are configured. The resolver, sign-up, sign-in and billing pages retain their integration policy. The headed S2 verifier checks both color modes, the fallback for reduced motion and the recorded navigation sequence.
+- Browser-managed cross-document fades are scoped to signed-in navigation. Chrome otherwise tried to restore a skipped transition when returning from sign-up to the landing page.
 
 ## Handoff (2026-11-17, MIS-1210)
 

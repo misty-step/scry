@@ -223,6 +223,16 @@ try {
   await assertHealthy(still, "390×844 Reduced motion");
   await still.page.close();
 
+  const account = await newLanding(phone, { isMobile: true, hasTouch: true });
+  const accountPage = account.page;
+  await Promise.all([accountPage.waitForURL(base + "/signup"), accountPage.locator(".hero .btn-accent").tap()]);
+  await accountPage.goBack();
+  await Promise.all([accountPage.waitForURL(base + "/signin"), accountPage.getByRole("link", { name: "Sign in", exact: true }).tap()]);
+  await accountPage.goBack();
+  await accountPage.locator(toggleSelector).waitFor();
+  await assertHealthy(account, "390×844 Trial and sign-in return");
+  await accountPage.close();
+
   const walkthrough = await newLanding(desktop);
   await setMode(walkthrough.page, "light");
   await captureWalkthrough(walkthrough.page);

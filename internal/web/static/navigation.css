@@ -1,0 +1,4 @@
+/* Cross-document transitions link signed-in destinations. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}

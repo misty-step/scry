@@ -773,7 +773,7 @@ walkthrough video (the video needs `npx playwright-core install ffmpeg`).
 `scripts/verify-slice135.mjs` checks the clean phone landing ([S135-1]) and
 the Specimen's subject header ([S131-1]) in a real headed Chrome at desktop
 1440x900 and phone 390x844 (touch, DPR 2), light and dark, each against its
-own fresh test-mode Scry: hero edges, frames and ticks, the one action, the
+own fresh test-mode Scry: the full-height hero, drafting band rules and ticks, the trial action, the
 terms line, the Specimen stepping on its own and by tap or click with one
 height and no blank run over 24 px, then sign-up, header Sign in and a typed
 sign-in into Study; plus a 320 px phone (terms in two phrase-whole lines),

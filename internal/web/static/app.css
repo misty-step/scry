@@ -1252,7 +1252,6 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
 /* Destination switch: same-origin navigation cross-fades the page under a
    still header (160 ms); the active underline draws in under the new label
    (above). */
-@view-transition { navigation: auto; }
 .top { view-transition-name: top-bar; }
 ::view-transition-group(*) { animation-duration: var(--motion-status); animation-timing-function: var(--ease); }
 ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--motion-status); animation-timing-function: var(--ease); }
@@ -1285,7 +1284,6 @@ html[data-vt="leave"]::view-transition-old(card) { animation: card-leave var(--m
     scroll-behavior: auto !important;
   }
   .btn:active, .tile-add:active, .example:active, .mic:active { transform: none; }
-  @view-transition { navigation: none; }
 }
 /* Separate rules: a browser without these pseudo-elements drops only them. */
 @media (prefers-reduced-motion: reduce) {
