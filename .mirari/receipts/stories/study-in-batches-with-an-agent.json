@@ -5,7 +5,7 @@
   "verdict": "pass",
   "check": "go test -count=1 -v ./internal/web -run 'TestAgentBatch_|TestAX1_API_AuthAndPlanGateEveryRoute'",
   "unit_blob": "e8525ef72193606949a7e16e8bacfa916621ef97",
-  "covers_hash": "cefd5e1c859c2754f5df60d159810b0fcd57aeef045254943d1941042894b4b1",
+  "covers_hash": "48648b87545eedecce6b87d9465cd3c0f74770b667a6a0f2eae00e60c6009706",
   "ground": {
     "internal/app/agent_study.go": "53d9a610db36fcf65db92799aa5972e1705471b2",
     "internal/app/study.go": "2e11d16b5a11820f4aef97262a94df5a52f01529",
@@ -18,10 +18,10 @@
     "internal/web/api_agent_study.go": "5895866adaffde331c1e44d1b30d5172e637040c",
     "internal/web/api_agent_study_benchmark_test.go": "f430795a31c244479c2eab021d1b76bb53b4cadf",
     "internal/web/api_agent_study_test.go": "90216ee4ceb861218c24494db8845e7cfc735e4e",
-    "internal/web/discovery.go": "10b740e2abda61c3d9325477f6b12a5bfaf2fe1e",
+    "internal/web/discovery.go": "e09d2d3e57d9977f73048149d15084fc97c64459",
     "internal/web/discovery_agent_study.go": "8f5bb92278afdd72f9fbb9220f222fa8e8c2edfb",
     "skills/scry/SKILL.md": "c993f81f7a2e718a38f0dc9bba32c55d748efc21"
   },
-  "commit": "314e1fbc3d6849f82601f66aaf5d6b392e142bef",
-  "recorded_at": "2026-12-05T06:51:36Z"
+  "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a",
+  "recorded_at": "2026-12-05T07:04:44Z"
 }

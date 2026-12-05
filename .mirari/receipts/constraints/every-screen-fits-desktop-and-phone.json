@@ -5,12 +5,12 @@
   "verdict": "pass",
   "check": "make build >/dev/null && DISPLAY=${DISPLAY:-:0} RECORD=0 node scripts/verify-ux-review.mjs bin/scry \"$(mktemp -d)\" desktop-light,desktop-dark,phone-light,phone-dark",
   "unit_blob": "a7d9f9cf21c92d12aa9d43e72f566ea3a52d9f46",
-  "covers_hash": "bc6844022e900f4ad38a7661012b9c9c7d4d1531f06a38d18e13e422c266d815",
+  "covers_hash": "97879b8bae0bba8a9f912a60ee557a650ac6d45d2a18a95d5f70fa414a840665",
   "ground": {
     "cmd/scry": "b8f4bcf843c4d32f5c6e6a6eae226e210c307459",
-    "internal/web": "7248f0c0a7e428a602f957eca7a380a5eade2f7b",
+    "internal/web": "3d60358dae33bf538be070f88eec53184439efce",
     "scripts/verify-ux-review.mjs": "499d596f469635a6f32c23e9ef6ec2a500846018"
   },
-  "commit": "c3c0534baf473b44594af715e9342ea7c7052d5f",
-  "recorded_at": "2026-12-05T06:54:55Z"
+  "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a",
+  "recorded_at": "2026-12-05T07:09:14Z"
 }
