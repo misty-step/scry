@@ -124,7 +124,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 		})
 	}
 	mux.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprint(w, "User-agent: *\nAllow: /$\nAllow: /signup\nAllow: /llms.txt$\nAllow: /openapi.json$\nDisallow: /\n")
+		fmt.Fprint(w, "User-agent: *\nAllow: /$\nAllow: /signup\nAllow: /index.md$\nAllow: /llms.txt$\nAllow: /openapi.json$\nDisallow: /\n")
 	})
 	// /favicon.ico holds the brand mark's hinted 16 and 32 px PNGs
 	// ([S113-3]); pages link it beside the adaptive SVG favicon.
@@ -143,6 +143,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 	// size- and rate-limited, sanitized before it reaches the logs.
 	mux.HandleFunc("POST "+clientErrorPath, s.clientError)
 	mux.Handle("GET /{$}", s.public(func(w http.ResponseWriter, r *http.Request, c *rc) error {
+		w.Header().Add("Link", "<"+indexPath+">; rel=\"alternate\"; type=\"text/markdown\"")
 		w.Header().Add("Link", "</llms.txt>; rel=\"service-doc\"; type=\"text/plain\"")
 		w.Header().Add("Link", "</openapi.json>; rel=\"service-desc\"; type=\"application/json\"")
 		return s.home(w, r, c)
@@ -288,7 +289,7 @@ func (s *Server) observe(next http.Handler) http.Handler {
 			if sw.status >= 500 {
 				level = slog.LevelError
 			}
-			if r.URL.Path == "/healthz" && sw.status < 500 {
+			if (r.URL.Path == healthPath || r.URL.Path == healthAlias) && sw.status < 500 {
 				level = slog.LevelDebug
 			}
 			s.Log.Log(r.Context(), level, "request", "request_id", info.id, "method", r.Method, "path", r.URL.Path,
@@ -302,7 +303,12 @@ func (s *Server) observe(next http.Handler) http.Handler {
 func (s *Server) secure(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
-		h.Set("Content-Security-Policy", s.policy())
+		switch r.URL.Path {
+		case indexPath, llmsPath, openAPIPath:
+			h.Set("Content-Security-Policy", s.policy(false))
+		default:
+			h.Set("Content-Security-Policy", s.policy(true))
+		}
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "same-origin")
 		h.Set("Permissions-Policy", "microphone=(self), camera=(), geolocation=()")
@@ -453,7 +459,11 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, c *rc, status in
 	if data == nil {
 		data = map[string]any{}
 	}
-	if provider, ok := s.App.Auth.(*auth.Clerk); ok && provider.Configured() {
+	if page == "landing.html" {
+		// The public study specimen needs only Scry's assets. A returning
+		// Clerk session renders the resolver, which retains provider access.
+		w.Header().Set("Content-Security-Policy", s.policy(false))
+	} else if provider, ok := s.App.Auth.(*auth.Clerk); ok && provider.Configured() {
 		data["ClerkKey"] = provider.PublishableKey
 		data["ClerkScript"] = "https://" + provider.Domain() + "/npm/@clerk/clerk-js@5/dist/clerk.browser.js"
 	}
@@ -549,7 +559,7 @@ func (s *Server) errorPage(w http.ResponseWriter, r *http.Request, status int) {
 func (s *Server) healthz(w http.ResponseWriter, r *http.Request) {
 	rd := s.App.Readiness()
 	body := map[string]any{
-		"status": "ok", "database": "ok", "db": true,
+		"service": "scry", "status": "ok", "database": "ok", "db": true,
 		"build_sha": rd.BuildSHA, "mode": rd.Mode, "release": rd.BuildSHA, "environment": rd.Mode,
 		"grading": rd.Grading, "drafting": rd.Drafting, "explainer": rd.Explainer, "speech": rd.Speech,
 		"billing_mode": rd.BillingMode, "auth_mode": rd.AuthMode,

@@ -98,7 +98,7 @@
 // Time is abstract ticks (one tick = one housekeeping window); GRACE and TTL
 // are counted in ticks. Amounts are micros, scaled down.
 //
-// Verification (see /home/user/chief-evidence/quint-allowance_reservations.log):
+// Verification (see <home>/chief-evidence/quint-allowance_reservations.log):
 //   quint test; quint run --invariant=inv_all (step) and
 //   --step=step_legacy (violations); quint verify --invariant=inv_all
 //   --max-steps=5/6; quint verify --inductive-invariant=inv_inductive, an

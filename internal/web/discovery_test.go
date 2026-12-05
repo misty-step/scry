@@ -41,11 +41,18 @@ func TestAX4_DiscoveryMatchesRegisteredRoutes(t *testing.T) {
 	}
 	guide := request("GET", llmsPath, "", 200, "text/plain; charset=utf-8")
 	raw := request("GET", openAPIPath, "", 200, jsonType)
+	markdown := request("GET", indexPath, "", 200, "text/markdown; charset=utf-8")
+	request("HEAD", indexPath, "", 200, "text/markdown; charset=utf-8")
 	request("HEAD", llmsPath, "", 200, "text/plain; charset=utf-8")
 	request("HEAD", openAPIPath, "", 200, jsonType)
 	request("GET", apiRoot, "text/html,application/xhtml+xml", 302, "")
 	if links := request("GET", apiRoot, "application/json, text/html;q=0", 200, jsonType); !strings.Contains(links, openAPIPath) {
 		t.Fatal("API discovery did not link to OpenAPI")
+	}
+	for _, want := range []string{"# Scry", "spaced repetition", "[API guide](" + llmsPath + ")", "[OpenAPI description](" + openAPIPath + ")"} {
+		if !strings.Contains(markdown, want) {
+			t.Errorf("Markdown home missing %q", want)
+		}
 	}
 	for _, want := range []string{local.URL, "Authorization: Bearer <token>", "Settings → API Tokens", "curl -fsS", "scry-cli stats", "429", `{"error":`} {
 		if !strings.Contains(guide, want) {
@@ -65,6 +72,9 @@ func TestAX4_DiscoveryMatchesRegisteredRoutes(t *testing.T) {
 	if err := json.Unmarshal([]byte(raw), &spec); err != nil || spec.OpenAPI != "3.1.0" || spec.Info.Title == "" ||
 		spec.Info.Version == "" || len(spec.Servers) != 1 || spec.Servers[0].URL != local.URL || spec.Components.SecuritySchemes["bearerAuth"]["scheme"] != "bearer" {
 		t.Fatalf("malformed OpenAPI 3.1 discovery document: %v", err)
+	}
+	if media, ok := spec.Paths[indexPath]["get"].Responses["200"]["content"].(map[string]any); !ok || media["text/markdown"] == nil {
+		t.Fatal("OpenAPI does not describe the Markdown response")
 	}
 	for _, route := range server.discoveryRoutes() {
 		method, path, _ := strings.Cut(route.pattern, " ")

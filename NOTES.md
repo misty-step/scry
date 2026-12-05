@@ -517,7 +517,7 @@ against any network provider; no live model accuracy or robustness is claimed.
 
 **Evaluation date:** 2026-11-17 PT. **Dataset:** testdata/judge-eval.jsonl,
 **60 samples per evaluated model**. Results were supplied by the owner in
-/home/user/judge-eval-results.json; this follow-up did not run live requests.
+<home>/judge-eval-results.json; this follow-up did not run live requests.
 The JSON reports requested slugs; resolved identifiers below are from the
 owner's accompanying report, not inferred from aliases.
 
@@ -708,7 +708,7 @@ Desktop/mobile check found two D6 details: the flex pair needs min-width:0
 inside its grid track to prevent intrinsic-width overflow, and the 200ms
 strike animation must release its clip afterwards so wrapped lines remain
 visible. Both are corrected without changing timing or reduced motion.
-Screenshots under /home/user/verify/accepted-design show full long answers
+Screenshots under <home>/verify/accepted-design show full long answers
 stacking, and the newest right reason disappearing after the next answer.
 The mobile fixed Next behavior is unchanged (D12 is outside this work).
 Smoke also exercises primary navigation, search, Escape, Space start/stop,
@@ -718,7 +718,7 @@ Final t3579u verification: go build ./..., go vet ./..., and fresh
 go test -race -count=1 ./... all PASS (/tmp/design-final-tests.log).
 Chromium smoke PASS (/tmp/design-smoke.log), including actual keyboard flows.
 Visually checked D6 long/short pairs and D9 newest/receded states at 1280x800
-and 390x844; screenshots are in /home/user/verify/accepted-design/.
+and 390x844; screenshots are in <home>/verify/accepted-design/.
 D6 geometry also passed at 900 and 600 pixels. Reading-page paragraph measure
 checks passed on Billing and Settings. The preview and port 18080 were not used.
 
