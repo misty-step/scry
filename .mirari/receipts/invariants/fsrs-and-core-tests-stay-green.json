@@ -5,16 +5,16 @@
   "verdict": "pass",
   "check": "go vet ./... && go test -count=1 ./...",
   "unit_blob": "1c393fd99696c611f5c74021374e292c3e1cf263",
-  "covers_hash": "61f4ce55e0bdeaa9b862945c2d39ec736dab363e25f22ddecf58651f1d1a055e",
+  "covers_hash": "a4f7aa24c941bd9e7125033a2edbc22f652cb89435df1c10b50d2aa7b8e63350",
   "ground": {
     "cmd": "67b701d321bdc4d40fcdafc1ddfc1153464a50b7",
     "evals": "7bbd5156098095a8faab689514d0b61ff98fcf69",
     "go.mod": "9b3412e9bf11a5b0927705e0a2fe2c4969ad9b33",
     "go.sum": "f65f2d0c379f782751260d0aeb7e8953e36d9214",
-    "internal": "296031c174cb3094797759ebf6e06604e332b411",
-    "skills": "f6ebab9aee2e4376a2cd552021f89951487c3240",
+    "internal": "495092ec9486732f4f21e726127bcc9a11ec50b9",
+    "skills": "fa7d443f5f987899decc97f54a67dd0dfad7e87f",
     "testdata": "a2366e9eaa7358be17d32f292c901e05a5a20c99"
   },
-  "commit": "2ee73e8656eba411b0edbf61f5d5afc3be35869a",
-  "recorded_at": "2026-12-03T22:10:13Z"
+  "commit": "2bd9e01f0a875c7ed1e5401e2db4c2631ff7517c",
+  "recorded_at": "2026-12-05T02:37:55Z"
 }
