@@ -318,14 +318,7 @@
         snapHeader();
       }
       if (url && url !== location.href) history.replaceState(null, "", url);
-      // Study transitions only replace Study content. Keep page-level
-      // observers attached once and bind the controls in the new card.
-      if (opts && opts.vt) {
-        initStudy();
-        initBridges();
-      } else {
-        init();
-      }
+      init();
       var done = $("[data-session-done]");
       // F2: a new waiting card (after Next card, Snooze or Delete) starts at
       // the top too; the longer review's scroll offset never carries over.
