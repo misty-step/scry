@@ -782,6 +782,7 @@ async function journey(browser, c, port) {
     await rp.click("[data-next]");
     await sleep(500);
     await collectAnims(rp, ranims);
+    await rp.click("[data-nav-more] summary");
     await rp.click(".nav a[href='/library']");
     await sleep(500);
     await collectAnims(rp, ranims);

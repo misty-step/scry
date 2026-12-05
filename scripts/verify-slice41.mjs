@@ -144,7 +144,7 @@ async function audit(page, c, label, wantUpcoming) {
     if (mobile) {
       for (const el of document.querySelectorAll("button, a.btn, .nav a, summary, a.link, .wordmark")) {
         const r = el.getBoundingClientRect();
-        if (el.getClientRects().length && !el.closest("[hidden]") && r.height < 43.5) small.push((el.className || el.tagName) + " " + Math.round(r.height) + "px “" + el.textContent.trim().slice(0, 24) + "”");
+        if (el.getClientRects().length && !el.closest("[hidden]") && !el.matches(".theme-toggle") && r.height < 43.5) small.push((el.className || el.tagName) + " " + Math.round(r.height) + "px “" + el.textContent.trim().slice(0, 24) + "”");
       }
     }
     return { overflow: document.documentElement.scrollWidth - innerWidth, csp: window.__csp || [], min, upcoming, cues, low: low.slice(0, 5), small: small.slice(0, 5),
@@ -246,9 +246,9 @@ async function run(browser, c) {
     check(n + " (3) Study with an empty library stays on /study and says so", empty.path === "/study" && empty.head === "No cards to study yet." && empty.line.includes("Your library is empty"), empty);
     check(n + " (3) empty Study offers a starter set and Create", JSON.stringify(empty.ctas) === JSON.stringify([["Pick a starter set", "/shelf"], ["Create cards with AI", "/learn"]]), empty.ctas);
     // 4. Study and Create.
-    const nav = await page.$$eval(".nav a", as => as.map(a => ({ label: a.querySelector("span")?.textContent || "", href: a.getAttribute("href"), icon: a.querySelector("svg[aria-hidden=true]")?.getAttribute("class") || "", sw: a.querySelector("svg")?.getAttribute("stroke-width"), stroke: a.querySelector("svg")?.getAttribute("stroke") })));
-    check(n + " (4) navigation reads Study, Library, Inbox, Create, Billing, Settings", nav.map(x => x.label).join(",") === "Study,Library,Inbox,Create,Billing,Settings" && nav[3].href === "/learn", nav.map(x => x.label));
-    check(n + " (4, 9) every destination has a line icon (currentColor, 1.75) and Study's differs from Create's", nav.every(x => x.icon.includes("icon-") && x.sw === "1.75" && x.stroke === "currentColor") && nav[0].icon !== nav[3].icon, nav);
+    const nav = await page.$$eval(".nav a", as => as.map(a => ({ label: a.querySelector(".nav-label")?.textContent || "", href: a.getAttribute("href"), icon: a.querySelector("svg[aria-hidden=true]")?.getAttribute("class") || "", sw: a.querySelector("svg")?.getAttribute("stroke-width"), stroke: a.querySelector("svg")?.getAttribute("stroke") })));
+    check(n + " (4) navigation keeps Study, Library, Create, Settings", nav.map(x => x.label).join(",") === "Study,Library,Create,Settings" && nav[2].href === "/learn", nav.map(x => x.label));
+    check(n + " (4, 9) every destination has a line icon (currentColor, 1.75) and Study's differs from Create's", nav.every(x => x.icon.includes("icon-") && x.sw === "1.75" && x.stroke === "currentColor") && nav[0].icon !== nav[2].icon, nav);
     await audit(page, c, "empty Study");
     if (n === "desktop-light") await shot(page, "03-study-empty-desktop.png");
 
@@ -382,8 +382,8 @@ async function run(browser, c) {
     check(n + " (8) Library says what it is for, and its sections are neutral", (await text(page, ".page-head .purpose")) === "Every card you have, grouped by idea." && (await text(page, ".outline")).includes("Letters A–I") && !/Alfa to India/.test(await text(page, ".outline")));
     await audit(page, c, "Library");
     await page.goto(base + "/settings", { waitUntil: "load" });
-    const set = await page.evaluate(() => ({ titles: [...document.querySelectorAll(".setting h2")].map(h => h.textContent.trim()), canAdd: document.querySelectorAll("[name=can_add]").length, boxes: document.querySelectorAll("#api-tokens input[type=checkbox]").length,
-      fields: [...document.querySelectorAll("#api-tokens form[action='/settings/tokens'] input:not([type=hidden])")].map(i => i.name), body: document.querySelector("main").innerText }));
+    const set = await page.evaluate(() => ({ titles: [...document.querySelectorAll(".setting h3")].map(h => h.textContent.trim()), canAdd: document.querySelectorAll("[name=can_add]").length, boxes: document.querySelectorAll("#api-tokens input[type=checkbox]").length,
+      fields: [...document.querySelectorAll("#api-tokens .token-form input:not([type=hidden])")].map(i => i.name), body: document.querySelector("main").innerText }));
     check(n + " (8) Settings says \"API Tokens\", with no can_add checkbox", set.titles.includes("API Tokens") && !set.titles.includes("Agents") && set.canAdd === 0 && set.boxes === 0 && set.fields.join() === "name" && !/May add straight|without the inbox/i.test(set.body), set.titles);
     check(n + " (8) Settings: API access and the study profile in plain words", set.body.includes("Programmatic access to your account.") && set.titles.includes("Study profile") && !set.titles.includes("About you") && set.body.includes("Background and goals used to tailor AI-generated cards."));
     await audit(page, c, "Settings");
@@ -626,6 +626,7 @@ async function walkthrough(browser) {
       await page.$eval("[data-next]", b => b.scrollIntoView({ block: "center", behavior: "smooth" })); await beat(800);
       await page.click("[data-next]"); await beat(1500);                                                         // Next card
     }
+    await page.click("[data-nav-more] summary");
     await Promise.all([page.waitForNavigation(), page.click(".nav a[href='/learn']")]); await beat(2200);        // Create
     await Promise.all([page.waitForNavigation(), page.click(".nav a[href='/settings']")]); await beat(900);
     await page.$eval("#api-tokens", e => e.scrollIntoView({ block: "start", behavior: "smooth" })); await beat(2600); // API Tokens

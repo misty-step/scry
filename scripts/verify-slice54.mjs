@@ -504,6 +504,7 @@ async function run(browser, c, state) {
   await press(page, c, radio("light"));
   const leftWith = await attr();
   const pendingBeforeLeave = t.sent.slice();
+  await press(page, c, "[data-nav-more] summary");
   await Promise.all([page.waitForURL(u => new URL(u).pathname === "/library"), press(page, c, ".nav a[href='/library']")]);
   // The flushed save is a keepalive request from the page being left; wait
   // for the server to have it (its log, or else the stored mode).
@@ -662,6 +663,7 @@ async function heldBeforeScry(browser, c, state) {
     await p.w.until(() => ev("held").length === 1, "the Dark POST to be held before Scry");
     await press(page, c, radio("light"));
     const leftWith = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+    await press(page, c, "[data-nav-more] summary");
     await Promise.all([page.waitForURL(u => new URL(u).pathname === "/library"), press(page, c, ".nav a[href='/library']")]);
     // The keepalive Light POST reaches Scry and is answered first ...
     await p.w.until(() => ev("scry-answered").some(e => e.theme === "light"), "the Light keepalive to reach Scry");

@@ -90,8 +90,8 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     assert.deepEqual(await page.$$eval("[data-study-empty] .actions a", as => as.map(a => [a.textContent.trim(), a.getAttribute("href")])),
       [["Pick a starter set", "/shelf"], ["Create cards with AI", "/learn"]]);
     // Slice 41 (4): Study and Create are told apart: label, icon, purpose.
-    const nav = await page.$$eval(".nav a", as => as.map(a => ({ label: a.querySelector("span").textContent, href: a.getAttribute("href"), icon: (a.querySelector("svg[aria-hidden=true]") || {}).className?.baseVal || "" })));
-    assert.deepEqual(nav.map(n => n.label), ["Study", "Library", "Create", "Billing", "Settings"]);
+    const nav = await page.$$eval(".nav a", as => as.map(a => ({ label: a.querySelector(".nav-label").textContent, href: a.getAttribute("href"), icon: (a.querySelector("svg[aria-hidden=true]") || {}).className?.baseVal || "" })));
+    assert.deepEqual(nav.map(n => n.label), ["Study", "Library", "Create", "Settings"]);
     assert(nav.every(n => n.icon.includes("icon-")), "every destination has an icon: " + JSON.stringify(nav));
     assert.notEqual(nav[0].icon, nav[2].icon, "Study and Create have different icons");
     assert.equal(nav[2].href, "/learn");
@@ -393,7 +393,8 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
         assert.deepEqual(tooWide, [], "reading paragraphs exceed measure");
       }
       if (path === "/settings") {
-        const set = await s.evaluate(() => ({ titles: [...document.querySelectorAll(".setting h2")].map(h => h.textContent), canAdd: !!document.querySelector("[name=can_add]"), boxes: document.querySelectorAll("#api-tokens input[type=checkbox]").length, body: document.querySelector("main").innerText }));
+        await s.click(".token-example summary");
+        const set = await s.evaluate(() => ({ titles: [...document.querySelectorAll(".setting h3")].map(h => h.textContent), canAdd: !!document.querySelector("[name=can_add]"), boxes: document.querySelectorAll("#api-tokens input[type=checkbox]").length, body: document.querySelector("main").innerText }));
         assert(set.titles.includes("API Tokens") && set.titles.includes("Study profile") && !set.titles.includes("Agents") && !set.titles.includes("About you"), JSON.stringify(set.titles));
         assert(!set.canAdd && set.boxes === 0, "no can_add checkbox");
         assert(set.body.includes("Programmatic access to your account. A token lets your own scripts and agents work in your library through the Scry API: read, add, edit and remove cards, and study what is due.") && set.body.includes("Background and goals used to tailor AI-generated cards."));
@@ -428,7 +429,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     // the API, with a token made in Settings.
     await exact.goto(base + "/settings", { waitUntil: "networkidle" });
     await exact.fill("#name", "smoke script");
-    await exactSubmit('form[action="/settings/tokens"] button');
+    await exactSubmit(".token-form button");
     const apiToken = (await text(".token-value", exact)).trim();
     const added = await exact.request.post(base + "/api/v1/items", { headers: { Authorization: "Bearer " + apiToken },
       data: { source: "smoke", items: [{ question: "Key exercise: recite the line", answer: "Remember this line.", idea: "Key exercise", exact: true }] } });

@@ -262,17 +262,19 @@ async function learner(browser, config, opts, phone) {
   await signUp(page, email);
   await pageHealth(page, config, "shelf");
 
-  // S106-4: four destinations, all in view; no Inbox.
+  // S106-4: four destinations, two under More, no Inbox.
+  await page.click("[data-nav-more] summary");
   const nav = await page.$$eval(".nav a", (as) => as.map((a) => {
     const b = a.getBoundingClientRect();
-    return { t: a.textContent.trim(), inView: b.left >= 0 && b.right <= window.innerWidth + 0.5 && b.width > 0, icon: !!a.querySelector("svg") };
+    return { t: a.querySelector(".nav-label").textContent, inView: b.left >= 0 && b.right <= window.innerWidth + 0.5 && b.width > 0, icon: !!a.querySelector("svg") };
   }));
   const labels = nav.map((n) => n.t).join(",");
   check(config, "nav: Study, Library, Create, Settings", labels === "Study,Library,Create,Settings", labels);
   check(config, "nav: every destination in view with its icon", nav.every((n) => n.inView && n.icon));
   if (phone) {
-    const rowsN = await page.$$eval(".nav a", (as) => new Set(as.map((a) => Math.round(a.getBoundingClientRect().top))).size);
-    check(config, "phone nav: one row of four", rowsN === 1);
+    const inRow = await page.$$eval(".nav-study, .nav-more summary, .nav-utilities > a", (items) =>
+      items.every((item) => item.getBoundingClientRect().height <= 52));
+    check(config, "phone nav: Study and utilities fit the compact row", inRow);
   }
   await shot(page, `${config}-shelf-nav`);
 

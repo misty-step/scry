@@ -2060,3 +2060,12 @@ F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master an
 - A valid retry preserves the original schedule even after a later review, and optional prefetch takes a fresh snapshot. Retry keys are optional and share one namespace per learner. Dates use the current local day for admission and the supplied review timestamp for scheduling, with second precision to match SQLite.
 - The batch size allows 1–25 reviews. Fetch and prefetch cap larger positive limits at 25. An explicit zero fetch limit is invalid, and zero prefetch disables refill. Due counts represent eligible cards after admission and request exclusions. GET exposes answer and source data to the authenticated agent, and the agent controls when it is revealed.
 - The p95 regression and benchmark run with production SQLite sync and without race instrumentation. The race suite still exercises the same HTTP handlers, SQLite transactions, and concurrent replay behavior.
+
+
+## Authenticated chrome (S3)
+
+- The earlier phone layout gave all destinations equal space. The Study-first brief takes precedence. Study links to the existing all-deck queue, using “Today’s queue” as a subtitle. More is a native disclosure on wide and narrow screens, with the same Library and Create destinations and keyboard shortcuts.
+- The previous appearance control was in Settings. The header cycles Auto → Light → Dark → Auto and shares the same stored setting. Auto means the system palette. The theme change updates the live palette and browser color without using a view transition. The existing animation for moving through Study stays in place.
+- The brief specified a scheduling group but left its controls open. Settings shows the saved account time zone alongside the profile and recovery controls. It keeps the existing behavior that updates the time zone when the profile is saved. Voice study links to the existing microphone and agent guide, with API tokens as the shared credential for Muse and other agents.
+- The token stays visible in the creation response only. Copy uses the clipboard where available and selects the text if clipboard access fails. The request example sits behind a disclosure and feedback capture skips either place that can contain the secret.
+- The footer uses Scry’s existing mark and palette with a cobalt edge, a Geist colophon and a G then S reminder. Misty Step is the studio link. The existing account actions and feedback trigger stay below the first viewport.
