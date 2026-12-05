@@ -11,8 +11,9 @@ const browser = await chromium.launch({
 });
 const browserVersion = browser.version();
 const report = { browser: `Chrome ${browserVersion}`, headless: true, base, runs: [] };
+const diffMarkup = "#word-comparison, .exact-line, .x-same, .x-wrong, .x-missing, .diff-del, .diff-ins, ins, del";
 const cards = [
-  { question: "Which term comes first?", answer: "Alpha" },
+  { question: "Why do orbiting astronauts appear weightless?", answer: "Continuous free fall." },
   { question: "Which term comes second?", answer: "Beta" },
   { question: "Which term comes third?", answer: "Gamma" },
   { question: "Recite the line.", answer: "Measure twice", exact: true },
@@ -94,7 +95,10 @@ try {
           const field = page.locator("[data-answer-input]");
           await field.waitFor();
           const waiting = await inspect(page, "main", viewport);
-          const answer = verdict === "exact word diff" ? "Measure once" : "A recalled answer.";
+          const answer = {
+            Correct: "Crew and spacecraft accelerate together under gravity.",
+            "exact word diff": "Measure once",
+          }[verdict] || "A recalled answer.";
           await field.fill(answer);
           await page.getByRole("button", { name: "Check", exact: true }).click();
           await page.locator("[data-verdict-label]").waitFor();
@@ -104,9 +108,20 @@ try {
             assert.equal(await page.locator("#word-comparison ins").count(), 1);
           } else {
             assert.equal(await page.locator("[data-verdict-label]").textContent(), verdict);
+            if (verdict === "Correct") {
+              assert.equal(await page.locator("[data-canonical]").textContent(), "Continuous free fall.");
+            }
           }
           await page.locator("[data-next-review]").waitFor({ state: "attached" });
-          const review = await inspect(page, "main", viewport);
+          const wordDiffElements = await page.locator("[data-review]").locator(diffMarkup).count();
+          if (verdict === "exact word diff") {
+            await page.getByRole("link", { name: /Word comparison/ }).click();
+            await page.locator("#word-comparison").waitFor({ state: "visible" });
+            assert.ok(wordDiffElements > 0);
+          } else {
+            assert.equal(wordDiffElements, 0);
+          }
+          const review = { ...await inspect(page, "main", viewport), wordDiffElements };
           assert.equal(review.exactTextRetryControls, verdict === "exact word diff" ? 1 : 0);
           const attempt = { verdict, waiting, review };
           attempts.push(attempt);
