@@ -1,16 +1,16 @@
 {
-  "schema": "mirari.receipt/v1",
+  "schema": "mirari.receipt/v2",
   "unit": "constraints/every-screen-fits-desktop-and-phone",
   "tier": "property",
   "verdict": "pass",
   "check": "make build >/dev/null && DISPLAY=${DISPLAY:-:0} RECORD=0 node scripts/verify-ux-review.mjs bin/scry \"$(mktemp -d)\" desktop-light,desktop-dark,phone-light,phone-dark",
   "unit_blob": "a7d9f9cf21c92d12aa9d43e72f566ea3a52d9f46",
-  "covers_hash": "50fffff2a423cfaee35b084562e2c7d0e255a9f519c2317115935c8c8faf9a6b",
+  "covers_hash": "bc6844022e900f4ad38a7661012b9c9c7d4d1531f06a38d18e13e422c266d815",
   "ground": {
     "cmd/scry": "b8f4bcf843c4d32f5c6e6a6eae226e210c307459",
-    "internal/web": "cf91fd2ba0ea54815d2e3b685cd3e517b6047a77",
+    "internal/web": "7248f0c0a7e428a602f957eca7a380a5eade2f7b",
     "scripts/verify-ux-review.mjs": "499d596f469635a6f32c23e9ef6ec2a500846018"
   },
-  "commit": "2bd9e01f0a875c7ed1e5401e2db4c2631ff7517c",
-  "recorded_at": "2026-12-05T02:37:55Z"
+  "commit": "c3c0534baf473b44594af715e9342ea7c7052d5f",
+  "recorded_at": "2026-12-05T06:54:55Z"
 }

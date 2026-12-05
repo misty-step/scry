@@ -1,14 +1,14 @@
 {
-  "schema": "mirari.receipt/v1",
+  "schema": "mirari.receipt/v2",
   "unit": "stories/manage-settings-and-billing",
   "tier": "property",
   "verdict": "pass",
   "check": "go test -count=1 ./internal/web -run 'TestS106_4_NavHasFourPrimaryDestinations|TestStudyCraft_SettingsContainsBilling'",
   "unit_blob": "a6284c50c8aab099e015e6e3c59c51b7dc0da474",
-  "covers_hash": "d50a416e9c7e33c8ca093297f90d8fddd211cab8cc5b957832a41dff9fc05d99",
+  "covers_hash": "96f54466c974e957123ab2f0b07603a0b660dd921a4e00c17f4dd5bc0fb69b61",
   "ground": {
-    "internal/web": "cf91fd2ba0ea54815d2e3b685cd3e517b6047a77"
+    "internal/web": "7248f0c0a7e428a602f957eca7a380a5eade2f7b"
   },
-  "commit": "2bd9e01f0a875c7ed1e5401e2db4c2631ff7517c",
-  "recorded_at": "2026-12-05T02:37:55Z"
+  "commit": "314e1fbc3d6849f82601f66aaf5d6b392e142bef",
+  "recorded_at": "2026-12-05T06:51:36Z"
 }

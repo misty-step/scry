@@ -1,15 +1,15 @@
 {
-  "schema": "mirari.receipt/v1",
+  "schema": "mirari.receipt/v2",
   "unit": "stories/browse-scry-living-gallery",
   "tier": "property",
   "verdict": "pass",
   "check": "\"${MIRARI_BIN:-mirari}\" gallery check && \"${MIRARI_BIN:-mirari}\" gallery render --check",
   "unit_blob": "ba6ee38ebdfccf55877d730bd1508073983af948",
-  "covers_hash": "8e4a24936b8a72651630d92908290b55c62adfdea67065daada60f9305f06712",
+  "covers_hash": "b61cf72fd9c87fb7d5c7e66ca17a7ec4bb4c0ea2af4620e942e5117a109b5879",
   "ground": {
-    "gallery": "842dbf708ab5ea501bc0e71db08354fe43103583",
-    "scripts/capture-gallery.mjs": "0d42db07f259ff0ac01ff918ea1d7a18cb1e3b72"
+    "gallery": "24bbf05605c2bac2a9a87b9640c055c70bf5b0fa",
+    "scripts/capture-gallery.mjs": "4c5c39ced4f49af765c3fc8bd5473a965add9662"
   },
-  "commit": "2bd9e01f0a875c7ed1e5401e2db4c2631ff7517c",
-  "recorded_at": "2026-12-05T02:37:55Z"
+  "commit": "3ddf875b5f01d1405a8060697be13942fdd12937",
+  "recorded_at": "2026-12-05T06:55:28Z"
 }

@@ -1,16 +1,16 @@
 {
-  "schema": "mirari.receipt/v1",
+  "schema": "mirari.receipt/v2",
   "unit": "stories/browse-knowledge-map-with-rollups",
   "tier": "property",
   "verdict": "pass",
   "check": "go test -count=1 ./internal/web ./internal/store -run 'TestUX_F10_|TestStory_MAP1_'",
   "unit_blob": "34898d26590bd13c29a4dc378db5d8bac7ad4540",
-  "covers_hash": "5adc82a81363dc194fe10f8351c45bb1ce83626a2f69282f1c21b7f87233aa29",
+  "covers_hash": "3785cc890f69874507ed4ec34a1e5859b4ba87df0d7c7cae93f5283df3c88785",
   "ground": {
-    "internal/app": "86f08449c5e460835451792fe2a6b6b5ed372d14",
-    "internal/store": "422ceb0185c04431e83ef8000e2bc5bd3cc76f02",
-    "internal/web": "cf91fd2ba0ea54815d2e3b685cd3e517b6047a77"
+    "internal/app": "aee4b30d9c46cd05e0950c888d170528daac3b30",
+    "internal/store": "96cf3fd875942133cd67acb976fe2eb0d49a756d",
+    "internal/web": "7248f0c0a7e428a602f957eca7a380a5eade2f7b"
   },
-  "commit": "2bd9e01f0a875c7ed1e5401e2db4c2631ff7517c",
-  "recorded_at": "2026-12-05T02:37:55Z"
+  "commit": "314e1fbc3d6849f82601f66aaf5d6b392e142bef",
+  "recorded_at": "2026-12-05T06:51:36Z"
 }
