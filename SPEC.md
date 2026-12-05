@@ -15,7 +15,7 @@
 ## REV-1 and REV-2 — Browser review
 
 - A pending review renders a flat reading sheet with the actual concept path; only a waiting card uses the spoiler-safe subject header. Edits change the displayed question, canonical answer and concept, not the immutable review or its grade.
-- The compact comparison shows short text or a complete opening sentence within its text budget. Anything omitted has a labelled same-document destination. The full learner answer preserves line breaks; the exact-text difference and Again refer to the recorded attempt. Only stored exact-text differences identify a specific phrase to underline; model criterion text supplies no reliable highlight span.
+- The compact comparison shows short text or a complete opening sentence within its text budget. Anything omitted has a labelled same-document destination. The full learner answer preserves line breaks; the exact-text difference and Again refer to the recorded attempt. Only stored exact-text differences identify a specific phrase to mark (the F3 missing-word pill below); model criterion text supplies no reliable highlight span.
 - Schedule details disclose the stored local date and scored history. Relative time is computed at rendering; elapsed interval uses the stored due time and last scored review. Both labels share the same rounding. Active-set practice leaves both stored instants unchanged.
 - The mobile dock stays above the bottom inset independently of document scrolling. Why and Study materials are closed on arrival; reopening a successful Why uses the existing immutable-review cache. No presentation action changes due-first ordering, API grading, idempotency, or auto-advance.
 
@@ -25,6 +25,18 @@
 - The handler no longer builds answered rows or an upcoming list for the browser. The waiting subject header's spoiler check still weighs the answers of the next few queued cards (and the related-card rule of [S139-2]) exactly as before, so [S131-1] output is unchanged. `GET /api/v1/due` ([AX-1]) still lists the queue with its spoiler rules.
 - The Study screen carries no creator line or creation date; `card-meta` (creator, `<time>` and the same quiet `copy-id` control) remains on Library rows and the card's own page. Study's reference is the `copy-id` partial: a plain button named "Copy ID scry#<id>" with the reference as its `title`, copying exactly `scry#<id>`, swapping to a check and "Copied" by a 140 ms opacity cross-fade for 2 s, announcing "Copied scry#<id>" in a polite region without moving focus, and "Couldn't copy" when the clipboard is unavailable.
 - Card utilities are one `.card-utilities` row: Snooze and Delete (after Edit card in the review) as unbordered `.utility` buttons (18 px icon, Body Text weight 500, ink-body, sunken fill on hover-capable pointers only), Copy ID at the row's right end. The row follows Check in DOM and keyboard order; the dock holds none of them. Their forms, busy words and failure lines are unchanged ([S106-5], [S113-2]).
+
+## UX review 2026-12-03 (F2–F14, Nav Feedback)
+
+- Nav Feedback: `.feedback-trigger` holds the 16 px `feedback` icon (24 px grid, 1.75 stroke) and a `[data-feedback-label]` word, 6 px apart, Meta mono in ink-muted, ink on hover or `:focus-visible`, no underline, border or fill. "Sent" replaces only the label.
+- F2: phones drop the session's reserved `min-height`; `.in-session main.frame` pads 16 px top and bottom. `app.js` calls `scrollTo(0, 0)` when a waiting card (`[data-asking]`) arrives, so a review's scroll offset never carries over.
+- F3: `.review-full .x-missing` is a pill: `--missing-fill` background, `--missing-ink` text, 2 px `--missing-edge` bottom border (no `box-shadow`); dark mode uses the opaque `#545337` fill.
+- F5/F6: `card-meta` renders creator, `<time>` and the `copy-id` partial; no `ref-chip` exists. Waiting and review card tools are the same unbordered `.utility` buttons.
+- F7: in `.review-full`, `.long-text` is 400 16 px/1.55 and the "Full comparison" label has no top margin.
+- F8: the Correct answer cell uses `reviewCanonical`: the whole trimmed canonical text (line breaks kept) up to `reviewCanonicalChars` = 320 runes; beyond that, the longest run of complete opening sentences within 320 runes, with the intact text below the fold. The question and learner answer keep `reviewLead`.
+- F9: Library, Knowledge Map, Create, Billing, Settings and Done put a `.display.page-title` with the destination's nav icon (0.6em, ink-muted; Done uses the Study icon) in a `.page-head`, the purpose line (where the page has one) 8 px below and 32 px before content.
+- F10: `rollUp` sums each concept's own cards, due, held and reviewed counts into every ancestor, walking a malformed parent cycle once; a node with sub-concept cards prefixes its description with "N cards, M in sub-concepts."
+- F12/F13/F14: Done's label is "Next review"; the dock's Why has an 8 px icon–label gap; `/signin` never renders the demo account, and the seed log line is `"account":"demo"`.
 
 ## FB-1 — Feedback events to Chimera
 
