@@ -144,7 +144,7 @@ Cold Chrome measured the following **encoded body bytes** by resource type. The 
 | --- | ---: | ---: | ---: | ---: | ---: |
 ${byteRows}
 
-Direct requests below offered one encoding at a time. Values show response body bytes and the encoding actually sent. Versioned CSS, JS and fonts use one-year immutable caching, and static validators are strong and representation-specific. HTML stays private and \`no-store\`; dynamic HTML uses gzip when eligible. Static textual assets negotiate gzip and Brotli with \`Vary: Accept-Encoding\`.
+Direct requests below offered one encoding at a time. Values show response body bytes and the encoding actually sent. Versioned CSS, JS and fonts use one-year immutable caching, and static validators are strong and representation-specific. HTML stays private and \`no-store\`. Dynamic HTML uses gzip when eligible. Static textual assets negotiate gzip and Brotli with \`Vary: Accept-Encoding\`.
 
 | URL | gzip offered, before → after | br offered, before → after | After Cache-Control | After conditional GET |
 | --- | --- | --- | --- | ---: |
