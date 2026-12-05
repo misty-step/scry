@@ -84,7 +84,7 @@ async function timed(base, route, n, warmup, sample) {
   return measure(samples);
 }
 
-function installBrowserObservers() {
+function installBrowserObservers({ frameWindowMS }) {
   const perf = window.benchPerf = { lcp: [], events: [], firstInput: [] };
   new PerformanceObserver(list => {
     for (const e of list.getEntries()) perf.lcp.push({ ms: e.startTime, element: e.element?.tagName });
@@ -101,12 +101,12 @@ function installBrowserObservers() {
     if (!e.target.closest("[data-check]")) return;
     perf.submitStart = e.timeStamp;
     const gaps = perf.frameGaps = [];
-    let last = performance.now();
-    const start = last;
+    const start = performance.now();
+    let last;
     function frame(ts) {
-      if (ts > last) gaps.push(ts - last);
+      if (last !== undefined) gaps.push(ts - last);
       last = ts;
-      if (ts - start < 650) requestAnimationFrame(frame);
+      if (ts - start < frameWindowMS) requestAnimationFrame(frame);
       else perf.framesDone = true;
     }
     requestAnimationFrame(frame);
@@ -120,7 +120,7 @@ async function browserPage(state, route) {
   const page = await context.newPage();
   try {
     if (route !== "/") await context.addCookies([{ name: "scry_session", value: state.Cookie, url: state.URL }]);
-    await context.addInitScript(installBrowserObservers);
+    await context.addInitScript(installBrowserObservers, { frameWindowMS: config.frameWindowMS });
     const cdp = await context.newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: config.cpuThrottle });
     await cdp.send("Network.emulateNetworkConditions", {
@@ -159,7 +159,7 @@ async function inspectTransfer(base, resources, cookie) {
     const variants = {};
     let original;
     for (const encoding of ["identity", "gzip", "br"]) {
-      const headers = { ...(asset.url === "/" ? {} : cookie), "Accept-Encoding": encoding };
+      const headers = { ...(asset.url === "/" ? {} : cookie), "Accept-Encoding": encoding, "Sec-Fetch-Site": "same-origin" };
       const res = await request(base, asset.url, { headers });
       assert.equal(res.status, 200, asset.url);
       const body = decoded(res);
@@ -193,6 +193,8 @@ async function browserStudy(state) {
       await page.locator("[data-next]").click();
       const answer = page.locator("[data-answer-input]");
       await answer.fill("The magnitude depends on the change in the input and the sensitivity of the response.");
+      // Let the previous card's transition and answer-field resize settle.
+      await page.waitForTimeout(300);
       await page.locator("[data-check]").click();
       await page.locator("[data-judged][data-review]").waitFor();
       await page.waitForFunction(() => window.benchPerf.framesDone);
@@ -253,7 +255,7 @@ try {
   const ssr = {};
   for (const [route, { ssr: expected }] of Object.entries(routes)) {
     ssr[route] = await timed(state.URL, route, config.reads, config.warmup, async () => ({
-      headers: { ...(route === "/" ? {} : cookie), "Accept-Encoding": "gzip" },
+      headers: { ...(route === "/" ? {} : cookie), "Accept-Encoding": "gzip", "Sec-Fetch-Site": "same-origin" },
       field: "ttfb", check: raw => assert.match(raw.toString(), expected),
     }));
     console.log(`${route} TTFB  p50 ${ssr[route].p50} ms  p95 ${ssr[route].p95} ms`);

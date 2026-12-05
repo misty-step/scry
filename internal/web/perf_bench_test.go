@@ -6,8 +6,8 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"scry/internal/app"
 	"testing"
-	"time"
 )
 
 // TestPerfBenchmarkServer exposes the real HTTP handler to the local driver.
@@ -36,7 +36,7 @@ func TestPerfBenchmarkServer(t *testing.T) {
 		User, Session, Item, Before int64
 	}{
 		w.srv.URL, b.cookie(), token, w.store.Path(),
-		user.ID, sess.ID, item.ID, w.now().AddDate(0, 0, 1).Truncate(24 * time.Hour).Unix(),
+		user.ID, sess.ID, item.ID, app.EndOfDay(user, w.now()).Unix(),
 	}
 	raw, err := json.Marshal(state)
 	if err != nil {

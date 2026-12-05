@@ -127,7 +127,7 @@ try {
       const generic = async at => {
         const d = await page.evaluate(() => ({
           overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth, document.body.scrollWidth - document.body.clientWidth),
-          styles: [...document.styleSheets].some(s => s.href?.endsWith("/static/app.css") && s.cssRules.length > 10),
+          styles: [...document.styleSheets].some(s => (s.href && new URL(s.href).pathname === "/static/app.css") && s.cssRules.length > 10),
           images: [...document.images].filter(el => el.getBoundingClientRect().width && !(el.complete && el.naturalWidth > 0)).length,
           csp: window.proofCSP, width: innerWidth,
         }));

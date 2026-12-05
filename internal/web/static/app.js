@@ -98,17 +98,7 @@
   // by fixed code.
   window.scryReport = function (kind, code) { send({ kind: kind, code: String(code) }); };
 
-  // S113-2: a destination switch cross-fades as a cross-document view
-  // transition. One the browser skips (a quick second navigation, a resize)
-  // rejects its promises; that is not a failure, so it is handled here
-  // rather than reported.
-  var settled = function (e) {
-    var t = e.viewTransition;
-    if (!t) return;
-    [t.ready, t.finished, t.updateCallbackDone].forEach(function (p) { if (p) p.catch(function () {}); });
-  };
-  window.addEventListener("pagereveal", settled);
-  window.addEventListener("pageswap", settled);
+
 })();
 (function () {
   "use strict";
@@ -314,7 +304,7 @@
     if (!main) { location.href = url; return; }
     var apply = function () {
       var oldSession = $("[data-deck-key]");
-      $("main").innerHTML = main.innerHTML;
+      $("main").replaceChildren(...main.childNodes);
       var newSession = $("[data-deck-key]"), deck = $("[data-waiting-deck]");
       if (deck && oldSession && newSession && oldSession.dataset.deckKey !== newSession.dataset.deckKey && !still.matches) {
         deck.classList.add("deck-arriving");
@@ -323,9 +313,19 @@
       doc.body.className = next.body.className;
       // The active underline draws in only when the destination changes.
       var nav = $(".nav", next), here = $(".nav");
-      if (nav && here && nav.innerHTML !== here.innerHTML) here.innerHTML = nav.innerHTML;
+      if (nav && here && nav.innerHTML !== here.innerHTML) {
+        here.innerHTML = nav.innerHTML;
+        snapHeader();
+      }
       if (url && url !== location.href) history.replaceState(null, "", url);
-      init();
+      // Study transitions only replace Study content. Keep page-level
+      // observers attached once and bind the controls in the new card.
+      if (opts && opts.vt) {
+        initStudy();
+        initBridges();
+      } else {
+        init();
+      }
       var done = $("[data-session-done]");
       // F2: a new waiting card (after Next card, Snooze or Delete) starts at
       // the top too; the longer review's scroll offset never carries over.
@@ -1522,7 +1522,6 @@
   });
 
   function init() {
-    initSnap();
     initTZ();
     initExamples();
     initImport();
@@ -1537,6 +1536,7 @@
     initBridges();
   }
 
+  initSnap();
   init();
   frameReview();
 })();
