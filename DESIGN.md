@@ -4,6 +4,10 @@ Scry is for someone who wants what matters to stay in their head, for about five
 
 The Active Folio is the design contract, including Phaedrus’s 2026-11-29 rulings and the 2026-12-01 post-answer review ruling.
 
+## Non-negotiable product rule
+
+**Scry never asks learners to grade themselves.** Study, the post-answer review sheet, the landing Specimen, and every design concept omit manual rating controls, including Again, Hard, Good, Easy, Knew it, Missed it, and 1–4 self-ratings. Learners produce an answer by typing, speaking, writing code, filling a cloze, or otherwise recalling it. Scry grades the submission with a word-for-word diff for exact texts or an AI verdict of **Correct**, **Almost**, or **Incorrect**, and schedules graded reviews automatically with FSRS. The exact-text **Again** action starts another answer attempt.
+
 ## Principles
 
 - **Words first.** Every state is said in words. Color, highlight and strike back the words up and never carry the meaning alone.

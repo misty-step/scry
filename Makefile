@@ -47,17 +47,10 @@ docker:
 gallery: build
 	DISPLAY=$${DISPLAY:-:0} node scripts/capture-gallery.mjs bin/scry gallery
 
-# The pinned Mirari renderer includes shared packages. Check Scry's contract
-# in a temporary directory containing only its local intent and PRODUCT.md.
+# Check the rendered contract, including pinned shared promises.
 MIRARI ?= mirari
 product-check:
-	@set -eu; \
-	mirari=$$(realpath "$$(command -v "$(MIRARI)")"); \
-	contract_dir=$$(mktemp -d); \
-	trap 'rm -r -- "$$contract_dir"' EXIT; \
-	cp -R intent PRODUCT.md "$$contract_dir"; \
-	cd "$$contract_dir"; \
-	"$$mirari" render --check
+	$(MIRARI) render --check
 
 promises: product-check
 	$(MIRARI) pkg verify

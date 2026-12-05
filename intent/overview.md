@@ -4,6 +4,8 @@ Scry gets what's worth knowing into your head and keeps it there, for the fewest
 
 This page is rendered by `mirari render` from `intent/`. The sections up to *Not now* are Scry's full product contract, kept word for word in `intent/overview.md`; every anchor such as [STUDY-1] or [FB-1] still means what it always meant. The *Stories*, *Constraints* and *Invariants* at the end are atomic promises: one plain file each under `intent/`, each with a runnable check, proved by a receipt in `.mirari/receipts/` and shown in the living gallery at `gallery/index.html`. Edit `intent/`, never this file.
 
+**No self-grading.** Every graded recall starts with a learner answer. Scry judges it by exact-text word diff or AI verdict (Correct, Almost, Incorrect) and schedules scored reviews automatically with FSRS. Manual ratings never appear in Study, review, the landing Specimen, or design concepts.
+
 ## Learning model
 
 [MAP-1] Learning starts with exposure: a concept-driven knowledge map connects ideas, prerequisites and cited, retrieved or generated study materials. Atomic recall checks one concept at a time and FSRS keeps it retrievable. Higher-order work then combines those concepts to reason, solve problems and apply knowledge in new contexts. Decks group practice; the map gives it meaning.
