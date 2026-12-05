@@ -1,25 +1,25 @@
 {
  "schemaVersion": 1,
  "repository": "misty-step/scry",
- "intentRange": "a5202963817ec9e280ab74109ea58ec191f7d0a6..9f2d13eaf3dcd1e33cecee028234ef165b163e2d",
+ "intentRange": "9d9079c1e19f9fde98780fb624a428d9b8f26ffc..1ec3ab27ad7330d82efd4ae4ca6f9b11a4ebb76a",
  "intentFiles": [
   "PRODUCT.md",
-  "DESIGN.md"
+  "NOTES.md"
  ],
- "verifiedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
- "verifiedAt": "2026-12-03T01:23:00Z",
+ "verifiedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+ "verifiedAt": "2026-12-05T03:29:27Z",
  "criticVerdict": "PENDING_COLD_CRITIC",
- "evidenceRoot": "STUDY-1: Draft PR #553; Boat bundle media/index.html, media/mission-complete.json and ~/chief-evidence/builder.md. FB-1: Draft PR #554; Boat bundle media/index.html and media/mission-complete.json.",
+ "evidenceRoot": "Draft PR #565 (https://github.com/misty-step/scry/pull/565); Boat bundle media/index.html, media/mission-complete.json, and builder.md.",
  "realPath": {
-  "build": "STUDY-1 (1652cb81): make build BUILD_SHA=1652cb81ac8facece8f9a0c8c5b261b02bbc7385 (CGO_ENABLED=0 go build -X main.buildSHA) | FB-1 (0c7d499e): go build -ldflags=\"-X main.buildSHA=0c7d499e6adf8b3870d84da52641854c0c4e585b\" -o /tmp/scry-proof-bin ./cmd/scry",
-  "run": "STUDY-1 (1652cb81): Temporary test-mode real Go servers and SQLite (one per config, minimal env, no provider keys), system Chrome 151 headed on the Boat desktop DISPLAY=:0. Built-in test adapters only; no mocked or stubbed HTTP. | FB-1 (0c7d499e): Test-mode real Go server on SQLite with SCRY_FEEDBACK_WEBHOOK_URL/SECRET pointing at scripts/fb1-receiver.mjs, a local HMAC-verifying Chimera stand-in; system Chrome headed on the Boat desktop (DISPLAY=:0). No mocked or stubbed HTTP.",
-  "healthz": "STUDY-1 (1652cb81): 200 JSON, status ok, environment/mode test, release == build_sha == verifiedSha (checked by verify-study1.mjs and verify-active-folio.mjs). | FB-1 (0c7d499e): 200 JSON, status ok, environment test, release equal to verifiedSha, feedback_events {configured, target_host, pending, delivered, failed}; no secret or target path.",
-  "walkthrough": "STUDY-1 (1652cb81): scripts/verify-study1.mjs 466/466 checks across 1440x900 and 390x844 (touch, 24px bottom inset), light and dark; zero console/page/CSP errors, zero failed requests, zero HTTP >= 400, 0px sideways overflow. | FB-1 (0c7d499e): scripts/verify-fb1-events.mjs: 4/4 (1440x900 and 390x844, light and dark), 8 submissions, 8 signed events with only the listed fields, 0 console/CSP/4xx/5xx, 0px overflow. scripts/verify-fb1-events-failures.sh: 503x2 then delivered (30s, 1m waits), 4s slow target (201 in <0.07s), unreachable + SIGTERM restart delivered with same event ID, secret unset queues nothing; secret absent from log, outbox and healthz. scripts/verify-active-folio.mjs 4/4 PASS and a headed regression smoke 4/4 on the same build.",
-  "regression": "STUDY-1 (1652cb81): verify-active-folio 4/4, verify-sched2 8/8, verify-fb1 4/4, verify-surfaces 48/48, verify-slice125 470/470, verify-slice135 223/223, verify-slice138 138/138, verify-slice106 335/339 and verify-slice140 870/872 (the 6 failures reproduce identically on the 76de1dba baseline: a stale h1 text comparison and a historical base-build comparison). | FB-1 (0c7d499e): n/a",
-  "tests": "STUDY-1 (1652cb81): go build ./...; go vet ./...; TMPDIR=/dev/shm go test -count=1 ./...; all exit 0. | FB-1 (0c7d499e): go build ./...; go vet ./...; TMPDIR=/dev/shm go test -count=1 ./...; go test -race -run TestFB1 ./internal/web ./internal/app ./internal/store; all exit 0.",
-  "media": "STUDY-1 (1652cb81): Four STUDY-1 WebM walkthroughs, 17 screenshots, per-script check JSONs and a Calm Editorial evidence index. | FB-1 (0c7d499e): Four FB-1 WebM walkthroughs, 16 FB-1 screenshots, failure-path transcript, three regression WebMs and four screenshots, headed JSON results, Calm Editorial index.",
-  "trace": "STUDY-1 (1652cb81): pending_export: no native run capsule or verified R2 mis-agent-traces URI was available to this worker. | FB-1 (0c7d499e): pending_export — no native run capsule or verified R2 URI was supplied to this worker.",
-  "notLive": "STUDY-1 (1652cb81): No production deployment, artifact-site publication or cross-family critic verdict from this Boat. Post-merge headed production gate is required with --health-path /healthz. | FB-1 (0c7d499e): No production deployment, Chimera production target, external critic verdict, or artifact-site publication from this Boat. Post-merge: set SCRY_FEEDBACK_WEBHOOK_URL/SECRET in production and run the headed production gate with /healthz."
+  "build": "make build BUILD_SHA=fe6a394dd7389cd121a788ec731901fc776e1903",
+  "run": "Real Scry process and durable SQLite under SCRY_MODE=test, headed Chromium 151 on the Boat display (1440x900 and 390x844). Local account setup only; no provider credentials or intercepted HTTP.",
+  "healthz": "HTTP 200 application/json; status ok, environment test, database ok, release fe6a394dd7389cd121a788ec731901fc776e1903. Local headed public-page gate passed.",
+  "walkthrough": "Two authenticated batch runs: type rejection, exact mismatch, account isolation, atomic save, prefetch, replay after process restart and original schedules. Browser reads the agent reason in Library, grades a remaining card word for word, and uses Again. Zero browser errors and 0px overflow in both recordings.",
+  "regression": "Headed public health gate, active Folio, surfaces and canonical brand verification passed on desktop and phone. Provider-backed Clerk flows and device installation remain partial.",
+  "tests": "go build ./...; go vet ./...; go test -count=1 ./...; go test -race ./internal/web -run ^TestAgentBatch -count=1. Three isolated durable 600-card HTTP latency regressions measured p95 6.91–7.23 ms.",
+  "media": "Desktop/mobile batch videos and screenshots, real HTTP checks, secondary headed regressions and local evidence card.",
+  "trace": "Pending export. No native run capsule or verified R2 URI supplied.",
+  "notLive": "Cross-family verdict and artifact publication pending. No production deploy from Boat. Post-merge run the headed production gate with --health-path /healthz and inspect the screenshots."
  },
  "entries": [
   {
@@ -39,7 +39,8 @@
     "Headed landing at 1440x900 and 390x844, light and dark: the Specimen steps Prompt, Answer, Judged and rests on Judged (verify-slice135 223/223, verify-slice138 138/138); app icons and manifest icons render (verify-slice125 470/470). A real home-screen installation was not performed.",
     "Headed landing displayed the judged specimen and trial action; the Go suite checks manifest/icon wiring. A real home-screen installation was not performed.",
     "Headed landing at 1440x900 and 390x844, light and dark, showed \"Remember everything.\" with the brand mark, 0 errors, 0px overflow; named Go tests pass. Home-screen installation still not performed.",
-    "Four headed landing configurations exercised the judged specimen; the full Go suite checks newcomer flow and install metadata."
+    "Four headed landing configurations exercised the judged specimen; the full Go suite checks newcomer flow and install metadata.",
+    "Headed landing exposed the interactive three-stage specimen and a local trial started Study. Manifest and icons were checked; installation on a real device was not performed."
    ],
    "evidence": [
     {
@@ -77,11 +78,19 @@
     {
      "localPath": "media/ledger-named-tests.txt",
      "mediaType": "text/plain"
+    },
+    {
+     "localPath": "media/regression/s138-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/regression/s125-refresh-results.json",
+     "mediaType": "application/json"
     }
    ],
-   "note": "Partial: home-screen installation needs a real device; everything else re-verified headed at verifiedSha.",
-   "lastCheckedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
-   "lastCheckedAt": "2026-12-03T01:23:00Z"
+   "note": "Partial; verifiedSha was not advanced. Reconciliation: Headed landing exposed the interactive three-stage specimen and a local trial started Study. Manifest and icons were checked; installation on a real device was not performed. Historical note: Partial: home-screen installation needs a real device; everything else re-verified headed at verifiedSha.",
+   "lastCheckedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "lastCheckedAt": "2026-12-05T03:29:27Z"
   },
   {
    "requirementId": "PRODUCT.forgot-password-by-email",
@@ -100,7 +109,8 @@
     "Re-ran the Go Clerk reset/sign-up contracts at verifiedSha (full suite green); headed /signin and sign-up rendered with 0 CSP/console errors (verify-slice140, verify-slice138). No live Clerk email was requested or sent; mailbox delivery and reset completion are not verified.",
     "Re-ran the Go integration contract. No live Clerk email was requested or sent; mailbox delivery and reset completion are not verified.",
     "Named Go tests pass at verifiedSha. No live Clerk email requested; mailbox delivery and reset completion still not verified.",
-    "Go ran the existing Clerk reset integration contract, and headed test-mode sign-in mounted Clerk's stand-in. No real recovery email was sent."
+    "Go ran the existing Clerk reset integration contract, and headed test-mode sign-in mounted Clerk's stand-in. No real recovery email was sent.",
+    "Rechecked the local sign-in page and Clerk wiring tests. No real reset email, reset-code submission, or sign-in with a changed password was attempted."
    ],
    "evidence": [
     {
@@ -126,11 +136,15 @@
     {
      "localPath": "media/ledger-named-tests.txt",
      "mediaType": "text/plain"
+    },
+    {
+     "localPath": "media/regression/public-health-gate.json",
+     "mediaType": "application/json"
     }
    ],
-   "note": "Partial or local-only verification; do not treat as end-to-end coverage. Historical verification notes (not claims about the current revision): Not real-path verified: the emailed reset and signing in with a new password were never exercised. What was exercised (2026-11-29, compiled bin/scry at 1bc0302, SCRY_MODE=test, Clerk test keys for a made-up instance, real clerk-js 5.128.3 over a local HTTPS stand-in replaying production's anonymous /v1/environment and /v1/client, headed Chrome 1440x900 and 390x844): Clerk's SignIn component mounts on /signin and its email input takes input. Nothing was submitted to Clerk, so the 'Forgot password' step, the reset email, the reset code and the new-password sign-in are Clerk's and unverified here; TestStory_ForgotPassword_ResetByEmailThroughClerksSignIn checks only Scry's wiring (mount div, heading, no lede).",
-   "lastCheckedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
-   "lastCheckedAt": "2026-12-03T01:23:00Z"
+   "note": "Partial; verifiedSha was not advanced. Reconciliation: Rechecked the local sign-in page and Clerk wiring tests. No real reset email, reset-code submission, or sign-in with a changed password was attempted. Historical note: Partial or local-only verification; do not treat as end-to-end coverage. Historical verification notes (not claims about the current revision): Not real-path verified: the emailed reset and signing in with a new password were never exercised. What was exercised (2026-11-29, compiled bin/scry at 1bc0302, SCRY_MODE=test, Clerk test keys for a made-up instance, real clerk-js 5.128.3 over a local HTTPS stand-in replaying production's anonymous /v1/environment and /v1/client, headed Chrome 1440x900 and 390x844): Clerk's SignIn component mounts on /signin and its email input takes input. Nothing was submitted to Clerk, so the 'Forgot password' step, the reset email, the reset code and the new-password sign-in are Clerk's and unverified here; TestStory_ForgotPassword_ResetByEmailThroughClerksSignIn checks only Scry's wiring (mount div, heading, no lede).",
+   "lastCheckedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "lastCheckedAt": "2026-12-05T03:29:27Z"
   },
   {
    "requirementId": "DESIGN.signin-restraint",
@@ -139,7 +153,7 @@
    "verifiedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
    "verifiedAt": "2026-12-03T01:23:00Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
-   "realPathVerified": true,
+   "realPathVerified": false,
    "tests": [
     "TestStory_ForgotPassword_ResetByEmailThroughClerksSignIn",
     "TestClerkFrontendStandIn",
@@ -151,7 +165,8 @@
     "Headed /signin at both sizes and themes shows no header Sign in link, the row keeps its height, and Sign in appears once in its heading; the landing header still shows Sign in (verify-surfaces 48/48, verify-slice140, verify-slice135).",
     "Headed test-mode Sign in had one heading and no redundant top-bar link; email input was within the top 45% in all four cases. Live Clerk panel layout was not re-verified.",
     "Headed test-mode /signin had exactly one main heading in four viewport/theme cases; named Go tests pass. Live Clerk panel not exercised.",
-    "Headed test-mode recovery returned to the sign-in screen without a sign-in flash or loop; the redundant header sign-in link was absent at both desktop themes. The legacy assertion that the immediate baseline still has that link is not applicable."
+    "Headed test-mode recovery returned to the sign-in screen without a sign-in flash or loop; the redundant header sign-in link was absent at both desktop themes. The legacy assertion that the immediate baseline still has that link is not applicable.",
+    "Headed local /signin: one heading and no header Sign in link; landing retains that link. Clerk token/style wiring is covered by repository tests, but no configured Clerk widget was mounted in the current headed run."
    ],
    "evidence": [
     {
@@ -185,18 +200,30 @@
     {
      "localPath": "media/ledger-named-tests.txt",
      "mediaType": "text/plain"
+    },
+    {
+     "localPath": "media/regression/public-health-gate.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/regression/surfaces-checks.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/regression/desktop-1440x900-signin.png",
+     "mediaType": "image/png"
     }
    ],
-   "note": "Partial or local-only verification; do not treat as end-to-end coverage. Historical verification notes (not claims about the current revision): Verified 2026-11-29 on the compiled bin/scry at 1bc0302 (SCRY_MODE=test, Clerk test keys for a made-up instance, real clerk-js 5.128.3 over a local HTTPS stand-in replaying production's anonymous /v1/environment and /v1/client; media/verify-signin-warm-cache.mjs), headed Chrome: warm-cache rollout (master 0987cc6 /signin cached /static/clerk.js, same origin swapped to 1bc0302, /signin?next=/study) loads /static/clerk.js?v=<content hash> from the network while the stale copy stays cached, 0 console/page errors, email input mounted; cold /signin, /signup, / at 1440x900 and 390x844: 32/32 PASS. Negative control: the same rollout to the unversioned 7473ce7 throws TypeError and mounts nothing (4 checks fail). verify-slice140 desktop vs 0987cc6: 64/64 (signin asserts the omitted Sign in link and compares the rest); full run 872/872. go test ./... green at 1bc0302.",
-   "lastCheckedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
-   "lastCheckedAt": "2026-12-03T01:23:00Z"
+   "note": "Partial; verifiedSha was not advanced. Reconciliation: Headed local /signin: one heading and no header Sign in link; landing retains that link. Clerk token/style wiring is covered by repository tests, but no configured Clerk widget was mounted in the current headed run. Historical note: Partial or local-only verification; do not treat as end-to-end coverage. Historical verification notes (not claims about the current revision): Verified 2026-11-29 on the compiled bin/scry at 1bc0302 (SCRY_MODE=test, Clerk test keys for a made-up instance, real clerk-js 5.128.3 over a local HTTPS stand-in replaying production's anonymous /v1/environment and /v1/client; media/verify-signin-warm-cache.mjs), headed Chrome: warm-cache rollout (master 0987cc6 /signin cached /static/clerk.js, same origin swapped to 1bc0302, /signin?next=/study) loads /static/clerk.js?v=<content hash> from the network while the stale copy stays cached, 0 console/page errors, email input mounted; cold /signin, /signup, / at 1440x900 and 390x844: 32/32 PASS. Negative control: the same rollout to the unversioned 7473ce7 throws TypeError and mounts nothing (4 checks fail). verify-slice140 desktop vs 0987cc6: 64/64 (signin asserts the omitted Sign in link and compares the rest); full run 872/872. go test ./... green at 1bc0302.",
+   "lastCheckedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "lastCheckedAt": "2026-12-05T03:29:27Z"
   },
   {
    "requirementId": "PRODUCT.create-starter-examples",
    "source": "PRODUCT.md :: User stories (Study vs Create); DESIGN.md :: Create",
    "intent": "Tap a concrete starter topic or book example under the field; the draft outline does not repeat the idea on every row; the field scales on phones.",
-   "verifiedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
-   "verifiedAt": "2026-12-03T01:23:00Z",
+   "verifiedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "verifiedAt": "2026-12-05T03:29:27Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -207,7 +234,8 @@
     "Clicked/tapped a Create starter example at 1440x900 and 390x844, light and dark; the example landed in the field (verify-surfaces). Create drafting and textarea growth re-passed in verify-slice106.",
     "Pressed a real Create example in each viewport/theme and verified the text inserted into the field. The Go suite checks draft-row rendering.",
     "Pressed the first Create example in four viewport/theme cases and saw its text inserted into the field; named Go tests pass.",
-    "Clicked/tapped a Create example at both sizes in both themes and checked exactly what was inserted into its textarea."
+    "Clicked/tapped a Create example at both sizes in both themes and checked exactly what was inserted into its textarea.",
+    "Clicked/tapped a starter example to fill Create at both viewports. Named Go tests cover draft outline and styling."
    ],
    "evidence": [
     {
@@ -237,18 +265,26 @@
     {
      "localPath": "media/ledger-named-tests.txt",
      "mediaType": "text/plain"
+    },
+    {
+     "localPath": "media/regression/surfaces-checks.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/regression/surfaces-phone-light-create.png",
+     "mediaType": "image/png"
     }
    ],
-   "note": "Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297.",
-   "lastCheckedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
-   "lastCheckedAt": "2026-12-03T01:23:00Z"
+   "note": "Reconciliation: Clicked/tapped a starter example to fill Create at both viewports. Named Go tests cover draft outline and styling. Historical note: Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297.",
+   "lastCheckedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "lastCheckedAt": "2026-12-05T03:29:27Z"
   },
   {
    "requirementId": "PRODUCT.review-stays-framed",
    "source": "PRODUCT.md :: User stories (post-answer review); DESIGN.md :: Post-answer review",
    "intent": "Review arrives at the question and judgment with continuation focused without scrolling; Why opens in a labelled supplementary drawer.",
-   "verifiedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
-   "verifiedAt": "2026-12-03T01:23:00Z",
+   "verifiedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "verifiedAt": "2026-12-05T03:29:27Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -261,7 +297,8 @@
     "Every review in the STUDY-1 walkthrough (Correct, Almost, Incorrect) kept the breadcrumb, H1, verdict and comparison framed in one centered 720px column whose left edge equals the waiting prompt's; verify-active-folio 4/4 re-checked long, blank and exact reviews.",
     "Review arrived at scrollY=0 with question, verdict and actions visible. Why opens a separate labelled drawer as required by the 2026-12-01 ruling.",
     "scripts/verify-active-folio.mjs 4/4 PASS on verifiedSha (review framing, drawers, practice); named Go tests pass.",
-    "Headed submission landed on the review core at scrollY=0 with schedule facts visible; the Go suite also ran the long-question framing test."
+    "Headed submission landed on the review core at scrollY=0 with schedule facts visible; the Go suite also ran the long-question framing test.",
+    "Headed long review arrives at the top with visible judgment and dock, expandable schedule and Why, and matching API/Why cache. Uses the built-in test judge in this secondary journey."
    ],
    "evidence": [
     {
@@ -303,18 +340,26 @@
     {
      "localPath": "media/ledger-named-tests.txt",
      "mediaType": "text/plain"
+    },
+    {
+     "localPath": "media/regression/headed-checks.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/regression/phone-light-review.png",
+     "mediaType": "image/png"
     }
    ],
-   "note": "Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297.",
-   "lastCheckedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
-   "lastCheckedAt": "2026-12-03T01:23:00Z"
+   "note": "Reconciliation: Headed long review arrives at the top with visible judgment and dock, expandable schedule and Why, and matching API/Why cache. Uses the built-in test judge in this secondary journey. Historical note: Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297.",
+   "lastCheckedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "lastCheckedAt": "2026-12-05T03:29:27Z"
   },
   {
    "requirementId": "PRODUCT.library-phone-idea-first",
    "source": "PRODUCT.md :: User stories (ideas); DESIGN.md :: Library and concept links",
    "intent": "On phones the opened idea and its cards come first, with a compact collapsible idea picker; tabular outline numbers.",
-   "verifiedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
-   "verifiedAt": "2026-12-03T01:23:00Z",
+   "verifiedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "verifiedAt": "2026-12-05T03:29:27Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -324,7 +369,8 @@
     "Both phone themes opened an idea in Library with the idea picker collapsed; tapping it open showed search and tapping again closed it (verify-surfaces).",
     "Both phone themes opened the Library with the idea picker collapsed; opening it exposed search, and closing it returned to the idea.",
     "Phone Library (both themes) opened with the idea picker collapsed for the seeded learner; named Go test passes.",
-    "In both phone themes the idea picker began collapsed; tapped the picker open and closed, with search available when open."
+    "In both phone themes the idea picker began collapsed; tapped the picker open and closed, with search available when open.",
+    "Visited an idea in headed phone Library: current idea first; tapped the initially collapsed picker to open search, then closed it; named test covers the outline styling."
    ],
    "evidence": [
     {
@@ -350,18 +396,26 @@
     {
      "localPath": "media/ledger-named-tests.txt",
      "mediaType": "text/plain"
+    },
+    {
+     "localPath": "media/regression/surfaces-checks.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/regression/surfaces-phone-light-library.png",
+     "mediaType": "image/png"
     }
    ],
-   "note": "Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297.",
-   "lastCheckedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
-   "lastCheckedAt": "2026-12-03T01:23:00Z"
+   "note": "Reconciliation: Visited an idea in headed phone Library: current idea first; tapped the initially collapsed picker to open search, then closed it; named test covers the outline styling. Historical note: Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297.",
+   "lastCheckedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "lastCheckedAt": "2026-12-05T03:29:27Z"
   },
   {
    "requirementId": "DESIGN.brand-mark-and-wordmark",
    "source": "DESIGN.md :: Brand mark and wordmark ([S113-3], restored exactly in [S125-1]); Color (accent)",
    "intent": "Scry's mark is L3-S3, the Fanned Scry Reveal · Cobalt Tilt, drawn on every surface from DESIGN.md's canonical 32 x 32 SVG verbatim (three solid portrait 16 x 19 cards, the cobalt top card and its prompt bar rotated 10° clockwise about (19, 14), fixed light/dark fills), beside the lowercase Geist Mono wordmark; the lens and the interim flat outline deck are retired everywhere ([S113-3], [S125-1]).",
-   "verifiedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
-   "verifiedAt": "2026-12-03T01:23:00Z",
+   "verifiedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "verifiedAt": "2026-12-05T03:29:27Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -378,7 +432,8 @@
     "verify-slice125 470/470 at verifiedSha: canonical L3-S3 header mark, favicons and app icons in light and dark at both sizes.",
     "Read the canonical mark from the real header in all viewport/theme cases; exact Folio SVG bytes and existing favicon/app-icon tests passed. No mark assets changed.",
     "Brand mark present in the real header on every smoke page in four cases; canonical-SVG and icon Go tests pass. No mark asset changed.",
-    "470 headed and byte/pixel checks passed for the canonical mark, fills, and favicon/app icon sizes. No branding asset was changed."
+    "470 headed and byte/pixel checks passed for the canonical mark, fills, and favicon/app icon sizes. No branding asset was changed.",
+    "Read DESIGN.md’s existing SVG without changing assets. Headed checks compared the mark’s coordinates, fills and pixels in both modes across the app (235/235 after updating the harness’s stale Billing navigation selector to the current footer link)."
    ],
    "evidence": [
     {
@@ -404,18 +459,26 @@
     {
      "localPath": "media/ledger-named-tests.txt",
      "mediaType": "text/plain"
+    },
+    {
+     "localPath": "media/regression/s125-refresh-results.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/regression/s125-phone-light-header-signed-in.png",
+     "mediaType": "image/png"
     }
    ],
-   "note": "Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297.",
-   "lastCheckedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
-   "lastCheckedAt": "2026-12-03T01:23:00Z"
+   "note": "Reconciliation: Read DESIGN.md’s existing SVG without changing assets. Headed checks compared the mark’s coordinates, fills and pixels in both modes across the app (235/235 after updating the harness’s stale Billing navigation selector to the current footer link). Historical note: Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297.",
+   "lastCheckedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "lastCheckedAt": "2026-12-05T03:29:27Z"
   },
   {
    "requirementId": "DESIGN.landing",
    "source": "DESIGN.md :: Landing",
    "intent": "Two-column desktop hero (minmax(0,1fr) minmax(0,1.08fr)) on the drafting band, the one h1 \"Remember everything.\" in Display within the 16ch measure ([S138-1]), lede naming active recall and spaced repetition, one accent action \"Start the 7-day trial\" with no hero Sign in ([S135-1]), the trial terms \"7 days free · no card needed · $5/month after\", the Study Specimen with its [S131-1] subject header, four ruled rows, quiet public footer; at 760 px and below the clean phone hero of [S135-1].",
-   "verifiedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
-   "verifiedAt": "2026-12-03T01:23:00Z",
+   "verifiedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "verifiedAt": "2026-12-05T03:29:27Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -431,7 +494,8 @@
     "verify-slice135 223/223 and verify-slice138 138/138 at verifiedSha; the Specimen keeps its Specimen-only next-card cue (DESIGN now says the real Study screen shows none).",
     "The real public landing shows Remember everything., a single trial action, a single header Sign in link, and the unchanged Study Specimen in both viewports and themes.",
     "Headed landing in four cases: headline, single trial action, no errors, 0px overflow; named Go tests pass.",
-    "Headed landing/specimen checks and local verify-live-url reproduced the public surface; see the Builder receipt for retry details."
+    "Headed landing/specimen checks and local verify-live-url reproduced the public surface; see the Builder receipt for retry details.",
+    "Headed landing and specimen 104/104 (desktop and phone), headline 138/138 (light and dark), local public-page health gate 6/6."
    ],
    "evidence": [
     {
@@ -469,18 +533,26 @@
     {
      "localPath": "media/ledger-named-tests.txt",
      "mediaType": "text/plain"
+    },
+    {
+     "localPath": "media/regression/public-health-gate.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/regression/s138-results.json",
+     "mediaType": "application/json"
     }
    ],
-   "note": "Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297.",
-   "lastCheckedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
-   "lastCheckedAt": "2026-12-03T01:23:00Z"
+   "note": "Reconciliation: Headed landing and specimen 104/104 (desktop and phone), headline 138/138 (light and dark), local public-page health gate 6/6. Historical note: Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297.",
+   "lastCheckedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "lastCheckedAt": "2026-12-05T03:29:27Z"
   },
   {
    "requirementId": "DESIGN.controls-inputs-hover",
    "source": "DESIGN.md :: Color (controls)",
    "intent": "Inputs carry a 1 px line hairline at rest (ink on focus); hover fills only on hover-capable pointers.",
-   "verifiedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
-   "verifiedAt": "2026-12-03T01:23:00Z",
+   "verifiedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "verifiedAt": "2026-12-05T03:29:27Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -490,7 +562,8 @@
     "Headed: a Settings input has a 1px line hairline at rest and turns ink on focus; hover media matches only with a mouse; a bordered button takes its sunken fill on desktop hover; Copy ID turns from ink-muted to ink on hover (verify-surfaces, verify-study1). The style-sheet test keeps every :hover rule inside @media (hover: hover).",
     "Rendered and exercised the Create input and review touch targets; stylesheet tests passed. Full pointer-mode hover matrix not re-recorded.",
     "Create input exercised in four cases; stylesheet test passes. Full pointer hover matrix not re-recorded.",
-    "Rendered Create input and keyboard focus; checked underline-on-hover on desktop and visible override focus and touch targets on Study. The full Go suite ran the stylesheet craft assertions."
+    "Rendered Create input and keyboard focus; checked underline-on-hover on desktop and visible override focus and touch targets on Study. The full Go suite ran the stylesheet craft assertions.",
+    "Headed desktop and phone: field rest hairline and ink focus, mouse hover changes a secondary button, and touch does not match hover media."
    ],
    "evidence": [
     {
@@ -524,11 +597,15 @@
     {
      "localPath": "media/ledger-named-tests.txt",
      "mediaType": "text/plain"
+    },
+    {
+     "localPath": "media/regression/surfaces-checks.json",
+     "mediaType": "application/json"
     }
    ],
-   "note": "Partial or local-only verification; do not treat as end-to-end coverage. Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297.",
-   "lastCheckedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
-   "lastCheckedAt": "2026-12-03T01:23:00Z"
+   "note": "Reconciliation: Headed desktop and phone: field rest hairline and ink focus, mouse hover changes a secondary button, and touch does not match hover media. Historical note: Partial or local-only verification; do not treat as end-to-end coverage. Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297.",
+   "lastCheckedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "lastCheckedAt": "2026-12-05T03:29:27Z"
   },
   {
    "requirementId": "DESIGN.signup-trial-clerk",
@@ -547,7 +624,8 @@
     "Re-ran the Go Clerk reset/sign-up contracts at verifiedSha (full suite green); headed /signin and sign-up rendered with 0 CSP/console errors (verify-slice140, verify-slice138). No live Clerk email was requested or sent; mailbox delivery and reset completion are not verified.",
     "Four real local no-card trial sign-ups reached the Starter shelf. Actual Clerk-hosted panels and production cutover were not exercised.",
     "Eight local no-card sign-ups (FB-1 walkthrough and smoke) reached the shelf; named Go tests pass. Clerk-hosted panels not exercised.",
-    "Test-mode Clerk stand-in arrival routes and no-card signup; this does not assert live vendor behavior."
+    "Test-mode Clerk stand-in arrival routes and no-card signup; this does not assert live vendor behavior.",
+    "Headed local signup copy and trial flow were checked; the real Clerk panel and external verification were not run."
    ],
    "evidence": [
     {
@@ -581,18 +659,26 @@
     {
      "localPath": "media/ledger-named-tests.txt",
      "mediaType": "text/plain"
+    },
+    {
+     "localPath": "media/regression/public-health-gate.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/regression/s138-results.json",
+     "mediaType": "application/json"
     }
    ],
-   "note": "Partial or local-only verification; do not treat as end-to-end coverage. Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297.",
-   "lastCheckedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
-   "lastCheckedAt": "2026-12-03T01:23:00Z"
+   "note": "Partial; verifiedSha was not advanced. Reconciliation: Headed local signup copy and trial flow were checked; the real Clerk panel and external verification were not run. Historical note: Partial or local-only verification; do not treat as end-to-end coverage. Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297.",
+   "lastCheckedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "lastCheckedAt": "2026-12-05T03:29:27Z"
   },
   {
    "requirementId": "DESIGN.study-session-margin",
    "source": "DESIGN.md :: Study session (No left rail, One centered column)",
    "intent": "STUDY-1: no left rail at any width (Study heading and purpose visually hidden, never display:none); the waiting card and its review share one centered column at most 720px wide; the subject row sits above the prompt.",
-   "verifiedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
-   "verifiedAt": "2026-12-03T01:23:00Z",
+   "verifiedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "verifiedAt": "2026-12-05T03:29:27Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -604,7 +690,8 @@
     "At 1440x900 the session column's center is within 1px of the page frame's (720 vs 720), 720px wide, and the review breadcrumb's left edge equals the waiting prompt's (360px); on phones the column is the full width inside the 16px padding. No .session-margin/aside in the DOM; the hidden header holds Study and its purpose (verify-study1, all four configs).",
     "Measured the waiting-study 196px desktop rail; it no longer duplicates the deck or count. The phone uses a single column; the review uses the flat sheet.",
     "scripts/verify-active-folio.mjs 4/4 PASS and Study rendered in the FB-1 walkthrough at both viewports; stylesheet test passes. (STUDY-1 rail removal is reconciled separately in PR #553.)",
-    "The waiting screen used the 196 px left rail on desktop and a single column on phone; checked both themes."
+    "The waiting screen used the 196 px left rail on desktop and a single column on phone; checked both themes.",
+    "Headed waiting/review trip at both viewport sizes and centered-column / no-rail tests. Opened an idea, submitted the waiting card and inspected the framed review."
    ],
    "evidence": [
     {
@@ -650,18 +737,30 @@
     {
      "localPath": "media/ledger-named-tests.txt",
      "mediaType": "text/plain"
+    },
+    {
+     "localPath": "media/regression/headed-checks.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/batch-desktop-exact-review.png",
+     "mediaType": "image/png"
+    },
+    {
+     "localPath": "media/batch-mobile-exact-review.png",
+     "mediaType": "image/png"
     }
    ],
-   "note": "Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297.",
-   "lastCheckedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
-   "lastCheckedAt": "2026-12-03T01:23:00Z"
+   "note": "Reconciliation: Headed waiting/review trip at both viewport sizes and centered-column / no-rail tests. Opened an idea, submitted the waiting card and inspected the framed review. Historical note: Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297.",
+   "lastCheckedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "lastCheckedAt": "2026-12-05T03:29:27Z"
   },
   {
    "requirementId": "DESIGN.navigation-underline",
    "source": "DESIGN.md :: Every destination says what it is for",
    "intent": "Active navigation underlines the label only, never under the Inbox count.",
-   "verifiedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
-   "verifiedAt": "2026-12-03T01:23:00Z",
+   "verifiedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "verifiedAt": "2026-12-05T03:29:27Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
@@ -672,7 +771,8 @@
     "Headed: the current destination's label carries the 1px underline (Create, verify-surfaces); the nav row with all five destinations re-passed in verify-slice140 and verify-slice106.",
     "Headed Study navigation measured a 1px underline under the active label in both viewports and themes.",
     "Measured a 1px ::after underline under the active Library label in four viewport/theme cases; named Go tests pass.",
-    "Measured a 1 px active Study underline at both sizes and themes; clicked/tapped the primary study journey."
+    "Measured a 1 px active Study underline at both sizes and themes; clicked/tapped the primary study journey.",
+    "Headed Create displayed its one-pixel active label underline on desktop and phone; named navigation test checks the label-only rule."
    ],
    "evidence": [
     {
@@ -706,11 +806,15 @@
     {
      "localPath": "media/ledger-named-tests.txt",
      "mediaType": "text/plain"
+    },
+    {
+     "localPath": "media/regression/surfaces-checks.json",
+     "mediaType": "application/json"
     }
    ],
-   "note": "Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297.",
-   "lastCheckedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
-   "lastCheckedAt": "2026-12-03T01:23:00Z"
+   "note": "Reconciliation: Headed Create displayed its one-pixel active label underline on desktop and phone; named navigation test checks the label-only rule. Historical note: Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297.",
+   "lastCheckedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "lastCheckedAt": "2026-12-05T03:29:27Z"
   },
   {
    "requirementId": "DESIGN.inbox-purpose",
@@ -1408,7 +1512,7 @@
   {
    "requirementId": "S113-1",
    "source": "PRODUCT.md :: [S111-3] [S113-1], \"I never grade myself\" rule; DESIGN.md :: Study session (States), Post-answer review",
-   "intent": "Every non-exact answer is judged by models only through one ordered chain: Jev (typesafe/jev-1.14), then the fallback decisions models in order on unavailable/error/unparseable, then one escalation LLM (google/gemini-4-hydrogen) as soon as a decisions model is uncertain or none answers; one judgment reservation sized for the costliest path; each attempt logged without the answer or a key.",
+   "intent": "Every non-exact answer in interactive Study is judged by models only through one ordered chain: Jev (typesafe/jev-1.14), then the fallback decisions models in order on unavailable/error/unparseable, then one escalation LLM (google/gemini-4-hydrogen) as soon as a decisions model is uncertain or none answers; one judgment reservation sized for the costliest path; each attempt logged without the answer or a key. Agent batch saves the agent’s model judgment separately, and Scry verifies exact cards.",
    "tests": [
     "TestStory_S113_1_AWalkThroughTheWholeChainIsChargedAsExactlyOneJudgment",
     "TestStory_S113_1_ChainConfigurationAndSlugChecksAtBoot",
@@ -1431,16 +1535,27 @@
     {
      "localPath": "media/sched2/sched2-checks.json",
      "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/regression/headed-checks.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/batch-running-path.json",
+     "mediaType": "application/json"
     }
    ],
    "walkthroughChecks": [
-    "Existing grading-chain and API Exact Again tests ran in the full Go suite; the new headed active-set path exercises the same test-mode chain and separately records practice."
+    "Existing grading-chain and API Exact Again tests ran in the full Go suite; the new headed active-set path exercises the same test-mode chain and separately records practice.",
+    "Interactive Study exercised the built-in model-chain test adapter and retained the real exact/practice path. The separate bearer batch records the supplied agent judgment for ordinary cards and checks exact cards itself. No paid provider was called."
    ],
-   "note": "Headed run forces, per submission, primary / primary-unavailable / -error / -unparseable / chain-unavailable / primary-low-confidence / -low-probability / -thin-margin / primary-none / all-fail via SCRY_TEST_JUDGE_PATHS; the server's own \"judge chain\" log line proves the models asked (attempt count, escalation, no secondary decisions model after an uncertain primary). The every-path-fails submission is answered 503 with the full Study page and the kept answer (the page script takes its failure path on a non-2xx); it is the one expected 5xx of the run, listed under forcedFailures. Real OpenRouter/Typesafe adapters are proved against local httptest stand-ins only: no live model was called (no spend). Fallback/escalation model prices are documented estimates (NOTES.md) because the catalog was not read without network. Re-verified 2026-11-26 at e9d2cdd8 after [S135-1]: every walkthroughCheck re-passed in verify-slice113-results.json.",
+   "note": "Reconciliation: Interactive Study exercised the built-in model-chain test adapter and retained the real exact/practice path. The separate bearer batch records the supplied agent judgment for ordinary cards and checks exact cards itself. No paid provider was called. Historical note: Headed run forces, per submission, primary / primary-unavailable / -error / -unparseable / chain-unavailable / primary-low-confidence / -low-probability / -thin-margin / primary-none / all-fail via SCRY_TEST_JUDGE_PATHS; the server's own \"judge chain\" log line proves the models asked (attempt count, escalation, no secondary decisions model after an uncertain primary). The every-path-fails submission is answered 503 with the full Study page and the kept answer (the page script takes its failure path on a non-2xx); it is the one expected 5xx of the run, listed under forcedFailures. Real OpenRouter/Typesafe adapters are proved against local httptest stand-ins only: no live model was called (no spend). Fallback/escalation model prices are documented estimates (NOTES.md) because the catalog was not read without network. Re-verified 2026-11-26 at e9d2cdd8 after [S135-1]: every walkthroughCheck re-passed in verify-slice113-results.json.",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
-   "verifiedAt": "2026-12-01T07:28:44Z",
-   "verifiedSha": "f28aea8783091c43a1f57ddbe2a1343957922833"
+   "verifiedAt": "2026-12-05T03:29:27Z",
+   "verifiedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "lastCheckedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "lastCheckedAt": "2026-12-05T03:29:27Z"
   },
   {
    "requirementId": "S113-2",
@@ -2652,6 +2767,51 @@
      "mediaType": "application/json"
     }
    ]
+  },
+  {
+   "requirementId": "AGENT-BATCH",
+   "source": "PRODUCT.md :: Study in batches with an agent [AGENT-BATCH]; NOTES.md :: Agent batch study",
+   "intent": "Private due batches, ordered and transactional agent review saves with exact verification and idempotent retry, optional prefetch, and discoverable workflow.",
+   "verifiedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "verifiedAt": "2026-12-05T03:29:27Z",
+   "lastCheckedSha": "fe6a394dd7389cd121a788ec731901fc776e1903",
+   "lastCheckedAt": "2026-12-05T03:29:27Z",
+   "criticVerdict": "PENDING_COLD_CRITIC",
+   "realPathVerified": true,
+   "tests": [
+    "TestAgentBatch_FetchOrderingLimitsScopeAndEmpty",
+    "TestAgentBatch_ReviewsAtomicIdempotentAndPrefetch",
+    "TestAgentBatch_FSRSParityExactAndSinglePrefetch",
+    "TestAgentBatch_WrongRatingTypeIsMalformedAndWritesNothing",
+    "TestAgentBatch_ConcurrentRetryAndNewCardCap",
+    "TestAgentBatch_Discovery",
+    "TestAgentBatch_RetrySurvivesRestoreAndLaterReview",
+    "TestAgentBatch_ScopedBridgeAndInteractiveQueue",
+    "TestAgentBatch_LatencyP95Under50ms"
+   ],
+   "walkthroughChecks": [
+    "Real authenticated HTTP and durable restart/replay; malformed 400, invalid grade and exact mismatch 422, cross-account 404, changed retry 409. Correct ordered batch commits once, returns two-card refill, and removes scored cards from the waiting session.",
+    "Headed Library history and interactive exact Study / Again at 1440x900 and 390x844. Real HTTP, no interception; no external Muse/voice/paid provider used."
+   ],
+   "evidence": [
+    {
+     "localPath": "media/batch-running-path.json",
+     "mediaType": "application/json"
+    },
+    {
+     "localPath": "media/batch-desktop.webm",
+     "mediaType": "video/webm"
+    },
+    {
+     "localPath": "media/batch-mobile.webm",
+     "mediaType": "video/webm"
+    },
+    {
+     "localPath": "media/mission-complete.json",
+     "mediaType": "application/json"
+    }
+   ],
+   "note": "Builder verified in Boat. Pending independent Cold Critic verdict, R2 trace export, evidence publication and post-merge production gate."
   }
  ]
 }
