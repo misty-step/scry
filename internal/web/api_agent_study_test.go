@@ -256,6 +256,36 @@ func TestAgentBatch_FSRSParityExactAndSinglePrefetch(t *testing.T) {
 	}
 }
 
+func TestAgentBatch_WrongRatingTypeIsMalformedAndWritesNothing(t *testing.T) {
+	const email = "rating-type@example.com"
+	w, _, token := agentWorld(t, email)
+	ids := w.addCards(token, "Numbers", "Least prime?", "2", "First odd prime?", "3")
+	good := fmt.Sprintf(`{"card_id":%d,"rating":3,"client_review_id":"valid-first"}`, ids[0])
+
+	for _, field := range []string{"rating", "grade"} {
+		for _, raw := range []string{`true`, `{}`, `[3]`, `2.5`} {
+			bad := fmt.Sprintf(`{"card_id":%d,%q:%s}`, ids[1], field, raw)
+			for route, body := range map[string]string{
+				singleReviewPath:                bad,
+				batchReviewPath:                 "[" + good + "," + bad + "]",
+				batchReviewPath + "?prefetch=1": `{"reviews":[` + good + "," + bad + `]}`,
+			} {
+				if status, out := w.api(http.MethodPost, route, token, body); status != 400 {
+					t.Errorf("%s: wrong type for %s (%s): %d %v", route, field, raw, status, out)
+				}
+			}
+		}
+	}
+	for _, id := range ids {
+		if history, err := w.lib(email).History(ctx, id); err != nil || len(history) != 0 {
+			t.Fatalf("malformed requests changed history: %v %v", history, err)
+		}
+	}
+	if status, out := w.api(http.MethodPost, singleReviewPath, token, good); status != 201 {
+		t.Fatalf("malformed batches left a retry receipt: %d %v", status, out)
+	}
+}
+
 func TestAgentBatch_ConcurrentRetryAndNewCardCap(t *testing.T) {
 	const email = "cap-batch@example.com"
 	w, _, token := agentWorld(t, email)

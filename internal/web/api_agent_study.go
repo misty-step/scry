@@ -108,38 +108,51 @@ func parseReviewPrefetch(w http.ResponseWriter, r *http.Request) (reviewPrefetch
 }
 
 type apiAgentReviewInput struct {
-	CardID         int64           `json:"card_id"`
-	Rating         json.RawMessage `json:"rating"`
-	Grade          json.RawMessage `json:"grade"`
-	DurationMS     *int64          `json:"duration_ms"`
-	ReviewedAt     *time.Time      `json:"reviewed_at"`
-	IdempotencyKey *string         `json:"idempotency_key"`
-	ClientReviewID *string         `json:"client_review_id"`
-	ResponseText   *string         `json:"response_text"`
-	Notes          string          `json:"notes"`
+	CardID         int64        `json:"card_id"`
+	Rating         *agentRating `json:"rating"`
+	Grade          *agentRating `json:"grade"`
+	DurationMS     *int64       `json:"duration_ms"`
+	ReviewedAt     *time.Time   `json:"reviewed_at"`
+	IdempotencyKey *string      `json:"idempotency_key"`
+	ClientReviewID *string      `json:"client_review_id"`
+	ResponseText   *string      `json:"response_text"`
+	Notes          string       `json:"notes"`
 }
 
-func parseAgentRating(raw json.RawMessage) srs.Verdict {
-	var label string
-	if json.Unmarshal(raw, &label) == nil {
+// Decode the union at the wire boundary. Unsupported labels and integers are
+// well-typed but fail validation (422); other JSON types are malformed (400).
+type agentRating struct{ verdict srs.Verdict }
+
+func (r *agentRating) UnmarshalJSON(raw []byte) error {
+	r.verdict = ""
+	if raw[0] == '"' {
+		var label string
+		if err := json.Unmarshal(raw, &label); err != nil {
+			return err
+		}
 		switch label {
 		case "incorrect", "again", "missed":
-			return srs.Missed
+			r.verdict = srs.Missed
 		case "almost", "hard", "close":
-			return srs.Close
+			r.verdict = srs.Close
 		case "correct", "good", "right":
-			return srs.Right
+			r.verdict = srs.Right
 		}
+		return nil
 	}
-	switch string(raw) {
-	case "1":
-		return srs.Missed
-	case "2":
-		return srs.Close
-	case "3":
-		return srs.Right
+	var grade int64
+	if err := json.Unmarshal(raw, &grade); err != nil {
+		return err
 	}
-	return ""
+	switch grade {
+	case 1:
+		r.verdict = srs.Missed
+	case 2:
+		r.verdict = srs.Close
+	case 3:
+		r.verdict = srs.Right
+	}
+	return nil
 }
 
 func (in apiAgentReviewInput) review(now time.Time) (store.AgentReview, error) {
@@ -148,10 +161,10 @@ func (in apiAgentReviewInput) review(now time.Time) (store.AgentReview, error) {
 		return r, &app.FieldError{Field: "card_id", Msg: "Send a positive card ID."}
 	}
 	switch {
-	case in.Rating == nil:
-		r.Verdict = parseAgentRating(in.Grade)
-	case in.Grade == nil || parseAgentRating(in.Rating) == parseAgentRating(in.Grade):
-		r.Verdict = parseAgentRating(in.Rating)
+	case in.Rating == nil && in.Grade != nil:
+		r.Verdict = in.Grade.verdict
+	case in.Rating != nil && (in.Grade == nil || in.Rating.verdict == in.Grade.verdict):
+		r.Verdict = in.Rating.verdict
 	}
 	if !r.Verdict.Valid() {
 		return r, &app.FieldError{Field: "rating", Msg: "Send a rating of correct, almost or incorrect (3, 2 or 1). If both rating and grade are supplied they must match."}
