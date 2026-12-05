@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ee">
+  <title>Scry — Tour-de-Force Preview</title>
+  <link rel="icon" href="preview-lens.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="preview-fonts.css">
+  <link rel="stylesheet" href="tour-de-force-preview.css">
+  <script defer src="tour-de-force-preview.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="#top" aria-label="Scry home"><img src="preview-lens.svg" width="31" height="31" alt="">Scry</a>
+      <nav aria-label="Primary">
+        <a id="study-link" href="#top" aria-current="page">Study</a>
+        <a href="#library">Library</a>
+        <a href="#bridges">Bridges</a>
+      </nav>
+      <div class="utilities">
+        <button id="settings" type="button" aria-label="Study settings" aria-controls="preferences" aria-expanded="false" title="Study settings">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 3v6m6 0v6m-5 0v6"/></svg>
+        </button>
+        <button id="theme" type="button" aria-label="Dark theme" aria-pressed="false" title="Toggle theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path class="moon" d="M20.5 15A8.8 8.8 0 0 1 9 3.5 8.8 8.8 0 1 0 20.5 15Z"/>
+            <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></g>
+          </svg>
+        </button>
+        <div id="preferences" class="preferences" hidden>
+          <strong>Study settings</strong>
+          <div class="preference"><span>Scheduler</span><span class="mono">FSRS</span></div>
+          <label class="preference">Keyboard hints <input id="hints" type="checkbox" checked></label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="top" aria-label="Scry preview">
+      <div class="shell">
+        <div class="hero-heading">
+          <h1 id="headline">Keep what <em>matters.</em></h1>
+          <p id="lede">Bring the ideas you care about back to mind, right when you need them.</p>
+          <button type="button" id="view-switch" class="text-button">View landing <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="workspace" id="workspace">
+          <article class="review" aria-label="Review stage">
+            <header class="card-header">
+              <span><span class="live-dot" aria-hidden="true"></span>Temple archives</span>
+              <span id="counter">01 / 03</span>
+            </header>
+            <button type="button" id="card" class="card-face" aria-controls="answer" aria-expanded="false">
+              <span id="question">What are the primary duties of the High Priestess?</span>
+              <span id="answer" hidden></span>
+              <span id="flip-hint"><kbd>Space</kbd> Reveal answer</span>
+            </button>
+            <div class="rating" role="group" aria-label="Rate your recall">
+              <button type="button" data-rating="1" disabled><strong>Again</strong><span>10 min</span></button>
+              <button type="button" data-rating="2" disabled><strong>Hard</strong><span>2 days</span></button>
+              <button type="button" data-rating="3" disabled><strong>Good</strong><span>6 days</span></button>
+              <button type="button" data-rating="4" disabled><strong>Easy</strong><span>14 days</span></button>
+            </div>
+          </article>
+          <aside class="rail" aria-label="Related Bridges">
+            <div class="rail-header">
+              <h2>Related Bridges</h2>
+              <button type="button" id="rail-toggle" aria-label="Collapse bridges" title="Collapse bridges" aria-controls="rail-content" aria-expanded="true"><span aria-hidden="true">−</span></button>
+            </div>
+            <div id="rail-content">
+              <a class="source" href="#library">
+                <small class="mono">Source material</small>
+                <span>The Liturgies of Vel-Mhor</span>
+                <small id="source-reference" class="mono">Page 42 · Excerpt 2</small>
+              </a>
+              <div id="related"></div>
+              <button type="button" class="bridge-action" id="bridge">Bridge a card <span aria-hidden="true">↗</span></button>
+            </div>
+          </aside>
+          <div class="stage-note mono">
+            <span id="status" role="status">Ready to review</span>
+            <span id="key-guide"><kbd>Space</kbd> flip <span aria-hidden="true">/</span> <kbd>1–4</kbd> rate</span>
+          </div>
+        </div>
+        <div class="landing" id="landing" hidden>
+          <svg class="optics" viewBox="0 0 720 380" role="img" aria-label="A faceted crystalline lens in a drafting grid">
+            <defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--line)"/></pattern></defs>
+            <rect width="720" height="380" fill="url(#grid)"/>
+            <path d="M0 190H720M360 0V380" stroke="var(--line)" stroke-dasharray="4 6"/>
+            <g class="optics-orbit" fill="none" stroke="var(--line)"><circle cx="360" cy="190" r="151"/><ellipse cx="360" cy="190" rx="219" ry="92" transform="rotate(-24 360 190)"/><circle cx="555" cy="104" r="4" fill="var(--accent)"/></g>
+            <image href="preview-lens.svg" x="257" y="87" width="206" height="206"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="explore shell" aria-labelledby="explore-title">
+      <h2 id="explore-title">Explore</h2>
+      <div class="explore-grid">
+        <section id="library" class="explore-panel" tabindex="-1">
+          <h3>Library</h3>
+          <p>Every card keeps a trail back to the material it came from.</p>
+          <details>
+            <summary>The Liturgies of Vel-Mhor</summary>
+            <blockquote>“The High Priestess reads the signs, keeps the temple records, and presides at the rites.” <cite>Page 42</cite></blockquote>
+          </details>
+        </section>
+        <section id="bridges" class="explore-panel" tabindex="-1">
+          <h3>Bridges</h3>
+          <p>Follow a source or turn a related idea into your next card.</p>
+          <button type="button" id="open-bridges" class="action">Open bridges</button>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="footer">
+    <div class="footer-frame">
+      <div class="footer-lead">
+        <h2>Ready to see what<br> you can <em>remember?</em></h2>
+        <button type="button" class="action" id="footer-study">Start reviewing <span aria-hidden="true">↗</span></button>
+      </div>
+      <div class="footer-signature" aria-hidden="true"><span>Scry</span><img src="preview-lens.svg" width="210" height="210" alt=""></div>
+      <div class="colophon mono">
+        <span>© 2026 Misty Step</span>
+        <div aria-label="Keyboard shortcuts"><kbd>Space</kbd> Flip <kbd>1–4</kbd> Rate <kbd>S</kbd> Study <kbd>L</kbd> Library <kbd>B</kbd> Bridges</div>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

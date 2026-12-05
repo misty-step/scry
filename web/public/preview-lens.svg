@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <title>Scry crystalline lens</title>
+  <path fill="#0562EF" d="M48 2 90 26 90 70 48 94 6 70 6 26Z"/>
+  <path fill="#4D8DFF" d="M48 2 48 27 24 48 6 26ZM90 26 72 48 48 27 48 2Z"/>
+  <path fill="#0344A9" d="M6 70 24 48 48 69 48 94ZM90 70 48 94 48 69 72 48Z"/>
+  <path fill="#BBD5FF" d="M48 27 72 48 48 69 24 48Z"/>
+  <path fill="#F0F6FF" d="M48 27 48 48 24 48Z"/>
+  <path fill="#77A9FF" d="M48 48 72 48 48 69Z"/>
+</svg>
