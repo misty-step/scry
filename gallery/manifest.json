@@ -16,14 +16,14 @@
         "width": 390,
         "height": 844,
         "path": "gallery/screens/home-mobile.png",
-        "sha256": "dc95c2ac1eec4f402906f3bf0f6124ec709e646709157f0919ba01b90784b2f2"
+        "sha256": "aa89c4114edfff9df63485c6c7300cc50dd6cf83ab33b1ae26859725637e6b2e"
       },
       "covers": [
         "internal/web",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-05T06:53:12Z",
-      "commit": "c3c0534baf473b44594af715e9342ea7c7052d5f"
+      "captured_at": "2026-12-05T07:07:47Z",
+      "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a"
     },
     {
       "id": "study",
@@ -47,8 +47,8 @@
         "internal/app",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-05T06:53:13Z",
-      "commit": "c3c0534baf473b44594af715e9342ea7c7052d5f"
+      "captured_at": "2026-12-05T07:07:48Z",
+      "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a"
     },
     {
       "id": "review-diff",
@@ -59,7 +59,7 @@
         "path": "gallery/screens/review-diff-desktop.png",
         "width": 1440,
         "height": 900,
-        "sha256": "f888e4bb5171583b4724e8cfd370739c7acd18a7bd8f949096acc11894e69fb6"
+        "sha256": "d08f42408969db96c7dc802cff1832376e596b5052617ada3c36732cfd96ac58"
       },
       "viewport_mobile": {
         "path": "gallery/screens/review-diff-mobile.png",
@@ -73,8 +73,8 @@
         "internal/exact",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-05T06:53:14Z",
-      "commit": "c3c0534baf473b44594af715e9342ea7c7052d5f"
+      "captured_at": "2026-12-05T07:07:50Z",
+      "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a"
     },
     {
       "id": "knowledge-map",
@@ -91,7 +91,7 @@
         "path": "gallery/screens/knowledge-map-mobile.png",
         "width": 390,
         "height": 844,
-        "sha256": "6f3611724c636da8a3da8dda204f28abe3bb4062b685c47f9d3fc7b3c0723e93"
+        "sha256": "3e83242f0bac49b784ab29da5fcc15ae6b9f4e4c51d17ce6c8138c1655d9842b"
       },
       "covers": [
         "internal/web",
@@ -99,8 +99,8 @@
         "internal/store",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-05T06:53:15Z",
-      "commit": "c3c0534baf473b44594af715e9342ea7c7052d5f"
+      "captured_at": "2026-12-05T07:07:51Z",
+      "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a"
     },
     {
       "id": "library",
@@ -111,7 +111,7 @@
         "path": "gallery/screens/library-desktop.png",
         "width": 1440,
         "height": 900,
-        "sha256": "b7e20c400a4f367ac3633024a109f4d4d355c052bffb9fdd3207ec13a51e0d72"
+        "sha256": "453826b637a8bdf049ab28af4801d76d9279f4393d963d5fde80f110ef916fb9"
       },
       "viewport_mobile": {
         "path": "gallery/screens/library-mobile.png",
@@ -125,8 +125,8 @@
         "internal/store",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-05T06:53:15Z",
-      "commit": "c3c0534baf473b44594af715e9342ea7c7052d5f"
+      "captured_at": "2026-12-05T07:07:51Z",
+      "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a"
     }
   ],
   "stories": [
@@ -137,8 +137,8 @@
       "video": {
         "path_or_url": "gallery/stories/study-and-review-flow.mp4",
         "media_type": "video/mp4",
-        "duration_sec": 16.1,
-        "sha256": "0a08585711f148ba2b643fd1e17beb3dd499154316a4504ac27144ef141ebad0"
+        "duration_sec": 15.9,
+        "sha256": "06b7195eb1c3c941bda23a668072edd74de4308761369e75690509ca12849feb"
       },
       "poster": "gallery/stories/study-and-review-flow.webp",
       "covers": [
@@ -147,8 +147,8 @@
         "internal/exact",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-05T06:53:35Z",
-      "commit": "c3c0534baf473b44594af715e9342ea7c7052d5f"
+      "captured_at": "2026-12-05T07:08:11Z",
+      "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a"
     },
     {
       "id": "study-and-review-flow-mobile",
@@ -157,8 +157,8 @@
       "video": {
         "path_or_url": "gallery/stories/study-and-review-flow-mobile.mp4",
         "media_type": "video/mp4",
-        "duration_sec": 15.3,
-        "sha256": "77e31f26bc672367ebca2392832615037961197ad331501e7fae9d18c134a98e"
+        "duration_sec": 16.3,
+        "sha256": "9360c8d07825370b29f81f47f8f854aab3e6f65a4420dc068d3d87299f81d4fc"
       },
       "poster": "gallery/stories/study-and-review-flow-mobile.webp",
       "covers": [
@@ -167,8 +167,8 @@
         "internal/exact",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-05T06:53:52Z",
-      "commit": "c3c0534baf473b44594af715e9342ea7c7052d5f"
+      "captured_at": "2026-12-05T07:08:29Z",
+      "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a"
     },
     {
       "id": "knowledge-map-and-library",
@@ -178,7 +178,7 @@
         "path_or_url": "gallery/stories/knowledge-map-and-library.mp4",
         "media_type": "video/mp4",
         "duration_sec": 20.8,
-        "sha256": "85292ccc1949c431ae06cd58477bf6e343ec68e892df1203518f086657287031"
+        "sha256": "41f0168b1cdf561ccc576dc668ca072689c3ce8eedb4cf0f71021d4755444524"
       },
       "poster": "gallery/stories/knowledge-map-and-library.webp",
       "covers": [
@@ -187,8 +187,8 @@
         "internal/store",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-05T06:54:16Z",
-      "commit": "c3c0534baf473b44594af715e9342ea7c7052d5f"
+      "captured_at": "2026-12-05T07:08:52Z",
+      "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a"
     },
     {
       "id": "knowledge-map-and-library-mobile",
@@ -197,8 +197,8 @@
       "video": {
         "path_or_url": "gallery/stories/knowledge-map-and-library-mobile.mp4",
         "media_type": "video/mp4",
-        "duration_sec": 19.7,
-        "sha256": "f22af490bdde5d16e3387e8c0fb58f9c8b25811d362ffc4caa91e96e500cc3cd"
+        "duration_sec": 18.9,
+        "sha256": "ca8c0d3760835efcf14ddff0159c51e4f3364e932b667b163cd584b0535aa8fb"
       },
       "poster": "gallery/stories/knowledge-map-and-library-mobile.webp",
       "covers": [
@@ -207,8 +207,8 @@
         "internal/store",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-05T06:54:37Z",
-      "commit": "c3c0534baf473b44594af715e9342ea7c7052d5f"
+      "captured_at": "2026-12-05T07:09:12Z",
+      "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a"
     }
   ]
 }
