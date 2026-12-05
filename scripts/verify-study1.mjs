@@ -224,12 +224,12 @@ try {
       await shot("waiting");
       const ref1 = "scry#" + waiting.current;
 
-      // Keyboard order: Check, then Snooze, Delete, Copy ID.
+      // Keyboard order: Check and its S5 Reveal partner, then Snooze, Delete, Copy ID.
       if (!phone) {
         await page.locator("[data-check]").focus();
         const order = [];
-        for (let k = 0; k < 3; k++) { await page.keyboard.press("Tab"); order.push(await page.evaluate(() => document.activeElement.textContent.trim().replace(/\s+/g, " "))); }
-        check("waiting: utilities follow Check in keyboard order", order[0] === "Snooze" && order[1] === "Delete" && order[2].startsWith("Copy ID"), order);
+        for (let k = 0; k < 4; k++) { await page.keyboard.press("Tab"); order.push(await page.evaluate(() => document.activeElement.textContent.trim().replace(/\s+/g, " "))); }
+        check("waiting: utilities follow Check and Reveal in keyboard order", order[0] === "Reveal" && order[1] === "Snooze" && order[2] === "Delete" && order[3].startsWith("Copy ID"), order);
         // Hover turns Copy ID ink.
         const before = await page.locator("[data-copy-id]").evaluate(el => getComputedStyle(el).color);
         await page.locator("[data-copy-id]").hover();

@@ -11,4 +11,11 @@
   };
   window.addEventListener("pagereveal", settled);
   window.addEventListener("pageswap", settled);
+  // A transition skipped before the new page is revealed (the viewport
+  // settling as a slower, service-worker-served navigation commits) reaches
+  // pagereveal with no viewTransition, so its rejection is settled here.
+  window.addEventListener("unhandledrejection", function (e) {
+    var r = e.reason;
+    if (r && r.name === "AbortError" && /transition/i.test(String(r.message))) e.preventDefault();
+  });
 })();
