@@ -2087,3 +2087,10 @@ F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master an
 - The existing public discovery and CSP serve Scry's API and provider integrations. The shared website promise also calls for a Markdown homepage and same-origin scripts and styles. The audit recorded those gaps against the package wording.
 - The gallery verifier checks each manifest entry. The shared gallery and video promises ask for every surface and user-facing story. The audit treated media integrity and coverage as separate checks, using desktop and phone captures for the documented flows.
 - Shared secret hygiene covers personal details and absolute home-directory paths in addition to credentials. The audit checked tracked filenames, scanned the reachable branch history with redaction, and recorded a failing receipt for existing paths in this log.
+
+## Tour-de-Force treatment preview
+
+- The treatment calls for Instrument Serif, IBM Plex and a crystalline lens, while the production folio specifies Geist and the layered-card mark. The treatment assets live under `web/public` and the preview runs as a standalone static page.
+- The brief leaves the preview's initial view and data lifetime open. It starts with the Study Stage and an expanded Related Bridges rail. On phones the rail stacks beneath the card. The stage can extend beyond one viewport when content needs room, and the signed-out hero fills the first viewport with its navigation.
+- The sample intervals are illustrative FSRS ratings supplied by the showcase. Each rating records the selection in the status line and advances the deck in memory. A bridge creates a sample card on first use and reopens it on repeat use.
+- The requested bridge action name contains four words. The visible action uses “Bridge a card” to meet the three-word limit. The icon-only theme control stays 36 × 36 px.

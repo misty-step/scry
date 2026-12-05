@@ -5,6 +5,14 @@ Server-rendered HTML, self-hosted Geist fonts, SQLite, no frontend build step.
 
 Where Scry is heading, in stages, is Scry's North Star, kept in Misty Step's `supercortex` repository (`projects/scry-north-star.md`). It is direction, not contract: PRODUCT.md and DESIGN.md say what Scry does today.
 
+## Tour-de-Force showcase
+
+Serve the standalone preview from the repository root with Python's static server.
+
+    python3 -m http.server 8765 --bind 127.0.0.1 --directory web/public
+
+Open `http://127.0.0.1:8765/tour-de-force-preview.html`. Use **View landing** to switch from the study demo to the signed-out hero. In Study, press Space to flip and 1–4 to rate. The demo uses fictional cards and illustrative FSRS intervals. Bridge cards and review state last until the page reloads. The fonts and mark ship with the preview.
+
 ## Run and test
 
 Use Go 1.27.4 (go.mod supports automatic toolchain installation).

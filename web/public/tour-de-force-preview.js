@@ -90,7 +90,7 @@ function setView(showLanding) {
   get("view-switch").firstChild.textContent = landing ? "Start reviewing " : "View landing ";
   get("lede").textContent = landing
     ? "Remember what you learn with flashcards that come back just before you forget."
-    : "Bring the ideas you care about back to mind, right when you need them.";
+    : "Review each idea just before it slips away.";
 }
 
 function openStudy(focus) {
@@ -141,7 +141,7 @@ get("theme").addEventListener("click", () => {
   const dark = document.documentElement.dataset.theme !== "dark";
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   get("theme").setAttribute("aria-pressed", String(dark));
-  document.querySelector('meta[name="theme-color"]').content = dark ? "#171b19" : "#f6f4ee";
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#171819" : "#f6f4ee";
 });
 
 document.addEventListener("keydown", event => {
