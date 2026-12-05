@@ -36,8 +36,12 @@ var funcs = template.FuncMap{
 	"yPct":     func(i, n int) string { return fmt.Sprintf("%.2f%%", (float64(i)+0.5)/float64(n)*100) },
 	"truncate": truncate,
 	"icon":     icon,
-	"mark":     brandMark,
-	"asset":    assetURL,
+	// Review S1: code fences and inline code in a card's text, and the
+	// characters of a typo in an exact text's word comparison.
+	"reviewText": reviewText,
+	"typoMarks":  typoMarks,
+	"mark":       brandMark,
+	"asset":      assetURL,
 	// why is the one-line why a learner reads for a stored review: plain
 	// words, never the grader's rubric (DESIGN.md, Post-answer review).
 	"why": func(r store.Review) string { return ai.HistoryWhy(r.Verdict, r.Reason) },

@@ -40,6 +40,7 @@
   --missing-fill: #EEF17C;
   --missing-ink: #0B1015;
   --missing-edge: #6E6A00;
+  --close-ink: #6E6A00; /* the Almost verdict's word and icon: the close edge, 5.6:1 on page */
   --grid-opacity: 0.06;
   /* The brand mark's own fixed fills (DESIGN.md, Brand mark; [S125-1]):
      not theme tokens, only the light/dark pair switches. */
@@ -114,6 +115,7 @@
     --missing-fill: #545337; /* the close highlighter at 30% on page, opaque */
     --missing-ink: #FFFFFF;
     --missing-edge: #EEF17C;
+    --close-ink: #EEF17C;
     --missed: #FF7A66;
     --mark-back: #334155;
     --mark-middle: #64748B;
@@ -137,6 +139,7 @@
   --missing-fill: #545337; /* the close highlighter at 30% on page, opaque */
   --missing-ink: #FFFFFF;
   --missing-edge: #EEF17C;
+  --close-ink: #EEF17C;
   --missed: #FF7A66;
   --mark-back: #334155;
   --mark-middle: #64748B;
@@ -1522,10 +1525,11 @@ body.in-review { min-height: 100dvh; }
 .review-compare { padding: var(--s2) 0 0; border-bottom: 0; gap: var(--s2) var(--s4); }
 .review-compare[data-comparison="stacked"],
 .review-compare[data-comparison="compact"] { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+/* Review S1: a bare "idk" or a two-word fragment is a quiet labelled
+   strip on the page ground, never a tinted chip or an empty giant box. */
 .review-compare[data-comparison="compact"] > :first-child {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s2);
-  width: fit-content; max-width: 100%; padding: 6px var(--s2);
-  background: var(--sunken); border-radius: var(--radius-control);
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s3);
+  width: fit-content; max-width: 100%; padding: 0;
 }
 .review-compare .compare-answer,
 .review-compare .compare-answer[data-submitted] { font: 400 var(--body)/1.4 var(--text); white-space: pre-wrap; }
@@ -1690,6 +1694,104 @@ body.in-review { min-height: 100dvh; }
 }
 @media (prefers-reduced-motion: reduce) {
   .session-review .review-drawer, .session-review .schedule-list, .review-full .x-missing { animation: none !important; }
+}
+
+/* ---- Review S1: the post-answer sheet, tightened ------------------------
+   The verdict says itself in words; its 18 px line icon and the word take
+   the verdict's colour (Correct in right, Almost in the close edge,
+   Incorrect in missed), and the one-line reason stays ink-body. */
+.session-review .verdict { font-size: var(--reading); }
+.verdict-word { white-space: nowrap; }
+.verdict-word strong { color: inherit; }
+.verdict-word .icon { width: 18px; height: 18px; vertical-align: -3px; margin-inline-end: 6px; }
+.verdict-is-right .verdict-word { color: var(--right); }
+.verdict-is-close .verdict-word { color: var(--close-ink); }
+.verdict-is-missed .verdict-word { color: var(--missed); }
+.session-review .verdict .why { color: var(--ink-body); }
+
+/* The comparison: the correct answer is the learning content, set in ink
+   at reading size; the learner's own answer stays ink-body beside it. */
+.review-compare .compare-cell > dt { color: var(--ink-muted); }
+.review-compare .compare-answer { line-height: 1.55; color: var(--ink-body); }
+.review-compare [data-core-answer] { font-size: var(--reading); color: var(--ink); }
+.review-compare[data-comparison="compact"] [data-submitted] { color: var(--ink); font-weight: 500; }
+.review-compare[data-comparison="compact"] .compare-empty { font-weight: 400; color: var(--ink-muted); }
+@media screen and (min-width: 761px) {
+  /* Balanced columns read as two pages of one spread: a hairline gutter. */
+  .review-compare[data-comparison="balanced"] { gap: var(--s2) var(--s5); }
+  .review-compare[data-comparison="balanced"] > .compare-cell + .compare-cell {
+    position: relative;
+  }
+  .review-compare[data-comparison="balanced"] > .compare-cell + .compare-cell::before {
+    content: ""; position: absolute; inset: 0 auto 0 calc(-1 * var(--s5) / 2); border-inline-start: 1px solid var(--line);
+  }
+}
+
+/* Code, formulas and diagrams: Geist Mono on a sunken well, square, in
+   the column; long lines wrap (never a nested sideways scroll). */
+.session-review code, .connected-body code, .review-full code {
+  font-family: var(--mono); font-size: 0.9em; padding: 0 0.25em;
+  background: var(--sunken); border-radius: 2px; overflow-wrap: anywhere;
+}
+.code-block {
+  display: block; margin: var(--s1) 0; padding: 12px var(--s3);
+  background: var(--sunken); border: 1px solid var(--line); border-radius: var(--radius-surface);
+  font: 400 14px/1.6 var(--mono); color: var(--ink); tab-size: 4; -moz-tab-size: 4;
+  white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; min-width: 0;
+  font-variant-ligatures: none;
+}
+.code-block code { padding: 0; background: none; font: inherit; }
+.code-block[data-lang]::before {
+  content: attr(data-lang); display: block; margin-bottom: var(--s1);
+  font: 400 var(--micro)/1.4 var(--mono); letter-spacing: 0.04em; color: var(--ink-muted); text-transform: lowercase;
+}
+.review-compare .compare-answer:has(> .code-block) { white-space: pre-wrap; }
+.connected-body.is-diagram {
+  padding: 12px var(--s3); border: 1px solid var(--line);
+  font: 400 var(--meta)/1.7 var(--mono); color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.review-compare .compare-answer, .review-full .long-text { font-variant-numeric: tabular-nums; }
+
+/* Exact texts: the word diff sits in "Your answer" itself. A word you
+   wrote that the text does not have is struck in missed; a word the text
+   has is a highlighter pill; in a typo the characters you missed are
+   underlined inside it. The screen-reader words say all of it. */
+.review-compare .exact-diff { font-size: var(--reading); line-height: 2; color: var(--ink); }
+.exact-diff .x-wrong, .x-key .x-wrong {
+  color: var(--ink-muted); text-decoration-line: line-through;
+  text-decoration-color: var(--missed); text-decoration-thickness: 2px;
+}
+.exact-diff .x-missing, .x-key .x-missing {
+  padding: 0 0.28em; border-radius: var(--radius-control);
+  background: var(--missing-fill); color: var(--missing-ink);
+  border-bottom: 2px solid var(--missing-edge);
+  font-weight: 500; text-decoration: none;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.x-char { font-weight: 700; text-decoration: underline 2px; text-underline-offset: 3px; text-decoration-color: currentColor; }
+.x-legend { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s4); color: var(--ink-muted); max-width: none; }
+.x-key { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
+.x-key .x-missing { margin-inline-start: var(--s2); }
+.exact-diff .x-missing { animation: fade-in var(--motion-arrive) var(--ease) both; }
+
+/* Connected ideas: the concepts this card's idea links to, as accent
+   concept links to their pages, after the study materials. */
+.connected-ideas { display: grid; gap: var(--s1); padding-top: 12px; border-top: 1px solid var(--line); max-width: var(--measure); }
+.connected-ideas ul { display: grid; }
+.connected-ideas li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); min-width: 0; }
+.concept-link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch);
+  color: var(--accent); font: 500 var(--body)/1.35 var(--text);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere;
+}
+.concept-link .icon { width: 16px; height: 16px; flex: none; }
+.concept-summary { color: var(--ink-muted); font: 400 var(--meta)/1.4 var(--mono); overflow-wrap: anywhere; min-width: 0; }
+.review-drawer .connected-list + .connected-ideas, .review-drawer div + .connected-ideas { margin-top: var(--s1); }
+@media screen and (max-width: 760px) {
+  .connected-ideas li { flex-direction: column; align-items: flex-start; padding-bottom: var(--s2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exact-diff .x-missing { animation: none !important; }
 }
 
 /* FB-1: a secondary shell action and a native modal (focus trap and Escape). */

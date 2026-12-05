@@ -13,7 +13,20 @@ import (
 type connectedView struct {
 	Count     string
 	Resources []resourceRow
+	// Ideas are the concepts this card's idea connects to (its links and,
+	// at the top level, the ideas inside it), shown after grading in the
+	// review's Study materials drawer as links to their concept pages,
+	// never to their cards (Review S1).
+	Ideas []ideaLink
 }
+
+type ideaLink struct {
+	ID             int64
+	Title, Summary string
+}
+
+// maxReviewIdeas is how many connected ideas the review lists.
+const maxReviewIdeas = 6
 
 type resourceRow struct {
 	ID                           int64
@@ -42,4 +55,27 @@ func (s *Server) cardConnected(ctx context.Context, c *rc, it store.Item) *conne
 		return nil
 	}
 	return newConnected(res)
+}
+
+// reviewConnected is the review's drawer: the card's study materials and,
+// after them, the ideas its idea connects to. Nil when there is neither.
+func (s *Server) reviewConnected(ctx context.Context, c *rc, it store.Item) *connectedView {
+	v := s.cardConnected(ctx, c, it)
+	ideas, err := c.us.Related(ctx, it.IdeaID)
+	if err != nil {
+		s.Log.ErrorContext(ctx, "related ideas failed", "err", err, "item", it.ID)
+	}
+	if len(ideas) == 0 {
+		return v
+	}
+	if v == nil {
+		v = &connectedView{}
+	}
+	for _, i := range ideas {
+		if len(v.Ideas) == maxReviewIdeas {
+			break
+		}
+		v.Ideas = append(v.Ideas, ideaLink{ID: i.ID, Title: i.Title, Summary: i.Summary})
+	}
+	return v
 }

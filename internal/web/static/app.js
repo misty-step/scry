@@ -998,8 +998,7 @@
         $("[data-read-answer]").hidden = !j.extended_answer;
         $("[data-full-answer]").hidden = !j.extended_answer;
         $("[data-full-prompt]").hidden = !j.extended_prompt;
-        full.hidden = !(j.extended_prompt || j.extended_answer || $("[data-submitted]", full) ||
-          $("[data-kind='exact']"));
+        full.hidden = !(j.extended_prompt || j.extended_answer || $("[data-submitted]", full));
       }
       form.elements.prompt.value = j.prompt;
       form.elements.answer.value = j.answer;

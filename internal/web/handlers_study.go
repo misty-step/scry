@@ -121,6 +121,8 @@ type judgedView struct {
 	Kind           string // right, close, missed, exact
 	Verdict        srs.Verdict
 	Badge          string // Correct, Almost, Incorrect
+	Icon           string // the verdict's line icon, beside its word
+	Diff           bool   // an exact text with at least one word out of place
 	Why            string // the fixed criterion sentence (or the exact diff count)
 	Answer         string // what the learner submitted
 	Expected       string // the card's correct answer, as it stands now
@@ -164,6 +166,13 @@ func reviewCanonical(s string) (core string, extended bool) {
 	if utf8.RuneCountInString(whole) <= reviewCanonicalChars && strings.Count(lines, "\n")+strings.Count(lines, "\r") < reviewCanonicalLines {
 		return whole, false
 	}
+	// Review S1: a fenced code block reads as one unit, so it counts as
+	// one line (up to reviewCodeLines of code) and twice the characters.
+	if code := codeFenceLines(lines); code > 0 && code <= reviewCodeLines+2 &&
+		utf8.RuneCountInString(whole) <= 2*reviewCanonicalChars &&
+		strings.Count(lines, "\n")+1-code+1 <= reviewCanonicalLines {
+		return whole, false
+	}
 	// Longer: as many complete opening sentences as fit, never a clipped one.
 	compact := strings.Join(strings.Fields(s), " ")
 	end := 0
@@ -197,6 +206,31 @@ func reviewComparison(submitted, expected string) string {
 func longAnswer(s string) bool {
 	s = strings.TrimSpace(s)
 	return utf8.RuneCountInString(s) > longAnswerChars || strings.ContainsAny(s, "\r\n")
+}
+
+// Review S1: a short multi-line explanation (up to four lines and
+// shortReviewChars characters, line breaks kept) is shown whole in the
+// comparison, so a two-line answer is read as written, beside the correct
+// one, rather than cut to its lead with a "Full answer" link. Longer
+// answers keep the [S139-1] lead and the intact text below.
+const (
+	shortReviewChars = 160
+	shortReviewLines = 4
+)
+
+// wholeInReview reports whether a submitted answer, long by [S139-1]'s
+// measure only for its line breaks, still fits the comparison whole.
+func wholeInReview(s string) bool {
+	s = strings.TrimSpace(strings.ReplaceAll(s, "\r\n", "\n"))
+	if utf8.RuneCountInString(s) > shortReviewChars || strings.Count(s, "\n")+1 > shortReviewLines {
+		return false
+	}
+	for line := range strings.SplitSeq(s, "\n") {
+		if utf8.RuneCountInString(line) > longAnswerChars {
+			return false
+		}
+	}
+	return true
 }
 
 // reviewLead keeps a complete short text or a complete opening sentence.
@@ -484,10 +518,13 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 			Why:      ai.ShownWhy(pendingReview.Verdict, pendingReview.Reason, pendingReview.Answer),
 			Skipped:  strings.TrimSpace(pendingReview.Answer) == "",
 			Expected: shown.Item.Answer, ReviewID: pendingReview.ID, Practice: pendingReview.Practice}
-		j.Badge, _ = verdictBadge(pendingReview.Verdict)
+		j.Badge, j.Icon = verdictBadge(pendingReview.Verdict)
 		switch {
 		case shown.Item.Exact:
 			j.Kind, j.Ops = "exact", d.Ops
+			for _, op := range d.Ops {
+				j.Diff = j.Diff || op.Kind != exact.Same
+			}
 			if j.Skipped {
 				j.ExactCount = ai.HistoryWhy(pendingReview.Verdict, pendingReview.Reason)
 			}
@@ -498,7 +535,7 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 		default:
 			j.Kind = "right"
 		}
-		j.Long = !j.Skipped && longAnswer(j.Answer)
+		j.Long = !j.Skipped && longAnswer(j.Answer) && !wholeInReview(j.Answer)
 		if j.Long {
 			j.CoreSubmission, _ = reviewLead(j.Answer, longAnswerChars)
 		}
@@ -533,7 +570,7 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 			}
 		}
 		// [S139-2]: study materials are shown only after grading.
-		if v := s.cardConnected(ctx, c, shown.Item); v != nil {
+		if v := s.reviewConnected(ctx, c, shown.Item); v != nil {
 			data["Connected"] = v
 		}
 		data["Last"] = remaining == 0

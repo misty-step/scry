@@ -203,7 +203,7 @@
   <div class="connected-main">
     {{if .URL}}<p class="connected-head"><a class="connected-title" href="{{.URL}}" target="_blank" rel="noopener noreferrer nofollow" data-resource-link>{{.Title}}</a> <span class="connected-host">{{.Host}}</span></p>
     {{else}}<p class="connected-head"><span class="connected-title">{{.Title}}</span></p>{{end}}
-    {{if .Body}}<p class="connected-body">{{.Body}}</p>{{end}}
+    {{if .Body}}<div class="connected-body{{if eq .Kind "DIAGRAM"}} is-diagram{{end}}">{{reviewText .Body}}</div>{{end}}
   </div>
 {{end}}
 

@@ -42,7 +42,7 @@
 {{end}}{{end}}
 
 {{define "verdict"}}
-        <p class="verdict"><strong data-verdict="{{.Judged.Verdict}}" data-verdict-label>{{.Judged.Badge}}</strong> <span class="why">{{.Judged.Why}}{{with .Judged.ExactCount}} {{.}}{{end}}</span></p>
+        <p class="verdict verdict-is-{{.Judged.Verdict}}" data-verdict-line><span class="verdict-word">{{icon .Judged.Icon}}<strong data-verdict="{{.Judged.Verdict}}" data-verdict-label>{{.Judged.Badge}}</strong></span> <span class="why">{{.Judged.Why}}{{with .Judged.ExactCount}} {{.}}{{end}}</span></p>
 {{end}}
 
 {{/* S106-5, STUDY-1: Snooze and Delete. Each form carries only the card's
@@ -99,7 +99,13 @@
           <details class="review-drawer" id="review-materials" data-review-materials>
             <summary class="link quiet" data-materials-fallback>Study materials</summary>
             <h2 class="meta" id="review-materials-title">Study materials</h2>
-            <div aria-labelledby="review-materials-title">{{template "material-list" .}}</div>
+            {{if .Resources}}<div aria-labelledby="review-materials-title">{{template "material-list" .}}</div>{{end}}
+            {{if .Ideas}}<div class="connected-ideas" data-connected-ideas>
+              <h3 class="meta" id="review-ideas-title">Connected ideas</h3>
+              <ul aria-labelledby="review-ideas-title">{{range .Ideas}}
+                <li><a class="concept-link" href="/library/ideas/{{.ID}}#study-materials" data-connected-idea>{{.Title}}{{icon "arrow"}}</a>{{if .Summary}}<span class="concept-summary">{{.Summary}}</span>{{end}}</li>{{end}}
+              </ul>
+            </div>{{end}}
           </details>
         {{end}}
         <div class="review-foot card-utilities" data-card-utilities>
@@ -143,6 +149,7 @@
 {{define "review-next"}}
         <div class="review-dock" role="group" aria-label="Review actions">
           {{if .Judged.Explainable}}<button class="btn dock-secondary" type="submit" form="review-explain" data-explain aria-expanded="{{if .ExplainOpen}}true{{else}}false{{end}}" aria-controls="explanation">{{icon "help"}}<span data-explain-label>Why</span></button>{{end}}
+          {{if eq .Judged.Kind "exact"}}<button class="btn dock-secondary" form="review-next" name="again" value="1" data-again aria-keyshortcuts="A">{{icon "history"}}Again</button>{{end}}
           {{if .Connected}}<button class="btn dock-secondary" type="button" data-connected-toggle aria-expanded="false" aria-controls="review-materials" hidden>Study materials</button>{{end}}
           <form method="post" action="/study/next" class="judged-actions" id="review-next" data-next-form>
             <input type="hidden" name="csrf" value="{{.CSRF}}">
@@ -173,17 +180,18 @@
         <div class="compare-cell">
           <dt class="meta">Your answer</dt>
           {{if .Judged.Skipped}}<dd class="compare-answer compare-empty" data-submitted data-skipped>No answer given.</dd>
+          {{else if and (eq .Judged.Kind "exact") .Judged.Diff}}<dd class="compare-answer exact-diff" data-exact-diff>{{range .Judged.Ops}}{{if eq .Kind "same"}}<span class="x-same">{{.Word}}</span> {{else if eq .Kind "missing"}}<ins class="x-missing"><span class="sr">missing: </span>{{.Word}}</ins> {{else if eq .Kind "wrong"}}<del class="x-wrong"><span class="sr">you wrote: </span>{{.Word}}</del> <ins class="x-missing"><span class="sr">the text has: </span>{{typoMarks .Word .Fix}}</ins> {{else}}<del class="x-wrong"><span class="sr">not in the text: </span>{{.Word}}</del> {{end}}{{end}}</dd>
           {{else if .Judged.Long}}<dd class="compare-answer" data-submitted-lead{{if not .Judged.CoreSubmission}} hidden{{end}}>{{.Judged.CoreSubmission}}</dd>
           <dd><a class="link quiet extended-link" href="#full-submission">Full answer {{icon "arrow"}}</a></dd>
-          {{else}}<dd class="compare-answer" data-submitted>{{.Judged.Answer}}</dd>{{end}}
+          {{else}}<dd class="compare-answer" data-submitted>{{reviewText .Judged.Answer}}</dd>{{end}}
         </div>
         <div class="compare-cell">
           <dt class="meta">Correct answer</dt>
-          <dd class="compare-answer" data-core-answer{{if not .Judged.CoreAnswer}} hidden{{end}}>{{.Judged.CoreAnswer}}</dd>
+          <dd class="compare-answer" data-core-answer{{if not .Judged.CoreAnswer}} hidden{{end}}>{{reviewText .Judged.CoreAnswer}}</dd>
           <dd data-read-answer{{if not .Judged.ExtendedAnswer}} hidden{{end}}><a class="link quiet extended-link" href="#full-canonical">Full correct answer {{icon "arrow"}}</a></dd>
-          {{if eq .Judged.Kind "exact"}}<dd><a class="link quiet extended-link" href="#word-comparison">Word comparison {{icon "arrow"}}</a></dd>{{end}}
         </div>
       </dl>
+      {{if eq .Judged.Kind "exact"}}<div class="meta x-legend" data-exact-legend><p class="meta exact-label">{{.ExactLabel}}</p>{{if .Judged.Diff}}<p class="x-key" aria-hidden="true"><del class="x-wrong">struck</del> you wrote <ins class="x-missing">marked</ins> the text has</p>{{end}}</div>{{end}}
       {{template "review-schedule" .}}
       {{template "review-next" .}}
       {{template "review-details" .}}
@@ -192,24 +200,18 @@
       {{template "studynote" .}}
 
       <section id="full-comparison" class="review-full" tabindex="-1"
-        {{if and (not .Judged.ExtendedPrompt) (not .Judged.ExtendedAnswer) (not .Judged.Long) (ne .Judged.Kind "exact")}} hidden{{end}}>
+        {{if and (not .Judged.ExtendedPrompt) (not .Judged.ExtendedAnswer) (not .Judged.Long)}} hidden{{end}}>
         <h2 class="section-label meta">Full comparison</h2>
         <div class="long-answer" id="full-question" tabindex="-1" data-full-prompt{{if not .Judged.ExtendedPrompt}} hidden{{end}}>
           <p class="meta long-label">Question</p><p class="long-text" data-extended-prompt>{{.Item.Prompt}}</p>
         </div>
         {{if .Judged.Long}}
-          <div class="long-answer" id="full-submission" tabindex="-1"><p class="meta long-label">Your answer</p><p class="long-text" data-submitted>{{.Judged.Answer}}</p></div>
+          <div class="long-answer" id="full-submission" tabindex="-1"><p class="meta long-label">Your answer</p><div class="long-text" data-submitted>{{reviewText .Judged.Answer}}</div></div>
         {{end}}
         <div class="long-answer" id="full-canonical" tabindex="-1" data-full-answer{{if not .Judged.ExtendedAnswer}} hidden{{end}}>
-          <p class="meta long-label">Correct answer</p><p class="long-text" data-long-correct><span data-canonical>{{.Judged.Expected}}</span></p>
+          <p class="meta long-label">Correct answer</p><div class="long-text" data-long-correct><span data-canonical>{{reviewText .Judged.Expected}}</span></div>
         </div>
-        {{if eq .Judged.Kind "exact"}}
-          <div class="long-answer" id="word-comparison" tabindex="-1">
-            <p class="meta exact-label">{{.ExactLabel}}</p>
-            <p class="exact-line long-text">{{range .Judged.Ops}}{{if eq .Kind "same"}}<span class="x-same">{{.Word}}</span> {{else if eq .Kind "missing"}}<ins class="x-missing"><span class="sr">missing: </span>{{.Word}}</ins> {{else if eq .Kind "wrong"}}<del class="x-wrong"><span class="sr">you wrote: </span>{{.Word}}</del> <ins class="x-missing"><span class="sr">the text has: </span>{{.Fix}}</ins> {{else}}<del class="x-wrong"><span class="sr">not in the text: </span>{{.Word}}</del> {{end}}{{end}}</p>
-            <button class="link quiet" form="review-next" name="again" value="1" data-again>Again</button>
-          </div>
-        {{end}}
+
       </section>
     </div>
     {{else if .Item}}
