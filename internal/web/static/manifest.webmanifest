@@ -2,6 +2,7 @@
   "name": "Scry",
   "short_name": "scry",
   "description": "Scry gets what's worth knowing into your head and keeps it there, for the fewest minutes a day.",
+  "id": "/study",
   "start_url": "/study",
   "scope": "/",
   "display": "standalone",

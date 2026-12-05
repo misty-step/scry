@@ -1,14 +1,18 @@
 (() => {
   "use strict";
   const section = document.querySelector("[data-reminders]");
-  const toggle = section && section.querySelector("[data-reminders-toggle]");
-  const add = section && section.querySelector("[data-reminders-add]");
-  const state = section && section.querySelector("#reminders-state");
+  const toggle = section?.querySelector("[data-reminders-toggle]");
+  const add = section?.querySelector("[data-reminders-add]");
+  const test = section?.querySelector("[data-reminders-test]");
+  const state = section?.querySelector("#reminders-state");
+  const csrf = section?.querySelector("[data-reminder-schedule]").elements.csrf.value;
   const supported = "serviceWorker" in navigator && "Notification" in window && "PushManager" in window;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const storageKey = "scry.review-reminder-device";
-  let registration, busy = false, reconciling = false, key;
+  let registration, key, busy = false, reconciling = false;
   let starting = supported && section?.dataset.configured === "true";
-  let on = toggle && toggle.checked;
+  let on = toggle?.checked, active = false;
 
   function remembered() {
     try { return JSON.parse(localStorage.getItem(storageKey)); } catch (_) { return null; }
@@ -19,46 +23,72 @@
       else localStorage.removeItem(storageKey);
     } catch (_) { /* permission changes still reach the worker/provider */ }
   }
-  async function post(path, body, csrf) {
+  function deviceData(device) {
+    return { endpoint: device.endpoint, auth: device.auth };
+  }
+  async function post(path, body, token) {
     const headers = { "Content-Type": "application/json" };
-    if (csrf) headers["X-CSRF-Token"] = csrf;
+    if (token) headers["X-CSRF-Token"] = token;
     const response = await fetch(path, {
       method: "POST", headers, body: JSON.stringify(body),
-      credentials: csrf ? "same-origin" : "omit", redirect: "error", signal: AbortSignal.timeout(12000)
+      credentials: token ? "same-origin" : "omit", redirect: "error", signal: AbortSignal.timeout(12000)
     });
-    if (response.status === 409) throw new Error("This browser already receives reminders for another Scry account.");
-    if (!response.ok) throw new Error("Couldn't change reminders. Try again.");
+    if (response.status === 204) return;
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(data.error || "Couldn't change reminders. Try again.");
+      error.status = response.status;
+      throw error;
+    }
+    return data;
   }
+
   async function reconcile() {
     const device = remembered();
     if (!device || !registration || busy || reconciling) return;
     reconciling = true;
     try {
       const sub = await registration.pushManager.getSubscription();
-      if (Notification.permission === "granted" && sub && sub.endpoint === device.endpoint) return;
-      if (busy || remembered()?.endpoint !== device.endpoint) return;
-      await post("/settings/reminders/revoke", { endpoint: device.endpoint, auth: device.auth });
-      if (sub && sub.endpoint === device.endpoint) await sub.unsubscribe().catch(() => {});
-      if (remembered()?.endpoint !== device.endpoint) return;
+      const current = () => !busy && remembered()?.endpoint === device.endpoint;
+      if (!current()) return;
+      if (Notification.permission === "granted" && sub?.endpoint === device.endpoint) {
+        if (section && device.account === section.dataset.account) {
+          const status = await post("/settings/reminders/device", deviceData(device), csrf);
+          if (!current()) return;
+          const changed = status.active !== active || status.enabled !== on;
+          active = status.active;
+          on = status.enabled;
+          if (changed) update();
+        }
+        return;
+      }
+      await post("/settings/reminders/revoke", deviceData(device));
+      if (!current()) return;
+      if (sub?.endpoint === device.endpoint) await sub.unsubscribe().catch(() => {});
+      if (!current()) return;
       remember(null);
       if (section && device.account === section.dataset.account) {
-        // Fetch the server-rendered preference again: other devices may
-        // still be opted in. Never turn them off on this device's behalf.
+        // Other devices can remain on after this device loses permission.
         location.reload();
       }
     } catch (_) { /* retry on focus/visibility/online or provider expiry */ }
     finally { reconciling = false; }
   }
 
-  function update() {
+  function update(message) {
+    const blocked = supported && Notification.permission === "denied";
     toggle.checked = on;
-    toggle.disabled = busy || (!key && !on);
+    toggle.disabled = busy || (!on && (!key || blocked));
     add.disabled = busy;
-    add.hidden = !(key && on && remembered()?.account !== section.dataset.account);
-    if (!supported) {
-      state.textContent = "Notifications aren’t available here. On iPhone or iPad, add Scry to your Home Screen first." +
-        (on ? " Reminders are on for your account." : "");
-    } else if (Notification.permission === "denied") {
+    add.hidden = !(key && on && !active && !blocked);
+    test.disabled = busy || !key || !on || !active || blocked;
+    if (message) {
+      state.textContent = message;
+    } else if (!supported) {
+      state.textContent = (ios
+        ? "In Safari, tap Share → Add to Home Screen, then open Scry from its icon to enable notifications."
+        : "This browser doesn’t support Web Push.") + (on ? " Reminders are on for your account." : "");
+    } else if (blocked) {
       state.textContent = "Notifications are blocked on this device. Allow them in your browser or system settings." +
         (on ? " Reminders are on for your account." : "");
     } else if (starting) {
@@ -72,89 +102,97 @@
     }
   }
 
-  async function change(enable) {
+  async function enableDevice() {
+    if (!key || !registration) throw new Error("Reminders aren't available here.");
+    // The permission prompt starts directly inside the switch or button gesture.
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") throw new Error("Notifications weren't allowed on this device.");
+    const raw = atob(key.replace(/-/g, "+").replace(/_/g, "/"));
+    const applicationServerKey = Uint8Array.from(raw, c => c.charCodeAt(0));
+    let sub = await registration.pushManager.getSubscription();
+    const device = remembered();
+    if (sub && device?.endpoint === sub.endpoint && device.account !== section.dataset.account) {
+      throw new Error("This browser already receives reminders for another Scry account.");
+    }
+    const currentKey = sub?.options?.applicationServerKey;
+    if (currentKey) {
+      const current = new Uint8Array(currentKey);
+      if (current.length !== applicationServerKey.length || current.some((byte, i) => byte !== applicationServerKey[i])) {
+        if (device?.endpoint === sub.endpoint) {
+          await post("/settings/reminders/revoke", deviceData(device));
+          remember(null);
+        }
+        await sub.unsubscribe();
+        sub = null;
+      }
+    }
+    const created = !sub;
+    sub ||= await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
+    try {
+      const data = sub.toJSON();
+      await post("/settings/reminders", { enabled: true, endpoint: data.endpoint, keys: data.keys }, csrf);
+      remember({ account: section.dataset.account, endpoint: data.endpoint, auth: data.keys.auth });
+      on = active = true;
+    } catch (error) {
+      if (created) await sub.unsubscribe().catch(() => {});
+      throw error;
+    }
+  }
+
+  async function disableAccount() {
+    await post("/settings/reminders", { enabled: false }, csrf);
+    on = active = false;
+    const device = remembered();
+    if (device?.account !== section.dataset.account) return;
+    remember(null);
+    const sub = await registration?.pushManager.getSubscription().catch(() => null);
+    if (sub?.endpoint === device.endpoint) await sub.unsubscribe().catch(() => {});
+  }
+
+  async function sendTest() {
+    const device = remembered();
+    if (!active || device?.account !== section.dataset.account) throw new Error("Enable reminders on this device to send a test.");
+    await post("/settings/reminders/test", deviceData(device), csrf);
+  }
+
+  async function change(action, pending, success) {
     if (busy) return;
     busy = true;
-    toggle.disabled = add.disabled = true;
-    toggle.setAttribute("aria-busy", "true");
-    state.textContent = enable ? "Turning on…" : "Turning off…";
-    let message, created;
-    try {
-      const csrf = document.querySelector("[data-feedback-form]").elements.csrf.value;
-      if (enable) {
-        if (!key || !registration) throw new Error("Reminders aren't available here.");
-        // Request directly in the switch's click/change gesture (iOS PWA).
-        const permission = await Notification.requestPermission();
-        if (permission !== "granted") throw new Error("Notifications weren't allowed. Reminders weren't enabled on this device.");
-        const raw = atob(key.replace(/-/g, "+").replace(/_/g, "/"));
-        const applicationServerKey = Uint8Array.from(raw, c => c.charCodeAt(0));
-        let sub = await registration.pushManager.getSubscription();
-        const device = remembered();
-        if (sub && device?.endpoint === sub.endpoint && device.account !== section.dataset.account) {
-          throw new Error("This browser already receives reminders for another Scry account.");
-        }
-        const currentKey = sub?.options?.applicationServerKey;
-        if (currentKey) {
-          const current = new Uint8Array(currentKey);
-          if (current.length !== applicationServerKey.length || current.some((byte, i) => byte !== applicationServerKey[i])) {
-            // Key rotations require a new browser subscription. Remove the old
-            // server registration, if this device still holds its capability.
-            if (device?.endpoint === sub.endpoint) {
-              await post("/settings/reminders/revoke", { endpoint: device.endpoint, auth: device.auth });
-              remember(null);
-            }
-            await sub.unsubscribe();
-            sub = null;
-          }
-        }
-        if (!sub) {
-          sub = created = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
-        }
-        const data = sub.toJSON();
-        await post("/settings/reminders", { enabled: true, endpoint: data.endpoint, keys: data.keys }, csrf);
-        remember({ account: section.dataset.account, endpoint: data.endpoint, auth: data.keys.auth });
-      } else {
-        // Server teardown first, even when this device can't use Web Push.
-        await post("/settings/reminders", { enabled: false }, csrf);
-        const device = remembered();
-        if (device?.account === section.dataset.account) {
-          remember(null);
-          try {
-            const sub = await registration?.pushManager.getSubscription();
-            if (sub && sub.endpoint === device.endpoint) await sub.unsubscribe();
-          } catch (_) { /* server is already off */ }
-        }
-      }
-      on = enable;
-    } catch (err) {
-      if (created) await created.unsubscribe().catch(() => {});
-      message = err.name === "Error" ? err.message : "Couldn't change reminders. Try again.";
+    update(pending);
+    let message = success;
+    try { await action(); }
+    catch (error) {
+      if (error.status === 410) active = false;
+      message = error.name === "Error" ? error.message : "Couldn't change reminders. Try again.";
     } finally {
       busy = false;
-      toggle.removeAttribute("aria-busy");
-      update();
-      if (message) state.textContent = message;
+      update(message);
       reconcile();
     }
   }
 
   if (section) {
-    toggle.addEventListener("change", () => change(toggle.checked));
-    add.addEventListener("click", () => change(true));
-    // An existing opt-in can be disabled from any browser, even without SW.
+    toggle.addEventListener("change", () => toggle.checked
+      ? change(enableDevice, "Turning on…")
+      : change(disableAccount, "Turning off…"));
+    add.addEventListener("click", () => change(enableDevice, "Turning on…"));
+    test.addEventListener("click", () => change(sendTest, "Sending test reminder…", "Test reminder sent."));
+    const zones = Intl.supportedValuesOf?.("timeZone") || [];
+    const list = section.querySelector("#reminder-zones");
+    for (const zone of zones) list.appendChild(new Option("", zone));
     update();
   }
   if (!supported || (!section && !remembered())) return;
 
   (async () => {
     try {
-      if (section?.dataset.configured === "true") {
-        await navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" });
-        registration = await navigator.serviceWorker.ready;
-        const res = await fetch("/settings/reminders/key", { redirect: "error", signal: AbortSignal.timeout(12000) });
-        if (res.ok) key = (await res.json()).public_key;
-      } else {
-        registration = await navigator.serviceWorker.getRegistration("/");
+      const worker = await window.scryWorker;
+      if (worker) {
+        registration = worker.active ? worker : await navigator.serviceWorker.ready;
+        if (section?.dataset.configured === "true") {
+          const res = await fetch("/settings/reminders/key", { redirect: "error", signal: AbortSignal.timeout(12000) });
+          if (res.ok) key = (await res.json()).public_key;
+        }
       }
     } catch (_) { /* unsupported or offline: no opt-in initiated */ }
     starting = false;
@@ -162,6 +200,7 @@
     reconcile();
     window.addEventListener("focus", reconcile);
     window.addEventListener("online", reconcile);
+    window.addEventListener("storage", event => { if (event.key === storageKey) reconcile(); });
     document.addEventListener("visibilitychange", () => { if (!document.hidden) reconcile(); });
     navigator.permissions?.query({ name: "notifications" }).then(p => {
       p.addEventListener("change", () => {

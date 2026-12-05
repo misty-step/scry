@@ -47,10 +47,9 @@ func ValidEndpoint(endpoint string) bool {
 		return hasToken("/fcm/send/")
 	case "updates.push.services.mozilla.com":
 		return hasToken("/wpush/v2/")
-	case "web.push.apple.com":
-		return len(u.Path) > 1
 	}
-	return false
+	// Apple documents provider endpoints on subdomains of push.apple.com.
+	return strings.HasSuffix(u.Host, ".push.apple.com") && len(u.Path) > 1
 }
 
 func ValidAuth(secret string) bool {
@@ -92,7 +91,7 @@ func New(public, private, subject string) (*Service, error) {
 	}
 	return &Service{public: public, options: push.Options{
 		Subscriber: subject, VAPIDPublicKey: public, VAPIDPrivateKey: base64.RawURLEncoding.EncodeToString(b),
-		TTL: 900, Topic: "scry-review", Urgency: push.UrgencyNormal,
+		TTL: 900, Urgency: push.UrgencyNormal,
 		HTTPClient: &http.Client{Timeout: 5 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error {
 			return http.ErrUseLastResponse
 		}},

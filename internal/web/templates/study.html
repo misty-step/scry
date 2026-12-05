@@ -144,6 +144,7 @@
         <div class="review-dock" role="group" aria-label="Review actions">
           {{if .Judged.Explainable}}<button class="btn dock-secondary" type="submit" form="review-explain" data-explain aria-expanded="{{if .ExplainOpen}}true{{else}}false{{end}}" aria-controls="explanation">{{icon "help"}}<span data-explain-label>Why</span></button>{{end}}
           {{if .Connected}}<button class="btn dock-secondary" type="button" data-connected-toggle aria-expanded="false" aria-controls="review-materials" hidden>Study materials</button>{{end}}
+          {{if eq .Judged.Kind "exact"}}<button class="btn dock-secondary" type="submit" form="review-next" name="again" value="1" data-again>Again</button>{{end}}
           <form method="post" action="/study/next" class="judged-actions" id="review-next" data-next-form>
             <input type="hidden" name="csrf" value="{{.CSRF}}">
             <button class="btn btn-ink" data-autofocus-no-scroll data-next>{{if .Last}}Finish session{{else}}Next card{{end}}{{icon "arrow"}}</button>
@@ -207,7 +208,6 @@
           <div class="long-answer" id="word-comparison" tabindex="-1">
             <p class="meta exact-label">{{.ExactLabel}}</p>
             <p class="exact-line long-text">{{range .Judged.Ops}}{{if eq .Kind "same"}}<span class="x-same">{{.Word}}</span> {{else if eq .Kind "missing"}}<ins class="x-missing"><span class="sr">missing: </span>{{.Word}}</ins> {{else if eq .Kind "wrong"}}<del class="x-wrong"><span class="sr">you wrote: </span>{{.Word}}</del> <ins class="x-missing"><span class="sr">the text has: </span>{{.Fix}}</ins> {{else}}<del class="x-wrong"><span class="sr">not in the text: </span>{{.Word}}</del> {{end}}{{end}}</p>
-            <button class="link quiet" form="review-next" name="again" value="1" data-again>Again</button>
           </div>
         {{end}}
       </section>
@@ -243,6 +243,7 @@
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
           </button>
           <button class="btn btn-accent" data-check>Check</button>
+          <button type="submit" class="btn answer-reveal" name="reveal" value="1" data-reveal>Reveal</button>
         </div>
       </form>
       {{template "utilities-waiting" .}}

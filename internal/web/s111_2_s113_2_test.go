@@ -58,7 +58,7 @@ func TestStory_S111_2_AnswerFieldIsAGrowingTextarea(t *testing.T) {
 	has(t, css, ".js-focus.kbd-nav .answer-input:focus-visible {\n  border-color: var(--ink); outline: none;\n}",
 		".answer-input::placeholder { color: var(--ink-muted); opacity: 1; }",
 		".answer-input[data-grown] {\n  transition: height var(--motion-quick) var(--ease),",
-		".answer-input { padding: 12px; }")
+		".answer-input { padding: 12px; font-size: max(16px, var(--answer)); max-height: var(--answer-limit, 45vh); }")
 
 	// Script: one row, then the height from the content, measured on a
 	// hidden twin so the visible field never collapses; re-measured on
@@ -68,7 +68,7 @@ func TestStory_S111_2_AnswerFieldIsAGrowingTextarea(t *testing.T) {
 	has(t, grow, `twin.className = input.className + " answer-measure";`, "input.rows = 1;", "var h = twin.scrollHeight + border;",
 		`input.style.height = h + "px";`, `input.setAttribute("data-grown", "");`, `input.addEventListener("input", grow);`, `"paste"`, "doc.fonts.ready.then(grow)")
 	hasNot(t, grow, `input.style.height = "auto"`, `input.style.height = ""`)
-	has(t, js, `window.addEventListener("resize", function () { if (growAnswer) growAnswer(); });`,
+	has(t, js, `window.addEventListener("resize", function () { positionComposer(); if (growAnswer) growAnswer(); });`,
 		`window.addEventListener("orientationchange"`, "growAnswer = answerField(input);")
 	has(t, css, ".answer-measure {", "height: 0 !important;", "visibility: hidden;")
 }
@@ -83,7 +83,7 @@ func TestStory_S111_2_EnterChecksShiftEnterNewLineSpaceSpeaks(t *testing.T) {
 	// Space in an empty field (or while listening) starts or stops listening.
 	has(t, study, `e.key === " " && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && !input.readOnly && (voice || input.value === "")`, "toggleVoice();")
 	// A second Enter while it checks does nothing.
-	has(t, study, "if (held(check)) return;")
+	has(t, study, "if (held(check) || held(reveal)) return;")
 }
 
 func TestStory_S111_2_DictationIsAppendedAndTheFieldReMeasures(t *testing.T) {
@@ -450,7 +450,7 @@ func TestStory_S113_2_FailuresSayWhatHappenedKeepInputAndRetryInPlace(t *testing
 		hasNot(t, body, "form.submit()")
 	}
 	// Snooze and Delete set the card's other actions aside, and give them back.
-	has(t, funcBody(t, js, "initManage"), `setAside($$("[data-snooze], [data-delete], [data-restore], [data-check], [data-next], [data-again], [data-edit-save]")`, "giveBack();")
+	has(t, funcBody(t, js, "initManage"), `setAside($$("[data-snooze], [data-delete], [data-restore], [data-check], [data-reveal], [data-next], [data-again], [data-edit-save]")`, "giveBack();")
 	// Import: a refusal is read from the page that came back and said in
 	// place; the chosen file and the idea title are never cleared.
 	imp := funcBody(t, js, "initImport")

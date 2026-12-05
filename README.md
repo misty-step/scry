@@ -137,21 +137,38 @@ base64 PNGs (512 KiB decoded cap); the in-page viewport rendering uses no remote
 assets. The page must already be open to capture offline; sending is online.
 
 Push is optional. With VAPID configured, use HTTPS and opt in via Settings →
-Reminders (on iOS/iPadOS, install Scry on the Home Screen first). The background
-worker checks due FSRS reviews once a minute. It doesn't cache any signed-in
-page. The server removes subscriptions on account disable, verified browser
-revoke or provider expiration (HTTP 404/410). If the browser is closed and
+Reminders. On iOS/iPadOS, add Scry to the Home Screen and open it from its
+icon. Set a daily reminder time, time zone and minimum number of scheduled
+reviews. The default is 09:00 in the learner’s time zone, or UTC, with a
+threshold of one. A sweep runs on startup and once a minute. Scheduled sends
+run during the hour starting at the chosen wall time, ending by local
+midnight. A durable daily claim limits an account to one scheduled batch
+in a local day and in any rolling 24-hour period. Each opted-in device can
+receive that batch. Successful delivery suppresses repeats of the unchanged
+backlog. The test button exercises the current enrolled device at any time,
+including when zero cards are due, with a separate one-minute rate limit.
+
+The service worker caches only the public offline notice, its stylesheet and
+the canonical icon. Page navigations go to the server and show the notice if
+the network is unavailable. The server removes subscriptions on account
+disable, verified browser revoke or provider expiration (HTTP 404/410). If the browser is closed and
 doesn't emit a revocation event, its permission/push provider suppresses
 delivery; the row is pruned when the provider reports expiry or the device next
 reconciles. A notification accepted before teardown can already be in transit
 (TTL 15 minutes). JSON exports redact subscription credentials and per-user
-restore never reactivates an old opt-in.
+restore keeps the schedule but requires a fresh device opt-in.
 
 For a no-network headed walkthrough, run a fresh test server with
 `SCRY_TEST_WEB_PUSH=1 SCRY_TEST_EXPLAIN=slow`, install browser tooling with
 `npm ci --prefix scripts` and
 `scripts/node_modules/.bin/playwright-core install ffmpeg`, then run
 `node scripts/verify-fb1.mjs <test-origin> <media-directory>` with a display.
+
+For the S5 mobile checks and walkthrough, run
+`DISPLAY=:0 node scripts/verify-s5-mobile.mjs bin/scry "$EVOKE_OUT"` after
+`make build` and the browser tooling setup above. The script starts the compiled
+binary with fresh seeded data, checks both phone sizes and saves the three PNGs
+and a 14-second H.264 recording. It uses system Chrome and FFmpeg.
 The walkthrough substitutes only the browser push device interface and does
 not contact push services.
 
@@ -711,6 +728,8 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | [S111-2] Write a full answer: an auto-expanding multiline answer field (labelled "Your answer", rows 3 without script, one row then grown from its content with script, measured on a hidden twin, eased 120 ms, capped at 45vh then scrolling inside, never sideways); Enter checks, Shift+Enter is a new line, Space starts/stops speaking in an empty field; the desktop hint or "Return to check" (`enterkeyhint="send"`) at phone width; dictation is appended after typed text and re-measures; the review keeps line breaks; couldn't check keeps the full draft, line breaks included | TestStory_S111_2_AnswerFieldIsAGrowingTextarea; TestStory_S111_2_EnterChecksShiftEnterNewLineSpaceSpeaks; TestStory_S111_2_DictationIsAppendedAndTheFieldReMeasures; TestStory_S111_2_ReviewShowsTheAnswersLineBreaks; TestStory_S111_2_CouldntCheckKeepsAMultilineDraft |
 | [S113-2] Every wait and every change is shown, calmly: the control that starts a wait is disabled and `aria-busy` at once and its word appears after 400 ms in a polite live region ("checking" pulsing, "still checking" at 3 s, "listening", "transcribing", "saving", "snoozing"/"removing", "importing" with the 2 px progress line, "preparing"); failures say what happened in words, nudge the control once, keep what was typed or chosen and retry in place; Back-restored pages give every control back; every transition is 120–240 ms on one ease-out (`--ease: cubic-bezier(0.2, 0, 0, 1)`, `--motion-*` tokens) with no overshoot, scaling or move over 8 px; reduced motion stills everything | TestStory_S113_2_MotionTokensAreEaseOutWithin120To240ms; TestStory_S113_2_EveryMotionMomentIsDrawn; TestStory_S113_2_LeavingWaitWordFadesOutAndNeverPulsesOverTheNext; TestStory_S113_2_ReducedMotionStopsTranslateScalePulse; TestStory_S113_2_WaitsSayTheirWordWithTheControlDisabled; TestStory_S113_2_FailuresSayWhatHappenedKeepInputAndRetryInPlace; TestStory_S113_2_BackRestoredPagesGiveEveryControlBack |
 | [FB-1] Feedback preview/removal and owned card context; learner-only submission, discovery, export and recovery; opt-in FSRS reminders with count-only payloads and disable/revoke teardown | `scripts/verify-fb1.mjs` (headed Chromium desktop and phone, light/dark); `TestFB1_FeedbackScreenshotRemovalOwnershipDiscoveryAndRecovery`; `TestFB1_PushRoutesRequireOptInAndIsolateTwoLearners`; `TestFB1_RemindersSendOnlyDueReviewCountsAndTearDownDisabledOrRevokedDevices` |
+| S5 mobile Study and PWA polish | `TestS5_RevealUsesTheExistingGradedBlankAttempt`, `TestS5_OfflineShellUsesPublicAssetsAndCanonicalInstallMetadata`, `node --test scripts/fb1-worker.test.mjs`, `scripts/verify-s5-mobile.mjs` (headed Chrome at 390×844 and 375×812) |
+| [FB-1] S5 reminder settings, daily claim, quiet window, threshold, device test and expiry | `TestS5_ReminderSettingsAndTestRoutesArePrivateAndValidateInput`, `TestS5_ReminderWindowThresholdAndDurableDeduplication`, `TestS5_AnExplicitTestReminderUsesOnlyItsDeviceAndLeavesScheduledDispatchUntouched`, `TestFB1_VAPIDAdapterEncryptsAndRecognizesProviderRevocation` |
 | [FB-1] Feedback arrives as a signed `feedback.created` event from a same-commit SQLite outbox, only the listed fields, never the PNG, email, token or secret; delivery after the response, 2xx delivered, bounded exponential retry across restarts, exhausted events kept failed, no event without both settings; read, export and recovery unchanged | `TestFB1_FeedbackArrivesAsSignedEventWithOnlyItsFieldsAndReadExportUnchanged`; `TestFB1_FailingTargetRetriesWithBoundedBackoffThenKeepsEventFailed`; `TestFB1_SlowTargetNeverDelaysSubmissionAndPendingEventsSurviveRestart`; `TestFB1_NoEventWithoutBothTargetAndSecret`; `scripts/verify-fb1-events.mjs` (headed Chromium desktop and phone against a real signature-checking receiver); `scripts/verify-fb1-events-failures.sh` (real binary: retry, slow, unreachable, restart, secret unset) |
 | PR #540 Why wait label, independent coalesced model work and explanation export/restore | `scripts/verify-fb1.mjs`; `TestPR540_LeaderDisconnectDoesNotAbortSharedExplanationAndRestoreKeepsIt` |
 | Story: private library/history | TestStory_MyLibraryAndHistoryAreMineAlone |

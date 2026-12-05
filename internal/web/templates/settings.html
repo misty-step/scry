@@ -31,8 +31,33 @@
       </label>
       <button type="button" class="btn" data-reminders-add hidden>Enable on this device</button>
       <p class="meta" id="reminders-state" role="status">{{if not .PushConfigured}}Reminders aren't configured on this Scry server.{{else if .Reminders}}On for your account.{{else}}Off. Turn on to allow notifications on this device.{{end}}</p>
-      <noscript><p>JavaScript is needed to change reminders.</p></noscript>
+      <noscript><p>JavaScript is needed to enable device notifications.</p></noscript>
     </div>
+    <form method="post" action="/settings/reminders/schedule" class="form" data-reminder-schedule>
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <div class="reminder-fields">
+        <div class="field">
+          <label for="reminder-time" class="label">Daily reminder time</label>
+          <input class="input" id="reminder-time" name="time" type="time" value="{{.ReminderTime}}" required aria-describedby="reminder-window">
+        </div>
+        <div class="field">
+          <label for="reminder-threshold" class="label">Minimum due cards</label>
+          <input class="input" id="reminder-threshold" name="threshold" type="number" min="1" max="9999" inputmode="numeric" value="{{.ReminderThreshold}}" required>
+        </div>
+        <div class="field reminder-zone">
+          <label for="reminder-zone" class="label">Time zone</label>
+          <input class="input" id="reminder-zone" name="timezone" list="reminder-zones" value="{{.ReminderZone}}" placeholder="America/New_York" maxlength="80" autocapitalize="none" spellcheck="false" required>
+          <datalist id="reminder-zones"><option value="UTC"></option></datalist>
+        </div>
+      </div>
+      <p class="meta" id="reminder-window">Scry can remind you during the hour starting at your chosen time, before midnight in your time zone.</p>
+      {{if .ReminderError}}<p class="field-error" role="alert">{{.ReminderError}}</p>{{end}}
+      <div class="actions reminder-actions">
+        <button class="btn">Save schedule</button>
+        <button type="button" class="btn" data-reminders-test disabled>Send test reminder</button>
+      </div>
+      {{if .RemindersSaved}}<p class="meta" role="status">Reminder schedule saved.</p>{{end}}
+    </form>
   </section>
 
   <section class="setting">

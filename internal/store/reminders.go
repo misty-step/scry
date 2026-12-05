@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"time"
 )
@@ -18,7 +19,60 @@ const pushSchema = `CREATE TABLE IF NOT EXISTS push_subscriptions (
 
 const pushOwnerIndex = `CREATE INDEX IF NOT EXISTS push_owner ON push_subscriptions(user_id)`
 
+const reminderSettingsSchema = `CREATE TABLE IF NOT EXISTS reminder_settings (
+	user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+	minute INTEGER NOT NULL CHECK(minute BETWEEN 0 AND 1439),
+	timezone TEXT NOT NULL,
+	threshold INTEGER NOT NULL CHECK(threshold BETWEEN 1 AND 9999),
+	attempted_at INTEGER NOT NULL DEFAULT 0,
+	sent_at INTEGER NOT NULL DEFAULT 0
+)`
+
 var ErrPushOwned = errors.New("push endpoint already in use")
+
+type ReminderSettings struct {
+	Minute      int
+	Timezone    string
+	Threshold   int
+	AttemptedAt time.Time
+	SentAt      time.Time
+}
+
+func (u *UserStore) ReminderSettings(ctx context.Context) (ReminderSettings, error) {
+	var settings ReminderSettings
+	var attempted, sent int64
+	err := u.s.db.QueryRowContext(ctx, `SELECT COALESCE(r.minute,540), COALESCE(r.timezone,users.tz),
+		COALESCE(r.threshold,1), COALESCE(r.attempted_at,0), MAX(COALESCE(r.sent_at,0),
+		COALESCE((SELECT MAX(p.sent_at) FROM push_subscriptions p WHERE p.user_id=users.id),0))
+		FROM users LEFT JOIN reminder_settings r ON r.user_id=users.id WHERE users.id=?`, u.uid).
+		Scan(&settings.Minute, &settings.Timezone, &settings.Threshold, &attempted, &sent)
+	settings.AttemptedAt, settings.SentAt = tm(attempted), tm(sent)
+	return settings, err
+}
+
+func (u *UserStore) SetReminderSettings(ctx context.Context, settings ReminderSettings) error {
+	_, err := u.s.db.ExecContext(ctx, `INSERT INTO reminder_settings(user_id,minute,timezone,threshold)
+		VALUES (?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET
+		minute=excluded.minute, timezone=excluded.timezone, threshold=excluded.threshold`,
+		u.uid, settings.Minute, settings.Timezone, settings.Threshold)
+	return err
+}
+
+// ClaimReminder persists the daily batch before any network I/O. It survives
+// subscription teardown and ambiguous delivery failures, including a restart.
+func (u *UserStore) ClaimReminder(ctx context.Context, settings ReminderSettings, now time.Time) (bool, error) {
+	res, err := u.s.db.ExecContext(ctx, `INSERT INTO reminder_settings(user_id,minute,timezone,threshold,attempted_at,sent_at)
+		VALUES (?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET attempted_at=excluded.attempted_at,
+		sent_at=MAX(reminder_settings.sent_at,excluded.sent_at)
+		WHERE reminder_settings.attempted_at=? AND reminder_settings.minute=excluded.minute
+		AND reminder_settings.timezone=excluded.timezone AND reminder_settings.threshold=excluded.threshold`,
+		u.uid, settings.Minute, settings.Timezone, settings.Threshold, ts(now), ts(settings.SentAt), ts(settings.AttemptedAt))
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	return n > 0, err
+}
 
 type PushSubscription struct {
 	ID          int64
@@ -52,9 +106,30 @@ func (u *UserStore) PushEnabled(ctx context.Context) (on bool, err error) {
 	return
 }
 
+func (u *UserStore) PushDeviceStatus(ctx context.Context, endpoint, auth string) (enabled, active bool, err error) {
+	err = u.s.db.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM push_subscriptions WHERE user_id=?),
+		EXISTS(SELECT 1 FROM push_subscriptions WHERE user_id=? AND endpoint=? AND auth_secret=?)`,
+		u.uid, u.uid, endpoint, auth).Scan(&enabled, &active)
+	return
+}
+
 func (u *UserStore) DisablePush(ctx context.Context) error {
-	_, err := u.s.db.ExecContext(ctx, `DELETE FROM push_subscriptions WHERE user_id=?`, u.uid)
-	return err
+	tx, err := u.s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	// Retain the delivery history of subscriptions from before daily claims.
+	if _, err := tx.ExecContext(ctx, `INSERT INTO reminder_settings(user_id,minute,timezone,threshold,sent_at)
+		SELECT users.id,540,users.tz,1,MAX(p.sent_at) FROM users JOIN push_subscriptions p ON p.user_id=users.id
+		WHERE users.id=? GROUP BY users.id HAVING MAX(p.sent_at)>0
+		ON CONFLICT(user_id) DO UPDATE SET sent_at=MAX(reminder_settings.sent_at,excluded.sent_at)`, u.uid); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM push_subscriptions WHERE user_id=?`, u.uid); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 // RevokePush accepts only a device capability (endpoint AND its random
@@ -66,7 +141,7 @@ func (s *Store) RevokePush(ctx context.Context, endpoint, secret string) error {
 
 func (s *Store) PushCandidates(ctx context.Context, now time.Time) ([]PushSubscription, error) {
 	rows, err := s.db.QueryContext(ctx, `SELECT id,user_id,endpoint,p256dh,auth_secret,attempted_at,sent_at
-		FROM push_subscriptions WHERE attempted_at<=? AND sent_at<=? ORDER BY attempted_at, id`,
+		FROM push_subscriptions WHERE attempted_at<=? AND sent_at<=? ORDER BY user_id, id`,
 		ts(now.Add(-15*time.Minute)), ts(now.Add(-24*time.Hour)))
 	if err != nil {
 		return nil, err
@@ -99,13 +174,44 @@ func (u *UserStore) ClaimPush(ctx context.Context, sub PushSubscription, now tim
 }
 
 func (u *UserStore) MarkPushSent(ctx context.Context, sub PushSubscription, now time.Time) error {
-	_, err := u.s.db.ExecContext(ctx, `UPDATE push_subscriptions SET sent_at=? WHERE user_id=? AND id=?`, ts(now), u.uid, sub.ID)
-	return err
+	tx, err := u.s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if _, err := tx.ExecContext(ctx, `UPDATE push_subscriptions SET sent_at=? WHERE user_id=? AND id=?`, ts(now), u.uid, sub.ID); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE reminder_settings SET sent_at=MAX(sent_at,?) WHERE user_id=?`, ts(now), u.uid); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 func (u *UserStore) RemovePush(ctx context.Context, sub PushSubscription) error {
-	_, err := u.s.db.ExecContext(ctx, `DELETE FROM push_subscriptions WHERE user_id=? AND id=?`, u.uid, sub.ID)
+	_, err := u.s.db.ExecContext(ctx, `DELETE FROM push_subscriptions WHERE user_id=? AND id=? AND p256dh=? AND auth_secret=?`,
+		u.uid, sub.ID, sub.P256DH, sub.Auth)
 	return err
+}
+
+// ClaimTestPush authorizes and rate limits a manual send to this device only.
+// A manual test never consumes or moves a scheduled batch.
+func (u *UserStore) ClaimTestPush(ctx context.Context, endpoint, auth string, now time.Time) (PushSubscription, bool, error) {
+	var sub PushSubscription
+	err := u.s.db.QueryRowContext(ctx, `UPDATE push_subscriptions SET test_at=?
+		WHERE user_id=? AND endpoint=? AND auth_secret=? AND test_at<=?
+		RETURNING id,user_id,endpoint,p256dh,auth_secret`, ts(now), u.uid, endpoint, auth, ts(now.Add(-time.Minute))).
+		Scan(&sub.ID, &sub.UserID, &sub.Endpoint, &sub.P256DH, &sub.Auth)
+	if !errors.Is(err, sql.ErrNoRows) {
+		return sub, err == nil, err
+	}
+	var exists bool
+	err = u.s.db.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM push_subscriptions WHERE user_id=? AND endpoint=? AND auth_secret=?)`,
+		u.uid, endpoint, auth).Scan(&exists)
+	if err == nil && !exists {
+		err = ErrNotFound
+	}
+	return sub, false, err
 }
 
 // DueReviewWindow uses the same candidates as Study: scheduled reviews,
