@@ -105,7 +105,7 @@ func (s *syncBuffer) String() string {
 // world is one running Scry with test-mode adapters and a clock the test
 // controls.
 type world struct {
-	t      *testing.T
+	t      testing.TB
 	app    *app.App
 	store  *store.Store
 	srv    *httptest.Server
@@ -116,7 +116,7 @@ type world struct {
 	clock  time.Time
 }
 
-func newWorld(t *testing.T) *world {
+func newWorld(t testing.TB) *world {
 	t.Helper()
 	st, err := store.Open(filepath.Join(t.TempDir(), "scry.db"))
 	if err != nil {
@@ -166,7 +166,7 @@ func (w *world) lib(email string) *store.UserStore { return w.store.For(w.user(e
 // browser is one person's browser: cookies, and the CSRF token of the
 // last page it saw.
 type browser struct {
-	t     *testing.T
+	t     testing.TB
 	w     *world
 	c     *http.Client
 	csrf  string

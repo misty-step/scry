@@ -39,6 +39,26 @@ revealing it. Submit their attempt using `POST /api/v1/reviews` with numeric
 choose the spacing. Do not submit an answer on the learner's behalf just to
 move their schedule.
 
+## Voice study with prefetch
+
+Prefetch 10 due cards with `GET /api/v1/study/batch?limit=10` at session
+start. Ask only the question, use a model to grade the learner's recall, and
+keep the canonical answer private until the learner has attempted it. Put the
+model's one-line reason in `notes`. For exact cards send `response_text` so
+Scry can verify the word-for-word grade.
+
+Ask the next buffered question while grading and saving the previous answer
+in the background. Send completed attempts in order to
+`POST /api/v1/study/reviews/batch`, up to 25 at a time. Include `card_id`,
+`rating` (`incorrect`, `almost` or `correct`), and a unique
+`client_review_id` per attempt. On a timeout resend the same payload and
+keys. A 200 confirms the whole batch. Add `?prefetch=10` to refill the
+buffer and merge the cards by ID, skipping ones already buffered. Use
+`idea=ID` on reads and writes to focus on one concept and its children.
+For one pregraded attempt, use `POST /api/v1/study/reviews?prefetch=1`.
+For Scry to grade an attempt in the interactive session, use
+`POST /api/v1/reviews?prefetch=1` with `item_id` and `answer`.
+
 ## Exposure → Atomic Recall
 
 1. **Attach the teaching material first.** Look up the learner's concept with

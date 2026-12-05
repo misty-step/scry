@@ -42,7 +42,7 @@ const (
 	jsonType        = "application/json"
 	bearerHelp      = "Authorization: Bearer <token>. Create a personal API token in Scry Settings → API Tokens."
 	rateHelp        = "No per-token HTTP rate limit is enforced by Scry's API. 429 from an intermediary means slow down; honor Retry-After if present. Study allowance exhaustion is 402, not 429."
-	bodyHelp        = "Send one JSON object (up to 1 MiB), with no unknown fields, nulls or trailing values."
+	bodyHelp        = "Send one JSON value (up to 1 MiB), with no unknown fields, nulls or trailing values. Requests use objects except where an array is documented."
 )
 
 func (s *Server) discoveryRoutes() []discoveryRoute {
@@ -78,7 +78,10 @@ func (s *Server) discoveryRoutes() []discoveryRoute {
 		{"GET /api/v1/starter-sets", "List starter sets", nil, s.apiShelf, activePlanAPI, []int{200}, nil, nil},
 		{"POST /api/v1/starter-sets/{slug}", "Add a starter set by slug; repeated adds change nothing", nil, s.apiShelfAdd, activePlanAPI, []int{200, 201, 404}, nil, nil},
 		{"GET /api/v1/due", "Start or continue Study: get the waiting card (current) and queue, without answers", nil, s.apiDue, activePlanAPI, []int{200, 400, 404}, []object{idea}, nil},
-		{"POST /api/v1/reviews", "Grade the waiting card and return its verdict, reason, schedule and next card; a retry returns the saved judgment", nil, s.apiReviewAdd, activePlanAPI, []int{200, 201, 400, 404, 409, 422, 503}, nil, schema(object{"item_id": idSchema, "answer": stringSchema}, "item_id", "answer")},
+		{"GET " + studyBatchPath, "Get a due-card page with canonical answers, source metadata and current FSRS state", nil, s.apiStudyBatch, activePlanAPI, []int{200, 400, 404}, []object{studyLimitQuery, idea}, nil},
+		{"POST " + studyReviewPath, "Save one agent-graded review and optionally prefetch due cards", nil, s.apiAgentReviewAdd, activePlanAPI, []int{200, 201, 400, 404, 409, 422}, []object{prefetchQuery, includeNextQuery, idea}, studyInput},
+		{"POST " + studyReviewsPath, "Atomically save 1–25 agent-graded reviews in input order and optionally prefetch due cards", nil, s.apiAgentReviewsAdd, activePlanAPI, []int{200, 400, 404, 409, 422}, []object{prefetchQuery, includeNextQuery, idea}, studyReviewsInput},
+		{"POST /api/v1/reviews", "Grade the waiting card and return its verdict, reason, schedule and next card; a retry returns the saved judgment", nil, s.apiReviewAdd, activePlanAPI, []int{200, 201, 400, 404, 409, 422, 503}, []object{prefetchQuery, includeNextQuery, idea}, schema(object{"item_id": idSchema, "answer": stringSchema}, "item_id", "answer")},
 		{"GET /api/v1/reviews/{id}", "Get a saved review and its judgment", nil, s.apiReviewGet, activePlanAPI, []int{200, 404}, nil, nil},
 		{"POST /api/v1/reviews/{id}/explain", "Ask why a non-exact answer got its verdict", nil, s.apiExplain, activePlanAPI, []int{200, 404, 422, 503}, nil, nil},
 		{"GET /api/v1/feedback", "List your feedback (newest first, 5 per page, including optional base64 PNG; use next_before to continue)", nil, s.apiFeedbackList, bearerAPI, []int{200, 400}, []object{query("before", "Return submissions with IDs below this cursor.", idSchema)}, nil},
@@ -160,7 +163,7 @@ var statusDocs = []statusDoc{
 	{200, "OK"}, {201, "Created"}, {302, "See the plain-text API guide"},
 	{400, "Malformed request or query parameter"}, {401, "Missing, invalid or revoked token"},
 	{402, "No active plan or study allowance exhausted"}, {404, "Resource not found in this library or on the starter shelf"},
-	{409, "Study session conflict; may include the waiting card as current"}, {422, "Validation failed; may include field"},
+	{409, "Study or idempotency conflict; may include the waiting card as current"}, {422, "Validation failed; may include field"},
 	{500, "Unexpected server error"}, {503, "Service unavailable (for grading: nothing recorded; retry the same answer)"},
 }
 
@@ -181,6 +184,7 @@ func (s *Server) llms(w http.ResponseWriter, r *http.Request) {
 	}
 	origin := s.discoveryOrigin(r)
 	fmt.Fprintf(w, "# Scry API\n\n> Private libraries and spaced-repetition study.\n\nBase URL: %s\n\n%s\n\n%s", origin, bearerHelp, quickstarts(origin))
+	fmt.Fprint(w, "\n"+agentStudyGuide)
 	fmt.Fprintln(w, "\n## Agent Skill\n\n- [Scry Agent Skill](/skill.md): API, CLI, MCP and atomic card craft.")
 	fmt.Fprintln(w, "\n## Public (no token; GET and HEAD)")
 	for _, route := range s.discoveryRoutes() {
@@ -285,6 +289,14 @@ func (route discoveryRoute) operation(method, path string) object {
 		case method == "head": // HEAD has no response body.
 		case code >= 400 && route.access != publicAPI:
 			response["content"] = content(jsonType, object{"$ref": "#/components/schemas/Error"})
+		case path == studyBatchPath:
+			response["content"] = content(jsonType, studyBatchResponse)
+		case path == studyReviewPath:
+			response["content"] = content(jsonType, schema(object{"review": studyReviewResult, "prefetch": studyBatchResponse}, "review"))
+		case path == studyReviewsPath:
+			response["content"] = content(jsonType, schema(object{"reviews": array(studyReviewResult), "prefetch": studyBatchResponse}, "reviews"))
+		case path == "/api/v1/reviews" && method == "post":
+			response["content"] = content(jsonType, object{"type": "object", "properties": object{"prefetch": studyBatchResponse}})
 		case path == "/api/v1/ideas" && method == "post" && code == http.StatusCreated:
 			response["headers"] = object{"Location": object{"schema": stringSchema}}
 			response["content"] = content(jsonType, conceptDetailSchema)
@@ -332,7 +344,7 @@ func (s *Server) openAPI(w http.ResponseWriter, r *http.Request) {
 	origin := s.discoveryOrigin(r)
 	doc := object{
 		"openapi": "3.1.0",
-		"info":    object{"title": "Scry API", "version": "1", "description": bearerHelp + "\n\n" + rateHelp + "\n\n" + quickstarts(origin)},
+		"info":    object{"title": "Scry API", "version": "1", "description": bearerHelp + "\n\n" + rateHelp + "\n\n" + quickstarts(origin) + "\n" + agentStudyGuide},
 		"servers": []object{{"url": origin}}, "paths": paths, "externalDocs": object{"url": origin + llmsPath},
 		"security": []object{{"bearerAuth": []string{}}},
 		"components": object{

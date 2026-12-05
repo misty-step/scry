@@ -115,9 +115,7 @@ func (a *App) Answer(ctx context.Context, u store.User, itemID int64, answer, vi
 	switch {
 	case item.Exact:
 		// The one exception to model judging: exact texts, word for word.
-		d := exact.Diff(item.Answer, answer)
-		r.Verdict, r.Reason, r.Judge = srs.Verdict(d.Verdict()), d.Why(), "exact"
-		detail.Ops, detail.Diff = d.Ops, &exactCount{d.Missing, d.Swapped, d.Extra}
+		detail = exactJudgment(&r)
 	default:
 		_, err := a.Plan(ctx, u.ID)
 		if err != nil {
@@ -142,15 +140,7 @@ func (a *App) Answer(ctx context.Context, u store.User, itemID int64, answer, vi
 	r.Detail = string(raw)
 	next := item.Sched
 	if !practice {
-		next, err = srs.NextChecked(item.Sched, r.Verdict, now)
-		if errors.Is(err, srs.ErrInvalidState) {
-			// The stored schedule is outside the model's bounds. Say so
-			// loudly, and reschedule from a repaired state rather than
-			// refusing the learner's answer.
-			a.Log.ErrorContext(ctx, "item schedule out of bounds; repaired", "err", err, "user", u.ID, "item", item.ID)
-			a.Alert.Notify(ctx, "An item's schedule was out of bounds", err.Error())
-			next, err = srs.Next(item.Sched, r.Verdict, now), nil
-		}
+		next, err = a.nextSchedule(ctx, u.ID, item, r.Verdict, now)
 		if err != nil {
 			return store.Review{}, err
 		}
@@ -165,6 +155,22 @@ func (a *App) Answer(ctx context.Context, u store.User, itemID int64, answer, vi
 	}
 	r.ID = id
 	return r, nil
+}
+
+func exactJudgment(r *store.Review) Detail {
+	d := exact.Diff(r.GradedExpected, r.Answer)
+	r.Verdict, r.Reason, r.Judge = srs.Verdict(d.Verdict()), d.Why(), "exact"
+	return Detail{Ops: d.Ops, Diff: &exactCount{d.Missing, d.Swapped, d.Extra}}
+}
+
+func (a *App) nextSchedule(ctx context.Context, userID int64, item store.Item, verdict srs.Verdict, at time.Time) (srs.State, error) {
+	next, err := srs.NextChecked(item.Sched, verdict, at)
+	if errors.Is(err, srs.ErrInvalidState) {
+		a.Log.ErrorContext(ctx, "item schedule out of bounds; repaired", "err", err, "user", userID, "item", item.ID)
+		a.Alert.Notify(ctx, "An item's schedule was out of bounds", err.Error())
+		return srs.Next(item.Sched, verdict, at), nil
+	}
+	return next, err
 }
 
 // NormalizeAnswer tidies a submitted answer while keeping the line breaks

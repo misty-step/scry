@@ -1,0 +1,310 @@
+package store
+
+import (
+	"context"
+	"crypto/sha256"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"time"
+
+	"scry/internal/srs"
+)
+
+// Receipts are learner data and travel with reviews in backups and restores.
+const agentReviewReceiptsSchema = `CREATE TABLE IF NOT EXISTS agent_review_receipts (
+	user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+	retry_key TEXT NOT NULL,
+	review_id INTEGER NOT NULL REFERENCES reviews(id) ON DELETE CASCADE,
+	fingerprint TEXT NOT NULL,
+	schedule TEXT NOT NULL,
+	PRIMARY KEY (user_id, retry_key)
+)`
+const agentReviewReceiptIndex = `CREATE INDEX IF NOT EXISTS agent_review_receipts_review ON agent_review_receipts(review_id)`
+
+var (
+	ErrAgentReviewConflict = errors.New("review conflicts with the current schedule or an existing retry key")
+	ErrAgentNewCardLimit   = errors.New("new card study limit reached")
+)
+
+// AgentStudy specifies the same local-day and new-card admission boundaries as Study.
+type AgentStudy struct {
+	Now, DueBefore       time.Time
+	Day                  string
+	Scope                int64
+	DailyNew, WorkingCap int
+	Limit                int
+}
+
+type AgentCard struct {
+	Item
+	DeckID      int64
+	IdeaSummary string
+}
+type AgentDue struct {
+	Cards []AgentCard
+	Total int
+}
+
+const studyRoom = `MAX(0, MIN(?6 - (
+	SELECT COUNT(*) FROM first_presentations WHERE user_id = ?1 AND day = ?5 AND shown = 1
+), ?7 - (` + countActiveStudy + `) - (` + countPendingStudy + `)))`
+
+const shownStudy = `EXISTS (SELECT 1 FROM first_presentations fp
+	WHERE fp.user_id = t.user_id AND fp.item_id = t.id AND fp.shown = 1)`
+const unshownNew = `(t.reps = 0 AND NOT ` + shownStudy + `)`
+const scopeExists = `(?3 = 0 OR EXISTS (SELECT 1 FROM ideas WHERE user_id = ?1 AND id = ?3 AND deleted_at = 0))`
+
+// AgentDue returns the bounded page and eligible count from a single SQLite
+// snapshot. It neither enters a browser session nor spends a presentation.
+func (u *UserStore) AgentDue(ctx context.Context, p AgentStudy, exclude []int64) (AgentDue, error) {
+	return u.agentDue(ctx, u.s.db, p, exclude)
+}
+
+func (u *UserStore) agentDue(ctx context.Context, q querier, p AgentStudy, exclude []int64) (AgentDue, error) {
+	excluded, err := json.Marshal(exclude)
+	if err != nil {
+		return AgentDue{}, err
+	}
+	rows, err := q.QueryContext(ctx, `
+		WITH candidates AS MATERIALIZED (
+			SELECT t.id, (t.reps = 0) AS fresh,
+				CASE WHEN t.reps = 0 THEN t.id ELSE t.due_at END AS priority,
+				`+unshownNew+` AS unseen
+			`+itemFrom+liveStudy+`
+			AND t.due_at < ?2 AND t.id NOT IN (SELECT value FROM json_each(?8) WHERE value IS NOT NULL)
+		), eligible AS MATERIALIZED (
+			SELECT id, fresh, priority FROM candidates WHERE unseen = 0
+			UNION ALL
+			SELECT id, fresh, priority FROM (
+				SELECT id, fresh, priority FROM candidates WHERE unseen = 1 ORDER BY id
+				LIMIT (SELECT CASE WHEN EXISTS (SELECT 1 FROM candidates WHERE unseen = 1)
+					THEN `+studyRoom+` ELSE 0 END)
+			)
+		), page AS (
+			SELECT * FROM eligible ORDER BY fresh, priority, id LIMIT ?4
+		)
+		SELECT `+itemCols+`, COALESCE(i.parent_id, i.id), i.summary, 0, 1, page.fresh AS batch_class, page.priority AS batch_priority
+		`+itemWithMaterialFrom+` JOIN page ON page.id = t.id
+		UNION ALL
+		SELECT 0, 0, '', '', '', 0, '', 0, '', '', 0, 0, 0.0, 0.0, 0, 0, 0, 0, 0, '',
+			0, '', (SELECT COUNT(*) FROM eligible), `+scopeExists+`, -1, 0
+		ORDER BY batch_class, batch_priority, 1`,
+		u.uid, ts(p.DueBefore), p.Scope, p.Limit, p.Day, p.DailyNew, p.WorkingCap, string(excluded))
+	if err != nil {
+		return AgentDue{}, err
+	}
+	defer rows.Close()
+	out := AgentDue{Cards: make([]AgentCard, 0, p.Limit)}
+	for rows.Next() {
+		var c AgentCard
+		var total int
+		var valid bool
+		var fresh, priority int64
+		c.Item, err = scanItem(itemScan{rows, []any{&c.DeckID, &c.IdeaSummary, &total, &valid, &fresh, &priority}})
+		if err != nil {
+			return AgentDue{}, err
+		}
+		if !valid {
+			return AgentDue{}, ErrNotFound
+		}
+		if c.ID == 0 {
+			out.Total = total
+		} else {
+			out.Cards = append(out.Cards, c)
+		}
+	}
+	return out, rows.Err()
+}
+
+// itemScan appends a query's extra columns to the ordinary item scan.
+type itemScan struct {
+	row   interface{ Scan(...any) error }
+	extra []any
+}
+
+func (s itemScan) Scan(dest ...any) error {
+	return s.row.Scan(append(dest, s.extra...)...)
+}
+
+type AgentReview struct {
+	ItemID     int64
+	Verdict    srs.Verdict
+	ReviewedAt time.Time
+	Response   *string
+	Notes      string
+	DurationMS *int64
+	Keys       []string `json:"-"`
+}
+
+type AgentReviewResult struct {
+	Review   Review
+	Schedule srs.State
+	Replayed bool
+}
+
+// AgentReviewError identifies the first rejected entry in request order.
+type AgentReviewError struct {
+	Index int
+	Err   error
+}
+
+func (e *AgentReviewError) Error() string { return fmt.Sprintf("review %d: %s", e.Index, e.Err) }
+func (e *AgentReviewError) Unwrap() error { return e.Err }
+
+// RecordAgentReviews processes the ordered reviews under the write lock.
+// grade is local code. A remote model call must run before this transaction.
+func (u *UserStore) RecordAgentReviews(ctx context.Context, p AgentStudy, inputs []AgentReview,
+	grade func(Item, AgentReview, time.Time) (Review, srs.State, error)) ([]AgentReviewResult, AgentDue, error) {
+	results := make([]AgentReviewResult, 0, len(inputs))
+	var next AgentDue
+	err := u.tx(ctx, func(tx *sql.Tx) error {
+		if p.Scope != 0 {
+			var valid bool
+			if err := tx.QueryRowContext(ctx, `SELECT `+scopeExists, u.uid, nil, p.Scope).Scan(&valid); err != nil {
+				return err
+			}
+			if !valid {
+				return ErrNotFound
+			}
+		}
+		seen := make(map[int64]bool, len(inputs))
+		exclude := make([]int64, 0, len(inputs))
+		for i, input := range inputs {
+			result, err := u.recordAgentReview(ctx, tx, p, input, seen[input.ItemID], grade)
+			if err != nil {
+				return &AgentReviewError{i, err}
+			}
+			results = append(results, result)
+			exclude = append(exclude, input.ItemID)
+			seen[input.ItemID] = true
+		}
+		if p.Limit == 0 {
+			return nil
+		}
+		var err error
+		next, err = u.agentDue(ctx, tx, p, exclude)
+		return err
+	})
+	if err != nil {
+		return nil, AgentDue{}, err
+	}
+	return results, next, nil
+}
+
+func (u *UserStore) recordAgentReview(ctx context.Context, tx *sql.Tx, p AgentStudy, in AgentReview, seen bool,
+	grade func(Item, AgentReview, time.Time) (Review, srs.State, error)) (AgentReviewResult, error) {
+	var result AgentReviewResult
+	if len(in.Keys) != 0 {
+		raw, err := json.Marshal(struct {
+			Scope int64
+			AgentReview
+		}{p.Scope, in})
+		if err != nil {
+			return result, err
+		}
+		fingerprint := fmt.Sprintf("%x", sha256.Sum256(raw))
+		result, err = u.agentReviewReceipt(ctx, tx, in.Keys, fingerprint)
+		if err != nil {
+			return result, err
+		}
+		if !result.Replayed {
+			result, err = u.applyAgentReview(ctx, tx, p, in, seen, grade)
+			if err != nil {
+				return result, err
+			}
+		}
+		schedule, err := json.Marshal(result.Schedule)
+		if err != nil {
+			return result, err
+		}
+		for _, key := range in.Keys {
+			if _, err := tx.ExecContext(ctx, `INSERT INTO agent_review_receipts (user_id, retry_key, review_id, fingerprint, schedule)
+				VALUES (?, ?, ?, ?, ?) ON CONFLICT (user_id, retry_key) DO NOTHING`, u.uid, key, result.Review.ID, fingerprint, string(schedule)); err != nil {
+				return result, err
+			}
+		}
+		return result, nil
+	}
+	return u.applyAgentReview(ctx, tx, p, in, seen, grade)
+}
+
+func (u *UserStore) agentReviewReceipt(ctx context.Context, tx *sql.Tx, keys []string, fingerprint string) (AgentReviewResult, error) {
+	var result AgentReviewResult
+	var reviewID int64
+	var schedule string
+	for _, key := range keys {
+		var id int64
+		var hash, saved string
+		err := tx.QueryRowContext(ctx, `SELECT review_id, fingerprint, schedule FROM agent_review_receipts
+			WHERE user_id = ? AND retry_key = ?`, u.uid, key).Scan(&id, &hash, &saved)
+		if errors.Is(err, sql.ErrNoRows) {
+			continue
+		}
+		if err != nil {
+			return result, err
+		}
+		if hash != fingerprint || (reviewID != 0 && reviewID != id) {
+			return result, ErrAgentReviewConflict
+		}
+		reviewID, schedule = id, saved
+	}
+	if reviewID == 0 {
+		return result, nil
+	}
+	r, err := scanReview(tx.QueryRowContext(ctx, `SELECT `+reviewCols+` FROM reviews WHERE user_id = ? AND id = ?`, u.uid, reviewID))
+	if err != nil {
+		return result, err
+	}
+	result.Review, result.Replayed = r, true
+	err = json.Unmarshal([]byte(schedule), &result.Schedule)
+	return result, err
+}
+
+func (u *UserStore) applyAgentReview(ctx context.Context, tx *sql.Tx, p AgentStudy, in AgentReview, seen bool,
+	grade func(Item, AgentReview, time.Time) (Review, srs.State, error)) (AgentReviewResult, error) {
+	var result AgentReviewResult
+	var unseen bool
+	it, err := scanItem(itemScan{tx.QueryRowContext(ctx, `SELECT `+itemCols+`, `+unshownNew+itemWithMaterialFrom+
+		liveStudy+` AND t.id = ?2`, u.uid, in.ItemID, p.Scope), []any{&unseen}})
+	if err != nil {
+		return result, err
+	}
+	at := in.ReviewedAt
+	if at.IsZero() {
+		at = p.Now
+	}
+	at = at.UTC().Truncate(time.Second)
+	if seen || at.Before(it.Created) || !it.Sched.Due.Before(p.DueBefore) || (!it.Sched.Last.IsZero() && !at.After(it.Sched.Last)) {
+		return result, ErrAgentReviewConflict
+	}
+	if unseen {
+		var room int
+		if err := tx.QueryRowContext(ctx, `SELECT `+studyRoom, u.uid, nil, p.Scope, nil, p.Day, p.DailyNew, p.WorkingCap).Scan(&room); err != nil {
+			return result, err
+		}
+		if room == 0 {
+			return result, ErrAgentNewCardLimit
+		}
+		if _, err := tx.ExecContext(ctx, `INSERT INTO first_presentations (user_id, item_id, day, at, shown) VALUES (?, ?, ?, ?, 1)
+			ON CONFLICT (user_id, day, item_id) DO UPDATE SET at = excluded.at, shown = 1`, u.uid, it.ID, p.Day, ts(p.Now)); err != nil {
+			return result, err
+		}
+	}
+	r, next, err := grade(it, in, at)
+	if err != nil {
+		return result, err
+	}
+	r.ID, err = u.writeReview(ctx, tx, r, next)
+	if err != nil {
+		return result, err
+	}
+	// A browser may have queued this card before the agent scored it.
+	// Removing only unscored scheduled entries also makes an in-flight
+	// interactive answer fail the existing current-card guard.
+	_, err = tx.ExecContext(ctx, `DELETE FROM session_items WHERE user_id = ?1 AND item_id = ?2 AND review_id = 0
+		AND session_id IN (SELECT id FROM study_sessions WHERE user_id = ?1 AND ended_at = 0 AND study_mode <> ?3)`,
+		u.uid, it.ID, StudyPractice)
+	return AgentReviewResult{Review: r, Schedule: next}, err
+}

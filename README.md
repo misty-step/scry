@@ -415,7 +415,10 @@ person uses (`internal/web/api.go`).
 | `GET /api/v1/removed` | Settings → Recently removed |
 | `GET /api/v1/starter-sets`, `POST /api/v1/starter-sets/{slug}` | the starter shelf |
 | `GET /api/v1/due[?idea=]` | pressing Study (or "Study this idea"): the waiting card and the queue, never an answer |
-| `POST /api/v1/reviews` `{"item_id", "answer"}` | answering the waiting card: verdict, reason, correct answer, new schedule, next card |
+| `POST /api/v1/reviews` `{"item_id", "answer"}` | answering the waiting card: verdict, reason, correct answer, new schedule, next card; optional `?prefetch=N` |
+| `GET /api/v1/study/batch[?limit=&idea=]` | next due cards with canonical answers, source and concept metadata, and FSRS states |
+| `POST /api/v1/study/reviews[?prefetch=&idea=]` | save one agent-graded review |
+| `POST /api/v1/study/reviews/batch[?prefetch=&idea=]` | atomically save an ordered batch of agent-graded reviews |
 | `POST /api/v1/items/{id}/again` `{"answer"}` | "Again" on the exact text just answered: one more attempt, recorded as practice, the schedule unmoved |
 | `GET /api/v1/reviews/{id}`, `POST /api/v1/reviews/{id}/explain` | a judgment from the history; Ask Why? |
 | `GET /api/v1/export[?format=json\|md\|csv]` | Settings → Your data |
@@ -427,16 +430,15 @@ for a judgment, 404 not in this learner's library, 409 the card named is not
 the one waiting (the body carries `current`) or Again is not on offer for it,
 422 a rule broken, in words (`field` on an edit), 503 the judge
 could not be reached (nothing recorded; send the answer again). Errors are
-`{"error": "…"}`. Studying through the API is studying: the same session, the
-same grading chain and allowance, the same daily new-card limit, and the
-browser shows the same waiting card.
+`{"error": "…"}`. The interactive routes share the browser session, grading chain, allowance
+and daily new-card limit.
 
 Three rules worth knowing before writing a client:
 
 - **A body is exactly one JSON value.** Bytes after it other than white space
   (`{"answer": "x"} trailing`, a second object) are `400` on every route that
-  reads a body, and nothing is edited, added or recorded. A body is an object,
-  and no field in it is ever `null`: `null`, `[]`, `{"answer": null}`,
+  reads a body, and nothing is edited, added or recorded. A body is an object
+  unless the batch route documents an array, and no field in it is ever `null`: `null`, `[]`, `{"answer": null}`,
   `{"question": null}` in a `PATCH` and `{"items": [null]}` are `400` too.
   Leave an optional field out instead (on `PATCH` a field left out keeps its
   value). `POST /api/v1/reviews` needs both `item_id` and `answer`;
@@ -460,6 +462,53 @@ Three rules worth knowing before writing a client:
   allowance. It can be repeated. The next answer moves on from it, and so does
   `GET /api/v1/due` once no card waits behind it. `422` for a card that is not
   an exact text; `409` when no judgment of that card is up.
+
+### Voice and agent study
+
+For Muse and similar clients, prefetch 10 due cards with
+`GET /api/v1/study/batch?limit=10` at session start. Grading and review
+commits can run in the background while you ask the next prefetched
+question. Keep each canonical answer private until the learner has attempted
+recall. Use a model to judge ordinary cards and put its one-line reason
+in `notes`. Exact cards also need `response_text` for word-for-word verification.
+
+The read uses the learner's local day and returns scheduled reviews by due
+time, then eligible new cards by ID. `idea=ID` includes the concept and
+its immediate children. The default limit is 10 and positive limits above
+25 are capped. The response includes `cards`, `batch_size`, `has_more`,
+`total_due`, `server_time`, and `latency_ms`.
+
+Send a JSON array of 1–25 reviews, or an object with a `reviews` array, to
+`POST /api/v1/study/reviews/batch`. For example:
+
+```json
+[
+  {
+    "card_id": 42,
+    "rating": "correct",
+    "client_review_id": "10e37357-7935-4096-8ca0-f754cba7a136",
+    "response_text": "The top number is the numerator.",
+    "notes": "Names the numerator and its position."
+  }
+]
+```
+
+`rating` or `grade` accepts `incorrect`/1, `almost`/2 and `correct`/3.
+`duration_ms` is a non-negative integer and `reviewed_at` is an RFC3339
+timestamp. Omitted timestamps use the server clock. Assign a unique
+`client_review_id` or `idempotency_key` to each attempt and keep the same
+payload on retry. Both fields share a learner-wide namespace. A replay
+returns the original review ID and FSRS state with `replayed: true`.
+Reusing a key for a different submission returns 409. A failed batch rolls
+back every review, schedule change and new-card admission. Indexed
+validation errors report `review_index` starting at zero.
+
+Add `?prefetch=N` to return a fresh due page after the writes in the same
+transaction. Merge it with the local buffer by card ID. The single-review route
+accepts one object, and `?include_next=true` is shorthand for `?prefetch=1`.
+The interactive `POST /api/v1/reviews` also supports that explicit opt-in.
+Retry receipts are private learner data included in SQLite snapshots and
+per-learner restores and are retained with their reviews.
 
 Not exposed: sign-up and sign-in, Billing, token management, the study profile
 and appearance, AI drafting, file import and voice. Next slice, read-only for
@@ -611,6 +660,7 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | Story: favorite book core ideas | TestStory_TurnAFavoriteBookIntoASetOfItsCoreIdeas |
 | [S106-3] Import and export decks: Anki .apkg (basic and cloze), UTF-8 CSV/TSV (header optional), Markdown (Scry export or `---` card blocks) up to 20 MiB with bounded unzipping, straight into the library at no allowance cost; unstructured Markdown to the drafting agent; HTML to plain text, media skipped; Markdown, CSV and JSON downloads on any plan state that import back intact | TestS106_3_ImportSectionAndDownloadsAreLinked; TestS106_3_ImportApkgCSVMarkdownIntoLibrary; TestS106_3_UnstructuredMarkdownGoesToDrafting; TestS106_3_ImportRefusedInWords; TestS106_3_ExportRoundTrip; TestS106_3_ExportOnAnyPlanState; internal/deck.TestS106_3_*; internal/store.TestS106_3_StoreImportExportRoundTrip |
 | [S106-6] Nothing else changes; every change is proved headed: the whole suite stays green, and scripts/verify-slice106.mjs walks the landing Specimen, Create from Markdown, imports, exports round-trip, five-destination navigation, /inbox, the API, and Snooze / Edit card / Delete / restore in a headed Chrome at 1440×900 and 390×844, light and dark, with 0 console/page/CSP/request problems and no sideways scroll | go test ./...; scripts/verify-slice106.mjs |
+| [AGENT-BATCH] Scoped due pages and <50 ms HTTP p95, atomic ordered writes, durable retries, exact judging and FSRS parity, single and batch prefetch, agent discovery | TestAgentBatch_FetchOrderingLimitsScopeAndEmpty; TestAgentBatch_LatencyP95Under50ms; BenchmarkAgentBatchDueHTTP600Cards; TestAgentBatch_ReviewsAtomicIdempotentAndPrefetch; TestAgentBatch_FSRSParityExactAndSinglePrefetch; TestAgentBatch_ConcurrentRetryAndNewCardCap; TestAgentBatch_Discovery; TestAgentBatch_RetrySurvivesRestoreAndLaterReview; TestAgentBatch_ScopedBridgeAndInteractiveQueue; TestAX1_API_AuthAndPlanGateEveryRoute |
 | [AX-1] My agents work in my library through the API: look (ideas, items with search/idea/due/paging, one card with schedule, history, related questions and resources, stats, removed, export, shelf), change (add, edit, remove, restore, snooze; ideas remove/restore; starter sets), study (`GET /api/v1/due` is pressing Study and never carries an answer; `POST /api/v1/reviews` answers only the waiting card and returns verdict, reason, correct answer, schedule and next card; Ask Why?); the same rules as the pages (one answer = one judge call, one review, one schedule move; a retry is answered `200` with the judgment already made and is not judged again, on the last due card too; 503 records nothing); Again on an exact text (`POST /api/v1/items/{id}/again`: the Study screen's two session moves, practice, the schedule unmoved); 401/402/404/409/422/400, with bytes after the JSON value a 400 that changes nothing; a token works only in its owner's library | TestAX1_API_LibraryParity_ListSearchGetEditRemoveRestoreSnooze; TestAX1_API_StudyParity_DueReviewGradeExplain; TestAX1_API_StudyAgain_IsTheStudyScreensAgain; TestAX1_API_OutOfOrderReviewKeepsTheAgainOffer; TestAX1_API_AgainRefusesANullAnswer; TestAX1_API_ReviewRefusesANullOrMissingAnswer; TestAX1_API_EveryBodyRefusesNull; TestAX1_DecodeJSON_RefusesNullAndNonObjects; TestAX1_API_RepeatedAnswerKeepsTheOpenAgainOnTheLastCard; TestAX1_API_LostResponseRetryOnTheLastDueCard; TestAX1_API_BytesAfterTheJSONValueAre400AndChangeNothing; TestAX1_API_DueFocusedOnOneIdea; TestAX1_API_AuthAndPlanGateEveryRoute; TestAX1_API_TwoLearnersAreIsolated; on a running server: scripts/verify-cli.sh; headed, a learner's Chrome beside the agent's CLI on one library and one session (1440×900 and 390×844): scripts/verify-ax.mjs |
 | [AX-2] `scry-cli`: every command with `--json` (one line of JSON on stdout), results on stdout only and errors on stderr, exit codes 0–7 naming the failure, a retried `review` exiting 0 with the judgment already made, `again ID --answer` (practice at an exact text), the token read only from the environment, never printed or logged and redacted when echoed back, no token over plain http to another machine, nor on a redirect hop off SCRY_URL's origin or from https down to http, short help | internal/cli: TestAX2_CLI_OperatesScryEndToEndInJSON; TestAX2_CLI_ExitCodesNameTheFailure; TestAX2_CLI_NeverPrintsOrLogsTheToken; TestAX2_CLI_RedirectsNeverCarryTheTokenOffPolicy; TestAX2_CLI_TwoLearnersAreIsolated; TestAX2_CLI_TextOutputAndHelp; on a running server: scripts/verify-cli.sh |
 | Rule: durable in production, fast under test: production is WAL with `synchronous=FULL` and nothing a deployment sets changes it; only a `go test` binary's throwaway databases skip the sync; `SCRY_TEST_DURABLE_SQLITE=1` restores it under test | internal/store: TestRule_Durability_ProductionDSNIsWALWithFullSync; TestRule_Durability_ProductionBinaryKeepsWALAndFullSync; TestFastTests_TestBinaryDatabasesSkipFsyncOnly; TestFastTests_DurableEnvKeepsProductionSettingsUnderTest |

@@ -2052,3 +2052,11 @@ F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master an
 ### Gallery provenance for the connected map
 
 - The refreshed stills point to the source commit used by the capture script. The existing walkthroughs keep their timestamps and digests. Their original capture commit was a pre-squash SHA absent from this checkout, so the manifest points to the merged commit that introduced those exact video files.
+
+## Agent batch study
+
+- The request left the relationship with interactive Study open. Agent batch uses the stored due queue's chronological, reviewed-first ordering and the existing introduction limits. Interactive Study keeps its session-specific interleaving, review screen and practice transitions. The existing `idea` filter represents both a deck and a concept.
+- A batch grade represents a model judgment the agent has already made. `notes` is optional and carries the model's one-line reason when supplied. Scry records brief attribution for a grade without notes. Exact cards require the learner's attempt so the server can verify their grade. Grade 4 is outside Scry's three-grade FSRS configuration.
+- A valid retry preserves the original schedule even after a later review, and optional prefetch takes a fresh snapshot. Retry keys are optional and share one namespace per learner. Dates use the current local day for admission and the supplied review timestamp for scheduling, with second precision to match SQLite.
+- The batch size allows 1–25 reviews. Fetch and prefetch cap larger positive limits at 25. An explicit zero fetch limit is invalid, and zero prefetch disables refill. Due counts represent eligible cards after admission and request exclusions. GET exposes answer and source data to the authenticated agent, and the agent controls when it is revealed.
+- The p95 regression and benchmark run with production SQLite sync and without race instrumentation. The race suite still exercises the same HTTP handlers, SQLite transactions, and concurrent replay behavior.
