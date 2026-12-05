@@ -2195,8 +2195,11 @@ main:has(.knowledge-map) > .library-views { margin-bottom: var(--s3); }
 .recall-math { font-family: math, serif; }
 .recall-math-display { display: block; margin-block: 0.25em; }
 .recall-math math { math-style: normal; max-inline-size: 100%; }
-.recall-math { overflow-wrap: anywhere; overflow-x: auto; }
-.recall-math:not(.recall-math-display) { display: inline-block; vertical-align: middle; max-inline-size: 100%; }
+/* A wide formula scrolls sideways. Scripts and fractions outgrow the line
+   box, so the block pads its ink instead of scrolling vertically; inline
+   math cancels that padding so the line keeps its height. */
+.recall-math { overflow-wrap: anywhere; overflow-x: auto; overflow-y: hidden; padding-block: 0.25em; }
+.recall-math:not(.recall-math-display) { display: inline-block; vertical-align: middle; max-inline-size: 100%; margin-block: -0.25em; }
 
 .recall-blank {
   display: inline-block;

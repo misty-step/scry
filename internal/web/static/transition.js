@@ -1,6 +1,7 @@
 (function () {
   "use strict";
-  // S113-2: a destination switch cross-fades as a cross-document view
+  // Loaded without defer so these listeners exist before the first
+  // pagereveal. S113-2: a destination switch cross-fades as a cross-document view
   // transition. One the browser skips (a quick second navigation, a resize)
   // rejects its promises; that is not a failure, so it is handled here
   // rather than reported.

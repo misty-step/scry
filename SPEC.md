@@ -19,6 +19,13 @@
 - Schedule details disclose the stored local date and scored history. Relative time is computed at rendering; elapsed interval uses the stored due time and last scored review. Both labels share the same rounding. Active-set practice leaves both stored instants unchanged.
 - The mobile dock stays above the bottom inset independently of document scrolling. Why and Study materials are closed on arrival; reopening a successful Why uses the existing immutable-review cache. No presentation action changes due-first ordering, API grading, idempotency, or auto-advance.
 
+## C-1 — Review content
+
+- Non-exact card text renders fenced code through a small server-side lexer (with a copy of the original code), inline backticks, and TeX in `$…$`, `$$…$$`, `\(…\)` or `\[…\]` as native MathML from a bounded command set; all other text is escaped. Exact texts render literally. A compact lead never splits a fence or formula; the full comparison holds the intact text.
+- A non-exact prompt containing a literal `[…]` is a cloze. Each mask is a fixed placeholder while the card waits and in its review; the answer never enters waiting markup. Space in the empty field, or Reveal, posts the existing blank attempt, and the microphone button still dictates. Bracketed text without the ellipsis (older Anki hints) keeps the ordinary controls.
+- Grading and scheduling stay with the model's three verdicts, with exact texts judged word for word. The interval shown is the stored schedule's, in tabular figures. There is no manual 1–4 rating.
+- Related Bridges is a drawer, closed on arrival and rendered only after grading, with rows from recorded relationships: Applies in (a bridge's parent, including on the review that clears the bridge), Builds on (the active bridges of a held card), Derived from (the card's source material) and Related concept (linked ideas, which carry no direction or contrast; they fill up to five rows). Inspect opens a new tab so the review stays in place; building bridges remains the explicit Strugglometer action.
+
 ## STUDY-1 — Only the current card
 
 - `/study` renders one centered column (at most 720 px, `margin-inline: auto`) for the waiting card and its review alike, so the waiting prompt and the review breadcrumb share one left edge. There is no rail at any width; Study's heading and "Recall what's due today" stay in the markup as a visually hidden `<header class="sr">` (never `display: none`). Empty Study's kicker is visually hidden at every width, and the paused-Study screen ([SCHED-2]: no session, active set full) renders its `h1` "Study" and purpose inside the same visually hidden header, so the pause status opens the column.

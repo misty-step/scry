@@ -3,6 +3,7 @@ package web_test
 import (
 	"fmt"
 	"net/http"
+	"strings"
 	"testing"
 )
 
@@ -55,4 +56,31 @@ func TestReviewRelatedBridgesShowsOnlyLinkedConceptsAndCitedExcerptsAfterAnswer(
 	has(t, drawer, "Related Bridges", "Related concept", "Derived from", "Revalidation saves",
 		"A prerequisite for", "Inspect", `target="_blank" rel="noopener"`)
 	hasNot(t, drawer, "The representation did not change.")
+}
+
+// Track C-1: every literal […] stays a fixed placeholder until grading and
+// the canonical answer covering both blanks is the reveal. An older Anki
+// hint in ordinary brackets keeps the ordinary controls (Space dictates).
+func TestReviewClozeTwoBlanksRevealOneAnswerAndAnkiHintKeepsOrdinaryControls(t *testing.T) {
+	w := newWorld(t)
+	b, token := s139Learner(t, w, "cloze-two@example.com")
+	w.addCards(token, "Go slices", "A Go […] is a view into an underlying […].", "slice; array")
+	waiting := b.mustGet("/study")
+	item, ok := b.current(waiting)
+	if !ok {
+		t.Fatal("no waiting card")
+	}
+	prompt := between(t, waiting, `id="prompt"`, "</h1>")
+	if n := strings.Count(prompt, `class="recall-blank"`); n != 2 {
+		t.Fatalf("%d placeholders in %s", n, prompt)
+	}
+	hasNot(t, waiting, "slice; array", "data-cloze-revealed")
+	_, review := b.post("/study/answer", "item_id", fmt.Sprint(item.ID), "reveal", "1")
+	has(t, review, "data-cloze-revealed", "slice; array", "No answer given.")
+
+	hint, hintToken := s139Learner(t, w, "anki-hint@example.com")
+	w.addCards(hintToken, "Geography", "The capital of France is [city].", "Paris")
+	waiting = hint.mustGet("/study")
+	has(t, waiting, "The capital of France is [city].", "Dictate (empty answer)")
+	hasNot(t, waiting, "data-cloze", "recall-blank", `aria-keyshortcuts="Space"`, "Reveal (empty answer)")
 }
