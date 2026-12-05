@@ -6,6 +6,8 @@ This page is rendered by `mirari render` from `intent/`. The sections up to *Not
 
 **No self-grading.** Every graded recall starts with a learner answer. Scry judges it by exact-text word diff or AI verdict (Correct, Almost, Incorrect) and schedules scored reviews automatically with FSRS. Manual ratings never appear in Study, review, the landing Specimen, or design concepts.
 
+**Conceptual grading.** Jev and LLM escalation give accurate conceptual answers **Correct** even with zero shared words. Conceptual cards never use verbatim matching or show word diffs in review. Only explicit Exact-Text (`exact`) cards show word-for-word diff highlights.
+
 ## Learning model
 
 [MAP-1] Learning starts with exposure: a concept-driven knowledge map connects ideas, prerequisites and cited, retrieved or generated study materials. Atomic recall checks one concept at a time and FSRS keeps it retrievable. Higher-order work then combines those concepts to reason, solve problems and apply knowledge in new contexts. Decks group practice; the map gives it meaning.

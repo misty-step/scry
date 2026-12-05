@@ -8,6 +8,8 @@ The Active Folio is the design contract, including Phaedrus’s 2026-11-29 rulin
 
 **Scry never asks learners to grade themselves.** Study, the post-answer review sheet, the landing Specimen, and every design concept omit manual rating controls, including Again, Hard, Good, Easy, Knew it, Missed it, and 1–4 self-ratings. Learners produce an answer by typing, speaking, writing code, filling a cloze, or otherwise recalling it. Scry grades the submission with a word-for-word diff for exact texts or an AI verdict of **Correct**, **Almost**, or **Incorrect**, and schedules graded reviews automatically with FSRS. The exact-text **Again** action starts another answer attempt.
 
+**Conceptual grading.** Jev and LLM escalation grade conceptual cards on understanding. Conceptual grading never uses verbatim matching. An accurate answer earns **Correct** even with zero words in common with the reference. Conceptual review sheets never show red/green or token-by-token word diffs. Word-for-word diff highlighting belongs strictly to explicit Exact-Text (`exact`) memorization cards.
+
 ## Principles
 
 - **Words first.** Every state is said in words. Color, highlight and strike back the words up and never carry the meaning alone.

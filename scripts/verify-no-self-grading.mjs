@@ -12,7 +12,7 @@ const browser = await chromium.launch({
 const browserVersion = browser.version();
 const report = { browser: `Chrome ${browserVersion}`, headless: true, base, runs: [] };
 const cards = [
-  { question: "Which term comes first?", answer: "Alpha" },
+  { question: "What does photosynthesis do?", answer: "Photosynthesis converts sunlight into chemical energy." },
   { question: "Which term comes second?", answer: "Beta" },
   { question: "Which term comes third?", answer: "Gamma" },
   { question: "Recite the line.", answer: "Measure twice", exact: true },
@@ -94,21 +94,35 @@ try {
           const field = page.locator("[data-answer-input]");
           await field.waitFor();
           const waiting = await inspect(page, "main", viewport);
-          const answer = verdict === "exact word diff" ? "Measure once" : "A recalled answer.";
+          const answer = {
+            Correct: "Plants harness light to make sugars.",
+            "exact word diff": "Measure once",
+          }[verdict] || "A recalled answer.";
           await field.fill(answer);
           await page.getByRole("button", { name: "Check", exact: true }).click();
           await page.locator("[data-verdict-label]").waitFor();
           assert.equal((await page.locator("[data-submitted]").textContent()).trim(), answer);
+          const diff = page.locator('main :is(#word-comparison, [href="#word-comparison"], .exact-line, del, ins, .diff-del, .diff-ins, .word-diff, .x-same, .x-wrong, .x-missing)');
+          const wordDiffElements = await diff.count();
           if (verdict === "exact word diff") {
-            assert.equal(await page.locator("#word-comparison del").count(), 1);
-            assert.equal(await page.locator("#word-comparison ins").count(), 1);
+            await page.getByRole("link", { name: "Word comparison" }).click();
+            const deletion = page.locator("#word-comparison del.x-wrong");
+            const insertion = page.locator("#word-comparison ins.x-missing");
+            await deletion.waitFor({ state: "visible" });
+            await insertion.waitFor({ state: "visible" });
+            assert.match(await deletion.textContent(), /once$/);
+            assert.match(await insertion.textContent(), /twice$/);
           } else {
+            assert.equal(wordDiffElements, 0);
             assert.equal(await page.locator("[data-verdict-label]").textContent(), verdict);
+            if (verdict === "Correct") {
+              assert.equal(await page.locator("[data-canonical]").textContent(), cards[0].answer);
+            }
           }
           await page.locator("[data-next-review]").waitFor({ state: "attached" });
           const review = await inspect(page, "main", viewport);
           assert.equal(review.exactTextRetryControls, verdict === "exact word diff" ? 1 : 0);
-          const attempt = { verdict, waiting, review };
+          const attempt = { verdict, waiting, review, wordDiffElements };
           attempts.push(attempt);
           if (verdict === "exact word diff") {
             await page.getByRole("button", { name: "Again", exact: true }).click();

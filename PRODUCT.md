@@ -8,6 +8,8 @@ This page is rendered by `mirari render` from `intent/`. The sections up to *Not
 
 **No self-grading.** Every graded recall starts with a learner answer. Scry judges it by exact-text word diff or AI verdict (Correct, Almost, Incorrect) and schedules scored reviews automatically with FSRS. Manual ratings never appear in Study, review, the landing Specimen, or design concepts.
 
+**Conceptual grading.** Jev and LLM escalation give accurate conceptual answers **Correct** even with zero shared words. Conceptual cards never use verbatim matching or show word diffs in review. Only explicit Exact-Text (`exact`) cards show word-for-word diff highlights.
+
 ## Learning model
 
 [MAP-1] Learning starts with exposure: a concept-driven knowledge map connects ideas, prerequisites and cited, retrieved or generated study materials. Atomic recall checks one concept at a time and FSRS keeps it retrievable. Higher-order work then combines those concepts to reason, solve problems and apply knowledge in new contexts. Decks group practice; the map gives it meaning.
@@ -242,6 +244,12 @@ The product has one public website on its own domain, served over HTTPS. Every p
 Scry never renders manual self-grading controls on the study screen, post-answer review sheet, landing Specimen, or in any design concept. Again, Hard, Good, Easy, Knew it, Missed it, and 1–4 ratings are never choices for scoring recall.
 
 A graded recall always starts with an answer the learner produces (text, voice, code, cloze, or other recall input). Scry grades the submitted answer with a word-for-word diff for exact texts or an AI verdict of Correct, Almost, or Incorrect. Scry applies the grade to FSRS scheduling automatically for scheduled reviews.
+
+### Semantic concept grading
+
+Conceptual cards are graded on semantic understanding by Jev with LLM escalation. They never use verbatim word matching. A learner who conveys the concept accurately earns Correct even with zero words in common with the reference answer.
+
+Conceptual post-answer review sheets never render red/green or token-by-token verbatim word-diff highlights comparing the learner's answer with the reference answer. Verbatim word-diff highlighting is reserved strictly for explicit Exact-Text (`exact`) memorization cards.
 
 ### Every deployed service reports its own health
 
