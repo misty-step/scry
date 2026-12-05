@@ -144,10 +144,14 @@ async function run(browser, phone, theme) {
       overflow: Math.max(document.documentElement.scrollWidth - innerWidth, document.body.scrollWidth - document.body.clientWidth),
       color: getComputedStyle(document.body).backgroundColor,
       csp: window.reviewCSP,
+      // A formula never shows a scrollbar beside its own line.
+      mathScroll: [...document.querySelectorAll(".recall-math")].filter(m => m.offsetParent &&
+        (m.scrollHeight > m.clientHeight + 1 || m.scrollWidth > m.clientWidth + 1)).length,
     }));
     assert.equal(facts.overflow, 0, name + " " + step + " overflow");
     assert.equal(facts.color, theme === "dark" ? "rgb(18, 16, 26)" : "rgb(255, 255, 255)");
     assert.deepEqual(facts.csp, [], name + " " + step + " CSP");
+    assert.equal(facts.mathScroll, 0, name + " " + step + " math scrollbars");
   };
   try {
     await prepare(page, name);
