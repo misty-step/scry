@@ -135,17 +135,48 @@ The browser checks need `DISPLAY`, `/usr/bin/google-chrome` and `playwright-core
 
 ### Foundations audit
 
-The production HTTP checks ran on 2026-12-05 against release `6efb38e5`. The shared receipts record the full wording of each promise as failing wherever the evidence shows a gap. `mirari gallery check` verifies the declared media. The coverage of the gallery and the videos is assessed against the package separately.
+The production baseline was checked on 2026-12-05 against release `6efb38e5`.
+The candidate was checked on a loopback server built at `5880036` in test
+mode. The five waivers in `mirari.yaml` document the product exceptions,
+approved by Misty Step for review by 2027-01-31.
 
 | Shared promise | Verified behavior and remaining gap |
 | --- | --- |
-| Public website | Production `/` and `/llms.txt` returned HTTP 200 over HTTPS. `TestAX4_DiscoveryMatchesRegisteredRoutes` verifies route-generated discovery. Local Home, Sign in and Sign up passed 36 combinations of desktop and phone widths, light, dark and system themes, and motion preferences with zero browser errors or horizontal overflow. Production `/index.md` returned 404, and the production CSP allows provider script origins and inline styles. |
-| Health and observability | Production `/healthz` returned HTTP 200 with `status`, `environment` and `release`. It omitted `service`. `TestHealthzAcrossModes`, `TestHealthzDatabaseFailure` and `TestSentryLivePathSendsErrorLevel` passed. Production trace delivery was outside the observed canary. |
-| Living visual gallery | The manifest covers five surfaces at desktop and phone widths. Flows such as Create, account Settings and Billing still lack gallery coverage. |
-| Headless agent CLI | `cmd/scry-cli` is the headless client and `cmd/scry` is the service. `scry-cli --json health` succeeded against the local app. The AX-2 suite verifies authenticated operations, JSON, isolation and exit codes. Browser-only workflows such as managing billing lack CLI parity. The documented exit codes also include 3–7. |
-| Video walkthrough proof | The gallery has H.264 fast-start recordings at both viewport sizes for Study and Review and for the Map and Library. Other user-facing stories still lack recordings. |
+| Public website | Candidate `/`, `/llms.txt`, `/index.md` and `/openapi.json` returned HTTP 200 with same-origin script and style policies. Home passed 16 headed Chrome combinations of viewport, theme and motion with zero horizontal overflow or console errors. `TestAX4_DiscoveryMatchesRegisteredRoutes` checks the Markdown links and generated catalog. `TestSlice30CSPComposesStripeAndClerk` checks that the public policy stays strict with both providers configured. The configured browser CSP allows provider origins and inline styles for Clerk and Stripe. Production `/` and `/llms.txt` returned 200 over HTTPS and `/index.md` returned 404. |
+| Health and observability | The [health canary](#health-canary) records both the candidate check and the production baseline. |
+| Living visual gallery | The manifest covers Home, Study, Review, the Knowledge Map and Library at desktop and phone widths. Secondary surfaces including Create, Settings and Billing are queued for the next gallery pass. |
+| Headless agent CLI | `scry-cli --json health` succeeded against the candidate. The AX-2 suite verifies authenticated core Study, card, idea and starter deck commands, JSON, isolation and exit codes. Account setup and settings, interactive creation and import, and Stripe billing and card entry still use the browser. Batched study is available through the API. The CLI has documented exit codes 3–7. |
+| Video walkthrough proof | Four H.264 fast-start recordings cover Study and Review and the Map and Library at both viewport sizes. Secondary stories are queued for the next gallery pass. |
 | Brand alignment | `DESIGN.md` and the S125-1 tests specify and verify Scry's L3-S3 logo and Geist fonts. Scry shares the cobalt accents with the pinned Misty Step site kit, which uses a different mark and Instrument Serif and IBM Plex typography. Production also allows third-party provider scripts for integrations. |
-| Secret hygiene | `git ls-files` found no tracked environment or private-key files by name. A redacted Gitleaks v8.24.3 scan of the tracked tree and reachable branch history flagged test fixtures and receipt hashes for review. Existing `NOTES.md` entries contain absolute home-directory paths, which the shared promise explicitly prohibits. |
+| Secret hygiene | The [secret-hygiene checks](#secret-hygiene-checks) document the current tree and the branch history. |
+
+#### Health canary
+
+- **Candidate `5880036`, local test mode.** Both health endpoints returned
+  HTTP 200 and byte-for-byte identical JSON, including `status: ok`,
+  `service: scry`, `environment: test` and `release: 5880036`. The server
+  wrote structured request records with status, request ID and duration.
+  `TestHealthzReadinessFields` also checks identical 503 responses when
+  SQLite cannot be written. The reliability test checks structured failure
+  logs and alerts, and `TestSentryLivePathSendsErrorLevel` checks the Sentry
+  error transport with a local recorder.
+- **Production baseline `6efb38e5`.** [Production health](https://scry.mistystep.io/healthz)
+  returned HTTP 200 with `status: ok`, `environment: live` and
+  `release: 6efb38e5`. The `service` field was absent and
+  `/api/health` returned 404. Production logs and trace delivery remain
+  unverified. The candidate gate leaves this canary pending for a release.
+
+#### Secret-hygiene checks
+
+- **Current tracked tree PASS.** The tracked-file scan found no absolute
+  workstation home paths after the notes and formal-verification paths
+  were cleaned. The file inventory found no tracked environment files or
+  private-key files. A redacted Gitleaks v8.24.3 scan of a Git archive
+  flagged synthetic test fixtures and generated receipt hashes.
+- **Reachable branch history FAIL for absolute home paths.** Older commits
+  retain workstation paths. A redacted Gitleaks scan of reachable branch
+  history flagged synthetic fixtures and receipt hashes. The shared
+  invariant covers history as well as the current tree.
 
 ## Feedback and Web Push
 
