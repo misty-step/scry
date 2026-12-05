@@ -451,8 +451,7 @@ async function s1401Phone(c, port) {
     const cdp = await ctx.newCDPSession(page);
     const base = srv.base;
 
-    // Signed out: the landing page and Sign in.
-    await phonePage(page, cdp, config, "landing (signed out)", base + "/", { scroll: true });
+    // Check the shared phone header on Sign in. verify-landing.mjs exercises the home page header.
     await phonePage(page, cdp, config, "signin (signed out)", base + "/signin");
 
     // The manifest colour is a static install default.
@@ -530,7 +529,6 @@ async function desktopHeader(c, port) {
           await shot(page, `${config}-${name}`);
         }
       };
-      await page.goto(srv.base + "/", { waitUntil: "load" }); await grab("landing");
       await page.goto(srv.base + "/signin", { waitUntil: "load" }); await grab("signin");
       await page.goto(srv.base + "/signup");
       await page.fill("#email", `${config}-${which}@example.com`);
@@ -812,7 +810,7 @@ async function s1402(c, port) {
       ({ resp } = await scenario("out", { cookies, url: "/", answer: "out", delay: 0 }));
       await page.waitForLoadState("load");
       rec = await record();
-      check(config, `[S140-2] signed out (${what}): / is the landing page with no resolving screen`, resp.status() === 200 && pathOf() === "/" && rec.loads.length === 1 && !rec.loads[0].resolving && await page.locator("h1").first().innerText() === "Remember everything.", `${resp.status()} ${pathOf()}`);
+      check(config, `[S140-2] signed out (${what}): / is the landing page with no resolving screen`, resp.status() === 200 && pathOf() === "/" && rec.loads.length === 1 && !rec.loads[0].resolving && await page.locator("h1").first().textContent() === "Remember everything.", `${resp.status()} ${pathOf()}`);
     }
 
     // A stale marker that Clerk reports signed out.

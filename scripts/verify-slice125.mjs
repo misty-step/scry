@@ -207,7 +207,7 @@ async function headerMark(page, config, label, mode, opts = {}) {
     const s = document.querySelector("header .wordmark > svg.mark"), t = document.querySelector("header .wordmark-text");
     if (!s || !t) return { missing: true, count: svgs.length };
     const sb = s.getBoundingClientRect(), tb = t.getBoundingClientRect();
-    const brand = document.querySelector("header .brand").getBoundingClientRect(), top = document.querySelector("header.top").getBoundingClientRect();
+    const brand = document.querySelector("header .brand, header .landing-nav").getBoundingClientRect(), top = document.querySelector("header.top, header.landing-header").getBoundingClientRect();
     const rects = [...s.querySelectorAll("rect")].map((r) => ({
       cls: r.getAttribute("class"), x: r.getAttribute("x"), y: r.getAttribute("y"), width: r.getAttribute("width"), height: r.getAttribute("height"),
       rx: r.getAttribute("rx"), opacity: r.getAttribute("opacity"), attrFill: r.getAttribute("fill"), fill: getComputedStyle(r).fill,
@@ -353,7 +353,7 @@ async function journey(c, port) {
     await headerMark(page, config, "landing", mode, c.phone ? { rowH: 56, rowLabel: "signed-out header" } : {});
     await icons(page, config, mode);
     await page.screenshot({ path: path.join(MEDIA, `s125-${config}-landing.png`) });
-    await page.locator("header.top").screenshot({ path: path.join(MEDIA, `s125-${config}-header.png`) });
+    await page.locator("header.top, header.landing-header").screenshot({ path: path.join(MEDIA, `s125-${config}-header.png`) });
     if (!c.phone && grabTab(path.join(MEDIA, `s125-${config}-browser-tab.png`), c.viewport.width)) {
       check(config, "browser tab captured from the X display", fs.existsSync(path.join(MEDIA, `s125-${config}-browser-tab.png`)));
     }
