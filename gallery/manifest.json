@@ -16,14 +16,14 @@
         "width": 390,
         "height": 844,
         "path": "gallery/screens/home-mobile.png",
-        "sha256": "aa89c4114edfff9df63485c6c7300cc50dd6cf83ab33b1ae26859725637e6b2e"
+        "sha256": "dc95c2ac1eec4f402906f3bf0f6124ec709e646709157f0919ba01b90784b2f2"
       },
       "covers": [
         "internal/web",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-05T07:07:47Z",
-      "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a"
+      "captured_at": "2026-12-05T07:34:50Z",
+      "commit": "a91fce05c398e00e7f130e53fe44f8a3050a465f"
     },
     {
       "id": "study",
@@ -40,15 +40,15 @@
         "path": "gallery/screens/study-mobile.png",
         "width": 390,
         "height": 844,
-        "sha256": "d043158abee0282d1db38664f7dc6aa8c67dda48b5bd32fd88db1451d38e94e3"
+        "sha256": "037ea10941d0ecef852ade0fe11896736537a8dcfe4ad03a9b07e598f97715b5"
       },
       "covers": [
         "internal/web",
         "internal/app",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-05T07:07:48Z",
-      "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a"
+      "captured_at": "2026-12-05T07:34:52Z",
+      "commit": "a91fce05c398e00e7f130e53fe44f8a3050a465f"
     },
     {
       "id": "review-diff",
@@ -59,7 +59,7 @@
         "path": "gallery/screens/review-diff-desktop.png",
         "width": 1440,
         "height": 900,
-        "sha256": "d08f42408969db96c7dc802cff1832376e596b5052617ada3c36732cfd96ac58"
+        "sha256": "f888e4bb5171583b4724e8cfd370739c7acd18a7bd8f949096acc11894e69fb6"
       },
       "viewport_mobile": {
         "path": "gallery/screens/review-diff-mobile.png",
@@ -73,8 +73,8 @@
         "internal/exact",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-05T07:07:50Z",
-      "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a"
+      "captured_at": "2026-12-05T07:34:53Z",
+      "commit": "a91fce05c398e00e7f130e53fe44f8a3050a465f"
     },
     {
       "id": "knowledge-map",
@@ -85,13 +85,13 @@
         "path": "gallery/screens/knowledge-map-desktop.png",
         "width": 1440,
         "height": 900,
-        "sha256": "bbae980ea24b99afd88dea186134cc8e744d311003ae58b40f583c9d43fc6612"
+        "sha256": "0079a1dda0cc344cc2d648ea3dbd210d3fbf9e0f915fce88dda44e5f6b6945fd"
       },
       "viewport_mobile": {
         "path": "gallery/screens/knowledge-map-mobile.png",
         "width": 390,
         "height": 844,
-        "sha256": "3e83242f0bac49b784ab29da5fcc15ae6b9f4e4c51d17ce6c8138c1655d9842b"
+        "sha256": "848e4bd7dfa3cdecea70f19e8d8e380d0f0ddb874363ce2d5d8aee6396a200f9"
       },
       "covers": [
         "internal/web",
@@ -99,8 +99,8 @@
         "internal/store",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-05T07:07:51Z",
-      "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a"
+      "captured_at": "2026-12-05T07:34:54Z",
+      "commit": "a91fce05c398e00e7f130e53fe44f8a3050a465f"
     },
     {
       "id": "library",
@@ -125,8 +125,8 @@
         "internal/store",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-05T07:07:51Z",
-      "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a"
+      "captured_at": "2026-12-05T07:34:54Z",
+      "commit": "a91fce05c398e00e7f130e53fe44f8a3050a465f"
     }
   ],
   "stories": [
@@ -137,8 +137,8 @@
       "video": {
         "path_or_url": "gallery/stories/study-and-review-flow.mp4",
         "media_type": "video/mp4",
-        "duration_sec": 15.9,
-        "sha256": "06b7195eb1c3c941bda23a668072edd74de4308761369e75690509ca12849feb"
+        "duration_sec": 15.3,
+        "sha256": "7d145c6d13dd19f451de5e363a2e3233c690d4cf5f7dbba49382f9f4074f7bde"
       },
       "poster": "gallery/stories/study-and-review-flow.webp",
       "covers": [
@@ -147,8 +147,8 @@
         "internal/exact",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-05T07:08:11Z",
-      "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a"
+      "captured_at": "2026-12-05T07:35:17Z",
+      "commit": "a91fce05c398e00e7f130e53fe44f8a3050a465f"
     },
     {
       "id": "study-and-review-flow-mobile",
@@ -157,8 +157,8 @@
       "video": {
         "path_or_url": "gallery/stories/study-and-review-flow-mobile.mp4",
         "media_type": "video/mp4",
-        "duration_sec": 16.3,
-        "sha256": "9360c8d07825370b29f81f47f8f854aab3e6f65a4420dc068d3d87299f81d4fc"
+        "duration_sec": 15.3,
+        "sha256": "db549191739a422dd79b0ca15410227bc3f3fec1147cf75056e7934660d10743"
       },
       "poster": "gallery/stories/study-and-review-flow-mobile.webp",
       "covers": [
@@ -167,8 +167,8 @@
         "internal/exact",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-05T07:08:29Z",
-      "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a"
+      "captured_at": "2026-12-05T07:35:34Z",
+      "commit": "a91fce05c398e00e7f130e53fe44f8a3050a465f"
     },
     {
       "id": "knowledge-map-and-library",
@@ -177,8 +177,8 @@
       "video": {
         "path_or_url": "gallery/stories/knowledge-map-and-library.mp4",
         "media_type": "video/mp4",
-        "duration_sec": 20.8,
-        "sha256": "41f0168b1cdf561ccc576dc668ca072689c3ce8eedb4cf0f71021d4755444524"
+        "duration_sec": 19.5,
+        "sha256": "6bf3b26faf502cbce3ef003add6b8c446338b2123affe1f4704ea9ad23509c2d"
       },
       "poster": "gallery/stories/knowledge-map-and-library.webp",
       "covers": [
@@ -187,8 +187,8 @@
         "internal/store",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-05T07:08:52Z",
-      "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a"
+      "captured_at": "2026-12-05T07:35:55Z",
+      "commit": "a91fce05c398e00e7f130e53fe44f8a3050a465f"
     },
     {
       "id": "knowledge-map-and-library-mobile",
@@ -197,8 +197,8 @@
       "video": {
         "path_or_url": "gallery/stories/knowledge-map-and-library-mobile.mp4",
         "media_type": "video/mp4",
-        "duration_sec": 18.9,
-        "sha256": "ca8c0d3760835efcf14ddff0159c51e4f3364e932b667b163cd584b0535aa8fb"
+        "duration_sec": 19.3,
+        "sha256": "de3683796bb57336c11ec0b4183d5ee081aa19bf21a2f1afa05256664b41ff30"
       },
       "poster": "gallery/stories/knowledge-map-and-library-mobile.webp",
       "covers": [
@@ -207,8 +207,8 @@
         "internal/store",
         "scripts/capture-gallery.mjs"
       ],
-      "captured_at": "2026-12-05T07:09:12Z",
-      "commit": "5880036ca38b832869a34a38ceccf8c2d35e7d9a"
+      "captured_at": "2026-12-05T07:36:16Z",
+      "commit": "a91fce05c398e00e7f130e53fe44f8a3050a465f"
     }
   ]
 }
