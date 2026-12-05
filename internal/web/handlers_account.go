@@ -6,8 +6,10 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"math"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -28,8 +30,42 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request, c *rc) error {
 	}
 	return s.render(w, r, c, http.StatusOK, "landing.html", map[string]any{
 		"Title": "Remember everything", "Price": s.App.Cfg.PriceCents, "TrialDays": s.App.Cfg.TrialDays, "Bare": true,
-		"Specimen": landingSpecimen(),
+		"Specimen": landingSpecimen(), "Landing": true, "Wave": landingWave(),
 	})
+}
+
+// waveBar is one rounded bar of the landing voice panel's waveform.
+type waveBar struct {
+	X, Y, H string
+	Bright  bool
+	Group   int
+}
+
+// landingWave draws the voice panel's waveform as SVG geometry (the page's
+// CSP forbids style attributes, so heights are attributes, not styles): 44
+// symmetrical 3.5 px bars 5 px apart, tallest at the centre, every third
+// one a touch taller, the middle quarter brighter. Group staggers their
+// gentle breathing in landing.css.
+func landingWave() map[string]any {
+	const count, bar, gap, height = 44, 3.5, 5.0, 170.0
+	mid := float64(count-1) / 2
+	bars := make([]waveBar, count)
+	for i := range bars {
+		dist := math.Abs(float64(i)-mid) / mid
+		h := 8 + math.Pow(1-dist, 1.5)*50
+		if i%3 == 0 {
+			h += 6
+		}
+		h *= 1.6
+		bars[i] = waveBar{
+			X:      strconv.FormatFloat(float64(i)*(bar+gap), 'f', 1, 64),
+			Y:      strconv.FormatFloat((height-h)/2, 'f', 1, 64),
+			H:      strconv.FormatFloat(h, 'f', 1, 64),
+			Bright: dist < 0.25,
+			Group:  i % 4,
+		}
+	}
+	return map[string]any{"Bars": bars, "Bar": bar, "Height": height, "Width": strconv.FormatFloat(float64(count)*(bar+gap)-gap, 'f', 1, 64)}
 }
 
 // landingSpecimen is the landing page's Study Specimen (DESIGN.md, Landing):

@@ -2060,3 +2060,61 @@ F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master an
 - A valid retry preserves the original schedule even after a later review, and optional prefetch takes a fresh snapshot. Retry keys are optional and share one namespace per learner. Dates use the current local day for admission and the supplied review timestamp for scheduling, with second precision to match SQLite.
 - The batch size allows 1–25 reviews. Fetch and prefetch cap larger positive limits at 25. An explicit zero fetch limit is invalid, and zero prefetch disables refill. Due counts represent eligible cards after admission and request exclusions. GET exposes answer and source data to the authenticated agent, and the agent controls when it is revealed.
 - The p95 regression and benchmark run with production SQLite sync and without race instrumentation. The race suite still exercises the same HTTP handlers, SQLite transactions, and concurrent replay behavior.
+
+## S2 landing: stage, island and architectural footer (2026-12-05)
+
+The user's brief asked to redesign the signed-out landing (`/`) after the
+juice-1 reference composition. Where the reference and the contract disagreed,
+the contract won. The choices made:
+
+- **Headline.** The reference's `h1` is "SCRY" over "Remember what you learn,
+  forever." [S138-1] fixes the one `h1` as "Remember everything.", so the stage
+  shows a large `scry` lockup (Geist Mono, `aria-hidden`) above the S138-1
+  headline, the unchanged lede, the one trial action and the trial terms.
+- **Fonts and tokens.** The reference loads IBM Plex and Instrument Serif from
+  Google Fonts. Scry's canonical faces are self-hosted Geist and Geist Mono, so
+  nothing is fetched from outside and no third face is added. The reference
+  links no external images, so none had to be downloaded.
+- **No glow, gradient, shadow, blur or violet.** DESIGN.md forbids them, so the
+  reference's radial "orb", the gradient fade, the blurred translucent island
+  and the drop shadows are gone. The constellation is solid dots and hairlines.
+  Each node "comes due" on a doubling interval and draws one ring, a picture of
+  spacing. `landing.css` holds itself to the same banned list as `app.css`
+  (TestS2_LandingAssetsKeepTheHouseRules).
+- **Companion emblem.** The L3-S3 mark appears once per page, in the header
+  beside the wordmark, and never animates ([S113-3]/[S125-1]). The reference's
+  diamond "prism eye" resembles the retired scrying lens. So the companion
+  emblem is a recall node: a cobalt dot in a ring, matching the constellation's
+  nodes. The footer's "stone" is the same node with its widening interval
+  rings.
+- **Island.** DESIGN.md requires a solid header ground with no transform or
+  opacity inside it. The island starts on the stage's own solid ink. Past
+  about a third of the stage it switches to the page ground in a 1 px line
+  frame and shows the section links. Only colour and visibility change. "Sign
+  in" stays once, in the header ([S135-1]).
+- **Colour toggle.** DESIGN.md puts the mode in Settings, and signed-out
+  visitors had no control. The island now has a 36×36 icon button cycling
+  Auto → Light → Dark → Auto. It applies at once with no view transition and
+  is remembered in `localStorage` (`scry-theme`) on this device only. A
+  signed-in learner's saved Settings mode still governs every signed-in page.
+  The stage, voice panel and footer stay dark in both modes (as in the
+  reference). The bands between them follow the mode.
+- **Honest copy.** The reference's "No sign-up required", the fake email
+  "invite queued" form, "Pricing" and "machine learning … gets smarter" claims
+  were dropped. The bento's cards are the four tested How Scry works rows,
+  restyled. Its CTA reads "Start scrying" with the real trial terms. The voice
+  panel describes the real dictation (Space to speak, judged like typed
+  answers). There are no Privacy or Terms links, because Scry has no such
+  pages. The footer keeps the public privacy line.
+- **Radii.** DESIGN.md says "Nothing is a pill". Controls stay 4 px and
+  surfaces square, including the waveform panel and the CTA.
+- **Motion.** DESIGN.md lets only three things repeat. The landing adds the
+  constellation, the emblem's ring and the waveform's breathing. These run only
+  while on screen, pause in a hidden tab, and stop under reduced motion. The
+  entrance and scroll reveals run 480–640 ms, longer than the 120–240 ms
+  interaction motion, since they are ambient and not a response to input.
+- **The old drafting-band hero rules** (`.hero` in `app.css`) are still pinned
+  by S106/S135 tests. `landing.css` overrides them on the landing and moves the
+  drafting band (dot grid and ruler ticks) to the Specimen band under the stage.
+  `scripts/verify-slice138.mjs --baseline-bin` compares the hero against an
+  older build, so it now reports this intentional redesign as a difference.

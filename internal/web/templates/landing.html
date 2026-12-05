@@ -1,16 +1,43 @@
+{{/* S2 landing (juice-1 direction, NOTES.md): a 100svh dark stage with
+     the recall constellation, the mark + wordmark lockup and the S138-1
+     headline; the Study Specimen on the drafting band right under it; How
+     Scry works as a bento; the voice panel; a closing statement; the
+     Misty Step panel; and the architectural footer (block "public-foot").
+     landing.css and landing.js are loaded on this page only. */}}
+{{define "head"}}
+<link rel="stylesheet" href="{{asset "landing.css"}}">
+<script src="{{asset "landing.js"}}"></script>
+{{end}}
+
+{{define "public-nav"}}
+<nav class="landing-links" aria-label="Sections"><a href="#how">How it works</a><a href="#voice">Your voice</a><a href="#mission">Misty Step</a></nav>
+<button type="button" class="theme-toggle" data-theme-toggle data-mode="auto" aria-label="Colour mode: Auto. Switch to Light." title="Colour mode: Auto">
+  <svg class="tt-auto" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none"/></svg>
+  <svg class="tt-light" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+  <svg class="tt-dark" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+</button>
+{{end}}
+
 {{define "main"}}
 <section class="hero" aria-label="Scry">
-  <div class="hero-copy">
-    <h1 class="display">Remember everything.</h1>
-    <p class="lede">Scry is active recall with spaced repetition: each day it asks you what's due, you answer by typing or speaking, and every answer is judged at once, so what matters stays in your head for about five minutes a day.</p>
-    {{/* S135-1: one hero action; "Sign in" lives once, in the header. The
-         terms keep each phrase whole: a separator is glued to the phrase
-         before it, so the line breaks only after a " · ". */}}
-    <div class="hero-act">
-      <p class="actions"><a class="btn btn-accent" href="/signup">Start the {{.TrialDays}}-day trial</a></p>
-      <p class="meta trial-terms-line" data-trial-terms><span class="nowrap">{{.TrialDays}} days free</span><span class="nowrap"> ·</span> <span class="nowrap">no card needed</span><span class="nowrap"> ·</span> <span class="nowrap">{{money .Price}}/month after</span></p>
+  <div class="hero-stage" data-hero-stage>
+    <canvas class="hero-constellation" data-constellation aria-hidden="true"></canvas>
+    <div class="hero-copy">
+      <p class="hero-lockup" aria-hidden="true"><span>scry</span><svg class="emblem" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><circle class="emblem-ring" cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.5"/><circle class="emblem-node" cx="12" cy="12" r="3"/></svg></p>
+      <h1 class="display">Remember everything.</h1>
+      <p class="lede">Scry is active recall with spaced repetition: each day it asks you what's due, you answer by typing or speaking, and every answer is judged at once, so what matters stays in your head for about five minutes a day.</p>
+      {{/* S135-1: one hero action; "Sign in" lives once, in the header. The
+           terms keep each phrase whole: a separator is glued to the phrase
+           before it, so the line breaks only after a " · ". */}}
+      <div class="hero-act">
+        <p class="actions"><a class="btn btn-accent" href="/signup">Start the {{.TrialDays}}-day trial</a></p>
+        <p class="meta trial-terms-line" data-trial-terms><span class="nowrap">{{.TrialDays}} days free</span><span class="nowrap"> ·</span> <span class="nowrap">no card needed</span><span class="nowrap"> ·</span> <span class="nowrap">{{money .Price}}/month after</span></p>
+      </div>
     </div>
+    <a class="hero-cue" href="#specimen"><span>See one card judged</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
   </div>
+  <div class="specimen-band" id="specimen">
+    <p class="band-kicker">A real card, prompt to judgment</p>
   {{with .Specimen}}
   <figure class="specimen" aria-label="An example: one card from its prompt to its judgment" data-specimen>
     <div class="specimen-steps" role="group" aria-label="Show a step">
@@ -50,13 +77,80 @@
     </div>
   </figure>
   {{end}}
+  </div>
+</section>
+<section class="landing-intro" id="how" aria-labelledby="how-title">
+  <h2 class="landing-h2" id="how-title">Five minutes a day.<br>Judged, not graded.</h2>
+  <p class="kicker">How Scry works</p>
+  <p class="landing-lead">Scry picks what's due, asks it, and judges your answer on what you meant. You never schedule a review or grade yourself.</p>
 </section>
 <section class="plain-list" aria-label="How Scry works">
   <div class="plain-row"><h2 class="title plain-title">{{icon "clock"}}Five minutes, then done.</h2><p>Open Scry, answer what's due by typing or speaking, and close it. It decides what you need to see today so you don't have to.</p></div>
   <div class="plain-row"><h2 class="title plain-title">{{icon "verdict-right"}}You never grade yourself.</h2><p>An AI grader judges every answer on understanding, not on case or punctuation, with one line saying why. Texts you want word for word, like a creed or a poem, are checked word for word.</p></div>
   <div class="plain-row"><h2 class="title plain-title">{{icon "books"}}Start with something good.</h2><p>Thirty starter sets, from the NATO alphabet to the core ideas of every major subject. Or paste your notes or Markdown and Scry drafts the cards, or import a deck from Anki, CSV or Markdown.</p></div>
   <div class="plain-row"><h2 class="title plain-title">{{icon "lock"}}Yours alone.</h2><p>Your library and history are private to you, and you can export them anytime as Markdown, CSV or JSON. Your own scripts or tools can add cards through an API token, straight into your library.</p></div>
+  <div class="bento-emblem">
+    <p class="bento-lockup" aria-hidden="true"><span>scry</span><svg class="emblem" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><circle class="emblem-ring" cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.5"/><circle class="emblem-node" cx="12" cy="12" r="3"/></svg></p>
+    <p class="bento-line">Pick a starter set and you're studying within a minute.</p>
+    <div class="bento-cta">
+      <a class="cta-start" href="/signup">Start scrying{{icon "arrow"}}</a>
+      <span class="meta">{{.TrialDays}} days free · no card needed</span>
+    </div>
+  </div>
 </section>
+<section class="voice-panel" id="voice" aria-labelledby="voice-title">
+  <h2 class="landing-h2" id="voice-title">Your voice.</h2>
+  <p class="kicker">Type or speak</p>
+  <p class="landing-lead">Press Space and answer out loud. Scry writes down what you said and judges it like anything you type, with one line saying why.</p>
+  <div class="wave-panel" data-wave aria-hidden="true">
+    <span class="wave-seam"></span>
+    <svg class="wave" viewBox="0 0 {{.Wave.Width}} {{.Wave.Height}}" width="{{.Wave.Width}}" height="{{.Wave.Height}}" focusable="false">{{range .Wave.Bars}}<rect class="wave-bar{{if .Bright}} is-bright{{end}} wave-g{{.Group}}" x="{{.X}}" y="{{.Y}}" width="{{$.Wave.Bar}}" height="{{.H}}" rx="1.75"/>{{end}}</svg>
+  </div>
+</section>
+<section class="closing" aria-label="Closing">
+  <h2 class="statement" data-reveal>Learn it once.<br>Keep it.</h2>
+</section>
+<section class="mission-panel" id="mission" aria-labelledby="mission-title">
+  <h2 class="mission" id="mission-title" data-reveal>Misty Step crafts beautiful tools to help people live more fulfilling lives.</h2>
+  <a class="mission-link" href="https://mistystep.io" target="_blank" rel="noopener noreferrer">Learn more about Misty Step<span aria-hidden="true"> ↗</span><span class="sr"> (opens in a new tab)</span></a>
+</section>
+{{end}}
+
+{{define "public-foot"}}
+<footer class="foot-public site-foot" id="contact">
+  <div class="site-foot-inner">
+    <div class="site-foot-top">
+      <div class="site-foot-brand">
+        <p class="site-foot-maker">Misty Step</p>
+        <p class="site-foot-line">Scry is made by Misty Step.</p>
+      </div>
+      <svg class="site-foot-stone" viewBox="0 0 176 176" aria-hidden="true" focusable="false"><circle cx="88" cy="88" r="86" class="stone-ring"/><circle cx="88" cy="88" r="64" class="stone-ring"/><circle cx="88" cy="88" r="40" class="stone-ring"/><circle cx="88" cy="88" r="20" class="stone-ring stone-due"/><circle cx="88" cy="88" r="7" class="stone-node"/><path d="M88 2v20M88 154v20M2 88h20M154 88h20" class="stone-tick"/></svg>
+      <nav class="site-foot-links" aria-label="Footer">
+        <div class="site-foot-col">
+          <p class="site-foot-head">Scry</p>
+          <ul>
+            <li><a href="#how">How it works</a></li>
+            <li><a href="#voice">Your voice</a></li>
+            <li><a href="/signup">Start the trial</a></li>
+          </ul>
+        </div>
+        <div class="site-foot-col">
+          <p class="site-foot-head">Misty Step</p>
+          <ul>
+            <li><a href="#mission">Mission</a></li>
+            <li><a href="https://mistystep.io" target="_blank" rel="noopener noreferrer">mistystep.io<span aria-hidden="true"> ↗</span><span class="sr"> (opens in a new tab)</span></a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="site-foot-legal">
+      <p>© {{.Now.Year}} Misty Step</p>
+      <p data-public-foot>Made by Misty Step · Your library and history are yours alone: nobody else can see them.</p>
+      {{if .TestMode}}<p>test mode · no real charges or model · speech is simulated</p>{{end}}
+    </div>
+  </div>
+  <p class="site-foot-ghost" data-ghost aria-hidden="true">scry scry scry</p>
+</footer>
 {{end}}
 
 {{/* S135-1, phones: Prompt and Answer drawn as the phone's own Study

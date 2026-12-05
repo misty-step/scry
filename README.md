@@ -629,6 +629,7 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | [S113-3] [S125-1] One mark everywhere, the exact L3-S3 fanned deck (DESIGN.md's canonical SVG, verbatim): the 24 px header mark beside `scry` on every page in the active mode's fixed fills, the adaptive 32-grid SVG favicon and hinted 16/32 px PNGs (`/favicon.ico`), the 64 px squircle app icon light and dark, the dark 180/192/512 home-screen, maskable (inside the 80% safe zone) and social preview icons; neither the lens nor the interim flat outline deck left anywhere; the Study icon stays a line glyph; the mark never animates | TestStory_S113_3_S125_1_OneL3S3MarkEverywhere; TestDesign_S125_1_CanonicalSVGIsDesignVerbatim; TestDesign_S125_1_MarkFillsFollowTheModeAndNeverAnimate; TestDesign_S125_1_FaviconsAreHintedAndKeepTheMark; TestDesign_S125_1_AppIconsSquircleAndMaskable; TestDesign_S125_1_NoLensOrInterimDeckRemains; TestDesign_S113_3_StudyIconStaysALineGlyph; TestDesign_BrandMarkBesideTheWordmark; scripts/render-brand.py redraws every asset; scripts/verify-slice125.mjs checks every surface headed |
 | [S135-1] The landing page is clean on a phone: at 760 px and below the drafting band runs edge to edge with only top and bottom rules and no ruler ticks, content 16 px from the screen edges; one full-width 48 px "Start the 7-day trial" (no hero "Sign in" on any width; Sign in stays once in the header); the terms "7 days free · no card needed · $5/month after" on one line, breaking only after a " · "; Prompt and Answer drawn as the phone's own Study screen (field, Return to check, mic, bordered Check, one card coming up), so no stage leaves a blank run over 24 px and the Specimen keeps one height. Also the Specimen's [S131-1] subject header (layers icon, "Mental models · Set 1", "4 / 11", no "Study ·") | TestStory_S135_1_TheLandingPageIsCleanOnAPhone; TestDesign_S135_1_LandingOnPhones; TestDesign_S131_1_SpecimenSubjectHeader; headed: scripts/verify-slice135.mjs |
 | [S138-1] The landing page says "Remember everything.": the one `h1` reads exactly "Remember everything." in Display type within the hero's 16ch measure (two lines, "Remember" over "everything."); the page `<title>` and `og:title` read "Remember everything · scry"; "Keep what's worth knowing" appears nowhere a visitor can see it; the lede, trial action, trial terms, Specimen, rows and site description are unchanged | TestStory_S138_1_TheLandingPageSaysRememberEverything; TestDesign_S138_1_HeadlineKeepsDisplayAndItsMeasure; TestStory_Newcomer_SeesAJudgedCardAtAGlanceAndCanAddScryToTheHomeScreen; scripts/verify-slice138.mjs checks it headed against the pre-change build |
+| S2 landing (user brief, juice-1 direction): a 100svh dark stage with the recall constellation, the scry lockup and its companion emblem above the S138-1 headline; a floating island that reveals its ground and section links on scroll; a 36×36 Auto → Light → Dark colour toggle with no view transition; the Specimen on the drafting band; How Scry works as a bento; the voice panel; the Misty Step panel; the architectural footer with the public privacy line; everything self-hosted with no inline script or style, no jargon, and every external link `target="_blank" rel="noopener noreferrer"` | TestS2_LandingStageIslandAndFooter; TestS2_OtherPagesKeepTheirChrome; TestS2_LandingAssetsKeepTheHouseRules; scripts/verify-s2-landing.mjs checks it headed |
 | [REV-1] Compact review core and Next on arrival; the untruncated full comparison stays in the window's scroll | TestStory_S139_1_LongAnswerGetsTheWholePage; TestREV1_ReviewLeadNeverStopsAtAbbreviationInitialOrDecimal; TestSlice70_Review_ShowsTheCurrentCardOnly; headed: scripts/verify-active-folio.mjs |
 | [REV-2] Why is retryable, shared across web/API, and durably keyed to one graded attempt. Study materials teach the idea and never list sibling quiz cards; they are withheld until grading | TestRev2_WhyCoalescesAndSurvivesSQLiteReopen; TestRev2_WebAndAPIShareSavedWhy; TestStory_S139_2_ReviewShowsStudyMaterialsOnlyAfterGrading; TestStory_S139_2_AskWhyNamesTheGapToRebuild |
 | [AX-5] Copyable references and immutable provenance, private inspection/rewrites, public agent skill; in Study the reference is the quiet Copy ID action and provenance stays on the card's own page | TestAx5_PublicAgentSkillAndPrivateStableRef; TestStory_STUDY1_StudyShowsOnlyTheCurrentCard; headed: scripts/verify-active-folio.mjs, scripts/verify-study1.mjs |
@@ -809,6 +810,23 @@ the hero, the four rows, the header, footer and head from that build too and
 requires them to be identical. The walkthrough steps the Specimen, opens
 "Start the 7-day trial", returns, and signs in from the header into Study.
 `--expect-fail` turns it into a negative control against an old build.
+
+`scripts/verify-s2-landing.mjs` checks the S2 landing on a running test-mode
+Scry (`make run`, or `SCRY_MODE=test SCRY_SEED_DEMO=1 ./bin/scry`) in headed
+system Chrome:
+
+    DISPLAY=:0 node scripts/verify-s2-landing.mjs --url http://127.0.0.1:8080 --out "$EVOKE_OUT"
+
+It writes `hero-desktop.png` (1440x900 light), `hero-dark.png` (1440x900, dark
+by the toggle), `footer-desktop.png`, `hero-mobile.png` (390x844) and a 13 s
+`walkthrough.mp4` (H.264, faststart; stage, island reveal, dark toggle,
+footer), recorded from Chrome's own screencast and encoded by the system
+`ffmpeg`. It fails on any console, page or CSP error, failed request, HTTP
+status of 400 or more, external request, sideways overflow, inline script or
+style, `startViewTransition` call, internal jargon, an external link without
+`target="_blank" rel="noopener noreferrer"`, a toggle that is not 36x36 or does
+not cycle Auto → Light → Dark → Auto, or an island that does not reveal on
+scroll.
 
     make build BUILD_SHA=$(git rev-parse HEAD)
     DISPLAY=:0 node scripts/verify-slice138.mjs --bin ./bin/scry --sha $(git rev-parse HEAD) \
