@@ -29,7 +29,7 @@
 <link rel="preload" href="{{asset "fonts/Geist-Variable.woff2"}}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{asset "fonts/GeistMono-Variable.woff2"}}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{asset "app.css"}}">
-<script src="{{asset "transition.js"}}" defer blocking="render"></script>
+<script src="{{asset "transition.js"}}" blocking="render"></script>
 <script src="{{asset "app.js"}}" defer></script>
 {{block "head" .}}{{end}}
 {{if .User}}<script src="{{asset "feedback.js"}}" defer></script>{{end}}{{if and .User (not .Bare)}}<script src="{{asset "reminders.js"}}" defer></script>{{end}}
