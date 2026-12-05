@@ -79,13 +79,20 @@ async function prepare(page, name) {
       body: "A slice is a view into an underlying array.",
     }],
   });
+  const channels = await api("ideas", {
+    title: "Channel lifecycle",
+    ideaResources: [{
+      kind: "explainer", title: "Closing a channel",
+      body: "A closed channel still yields its buffered values. Once those are drained, a receive reports that the channel is closed.",
+    }],
+  });
   const cards = await api("items", { items: [
     { idea: ideas.code, question: questions.code, answer: "```go\n" + code + "```" },
     { idea: ideas.math, question: questions.math, answer: String.raw`Average the squared residuals: $\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat{y}_i)^2$.` },
     { idea: ideas.cloze, question: questions.cloze, answer: "lexical scope" },
     { idea: ideas.prose, question: questions.prose, answer: "A send can complete without a waiting receiver while there is room in the buffer." },
-    { idea: ideas.prose, question: questions.bridge, answer: "Closing signals that no more values will be sent." },
-    { idea: ideas.prose, question: questions.parent, answer: "After the channel closes and buffered values have been received." },
+    { idea: channels.idea.title, question: questions.bridge, answer: "Closing signals that no more values will be sent.", sourceMaterialId: channels.resources[0].id },
+    { idea: channels.idea.title, question: questions.parent, answer: "After the channel closes and buffered values have been received." },
   ] });
   // Seed the durable edge in the disposable DB. The UI then reads and
   // reviews the real held parent and bridge through its normal routes.
@@ -119,7 +126,7 @@ async function run(browser, phone, theme) {
   context.on("response", res => {
     if (res.status() >= 400) problems.push("HTTP " + res.status() + " " + new URL(res.url()).pathname);
   });
-  context.on("page", page => page.on("pageerror", err => problems.push("Page: " + err.message)));
+  context.on("page", page => page.on("pageerror", err => problems.push("Page " + page.url() + ": " + err.message)));
   context.on("console", msg => {
     if (msg.type() === "error") problems.push("Console: " + msg.text());
   });
@@ -131,6 +138,7 @@ async function run(browser, phone, theme) {
   const tap = locator => phone ? locator.tap() : locator.click();
   const q = selector => page.locator(selector);
   const checkFrame = async step => {
+    await page.waitForFunction(() => !document.documentElement.hasAttribute("data-vt"));
     await page.evaluate(() => document.fonts.ready);
     const facts = await page.evaluate(() => ({
       overflow: Math.max(document.documentElement.scrollWidth - innerWidth, document.body.scrollWidth - document.body.clientWidth),
@@ -202,14 +210,24 @@ async function run(browser, phone, theme) {
         const summary = drawer.locator("summary");
         await tap(summary);
         await checkFrame(key + " connections");
-        if (key === "bridge") assert.match(await drawer.innerText(), /Applies in.*When does ranging/s);
-        else assert.match(await drawer.innerText(), /Related concept.*Control flow/s);
-        if (key === "bridge" && name === "desktop-dark") await shot(page, "bridges", "review-bridges-dark.png");
+        if (key === "bridge") {
+          const content = await drawer.innerText();
+          assert.match(content, /Applies in.*When does ranging/s);
+          assert.match(content, /Derived from.*A closed channel still yields/s);
+        } else {
+          assert.match(await drawer.innerText(), /Related concept.*Control flow/s);
+        }
+        if (key === "bridge" && name === "desktop-dark") {
+          await page.evaluate(() => window.scrollTo(0, 0));
+          await shot(page, "bridges", "review-bridges-dark.png");
+        }
         if (key === "bridge" && name === "phone-dark") await shot(page, "phone-bridges");
         const opened = context.waitForEvent("page");
         await tap(drawer.getByRole("link", { name: /Inspect/ }).first());
         const popup = await opened;
         await popup.waitForLoadState();
+        await popup.evaluate(() => document.fonts.ready);
+        await popup.waitForTimeout(300);
         assert.ok(popup.url().startsWith(base + "/library/"));
         await popup.close();
         assert.equal(await q("[data-review]").count(), 1, "inspection keeps the review open");
