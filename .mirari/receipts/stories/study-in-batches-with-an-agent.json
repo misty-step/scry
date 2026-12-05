@@ -5,12 +5,12 @@
   "verdict": "pass",
   "check": "go test -count=1 -v ./internal/web -run 'TestAgentBatch_|TestAX1_API_AuthAndPlanGateEveryRoute'",
   "unit_blob": "bd4a8cc4c25bb3bb4593b9b51dea11b42760c939",
-  "covers_hash": "309fea4a6964479761b4e4e5f8275355a70452128c35448d69a829028c15abd5",
+  "covers_hash": "52f0b6b2e63bd3d45663d105dd6dca9d10fc3455f76c404141be6000681bd610",
   "ground": {
     "internal/app/agent_study.go": "23bbadfebd40fc1f1d3f9f02f843a0d80c94f487",
     "internal/app/study.go": "2e11d16b5a11820f4aef97262a94df5a52f01529",
-    "internal/store/agent_study.go": "e6f22861796de5001a17573634531a064deb27ff",
-    "internal/store/store.go": "ee50836a35042b56f80334f3df2e35bdffa3a4da",
+    "internal/store/agent_study.go": "e16200d1ebc7db74c3310ebd0deb1ff65aab8fd2",
+    "internal/store/store.go": "9b63272e27cb93ffab4f8002c832a560ede1fb57",
     "internal/store/study.go": "0a3c6fc07708c70208a4aab1ec923a9f22a5e11d",
     "internal/store/users.go": "66965eb8bb006d6782d372b6e6f8dac5a0990178",
     "internal/store/working_set.go": "7cd59e9e07c9c4fd22a76f0fc4bd8b94b85ca431",
@@ -25,6 +25,6 @@
     "internal/web/voice_prefetch.go": "1823da34ae8898de279607f4e5bd2e3d01899643",
     "skills/scry/SKILL.md": "b54b1fb9d49379f5a08213b896f600ae0e8f2db4"
   },
-  "commit": "cdf1d2fd25fec35e3b12094942d988d1d66001fb",
-  "recorded_at": "2026-12-05T10:10:37Z"
+  "commit": "e88bde745b906820b905422f73e71382f83ef599",
+  "recorded_at": "2026-12-05T10:12:45Z"
 }
