@@ -226,10 +226,13 @@ try {
   const account = await newLanding(phone, { isMobile: true, hasTouch: true });
   const accountPage = account.page;
   await Promise.all([accountPage.waitForURL(base + "/signup"), accountPage.locator(".hero .btn-accent").tap()]);
+  await accountPage.waitForLoadState("networkidle");
   await accountPage.goBack();
+  await accountPage.waitForLoadState("networkidle");
   await Promise.all([accountPage.waitForURL(base + "/signin"), accountPage.getByRole("link", { name: "Sign in", exact: true }).tap()]);
+  await accountPage.waitForLoadState("networkidle");
   await accountPage.goBack();
-  await accountPage.locator(toggleSelector).waitFor();
+  await accountPage.waitForLoadState("networkidle");
   await assertHealthy(account, "390×844 Trial and sign-in return");
   await accountPage.close();
 
