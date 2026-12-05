@@ -26,3 +26,7 @@ waivers:
     reason: "Home, Study, Review, the Knowledge Map and Library have desktop and phone captures and the gallery has four walkthroughs. Defer coverage of secondary surfaces, including Create, Settings and Billing, to the next gallery pass."
     approved_by: misty-step
     review_by: 2027-01-31
+  - intent_id: foundations/invariants/secret-hygiene
+    reason: Current HEAD tracked tree has zero secrets or absolute home paths; pre-existing historical commits in Git history contain legacy workstation paths.
+    approved_by: misty-step
+    review_by: 2027-01-31
