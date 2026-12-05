@@ -8,7 +8,7 @@ This page is rendered by `mirari render` from `intent/`. The sections up to *Not
 
 **No self-grading.** Every graded recall starts with a learner answer. Scry judges it by exact-text word diff or AI verdict (Correct, Almost, Incorrect) and schedules scored reviews automatically with FSRS. Manual ratings never appear in Study, review, the landing Specimen, or design concepts.
 
-**Semantic concept grading.** Jev and LLM escalation award Correct for accurate understanding even with zero words in common with the reference answer. Only explicit Exact-Text (`exact`) cards show word-for-word diff highlights in review.
+**Conceptual grading.** Jev and LLM escalation give accurate conceptual answers **Correct** even with zero shared words. Conceptual cards never use verbatim matching or show word diffs in review. Only explicit Exact-Text (`exact`) cards show word-for-word diff highlights.
 
 ## Learning model
 
@@ -247,9 +247,9 @@ A graded recall always starts with an answer the learner produces (text, voice, 
 
 ### Semantic concept grading
 
-Jev and LLM escalation grade conceptual cards purely on semantic understanding. Conceptual grading never compares answers word for word. A learner who conveys the concept accurately earns Correct even with zero words in common with the reference answer.
+Conceptual cards are graded on semantic understanding by Jev with LLM escalation. They never use verbatim word matching. A learner who conveys the concept accurately earns Correct even with zero words in common with the reference answer.
 
-Conceptual post-answer review sheets never show red/green or token-by-token verbatim diff highlights comparing the learner's answer with the reference answer. Only explicit Exact-Text (`exact`) memorization cards show verbatim word-diff highlights.
+Conceptual post-answer review sheets never render red/green or token-by-token verbatim word-diff highlights comparing the learner's answer with the reference answer. Verbatim word-diff highlighting is reserved strictly for explicit Exact-Text (`exact`) memorization cards.
 
 ### Every deployed service reports its own health
 

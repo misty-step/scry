@@ -6,7 +6,7 @@ This page is rendered by `mirari render` from `intent/`. The sections up to *Not
 
 **No self-grading.** Every graded recall starts with a learner answer. Scry judges it by exact-text word diff or AI verdict (Correct, Almost, Incorrect) and schedules scored reviews automatically with FSRS. Manual ratings never appear in Study, review, the landing Specimen, or design concepts.
 
-**Semantic concept grading.** Jev and LLM escalation award Correct for accurate understanding even with zero words in common with the reference answer. Only explicit Exact-Text (`exact`) cards show word-for-word diff highlights in review.
+**Conceptual grading.** Jev and LLM escalation give accurate conceptual answers **Correct** even with zero shared words. Conceptual cards never use verbatim matching or show word diffs in review. Only explicit Exact-Text (`exact`) cards show word-for-word diff highlights.
 
 ## Learning model
 

@@ -1,9 +1,5 @@
 # NOTES
 
-## Semantic concept grading invariant
-
-The existing review template already scopes word comparison to the `exact` card type. The invariant permits the existing answer comparison on conceptual reviews. The Go and Chrome checks use a scripted Correct verdict for a zero-overlap paraphrase to verify the app’s grading route and rendering. The Jev instruction defines how the live model should grade it.
-
 ## No self-grading invariant
 
 The label “Again” is reserved for the existing exact-text retry described by [AX-1]. It opens a fresh answer attempt and the existing grade and schedule stay in place. Reveal is an unscored skip. The requirement to produce an answer applies to graded recall, and automatic FSRS updates apply to scheduled reviews. Practice attempts keep their existing scheduling rules.
@@ -2111,3 +2107,8 @@ F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master an
 - Voice text preserves the words and common math operations in the stored content. It uses local formatting rules and trims to 240 Unicode characters. Deck context supplies the bridge cue without loading a second relationship graph.
 - A cursor carries the cumulative set of excluded IDs for paging within the current scope. For a long-running session, send the current buffered IDs with the batch commit to start a fresh cursor. Buffered unseen cards keep their places in the current new-card allowance.
 - Voice lookahead defaults to five when requested, caps explicit limits at twenty, and uses the query limit when both query and body specify one. Legacy prefetch retains its own limit and exclusions when both are requested.
+
+## Semantic concept grading
+
+- The post-answer review contract allows a warm underline for a meaningful conceptual phrase. That treatment can identify feedback from the judgment. Token-by-token alignment and red/green word diffs belong to the explicit exact-text comparison.
+- The automated review checks use a scripted model verdict for a zero-overlap paraphrase. This exercises the grading handoff and rendered review without requiring model credentials.
