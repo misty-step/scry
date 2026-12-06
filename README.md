@@ -891,7 +891,7 @@ and setup (including synthetic credentials) is never recorded.
 | Two-column review, complete answers and contextual bridge drafting | `TestStudyCraft_ReviewUsesTheSameComparisonForAllAnswerShapes`, `TestUX_F8_AlmostShowsTheCorrectAnswerTextInline`, `TestSlice75_Web_PostAnswerCueAndPreview` |
 | Semantic grading and exact-text word comparison | `TestSemanticConceptGradingUI`, `TestNoSelfGradingControls` |
 | Grid ripple and reduced motion, Billing in Settings, and a prefetched Next card | `TestStudyCraft_CheckingIndicatorRespectsReducedMotion`, `TestStudyCraft_SettingsContainsBillingAtTheExistingRoute`, `TestWalkthrough_PrefetchIsReadOnlyAndNextRejectsStaleReviews`, `TestWalkthroughBrowserSmoke` |
-| Why after Reveal, the Studio launch strip, return to review and scoped practice | `TestWalkthrough_WhyAfterRevealAndBlankTeachesTheConcept`, `TestConceptStudioRoundTripPreservesReviewQueueAndSchedule`, `TestConceptStudioBrowserSmoke` |
+| Why after Reveal, the Studio launch strip, return to review and scoped practice, concept explorer, materials and bridges | `TestWalkthrough_WhyAfterRevealAndBlankTeachesTheConcept`, `TestConceptStudioRoundTripPreservesReviewQueueAndSchedule`, `TestConceptStudioExplorerMaterialsAndDirectedBridges`, `TestConceptStudioBrowserSmoke` |
 
 Both browser tests use the system Chrome. Set `SCRY_CHROME_HEADED=1` with a display to run them headed. The desktop and phone runs exercise both color schemes.
 

@@ -121,3 +121,26 @@ func Select(topic studio.Topic, input []Reference) []Reference {
 	}
 	return out
 }
+
+// VideoEmbed returns an external player link only for recognized YouTube IDs.
+func VideoEmbed(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil || (u.Scheme != "https" && u.Scheme != "http") {
+		return ""
+	}
+	id := ""
+	switch strings.TrimPrefix(strings.ToLower(u.Hostname()), "www.") {
+	case "youtube.com", "m.youtube.com":
+		if u.Path == "/watch" {
+			id = u.Query().Get("v")
+		} else {
+			id = strings.TrimPrefix(u.Path, "/embed/")
+		}
+	case "youtu.be":
+		id = strings.TrimPrefix(u.Path, "/")
+	}
+	if !videoID.MatchString(id) {
+		return ""
+	}
+	return "https://www.youtube-nocookie.com/embed/" + id
+}

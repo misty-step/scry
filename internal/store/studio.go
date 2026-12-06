@@ -37,8 +37,55 @@ func (u *UserStore) SaveStudioCache(ctx context.Context, ideaID int64, kind, fin
 	return err
 }
 
-func (u *UserStore) StudioExamples(ctx context.Context, scope int64) ([]Item, error) {
+func (u *UserStore) StudioCards(ctx context.Context, scope int64) ([]Item, error) {
 	return scanItems(u.s.db.QueryContext(ctx, `SELECT `+itemCols+itemWithMaterialFrom+`
 		WHERE t.user_id = ?1 AND t.deleted_at = 0 AND i.deleted_at = 0`+studyScope+`
-		ORDER BY (i.id = ?3) DESC, t.exact, t.id LIMIT 3`, u.uid, nil, scope))
+		ORDER BY (i.id = ?3) DESC, t.exact, t.id`, u.uid, nil, scope))
+}
+
+// StudioProgress uses the same stable-card criterion as scheduled study.
+// Practice history contributes to the review count, never to mastery.
+func (u *UserStore) StudioProgress(ctx context.Context, scope int64) (stable, reviews int, err error) {
+	err = u.s.db.QueryRowContext(ctx, `SELECT COALESCE(SUM(COALESCE(`+stableScore+`, 0)), 0),
+ COALESCE(SUM((SELECT COUNT(*) FROM reviews h WHERE h.item_id=t.id AND h.user_id=t.user_id)), 0)`+
+		conceptItems+" LEFT"+latestScoreJoin+liveConceptItems+studyScope, u.uid, nil, scope).Scan(&stable, &reviews)
+	return
+}
+
+type StudioNeighbor struct {
+	ID     int64
+	Prompt string
+}
+
+// A bridge may share its parent's idea, so link to the actual prerequisite
+// or dependent card even when both belong to the concept being inspected.
+func (u *UserStore) StudioNeighbors(ctx context.Context, scope int64) (before, after []StudioNeighbor, err error) {
+	rows, err := u.s.db.QueryContext(ctx, `SELECT DISTINCT b.id,b.prompt,t.id,t.prompt,
+ (i.id=?2 OR COALESCE(i.parent_id=?2,0)), (a.id=?2 OR COALESCE(a.parent_id=?2,0))`+conceptItems+`
+ JOIN item_bridges h ON h.parent_item_id=t.id AND h.user_id=t.user_id
+ JOIN items b ON b.id=h.bridge_item_id AND b.user_id=t.user_id
+ JOIN ideas a ON a.id=b.idea_id AND a.user_id=b.user_id WHERE t.user_id=?1 AND t.deleted_at=0 AND i.deleted_at=0
+ AND b.deleted_at=0 AND a.deleted_at=0 AND (h.ended_at=0 OR h.end_reason='mastered')
+ AND (i.id=?2 OR i.parent_id=?2 OR a.id=?2 OR a.parent_id=?2) ORDER BY b.id,t.id`, u.uid, scope)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer rows.Close()
+	seenBefore, seenAfter := map[int64]bool{}, map[int64]bool{}
+	for rows.Next() {
+		var bridge, lead StudioNeighbor
+		var incoming, outgoing bool
+		if err := rows.Scan(&bridge.ID, &bridge.Prompt, &lead.ID, &lead.Prompt, &incoming, &outgoing); err != nil {
+			return nil, nil, err
+		}
+		if incoming && !seenBefore[bridge.ID] {
+			before = append(before, bridge)
+			seenBefore[bridge.ID] = true
+		}
+		if outgoing && !seenAfter[lead.ID] {
+			after = append(after, lead)
+			seenAfter[lead.ID] = true
+		}
+	}
+	return before, after, rows.Err()
 }

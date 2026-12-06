@@ -46,3 +46,23 @@
   window.addEventListener("hashchange", markCurrent);
   markCurrent();
 })();
+
+(() => {
+  const button = document.querySelector("[data-listen]");
+  if (!button || !window.speechSynthesis) return;
+  const speech = window.speechSynthesis;
+  // Read private answers with an installed voice on the learner's device.
+  const localVoice = () => speech.getVoices().find(voice => voice.localService && voice.lang.startsWith("en"));
+  const update = () => { button.hidden = !localVoice(); };
+  speech.addEventListener("voiceschanged", update);
+  update();
+  button.addEventListener("click", () => {
+    const voice = localVoice();
+    if (!voice) return;
+    speech.cancel();
+    const utterance = new SpeechSynthesisUtterance(document.querySelector("[data-answer]").textContent);
+    utterance.voice = voice;
+    speech.speak(utterance);
+  });
+  window.addEventListener("pagehide", () => speech.cancel());
+})();

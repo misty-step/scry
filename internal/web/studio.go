@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 
 	"scry/internal/app"
 	"scry/internal/store"
@@ -66,6 +67,54 @@ func (s *Server) studio(w http.ResponseWriter, r *http.Request, c *rc) error {
 			return err
 		}
 	}
+	if len(view.Cards) > 0 {
+		selected := positiveID(query.Get("inspect"))
+		if selected == 0 {
+			selected = positiveID(query.Get("card"))
+		}
+		index := 0
+		for i, card := range view.Cards {
+			if card.ID == selected {
+				index = i
+				break
+			}
+		}
+		current := view.Cards[index]
+		materials, err := c.us.CardResources(r.Context(), current.ID)
+		if err != nil {
+			return err
+		}
+		data["Selected"], data["Position"], data["CardResources"] = current, index+1, materials
+		type key struct {
+			URL, Label, Prompt string
+			Active             bool
+		}
+		keys := make([]key, 0, len(view.Cards))
+		for i, card := range view.Cards {
+			label := strconv.Itoa(i + 1)
+			if _, suffix, ok := strings.Cut(card.Prompt, ": "); ok && len([]rune(suffix)) == 1 {
+				label = suffix
+				if index == i {
+					data["Glyph"] = suffix
+				}
+			}
+			query.Set("inspect", strconv.FormatInt(card.ID, 10))
+			keys = append(keys, key{studioPath(id) + "?" + query.Encode() + "#explorer", label, card.Prompt, index == i})
+		}
+		data["Keys"] = keys
+	}
+	var dots strings.Builder
+	for i := 0; i < 4; i++ {
+		switch {
+		case len(view.Cards) > 0 && view.Stable*4 >= (i+1)*len(view.Cards):
+			dots.WriteString("● ")
+		case view.Stable*4 > i*len(view.Cards):
+			dots.WriteString("◐ ")
+		default:
+			dots.WriteString("○ ")
+		}
+	}
+	data["Dots"] = dots.String()
 	return s.render(w, r, c, http.StatusOK, "studio.html", data)
 }
 

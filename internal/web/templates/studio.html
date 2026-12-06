@@ -3,11 +3,13 @@
 {{define "main"}}
 <article class="studio" data-concept-studio>
   <header class="studio-head">
-    <a class="link quiet studio-text-action" href="{{if .BackToReview}}{{.BackToReview}}{{else}}/library/ideas/{{.Studio.Idea.ID}}{{end}}">← Back</a>
-    <h1 class="display">{{.Studio.Idea.Title}}</h1>
+    <h1>{{.Studio.Idea.Title}}</h1>
     <div id="studio-intuition" class="studio-target" tabindex="-1">
-      {{if .Studio.Lesson.Intuition}}<p class="studio-intuition">{{.Studio.Lesson.Intuition}}</p>
-      {{else}}<p class="studio-intuition">An explanation isn’t available for this concept yet. Start with its study materials.</p>{{end}}
+      {{with or .Studio.Idea.Summary .Studio.Lesson.Intuition}}<p class="studio-intuition">{{truncate 190 .}}</p>{{end}}
+    </div>
+    <div class="studio-action"><div class="studio-progress">
+      <span class="mastery-dots" role="img" aria-label="{{.Studio.Stable}} of {{len .Studio.Cards}} cards stable" title="{{.Studio.Stable}} of {{len .Studio.Cards}} cards stable">{{.Dots}}</span>
+      <span>{{plural (len .Studio.Cards) "card" "cards"}} · {{plural .Studio.Reviews "review" "reviews"}}</span>
     </div>
     <form method="post" action="{{.PracticeURL}}">
       <input type="hidden" name="csrf" value="{{.CSRF}}">
@@ -16,11 +18,30 @@
       <input type="hidden" name="review" value="{{.Review}}">
       <input type="hidden" name="card" value="{{.Card}}">
       {{end}}
-      <button class="btn btn-accent">Practice cards for this concept {{icon "arrow"}}</button>
-    </form>
+      <button class="btn btn-ink">Practice concept {{icon "arrow"}}</button>
+    </form></div>
     {{if .Unavailable}}<p class="meta" role="status">{{if .Studio.Cards}}No cards for this concept are ready to practice right now.{{else}}This concept has no cards yet.{{end}}</p>{{end}}
   </header>
 
+  {{with .Selected}}
+  <section class="studio-explorer" id="explorer" aria-labelledby="explorer-title">
+    <div class="studio-sectionhead"><h2 id="explorer-title">Card explorer</h2><span class="meta">{{$.Position}} / {{len $.Studio.Cards}}</span></div>
+    <div class="studio-screen">
+      <div class="studio-readout">{{with $.Glyph}}<span class="studio-glyph" aria-hidden="true">{{.}}</span>{{end}}<div><p class="studio-question">{{.Prompt}}</p>
+      <p class="studio-answer" data-answer>{{.Answer}}</p></div></div>
+      {{with $.CardResources}}<details class="card-notes"><summary>Card notes</summary>{{range .}}{{if .Body}}<p>{{.Body}}</p>{{end}}{{if .URL}}<a href="{{.URL}}" target="_blank" rel="noopener noreferrer">{{.Title}} ↗</a>{{end}}{{end}}</details>{{end}}
+      <div class="screen-actions"><a href="/library/items/{{.ID}}">Open card ↗</a><button type="button" data-listen hidden>Listen back</button></div>
+    </div>
+    <nav class="studio-keys" aria-label="Choose a card">{{range $.Keys}}<a href="{{.URL}}" aria-label="{{.Prompt}}" title="{{.Prompt}}"{{if .Active}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}</nav>
+  </section>{{end}}
+
+  <section class="studio-references" aria-labelledby="studio-reference-title">
+    <h2 id="studio-reference-title">Further study</h2>
+    <ul class="studio-sources" data-studio-references>
+      {{range .Studio.Materials}}<li>{{template "studio-resource" (dict "Title" .Title "URL" .URL "Source" .Kind "Summary" .Body)}}</li>{{end}}
+      {{range .Studio.References}}<li>{{template "studio-resource" .}}</li>{{end}}
+    </ul>
+    {{if not (or .Studio.Materials .Studio.References)}}<p class="purpose">No references yet. <a class="link" href="/library/ideas/{{.Studio.Idea.ID}}#study-materials">Add study materials</a></p>{{end}}
   <div class="studio-media{{if .Studio.Figure}} studio-media-illustrated{{end}}">
     {{with .Studio.Figure}}
     <figure class="studio-plate">
@@ -46,6 +67,9 @@
       </figure>
 
       <div class="studio-explanation">
+        {{if and .Studio.Idea.Summary .Studio.Lesson.Intuition (ne .Studio.Idea.Summary .Studio.Lesson.Intuition)}}
+        <section><h2 class="title">Core idea</h2><p>{{.Studio.Lesson.Intuition}}</p></section>
+        {{end}}
         {{if .Studio.Lesson.Why}}
         <section id="studio-why" class="studio-target" tabindex="-1">
           <h2 class="title">Why it works</h2>
@@ -64,18 +88,20 @@
     </div>
   </div>
 
-  <section class="studio-references" aria-labelledby="studio-reference-title">
-    <h2 class="title" id="studio-reference-title">Further reading and viewing</h2>
-    {{if .Studio.References}}
-    <ul class="studio-sources" data-studio-references>
-      {{range .Studio.References}}
-      <li><a class="studio-source" href="{{.URL}}" target="_blank" rel="noopener noreferrer">
-        <span>{{.Title}} <span aria-hidden="true">↗</span></span>
-        <span class="meta">{{.Source}}</span>
-      </a>{{if .Summary}}<p>{{.Summary}}</p>{{end}}</li>
-      {{end}}
-    </ul>
-    {{else}}<p class="purpose">References are unavailable right now. You can still use the concept’s <a class="link" href="/library/ideas/{{.Studio.Idea.ID}}#study-materials">study materials</a>.</p>{{end}}
   </section>
+  {{if or .Studio.Prerequisites .Studio.BuildsOn}}
+  <section class="studio-neighborhood"><h2>Knowledge neighborhood</h2><div class="neighbors">
+    {{with .Studio.Prerequisites}}<div><h3>Prerequisites</h3>{{range .}}<a href="/library/items/{{.ID}}">{{.Prompt}}</a>{{end}}</div><span aria-hidden="true">→</span>{{end}}
+    <div><h3>This concept</h3><strong>{{.Studio.Idea.Title}}</strong></div>
+    {{with .Studio.BuildsOn}}<span aria-hidden="true">→</span><div><h3>Builds on</h3>{{range .}}<a href="/library/items/{{.ID}}">{{.Prompt}}</a>{{end}}</div>{{end}}
+  </div></section>{{end}}
 </article>
+{{end}}
+
+{{define "studio-resource"}}
+{{if .URL}}<a class="studio-source" href="{{or (videoEmbed .URL) .URL}}" target="_blank" rel="noopener noreferrer">
+{{with videoEmbed .URL}}<span class="studio-video" aria-hidden="true">▶</span>{{end}}
+<span class="source-heading">{{.Title}} <span aria-hidden="true">↗</span></span><span class="meta">{{.Source}}</span></a>
+{{else}}<strong class="source-heading">{{.Title}}</strong>{{end}}
+{{with .Summary}}<p>{{.}}</p>{{end}}
 {{end}}
