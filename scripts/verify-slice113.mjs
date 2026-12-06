@@ -306,7 +306,7 @@ async function reviewShot(page, config, name) {
 
 // ---- motion rules -------------------------------------------------------
 
-const LOOPS = /^(checking-spin|spin|slide|specimen)/; // the checking indicator, the processing marks
+const LOOPS = /^(dot-ripple|spin|slide|specimen)/; // the Study grid and processing marks
 function bezier(e) {
   const m = /cubic-bezier\(([^)]+)\)/.exec(e || "");
   return m ? m[1].split(",").map(Number) : null;
