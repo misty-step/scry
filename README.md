@@ -3,7 +3,7 @@
 One Go service: private libraries, model-judged study, exact texts, AI-drafted cards from a topic or pasted notes, and a headless API with its own CLI (`scry-cli`) so a learner's agents can work in the library and study as the learner does.
 Server-rendered HTML, self-hosted Geist fonts, SQLite, no frontend build step.
 
-Where Scry is heading, in stages, is Scry's North Star, kept in Misty Step's `supercortex` repository (`projects/scry-north-star.md`). It is direction, not contract: PRODUCT.md and DESIGN.md say what Scry does today.
+Where Scry is heading, in stages, is Scry's North Star, kept in Misty Step's `supercortex` repository (`projects/scry-north-star.md`). It is direction, not contract: intent/overview.md and DESIGN.md say what Scry does today.
 
 ## Run and test
 
@@ -108,48 +108,15 @@ unexpected sorts. The asset tests cover versioned CSS, fonts, compression,
 validators, and private HTML. The headed benchmark also checks keyboard disclosure
 behavior after Study replaces a Review in place.
 
-## Promises and the living gallery
+## Intent and Proof
 
-Scry keeps its promises with [Mirari](https://github.com/misty-step/mirari), renderer revision `046729c6df01282212a9a7a918afa545fc0b3941`. `PRODUCT.md` is rendered from Scry's `intent/` and is never edited by hand.
+Scry’s product contract lives in [intent/overview.md](intent/overview.md). The units under `intent/` describe observable journeys, the files they cover and the checks that exercise them. [DESIGN.md](DESIGN.md) defines the visual contract. The Quint models in `specs/` are exercised by `make verify-formal`.
 
-- `intent/overview.md` holds Scry's full product contract word for word (every anchor such as [STUDY-1] or [FB-1] is unchanged).
-- `intent/stories/`, `intent/constraints/` and `intent/invariants/` hold atomic promises, one plain file each. Each declares `proof: property`, a runnable `check:` (a named `go test` run, the headed-Chrome proof `scripts/verify-ux-review.mjs`, or `mirari gallery check`), and the paths it `covers:`. Any change to those paths marks the promise stale until it is recorded again.
-- `.mirari/receipts/` holds the latest receipt of each promise, written by `mirari record`.
-- `mirari.yaml` adopts Misty Step's shared `foundations` package. `mirari pkg sync` vendors the pinned package and `mirari pkg verify` checks the committed lock offline. Its receipts live under `.mirari/receipts/foundations/`.
-- `gallery/` has real 1440×900 and 390×844 captures of Home, Study, the review's word comparison, the Knowledge Map and the Library, plus desktop and phone H.264 walkthroughs for Study and for the Map and Library. `gallery/manifest.json` pins media by SHA-256 and names the source commit. `gallery/index.html` is rendered from the manifest and opens from a checkout.
-
-| Promise | Check |
-|---|---|
-| `stories/study-current-card-in-focus` | `TestStory_STUDY1_*`, `TestUX_F2_*`, `TestUX_F6_*`, `TestD11_KeyboardShortcutsLiveInOneDisclosure`, `TestStudyCraft_CheckingIndicatorRespectsReducedMotion` + headed Chrome |
-| `stories/review-exact-and-almost-answers` | `TestUX_F3_*`, `TestUX_F7_*`, `TestUX_F8_*`, `TestStudyCraft_ReviewUsesTheSameComparisonForAllAnswerShapes`, `TestSlice75_Web_PostAnswerCueAndPreview`, `./internal/exact` |
-| `stories/browse-knowledge-map-with-rollups` | `TestUX_F10_*`, `TestStory_MAP1_*` (web and store), headed map verification |
-| `stories/learn-and-practice-a-concept` | `TestConceptStudioRoundTripPreservesReviewQueueAndSchedule`, `TestConceptStudioPrivateAndEmptyConcept`, `TestConceptStudioUsesScheduledAdmissionForNewCards`, `TestConceptStudioReferencesFallbackAndSafety`, `TestConceptStudioReferencesAndLessonsAreImmediateForCuratedConcepts`, `TestConceptStudioBrowserSmoke` in Chrome |
-| `stories/manage-library-and-cards` | `TestUX_F5_*`, `TestUX_F6_*`, `TestUX_F9_*`, `TestUX_F12_*`, `TestUX_F13_*` |
-| `stories/manage-settings-and-billing` | `TestS106_4_NavHasFourPrimaryDestinations`, `TestStudyCraft_SettingsContainsBillingAtTheExistingRoute` |
-| `stories/send-signed-feedback-to-chimera` | `TestUX_F1_*`, `TestFB1_Feedback*`, `TestFB1_FailingTarget*`, `TestFB1_SlowTarget*`, `TestFB1_NoEventWithout*` |
-| `stories/browse-scry-living-gallery` | `mirari gallery check` and `mirari gallery render --check` |
-| `constraints/signin-never-leaks-demo-credentials` | `TestUX_F14_*` |
-| `constraints/every-screen-fits-desktop-and-phone` | `scripts/verify-ux-review.mjs` in headed Chrome, all four configs |
-| `invariants/no-self-grading` | `TestNoSelfGradingControls` and `scripts/verify-no-self-grading.mjs` in Chrome |
-| `invariants/semantic-concept-grading` | `TestSemanticConceptGrading_JevAndEscalation`, `TestGradingDatasetMix`, `TestSemanticConceptGradingUI`, and `scripts/verify-no-self-grading.mjs` in Chrome |
-| `invariants/fsrs-and-core-tests-stay-green` | `go vet ./...` and `go test -count=1 ./...` |
-
-```sh
-make product-check MIRARI=mirari                     # check the rendered contract and shared promises
-mirari pkg verify                                    # verify the shared package offline
-MIRARI_BIN=mirari DISPLAY=:0 mirari record stories/browse-scry-living-gallery
-mirari status                                        # inspect all Scry and shared promises
-mirari gate                                          # candidate gate; use a release target for canaries
-mirari gallery --json                               # the gallery for agents (mirari.gallery-index/v1)
-make gallery                                        # recapture screens and walkthroughs (headed Chrome + ffmpeg)
-make promises MIRARI=mirari                         # product check, package verify, gallery check, gate
-```
-
-After editing Scry's intent, run `mirari render` at the repository root to regenerate `PRODUCT.md` with the pinned shared promises. Shared promises require explicit evidence when recording a verdict. The production canary also requires `--release` and `--served-sha`.
+Use `mirari view --html` to browse the units and their Proof, or `mirari view --json` for machine-readable output. After cold verification, `mirari prove <id> --bundle <file>` records the verifier’s Evoke bundle with its R2 walkthrough URL and digest. `mirari check` reports proof freshness against the checkout.
 
 To replay the no-self-grading check, install the browser dependencies with `npm ci --prefix scripts`, start a fresh test-mode Scry database with `SCRY_TEST_JUDGMENTS=right,close,missed`, then run `node scripts/verify-no-self-grading.mjs http://127.0.0.1:8080` with Chrome 151 installed. The script prints a JSON report for both viewport sizes in light and dark.
 
-The browser checks need `DISPLAY`, `/usr/bin/google-chrome` and `playwright-core` in `scripts/node_modules` (`cd scripts && npm ci`). Video capture also needs the system `ffmpeg` and Playwright's recorder (`cd scripts && npx playwright-core install ffmpeg`). After capture, update the manifest with the media summary and source commit, then run `mirari gallery render` and `mirari gallery check`.
+The browser checks need `DISPLAY`, `/usr/bin/google-chrome` and `playwright-core` in `scripts/node_modules` (`cd scripts && npm ci`). Video capture also needs the system `ffmpeg` and Playwright's recorder (`cd scripts && npx playwright-core install ffmpeg`).
 
 Run the Track C-1 proof with Node 24, system Chrome 151 and system ffmpeg.
 
@@ -158,51 +125,6 @@ npm ci --prefix scripts
 go build -o bin/scry ./cmd/scry
 DISPLAY=:0 DBUS_SESSION_BUS_ADDRESS=/dev/null node scripts/verify-review-modalities.mjs bin/scry "$EVOKE_OUT"
 ```
-
-### Foundations audit
-
-The production baseline was checked on 2026-12-05 against release `6efb38e5`.
-The candidate was checked on a loopback server built at `5880036` in test
-mode. The five waivers in `mirari.yaml` document the product exceptions,
-approved by Misty Step for review by 2027-01-31.
-
-| Shared promise | Verified behavior and remaining gap |
-| --- | --- |
-| Public website | Candidate `/`, `/llms.txt`, `/index.md` and `/openapi.json` returned HTTP 200 with same-origin script and style policies. Home passed 16 headed Chrome combinations of viewport, theme and motion with zero horizontal overflow or console errors. `TestAX4_DiscoveryMatchesRegisteredRoutes` checks the Markdown links and generated catalog. `TestSlice30CSPComposesStripeAndClerk` checks that the public policy stays strict with both providers configured. The configured browser CSP allows provider origins and inline styles for Clerk and Stripe. Production `/` and `/llms.txt` returned 200 over HTTPS and `/index.md` returned 404. |
-| Health and observability | The [health canary](#health-canary) records both the candidate check and the production baseline. |
-| Living visual gallery | The manifest covers Home, Study, Review, the Knowledge Map and Library at desktop and phone widths. Secondary surfaces including Create, Settings and Billing are queued for the next gallery pass. |
-| Headless agent CLI | `scry-cli --json health` succeeded against the candidate. The AX-2 suite verifies authenticated core Study, card, idea and starter deck commands, JSON, isolation and exit codes. Account setup and settings, interactive creation and import, and Stripe billing and card entry still use the browser. Batched study is available through the API. The CLI has documented exit codes 3–7. |
-| Video walkthrough proof | Four H.264 fast-start recordings cover Study and Review and the Map and Library at both viewport sizes. Secondary stories are queued for the next gallery pass. |
-| Brand alignment | `DESIGN.md` and the S125-1 tests specify and verify Scry's L3-S3 logo and Geist fonts. Scry shares the cobalt accents with the pinned Misty Step site kit, which uses a different mark and Instrument Serif and IBM Plex typography. Production also allows third-party provider scripts for integrations. |
-| Secret hygiene | The [secret-hygiene checks](#secret-hygiene-checks) document the current tree and the branch history. |
-
-#### Health canary
-
-- **Candidate `5880036`, local test mode.** Both health endpoints returned
-  HTTP 200 and byte-for-byte identical JSON, including `status: ok`,
-  `service: scry`, `environment: test` and `release: 5880036`. The server
-  wrote structured request records with status, request ID and duration.
-  `TestHealthzReadinessFields` also checks identical 503 responses when
-  SQLite cannot be written. The reliability test checks structured failure
-  logs and alerts, and `TestSentryLivePathSendsErrorLevel` checks the Sentry
-  error transport with a local recorder.
-- **Production baseline `6efb38e5`.** [Production health](https://scry.mistystep.io/healthz)
-  returned HTTP 200 with `status: ok`, `environment: live` and
-  `release: 6efb38e5`. The `service` field was absent and
-  `/api/health` returned 404. Production logs and trace delivery remain
-  unverified. The candidate gate leaves this canary pending for a release.
-
-#### Secret-hygiene checks
-
-- **Current tracked tree PASS.** The tracked-file scan found no absolute
-  workstation home paths after the notes and formal-verification paths
-  were cleaned. The file inventory found no tracked environment files or
-  private-key files. A redacted Gitleaks v8.24.3 scan of a Git archive
-  flagged synthetic test fixtures and generated receipt hashes.
-- **Reachable branch history FAIL for absolute home paths.** Older commits
-  retain workstation paths. A redacted Gitleaks scan of reachable branch
-  history flagged synthetic fixtures and receipt hashes. The shared
-  invariant covers history as well as the current tree.
 
 ## Feedback and Web Push
 
@@ -746,7 +668,7 @@ system/light/dark modes; reduced motion disables transitions.
 
 ## Contract → automated proof
 
-Each row maps one PRODUCT.md story or rule to existing tests in internal/web
+Each row maps one intent/overview.md story or rule to existing tests in internal/web
 (or the package named).
 These are deterministic integration proofs, not external model quality or uptime
 guarantees. Unattended restart requires the deployment liveness policy above.

@@ -1,6 +1,6 @@
 package web_test
 
-// One test per PRODUCT.md business rule (and the AGENTS.md rules that
+// One test per intent/overview.md business rule (and the AGENTS.md rules that
 // bind the product), each named for its rule.
 
 import (

@@ -1,6 +1,6 @@
 # Scry implementation specification
 
-[PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md) are the product and design contracts. This file records implementation invariants for the shared Study path; [README.md](README.md) maps stories to test commands.
+[intent/overview.md](intent/overview.md) and [DESIGN.md](DESIGN.md) are the product and design contracts. This file records implementation invariants for the shared Study path; [README.md](README.md) maps stories to test commands.
 
 ## SCHED-1 and SCHED-2 — Study admission
 

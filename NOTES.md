@@ -1,5 +1,9 @@
 # NOTES
 
+## Mirari v2 migration
+
+The static gallery had no Scry route or embed. Its replacement is the Mirari HTML view backed by Evoke walkthroughs on R2. Existing verification reports under `.mirari/verification/` are historical captures. The contract anchors and Intent unit IDs carry forward.
+
 ## Conceptual grading
 
 The semantic grading contract leaves the rubric wording open. Jev and escalation use the same descriptions for demonstrated understanding, partial understanding, and wrong answers. The TCP fixtures distinguish a complete everyday explanation, a reversed mechanism, a list of keywords, and one correct half of the mechanism. Review and history keep using the learner-facing explanation for stored reasons from earlier rubric versions.

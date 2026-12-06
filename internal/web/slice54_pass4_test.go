@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// PRODUCT.md / DESIGN.md (Settings, mode follows the system with a toggle):
+// intent/overview.md / DESIGN.md (Settings, mode follows the system with a toggle):
 // the mode last chosen is the mode kept. Each Settings page load makes its
 // own tab token and numbers its scripted saves 1, 2, … (theme_tab,
 // theme_seq), with no clock involved. Within one tab an older save that

@@ -1,9 +1,16 @@
 ---
-proof: property
-check: go test -count=1 ./internal/web ./internal/store -run 'TestUX_F10_|TestStory_MAP1_'
-covers: internal/web internal/store internal/app
+surface: https://scry.mistystep.io/library
+covers: [internal/web, internal/store, internal/app]
+checks:
+  - test: go test -count=1 ./internal/web ./internal/store -run 'TestUX_F10_|TestStory_MAP1_'
 ---
 # Browse the connected Knowledge Map
+
+## Journey
+
+Select a parent with cards in child concepts. Follow a prerequisite, inspect its preview and switch to the outline by keyboard.
+
+## Contracts
 
 In Library I can follow real connections between concepts in the Knowledge Map. Selecting a concept shows the prerequisite and downstream paths and opens details with links I can jump to, questions I can preview, and an action to study that concept. I can move between concepts by keyboard, search by title, filter by mastery, pan and zoom, fit the whole graph, or switch to an outline with the same details.
 

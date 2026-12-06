@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// PRODUCT.md [S113-3] [S125-1] "One mark everywhere: the L3-S3 fanned deck
+// intent/overview.md [S113-3] [S125-1] "One mark everywhere: the L3-S3 fanned deck
 // with its cobalt top card tilted": the same brand mark meets me in the
 // browser tab, the header and on my home screen, exactly as approved in
 // Visual Lab 1: three solid portrait cards fanned up and to the right, the

@@ -18,7 +18,7 @@ import (
 
 var nextRelRE = regexp.MustCompile(`data-next-rel aria-label="[^"]*">([^<]+)<`)
 
-// PRODUCT.md (review story): an empty answer is still judged by the grader
+// intent/overview.md (review story): an empty answer is still judged by the grader
 // (G10: no local verdict), and the review says "No answer given." and
 // "Skipped — read the correct answer." in place of the grader's rubric.
 func TestSlice70_Review_SkipSaysNoAnswerGivenInPlainWords(t *testing.T) {
