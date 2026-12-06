@@ -44,10 +44,14 @@ func (a *App) ConceptStudio(ctx context.Context, u store.User, id int64) (Concep
 }
 
 func (a *App) studioReferences(ctx context.Context, uid int64, idea store.Idea) []references.Reference {
+	curated := references.Clean(references.Curated(idea.Title))
+	if len(curated) >= 3 {
+		return curated
+	}
 	finder := a.References
 	if finder == nil {
 		if !a.Cfg.TestMode {
-			return nil
+			return curated
 		}
 		finder = references.Fixture{}
 	}
@@ -58,7 +62,7 @@ func (a *App) studioReferences(ctx context.Context, uid int64, idea store.Idea) 
 			return refs, 7 * 24 * time.Hour
 		}
 		a.Log.WarnContext(ctx, "studio reference discovery incomplete", "idea", idea.ID, "count", len(refs), "err", err)
-		refs = references.Clean(append(refs, references.Curated(idea.Title)...))
+		refs = references.Clean(append(refs, curated...))
 		if len(stale) > len(refs) {
 			refs = stale
 		}
