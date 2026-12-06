@@ -1,0 +1,218 @@
+package store
+
+import (
+	"context"
+	"database/sql"
+	_ "embed"
+	"errors"
+	"fmt"
+	"math"
+
+	"scry/internal/srs"
+)
+
+//go:embed topology.sql
+var topologySchema string
+
+const baselineBackfill = `UPDATE items AS t SET direct_stability=stability, direct_due_at=due_at,
+ direct_reviewed_at=last_review, direct_verdict=COALESCE((SELECT verdict FROM reviews
+ WHERE item_id=t.id AND user_id=t.user_id AND practice=0 ORDER BY id DESC LIMIT 1),'')
+ WHERE reps>0 AND direct_reviewed_at=0`
+
+func (s *Store) migrateTopology() error {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	var version int
+	if err = tx.QueryRow("PRAGMA user_version").Scan(&version); err != nil || version >= 2 {
+		return err
+	}
+	if _, err = tx.Exec(topologySchema); err != nil {
+		return err
+	}
+	// Maintain the eligibility indexes on edits, including trash/restore of a bridge's concept.
+	refresh := `UPDATE items SET topology_held=EXISTS(SELECT 1 FROM items t WHERE t.id=items.id AND NOT` + notHeld + `)`
+	for _, trigger := range []struct{ name, event, parents string }{
+		{"add", "AFTER INSERT ON item_bridges", "NEW.parent_item_id"},
+		{"end", "AFTER UPDATE OF ended_at ON item_bridges", "NEW.parent_item_id"},
+		{"remove", "AFTER DELETE ON item_bridges", "OLD.parent_item_id"},
+		{"card", "AFTER UPDATE OF deleted_at,idea_id ON items", "SELECT parent_item_id FROM item_bridges WHERE bridge_item_id=NEW.id"},
+		{"concept", "AFTER UPDATE OF deleted_at ON ideas", "SELECT b.parent_item_id FROM items c JOIN item_bridges b ON b.bridge_item_id=c.id WHERE c.idea_id=NEW.id"},
+	} {
+		if _, err = tx.Exec("CREATE TRIGGER topology_hold_" + trigger.name + " " + trigger.event + " BEGIN " + refresh + " WHERE id IN (" + trigger.parents + "); END"); err != nil {
+			return err
+		}
+	}
+	if _, err = tx.Exec(refresh + " WHERE id IN (SELECT parent_item_id FROM item_bridges)"); err != nil {
+		return err
+	}
+	if _, err = tx.Exec(baselineBackfill + "; PRAGMA user_version=2"); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+type Relation string
+
+const (
+	Prerequisite   Relation = "prerequisite"
+	RelatedSibling Relation = "related_sibling"
+)
+
+var ErrPrerequisiteCycle = errors.New("prerequisite cycle")
+
+// SetConceptEdge edits one fact. BEGIN IMMEDIATE serializes reachability and insertion.
+func (u *UserStore) SetConceptEdge(ctx context.Context, from, to int64, kind Relation, confidence float64) error {
+	return u.tx(ctx, func(tx *sql.Tx) error { return u.setConceptEdge(ctx, tx, from, to, kind, confidence) })
+}
+func (u *UserStore) setConceptEdge(ctx context.Context, tx *sql.Tx, from, to int64, kind Relation, confidence float64) error {
+	if kind == Prerequisite && from == to {
+		return ErrPrerequisiteCycle
+	}
+	if kind == RelatedSibling && from > to {
+		from, to = to, from
+	}
+	if kind == Prerequisite {
+		var cycle bool
+		err := tx.QueryRowContext(ctx, `WITH RECURSIVE downstream(id) AS (VALUES(?1) UNION
+ SELECT to_concept_id FROM concept_edges JOIN downstream ON from_concept_id=id
+ WHERE user_id=?2 AND relation='prerequisite') SELECT EXISTS(SELECT 1 FROM downstream WHERE id=?3)`, to, u.uid, from).Scan(&cycle)
+		if err != nil {
+			return err
+		}
+		if cycle {
+			return ErrPrerequisiteCycle
+		}
+	}
+	return one(tx.ExecContext(ctx, `INSERT INTO concept_edges(user_id,from_concept_id,to_concept_id,relation,confidence)
+ SELECT ?1,a.id,b.id,?4,?5 FROM ideas a,ideas b WHERE a.user_id=?1 AND b.user_id=?1
+ AND a.id=?2 AND b.id=?3 AND a.deleted_at=0 AND b.deleted_at=0
+ ON CONFLICT(user_id,relation,from_concept_id,to_concept_id) DO UPDATE SET confidence=excluded.confidence`, u.uid, from, to, kind, confidence))
+}
+
+// GroupVariants assigns explicit alternate phrasings within a single live concept.
+func (u *UserStore) GroupVariants(ctx context.Context, concept int64, items ...int64) (int64, error) {
+	var group int64
+	err := u.tx(ctx, func(tx *sql.Tx) error {
+		seen := map[int64]bool{}
+		res, err := tx.ExecContext(ctx, `INSERT INTO variant_groups(user_id,idea_id) SELECT user_id,id FROM ideas WHERE user_id=? AND id=? AND deleted_at=0`, u.uid, concept)
+		if err = one(res, err); err != nil {
+			return err
+		}
+		group, err = res.LastInsertId()
+		if err != nil {
+			return err
+		}
+		for _, id := range items {
+			if err := one(tx.ExecContext(ctx, `UPDATE items SET variant_group_id=? WHERE user_id=? AND idea_id=? AND id=? AND deleted_at=0`, group, u.uid, concept, id)); err != nil {
+				return err
+			}
+			seen[id] = true
+		}
+		if len(seen) < 2 {
+			return errors.New("need two distinct variants")
+		}
+		return nil
+	})
+	return group, err
+}
+
+const unburied = ` NOT EXISTS(SELECT 1 FROM session_variant_burials b WHERE b.user_id=t.user_id
+ AND b.session_id=si.session_id AND b.variant_group_id=t.variant_group_id)`
+
+const proven = `direct_verdict='right' AND topology_held=0 AND deleted_at=0`
+
+// Two bounded index ranges per path. The correlated scalar lookup takes just the first
+// proven card, even when the foundation contains thousands of held or unseen cards.
+const targetsSQL = `WITH RECURSIVE paths(concept,weight,hop) AS (
+ VALUES(?2,1.0,0) UNION ALL
+ SELECT json_extract(edge.value,'$[0]'),p.weight*json_extract(edge.value,'$[1]'),p.hop+1
+ FROM paths p JOIN json_each((SELECT json_group_array(json_array(from_concept_id,confidence))
+ FROM (SELECT from_concept_id,confidence FROM concept_edges WHERE user_id=?1 AND to_concept_id=p.concept
+ AND relation='prerequisite' AND live=1 ORDER BY confidence DESC,from_concept_id LIMIT 8))) edge WHERE p.hop<2
+), candidates(id,weight) AS (
+ SELECT (SELECT id FROM items WHERE user_id=?1 AND idea_id=concept AND ` + proven + `
+ ORDER BY direct_due_at,id LIMIT 1),weight*CASE hop WHEN 1 THEN 0.20 ELSE 0.06 END FROM paths WHERE hop>0
+ UNION ALL SELECT id,0.50 FROM (SELECT id FROM items WHERE user_id=?1 AND variant_group_id=?3 AND id<>?4 AND ` + proven + ` ORDER BY id LIMIT 8)
+), winners AS MATERIALIZED (SELECT id,max(weight) weight FROM candidates WHERE id IS NOT NULL AND id<>?4 GROUP BY id)
+ SELECT t.id,w.weight,t.stability,t.direct_stability,t.direct_reviewed_at,t.direct_due_at
+ FROM winners w JOIN items t ON t.id=w.id WHERE w.weight>0`
+
+func (u *UserStore) propagate(ctx context.Context, tx *sql.Tx, r Review, concept int64, group sql.NullInt64, gain float64) error {
+	if group.Valid && r.SessionID != 0 {
+		if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO session_variant_burials VALUES(?,?,?)`, u.uid, r.SessionID, group); err != nil {
+			return err
+		}
+	}
+	if gain <= 0 {
+		return nil
+	}
+	rows, err := tx.QueryContext(ctx, targetsSQL, u.uid, concept, group, r.ItemID)
+	if err != nil {
+		return err
+	}
+	type effect struct {
+		id            int64
+		delta, after  float64
+		due, deadline int64
+	}
+	var effects []effect
+	defer rows.Close()
+	for rows.Next() {
+		var e effect
+		var weight, before, direct float64
+		var at, due int64
+		if err := rows.Scan(&e.id, &weight, &before, &direct, &at, &due); err != nil {
+			return err
+		}
+		e.after, e.due, e.deadline = srs.ImplicitSchedule(before, direct, weight*gain, at, due)
+		e.delta = e.after - before
+		if e.delta < 0 {
+			return fmt.Errorf("item %d exceeds its direct stability cap", e.id)
+		}
+		effects = append(effects, e)
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	if err := rows.Close(); err != nil {
+		return err
+	}
+	for _, e := range effects {
+		if _, err := tx.StmtContext(ctx, u.s.insertCredit).ExecContext(ctx, u.uid, r.ID, e.id, e.delta, e.after, e.due, ts(r.At), e.deadline); err != nil {
+			return err
+		}
+		if _, err := tx.StmtContext(ctx, u.s.applyCredit).ExecContext(ctx, e.after, e.due, e.deadline, e.id, u.uid); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+const insertCreditSQL = `INSERT INTO implicit_credits VALUES(?,?,?,?,?,?,?,?)`
+const applyCreditSQL = `UPDATE items SET stability=?1,due_at=max(?2,snoozed_until),verification_deadline=?3 WHERE id=?4 AND user_id=?5`
+
+func (u *UserStore) directTransition(ctx context.Context, tx *sql.Tx, r Review, next srs.State) error {
+	var before float64
+	var concept int64
+	var group sql.NullInt64
+	if err := tx.QueryRowContext(ctx, `SELECT stability,idea_id,variant_group_id FROM items WHERE user_id=? AND id=?`, u.uid, r.ItemID).Scan(&before, &concept, &group); err != nil {
+		return err
+	}
+	if _, err := tx.StmtContext(ctx, u.s.updateSchedule).ExecContext(ctx, ts(next.Due), next.Stability, next.Difficulty, next.Reps, next.Lapses, ts(next.Last), r.ItemID, u.uid, r.Verdict); err != nil {
+		return err
+	}
+	var buried sql.NullInt64
+	if r.Verdict == srs.Right && !r.Reveal {
+		if r.SessionID != 0 {
+			buried = group
+		}
+		if err := u.propagate(ctx, tx, r, concept, group, math.Max(0, next.Stability-before)); err != nil {
+			return err
+		}
+	}
+	_, err := tx.ExecContext(ctx, `INSERT INTO direct_transitions VALUES(?,?,?,?,?,?,?,?,?)`, u.uid, r.ID, next.Stability, next.Difficulty, next.Reps, next.Lapses, ts(next.Last), ts(next.Due), buried)
+	return err
+}

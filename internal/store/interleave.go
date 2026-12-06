@@ -188,15 +188,39 @@ func (u *UserStore) StartStudy(ctx context.Context, p SessionPlan) (int64, error
 		}
 		id, _ = res.LastInsertId()
 		placed := 0
-		for pos, item := range p.Items {
+		queue := append([]int64(nil), p.Items...)
+		placedGroups := map[int64]bool{}
+		for pos, item := range queue {
 			var reps int
-			err := tx.QueryRowContext(ctx, `SELECT t.reps`+itemFrom+`
-				WHERE t.user_id = ?1 AND t.id = ?2 AND t.deleted_at = 0 AND i.deleted_at = 0 AND (?4 = 0 OR t.due_at < ?4) AND`+notHeld+studyScope, u.uid, item, p.Scope, ts(p.DueBefore)).Scan(&reps)
+			var group sql.NullInt64
+			err := tx.QueryRowContext(ctx, `SELECT t.reps,t.variant_group_id`+itemFrom+`
+				WHERE t.user_id = ?1 AND t.id = ?2 AND t.deleted_at = 0 AND i.deleted_at = 0 AND (?4 = 0 OR t.due_at < ?4) AND`+notHeld+studyScope, u.uid, item, p.Scope, ts(p.DueBefore)).Scan(&reps, &group)
 			if errors.Is(err, sql.ErrNoRows) {
 				continue
 			}
 			if err != nil {
 				return err
+			}
+			if group.Valid && !p.Mode.IsPractice() && !placedGroups[group.Int64] {
+				placedGroups[group.Int64] = true
+				var oldest int64
+				err := tx.QueryRowContext(ctx, `SELECT id FROM items WHERE user_id=? AND variant_group_id=?
+                AND verification_deadline>0 AND verification_deadline<=? AND snoozed_until<=?
+                AND deleted_at=0 AND topology_held=0 ORDER BY verification_deadline,id LIMIT 1`, u.uid, group, ts(p.Now), ts(p.Now)).Scan(&oldest)
+				if err != nil && !errors.Is(err, sql.ErrNoRows) {
+					return err
+				}
+				if oldest != 0 && oldest != item {
+					// Keep the displaced peer in the queue when both were planned:
+					// a miss does not bury the group.
+					for j := pos + 1; j < len(queue); j++ {
+						if queue[j] == oldest {
+							queue[j] = item
+							break
+						}
+					}
+					item, reps = oldest, 1
+				}
 			}
 			_, shown := pending[item]
 			if p.Mode.IsPractice() {
@@ -247,7 +271,7 @@ func (u *UserStore) PresentNew(ctx context.Context, sessionID, itemID int64, day
 			JOIN items t ON t.id = si.item_id AND t.user_id = si.user_id
 			JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id
 			WHERE ss.user_id = ? AND ss.id = ? AND ss.ended_at = 0 AND ss.pending_review_id = 0 AND ss.retry_item_id = 0
-			AND si.review_id = 0 AND t.deleted_at = 0 AND i.deleted_at = 0 AND`+notHeld+`
+			AND si.review_id = 0 AND t.deleted_at = 0 AND i.deleted_at = 0 AND`+notHeld+` AND `+unburied+`
 			ORDER BY si.position LIMIT 1`, u.uid, sessionID).Scan(&current, &scope, &mode)
 		if errors.Is(err, sql.ErrNoRows) || (err == nil && current != itemID) {
 			return nil

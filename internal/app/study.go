@@ -103,13 +103,14 @@ func (a *App) Answer(ctx context.Context, u store.User, itemID int64, answer, vi
 		}
 	}
 	answer = NormalizeAnswer(answer)
+	reveal := via == "reveal"
 	if via != "spoken" {
 		via = "typed"
 	}
 	now := a.now()
 	// The graded question and expected answer are kept with the verdict, so
 	// "Why?" explains this judgment even if the item is edited afterwards.
-	r := store.Review{ItemID: item.ID, SessionID: s.ID, At: now, Answer: answer, Via: via, Practice: practice,
+	r := store.Review{Reveal: reveal, ItemID: item.ID, SessionID: s.ID, At: now, Answer: answer, Via: via, Practice: practice,
 		GradedPrompt: item.Prompt, GradedExpected: item.Answer}
 	var detail Detail
 	switch {

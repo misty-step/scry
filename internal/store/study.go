@@ -12,6 +12,7 @@ import (
 
 // Review is one judged answer in the learner's history.
 type Review struct {
+	Reveal       bool // an explicitly revealed answer cannot propagate credit
 	ID           int64
 	ItemID       int64
 	SessionID    int64
@@ -289,7 +290,7 @@ func (u *UserStore) LastEndedSession(ctx context.Context) (*StudySession, error)
 const sessionEntriesSQL = `SELECT si.position, si.review_id, ` + itemCols + `
 		FROM session_items si JOIN items t ON t.id = si.item_id AND t.user_id = si.user_id
 		JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id` + materialJoin + `
-		WHERE si.session_id = ? AND si.user_id = ? AND ((t.deleted_at = 0 AND i.deleted_at = 0 AND` + notHeld + `) OR si.review_id != 0)
+		WHERE si.session_id = ? AND si.user_id = ? AND ((t.deleted_at = 0 AND i.deleted_at = 0 AND` + notHeld + ` AND ` + unburied + `) OR si.review_id != 0)
 		ORDER BY si.position`
 
 func (u *UserStore) session(ctx context.Context, where string) (*StudySession, error) {
@@ -478,7 +479,7 @@ func (u *UserStore) guardAnswer(ctx context.Context, tx *sql.Tx, r Review, hold 
 	err = tx.QueryRowContext(ctx, `
 		SELECT si.item_id FROM session_items si JOIN items t ON t.id = si.item_id AND t.user_id = si.user_id
 		JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id
-		WHERE si.session_id = ? AND si.user_id = ? AND si.review_id = 0 AND t.deleted_at = 0 AND i.deleted_at = 0 AND`+notHeld+`
+		WHERE si.session_id = ? AND si.user_id = ? AND si.review_id = 0 AND t.deleted_at = 0 AND i.deleted_at = 0 AND`+notHeld+` AND `+unburied+`
 		ORDER BY si.position LIMIT 1`,
 		r.SessionID, u.uid).Scan(&current)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
@@ -512,6 +513,20 @@ func (u *UserStore) guardAnswer(ctx context.Context, tx *sql.Tx, r Review, hold 
 func (u *UserStore) RecordReview(ctx context.Context, r Review, next srs.State, hold bool) (int64, error) {
 	var id int64
 	err := u.tx(ctx, func(tx *sql.Tx) error {
+		if r.ID != 0 {
+			var item, session int64
+			err := tx.QueryRowContext(ctx, `SELECT item_id,session_id FROM reviews WHERE user_id=? AND id=?`, u.uid, r.ID).Scan(&item, &session)
+			if err == nil {
+				if item != r.ItemID || session != r.SessionID {
+					return ErrIllegalTransition
+				}
+				id = r.ID
+				return nil
+			}
+			if !errors.Is(err, sql.ErrNoRows) {
+				return err
+			}
+		}
 		if r.SessionID != 0 {
 			if err := u.guardAnswer(ctx, tx, r, hold); err != nil {
 				return err
@@ -553,18 +568,19 @@ func (u *UserStore) RecordReview(ctx context.Context, r Review, next srs.State, 
 }
 
 const insertStudyReviewSQL = `
-		INSERT INTO reviews (user_id, item_id, session_id, at, answer, verdict, reason, detail, via, judge, practice, graded_prompt, graded_expected, introduction, duration_ms, notes)
-		SELECT ?1, id, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, (?11 = 0 AND reps = 0), ?14, ?15 FROM items WHERE id = ?2 AND user_id = ?1`
+		INSERT INTO reviews (id,user_id, item_id, session_id, at, answer, verdict, reason, detail, via, judge, practice, graded_prompt, graded_expected, introduction, duration_ms, notes)
+		SELECT NULLIF(?16,0),?1, id, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, (?11 = 0 AND reps = 0), ?14, ?15 FROM items WHERE id = ?2 AND user_id = ?1`
 
 const updateStudyScheduleSQL = `
-			UPDATE items SET due_at = ?, stability = ?, difficulty = ?, reps = ?, lapses = ?, last_review = ?
-			WHERE id = ? AND user_id = ?`
+			UPDATE items SET due_at=?1, stability=?2, difficulty=?3, reps=?4, lapses=?5, last_review=?6,
+ direct_due_at=?1,direct_stability=?2,direct_reviewed_at=?6,direct_verdict=?9,verification_deadline=0
+			WHERE id = ?7 AND user_id = ?8`
 
 // writeReview persists the judgment and its FSRS and bridge effects in the caller's transaction.
 func (u *UserStore) writeReview(ctx context.Context, tx *sql.Tx, r Review, next srs.State) (int64, error) {
 	res, err := tx.StmtContext(ctx, u.s.insertReview).ExecContext(ctx,
 		u.uid, r.ItemID, r.SessionID, ts(r.At), r.Answer, string(r.Verdict), r.Reason, r.Detail, r.Via, r.Judge, b2i(r.Practice),
-		r.GradedPrompt, r.GradedExpected, r.DurationMS, r.Notes)
+		r.GradedPrompt, r.GradedExpected, r.DurationMS, r.Notes, r.ID)
 	if err != nil {
 		return 0, err
 	}
@@ -583,8 +599,8 @@ func (u *UserStore) writeReview(ctx context.Context, tx *sql.Tx, r Review, next 
 		}
 	}
 	if !r.Practice {
-		if _, err := tx.StmtContext(ctx, u.s.updateSchedule).ExecContext(ctx,
-			ts(next.Due), next.Stability, next.Difficulty, next.Reps, next.Lapses, ts(next.Last), r.ItemID, u.uid); err != nil {
+		r.ID = id
+		if err := u.directTransition(ctx, tx, r, next); err != nil {
 			return 0, err
 		}
 	}
