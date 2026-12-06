@@ -216,6 +216,7 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
         await review.waitFor();
         assert.deepEqual(await reviewProgress(), original);
         assert.equal(await page.locator("[data-next]").innerText(), "Next card");
+        await settle();
         await page.locator("[data-next]").press("Enter");
         await page.getByRole("heading", { name: "How do you decide what to prioritize?" }).waitFor();
         await verifyViewport();
