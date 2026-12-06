@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const { createHash } = require("node:crypto");
 const path = require("node:path");
 const { chromium } = require("playwright-core");
 
@@ -14,6 +15,7 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
     headless: !headed,
     args: ["--no-sandbox"],
   });
+  const proof = { browser: `Chrome ${browser.version()}`, headed, runs: [] };
   try {
     for (const [device, width, height, touch] of [
       ["desktop", 1440, 900, false],
@@ -130,9 +132,12 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
         await page.reload();
         assert.deepEqual(await links(), originalLinks);
         await verifyViewport();
+        let screenshot;
         if (output) {
           await page.evaluate(() => window.scrollTo(0, 0));
-          await page.screenshot({ path: path.join(output, `studio-${name}.png`), fullPage: true });
+          const file = `studio-${name}.png`;
+          const pixels = await page.screenshot({ path: path.join(output, file), fullPage: true });
+          screenshot = { file, sha256: createHash("sha256").update(pixels).digest("hex") };
         }
 
         await activate(back);
@@ -153,10 +158,17 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
         await page.getByRole("heading", { name: "How do you decide what to prioritize?" }).waitFor();
         await verifyViewport();
         assert.deepEqual(errors, []);
+        proof.runs.push({
+          viewport: [width, height], colorScheme, input: touch ? "touch" : "keyboard and pointer",
+          reviewRestored: true, conceptScopedRecall: true, advancedOriginalQueue: true,
+          diagramInteractive: true, localIllustrationLoaded: true, cachedReferences: originalLinks.length,
+          horizontalOverflowPx: 0, browserErrors: errors, screenshot,
+        });
         console.log(`Chrome ${browser.version()} (${headed ? "headed" : "headless"}) · ${width}×${height} ${colorScheme} · Reveal → Studio → same review → scoped practice → same review → next card · ${originalLinks.length} cached references · 0px overflow · 0 browser errors`);
         await context.close();
       }
     }
+    if (output) fs.writeFileSync(path.join(output, "chrome.json"), JSON.stringify(proof, null, 2) + "\n");
   } finally {
     await browser.close();
   }
