@@ -29,17 +29,25 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
         });
         const page = await context.newPage();
         const errors = [];
-        page.on("pageerror", error => errors.push(error.message));
-        page.on("console", msg => { if (msg.type() === "error") errors.push(msg.text()); });
+        page.on("pageerror", error => errors.push(`page error at ${new URL(page.url()).pathname}: ${error.stack || error.message}`));
+        page.on("console", msg => { if (msg.type() === "error") errors.push(`console error at ${new URL(page.url()).pathname}: ${msg.text()}`); });
         page.on("response", res => { if (res.status() >= 400) errors.push(`${res.status()} ${res.url()}`); });
 
+        const settle = () => page.waitForFunction(() =>
+          document.readyState === "complete" &&
+          !document.documentElement.matches(":active-view-transition") &&
+          !document.querySelector("[data-unconfirmed-card]"));
         const verifyViewport = async () => {
+          await settle();
           assert.deepEqual(await page.evaluate(() => ({
             width: innerWidth, height: innerHeight,
             overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth, document.body.scrollWidth - document.body.clientWidth),
           })), { width, height, overflow: 0 });
         };
-        const activate = locator => touch ? locator.tap() : locator.click();
+        const activate = async locator => {
+          await settle();
+          return touch ? locator.tap() : locator.click();
+        };
         const grid = () => page.locator("main").evaluate(main => {
           const texture = getComputedStyle(main, "::before");
           return [texture.maskImage, texture.maskSize, texture.opacity];
@@ -129,6 +137,7 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
         const size = await image.evaluate(img => [img.naturalWidth, img.naturalHeight]);
         assert.deepEqual(size, [640, 200]);
         await activate(figure);
+        await settle();
         await page.reload();
         assert.deepEqual(await links(), originalLinks);
         await verifyViewport();
