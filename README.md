@@ -901,7 +901,7 @@ SCRY_BROWSER_SMOKE=1 SCRY_CHROME_HEADED=1 \
   go test -p 2 -count=1 -v ./internal/web -run '^Test(WalkthroughBrowserSmoke|ConceptStudioBrowserSmoke)$'
 ```
 
-The Chrome 151 captures and measurements are in [.mirari/verification/s06-quiet-focus](.mirari/verification/s06-quiet-focus).
+The [public Chrome 151 walkthrough](https://artifacts.mistystep.io/a/scry-mirari-proof-2026-12-06/v/a76aa836-cdba-4d75-bd23-97141a9b639a/) shows the landing specimen and sign-in on desktop and phone. The [historical Quiet Focus captures](https://github.com/misty-step/scry/tree/03d1e40fa69078ca1fe8ee40a1dc2e9c547918e9/.mirari/verification/s06-quiet-focus) show the seeded Study and review screens.
 
 For [STUDY-1], run the headed Study walkthrough. It checks every waiting
 card and review of a ten-card session (no rail, one centered column, no
