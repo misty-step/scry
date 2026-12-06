@@ -2,7 +2,7 @@
 
 ## Mirari v2 migration
 
-The static gallery had no Scry route or embed. Its replacement is the Mirari HTML view backed by Evoke walkthroughs on R2. Existing verification reports under `.mirari/verification/` are historical captures. The contract anchors and Intent unit IDs carry forward.
+The static gallery had no Scry route or embed. Its replacement is the Mirari HTML view backed by Evoke walkthroughs on R2. Legacy verification reports remain in Git history at `03d1e40f`. Mirari reads per-unit receipts from `.mirari/proofs/`. The contract anchors and Intent unit IDs carry forward.
 
 ## Conceptual grading
 
