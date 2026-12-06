@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// [S135-1] The landing page is clean on a phone. PRODUCT.md: "the hero
+// [S135-1] The landing page is clean on a phone. intent/overview.md: "the hero
 // reads as one clean column: no ruler ticks pinching the sides and no card
 // boxed inside another box ... I see one clear action, "Start the 7-day
 // trial", across the column; "Sign in" stays where I expect it, once, in

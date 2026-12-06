@@ -229,7 +229,7 @@ func TestStory_S140_2_TheResolvingScreenIsDrawnInTheLearnersMode(t *testing.T) {
 	}
 }
 
-// The resolver script follows Clerk as PRODUCT.md says, and the sign-in
+// The resolver script follows Clerk as intent/overview.md says, and the sign-in
 // screen's script returns to next.
 func TestStory_S140_2_ResolverScriptFollowsClerk(t *testing.T) {
 	js := readStatic(t, "resolve.js")

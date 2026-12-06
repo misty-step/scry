@@ -21,7 +21,7 @@ import (
 // Study Specimen, and the craft pass over Study, Review, Create, Library,
 // Inbox, Settings and phones.
 
-// PRODUCT.md: "As a newcomer, I can understand at a glance that Scry is an
+// intent/overview.md: "As a newcomer, I can understand at a glance that Scry is an
 // AI-judged active-recall instrument, see one real example of a card being
 // judged on the landing page, sign up ... I can also add Scry to my phone's
 // home screen to launch directly into daily recall."
@@ -143,7 +143,7 @@ func TestDesign_BrandMarkBesideTheWordmark(t *testing.T) {
 	}
 }
 
-// PRODUCT.md: "As a returning learner who forgot my password, I can reset
+// intent/overview.md: "As a returning learner who forgot my password, I can reset
 // it by email through Clerk and sign in with my new password." Clerk's
 // mounted SignIn component owns the reset (TestClerkFrontendStandIn checks
 // the mount). DESIGN.md, Sign-up and trial: /signin has no prose above the
@@ -202,7 +202,7 @@ func TestClerkScriptURLIsVersionedByContent(t *testing.T) {
 	}
 }
 
-// PRODUCT.md: "In Create I can ask Scry for material on any topic and get
+// intent/overview.md: "In Create I can ask Scry for material on any topic and get
 // it ... or tap a concrete starter topic or book example right under the
 // field to begin without a blank-page pause." DESIGN.md: the draft outline
 // does not repeat the idea heading on every row.
@@ -234,7 +234,7 @@ func TestStory_Create_TapAStarterExampleUnderTheField(t *testing.T) {
 	has(t, js, "initExamples", `input.value = a.getAttribute("data-example")`)
 }
 
-// PRODUCT.md: "... Scry never skips ahead on its own, and the review always
+// intent/overview.md: "... Scry never skips ahead on its own, and the review always
 // stays framed at the question and judgment—never scrolling the question
 // out of view." DESIGN.md: focusing "Next card" with preventScroll.
 func TestStory_Review_StaysFramedAtTheQuestionAndJudgment(t *testing.T) {
@@ -260,7 +260,7 @@ func TestStory_Review_StaysFramedAtTheQuestionAndJudgment(t *testing.T) {
 	has(t, css, "border-left: 2px solid var(--line); padding-left: var(--s3); }")
 }
 
-// PRODUCT.md: "On phones, opening an idea shows that idea and its cards
+// intent/overview.md: "On phones, opening an idea shows that idea and its cards
 // immediately above a compact collapsible outline." DESIGN.md: on phones
 // the active idea renders first beneath a compact collapsible idea picker.
 func TestStory_Library_OnPhonesTheIdeaComesFirstWithACollapsibleOutline(t *testing.T) {

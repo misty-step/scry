@@ -546,7 +546,7 @@ async function desktopHeader(c, port) {
       for (const name of Object.keys(got.head)) {
         const a = got.head[name], b = got.base[name];
         // /signin omits the redundant Sign in link (DESIGN.md, Phones;
-        // PRODUCT.md [S140-1]); every other route keeps the full comparison.
+        // intent/overview.md [S140-1]); every other route keeps the full comparison.
         const signin = name === "signin";
         if (signin) check(config, "[S140-1] desktop 1440×900 signin: the header has no Sign in link (the base build had one) and keeps its height", !a.link && b.link?.text === "Sign in" && a.h === b.h, `head link ${JSON.stringify(a.link)}, base link ${JSON.stringify(b.link)}, height ${a.h} vs ${b.h}`);
         const d = await pngDiff(a.png, b.png, signin ? b.link : null);

@@ -1,9 +1,16 @@
 ---
-proof: property
-check: go test -p 2 -count=1 ./internal/web -run 'TestStory_STUDY1_|TestUX_F2_|TestUX_F6_|TestD11_KeyboardShortcuts|TestStudyCraft_CheckingIndicator|TestWalkthrough_Prefetch' && SCRY_BROWSER_SMOKE=1 go test -p 2 -count=1 ./internal/web -run TestWalkthroughBrowserSmoke
-covers: internal/web internal/app internal/store cmd/scry scripts/walkthrough-smoke.cjs
+surface: https://scry.mistystep.io/study
+covers: [internal/web, internal/app, internal/store, cmd/scry, scripts/walkthrough-smoke.cjs]
+checks:
+  - test: go test -p 2 -count=1 ./internal/web -run 'TestStory_STUDY1_|TestUX_F2_|TestUX_F6_|TestD11_KeyboardShortcuts|TestStudyCraft_CheckingIndicator|TestWalkthrough_Prefetch' && SCRY_BROWSER_SMOKE=1 go test -p 2 -count=1 ./internal/web -run TestWalkthroughBrowserSmoke
 ---
 # Study the current card in focus
+
+## Journey
+
+Open Study on desktop and phone, inspect the keyboard shortcuts, submit an answer and advance to the next card.
+
+## Contracts
 
 When I study, I see one card and nothing else: no earlier questions, no peek at what comes next, and no empty left column. The card sits in one centered column, and when my answer is judged the prompt stays exactly where it was, moving 0 px on either axis, so my eyes never have to find it again ([STUDY-1]). On a phone the waiting card starts right under the navigation, with nothing to scroll past before I can answer.
 

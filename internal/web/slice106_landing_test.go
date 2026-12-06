@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// Slice 106, [S106-1] Landing hero and Study Specimen. PRODUCT.md: "the
+// Slice 106, [S106-1] Landing hero and Study Specimen. intent/overview.md: "the
 // landing hero's Study Specimen steps one card from prompt to typed answer
 // to judgment, on its own or when I pick a step, holds still while I hover
 // or focus it, and shows the judged step still without script or under

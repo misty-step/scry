@@ -11,7 +11,7 @@ import (
 // Slice 138 (Active Folio b8876196): the landing headline "Remember
 // everything."
 
-// PRODUCT.md [S138-1]: "As a newcomer opening https://scry.mistystep.io, the
+// intent/overview.md [S138-1]: "As a newcomer opening https://scry.mistystep.io, the
 // first thing I read is the headline "Remember everything." (sentence case,
 // ending in a full stop), and the browser tab and link previews read
 // "Remember everything · scry". That is the only wording that changes: "Keep

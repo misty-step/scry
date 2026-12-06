@@ -490,7 +490,7 @@ func TestSlice41_Design_AntiSlopRulesHoldInTheStyleSheet(t *testing.T) {
 	// The page never jumps on its own (the shelf adds in place, Ask Why and
 	// Edit card keep the learner's scroll). The one exception is the
 	// answer-submit -> review transition, which reframes the review at the
-	// question (PRODUCT.md: the review never scrolls the question out of
+	// question (intent/overview.md: the review never scrolls the question out of
 	// view): exactly one scroll reset, gated on that swap. F2: a new waiting
 	// card is framed at the top by the same one reset.
 	src := string(js)

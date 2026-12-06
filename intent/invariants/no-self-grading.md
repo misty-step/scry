@@ -1,9 +1,16 @@
 ---
-proof: property
-check: go test -count=1 -run '^TestNoSelfGradingControls$' ./internal/web
-covers: DESIGN.md intent/overview.md internal/web internal/app/study.go scripts/verify-no-self-grading.mjs go.mod go.sum
+surface: https://scry.mistystep.io/study
+covers: [DESIGN.md, intent/overview.md, internal/web, internal/app/study.go, scripts/verify-no-self-grading.mjs, go.mod, go.sum]
+checks:
+  - test: go test -count=1 -run '^TestNoSelfGradingControls$' ./internal/web
 ---
 # No self-grading
+
+## Journey
+
+Open the landing specimen, then answer a scheduled card and inspect its grade and next review.
+
+## Contracts
 
 Scry never renders manual self-grading controls on the study screen, post-answer review sheet, landing Specimen, or in any design concept. Again, Hard, Good, Easy, Knew it, Missed it, and 1–4 ratings are never choices for scoring recall.
 

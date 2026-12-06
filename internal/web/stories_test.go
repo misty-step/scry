@@ -1,6 +1,6 @@
 package web_test
 
-// One test per PRODUCT.md user story. Each is named for its story and
+// One test per intent/overview.md user story. Each is named for its story and
 // drives the real HTTP surface with test-mode adapters.
 
 import (

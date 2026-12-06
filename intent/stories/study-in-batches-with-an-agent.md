@@ -1,9 +1,16 @@
 ---
-proof: property
-check: go test -count=1 -v ./internal/web -run 'TestAgentBatch_|TestAX1_API_AuthAndPlanGateEveryRoute'
-covers: internal/app/agent_study.go internal/app/study.go internal/store/agent_study.go internal/store/store.go internal/store/study.go internal/store/users.go internal/store/working_set.go internal/web/api.go internal/web/api_agent_study.go internal/web/api_agent_study_test.go internal/web/api_agent_study_benchmark_test.go internal/web/discovery.go internal/web/discovery_agent_study.go internal/web/voice_card.go internal/web/voice_card_test.go internal/web/voice_prefetch.go skills/scry/SKILL.md
+surface: https://scry.mistystep.io/llms.txt
+covers: [internal/app/agent_study.go, internal/app/study.go, internal/store/agent_study.go, internal/store/store.go, internal/store/study.go, internal/store/users.go, internal/store/working_set.go, internal/web/api.go, internal/web/api_agent_study.go, internal/web/api_agent_study_test.go, internal/web/api_agent_study_benchmark_test.go, internal/web/discovery.go, internal/web/discovery_agent_study.go, internal/web/voice_card.go, internal/web/voice_card_test.go, internal/web/voice_prefetch.go, skills/scry/SKILL.md]
+checks:
+  - test: go test -count=1 -v ./internal/web -run 'TestAgentBatch_|TestAX1_API_AuthAndPlanGateEveryRoute'
 ---
 # Study in batches with an agent [AGENT-BATCH]
+
+## Journey
+
+Fetch due cards with a learner token, submit ordered reviews and read the returned lookahead. Retry a submission with its original key and inspect the saved schedule.
+
+## Contracts
 
 When I study by voice with an agent such as Muse, it can start with ten due cards and ask the next buffered question while grading or saving the last answer. The active-plan bearer API gives it a private, optionally idea-scoped due page with the questions, canonical answers, source and concept metadata, current FSRS states, eligible count and server timing. It uses one due query and stays under 50 ms p95 on the 600-card SQLite HTTP fixture. The agent keeps each answer private until I have tried to recall it.
 

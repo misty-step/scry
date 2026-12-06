@@ -1,8 +1,11 @@
+---
+surface: https://scry.mistystep.io
+---
 # Scry
 
 Scry gets what's worth knowing into your head and keeps it there, for the fewest minutes a day. It is built for Phaedrus and usable by anyone.
 
-This page is rendered by `mirari render` from `intent/`. The sections up to *Not now* are Scry's full product contract, kept word for word in `intent/overview.md`; every anchor such as [STUDY-1] or [FB-1] still means what it always meant. The *Stories*, *Constraints* and *Invariants* at the end are atomic promises: one plain file each under `intent/`, each with a runnable check, proved by a receipt in `.mirari/receipts/` and shown in the living gallery at `gallery/index.html`. Edit `intent/`, never this file.
+This overview defines Scry’s Intent. Each unit under `intent/` describes an observable journey and its contracts. Proof connects the unit and the code it covers to runnable checks and an Evoke walkthrough hosted on R2. Run `mirari view --html` to browse the Intent and its Proof.
 
 **No self-grading.** Every graded recall starts with a learner answer. Scry judges it by exact-text word diff or AI verdict (Correct, Almost, Incorrect) and schedules scored reviews automatically with FSRS. Manual ratings never appear in Study, review, the landing Specimen, or design concepts.
 
