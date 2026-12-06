@@ -16,7 +16,7 @@ import (
 )
 
 type topologyWorld struct {
-	t *testing.T
+	t testing.TB
 	*UserStore
 	db              *sql.DB
 	ctx             context.Context
@@ -24,7 +24,7 @@ type topologyWorld struct {
 	concept, source int64
 }
 
-func topologyFixture(t *testing.T) topologyWorld {
+func topologyFixture(t testing.TB) topologyWorld {
 	st, u, now, c, id := slice75World(t)
 	return topologyWorld{t, u, st.db, context.Background(), now, c, id}
 }
@@ -191,26 +191,52 @@ func TestTopologyZeroCreditAndHeldTargets(t *testing.T) {
 		t.Fatal("zero gain failed to bury group")
 	}
 }
+func scaleTopology(t testing.TB, size int) topologyWorld {
+	w := topologyFixture(t)
+	// Every concept is a vertex, with all but the second-hop leaves feeding one hub.
+	_, err := w.db.Exec(`WITH RECURSIVE n(i) AS (VALUES(2) UNION ALL SELECT i+1 FROM n WHERE i<?1)
+ INSERT INTO ideas(id,user_id,title,created_at) SELECT i,?2,'concept',1 FROM n`, size, w.uid)
+	w.check(err)
+	_, err = w.db.Exec(`INSERT INTO concept_edges(user_id,from_concept_id,to_concept_id,relation,confidence)
+ SELECT user_id,id,CASE WHEN id BETWEEN 10 AND 73 THEN 2+(id-10)/8 ELSE 1 END,'prerequisite',1 FROM ideas WHERE id>1`)
+	w.check(err)
+	groupItems := []int64{w.source}
+	for range 10 {
+		groupItems = append(groupItems, w.card(w.concept, 100))
+	}
+	_, err = w.GroupVariants(w.ctx, w.concept, groupItems...)
+	w.check(err)
+	for i := 2; i <= 74; i++ {
+		w.card(int64(i), 100)
+	}
+
+	// Fill the target-selection indexes with unseen peers and proven distractors.
+	// The earliest directly due card and the top eight variants remain unchanged.
+	_, err = w.db.Exec(`WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<?1)
+ INSERT INTO items(user_id,idea_id,variant_group_id,prompt,answer,created_at,due_at,direct_due_at,direct_verdict)
+ SELECT ?2,CASE i%2 WHEN 0 THEN 1 ELSE 2 END,CASE i%2 WHEN 0 THEN 1 END,'q','a',1,2200000000,2200000000,
+ CASE i%2 WHEN 0 THEN '' ELSE 'right' END FROM n`, size/10, w.uid)
+	w.check(err)
+	return w
+}
+
+func BenchmarkTopologyPropagation(b *testing.B) {
+	for _, size := range []int{100_000, 1_000_000} {
+		b.Run(fmt.Sprint(size), func(b *testing.B) {
+			w := scaleTopology(b, size)
+			var i int
+			for b.Loop() {
+				w.review(Review{ItemID: w.source, Verdict: srs.Right}, float64(i+3))
+				i++
+			}
+		})
+	}
+}
+
 func TestTopologyScaleIndexedPropagation(t *testing.T) {
 	for _, size := range []int{100_000, 1_000_000} {
 		t.Run(fmt.Sprint(size), func(t *testing.T) {
-			w := topologyFixture(t)
-			// Every concept is a vertex, with all but the second-hop leaves feeding one hub.
-			_, err := w.db.Exec(`WITH RECURSIVE n(i) AS (VALUES(2) UNION ALL SELECT i+1 FROM n WHERE i<?1)
- INSERT INTO ideas(id,user_id,title,created_at) SELECT i,?2,'concept',1 FROM n`, size, w.uid)
-			w.check(err)
-			_, err = w.db.Exec(`INSERT INTO concept_edges(user_id,from_concept_id,to_concept_id,relation,confidence)
- SELECT user_id,id,CASE WHEN id BETWEEN 10 AND 73 THEN 2+(id-10)/8 ELSE 1 END,'prerequisite',1 FROM ideas WHERE id>1`)
-			w.check(err)
-			groupItems := []int64{w.source}
-			for range 10 {
-				groupItems = append(groupItems, w.card(w.concept, 100))
-			}
-			_, err = w.GroupVariants(w.ctx, w.concept, groupItems...)
-			w.check(err)
-			for i := 2; i <= 74; i++ {
-				w.card(int64(i), 100)
-			}
+			w := scaleTopology(t, size)
 			plan := strings.Join(explainStudy(t, w.db, perfQuery{"targets", targetsSQL, []any{w.uid, w.concept, 1, w.source}}), "\n")
 			for _, index := range []string{"incoming_prerequisites", "proven_variants", "proven_foundations"} {
 				if !strings.Contains(plan, index) {
@@ -228,7 +254,7 @@ func TestTopologyScaleIndexedPropagation(t *testing.T) {
 			}
 			sort.Slice(times, func(i, j int) bool { return times[i] < times[j] })
 			median := times[len(times)/2]
-			t.Logf("%d concepts, 80 effects, committed review median %.3f ms (31 samples)", size, float64(median)/1e6)
+			t.Logf("%d concepts, 80 effects, committed review median %.3f ms, p95 %.3f ms (31 samples)", size, float64(median)/1e6, float64(times[29])/1e6)
 			if median >= 5*time.Millisecond {
 				t.Errorf("median %v exceeds local propagation budget", median)
 			}
@@ -392,5 +418,25 @@ func TestTopologyEffectFailureRollsBackReviewScheduleAndBurial(t *testing.T) {
 	w.check(err)
 	if !reflect.DeepEqual(before, after) {
 		t.Fatal("partial transaction")
+	}
+}
+
+func TestTopologyLearnerIsolation(t *testing.T) {
+	w := topologyFixture(t)
+	other, err := w.s.CreateUser(w.ctx, "other@example.com", "other", "UTC", w.now)
+	w.check(err)
+	theirs := w.s.For(other.ID)
+	c, err := theirs.CreateIdea(w.ctx, 0, "private", "", "", w.now)
+	w.check(err)
+	card, err := theirs.AddItem(w.ctx, NewItem{IdeaID: c, Prompt: "private", Answer: "private"}, w.now)
+	w.check(err)
+	if err := w.SetConceptEdge(w.ctx, c, w.concept, Prerequisite, 1); !errors.Is(err, ErrNotFound) {
+		t.Fatal(err)
+	}
+	if _, err := w.GroupVariants(w.ctx, w.concept, w.source, card); !errors.Is(err, ErrNotFound) {
+		t.Fatal(err)
+	}
+	if w.number("SELECT count(*) FROM variant_groups") != 0 || w.number("SELECT count(*) FROM concept_edges") != 0 {
+		t.Fatal("partially accepted cross-learner connection")
 	}
 }

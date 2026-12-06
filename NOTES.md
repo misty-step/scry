@@ -2160,3 +2160,11 @@ Discovery uses the reviewed card when it belongs to the concept, otherwise the f
 ## Calm Editorial concept page
 
 The explorer follows the same scope as concept practice, including immediate sub-concepts. Four dots show the share of cards meeting the existing scored stability criterion. The review count includes supplemental practice. Letter cues use the actual one-character suffix of a prompt. Other cards use their position. Saved materials can contain text without a URL, so those entries render as reading cards. YouTube links open the external player on demand. Audio reads the selected answer with an installed English voice when available. The neighborhood uses active and mastered bridge-to-parent card relationships. Ordinary related-idea links have no prerequisite direction.
+
+## Knowledge topology
+
+- Schema names follow the existing library vocabulary. A learner is a `user_id`, a concept is an idea, and a card is an item. Pre-upgrade schedules are direct baselines. Existing lateral links keep their meaning. The migration infers no alternate phrasings or prerequisites.
+- Direct reviews use Scry’s automatic Good for Correct and its current 90% retention. Each new direct transition records its retention. Credits use that stored value, including FSRS’s daily rounding and maximum interval. A learner’s explicit snooze remains a separate presentation constraint.
+- The oldest verification deadline takes precedence once reached. A group marker belongs to its session ID, including while that session is suspended. Later sessions use a fresh ID. Sessionless agent reviews can credit peers and foundations.
+- Consolidation is an explicit learner-scoped edit. The NATO parent accepts its three section IDs in one patch, so the upgrade preserves customized outlines and every pre-existing card. Existing bridge-card learning links still open the individual card.
+- The scale test uses median wall-clock latency over 31 committed reviews and reports p95. Each hub has eight winning first hops, 64 second hops, and eight variant targets. The indexed candidate pools include additional lower-priority and unproven cards.

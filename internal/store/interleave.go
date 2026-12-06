@@ -319,3 +319,32 @@ func (u *UserStore) PresentNew(ctx context.Context, sessionID, itemID int64, day
 	})
 	return allowed, err
 }
+
+// PromoteVerification rechecks a group when presenting or resuming a waiting card.
+// Its deadline may have arrived after the session was originally planned.
+func (u *UserStore) PromoteVerification(ctx context.Context, session, item, group int64, now time.Time) (bool, error) {
+	changed := false
+	err := u.tx(ctx, func(tx *sql.Tx) error {
+		var target int64
+		err := tx.QueryRowContext(ctx, `SELECT t.id FROM items t WHERE t.user_id=?1 AND t.variant_group_id=?2
+ AND t.verification_deadline>0 AND t.verification_deadline<=?3 AND t.snoozed_until<=?3
+ AND t.deleted_at=0 AND t.topology_held=0
+ AND NOT EXISTS(SELECT 1 FROM session_items si WHERE si.session_id=?4 AND si.item_id=t.id AND si.review_id<>0)
+ AND NOT EXISTS(SELECT 1 FROM session_variant_burials b WHERE b.user_id=?1 AND b.session_id=?4 AND b.variant_group_id=?2)
+ AND EXISTS(SELECT 1 FROM items c JOIN session_items si ON si.item_id=c.id AND si.user_id=c.user_id
+ JOIN study_sessions ss ON ss.id=si.session_id WHERE c.id=?5 AND c.user_id=?1 AND c.variant_group_id=?2 AND si.review_id=0
+ AND ss.id=?4 AND ss.ended_at=0 AND ss.pending_review_id=0 AND ss.retry_item_id=0)
+ ORDER BY t.verification_deadline,t.id LIMIT 1`, u.uid, group, ts(now), session, item).Scan(&target)
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		if err != nil || target == item {
+			return err
+		}
+		_, err = tx.ExecContext(ctx, `UPDATE session_items SET item_id=CASE item_id WHEN ?1 THEN ?2 ELSE ?1 END
+ WHERE user_id=?3 AND session_id=?4 AND review_id=0 AND item_id IN(?1,?2)`, item, target, u.uid, session)
+		changed = err == nil
+		return err
+	})
+	return changed, err
+}

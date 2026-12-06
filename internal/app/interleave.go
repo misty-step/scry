@@ -284,6 +284,19 @@ func (a *App) presentCurrent(ctx context.Context, u store.User, s *store.StudySe
 		if cur == nil {
 			break
 		}
+		if cur.VariantGroup != 0 && !s.Mode.IsPractice() {
+			changed, err := us.PromoteVerification(ctx, s.ID, cur.Item.ID, cur.VariantGroup, now)
+			if err != nil {
+				return nil, err
+			}
+			if changed {
+				s, err = us.ActiveSession(ctx)
+				if err != nil {
+					return nil, err
+				}
+				continue
+			}
+		}
 		var allowed bool
 		var err error
 		switch {

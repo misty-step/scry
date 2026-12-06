@@ -6,6 +6,8 @@ CREATE TABLE variant_groups (
 ALTER TABLE items ADD COLUMN variant_group_id INTEGER REFERENCES variant_groups(id) ON DELETE SET NULL;
 ALTER TABLE items ADD COLUMN direct_stability REAL NOT NULL DEFAULT 0;
 ALTER TABLE items ADD COLUMN direct_reviewed_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE reviews ADD COLUMN revealed INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE items ADD COLUMN direct_retention REAL NOT NULL DEFAULT 0.9 CHECK(direct_retention>0 AND direct_retention<1);
 ALTER TABLE items ADD COLUMN direct_due_at INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE items ADD COLUMN direct_verdict TEXT NOT NULL DEFAULT '';
 ALTER TABLE items ADD COLUMN topology_held INTEGER NOT NULL DEFAULT 0;
@@ -45,7 +47,7 @@ CREATE TABLE direct_transitions (
  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
  review_id INTEGER PRIMARY KEY REFERENCES reviews(id) ON DELETE CASCADE,
  stability REAL NOT NULL, difficulty REAL NOT NULL, reps INTEGER NOT NULL, lapses INTEGER NOT NULL,
- reviewed_at INTEGER NOT NULL, due_at INTEGER NOT NULL, buried_group INTEGER
+ reviewed_at INTEGER NOT NULL, due_at INTEGER NOT NULL, retention REAL NOT NULL, buried_group INTEGER
 );
 CREATE TABLE implicit_credits (
  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -67,7 +69,8 @@ CREATE TRIGGER topology_move_card AFTER UPDATE OF idea_id ON items
 CREATE TABLE review_commits (
  sequence INTEGER PRIMARY KEY AUTOINCREMENT,
  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
- review_id INTEGER NOT NULL UNIQUE REFERENCES reviews(id) ON DELETE CASCADE
+ review_id INTEGER NOT NULL UNIQUE REFERENCES reviews(id) ON DELETE CASCADE,
+ agent INTEGER NOT NULL DEFAULT 0, presentation_day TEXT NOT NULL DEFAULT '', presentation_at INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX learner_review_order ON review_commits(user_id,sequence);
 

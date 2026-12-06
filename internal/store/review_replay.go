@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 
 	"scry/internal/srs"
 )
@@ -17,6 +18,10 @@ type ImplicitCredit struct {
 
 // ReviewEvent contains the review and scheduling decisions of one committed event.
 type ReviewEvent struct {
+	Agent             bool
+	PresentationDay   string
+	PresentationAt    int64
+	Retention         float64
 	Sequence, Learner int64
 	Review            Review
 	Direct            srs.State
@@ -34,7 +39,7 @@ func (u *UserStore) NextReviewEvent(ctx context.Context, after int64) (ReviewEve
 	}
 	defer tx.Rollback()
 	var id int64
-	err = tx.QueryRowContext(ctx, `SELECT sequence,review_id FROM review_commits WHERE user_id=? AND sequence>? ORDER BY sequence LIMIT 1`, u.uid, after).Scan(&e.Sequence, &id)
+	err = tx.QueryRowContext(ctx, `SELECT sequence,review_id,agent,presentation_day,presentation_at FROM review_commits WHERE user_id=? AND sequence>? ORDER BY sequence LIMIT 1`, u.uid, after).Scan(&e.Sequence, &id, &e.Agent, &e.PresentationDay, &e.PresentationAt)
 	if err != nil {
 		return e, notFound(err)
 	}
@@ -48,7 +53,7 @@ func (u *UserStore) NextReviewEvent(ctx context.Context, after int64) (ReviewEve
 	}
 	var at, due int64
 	d := &e.Direct
-	err = tx.QueryRowContext(ctx, `SELECT stability,difficulty,reps,lapses,reviewed_at,due_at,buried_group FROM direct_transitions WHERE user_id=? AND review_id=?`, u.uid, id).Scan(&d.Stability, &d.Difficulty, &d.Reps, &d.Lapses, &at, &due, &e.BuriedGroup)
+	err = tx.QueryRowContext(ctx, `SELECT stability,difficulty,reps,lapses,reviewed_at,due_at,retention,buried_group FROM direct_transitions WHERE user_id=? AND review_id=?`, u.uid, id).Scan(&d.Stability, &d.Difficulty, &d.Reps, &d.Lapses, &at, &due, &e.Retention, &e.BuriedGroup)
 	if err != nil {
 		return e, err
 	}
@@ -75,4 +80,21 @@ func (u *UserStore) ReplayReview(ctx context.Context, e ReviewEvent) (int64, err
 		return 0, errors.New("invalid archived review identity")
 	}
 	return u.recordReview(ctx, e.Review, e.Direct, e.Review.SessionID != 0, &e, nil)
+}
+
+// recordAgentCommit saves the admission and queue decisions that accompany an agent review.
+func (u *UserStore) recordAgentCommit(ctx context.Context, tx *sql.Tx, id int64, day string, at int64) error {
+	_, err := tx.ExecContext(ctx, `UPDATE review_commits SET agent=1,presentation_day=?,presentation_at=? WHERE user_id=? AND review_id=?`, day, at, u.uid, id)
+	return err
+}
+func (u *UserStore) replayAgentAdmission(ctx context.Context, tx *sql.Tx, e *ReviewEvent) error {
+	if e.PresentationDay != "" {
+		if _, err := tx.ExecContext(ctx, agentPresentationSQL, u.uid, e.Review.ItemID, e.PresentationDay, e.PresentationAt); err != nil {
+			return err
+		}
+	}
+	if _, err := tx.StmtContext(ctx, u.s.removeAgentSessionItems).ExecContext(ctx, u.uid, fmt.Sprintf("[%d]", e.Review.ItemID), StudyPractice, StudyStudioPractice, studioSuspended); err != nil {
+		return err
+	}
+	return u.recordAgentCommit(ctx, tx, e.Review.ID, e.PresentationDay, e.PresentationAt)
 }

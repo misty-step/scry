@@ -141,21 +141,44 @@ const unburied = ` NOT EXISTS(SELECT 1 FROM session_variant_burials b WHERE b.us
 
 const proven = `direct_verdict='right' AND topology_held=0 AND deleted_at=0`
 
-// Two bounded index ranges per path. The correlated scalar lookup takes just the first
-// proven card, even when the foundation contains thousands of held or unseen cards.
-const targetsSQL = `WITH RECURSIVE paths(concept,weight,hop) AS (
- VALUES(?2,1.0,0) UNION ALL
- SELECT json_extract(edge.value,'$[0]'),p.weight*json_extract(edge.value,'$[1]'),p.hop+1
- FROM paths p JOIN json_each((SELECT json_group_array(json_array(from_concept_id,confidence))
- FROM (SELECT from_concept_id,confidence FROM concept_edges WHERE user_id=?1 AND to_concept_id=p.concept
- AND relation='prerequisite' AND live=1 ORDER BY confidence DESC,from_concept_id LIMIT 8))) edge WHERE p.hop<2
-), candidates(id,weight) AS (
- SELECT (SELECT id FROM items WHERE user_id=?1 AND idea_id=concept AND ` + proven + `
- ORDER BY direct_due_at,id LIMIT 1),weight*CASE hop WHEN 1 THEN 0.20 ELSE 0.06 END FROM paths WHERE hop>0
- UNION ALL SELECT id,0.50 FROM (SELECT id FROM items WHERE user_id=?1 AND variant_group_id=?3 AND id<>?4 AND ` + proven + ` ORDER BY id LIMIT 8)
-), winners AS MATERIALIZED (SELECT id,max(weight) weight FROM candidates WHERE id IS NOT NULL AND id<>?4 GROUP BY id)
- SELECT t.id,w.weight,t.stability,t.direct_stability,t.direct_reviewed_at,t.direct_due_at
- FROM winners w JOIN items t ON t.id=w.id WHERE w.weight>0`
+// Each expansion serializes at most eight indexed neighbors. json_each lets
+// SQLite consume that small ordered page inside a recursive term. Materialize
+// candidates once so overlapping paths cannot repeat target lookups at apply.
+const targetsSQL = `
+ WITH RECURSIVE paths(concept, weight, hop) AS (
+   VALUES (?2, 1.0, 0)
+   UNION ALL
+   SELECT json_extract(edge.value, '$[0]'),
+          p.weight * json_extract(edge.value, '$[1]'), p.hop + 1
+   FROM paths p CROSS JOIN json_each((
+     SELECT json_group_array(json_array(from_concept_id, confidence))
+     FROM (
+       SELECT from_concept_id, confidence
+       FROM concept_edges INDEXED BY incoming_prerequisites
+       WHERE user_id = ?1 AND to_concept_id = p.concept AND relation = 'prerequisite' AND live = 1
+       ORDER BY confidence DESC, from_concept_id LIMIT 8
+     )
+   )) edge
+   WHERE p.hop < 2
+ ), candidates(id, weight) AS MATERIALIZED (
+   SELECT (SELECT id FROM items INDEXED BY proven_foundations
+           WHERE user_id = ?1 AND idea_id = concept AND ` + proven + `
+           ORDER BY direct_due_at, id LIMIT 1),
+          weight * CASE hop WHEN 1 THEN 0.20 ELSE 0.06 END
+   FROM paths WHERE hop > 0
+   UNION ALL
+   SELECT id, 0.50 FROM (
+     SELECT id FROM items INDEXED BY proven_variants
+     WHERE user_id = ?1 AND variant_group_id = ?3 AND id <> ?4 AND ` + proven + `
+     ORDER BY id LIMIT 8
+   )
+ ), winners AS (
+   SELECT id, max(weight) weight FROM candidates
+   WHERE id IS NOT NULL AND id <> ?4 GROUP BY id
+ )
+ SELECT t.id, w.weight, t.stability, t.direct_stability,
+        t.direct_reviewed_at, t.direct_due_at, t.direct_retention
+ FROM winners w CROSS JOIN items t ON t.id = w.id WHERE w.weight > 0`
 
 func (u *UserStore) propagate(ctx context.Context, tx *sql.Tx, r Review, concept int64, group sql.NullInt64, gain float64) error {
 	if group.Valid && r.SessionID != 0 {
@@ -174,12 +197,12 @@ func (u *UserStore) propagate(ctx context.Context, tx *sql.Tx, r Review, concept
 	defer rows.Close()
 	for rows.Next() {
 		var e ImplicitCredit
-		var weight, before, direct float64
+		var weight, before, direct, retention float64
 		var at, due int64
-		if err := rows.Scan(&e.ItemID, &weight, &before, &direct, &at, &due); err != nil {
+		if err := rows.Scan(&e.ItemID, &weight, &before, &direct, &at, &due, &retention); err != nil {
 			return err
 		}
-		e.Stability, e.DueAt, e.Deadline = srs.ImplicitSchedule(before, direct, weight*gain, at, due)
+		e.Stability, e.DueAt, e.Deadline = srs.ImplicitSchedule(before, direct, weight*gain, retention, at, due)
 		e.Delta = e.Stability - before
 		if e.Delta < 0 {
 			return fmt.Errorf("item %d exceeds its direct stability cap", e.ItemID)
@@ -217,7 +240,15 @@ func (u *UserStore) directTransition(ctx context.Context, tx *sql.Tx, r Review, 
 	if err := tx.QueryRowContext(ctx, `SELECT stability,idea_id,variant_group_id FROM items WHERE user_id=? AND id=?`, u.uid, r.ItemID).Scan(&before, &concept, &group); err != nil {
 		return err
 	}
-	if _, err := tx.StmtContext(ctx, u.s.updateSchedule).ExecContext(ctx, ts(next.Due), next.Stability, next.Difficulty, next.Reps, next.Lapses, ts(next.Last), r.ItemID, u.uid, r.Verdict); err != nil {
+	retention := srs.Retention
+	if archived != nil {
+		retention = archived.Retention
+	}
+	proof := r.Verdict
+	if r.Reveal {
+		proof = ""
+	}
+	if _, err := tx.StmtContext(ctx, u.s.updateSchedule).ExecContext(ctx, ts(next.Due), next.Stability, next.Difficulty, next.Reps, next.Lapses, ts(next.Last), r.ItemID, u.uid, proof, retention); err != nil {
 		return err
 	}
 	var buried sql.NullInt64
@@ -239,6 +270,6 @@ func (u *UserStore) directTransition(ctx context.Context, tx *sql.Tx, r Review, 
 			return err
 		}
 	}
-	_, err := tx.ExecContext(ctx, `INSERT INTO direct_transitions VALUES(?,?,?,?,?,?,?,?,?)`, u.uid, r.ID, next.Stability, next.Difficulty, next.Reps, next.Lapses, ts(next.Last), ts(next.Due), buried)
+	_, err := tx.ExecContext(ctx, `INSERT INTO direct_transitions VALUES(?,?,?,?,?,?,?,?,?,?)`, u.uid, r.ID, next.Stability, next.Difficulty, next.Reps, next.Lapses, ts(next.Last), ts(next.Due), retention, buried)
 	return err
 }

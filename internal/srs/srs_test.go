@@ -90,7 +90,7 @@ func TestImplicitStabilityKeepsDirectReviewDateAndMaximumInterval(t *testing.T) 
 		{3650, 3650, 2500, 3650, 3650, 3650, 5475},
 	} {
 		at := t0.Unix()
-		s, due, cap := ImplicitSchedule(tc.b, tc.d, tc.g, at, at+tc.directDays*86400)
+		s, due, cap := ImplicitSchedule(tc.b, tc.d, tc.g, Retention, at, at+tc.directDays*86400)
 		if s != tc.after || due != at+tc.days*86400 || cap != at+tc.capDays*86400 {
 			t.Fatal(tc, s, due, cap)
 		}
@@ -98,5 +98,13 @@ func TestImplicitStabilityKeepsDirectReviewDateAndMaximumInterval(t *testing.T) 
 		if _, err := NextChecked(state, Missed, state.Due); err != nil {
 			t.Fatal(err)
 		}
+	}
+}
+
+func TestImplicitCreditUsesRecordedRetention(t *testing.T) {
+	at := t0.Unix()
+	_, due, deadline := ImplicitSchedule(10, 10, 3, .8, at, at+86400)
+	if due != at+31*86400 || deadline != at+36*86400 {
+		t.Fatalf("80%% retention dates = %v, %v", due, deadline)
 	}
 }

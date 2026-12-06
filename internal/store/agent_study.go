@@ -376,8 +376,7 @@ func (u *UserStore) applyAgentReview(ctx context.Context, tx *sql.Tx, p AgentStu
 		if room == 0 {
 			return result, ErrAgentNewCardLimit
 		}
-		if _, err := tx.ExecContext(ctx, `INSERT INTO first_presentations (user_id, item_id, day, at, shown) VALUES (?, ?, ?, ?, 1)
-			ON CONFLICT (user_id, day, item_id) DO UPDATE SET at = excluded.at, shown = 1`, u.uid, it.ID, p.Day, ts(p.Now)); err != nil {
+		if _, err := tx.ExecContext(ctx, agentPresentationSQL, u.uid, it.ID, p.Day, ts(p.Now)); err != nil {
 			return result, err
 		}
 	}
@@ -389,5 +388,16 @@ func (u *UserStore) applyAgentReview(ctx context.Context, tx *sql.Tx, p AgentStu
 	if err != nil {
 		return result, err
 	}
+	day := ""
+	var presented int64
+	if unseen {
+		day, presented = p.Day, ts(p.Now)
+	}
+	if err := u.recordAgentCommit(ctx, tx, r.ID, day, presented); err != nil {
+		return result, err
+	}
 	return AgentReviewResult{Review: r, Schedule: next}, nil
 }
+
+const agentPresentationSQL = `INSERT INTO first_presentations (user_id, item_id, day, at, shown) VALUES (?, ?, ?, ?, 1)
+			ON CONFLICT (user_id, day, item_id) DO UPDATE SET at = excluded.at, shown = 1`
