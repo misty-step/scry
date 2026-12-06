@@ -13,10 +13,18 @@ var ErrDuplicateMaterial = errors.New("that study material is already on this id
 
 var ErrConceptExists = errors.New("an idea with that title already exists; attach materials to it instead")
 
+type Foundation struct {
+	ConceptID  int64   `json:"conceptId"`
+	Confidence float64 `json:"confidence"`
+}
+
 type IdeaConnections struct {
-	Materials []Resource // zero ID attaches; nonzero ID replaces that material in place
-	Link      []int64
-	Unlink    []int64
+	Prerequisites []Foundation
+	VariantGroups [][]int64
+	MergeSections []int64
+	Materials     []Resource // zero ID attaches; nonzero ID replaces that material in place
+	Link          []int64
+	Unlink        []int64
 }
 
 // CreateConcept starts an idea with study material, without a placeholder card.
@@ -47,6 +55,21 @@ func (u *UserStore) ChangeIdeaConnections(ctx context.Context, id int64, changes
 }
 
 func (u *UserStore) changeIdeaConnections(ctx context.Context, tx *sql.Tx, id int64, changes IdeaConnections, now time.Time) error {
+	for _, p := range changes.Prerequisites {
+		if err := u.setConceptEdge(ctx, tx, p.ConceptID, id, Prerequisite, p.Confidence); err != nil {
+			return err
+		}
+	}
+	for _, group := range changes.VariantGroups {
+		if _, err := u.groupVariants(ctx, tx, id, group); err != nil {
+			return err
+		}
+	}
+	if len(changes.MergeSections) > 0 {
+		if err := u.consolidateSections(ctx, tx, id, changes.MergeSections, now); err != nil {
+			return err
+		}
+	}
 	for _, r := range changes.Materials {
 		if r.ID == 0 {
 			if err := u.attachMaterial(ctx, tx, id, r, now); err != nil {

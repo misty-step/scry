@@ -33,6 +33,7 @@ var ErrNotFound = errors.New("not found")
 type Store struct {
 	agentDue, agentVoiceDue, agentReviewItem, removeAgentSessionItems *sql.Stmt
 	agentReceipt, insertAgentReceipt                                  *sql.Stmt
+	insertCredit, applyCredit                                         *sql.Stmt
 	insertReview, updateSchedule, masterBridge                        *sql.Stmt
 	db                                                                *sql.DB
 	path                                                              string
@@ -73,6 +74,8 @@ func Open(path string) (*Store, error) {
 		{&s.removeAgentSessionItems, removeAgentSessionItemsSQL},
 		{&s.agentReceipt, agentReceiptSQL},
 		{&s.insertAgentReceipt, insertAgentReceiptSQL},
+		{&s.insertCredit, insertCreditSQL},
+		{&s.applyCredit, applyCreditSQL},
 		{&s.insertReview, insertStudyReviewSQL},
 		{&s.updateSchedule, updateStudyScheduleSQL},
 		{&s.masterBridge, masterBridgeSQL},
@@ -240,6 +243,9 @@ func (s *Store) migrateAdded() error {
 	if err := s.renameStarterIdeas(); err != nil {
 		return err
 	}
+	if err := s.migrateTopology(); err != nil {
+		return err
+	}
 	s.retireInbox()
 	return nil
 }
@@ -405,8 +411,8 @@ func LatestSnapshot(dir string) (string, time.Time) {
 // userTables lists every table holding learner-owned rows, parents first.
 // Export, per-user restore and the privacy tests all walk this list.
 var userTables = []string{
-	"subscriptions", "subscription_attempts", "reservations", "topups", "ledger", "usage", "ideas", "idea_links", "items", "item_bridges",
-	"study_sessions", "session_items", "first_presentations", "reviews", "agent_review_receipts", "review_explanations", "drafts", "suggestions", "agent_tokens",
+	"subscriptions", "subscription_attempts", "reservations", "topups", "ledger", "usage", "ideas", "concept_edges", "idea_links", "variant_groups", "items", "item_bridges",
+	"study_sessions", "session_items", "first_presentations", "reviews", "review_commits", "direct_transitions", "implicit_credits", "session_variant_burials", "agent_review_receipts", "review_explanations", "drafts", "suggestions", "agent_tokens",
 	"learning_resources", "studio_cache", "item_tags", "idea_pending_links", "feedback", "push_subscriptions", "reminder_settings",
 }
 
@@ -490,6 +496,9 @@ func (s *Store) RestoreUser(ctx context.Context, snapshot, email string) (int64,
 		}
 		n, _ := res.RowsAffected()
 		total += n
+	}
+	if _, err := tx.ExecContext(ctx, baselineBackfill+" AND user_id=?", uid); err != nil {
+		return 0, err
 	}
 	return total, tx.Commit()
 }

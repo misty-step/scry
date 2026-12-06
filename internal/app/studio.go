@@ -23,6 +23,7 @@ type ConceptStudio struct {
 	Stable, Reviews         int
 	Materials               []store.Resource
 	Prerequisites, BuildsOn []store.StudioNeighbor
+	Foundations, Dependents []store.Idea
 }
 
 func (a *App) ConceptStudio(ctx context.Context, u store.User, id, cardID int64) (ConceptStudio, error) {
@@ -43,6 +44,9 @@ func (a *App) ConceptStudio(ctx context.Context, u store.User, id, cardID int64)
 		return ConceptStudio{}, err
 	}
 	if view.Prerequisites, view.BuildsOn, err = us.StudioNeighbors(ctx, id); err != nil {
+		return ConceptStudio{}, err
+	}
+	if view.Foundations, view.Dependents, err = us.ConceptNeighbors(ctx, id); err != nil {
 		return ConceptStudio{}, err
 	}
 	topic := studio.Topic{Title: idea.Title}

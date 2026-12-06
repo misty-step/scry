@@ -15,7 +15,7 @@ import (
 
 // slice75World is a learner with one idea of three cards: the parent P,
 // and two others. P has been reviewed (so it has a schedule to keep).
-func slice75World(t *testing.T) (*Store, *UserStore, time.Time, int64, int64) {
+func slice75World(t testing.TB) (*Store, *UserStore, time.Time, int64, int64) {
 	t.Helper()
 	st, err := Open(filepath.Join(t.TempDir(), "s75.db"))
 	if err != nil {

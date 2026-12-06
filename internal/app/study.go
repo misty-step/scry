@@ -103,13 +103,14 @@ func (a *App) Answer(ctx context.Context, u store.User, itemID int64, answer, vi
 		}
 	}
 	answer = NormalizeAnswer(answer)
+	reveal := via == "reveal"
 	if via != "spoken" {
 		via = "typed"
 	}
 	now := a.now()
 	// The graded question and expected answer are kept with the verdict, so
 	// "Why?" explains this judgment even if the item is edited afterwards.
-	r := store.Review{ItemID: item.ID, SessionID: s.ID, At: now, Answer: answer, Via: via, Practice: practice,
+	r := store.Review{Reveal: reveal, ItemID: item.ID, SessionID: s.ID, At: now, Answer: answer, Via: via, Practice: practice,
 		GradedPrompt: item.Prompt, GradedExpected: item.Answer}
 	var detail Detail
 	switch {
@@ -138,15 +139,9 @@ func (a *App) Answer(ctx context.Context, u store.User, itemID int64, answer, vi
 	}
 	raw, _ := json.Marshal(detail)
 	r.Detail = string(raw)
-	next := item.Sched
-	if !practice {
-		next, err = a.nextSchedule(ctx, u.ID, item, r.Verdict, now)
-		if err != nil {
-			return store.Review{}, err
-		}
-	}
-	// Held: the review of this answer is what the learner sees next.
-	id, err := us.RecordReview(ctx, r, next, true)
+	id, err := us.RecordJudgedAnswer(ctx, r, func(current store.Item) (srs.State, error) {
+		return a.nextSchedule(ctx, u.ID, current, r.Verdict, now)
+	})
 	if errors.Is(err, store.ErrIllegalTransition) {
 		return store.Review{}, ErrStale
 	}

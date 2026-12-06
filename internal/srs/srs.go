@@ -93,7 +93,7 @@ func (s State) CardState() CardState {
 // Bounds of a reviewed memory state.
 const (
 	MinStability  = 0.1
-	MaxStability  = maxDays
+	MaxStability  = 1.5 * maxDays // indirect evidence can lift a direct baseline above maxDays
 	MinDifficulty = 1.0
 	MaxDifficulty = 10.0
 	// MinInterval is the shortest gap between a review and the next due
@@ -173,7 +173,7 @@ var w = [17]float64{0.4872, 1.4003, 3.7145, 13.8206, 5.1618, 1.2298, 0.8975, 0.0
 const (
 	decay     = -0.5
 	factor    = 19.0 / 81.0
-	retention = 0.9
+	Retention = 0.9 // target recall probability used for a direct review
 	minDays   = 1.0
 	maxDays   = 3650.0
 )
@@ -208,6 +208,10 @@ func (s State) RetrievabilityAt(now time.Time) float64 {
 
 // intervalDays is the gap that brings recall back down to the target retention.
 func intervalDays(stability float64) float64 {
+	return intervalAtRetention(stability, Retention)
+}
+
+func intervalAtRetention(stability, retention float64) float64 {
 	d := stability / factor * (math.Pow(retention, 1/decay) - 1)
 	return clamp(math.Round(d), minDays, maxDays)
 }
@@ -386,4 +390,15 @@ func (v Verdict) Label() string {
 		return "incorrect"
 	}
 	return string(v)
+}
+
+// ImplicitSchedule uses the same fixed retention and interval limits as a direct
+// review. Both dates are anchored to the last direct review (Unix seconds).
+func ImplicitSchedule(before, direct, candidate, retention float64, reviewedAt, directlyDue int64) (after float64, due, deadline int64) {
+	cap := 1.5 * direct
+	after = math.Min(cap, before+candidate)
+	date := func(s float64) int64 {
+		return max(directlyDue, reviewedAt+int64(intervalAtRetention(s, retention))*86400)
+	}
+	return after, date(after), date(cap)
 }

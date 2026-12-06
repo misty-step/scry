@@ -188,15 +188,39 @@ func (u *UserStore) StartStudy(ctx context.Context, p SessionPlan) (int64, error
 		}
 		id, _ = res.LastInsertId()
 		placed := 0
-		for pos, item := range p.Items {
+		queue := append([]int64(nil), p.Items...)
+		for pos, item := range queue {
 			var reps int
-			err := tx.QueryRowContext(ctx, `SELECT t.reps`+itemFrom+`
-				WHERE t.user_id = ?1 AND t.id = ?2 AND t.deleted_at = 0 AND i.deleted_at = 0 AND (?4 = 0 OR t.due_at < ?4) AND`+notHeld+studyScope, u.uid, item, p.Scope, ts(p.DueBefore)).Scan(&reps)
+			var group sql.NullInt64
+			err := tx.QueryRowContext(ctx, `SELECT t.reps,t.variant_group_id`+itemFrom+`
+				WHERE t.user_id = ?1 AND t.id = ?2 AND t.deleted_at = 0 AND i.deleted_at = 0 AND (?4 = 0 OR t.due_at < ?4) AND`+notHeld+studyScope, u.uid, item, p.Scope, ts(p.DueBefore)).Scan(&reps, &group)
 			if errors.Is(err, sql.ErrNoRows) {
 				continue
 			}
 			if err != nil {
 				return err
+			}
+			if group.Valid && !p.Mode.IsPractice() {
+
+				var oldest int64
+				err := tx.QueryRowContext(ctx, `SELECT id FROM items WHERE user_id=? AND variant_group_id=?
+                AND verification_deadline>0 AND verification_deadline<=? AND snoozed_until<=?
+                AND deleted_at=0 AND topology_held=0 AND NOT EXISTS(SELECT 1 FROM session_items si WHERE si.session_id=? AND si.item_id=items.id)
+ ORDER BY verification_deadline,id LIMIT 1`, u.uid, group, ts(p.Now), ts(p.Now), id).Scan(&oldest)
+				if err != nil && !errors.Is(err, sql.ErrNoRows) {
+					return err
+				}
+				if oldest != 0 && oldest != item {
+					// Keep the displaced peer in the queue when both were planned:
+					// a miss does not bury the group.
+					for j := pos + 1; j < len(queue); j++ {
+						if queue[j] == oldest {
+							queue[j] = item
+							break
+						}
+					}
+					item, reps = oldest, 1
+				}
 			}
 			_, shown := pending[item]
 			if p.Mode.IsPractice() {
@@ -247,7 +271,7 @@ func (u *UserStore) PresentNew(ctx context.Context, sessionID, itemID int64, day
 			JOIN items t ON t.id = si.item_id AND t.user_id = si.user_id
 			JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id
 			WHERE ss.user_id = ? AND ss.id = ? AND ss.ended_at = 0 AND ss.pending_review_id = 0 AND ss.retry_item_id = 0
-			AND si.review_id = 0 AND t.deleted_at = 0 AND i.deleted_at = 0 AND`+notHeld+`
+			AND si.review_id = 0 AND t.deleted_at = 0 AND i.deleted_at = 0 AND`+notHeld+` AND `+unburied+`
 			ORDER BY si.position LIMIT 1`, u.uid, sessionID).Scan(&current, &scope, &mode)
 		if errors.Is(err, sql.ErrNoRows) || (err == nil && current != itemID) {
 			return nil
@@ -294,4 +318,33 @@ func (u *UserStore) PresentNew(ctx context.Context, sessionID, itemID int64, day
 		return err
 	})
 	return allowed, err
+}
+
+// PromoteVerification rechecks a group when presenting or resuming a waiting card.
+// Its deadline may have arrived after the session was originally planned.
+func (u *UserStore) PromoteVerification(ctx context.Context, session, item, group int64, now time.Time) (bool, error) {
+	changed := false
+	err := u.tx(ctx, func(tx *sql.Tx) error {
+		var target int64
+		err := tx.QueryRowContext(ctx, `SELECT t.id FROM items t WHERE t.user_id=?1 AND t.variant_group_id=?2
+ AND t.verification_deadline>0 AND t.verification_deadline<=?3 AND t.snoozed_until<=?3
+ AND t.deleted_at=0 AND t.topology_held=0
+ AND NOT EXISTS(SELECT 1 FROM session_items si WHERE si.session_id=?4 AND si.item_id=t.id AND si.review_id<>0)
+ AND NOT EXISTS(SELECT 1 FROM session_variant_burials b WHERE b.user_id=?1 AND b.session_id=?4 AND b.variant_group_id=?2)
+ AND EXISTS(SELECT 1 FROM items c JOIN session_items si ON si.item_id=c.id AND si.user_id=c.user_id
+ JOIN study_sessions ss ON ss.id=si.session_id WHERE c.id=?5 AND c.user_id=?1 AND c.variant_group_id=?2 AND si.review_id=0
+ AND ss.id=?4 AND ss.ended_at=0 AND ss.pending_review_id=0 AND ss.retry_item_id=0)
+ ORDER BY t.verification_deadline,t.id LIMIT 1`, u.uid, group, ts(now), session, item).Scan(&target)
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		if err != nil || target == item {
+			return err
+		}
+		_, err = tx.ExecContext(ctx, `UPDATE session_items SET item_id=CASE item_id WHEN ?1 THEN ?2 ELSE ?1 END
+ WHERE user_id=?3 AND session_id=?4 AND review_id=0 AND item_id IN(?1,?2)`, item, target, u.uid, session)
+		changed = err == nil
+		return err
+	})
+	return changed, err
 }

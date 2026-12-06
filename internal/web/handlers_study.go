@@ -907,7 +907,7 @@ func (s *Server) studyAnswer(w http.ResponseWriter, r *http.Request, c *rc) erro
 	draft, via := r.FormValue("answer"), r.FormValue("via")
 	answer := draft
 	if r.FormValue("reveal") == "1" {
-		answer, via = "", "typed"
+		answer, via = "", "reveal"
 	}
 	_, err := s.App.Answer(r.Context(), c.user, itemID, answer, via)
 	if err == nil || errors.Is(err, app.ErrStale) {

@@ -12,6 +12,7 @@ import (
 
 // Review is one judged answer in the learner's history.
 type Review struct {
+	Reveal       bool // an explicitly revealed answer cannot propagate credit
 	ID           int64
 	ItemID       int64
 	SessionID    int64
@@ -45,9 +46,10 @@ var reviewColumns = [][2]string{
 
 // SessionEntry is one item of a study session and, once answered, its review.
 type SessionEntry struct {
-	Position int
-	Item     Item
-	Review   *Review
+	VariantGroup int64
+	Position     int
+	Item         Item
+	Review       *Review
 }
 
 // StudySession is a run of due items worked through in order.
@@ -286,10 +288,10 @@ func (u *UserStore) LastEndedSession(ctx context.Context) (*StudySession, error)
 	return u.session(ctx, `ended_at > 0 ORDER BY ended_at DESC, id DESC LIMIT 1`)
 }
 
-const sessionEntriesSQL = `SELECT si.position, si.review_id, ` + itemCols + `
+const sessionEntriesSQL = `SELECT si.position, si.review_id, COALESCE(t.variant_group_id,0), ` + itemCols + `
 		FROM session_items si JOIN items t ON t.id = si.item_id AND t.user_id = si.user_id
 		JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id` + materialJoin + `
-		WHERE si.session_id = ? AND si.user_id = ? AND ((t.deleted_at = 0 AND i.deleted_at = 0 AND` + notHeld + `) OR si.review_id != 0)
+		WHERE si.session_id = ? AND si.user_id = ? AND ((t.deleted_at = 0 AND i.deleted_at = 0 AND` + notHeld + ` AND ` + unburied + `) OR si.review_id != 0)
 		ORDER BY si.position`
 
 func (u *UserStore) session(ctx context.Context, where string) (*StudySession, error) {
@@ -320,7 +322,7 @@ func (u *UserStore) session(ctx context.Context, where string) (*StudySession, e
 		var it Item
 		var exact int
 		var created, due, last int64
-		if err := rows.Scan(&e.Position, &reviewID, &it.ID, &it.IdeaID, &it.IdeaTitle, &it.Prompt, &it.Answer, &exact, &it.TextTitle,
+		if err := rows.Scan(&e.Position, &reviewID, &e.VariantGroup, &it.ID, &it.IdeaID, &it.IdeaTitle, &it.Prompt, &it.Answer, &exact, &it.TextTitle,
 			&it.LineNo, &it.Source, &it.CreatedBy, &created, &due, &it.Sched.Stability, &it.Sched.Difficulty, &it.Sched.Reps, &it.Sched.Lapses, &last, &it.Material.ID, &it.Material.IdeaID, &it.Material.Title); err != nil {
 			return nil, err
 		}
@@ -339,7 +341,7 @@ const reviewCols = `id, item_id, session_id, at, answer, verdict, reason, detail
 	CASE WHEN introduction < 0 THEN (practice = 0 AND NOT EXISTS (
 		SELECT 1 FROM reviews prior WHERE prior.item_id = reviews.item_id AND prior.user_id = reviews.user_id
 			AND prior.id < reviews.id AND prior.practice = 0
-	)) ELSE introduction END, duration_ms, notes`
+	)) ELSE introduction END, duration_ms, notes,revealed`
 
 func scanReview(row interface{ Scan(...any) error }) (Review, error) {
 	var r Review
@@ -347,7 +349,7 @@ func scanReview(row interface{ Scan(...any) error }) (Review, error) {
 	var practice, introduction int
 	var verdict string
 	err := row.Scan(&r.ID, &r.ItemID, &r.SessionID, &at, &r.Answer, &verdict, &r.Reason, &r.Detail, &r.Via, &r.Judge, &practice,
-		&r.GradedPrompt, &r.GradedExpected, &introduction, &r.DurationMS, &r.Notes)
+		&r.GradedPrompt, &r.GradedExpected, &introduction, &r.DurationMS, &r.Notes, &r.Reveal)
 	r.At, r.Verdict, r.Practice = tm(at), srs.Verdict(verdict), practice == 1
 	r.Introduction = introduction == 1
 	return r, notFound(err)
@@ -478,7 +480,7 @@ func (u *UserStore) guardAnswer(ctx context.Context, tx *sql.Tx, r Review, hold 
 	err = tx.QueryRowContext(ctx, `
 		SELECT si.item_id FROM session_items si JOIN items t ON t.id = si.item_id AND t.user_id = si.user_id
 		JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id
-		WHERE si.session_id = ? AND si.user_id = ? AND si.review_id = 0 AND t.deleted_at = 0 AND i.deleted_at = 0 AND`+notHeld+`
+		WHERE si.session_id = ? AND si.user_id = ? AND si.review_id = 0 AND t.deleted_at = 0 AND i.deleted_at = 0 AND`+notHeld+` AND `+unburied+`
 		ORDER BY si.position LIMIT 1`,
 		r.SessionID, u.uid).Scan(&current)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
@@ -510,15 +512,48 @@ func (u *UserStore) guardAnswer(ctx context.Context, tx *sql.Tx, r Review, hold 
 // *TransitionError. A review with no session (seeded history) only
 // writes the history and the schedule.
 func (u *UserStore) RecordReview(ctx context.Context, r Review, next srs.State, hold bool) (int64, error) {
+	return u.recordReview(ctx, r, next, hold, nil, nil)
+}
+
+// RecordJudgedAnswer computes the direct transition after acquiring the write lock.
+// Another review can credit this waiting card while the model is judging it.
+func (u *UserStore) RecordJudgedAnswer(ctx context.Context, r Review, schedule func(Item) (srs.State, error)) (int64, error) {
+	return u.recordReview(ctx, r, srs.State{}, true, nil, schedule)
+}
+func (u *UserStore) recordReview(ctx context.Context, r Review, next srs.State, hold bool, archived *ReviewEvent, schedule func(Item) (srs.State, error)) (int64, error) {
 	var id int64
 	err := u.tx(ctx, func(tx *sql.Tx) error {
+		if r.ID != 0 {
+			var item, session int64
+			err := tx.QueryRowContext(ctx, `SELECT item_id,session_id FROM reviews WHERE user_id=? AND id=?`, u.uid, r.ID).Scan(&item, &session)
+			if err == nil {
+				if item != r.ItemID || session != r.SessionID {
+					return ErrIllegalTransition
+				}
+				id = r.ID
+				return nil
+			}
+			if !errors.Is(err, sql.ErrNoRows) {
+				return err
+			}
+		}
 		if r.SessionID != 0 {
 			if err := u.guardAnswer(ctx, tx, r, hold); err != nil {
 				return err
 			}
 		}
 		var err error
-		id, err = u.writeReview(ctx, tx, r, next)
+		if schedule != nil && !r.Practice {
+			item, err := scanItem(tx.QueryRowContext(ctx, "SELECT "+itemCols+itemWithMaterialFrom+" WHERE t.id=? AND t.user_id=?", r.ItemID, u.uid))
+			if err != nil {
+				return err
+			}
+			next, err = schedule(item)
+			if err != nil {
+				return err
+			}
+		}
+		id, err = u.writeReview(ctx, tx, r, next, archived)
 		if err != nil {
 			return err
 		}
@@ -531,6 +566,9 @@ func (u *UserStore) RecordReview(ctx context.Context, r Review, next srs.State, 
 			}
 		}
 
+		if archived != nil && archived.Agent {
+			return u.replayAgentAdmission(ctx, tx, archived)
+		}
 		if r.SessionID == 0 {
 			return nil
 		}
@@ -553,18 +591,19 @@ func (u *UserStore) RecordReview(ctx context.Context, r Review, next srs.State, 
 }
 
 const insertStudyReviewSQL = `
-		INSERT INTO reviews (user_id, item_id, session_id, at, answer, verdict, reason, detail, via, judge, practice, graded_prompt, graded_expected, introduction, duration_ms, notes)
-		SELECT ?1, id, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, (?11 = 0 AND reps = 0), ?14, ?15 FROM items WHERE id = ?2 AND user_id = ?1`
+		INSERT INTO reviews (id,user_id, item_id, session_id, at, answer, verdict, reason, detail, via, judge, practice, graded_prompt, graded_expected, introduction, duration_ms, notes,revealed)
+		SELECT NULLIF(?16,0),?1, id, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, (?11 = 0 AND reps = 0), ?14, ?15,?17 FROM items WHERE id = ?2 AND user_id = ?1`
 
 const updateStudyScheduleSQL = `
-			UPDATE items SET due_at = ?, stability = ?, difficulty = ?, reps = ?, lapses = ?, last_review = ?
-			WHERE id = ? AND user_id = ?`
+			UPDATE items SET due_at=?1, stability=?2, difficulty=?3, reps=?4, lapses=?5, last_review=?6,
+ direct_due_at=?1,direct_stability=?2,direct_reviewed_at=?6,direct_verdict=?9,direct_retention=?10,verification_deadline=0
+			WHERE id = ?7 AND user_id = ?8`
 
 // writeReview persists the judgment and its FSRS and bridge effects in the caller's transaction.
-func (u *UserStore) writeReview(ctx context.Context, tx *sql.Tx, r Review, next srs.State) (int64, error) {
+func (u *UserStore) writeReview(ctx context.Context, tx *sql.Tx, r Review, next srs.State, archived *ReviewEvent) (int64, error) {
 	res, err := tx.StmtContext(ctx, u.s.insertReview).ExecContext(ctx,
 		u.uid, r.ItemID, r.SessionID, ts(r.At), r.Answer, string(r.Verdict), r.Reason, r.Detail, r.Via, r.Judge, b2i(r.Practice),
-		r.GradedPrompt, r.GradedExpected, r.DurationMS, r.Notes)
+		r.GradedPrompt, r.GradedExpected, r.DurationMS, r.Notes, r.ID, r.Reveal)
 	if err != nil {
 		return 0, err
 	}
@@ -583,12 +622,13 @@ func (u *UserStore) writeReview(ctx context.Context, tx *sql.Tx, r Review, next 
 		}
 	}
 	if !r.Practice {
-		if _, err := tx.StmtContext(ctx, u.s.updateSchedule).ExecContext(ctx,
-			ts(next.Due), next.Stability, next.Difficulty, next.Reps, next.Lapses, ts(next.Last), r.ItemID, u.uid); err != nil {
+		r.ID = id
+		if err := u.directTransition(ctx, tx, r, next, archived); err != nil {
 			return 0, err
 		}
 	}
-	return id, nil
+	_, err = tx.ExecContext(ctx, `INSERT INTO review_commits(user_id,review_id) VALUES(?,?)`, u.uid, id)
+	return id, err
 }
 
 // SessionObserved is the state of a session a caller read before deciding

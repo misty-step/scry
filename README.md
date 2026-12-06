@@ -1204,3 +1204,26 @@ and [drafting SSE](https://platform.claude.com/docs/en/build-with-claude/streami
 | Slice 30: app.js reports violations/errors/rejections as fixed codes and error classes (no message text), de-duplicated, capped at 5 per page; stripe.js shows an actionable message and reports when Stripe.js is missing or the card field never loads | TestSlice30AppJSReportsClientErrors; TestSlice30StripeJSFailsLoudly |
 | Slice 12: /healthz build SHA, mode and provider readiness, no secrets; 503 on database failure | cmd/scry.TestHealthzAcrossModes; cmd/scry.TestHealthzDatabaseFailure; cmd/scry.TestBuildSHA; TestHealthzReadinessFields |
 | Slice 12: scry-watch never counts its own shutdown as an outage | internal/watch.TestCanceledProbeIsNotAnOutage |
+
+### Knowledge topology
+
+Use `PATCH /api/v1/ideas/{id}` to name foundations, group alternate prompts, or consolidate direct child sections. For example, the following patch makes concept 12 a prerequisite of the addressed concept and groups three of its existing cards.
+
+```json
+{"prerequisites":[{"conceptId":12,"confidence":0.8}],"variantGroups":[[41,42,45]]}
+```
+
+Use `{"mergeSections":[21,22,23]}` on the parent to consolidate sections in one transaction. The response and Concept page use the existing concept and card identities. The Concept page links to immediate prerequisites and dependents.
+
+SQLite snapshots and learner exports include the graph, direct baselines, session markers, and credit journal. For review-event recovery on an initial snapshot, read `NextReviewEvent` in sequence order and call `ReplayReview` after restoring the intervening session actions. Pre-topology history and schedules form the starting baseline. Whole-database backup and per-learner restore remain the recovery paths for all application data.
+
+| Topology contract | Automated coverage |
+| --- | --- |
+| Learner ownership and atomic DAG edits | `TestTopologyLearnerIsolation`, `TestTopologyPrerequisiteDAG` |
+| Lossless upgrade and section consolidation | `TestTopologyMigrationPreservesLegacyHistoryAndSchedules`, `TestTopologyLosslessConsolidationAndCycleRollback` |
+| Gains, overlap, caps, unseen peers, burial and verification | `TestTopologyWeightsMaximaBoundsAndSessionBurial`, `TestTopologyZeroCreditAndHeldTargets`, `TestImplicitCreditUsesRecordedRetention` |
+| Atomic effects and ordered, idempotent recovery | `TestTopologyEffectFailureRollsBackReviewScheduleAndBurial`, `TestTopologyHistoricalReplayAfterGraphEdits` |
+| Concept editing and navigation | `TestTopologyPatchAndConceptMiniMap` |
+| Indexed 100k and 1M hubs with 80 distinct credit targets | `TestTopologyScaleIndexedPropagation`, `BenchmarkTopologyPropagation` |
+
+For repeatable timings, run `go test ./internal/store -run '^TestTopologyScaleIndexedPropagation$' -v -count=1`. Set `SCRY_TEST_DURABLE_SQLITE=1` to include production SQLite sync behavior. Fixture creation and checking the recorded effects are outside the timer. The local timing includes the source review, target selection, journal and schedule writes. A second timer includes beginning and committing the same transaction, including any durable storage flush.

@@ -390,3 +390,32 @@ func TestConceptStudioExplorerMaterialsAndDirectedBridges(t *testing.T) {
 	has(t, page, ">Builds on<", fmt.Sprintf("/library/items/%d", card.ID))
 	hasNot(t, page, ">Prerequisites<")
 }
+
+func TestTopologyPatchAndConceptMiniMap(t *testing.T) {
+	w := newWorld(t)
+	const email = "topology@example.com"
+	b, token := s139Learner(t, w, email)
+	us := w.lib(email)
+	parent, err := us.CreateIdea(ctx, 0, "Vectors", "", "", w.now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	child, err := us.CreateIdea(ctx, 0, "Vector spaces", "", "", w.now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := func(id int64) string { return b.mustGet(fmt.Sprintf("/concepts/%d", id)) }
+	hasNot(t, page(child), `aria-label="Concept connections"`)
+	patch := func(id, foundation int64) int {
+		code, _ := w.api("PATCH", fmt.Sprintf("/api/v1/ideas/%d", id), token, fmt.Sprintf(`{"prerequisites":[{"conceptId":%d,"confidence":0.8}]}`, foundation))
+		return code
+	}
+	if got := patch(child, parent); got != 200 {
+		t.Fatal(got)
+	}
+	if got := patch(parent, child); got != 422 {
+		t.Fatal(got)
+	}
+	has(t, page(child), ">Prerequisites<", fmt.Sprintf(`href="/concepts/%d">Vectors</a>`, parent))
+	has(t, page(parent), ">Builds on this<", fmt.Sprintf(`href="/concepts/%d">Vector spaces</a>`, child))
+}
