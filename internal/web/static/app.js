@@ -281,7 +281,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("pageshow", function (e) {
     if (e.persisted) {
       studyBuffer.clear();
-      if ($("[data-unconfirmed-card]")) { location.reload(); return; }
+      if ($("[data-unconfirmed-card]")) { location.replace("/study?on=1"); return; }
       prefetchStudy($("[data-session]"));
       $$("[data-waiting]").forEach(release);
       $$("[data-set-aside]").forEach(function (b) { b.disabled = false; b.removeAttribute("data-set-aside"); });
@@ -753,7 +753,7 @@ if ("serviceWorker" in navigator) {
       // A retry can start with a multiline error in the live region.
       // Keep that space until the request settles, too.
       var statusRow = status.parentElement;
-      statusRow.style.minBlockSize = statusRow.offsetHeight + "px";
+      statusRow.style.minBlockSize = statusRow.getBoundingClientRect().height + "px";
       var slow = 0, slower = 0;
       var settle = function () { clearTimeout(slow); clearTimeout(slower); };
       var fail = function (nodes) {

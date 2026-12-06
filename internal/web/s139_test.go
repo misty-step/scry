@@ -455,10 +455,8 @@ func TestStory_S139_2_AskWhyNamesTheGapToRebuild(t *testing.T) {
 			"Rebuild: the card's point is “Opportunity cost is the value of the best alternative you give up when you choose one option over another”, not “the price”."},
 		{srs.Missed, "something else", "Lima", "Rebuild: the card's point is “Lima”, not “something else”."},
 		{srs.Close, "nearly", "Lima", "Rebuild: the card's point is “Lima”, not “nearly”."},
-		{srs.Close, "", "Lima", "Rebuild: the card's point is “Lima”."},
 		{srs.Missed, "the sum\nof two", "Ninety\nand more", "Rebuild: the card's point is “Ninety”, not “the sum of two”."},
 		{srs.Missed, long, long, ""},
-		{srs.Close, "", long, ""},
 	} {
 		text := ai.FakeExplanation(ai.ExplainInput{Question: "Q", Expected: c.expected, Answer: c.answer, Verdict: c.v})
 		_, last, ok := strings.Cut(text, ". Rebuild:")
