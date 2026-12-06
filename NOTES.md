@@ -2152,3 +2152,7 @@ F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master an
 - **Rex Fundamentals.** The contract gives the title and an illustration of coupled machines. The lesson interprets them as an orchestrated workflow with explicit handoffs, verifiable outputs and safe retries. Its links document those patterns.
 - **Reading path.** A plate sits beside the lesson on desktop and above it on mobile. Fragment links support direct linking, browser Back and keyboard activation. Arrow keys move focus between stops and a selected connector pulses once with motion enabled.
 - **Route and references.** The Studio accepts both its existing idea URL and `/concepts/{id}/studio`. The review continues to launch with its existing origin parameters. The 12 multimedia entries use bundled reading lists on every visit, so provider availability cannot delay rendering.
+
+### Phaedrus’s NATO alphabet review
+
+Discovery uses the reviewed card when it belongs to the concept, otherwise the first available example. An external model or search provider receives a bounded sample. A shortfall in verified media leaves fewer links on screen. Exact-text reviews retain their word comparison. Conceptual Reveal retains Why even when the stored verdict is Correct. Review history shows graded attempts in chronological order inside the schedule disclosure.

@@ -8,6 +8,7 @@ import (
 
 	"scry/internal/app"
 	"scry/internal/store"
+	"scry/internal/studio"
 )
 
 // Bridge cards (Slice 75, the Strugglometer): the cue beside a struggling
@@ -232,7 +233,7 @@ type relatedBridge struct {
 func relatedBridges(ctx context.Context, c *rc, item store.Item, bridge bridgeView) []relatedBridge {
 	var rows []relatedBridge
 	if parent := bridge.Parent; parent != nil {
-		rows = append(rows, relatedBridge{"Applies in", parent.IdeaTitle, parent.Prompt, itemPath(parent.ID)})
+		rows = append(rows, relatedBridge{"Prerequisite for", parent.IdeaTitle, parent.Prompt, itemPath(parent.ID)})
 	}
 	if bridge.Struggle.HeldBy > 0 {
 		children, _ := c.us.Bridges(ctx, item.ID)
@@ -252,10 +253,13 @@ func relatedBridges(ctx context.Context, c *rc, item store.Item, bridge bridgeVi
 	}
 	ideas, _ := c.us.Related(ctx, item.IdeaID)
 	for _, idea := range ideas {
+		if studio.IsOutlineChunk(idea.Title) && studio.IsOutlineChunk(item.IdeaTitle) {
+			continue
+		}
 		if len(rows) >= 5 {
 			break
 		}
-		rows = append(rows, relatedBridge{"Related concept", idea.Title, idea.Summary, "/library/ideas/" + strconv.FormatInt(idea.ID, 10)})
+		rows = append(rows, relatedBridge{"Builds on", idea.Title, idea.Summary, "/library/ideas/" + strconv.FormatInt(idea.ID, 10)})
 	}
 	return rows
 }

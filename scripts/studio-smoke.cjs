@@ -75,7 +75,7 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
         const recall = page.locator("[data-session]");
         const review = page.locator("[data-review]");
         const learn = page.getByRole("link", { name: "Learn this concept →" });
-        const back = page.getByRole("link", { name: "← Back to review" });
+        const back = page.getByRole("link", { name: "← Back", exact: true });
         const practice = page.getByRole("button", { name: "Practice cards for this concept" });
         const reviewProgress = async () => ({
           session: await recall.getAttribute("data-study-id"),
@@ -85,13 +85,14 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
         });
 
         await page.goto(base + "/signin");
+        await verifyViewport();
+        if (output) await page.screenshot({path: path.join(output, `signin-${name}.png`)});
         await page.locator("#email").fill(`studio-${name}@example.com`);
         await page.locator("#password").fill("correct horse");
         await Promise.all([
-          page.waitForURL(url => url.pathname !== "/signin"),
+          page.waitForURL(url => url.pathname === "/study"),
           activate(page.getByRole("button", { name: "Sign in", exact: true })),
         ]);
-        await page.goto(base + "/study");
         const reveal = page.getByRole("button", { name: "Reveal", exact: true });
         await reveal.waitFor();
         const texture = await grid();
@@ -108,7 +109,7 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
         assert.equal(await review.locator("[data-skipped]").textContent(), "No answer given.");
         const launch = review.locator(".review-card + .studio-launch");
         assert.equal(await launch.getAttribute("aria-describedby"), "studio-launch-description");
-        assert.match(await launch.textContent(), /Elaborative Interrogation · Concept Learning Studio/);
+        assert.match(await launch.textContent(), /Elaborative Interrogation/);
         assert.equal(await launch.locator(".studio-launch-icon svg, .signal-pip").count(), 2);
         await activate(review.getByRole("button", { name: "Why?", exact: true }));
         await review.locator("[data-explanation]").filter({ hasText: /elaborative|ask|connect|recall/i }).waitFor();
@@ -121,6 +122,8 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
           await page.getByRole("heading", { name: "Elaborative Interrogation" }).waitFor();
         };
         await visitStudio();
+        assert.equal(await page.locator(".studio-head h1").textContent(), "Elaborative Interrogation");
+        assert.equal(await page.getByText("Concept Learning Studio", {exact: true}).count(), 0);
         await verifyPlate("learning-science");
         assert.deepEqual(await grid(), texture);
         assert.match(await page.locator(".studio-intuition").textContent(), /ask yourself why it is true/i);
@@ -209,10 +212,12 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
         assert.notEqual(await recall.getAttribute("data-study-id"), original.session);
         assert.equal((await page.locator("[data-session-count]").textContent()).trim(), "Card 1 of 1");
         await verifyViewport();
-        await activate(back);
+        await activate(page.getByRole("link", {name: "← Back to review"}));
         await review.waitFor();
         assert.deepEqual(await reviewProgress(), original);
-        await activate(page.getByRole("button", { name: "Next card" }));
+        assert.equal(await page.locator("[data-next]").innerText(), "Next card");
+        await settle();
+        await page.locator("[data-next]").press("Enter");
         await page.getByRole("heading", { name: "How do you decide what to prioritize?" }).waitFor();
         await verifyViewport();
         let plateShiftPx;

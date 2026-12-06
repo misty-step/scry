@@ -36,7 +36,7 @@ func (s *Server) studio(w http.ResponseWriter, r *http.Request, c *rc) error {
 	if err != nil {
 		return err
 	}
-	view, err := s.App.ConceptStudio(r.Context(), c.user, id)
+	view, err := s.App.ConceptStudio(r.Context(), c.user, id, positiveID(r.URL.Query().Get("card")))
 	if err != nil {
 		return err
 	}
@@ -54,7 +54,7 @@ func (s *Server) studio(w http.ResponseWriter, r *http.Request, c *rc) error {
 	}
 	data := map[string]any{
 		"Steps": steps,
-		"Title": view.Idea.Title + " · Concept Learning Studio", "Nav": "library", "Studio": view,
+		"Title": view.Idea.Title, "Nav": "library", "Studio": view,
 		"PracticeURL": studioPath(id) + "/practice", "Unavailable": query.Get("unavailable") == "1",
 	}
 	if query.Get("from") == "study" {

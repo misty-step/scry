@@ -22,7 +22,7 @@ type ConceptStudio struct {
 	Cards      bool
 }
 
-func (a *App) ConceptStudio(ctx context.Context, u store.User, id int64) (ConceptStudio, error) {
+func (a *App) ConceptStudio(ctx context.Context, u store.User, id, cardID int64) (ConceptStudio, error) {
 	us := a.Store.For(u.ID)
 	idea, err := us.Idea(ctx, id)
 	if err != nil {
@@ -33,8 +33,27 @@ func (a *App) ConceptStudio(ctx context.Context, u store.User, id int64) (Concep
 		return ConceptStudio{}, err
 	}
 	view := ConceptStudio{Idea: idea, Cards: len(cards) != 0}
+	topic := studio.Topic{Title: idea.Title}
+	if idea.ParentID != 0 {
+		parent, err := us.Idea(ctx, idea.ParentID)
+		if err != nil {
+			return ConceptStudio{}, err
+		}
+		topic.Parent = parent.Title
+	}
+	var sample store.Item
+	if len(cards) > 0 {
+		sample = cards[0]
+	}
+	if cardID != 0 && cardID != sample.ID {
+		if card, err := us.Item(ctx, cardID); err == nil && card.IdeaID == idea.ID {
+			sample = card
+		}
+	}
+	topic.Prompt = ai.Clip(ai.PlainLine(sample.Prompt), 150)
+	topic.Answer = ai.Clip(ai.PlainLine(sample.Answer), 235)
 	refResults := make(chan []references.Reference, 1)
-	go func() { refResults <- a.studioReferences(ctx, u.ID, idea) }()
+	go func() { refResults <- a.studioReferences(ctx, u.ID, idea, topic) }()
 	view.Lesson, view.Figure = studio.Curated(idea.Title)
 	if view.Lesson.Intuition == "" {
 		view.Lesson = a.studioLesson(ctx, u.ID, idea, cards)
@@ -43,32 +62,45 @@ func (a *App) ConceptStudio(ctx context.Context, u store.User, id int64) (Concep
 	return view, ctx.Err()
 }
 
-func (a *App) studioReferences(ctx context.Context, uid int64, idea store.Idea) []references.Reference {
-	curated := references.Clean(references.Curated(idea.Title))
-	if len(curated) >= 3 {
-		return curated
-	}
-	finder := a.References
-	if finder == nil {
-		if !a.Cfg.TestMode {
-			return curated
+func (a *App) studioReferences(ctx context.Context, uid int64, idea store.Idea, topic studio.Topic) []references.Reference {
+	verifier, usesModel := a.Explainer.(ai.ReferenceVerifier)
+	curated := references.Editorial(topic)
+	input, _ := json.Marshal(topic)
+	key := fmt.Sprintf("verified-v2/%t/%s", usesModel, input)
+	return studioCached(ctx, a, uid, idea.ID, "references", key, func(ctx context.Context, stale []references.Reference) ([]references.Reference, time.Duration) {
+		candidates := curated
+		media, ok := a.References.(interface{ CanSearchMedia() bool })
+		if a.References != nil && (len(curated) == 0 || (ok && media.CanSearchMedia() && !references.HasLearningMedia(curated))) {
+			found, err := a.References.Find(ctx, topic)
+			if err != nil {
+				a.Log.WarnContext(ctx, "studio reference discovery incomplete", "idea", idea.ID, "err", err)
+			}
+			candidates = append(candidates, found...)
 		}
-		finder = references.Fixture{}
-	}
-	found := studioCached(ctx, a, uid, idea.ID, "references", idea.Title, func(ctx context.Context, stale []references.Reference) ([]references.Reference, time.Duration) {
-		refs, err := finder.Find(ctx, idea.Title)
-		refs = references.Clean(refs)
-		if len(refs) >= 3 {
-			return refs, 7 * 24 * time.Hour
+		refs := references.Select(topic, candidates)
+		if usesModel && len(refs) > 0 {
+			reservation, err := a.reserve(ctx, uid, a.ExplainBudget())
+			if err != nil {
+				return stale, 0
+			}
+			flags, usage, err := verifier.VerifyReferences(ctx, topic, refs)
+			a.settle(uid, reservation, "judge", usage, 0)
+			if err != nil || len(flags) != len(refs) {
+				return stale, 0
+			}
+			var approved []references.Reference
+			for i, ok := range flags {
+				if ok {
+					approved = append(approved, refs[i])
+				}
+			}
+			refs = approved
 		}
-		a.Log.WarnContext(ctx, "studio reference discovery incomplete", "idea", idea.ID, "count", len(refs), "err", err)
-		refs = references.Clean(append(refs, curated...))
-		if len(stale) > len(refs) {
-			refs = stale
+		if len(refs) < 3 {
+			return refs, 5 * time.Minute
 		}
-		return refs, 5 * time.Minute
+		return refs, 7 * 24 * time.Hour
 	})
-	return references.Clean(found)
 }
 
 func (a *App) studioLesson(ctx context.Context, uid int64, idea store.Idea, cards []store.Item) studio.Lesson {

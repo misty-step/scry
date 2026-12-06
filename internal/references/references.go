@@ -16,6 +16,8 @@ import (
 	"time"
 	"unicode"
 	"unicode/utf8"
+
+	"scry/internal/studio"
 )
 
 type Reference struct {
@@ -23,7 +25,7 @@ type Reference struct {
 }
 
 type Finder interface {
-	Find(context.Context, string) ([]Reference, error)
+	Find(context.Context, studio.Topic) ([]Reference, error)
 }
 
 type Search struct {
@@ -40,30 +42,53 @@ func New(exaKey, braveKey string) *Search {
 	}
 }
 
-func (s *Search) Find(ctx context.Context, title string) ([]Reference, error) {
-	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+// CanSearchMedia reports whether a provider can search beyond the encyclopedia.
+func (s *Search) CanSearchMedia() bool { return s.exaKey != "" || s.braveKey != "" }
+
+func (s *Search) Find(ctx context.Context, topic studio.Topic) ([]Reference, error) {
+	ctx, cancel := context.WithTimeout(ctx, 7*time.Second)
 	defer cancel()
+	if studio.IsOutlineChunk(topic.Title) && topic.Parent == "" && topic.Prompt == "" && topic.Answer == "" {
+		return nil, nil
+	}
 	var found []Reference
 	var failures error
 	for _, provider := range []struct {
 		enabled bool
 		search  func(context.Context, string) ([]Reference, error)
-	}{
-		{s.exaKey != "", s.exa},
-		{s.braveKey != "", s.brave},
-		{true, s.wikipedia},
-	} {
+	}{{s.exaKey != "", s.exa}, {s.braveKey != "", s.brave}} {
 		if !provider.enabled {
 			continue
 		}
-		results, err := provider.search(ctx, title)
-		failures = errors.Join(failures, err)
-		found = Clean(append(found, results...))
-		if len(found) >= 3 {
-			return found, nil
+		type batch struct {
+			refs []Reference
+			err  error
+		}
+		var searches []chan batch
+		for _, medium := range []string{"educational guide", "site:youtube.com/watch explainer", "reference chart or illustrated diagram"} {
+			done := make(chan batch, 1)
+			searches = append(searches, done)
+			go func() {
+				refs, err := provider.search(ctx, topic.Query()+" "+medium)
+				done <- batch{refs, err}
+			}()
+		}
+		for _, done := range searches {
+			b := <-done
+			found = append(found, b.refs...)
+			failures = errors.Join(failures, b.err)
+		}
+		refs := Select(topic, found)
+		if HasLearningMedia(refs) {
+			return refs, nil
 		}
 	}
-	return found, failures
+	wiki, err := s.wikipedia(ctx, topic.Query())
+	refs := Select(topic, append(found, wiki...))
+	if len(refs) > 0 {
+		return refs, nil
+	}
+	return nil, errors.Join(failures, err)
 }
 
 var markup = regexp.MustCompile(`<[^>]*>`)
@@ -78,6 +103,10 @@ func plain(value string, limit int) string {
 
 // Clean preserves provider ranking and keeps at most five distinct HTTP(S) links.
 func Clean(input []Reference) []Reference {
+	return cleanDistinct(input, 5)
+}
+
+func cleanDistinct(input []Reference, limit int) []Reference {
 	var output []Reference
 	seen := map[string]bool{}
 	for _, ref := range input {
@@ -105,7 +134,7 @@ func Clean(input []Reference) []Reference {
 			ref.Source = link.Hostname()
 		}
 		output = append(output, ref)
-		if len(output) == 5 {
+		if len(output) == limit {
 			break
 		}
 	}
@@ -114,7 +143,7 @@ func Clean(input []Reference) []Reference {
 
 func (s *Search) exa(ctx context.Context, title string) ([]Reference, error) {
 	body, _ := json.Marshal(map[string]any{
-		"query": title + " explanation, primary research or educational examples",
+		"query": title,
 		"type":  "auto", "numResults": 8,
 		"contents": map[string]bool{"highlights": true},
 	})
@@ -133,7 +162,7 @@ func (s *Search) exa(ctx context.Context, title string) ([]Reference, error) {
 }
 
 func (s *Search) brave(ctx context.Context, title string) ([]Reference, error) {
-	params := url.Values{"q": {title + " explanation research examples"}, "count": {"8"}, "result_filter": {"web"}}
+	params := url.Values{"q": {title}, "count": {"8"}, "result_filter": {"web"}}
 	var out struct {
 		Web struct {
 			Results []struct{ Title, URL, Description string }
@@ -157,8 +186,7 @@ func (s *Search) wikipedia(ctx context.Context, title string) ([]Reference, erro
 		"", "", nil, &out)
 	var refs []Reference
 	for _, row := range out.Pages {
-		if row.Key == "" || strings.EqualFold(row.Description, "Topics referred to by the same term") ||
-			!wikiRelevant(title, row.Title+" "+row.Description+" "+row.Excerpt) {
+		if row.Key == "" || strings.EqualFold(row.Description, "Topics referred to by the same term") {
 			continue
 		}
 		summary := row.Description
@@ -173,7 +201,7 @@ func (s *Search) wikipedia(ctx context.Context, title string) ([]Reference, erro
 
 // Wikipedia matches individual words in multi-word searches. Require the
 // defining terms to occur together in the result's visible metadata.
-func wikiRelevant(title, result string) bool {
+func termsMatch(title, result string) bool {
 	terms := func(value string) []string {
 		return strings.FieldsFunc(strings.ToLower(value), func(r rune) bool {
 			return !unicode.IsLetter(r) && !unicode.IsNumber(r)
@@ -187,8 +215,8 @@ func wikiRelevant(title, result string) bool {
 			wanted[term] = true
 		}
 	}
-	if len(wanted) < 2 {
-		return true // Keep Wikipedia's ranking for single-word concepts.
+	if len(wanted) == 0 {
+		return false
 	}
 	initial := len(wanted)
 	for _, term := range terms(html.UnescapeString(markup.ReplaceAllString(result, ""))) {
@@ -227,14 +255,6 @@ func (s *Search) request(ctx context.Context, provider, method, endpoint, keyHea
 // Fixture supplies representative offline search results in test mode.
 type Fixture struct{}
 
-func (Fixture) Find(_ context.Context, title string) ([]Reference, error) {
-	if refs := Curated(title); len(refs) != 0 {
-		return refs, nil
-	}
-	query := url.QueryEscape(title)
-	return []Reference{
-		{"Encyclopedia search for " + title, "https://en.wikipedia.org/w/index.php?search=" + query, "Wikipedia", ""},
-		{"Research search for " + title, "https://scholar.google.com/scholar?q=" + query, "Google Scholar", ""},
-		{"Educational videos about " + title, "https://www.youtube.com/results?search_query=" + query, "YouTube", ""},
-	}, nil
+func (Fixture) Find(_ context.Context, topic studio.Topic) ([]Reference, error) {
+	return Select(topic, Editorial(topic)), nil
 }

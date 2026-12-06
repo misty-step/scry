@@ -704,7 +704,6 @@ if ("serviceWorker" in navigator) {
     if (!$("[data-unconfirmed-card]")) prefetchStudy($("[data-session]"));
     initExplain();
     initReviewMaterials();
-    initReviewSchedule();
     initEdit();
     initManage();
     growAnswer = null;
@@ -772,27 +771,6 @@ if ("serviceWorker" in navigator) {
         settle();
         swap(r.html, r.url, { top: true, vt: "verdict" });
       }, function () { fail(); });
-    });
-  }
-
-  // The practice note remains directly under the strip, even when the
-  // schedule facts open. Without JS, the same contents use native details.
-  function initReviewSchedule() {
-    var details = $(".review-schedule .schedule-breakdown");
-    if (!details || !details.nextElementSibling) return;
-    var summary = $(".schedule-strip", details), list = $(".schedule-list", details);
-    var toggle = doc.createElement("button");
-    toggle.type = "button";
-    toggle.className = summary.className;
-    toggle.setAttribute("aria-expanded", "false");
-    toggle.setAttribute("aria-controls", list.id);
-    toggle.append.apply(toggle, summary.childNodes);
-    details.after(details.nextElementSibling, list);
-    list.hidden = true;
-    details.replaceWith(toggle);
-    toggle.addEventListener("click", function () {
-      list.hidden = !list.hidden;
-      toggle.setAttribute("aria-expanded", String(!list.hidden));
     });
   }
 

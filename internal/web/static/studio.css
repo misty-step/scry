@@ -6,7 +6,6 @@
   gap: var(--s5);
   overflow-wrap: anywhere;
 }
-.studio-nav { border-bottom: 1px solid var(--line); }
 .studio-text-action {
   display: inline-flex;
   align-items: center;
