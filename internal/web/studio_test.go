@@ -77,7 +77,7 @@ func TestConceptStudioRoundTripPreservesReviewQueueAndSchedule(t *testing.T) {
 	if finder.calls.Load() != 0 {
 		t.Fatalf("curated Studio called reference discovery %d times", finder.calls.Load())
 	}
-	has(t, page, "https://doi.org/10.1177/1529100612453266")
+	has(t, page, "Improving Students’ Learning With Effective Learning Techniques")
 	other := s139Item(t, us, "How do you decide what to prioritize?")
 	uncurated := fmt.Sprintf("/concepts/%d", other.IdeaID)
 	b.mustGet(uncurated)

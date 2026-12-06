@@ -67,7 +67,7 @@ func Curated(title string) []Reference {
 		}
 	case "elaborative interrogation":
 		return []Reference{
-			{"Improving Students’ Learning With Effective Learning Techniques", "https://doi.org/10.1177/1529100612453266", "Psychological Science in the Public Interest", "A research review with a section on elaborative interrogation."},
+			{"Improving Students’ Learning With Effective Learning Techniques", "https://acs.ist.psu.edu/ist521/dunloskyRMNW13.pdf", "Psychological Science in the Public Interest", "A research review with a section on elaborative interrogation."},
 			{"Strengthening the Student Toolbox", "https://www.aft.org/sites/default/files/media/2014/dunlosky.pdf#page=8", "American Educator", "How to use elaborative interrogation and when it helps."},
 			{"Learn How to Study Using Elaboration", "https://www.learningscientists.org/blog/2016/7/7-1", "The Learning Scientists", "Examples of turning facts into questions and connecting ideas."},
 			{"Study Strategies: Elaboration", "https://www.youtube.com/watch?v=gQRzW24KrDc", "The Learning Scientists", "A short video that shows how to ask why and connect ideas."},
