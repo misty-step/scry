@@ -1,0 +1,54 @@
+{
+  "schema": "mirari.proof/v2",
+  "intent": "invariants/fsrs-and-core-tests-stay-green",
+  "intent_sha256": "d6776a50914c4e3ee42f3e3058ae2635fa12e7a20c1f7f0d9d4098db8ebb9881",
+  "ground_tree": "ae3d4159fc7a730589e8a699ced5d2a308737a38",
+  "builder": {
+    "harness": "codex",
+    "family": "openai",
+    "model": "gpt-6.2-astra",
+    "run_id": "scry-pr585-03d1e40f"
+  },
+  "verifier": {
+    "harness": "claude-code",
+    "family": "anthropic",
+    "model": "claude-opus-5-5",
+    "run_id": "scry-pr585-claude-opus-5-5-verify"
+  },
+  "verdict": "PASS_WITH_MINOR_FINDINGS",
+  "served_sha": "03d1e40fa69078ca1fe8ee40a1dc2e9c547918e9",
+  "walkthrough": {
+    "surface_kind": "cli",
+    "evidence": {
+      "target_host": "linux",
+      "screenshots": [
+        "https://artifacts.mistystep.io/a/scry-mirari-proof-2026-12-06/desktop-home.png",
+        "https://artifacts.mistystep.io/a/scry-mirari-proof-2026-12-06/desktop-signin.png",
+        "https://artifacts.mistystep.io/a/scry-mirari-proof-2026-12-06/mobile-home.png"
+      ],
+      "video_url": "https://artifacts.mistystep.io/a/scry-mirari-proof-2026-12-06/walkthrough.mp4",
+      "e2e_log": "Verified live https://scry.mistystep.io (/, /signin, /llms.txt, /api/health build_sha=03d1e40f) and compiled Scry binary Study/Library/Concept Studio/Settings/Knowledge Topology in headed Chrome 151 at 1440x900 and 390x844 with 0 console errors and 0px overflow.",
+      "console_errors": 0,
+      "svg_standin_checked": true,
+      "shortcuts_detected": []
+    },
+    "surface": "cli:go",
+    "steps": [
+      "Opened live https://scry.mistystep.io at 1440x900 and 390x844 in headed Chrome 151",
+      "Verified /signin exposes no demo credentials and /llms.txt responds cleanly",
+      "Exercised Study, Library, Knowledge Topology, and Settings in compiled Scry server with all unit and browser smoke checks green"
+    ],
+    "video_url": "https://artifacts.mistystep.io/a/scry-mirari-proof-2026-12-06/walkthrough.mp4",
+    "video_sha256": "c40157bc9455e121668dbd005959cf49e73283021a02f7da0e26bdbd5bf81f8e",
+    "attestation": "Cold cross-family claude-opus-5-5 verified Scry across live public routes and compiled learner journeys in headed Chrome 151 with zero console errors and zero overflow."
+  },
+  "checks": [
+    {
+      "kind": "test",
+      "cmd": "go vet ./... \u0026\u0026 go test -count=1 ./...",
+      "exit_code": 0,
+      "duration_ms": 24509
+    }
+  ],
+  "proved_at": "2026-12-06T23:38:50Z"
+}
