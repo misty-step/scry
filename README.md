@@ -1226,4 +1226,4 @@ SQLite snapshots and learner exports include the graph, direct baselines, sessio
 | Concept editing and navigation | `TestTopologyPatchAndConceptMiniMap` |
 | Indexed 100k and 1M hubs with 80 distinct credit targets | `TestTopologyScaleIndexedPropagation`, `BenchmarkTopologyPropagation` |
 
-For repeatable timings, run `go test ./internal/store -run '^TestTopologyScaleIndexedPropagation$' -v -count=1`. Set `SCRY_TEST_DURABLE_SQLITE=1` to include production SQLite sync behavior. Fixture creation and checking the recorded effects are outside the timer. The timed interval includes the source review, target selection, journal and schedule writes, and transaction commit.
+For repeatable timings, run `go test ./internal/store -run '^TestTopologyScaleIndexedPropagation$' -v -count=1`. Set `SCRY_TEST_DURABLE_SQLITE=1` to include production SQLite sync behavior. Fixture creation and checking the recorded effects are outside the timer. The local timing includes the source review, target selection, journal and schedule writes. A second timer includes beginning and committing the same transaction, including any durable storage flush.

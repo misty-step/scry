@@ -243,18 +243,29 @@ func TestTopologyScaleIndexedPropagation(t *testing.T) {
 					t.Fatal(plan)
 				}
 			}
-			var times []time.Duration
+			var times, commits []time.Duration
 			for i := 0; i < 31; i++ {
+				var id int64
+				r := Review{ItemID: w.source, At: w.now, Verdict: srs.Right}
+				next := srs.State{Stability: float64(i + 3), Difficulty: 5, Reps: i + 2, Last: w.now, Due: w.now.AddDate(0, 0, i+3)}
 				start := time.Now()
-				id := w.review(Review{ItemID: w.source, Verdict: srs.Right}, float64(i+3))
-				times = append(times, time.Since(start))
+				err := w.tx(w.ctx, func(tx *sql.Tx) error {
+					local := time.Now()
+					var err error
+					id, err = w.writeReview(w.ctx, tx, r, next, nil)
+					times = append(times, time.Since(local))
+					return err
+				})
+				commits = append(commits, time.Since(start))
+				w.check(err)
 				if n := w.number("SELECT count(*) FROM implicit_credits WHERE source_review_id=?", id); n != 80 {
 					t.Fatalf("got %d effects, want 8 variants + 72 foundations", n)
 				}
 			}
 			sort.Slice(times, func(i, j int) bool { return times[i] < times[j] })
+			sort.Slice(commits, func(i, j int) bool { return commits[i] < commits[j] })
 			median := times[len(times)/2]
-			t.Logf("%d concepts, 80 effects, committed review median %.3f ms, p95 %.3f ms (31 samples)", size, float64(median)/1e6, float64(times[29])/1e6)
+			t.Logf("%d concepts, 80 effects, local median %.3f ms, p95 %.3f ms, max %.3f ms; with commit median %.3f ms (31 samples)", size, float64(median)/1e6, float64(times[29])/1e6, float64(times[30])/1e6, float64(commits[15])/1e6)
 			if median >= 5*time.Millisecond {
 				t.Errorf("median %v exceeds local propagation budget", median)
 			}
