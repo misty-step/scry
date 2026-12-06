@@ -1128,7 +1128,15 @@ Pass 2 (cold critic remediation):
   names (CSP allows no inline script or eval) and opaque cross-origin errors
   arrive as "Script error.", which app.js drops; Sentry scry #7869461637
   (`client js_error route=/signup code=TypeError`, no source) was such an
-  injected-script error. Sentry receives only the message line, which is built from
+  injected-script error. clerk.js settles every Clerk failure itself: a
+  `Clerk.load()` that rejects (site storage blocked makes clerk-js 5 throw a
+  `SecurityError` DOMException) or a panel that fails to mount is reported
+  as `integration_error` `clerk_load_failed` / `clerk_mount_failed`, never
+  left as an anonymous `unhandled_rejection` (Sentry scry #7873228416,
+  `client unhandled_rejection route=/ code=DOMException`). Error classes
+  include every standard DOMException name, so a rejection that still
+  escapes says which DOMException it was; only a nonstandard name is sent
+  as `DOMException`. Sentry receives only the message line, which is built from
   closed allowlists alone; `script-sample`, `original-policy`, `referrer`
   and any `message` field are never read. Routes are reduced to Scry's
   route templates or `/other` (the brief's list plus `/library/texts/:id`; a

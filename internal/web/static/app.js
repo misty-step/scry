@@ -35,8 +35,16 @@ if ("serviceWorker" in navigator) {
 
   // errorClass is the error's standard class name (error.name, or the
   // prefix of a browser's "Uncaught TypeError: ..." line), or fallback.
-  // The message itself is never sent.
-  var classes = /^(TypeError|ReferenceError|SyntaxError|RangeError|URIError|SecurityError|NetworkError|AbortError|DOMException|Error)$/;
+  // Every standard DOMException name is one, so a report says which
+  // DOMException it was; only a nonstandard one is sent as "DOMException".
+  // The message itself is never sent. The server's errorClasses
+  // (client_error.go) is the same closed set.
+  var classes = new RegExp("^(TypeError|ReferenceError|SyntaxError|RangeError|URIError|EvalError|AggregateError|Error|DOMException|" +
+    "IndexSizeError|HierarchyRequestError|WrongDocumentError|InvalidCharacterError|NoModificationAllowedError|" +
+    "NotFoundError|NotSupportedError|InUseAttributeError|InvalidStateError|InvalidModificationError|NamespaceError|" +
+    "InvalidAccessError|TypeMismatchError|SecurityError|NetworkError|AbortError|URLMismatchError|QuotaExceededError|" +
+    "TimeoutError|InvalidNodeTypeError|DataCloneError|EncodingError|NotReadableError|UnknownError|ConstraintError|" +
+    "DataError|TransactionInactiveError|ReadOnlyError|VersionError|OperationError|NotAllowedError|OptOutError)$");
   function errorClass(v, line, fallback) {
     var name = "";
     try { if (v && typeof v === "object" && typeof v.name === "string") name = v.name; } catch (err) { /* opaque */ }
