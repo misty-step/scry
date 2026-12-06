@@ -265,12 +265,12 @@ async function headerFacts(page) {
     add("wordmark text", top.querySelector(".wordmark-text"));
     add("trial line", top.querySelector(".trial-chip"));
     top.querySelectorAll(".nav a").forEach((a) => {
-      const name = a.textContent.trim();
+      const name = a.getAttribute("aria-label") || a.textContent.trim();
       add(`${name} icon`, a.querySelector(".icon"));
-      add(`${name} label`, a.querySelector(".nav-label") || a);
+      if (!a.hasAttribute("aria-label")) add(`${name} label`, a);
     });
     const brand = top.querySelector(".brand"), nav = top.querySelector(".top-app .nav");
-    const inactive = [...top.querySelectorAll(".top-app .nav a:not([aria-current])")].map((a) => ({ name: a.textContent.trim(), color: getComputedStyle(a).color, icon: getComputedStyle(a.querySelector(".icon")).color, label: getComputedStyle(a.querySelector(".nav-label")).color }));
+    const inactive = [...top.querySelectorAll(".top-app .nav a:not([aria-current])")].map((a) => ({ name: a.getAttribute("aria-label"), color: getComputedStyle(a).color, icon: getComputedStyle(a.querySelector(".icon")).color }));
     const current = top.querySelector(".nav a[aria-current]");
     const metas = [...document.querySelectorAll('meta[name="theme-color"]')].map((m) => ({ content: m.content, media: m.media || "", applies: !m.media || matchMedia(m.media).matches }));
     const sbs = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
@@ -278,13 +278,15 @@ async function headerFacts(page) {
       bg: getComputedStyle(top).backgroundColor, page: probe("--page"), inkBody: probe("--ink-body"), ink: probe("--ink"),
       paddingTop: getComputedStyle(top).paddingTop,
       soft, pix, inactive,
-      current: current && { color: getComputedStyle(current).color, underline: getComputedStyle(current.querySelector(".nav-label"), "::after").height },
+      current: current && { color: getComputedStyle(current).color, dot: getComputedStyle(current, "::after").height },
       brandH: brand && brand.getBoundingClientRect().height, navH: nav && nav.getBoundingClientRect().height,
       topH: top.getBoundingClientRect().height, topY: top.getBoundingClientRect().y,
       signedOut: !top.classList.contains("top-app"),
       metas, statusBarStyle: sbs ? sbs.content : null,
       scrollable: document.documentElement.scrollHeight - window.innerHeight,
-      dark: getComputedStyle(document.body).backgroundColor !== "rgb(255, 255, 255)",
+      dark: matchMedia("(prefers-color-scheme: dark)").matches ?
+        document.documentElement.dataset.theme !== "light" : document.documentElement.dataset.theme === "dark",
+      quiet: document.body.matches(".in-session, .in-studio"),
     };
   });
 }
@@ -364,15 +366,14 @@ async function phonePage(page, cdp, config, label, url, { scroll = false } = {})
     else check(config, `[S140-1] ${L}: the 48 px brand row over the 52 px navigation row`, Math.abs(f.brandH - 48) < 0.01 && Math.abs(f.navH - 52) < 0.01, `${f.brandH} / ${f.navH}`);
     if (!f.signedOut) {
       const pageRgb = pg.rgb;
-      const inkBody = parseColor(f.inkBody);
-      const bad = f.inactive.filter((d) => d.color !== f.inkBody || d.icon !== f.inkBody || d.label !== f.inkBody);
+      const bad = f.inactive.filter((d) => d.color !== f.inkBody || d.icon !== f.inkBody);
       const ratios = f.inactive.map((d) => contrast(over(parseColor(d.color), pageRgb), pageRgb));
-      check(config, `[S140-1] ${L}: inactive destinations (icon and label) compute to ink-body (ink at 75%)`, f.inactive.length === 4 && bad.length === 0 && Math.abs(inkBody.a - 0.75) < 0.01, bad.map((d) => `${d.name} ${d.color}`).join(" | ") || f.inkBody);
-      check(config, `[S140-1] ${L}: inactive destinations are at least 7:1 against page`, ratios.length === 4 && ratios.every((x) => x >= 7), ratios.map((x) => x.toFixed(2)).join(" "));
-      check(config, `[S140-1] ${L}: the current destination is ink with its underlined label`, f.current && f.current.color === f.ink && f.current.underline === "1px", JSON.stringify(f.current));
+      check(config, `[S140-1] ${L}: inactive destinations icons use ink-body`, f.inactive.length === 3 && bad.length === 0, bad.map((d) => `${d.name} ${d.color}`).join(" | ") || f.inkBody);
+      check(config, `[S140-1] ${L}: inactive destinations are at least 7:1 against page`, ratios.length === 3 && ratios.every((x) => x >= 7), ratios.map((x) => x.toFixed(2)).join(" "));
+      check(config, `[S140-1] ${L}: the current destination is ink with a signal dot`, f.current && f.current.color === f.ink && f.current.dot === "4px", JSON.stringify(f.current));
     }
     const applying = f.metas.filter((m) => m.applies);
-    const want = f.dark ? "#12101A" : "#FFFFFF";
+    const want = f.quiet ? (f.dark ? "#171715" : "#F7F7F5") : (f.dark ? "#12101A" : "#FFFFFF");
     check(config, `[S140-1] ${L}: exactly one applying theme-color, the rendered mode's page (${want})`, applying.length === 1 && applying[0].content.toUpperCase() === want, JSON.stringify(f.metas));
     check(config, `[S140-1] ${L}: apple-mobile-web-app-status-bar-style absent or default`, f.statusBarStyle === null || f.statusBarStyle === "default", String(f.statusBarStyle));
     // Safe area: 47 px top inset.

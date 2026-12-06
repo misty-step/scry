@@ -325,10 +325,10 @@ func TestStory_S113_2_EveryMotionMomentIsDrawn(t *testing.T) {
 		`html[data-vt="leave"]::view-transition-old(card) { animation: card-leave var(--motion-leave) var(--ease) both; }`,
 		"transform: translateX(calc(-1 * var(--rise-card)))", "::view-transition-group(top-bar), ::view-transition-group(card) { animation: none; }",
 		// Destination switch: a cross-fade under a still header, and the
-		// active underline drawn by clip.
+		// active destination marked by a dot.
 		"@view-transition { navigation: auto; }", ".top { view-transition-name: top-bar; }",
 		"::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--motion-status);",
-		"animation: underline-in var(--motion-status) var(--ease) both;",
+		`[aria-current="page"]::after`, "width: 4px; height: 4px;",
 		// Edit card: height and opacity (200 ms); "Saved" fades in (160 ms).
 		".edit-card { interpolate-size: allow-keywords; }", "transition: block-size var(--motion-arrive) var(--ease), opacity var(--motion-arrive) var(--ease),",
 		".edit-status:not([hidden]) { animation: status-in var(--motion-status) var(--ease) both; }",

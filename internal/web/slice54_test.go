@@ -352,7 +352,7 @@ func TestDesign_Slice54_CraftRulesHoldInTheStyleSheet(t *testing.T) {
 		"border: 1px solid var(--line); border-radius: var(--radius-control);",
 		".input:focus { border-color: var(--ink);",
 		"@media (hover: hover) {",
-		".nav a[aria-current] .nav-label::after {", "animation: underline-in var(--motion-status) var(--ease) both;",
+		`[aria-current="page"]::after`, "width: 4px; height: 4px;",
 		"display: block; max-width: 720px; margin-inline: auto;",
 		"grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);",
 		".hero::before", `mask: url("/static/grid.svg")`,
@@ -360,9 +360,9 @@ func TestDesign_Slice54_CraftRulesHoldInTheStyleSheet(t *testing.T) {
 		".wordmark { gap: var(--s2); }",
 		".example {", "border: 1px solid var(--line); border-radius: var(--radius-control);",
 	)
-	hover := css[strings.Index(css, "@media (hover: hover) {"):]
-	hover = hover[:strings.Index(hover, "\n}\n")]
-	outside := strings.Replace(css, hover, "", 1)
+	hoverBlocks := regexp.MustCompile(`(?s)@media \(hover: hover\) \{.*?\n}\n`)
+	hover := strings.Join(hoverBlocks.FindAllString(css, -1), "\n")
+	outside := hoverBlocks.ReplaceAllString(css, "")
 	if m := regexp.MustCompile(`[^\n]*:hover[^\n]*`).FindString(outside); m != "" {
 		t.Errorf("a hover rule applies on touch screens: %q", m)
 	}
@@ -375,7 +375,8 @@ func TestDesign_Slice54_CraftRulesHoldInTheStyleSheet(t *testing.T) {
 	phone = phone[:strings.Index(phone, "\n}\n")]
 	// Slice 70: signed in, one compact 52 px row holds all four destinations
 	// (S106-4; no sideways scroll), and the session clears the pinned bar.
-	has(t, phone, "min-height: 56px;", ".top-app .nav {", "grid-template-columns: repeat(4, minmax(0, 1fr));", "height: 52px;",
+	has(t, css, ".top-app .nav { position: static; height: 52px; align-items: center; }")
+	has(t, phone, "min-height: 56px;",
 		"calc(var(--s3) + env(safe-area-inset-bottom, 0px))", "padding-bottom: calc(var(--answer-dock-space) + var(--s4) + var(--keyboard-inset, 0px));")
 	// S106-2: the Create field is Body type on every screen, so its
 	// placeholder never clips at 390 px (no Display size to scale down).

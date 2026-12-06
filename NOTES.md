@@ -2132,3 +2132,12 @@ F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master an
 - Curated concepts can supply their own explanation, diagram labels and a local illustration. Other concepts use a short metered lesson grounded in the saved summary and up to three linked cards. If the model or the allowance is unavailable, the Studio uses saved material and labels gaps in the lesson.
 - Discovery sends the title to search providers only when the Studio is opened. Results are deduplicated and cached per learner and concept. When search returns fewer than three links, the Studio adds any curated references, keeps any previous result set of higher coverage and retries after a short cooldown.
 - The Studio shares the Study dot grid and uses links inside the SVG so the diagram still works without JavaScript. The practice action remains visible on an empty concept and explains the empty state when used.
+
+
+## Quiet Focus promotion
+
+- **Palettes.** The promotion specified the light colors and left the dark hex values open. Study and the Studio use the matte stone pair in DESIGN.md, and the browser's theme color follows the active ground. The rest of the site keeps its existing surface tokens and shares the icon navigation.
+- **Verdict wording.** The promotion gave three visual marks and the model has three scored outcomes plus the blank state. Correct displays as Understood, Almost and Incorrect display as Missed, and Reveal or a blank displays as Revealed. The model's grade is available to screen readers and the stored one-line reason supplies the distinction between Almost and Incorrect.
+- **Long content.** The two response columns show full text once, including line breaks. Long questions keep the existing complete lead and full-question link. Long context labels can ellipsize within the reserved header row and retain their full text for hover and assistive technology. Exact-text reviews keep their open word comparison and Again.
+- **Actions.** Break into smaller steps inherits the existing eligibility for bridge drafting. The card-detail and draft preview keep their existing wording. On phones the review's action bar wraps inside the card and the 40 px navigation buttons have a 44 px hit area.
+- **Studio return.** The launch link keeps the existing card, session and review query parameters alongside `from=study` so the pending review remains identifiable after scoped practice.

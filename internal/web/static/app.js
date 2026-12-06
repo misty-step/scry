@@ -319,8 +319,13 @@ if ("serviceWorker" in navigator) {
         deck.classList.add("deck-arriving");
       }
       doc.title = next.title;
+      var quietPalette = ".in-session, .in-studio";
+      if (doc.body.matches(quietPalette) !== next.body.matches(quietPalette)) {
+        $$("meta[data-theme-color]").forEach(function (meta) { meta.remove(); });
+        doc.head.append(...$$("meta[data-theme-color]", next));
+      }
       doc.body.className = next.body.className;
-      // The active underline draws in only when the destination changes.
+      // Update the active navigation destination with the page.
       var nav = $(".nav", next), here = $(".nav");
       if (nav && here && nav.innerHTML !== here.innerHTML) {
         here.innerHTML = nav.innerHTML;
@@ -660,10 +665,6 @@ if ("serviceWorker" in navigator) {
     return input;
   }
 
-  var dockObserver = window.ResizeObserver && new ResizeObserver(function (entries) {
-    var dock = entries[0].target;
-    if (dock.isConnected) doc.body.style.setProperty("--measured-review-dock", dock.offsetHeight + "px");
-  });
   if (window.visualViewport) {
     window.visualViewport.addEventListener("scroll", positionComposer);
     window.visualViewport.addEventListener("resize", function () {
@@ -699,11 +700,6 @@ if ("serviceWorker" in navigator) {
     enableCodeCopy();
     var form = $("[data-answer-form]");
     var nextForm = $("[data-next-form]");
-    if (dockObserver) {
-      dockObserver.disconnect();
-      doc.body.style.removeProperty("--measured-review-dock");
-      if (nextForm) dockObserver.observe(nextForm.closest(".review-dock"));
-    }
     if (nextForm) initNext(nextForm);
     if (!$("[data-unconfirmed-card]")) prefetchStudy($("[data-session]"));
     initExplain();
@@ -779,15 +775,6 @@ if ("serviceWorker" in navigator) {
     });
   }
 
-  // Keep the dock control focused. If a drawer starts below the dock,
-  // give its heading room above it without opening a second scroll pane.
-  function revealDrawer(block) {
-    var dock = $(".review-dock");
-    if (phone && phone.matches && block.getBoundingClientRect().bottom > dock.getBoundingClientRect().top) {
-      block.scrollIntoView({ block: "start" });
-    }
-  }
-
   // The practice note remains directly under the strip, even when the
   // schedule facts open. Without JS, the same contents use native details.
   function initReviewSchedule() {
@@ -818,7 +805,7 @@ if ("serviceWorker" in navigator) {
     toggle.addEventListener("click", function () {
       drawer.open = !drawer.open;
       toggle.setAttribute("aria-expanded", String(drawer.open));
-      if (drawer.open) revealDrawer(drawer);
+      if (drawer.open) drawer.scrollIntoView({ block: "nearest" });
     });
   }
 
@@ -833,7 +820,7 @@ if ("serviceWorker" in navigator) {
     function open(value) {
       block.hidden = !value;
       button.setAttribute("aria-expanded", String(value));
-      if (value) revealDrawer(block);
+
     }
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -984,28 +971,23 @@ if ("serviceWorker" in navigator) {
       var before = save.getBoundingClientRect().top;
       $$("[data-canonical]").forEach(function (el) { el.innerHTML = j.answer_html; });
       $$("[data-extended-prompt]").forEach(function (el) { el.innerHTML = j.prompt_html; });
-      var prompt = $("[data-core-prompt]"), answer = $("[data-core-answer]"), full = $("#full-comparison");
-      if (prompt && full) {
-        prompt.innerHTML = j.core_prompt_html;
-        prompt.hidden = !j.core_prompt;
-        $("[data-prompt-fallback]").hidden = !!j.core_prompt;
-        $("[data-read-prompt]").hidden = !j.core_prompt || !j.extended_prompt;
-        answer.innerHTML = j.core_answer_html;
-        answer.hidden = !j.core_answer;
-        $("[data-read-answer]").hidden = !j.extended_answer;
-        $("[data-full-answer]").hidden = !j.extended_answer;
-        $("[data-full-prompt]").hidden = !j.extended_prompt;
-        full.hidden = !(j.extended_prompt || j.extended_answer || $("[data-submitted]", full) ||
-          $("[data-kind='exact']"));
-      }
+      var prompt = $("[data-core-prompt]");
+      prompt.innerHTML = j.core_prompt_html;
+      prompt.hidden = !j.core_prompt;
+      $("[data-prompt-fallback]").hidden = !!j.core_prompt;
+      $("[data-read-prompt]").hidden = !j.core_prompt || !j.extended_prompt;
+      $("[data-full-prompt]").hidden = !j.extended_prompt;
       enableCodeCopy();
       $("[data-review]").toggleAttribute("data-cloze-revealed", j.cloze);
       form.elements.prompt.value = j.prompt;
       form.elements.answer.value = j.answer;
       var path = $("[data-review-path]");
-      if (path) path.textContent = j.header;
+      if (path) path.textContent = path.title = j.header;
       var learn = $("[data-learn-concept]");
-      if (learn && j.concept_path) learn.href = j.concept_path + new URL(learn.href).search;
+      if (learn && j.concept_path) {
+        learn.href = j.concept_path + new URL(learn.href).search;
+        $("[data-concept-name]", learn).textContent = j.idea;
+      }
       if (j.idea && form.elements.idea) {
         form.elements.idea.value = j.idea;
         // A newly named idea is offered from now on, too.
@@ -1189,13 +1171,6 @@ if ("serviceWorker" in navigator) {
       send();
     });
   }
-
-  doc.addEventListener("focusin", function (e) {
-    var dock = $(".review-dock");
-    if (!dock || !phone || !phone.matches || dock.contains(e.target) || !e.target.closest("[data-review]")) return;
-    var covered = e.target.getBoundingClientRect().bottom - dock.getBoundingClientRect().top;
-    if (covered > -8) window.scrollBy(0, covered + 8);
-  });
 
   // ---- Draft rows --------------------------------------------------------
 
@@ -1447,7 +1422,7 @@ if ("serviceWorker" in navigator) {
   // between pixels; each is moved by its own fraction with a relative
   // offset (left/top, never a transform), measured again whenever the
   // header's size or the fonts change. Desktop is left exactly as it is.
-  var SNAP = ".wordmark, .mark, .wordmark-text, .trial-chip, .nav .icon, .nav-label, .top:not(.top-app) .nav > a";
+  var SNAP = ".wordmark, .mark, .wordmark-text, .trial-chip, .nav .icon, .top:not(.top-app) .nav > a";
   var phone = window.matchMedia ? window.matchMedia("(max-width: 760px)") : null;
   function snapHeader() {
     var top = $("header.top");

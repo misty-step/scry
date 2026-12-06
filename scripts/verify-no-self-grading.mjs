@@ -123,7 +123,7 @@ try {
             assert.match(await insertion.textContent(), /twice$/);
           } else {
             assert.equal(wordDiffElements, 0);
-            assert.equal(await page.locator("[data-verdict-label]").textContent(), verdict);
+            assert.equal(await page.locator("[data-verdict-grade]").textContent(), verdict);
             if (verdict === "Correct") {
               assert.equal(await page.locator("[data-canonical]").textContent(), cards[0].answer);
             }

@@ -20,7 +20,7 @@ import (
 
 var (
 	study1CopyRE   = regexp.MustCompile(`(?s)<button type="button" class="copy-id" data-copy-ref="(scry#\d+)" data-copy-id aria-label="Copy ID (scry#\d+)" title="(scry#\d+)">.*?</button>`)
-	study1CountRE  = regexp.MustCompile(`data-session-count>(\d+) / (\d+)<`)
+	study1CountRE  = regexp.MustCompile(`data-session-count>Card (\d+) of (\d+)<`)
 	study1DateRE   = regexp.MustCompile(`<time datetime="[0-9T:Z+-]+" title=`)
 	study1HeadRE   = regexp.MustCompile(`(?s)<header class="sr" data-study-heading><h2>Study</h2><p>Recall what(?:&#39;|'|&rsquo;)s due today</p></header>`)
 	study1RowsRE   = regexp.MustCompile(`(?s)<ol class="(scrollback|upcoming)"|<li class="answered">|class="tag tag-|Coming up`)
@@ -89,7 +89,7 @@ func TestStory_STUDY1_StudyShowsOnlyTheCurrentCard(t *testing.T) {
 		}
 		review := b.answer(it, "x")
 		study1Only(t, "review "+strconv.Itoa(i+1), review, it.ID)
-		has(t, review, fmt.Sprintf(`<span>%d / `, i+1))
+		has(t, review, fmt.Sprintf(`data-session-count>Card %d of `, i+1))
 		for _, p := range prompts {
 			hasNot(t, review, p)
 		}

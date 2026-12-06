@@ -106,7 +106,7 @@ func TestSlice41_Spoiler_StudyScreenShowsNoAnswerBeforeItIsGiven(t *testing.T) {
 	rail := railRE.FindString(body)
 	has(t, rail, "<h2>Study</h2>", "Recall what's due today")
 	hasNot(t, rail, "1 / ", "data-deck-tag")
-	has(t, body, `data-session-count>1 / `, `class="icon icon-radio"`)
+	has(t, body, `data-session-count>Card 1 of `, `class="icon icon-radio"`)
 	text := visibleText(body)
 	for _, a := range append(answers, "Alpha", "Letters A–I", "Alfa to India") {
 		if showsWord(text, a) {
@@ -277,13 +277,13 @@ func TestSlice41_Spoiler_AnswerBearingExactTitleIsNeutralUntilAnswered(t *testin
 	if got := studyHeader(t, body); got != "Current set" {
 		t.Errorf("rail = %q, want \"Current set\"", got)
 	}
-	has(t, body, "<title>Study · scry</title>", `<p class="meta exact-label">Exact text · line 1</p>`,
+	has(t, body, "<title>Study · scry</title>", `<p class="meta exact-label" title="Exact text · line 1">Exact text · line 1</p>`,
 		`<h1 class="prompt display" id="prompt">Exact text: how does it begin?</h1>`)
 	hasNot(t, body, "Coming up", `<ol class="upcoming"`, "I wandered lonely as a cloud") // STUDY-1
 
 	// A wrong answer: the review names the text, and the next cue.
 	review := b.answer(line1, "Tulips")
-	has(t, review, `data-kind="exact"`, `<p class="meta exact-label">Exact text · Daffodils · line 1</p>`, "data-core-prompt>Daffodils: how does it begin?</span>",
+	has(t, review, `data-kind="exact"`, `title="Exact text · Daffodils · line 1">Exact text · Daffodils · line 1</p>`, "data-core-prompt>Daffodils: how does it begin?</span>",
 		"data-canonical>Daffodils<")
 	hasNot(t, review, "Coming up", `<ol class="upcoming"`) // Slice 70: the current card only
 	if got := studyHeader(t, review); got != "Daffodils" {
@@ -298,7 +298,7 @@ func TestSlice41_Spoiler_AnswerBearingExactTitleIsNeutralUntilAnswered(t *testin
 		t.Fatalf("Again did not bring line 1 back: %+v", again)
 	}
 	noTitle("line 1 again", body)
-	has(t, body, `<p class="meta exact-label">Exact text · line 1 · again</p>`, `id="prompt">Exact text: how does it begin?</h1>`)
+	has(t, body, `<p class="meta exact-label" title="Exact text · line 1 · again">Exact text · line 1 · again</p>`, `id="prompt">Exact text: how does it begin?</h1>`)
 	hasNot(t, body, `class="answered`, `<ol class="scrollback"`) // STUDY-1: only the current card
 
 	// Answered again, the practice review names the text.
@@ -312,7 +312,7 @@ func TestSlice41_Spoiler_AnswerBearingExactTitleIsNeutralUntilAnswered(t *testin
 	if line2.Answer != "I wandered lonely as a cloud" {
 		t.Fatalf("line 2 = %+v", line2)
 	}
-	has(t, body, `<p class="meta exact-label">Exact text · Daffodils · line 2</p>`, `id="prompt">Daffodils: what follows “Daffodils”</h1>`)
+	has(t, body, `<p class="meta exact-label" title="Exact text · Daffodils · line 2">Exact text · Daffodils · line 2</p>`, `id="prompt">Daffodils: what follows “Daffodils”</h1>`)
 	hasNot(t, body, `class="answered`, `<ol class="scrollback"`) // STUDY-1: only the current card
 	hasNot(t, body, "I wandered lonely as a cloud", "Coming up")
 }
@@ -329,13 +329,13 @@ func TestSlice41_Spoiler_NeutralExactTitleCanBeTheAnswer(t *testing.T) {
 		t.Fatalf("unexpected waiting card: %+v", line)
 	}
 	hasNot(t, strings.ToLower(body), "exact text")
-	has(t, body, `<p class="meta exact-label">Line 1</p>`, `id="prompt">Line 1 — recite from memory</h1>`)
+	has(t, body, `<p class="meta exact-label" title="Line 1">Line 1</p>`, `id="prompt">Line 1 — recite from memory</h1>`)
 	if got := studyHeader(t, body); got != "Current set" {
 		t.Errorf("waiting rail = %q, want Current set", got)
 	}
 
 	review := b.answer(line, "Not the line")
-	has(t, review, `<p class="meta exact-label">Exact text · Exact text · line 1</p>`,
+	has(t, review, `<p class="meta exact-label" title="Exact text · Exact text · line 1">Exact text · Exact text · line 1</p>`,
 		"data-core-prompt>Exact text: how does it begin?</span>", "data-canonical>Exact text<")
 	if got := studyHeader(t, review); got != "Exact text" {
 		t.Errorf("review rail = %q, want Exact text", got)
@@ -366,7 +366,7 @@ func TestSlice41_Spoiler_EditedExactPromptDoesNotRepeatOwedAnswerOnAgain(t *test
 	}
 	hasNot(t, strings.ToLower(body), "daffodils")
 	has(t, body, `id="prompt">Line 1 — recite from memory</h1>`,
-		`<p class="meta exact-label">Exact text · line 1 · again</p>`)
+		`<p class="meta exact-label" title="Exact text · line 1 · again">Exact text · line 1 · again</p>`)
 	has(t, b.answer(again, "Daffodils"), "data-core-prompt>"+edited+"</span>", "data-canonical>Daffodils<")
 }
 
@@ -541,9 +541,9 @@ func TestSlice41_Review_EveryAnswerStopsOnTheReviewWithItsFacts(t *testing.T) {
 			t.Fatalf("%s: the next card is already on screen", c.kind)
 		}
 		has(t, review,
-			`data-kind="`+c.kind+`"`, `data-verdict="`+string(c.verdict)+`"`, `data-verdict-label>`+c.badge+`</strong>`,
+			`data-kind="`+c.kind+`"`, `data-verdict="`+string(c.verdict)+`"`, `data-verdict-grade>`+c.badge+`</span>`,
 			"Reason for "+c.kind+".",
-			"data-explain", `data-explain-label>Why<`, "data-telemetry", "Next review", "interval", "Stability", "Difficulty", "Reviews",
+			"data-explain", `data-explain-label>Why?<`, "data-telemetry", "Next review", "interval", "Stability", "Difficulty", "Reviews",
 			"data-edit-toggle", "Edit card", "data-next", "Next card", "<dt>Next card</dt><dd><kbd>Enter</kbd> / <kbd>Space</kbd>")
 		// Next card is focused by script without scrolling; plain HTML
 		// autofocus would scroll a long review down to it without script.
@@ -555,7 +555,7 @@ func TestSlice41_Review_EveryAnswerStopsOnTheReviewWithItsFacts(t *testing.T) {
 		if got := canonicalRE.FindStringSubmatch(review); got == nil || got[1] != item.Answer {
 			t.Errorf("%s: correct answer shown as %v, want %q", c.kind, got, item.Answer)
 		}
-		has(t, review, "Your answer", "Correct answer")
+		has(t, review, "Your thinking", "Core idea")
 		hasNot(t, review, "judgment-struck", "struck-text", "judgment-right", "verdict-badge")
 
 		// The schedule on screen is the stored one.
@@ -618,10 +618,10 @@ func TestSlice41_Review_LastCardAndExactText(t *testing.T) {
 	w.addExactText("exact@example.com", "Motto", "Know thyself well\nNothing in excess")
 	line1, _ := b.current(b.mustGet("/study"))
 	review := b.answer(line1, "Know yourself well")
-	has(t, review, `data-kind="exact"`, `data-verdict="missed"`, `data-verdict-label>Incorrect</strong>`,
+	has(t, review, `data-kind="exact"`, `data-verdict="missed"`, `data-verdict-grade>Incorrect</span>`,
 		`<del class="x-wrong"><span class="sr">you wrote: </span>yourself</del>`, "data-canonical>Know thyself well<",
 		"data-telemetry", "data-edit-toggle", ">Again</button>", "Next card", "<dt>Try the line again</dt><dd><kbd>A</kbd>")
-	hasNot(t, review, "data-explain", `data-explain-label>Why<`) // the diff already says what differed
+	hasNot(t, review, "data-explain", `data-explain-label>Why?<`) // the diff already says what differed
 	// Again is practice: the review of the retry says the schedule stood still.
 	due := mustItem(t, lib, line1.ID).Sched.Due
 	_, body := b.post("/study/next", "again", "1")
@@ -785,10 +785,10 @@ func TestSlice41_Nav_StudyAndCreateAreUnmistakable(t *testing.T) {
 		nav := page[strings.Index(page, `<nav class="nav"`):]
 		nav = nav[:strings.Index(nav, "</nav>")]
 		for _, want := range []string{
-			`<a href="/study"`, `icon-cards`, `<span class="nav-label">Study</span>`,
-			`icon-library`, `<span class="nav-label">Library</span>`,
-			`<a href="/learn"`, `icon-create`, `<span class="nav-label">Create</span>`,
-			`icon-settings`, `<span class="nav-label">Settings</span>`,
+			`<a href="/study"`, `icon-cards`, `<span class="nav-tooltip" aria-hidden="true">Study</span>`,
+			`icon-library`, `<span class="nav-tooltip" aria-hidden="true">Library</span>`,
+			`<a href="/learn"`, `icon-create`, `<span class="nav-tooltip" aria-hidden="true">Create</span>`,
+			`icon-settings`, `<span class="nav-tooltip" aria-hidden="true">Settings</span>`,
 		} {
 			if !strings.Contains(nav, want) {
 				t.Errorf("%s: the navigation is missing %s", path, want)
@@ -797,7 +797,7 @@ func TestSlice41_Nav_StudyAndCreateAreUnmistakable(t *testing.T) {
 		if strings.Contains(nav, "Learn") || strings.Contains(nav, "Inbox") {
 			t.Errorf("%s: the navigation still says Learn or Inbox", path)
 		}
-		if strings.Count(nav, "<svg") != 4 || strings.Count(nav, `aria-hidden="true"`) != 4 {
+		if strings.Count(nav, "<svg") != 4 || strings.Count(nav, `aria-hidden="true"`) != 8 {
 			t.Errorf("%s: want one hidden icon per destination, got %d", path, strings.Count(nav, "<svg"))
 		}
 		hasNot(t, page, "g n learn")

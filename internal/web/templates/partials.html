@@ -60,7 +60,6 @@
 {{define "struggle"}}
 {{if and .Struggle.Offer (eq .From "study")}}
 <div class="review-bridge" data-struggle>
-  {{template "bridge-build" .}}
   <p class="meta" id="review-bridge-cue" data-struggle-cue>Repeated miss — scaffold prerequisite bridges?</p>
 </div>
 {{else if .Struggle.Offer}}
@@ -219,6 +218,6 @@
 <form method="post" action="/library/items/{{.ItemID}}/bridges/draft" class="struggle-form" data-bridge-build>
   <input type="hidden" name="csrf" value="{{.CSRF}}">
   <input type="hidden" name="from" value="{{.From}}">
-  <button class="btn struggle-btn" data-build-bridges{{if eq .From "study"}} aria-describedby="review-bridge-cue"{{end}}>{{icon "bridge"}}<span data-build-label>Build bridge cards</span></button>
+  <button class="btn struggle-btn" data-build-bridges{{if eq .From "study"}} aria-describedby="review-bridge-cue"{{end}}>{{icon "bridge"}}<span data-build-label>{{if eq .From "study"}}Break into smaller steps{{else}}Build bridge cards{{end}}</span></button>
 </form>
 {{end}}

@@ -119,99 +119,33 @@ func (s *Server) shelfAdd(w http.ResponseWriter, r *http.Request, c *rc) error {
 
 // judgedView is the post-answer review on screen.
 type judgedView struct {
-	Kind           string // right, close, missed, exact
+	Kind           string
 	Verdict        srs.Verdict
-	Badge          string // Correct, Almost, Incorrect
-	Why            string // the fixed criterion sentence (or the exact diff count)
-	Answer         string // what the learner submitted
-	Expected       string // the card's correct answer, as it stands now
+	Grade          string
+	Mark           string
+	MarkIcon       string
+	Why            string
+	Answer         string
+	Expected       string
 	Ops            []exact.Op
 	ExactCount     string
 	ReviewID       int64
-	Practice       bool   // an "Again" attempt: it did not move the schedule
-	Explainable    bool   // model-judged: offer "Ask Why?" on demand
-	Explanation    string // filled in only after the learner asked (no-JS path)
-	Skipped        bool   // nothing was submitted: "No answer given."
-	Long           bool   // the learner's full answer belongs below the core
-	Comparison     string // balanced columns, stacked, or a compact submitted answer
-	CoreSubmission string // complete first sentence, when a long submission has one
-	CoreAnswer     string // full short answer, first complete sentence, or empty
-	ExtendedAnswer bool
+	Practice       bool
+	Explainable    bool
+	Explanation    string
+	Skipped        bool
 	CorePrompt     string
 	ExtendedPrompt bool
 }
 
-// longAnswerChars is where an answer becomes long ([S139-1]): more than 80
-// characters, or any line break.
-const longAnswerChars = 80
-
-const (
-	reviewPromptLeadChars = 176
-	// reviewCanonicalChars (F8): a correct answer up to this long is shown
-	// whole in the review's Correct answer cell, so an Almost or Incorrect
-	// verdict always puts the canonical text in front of the learner rather
-	// than only a "Full correct answer" link.
-	reviewCanonicalChars = 320
-	reviewCanonicalLines = 6
-)
-
-// reviewCanonical is the review's Correct answer: the whole canonical text
-// (its own line breaks kept) when it is up to reviewCanonicalChars, else a
-// complete opening sentence that fits, else nothing and the full-text link.
-// extended reports whether the intact text also belongs below the fold.
-func reviewCanonical(s string) (core string, extended bool) {
-	whole := strings.TrimSpace(s)
-	lines := strings.ReplaceAll(whole, "\r\n", "\n")
-	if utf8.RuneCountInString(whole) <= reviewCanonicalChars && strings.Count(lines, "\n")+strings.Count(lines, "\r") < reviewCanonicalLines {
-		return whole, false
-	}
-	// Longer: as many complete opening sentences as fit, never a clipped one.
-	compact := strings.Join(strings.Fields(s), " ")
-	end := 0
-	for i, r := range compact {
-		if !sentenceEnd(compact, i, r) {
-			continue
-		}
-		if utf8.RuneCountInString(compact[:i+1]) > reviewCanonicalChars {
-			break
-		}
-		end = i + 1
-	}
-	return compact[:end], true
-}
-
 func reviewPromptContent(text string, exact bool) (string, bool) {
+	const reviewPromptLeadChars = 176
 	lead, extended := reviewLead(text, reviewPromptLeadChars)
-	return richReviewLead(text, exact, lead, extended)
-}
-
-func reviewAnswerContent(text string, exact bool) (string, bool) {
-	lead, extended := reviewCanonical(text)
 	return richReviewLead(text, exact, lead, extended)
 }
 
 func isReviewCloze(item store.Item) bool {
 	return !item.Exact && strings.Contains(item.Prompt, "[…]")
-}
-
-// reviewComparison chooses the layout from answer length and line breaks.
-func reviewComparison(submitted, expected string) string {
-	submitted, expected = strings.TrimSpace(submitted), strings.TrimSpace(expected)
-	a, b := utf8.RuneCountInString(submitted), utf8.RuneCountInString(expected)
-	multiA, multiB := strings.ContainsAny(submitted, "\r\n"), strings.ContainsAny(expected, "\r\n")
-	if !multiA && a < 48 && (multiB || b >= 48 && b > 2*a) {
-		return "compact"
-	}
-	if multiA && multiB || multiA == multiB && max(a, b) <= 2*min(a, b) {
-		return "balanced"
-	}
-	return "stacked"
-}
-
-// longAnswer reports whether an answer is long ([S139-1]).
-func longAnswer(s string) bool {
-	s = strings.TrimSpace(s)
-	return utf8.RuneCountInString(s) > longAnswerChars || strings.ContainsAny(s, "\r\n")
 }
 
 // reviewLead keeps a complete short text or a complete opening sentence.
@@ -508,7 +442,15 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 			Why:      ai.ShownWhy(pendingReview.Verdict, pendingReview.Reason, pendingReview.Answer),
 			Skipped:  strings.TrimSpace(pendingReview.Answer) == "",
 			Expected: shown.Item.Answer, ReviewID: pendingReview.ID, Practice: pendingReview.Practice}
-		j.Badge, _ = verdictBadge(pendingReview.Verdict)
+		j.Grade, j.MarkIcon = verdictBadge(pendingReview.Verdict)
+		switch {
+		case j.Skipped:
+			j.Mark, j.MarkIcon = "Revealed", "books"
+		case j.Verdict == srs.Right:
+			j.Mark = "Understood"
+		default:
+			j.Mark = "Missed"
+		}
 		switch {
 		case shown.Item.Exact:
 			j.Kind, j.Ops = "exact", d.Ops
@@ -522,13 +464,6 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 		default:
 			j.Kind = "right"
 		}
-		j.Long = !j.Skipped && longAnswer(j.Answer)
-		if j.Long {
-			lead, extended := reviewLead(j.Answer, longAnswerChars)
-			j.CoreSubmission, _ = richReviewLead(j.Answer, shown.Item.Exact, lead, extended)
-		}
-		j.CoreAnswer, j.ExtendedAnswer = reviewAnswerContent(j.Expected, shown.Item.Exact)
-		j.Comparison = reviewComparison(j.Answer, j.Expected)
 		j.CorePrompt, j.ExtendedPrompt = reviewPromptContent(shown.Item.Prompt, shown.Item.Exact)
 		j.Explainable = j.Kind != "exact" && pendingReview.Explainable()
 		if j.Explainable {
@@ -794,12 +729,11 @@ func (s *Server) studyEdit(w http.ResponseWriter, r *http.Request, c *rc) error 
 		// Edits update the visible text and concept, not the review snapshot.
 		place, _ := c.us.IdeaPlace(r.Context(), it.IdeaID)
 		corePrompt, extendedPrompt := reviewPromptContent(it.Prompt, it.Exact)
-		coreAnswer, extendedAnswer := reviewAnswerContent(it.Answer, it.Exact)
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "saved": true, "item_id": it.ID, "prompt": it.Prompt, "answer": it.Answer,
-			"core_prompt": corePrompt, "core_answer": coreAnswer, "extended_prompt": extendedPrompt, "extended_answer": extendedAnswer,
+			"core_prompt": corePrompt, "extended_prompt": extendedPrompt,
 			"prompt_html": reviewContent(it.Prompt, it.Exact), "answer_html": reviewContent(it.Answer, it.Exact),
-			"core_prompt_html": reviewContent(corePrompt, it.Exact), "core_answer_html": reviewContent(coreAnswer, it.Exact),
-			"cloze": isReviewCloze(it), "concept_path": studioPath(it.IdeaID), "idea": it.IdeaTitle, "header": reviewPath(place)})
+			"core_prompt_html": reviewContent(corePrompt, it.Exact),
+			"cloze":            isReviewCloze(it), "concept_path": studioPath(it.IdeaID), "idea": it.IdeaTitle, "header": reviewPath(place)})
 		return nil
 	}
 	return back(w, r, studyOn("saved=1"))

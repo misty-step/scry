@@ -40,7 +40,7 @@ func TestNoSelfGradingControls(t *testing.T) {
 		answer := "My recall answer for " + verdict
 		review := b.answer(item, answer)
 		noSelfGradingMarkup(t, verdict+" review", review)
-		has(t, review, "data-verdict-label>"+verdict+"</strong>", "data-submitted>"+answer, "data-next-review")
+		has(t, review, "data-verdict-grade>"+verdict+"</span>", "data-submitted>"+answer, "data-next-review")
 		waiting = b.next()
 	}
 

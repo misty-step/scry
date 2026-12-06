@@ -121,7 +121,7 @@ Scry keeps its promises with [Mirari](https://github.com/misty-step/mirari), ren
 | Promise | Check |
 |---|---|
 | `stories/study-current-card-in-focus` | `TestStory_STUDY1_*`, `TestUX_F2_*`, `TestUX_F6_*`, `TestD11_KeyboardShortcutsLiveInOneDisclosure`, `TestStudyCraft_CheckingIndicatorRespectsReducedMotion` + headed Chrome |
-| `stories/review-exact-and-almost-answers` | `TestUX_F3_*`, `TestUX_F7_*`, `TestUX_F8_*`, `TestStudyCraft_ReviewAdaptsComparisonToAnswerShape`, `TestSlice75_Web_PostAnswerCueAndPreview`, `./internal/exact` |
+| `stories/review-exact-and-almost-answers` | `TestUX_F3_*`, `TestUX_F7_*`, `TestUX_F8_*`, `TestStudyCraft_ReviewUsesTheSameComparisonForAllAnswerShapes`, `TestSlice75_Web_PostAnswerCueAndPreview`, `./internal/exact` |
 | `stories/browse-knowledge-map-with-rollups` | `TestUX_F10_*`, `TestStory_MAP1_*` (web and store), headed map verification |
 | `stories/learn-and-practice-a-concept` | `TestConceptStudioRoundTripPreservesReviewQueueAndSchedule`, `TestConceptStudioPrivateAndEmptyConcept`, `TestConceptStudioUsesScheduledAdmissionForNewCards`, `TestConceptStudioReferencesFallbackAndSafety`, `TestConceptStudioBrowserSmoke` in headed Chrome |
 | `stories/manage-library-and-cards` | `TestUX_F5_*`, `TestUX_F6_*`, `TestUX_F9_*`, `TestUX_F12_*`, `TestUX_F13_*` |
@@ -769,7 +769,7 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | UX review F5: a quiet Copy ID instead of a boxed `scry#N` chip; no creator line or date in Study | TestUX_F5_QuietCopyIDInsteadOfBoxedReferenceChip |
 | UX review F6: Edit card, Snooze and Delete look the same waiting and in review; a wrapped Copy ID starts on the column edge with them | TestUX_F6_CardToolsLookTheSameWaitingAndInReview; headed (all UX review findings, 1440×900 and 390×844, light and dark): scripts/verify-ux-review.mjs |
 | UX review F7: the Full comparison is never louder than the main comparison | TestUX_F7_FullComparisonIsNotLouderThanTheMainComparison |
-| UX review F8: after Almost, the canonical correct answer is shown inline | TestUX_F8_AlmostShowsTheCorrectAnswerTextInline; TestUX_F8_ReviewShowsTheCanonicalAnswerInline |
+| UX review F8: after Almost, the canonical correct answer is shown inline | TestUX_F8_AlmostShowsTheCorrectAnswerTextInline |
 | UX review F9: Library, Create, Billing, Settings and Done share one page-title scale and rhythm | TestUX_F9_PageTitlesShareOneScaleAndRhythm |
 | UX review F10: Knowledge Map folders roll up descendant cards and due counts | TestUX_F10_KnowledgeMapRollsUpDescendantCounts; TestUX_F10_KnowledgeMapFolderCountsItsDescendants |
 | [MAP-1] Connected graph, FSRS mastery, bridge and source direction, spoiler-safe previews and private HTML/JSON | `TestStory_MAP1_ConnectedMap*`, `TestStory_MAP1_Mastery*` |
@@ -961,19 +961,25 @@ and setup (including synthetic credentials) is never recorded.
     (cd scripts && npx playwright-core install ffmpeg)
     DISPLAY=:0 node scripts/verify-active-folio.mjs /tmp/scry-folio-evidence
 
-Pass A walkthrough (Mirari leaf 2407)
+### Quiet Focus verification
 
 | Promise | Automated check |
 | --- | --- |
-| Text-only study controls and steady dot grid through grading and review | `TestStudyCraft_CheckingIndicatorRespectsReducedMotion`, `TestWalkthroughBrowserSmoke` |
-| Billing in Settings and absent from the footer | `TestStudyCraft_SettingsContainsBillingAtTheExistingRoute`, `TestWalkthroughBrowserSmoke` |
-| Immediate cached Next and server-owned ordering | `TestWalkthrough_PrefetchIsReadOnlyAndNextRejectsStaleReviews`, `TestWalkthroughBrowserSmoke` |
-| Concept-focused Why after Reveal or blank submission | `TestExplain_RevealTeachesTheConcept`, `TestWalkthrough_WhyAfterRevealAndBlankTeachesTheConcept`, `TestWalkthroughBrowserSmoke` |
+| Icon-only navigation, tooltips, the session gauge and stable prompts | `TestS106_4_NavHasFourPrimaryDestinations`, `TestStory_STUDY1_StudyShowsOnlyTheCurrentCard`, `TestWalkthroughBrowserSmoke` |
+| Two-column review, complete answers and contextual bridge drafting | `TestStudyCraft_ReviewUsesTheSameComparisonForAllAnswerShapes`, `TestUX_F8_AlmostShowsTheCorrectAnswerTextInline`, `TestSlice75_Web_PostAnswerCueAndPreview` |
+| Semantic grading and exact-text word comparison | `TestSemanticConceptGradingUI`, `TestNoSelfGradingControls` |
+| Grid ripple and reduced motion, Billing in Settings, and a prefetched Next card | `TestStudyCraft_CheckingIndicatorRespectsReducedMotion`, `TestStudyCraft_SettingsContainsBillingAtTheExistingRoute`, `TestWalkthrough_PrefetchIsReadOnlyAndNextRejectsStaleReviews`, `TestWalkthroughBrowserSmoke` |
+| Why after Reveal, the Studio launch strip, return to review and scoped practice | `TestWalkthrough_WhyAfterRevealAndBlankTeachesTheConcept`, `TestConceptStudioRoundTripPreservesReviewQueueAndSchedule`, `TestConceptStudioBrowserSmoke` |
+
+Both browser tests use the system Chrome. Set `SCRY_CHROME_HEADED=1` with a display to run them headed. The desktop and phone runs exercise both color schemes.
 
 ```sh
 npm ci --prefix scripts
-SCRY_BROWSER_SMOKE=1 go test -race -p 2 -count=1 ./internal/web -run '^TestWalkthroughBrowserSmoke$' -v
+SCRY_BROWSER_SMOKE=1 SCRY_CHROME_HEADED=1 \
+  go test -p 2 -count=1 -v ./internal/web -run '^Test(WalkthroughBrowserSmoke|ConceptStudioBrowserSmoke)$'
 ```
+
+The Chrome 151 captures and measurements are in [.mirari/verification/s06-quiet-focus](.mirari/verification/s06-quiet-focus).
 
 For [STUDY-1], run the headed Study walkthrough. It checks every waiting
 card and review of a ten-card session (no rail, one centered column, no

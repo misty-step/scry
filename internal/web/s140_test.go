@@ -365,7 +365,7 @@ func TestStory_S140_1_TheHeaderIsASolidStillGroundOnAPhone(t *testing.T) {
 	// A selector a browser cannot parse throws from querySelectorAll and
 	// would stop the snapping (and the script) on older browsers: the
 	// signed-out Sign in link is picked directly, without :has().
-	if strings.Contains(js, ":has(") || !strings.Contains(js, `.nav-label, .top:not(.top-app) .nav > a";`) {
+	if strings.Contains(js, ":has(") || !strings.Contains(js, `.nav .icon, .top:not(.top-app) .nav > a";`) {
 		t.Error("app.js must pick the bare Sign in link with a direct selector, not :has()")
 	}
 }

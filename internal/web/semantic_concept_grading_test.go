@@ -24,7 +24,7 @@ func TestSemanticConceptGradingUI(t *testing.T) {
 		t.Fatal("expected a conceptual card")
 	}
 	review := b.answer(item, paraphrase)
-	has(t, review, "data-verdict-label>Correct</strong>", "data-submitted>"+paraphrase, reference,
+	has(t, review, "data-verdict-grade>Correct</span>", "data-verdict-label>Understood</span>", "data-submitted>"+paraphrase, reference,
 		"It explains how plants use light to make sugars.")
 	if calls := w.model.judgeCalls(); calls != 1 {
 		t.Fatalf("conceptual answer called the model %d times, want 1", calls)

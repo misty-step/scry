@@ -324,7 +324,7 @@ func TestStory_OpenScry_GetWhatsDue_AnswerByTypingOrSpeaking_DoneInAboutFiveMinu
 	}
 	// ...set on the answer line, and checked like any typed answer.
 	body = b.answer(first, first.Answer, "via", "spoken")
-	has(t, body, `data-verdict="right"`, `data-verdict-label>Correct</strong>`)
+	has(t, body, `data-verdict="right"`, `data-verdict-grade>Correct</span>`)
 	hist, _ := lib.History(ctx, first.ID)
 	if len(hist) != 1 || hist[0].Via != "spoken" || hist[0].Verdict != srs.Right {
 		t.Fatalf("spoken answer recorded as %+v", hist)
@@ -375,7 +375,7 @@ func TestStory_NeverGradeMyself_EveryAnswerJudgedByTheModelWithAOneLineReason(t 
 	// reference is right when the model says so...
 	w.model.script = []ai.Judgment{{Verdict: srs.Right, Reason: "Yes: the first code word, with the common spelling."}}
 	body = b.answer(first, "alpha, the first one")
-	has(t, body, `data-verdict="right"`, `data-verdict-label>Correct</strong>`, "Yes: the first code word, with the common spelling.")
+	has(t, body, `data-verdict="right"`, `data-verdict-grade>Correct</span>`, "Yes: the first code word, with the common spelling.")
 	body = b.next()
 
 	// ...and an answer that is letter for letter the reference is missed
@@ -383,15 +383,15 @@ func TestStory_NeverGradeMyself_EveryAnswerJudgedByTheModelWithAOneLineReason(t 
 	second, _ := b.current(body)
 	w.model.script = []ai.Judgment{{Verdict: srs.Missed, Reason: "The model has the final word in this test."}}
 	body = b.answer(second, second.Answer)
-	has(t, body, `data-verdict="missed"`, `data-verdict-label>Incorrect</strong>`, "The model has the final word in this test.")
+	has(t, body, `data-verdict="missed"`, `data-verdict-grade>Incorrect</span>`, "The model has the final word in this test.")
 	body = b.next()
 
-	// "Close" comes with its one-line why and an on-demand `data-explain-label>Why<` (no
+	// "Close" comes with its one-line why and an on-demand `data-explain-label>Why?<` (no
 	// automatic close-part highlight on the hot path).
 	third, _ := b.current(body)
 	w.model.script = []ai.Judgment{{Verdict: srs.Close, Reason: "Right word, but it is spelled Charlie."}}
 	body = b.answer(third, "Charly")
-	has(t, body, `data-verdict="close"`, `data-verdict-label>Almost</strong>`, "Charly", "Right word, but it is spelled Charlie.", "data-explain", `data-explain-label>Why<`)
+	has(t, body, `data-verdict="close"`, `data-verdict-grade>Almost</span>`, "Charly", "Right word, but it is spelled Charlie.", "data-explain", `data-explain-label>Why?<`)
 	hasNot(t, body, "<mark>")
 	b.next()
 
@@ -478,7 +478,7 @@ func TestStory_TextsIMarkExactAreJudgedWordForWord(t *testing.T) {
 		`<del class="x-wrong"><span class="sr">you wrote: </span>Lord</del>`,
 		`<ins class="x-missing"><span class="sr">the text has: </span>Father</ins>`,
 		"One word missing, one swapped.",
-		`data-verdict="missed"`, `data-verdict-label>Incorrect</strong>`,
+		`data-verdict="missed"`, `data-verdict-grade>Incorrect</span>`,
 		">Again</button>", "data-next>")
 	// No model was involved: this is the one exception.
 	if n := w.model.judgeCalls(); n != 0 {
@@ -498,7 +498,7 @@ func TestStory_TextsIMarkExactAreJudgedWordForWord(t *testing.T) {
 		t.Fatal("Again did not bring the line back")
 	}
 	body = b.answer(again, "i believe in one god the father almighty")
-	has(t, body, "Word for word.", `data-verdict="right"`, `data-verdict-label>Correct</strong>`, "Practice attempt: the schedule did not move.")
+	has(t, body, "Word for word.", `data-verdict="right"`, `data-verdict-grade>Correct</span>`, "Practice attempt: the schedule did not move.")
 	// The retry is practice: the schedule set by the first attempt stands.
 	if got := mustItem(t, lib, line1.ID).Sched.Due; !got.Equal(dueAfterFirst) {
 		t.Errorf("practice moved the due date: %v -> %v", dueAfterFirst, got)

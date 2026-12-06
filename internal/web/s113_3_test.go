@@ -63,7 +63,7 @@ func TestStory_S113_3_S125_1_OneL3S3MarkEverywhere(t *testing.T) {
 		hasNot(t, page, "mark-focal", `r="2.25"`, "/static/icon.svg", "<animate", "mark-far", "mark-near", "mark-face", `width="14" height="10"`)
 	}
 	// The Study navigation keeps its own monochrome line icon.
-	has(t, pages["/study"], `<a href="/study" aria-current="page" title="Study: recall what's due today"><svg class="icon icon-cards"`)
+	has(t, pages["/study"], `<a href="/study" aria-current="page" aria-label="Study"><svg class="icon icon-cards"`)
 
 	// The browser tab: the adaptive SVG favicon (the canonical 32 x 32 grid
 	// with both fill sets) and /favicon.ico with the hinted 16 and 32 px PNGs.

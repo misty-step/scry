@@ -170,11 +170,11 @@ try {
               el.getBoundingClientRect().width > 1 && !el.closest(".sr")),
             rows: document.querySelectorAll(".scrollback, .upcoming, .answered, .tag").length,
             otherQuestions: questions.filter(q => text.includes(q)),
-            count: (document.querySelector(review ? ".review-subject > span" : "[data-session-count]")?.textContent || "").trim(),
+            count: (document.querySelector("[data-session-count]")?.textContent || "").trim(),
             countRightOf: (() => {
-              const c = box(document.querySelector(review ? ".review-subject > span" : "[data-session-count]"));
+              const c = box(document.querySelector("[data-session-gauge]"));
               const l = box(document.querySelector(review ? "[data-review-path]" : "[data-waiting-deck]"));
-              return c && l && c.x >= l.x && Math.abs(c.right - col.right) <= 1;
+              return c && l && c.x >= l.right && Math.abs(c.right - box(l.parentElement).right) <= 1;
             })(),
             mainTimes: main.querySelectorAll("time:not(.schedule-list time)").length,
             byLine: /\bBy (learner|Reading agent)\b/.test(text),
@@ -194,7 +194,7 @@ try {
         if (!phone) check(`${at}: one centered column (column center within 1 px of the page frame's; at most 720 px)`, Math.abs(s.colCenter - s.frameCenter) <= 1 && s.col.w <= 720, { colCenter: s.colCenter, frameCenter: s.frameCenter, width: s.col.w });
         else check(`${at}: full column inside the 16 px page padding`, Math.abs(s.col.x - 16) <= 0.5 && Math.abs(viewport.width - s.col.right - 16) <= 0.5, s.col);
         check(`${at}: only the current card (no answered/upcoming rows, verdict tags or other questions)`, s.rows === 0 && own.length <= 1, { rows: s.rows, questions: own });
-        check(`${at}: progress count shows at the right of the header`, /^\d+ \/ \d+$/.test(s.count) && s.countRightOf, s.count);
+        check(`${at}: session gauge sits at the right with an accessible count`, /^Card \d+ of \d+$/.test(s.count) && s.countRightOf, s.count);
         check(`${at}: no creator line or creation date, no printed scry#<id>`, !s.byLine && s.mainTimes === 0 && !s.visibleRef, { byLine: s.byLine, times: s.mainTimes, visibleRef: s.visibleRef });
         const ref = "scry#" + s.current;
         check(`${at}: Copy ID is a plain text button named "Copy ID ${ref}" with the ID in its tooltip`, s.copy && s.copy.name === "Copy ID " + ref && s.copy.title === ref && s.copy.ref === ref &&
@@ -275,7 +275,7 @@ try {
         if (phone) await activate(page.getByRole("button", { name: "Check", exact: true }));
         else await page.locator("#answer").press("Enter");
         await page.locator("[data-next]").waitFor();
-        const label = (await page.locator("[data-verdict-label]").textContent()).trim();
+        const label = (await page.locator("[data-verdict-grade]").textContent()).trim();
         check(`card ${n}: graded ${verdict}`, label === verdict, label);
         const review = await studyScreen(`review ${n}`, true);
         check(`review ${n}: the review's breadcrumb starts at the waiting prompt's left edge`, Math.abs(review.leftEdge - prevPromptLeft) <= 0.5, { review: review.leftEdge, waiting: prevPromptLeft });
@@ -293,7 +293,7 @@ try {
         await page.locator("#answer").waitFor();
       }
       waiting = await studyScreen("waiting card 4", false);
-      check("waiting card 4: count reads 4 / N", /^4 \/ \d+$/.test(waiting.count), waiting.count);
+      check("waiting card 4: accessible count reads Card 4 of N", /^Card 4 of \d+$/.test(waiting.count), waiting.count);
       await shot("waiting-4");
 
       // Phones: the utility row scrolls clear above the pinned mic and Check.
