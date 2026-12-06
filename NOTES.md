@@ -2130,7 +2130,7 @@ F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master an
 - The existing Concepts view and Knowledge Map inspector link to the Studio. The path uses the idea's numeric ID as its slug, so duplicate titles have distinct destinations. Study links also carry card, session and review IDs scoped to the signed-in learner.
 - Starting scoped recall temporarily suspends the pending review and its queue. Returning resumes the saved judgment. Scoped recall gives eligible scheduled cards first claim. If nothing scheduled is eligible, previously reviewed cards can be practiced without scheduling or introductions. Held, removed and currently snoozed cards are excluded. Explicit snooze markers are available for snoozes made after this migration.
 - Curated concepts can supply their own explanation, diagram labels and a local illustration. Other concepts use a short metered lesson grounded in the saved summary and up to three linked cards. If the model or the allowance is unavailable, the Studio uses saved material and labels gaps in the lesson.
-- Discovery sends the title to search providers only when the Studio is opened. Results are deduplicated and cached per learner and concept. When search returns fewer than three links, the Studio adds any curated references, keeps any previous result set of higher coverage and retries after a short cooldown.
+- A Studio with at least three curated references serves those directly. Other Studios send the title to search providers on open if the per-learner cache needs refreshing. Sparse discovery keeps a previous result set with better coverage and retries after a short cooldown.
 - The Studio shares the Study dot grid and uses links inside the SVG so the diagram still works without JavaScript. The practice action remains visible on an empty concept and explains the empty state when used.
 
 
@@ -2141,3 +2141,10 @@ F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master an
 - **Long content.** The two response columns show full text once, including line breaks. Long questions keep the existing complete lead and full-question link. Long context labels can ellipsize within the reserved header row and retain their full text for hover and assistive technology. Exact-text reviews keep their open word comparison and Again.
 - **Actions.** Break into smaller steps inherits the existing eligibility for bridge drafting. The card-detail and draft preview keep their existing wording. On phones the review's action bar wraps inside the card and the 40 px navigation buttons have a 44 px hit area.
 - **Studio return.** The launch link keeps the existing card, session and review query parameters alongside `from=study` so the pending review remains identifiable after scoped practice.
+
+## Curated multimedia Studio
+
+- **Concept identity.** Curated entries match the full saved title, ignoring case and surrounding whitespace. The two learning-technique titles share the Learning Science plate and have distinct lessons and references. Opportunity Cost keeps its existing curated lesson and discovery behavior.
+- **Rex Fundamentals.** The contract gives the title and an illustration of coupled machines. The lesson interprets them as an orchestrated workflow with explicit handoffs, verifiable outputs and safe retries. Its links document those patterns.
+- **Reading path.** A plate sits beside the lesson on desktop and above it on mobile. Fragment links support direct linking, browser Back and keyboard activation. Arrow keys move focus between stops and a selected connector pulses once with motion enabled.
+- **Route and references.** The Studio accepts both its existing idea URL and `/concepts/{id}/studio`. The review continues to launch with its existing origin parameters. The 12 multimedia entries use bundled reading lists on every visit, so provider availability cannot delay rendering.
