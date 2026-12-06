@@ -1219,7 +1219,7 @@ and [drafting SSE](https://platform.claude.com/docs/en/build-with-claude/streami
 | No SQLite lock across the processor call (/healthz stays up) | TestD3_SlowChargeDoesNotBlockHealthOrTheDatabase |
 | Plan eligibility, cap and payment details decided atomically in the reservation transaction | TestD3_PlanEndedWhileTopUpWaitsForTheWriteLockIsRefused |
 | Ended plan with credit: Billing agrees with Learn; UTC month cap on any clock | TestD4_EndedPlanWithCreditBillingAgreesWithLearn; TestD4_NonUTCClockMonthCapAgreesWithTopUp |
-| D2 voice: short, empty and silent recordings say "Didn't catch that" | TestD2_UncaughtRecordingsAreDidntCatchThat; TestD2_InspectFindsRecordingsWithNothingToHear; TestReviewBrowserSmoke |
+| D2 speech transport: short, empty and silent recordings return no text and incur no usage | TestD2_UncaughtRecordingsAreDidntCatchThat; TestD2_InspectFindsRecordingsWithNothingToHear |
 | On-demand "Why?" explanation, guards and fallback | TestExplain_OnDemandAfterTheVerdictNeverChangesIt; TestExplain_GuardsAuthOwnershipCSRFAndKind; TestExplain_NotOfferedOnExactTexts; TestExplain_FallsBackToTheCriterionSentence; TestExplain_ClaudeRequestIsBoundedAndParsed; TestExplain_ExplainsTheGradedAnswerAfterTheCardIsEdited; TestExplain_LegacyReviewWithoutSnapshotFallsBack; TestReviewBrowserSmoke |
 
 | Clerk sign-in, verified-email gate and built-in email reset | TestClerkUnconfiguredAndVerificationGate |
@@ -1227,7 +1227,7 @@ and [drafting SSE](https://platform.claude.com/docs/en/build-with-claude/streami
 | Monitoring reporting and operator-only drill | TestSentryErrors; TestOperatorFaultDrill |
 | Verified Clerk identity and browser session | TestClerkVerifiedEmail; TestClerkSessionStandIn; TestClerkMissingKeysNoNetwork |
 | Concurrent monthly cap | TestAcceptedTopupConcurrentCap |
-| D1 after-stop voice text | TestG12_SpeechUploadsOnlyAtStop; TestReviewBrowserSmoke |
+| Study composer uses text and keyboard controls | TestG12_StudyComposerDoesNotCaptureOrUploadSpeech; TestWalkthroughBrowserSmoke |
 | D6 intrinsic missed-pair stacking | TestReviewBrowserSmoke (1280/900/600/390 geometry and screenshots) |
 | D8 reading-page measure, row exemptions | TestD8_ReadingMeasure |
 | D9 the why is shown in the review, never left in the scrollback | TestReviewBrowserSmoke (review, Space/Enter to move on, one-line scrollback) |

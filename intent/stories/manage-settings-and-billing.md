@@ -1,6 +1,6 @@
 ---
 proof: property
-check: go test -count=1 ./internal/web -run 'TestS106_4_NavHasFourPrimaryDestinations|TestStudyCraft_SettingsContainsBilling'
+check: go test -p 2 -count=1 ./internal/web -run 'TestS106_4_NavHasFourPrimaryDestinations|TestStudyCraft_SettingsContainsBilling'
 covers: internal/web
 ---
 # Find Billing in Settings
