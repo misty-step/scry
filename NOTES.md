@@ -1128,7 +1128,26 @@ Pass 2 (cold critic remediation):
   names (CSP allows no inline script or eval) and opaque cross-origin errors
   arrive as "Script error.", which app.js drops; Sentry scry #7869461637
   (`client js_error route=/signup code=TypeError`, no source) was such an
-  injected-script error. Sentry receives only the message line, which is built from
+  injected-script error. clerk.js settles every Clerk failure itself: a
+  `Clerk.load()` that rejects (site storage blocked makes clerk-js 5 throw a
+  `SecurityError` DOMException) or a panel that fails to mount is reported
+  as `integration_error` `clerk_load_failed` / `clerk_mount_failed`, never
+  left as an anonymous `unhandled_rejection` (Sentry scry #7873228416,
+  `client unhandled_rejection route=/ code=DOMException`). Error classes
+  include every standard DOMException name, so a rejection that still
+  escapes says which DOMException it was; only a nonstandard name is sent
+  as `DOMException`. It also says which script left it: app.js reads the
+  innermost stack frame that names a URL (V8 `at f (url:l:c)`, SpiderMonkey
+  and JSC `f@url:l:c`; never V8's message line) and sends it as the source,
+  cleaned to scheme, host and path; an extension frame is sent as its scheme
+  alone, which the server keeps local. A reason with no stack (a
+  primitive, or in Chrome a DOMException a script builds with `new
+  DOMException()`; one the browser raises, such as a storage or WebCrypto
+  failure, has a stack through its caller) carries no source. Sentry
+  scry #7873228764 (`client unhandled_rejection route=/signin
+  code=DOMException`) is the same unguarded `Clerk.load()` on /signin, the
+  Sign in panel's page, and could not be told apart from any other
+  rejection. Sentry receives only the message line, which is built from
   closed allowlists alone; `script-sample`, `original-policy`, `referrer`
   and any `message` field are never read. Routes are reduced to Scry's
   route templates or `/other` (the brief's list plus `/library/texts/:id`; a

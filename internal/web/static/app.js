@@ -35,8 +35,16 @@ if ("serviceWorker" in navigator) {
 
   // errorClass is the error's standard class name (error.name, or the
   // prefix of a browser's "Uncaught TypeError: ..." line), or fallback.
-  // The message itself is never sent.
-  var classes = /^(TypeError|ReferenceError|SyntaxError|RangeError|URIError|SecurityError|NetworkError|AbortError|DOMException|Error)$/;
+  // Every standard DOMException name is one, so a report says which
+  // DOMException it was; only a nonstandard one is sent as "DOMException".
+  // The message itself is never sent. The server's errorClasses
+  // (client_error.go) is the same closed set.
+  var classes = new RegExp("^(TypeError|ReferenceError|SyntaxError|RangeError|URIError|EvalError|AggregateError|Error|DOMException|" +
+    "IndexSizeError|HierarchyRequestError|WrongDocumentError|InvalidCharacterError|NoModificationAllowedError|" +
+    "NotFoundError|NotSupportedError|InUseAttributeError|InvalidStateError|InvalidModificationError|NamespaceError|" +
+    "InvalidAccessError|TypeMismatchError|SecurityError|NetworkError|AbortError|URLMismatchError|QuotaExceededError|" +
+    "TimeoutError|InvalidNodeTypeError|DataCloneError|EncodingError|NotReadableError|UnknownError|ConstraintError|" +
+    "DataError|TransactionInactiveError|ReadOnlyError|VersionError|OperationError|NotAllowedError|OptOutError)$");
   function errorClass(v, line, fallback) {
     var name = "";
     try { if (v && typeof v === "object" && typeof v.name === "string") name = v.name; } catch (err) { /* opaque */ }
@@ -95,8 +103,38 @@ if ("serviceWorker" in navigator) {
       line: e.lineno || 0, column: e.colno || 0 });
   }, true);
 
+  // frame is the script a rejection came from: the innermost stack frame
+  // that names a URL (V8's "at f (url:1:2)", or SpiderMonkey and JSC's
+  // "f@url:1:2"), cleaned like any other URI. Only frame lines are read,
+  // never the message line V8 puts first. A browser extension is reported
+  // by scheme alone, so the server keeps it local. A reason with no stack
+  // (a primitive, or in Chrome a DOMException a script builds itself; one
+  // the browser raises has a stack through its caller) has no frame.
+  var frameLine = /((?:https?|[a-z]+(?:-web)?-extension):\/\/[^\s()]+?):(\d+):(\d+)\)?\s*$/;
+  function frame(v) {
+    var stack = "";
+    try { if (v && typeof v === "object" && typeof v.stack === "string") stack = v.stack; } catch (err) { /* opaque */ }
+    var lines = stack.split("\n");
+    var v8 = lines.filter(function (l) { return /^\s+at\s/.test(l); });
+    var frames = v8.length ? v8 : lines.filter(function (l) { return l.indexOf("@") >= 0; });
+    for (var i = 0; i < frames.length; i++) {
+      var m = frameLine.exec(frames[i]);
+      if (!m) continue;
+      var ext = /^([a-z]+(?:-web)?-extension):/.exec(m[1]);
+      if (ext) return { sourceFile: ext[1] + "://", line: 0, column: 0 };
+      return { sourceFile: clean(m[1]), line: +m[2] || 0, column: +m[3] || 0 };
+    }
+    return null;
+  }
+
+  // Sentry scry #7873228764 (route=/signin) and #7873228416 (route=/): an
+  // unhandled rejection said only its class, so the event could not say
+  // which script left it. It now names that script, like a js_error.
   window.addEventListener("unhandledrejection", function (e) {
-    send({ kind: "unhandled_rejection", errorClass: errorClass(e.reason, "", "UnhandledRejection") });
+    var report = { kind: "unhandled_rejection", errorClass: errorClass(e.reason, "", "UnhandledRejection") };
+    var f = frame(e.reason);
+    if (f) { report.sourceFile = f.sourceFile; report.line = f.line; report.column = f.column; }
+    send(report);
   });
 
   // For Scry's own scripts (stripe.js) to report an integration failure
