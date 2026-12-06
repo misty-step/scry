@@ -1243,6 +1243,7 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
   .btn-approve:hover { background: var(--accent); color: var(--on-accent); }
   .example:hover { border-color: var(--ink); color: var(--ink); }
   .connected-toggle:hover .connected-name { text-decoration-line: underline; }
+  .studio-flow a:hover rect { fill: var(--sunken); stroke: var(--accent); }
 }
 
 /* ---- Motion ([S113-2]) ---------------------------------------------------
@@ -2310,9 +2311,6 @@ main:has(.knowledge-map) > .library-views { margin-bottom: var(--s3); }
 .studio-flow a:focus-visible { outline: none; }
 .studio-flow a:focus-visible rect, .studio-flow a[aria-current] rect {
   fill: var(--sunken); stroke: var(--accent); stroke-width: 2;
-}
-@media (hover: hover) {
-  .studio-flow a:hover rect { fill: var(--sunken); stroke: var(--accent); }
 }
 .studio-flow text { fill: currentColor; font: 500 17px var(--text); }
 .studio-dot { fill: var(--accent); }
