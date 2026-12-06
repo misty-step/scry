@@ -1,0 +1,62 @@
+{
+  "browser": "Chrome 151.0.7922.108",
+  "headed": true,
+  "runs": [
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "colorScheme": "light",
+      "reducedMotion": "no-preference",
+      "prefetchedNextMs": 25.4000000001397,
+      "gradingPromptShiftPx": 0,
+      "savingShiftPx": 0,
+      "horizontalOverflowPx": 0,
+      "minimumSampledTextContrast": 4.853901058719661,
+      "browserErrors": []
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "colorScheme": "dark",
+      "reducedMotion": "no-preference",
+      "prefetchedNextMs": 17.600000000093132,
+      "gradingPromptShiftPx": 0,
+      "savingShiftPx": 0,
+      "horizontalOverflowPx": 0,
+      "minimumSampledTextContrast": 6.791487529532407,
+      "browserErrors": []
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "colorScheme": "light",
+      "reducedMotion": "reduce",
+      "prefetchedNextMs": 11.100000000093132,
+      "gradingPromptShiftPx": 0,
+      "savingShiftPx": 0,
+      "horizontalOverflowPx": 0,
+      "minimumSampledTextContrast": 4.853901058719661,
+      "browserErrors": []
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "colorScheme": "dark",
+      "reducedMotion": "reduce",
+      "prefetchedNextMs": 12.299999999813735,
+      "gradingPromptShiftPx": 0,
+      "savingShiftPx": 0,
+      "horizontalOverflowPx": 0,
+      "minimumSampledTextContrast": 6.791487529532407,
+      "browserErrors": []
+    }
+  ]
+}

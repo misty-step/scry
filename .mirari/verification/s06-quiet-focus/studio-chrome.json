@@ -1,0 +1,70 @@
+{
+  "browser": "Chrome 151.0.7922.108",
+  "headed": true,
+  "runs": [
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "colorScheme": "light",
+      "input": "keyboard and pointer",
+      "reviewRestored": true,
+      "conceptScopedRecall": true,
+      "advancedOriginalQueue": true,
+      "diagramInteractive": true,
+      "localIllustrationLoaded": true,
+      "cachedReferences": 4,
+      "horizontalOverflowPx": 0,
+      "browserErrors": []
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "colorScheme": "dark",
+      "input": "keyboard and pointer",
+      "reviewRestored": true,
+      "conceptScopedRecall": true,
+      "advancedOriginalQueue": true,
+      "diagramInteractive": true,
+      "localIllustrationLoaded": true,
+      "cachedReferences": 4,
+      "horizontalOverflowPx": 0,
+      "browserErrors": []
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "colorScheme": "light",
+      "input": "touch",
+      "reviewRestored": true,
+      "conceptScopedRecall": true,
+      "advancedOriginalQueue": true,
+      "diagramInteractive": true,
+      "localIllustrationLoaded": true,
+      "cachedReferences": 4,
+      "horizontalOverflowPx": 0,
+      "browserErrors": []
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "colorScheme": "dark",
+      "input": "touch",
+      "reviewRestored": true,
+      "conceptScopedRecall": true,
+      "advancedOriginalQueue": true,
+      "diagramInteractive": true,
+      "localIllustrationLoaded": true,
+      "cachedReferences": 4,
+      "horizontalOverflowPx": 0,
+      "browserErrors": []
+    }
+  ]
+}
