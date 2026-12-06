@@ -36,9 +36,9 @@ func seedStudio(t *testing.T, w *world, email string) (*browser, store.Item) {
 
 type countedStudioReferences struct{ calls atomic.Int32 }
 
-func (f *countedStudioReferences) Find(ctx context.Context, title string) ([]references.Reference, error) {
+func (f *countedStudioReferences) Find(ctx context.Context, topic studio.Topic) ([]references.Reference, error) {
 	f.calls.Add(1)
-	return (references.Fixture{}).Find(ctx, title)
+	return (references.Fixture{}).Find(ctx, topic)
 }
 
 func TestConceptStudioRoundTripPreservesReviewQueueAndSchedule(t *testing.T) {
@@ -64,7 +64,8 @@ func TestConceptStudioRoundTripPreservesReviewQueueAndSchedule(t *testing.T) {
 	has(t, review, from, "Learn this concept →", "No answer given.")
 	hasNot(t, review, "Word comparison", "data-again")
 	page := b.mustGet(from)
-	has(t, page, "Concept Learning Studio", "← Back to review", "Practice cards for this concept", "Why it works", "Worked example",
+	hasNot(t, page, "Concept Learning Studio", "Back to review")
+	has(t, page, "← Back</a>", "Practice cards for this concept", "Why it works", "Worked example",
 		"data-studio-diagram", "data-studio-step", "target=\"_blank\" rel=\"noopener noreferrer\"", "studio-learning-science.webp")
 	reopened := fmt.Sprintf("/study?on=1&resume=%d&review=%d", before.ID, before.PendingReviewID)
 	has(t, b.mustGet(reopened), "data-review", studioPrompt, "No answer given.")
@@ -90,7 +91,7 @@ func TestConceptStudioRoundTripPreservesReviewQueueAndSchedule(t *testing.T) {
 		w.user(email).ID, other.IdeaID).Scan(&cached); err != nil {
 		t.Fatalf("read persistent reference cache: %v", err)
 	}
-	has(t, cached, "https://scholar.google.com/scholar?q=Prioritization")
+	hasNot(t, cached, "search_query=", "scholar?q=")
 	day := w.now().Format("2006-01-02")
 	presented, _ := us.PresentedOn(ctx, day)
 	scheduled, _ := us.Item(ctx, card.ID)
@@ -148,7 +149,7 @@ func TestConceptStudioPrivateAndEmptyConcept(t *testing.T) {
 		t.Fatal(err)
 	}
 	path := fmt.Sprintf("/concepts/%d", id)
-	has(t, b.mustGet(path), "Practice cards for this concept", "Back to Concepts")
+	has(t, b.mustGet(path), "Practice cards for this concept", "← Back</a>")
 	if status, body := b.post(path + "/practice"); status != 200 {
 		t.Fatalf("empty practice = %d", status)
 	} else {
@@ -162,7 +163,7 @@ func TestConceptStudioUsesScheduledAdmissionForNewCards(t *testing.T) {
 	b, card := seedStudio(t, w, email)
 	us := w.lib(email)
 	concept := fmt.Sprintf("/concepts/%d", card.IdeaID)
-	has(t, b.mustGet(concept), "← Back to Concepts")
+	has(t, b.mustGet(concept), "← Back</a>")
 	status, page := b.post(concept + "/practice")
 	if status != http.StatusOK {
 		t.Fatalf("open recall from Concepts: %d", status)
@@ -298,4 +299,55 @@ func TestConceptStudioBrowserSmoke(t *testing.T) {
 	if count := finder.calls.Load(); count != 0 {
 		t.Fatalf("reference discovery called %d times for curated Studios", count)
 	}
+}
+
+type studioVerifier struct {
+	ai.FakeExplainer
+	topic studio.Topic
+	calls int
+	fail  bool
+}
+
+func (v *studioVerifier) VerifyReferences(_ context.Context, topic studio.Topic, refs []references.Reference) ([]bool, ai.Usage, error) {
+	v.topic = topic
+	v.calls++
+	if v.fail {
+		return nil, ai.Usage{}, fmt.Errorf("offline")
+	}
+	flags := make([]bool, len(refs))
+	for i, r := range refs {
+		flags[i] = !strings.Contains(r.URL, "youtube.com")
+	}
+	return flags, ai.Usage{}, nil
+}
+
+func TestNATOStudioVerifiesReviewedUniformCardBeforeRenderingOrCaching(t *testing.T) {
+	w := newWorld(t)
+	b := w.browser()
+	const email = "nato-studio@example.com"
+	b.signUp(email)
+	b.addSet("nato-alphabet")
+	us := w.lib(email)
+	card := s139Item(t, us, "NATO alphabet: U")
+	view := fmt.Sprintf("/concepts/%d?card=%d", card.IdeaID, card.ID)
+	v := &studioVerifier{fail: true}
+	w.app.Explainer = v
+	hasNot(t, b.mustGet(view), "www.icao.int", "www.youtube.com", "www.nato.int")
+	v.fail = false
+	body := b.mustGet(view)
+	has(t, body, "www.icao.int", "www.nato.int", "NATO phonetic alphabet, codes and signals")
+	hasNot(t, body, "youtube.com", "WWE", "TNA", "Caron")
+	if v.topic.Parent != "NATO phonetic alphabet" || v.topic.Title != card.IdeaTitle || v.topic.Prompt != card.Prompt || v.topic.Answer != "Uniform" {
+		t.Fatalf("verification context %+v", v.topic)
+	}
+	b.mustGet(view)
+	if v.calls != 2 {
+		t.Fatalf("verifier called %d times", v.calls)
+	}
+	var cached string
+	if err := w.store.DB().QueryRow("SELECT body FROM studio_cache WHERE idea_id=? AND kind='references'", card.IdeaID).Scan(&cached); err != nil {
+		t.Fatal(err)
+	}
+	has(t, cached, "www.icao.int", "www.nato.int")
+	hasNot(t, cached, "youtube.com", "WWE", "Caron")
 }

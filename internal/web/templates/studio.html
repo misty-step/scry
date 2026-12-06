@@ -2,12 +2,8 @@
 
 {{define "main"}}
 <article class="studio" data-concept-studio>
-  <div class="studio-nav">
-    {{if .BackToReview}}<a class="link studio-text-action" href="{{.BackToReview}}">← Back to review</a>
-    {{else}}<a class="link quiet studio-text-action" href="/library/ideas/{{.Studio.Idea.ID}}">← Back to Concepts</a>{{end}}
-  </div>
   <header class="studio-head">
-    <p class="meta">Concept Learning Studio</p>
+    <a class="link quiet studio-text-action" href="{{if .BackToReview}}{{.BackToReview}}{{else}}/library/ideas/{{.Studio.Idea.ID}}{{end}}">← Back</a>
     <h1 class="display">{{.Studio.Idea.Title}}</h1>
     <div id="studio-intuition" class="studio-target" tabindex="-1">
       {{if .Studio.Lesson.Intuition}}<p class="studio-intuition">{{.Studio.Lesson.Intuition}}</p>

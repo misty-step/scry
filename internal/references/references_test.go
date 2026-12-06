@@ -5,75 +5,81 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
-	"reflect"
 	"strings"
 	"testing"
+
+	"scry/internal/studio"
 )
 
 type roundTripFunc func(*http.Request) (*http.Response, error)
 
 func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
-func TestConceptStudioReferencesFallbackAndSafety(t *testing.T) {
-	for _, tt := range []struct {
-		name, exa, brave string
-		exaStatus        int
-		hosts            []string
-	}{
-		{"Exa then Brave then Wikipedia", "exa-fixture", "brave-fixture", 503, []string{"api.exa.ai", "api.search.brave.com", "en.wikipedia.org"}},
-		{"without keys uses Wikipedia", "", "", 0, []string{"en.wikipedia.org"}},
-		{"successful Exa skips fallback", "exa-fixture", "brave-fixture", 200, []string{"api.exa.ai"}},
-	} {
-		t.Run(tt.name, func(t *testing.T) {
-			finder := New(tt.exa, tt.brave)
-			var hosts []string
-			finder.client.Transport = roundTripFunc(func(r *http.Request) (*http.Response, error) {
-				hosts = append(hosts, r.URL.Host)
-				status, body := 200, ""
-				switch r.URL.Host {
-				case "api.exa.ai":
-					var query map[string]any
-					if err := json.NewDecoder(r.Body).Decode(&query); err != nil {
-						t.Fatal(err)
-					}
-					if r.Method != "POST" || r.URL.Path != "/search" || r.Header.Get("x-api-key") != tt.exa ||
-						!strings.Contains(query["query"].(string), "Opportunity cost") {
-						t.Fatal("invalid Exa request")
-					}
-					status = tt.exaStatus
-					body = `{"results":[{"title":"One","url":"https://example.org/1"},{"title":"Two","url":"https://example.org/2"},{"title":"Three","url":"https://example.org/3"},{"title":"Four","url":"https://example.org/4"},{"title":"Five","url":"https://example.org/5"},{"title":"Six","url":"https://example.org/6"}]}`
-					if status != 200 {
-						body = "unavailable"
-					}
-				case "api.search.brave.com":
-					if r.Method != "GET" || r.URL.Path != "/res/v1/web/search" || r.Header.Get("X-Subscription-Token") != tt.brave ||
-						r.Header.Get("x-api-key") != "" || !strings.Contains(r.URL.Query().Get("q"), "Opportunity cost") {
-						t.Fatal("invalid Brave request")
-					}
-					body = `{"web":{"results":[{"title":"A guide","url":"https://example.org/guide?utm_source=query","description":"An <b>example</b>."},{"title":"Repeat","url":"https://www.example.org/guide#topic"},{"title":"Unsafe","url":"javascript:alert(1)"},{"title":"Credential URL","url":"https://name:pass@example.org/"}]}}`
-				case "en.wikipedia.org":
-					if r.Method != "GET" || r.URL.Path != "/w/rest.php/v1/search/page" || r.URL.Query().Get("q") != "Opportunity cost" ||
-						r.Header.Get("x-api-key") != "" || r.Header.Get("X-Subscription-Token") != "" {
-						t.Fatal("invalid Wikipedia request")
-					}
-					body = `{"pages":[{"key":"Opportunity_cost","title":"Opportunity cost","description":"Best alternative"},{"key":"Scarcity","title":"Scarcity","excerpt":"How scarcity leads to <span>opportunity</span> <span>cost</span>"},{"key":"Trade-off","title":"Trade-off","description":"An economic choice with opportunity cost"},{"key":"Cost_accounting_software","title":"Cost accounting software","description":"Tools for recording cost"}]}`
-				default:
-					t.Fatalf("unexpected host %s", r.URL.Host)
-				}
-				return &http.Response{StatusCode: status, Body: io.NopCloser(strings.NewReader(body))}, nil
-			})
-			refs, err := finder.Find(context.Background(), "Opportunity cost")
-			if err != nil || len(refs) < 3 || len(refs) > 5 || !reflect.DeepEqual(hosts, tt.hosts) {
-				t.Fatalf("find = %+v, %v, hosts %v", refs, err, hosts)
+func TestNATOAlphabetLetterURejectsWrestlingAndRequiresDiverseTeachingMedia(t *testing.T) {
+	topic := studio.Topic{Parent: "NATO phonetic alphabet", Title: "Letters S to Z", Prompt: "NATO alphabet letter U", Answer: "Uniform"}
+	finder := New("test", "")
+	finder.client.Transport = roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		var payload struct{ Query string }
+		if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+			return nil, err
+		}
+		if !strings.Contains(payload.Query, topic.Query()) {
+			t.Errorf("incomplete search context %q", payload.Query)
+		}
+		results := []Reference{
+			{Title: "List of former WWE personnel (S–Z)", Summary: "NATO phonetic alphabet", URL: "https://en.wikipedia.org/wiki/WWE"},
+			{Title: "List of former TNA personnel (S–Z)", URL: "https://en.wikipedia.org/wiki/TNA"},
+			{Title: "Caron (diacritical mark)", URL: "https://en.wikipedia.org/wiki/Caron"},
+			{Title: "Letters S to Z", URL: "https://example.org/letters"},
+			{Title: "NATO phonetic alphabet (disambiguation)", URL: "https://en.wikipedia.org/wiki/NATO_(disambiguation)"},
+			{Title: "NATO phonetic alphabet", URL: "https://en.wikipedia.org/wiki/NATO_phonetic_alphabet"},
+			{Title: "NATO phonetic alphabet variants", URL: "https://en.wikipedia.org/wiki/Variants"},
+		}
+		for _, ref := range Editorial(topic) {
+			ref.Title = "NATO phonetic alphabet " + ref.Title
+			results = append(results, ref)
+		}
+		var rows []map[string]any
+		for _, r := range results {
+			rows = append(rows, map[string]any{"title": r.Title, "url": r.URL, "highlights": []string{r.Summary}})
+		}
+		raw, _ := json.Marshal(map[string]any{"results": rows})
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(string(raw)))}, nil
+	})
+	refs, err := finder.Find(context.Background(), topic)
+	if err != nil || len(refs) != 4 {
+		t.Fatalf("references = %+v, %v", refs, err)
+	}
+	for i, kind := range []string{"guide", "video", "visual", "wiki"} {
+		if mediumOf(refs[i]) != kind || !strings.Contains(refs[i].Title, "NATO phonetic alphabet") || strings.Contains(refs[i].Title, "disambiguation") {
+			t.Fatalf("unexpected %s: %+v", kind, refs[i])
+		}
+	}
+}
+func TestProviderFallbackAndLinkSafety(t *testing.T) {
+	topic := studio.Topic{Title: "Opportunity cost"}
+	finder := New("exa", "brave")
+	finder.client.Transport = roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		status, body := 503, "offline"
+		switch r.URL.Host {
+		case "api.exa.ai":
+			if r.Header.Get("x-api-key") != "exa" {
+				t.Error("missing Exa key")
 			}
-			for _, ref := range refs {
-				if ref.Title == "Cost accounting software" {
-					t.Fatal("Wikipedia result matched only one word of a two-word concept")
-				}
+		case "api.search.brave.com":
+			if r.Header.Get("X-Subscription-Token") != "brave" || !strings.Contains(r.URL.Query().Get("q"), topic.Title) {
+				t.Error("invalid Brave search")
 			}
-			if len(hosts) == 3 && (len(refs) != 4 || refs[0].URL != "https://example.org/guide" || refs[0].Summary != "An example." || refs[1].Source != "Wikipedia") {
-				t.Fatalf("unexpected fallback references %+v", refs)
-			}
-		})
+			status, body = 200, `{"web":{"results":[{"title":"Opportunity cost guide","url":"https://example.org/guide?utm_source=query","description":"An <b>example</b>."},{"title":"Opportunity cost","url":"javascript:alert(1)"},{"title":"Opportunity cost","url":"https://name:pass@example.org/"}]}}`
+		case "en.wikipedia.org":
+			status, body = 200, `{"pages":[{"key":"Opportunity_cost","title":"Opportunity cost"},{"key":"Other","title":"Cost accounting"}]}`
+		default:
+			t.Errorf("unexpected request %s", r.URL)
+		}
+		return &http.Response{StatusCode: status, Body: io.NopCloser(strings.NewReader(body))}, nil
+	})
+	refs, err := finder.Find(context.Background(), topic)
+	if err != nil || len(refs) != 2 || refs[0].URL != "https://example.org/guide" || refs[0].Summary != "An example." || refs[1].Title != "Opportunity cost" {
+		t.Fatalf("fallback %+v %v", refs, err)
 	}
 }
