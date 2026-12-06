@@ -104,7 +104,7 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
         assert.equal(box.height, 40);
       }
       const mainNavBox = await nav.boundingBox();
-      assert.equal(mainNavBox.x + mainNavBox.width / 2, await page.evaluate(() => document.documentElement.clientWidth / 2));
+      assert.equal(mainNavBox.x + mainNavBox.width / 2, await page.evaluate(() => document.body.clientWidth / 2));
       const active = nav.locator('[aria-current="page"]');
       assert.equal(await active.getAttribute("aria-label"), "Study");
       assert.deepEqual(await active.evaluate(link => {
