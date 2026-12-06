@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -156,7 +157,8 @@ func (s *Search) wikipedia(ctx context.Context, title string) ([]Reference, erro
 		"", "", nil, &out)
 	var refs []Reference
 	for _, row := range out.Pages {
-		if row.Key == "" {
+		if row.Key == "" || strings.EqualFold(row.Description, "Topics referred to by the same term") ||
+			!wikiRelevant(title, row.Title+" "+row.Description+" "+row.Excerpt) {
 			continue
 		}
 		summary := row.Description
@@ -167,6 +169,32 @@ func (s *Search) wikipedia(ctx context.Context, title string) ([]Reference, erro
 			Source: "Wikipedia", Summary: summary})
 	}
 	return refs, err
+}
+
+// Wikipedia matches individual words in multi-word searches. Require the
+// defining terms to occur together in the result's visible metadata.
+func wikiRelevant(title, result string) bool {
+	terms := func(value string) []string {
+		return strings.FieldsFunc(strings.ToLower(value), func(r rune) bool {
+			return !unicode.IsLetter(r) && !unicode.IsNumber(r)
+		})
+	}
+	wanted := map[string]bool{}
+	for _, term := range terms(title) {
+		switch term {
+		case "a", "an", "and", "in", "of", "the", "to", "or":
+		default:
+			wanted[term] = true
+		}
+	}
+	if len(wanted) < 2 {
+		return true // Keep Wikipedia's ranking for single-word concepts.
+	}
+	initial := len(wanted)
+	for _, term := range terms(html.UnescapeString(markup.ReplaceAllString(result, ""))) {
+		delete(wanted, term)
+	}
+	return len(wanted)*3 <= initial
 }
 
 func (s *Search) request(ctx context.Context, provider, method, endpoint, keyHeader, key string, body []byte, out any) error {

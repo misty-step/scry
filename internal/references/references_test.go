@@ -56,7 +56,7 @@ func TestConceptStudioReferencesFallbackAndSafety(t *testing.T) {
 						r.Header.Get("x-api-key") != "" || r.Header.Get("X-Subscription-Token") != "" {
 						t.Fatal("invalid Wikipedia request")
 					}
-					body = `{"pages":[{"key":"Opportunity_cost","title":"Opportunity cost","description":"Best alternative"},{"key":"Scarcity","title":"Scarcity"},{"key":"Trade-off","title":"Trade-off"}]}`
+					body = `{"pages":[{"key":"Opportunity_cost","title":"Opportunity cost","description":"Best alternative"},{"key":"Scarcity","title":"Scarcity","excerpt":"How scarcity leads to <span>opportunity</span> <span>cost</span>"},{"key":"Trade-off","title":"Trade-off","description":"An economic choice with opportunity cost"},{"key":"Cost_accounting_software","title":"Cost accounting software","description":"Tools for recording cost"}]}`
 				default:
 					t.Fatalf("unexpected host %s", r.URL.Host)
 				}
@@ -65,6 +65,11 @@ func TestConceptStudioReferencesFallbackAndSafety(t *testing.T) {
 			refs, err := finder.Find(context.Background(), "Opportunity cost")
 			if err != nil || len(refs) < 3 || len(refs) > 5 || !reflect.DeepEqual(hosts, tt.hosts) {
 				t.Fatalf("find = %+v, %v, hosts %v", refs, err, hosts)
+			}
+			for _, ref := range refs {
+				if ref.Title == "Cost accounting software" {
+					t.Fatal("Wikipedia result matched only one word of a two-word concept")
+				}
 			}
 			if len(hosts) == 3 && (len(refs) != 4 || refs[0].URL != "https://example.org/guide" || refs[0].Summary != "An example." || refs[1].Source != "Wikipedia") {
 				t.Fatalf("unexpected fallback references %+v", refs)
