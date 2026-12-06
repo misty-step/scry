@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"fmt"
 	"io"
 	"math"
 	"net/http"
@@ -233,7 +232,6 @@ type telemetryView struct {
 	After         string // "after this answer": what the interval is measured from
 	Stability     string // "3.7 days": FSRS stability
 	Difficulty    string // "5.2 / 10": FSRS difficulty
-	Reviews       string // "3 · 2 correct · 0 almost · 1 incorrect"
 	Trail         []trailMark
 	Total         int
 	Lapses        int
@@ -310,7 +308,6 @@ func telemetry(u store.User, it store.Item, counts store.ReviewCounts, history [
 		t.Stability = strconv.FormatFloat(it.Sched.Stability, 'f', 1, 64) + " days"
 		t.Difficulty = strconv.FormatFloat(it.Sched.Difficulty, 'f', 1, 64) + " / 10"
 	}
-	t.Reviews = fmt.Sprintf("%d · %d correct · %d almost · %d incorrect", counts.Total, counts.Right, counts.Close, counts.Missed)
 	// History is newest first; the trail reads oldest first, graded
 	// answers only (a practice attempt moves nothing).
 	for _, r := range history {
@@ -465,7 +462,7 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 			j.Kind = "right"
 		}
 		j.CorePrompt, j.ExtendedPrompt = reviewPromptContent(shown.Item.Prompt, shown.Item.Exact)
-		j.Explainable = j.Kind != "exact" && pendingReview.Explainable()
+		j.Explainable = j.Kind != "exact" && (j.Skipped || j.Verdict != srs.Right) && pendingReview.Explainable()
 		if j.Explainable {
 			if cached, err := c.us.Explanation(ctx, pendingReview.ID); err == nil {
 				j.Explanation = cached

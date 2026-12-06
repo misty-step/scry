@@ -214,11 +214,14 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
         "desktop-dark": "s06-desktop-dark.png",
       }[variant]);
       const whyButton = page.getByRole("button", { name: "Why?", exact: true });
-      await (touch ? whyButton.tap() : whyButton.click());
-      await page.locator("[data-explanation]").filter({ hasText: /the (value|cost)|paid|benefit|additional unit|option/i }).waitFor();
-      const why = await page.locator("[data-explanation]").textContent();
-      assert(!/was blank|gave no answer|didn.t enter/i.test(why));
-      assert.equal(await whyButton.getAttribute("aria-expanded"), "true");
+      assert.equal(await whyButton.count(), 0, "Correct answers omit Why?");
+      const details = page.locator("details.schedule-breakdown");
+      assert.equal(await details.evaluate(el => el.open), false);
+      assert.equal(await details.locator("[data-stability]").isVisible(), false);
+      await details.locator("summary").click();
+      assert.equal(await details.locator("[data-stability]").isVisible(), true);
+      assert.equal(await details.locator("[data-trail-verdict]").count(), 5);
+      await details.locator("summary").click();
       assert.equal(await overflow(), 0);
 
       await page.route("**/study/edit", async route => {

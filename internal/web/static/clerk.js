@@ -43,7 +43,7 @@ function appearance(signin) {
  identityPreview: with_({background: sunken, borderRadius: "4px"})
  }
  };
- if (signin) { look.elements.headerTitle = {display: "none"}; look.elements.headerSubtitle = {display: "none"}; }
+ if (signin) { look.elements.cardBox.border = "0"; look.elements.card.padding = "0"; look.elements.headerTitle = {display: "none"}; look.elements.headerSubtitle = {display: "none"}; }
  return look;
 }
 

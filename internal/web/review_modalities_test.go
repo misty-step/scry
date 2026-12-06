@@ -3,7 +3,12 @@ package web_test
 import (
 	"fmt"
 	"net/http"
+	"strings"
 	"testing"
+
+	"golang.org/x/net/html"
+	"scry/internal/ai"
+	"scry/internal/srs"
 )
 
 func TestReviewClozeRevealKeepsAnswerOutOfWaitingMarkup(t *testing.T) {
@@ -52,7 +57,63 @@ func TestReviewRelatedBridgesShowsOnlyLinkedConceptsAndCitedExcerptsAfterAnswer(
 	hasNot(t, waiting, "data-related-bridges", "Revalidation saves", "A prerequisite for")
 	review := b.answer(item, "The representation did not change.")
 	drawer := between(t, review, "data-related-bridges", "</details>")
-	has(t, drawer, "Related Bridges", "Related concept", "Derived from", "Revalidation saves",
+	has(t, drawer, "Prerequisites", "Builds on", "Derived from", "Revalidation saves",
 		"A prerequisite for", "Inspect", `target="_blank" rel="noopener"`)
 	hasNot(t, drawer, "The representation did not change.")
+}
+
+func TestCorrectNATOReviewDOMShowsOneScheduleAndNoSiblingChunk(t *testing.T) {
+	w := newWorld(t)
+	b := w.browser()
+	b.signUp("nato-review-dom@example.com")
+	b.addSet("nato-alphabet")
+	it, ok := b.current(b.mustGet("/study"))
+	if !ok {
+		t.Fatal("missing NATO card")
+	}
+	w.model.script = []ai.Judgment{{Verdict: srs.Right, Reason: "Correct code word."}}
+	body := b.answer(it, it.Answer)
+	hasNot(t, body, "data-explain-label", "data-related-bridges", "Related Bridges", "data-interval")
+	root, err := html.Parse(strings.NewReader(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := map[string]int{}
+	for node := range root.Descendants() {
+		for _, attr := range node.Attr {
+			switch attr.Key {
+			case "data-next":
+				if node.FirstChild == nil || node.FirstChild.Type != html.TextNode || node.FirstChild.Data != "Next card" || node.FirstChild.NextSibling != nil {
+					t.Error("unexpected Next card content")
+				}
+			case "data-next-rel", "data-stability", "data-difficulty", "data-trail-verdict":
+				var disclosure *html.Node
+				for p := node.Parent; p != nil; p = p.Parent {
+					if p.Data == "details" {
+						disclosure = p
+						break
+					}
+				}
+				if disclosure == nil {
+					t.Fatalf("%s outside schedule disclosure", attr.Key)
+				}
+				for _, a := range disclosure.Attr {
+					if a.Key == "open" {
+						t.Error("technical details open by default")
+					}
+				}
+				if attr.Key == "data-trail-verdict" && (node.FirstChild != nil || attr.Val != "right") {
+					t.Error("history should contain one empty verdict dot")
+				}
+			default:
+				continue
+			}
+			found[attr.Key]++
+		}
+	}
+	for _, key := range []string{"data-next", "data-next-rel", "data-stability", "data-difficulty", "data-trail-verdict"} {
+		if found[key] != 1 {
+			t.Errorf("%s count %d", key, found[key])
+		}
+	}
 }

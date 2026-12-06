@@ -543,7 +543,7 @@ func TestSlice41_Review_EveryAnswerStopsOnTheReviewWithItsFacts(t *testing.T) {
 		has(t, review,
 			`data-kind="`+c.kind+`"`, `data-verdict="`+string(c.verdict)+`"`, `data-verdict-grade>`+c.badge+`</span>`,
 			"Reason for "+c.kind+".",
-			"data-explain", `data-explain-label>Why?<`, "data-telemetry", "Next review", "interval", "Stability", "Difficulty", "Reviews",
+			"data-telemetry", "Next review", "Stability", "Difficulty", "Reviews",
 			"data-edit-toggle", "Edit card", "data-next", "Next card", "<dt>Next card</dt><dd><kbd>Enter</kbd> / <kbd>Space</kbd>")
 		// Next card is focused by script without scrolling; plain HTML
 		// autofocus would scroll a long review down to it without script.
@@ -575,12 +575,18 @@ func TestSlice41_Review_EveryAnswerStopsOnTheReviewWithItsFacts(t *testing.T) {
 			t.Errorf("%s: next review shown as %q %q %q; stored due %s", c.kind, m[1], m[2], m[3], due)
 		}
 		has(t, review,
-			fmt.Sprintf(`">%dd interval<`, days),
+
 			`data-stability>`+strconv.FormatFloat(stored.Sched.Stability, 'f', 1, 64)+` days<`,
 			`data-difficulty>`+strconv.FormatFloat(stored.Sched.Difficulty, 'f', 1, 64)+` / 10<`,
 			`data-review-total="1"`)
 		counts := map[srs.Verdict]string{srs.Right: "1 · 1 correct · 0 almost · 0 incorrect", srs.Close: "1 · 0 correct · 1 almost · 0 incorrect", srs.Missed: "1 · 0 correct · 0 almost · 1 incorrect"}
-		has(t, review, counts[c.verdict])
+		hasNot(t, review, counts[c.verdict], "data-interval", "↵ Enter</kbd></button>")
+		if c.verdict == srs.Right {
+			hasNot(t, review, "data-explain-label")
+		} else {
+			has(t, review, "data-explain-label>Why?<")
+		}
+		has(t, review, `data-trail-verdict="`+string(c.verdict)+`" role="img" title="`+c.badge+`" aria-label="`+c.badge+`"`)
 		// Facts only.
 		hasNot(t, strings.ToLower(visibleText(review)), "streak", "points", "confetti", "well done", "great job", "🔥")
 

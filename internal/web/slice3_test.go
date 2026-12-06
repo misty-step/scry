@@ -668,7 +668,8 @@ func TestExplain_GuardsAuthOwnershipCSRFAndKind(t *testing.T) {
 	it, _ := b.current(b.mustGet("/study"))
 	w.model.script = []ai.Judgment{{Verdict: srs.Right, Reason: ai.CriterionSentence(srs.Right)}}
 	page := b.answer(it, it.Answer)
-	has(t, page, "data-explain", `data-explain-label>Why?<`, `data-verdict="right"`)
+	has(t, page, `data-verdict="right"`)
+	hasNot(t, page, "data-explain-label")
 	lib := w.lib("owner@example.com")
 	hist, _ := lib.History(ctx, it.ID)
 	before := mustItem(t, lib, it.ID).Sched

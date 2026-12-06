@@ -1,5 +1,5 @@
 {{define "main"}}
-<section class="column">
+<section class="column{{if not .SignUp}} signin-card{{end}}">
 {{if .SignUp}}<p class="meta">{{.TrialDays}}-day trial · no card needed</p>{{end}}
 <h1 class="display" id="auth-heading">{{.Title}}</h1>
 {{if .Lede}}<p class="lede" id="auth-lede"{{if not .Configured}} role="status"{{end}}>{{.Lede}}</p>{{end}}

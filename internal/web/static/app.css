@@ -737,10 +737,9 @@ body:is(.in-session, .in-studio) {
 .fact-next dd > .fact-sep { display: none; }
 /* The trail of recent verdicts: a record, never a streak count. */
 .trail { display: inline-flex; align-items: center; gap: 6px; }
-.trail-mark { display: inline-flex; align-items: center; }
-.trail-mark .icon { width: 14px; height: 14px; }
+.trail-mark { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .trail-right { color: var(--right); }
-.trail-close { color: var(--ink); }
+.trail-close { color: light-dark(#946700, #efb84d); }
 .trail-missed { color: var(--missed); }
 .practice-note { color: var(--ink-muted); }
 /* Editing and card management stay together below the review core. */
@@ -2321,3 +2320,16 @@ main:has(.knowledge-map) > .library-views { margin-bottom: var(--s3); }
   .studio-launch:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 }
 .pane-idea .idea-head { flex-wrap: wrap; }
+
+.signin-card {
+  width: min(100%, 28rem);
+  max-width: 100%;
+  margin: clamp(16px, 5vh, 48px) auto;
+  padding: clamp(16px, 4vw, 32px);
+  border: 1px solid var(--line);
+  background: var(--raised);
+  gap: 24px;
+}
+.signin-card .form { margin: 0; gap: 16px; }
+.signin-card .display { letter-spacing: -.035em; }
+.signin-card #clerk-auth { min-width: 0; }

@@ -124,13 +124,13 @@ func TestSlice70_Review_EventAndIntervalAgreeOnTheRunningPath(t *testing.T) {
 	if m := nextRelRE.FindStringSubmatch(review); m == nil || m[1] != "Next in 1 day" {
 		t.Fatalf("right after answering: %v", m)
 	}
-	has(t, review, `data-interval aria-label="1 day interval">1d interval<`)
+	hasNot(t, review, `data-interval aria-label="1 day interval">1d interval<`)
 	w.advance(20 * time.Hour)
 	again := b.mustGet("/study")
 	if m := nextRelRE.FindStringSubmatch(again); m == nil || m[1] != "Next in 4 hours" {
 		t.Fatalf("reopened 20 hours later: %v", m)
 	}
-	has(t, again, `data-interval aria-label="1 day interval">1d interval<`)
+	hasNot(t, again, `data-interval aria-label="1 day interval">1d interval<`)
 	schedule := regexp.MustCompile(`(?s)<summary class="schedule-strip".*?</summary>`).FindString(again)
 	has(t, schedule, "Next in 4 hours")
 	hasNot(t, strings.ToLower(schedule), "today")
@@ -146,9 +146,8 @@ func TestSlice70_Review_ScheduleIconsAndVerdictTrail(t *testing.T) {
 	it, _ := b.current(b.mustGet("/study"))
 	w.model.script = []ai.Judgment{{Verdict: srs.Close, Reason: ai.CriterionSentence(srs.Close)}}
 	review := b.answer(it, "almost")
-	for _, name := range []string{"calendar", "stopwatch"} {
-		has(t, review, `class="icon icon-`+name+`"`)
-	}
+	has(t, review, `class="icon icon-calendar"`)
+	hasNot(t, review, `class="icon icon-stopwatch"`)
 	has(t, review, `data-trail role="img" aria-label="Recent verdicts, oldest first: Almost"`, `data-trail-verdict="close"`)
 	hasNot(t, strings.ToLower(visibleText(review)), "streak", "points", "🔥")
 }
@@ -175,7 +174,7 @@ func TestSlice70_Design_InkNextCardKeyboardRingCompactNav(t *testing.T) {
 		".js-focus :focus-visible { outline: none; }",
 		".js-focus.kbd-nav :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }",
 		".telemetry {\n  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));",
-		".trail-mark .icon { width: 14px; height: 14px; }")
+		".trail-mark { width: 8px; height: 8px;")
 	if strings.Contains(css, "2563eb") || strings.Contains(strings.ToLower(css), "#2563eb") {
 		t.Error("the electric #2563eb is in the style sheet")
 	}

@@ -255,7 +255,7 @@ func TestSlice41_Telemetry_IsFormattedFromTheStoredSchedule(t *testing.T) {
 	history := []store.Review{{Verdict: srs.Right}, {Verdict: srs.Missed, Practice: true}, {Verdict: srs.Missed}, {Verdict: srs.Right}}
 	got := telemetry(u, it, store.ReviewCounts{Total: 3, Right: 2, Close: 0, Missed: 1, Practice: 1}, history, false, now)
 	want := telemetryView{NextShort: "Next in 4 days", IntervalShort: "4d interval", NextDate: "Thu, Nov 26", NextRel: "in 4 days", NextISO: "2026-11-26T10:00:00-05:00", Interval: "4 days", After: "after this answer",
-		Stability: "3.7 days", Difficulty: "5.2 / 10", Reviews: "3 · 2 correct · 0 almost · 1 incorrect", Total: 3, Lapses: 1, Practice: 1,
+		Stability: "3.7 days", Difficulty: "5.2 / 10", Total: 3, Lapses: 1, Practice: 1,
 		Trail: []trailMark{{srs.Right, "Correct", "verdict-right"}, {srs.Missed, "Incorrect", "verdict-missed"}, {srs.Right, "Correct", "verdict-right"}}}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("telemetry = %+v\nwant        %+v", got, want)
