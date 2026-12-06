@@ -117,7 +117,7 @@ Scry keeps its promises with [Mirari](https://github.com/misty-step/mirari), ren
 | `constraints/signin-never-leaks-demo-credentials` | `TestUX_F14_*` |
 | `constraints/every-screen-fits-desktop-and-phone` | `scripts/verify-ux-review.mjs` in headed Chrome, all four configs |
 | `invariants/no-self-grading` | `TestNoSelfGradingControls` and `scripts/verify-no-self-grading.mjs` in Chrome |
-| `invariants/semantic-concept-grading` | `TestSemanticConceptGradingUI` and `scripts/verify-no-self-grading.mjs` in Chrome |
+| `invariants/semantic-concept-grading` | `TestSemanticConceptGrading_JevAndEscalation`, `TestGradingDatasetMix`, `TestSemanticConceptGradingUI`, and `scripts/verify-no-self-grading.mjs` in Chrome |
 | `invariants/fsrs-and-core-tests-stay-green` | `go vet ./...` and `go test -count=1 ./...` |
 
 ```sh

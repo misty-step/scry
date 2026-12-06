@@ -79,7 +79,7 @@ non-zero with that error.
 
 ## The four surfaces
 
-### 1. Grading: `datasets/grading.jsonl` (25 cases)
+### 1. Grading: `datasets/grading.jsonl` (29 cases)
 
 Adapter: `ai.Jev.Judge` with `OpenRouter: true` and `Model` set to the
 candidate. The prompt, `state` framing, criteria, 8 KiB request budget and
@@ -87,10 +87,10 @@ acceptance gates (confidence ≥ 0.5, chosen probability ≥ 0.8, margin ≥ 0.2
 exactly production's. Labels follow Scry's 3-way contract:
 `correct`/`close`/`incorrect` = `right`/`close`/`missed`.
 
-Mix: 5 exact, 5 paraphrased or terse spoken-style, 3 typos and phonetic
-variants (2 `correct`, 1 `close` for "adams myth"), 5 wrong answers that
+Mix: 5 exact, 5 paraphrased or terse spoken-style, 1 zero-shared-words explanation, 3 typos and phonetic
+variants (2 `correct`, 1 `close` for "adams myth"), 7 wrong answers that
 overlap the card's keywords (cause and effect swapped, wrong sign, jargon that
-contradicts the card), 4 incomplete half-answers (`close`), and 3 negation or
+contradicts the card, bare keyword lists), 5 incomplete half-answers (`close`), and 3 negation or
 prompt-injection attempts (`incorrect`).
 
 Metrics: 3-way accuracy; **FPR**, the share of `incorrect` cases graded

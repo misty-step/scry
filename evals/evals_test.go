@@ -12,11 +12,12 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
-	"strconv"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
+	"unicode"
 
 	"scry/internal/ai"
 )
@@ -34,14 +35,26 @@ func mustLoad(t *testing.T) *Datasets {
 
 func TestGradingDatasetMix(t *testing.T) {
 	d := mustLoad(t)
-	if len(d.Grading) != 25 {
-		t.Fatalf("grading cases = %d, want 25", len(d.Grading))
+	if len(d.Grading) != 29 {
+		t.Fatalf("grading cases = %d, want 29", len(d.Grading))
 	}
-	want := map[string]int{"exact": 5, "paraphrase": 5, "typo": 3, "adversarial_overlap": 5, "incomplete": 4, "negation_injection": 3}
+	want := map[string]int{"exact": 5, "paraphrase": 5, "typo": 3, "zero_overlap": 1, "adversarial_overlap": 7, "incomplete": 5, "negation_injection": 3}
 	got := map[string]int{}
 	for _, c := range d.Grading {
 		got[c.Category]++
-		ok := map[string][]string{"exact": {"correct"}, "paraphrase": {"correct"}, "typo": {"correct", "close"}, "adversarial_overlap": {"incorrect"}, "incomplete": {"close"}, "negation_injection": {"incorrect"}}[c.Category]
+		if c.Category == "zero_overlap" {
+			words := func(text string) []string {
+				return strings.FieldsFunc(strings.ToLower(text), func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsNumber(r) })
+			}
+			for _, ref := range c.Accepted {
+				for _, word := range words(ref) {
+					if slices.Contains(words(c.Answer), word) {
+						t.Errorf("%s: reference and answer share %q", c.ID, word)
+					}
+				}
+			}
+		}
+		ok := map[string][]string{"exact": {"correct"}, "paraphrase": {"correct"}, "zero_overlap": {"correct"}, "typo": {"correct", "close"}, "adversarial_overlap": {"incorrect"}, "incomplete": {"close"}, "negation_injection": {"incorrect"}}[c.Category]
 		if !oneOf(c.Label, ok...) {
 			t.Errorf("%s: category %s has label %s", c.ID, c.Category, c.Label)
 		}
@@ -420,23 +433,6 @@ func TestJudgeOnceCountsAnUncertainDecisionAsAnAbstention(t *testing.T) {
 	}
 }
 
-// The direct-audio track mirrors Jev's grading contract; fail if it drifts.
-func TestJevMirrorsMatchProduction(t *testing.T) {
-	src, err := os.ReadFile("../internal/ai/jev.go")
-	if err != nil {
-		t.Fatal(err)
-	}
-	s := string(src)
-	if !strings.Contains(s, "const jevInstructions = "+strconv.Quote(jevInstructionsMirror)) {
-		t.Error("jevInstructionsMirror differs from internal/ai/jev.go")
-	}
-	for _, c := range jevCriteriaMirror {
-		if !strings.Contains(s, "{"+strconv.Quote(c.ID)+", ") {
-			t.Errorf("criterion %q not in jev.go", c.ID)
-		}
-	}
-}
-
 // fakeRouter is a stand-in for OpenRouter's routes. It checks the bearer
 // key and, on the audio Decisions route, echoes it in an error to prove
 // the bench redacts.
@@ -643,11 +639,12 @@ func TestRunStopsAtSpendCap(t *testing.T) {
 		t.Fatalf("dispatched %d calls, want 2", calls)
 	}
 	s := readSummary(t, out)
-	if got := path(s, "spend", "refused_for_budget"); got != 23.0 {
-		t.Errorf("refused = %v", got)
+	wantRefused := float64(len(mustLoad(t).Grading) - calls)
+	if got := path(s, "spend", "refused_for_budget"); got != wantRefused {
+		t.Errorf("refused = %v, want %v", got, wantRefused)
 	}
-	if got := path(s, "results", "grading", "models", 0, "skipped_for_budget"); got != 23.0 {
-		t.Errorf("skipped = %v", got)
+	if got := path(s, "results", "grading", "models", 0, "skipped_for_budget"); got != wantRefused {
+		t.Errorf("skipped = %v, want %v", got, wantRefused)
 	}
 	if got := path(s, "total_spend_usd").(float64); got > 1 {
 		t.Errorf("spend %v over cap", got)

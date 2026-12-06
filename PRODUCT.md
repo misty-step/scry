@@ -247,7 +247,7 @@ A graded recall always starts with an answer the learner produces (text, voice, 
 
 ### Semantic concept grading
 
-Conceptual cards are graded on semantic understanding by Jev with LLM escalation. They never use verbatim word matching. A learner who conveys the concept accurately earns Correct even with zero words in common with the reference answer.
+Conceptual cards are graded on semantic understanding by Jev with LLM escalation. They never use verbatim word matching. A learner who conveys the concept accurately earns Correct even with zero words in common with the reference answer. Keyword repetition without demonstrated understanding earns no credit.
 
 Conceptual post-answer review sheets never render red/green or token-by-token verbatim word-diff highlights comparing the learner's answer with the reference answer. Verbatim word-diff highlighting is reserved strictly for explicit Exact-Text (`exact`) memorization cards.
 
