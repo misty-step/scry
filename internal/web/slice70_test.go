@@ -33,7 +33,7 @@ func TestSlice70_Review_SkipSaysNoAnswerGivenInPlainWords(t *testing.T) {
 	if w.model.judgeCalls() != before+1 {
 		t.Fatalf("the empty answer was judged %d times, want once by the grader", w.model.judgeCalls()-before)
 	}
-	has(t, review, `data-verdict="missed"`, "data-verdict-label>Incorrect</strong>",
+	has(t, review, `data-verdict="missed"`, "data-verdict-label>Revealed</span>", "data-verdict-grade>Incorrect</span>",
 		`data-skipped>No answer given.</dd>`, `<span class="why">`+ai.SkipWhy+`</span>`, "data-canonical>"+it.Answer+"<")
 	hasNot(t, review, ai.CriterionSentence(srs.Missed), "grader", "judgment-struck")
 	// The stored reason is the grader's own criterion, unchanged.
@@ -181,8 +181,8 @@ func TestSlice70_Design_InkNextCardKeyboardRingCompactNav(t *testing.T) {
 	}
 	phone := css[strings.Index(css, "@media (max-width: 760px)"):]
 	phone = phone[:strings.Index(phone, "\n}\n")]
-	has(t, phone, "grid-template-columns: repeat(4, minmax(0, 1fr));",
-		".telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }")
+	has(t, css, ".top-app .nav { position: static; height: 52px; align-items: center; }")
+	has(t, phone, ".telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }")
 	// STUDY-1: there is no rail to trim on phones (or anywhere).
 	hasNot(t, css, ".session-margin", ".margin-mode", ".margin-purpose")
 	hasNot(t, phone, "overflow-x: auto;")

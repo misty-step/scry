@@ -31,7 +31,7 @@ func TestWalkthrough_WhyAfterRevealAndBlankTeachesTheConcept(t *testing.T) {
 			if name == "reveal" {
 				answer = "discard this draft"
 			}
-			has(t, b.answer(it, answer, form...), "data-skipped", "data-explain-label>Why<")
+			has(t, b.answer(it, answer, form...), "data-skipped", "data-explain-label>Why?<")
 			us := w.lib(email)
 			reviews, _ := us.History(ctx, it.ID)
 			if len(reviews) != 1 || reviews[0].Answer != "" {

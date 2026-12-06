@@ -441,7 +441,7 @@ func TestStory_S139_2_ReviewShowsStudyMaterialsOnlyAfterGrading(t *testing.T) {
 // "Rebuild:" sentence within 280 characters that names the concrete gap:
 // the card's core point set against the learner's answer (for "the price"
 // against opportunity cost, the best alternative given up, not the price).
-// A Correct one has none; exact texts still have no `data-explain-label>Why<`.
+// A Correct one has none; exact texts still have no `data-explain-label>Why?<`.
 func TestStory_S139_2_AskWhyNamesTheGapToRebuild(t *testing.T) {
 	long := strings.Repeat("A long correct answer that goes on and on. ", 12)
 	opportunity := "Opportunity cost is the value of the best alternative you give up when you choose one option over another. It is not the price you pay, but what that same money, time or attention could have done for you elsewhere."
@@ -499,7 +499,7 @@ func TestStory_S139_2_AskWhyNamesTheGapToRebuild(t *testing.T) {
 }
 
 // [S139-1] Compact review leads never replace the intact text. A learner
-// with line breaks gets a Full answer control and the same exact text below.
+// with line breaks stays intact in the main comparison.
 func TestStory_S139_1_LongAnswerGetsTheWholePage(t *testing.T) {
 	w := newWorld(t)
 	b, token := s139Learner(t, w, "long@example.com")
@@ -517,14 +517,12 @@ func TestStory_S139_1_LongAnswerGetsTheWholePage(t *testing.T) {
 		if it.Prompt != s139Long {
 			continue
 		}
-		core := between(t, review, `class="compare review-compare`, "data-next-form")
-		has(t, core, "Your answer", "Correct answer", "Dr. Rivera compared the results.",
-			`href="#full-submission">Full answer`, `href="#full-canonical">Full correct answer`,
-			"Opportunity cost is the value of the best alternative")
-		hasNot(t, core, "judgment-struck", "judgment-right", answer)
-		full := between(t, review, `id="full-comparison"`, "</section>")
-		has(t, full, `id="full-submission" tabindex="-1"`, `id="full-canonical" tabindex="-1"`,
-			`data-submitted>`+answer+`<`, it.Answer)
+		comparison := between(t, review, `class="compare review-compare"`, "</dl>")
+		has(t, comparison, "Your thinking", "Core idea", `data-submitted>`+answer+`<`, `data-canonical>`+it.Answer+`<`)
+		hasNot(t, review, "Full answer", "Full correct answer", "judgment-struck", "judgment-right")
+		if strings.Count(review, answer) != 1 {
+			t.Fatal("review must render the learner's response once")
+		}
 		break
 	}
 }

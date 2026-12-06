@@ -29,15 +29,15 @@ func TestStudyCraft_SettingsContainsBillingAtTheExistingRoute(t *testing.T) {
 	}
 }
 
-func TestStudyCraft_ReviewAdaptsComparisonToAnswerShape(t *testing.T) {
+func TestStudyCraft_ReviewUsesTheSameComparisonForAllAnswerShapes(t *testing.T) {
 	canonical := "Recall gets harder after some forgetting.\nThat effort strengthens memory."
 	for _, tc := range []struct {
-		name, submitted, layout string
+		name, submitted string
 	}{
-		{"idk beside a multiline answer", "idk", "compact"},
-		{"numeric answer beside a multiline answer", "42", "compact"},
-		{"both answers have multiple lines", "Recall takes effort.\nEffort helps you remember.", "balanced"},
-		{"a longer single line beside multiple lines", "Recalling information brings it to mind before the next practice session.", "stacked"},
+		{"idk beside a multiline answer", "idk"},
+		{"numeric answer beside a multiline answer", "42"},
+		{"both answers have multiple lines", "Recall takes effort.\nEffort helps you remember."},
+		{"a longer single line beside multiple lines", "Recalling information brings it to mind before the next practice session."},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			w := newWorld(t)
@@ -51,7 +51,9 @@ func TestStudyCraft_ReviewAdaptsComparisonToAnswerShape(t *testing.T) {
 				t.Fatal("no waiting card")
 			}
 			review := b.answer(item, tc.submitted)
-			has(t, review, `data-comparison="`+tc.layout+`"`, canonical)
+			comparison := between(t, review, `class="compare review-compare"`, "</dl>")
+			has(t, comparison, "Your thinking", "Core idea", "data-submitted>"+tc.submitted, "data-canonical>"+canonical)
+			hasNot(t, comparison, "Full answer", "Full correct answer")
 			has(t, between(t, review, `data-shortcuts>`, "</details>"), "Keyboard shortcuts", "<kbd>Space</kbd>")
 		})
 	}

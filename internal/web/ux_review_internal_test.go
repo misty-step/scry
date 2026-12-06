@@ -7,48 +7,6 @@ import (
 	"scry/internal/store"
 )
 
-// UX review 2026-12-03, F8: after an Almost (or any) verdict the review's
-// Correct answer cell carries the canonical text itself, not only a
-// "Full correct answer" link, for answers of about 110 characters and up.
-func TestUX_F8_ReviewShowsTheCanonicalAnswerInline(t *testing.T) {
-	medium := "Opportunity cost is the value of the best alternative you give up when you choose one option over another one."
-	if n := len(medium); n < 110 || n > 120 {
-		t.Fatalf("fixture is %d chars, want about 110", n)
-	}
-	core, extended := reviewCanonical(medium)
-	if core != medium || extended {
-		t.Errorf("~110 chars: got %q (extended %v), want the whole answer inline", core, extended)
-	}
-
-	// Up to the cap the whole text shows, its own line breaks kept.
-	lines := "Line one of the answer\nLine two of the answer"
-	if core, extended := reviewCanonical("  " + lines + "\n"); core != lines || extended {
-		t.Errorf("line breaks: got %q (extended %v)", core, extended)
-	}
-	full := strings.Repeat("a", reviewCanonicalChars)
-	if core, extended := reviewCanonical(full); core != full || extended {
-		t.Errorf("at the cap: extended %v, %d chars inline", extended, len(core))
-	}
-
-	// Longer: as many complete opening sentences as fit, and the intact
-	// text below the fold. Never a clipped sentence.
-	s1 := "Dr. Rivera compared the results across 3.5 years of data."
-	s2 := strings.Repeat("The second sentence keeps going for a while. ", 4)
-	long := s1 + " " + s2 + strings.Repeat("The rest is far too long to fit inline at all ", 8) + "."
-	core, extended = reviewCanonical(long)
-	if !extended || !strings.HasPrefix(core, s1+" The second sentence") || !strings.HasSuffix(core, ".") || len(core) > reviewCanonicalChars {
-		t.Errorf("long: got %q (extended %v)", core, extended)
-	}
-	if strings.Contains(core, "The rest") {
-		t.Errorf("long: a sentence that does not fit was clipped in: %q", core)
-	}
-
-	// No sentence fits: nothing inline, the full-text link carries it.
-	if core, extended := reviewCanonical(strings.Repeat("word ", 100)); core != "" || !extended {
-		t.Errorf("no sentence: got %q (extended %v)", core, extended)
-	}
-}
-
 // UX review 2026-12-03, F10: Knowledge Map folders roll up their
 // descendants' cards and due counts, so a parent whose 15+ cards sit in
 // sub-concepts never says "No cards yet".

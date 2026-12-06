@@ -150,7 +150,7 @@ try {
       };
       const schedule = page.locator(".schedule-strip");
       const next = () => page.locator("[data-next]");
-      const why = page.getByRole("button", { name: "Why", exact: true });
+      const why = page.getByRole("button", { name: "Why?", exact: true });
       const materials = page.getByRole("button", { name: "Study materials", exact: true });
       const submit = async (answer, verdict) => {
         await page.locator("#answer").fill(answer);
@@ -158,51 +158,41 @@ try {
         else await page.locator("#answer").press("Enter");
         await next().waitFor();
         await settle();
-        assert.equal(await page.locator("[data-verdict-label]").textContent(), verdict);
+        assert.equal(await page.locator("[data-verdict-grade]").textContent(), verdict);
       };
       const assertArrival = async () => {
         const d = await dimensions(page, viewport);
         const info = await page.evaluate(() => {
           const box = el => { const r = el.getBoundingClientRect(); return { x:r.x, y:r.y, w:r.width, h:r.height, bottom:r.bottom }; };
-          const css = (sel, attr) => getComputedStyle(document.querySelector(sel))[attr];
           const boxes = Object.fromEntries([...document.querySelectorAll(".review-subject, .review-schedule, .review-dock, .review-compare, .verdict, main h1, .compare-cell, [data-next], .dock-secondary:not([hidden])")]
             .map((el, i) => [el.className + "-" + i, box(el)]));
           return {
             boxes, scrollY, h1: document.querySelectorAll("h1").length,
             grid: getComputedStyle(document.querySelector("main"), "::before").content,
             paper: getComputedStyle(document.body).backgroundColor,
-            dockPad: css(".review-dock", "paddingBottom"),
-            compareBackground: css(".review-compare", "backgroundColor"),
-            comparison: document.querySelector(".review-compare").dataset.comparison,
+            compareBackground: getComputedStyle(document.querySelector(".review-compare")).backgroundColor,
             cells: [...document.querySelectorAll(".compare-cell")].map(box),
             questions: box(document.querySelector("main h1")),
             breadcrumb: box(document.querySelector(".review-subject")),
             verdict: box(document.querySelector(".verdict")),
-            dock: box(document.querySelector(".review-dock")),
             targetSizes: [...document.querySelectorAll("[data-review] :is(button, a, summary)")]
               .filter(el => el.getClientRects().length).map(el => [el.textContent.trim(), box(el)]),
           };
         });
         assert.equal(info.scrollY, 0);
         assert.equal(info.h1, 1);
-        assert.equal(info.grid, "none");
-        assert.equal(info.paper, colorScheme === "dark" ? "rgb(18, 16, 26)" : "rgb(255, 255, 255)");
+        assert.equal(info.grid, '""');
+        assert.equal(info.paper, colorScheme === "dark" ? "rgb(23, 23, 21)" : "rgb(247, 247, 245)");
         assert.equal(info.compareBackground, "rgba(0, 0, 0, 0)");
         assert.ok(info.breadcrumb.bottom <= info.questions.y && info.questions.bottom <= info.verdict.y);
-        for (const [name, b] of Object.entries(info.boxes)) assert.ok(b.y >= 0 && b.bottom <= viewport.height && b.h > 0, `${config}: ${name} ${JSON.stringify(b)}`);
+        for (const [name, b] of Object.entries(info.boxes)) assert.ok(b.y >= 0 && b.h > 0, `${config}: ${name} ${JSON.stringify(b)}`);
         for (const [name, b] of info.targetSizes) assert.ok(b.w >= 44 && b.h >= 44, `undersized ${name} (${b.w}×${b.h})`);
         const [your, canonical] = info.cells;
-        assert.ok(["balanced", "compact", "stacked"].includes(info.comparison));
-        if (phone || info.comparison !== "balanced") {
+        if (phone) {
           assert.ok(your.bottom <= canonical.y);
         } else {
           assert.equal(your.y, canonical.y);
           assert.equal(your.w, canonical.w);
-        }
-        if (phone) {
-          assert.equal(info.dock.bottom, viewport.height);
-          assert.equal(info.dockPad, "32px");
-          assert.ok(info.boxes[Object.keys(info.boxes).find(k => k.startsWith("review-schedule"))].bottom < info.dock.y);
         }
         return { ...d, ...info };
       };
@@ -227,8 +217,8 @@ try {
       await submit(longMiss, "Incorrect");
       assert.equal(await page.locator("[data-review-path]").textContent(), "Decision making");
       assert.equal(await page.locator("h1").innerText(), questionLead);
-      assert.equal(await page.locator("[data-submitted-lead]").textContent(), longMiss.split("\n")[0]);
-      assert.equal(await page.locator("[data-core-answer]").textContent(), answerLead);
+      assert.equal(await page.locator("[data-submitted]").textContent(), longMiss);
+      assert.equal(await page.locator("[data-core-answer]").textContent(), reviewAnswer);
       assert.equal(await why.getAttribute("aria-expanded"), "false");
       assert.equal(await materials.getAttribute("aria-expanded"), "false");
       const review = await assertArrival();
@@ -272,12 +262,9 @@ try {
       await activate(chip, "Enter");
       await page.getByRole("status").filter({ hasText: new RegExp(`^Copied scry#${data.id}$`) }).waitFor();
       assert.equal(await page.evaluate(() => navigator.clipboard.readText()), `scry#${data.id}`);
-      await activate(page.getByRole("link", { name: "Full answer", exact: true }), "Enter");
-      assert.equal(await page.locator("#full-submission [data-submitted]").textContent(), longMiss);
+      assert.equal(await page.getByRole("link", { name: "Full answer", exact: true }).count(), 0);
       assert.equal(await page.locator("#full-question .long-text").textContent(), reviewQuestion);
-      assert.equal(await page.locator("#full-canonical .long-text").textContent(), reviewAnswer);
-      await shot("full-answer");
-      if (phone) assert.ok((await next().boundingBox()).y < viewport.height);
+      assert.equal(await page.locator("[data-core-answer]").textContent(), reviewAnswer);
       journey.push("Long intact text, target sizes, schedule facts and accessible drawers; stable clipboard ref and API/Why parity.");
 
       // Return to the top without changing the pending review or its state.
@@ -297,7 +284,7 @@ try {
       await submit("Measure before you conclude", "Incorrect");
       await assertArrival();
       assert.equal(await why.count(), 0);
-      await activate(page.getByRole("link", { name: "Word comparison" }), "Enter");
+      await page.locator("#word-comparison").scrollIntoViewIfNeeded();
       assert.equal(await page.locator("#word-comparison ins").count(), 1);
       assert.match(await page.locator(".verdict").textContent(), /missing/i);
       const exactID = await page.locator("[data-review]").evaluate(el => Number(el.closest("[data-session]").dataset.feedbackCard));

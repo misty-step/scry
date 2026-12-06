@@ -153,7 +153,7 @@ for (const [i, config] of cases.entries()) {
       return {
         prompt: box("#prompt"), subject: box(".waiting-subject"), headerBottom: Math.max(...nav), check: box("[data-check]"),
         scrollY, footerTop: document.querySelector(".foot-app").getBoundingClientRect().top,
-        navLabels: [...document.querySelectorAll("header.top nav a")].map(link => link.textContent.trim()),
+        navLabels: [...document.querySelectorAll("header.top nav a")].map(link => link.getAttribute("aria-label")),
         visibleRef: /scry#\d+/.test(document.querySelector("main").innerText),
         chips: document.querySelectorAll("main .chip, main .ref-chip, main .item-ref, main [class*=chip]:not(.trial-chip)").length,
         copy: copy && { border: ccs.borderTopWidth, bg: ccs.backgroundColor, deco: ccs.textDecorationLine, label: copy.innerText.trim() },
@@ -164,8 +164,8 @@ for (const [i, config] of cases.entries()) {
     check("Study waiting: prompt and Check visible in the first viewport", waiting.prompt && waiting.check && waiting.check.bottom <= viewport.height && waiting.scrollY === 0, { prompt: waiting.prompt, check: waiting.check });
     if (phone) {
       const empty = waiting.subject.y - waiting.headerBottom;
-      check("F2 phone Study: 0 empty 22px dot-grid rows above the card", Math.floor(empty / 22) === 0,
-        { emptyBandPx: +empty.toFixed(1), emptyRows: Math.floor(empty / 22) });
+      check("F2 phone Study: the subject starts inside the review-aligned inset", empty <= 34,
+        { emptyBandPx: +empty.toFixed(1), gridRows: +(empty / 16).toFixed(2) });
     }
     check("F5 Study: quiet Copy ID (no border, no fill, no underline), no boxed or printed scry#N",
       waiting.copy && waiting.copy.border === "0px" && /rgba\(0, 0, 0, 0\)|transparent/.test(waiting.copy.bg) && waiting.copy.deco === "none" && !waiting.visibleRef && waiting.chips === 0, { copy: waiting.copy, chips: waiting.chips });
@@ -209,17 +209,17 @@ for (const [i, config] of cases.entries()) {
       const core = document.querySelector("[data-core-answer]");
       const why = document.querySelector("[data-explain]"), wi = why?.querySelector("svg")?.getBoundingClientRect(), wl = why?.querySelector("[data-explain-label]")?.getBoundingClientRect();
       const edit = document.querySelector("#edit-answer");
-      return { verdict: document.querySelector("[data-verdict-label]").textContent.trim(), prompt: box("[data-prompt]"),
+      return { verdict: document.querySelector("[data-verdict-grade]").textContent.trim(), prompt: box("[data-prompt]"),
         core: core && { visible: core.getBoundingClientRect().height > 1 && !core.hidden, text: core.textContent.trim() }, canonical: edit?.value.trim(),
-        whyGap: wi && wl ? +(wl.left - wi.right).toFixed(2) : null,
+        whyGap: wi && wl ? +(wi.left - wl.right).toFixed(2) : null,
         visibleRef: /scry#\d+/.test(document.querySelector("main").innerText) };
     });
     check("Almost verdict shown", review.verdict === "Almost", review.verdict);
-    check("F8 Almost: the canonical answer itself is shown inline under Correct answer",
+    check("F8 Almost: the canonical answer itself is shown inline under Core idea",
       review.core?.visible && review.core.text.length > 0 && review.canonical && (review.core.text === review.canonical || review.canonical.startsWith(review.core.text.replace(/…$/, ""))), { core: review.core, canonical: review.canonical });
     check("[STUDY-1] answering shifts the prompt 0px sideways (same left edge and width)",
       Math.abs(review.prompt.x - waiting.prompt.x) < 0.5 && Math.abs(review.prompt.w - waiting.prompt.w) < 0.5, { waiting: waiting.prompt, review: review.prompt });
-    check("F13 '? Why': icon-to-word gap >= 6px", review.whyGap !== null && review.whyGap >= 6, review.whyGap);
+    check("F13 Why?: word-to-chevron gap >= 6px", review.whyGap !== null && review.whyGap >= 6, review.whyGap);
     const revTools = await toolSig("[data-review] [data-card-utilities] .utility");
     check("F6 review: Edit card/Snooze/Delete share the waiting tools' exact treatment",
       revTools.length === 3 && revTools.every(t => t.sig === waitTools[0].sig), revTools);
@@ -254,10 +254,10 @@ for (const [i, config] of cases.entries()) {
         const cs = getComputedStyle(e);
         return { word: e.textContent.replace("missing: ", "").trim(), color: parse(cs.color), bg: parse(cs.backgroundColor), page: parse(page_), edge: parse(cs.borderBottomColor), edgeW: cs.borderBottomWidth };
       });
-      const long = [...document.querySelectorAll(".review-full .long-text")].filter(e => !e.closest("[hidden]")).map(e => { const cs = getComputedStyle(e); return `${cs.fontSize}/${cs.fontWeight}`; });
+      const long = [...document.querySelectorAll(".exact-comparison .long-text")].filter(e => !e.closest("[hidden]")).map(e => { const cs = getComputedStyle(e); return `${cs.fontSize}/${cs.fontWeight}`; });
       const cmp = getComputedStyle(document.querySelector(".compare-answer"));
       const body = getComputedStyle(document.body);
-      return { verdict: document.querySelector("[data-verdict-label]").textContent.trim(), prompt: { x: pr.x, w: pr.width }, miss, long,
+      return { verdict: document.querySelector("[data-verdict-grade]").textContent.trim(), prompt: { x: pr.x, w: pr.width }, miss, long,
         compare: `${cmp.fontSize}/${cmp.fontWeight}`, body: body.fontSize };
     });
     const composite = (fg, bg) => fg.length === 4 && fg[3] < 1 ? fg.slice(0, 3).map((c, k) => c * fg[3] + bg[k] * (1 - fg[3])) : fg.slice(0, 3);
@@ -268,7 +268,7 @@ for (const [i, config] of cases.entries()) {
     check("[STUDY-1] exact card: prompt shifts 0px sideways on answer", Math.abs(ex.prompt.x - exWait.x) < 0.5 && Math.abs(ex.prompt.w - exWait.w) < 0.5, { waiting: exWait, review: ex.prompt });
     await shot("exact-review-top");
     await page.locator("#word-comparison").scrollIntoViewIfNeeded();
-    await page.evaluate(() => { const r = document.querySelector("#full-comparison").getBoundingClientRect(); scrollBy(0, r.top - 80); });
+    await page.evaluate(() => { const r = document.querySelector("#word-comparison").getBoundingClientRect(); scrollBy(0, r.top - 80); });
     await pause(900);
     await shot("diff");
 

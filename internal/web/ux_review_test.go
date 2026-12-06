@@ -102,7 +102,7 @@ func TestUX_F2_PhoneStudyCardStartsAtTheTopWithNothingToScroll(t *testing.T) {
 func TestUX_F3_MissingWordsAreLegibleInLightAndDark(t *testing.T) {
 	w := newWorld(t)
 	css, _ := staticAsset(t, w, "/static/app.css")
-	rule := cssRule(t, css, ".review-full .x-missing")
+	rule := cssRule(t, css, ".exact-comparison .x-missing")
 	has(t, rule, "background: var(--missing-fill); color: var(--missing-ink);", "border-bottom: 2px solid var(--missing-edge);", "border-radius: var(--radius-control);")
 	hasNot(t, rule, "underline", "close-fill")
 	for _, mode := range []struct{ name, head string }{
@@ -200,11 +200,10 @@ func TestUX_F7_FullComparisonIsNotLouderThanTheMainComparison(t *testing.T) {
 	w := newWorld(t)
 	css, _ := staticAsset(t, w, "/static/app.css")
 	main := cssRule(t, css, ".review-compare .compare-answer,\n.review-compare .compare-answer[data-submitted]")
-	full := cssRule(t, css, ".review-full .long-text")
-	has(t, main, "font: 400 var(--body)/1.4 var(--text);")
+	full := cssRule(t, css, ".exact-comparison .long-text")
+	has(t, main, "font: 400 var(--body)/1.5 var(--text);")
 	has(t, full, "font: 400 var(--body)/1.55 var(--text);")
 	hasNot(t, full, "var(--title)", "500")
-	has(t, css, ".review-full > .section-label { margin: 0; }")
 }
 
 // F8: after an Almost verdict on a card whose answer runs to ~110
@@ -212,7 +211,8 @@ func TestUX_F7_FullComparisonIsNotLouderThanTheMainComparison(t *testing.T) {
 func TestUX_F8_AlmostShowsTheCorrectAnswerTextInline(t *testing.T) {
 	w := newWorld(t)
 	b, token := s139Learner(t, w, "f8@example.com")
-	answer := "Opportunity cost is the value of the best alternative you give up when you choose one option over another one."
+	answer := "Opportunity cost is the value of the best alternative you give up when you choose one option over another one.\n" +
+		strings.Repeat("For instance, time spent here cannot be spent elsewhere. ", 8) + "That is the forgone alternative."
 	body := fmt.Sprintf(`{"items":[{"question":"What is opportunity cost?","answer":%q,"idea":"Choices"}]}`, answer)
 	if st, _ := w.api("POST", "/api/v1/items", token, body); st != http.StatusCreated {
 		t.Fatal(st)
@@ -223,8 +223,8 @@ func TestUX_F8_AlmostShowsTheCorrectAnswerTextInline(t *testing.T) {
 	}
 	w.model.script = []ai.Judgment{{Verdict: srs.Close, Reason: "Close: the alternative you give up is missing."}}
 	review := b.answer(it, "what you pay for a choice")
-	has(t, review, `data-verdict="close"`, `<dd class="compare-answer" data-core-answer>`+answer+`</dd>`,
-		`<dd data-read-answer hidden><a class="link quiet extended-link" href="#full-canonical">Full correct answer`)
+	has(t, review, `data-verdict="close"`, `<dd class="compare-answer" data-core-answer><span data-canonical>`+answer+`</span></dd>`)
+	hasNot(t, review, "Full correct answer")
 }
 
 // F9: Library, Create, Billing, Settings and Done share one page title:
@@ -293,9 +293,9 @@ func TestUX_F13_WhyIconNeverTouchesItsWord(t *testing.T) {
 	it, _ := b.current(b.mustGet("/study"))
 	w.model.script = []ai.Judgment{{Verdict: srs.Missed, Reason: "Not it."}}
 	review := b.answer(it, "nope")
-	has(t, review, `data-explain aria-expanded="false" aria-controls="explanation"><svg class="icon icon-help"`, `</svg><span data-explain-label>Why</span>`)
+	has(t, review, `data-explain aria-expanded="false" aria-controls="explanation"><span data-explain-label>Why?</span><svg class="icon icon-chevron"`)
 	css, _ := staticAsset(t, w, "/static/app.css")
-	has(t, cssRule(t, css, ".review-dock .dock-secondary"), "gap: var(--s2);")
+	has(t, cssRule(t, css, ".review-dock .dock-secondary, .review-dock .struggle-btn"), "gap: var(--s2);")
 }
 
 // F14: seeded test mode never prints the demo account's email or password,

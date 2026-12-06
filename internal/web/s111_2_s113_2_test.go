@@ -325,10 +325,10 @@ func TestStory_S113_2_EveryMotionMomentIsDrawn(t *testing.T) {
 		`html[data-vt="leave"]::view-transition-old(card) { animation: card-leave var(--motion-leave) var(--ease) both; }`,
 		"transform: translateX(calc(-1 * var(--rise-card)))", "::view-transition-group(top-bar), ::view-transition-group(card) { animation: none; }",
 		// Destination switch: a cross-fade under a still header, and the
-		// active underline drawn by clip.
+		// active destination marked by a dot.
 		"@view-transition { navigation: auto; }", ".top { view-transition-name: top-bar; }",
 		"::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--motion-status);",
-		"animation: underline-in var(--motion-status) var(--ease) both;",
+		`[aria-current="page"]::after`, "width: 4px; height: 4px;",
 		// Edit card: height and opacity (200 ms); "Saved" fades in (160 ms).
 		".edit-card { interpolate-size: allow-keywords; }", "transition: block-size var(--motion-arrive) var(--ease), opacity var(--motion-arrive) var(--ease),",
 		".edit-status:not([hidden]) { animation: status-in var(--motion-status) var(--ease) both; }",
@@ -346,14 +346,16 @@ func TestStory_S113_2_EveryMotionMomentIsDrawn(t *testing.T) {
 	has(t, funcBody(t, js, "move"), "doc.startViewTransition(apply)", `root.setAttribute("data-vt", kind);`, `card.classList.add("is-arriving");`)
 	has(t, js, `swap(r.html, r.url, { vt: "card" });`, `swap(r.html, r.url, { vt: kind === "restore" ? "card" : "leave" });`,
 		`swap(r.html, r.url, { top: true, vt: "verdict" });`,
-		// The underline only draws again when the destination changes.
+		// The active dot follows the destination.
 		"if (nav && here && nav.innerHTML !== here.innerHTML) {", "here.innerHTML = nav.innerHTML;")
 	transition, _ := staticAsset(t, w, "/static/transition.js")
 	has(t, transition,
 		// A destination switch the browser skips is not an error.
 		`window.addEventListener("pagereveal", settled);`, `window.addEventListener("pageswap", settled);`)
 	layout := w.browser().mustGet("/")
-	has(t, layout, `<script src="/static/transition.js?v=`, `defer blocking="render"></script>`, `<script src="/static/app.js?v=`)
+	if !regexp.MustCompile(`<script src="/static/transition\.js\?v=[0-9a-f]{12}" blocking="render"></script>`).MatchString(layout) {
+		t.Fatal("transition listeners must register before the first render")
+	}
 	if !regexp.MustCompile(`<script src="/static/app\.js\?v=[0-9a-f]{12}" defer></script>`).MatchString(layout) {
 		t.Fatal("the main enhancement script must defer without blocking paint")
 	}

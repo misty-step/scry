@@ -114,16 +114,20 @@ try {
           const diff = page.locator('main :is(#word-comparison, [href="#word-comparison"], .exact-line, del, ins, .diff-del, .diff-ins, .word-diff, .x-same, .x-wrong, .x-missing)');
           const wordDiffElements = await diff.count();
           if (verdict === "exact word diff") {
-            await page.getByRole("link", { name: "Word comparison" }).click();
+            const disclosure = page.locator("#word-comparison summary");
             const deletion = page.locator("#word-comparison del.x-wrong");
             const insertion = page.locator("#word-comparison ins.x-missing");
             await deletion.waitFor({ state: "visible" });
+            await insertion.waitFor({ state: "visible" });
+            await disclosure.click();
+            await insertion.waitFor({ state: "hidden" });
+            await disclosure.click();
             await insertion.waitFor({ state: "visible" });
             assert.match(await deletion.textContent(), /once$/);
             assert.match(await insertion.textContent(), /twice$/);
           } else {
             assert.equal(wordDiffElements, 0);
-            assert.equal(await page.locator("[data-verdict-label]").textContent(), verdict);
+            assert.equal(await page.locator("[data-verdict-grade]").textContent(), verdict);
             if (verdict === "Correct") {
               assert.equal(await page.locator("[data-canonical]").textContent(), cards[0].answer);
             }

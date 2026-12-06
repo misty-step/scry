@@ -6,6 +6,7 @@ const { chromium } = require("playwright-core");
 
 const base = process.argv[2];
 const output = process.env.SCRY_STUDIO_SCREENSHOTS;
+const proofPath = process.env.SCRY_STUDIO_PROOF || (output && path.join(output, "chrome.json"));
 const headed = process.env.SCRY_CHROME_HEADED === "1";
 
 (async () => {
@@ -61,7 +62,7 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
           session: await recall.getAttribute("data-study-id"),
           card: await recall.getAttribute("data-feedback-card"),
           review: await page.locator('[name="review_id"]').first().inputValue(),
-          position: await page.locator(".review-subject span").textContent(),
+          position: await page.locator("[data-session-count]").textContent(),
         });
 
         await page.goto(base + "/signin");
@@ -83,7 +84,16 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
         assert.equal(await review.locator("[data-again], #word-comparison").count(), 0);
         assert.equal(await review.getByRole("button", { name: /^(again|hard|good|easy|knew it|missed it)$/i }).count(), 0);
         const original = await reviewProgress();
-        assert.equal(original.position.trim(), "1 / 2");
+        assert.equal(original.position.trim(), "Card 1 of 2");
+        assert.equal(await review.locator("[data-verdict-label]").textContent(), "Revealed");
+        assert.equal(await review.locator("[data-skipped]").textContent(), "No answer given.");
+        const launch = review.locator(".review-card + .studio-launch");
+        assert.equal(await launch.getAttribute("aria-describedby"), "studio-launch-description");
+        assert.match(await launch.textContent(), /Elaborative Interrogation · Concept Learning Studio/);
+        assert.equal(await launch.locator(".studio-launch-icon svg, .signal-pip").count(), 2);
+        await activate(review.getByRole("button", { name: "Why?", exact: true }));
+        await review.locator("[data-explanation]").filter({ hasText: /elaborative|ask|connect|recall/i }).waitFor();
+        await activate(review.getByRole("button", { name: "Why?", exact: true }));
         assert.deepEqual(await grid(), texture);
         await verifyViewport();
 
@@ -158,7 +168,7 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
         await page.locator("[data-asking]").waitFor();
         assert.equal(await recall.getAttribute("data-feedback-card"), original.card);
         assert.notEqual(await recall.getAttribute("data-study-id"), original.session);
-        assert.equal((await page.locator("[data-session-count]").textContent()).trim(), "1 / 1");
+        assert.equal((await page.locator("[data-session-count]").textContent()).trim(), "Card 1 of 1");
         await verifyViewport();
         await activate(back);
         await review.waitFor();
@@ -177,7 +187,7 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
         await context.close();
       }
     }
-    if (output) fs.writeFileSync(path.join(output, "chrome.json"), JSON.stringify(proof, null, 2) + "\n");
+    if (proofPath) fs.writeFileSync(proofPath, JSON.stringify(proof, null, 2) + "\n");
   } finally {
     await browser.close();
   }

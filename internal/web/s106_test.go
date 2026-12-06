@@ -84,15 +84,15 @@ func TestS106_4_InboxRedirects303ToLibrary(t *testing.T) {
 
 // S106-4 and the phone story: the navigation holds four destinations —
 // Study, Library, Create, Settings — with no Inbox in it, in the
-// headers, the key hints or the keys themselves, and on phones it is four
-// equal columns.
+// headers, the key hints or the keys themselves. Their names are accessible
+// and shown as tooltips.
 func TestS106_4_NavHasFourPrimaryDestinations(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
 	b.signUp("nav@example.com")
 	b.addSet("kitchen-numbers")
 	navRE := regexp.MustCompile(`(?s)<nav class="nav" aria-label="Main">(.*?)</nav>`)
-	labelRE := regexp.MustCompile(`<span class="nav-label">([^<]+)</span>`)
+	labelRE := regexp.MustCompile(`<a[^>]+aria-label="([^"]+)"`)
 	for _, path := range []string{"/study", "/library", "/learn", "/billing", "/settings", "/shelf"} {
 		page := b.mustGet(path)
 		nav := navRE.FindStringSubmatch(page)
@@ -116,7 +116,7 @@ func TestS106_4_NavHasFourPrimaryDestinations(t *testing.T) {
 		}
 	}
 	css, _ := os.ReadFile("static/app.css")
-	if !strings.Contains(string(css), "grid-template-columns: repeat(4, minmax(0, 1fr))") {
+	if !strings.Contains(string(css), ".top-app .nav a::before { content: \"\"; position: absolute; inset: -2px; }") {
 		t.Error("the phone navigation is not four equal columns")
 	}
 	js, _ := os.ReadFile("static/app.js")
