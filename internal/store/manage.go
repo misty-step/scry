@@ -70,7 +70,7 @@ func (u *UserStore) EditItemIdea(ctx context.Context, id int64, prompt, answer, 
 func (u *UserStore) SnoozeItem(ctx context.Context, id int64, until time.Time) error {
 	return u.tx(ctx, func(tx *sql.Tx) error {
 		if err := one(tx.ExecContext(ctx, `
-			UPDATE items SET due_at = MAX(due_at, ?) WHERE id = ? AND user_id = ? AND deleted_at = 0`, ts(until), id, u.uid)); err != nil {
+			UPDATE items SET due_at = MAX(due_at, ?1), snoozed_until = MAX(snoozed_until, ?1) WHERE id = ?2 AND user_id = ?3 AND deleted_at = 0`, ts(until), id, u.uid)); err != nil {
 			return err
 		}
 		return u.leaveOpenSession(ctx, tx, id)
@@ -82,7 +82,7 @@ func (u *UserStore) SnoozeItem(ctx context.Context, id int64, until time.Time) e
 func (u *UserStore) leaveOpenSession(ctx context.Context, tx *sql.Tx, id int64) error {
 	_, err := tx.ExecContext(ctx, `
 		DELETE FROM session_items WHERE user_id = ?1 AND item_id = ?2 AND review_id = 0
-		AND session_id IN (SELECT id FROM study_sessions WHERE user_id = ?1 AND ended_at = 0)`, u.uid, id)
+		AND session_id IN (SELECT id FROM study_sessions WHERE user_id = ?1 AND ended_at IN (0, -1))`, u.uid, id)
 	return err
 }
 

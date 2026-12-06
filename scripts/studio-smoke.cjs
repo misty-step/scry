@@ -1,0 +1,166 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { chromium } = require("playwright-core");
+
+const base = process.argv[2];
+const output = process.env.SCRY_STUDIO_SCREENSHOTS;
+const headed = process.env.SCRY_CHROME_HEADED === "1";
+
+(async () => {
+  if (output) fs.mkdirSync(output, { recursive: true });
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROME_BIN || "/usr/bin/google-chrome",
+    headless: !headed,
+    args: ["--no-sandbox"],
+  });
+  try {
+    for (const [device, width, height, touch] of [
+      ["desktop", 1440, 900, false],
+      ["mobile", 390, 844, true],
+    ]) {
+      for (const colorScheme of ["light", "dark"]) {
+        const name = `${device}-${colorScheme}`;
+        const context = await browser.newContext({
+          viewport: { width, height }, colorScheme, isMobile: touch, hasTouch: touch,
+          reducedMotion: touch ? "reduce" : "no-preference",
+        });
+        const page = await context.newPage();
+        const errors = [];
+        page.on("pageerror", error => errors.push(error.message));
+        page.on("console", msg => { if (msg.type() === "error") errors.push(msg.text()); });
+        page.on("response", res => { if (res.status() >= 400) errors.push(`${res.status()} ${res.url()}`); });
+
+        const verifyViewport = async () => {
+          assert.deepEqual(await page.evaluate(() => ({
+            width: innerWidth, height: innerHeight,
+            overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth, document.body.scrollWidth - document.body.clientWidth),
+          })), { width, height, overflow: 0 });
+        };
+        const activate = locator => touch ? locator.tap() : locator.click();
+        const grid = () => page.locator("main").evaluate(main => {
+          const texture = getComputedStyle(main, "::before");
+          return [texture.maskImage, texture.maskSize, texture.opacity];
+        });
+        const recall = page.locator("[data-session]");
+        const review = page.locator("[data-review]");
+        const learn = page.getByRole("link", { name: "Learn this concept →" });
+        const back = page.getByRole("link", { name: "← Back to review" });
+        const practice = page.getByRole("button", { name: "Practice cards for this concept" });
+        const reviewProgress = async () => ({
+          session: await recall.getAttribute("data-study-id"),
+          card: await recall.getAttribute("data-feedback-card"),
+          review: await page.locator('[name="review_id"]').first().inputValue(),
+          position: await page.locator(".review-subject span").textContent(),
+        });
+
+        await page.goto(base + "/signin");
+        await page.locator("#email").fill(`studio-${name}@example.com`);
+        await page.locator("#password").fill("correct horse");
+        await Promise.all([
+          page.waitForURL(url => url.pathname !== "/signin"),
+          activate(page.getByRole("button", { name: "Sign in", exact: true })),
+        ]);
+        await page.goto(base + "/study");
+        const reveal = page.getByRole("button", { name: "Reveal", exact: true });
+        await reveal.waitFor();
+        const texture = await grid();
+        assert.match(texture[0], /\/static\/grid\.svg/);
+        await verifyViewport();
+        assert.equal(await learn.count(), 0);
+        await activate(reveal);
+        await review.waitFor();
+        assert.equal(await review.locator("[data-again], #word-comparison").count(), 0);
+        assert.equal(await review.getByRole("button", { name: /^(again|hard|good|easy|knew it|missed it)$/i }).count(), 0);
+        const original = await reviewProgress();
+        assert.equal(original.position.trim(), "1 / 2");
+        assert.deepEqual(await grid(), texture);
+        await verifyViewport();
+
+        const visitStudio = async () => {
+          await Promise.all([page.waitForURL(/\/concepts\/\d+\?from=study/), activate(learn)]);
+          await page.getByRole("heading", { name: "Elaborative Interrogation" }).waitFor();
+        };
+        await visitStudio();
+        assert.deepEqual(await grid(), texture);
+        assert.match(await page.locator(".studio-intuition").textContent(), /ask yourself why it is true/i);
+        assert.match(await page.locator("#studio-why").textContent(), /another way to recall/i);
+        assert.match(await page.locator("#studio-example").textContent(), /metal spoon/i);
+        const diagram = page.locator("svg[data-studio-diagram]");
+        assert.equal(await diagram.locator("a").count(), 3);
+        const firstStep = diagram.getByRole("link", { name: "Read the fact" });
+        const step = diagram.getByRole("link", { name: "Ask why" });
+        if (touch) {
+          await step.tap();
+        } else {
+          const rect = step.locator("rect");
+          const originalStroke = await rect.evaluate(el => getComputedStyle(el).stroke);
+          await step.hover();
+          await page.waitForFunction(stroke => {
+            const rect = document.querySelector('[data-studio-step="studio-why"] rect');
+            return getComputedStyle(rect).stroke !== stroke;
+          }, originalStroke);
+          await firstStep.focus();
+          await page.keyboard.press("Tab");
+          assert(await step.evaluate(el => el === document.activeElement));
+          await page.keyboard.press("Enter");
+        }
+        await page.waitForFunction(() => document.querySelector('[data-studio-step="studio-why"]').getAttribute("aria-current") === "step");
+        assert.equal(new URL(page.url()).hash, "#studio-why");
+        const references = page.locator("[data-studio-references] a");
+        const links = () => references.evaluateAll(items => items.map(el => ({
+          href: el.href, target: el.target, rel: el.rel, title: el.textContent.trim(),
+        })));
+        const originalLinks = await links();
+        assert(originalLinks.length >= 3 && originalLinks.length <= 5);
+        for (const link of originalLinks) {
+          assert.match(link.href, /^https:\/\//);
+          assert.equal(link.target, "_blank");
+          assert.equal(link.rel, "noopener noreferrer");
+          assert(link.title.length > 10);
+        }
+        const figure = page.getByText("Example illustration", { exact: true });
+        await activate(figure);
+        const image = page.locator(".studio-figure img");
+        await image.scrollIntoViewIfNeeded();
+        await image.evaluate(img => img.decode());
+        const size = await image.evaluate(img => [img.naturalWidth, img.naturalHeight]);
+        assert.deepEqual(size, [640, 200]);
+        await activate(figure);
+        await page.reload();
+        assert.deepEqual(await links(), originalLinks);
+        await verifyViewport();
+        if (output) {
+          await page.evaluate(() => window.scrollTo(0, 0));
+          await page.screenshot({ path: path.join(output, `studio-${name}.png`), fullPage: true });
+        }
+
+        await activate(back);
+        await review.waitFor();
+        assert.deepEqual(await reviewProgress(), original);
+        await verifyViewport();
+        await visitStudio();
+        await activate(practice);
+        await page.locator("[data-asking]").waitFor();
+        assert.equal(await recall.getAttribute("data-feedback-card"), original.card);
+        assert.notEqual(await recall.getAttribute("data-study-id"), original.session);
+        assert.equal((await page.locator("[data-session-count]").textContent()).trim(), "1 / 1");
+        await verifyViewport();
+        await activate(back);
+        await review.waitFor();
+        assert.deepEqual(await reviewProgress(), original);
+        await activate(page.getByRole("button", { name: "Next card" }));
+        await page.getByRole("heading", { name: "How do you decide what to prioritize?" }).waitFor();
+        await verifyViewport();
+        assert.deepEqual(errors, []);
+        console.log(`Chrome ${browser.version()} (${headed ? "headed" : "headless"}) · ${width}×${height} ${colorScheme} · Reveal → Studio → same review → scoped practice → same review → next card · ${originalLinks.length} cached references · 0px overflow · 0 browser errors`);
+        await context.close();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+})().catch(err => {
+  console.error(err);
+  process.exitCode = 1;
+});

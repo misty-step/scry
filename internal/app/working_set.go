@@ -94,11 +94,22 @@ func (a *App) startPractice(ctx context.Context, u store.User, scope int64) (*st
 		return nil, err
 	}
 	p := store.SessionPlan{Scope: scope, Mode: store.StudyPractice, Now: a.now(), RequireOne: true}
+	p.Items = a.practicePlan(active)
+	if _, err := us.StartStudy(ctx, p); err != nil {
+		if errors.Is(err, store.ErrNothingToStudy) {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return a.ResumeStudy(ctx, u)
+}
+
+func (a *App) practicePlan(active []store.Item) (items []int64) {
 	budget := a.Cfg.SessionBudget.Seconds()
 	// Each row is already ordered by stability and most recent miss.
 	// An exact text takes its highest priority line's slot, but works
 	// through its eligible lines in sequence before moving to later lines.
-	for len(active) > 0 && len(p.Items) < 15 {
+	for len(active) > 0 && len(items) < 15 {
 		pick := 0
 		if group, ok := exactGroup(active[0]); ok {
 			for i, item := range active[1:] {
@@ -108,20 +119,14 @@ func (a *App) startPractice(ctx context.Context, u store.User, scope int64) (*st
 			}
 		}
 		cost := cardCost(active[pick])
-		if len(p.Items) > 0 && cost > budget {
+		if len(items) > 0 && cost > budget {
 			break
 		}
-		p.Items = append(p.Items, active[pick].ID)
+		items = append(items, active[pick].ID)
 		budget -= cost
 		active = slices.Delete(active, pick, pick+1)
 	}
-	if _, err := us.StartStudy(ctx, p); err != nil {
-		if errors.Is(err, store.ErrNothingToStudy) {
-			return nil, nil
-		}
-		return nil, err
-	}
-	return a.ResumeStudy(ctx, u)
+	return items
 }
 
 // PreviewQueue applies current eligibility to the not-yet-presented

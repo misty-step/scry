@@ -235,7 +235,7 @@ func (u *UserStore) RecordAgentReviewsWithLookahead(ctx context.Context, p Agent
 			if err != nil {
 				return err
 			}
-			if _, err := tx.StmtContext(ctx, u.s.removeAgentSessionItems).ExecContext(ctx, u.uid, string(items), StudyPractice); err != nil {
+			if _, err := tx.StmtContext(ctx, u.s.removeAgentSessionItems).ExecContext(ctx, u.uid, string(items), StudyPractice, StudyStudioPractice, studioSuspended); err != nil {
 				return err
 			}
 		}
@@ -350,7 +350,7 @@ const agentReviewItemSQL = `SELECT ` + itemCols + `, ` + unshownNew + itemWithMa
 
 const removeAgentSessionItemsSQL = `DELETE FROM session_items WHERE user_id = ?1 AND review_id = 0
 		AND item_id IN (SELECT value FROM json_each(?2))
-		AND session_id IN (SELECT id FROM study_sessions WHERE user_id = ?1 AND ended_at = 0 AND study_mode <> ?3)`
+		AND session_id IN (SELECT id FROM study_sessions WHERE user_id = ?1 AND ended_at IN (0, ?5) AND study_mode NOT IN (?3, ?4))`
 
 func (u *UserStore) applyAgentReview(ctx context.Context, tx *sql.Tx, p AgentStudy, in AgentReview, seen bool,
 	grade func(Item, AgentReview, time.Time) (Review, srs.State, error)) (AgentReviewResult, error) {

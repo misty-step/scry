@@ -189,10 +189,10 @@ func (c *Claude) draftOpenRouter(ctx context.Context, user string, sink DraftSin
 	return res, use, err
 }
 
-func (c *Claude) explainOpenRouter(ctx context.Context, model, user string) (string, Usage, error) {
+func (c *Claude) explainOpenRouter(ctx context.Context, model, system, user string, normalize func(string) string) (string, Usage, error) {
 	payload, _ := json.Marshal(map[string]any{
 		"model": model, "max_tokens": ExplainMaxTokens,
-		"messages": []map[string]string{{"role": "system", "content": explainSystem}, {"role": "user", "content": user}},
+		"messages": []map[string]string{{"role": "system", "content": system}, {"role": "user", "content": user}},
 	})
 	req, err := c.routerRequest(ctx, payload)
 	if err != nil {
@@ -248,7 +248,7 @@ func (c *Claude) explainOpenRouter(ctx context.Context, model, user string) (str
 	if out.Choices[0].Message.Content != nil {
 		text = *out.Choices[0].Message.Content
 	}
-	s := ClampExplanation(text)
+	s := normalize(text)
 	if s == "" {
 		return "", use, errors.New("explanation was empty")
 	}

@@ -17,10 +17,13 @@ import (
 	"sync"
 	"time"
 
+	"golang.org/x/sync/singleflight"
+
 	"scry/internal/ai"
 	"scry/internal/alert"
 	"scry/internal/auth"
 	"scry/internal/billing"
+	"scry/internal/references"
 	"scry/internal/speech"
 	"scry/internal/store"
 )
@@ -83,7 +86,9 @@ type App struct {
 	Model ai.Model
 	// Explainer writes on-demand explanations after a verdict; nil means
 	// the fixed criterion sentence is all there is.
-	Explainer ai.Explainer
+	Explainer   ai.Explainer
+	References  references.Finder
+	studioLoads singleflight.Group
 	// Bridger drafts bridge cards for a struggling card (Slice 75); nil
 	// means bridges cannot be drafted right now.
 	Bridger ai.Bridger

@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"time"
 )
 
 // Ideas can nest one level; this is also the StudyCandidates scope.
@@ -65,14 +66,14 @@ func (u *UserStore) ActivePractice(ctx context.Context, scope int64) ([]Item, er
 }
 
 // CheckPractice defers a queued card if it has since left the active set.
-func (u *UserStore) CheckPractice(ctx context.Context, sessionID, itemID int64) (bool, error) {
+func (u *UserStore) CheckPractice(ctx context.Context, sessionID, itemID int64, now time.Time) (bool, error) {
 	var eligible bool
 	err := u.tx(ctx, func(tx *sql.Tx) error {
 		s, err := u.lockedSession(ctx, tx, sessionID)
-		if err != nil || s.phase() != PhaseAsking || s.mode != StudyPractice {
+		if err != nil || s.phase() != PhaseAsking || !s.mode.IsPractice() {
 			return err
 		}
-		eligible, err = u.activeItem(ctx, tx, itemID, s.scope)
+		eligible, err = u.practiceItem(ctx, tx, itemID, s.scope, s.mode, now)
 		if err != nil || eligible {
 			return err
 		}

@@ -443,10 +443,10 @@ func (u *UserStore) guardAnswer(ctx context.Context, tx *sql.Tx, r Review, hold 
 	from, ev := row.phase(), answerEvent(r, hold)
 	// An active-set attempt follows the same asking → pending transition
 	// as a scored answer. Exact Again remains a separate transition.
-	if row.mode == StudyPractice && from == PhaseAsking && r.Practice && hold {
+	if row.mode.IsPractice() && from == PhaseAsking && r.Practice && hold {
 		ev = EventAnswerHeld
-	} else if row.mode == StudyPractice && from == PhaseAsking {
-		return &TransitionError{From: from, Event: ev, Reason: "active-set practice cannot score an answer"}
+	} else if row.mode.IsPractice() && from == PhaseAsking {
+		return &TransitionError{From: from, Event: ev, Reason: "practice cannot score an answer"}
 	}
 	if _, err := Transition(from, ev); err != nil {
 		return err
@@ -486,13 +486,13 @@ func (u *UserStore) guardAnswer(ctx context.Context, tx *sql.Tx, r Review, hold 
 	if current != r.ItemID {
 		return refuse("the item is not the current item of this session")
 	}
-	if row.mode == StudyPractice {
-		ok, err := u.activeItem(ctx, tx, r.ItemID, row.scope)
+	if row.mode.IsPractice() {
+		ok, err := u.practiceItem(ctx, tx, r.ItemID, row.scope, row.mode, r.At)
 		if err != nil {
 			return err
 		}
 		if !ok {
-			return refuse("the item is no longer in the active set")
+			return refuse("the item is no longer eligible for practice")
 		}
 	}
 	return nil
@@ -521,6 +521,15 @@ func (u *UserStore) RecordReview(ctx context.Context, r Review, next srs.State, 
 		if err != nil {
 			return err
 		}
+		if !r.Practice {
+			if _, err := tx.ExecContext(ctx, `DELETE FROM session_items
+				WHERE user_id = ?1 AND item_id = ?2 AND review_id = 0 AND session_id IN
+				(SELECT id FROM study_sessions WHERE user_id = ?1 AND ended_at = ?3 AND study_mode NOT IN (?4, ?5))`,
+				u.uid, r.ItemID, studioSuspended, StudyPractice, StudyStudioPractice); err != nil {
+				return err
+			}
+		}
+
 		if r.SessionID == 0 {
 			return nil
 		}

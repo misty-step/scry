@@ -2251,3 +2251,97 @@ main:has(.knowledge-map) > .library-views { margin-bottom: var(--s3); }
   .recall-bridge-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .recall-bridge-row .recall-inspect { margin-top: var(--s1); }
 }
+
+/* [STUDIO-1] The Study grid continues onto the Studio reading page. */
+.in-studio main.frame { position: relative; }
+.in-studio main.frame::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-color: var(--ink); opacity: var(--grid-opacity);
+  mask: url("/static/grid.svg") 0 0 / var(--grid) var(--grid);
+}
+.studio {
+  position: relative;
+  max-width: 880px;
+  margin-inline: auto;
+  display: grid;
+  gap: var(--s5);
+  overflow-wrap: anywhere;
+}
+.studio-nav { border-bottom: 1px solid var(--line); }
+.studio-text-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  min-width: var(--touch);
+  width: fit-content;
+}
+.study-studio-links { display: flex; flex-wrap: wrap; column-gap: var(--s4); }
+.studio-head, .studio-diagram, .studio-explanation {
+  display: grid;
+  align-content: start;
+  gap: var(--s3);
+  min-width: 0;
+}
+.studio-head .meta { color: var(--ink-muted); }
+.studio-head form { width: fit-content; max-width: 100%; }
+.studio-head .btn { white-space: normal; text-align: start; }
+.studio-intuition { font-size: 19px; line-height: 1.55; max-width: 62ch; }
+.studio-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s5);
+  border-block: 1px solid var(--line);
+  padding-block: var(--s4);
+}
+.studio-diagram, .studio-figure figure { margin: 0; }
+.studio-flow {
+  display: block;
+  width: 100%;
+  max-width: 390px;
+  height: auto;
+  overflow: visible;
+}
+.studio-flow a { cursor: pointer; color: var(--ink); }
+.studio-flow rect {
+  fill: var(--page);
+  stroke: var(--ink-ghost);
+  transition: fill var(--motion-quick) var(--ease), stroke var(--motion-quick) var(--ease);
+}
+.studio-flow a:focus-visible { outline: none; }
+.studio-flow a:focus-visible rect, .studio-flow a[aria-current] rect {
+  fill: var(--sunken); stroke: var(--accent); stroke-width: 2;
+}
+@media (hover: hover) {
+  .studio-flow a:hover rect { fill: var(--sunken); stroke: var(--accent); }
+}
+.studio-flow text { fill: currentColor; font: 500 17px var(--text); }
+.studio-dot { fill: var(--accent); }
+.studio-connection, .studio-chevron { stroke: var(--accent); stroke-width: 1.5; }
+.studio-explanation section p { color: var(--ink-body); margin-top: var(--s2); max-width: var(--measure); }
+.studio [id]:target { scroll-margin-block: var(--s4); }
+.studio-empty-step { color: var(--ink-body); }
+.studio-figure summary { cursor: pointer; text-decoration: underline; }
+.studio-figure img { display: block; width: 100%; height: auto; max-width: 640px; border: 1px solid var(--line); }
+.studio-figure figcaption { margin-top: var(--s2); color: var(--ink-muted); }
+.studio-references > h2 { margin-bottom: var(--s3); }
+.studio-sources { margin: 0; padding: 0; list-style: none; }
+.studio-sources li { border-top: 1px solid var(--line); padding-block: var(--s1) var(--s2); }
+.studio-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--s3);
+  min-height: var(--touch);
+  color: var(--ink);
+  text-decoration-color: var(--ink-ghost);
+  text-underline-offset: .2em;
+}
+.studio-source .meta { color: var(--ink-muted); }
+.studio-sources li p { color: var(--ink-body); max-width: var(--measure); }
+.pane-idea .idea-head { flex-wrap: wrap; }
+@media (max-width: 760px) {
+  .studio { gap: var(--s4); }
+  .studio-body { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+  .studio-source { align-content: center; }
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="200" viewBox="0 0 640 200">
+  <style>
+    svg { color-scheme: light dark; background: light-dark(#f4f4f6, #241e2f); color: light-dark(#0b1015, #fff); }
+    text { font: 20px system-ui, sans-serif; fill: currentColor; }
+    .heat { stroke: light-dark(#0562ef, #4d8dff); }
+  </style>
+  <path d="M320 24v152" stroke="currentColor" opacity=".18"/>
+  <g fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M51 88h130c12-16 29-20 47-20 23 0 42 13 42 28s-19 28-42 28c-18 0-35-4-47-20H51a8 8 0 0 1 0-16Z"/>
+    <path d="M371 88h130c12-16 29-20 47-20 23 0 42 13 42 28s-19 28-42 28c-18 0-35-4-47-20H371a8 8 0 0 1 0-16Z"/>
+    <path class="heat" d="M52 56h138l-11-8m11 8-11 8M372 56h46l-11-8m11 8-11 8"/>
+  </g>
+  <text x="44" y="160">Metal · faster heat flow</text>
+  <text x="364" y="160">Wood · slower heat flow</text>
+</svg>

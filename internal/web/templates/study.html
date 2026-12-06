@@ -206,6 +206,8 @@
         </div>
       </dl>
       {{template "review-schedule" .}}
+      {{if .LearnConcept}}<div class="study-studio-links"><a class="link studio-text-action" data-learn-concept href="{{.LearnConcept}}">Learn this concept →</a>
+      {{if .BackToReview}}<a class="link quiet studio-text-action" href="{{.BackToReview}}">← Back to review</a>{{end}}</div>{{end}}
       {{template "review-next" .}}
       {{template "review-details" .}}
       <p data-read-prompt{{if not (and .Judged.CorePrompt .Judged.ExtendedPrompt)}} hidden{{end}}><a class="link quiet extended-link" href="#full-question">Full question {{icon "arrow"}}</a></p>
@@ -262,6 +264,7 @@
         </div>
       </form>
       {{template "utilities-waiting" .}}
+      {{if .BackToReview}}<a class="link quiet studio-text-action" href="{{.BackToReview}}">← Back to review</a>{{end}}
     </div>
     {{end}}
 

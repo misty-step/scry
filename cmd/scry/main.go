@@ -49,6 +49,7 @@ import (
 	"scry/internal/app"
 	"scry/internal/auth"
 	"scry/internal/billing"
+	"scry/internal/references"
 	"scry/internal/safeerr"
 	"scry/internal/speech"
 	"scry/internal/srs"
@@ -245,6 +246,11 @@ func build(log *slog.Logger) (*app.App, error) {
 		}
 	}
 	a := &app.App{Store: st, Log: log, Now: time.Now, Cfg: cfg}
+	if !test && os.Getenv("SCRY_TEST_MODE") != "1" {
+		a.References = references.New(os.Getenv("EXA_API_KEY"), os.Getenv("BRAVE_API_KEY"))
+	} else {
+		a.References = references.Fixture{}
+	}
 	if test {
 		if env("SCRY_TEST_WEB_PUSH", "") == "1" {
 			key, err := ecdh.P256().GenerateKey(rand.Reader)

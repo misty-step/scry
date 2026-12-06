@@ -126,6 +126,7 @@ func (s *Store) migrateAdded() error {
 		// S111-1: the day's first presentations of new cards.
 		firstPresentationsSchema,
 		explanationsSchema,
+		studioCacheSchema,
 		feedbackSchema,
 		feedbackIndex,
 		// [FB-1]: the feedback.created outbox.
@@ -149,6 +150,9 @@ func (s *Store) migrateAdded() error {
 	}
 	// Older explanations of reveals used the answer-comparison prompt.
 	if err := s.addColumn("review_explanations", "prompt_version", "INTEGER NOT NULL DEFAULT 0"); err != nil {
+		return err
+	}
+	if err := s.addColumn("items", "snoozed_until", "INTEGER NOT NULL DEFAULT 0"); err != nil {
 		return err
 	}
 	// MAP-1: existing cards have no explicit study material provenance.
@@ -400,7 +404,7 @@ func LatestSnapshot(dir string) (string, time.Time) {
 var userTables = []string{
 	"subscriptions", "subscription_attempts", "reservations", "topups", "ledger", "usage", "ideas", "idea_links", "items", "item_bridges",
 	"study_sessions", "session_items", "first_presentations", "reviews", "agent_review_receipts", "review_explanations", "drafts", "suggestions", "agent_tokens",
-	"learning_resources", "item_tags", "idea_pending_links", "feedback", "push_subscriptions", "reminder_settings",
+	"learning_resources", "studio_cache", "item_tags", "idea_pending_links", "feedback", "push_subscriptions", "reminder_settings",
 }
 
 // UserTables returns the names of the tables that hold learner-owned rows.
