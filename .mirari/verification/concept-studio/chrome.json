@@ -19,7 +19,7 @@
       "browserErrors": [],
       "screenshot": {
         "file": "studio-desktop-light.png",
-        "sha256": "3621d6b4409dd806df90dfd87dceaf0b94af0cf6f313c5992225137732e755c3"
+        "sha256": "dd1156fb7d1c4511b3e71bc0befe0394fc8879eb42698c563fd0ebedfe4621e4"
       }
     },
     {
@@ -39,7 +39,7 @@
       "browserErrors": [],
       "screenshot": {
         "file": "studio-desktop-dark.png",
-        "sha256": "067c344fd643ceee0c89aee5627fab86b54f6a0584c0b5ed8b1fdc1fc5904b5c"
+        "sha256": "3f0d1550b19a488756144cae2fae5e7b89ac96c426582c19d64721213b859ffc"
       }
     },
     {
