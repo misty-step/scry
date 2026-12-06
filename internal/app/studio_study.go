@@ -23,7 +23,10 @@ func (a *App) StudyStudio(ctx context.Context, u store.User, scope, origin int64
 		if active != nil {
 			activeID = active.ID
 			if active.Scope == scope && active.ID != origin && (active.Current() != nil || active.Phase() != store.PhaseAsking) {
-				return a.presentCurrent(ctx, u, active, true)
+				resumed, err := a.presentCurrent(ctx, u, active, true)
+				if err != nil || (resumed != nil && (resumed.Current() != nil || resumed.Phase() != store.PhaseAsking)) {
+					return resumed, err
+				}
 			}
 		}
 		plan, err := a.scheduledPlan(ctx, u, scope, store.StudyScheduled)

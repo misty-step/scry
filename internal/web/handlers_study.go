@@ -628,10 +628,10 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 	data["Total"] = len(sess.Entries)
 	if sess.Scope != 0 {
 		data["Focused"] = s.focusedLine(ctx, c, sess, cur, judged)
-		if waiting == nil {
-			if origin, err := c.us.SuspendedStudioReview(ctx); err == nil {
-				data["BackToReview"] = studioReviewPath(origin)
-			}
+	}
+	if sess.StudioParentID != 0 {
+		if origin, err := c.us.SuspendedStudioReview(ctx, sess.StudioParentID); err == nil {
+			data["BackToReview"] = studioReviewPath(origin)
 		}
 	}
 	return data
@@ -914,12 +914,12 @@ func (s *Server) renderDone(w http.ResponseWriter, r *http.Request, c *rc, sess 
 	}
 	head, title, line := "Nothing due.", "Nothing due", "You're caught up for today."
 	data := map[string]any{"Nav": "study", "Note": s.studyNote(r, c)}
-	if scope != 0 {
-		if origin, err := c.us.SuspendedStudioReview(ctx); err == nil {
-			data["BackToReview"] = studioReviewPath(origin)
-		}
-	}
 	if sess != nil {
+		if sess.StudioParentID != 0 {
+			if origin, err := c.us.SuspendedStudioReview(ctx, sess.StudioParentID); err == nil {
+				data["BackToReview"] = studioReviewPath(origin)
+			}
+		}
 		head, title, line = "Done.", "Done", ""
 		data["Summary"] = s.App.Summarize(sess)
 	}

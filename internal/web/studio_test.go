@@ -2,7 +2,6 @@ package web_test
 
 import (
 	"context"
-	"crypto/sha256"
 	"fmt"
 	"net/http"
 	"os"
@@ -74,9 +73,12 @@ func TestConceptStudioRoundTripPreservesReviewQueueAndSchedule(t *testing.T) {
 	if finder.calls.Load() != 1 {
 		t.Fatalf("reference lookup count = %d, want 1", finder.calls.Load())
 	}
-	if raw, _, err := us.StudioCache(ctx, card.IdeaID, "references", fmt.Sprintf("%x", sha256.Sum256([]byte("studio-v1\x00"+card.IdeaTitle)))); err != nil || len(raw) == 0 {
-		t.Fatalf("persistent reference cache: %s %v", raw, err)
+	var cached string
+	if err := w.store.DB().QueryRow(`SELECT body FROM studio_cache WHERE user_id = ? AND idea_id = ? AND kind = 'references'`,
+		w.user(email).ID, card.IdeaID).Scan(&cached); err != nil {
+		t.Fatalf("read persistent reference cache: %v", err)
 	}
+	has(t, cached, "https://doi.org/10.1177/1529100612453266")
 	day := w.now().Format("2006-01-02")
 	presented, _ := us.PresentedOn(ctx, day)
 	scheduled, _ := us.Item(ctx, card.ID)
@@ -137,6 +139,31 @@ func TestConceptStudioPrivateAndEmptyConcept(t *testing.T) {
 		t.Fatalf("empty practice = %d", status)
 	} else {
 		has(t, body, "This concept has no cards yet.")
+	}
+}
+
+func TestConceptStudioUsesScheduledAdmissionForNewCards(t *testing.T) {
+	w := newWorld(t)
+	const email = "studio-scheduled@example.com"
+	b, card := seedStudio(t, w, email)
+	us := w.lib(email)
+	concept := fmt.Sprintf("/concepts/%d", card.IdeaID)
+	has(t, b.mustGet(concept), "← Back to Concepts")
+	status, page := b.post(concept + "/practice")
+	if status != http.StatusOK {
+		t.Fatalf("open recall from Concepts: %d", status)
+	}
+	has(t, page, studioPrompt)
+	hasNot(t, page, "← Back to review", "How do you decide what to prioritize?")
+	session, err := us.ActiveSession(ctx)
+	if err != nil || session == nil || session.Scope != card.IdeaID || session.Mode != store.StudyScheduled ||
+		len(session.Entries) != 1 || session.Entries[0].Item.ID != card.ID {
+		t.Fatalf("expected one scheduled card for the concept, got %+v %v", session, err)
+	}
+	b.answer(card, "", "reveal", "1")
+	reviewed, _ := us.Item(ctx, card.ID)
+	if reviewed.Sched.Reps != 1 {
+		t.Fatalf("scheduled recall did not record an introduction: %+v", reviewed.Sched)
 	}
 }
 

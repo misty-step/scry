@@ -26,12 +26,12 @@ func (u *UserStore) StudioReturn(ctx context.Context, idea, card, session, revie
 	return out, notFound(err)
 }
 
-func (u *UserStore) SuspendedStudioReview(ctx context.Context) (StudioReview, error) {
+func (u *UserStore) SuspendedStudioReview(ctx context.Context, session int64) (StudioReview, error) {
 	var out StudioReview
 	err := u.s.db.QueryRowContext(ctx, `SELECT ss.id, ss.pending_review_id, r.item_id
 		FROM study_sessions ss JOIN reviews r ON r.id = ss.pending_review_id AND r.user_id = ss.user_id
-		WHERE ss.user_id = ? AND ss.ended_at = ? ORDER BY ss.id DESC LIMIT 1`,
-		u.uid, studioSuspended).Scan(&out.Session, &out.Review, &out.Card)
+		WHERE ss.user_id = ? AND ss.ended_at = ? AND ss.id = ?`,
+		u.uid, studioSuspended, session).Scan(&out.Session, &out.Review, &out.Card)
 	return out, notFound(err)
 }
 

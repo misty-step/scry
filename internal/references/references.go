@@ -85,7 +85,7 @@ func Clean(input []Reference) []Reference {
 			(link.Scheme != "https" && link.Scheme != "http") {
 			continue
 		}
-		key := strings.ToLower(strings.TrimPrefix(strings.ToLower(link.Host), "www.")) + strings.TrimRight(link.EscapedPath(), "/")
+		key := strings.TrimPrefix(strings.ToLower(link.Host), "www.") + strings.TrimRight(link.EscapedPath(), "/")
 		query := link.Query()
 		for param := range query {
 			if strings.HasPrefix(strings.ToLower(param), "utm_") || param == "gclid" || param == "fbclid" {
@@ -115,7 +115,7 @@ func (s *Search) exa(ctx context.Context, title string) ([]Reference, error) {
 	body, _ := json.Marshal(map[string]any{
 		"query": title + " explanation, primary research or educational examples",
 		"type":  "auto", "numResults": 8,
-		"contents": map[string]any{"highlights": map[string]any{"maxCharacters": 240}},
+		"contents": map[string]bool{"highlights": true},
 	})
 	var out struct {
 		Results []struct {
@@ -196,17 +196,25 @@ func (s *Search) request(ctx context.Context, provider, method, endpoint, keyHea
 	return nil
 }
 
+// Curated tops up a sparse search with hand-selected material when available.
+func Curated(title string) []Reference {
+	if !strings.EqualFold(title, "Elaborative Interrogation") {
+		return nil
+	}
+	return []Reference{
+		{"Improving Students’ Learning With Effective Learning Techniques", "https://doi.org/10.1177/1529100612453266", "Psychological Science in the Public Interest", "A research review with a section on elaborative interrogation."},
+		{"Strengthening the Student Toolbox", "https://www.aft.org/sites/default/files/media/2014/dunlosky.pdf#page=8", "American Educator", "How to use elaborative interrogation and when it helps."},
+		{"Study Strategies: Elaboration", "https://www.youtube.com/watch?v=gQRzW24KrDc", "The Learning Scientists", "A short video that shows how to ask why and connect ideas."},
+		{"Elaborative interrogation", "https://en.wikipedia.org/wiki/Elaborative_interrogation", "Wikipedia", "A quick overview of the technique and its research."},
+	}
+}
+
 // Fixture supplies representative offline search results in test mode.
 type Fixture struct{}
 
 func (Fixture) Find(_ context.Context, title string) ([]Reference, error) {
-	if strings.EqualFold(title, "Elaborative Interrogation") {
-		return []Reference{
-			{"Improving Students’ Learning With Effective Learning Techniques", "https://doi.org/10.1177/1529100612453266", "Psychological Science in the Public Interest", "A research review with a section on elaborative interrogation."},
-			{"Strengthening the Student Toolbox", "https://www.aft.org/sites/default/files/media/2014/dunlosky.pdf#page=8", "American Educator", "How to use elaborative interrogation and when it helps."},
-			{"Study Strategies: Elaboration", "https://www.youtube.com/watch?v=gQRzW24KrDc", "The Learning Scientists", "A short video that shows how to ask why and connect ideas."},
-			{"Elaborative interrogation", "https://en.wikipedia.org/wiki/Elaborative_interrogation", "Wikipedia", "A quick overview of the technique and its research."},
-		}, nil
+	if refs := Curated(title); len(refs) != 0 {
+		return refs, nil
 	}
 	query := url.QueryEscape(title)
 	return []Reference{

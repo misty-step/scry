@@ -1,7 +1,7 @@
 ---
 proof: property
 check: go test -count=1 ./internal/references ./internal/web -run 'TestConceptStudio' && SCRY_BROWSER_SMOKE=1 go test -count=1 ./internal/web -run '^TestConceptStudioBrowserSmoke$'
-covers: internal/references internal/store internal/app internal/web cmd/scry scripts/studio-smoke.cjs
+covers: DESIGN.md cmd/scry internal/ai internal/app internal/references internal/store internal/studio internal/web scripts/studio-smoke.cjs
 ---
 # Learn and practice a concept [STUDIO-1]
 

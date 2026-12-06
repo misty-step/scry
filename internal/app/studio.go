@@ -58,6 +58,7 @@ func (a *App) studioReferences(ctx context.Context, uid int64, idea store.Idea) 
 			return refs, 7 * 24 * time.Hour
 		}
 		a.Log.WarnContext(ctx, "studio reference discovery incomplete", "idea", idea.ID, "count", len(refs), "err", err)
+		refs = references.Clean(append(refs, references.Curated(idea.Title)...))
 		if len(stale) > len(refs) {
 			refs = stale
 		}
@@ -126,7 +127,14 @@ func studioCached[T any](ctx context.Context, a *App, uid, ideaID int64, kind, i
 		return value
 	}
 	key := fmt.Sprintf("%d/%d/%s/%s", uid, ideaID, kind, fingerprint)
-	result := a.studioLoads.DoChan(key, func() (any, error) {
+	result := a.studioLoads.DoChan(key, func() (result any, err error) {
+		defer func() {
+			if recover() != nil {
+				a.Log.Error("studio loader panicked", "kind", kind, "idea", ideaID)
+				var zero T
+				result = zero
+			}
+		}()
 		work, cancel := context.WithTimeout(context.WithoutCancel(ctx), 12*time.Second)
 		defer cancel()
 		stale, fresh := read(work)

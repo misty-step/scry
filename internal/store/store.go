@@ -209,6 +209,9 @@ func (s *Store) migrateAdded() error {
 	if err := s.addColumn("study_sessions", "study_mode", "INTEGER NOT NULL DEFAULT 0"); err != nil {
 		return err
 	}
+	if err := s.addColumn("study_sessions", "studio_parent_id", "INTEGER NOT NULL DEFAULT 0"); err != nil {
+		return err
+	}
 	for _, q := range []string{
 		agentReviewReceiptsSchema,
 		agentReviewReceiptIndex,

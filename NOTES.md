@@ -2124,3 +2124,11 @@ F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master an
 - Newly added cards follow the existing session boundary and working-set rules. Refresh rebuilds the buffer from the active server session. If the queue changes between prefetch and Next, the server response replaces the preview.
 - The microphone removal applies to interactive Study. The landing Specimen is an illustration, and the speech transport and agent voice batch workflow remain available to their existing callers.
 - A successful Why for a revealed conceptual card replaces any older cached answer-comparison explanation. During provider failure the browser can show the recorded expected answer and a retry. Legacy reviews without a grading snapshot show the retry state.
+
+## Concept Learning Studio [STUDIO-1]
+
+- The existing Concepts view and Knowledge Map inspector link to the Studio. The path uses the idea's numeric ID as its slug, so duplicate titles have distinct destinations. Study links also carry card, session and review IDs scoped to the signed-in learner.
+- Starting scoped recall temporarily suspends the pending review and its queue. Returning resumes the saved judgment. Scoped recall gives eligible scheduled cards first claim. If nothing scheduled is eligible, previously reviewed cards can be practiced without scheduling or introductions. Held, removed and currently snoozed cards are excluded. Explicit snooze markers are available for snoozes made after this migration.
+- Curated concepts can supply their own explanation, diagram labels and a local illustration. Other concepts use a short metered lesson grounded in the saved summary and up to three linked cards. If the model or the allowance is unavailable, the Studio uses saved material and labels gaps in the lesson.
+- Discovery sends the title to search providers only when the Studio is opened. Results are deduplicated and cached per learner and concept. When search returns fewer than three links, the Studio adds any curated references, keeps any previous result set of higher coverage and retries after a short cooldown.
+- The Studio shares the Study dot grid and uses links inside the SVG so the diagram still works without JavaScript. The practice action remains visible on an empty concept and explains the empty state when used.

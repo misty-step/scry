@@ -166,10 +166,12 @@ func (u *UserStore) StartStudy(ctx context.Context, p SessionPlan) (int64, error
 			}
 		}
 
+		var studioParent int64
 		if p.FromStudio {
 			var observed int64
-			if err := tx.QueryRowContext(ctx, `SELECT COALESCE(MAX(id), 0) FROM study_sessions
-				WHERE user_id = ? AND ended_at = 0`, u.uid).Scan(&observed); err != nil {
+			if err := tx.QueryRowContext(ctx, `SELECT COALESCE(MAX(id), 0),
+				COALESCE(MAX(CASE WHEN pending_review_id != 0 THEN id ELSE studio_parent_id END), 0)
+				FROM study_sessions WHERE user_id = ? AND ended_at = 0`, u.uid).Scan(&observed, &studioParent); err != nil {
 				return err
 			}
 			if observed != p.ActiveID {
@@ -179,7 +181,8 @@ func (u *UserStore) StartStudy(ctx context.Context, p SessionPlan) (int64, error
 		if err := u.replaceStudy(ctx, tx, p.Now, p.FromStudio); err != nil {
 			return err
 		}
-		res, err := tx.ExecContext(ctx, `INSERT INTO study_sessions (user_id, started_at, scope_idea_id, study_mode) VALUES (?, ?, ?, ?)`, u.uid, ts(p.Now), p.Scope, p.Mode)
+		res, err := tx.ExecContext(ctx, `INSERT INTO study_sessions (user_id, started_at, scope_idea_id, study_mode, studio_parent_id)
+			VALUES (?, ?, ?, ?, ?)`, u.uid, ts(p.Now), p.Scope, p.Mode, studioParent)
 		if err != nil {
 			return err
 		}

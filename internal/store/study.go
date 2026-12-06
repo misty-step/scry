@@ -72,9 +72,10 @@ type StudySession struct {
 	RetryItemID     int64 // an exact text being tried again
 	// Scope is the idea a focused session ("Study this idea") is over,
 	// with the ideas inside it; 0 for a session across every deck.
-	Scope   int64
-	Mode    StudyMode
-	Entries []SessionEntry
+	Scope          int64
+	Mode           StudyMode
+	Entries        []SessionEntry
+	StudioParentID int64 // the session suspended when the Studio opened this one
 }
 
 // SessionPhase is where a study session stands.
@@ -295,8 +296,8 @@ func (u *UserStore) session(ctx context.Context, where string) (*StudySession, e
 	var s StudySession
 	var started, ended int64
 	err := u.s.db.QueryRowContext(ctx, `
-		SELECT id, started_at, ended_at, pending_review_id, retry_item_id, scope_idea_id, study_mode FROM study_sessions WHERE user_id = ? AND `+where, u.uid).
-		Scan(&s.ID, &started, &ended, &s.PendingReviewID, &s.RetryItemID, &s.Scope, &s.Mode)
+		SELECT id, started_at, ended_at, pending_review_id, retry_item_id, scope_idea_id, study_mode, studio_parent_id FROM study_sessions WHERE user_id = ? AND `+where, u.uid).
+		Scan(&s.ID, &started, &ended, &s.PendingReviewID, &s.RetryItemID, &s.Scope, &s.Mode, &s.StudioParentID)
 	if err == sql.ErrNoRows {
 		return nil, nil
 	}

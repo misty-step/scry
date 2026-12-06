@@ -24,7 +24,10 @@ func studioReviewPath(origin store.StudioReview) string {
 }
 
 func positiveID(value string) int64 {
-	id, _ := strconv.ParseInt(value, 10, 64)
+	id, err := strconv.ParseInt(value, 10, 64)
+	if err != nil {
+		return 0
+	}
 	return max(0, id)
 }
 

@@ -2320,7 +2320,7 @@ main:has(.knowledge-map) > .library-views { margin-bottom: var(--s3); }
 .studio-explanation section p { color: var(--ink-body); margin-top: var(--s2); max-width: var(--measure); }
 .studio [id]:target { scroll-margin-block: var(--s4); }
 .studio-empty-step { color: var(--ink-body); }
-.studio-figure summary { cursor: pointer; text-decoration: underline; }
+.studio-figure summary { display: list-item; padding-block: 9px; cursor: pointer; text-decoration: underline; }
 .studio-figure img { display: block; width: 100%; height: auto; max-width: 640px; border: 1px solid var(--line); }
 .studio-figure figcaption { margin-top: var(--s2); color: var(--ink-muted); }
 .studio-references > h2 { margin-bottom: var(--s3); }
