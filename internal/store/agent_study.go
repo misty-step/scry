@@ -385,7 +385,7 @@ func (u *UserStore) applyAgentReview(ctx context.Context, tx *sql.Tx, p AgentStu
 	if err != nil {
 		return result, err
 	}
-	r.ID, err = u.writeReview(ctx, tx, r, next)
+	r.ID, err = u.writeReview(ctx, tx, r, next, nil)
 	if err != nil {
 		return result, err
 	}

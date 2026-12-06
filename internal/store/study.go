@@ -511,6 +511,10 @@ func (u *UserStore) guardAnswer(ctx context.Context, tx *sql.Tx, r Review, hold 
 // *TransitionError. A review with no session (seeded history) only
 // writes the history and the schedule.
 func (u *UserStore) RecordReview(ctx context.Context, r Review, next srs.State, hold bool) (int64, error) {
+	return u.recordReview(ctx, r, next, hold, nil)
+}
+
+func (u *UserStore) recordReview(ctx context.Context, r Review, next srs.State, hold bool, archived *ReviewEvent) (int64, error) {
 	var id int64
 	err := u.tx(ctx, func(tx *sql.Tx) error {
 		if r.ID != 0 {
@@ -533,7 +537,7 @@ func (u *UserStore) RecordReview(ctx context.Context, r Review, next srs.State, 
 			}
 		}
 		var err error
-		id, err = u.writeReview(ctx, tx, r, next)
+		id, err = u.writeReview(ctx, tx, r, next, archived)
 		if err != nil {
 			return err
 		}
@@ -577,7 +581,7 @@ const updateStudyScheduleSQL = `
 			WHERE id = ?7 AND user_id = ?8`
 
 // writeReview persists the judgment and its FSRS and bridge effects in the caller's transaction.
-func (u *UserStore) writeReview(ctx context.Context, tx *sql.Tx, r Review, next srs.State) (int64, error) {
+func (u *UserStore) writeReview(ctx context.Context, tx *sql.Tx, r Review, next srs.State, archived *ReviewEvent) (int64, error) {
 	res, err := tx.StmtContext(ctx, u.s.insertReview).ExecContext(ctx,
 		u.uid, r.ItemID, r.SessionID, ts(r.At), r.Answer, string(r.Verdict), r.Reason, r.Detail, r.Via, r.Judge, b2i(r.Practice),
 		r.GradedPrompt, r.GradedExpected, r.DurationMS, r.Notes, r.ID)
@@ -600,11 +604,12 @@ func (u *UserStore) writeReview(ctx context.Context, tx *sql.Tx, r Review, next 
 	}
 	if !r.Practice {
 		r.ID = id
-		if err := u.directTransition(ctx, tx, r, next); err != nil {
+		if err := u.directTransition(ctx, tx, r, next, archived); err != nil {
 			return 0, err
 		}
 	}
-	return id, nil
+	_, err = tx.ExecContext(ctx, `INSERT INTO review_commits(user_id,review_id) VALUES(?,?)`, u.uid, id)
+	return id, err
 }
 
 // SessionObserved is the state of a session a caller read before deciding

@@ -64,3 +64,9 @@ CREATE TABLE session_variant_burials (
 CREATE TRIGGER topology_move_card AFTER UPDATE OF idea_id ON items
  WHEN NEW.variant_group_id IS NOT NULL AND NEW.idea_id<>(SELECT idea_id FROM variant_groups WHERE id=NEW.variant_group_id)
  BEGIN UPDATE items SET variant_group_id=NULL WHERE id=NEW.id; END;
+CREATE TABLE review_commits (
+ sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ review_id INTEGER NOT NULL UNIQUE REFERENCES reviews(id) ON DELETE CASCADE
+);
+CREATE INDEX learner_review_order ON review_commits(user_id,sequence);

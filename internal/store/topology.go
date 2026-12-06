@@ -75,6 +75,15 @@ func (u *UserStore) setConceptEdge(ctx context.Context, tx *sql.Tx, from, to int
 		from, to = to, from
 	}
 	if kind == Prerequisite {
+		if err:=u.checkPrerequisite(ctx,tx,from,to);err!=nil{return err}
+	}
+	return one(tx.ExecContext(ctx, `INSERT INTO concept_edges(user_id,from_concept_id,to_concept_id,relation,confidence)
+ SELECT ?1,a.id,b.id,?4,?5 FROM ideas a,ideas b WHERE a.user_id=?1 AND b.user_id=?1
+ AND a.id=?2 AND b.id=?3 AND a.deleted_at=0 AND b.deleted_at=0
+ ON CONFLICT(user_id,relation,from_concept_id,to_concept_id) DO UPDATE SET confidence=excluded.confidence`, u.uid, from, to, kind, confidence))
+}
+
+func(u *UserStore)checkPrerequisite(ctx context.Context,tx *sql.Tx,from,to int64)error{
 		var cycle bool
 		err := tx.QueryRowContext(ctx, `WITH RECURSIVE downstream(id) AS (VALUES(?1) UNION
  SELECT to_concept_id FROM concept_edges JOIN downstream ON from_concept_id=id
@@ -85,11 +94,7 @@ func (u *UserStore) setConceptEdge(ctx context.Context, tx *sql.Tx, from, to int
 		if cycle {
 			return ErrPrerequisiteCycle
 		}
-	}
-	return one(tx.ExecContext(ctx, `INSERT INTO concept_edges(user_id,from_concept_id,to_concept_id,relation,confidence)
- SELECT ?1,a.id,b.id,?4,?5 FROM ideas a,ideas b WHERE a.user_id=?1 AND b.user_id=?1
- AND a.id=?2 AND b.id=?3 AND a.deleted_at=0 AND b.deleted_at=0
- ON CONFLICT(user_id,relation,from_concept_id,to_concept_id) DO UPDATE SET confidence=excluded.confidence`, u.uid, from, to, kind, confidence))
+return nil
 }
 
 // GroupVariants assigns explicit alternate phrasings within a single live concept.
@@ -153,24 +158,19 @@ func (u *UserStore) propagate(ctx context.Context, tx *sql.Tx, r Review, concept
 	if err != nil {
 		return err
 	}
-	type effect struct {
-		id            int64
-		delta, after  float64
-		due, deadline int64
-	}
-	var effects []effect
+	var effects []ImplicitCredit
 	defer rows.Close()
 	for rows.Next() {
-		var e effect
+		var e ImplicitCredit
 		var weight, before, direct float64
 		var at, due int64
-		if err := rows.Scan(&e.id, &weight, &before, &direct, &at, &due); err != nil {
+		if err := rows.Scan(&e.ItemID, &weight, &before, &direct, &at, &due); err != nil {
 			return err
 		}
-		e.after, e.due, e.deadline = srs.ImplicitSchedule(before, direct, weight*gain, at, due)
-		e.delta = e.after - before
-		if e.delta < 0 {
-			return fmt.Errorf("item %d exceeds its direct stability cap", e.id)
+		e.Stability, e.DueAt, e.Deadline = srs.ImplicitSchedule(before, direct, weight*gain, at, due)
+		e.Delta = e.Stability - before
+		if e.Delta < 0 {
+			return fmt.Errorf("item %d exceeds its direct stability cap", e.ItemID)
 		}
 		effects = append(effects, e)
 	}
@@ -180,21 +180,25 @@ func (u *UserStore) propagate(ctx context.Context, tx *sql.Tx, r Review, concept
 	if err := rows.Close(); err != nil {
 		return err
 	}
+	return u.applyCredits(ctx, tx, r, effects)
+}
+
+func (u *UserStore) applyCredits(ctx context.Context, tx *sql.Tx, r Review, effects []ImplicitCredit) error {
 	for _, e := range effects {
-		if _, err := tx.StmtContext(ctx, u.s.insertCredit).ExecContext(ctx, u.uid, r.ID, e.id, e.delta, e.after, e.due, ts(r.At), e.deadline); err != nil {
+		if err := one(tx.StmtContext(ctx, u.s.insertCredit).ExecContext(ctx, u.uid, r.ID, e.ItemID, e.Delta, e.Stability, e.DueAt, ts(r.At), e.Deadline)); err != nil {
 			return err
 		}
-		if _, err := tx.StmtContext(ctx, u.s.applyCredit).ExecContext(ctx, e.after, e.due, e.deadline, e.id, u.uid); err != nil {
+		if _, err := tx.StmtContext(ctx, u.s.applyCredit).ExecContext(ctx, e.Stability, e.DueAt, e.Deadline, e.ItemID, u.uid); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-const insertCreditSQL = `INSERT INTO implicit_credits VALUES(?,?,?,?,?,?,?,?)`
+const insertCreditSQL = `INSERT INTO implicit_credits SELECT ?1,?2,id,?4,?5,?6,?7,?8 FROM items WHERE user_id=?1 AND id=?3`
 const applyCreditSQL = `UPDATE items SET stability=?1,due_at=max(?2,snoozed_until),verification_deadline=?3 WHERE id=?4 AND user_id=?5`
 
-func (u *UserStore) directTransition(ctx context.Context, tx *sql.Tx, r Review, next srs.State) error {
+func (u *UserStore) directTransition(ctx context.Context, tx *sql.Tx, r Review, next srs.State, archived *ReviewEvent) error {
 	var before float64
 	var concept int64
 	var group sql.NullInt64
@@ -205,7 +209,17 @@ func (u *UserStore) directTransition(ctx context.Context, tx *sql.Tx, r Review, 
 		return err
 	}
 	var buried sql.NullInt64
-	if r.Verdict == srs.Right && !r.Reveal {
+	if archived != nil {
+		buried = archived.BuriedGroup
+		if buried.Valid {
+			if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO session_variant_burials VALUES(?,?,?)`, u.uid, r.SessionID, buried); err != nil {
+				return err
+			}
+		}
+		if err := u.applyCredits(ctx, tx, r, archived.Credits); err != nil {
+			return err
+		}
+	} else if r.Verdict == srs.Right && !r.Reveal {
 		if r.SessionID != 0 {
 			buried = group
 		}
