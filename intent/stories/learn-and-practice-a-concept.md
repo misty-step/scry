@@ -2,7 +2,7 @@
 surface: https://scry.mistystep.io/library
 covers: [DESIGN.md, cmd/scry, internal/ai, internal/app, internal/references, internal/store, internal/studio, internal/web, scripts/studio-smoke.cjs]
 checks:
-  - test: go test -p 2 -count=1 ./internal/references ./internal/web -run '^TestConceptStudio(References|RoundTrip|Private|Uses)' && SCRY_BROWSER_SMOKE=1 go test -p 2 -count=1 -v ./internal/web -run '^TestConceptStudioBrowserSmoke$'
+  - test: go test -p 2 -count=1 ./internal/references ./internal/web -run '^TestConceptStudio(References|RoundTrip|Private|Uses|Explorer)' && SCRY_BROWSER_SMOKE=1 go test -p 2 -count=1 -v ./internal/web -run '^TestConceptStudioBrowserSmoke$'
 ---
 # Learn and practice a concept [STUDIO-1]
 
@@ -12,6 +12,8 @@ Open Learn this concept from review, explore the diagram and references, and ret
 
 ## Contracts
 
-After an answer or Reveal I can follow a full-width **Learn this concept →** strip naming the concept to a private Concept Learning Studio. The strip sits directly below the review, with a concept icon and signal dot. I can also open it from Library's Concepts view. The Studio gives me the core intuition, why it works and a concrete example in short sections. The three-step diagram highlights the matching lesson section when I select a stop by mouse, touch or keyboard. Curated concepts open with a visible editorial plate, a ready-to-read lesson and references. The plate reserves its space as it loads, and motion follows my device settings. Three to five references open in separate tabs. Scry caches discovered references for later visits.
+After an answer or Reveal I can open **Learn this concept →**. The private page has one row with the Scry mark and **← Review** or **← Library**. A framed paper sheet on the stone dot grid shows the concept title, summary, mastery dots, real card and review counts, and **Practice concept →**.
 
-**← Back to review** returns me to the same review and queue position, without grading or advancing again. **Practice cards for this concept** opens concept-scoped recall, leaving the original session available. Scored recall keeps the ordinary scheduling rules, and optional practice leaves the schedule alone. Conceptual cards never show word diffs or manual rating controls. The loop retains the 16 px Quiet Focus dot grid and stone palette and fits 1440×900 and 390×844 without horizontal scrolling or browser errors.
+I can choose any card in the concept’s practice scope, including cards in its sub-concepts. The explorer shows its question, answer, available notes and card link. A device with a local speech voice can read the answer aloud. Further study brings together saved materials, verified or curated references, diagrams and worked examples. External sources open in a separate tab. Selecting a diagram stop highlights its lesson section. Directional bridge cards appear under Prerequisites or Builds on. Empty sides disappear.
+
+Returning to review preserves my queue position and pending answer. Practice uses scoped recall, ordinary scheduled admission and supplemental practice that preserves FSRS. Conceptual cards never show word diffs or manual rating controls. The page supports keyboard and touch, light and dark themes, and fits 1440×900 and 390×844 without horizontal scrolling or browser errors.

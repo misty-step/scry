@@ -15,11 +15,14 @@ import (
 )
 
 type ConceptStudio struct {
-	Idea       store.Idea
-	Lesson     studio.Lesson
-	Figure     *studio.Figure
-	References []references.Reference
-	Cards      bool
+	Idea                    store.Idea
+	Lesson                  studio.Lesson
+	Figure                  *studio.Figure
+	References              []references.Reference
+	Cards                   []store.Item
+	Stable, Reviews         int
+	Materials               []store.Resource
+	Prerequisites, BuildsOn []store.StudioNeighbor
 }
 
 func (a *App) ConceptStudio(ctx context.Context, u store.User, id, cardID int64) (ConceptStudio, error) {
@@ -28,11 +31,20 @@ func (a *App) ConceptStudio(ctx context.Context, u store.User, id, cardID int64)
 	if err != nil {
 		return ConceptStudio{}, err
 	}
-	cards, err := us.StudioExamples(ctx, id)
+	cards, err := us.StudioCards(ctx, id)
 	if err != nil {
 		return ConceptStudio{}, err
 	}
-	view := ConceptStudio{Idea: idea, Cards: len(cards) != 0}
+	view := ConceptStudio{Idea: idea, Cards: cards}
+	if view.Stable, view.Reviews, err = us.StudioProgress(ctx, id); err != nil {
+		return ConceptStudio{}, err
+	}
+	if view.Materials, err = us.IdeaResources(ctx, id); err != nil {
+		return ConceptStudio{}, err
+	}
+	if view.Prerequisites, view.BuildsOn, err = us.StudioNeighbors(ctx, id); err != nil {
+		return ConceptStudio{}, err
+	}
 	topic := studio.Topic{Title: idea.Title}
 	if idea.ParentID != 0 {
 		parent, err := us.Idea(ctx, idea.ParentID)
@@ -56,7 +68,7 @@ func (a *App) ConceptStudio(ctx context.Context, u store.User, id, cardID int64)
 	go func() { refResults <- a.studioReferences(ctx, u.ID, idea, topic) }()
 	view.Lesson, view.Figure = studio.Curated(idea.Title)
 	if view.Lesson.Intuition == "" {
-		view.Lesson = a.studioLesson(ctx, u.ID, idea, cards)
+		view.Lesson = a.studioLesson(ctx, u.ID, idea, cards[:min(3, len(cards))])
 	}
 	view.References = <-refResults
 	return view, ctx.Err()

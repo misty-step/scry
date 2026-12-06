@@ -2156,3 +2156,7 @@ F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master an
 ### Phaedrus’s NATO alphabet review
 
 Discovery uses the reviewed card when it belongs to the concept, otherwise the first available example. An external model or search provider receives a bounded sample. A shortfall in verified media leaves fewer links on screen. Exact-text reviews retain their word comparison. Conceptual Reveal retains Why even when the stored verdict is Correct. Review history shows graded attempts in chronological order inside the schedule disclosure.
+
+## Calm Editorial concept page
+
+The explorer follows the same scope as concept practice, including immediate sub-concepts. Four dots show the share of cards meeting the existing scored stability criterion. The review count includes supplemental practice. Letter cues use the actual one-character suffix of a prompt. Other cards use their position. Saved materials can contain text without a URL, so those entries render as reading cards. YouTube links open the external player on demand. Audio reads the selected answer with an installed English voice when available. The neighborhood uses active and mastered bridge-to-parent card relationships. Ordinary related-idea links have no prerequisite direction.

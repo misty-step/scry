@@ -75,8 +75,8 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
         const recall = page.locator("[data-session]");
         const review = page.locator("[data-review]");
         const learn = page.getByRole("link", { name: "Learn this concept →" });
-        const back = page.getByRole("link", { name: "← Back", exact: true });
-        const practice = page.getByRole("button", { name: "Practice cards for this concept" });
+        const back = page.getByRole("link", { name: "← Review", exact: true });
+        const practice = page.getByRole("button", { name: "Practice concept" });
         const reviewProgress = async () => ({
           session: await recall.getAttribute("data-study-id"),
           card: await recall.getAttribute("data-feedback-card"),

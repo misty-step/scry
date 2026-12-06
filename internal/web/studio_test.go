@@ -65,7 +65,7 @@ func TestConceptStudioRoundTripPreservesReviewQueueAndSchedule(t *testing.T) {
 	hasNot(t, review, "Word comparison", "data-again")
 	page := b.mustGet(from)
 	hasNot(t, page, "Concept Learning Studio", "Back to review")
-	has(t, page, "← Back</a>", "Practice cards for this concept", "Why it works", "Worked example",
+	has(t, page, "← Review</a>", "Practice concept", "Why it works", "Worked example",
 		"data-studio-diagram", "data-studio-step", "target=\"_blank\" rel=\"noopener noreferrer\"", "studio-learning-science.webp")
 	reopened := fmt.Sprintf("/study?on=1&resume=%d&review=%d", before.ID, before.PendingReviewID)
 	has(t, b.mustGet(reopened), "data-review", studioPrompt, "No answer given.")
@@ -149,7 +149,7 @@ func TestConceptStudioPrivateAndEmptyConcept(t *testing.T) {
 		t.Fatal(err)
 	}
 	path := fmt.Sprintf("/concepts/%d", id)
-	has(t, b.mustGet(path), "Practice cards for this concept", "← Back</a>")
+	has(t, b.mustGet(path), "Practice concept", "← Library</a>")
 	if status, body := b.post(path + "/practice"); status != 200 {
 		t.Fatalf("empty practice = %d", status)
 	} else {
@@ -163,7 +163,7 @@ func TestConceptStudioUsesScheduledAdmissionForNewCards(t *testing.T) {
 	b, card := seedStudio(t, w, email)
 	us := w.lib(email)
 	concept := fmt.Sprintf("/concepts/%d", card.IdeaID)
-	has(t, b.mustGet(concept), "← Back</a>")
+	has(t, b.mustGet(concept), "← Library</a>")
 	status, page := b.post(concept + "/practice")
 	if status != http.StatusOK {
 		t.Fatalf("open recall from Concepts: %d", status)
@@ -350,4 +350,43 @@ func TestNATOStudioVerifiesReviewedUniformCardBeforeRenderingOrCaching(t *testin
 	}
 	has(t, cached, "www.icao.int", "www.nato.int")
 	hasNot(t, cached, "youtube.com", "WWE", "Caron")
+}
+
+func TestConceptStudioExplorerMaterialsAndDirectedBridges(t *testing.T) {
+	w := newWorld(t)
+	const email = "studio-explorer@example.com"
+	b, card := seedStudio(t, w, email)
+	us := w.lib(email)
+	concept := fmt.Sprintf("/concepts/%d", card.IdeaID)
+	hasNot(t, b.mustGet(concept), "Knowledge neighborhood")
+	material := store.Resource{Kind: "diagram", Title: "Recall diagram", Body: "Follow the path from question to explanation."}
+	if err := us.ChangeIdeaConnections(ctx, card.IdeaID, store.IdeaConnections{Materials: []store.Resource{material}}, w.now()); err != nil {
+		t.Fatal(err)
+	}
+	var selected int64
+	for i := 1; i <= 4; i++ {
+		var err error
+		selected, err = us.AddItem(ctx, store.NewItem{IdeaID: card.IdeaID, Prompt: fmt.Sprintf("Prompt %d", i), Answer: fmt.Sprintf("Explanation %d", i)}, w.now())
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	accepted, err := us.AcceptBridges(ctx, card.ID, "studio-test", []store.BridgeCard{{Prompt: "Identify a fact", Answer: "A verifiable statement"}}, w.now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	bridge := accepted.Bridges[0]
+	if _, err := us.EditItemIdea(ctx, bridge, "Identify a fact", "A verifiable statement", "Prioritization", w.now()); err != nil {
+		t.Fatal(err)
+	}
+	other, err := us.Item(ctx, bridge)
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := b.mustGet(fmt.Sprintf("%s?inspect=%d", concept, selected))
+	has(t, page, "5 cards · 0 reviews", "data-answer>Explanation 4", "Recall diagram", material.Body, "Prerequisites", fmt.Sprintf("/library/items/%d", bridge))
+	hasNot(t, page, ">Builds on<")
+	page = b.mustGet(fmt.Sprintf("/concepts/%d", other.IdeaID))
+	has(t, page, ">Builds on<", fmt.Sprintf("/library/items/%d", card.ID))
+	hasNot(t, page, ">Prerequisites<")
 }
