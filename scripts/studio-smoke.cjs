@@ -90,10 +90,9 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
         await page.locator("#email").fill(`studio-${name}@example.com`);
         await page.locator("#password").fill("correct horse");
         await Promise.all([
-          page.waitForURL(url => url.pathname !== "/signin"),
+          page.waitForURL(url => url.pathname === "/study"),
           activate(page.getByRole("button", { name: "Sign in", exact: true })),
         ]);
-        await page.goto(base + "/study");
         const reveal = page.getByRole("button", { name: "Reveal", exact: true });
         await reveal.waitFor();
         const texture = await grid();
