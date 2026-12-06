@@ -1,7 +1,7 @@
 ---
 proof: property
 check: go test -count=1 ./internal/web -run 'TestUX_F3_|TestUX_F7_|TestUX_F8_|TestStudyCraft_Review|TestSlice75_Web_PostAnswerCue|TestWalkthrough_WhyAfterReveal' && go test -count=1 ./internal/exact
-covers: internal/web internal/exact internal/ai
+covers: internal/web internal/exact internal/ai internal/app internal/store
 ---
 # Review exact and almost answers
 

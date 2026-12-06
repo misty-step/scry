@@ -1606,8 +1606,6 @@ body.in-review { min-height: 100dvh; }
    show its full message and any retry or allowance link. */
 .answer-status { position: relative; min-block-size: calc(1.4 * var(--meta)); }
 .answer-status .wait-words { position: absolute; inset-block-start: 0; inset-inline-start: 0; }
-.edit-fail { position: relative; }
-.edit-fail .wait-words { position: absolute; inset-block-start: 50%; translate: 0 -50%; white-space: nowrap; }
 
 @keyframes dot-ripple { to { background-position: 100% 100%; } }
 @media (prefers-reduced-motion: no-preference) {

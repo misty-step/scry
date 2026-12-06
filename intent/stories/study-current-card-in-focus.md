@@ -1,7 +1,7 @@
 ---
 proof: property
 check: go test -count=1 ./internal/web -run 'TestStory_STUDY1_|TestUX_F2_|TestUX_F6_|TestD11_KeyboardShortcuts|TestStudyCraft_CheckingIndicator|TestWalkthrough_Prefetch' && SCRY_BROWSER_SMOKE=1 go test -count=1 ./internal/web -run TestWalkthroughBrowserSmoke
-covers: internal/web internal/app cmd/scry scripts/walkthrough-smoke.cjs
+covers: internal/web internal/app internal/store cmd/scry scripts/walkthrough-smoke.cjs
 ---
 # Study the current card in focus
 

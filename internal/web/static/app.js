@@ -287,6 +287,7 @@ if ("serviceWorker" in navigator) {
       $$("[data-set-aside]").forEach(function (b) { b.disabled = false; b.removeAttribute("data-set-aside"); });
       $$("[data-import-progress]").forEach(function (p) { p.hidden = true; });
       $$("[data-status] .wait-words").forEach(function (w) { w.remove(); });
+      $$(".answer-status").forEach(function (row) { row.style.removeProperty("min-block-size"); });
       $$("[data-answer-input]").forEach(function (i) { i.readOnly = false; });
     }
     if (growAnswer) growAnswer();
@@ -749,10 +750,15 @@ if ("serviceWorker" in navigator) {
       hold(trigger);
       var giveBack = setAside([revealing ? check : reveal]);
       input.readOnly = true;
+      // A retry can start with a multiline error in the live region.
+      // Keep that space until the request settles, too.
+      var statusRow = status.parentElement;
+      statusRow.style.minBlockSize = statusRow.offsetHeight + "px";
       var slow = 0, slower = 0;
       var settle = function () { clearTimeout(slow); clearTimeout(slower); };
       var fail = function (nodes) {
         settle();
+        statusRow.style.removeProperty("min-block-size");
         release(trigger);
         giveBack();
         input.readOnly = false;
