@@ -1,6 +1,7 @@
 package web
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -463,7 +464,13 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 	} else {
 		s.Log.ErrorContext(ctx, "study: reading eligible queue", "err", err)
 	}
-	data := map[string]any{"Title": "Study", "Nav": "study", "Session": true, "Purpose": studyPurpose}
+	return s.studyCardData(ctx, c, sess, nil)
+}
+
+// studyCardData renders the reviewed or current card, or a specific waiting
+// card for the browser's read-only lookahead buffer.
+func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySession, waiting *store.SessionEntry) map[string]any {
+	data := map[string]any{"Title": "Study", "Nav": "study", "Session": true, "Purpose": studyPurpose, "StudyID": sess.ID}
 	var shown *store.SessionEntry
 	remaining := 0
 	for i := range sess.Entries {
@@ -477,7 +484,7 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 		}
 	}
 	var pendingReview *store.Review
-	if sess.PendingReviewID != 0 {
+	if waiting == nil && sess.PendingReviewID != 0 {
 		if shown != nil {
 			pendingReview = shown.Review
 		} else if rv, err := c.us.Review(ctx, sess.PendingReviewID); err == nil {
@@ -490,7 +497,10 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 			}
 		}
 	}
-	cur := sess.Current()
+	cur := waiting
+	if cur == nil {
+		cur = sess.Current()
+	}
 	judged := pendingReview != nil && shown != nil
 	if judged {
 		d := app.ParseDetail(*pendingReview)
@@ -973,8 +983,70 @@ func (s *Server) studyAnswer(w http.ResponseWriter, r *http.Request, c *rc) erro
 	return s.render(w, r, c, status, "study.html", data)
 }
 
+// studyPrefetch reads the same active queue that Next uses. It never
+// presents or introduces a card, advances the session or records a review.
+func (s *Server) studyPrefetch(w http.ResponseWriter, r *http.Request, c *rc) error {
+	ctx := r.Context()
+	sess, err := c.us.ActiveSession(ctx)
+	if err != nil {
+		return err
+	}
+	type preview struct {
+		Item int64  `json:"item"`
+		HTML string `json:"html"`
+	}
+	cards := make([]preview, 0, 3)
+	session, _ := strconv.ParseInt(r.URL.Query().Get("session"), 10, 64)
+	from, _ := strconv.ParseInt(r.URL.Query().Get("item"), 10, 64)
+	if sess == nil || sess.ID != session || from == 0 {
+		writeJSON(w, http.StatusOK, cards)
+		return nil
+	}
+	var current int64
+	if sess.PendingReviewID != 0 {
+		review, err := c.us.Review(ctx, sess.PendingReviewID)
+		if err != nil {
+			return err
+		}
+		current = review.ItemID
+	} else if entry := sess.Current(); entry != nil {
+		current = entry.Item.ID
+	}
+	if current != from {
+		writeJSON(w, http.StatusOK, cards)
+		return nil
+	}
+
+	entries, err := s.App.PreviewQueue(ctx, c.user, sess)
+	if err != nil {
+		return err
+	}
+	sess.Entries = entries
+	for i := range entries {
+		entry := &entries[i]
+		if entry.Review != nil || entry.Item.ID == from {
+			continue
+		}
+		data := s.studyCardData(ctx, c, sess, entry)
+		data["CSRF"] = c.sess.CSRF
+		var buf bytes.Buffer
+		if err := s.pages["study.html"].ExecuteTemplate(&buf, "main", data); err != nil {
+			return err
+		}
+		cards = append(cards, preview{Item: entry.Item.ID, HTML: buf.String()})
+		if len(cards) == cap(cards) {
+			break
+		}
+	}
+	writeJSON(w, http.StatusOK, cards)
+	return nil
+}
+
 func (s *Server) studyNext(w http.ResponseWriter, r *http.Request, c *rc) error {
-	if err := s.App.Next(r.Context(), c.user, r.FormValue("again") == "1"); err != nil {
+	session, _ := strconv.ParseInt(r.FormValue("study_id"), 10, 64)
+	review, _ := strconv.ParseInt(r.FormValue("review_id"), 10, 64)
+	from := store.SessionObserved{SessionID: session, PendingReviewID: review}
+	if err := s.App.NextFrom(r.Context(), c.user, r.FormValue("again") == "1", from); err != nil {
 		return err
 	}
 	return s.afterStudy(w, r, c)
@@ -1000,7 +1072,7 @@ func (s *Server) studyDone(w http.ResponseWriter, r *http.Request, c *rc) error 
 // studyExplain is the on-demand "Ask Why?" on a model-judged answer. It
 // runs after the verdict and never changes it. With JavaScript it answers
 // JSON for the inline result; without, it re-renders the judgment with the
-// explanation in place. Failures fall back to the criterion sentence.
+// explanation in place. Unavailable explanations retain a retry control.
 func (s *Server) studyExplain(w http.ResponseWriter, r *http.Request, c *rc) error {
 	asJSON := r.Header.Get("X-Requested-With") == "fetch" || wantsJSON(r)
 	id, _ := strconv.ParseInt(r.FormValue("review_id"), 10, 64)
@@ -1036,7 +1108,7 @@ func (s *Server) studyExplain(w http.ResponseWriter, r *http.Request, c *rc) err
 	}
 	data := s.studyData(r.Context(), c, sess)
 	if j, ok := data["Judged"].(judgedView); ok && j.ReviewID == id {
-		if !ex.Fallback {
+		if !ex.Fallback || j.Skipped {
 			j.Explanation = ex.Text
 		}
 		data["Judged"] = j

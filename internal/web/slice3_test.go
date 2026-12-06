@@ -105,11 +105,7 @@ func TestD2_UncaughtRecordingsAreDidntCatchThat(t *testing.T) {
 	if status, out := b.speak(wav(16000*121, true)); status != http.StatusRequestEntityTooLarge || !strings.Contains(fmt.Sprint(out["error"]), "too long") {
 		t.Errorf("121 s recording: %d %v", status, out)
 	}
-	// The page shows DESIGN's exact words for an empty result, and no longer
-	// keys them to one status code.
-	js := b.mustGet("/static/app.js")
-	has(t, js, `else say("Didn't catch that. Try again or type it.");`)
-	hasNot(t, js, "res.status === 400")
+
 }
 
 // countingPay is the test processor with a ledger of its own: it counts

@@ -280,10 +280,14 @@ if ("serviceWorker" in navigator) {
   // control back as it was, and the answer field re-measures.
   window.addEventListener("pageshow", function (e) {
     if (e.persisted) {
+      studyBuffer.clear();
+      if ($("[data-unconfirmed-card]")) { location.replace("/study?on=1"); return; }
+      prefetchStudy($("[data-session]"));
       $$("[data-waiting]").forEach(release);
       $$("[data-set-aside]").forEach(function (b) { b.disabled = false; b.removeAttribute("data-set-aside"); });
       $$("[data-import-progress]").forEach(function (p) { p.hidden = true; });
       $$("[data-status] .wait-words").forEach(function (w) { w.remove(); });
+      $$(".answer-status").forEach(function (row) { row.style.removeProperty("min-block-size"); });
       $$("[data-answer-input]").forEach(function (i) { i.readOnly = false; });
     }
     if (growAnswer) growAnswer();
@@ -304,7 +308,7 @@ if ("serviceWorker" in navigator) {
   // moving left, and the next one rises in. Focus moves as soon as the new
   // card is in; nothing waits on the animation.
   function swap(html, url, opts) {
-    var next = new DOMParser().parseFromString(html, "text/html");
+    var next = typeof html === "string" ? new DOMParser().parseFromString(html, "text/html") : html;
     var main = $("main", next);
     if (!main) { location.href = url; return; }
     var apply = function () {
@@ -324,6 +328,10 @@ if ("serviceWorker" in navigator) {
       }
       if (url && url !== location.href) history.replaceState(null, "", url);
       init();
+      if (opts && opts.draft !== undefined) {
+        var answer = $("[data-answer-input]");
+        if (answer) { answer.value = opts.draft; if (growAnswer) growAnswer(); }
+      }
       var done = $("[data-session-done]");
       // F2: a new waiting card (after Next card, Snooze or Delete) starts at
       // the top too; the longer review's scroll offset never carries over.
@@ -448,9 +456,6 @@ if ("serviceWorker" in navigator) {
       e.preventDefault();
       if (!e.repeat) pressReveal($("[data-reveal]", answer));
       return;
-    }
-    if (e.key === " " && !nativeControl && $("[data-mic]")) {
-      e.preventDefault(); $("[data-mic]").click(); return;
     }
     if (pendingG && Date.now() - pendingG < 1200 && go[e.key]) {
       pendingG = 0;
@@ -587,7 +592,6 @@ if ("serviceWorker" in navigator) {
 
   // ---- Study -------------------------------------------------------------
 
-  var voice = null;       // the recording in progress, if any
   var growAnswer = null;  // re-measures the waiting card's answer field
   var COULDNT_CHECK = "Couldn't check that just now. Your answer is still here; press Enter to try again.";
 
@@ -671,16 +675,6 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("resize", function () { positionComposer(); if (growAnswer) growAnswer(); });
   window.addEventListener("orientationchange", function () { if (growAnswer) growAnswer(); });
 
-  // Spoken words are added after what is already typed: one space between,
-  // or on the current line when it ends in a line break; the caret after.
-  function appendSpoken(input, text) {
-    var had = input.value;
-    input.value = had + (had === "" || /\s$/.test(had) ? "" : " ") + text;
-    var end = input.value.length;
-    input.setSelectionRange(end, end);
-    input.scrollBy(0, input.scrollHeight); // the field's own scroll, not the page's
-  }
-
   // The status line a re-rendered study page carries ("Couldn't check that
   // just now…", an allowance sentence and its link), as nodes for this page.
   function statusFrom(html) {
@@ -711,6 +705,7 @@ if ("serviceWorker" in navigator) {
       if (nextForm) dockObserver.observe(nextForm.closest(".review-dock"));
     }
     if (nextForm) initNext(nextForm);
+    if (!$("[data-unconfirmed-card]")) prefetchStudy($("[data-session]"));
     initExplain();
     initReviewMaterials();
     initReviewSchedule();
@@ -722,56 +717,48 @@ if ("serviceWorker" in navigator) {
 
     var input = $("[data-answer-input]", form);
     var status = $("[data-status]", form);
-    var via = $("[data-via]", form);
-    var mic = $("[data-mic]", form);
     var check = $("[data-check]", form);
     var reveal = $("[data-reveal]", form);
 
     growAnswer = answerField(input);
 
-    function say(text) { tell(status, text); }
-
-    input.addEventListener("input", function () {
-      if (!voice) via.value = "typed";
-    });
-
-    // Enter checks; Shift+Enter starts a new line (S111-2); never while an
-    // input method is composing. Space in an empty field starts listening;
-    // a second press stops.
+    // Enter checks. Shift+Enter starts a new line. Space reveals an empty cloze.
     input.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" && !e.shiftKey && !e.altKey && !e.isComposing && e.keyCode !== 229) {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Enter" && !e.shiftKey && !e.altKey) {
         e.preventDefault();
         form.requestSubmit();
-        return;
       }
-      if (e.key === " " && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && !input.readOnly && (voice || input.value === "")) {
-        if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === " " && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey &&
+          !input.readOnly && input.value === "" && form.hasAttribute("data-cloze")) {
         e.preventDefault();
-        if (e.repeat) return;
-        if (form.hasAttribute("data-cloze") && !voice) pressReveal(reveal);
-        else toggleVoice();
+        if (!e.repeat) pressReveal(reveal);
       }
     });
-    mic.addEventListener("click", function () { toggleVoice(); input.focus(); });
 
     // Checking (S113-2): Check is disabled and busy at once, the field keeps
-    // its text and height. The indicator and "checking" appear after 400 ms,
+    // its text and height. "checking" appears after 400 ms,
     // then "still checking" replaces the label after 3 s.
     // If grading cannot finish, or no answer comes back, the line says so,
     // the field nudges once and keeps the answer exactly as written, and
     // Enter retries.
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      if (held(check) || held(reveal)) return;
+      if (check.disabled || reveal.disabled) return;
       var revealing = e.submitter === reveal;
       var trigger = revealing ? reveal : check;
       hold(trigger);
       var giveBack = setAside([revealing ? check : reveal]);
       input.readOnly = true;
+      // A retry can start with a multiline error in the live region.
+      // Keep that space until the request settles, too.
+      var statusRow = status.parentElement;
+      statusRow.style.minBlockSize = statusRow.getBoundingClientRect().height + "px";
       var slow = 0, slower = 0;
       var settle = function () { clearTimeout(slow); clearTimeout(slower); };
       var fail = function (nodes) {
         settle();
+        statusRow.style.removeProperty("min-block-size");
         release(trigger);
         giveBack();
         input.readOnly = false;
@@ -781,97 +768,15 @@ if ("serviceWorker" in navigator) {
         input.focus({ preventScroll: true });
         if (growAnswer) growAnswer();
       };
-      var send = function () {
-        tell(status, "");
-        slow = setTimeout(function () { waitWord(status, "checking"); }, WAIT_DELAY);
-        slower = setTimeout(function () { waitWord(status, "still checking"); }, 3000);
-        post(form, revealing ? { reveal: "1" } : null, 90000).then(function (r) {
-          if (!r.ok) { fail(statusFrom(r.html)); return; }
-          settle();
-          swap(r.html, r.url, { top: true, vt: "verdict" });
-        }, function () { fail(); });
-      };
-      if (voice) stopVoice().then(send); else send();
+      tell(status, "");
+      slow = setTimeout(function () { waitWord(status, "checking"); }, WAIT_DELAY);
+      slower = setTimeout(function () { waitWord(status, "still checking"); }, 3000);
+      post(form, revealing ? { reveal: "1" } : null, 90000).then(function (r) {
+        if (!r.ok) { fail(statusFrom(r.html)); return; }
+        settle();
+        swap(r.html, r.url, { top: true, vt: "verdict" });
+      }, function () { fail(); });
     });
-
-    function toggleVoice() {
-      if (voice) { stopVoice(); return; }
-      if (!navigator.mediaDevices || !(window.AudioContext || window.webkitAudioContext)) {
-        say("This browser can't record. Type your answer instead.");
-        return;
-      }
-      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-        startVoice(stream);
-      }).catch(function (err) {
-        if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) {
-          say(window.matchMedia("(pointer: coarse)").matches ? "Allow mic in site settings." : "Allow mic, then retry.");
-        } else {
-          say("No microphone was found. Type your answer instead.");
-        }
-      });
-    }
-
-    function startVoice(stream) {
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      // A silent sink does not depend on a working output speaker.
-      var ac = new Ctx({ sinkId: { type: "none" } }), source = ac.createMediaStreamSource(stream);
-      var processor = ac.createScriptProcessor(4096, 1, 1);
-      var v = { stream: stream, ac: ac, source: source, processor: processor, chunks: [], done: null };
-      voice = v;
-      processor.onaudioprocess = function (event) {
-        if (voice === v && !v.done) v.chunks.push(new Float32Array(event.inputBuffer.getChannelData(0)));
-      };
-      source.connect(processor); processor.connect(ac.destination);
-      ac.resume();
-      form.classList.add("is-listening"); mic.setAttribute("aria-pressed", "true"); waitWord(status, "listening");
-      v.timer = setTimeout(stopVoice, 20000);
-    }
-
-    // Listening stops: "transcribing" until the words settle in the field
-    // (the mic is busy meanwhile), then the field re-measures at once.
-    function stopVoice() {
-      var v = voice;
-      if (!v) return Promise.resolve();
-      if (v.done) return v.done;
-      clearTimeout(v.timer);
-      v.processor.disconnect(); v.source.disconnect();
-      v.stream.getTracks().forEach(function (t) { t.stop(); });
-      var count = v.chunks.reduce(function (n, c) { return n + c.length; }, 0);
-      var buffer = new ArrayBuffer(44 + count * 2), data = new DataView(buffer);
-      function chars(at, s) { for (var i = 0; i < s.length; i++) data.setUint8(at + i, s.charCodeAt(i)); }
-      chars(0, "RIFF"); data.setUint32(4, 36 + count * 2, true); chars(8, "WAVEfmt ");
-      data.setUint32(16, 16, true); data.setUint16(20, 1, true); data.setUint16(22, 1, true);
-      data.setUint32(24, v.ac.sampleRate, true); data.setUint32(28, v.ac.sampleRate * 2, true);
-      data.setUint16(32, 2, true); data.setUint16(34, 16, true); chars(36, "data");
-      data.setUint32(40, count * 2, true);
-      var at = 44;
-      v.chunks.forEach(function (c) { c.forEach(function (x) {
-        x = Math.max(-1, Math.min(1, x)); data.setInt16(at, x < 0 ? x * 32768 : x * 32767, true); at += 2;
-      }); });
-      v.ac.close();
-      form.classList.remove("is-listening"); mic.setAttribute("aria-pressed", "false");
-      hold(mic);
-      waitWord(status, "transcribing");
-      // Exactly one provider upload, after recording stops; no client duration.
-      v.done = fetch("/study/speech", {
-        method: "POST", body: new Blob([buffer], { type: "audio/wav" }), credentials: "same-origin",
-        headers: { "Content-Type": "audio/wav", "X-CSRF-Token": form.elements.csrf.value }
-      }).then(function (res) { return res.json().then(function (j) {
-        // Short, empty and silent recordings come back 200 with no text.
-        if (!res.ok) { say(j.error || "Scry can't listen just now. Type your answer instead."); nudge(mic); return; }
-        if (j.text) {
-          appendSpoken(input, j.text); via.value = "spoken";
-          if (growAnswer) growAnswer();
-          say("heard · enter to check");
-        } else say("Didn't catch that. Try again or type it.");
-        if (!j.text) nudge(mic);
-      }); }).catch(function () { say("Couldn't reach Scry. Type your answer instead."); nudge(mic); })
-        .finally(function () {
-          voice = null;
-          release(mic);
-        });
-      return v.done;
-    }
   }
 
   // Keep the dock control focused. If a drawer starts below the dock,
@@ -954,7 +859,12 @@ if ("serviceWorker" in navigator) {
         method: "POST", body: new URLSearchParams(new FormData(form)), credentials: "same-origin",
         headers: { "X-Requested-With": "fetch", "Accept": "application/json" }
       }).then(function (res) { return res.json().then(function (j) {
-        if (!res.ok || j.fallback || !j.text) { fail(); return; }
+        if (!res.ok || !j.text) { fail(); return; }
+        if (j.fallback) {
+          if ($("[data-skipped]")) out.textContent = j.text;
+          fail();
+          return;
+        }
         settled();
         note.textContent = "";
         out.textContent = j.text;
@@ -1173,26 +1083,108 @@ if ("serviceWorker" in navigator) {
     }
   });
 
-  // Next card: the review fades out and the next card rises in (S113-2).
-  // If it cannot be opened, the review stays and the line under it says so.
+  // The buffer only contains waiting-card markup and lives in this page.
+  // Entries are keyed by the session and the card that precedes them.
+  var studyBuffer = new Map(), studyPrefetch = null;
+  function prefetchStudy(session) {
+    if (!session || !session.dataset.feedbackCard || $("[data-next][data-last]")) return;
+    var id = session.dataset.studyId, item = session.dataset.feedbackCard;
+    var key = id + ":" + item;
+    if (studyPrefetch && studyPrefetch.key === key) return;
+    if (studyPrefetch) studyPrefetch.controller.abort();
+    var controller = new AbortController();
+    var request = { key: key, controller: controller };
+    studyPrefetch = request;
+    fetch("/study/prefetch?" + new URLSearchParams({ session: id, item: item }), {
+      credentials: "same-origin", signal: controller.signal
+    }).then(function (res) {
+      return res.ok && (res.headers.get("content-type") || "").includes("application/json") ? res.json() : [];
+    }).then(function (cards) {
+      if (studyPrefetch !== request || !session.isConnected) return;
+      var buffer = new Map(), previous = item;
+      cards.forEach(function (card) {
+        var page = new DOMParser().parseFromString('<body class="in-session"><main>' + card.html + '</main>', "text/html");
+        page.title = doc.title;
+        buffer.set(id + ":" + previous, page);
+        previous = card.item;
+      });
+      studyBuffer = buffer;
+    }).catch(function () {
+      // A missed prefetch leaves the normal server-rendered transition available.
+    }).finally(function () {
+      if (studyPrefetch === request) {
+        studyPrefetch = null;
+        var current = $("[data-session]");
+        if (current && current !== session && !$("[data-unconfirmed-card]")) prefetchStudy(current);
+      }
+    });
+  }
+
   function initNext(form) {
     var next = $("[data-next]", form), again = $("[data-again]");
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      if (held(next)) return;
+      if (next.disabled) return;
       var extra = e.submitter && e.submitter.name === "again" ? { again: "1" } : null;
+      var session = form.closest("[data-session]");
+      var key = session.dataset.studyId + ":" + session.dataset.feedbackCard;
+      var cached = !extra && !next.hasAttribute("data-last") && studyBuffer.get(key);
       hold(next);
       var giveBack = setAside([again].concat($$("[data-snooze], [data-delete], [data-edit-save]")));
+      var pending;
       var fail = function () {
+        if (pending && pending.isConnected) {
+          var retry = doc.createElement("button");
+          retry.type = "button";
+          retry.className = "link";
+          retry.textContent = "Retry opening card";
+          retry.addEventListener("click", function () {
+            tell($("[data-status]", pending), "");
+            send();
+          }, { once: true });
+          tell($("[data-status]", pending), [doc.createTextNode("Couldn't confirm this card. "), retry]);
+          $("[data-status]", pending).setAttribute("data-failed", "");
+          return;
+        }
+        if (!form.isConnected) return;
         release(next);
         giveBack();
         tell($("[data-next-status]"), "Couldn't open the next card just now. Try again.");
         nudge(next);
       };
-      post(form, extra).then(function (r) {
-        if (!r.ok) { fail(); return; }
-        swap(r.html, r.url, { vt: "card" });
-      }, fail);
+      var expected;
+      function send() {
+        post(form, extra, 15000).then(function (r) {
+          if (!r.ok) { fail(); return; }
+          if (!pending) {
+            if (form.isConnected) swap(r.html, r.url, { vt: "card" });
+            return;
+          }
+          if (!pending.isConnected) return;
+          var actual = new DOMParser().parseFromString(r.html, "text/html");
+          if ($("[data-session]", actual)?.outerHTML === expected) {
+            pending.removeAttribute("data-unconfirmed-card");
+            giveBack();
+            prefetchStudy(pending);
+            return;
+          }
+          var updated = $("[data-session]", actual);
+          var samePrompt = updated && updated.dataset.studyId === pending.dataset.studyId &&
+            updated.dataset.feedbackCard === pending.dataset.feedbackCard &&
+            $("[data-asking] .prompt", updated)?.innerHTML === $("[data-asking] .prompt", pending)?.innerHTML;
+          swap(actual, r.url, { draft: samePrompt ? $("[data-answer-input]", pending).value : undefined });
+        }, fail);
+      }
+      if (cached) {
+        studyBuffer.delete(key);
+        var prepared = $("[data-session]", cached);
+        expected = prepared.outerHTML;
+        prepared.setAttribute("data-unconfirmed-card", "");
+        swap(cached, "/study?on=1");
+        pending = $("[data-unconfirmed-card]");
+        giveBack = setAside($$("[data-check], [data-reveal], [data-snooze], [data-delete]", pending));
+      }
+      send();
     });
   }
 

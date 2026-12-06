@@ -2101,7 +2101,7 @@ F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master an
 ## Track C-1 review content
 
 - The contracts leave content notation open. The stage recognizes fenced code, inline backticks and common TeX notation in dollar or backslash delimiters. Highlighting uses a small server-side lexer. Math uses native MathML with a bounded set of commands. Exact-text cards retain their literal punctuation. Long rich content stays intact in the full comparison.
-- A literal `[…]` is the established unhinted Anki cloze mask. Each mask stays a fixed placeholder before grading. The canonical answer becomes the highlighted reveal, including answers covering more than one blank. Older Anki imports store a hint as ordinary bracketed text, so hints without an ellipsis use the ordinary Review controls. Space in an empty cloze field reveals through the existing blank-attempt route. The microphone remains available through its button.
+- A literal `[…]` is the established unhinted Anki cloze mask. Each mask stays a fixed placeholder before grading. The canonical answer becomes the highlighted reveal, including answers covering more than one blank. Older Anki imports store a hint as ordinary bracketed text, so hints without an ellipsis use the ordinary Review controls. Space in an empty cloze field reveals through the existing blank-attempt route.
 - The existing Study contract schedules from the model's three verdicts, including a blank reveal, and gives exact texts their word-for-word exception. The stage shows the actual next interval in tabular figures. Manual 1–4 ratings would add a second grading and scheduling path and need their own product rule.
 - The Related Bridges drawer opens after grading. Its labels come from recorded relationships: a prerequisite bridge, its parent, an explicit source, or a connected concept. Concept links have no authored directional or contrast type. Inspect opens a new tab so the current review stays in place. The existing bridge-building action remains explicit.
 
@@ -2116,3 +2116,11 @@ F1, F4 and F11 ([STUDY-1] #551/#553, [FB-1] #552/#554) were already on master an
 
 - The post-answer review contract allows a warm underline for a meaningful conceptual phrase. That treatment can identify feedback from the judgment. Token-by-token alignment and red/green word diffs belong to the explicit exact-text comparison.
 - The automated review checks use a scripted model verdict for a zero-overlap paraphrase. This exercises the grading handoff and rendered review without requiring model credentials.
+
+
+## Mirari walkthrough leaf 2407
+
+- The latency target applies to the browser's prepared transitions. The read-only buffer holds up to three eligible prompts from the active session. Next still goes through the guarded server transition. The client can accept text immediately and waits for confirmation before permitting grading or card management. A cache miss or the last card uses the regular server-rendered transition.
+- Newly added cards follow the existing session boundary and working-set rules. Refresh rebuilds the buffer from the active server session. If the queue changes between prefetch and Next, the server response replaces the preview.
+- The microphone removal applies to interactive Study. The landing Specimen is an illustration, and the speech transport and agent voice batch workflow remain available to their existing callers.
+- A successful Why for a revealed conceptual card replaces any older cached answer-comparison explanation. During provider failure the browser can show the recorded expected answer and a retry. Legacy reviews without a grading snapshot show the retry state.

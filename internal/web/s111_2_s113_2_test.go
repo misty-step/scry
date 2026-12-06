@@ -62,7 +62,7 @@ func TestStory_S111_2_AnswerFieldIsAGrowingTextarea(t *testing.T) {
 
 	// Script: one row, then the height from the content, measured on a
 	// hidden twin so the visible field never collapses; re-measured on
-	// input, paste, dictation, resize, rotation and page restore.
+	// input, paste, resize, rotation and page restore.
 	js, _ := staticAsset(t, w, "/static/app.js")
 	grow := funcBody(t, js, "answerField")
 	has(t, grow, `twin.className = input.className + " answer-measure";`, "input.rows = 1;", "var h = twin.scrollHeight + border;",
@@ -73,27 +73,15 @@ func TestStory_S111_2_AnswerFieldIsAGrowingTextarea(t *testing.T) {
 	has(t, css, ".answer-measure {", "height: 0 !important;", "visibility: hidden;")
 }
 
-func TestStory_S111_2_EnterChecksShiftEnterNewLineSpaceSpeaks(t *testing.T) {
+func TestStory_S111_2_EnterChecksShiftEnterNewLineSpaceRevealsCloze(t *testing.T) {
 	w := newWorld(t)
 	js, _ := staticAsset(t, w, "/static/app.js")
 	study := funcBody(t, js, "initStudy")
-	// Enter (Return) checks; Shift+Enter is left to the field (a new line);
-	// never while an input method composes.
-	has(t, study, `if (e.key === "Enter" && !e.shiftKey && !e.altKey && !e.isComposing && e.keyCode !== 229) {`, "form.requestSubmit();")
-	// Space in an empty field (or while listening) starts or stops listening.
-	has(t, study, `e.key === " " && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && !input.readOnly && (voice || input.value === "")`, "toggleVoice();")
-	// A second Enter while it checks does nothing.
-	has(t, study, "if (held(check) || held(reveal)) return;")
-}
-
-func TestStory_S111_2_DictationIsAppendedAndTheFieldReMeasures(t *testing.T) {
-	w := newWorld(t)
-	js, _ := staticAsset(t, w, "/static/app.js")
-	// After typed text with one space between, or on the current line when
-	// it ends in a line break; the caret after the words.
-	has(t, funcBody(t, js, "appendSpoken"), `input.value = had + (had === "" || /\s$/.test(had) ? "" : " ") + text;`, "input.setSelectionRange(end, end);")
-	has(t, js, "appendSpoken(input, j.text); via.value = \"spoken\";\n          if (growAnswer) growAnswer();")
-	hasNot(t, js, "input.value = j.text")
+	has(t, study, `if (e.isComposing || e.keyCode === 229) return;`,
+		`if (e.key === "Enter" && !e.shiftKey && !e.altKey) {`, "form.requestSubmit();",
+		`input.value === "" && form.hasAttribute("data-cloze")`, "pressReveal(reveal);",
+		"if (check.disabled || reveal.disabled) return;")
+	hasNot(t, js, "getUserMedia", "toggleVoice", "appendSpoken")
 }
 
 func TestStory_S111_2_ReviewShowsTheAnswersLineBreaks(t *testing.T) {
@@ -219,14 +207,14 @@ func TestStory_S113_2_MotionTokensAreEaseOutWithin120To240ms(t *testing.T) {
 		t.Fatalf("--ease = %q, want DESIGN's crisp ease-out cubic-bezier(0.2, 0, 0, 1)", got)
 	}
 	for name, want := range map[string]string{"--motion-quick": "120ms", "--motion-status": "160ms", "--motion-leave": "180ms",
-		"--motion-arrive": "200ms", "--motion-draw": "240ms", "--motion-pulse": "1.6s", "--rise": "4px", "--rise-card": "8px", "--nudge": "4px"} {
+		"--motion-arrive": "200ms", "--motion-draw": "240ms", "--motion-ripple": "1.6s", "--rise": "4px", "--rise-card": "8px", "--nudge": "4px"} {
 		if mc.vars[name] != want {
 			t.Errorf("%s = %q, want %q", name, mc.vars[name], want)
 		}
 	}
 	// The repeating marks DESIGN allows: the processing spinner and
-	// progress line, and the checking indicator. Nothing else loops.
-	loops := map[string]bool{"spin": true, "slide": true, "checking-spin": true}
+	// progress line, and the dot-grid ripple. Nothing else loops.
+	loops := map[string]bool{"spin": true, "slide": true, "dot-ripple": true}
 	src := regexp.MustCompile(`(?s)/\*.*?\*/`).ReplaceAllString(css, "")
 	decls := regexp.MustCompile(`(?m)(?:^|[\s;{])((?:transition|animation)(?:-duration|-timing-function)?)\s*:\s*([^;}]+)`).FindAllStringSubmatch(src, -1)
 	if len(decls) < 40 {
@@ -246,7 +234,7 @@ func TestStory_S113_2_MotionTokensAreEaseOutWithin120To240ms(t *testing.T) {
 					loop = true
 				}
 				if tok == "infinite" && !loop {
-					t.Errorf("%s: %q loops, and only the processing marks and the checking indicator may", prop, item)
+					t.Errorf("%s: %q loops, and only the processing marks and the dot-grid ripple may", prop, item)
 				}
 			}
 			var times []float64
@@ -325,9 +313,8 @@ func TestStory_S113_2_EveryMotionMomentIsDrawn(t *testing.T) {
 		// Hover, press and keyboard focus: 120 ms; the ring fades in.
 		".btn:active { transform: translateY(1px); }", "transform var(--motion-quick) var(--ease);",
 		":focus-visible { animation: ring-in var(--motion-quick) var(--ease); }", "@keyframes ring-in { from { outline-color: transparent; } }",
-		// Checking: a short indicator entrance and a slow rotation while pending.
-		"animation: checking-in 200ms var(--ease-out) both;",
-		".checking-indicator .icon { animation: checking-spin var(--motion-pulse) linear infinite; }",
+		// Checking: the same dot grid percolates while pending.
+		"animation: dot-ripple var(--motion-ripple) var(--ease) infinite alternate;",
 		// Verdict: the strike draws by clip once; the rest rises 4 px.
 		"@keyframes strike { from { clip-path: inset(0 100% 0 0); }", ".struck-text { animation: strike 200ms var(--ease) both; }",
 		".judged .judgment-right, .judged .compare, .judged .expected, .judged .verdict { animation: rise-in var(--motion-arrive) var(--ease) both; }",
@@ -377,7 +364,7 @@ func TestStory_S113_2_ReducedMotionStopsTranslateScalePulse(t *testing.T) {
 	css, _ := staticAsset(t, w, "/static/app.css")
 	reduced := css[strings.Index(css, "/* ---- Reduced motion"):]
 	has(t, reduced, "*, *::before, *::after {\n    animation: none !important;\n    transition: none !important;",
-		".btn:active, .tile-add:active, .example:active, .mic:active { transform: none; }",
+		".btn:active, .tile-add:active, .example:active { transform: none; }",
 		"@view-transition { navigation: none; }",
 		"::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }",
 		".edit-card::details-content { transition: none !important; }")
@@ -405,7 +392,7 @@ func TestStory_S113_2_WaitsSayTheirWordWithTheControlDisabled(t *testing.T) {
 	has(t, js, "var WAIT_DELAY = 400;")
 	// Each flow's word.
 	has(t, js, `waitWord(status, "checking"); }, WAIT_DELAY);`, `waitWord(status, "still checking"); }, 3000);`,
-		`waitWord(status, "listening");`, `waitWord(status, "transcribing");`, `hold(save, "saving", { live: failed });`,
+		`hold(save, "saving", { live: failed });`,
 		`snooze: ["snoozing",`, `delete: ["removing",`, `hold(button, "importing", { now: true, live: status });`,
 		`hold(a, "preparing", { live: status });`)
 
@@ -438,8 +425,7 @@ func TestStory_S113_2_FailuresSayWhatHappenedKeepInputAndRetryInPlace(t *testing
 		`tell(failed, text || "Couldn't save that just now. Your edits are still here.");`,
 		`"Couldn't snooze that just now."`, `"Couldn't remove that just now."`,
 		`var DOWNLOAD_BROKE = "Couldn't prepare that download. Try again.";`,
-		`var IMPORT_BROKE = "Couldn't import that just now. Your file and idea title are still here; try again.";`,
-		`say("Didn't catch that. Try again or type it.");`)
+		`var IMPORT_BROKE = "Couldn't import that just now. Your file and idea title are still here; try again.";`)
 	// Each failure nudges what it names and gives the control back; nothing
 	// falls back to a bare error page.
 	for _, fn := range []string{"initEdit", "initManage", "initNext", "initImport", "initDownloads", "initStudy"} {
@@ -470,23 +456,22 @@ func TestStory_S113_2_BackRestoredPagesGiveEveryControlBack(t *testing.T) {
 	w := newWorld(t)
 	js, _ := staticAsset(t, w, "/static/app.js")
 	i := strings.Index(js, `window.addEventListener("pageshow", function (e) {
-    if (e.persisted) {
-      $$("[data-waiting]").forEach(release);`)
+    if (e.persisted) {`)
 	if i < 0 {
 		t.Fatal("a page restored by Back does not release its waits")
 	}
-	restore := js[i : i+700]
-	has(t, restore, `$$("[data-set-aside]")`, `$$("[data-import-progress]").forEach(function (p) { p.hidden = true; });`,
+	restore := js[i : i+950]
+	has(t, restore, `$$("[data-waiting]").forEach(release);`, `studyBuffer.clear();`, `$$("[data-set-aside]")`, `$$("[data-import-progress]").forEach(function (p) { p.hidden = true; });`,
 		`$$("[data-answer-input]").forEach(function (i) { i.readOnly = false; });`, "if (growAnswer) growAnswer();")
 	has(t, funcBody(t, js, "release"), `control.removeAttribute("aria-busy");`, `control.removeAttribute("data-waiting");`, "control.disabled = false;")
 }
 
-// The indicator persists while the label changes and the old text leaves the live region.
-func TestStory_S113_2_CheckingLabelCrossfadesWhileIndicatorContinues(t *testing.T) {
+// The dot ripple persists while the label changes and the old text leaves the live region.
+func TestStory_S113_2_CheckingLabelCrossfadesWhileRippleContinues(t *testing.T) {
 	w := newWorld(t)
 	css, _ := staticAsset(t, w, "/static/app.css")
 	has(t, cssRule(t, css, ".wait-word.is-leaving"), "animation: status-out var(--motion-quick) var(--ease) both;", "pointer-events: none;")
-	has(t, css, `.answer-status:has([data-wait-word="checking"], [data-wait-word="still checking"])`)
+	has(t, css, `main.frame:has([data-check][aria-busy], [data-reveal][aria-busy], [data-edit-save][aria-busy])::before`)
 	js, _ := staticAsset(t, w, "/static/app.js")
 	has(t, funcBody(t, js, "waitWord"), `old.classList.add("is-leaving");`, `old.setAttribute("aria-hidden", "true");`, "old.remove()")
 }

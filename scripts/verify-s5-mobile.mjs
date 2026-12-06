@@ -114,7 +114,7 @@ async function verify(width, height) {
     assert.equal(await page.getByLabel("Time zone", { exact: true }).inputValue(), "America/Los_Angeles");
     assert.equal(await page.getByLabel("Minimum due cards").inputValue(), "2");
     await page.goto(base + "/study");
-    await dock(page, ["[data-mic]", "[data-check]", "[data-reveal]"], height - 34);
+    await dock(page, ["[data-check]", "[data-reveal]"], height - 34);
 
     const ideas = await context.request.get(base + "/api/v1/ideas?q=Apostles", {
       headers: { Authorization: "Bearer scry_demo_reading_agent_token" }
@@ -138,7 +138,7 @@ async function verify(width, height) {
     try {
       await page.locator("[data-answer-input]").fill("a reasonably long multiline answer\n".repeat(12));
       await pause(180);
-      await dock(page, ["[data-mic]", "[data-check]", "[data-reveal]"], height - 300);
+      await dock(page, ["[data-check]", "[data-reveal]"], height - 300);
       const positions = await page.evaluate(() => ({
         answer: document.querySelector("[data-answer-input]").getBoundingClientRect().bottom,
         dock: document.querySelector(".answer-actions").getBoundingClientRect().top
@@ -150,7 +150,7 @@ async function verify(width, height) {
         visualViewport.dispatchEvent(new Event("resize"));
       });
     }
-    await dock(page, ["[data-mic]", "[data-check]", "[data-reveal]"], height - 34);
+    await dock(page, ["[data-check]", "[data-reveal]"], height - 34);
 
     await page.waitForFunction(() => navigator.serviceWorker.controller);
     assert.deepEqual(await page.evaluate(async () => {

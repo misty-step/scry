@@ -56,14 +56,12 @@ func TestG7_MissedStrikeFollowsText(t *testing.T) {
 	}
 }
 
-func TestG12_SpeechUploadsOnlyAtStop(t *testing.T) {
+func TestG12_StudyComposerDoesNotCaptureOrUploadSpeech(t *testing.T) {
 	b, _ := staticFS.ReadFile("static/app.js")
-	s := string(b)
-	if strings.Contains(s, "hear(false)") || strings.Contains(s, "X-Audio-Seconds") {
-		t.Fatal("repeated transcription or untrusted duration")
-	}
-	if !strings.Contains(s, "audio/wav") {
-		t.Fatal("must send sample-counted PCM")
+	for _, input := range []string{"getUserMedia", "SpeechRecognition", "/study/speech", "audio/wav"} {
+		if strings.Contains(string(b), input) {
+			t.Errorf("Study composer still contains %q", input)
+		}
 	}
 }
 
@@ -76,7 +74,6 @@ func TestG14_InlineLinksKeepTouchTargets(t *testing.T) {
 
 func TestVerifierDesignRegressions(t *testing.T) {
 	for file, wants := range map[string][]string{
-		"static/app.js":        {"Didn't catch that. Try again or type it.", "Allow mic in site settings.", "Allow mic, then retry."},
 		"static/app.css":       {"animation: strike 200ms", ".wordmark, .nav a, [data-again]"},
 		"templates/draft.html": {"Not enough allowance"},
 	} {

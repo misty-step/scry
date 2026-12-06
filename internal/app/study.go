@@ -314,10 +314,18 @@ func (a *App) endIfDone(ctx context.Context, us *store.UserStore) {
 // move the store refuses because another request got there first is the
 // same as no move.
 func (a *App) Next(ctx context.Context, u store.User, again bool) error {
+	return a.NextFrom(ctx, u, again, store.SessionObserved{})
+}
+
+// NextFrom advances only the review observed by the caller when supplied.
+func (a *App) NextFrom(ctx context.Context, u store.User, again bool, from store.SessionObserved) error {
 	us := a.Store.For(u.ID)
 	s, err := us.ActiveSession(ctx)
 	if err != nil || s == nil {
 		return err
+	}
+	if from.SessionID != 0 && s.Observed() != from {
+		return nil
 	}
 	var retry int64
 	switch s.Phase() {

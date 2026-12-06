@@ -89,7 +89,7 @@
   --motion-leave: 180ms;  /* Snooze or Delete leaving, the error nudge */
   --motion-arrive: 200ms; /* verdict, the next card, Edit card drawer, Specimen stages */
   --motion-draw: 240ms;   /* an idea's link lines */
-  --motion-pulse: 1.6s;   /* checking indicator rotation */
+  --motion-ripple: 1.6s;  /* dot-grid ripple */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --rise: 4px;            /* status lines and the verdict rise this far */
   --rise-card: 8px;       /* the next card rises, a leaving card moves left, this far */
@@ -554,16 +554,16 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 .in-session main.frame { position: relative; }
 /* The one textured screen: a faint 22px dot grid with tick marks down
    both edges. Drawn with masks so the dots take the ink token. */
-.in-session:not(.in-review) main.frame::before,
-.in-session:not(.in-review) main.frame::after {
+.in-session main.frame::before,
+.in-session main.frame::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background-color: var(--ink); opacity: var(--grid-opacity);
 }
-.in-session:not(.in-review) main.frame::before {
+.in-session main.frame::before {
   -webkit-mask: url("/static/grid.svg") 0 0 / var(--grid) var(--grid);
   mask: url("/static/grid.svg") 0 0 / var(--grid) var(--grid);
 }
-.in-session:not(.in-review) main.frame::after {
+.in-session main.frame::after {
   opacity: 0.2;
   -webkit-mask: url("/static/tick.svg") left top / 8px var(--grid) repeat-y, url("/static/tick.svg") right top / 8px var(--grid) repeat-y;
   mask: url("/static/tick.svg") left top / 8px var(--grid) repeat-y, url("/static/tick.svg") right top / 8px var(--grid) repeat-y;
@@ -627,23 +627,6 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 .status { min-height: 1.4em; color: var(--ink); max-width: var(--measure); }
 .answer-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--s3); }
 .answer-actions .answer-reveal { border-color: var(--line); }
-/* The single round control in Scry. */
-.mic {
-  width: var(--touch); height: var(--touch); padding: 0;
-  display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid var(--ink-ghost); border-radius: 50%;
-  background: transparent; color: var(--ink); cursor: pointer;
-  transition: border-color var(--motion-quick) var(--ease), color var(--motion-quick) var(--ease), transform var(--motion-quick) var(--ease);
-}
-.mic:active { transform: translateY(1px); }
-.mic:disabled { color: var(--ink-muted); border-color: var(--line); cursor: progress; transform: none; }
-.is-listening .mic { border-color: var(--accent); color: var(--accent); }
-/* While listening, the answer field's hairline gently swells (1 px more,
-   inside the frame, so nothing moves). */
-.is-listening .answer-input, .is-listening .answer-input:focus, .js-focus.kbd-nav .is-listening .answer-input:focus-visible {
-  border-color: var(--accent); outline: 1px solid var(--accent); outline-offset: -2px;
-}
-
 /* Judged */
 .verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s3); max-width: none; }
 .why { color: var(--ink-body); font-size: var(--reading); max-width: var(--measure); }
@@ -1178,7 +1161,7 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
      no empty band of dot grid above it, so a waiting card at 390x844 fits
      the first viewport with nothing to scroll before the learner types. */
   .in-session main.frame { padding-top: var(--s3); padding-bottom: var(--s3); }
-  /* The waiting card scrolls clear of the mic, Check and Reveal dock,
+  /* The waiting card scrolls clear of the Check and Reveal dock,
      including the dock's clearance above an open keyboard. */
   body.in-session {
     --answer-safe-area: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--keyboard-inset, 0px)));
@@ -1196,7 +1179,7 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
   :where(input:not([type="hidden"]), select, textarea) { font-size: max(16px, 1em); }
   .answer-input { padding: 12px; font-size: max(16px, var(--answer)); max-height: var(--answer-limit, 45vh); }
   .asking :is(:focus, [id]) { scroll-margin-block-end: calc(var(--answer-dock-space) + var(--s2)); }
-  /* The mic and Check sit at the bottom, under the thumb. */
+  /* Check and Reveal sit at the bottom, under the thumb. */
   .answer-actions {
     position: fixed; inset: auto 0 var(--keyboard-inset, 0px); z-index: 2; gap: var(--s2);
     padding: var(--s2) var(--s3) calc(var(--s2) + var(--answer-safe-area));
@@ -1253,7 +1236,6 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
   .tile:hover { background: var(--sunken); }
   .tile:hover .tile-title .icon { color: var(--ink); }
   .tile-add:hover { border-color: var(--accent); color: var(--accent); background: var(--page); }
-  .mic:hover { border-color: var(--ink); }
   .row-main:hover .item-q { color: var(--ink); }
   .outline-row:hover { background: var(--sunken); }
   a.links-box:hover { border-color: var(--accent); color: var(--accent); }
@@ -1348,7 +1330,7 @@ html[data-vt="leave"]::view-transition-old(card) { animation: card-leave var(--m
     transition: none !important;
     scroll-behavior: auto !important;
   }
-  .btn:active, .tile-add:active, .example:active, .mic:active { transform: none; }
+  .btn:active, .tile-add:active, .example:active { transform: none; }
   @view-transition { navigation: none; }
 }
 /* Separate rules: a browser without these pseudo-elements drops only them. */
@@ -1620,18 +1602,22 @@ body.in-review { min-height: 100dvh; }
 .shortcuts-popover dd { flex: none; color: var(--ink-muted); }
 .shortcuts-popover kbd { border: 1px solid var(--line); border-radius: var(--radius-control); padding-inline: 3px; font: inherit; font-family: var(--mono); }
 
-.answer-status { position: relative; }
-.checking-indicator { display: none; position: absolute; left: 0; top: 2px; color: var(--ink-muted); }
-.checking-indicator .icon { display: block; width: 14px; height: 14px; }
-.answer-status:has([data-wait-word="checking"], [data-wait-word="still checking"]) .status:not(.is-out) { padding-inline-start: var(--s4); }
-.answer-status:has([data-wait-word="checking"], [data-wait-word="still checking"]):not(:has(.is-out)) .checking-indicator {
-  display: block; animation: checking-in 200ms var(--ease-out) both;
+/* Keep the live wait word out of layout. Only a failure can expand to
+   show its full message and any retry or allowance link. */
+.answer-status { position: relative; min-block-size: calc(1.4 * var(--meta)); }
+.answer-status .wait-words { position: absolute; inset-block-start: 0; inset-inline-start: 0; }
+
+@keyframes dot-ripple { to { background-position: 100% 100%; } }
+@media (prefers-reduced-motion: no-preference) {
+  .in-session main.frame:has([data-check][aria-busy], [data-reveal][aria-busy], [data-edit-save][aria-busy])::before {
+    background-image: repeating-radial-gradient(ellipse at 30% 20%, transparent 0 42px, var(--ink) 98px, transparent 151px);
+    background-color: var(--ink-muted);
+    background-size: 180% 180%;
+    animation: dot-ripple var(--motion-ripple) var(--ease) infinite alternate;
+  }
 }
-.checking-indicator .icon { animation: checking-spin var(--motion-pulse) linear infinite; }
-@keyframes checking-in { from { opacity: 0; transform: scale(0.94); } }
-@keyframes checking-spin { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) {
-  .shortcuts-popover, .checking-indicator, .checking-indicator .icon { transition: none; animation: none !important; }
+  .shortcuts-popover { transition: none; animation: none !important; }
   .session :is(.utility, .copy-id, .review-dock .btn, .review-bridge .btn, .shortcuts-trigger):active:not(:disabled) { transform: none; }
   .shortcuts-popover { opacity: 1 !important; transform: none !important; }
 }
