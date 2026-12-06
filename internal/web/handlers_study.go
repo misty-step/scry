@@ -537,8 +537,9 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 			}
 		}
 		data["Judged"] = j
+		data["LearnConcept"] = studyStudioPath(shown.Item.IdeaID, store.StudioReview{Session: sess.ID, Review: pendingReview.ID, Card: shown.Item.ID})
 		data["Cloze"] = isReviewCloze(shown.Item)
-		data["ActivePractice"] = sess.Mode == store.StudyPractice
+		data["ActivePractice"] = sess.Mode.IsPractice()
 		cur = shown
 		// The schedule this answer left the card with, and its history.
 		counts, err := c.us.ReviewCounts(ctx, shown.Item.ID)
@@ -628,6 +629,11 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 	if sess.Scope != 0 {
 		data["Focused"] = s.focusedLine(ctx, c, sess, cur, judged)
 	}
+	if sess.StudioParentID != 0 {
+		if origin, err := c.us.SuspendedStudioReview(ctx, sess.StudioParentID); err == nil {
+			data["BackToReview"] = studioReviewPath(origin)
+		}
+	}
 	return data
 }
 
@@ -674,6 +680,19 @@ func (s *Server) study(w http.ResponseWriter, r *http.Request, c *rc) error {
 	start := s.App.StudyAll
 	if r.URL.Query().Get("on") == "1" {
 		start = s.App.Study
+		if id := positiveID(r.URL.Query().Get("resume")); id != 0 {
+			review := positiveID(r.URL.Query().Get("review"))
+			err := c.us.ResumeStudioReview(r.Context(), id, review, s.App.Now())
+			if errors.Is(err, store.ErrNotFound) {
+				return back(w, r, studyOn(""))
+			}
+			if err != nil {
+				return err
+			}
+			// Remove the one-time handoff so refreshing or navigating back
+			// later cannot reactivate a different session.
+			return back(w, r, studyOn(""))
+		}
 	}
 	if r.URL.Query().Get("choose") != "" {
 		return s.studyChoice(w, r, c, 0)
@@ -780,7 +799,7 @@ func (s *Server) studyEdit(w http.ResponseWriter, r *http.Request, c *rc) error 
 			"core_prompt": corePrompt, "core_answer": coreAnswer, "extended_prompt": extendedPrompt, "extended_answer": extendedAnswer,
 			"prompt_html": reviewContent(it.Prompt, it.Exact), "answer_html": reviewContent(it.Answer, it.Exact),
 			"core_prompt_html": reviewContent(corePrompt, it.Exact), "core_answer_html": reviewContent(coreAnswer, it.Exact),
-			"cloze": isReviewCloze(it), "idea": it.IdeaTitle, "header": reviewPath(place)})
+			"cloze": isReviewCloze(it), "concept_path": studioPath(it.IdeaID), "idea": it.IdeaTitle, "header": reviewPath(place)})
 		return nil
 	}
 	return back(w, r, studyOn("saved=1"))
@@ -896,6 +915,11 @@ func (s *Server) renderDone(w http.ResponseWriter, r *http.Request, c *rc, sess 
 	head, title, line := "Nothing due.", "Nothing due", "You're caught up for today."
 	data := map[string]any{"Nav": "study", "Note": s.studyNote(r, c)}
 	if sess != nil {
+		if sess.StudioParentID != 0 {
+			if origin, err := c.us.SuspendedStudioReview(ctx, sess.StudioParentID); err == nil {
+				data["BackToReview"] = studioReviewPath(origin)
+			}
+		}
 		head, title, line = "Done.", "Done", ""
 		data["Summary"] = s.App.Summarize(sess)
 	}
@@ -1112,7 +1136,7 @@ func (s *Server) studyExplain(w http.ResponseWriter, r *http.Request, c *rc) err
 			j.Explanation = ex.Text
 		}
 		data["Judged"] = j
-		data["ActivePractice"] = sess.Mode == store.StudyPractice
+		data["ActivePractice"] = sess.Mode.IsPractice()
 		data["ExplainOpen"], data["ExplainFallback"] = true, ex.Fallback
 	}
 	return s.render(w, r, c, http.StatusOK, "study.html", data)

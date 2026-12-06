@@ -21,6 +21,7 @@
   {{if .Line}}<p class="done-line">{{.Line}}</p>{{end}}
   {{if not .PracticeChoice}}{{template "studynote" .}}{{end}}
   <div class="done-actions{{if .PracticeChoice}} active-set-actions{{end}}">
+    {{if .BackToReview}}<a class="link quiet studio-text-action" href="{{.BackToReview}}">← Back to review</a>{{end}}
     <a class="btn btn-ink" href="{{.ActionHref}}" data-done-continue>{{.Action}}{{icon "arrow"}}</a>
     {{if .OverrideHref}}<a class="link quiet active-set-override" href="{{.OverrideHref}}">Introduce new cards anyway</a>{{else if and (not .PracticeChoice) (ne .ActionHref "/library")}}<a class="link quiet" href="/library">Browse study materials</a>{{end}}
   </div>

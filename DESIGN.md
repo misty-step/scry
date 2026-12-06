@@ -80,7 +80,7 @@ The accent appears at most once as a filled control per screen. Controls come in
 - 1 px hairlines separate things; no shadows, no gradients, no blur.
 - Spacing steps: 4, 8, 16, 24, 32, 48, 64, 96 px. Section padding is 56 px on desktop, 40 px on phones.
 - Reading pages have a measure of at most 68 characters. Draft rows are exempt. The page frame is at most 1120 px.
-- Only Study (waiting and review) and the landing hero have texture: a faint 22 px dot grid (ink-ghost at 6–8%) with calibrated ruler ticks along the left and right edges; the hero adds a `sunken` drafting band in a 1 px `line` frame. On phones (760 px and below) the landing hero drops its side ruler ticks and side frame lines (see Landing: Phones, [S135-1]); the study session keeps its ticks. Never a gradient, glow or shadow; text on it meets 4.5:1 in both modes.
+- Study (waiting and review), the Concept Learning Studio and the landing hero share the study texture: a faint 22 px dot grid (ink-ghost at 6–8%) with calibrated ruler ticks along the left and right edges; the hero adds a `sunken` drafting band in a 1 px `line` frame. On phones (760 px and below) the landing hero drops its side ruler ticks and side frame lines (see Landing: Phones, [S135-1]); the study session keeps its ticks. Never a gradient, glow or shadow; text on it meets 4.5:1 in both modes.
 
 ## Motion ([S113-2])
 
@@ -261,6 +261,8 @@ States: typing; checking (after 400 ms the tag under the field reads "checking" 
 
 **Disclosure drawers ([REV-2]).** Why and Study materials are bordered secondary dock controls with labelled, keyboard-accessible drawers in the same scroll, not nested scrolling panels. Both start closed on a new review. Opening or closing does not advance the card, hide the primary action, or lose focus; the controls expose their expanded state. Why is available for model-graded reviews only and uses the existing on-demand generation and durable cache. Keep “explaining”, cached text and retryable failure in the drawer, distinct from the inline reason. Study materials is omitted when empty. Review and card-page materials contain teaching resources only, never quiz links; concept pages still give materials priority ([MAP-1]). Preserve captions, accessible text equivalents and source links; video never autoplays. Media that reveals the answer is absent until grading; unsupported media falls back to a labelled resource link. After Reveal or a blank submission, Why explains the core concept and why the expected answer works.
 
+**Concept learning ([STUDIO-1]).** The post-answer sheet places the quiet **Learn this concept →** link directly below the schedule strip. Exact-text reviews keep their word comparison. Conceptual reviews keep their semantic verdict and explanation.
+
 **Card management.** Edit card (pencil), Snooze (crescent moon) and Delete (bin) stay secondary below the core, as one quiet icon-and-label row with Copy ID at its right end (see Study session: Card utilities): unbordered at rest, visibly lighter than **Next card →**, and never spread across the width as separate boxed buttons. Editing keeps the learner in review and updates question, correct answer and concept without changing the recorded grade or schedule. The inline editor has labelled fields, saves in place, reports invalid fields and retains unsaved text on failure; without script, the form returns to the review. Snooze and Delete are also available while a card waits; success advances to the next card or Done with a quiet status. E edits, S snoozes, and focused controls keep their normal keys.
 
 #### Headed acceptance — Calm Typographic Sheet
@@ -322,6 +324,12 @@ A tile shows its title, a compact card and due count, and a written mastery stat
 A hairline toolbar holds search, mastery filter, zoom, Fit to view and Outline. The graph supports drag, touch pinch and arrow-key navigation. Enter opens the selected node. The inspector slides 8 px while fading over 200 ms, from the right on desktop and from the bottom on phones. It shows mastery, card counts, the Study action and materials link, prerequisites, downstream concepts, other connections and a preview of up to three questions. Escape closes it and returns focus. Keyboard actions and reduced-motion preferences resolve immediately. The server-rendered outline still opens Study materials without JavaScript. Keep the viewport at 390 px free of sideways scrolling and serve all assets locally.
 
 States: empty library (the starter shelf), an idea with no links (the diagram is omitted, not drawn empty), search results (same rows, matched words highlighted cleanly). No hand-written card forms ("Add an item", "Add an exact text"); an existing card is edited on its own page or in Study. The outline ends with "Starter shelf · Create or import cards" (`/shelf`, `/learn`).
+
+### Concept Learning Studio ([STUDIO-1])
+
+Open the Studio from a post-answer review, the Concepts view or the Knowledge Map inspector. Use the same faint Study dot grid and one Display heading naming the concept. Place the core intuition and filled **Practice cards for this concept** action above a hairline. A quiet **← Back to review** link leads back to the pending review when one opened the Studio. Otherwise, link to the concept in Library.
+
+Use a short reason and one worked example. Beside them on desktop, draw a local SVG on the page tokens with three labelled stops. On phones the diagram and explanations stack. Hover, keyboard focus and the selected stop use cobalt, and each stop links to its explanation in the same document. Show any curated illustration under a native disclosure and reserve its dimensions as it loads. List reference titles and sources in quiet ruled rows. Open each source in a separate tab. If sources or practice cards are unavailable, say so in place and keep the return link available.
 
 ### Create, and a book's core ideas
 

@@ -52,6 +52,7 @@
       <div class="idea-head">
         <h2 class="title idea-title">{{.Idea.Title}}</h2>
         {{/* S111-1: a quiet focused session; the navigation's Study opens every deck. */}}
+        <a class="link studio-text-action" href="/concepts/{{.Idea.ID}}">Learn this concept →</a>
         <a class="link quiet meta study-idea" href="/study/idea/{{.Idea.ID}}" data-study-idea>{{icon "cards"}}Study this idea</a>
       </div>
       {{if .Idea.Summary}}<p class="idea-summary">{{.Idea.Summary}}</p>{{end}}

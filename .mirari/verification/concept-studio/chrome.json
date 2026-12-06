@@ -1,0 +1,86 @@
+{
+  "browser": "Chrome 151.0.7922.108",
+  "headed": true,
+  "runs": [
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "colorScheme": "light",
+      "input": "keyboard and pointer",
+      "reviewRestored": true,
+      "conceptScopedRecall": true,
+      "advancedOriginalQueue": true,
+      "diagramInteractive": true,
+      "localIllustrationLoaded": true,
+      "cachedReferences": 4,
+      "horizontalOverflowPx": 0,
+      "browserErrors": [],
+      "screenshot": {
+        "file": "studio-desktop-light.png",
+        "sha256": "dd1156fb7d1c4511b3e71bc0befe0394fc8879eb42698c563fd0ebedfe4621e4"
+      }
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "colorScheme": "dark",
+      "input": "keyboard and pointer",
+      "reviewRestored": true,
+      "conceptScopedRecall": true,
+      "advancedOriginalQueue": true,
+      "diagramInteractive": true,
+      "localIllustrationLoaded": true,
+      "cachedReferences": 4,
+      "horizontalOverflowPx": 0,
+      "browserErrors": [],
+      "screenshot": {
+        "file": "studio-desktop-dark.png",
+        "sha256": "3f0d1550b19a488756144cae2fae5e7b89ac96c426582c19d64721213b859ffc"
+      }
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "colorScheme": "light",
+      "input": "touch",
+      "reviewRestored": true,
+      "conceptScopedRecall": true,
+      "advancedOriginalQueue": true,
+      "diagramInteractive": true,
+      "localIllustrationLoaded": true,
+      "cachedReferences": 4,
+      "horizontalOverflowPx": 0,
+      "browserErrors": [],
+      "screenshot": {
+        "file": "studio-mobile-light.png",
+        "sha256": "b1a92a1b5e79fe6272e231a0071f9063fb063ce7cd50ec41fa1e7e272d8eca0c"
+      }
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "colorScheme": "dark",
+      "input": "touch",
+      "reviewRestored": true,
+      "conceptScopedRecall": true,
+      "advancedOriginalQueue": true,
+      "diagramInteractive": true,
+      "localIllustrationLoaded": true,
+      "cachedReferences": 4,
+      "horizontalOverflowPx": 0,
+      "browserErrors": [],
+      "screenshot": {
+        "file": "studio-mobile-dark.png",
+        "sha256": "6693284cfd4b55c92fff0afb0f93223dd17170b1e6c978081d2c5de0437f35df"
+      }
+    }
+  ]
+}

@@ -67,6 +67,19 @@ to this service once recording stops (no repeated live transcription).
 SCRY_TEST_SPEECH supplies a reproducible phrase for voice demos.
 
 
+## Concept Learning Studio
+
+Reveal or submit a card, then choose **Learn this concept →**. The Studio is also linked from Library's Concepts view and Knowledge Map inspector. **← Back to review** preserves the open judgment. **Practice cards for this concept** starts scoped recall with ordinary admission and scheduling. When no scheduled card is eligible, it offers schedule-neutral recall of previously reviewed cards.
+
+In live mode, Scry uses `EXA_API_KEY` for Exa discovery when set, then `BRAVE_API_KEY` for Brave Web Search, then the Wikipedia REST search API. Scry sends the concept title as the search term. The reference providers receive no notes, card contents or learner identifiers. The first Studio visit may wait for discovery. Results are private to the concept owner and cached in SQLite for seven days. The regular SQLite backup and per-learner restore include the Studio cache. The existing model adapter supplies metered lessons for uncurated concepts and caches successful lessons for 30 days. Test mode (`SCRY_MODE=test`) uses offline reference and lesson fixtures. `SCRY_TEST_MODE=1` also forces offline reference discovery.
+
+Run the Studio browser proof against a disposable SQLite-backed Scry server. Set `CHROME_BIN` to override the Chrome path and `SCRY_STUDIO_SCREENSHOTS` to save a capture of each configuration.
+
+```sh
+npm ci --prefix scripts
+SCRY_BROWSER_SMOKE=1 SCRY_CHROME_HEADED=1 DISPLAY=:0 go test -p 2 -count=1 -v ./internal/web -run '^TestConceptStudioBrowserSmoke$'
+```
+
 ## Performance benchmark
 
 Run the harness with Node, system Chrome, and an active desktop display.
@@ -110,6 +123,7 @@ Scry keeps its promises with [Mirari](https://github.com/misty-step/mirari), ren
 | `stories/study-current-card-in-focus` | `TestStory_STUDY1_*`, `TestUX_F2_*`, `TestUX_F6_*`, `TestD11_KeyboardShortcutsLiveInOneDisclosure`, `TestStudyCraft_CheckingIndicatorRespectsReducedMotion` + headed Chrome |
 | `stories/review-exact-and-almost-answers` | `TestUX_F3_*`, `TestUX_F7_*`, `TestUX_F8_*`, `TestStudyCraft_ReviewAdaptsComparisonToAnswerShape`, `TestSlice75_Web_PostAnswerCueAndPreview`, `./internal/exact` |
 | `stories/browse-knowledge-map-with-rollups` | `TestUX_F10_*`, `TestStory_MAP1_*` (web and store), headed map verification |
+| `stories/learn-and-practice-a-concept` | `TestConceptStudioRoundTripPreservesReviewQueueAndSchedule`, `TestConceptStudioPrivateAndEmptyConcept`, `TestConceptStudioUsesScheduledAdmissionForNewCards`, `TestConceptStudioReferencesFallbackAndSafety`, `TestConceptStudioBrowserSmoke` in headed Chrome |
 | `stories/manage-library-and-cards` | `TestUX_F5_*`, `TestUX_F6_*`, `TestUX_F9_*`, `TestUX_F12_*`, `TestUX_F13_*` |
 | `stories/manage-settings-and-billing` | `TestS106_4_NavHasFourPrimaryDestinations`, `TestStudyCraft_SettingsContainsBillingAtTheExistingRoute` |
 | `stories/send-signed-feedback-to-chimera` | `TestUX_F1_*`, `TestFB1_Feedback*`, `TestFB1_FailingTarget*`, `TestFB1_SlowTarget*`, `TestFB1_NoEventWithout*` |

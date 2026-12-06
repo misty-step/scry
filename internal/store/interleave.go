@@ -117,7 +117,10 @@ const (
 	StudyScheduled StudyMode = iota
 	StudyOverride
 	StudyPractice
+	StudyStudioPractice
 )
+
+func (mode StudyMode) IsPractice() bool { return mode == StudyPractice || mode == StudyStudioPractice }
 
 // SessionPlan is a session to start, in order. DailyNew and WorkingCap
 // apply to scheduled plans; the override ignores only WorkingCap.
@@ -131,6 +134,8 @@ type SessionPlan struct {
 	Now        time.Time
 	DueBefore  time.Time // zero for practice and manually assembled sessions
 	RequireOne bool
+	FromStudio bool
+	ActiveID   int64 // observed active session when launching from Studio
 }
 
 var ErrNothingToStudy = errors.New("nothing to study")
@@ -146,7 +151,7 @@ func (u *UserStore) StartStudy(ctx context.Context, p SessionPlan) (int64, error
 			return err
 		}
 		room := len(p.Items)
-		if p.DailyNew > 0 && p.Mode != StudyPractice {
+		if p.DailyNew > 0 && !p.Mode.IsPractice() {
 			today, err := u.presentations(ctx, tx, `fp.day = ?2`, p.Day)
 			if err != nil {
 				return err
@@ -161,11 +166,23 @@ func (u *UserStore) StartStudy(ctx context.Context, p SessionPlan) (int64, error
 			}
 		}
 
-		if _, err := tx.ExecContext(ctx, `UPDATE study_sessions SET ended_at = ?, pending_review_id = 0, retry_item_id = 0
-			WHERE user_id = ? AND ended_at = 0`, ts(p.Now), u.uid); err != nil {
+		var studioParent int64
+		if p.FromStudio {
+			var observed int64
+			if err := tx.QueryRowContext(ctx, `SELECT COALESCE(MAX(id), 0),
+				COALESCE(MAX(CASE WHEN pending_review_id != 0 THEN id ELSE studio_parent_id END), 0)
+				FROM study_sessions WHERE user_id = ? AND ended_at = 0`, u.uid).Scan(&observed, &studioParent); err != nil {
+				return err
+			}
+			if observed != p.ActiveID {
+				return ErrStudioSessionChanged
+			}
+		}
+		if err := u.replaceStudy(ctx, tx, p.Now, p.FromStudio); err != nil {
 			return err
 		}
-		res, err := tx.ExecContext(ctx, `INSERT INTO study_sessions (user_id, started_at, scope_idea_id, study_mode) VALUES (?, ?, ?, ?)`, u.uid, ts(p.Now), p.Scope, p.Mode)
+		res, err := tx.ExecContext(ctx, `INSERT INTO study_sessions (user_id, started_at, scope_idea_id, study_mode, studio_parent_id)
+			VALUES (?, ?, ?, ?, ?)`, u.uid, ts(p.Now), p.Scope, p.Mode, studioParent)
 		if err != nil {
 			return err
 		}
@@ -182,8 +199,8 @@ func (u *UserStore) StartStudy(ctx context.Context, p SessionPlan) (int64, error
 				return err
 			}
 			_, shown := pending[item]
-			if p.Mode == StudyPractice {
-				if ok, err := u.activeItem(ctx, tx, item, p.Scope); err != nil {
+			if p.Mode.IsPractice() {
+				if ok, err := u.practiceItem(ctx, tx, item, p.Scope, p.Mode, p.Now); err != nil {
 					return err
 				} else if !ok {
 					continue

@@ -225,27 +225,9 @@ func (a *App) study(ctx context.Context, u store.User, scope int64, switching bo
 	if mode == store.StudyPractice {
 		return a.startPractice(ctx, u, scope)
 	}
-	now := a.now()
-	reviews, fresh, err := us.StudyCandidates(ctx, EndOfDay(u, now), scope, ReviewCandidates, newCandidates)
-	if err != nil {
+	p, err := a.scheduledPlan(ctx, u, scope, mode)
+	if err != nil || len(p.Items) == 0 {
 		return nil, err
-	}
-	day := LearnerDay(u, now)
-	facts, err := a.admission(ctx, u, scope)
-	if err != nil {
-		return nil, err
-	}
-	if mode == store.StudyOverride && (!facts.Gated() || facts.DailyLeft == 0) {
-		return nil, nil
-	}
-	left := facts.room(mode)
-	plan := planSession(reviews, fresh, now, a.Cfg.SessionBudget.Seconds(), left, facts.Shown)
-	if len(plan) == 0 {
-		return nil, nil
-	}
-	p := store.SessionPlan{Day: day, DailyNew: DailyNewCards, WorkingCap: facts.Cap, Scope: scope, Mode: mode, Now: now, DueBefore: EndOfDay(u, now), RequireOne: true}
-	for _, c := range plan {
-		p.Items = append(p.Items, c.ID)
 	}
 	if _, err := us.StartStudy(ctx, p); err != nil {
 		if errors.Is(err, store.ErrNothingToStudy) {
@@ -254,6 +236,34 @@ func (a *App) study(ctx context.Context, u store.User, scope int64, switching bo
 		return nil, err
 	}
 	return a.ResumeStudy(ctx, u)
+}
+
+func (a *App) scheduledPlan(ctx context.Context, u store.User, scope int64, mode store.StudyMode) (store.SessionPlan, error) {
+	us := a.Store.For(u.ID)
+	p := store.SessionPlan{Scope: scope, Mode: mode, Now: a.now(), RequireOne: true}
+	now := p.Now
+	reviews, fresh, err := us.StudyCandidates(ctx, EndOfDay(u, now), scope, ReviewCandidates, newCandidates)
+	if err != nil {
+		return p, err
+	}
+	day := LearnerDay(u, now)
+	facts, err := a.admission(ctx, u, scope)
+	if err != nil {
+		return p, err
+	}
+	if mode == store.StudyOverride && (!facts.Gated() || facts.DailyLeft == 0) {
+		return p, nil
+	}
+	left := facts.room(mode)
+	plan := planSession(reviews, fresh, now, a.Cfg.SessionBudget.Seconds(), left, facts.Shown)
+	if len(plan) == 0 {
+		return p, nil
+	}
+	p.Day, p.DailyNew, p.WorkingCap, p.DueBefore = day, DailyNewCards, facts.Cap, EndOfDay(u, now)
+	for _, c := range plan {
+		p.Items = append(p.Items, c.ID)
+	}
+	return p, nil
 }
 
 // ResumeStudy exposes the open session without planning another one. In
@@ -277,8 +287,8 @@ func (a *App) presentCurrent(ctx context.Context, u store.User, s *store.StudySe
 		var allowed bool
 		var err error
 		switch {
-		case s.Mode == store.StudyPractice:
-			allowed, err = us.CheckPractice(ctx, s.ID, cur.Item.ID)
+		case s.Mode.IsPractice():
+			allowed, err = us.CheckPractice(ctx, s.ID, cur.Item.ID, now)
 		case cur.Item.Sched.Reps > 0:
 			return s, nil
 		default:

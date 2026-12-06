@@ -85,7 +85,7 @@ func (a *App) Answer(ctx context.Context, u store.User, itemID int64, answer, vi
 		return store.Review{}, ErrStale
 	}
 	item := cur.Item
-	practice := s.Mode == store.StudyPractice || phase == store.PhaseRetryingExact
+	practice := s.Mode.IsPractice() || phase == store.PhaseRetryingExact
 	if phase == store.PhaseRetryingExact {
 		// A retry is practice at an exact text. If the item has since been
 		// removed or edited so it is no longer exact, there is nothing to

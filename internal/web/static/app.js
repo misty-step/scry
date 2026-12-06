@@ -1004,6 +1004,8 @@ if ("serviceWorker" in navigator) {
       form.elements.answer.value = j.answer;
       var path = $("[data-review-path]");
       if (path) path.textContent = j.header;
+      var learn = $("[data-learn-concept]");
+      if (learn && j.concept_path) learn.href = j.concept_path + new URL(learn.href).search;
       if (j.idea && form.elements.idea) {
         form.elements.idea.value = j.idea;
         // A newly named idea is offered from now on, too.

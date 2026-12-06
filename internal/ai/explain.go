@@ -264,15 +264,19 @@ func (c *Claude) Explain(ctx context.Context, in ExplainInput) (retS string, ret
 	if user.Len() > ExplainInputChars {
 		return "", Usage{}, errors.New("explanation input exceeds budget")
 	}
+	return c.completeExplanation(ctx, model, explainSystem, user.String(), ClampExplanation)
+}
+
+// completeExplanation shares the bounded, metered transport for review and Studio explanations.
+func (c *Claude) completeExplanation(ctx context.Context, model, system, user string, normalize func(string) string) (string, Usage, error) {
 	if c.OpenRouter {
-		// No output_config: that is an Anthropic-only field.
-		return c.explainOpenRouter(ctx, model, user.String())
+		return c.explainOpenRouter(ctx, model, system, user, normalize)
 	}
 	payload, _ := json.Marshal(map[string]any{
-		"model": model, "max_tokens": ExplainMaxTokens, "system": explainSystem,
+		"model": model, "max_tokens": ExplainMaxTokens, "system": system,
 		// A short answer to a narrow question: low effort keeps it quick.
 		"output_config": map[string]any{"effort": "low"},
-		"messages":      []map[string]string{{"role": "user", "content": user.String()}},
+		"messages":      []map[string]string{{"role": "user", "content": user}},
 	})
 	base := c.BaseURL
 	if base == "" {
@@ -321,7 +325,7 @@ func (c *Claude) Explain(ctx context.Context, in ExplainInput) (retS string, ret
 			text.WriteString(b.Text)
 		}
 	}
-	s := ClampExplanation(text.String())
+	s := normalize(text.String())
 	if s == "" {
 		return "", use, errors.New("explanation was empty")
 	}

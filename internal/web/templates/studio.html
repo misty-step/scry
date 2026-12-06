@@ -1,0 +1,86 @@
+{{define "head"}}<script src="{{asset "studio.js"}}" defer></script>{{end}}
+
+{{define "main"}}
+<article class="studio" data-concept-studio>
+  <div class="studio-nav">
+    {{if .BackToReview}}<a class="link studio-text-action" href="{{.BackToReview}}">← Back to review</a>
+    {{else}}<a class="link quiet studio-text-action" href="/library/ideas/{{.Studio.Idea.ID}}">← Back to Concepts</a>{{end}}
+  </div>
+  <header class="studio-head">
+    <p class="meta">Concept Learning Studio</p>
+    <h1 class="display">{{.Studio.Idea.Title}}</h1>
+    <div id="studio-intuition" tabindex="-1">
+      {{if .Studio.Lesson.Intuition}}<p class="studio-intuition">{{.Studio.Lesson.Intuition}}</p>
+      {{else}}<p class="studio-intuition">An explanation isn’t available for this concept yet. Start with its study materials.</p>{{end}}
+    </div>
+    <form method="post" action="{{.PracticeURL}}">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      {{with .Origin}}
+      <input type="hidden" name="session" value="{{.Session}}">
+      <input type="hidden" name="review" value="{{.Review}}">
+      <input type="hidden" name="card" value="{{.Card}}">
+      {{end}}
+      <button class="btn btn-accent">Practice cards for this concept {{icon "arrow"}}</button>
+    </form>
+    {{if .Unavailable}}<p class="meta" role="status">{{if .Studio.Cards}}No cards for this concept are ready to practice right now.{{else}}This concept has no cards yet.{{end}}</p>{{end}}
+  </header>
+
+  <div class="studio-body">
+    <figure class="studio-diagram">
+      <figcaption class="title">How the idea fits together</figcaption>
+      <svg viewBox="0 0 360 174" class="studio-flow" aria-label="Concept diagram" data-studio-diagram>
+        <path class="studio-connection" d="M37 33H323 M37 87H323 M37 141H323 M20 33V141" fill="none"/>
+        {{range .Steps}}
+        <a href="#{{.Target}}" data-studio-step="{{.Target}}" aria-label="{{.Label}}">
+          <rect x="4" y="{{.Y}}" width="352" height="46" class="studio-node"/>
+          <circle cx="20" cy="{{.Middle}}" r="5" class="studio-dot"/>
+          <text x="38" y="{{.Middle}}" dominant-baseline="central">{{.Label}}</text>
+          <path d="M332 {{.YPlus}}l5 5-5 5" fill="none" class="studio-chevron"/>
+        </a>
+        {{end}}
+      </svg>
+    </figure>
+
+    <div class="studio-explanation">
+      {{if .Studio.Lesson.Why}}
+      <section id="studio-why" tabindex="-1">
+        <h2 class="title">Why it works</h2>
+        <p>{{.Studio.Lesson.Why}}</p>
+      </section>
+      {{end}}
+      {{if .Studio.Lesson.Example}}
+      <section id="studio-example" tabindex="-1">
+        <h2 class="title">Worked example</h2>
+        <p>{{.Studio.Lesson.Example}}</p>
+      </section>
+      {{end}}
+      {{if not .Studio.Lesson.Why}}<p id="studio-why" tabindex="-1" class="studio-empty-step">Explore this concept’s <a class="link" href="/library/ideas/{{.Studio.Idea.ID}}#study-materials">study materials</a> for more context.</p>{{end}}
+      {{if not .Studio.Lesson.Example}}<p id="studio-example" tabindex="-1" class="studio-empty-step">A worked example isn’t available yet.</p>{{end}}
+    </div>
+  </div>
+
+  {{with .Studio.Figure}}
+  <details class="studio-figure">
+    <summary class="studio-text-action">Example illustration</summary>
+    <figure>
+      <img src="{{asset .Asset}}" alt="{{.Alt}}" width="{{.Width}}" height="{{.Height}}" loading="lazy">
+      <figcaption class="meta">{{.Caption}}</figcaption>
+    </figure>
+  </details>
+  {{end}}
+
+  <section class="studio-references" aria-labelledby="studio-reference-title">
+    <h2 class="title" id="studio-reference-title">Further reading and viewing</h2>
+    {{if .Studio.References}}
+    <ul class="studio-sources" data-studio-references>
+      {{range .Studio.References}}
+      <li><a class="studio-source" href="{{.URL}}" target="_blank" rel="noopener noreferrer">
+        <span>{{.Title}} <span aria-hidden="true">↗</span></span>
+        <span class="meta">{{.Source}}</span>
+      </a>{{if .Summary}}<p>{{.Summary}}</p>{{end}}</li>
+      {{end}}
+    </ul>
+    {{else}}<p class="purpose">References are unavailable right now. You can still use the concept’s <a class="link" href="/library/ideas/{{.Studio.Idea.ID}}#study-materials">study materials</a>.</p>{{end}}
+  </section>
+</article>
+{{end}}

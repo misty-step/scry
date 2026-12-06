@@ -72,9 +72,10 @@ type StudySession struct {
 	RetryItemID     int64 // an exact text being tried again
 	// Scope is the idea a focused session ("Study this idea") is over,
 	// with the ideas inside it; 0 for a session across every deck.
-	Scope   int64
-	Mode    StudyMode
-	Entries []SessionEntry
+	Scope          int64
+	Mode           StudyMode
+	Entries        []SessionEntry
+	StudioParentID int64 // the session suspended when the Studio opened this one
 }
 
 // SessionPhase is where a study session stands.
@@ -295,8 +296,8 @@ func (u *UserStore) session(ctx context.Context, where string) (*StudySession, e
 	var s StudySession
 	var started, ended int64
 	err := u.s.db.QueryRowContext(ctx, `
-		SELECT id, started_at, ended_at, pending_review_id, retry_item_id, scope_idea_id, study_mode FROM study_sessions WHERE user_id = ? AND `+where, u.uid).
-		Scan(&s.ID, &started, &ended, &s.PendingReviewID, &s.RetryItemID, &s.Scope, &s.Mode)
+		SELECT id, started_at, ended_at, pending_review_id, retry_item_id, scope_idea_id, study_mode, studio_parent_id FROM study_sessions WHERE user_id = ? AND `+where, u.uid).
+		Scan(&s.ID, &started, &ended, &s.PendingReviewID, &s.RetryItemID, &s.Scope, &s.Mode, &s.StudioParentID)
 	if err == sql.ErrNoRows {
 		return nil, nil
 	}
@@ -443,10 +444,10 @@ func (u *UserStore) guardAnswer(ctx context.Context, tx *sql.Tx, r Review, hold 
 	from, ev := row.phase(), answerEvent(r, hold)
 	// An active-set attempt follows the same asking → pending transition
 	// as a scored answer. Exact Again remains a separate transition.
-	if row.mode == StudyPractice && from == PhaseAsking && r.Practice && hold {
+	if row.mode.IsPractice() && from == PhaseAsking && r.Practice && hold {
 		ev = EventAnswerHeld
-	} else if row.mode == StudyPractice && from == PhaseAsking {
-		return &TransitionError{From: from, Event: ev, Reason: "active-set practice cannot score an answer"}
+	} else if row.mode.IsPractice() && from == PhaseAsking {
+		return &TransitionError{From: from, Event: ev, Reason: "practice cannot score an answer"}
 	}
 	if _, err := Transition(from, ev); err != nil {
 		return err
@@ -486,13 +487,13 @@ func (u *UserStore) guardAnswer(ctx context.Context, tx *sql.Tx, r Review, hold 
 	if current != r.ItemID {
 		return refuse("the item is not the current item of this session")
 	}
-	if row.mode == StudyPractice {
-		ok, err := u.activeItem(ctx, tx, r.ItemID, row.scope)
+	if row.mode.IsPractice() {
+		ok, err := u.practiceItem(ctx, tx, r.ItemID, row.scope, row.mode, r.At)
 		if err != nil {
 			return err
 		}
 		if !ok {
-			return refuse("the item is no longer in the active set")
+			return refuse("the item is no longer eligible for practice")
 		}
 	}
 	return nil
@@ -521,6 +522,15 @@ func (u *UserStore) RecordReview(ctx context.Context, r Review, next srs.State, 
 		if err != nil {
 			return err
 		}
+		if !r.Practice {
+			if _, err := tx.ExecContext(ctx, `DELETE FROM session_items
+				WHERE user_id = ?1 AND item_id = ?2 AND review_id = 0 AND session_id IN
+				(SELECT id FROM study_sessions WHERE user_id = ?1 AND ended_at = ?3 AND study_mode NOT IN (?4, ?5))`,
+				u.uid, r.ItemID, studioSuspended, StudyPractice, StudyStudioPractice); err != nil {
+				return err
+			}
+		}
+
 		if r.SessionID == 0 {
 			return nil
 		}
