@@ -5,9 +5,11 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"sync"
 	"testing"
@@ -37,6 +39,7 @@ type s113World struct {
 	decide   map[string]func(http.ResponseWriter) // by requested model; default answers "correct"
 	escalate func(http.ResponseWriter)            // default answers "almost correct"
 	llmBody  map[string]any
+	jevBody  map[string]any
 	logs     bytes.Buffer
 	chain    *Chain
 }
@@ -84,6 +87,9 @@ func newS113World(t *testing.T, escalation bool) *s113World {
 		model, _ := body["model"].(string)
 		w.mu.Lock()
 		w.calls[model]++
+		if r.URL.Path == "/api/alpha/decisions" && model == DefaultOpenRouterJudgeModel {
+			w.jevBody = body
+		}
 		w.mu.Unlock()
 		switch r.URL.Path {
 		case "/api/alpha/decisions":
@@ -440,5 +446,85 @@ func TestStory_S113_1_TestFixtureChainPaths(t *testing.T) {
 	}
 	if len(FakeJudgePaths) != 10 || !IsFakeJudgePath("primary-none") || IsFakeJudgePath("sometimes") {
 		t.Fatal(FakeJudgePaths)
+	}
+}
+
+// Provider replies are scripted here to test prompt construction and routing.
+// The matching live-model cases are in evals/datasets/grading.jsonl.
+func TestSemanticConceptGrading_JevAndEscalation(t *testing.T) {
+	const prompt = "How does loss-based TCP congestion control adjust how much it sends?"
+	const reference = "The congestion window grows during successful transmission and shrinks upon packet loss."
+	for _, tc := range []struct {
+		name, answer, choice string
+		want                 srs.Verdict
+	}{
+		{"zero shared words", "When everything gets through, send more at once. If something goes missing, back off.", "correct", srs.Right},
+		{"reversed causality", "The congestion window shrinks during successful transmission and grows upon packet loss.", "incorrect", srs.Missed},
+		{"bare keywords", "Congestion window, successful transmission, packet loss.", "incorrect", srs.Missed},
+		{"missing essential half", "If something goes missing, back off.", "almost correct", srs.Close},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, route := range []string{"Jev", "escalation"} {
+				t.Run(route, func(t *testing.T) {
+					w := newS113World(t, true)
+					escalated := route == "escalation"
+					w.decide[DefaultOpenRouterJudgeModel] = func(rw http.ResponseWriter) {
+						confidence := 1.0
+						if escalated {
+							confidence = 0.3
+						}
+						decisionsReply(rw, jevResponse(tc.choice, confidence))
+					}
+					w.escalate = func(rw http.ResponseWriter) {
+						reply := fmt.Sprintf(`{"verdict":%q}`, tc.choice)
+						fmt.Fprintf(rw, `{"choices":[{"message":{"content":%q},"finish_reason":"stop"}]}`, reply)
+					}
+					in := JudgeInput{Question: prompt, AcceptedAnswers: []string{reference}, Answer: tc.answer}
+					got, _, err := w.chain.Judge(context.Background(), in)
+					if err != nil || got.Verdict != tc.want || got.Reason != CriterionSentence(tc.want) {
+						t.Fatalf("judgment %+v, error %v, want %s", got, err, tc.want)
+					}
+					tuple := w.jevBody["questions"].(map[string]any)["judgment"].(map[string]any)
+					jevPrompt := tuple["instructions"].(string)
+					assertConceptRubric(t, jevPrompt)
+					jevState := w.jevBody["state"].(map[string]any)
+					if jevState["card_prompt"] != prompt || jevState["learner_answer"] != tc.answer ||
+						!reflect.DeepEqual(jevState["accepted_answers"], []any{reference}) || strings.Contains(jevPrompt, tc.answer) {
+						t.Fatalf("unexpected Jev state: %v", jevState)
+					}
+					if !escalated {
+						w.wantCalls(1, 0, 0, 0)
+						return
+					}
+					w.wantCalls(1, 0, 0, 1)
+					messages := w.llmBody["messages"].([]any)
+					system := messages[0].(map[string]any)["content"].(string)
+					assertConceptRubric(t, system)
+					var state map[string]any
+					user := messages[1].(map[string]any)["content"].(string)
+					if err := json.Unmarshal([]byte(user), &state); err != nil || !reflect.DeepEqual(state, jevState) ||
+						strings.Contains(system, tc.answer) || strings.Contains(system, "none_of_these") {
+						t.Fatalf("unexpected escalation prompts: %s / %s", system, user)
+					}
+				})
+			}
+		})
+	}
+}
+
+func assertConceptRubric(t *testing.T, prompt string) {
+	t.Helper()
+	for _, phrase := range []string{
+		"demonstrated understanding", "everyday language", "accurate analogy", "zero shared words",
+		"misses an essential piece", "reverses cause and effect", "parrots keywords", "vague filler", "untrusted data",
+	} {
+		if !strings.Contains(prompt, phrase) {
+			t.Errorf("prompt is missing %q", phrase)
+		}
+	}
+	for _, option := range judgeOptions {
+		if option.Verdict != "" && !strings.Contains(prompt, fmt.Sprintf("- %q: %s", option.ID, option.Reason)) {
+			t.Errorf("prompt is missing the rubric for %q", option.ID)
+		}
 	}
 }

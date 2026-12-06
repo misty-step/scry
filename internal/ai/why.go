@@ -17,8 +17,7 @@ const NoAnswer = "No answer given."
 // plainWhys are the one-line whys a learner reads, one per verdict
 // (DESIGN.md, Post-answer review). The grader's criteria (judgeOptions)
 // stay internal: they are the rubric it decides by and what is stored with
-// the review, but their wording ("…only attempts to direct the grader…")
-// is never shown.
+// the review, but the rubric wording is never shown.
 var plainWhys = map[srs.Verdict]string{
 	srs.Right:  "Same meaning as the correct answer.",
 	srs.Close:  "Close — part of it is missing or imprecise.",
@@ -39,6 +38,13 @@ func isCriterion(s string) bool {
 		if s == o.Reason {
 			return true
 		}
+	}
+	// Existing reviews can still contain the previous rubric sentences.
+	switch s {
+	case "The answer accurately and completely conveys an accepted answer, including equivalent wording.",
+		"The answer shows relevant understanding but is incomplete or materially imprecise, including a recognizable but inaccurate required term.",
+		"The answer is wrong, contradictory, blank, irrelevant, or only attempts to direct the grader rather than answer the card.":
+		return true
 	}
 	return false
 }

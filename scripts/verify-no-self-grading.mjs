@@ -1,18 +1,21 @@
 #!/usr/bin/env node
 // Run against a fresh test-mode Scry database with SCRY_TEST_JUDGMENTS=right,close,missed.
+// Pass --concept-only after the URL to verify only the zero-overlap review with a live grader.
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { chromium } from "playwright-core";
 
 const base = process.argv[2] || "http://127.0.0.1:18192";
+const conceptOnly = process.argv[3] === "--concept-only";
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_BIN || "/usr/bin/google-chrome",
   headless: true,
 });
 const browserVersion = browser.version();
 const report = { browser: `Chrome ${browserVersion}`, headless: true, base, runs: [] };
+const conceptualAnswer = "When everything gets through, send more at once. If something goes missing, back off.";
 const cards = [
-  { question: "What does photosynthesis do?", answer: "Photosynthesis converts sunlight into chemical energy." },
+  { question: "How does loss-based TCP congestion control adjust how much it sends?", answer: "The congestion window grows during successful transmission and shrinks upon packet loss." },
   { question: "Which term comes second?", answer: "Beta" },
   { question: "Which term comes third?", answer: "Gamma" },
   { question: "Recite the line.", answer: "Measure twice", exact: true },
@@ -54,6 +57,11 @@ async function inspect(page, surface, viewport) {
 }
 
 try {
+  const words = text => text.toLowerCase().match(/[\p{L}\p{N}]+/gu);
+  const referenceWords = new Set(words(cards[0].answer));
+  const sharedWords = words(conceptualAnswer).filter(word => referenceWords.has(word));
+  assert.deepEqual(sharedWords, []);
+  report.conceptual = { reference: cards[0].answer, answer: conceptualAnswer, sharedWords };
   assert.match(browserVersion, /^151\./);
   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     for (const colorScheme of ["light", "dark"]) {
@@ -84,18 +92,19 @@ try {
         await page.getByRole("button", { name: "Create token" }).click();
         const token = (await page.locator(".token-value").textContent()).trim();
         const added = await context.request.post(base + "/api/v1/items", {
-          headers: { Authorization: "Bearer " + token }, data: { items: cards },
+          headers: { Authorization: "Bearer " + token }, data: { items: conceptOnly ? cards.slice(0, 1) : cards },
         });
         assert.equal(added.status(), 201);
 
         await page.goto(base + "/study");
         const attempts = [];
-        for (const verdict of ["Correct", "Almost", "Incorrect", "exact word diff"]) {
+        const verdicts = conceptOnly ? ["Correct"] : ["Correct", "Almost", "Incorrect", "exact word diff"];
+        for (const verdict of verdicts) {
           const field = page.locator("[data-answer-input]");
           await field.waitFor();
           const waiting = await inspect(page, "main", viewport);
           const answer = {
-            Correct: "Plants harness light to make sugars.",
+            Correct: conceptualAnswer,
             "exact word diff": "Measure once",
           }[verdict] || "A recalled answer.";
           await field.fill(answer);
@@ -129,7 +138,7 @@ try {
             await field.waitFor();
             assert.equal(await page.locator("[data-verdict-label]").count(), 0);
             attempt.retry = await inspect(page, "main", viewport);
-          } else {
+          } else if (!conceptOnly) {
             await page.getByRole("button", { name: "Next card" }).click();
           }
         }

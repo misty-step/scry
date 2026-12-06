@@ -43,3 +43,18 @@ func TestWhy_PlainSentencesReplaceTheGraderRubric(t *testing.T) {
 		t.Errorf("exact diff: %q", got)
 	}
 }
+
+func TestWhy_PreviousGraderRubricStaysPrivate(t *testing.T) {
+	for verdict, reason := range map[srs.Verdict]string{
+		srs.Right:  "The answer accurately and completely conveys an accepted answer, including equivalent wording.",
+		srs.Close:  "The answer shows relevant understanding but is incomplete or materially imprecise, including a recognizable but inaccurate required term.",
+		srs.Missed: "The answer is wrong, contradictory, blank, irrelevant, or only attempts to direct the grader rather than answer the card.",
+	} {
+		if got := ShownWhy(verdict, reason, "an answer"); got != PlainWhy(verdict) {
+			t.Errorf("%s: review showed %q", verdict, got)
+		}
+		if got := HistoryWhy(verdict, reason); got != PlainWhy(verdict) {
+			t.Errorf("%s: history showed %q", verdict, got)
+		}
+	}
+}

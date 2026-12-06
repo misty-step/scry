@@ -1,5 +1,9 @@
 # NOTES
 
+## Conceptual grading
+
+The semantic grading contract leaves the rubric wording open. Jev and escalation use the same descriptions for demonstrated understanding, partial understanding, and wrong answers. The TCP fixtures distinguish a complete everyday explanation, a reversed mechanism, a list of keywords, and one correct half of the mechanism. Review and history keep using the learner-facing explanation for stored reasons from earlier rubric versions.
+
 ## No self-grading invariant
 
 The label “Again” is reserved for the existing exact-text retry described by [AX-1]. It opens a fresh answer attempt and the existing grade and schedule stay in place. Reveal is an unscored skip. The requirement to produce an answer applies to graded recall, and automatic FSRS updates apply to scheduled reviews. Practice attempts keep their existing scheduling rules.
