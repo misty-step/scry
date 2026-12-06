@@ -87,3 +87,7 @@ CREATE TRIGGER topology_unlink AFTER DELETE ON idea_links BEGIN
  DELETE FROM concept_edges WHERE user_id=OLD.user_id AND relation='related_sibling'
  AND from_concept_id=OLD.a_id AND to_concept_id=OLD.b_id;
 END;
+CREATE TRIGGER expire_variant_burials AFTER UPDATE OF ended_at ON study_sessions
+ WHEN NEW.ended_at > 0 BEGIN
+ DELETE FROM session_variant_burials WHERE user_id=NEW.user_id AND session_id=NEW.id;
+END;

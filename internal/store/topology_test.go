@@ -440,3 +440,91 @@ func TestTopologyLearnerIsolation(t *testing.T) {
 		t.Fatal("partially accepted cross-learner connection")
 	}
 }
+
+func TestTopologyOrdersAdjacencyAndEligibleItemsBeforeLimiting(t *testing.T) {
+	w := topologyFixture(t)
+	var foundations, chosen []int64
+	for i := range 10 {
+		c := w.idea(fmt.Sprintf("foundation %d", i))
+		w.card(c, 0)
+		w.card(c, 20)
+		missed := w.card(c, 5)
+		w.review(Review{ItemID: missed, Verdict: srs.Missed}, 1)
+		chosen = append(chosen, w.card(c, 10))
+		foundations = append(foundations, c)
+	}
+	for i, c := range foundations {
+		confidence := .8
+		if i == 0 {
+			confidence = .1
+		}
+		if i == 9 {
+			confidence = 1
+		}
+		w.edge(c, w.concept, confidence)
+	}
+	id := w.review(Review{ItemID: w.source, Verdict: srs.Right}, 3)
+	for i, target := range chosen {
+		got := w.number("SELECT count(*) FROM implicit_credits WHERE source_review_id=? AND target_item_id=?", id, target)
+		if (got == 1) != (i != 0 && i != 8) {
+			t.Fatalf("foundation %d received %d credits", i, got)
+		}
+	}
+}
+func TestTopologyResumeAtVerificationDeadline(t *testing.T) {
+	w := topologyFixture(t)
+	peer := w.card(w.concept, 4)
+	group, err := w.GroupVariants(w.ctx, w.concept, w.source, peer)
+	w.check(err)
+	w.review(Review{ItemID: w.source, Verdict: srs.Right}, 6)
+	sid, err := w.StartSession(w.ctx, []int64{w.source, peer}, w.now)
+	w.check(err)
+	later := w.now.AddDate(0, 0, 6)
+	changed, err := w.PromoteVerification(w.ctx, sid, w.source, group, later)
+	w.check(err)
+	if !changed {
+		t.Fatal("waiting queue did not promote peer")
+	}
+	queue, err := w.ActiveSession(w.ctx)
+	w.check(err)
+	if queue.Current().Item.ID != peer || queue.Entries[1].Item.ID != w.source {
+		t.Fatal("queued variant lost")
+	}
+	w.now = later
+	w.review(Review{ItemID: peer, SessionID: sid, Verdict: srs.Right}, 8)
+	w.check(w.EndSession(w.ctx, sid, later))
+	if w.number("SELECT count(*) FROM session_variant_burials") != 0 {
+		t.Fatal("ended session retained burial")
+	}
+}
+func TestTopologyAgentReplayRestoresSessionEligibility(t *testing.T) {
+	w := topologyFixture(t)
+	fresh := w.card(w.concept, 0)
+	_, err := w.StartSession(w.ctx, []int64{fresh}, w.now)
+	w.check(err)
+	cursor := w.number("SELECT max(sequence) FROM review_commits")
+	snapshot, err := w.s.Snapshot(w.ctx, t.TempDir(), w.now)
+	w.check(err)
+	_, _, err = w.RecordAgentReviews(w.ctx, AgentStudy{Now: w.now, DueBefore: w.now.AddDate(0, 0, 1), Day: "2026-11-24", DailyNew: 10, WorkingCap: 10},
+		[]AgentReview{{ItemID: fresh, Verdict: srs.Right}}, func(item Item, in AgentReview, at time.Time) (Review, srs.State, error) {
+			return Review{ItemID: item.ID, At: at, Verdict: in.Verdict, Judge: "agent"}, srs.Next(item.Sched, in.Verdict, at), nil
+		})
+	w.check(err)
+	event, err := w.NextReviewEvent(w.ctx, cursor)
+	w.check(err)
+	copy, err := Open(snapshot)
+	w.check(err)
+	defer copy.Close()
+	restored := copy.For(w.uid)
+	_, err = restored.ReplayReview(w.ctx, event)
+	w.check(err)
+	a, err := restored.Export(w.ctx, w.now)
+	w.check(err)
+	b, err := w.Export(w.ctx, w.now)
+	w.check(err)
+	for _, table := range []string{"reviews", "session_items", "items", "first_presentations", "review_commits"} {
+		if !reflect.DeepEqual(a.Tables[table], b.Tables[table]) {
+			t.Fatal(table)
+		}
+	}
+}
