@@ -122,12 +122,12 @@ func (f *FakeExplainer) Explain(ctx context.Context, in ExplainInput) (string, U
 // when the whole would not fit, so neither sentence is ever cut.
 func FakeExplanation(in ExplainInput) string {
 	answer, expected := strings.Join(strings.Fields(in.Answer), " "), strings.Join(strings.Fields(in.Expected), " ")
+	if answer == "" {
+		return ConceptWhy(in.Expected)
+	}
 	if in.Verdict == srs.Right {
 		build := func(a, e string) string {
-			given := "gave no answer"
-			if a != "" {
-				given = "answered “" + a + "”"
-			}
+			given := "answered “" + a + "”"
 			return fmt.Sprintf("Why it holds: you %s, which says the same as the card's “%s”. (Test explainer: a side-by-side, not an assessment.)", given, e)
 		}
 		out := build(answer, expected)
@@ -139,9 +139,6 @@ func FakeExplanation(in ExplainInput) string {
 	core := corePoint(in.Expected, in.Answer)
 	same := normalized(core) == normalized(in.Answer)
 	build := func(a, c string) string {
-		if a == "" {
-			return fmt.Sprintf("What differed: you gave no answer. Rebuild: the card's point is “%s”.", c)
-		}
 		if same {
 			// Never set an answer against the same phrase.
 			return fmt.Sprintf("What differed: you answered “%s”, which repeats the card's own words; the grade stands as given. Rebuild: the card's point is “%s”.", a, c)
@@ -234,6 +231,8 @@ func shortenAtWord(s string, n int) string {
 const DefaultExplainModel = "claude-opus-5-5"
 
 const explainSystem = `You explain one already-graded flashcard answer to a learner, in Scry, a spaced-repetition app. The grade is final and is given to you; never re-grade, never say the learner was right if the grade says otherwise, and never change the verdict.
+
+If the learner_answer is empty or only whitespace, explain the core concept and why the expected answer works in one or two plain sentences, at most 45 words and 280 characters. Give the relevant mechanism, definition or reasoning. Do not describe the missing submission, compare answers, or use a "Rebuild:" label. For a nonempty learner_answer, follow the instructions below.
 
 If the grade is almost or incorrect, write exactly two plain sentences, at most 45 words and 280 characters in all: first, what differed between the learner's answer and the card's expected answer (what was missing, wrong or imprecise); then one last sentence that begins "Rebuild:" and names the one conceptual gap to put back, phrased as something the learner can restate in their own words (for example "Rebuild: the cost is the best option you give up, not the price you pay."). If the grade is correct, say instead in one or two plain sentences, at most 40 words, why the answer holds: what it shares with the expected answer, and any detail of the expected answer worth keeping; never add a "Rebuild:" sentence. Be warm and precise. No preamble, no lists, no questions, no markdown.
 

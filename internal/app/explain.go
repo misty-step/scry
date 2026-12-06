@@ -17,7 +17,7 @@ var ErrNotExplainable = errors.New("only model-judged answers can be explained")
 // Explanation is what the learner sees after asking "Why".
 type Explanation struct {
 	Text     string
-	Fallback bool // the explainer was unavailable; Text is the fixed criterion sentence
+	Fallback bool // the explainer was unavailable; Text is a local fallback
 }
 
 // A running Scry process shares one in-flight explanation per review across
@@ -37,8 +37,8 @@ type explanationFlight struct {
 // question and expected answer snapshotted on the review when it was
 // graded, never the item's current text, which may have been edited since. It is
 // bounded (reserved budget, timeout, output length) and falls back to the
-// review's one-line why whenever the explainer is missing,
-// slow, failing or out of allowance; it never fails the learner outright.
+// review's one-line why or the revealed concept whenever the explainer
+// is missing, slow, failing or out of allowance.
 func (a *App) Explain(ctx context.Context, u store.User, reviewID int64) (Explanation, error) {
 	us := a.Store.For(u.ID)
 	r, err := us.Review(ctx, reviewID) // scoped: another learner's review is not found
@@ -48,9 +48,12 @@ func (a *App) Explain(ctx context.Context, u store.User, reviewID int64) (Explan
 	if !r.Explainable() {
 		return Explanation{}, ErrNotExplainable
 	}
-	// The fallback is the one-line why the review shows, in plain words;
-	// the grader's own criterion wording is never shown.
+	// A revealed card can still show its recorded concept if the explainer
+	// is unavailable. For a submission, reuse the plain review reason.
 	fallback := Explanation{Text: ai.ShownWhy(r.Verdict, r.Reason, r.Answer), Fallback: true}
+	if strings.TrimSpace(r.Answer) == "" {
+		fallback.Text = ai.ConceptWhy(r.GradedExpected)
+	}
 	if text, err := us.Explanation(ctx, r.ID); err != nil || text != "" {
 		return Explanation{Text: text}, err
 	}
@@ -124,8 +127,8 @@ func (a *App) generateExplanation(ctx context.Context, u store.User, us *store.U
 	// the fallback and TestExplain_FallsBackToTheCriterionSentence pins it.
 	a.settle(u.ID, reservation, "judge", use, 0)
 	text = ai.ClampExplanation(text)
-	if err != nil || strings.TrimSpace(text) == "" {
-		a.Log.WarnContext(ctx, "explanation unavailable; showing the criterion sentence", "err", err, "user", u.ID, "review", r.ID)
+	if err != nil || text == "" || (strings.TrimSpace(r.Answer) == "" && ai.MissingAnswerOnly(text)) {
+		a.Log.WarnContext(ctx, "explanation unavailable; using fallback", "err", err, "user", u.ID, "review", r.ID)
 		return fallback, nil
 	}
 	// Keep a successful result even if the original client disconnected.

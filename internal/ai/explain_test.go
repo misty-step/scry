@@ -139,3 +139,19 @@ func TestFakeExplanation_AlmostKeepsTheGapWhenQuotesAreShortened(t *testing.T) {
 		})
 	}
 }
+
+func TestExplain_RevealTeachesTheConcept(t *testing.T) {
+	const expected = "Opportunity cost is the value of the best alternative you give up."
+	for _, answer := range []string{"", " \n\t "} {
+		got := FakeExplanation(ExplainInput{
+			Question: "What is opportunity cost?", Expected: expected, Answer: answer, Verdict: srs.Missed,
+		})
+		if !strings.Contains(got, "value of the best alternative you give up") || strings.Contains(got, "gave no answer") {
+			t.Fatalf("reveal explanation = %q", got)
+		}
+	}
+	if !strings.Contains(explainSystem, "explain the core concept and why the expected answer works") ||
+		!strings.Contains(explainSystem, "For a nonempty learner_answer") {
+		t.Fatal("provider prompt must distinguish a reveal from a submitted answer")
+	}
+}

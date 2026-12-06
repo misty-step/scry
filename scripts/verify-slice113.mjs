@@ -63,7 +63,6 @@ const ONLY = args.only ? args.only.split(",") : null;
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const DECKS = path.join(ROOT, "testdata", "decks");
 const CHROME = process.env.CHROME_BIN || "/usr/bin/google-chrome";
-const SPOKEN = "it reads like a spoken answer";
 
 // One path per model submission, in turn (see ai.FakeJudgePaths).
 const PATHS = ["primary", "primary-unavailable", "primary-error", "primary-unparseable", "chain-unavailable",
@@ -114,7 +113,6 @@ function startServer(config, port) {
     env: {
       PATH: process.env.PATH, HOME: dir, SCRY_MODE: "test", SCRY_SEED_DEMO: "1", SCRY_DB: path.join(dir, "s113.db"), PORT: String(port),
       SCRY_TEST_JUDGE_PATHS: PATHS.join(","), SCRY_TEST_JUDGMENTS: VERDICTS.join(","), SCRY_TEST_JUDGE_DELAY: "3600ms",
-      SCRY_TEST_SPEECH: SPOKEN,
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -254,7 +252,7 @@ async function pageHealth(page, config, label) {
 // settle waits (at most `cap` ms) until nothing on the page is mid-motion:
 // no card view transition in flight (app.js clears html[data-vt] when it
 // finishes), every finite animation finished (the endless loops, such as
-// the checking pulse, are left running), and two frames painted. A
+// the dot-grid ripple, are left running), and two frames painted. A
 // screenshot taken straight after a selector appears would otherwise catch
 // frame 0 of a fade at opacity 0.
 async function settle(page, cap = 1500) {
@@ -484,7 +482,7 @@ async function journey(browser, c, port) {
     check(config, "/healthz 200 with the build sha and the grading chain", health.status === "ok" && (!SHA || SHA.startsWith(health.build_sha)) && !!health.grading_chain, JSON.stringify(health.grading_chain || {}));
     const opts = { viewport: c.viewport, colorScheme: c.colorScheme, timezoneId: "America/Chicago", locale: "en-US",
       ...(c.phone ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}) };
-    const ctx = await browser.newContext({ ...opts, acceptDownloads: true, permissions: ["microphone"], recordVideo: { dir: tmp, size: opts.viewport } });
+    const ctx = await browser.newContext({ ...opts, acceptDownloads: true, recordVideo: { dir: tmp, size: opts.viewport } });
     await ctx.addInitScript(initScript);
     const page = await ctx.newPage();
     const problems = [];
@@ -661,25 +659,7 @@ async function journey(browser, c, port) {
     }
     await page.fill("#answer", "");
 
-    // ---- S113-2: voice "listening" → "transcribing" ---------------------------
-    // The transcription is held 900 ms so its word can be read.
-    await page.route("**/study/speech", async (r) => { await sleep(900); await r.continue(); });
-    await page.fill("#answer", "typed first");
-    await page.click("[data-mic]");
-    await sleep(500);
-    const l1 = await statusWord(page);
-    await sleep(2500);
-    await page.click("[data-mic]");
-    await sleep(400);
-    const l2 = await statusWord(page);
-    await shot(page, `${config}-study-transcribing`);
-    await page.waitForFunction(() => document.querySelector("#answer").value.length > "typed first".length, null, { timeout: 10000 }).catch(() => {});
-    const heard = await page.$eval("#answer", (t) => t.value);
-    await page.unroute("**/study/speech");
-    // The fixture transcript is cut to what the recording's length could hold.
-    const spokenPart = heard.slice("typed first ".length);
-    check(config, "S113-2: voice says \"listening\", then \"transcribing\"; the words settle after the typed text", l1.includes("listening") && l2.includes("transcribing") && heard.startsWith("typed first ") && spokenPart.length > 3 && SPOKEN.startsWith(spokenPart), `${l1} → ${l2} → ${JSON.stringify(heard)}`);
-    await page.fill("#answer", "");
+    check(config, "S113-2: the Study composer is text-only", await page.locator("[data-mic]").count() === 0);
 
     // ---- S111-1: Study this idea, then the navigation's Study ---------------
     await page.goto(base + "/library");
@@ -810,7 +790,7 @@ const motion = {};
 try {
   check("run", "Chrome is headed", !!process.env.DISPLAY, `DISPLAY=${process.env.DISPLAY}`);
   const browser = await chromium.launch({ executablePath: CHROME, headless: false,
-    args: ["--window-position=0,0", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"] });
+    args: ["--window-position=0,0"] });
   let i = 0;
   for (const c of configs) {
     try {

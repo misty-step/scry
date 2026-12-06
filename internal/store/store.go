@@ -147,6 +147,10 @@ func (s *Store) migrateAdded() error {
 			return err
 		}
 	}
+	// Older explanations of reveals used the answer-comparison prompt.
+	if err := s.addColumn("review_explanations", "prompt_version", "INTEGER NOT NULL DEFAULT 0"); err != nil {
+		return err
+	}
 	// MAP-1: existing cards have no explicit study material provenance.
 	if err := s.addColumn("items", "source_material_id", "INTEGER REFERENCES learning_resources(id) ON DELETE SET NULL"); err != nil {
 		return err

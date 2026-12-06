@@ -161,6 +161,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 
 	mux.Handle("GET /study", s.member(s.study))
 	mux.Handle("POST /study/answer", s.member(s.studyAnswer))
+	mux.Handle("GET /study/prefetch", s.member(s.studyPrefetch))
 	mux.Handle("POST /study/next", s.member(s.studyNext))
 	mux.Handle("GET /study/done", s.member(s.studyDone))
 	// S111-1: "Study this idea" in Library, a focused session.
@@ -311,7 +312,7 @@ func (s *Server) secure(next http.Handler) http.Handler {
 		}
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "same-origin")
-		h.Set("Permissions-Policy", "microphone=(self), camera=(), geolocation=()")
+		h.Set("Permissions-Policy", "microphone=(), camera=(), geolocation=()")
 		next.ServeHTTP(w, r)
 	})
 }

@@ -462,8 +462,8 @@ func TestS106_5_KeysAndIcons(t *testing.T) {
 	// Never while typing, never with a modifier, never a key another binding took.
 	has(t, keys, "e.defaultPrevented", "e.metaKey", "e.ctrlKey", "e.altKey", "typing(e.target)",
 		`key === "e" && $("[data-review]")`, `edit.open = true`, `key === "s"`, `snooze.click()`)
-	// Enter and Space for Next card and Space to listen are untouched.
-	has(t, src, `if (e.key === " " && !nativeControl && next)`, `if (e.key === " " && !nativeControl && $("[data-mic]"))`)
+	// Enter and Space for Next card are untouched.
+	has(t, src, `if (e.key === " " && !nativeControl && next)`)
 }
 
 // Snooze or Delete on the last card goes to the session's end as Next card

@@ -14,6 +14,23 @@ const SkipWhy = "Skipped — read the correct answer."
 // NoAnswer is what the review says in place of an answer that was empty.
 const NoAnswer = "No answer given."
 
+// ConceptWhy is the deterministic explanation fallback for a revealed card.
+func ConceptWhy(expected string) string {
+	return ClampExplanation(expected)
+}
+
+// MissingAnswerOnly reports a provider response that only acknowledges a
+// reveal. The explanation pipeline can fall back to the recorded concept.
+func MissingAnswerOnly(text string) bool {
+	switch strings.ReplaceAll(normalized(text), "didn t", "did not") {
+	case "blank", "no answer", "no answer given", "you gave no answer",
+		"your answer was blank", "the answer was blank", "you left the answer blank",
+		"you did not enter an answer", "you did not provide an answer":
+		return true
+	}
+	return false
+}
+
 // plainWhys are the one-line whys a learner reads, one per verdict
 // (DESIGN.md, Post-answer review). The grader's criteria (judgeOptions)
 // stay internal: they are the rubric it decides by and what is stored with

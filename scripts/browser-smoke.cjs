@@ -8,7 +8,7 @@
 //
 // It checks, in a real browser: the empty-library Study screen, the card
 // step's processing state, the starter shelf (headline, order, in-place
-// add with no scroll jump), the spoiler-free Study rail, voice answers, the
+// add with no scroll jump), the spoiler-free Study rail, keyboard answers, the
 // post-answer review for a correct and an incorrect answer (no auto-skip,
 // both answers, verdict, Ask Why?, schedule facts, inline edit, Next card
 // by button, Enter and Space), exact texts, the navigation keys and
@@ -26,13 +26,13 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch({
     executablePath: process.env.CHROME_BIN || "/usr/bin/google-chrome", headless: true,
-    args: ["--no-sandbox", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"],
+    args: ["--no-sandbox"],
   });
   const errors = [];
-  let speech = 0, explains = 0, edits = 0, adds = 0;
+  let explains = 0, edits = 0, adds = 0;
   // newPage opens a fresh learner's browser that may only talk to the server.
   const newPage = async () => {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 1000 }, permissions: ["microphone"] });
+    const context = await browser.newContext({ viewport: { width: 1280, height: 1000 } });
     await context.addInitScript(() => {
       window.__csp = [];
       document.addEventListener("securitypolicyviolation", e => window.__csp.push(e.violatedDirective + " " + e.blockedURI), true);
@@ -45,7 +45,6 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     await page.route("**/*", route => {
       const url = route.request().url();
       if (url.startsWith(base + "/")) {
-        if (url.endsWith("/study/speech")) speech++;
         if (url.endsWith("/study/explain")) explains++;
         if (url.endsWith("/study/edit")) edits++;
         if (url.endsWith("/shelf/add")) adds++;
@@ -198,21 +197,8 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     }
     await s.setViewportSize({ width: 1280, height: 1000 });
 
-    // Voice: start and immediately stop gives DESIGN's "couldn't hear" words.
-    await s.keyboard.press("Escape"); await s.keyboard.press("Space"); await s.waitForSelector(".is-listening");
-    await s.keyboard.press("Space");
-    await s.waitForFunction(() => !document.querySelector(".is-listening, [data-mic][data-waiting]")); // S113-2: listening, then transcribing
-    assert.equal(await s.$eval("[data-status]", e => e.textContent), "Didn't catch that. Try again or type it.");
-    assert.equal(speech, 1); assert.equal(await s.$eval("#answer", e => e.value), "");
-    await s.keyboard.press("Escape"); await s.keyboard.press("Space"); await s.waitForSelector(".is-listening");
-    await pause(1700); assert.equal(speech, 1, "must not upload while recording");
-    assert.equal(await s.$eval("#answer", e => e.value), "", "no live transcription");
-    assert((await s.$eval("[data-status]", e => e.textContent)).includes("listening"));
-    await s.keyboard.press("Space");
-    await s.waitForFunction(() => !document.querySelector(".is-listening, [data-mic][data-waiting]")); // S113-2: listening, then transcribing
-    assert((await s.$eval("[data-status]", e => e.textContent)).includes("heard"));
-    assert.equal(speech, 2);
-    const spoken = await s.$eval("#answer", e => e.value); assert(spoken.length > 0);
+    assert.equal(await s.locator("[data-mic]").count(), 0);
+    await s.fill("#answer", "Alfa");
 
     // Slice 41 (2): a correct answer stops on its review; nothing skips ahead.
     const review = () => s.evaluate(() => {
@@ -231,7 +217,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     let r = await review();
     assert.equal(r.kind, "right"); assert.equal(r.verdict, "right"); assert.equal(r.label, "Correct"); assert(r.badgeIcon);
     assert.equal(r.why, "Your answer expresses the same idea.");
-    assert.equal(r.submitted, spoken); assert.equal(r.canonical, "Alfa"); assert.equal(r.prompt, "NATO alphabet: A");
+    assert.equal(r.submitted, "Alfa"); assert.equal(r.canonical, "Alfa"); assert.equal(r.prompt, "NATO alphabet: A");
     assert.equal(r.askWhy, "Ask Why?"); assert.equal(r.next, "Next card"); assert.equal(r.edit, "Edit card"); assert(!r.asking);
     // Slice 70: the event ("Sat, Nov 21 · in 4 days") is on the interval's clock.
     assert(/^[A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}(, \d{4})? · in \d+ days?$/.test(r.nextReview), "next review: " + r.nextReview);
@@ -451,6 +437,6 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     assert.equal(await text(".done a", exact), "Create new cards");
     await noCSP(exact, "exact");
     assert.deepEqual(errors, []);
-    console.log("empty Study, card processing state, in-place starter add, spoiler-free rail, typed/spoken study, post-answer review (correct, incorrect, exact), Ask Why?, inline edit, Enter/Space, library, billing, settings, create: PASS");
+    console.log("empty Study, card processing state, in-place starter add, spoiler-free rail, typed study, post-answer review (correct, incorrect, exact), Ask Why?, inline edit, Enter/Space, library, billing, settings, create: PASS");
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

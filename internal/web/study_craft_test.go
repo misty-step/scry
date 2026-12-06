@@ -23,7 +23,8 @@ func TestStudyCraft_SettingsContainsBillingAtTheExistingRoute(t *testing.T) {
 	for _, path := range []string{"/study", "/library", "/learn", "/shelf", "/settings", "/billing", "/billing/card"} {
 		page := b.mustGet(path)
 		footer := between(t, page, `<footer class="foot-app">`, "</footer>")
-		has(t, footer, "data-feedback-open", `href="/billing"`, `action="/signout"`)
+		has(t, footer, "data-feedback-open", `action="/signout"`)
+		hasNot(t, footer, `href="/billing"`, ">Billing<")
 		hasNot(t, page[:strings.Index(page, "</main>")], "data-feedback-open")
 	}
 }
@@ -61,10 +62,12 @@ func TestStudyCraft_CheckingIndicatorRespectsReducedMotion(t *testing.T) {
 	b := w.browser()
 	b.signUp("checking-indicator@example.com")
 	b.addSet("nato-alphabet")
-	has(t, b.mustGet("/study"), `data-checking-indicator aria-hidden="true"`, `role="status" aria-live="polite" data-status`)
+	page := b.mustGet("/study")
+	has(t, page, `role="status" aria-live="polite" data-status`)
+	hasNot(t, page, "data-mic", "Speak your answer", "Dictate")
 	css, _ := staticAsset(t, w, "/static/app.css")
-	has(t, css, "animation: checking-in 200ms var(--ease-out) both;", "@keyframes checking-spin { to { transform: rotate(1turn); } }",
-		".shortcuts-popover, .checking-indicator, .checking-indicator .icon { transition: none; animation: none !important; }")
+	has(t, css, "@keyframes dot-ripple", "@media (prefers-reduced-motion: no-preference)",
+		"animation: dot-ripple", ".answer-status .wait-words { position: absolute;")
 	js, _ := staticAsset(t, w, "/static/app.js")
 	has(t, funcBody(t, js, "initStudy"), "hold(trigger);", "input.readOnly = true;", "release(trigger);",
 		`waitWord(status, "checking")`, `waitWord(status, "still checking")`)

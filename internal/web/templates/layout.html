@@ -61,7 +61,6 @@
   <div class="foot frame">
     <button type="button" class="feedback-trigger" data-feedback-open aria-label="Feedback" aria-haspopup="dialog" aria-controls="feedback-sheet" hidden>{{icon "feedback"}}<span data-feedback-label>Feedback</span></button><span class="sr" role="status" data-feedback-sent></span>
     <nav class="foot-actions" aria-label="Account">
-      <a class="link quiet" href="/billing">Billing</a>
       <form method="post" action="/signout">
         <input type="hidden" name="csrf" value="{{.CSRF}}">
         <button class="link quiet">Sign out</button>
