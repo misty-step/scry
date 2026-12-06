@@ -189,7 +189,6 @@ func (u *UserStore) StartStudy(ctx context.Context, p SessionPlan) (int64, error
 		id, _ = res.LastInsertId()
 		placed := 0
 		queue := append([]int64(nil), p.Items...)
-		placedGroups := map[int64]bool{}
 		for pos, item := range queue {
 			var reps int
 			var group sql.NullInt64
@@ -201,12 +200,13 @@ func (u *UserStore) StartStudy(ctx context.Context, p SessionPlan) (int64, error
 			if err != nil {
 				return err
 			}
-			if group.Valid && !p.Mode.IsPractice() && !placedGroups[group.Int64] {
-				placedGroups[group.Int64] = true
+			if group.Valid && !p.Mode.IsPractice() {
+
 				var oldest int64
 				err := tx.QueryRowContext(ctx, `SELECT id FROM items WHERE user_id=? AND variant_group_id=?
                 AND verification_deadline>0 AND verification_deadline<=? AND snoozed_until<=?
-                AND deleted_at=0 AND topology_held=0 ORDER BY verification_deadline,id LIMIT 1`, u.uid, group, ts(p.Now), ts(p.Now)).Scan(&oldest)
+                AND deleted_at=0 AND topology_held=0 AND NOT EXISTS(SELECT 1 FROM session_items si WHERE si.session_id=? AND si.item_id=items.id)
+ ORDER BY verification_deadline,id LIMIT 1`, u.uid, group, ts(p.Now), ts(p.Now), id).Scan(&oldest)
 				if err != nil && !errors.Is(err, sql.ErrNoRows) {
 					return err
 				}

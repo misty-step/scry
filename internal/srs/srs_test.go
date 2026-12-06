@@ -79,3 +79,24 @@ func TestRetrievability(t *testing.T) {
 		t.Fatal("R(0) should be 1")
 	}
 }
+
+func TestImplicitStabilityKeepsDirectReviewDateAndMaximumInterval(t *testing.T) {
+	for _, tc := range []struct {
+		d, b, g                   float64
+		directDays, days, capDays int64
+		after                     float64
+	}{
+		{4, 4, 1, 4, 5, 6, 5}, {4, 5, 10, 4, 6, 6, 6}, {4, 6, 2, 4, 6, 6, 6}, {4, 4, .1, 8, 8, 8, 4.1},
+		{3650, 3650, 2500, 3650, 3650, 3650, 5475},
+	} {
+		at := t0.Unix()
+		s, due, cap := ImplicitSchedule(tc.b, tc.d, tc.g, at, at+tc.directDays*86400)
+		if s != tc.after || due != at+tc.days*86400 || cap != at+tc.capDays*86400 {
+			t.Fatal(tc, s, due, cap)
+		}
+		state := State{Stability: s, Difficulty: 5, Reps: 1, Last: t0, Due: time.Unix(due, 0)}
+		if _, err := NextChecked(state, Missed, state.Due); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

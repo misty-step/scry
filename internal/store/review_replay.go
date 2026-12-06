@@ -74,5 +74,5 @@ func (u *UserStore) ReplayReview(ctx context.Context, e ReviewEvent) (int64, err
 	if e.Learner != u.uid || e.Review.ID <= 0 {
 		return 0, errors.New("invalid archived review identity")
 	}
-	return u.recordReview(ctx, e.Review, e.Direct, e.Review.SessionID != 0, &e)
+	return u.recordReview(ctx, e.Review, e.Direct, e.Review.SessionID != 0, &e, nil)
 }

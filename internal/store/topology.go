@@ -75,53 +75,65 @@ func (u *UserStore) setConceptEdge(ctx context.Context, tx *sql.Tx, from, to int
 		from, to = to, from
 	}
 	if kind == Prerequisite {
-		if err:=u.checkPrerequisite(ctx,tx,from,to);err!=nil{return err}
+		if err := u.checkPrerequisite(ctx, tx, from, to); err != nil {
+			return err
+		}
 	}
-	return one(tx.ExecContext(ctx, `INSERT INTO concept_edges(user_id,from_concept_id,to_concept_id,relation,confidence)
+	err := one(tx.ExecContext(ctx, `INSERT INTO concept_edges(user_id,from_concept_id,to_concept_id,relation,confidence)
  SELECT ?1,a.id,b.id,?4,?5 FROM ideas a,ideas b WHERE a.user_id=?1 AND b.user_id=?1
  AND a.id=?2 AND b.id=?3 AND a.deleted_at=0 AND b.deleted_at=0
  ON CONFLICT(user_id,relation,from_concept_id,to_concept_id) DO UPDATE SET confidence=excluded.confidence`, u.uid, from, to, kind, confidence))
+	if err == nil && kind == RelatedSibling {
+		return u.link(ctx, tx, from, to)
+	}
+	return err
 }
 
-func(u *UserStore)checkPrerequisite(ctx context.Context,tx *sql.Tx,from,to int64)error{
-		var cycle bool
-		err := tx.QueryRowContext(ctx, `WITH RECURSIVE downstream(id) AS (VALUES(?1) UNION
+func (u *UserStore) checkPrerequisite(ctx context.Context, tx *sql.Tx, from, to int64) error {
+	var cycle bool
+	err := tx.QueryRowContext(ctx, `WITH RECURSIVE downstream(id) AS (VALUES(?1) UNION
  SELECT to_concept_id FROM concept_edges JOIN downstream ON from_concept_id=id
  WHERE user_id=?2 AND relation='prerequisite') SELECT EXISTS(SELECT 1 FROM downstream WHERE id=?3)`, to, u.uid, from).Scan(&cycle)
-		if err != nil {
-			return err
-		}
-		if cycle {
-			return ErrPrerequisiteCycle
-		}
-return nil
+	if err != nil {
+		return err
+	}
+	if cycle {
+		return ErrPrerequisiteCycle
+	}
+	return nil
 }
 
 // GroupVariants assigns explicit alternate phrasings within a single live concept.
 func (u *UserStore) GroupVariants(ctx context.Context, concept int64, items ...int64) (int64, error) {
 	var group int64
 	err := u.tx(ctx, func(tx *sql.Tx) error {
-		seen := map[int64]bool{}
-		res, err := tx.ExecContext(ctx, `INSERT INTO variant_groups(user_id,idea_id) SELECT user_id,id FROM ideas WHERE user_id=? AND id=? AND deleted_at=0`, u.uid, concept)
-		if err = one(res, err); err != nil {
-			return err
-		}
-		group, err = res.LastInsertId()
-		if err != nil {
-			return err
-		}
-		for _, id := range items {
-			if err := one(tx.ExecContext(ctx, `UPDATE items SET variant_group_id=? WHERE user_id=? AND idea_id=? AND id=? AND deleted_at=0`, group, u.uid, concept, id)); err != nil {
-				return err
-			}
-			seen[id] = true
-		}
-		if len(seen) < 2 {
-			return errors.New("need two distinct variants")
-		}
-		return nil
+		var err error
+		group, err = u.groupVariants(ctx, tx, concept, items)
+		return err
 	})
 	return group, err
+}
+
+func (u *UserStore) groupVariants(ctx context.Context, tx *sql.Tx, concept int64, items []int64) (int64, error) {
+	seen := map[int64]bool{}
+	res, err := tx.ExecContext(ctx, `INSERT INTO variant_groups(user_id,idea_id) SELECT user_id,id FROM ideas WHERE user_id=? AND id=? AND deleted_at=0`, u.uid, concept)
+	if err = one(res, err); err != nil {
+		return 0, err
+	}
+	group, err := res.LastInsertId()
+	if err != nil {
+		return 0, err
+	}
+	for _, id := range items {
+		if err := one(tx.ExecContext(ctx, `UPDATE items SET variant_group_id=? WHERE user_id=? AND idea_id=? AND id=? AND deleted_at=0`, group, u.uid, concept, id)); err != nil {
+			return 0, err
+		}
+		seen[id] = true
+	}
+	if len(seen) < 2 {
+		return 0, errors.New("need two distinct variants")
+	}
+	return group, nil
 }
 
 const unburied = ` NOT EXISTS(SELECT 1 FROM session_variant_burials b WHERE b.user_id=t.user_id

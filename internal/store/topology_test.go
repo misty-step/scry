@@ -279,3 +279,118 @@ func TestTopologyHistoricalReplayAfterGraphEdits(t *testing.T) {
 		}
 	}
 }
+
+func TestTopologyLosslessConsolidationAndCycleRollback(t *testing.T) {
+	w := topologyFixture(t)
+	dst := w.idea("NATO Phonetic Alphabet")
+	var parts []int64
+	for _, title := range []string{"Letters A–I", "Letters J–R", "Letters S–Z"} {
+		id, err := w.CreateIdea(w.ctx, dst, title, "", "", w.now)
+		w.check(err)
+		parts = append(parts, id)
+	}
+	first, alt := w.card(parts[0], 10), w.card(parts[0], 10)
+	_, err := w.GroupVariants(w.ctx, parts[0], first, alt)
+	w.check(err)
+	w.review(Review{ItemID: first, Verdict: srs.Right}, 12)
+	removed := w.card(parts[1], 20)
+	w.check(w.RemoveItem(w.ctx, removed, w.now))
+	held := w.card(parts[2], 20)
+	_, err = w.AcceptBridges(w.ctx, held, "bridge", twoBridges, w.now)
+	w.check(err)
+	w.edge(parts[0], parts[1], 1)
+	w.edge(parts[0], w.concept, .6)
+	w.edge(parts[1], w.concept, .9)
+	w.edge(w.concept, parts[2], 1)
+	export := func() Export { e, err := w.Export(w.ctx, w.now); w.check(err); return e }
+	before := export()
+	if !errors.Is(w.ConsolidateSections(w.ctx, dst, parts, w.now), ErrPrerequisiteCycle) {
+		t.Fatal("merge accepted cycle")
+	}
+	if !reflect.DeepEqual(before, export()) {
+		t.Fatal("failed merge mutated learner data")
+	}
+	_, err = w.db.Exec("DELETE FROM concept_edges WHERE from_concept_id=? AND to_concept_id=?", w.concept, parts[2])
+	w.check(err)
+	w.check(w.ConsolidateSections(w.ctx, dst, parts, w.now))
+	after := export()
+	for _, table := range []string{"items", "reviews", "implicit_credits", "direct_transitions", "item_bridges"} {
+		if table == "items" {
+			for _, row := range before.Tables[table] {
+				for _, part := range parts {
+					if row["idea_id"] == part {
+						row["idea_id"] = dst
+						break
+					}
+				}
+			}
+		}
+		if !reflect.DeepEqual(before.Tables[table], after.Tables[table]) {
+			t.Fatal("consolidation changed", table)
+		}
+	}
+	var confidence float64
+	w.check(w.db.QueryRow("SELECT confidence FROM concept_edges WHERE from_concept_id=? AND to_concept_id=?", dst, w.concept).Scan(&confidence))
+	if confidence != .9 || w.number("SELECT count(*) FROM concept_edges") != 1 || w.number("SELECT count(*) FROM pragma_foreign_key_check") != 0 {
+		t.Fatal("edge collapse or referential integrity")
+	}
+}
+
+func TestTopologyMigrationPreservesLegacyHistoryAndSchedules(t *testing.T) {
+	path := t.TempDir() + "/old.db"
+	db, err := sql.Open("sqlite", dsn(path, true))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = db.Exec(schema + `; PRAGMA user_version=1;
+ INSERT INTO users(email,auth_subject,created_at) VALUES('u@local','u',1);
+ INSERT INTO ideas(user_id,title,created_at) VALUES(1,'old idea',1);
+ INSERT INTO items(user_id,idea_id,prompt,answer,created_at,due_at,last_review,stability,difficulty,reps) VALUES(1,1,'question','answer',1,86410,10,2,5,1);
+ INSERT INTO reviews(id,user_id,item_id,at,answer,verdict,reason,practice) VALUES(18,1,1,10,'answer','right','first',0),(19,1,1,11,'again','missed','practice',1);`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = db.Close(); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		st, err := Open(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var ok bool
+		err = st.db.QueryRow(`SELECT direct_reviewed_at=last_review AND direct_stability=stability AND direct_due_at=due_at AND
+ last_review=10 AND direct_verdict='right' AND due_at=86410 AND reps=1 AND difficulty=5 AND stability=2 AND variant_group_id IS NULL FROM items`).Scan(&ok)
+		if err != nil || !ok {
+			t.Fatal("baseline", ok, err)
+		}
+		rows, err := st.For(1).History(context.Background(), 1)
+		if err != nil || len(rows) != 2 || rows[0].ID != 19 || !rows[0].Practice || rows[1].ID != 18 || rows[1].Reason != "first" {
+			t.Fatal(rows, err)
+		}
+		if err = st.Close(); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+func TestTopologyEffectFailureRollsBackReviewScheduleAndBurial(t *testing.T) {
+	w := topologyFixture(t)
+	peer := w.card(w.concept, 10)
+	_, err := w.GroupVariants(w.ctx, w.concept, w.source, peer)
+	w.check(err)
+	sid, err := w.StartSession(w.ctx, []int64{w.source, peer}, w.now)
+	w.check(err)
+	before, err := w.Export(w.ctx, w.now)
+	w.check(err)
+	_, err = w.db.Exec("CREATE TRIGGER fail_credit BEFORE INSERT ON implicit_credits BEGIN SELECT RAISE(ABORT,'disk fault'); END")
+	w.check(err)
+	_, err = w.RecordReview(w.ctx, Review{ItemID: w.source, SessionID: sid, At: w.now, Verdict: srs.Right}, srs.Next(srs.State{}, srs.Right, w.now), true)
+	if err == nil {
+		t.Fatal("fault ignored")
+	}
+	after, err := w.Export(w.ctx, w.now)
+	w.check(err)
+	if !reflect.DeepEqual(before, after) {
+		t.Fatal("partial transaction")
+	}
+}

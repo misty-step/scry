@@ -16,9 +16,12 @@ type materialInput struct {
 }
 
 type conceptPatch struct {
-	Materials []materialInput `json:"ideaResources"`
-	Link      []int64         `json:"linkIdeas"`
-	Unlink    []int64         `json:"unlinkIdeas"`
+	Prerequisites []store.Foundation `json:"prerequisites"`
+	VariantGroups [][]int64          `json:"variantGroups"`
+	MergeSections []int64            `json:"mergeSections"`
+	Materials     []materialInput    `json:"ideaResources"`
+	Link          []int64            `json:"linkIdeas"`
+	Unlink        []int64            `json:"unlinkIdeas"`
 }
 
 type conceptCreate struct {
@@ -29,7 +32,25 @@ type conceptCreate struct {
 }
 
 func materialChanges(in conceptPatch, self int64) (store.IdeaConnections, error) {
-	var out store.IdeaConnections
+	out := store.IdeaConnections{Prerequisites: in.Prerequisites, VariantGroups: in.VariantGroups, MergeSections: in.MergeSections}
+	for _, p := range in.Prerequisites {
+		if p.ConceptID <= 0 || p.ConceptID == self || p.Confidence < 0 || p.Confidence > 1 {
+			return out, &app.FieldError{Field: "prerequisites", Msg: "Choose another concept and a confidence between zero and one."}
+		}
+	}
+	seenVariants := map[int64]bool{}
+	for _, group := range in.VariantGroups {
+		if len(group) < 2 {
+			return out, &app.FieldError{Field: "variantGroups", Msg: "A group needs at least two cards."}
+		}
+		for _, id := range group {
+			if id <= 0 || seenVariants[id] {
+				return out, &app.FieldError{Field: "variantGroups", Msg: "Each card must appear only once."}
+			}
+			seenVariants[id] = true
+		}
+	}
+
 	if len(in.Materials) > app.MaxAgentResources {
 		return out, &app.FieldError{Field: "ideaResources", Msg: "Send at most five study materials at once."}
 	}
@@ -110,7 +131,7 @@ func (s *Server) apiConceptPatch(w http.ResponseWriter, r *http.Request, a *apiC
 	if !apiDecode(w, r, &in, `{"ideaResources":[{"title":"…","kind":"article","url":"https://…"}],"linkIdeas":[42]}`) {
 		return nil
 	}
-	if len(in.Materials)+len(in.Link)+len(in.Unlink) == 0 {
+	if len(in.Materials)+len(in.Link)+len(in.Unlink)+len(in.Prerequisites)+len(in.VariantGroups)+len(in.MergeSections) == 0 {
 		apiError(w, http.StatusUnprocessableEntity, "Send at least one material or idea link change.")
 		return nil
 	}
@@ -119,6 +140,9 @@ func (s *Server) apiConceptPatch(w http.ResponseWriter, r *http.Request, a *apiC
 		return err
 	}
 	if err = a.us.ChangeIdeaConnections(r.Context(), id, changes, s.App.Now()); err != nil {
+		if errors.Is(err, store.ErrPrerequisiteCycle) {
+			return &app.FieldError{Field: "prerequisites", Msg: err.Error()}
+		}
 		if errors.Is(err, store.ErrDuplicateMaterial) {
 			return &app.FieldError{Field: "ideaResources", Msg: err.Error()}
 		}
@@ -147,6 +171,9 @@ var (
 		"linkIdeas":     conceptLinkSchema("Live idea IDs to link to."),
 	}, "title", "ideaResources")
 	conceptPatchSchema = schema(object{
+		"prerequisites": array(schema(object{"conceptId": idSchema, "confidence": object{"type": "number", "minimum": 0, "maximum": 1}}, "conceptId", "confidence")),
+		"variantGroups": array(object{"type": "array", "minItems": 2, "uniqueItems": true, "items": idSchema}),
+		"mergeSections": object{"type": "array", "uniqueItems": true, "items": idSchema, "description": "Move every card in these direct child sections into this concept."},
 		"ideaResources": object{"type": "array", "maxItems": app.MaxAgentResources, "items": conceptMaterialSchema(true)},
 		"linkIdeas":     conceptLinkSchema("Live idea IDs to link to."),
 		"unlinkIdeas":   conceptLinkSchema("Live idea IDs to unlink from. Does not change the outline hierarchy."),

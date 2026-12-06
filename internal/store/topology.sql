@@ -70,3 +70,17 @@ CREATE TABLE review_commits (
  review_id INTEGER NOT NULL UNIQUE REFERENCES reviews(id) ON DELETE CASCADE
 );
 CREATE INDEX learner_review_order ON review_commits(user_id,sequence);
+
+-- Preserve the existing lateral-link API and its references in older exports.
+INSERT INTO concept_edges(user_id,from_concept_id,to_concept_id,relation,confidence,live)
+ SELECT l.user_id,a.id,b.id,'related_sibling',1,a.deleted_at=0 AND b.deleted_at=0
+ FROM idea_links l JOIN ideas a ON a.id=l.a_id JOIN ideas b ON b.id=l.b_id;
+CREATE TRIGGER topology_link AFTER INSERT ON idea_links BEGIN
+ INSERT OR IGNORE INTO concept_edges(user_id,from_concept_id,to_concept_id,relation,confidence,live)
+ SELECT NEW.user_id,a.id,b.id,'related_sibling',1,a.deleted_at=0 AND b.deleted_at=0
+ FROM ideas a,ideas b WHERE a.id=NEW.a_id AND b.id=NEW.b_id;
+END;
+CREATE TRIGGER topology_unlink AFTER DELETE ON idea_links BEGIN
+ DELETE FROM concept_edges WHERE user_id=OLD.user_id AND relation='related_sibling'
+ AND from_concept_id=OLD.a_id AND to_concept_id=OLD.b_id;
+END;

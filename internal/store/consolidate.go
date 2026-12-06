@@ -1,0 +1,108 @@
+package store
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"time"
+)
+
+// ConsolidateSections moves selected outline sections into their parent concept.
+// Explicit membership is preserved: consolidating sections never creates variants.
+func (u *UserStore) ConsolidateSections(ctx context.Context, destination int64, sections []int64, now time.Time) error {
+	return u.tx(ctx, func(tx *sql.Tx) error { return u.consolidateSections(ctx, tx, destination, sections, now) })
+}
+func (u *UserStore) consolidateSections(ctx context.Context, tx *sql.Tx, destination int64, sections []int64, now time.Time) error {
+	if len(sections) == 0 {
+		return errors.New("select sections to consolidate")
+	}
+	encoded, err := json.Marshal(sections)
+	if err != nil {
+		return err
+	}
+	ids := string(encoded)
+	var count int
+	if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM ideas child JOIN ideas parent ON parent.id=child.parent_id
+ WHERE child.user_id=?1 AND parent.user_id=?1 AND parent.id=?2 AND child.id IN(SELECT value FROM json_each(?3))
+ AND parent.deleted_at=0 AND child.deleted_at=0`, u.uid, destination, ids).Scan(&count); err != nil {
+		return err
+	}
+	if count != len(sections) {
+		return ErrNotFound
+	}
+	// Removing internal edges before testing the redirected ones avoids transient cycles.
+	const changed = `user_id=?1 AND (from_concept_id IN(SELECT value FROM json_each(?2)) OR to_concept_id IN(SELECT value FROM json_each(?2)))`
+	rows, err := tx.QueryContext(ctx, `SELECT from_concept_id,to_concept_id,relation,confidence FROM concept_edges WHERE `+changed, u.uid, ids)
+	if err != nil {
+		return err
+	}
+	type edge struct {
+		from, to   int64
+		kind       Relation
+		confidence float64
+	}
+	var edges []edge
+	for rows.Next() {
+		var e edge
+		if err := rows.Scan(&e.from, &e.to, &e.kind, &e.confidence); err != nil {
+			rows.Close()
+			return err
+		}
+		edges = append(edges, e)
+	}
+	if err := rows.Close(); err != nil {
+		return err
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, "DELETE FROM concept_edges WHERE "+changed, u.uid, ids); err != nil {
+		return err
+	}
+	redirect := map[int64]bool{}
+	for _, id := range sections {
+		redirect[id] = true
+	}
+	for _, e := range edges {
+		if redirect[e.from] {
+			e.from = destination
+		}
+		if redirect[e.to] {
+			e.to = destination
+		}
+		if e.from == e.to {
+			continue
+		}
+		if e.kind == RelatedSibling && e.from > e.to {
+			e.from, e.to = e.to, e.from
+		}
+		if e.kind == Prerequisite {
+			if err := u.checkPrerequisite(ctx, tx, e.from, e.to); err != nil {
+				return err
+			}
+		}
+		_, err := tx.ExecContext(ctx, `INSERT INTO concept_edges(user_id,from_concept_id,to_concept_id,relation,confidence,live)
+ SELECT ?1,a.id,b.id,?4,?5,a.deleted_at=0 AND b.deleted_at=0 FROM ideas a,ideas b WHERE a.user_id=?1 AND b.user_id=?1 AND a.id=?2 AND b.id=?3
+ ON CONFLICT(user_id,relation,from_concept_id,to_concept_id) DO UPDATE SET confidence=max(confidence,excluded.confidence)`, u.uid, e.from, e.to, e.kind, e.confidence)
+		if err != nil {
+			return err
+		}
+	}
+	// Preserve lateral links from older libraries as well as typed edges.
+	for _, q := range []string{
+		`WITH mapped(a,b) AS (SELECT CASE WHEN a_id IN(SELECT value FROM json_each(?3)) THEN ?2 ELSE a_id END,
+ CASE WHEN b_id IN(SELECT value FROM json_each(?3)) THEN ?2 ELSE b_id END FROM idea_links WHERE user_id=?1 AND
+ (a_id IN(SELECT value FROM json_each(?3)) OR b_id IN(SELECT value FROM json_each(?3))))
+ INSERT OR IGNORE INTO idea_links SELECT ?1,min(a,b),max(a,b) FROM mapped WHERE a<>b`,
+		`DELETE FROM idea_links WHERE user_id=?1 AND (a_id IN(SELECT value FROM json_each(?3)) OR b_id IN(SELECT value FROM json_each(?3)))`,
+		`UPDATE variant_groups SET idea_id=?2 WHERE user_id=?1 AND idea_id IN(SELECT value FROM json_each(?3))`,
+		`UPDATE items SET idea_id=?2 WHERE user_id=?1 AND idea_id IN(SELECT value FROM json_each(?3))`,
+	} {
+		if _, err := tx.ExecContext(ctx, q, u.uid, destination, ids); err != nil {
+			return err
+		}
+	}
+	_, err = tx.ExecContext(ctx, `UPDATE ideas SET deleted_at=?2 WHERE user_id=?1 AND id IN(SELECT value FROM json_each(?3))`, u.uid, ts(now), ids)
+	return err
+}

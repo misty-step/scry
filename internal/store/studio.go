@@ -89,3 +89,28 @@ func (u *UserStore) StudioNeighbors(ctx context.Context, scope int64) (before, a
 	}
 	return before, after, rows.Err()
 }
+
+// ConceptNeighbors returns the two views of each immediate prerequisite fact.
+func (u *UserStore) ConceptNeighbors(ctx context.Context, id int64) (before, after []Idea, err error) {
+	rows, err := u.s.db.QueryContext(ctx, `SELECT i.id,i.title,e.to_concept_id=?2 FROM concept_edges e
+ JOIN ideas i ON i.id=CASE WHEN e.to_concept_id=?2 THEN e.from_concept_id ELSE e.to_concept_id END AND i.user_id=e.user_id
+ WHERE e.user_id=?1 AND e.live=1 AND e.relation='prerequisite' AND (e.to_concept_id=?2 OR e.from_concept_id=?2)
+ ORDER BY i.title,i.id`, u.uid, id)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var idea Idea
+		var incoming bool
+		if err := rows.Scan(&idea.ID, &idea.Title, &incoming); err != nil {
+			return nil, nil, err
+		}
+		if incoming {
+			before = append(before, idea)
+		} else {
+			after = append(after, idea)
+		}
+	}
+	return before, after, rows.Err()
+}

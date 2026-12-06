@@ -89,6 +89,12 @@
   </div>
 
   </section>
+  {{if or .Studio.Foundations .Studio.Dependents}}
+  <nav class="studio-neighborhood" aria-label="Concept connections"><div class="neighbors">
+    {{with .Studio.Foundations}}<div><h3>Prerequisites</h3>{{range .}}<a href="/concepts/{{.ID}}">{{.Title}}</a>{{end}}</div><span aria-hidden="true">→</span>{{end}}
+    <strong>{{.Studio.Idea.Title}}</strong>
+    {{with .Studio.Dependents}}<span aria-hidden="true">→</span><div><h3>Builds on this</h3>{{range .}}<a href="/concepts/{{.ID}}">{{.Title}}</a>{{end}}</div>{{end}}
+  </div></nav>{{end}}
   {{if or .Studio.Prerequisites .Studio.BuildsOn}}
   <section class="studio-neighborhood"><h2>Knowledge neighborhood</h2><div class="neighbors">
     {{with .Studio.Prerequisites}}<div><h3>Prerequisites</h3>{{range .}}<a href="/library/items/{{.ID}}">{{.Prompt}}</a>{{end}}</div><span aria-hidden="true">→</span>{{end}}

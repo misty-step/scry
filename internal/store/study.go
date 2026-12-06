@@ -511,10 +511,15 @@ func (u *UserStore) guardAnswer(ctx context.Context, tx *sql.Tx, r Review, hold 
 // *TransitionError. A review with no session (seeded history) only
 // writes the history and the schedule.
 func (u *UserStore) RecordReview(ctx context.Context, r Review, next srs.State, hold bool) (int64, error) {
-	return u.recordReview(ctx, r, next, hold, nil)
+	return u.recordReview(ctx, r, next, hold, nil, nil)
 }
 
-func (u *UserStore) recordReview(ctx context.Context, r Review, next srs.State, hold bool, archived *ReviewEvent) (int64, error) {
+// RecordJudgedAnswer computes the direct transition after acquiring the write lock.
+// Another review can credit this waiting card while the model is judging it.
+func (u *UserStore) RecordJudgedAnswer(ctx context.Context, r Review, schedule func(Item) (srs.State, error)) (int64, error) {
+	return u.recordReview(ctx, r, srs.State{}, true, nil, schedule)
+}
+func (u *UserStore) recordReview(ctx context.Context, r Review, next srs.State, hold bool, archived *ReviewEvent, schedule func(Item) (srs.State, error)) (int64, error) {
 	var id int64
 	err := u.tx(ctx, func(tx *sql.Tx) error {
 		if r.ID != 0 {
@@ -537,6 +542,16 @@ func (u *UserStore) recordReview(ctx context.Context, r Review, next srs.State, 
 			}
 		}
 		var err error
+		if schedule != nil && !r.Practice {
+			item, err := scanItem(tx.QueryRowContext(ctx, "SELECT "+itemCols+itemWithMaterialFrom+" WHERE t.id=? AND t.user_id=?", r.ItemID, u.uid))
+			if err != nil {
+				return err
+			}
+			next, err = schedule(item)
+			if err != nil {
+				return err
+			}
+		}
 		id, err = u.writeReview(ctx, tx, r, next, archived)
 		if err != nil {
 			return err
