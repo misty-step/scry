@@ -42,13 +42,15 @@ func (s *Server) studio(w http.ResponseWriter, r *http.Request, c *rc) error {
 	}
 	query := r.URL.Query()
 	type diagramStep struct {
-		Target, Label    string
-		Y, Middle, YPlus int
+		Target, Label, Connector string
+		Y, Middle, YPlus         int
 	}
-	steps := make([]diagramStep, 0, 3)
+	targets := [3]string{"studio-intuition", "studio-why", "studio-example"}
+	connectors := [3]string{"M20 56v8", "M20 110v8", "M20 110v8"}
+	var steps [3]diagramStep
 	for i, label := range app.StudioStepLabels(view.Lesson) {
 		y := 10 + 54*i
-		steps = append(steps, diagramStep{[]string{"studio-intuition", "studio-why", "studio-example"}[i], label, y, y + 23, y + 18})
+		steps[i] = diagramStep{targets[i], label, connectors[i], y, y + 23, y + 18}
 	}
 	data := map[string]any{
 		"Steps": steps,

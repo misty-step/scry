@@ -2,17 +2,21 @@ package web_test
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"os"
 	"os/exec"
 	"reflect"
 	"strconv"
+	"strings"
 	"sync/atomic"
 	"testing"
 
+	"scry/internal/ai"
 	"scry/internal/references"
 	"scry/internal/store"
+	"scry/internal/studio"
 )
 
 const studioPrompt = "How does elaborative interrogation help you learn a fact?"
@@ -61,7 +65,7 @@ func TestConceptStudioRoundTripPreservesReviewQueueAndSchedule(t *testing.T) {
 	hasNot(t, review, "Word comparison", "data-again")
 	page := b.mustGet(from)
 	has(t, page, "Concept Learning Studio", "← Back to review", "Practice cards for this concept", "Why it works", "Worked example",
-		"data-studio-diagram", "data-studio-step", "target=\"_blank\" rel=\"noopener noreferrer\"", "Example illustration")
+		"data-studio-diagram", "data-studio-step", "target=\"_blank\" rel=\"noopener noreferrer\"", "studio-learning-science.webp")
 	reopened := fmt.Sprintf("/study?on=1&resume=%d&review=%d", before.ID, before.PendingReviewID)
 	has(t, b.mustGet(reopened), "data-review", studioPrompt, "No answer given.")
 	after, err := us.ActiveSession(ctx)
@@ -70,15 +74,23 @@ func TestConceptStudioRoundTripPreservesReviewQueueAndSchedule(t *testing.T) {
 	}
 	b.mustGet(concept)
 	has(t, b.mustGet(fmt.Sprintf("/library/ideas/%d", card.IdeaID)), concept, "Learn this concept →")
+	if finder.calls.Load() != 0 {
+		t.Fatalf("curated Studio called reference discovery %d times", finder.calls.Load())
+	}
+	has(t, page, "Improving Students’ Learning With Effective Learning Techniques")
+	other := s139Item(t, us, "How do you decide what to prioritize?")
+	uncurated := fmt.Sprintf("/concepts/%d", other.IdeaID)
+	b.mustGet(uncurated)
+	b.mustGet(uncurated)
 	if finder.calls.Load() != 1 {
-		t.Fatalf("reference lookup count = %d, want 1", finder.calls.Load())
+		t.Fatalf("uncurated reference lookup count = %d, want 1", finder.calls.Load())
 	}
 	var cached string
 	if err := w.store.DB().QueryRow(`SELECT body FROM studio_cache WHERE user_id = ? AND idea_id = ? AND kind = 'references'`,
-		w.user(email).ID, card.IdeaID).Scan(&cached); err != nil {
+		w.user(email).ID, other.IdeaID).Scan(&cached); err != nil {
 		t.Fatalf("read persistent reference cache: %v", err)
 	}
-	has(t, cached, "https://doi.org/10.1177/1529100612453266")
+	has(t, cached, "https://scholar.google.com/scholar?q=Prioritization")
 	day := w.now().Format("2006-01-02")
 	presented, _ := us.PresentedOn(ctx, day)
 	scheduled, _ := us.Item(ctx, card.ID)
@@ -119,8 +131,10 @@ func TestConceptStudioPrivateAndEmptyConcept(t *testing.T) {
 	b := w.browser()
 	b.signUpNoCard("studio-other@example.com")
 	foreign := fmt.Sprintf("/concepts/%d", card.IdeaID)
-	if status, _ := b.get(foreign); status != 404 {
-		t.Fatalf("another user's Studio returned %d", status)
+	for _, path := range []string{foreign, foreign + "/studio"} {
+		if status, _ := b.get(path); status != 404 {
+			t.Fatalf("another user's Studio at %s returned %d", path, status)
+		}
 	}
 	if status, _ := b.post(foreign + "/practice"); status != 404 {
 		t.Fatalf("another user's practice returned %d", status)
@@ -167,6 +181,85 @@ func TestConceptStudioUsesScheduledAdmissionForNewCards(t *testing.T) {
 	}
 }
 
+var multimediaConcepts = []struct{ Title, Plate string }{
+	{"Montessori & Waldorf", "montessori-waldorf"},
+	{"Rex Fundamentals", "rex-fundamentals"},
+	{"Nicene Creed", "nicene-creed"},
+	{"Cognitive & Memory Science", "cognitive-memory-science"},
+	{"Vygotsky & Scaffolding", "vygotsky-scaffolding"},
+	{"Learning Science", "learning-science"},
+	{"Ozymandias", "ozymandias"},
+	{"Systems & Agent Engineering (2026-11-28)", "systems-agent-engineering"},
+	{"Agent & Harness Engineering", "agent-harness-engineering"},
+	{"Gettysburg Address, opening", "gettysburg-address"},
+	{"Elaborative Interrogation", "learning-science"},
+	{"Pre-Testing Effect", "learning-science"},
+}
+
+type countedStudioTeacher struct {
+	ai.FakeExplainer
+	calls atomic.Int32
+}
+
+func (f *countedStudioTeacher) TeachConcept(context.Context, ai.StudioInput) (studio.Lesson, ai.Usage, error) {
+	f.calls.Add(1)
+	return studio.Lesson{}, ai.Usage{}, fmt.Errorf("unexpected model call for a curated concept")
+}
+
+func TestConceptStudioReferencesAndLessonsAreImmediateForCuratedConcepts(t *testing.T) {
+	w := newWorld(t)
+	finder, teacher := &countedStudioReferences{}, &countedStudioTeacher{}
+	w.app.References, w.app.Explainer = finder, teacher
+	const email = "studio-multimedia@example.com"
+	b := w.browser()
+	b.signUpNoCard(email)
+	us := w.lib(email)
+	w.app.Cfg.TestMode = false // A missing lesson would now exercise the real model path.
+
+	seen := map[studio.Lesson]bool{}
+	for _, concept := range multimediaConcepts {
+		t.Run(concept.Title, func(t *testing.T) {
+			id, err := us.CreateIdea(ctx, 0, concept.Title, "", "test", w.now())
+			if err != nil {
+				t.Fatal(err)
+			}
+			lesson, figure := studio.Curated("  " + strings.ToUpper(concept.Title) + "  ")
+			if lesson.Intuition == "" || lesson.Why == "" || lesson.Example == "" || seen[lesson] {
+				t.Fatalf("incomplete or reused lesson: %+v", lesson)
+			}
+			seen[lesson] = true
+			for i, label := range lesson.Steps {
+				if label == "" || (i > 0 && label == lesson.Steps[i-1]) {
+					t.Fatalf("invalid step labels: %+v", lesson.Steps)
+				}
+			}
+			asset := "studio-" + concept.Plate + ".webp"
+			if figure == nil || figure.Asset != asset || figure.Alt == "" || figure.Caption == "" ||
+				figure.Width != 960 || figure.Height != 720 {
+				t.Fatalf("unexpected plate: %+v", figure)
+			}
+			image, contentType := staticAsset(t, w, "/static/"+asset)
+			if contentType != "image/webp" || len(image) < 12 || image[:4] != "RIFF" || image[8:12] != "WEBP" {
+				t.Fatalf("asset %s is not served as WebP", asset)
+			}
+			page := b.mustGet(fmt.Sprintf("/concepts/%d/studio", id))
+			has(t, page, `<figure class="studio-plate">`, `width="960" height="720" loading="eager" decoding="async"`,
+				asset, `id="studio-intuition"`, `id="studio-why"`, `id="studio-example"`)
+			hasNot(t, page, "References are unavailable", "explanation isn’t available", "<details")
+			refs := references.Curated(concept.Title)
+			if clean := references.Clean(refs); len(clean) < 3 || len(clean) != len(refs) {
+				t.Fatalf("expected at least three distinct valid references: %+v", refs)
+			}
+			if got := strings.Count(page, `target="_blank" rel="noopener noreferrer"`); got != len(refs) {
+				t.Fatalf("rendered %d of %d references", got, len(refs))
+			}
+		})
+	}
+	if finder.calls.Load() != 0 || teacher.calls.Load() != 0 {
+		t.Fatalf("curated Studios called discovery %d times and the model %d times", finder.calls.Load(), teacher.calls.Load())
+	}
+}
+
 func TestConceptStudioBrowserSmoke(t *testing.T) {
 	if os.Getenv("SCRY_BROWSER_SMOKE") != "1" {
 		t.Skip("set SCRY_BROWSER_SMOKE=1 (needs Chrome and npm ci in scripts/)")
@@ -174,16 +267,35 @@ func TestConceptStudioBrowserSmoke(t *testing.T) {
 	w := newWorld(t)
 	finder := &countedStudioReferences{}
 	w.app.References = finder
+	type plateVisit struct{ Title, Plate, Path string }
+	visits := map[string][]plateVisit{}
 	for _, device := range []string{"desktop-light", "desktop-dark", "mobile-light", "mobile-dark"} {
-		seedStudio(t, w, "studio-"+device+"@example.com")
+		email := "studio-" + device + "@example.com"
+		_, card := seedStudio(t, w, email)
+		us := w.lib(email)
+		for _, concept := range multimediaConcepts {
+			id := card.IdeaID
+			if concept.Title != "Elaborative Interrogation" {
+				var err error
+				id, err = us.CreateIdea(ctx, 0, concept.Title, "", "test", w.now())
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			visits[device] = append(visits[device], plateVisit{concept.Title, concept.Plate, fmt.Sprintf("/concepts/%d/studio", id)})
+		}
 	}
-	cmd := exec.CommandContext(t.Context(), "node", "../../scripts/studio-smoke.cjs", w.srv.URL)
+	payload, err := json.Marshal(visits)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.CommandContext(t.Context(), "node", "../../scripts/studio-smoke.cjs", w.srv.URL, string(payload))
 	out, err := cmd.CombinedOutput()
 	t.Log(string(out))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if count := finder.calls.Load(); count != 4 {
-		t.Fatalf("reference discovery called %d times across four concepts and repeated visits", count)
+	if count := finder.calls.Load(); count != 0 {
+		t.Fatalf("reference discovery called %d times for curated Studios", count)
 	}
 }

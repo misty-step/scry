@@ -224,19 +224,6 @@ func (s *Search) request(ctx context.Context, provider, method, endpoint, keyHea
 	return nil
 }
 
-// Curated tops up a sparse search with hand-selected material when available.
-func Curated(title string) []Reference {
-	if !strings.EqualFold(title, "Elaborative Interrogation") {
-		return nil
-	}
-	return []Reference{
-		{"Improving Students’ Learning With Effective Learning Techniques", "https://doi.org/10.1177/1529100612453266", "Psychological Science in the Public Interest", "A research review with a section on elaborative interrogation."},
-		{"Strengthening the Student Toolbox", "https://www.aft.org/sites/default/files/media/2014/dunlosky.pdf#page=8", "American Educator", "How to use elaborative interrogation and when it helps."},
-		{"Study Strategies: Elaboration", "https://www.youtube.com/watch?v=gQRzW24KrDc", "The Learning Scientists", "A short video that shows how to ask why and connect ideas."},
-		{"Elaborative interrogation", "https://en.wikipedia.org/wiki/Elaborative_interrogation", "Wikipedia", "A quick overview of the technique and its research."},
-	}
-}
-
 // Fixture supplies representative offline search results in test mode.
 type Fixture struct{}
 
