@@ -64,6 +64,7 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
           .evaluate(tick => [...tick.parentElement.children].indexOf(tick)), position - 1);
         assert.equal(await progress.locator(".session-gauge-label").evaluate(el => getComputedStyle(el).textTransform), "uppercase");
         assert.equal(await progress.locator("[data-session-count]").evaluate(el => getComputedStyle(el).clipPath), "inset(50%)");
+        assert(await progress.evaluate(el => el.getBoundingClientRect().right <= el.parentElement.getBoundingClientRect().right));
       };
       const grid = () => page.locator("main").evaluate(main => {
         const texture = getComputedStyle(main, "::before");
@@ -167,6 +168,8 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
       assert.equal(await overflow(), 0);
       await gauge(1, 4);
       assert.equal(await page.locator("[data-verdict-label]").textContent(), "Understood");
+      if (touch) assert(await page.locator("[data-review-path]").evaluate(path =>
+        path.scrollWidth > path.clientWidth && getComputedStyle(path).textOverflow === "ellipsis"));
       assert.equal(await page.locator("[data-submitted]").textContent(), submission);
       assert.equal(await page.locator("[data-review]").getByText(submission, { exact: true }).count(), 1);
       assert.equal(await page.getByText("Full answer", { exact: true }).count(), 0);

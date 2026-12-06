@@ -1528,7 +1528,7 @@ html.gutter-stable { scrollbar-gutter: stable; }
 .study-paper { padding: var(--study-inset); border: 1px solid transparent; }
 .session { --study-inset: 24px; }
 .study-paper .prompt { max-width: none; }
-.study-context { display: grid; min-width: 0; gap: var(--s1); }
+.study-context { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
 .study-subject { display: flex; align-items: center; min-height: 25px; gap: var(--s2); }
 .waiting-deck, .review-path { flex: 1; min-width: 0; }
 .waiting-deck { display: flex; align-items: center; gap: var(--s2); font-size: 16px; font-weight: 500; view-transition-name: study-deck; }

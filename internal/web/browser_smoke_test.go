@@ -52,7 +52,7 @@ func TestWalkthroughBrowserSmoke(t *testing.T) {
 		email := "walkthrough-" + variant + "@example.com"
 		_, token := s139Learner(t, w, email)
 		if status, body := w.api("POST", "/api/v1/items", token, `{"items":[
-			{"question":"What is opportunity cost?","answer":"Opportunity cost is the value of the best alternative you give up.","idea":"Economics"},
+			{"question":"What is opportunity cost?","answer":"Opportunity cost is the value of the best alternative you give up.","idea":"Trade-offs and Everyday Economics"},
 			{"question":"What is a sunk cost?","answer":"A sunk cost has already been paid and cannot be recovered.","idea":"Economics"},
 			{"question":"What is marginal cost?","answer":"Marginal cost is the cost of producing one additional unit.","idea":"Economics"},
 			{"question":"What is a trade-off?","answer":"A trade-off sacrifices one benefit to gain another.","idea":"Economics"}
