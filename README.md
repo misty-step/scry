@@ -80,6 +80,16 @@ Run the tutor and feedback browser proof with system Chromium and a disposable S
     npm ci --prefix scripts
     SCRY_BROWSER_SMOKE=1 go test -count=1 -v ./internal/web -run '^TestFB1StickyViewportAndSTUDIO1TutorBrowser$'
 
+### Tutor budget
+
+Each learner has a UTC monthly ceiling of 300,000 tokens and $0.80 in model and search reservations. Cache hits spend nothing. SQLite charges the maximum expected cost before dispatch, so concurrent opens and ambiguous provider failures cannot reopen the allowance. At 80% of either ceiling, new generation uses the cheaper model. If a call would exceed either ceiling, the tutor serves its cache or deterministic lesson. Restoring an older backup preserves the highest recorded monthly usage. Tutor caps govern tutoring and Exa. Other Scry features use the existing subscription allowance.
+
+Set AI_KILL_SWITCH=true to pause paid tutor calls across the instance until the environment changes and Scry restarts. To pause for the current UTC day without a restart, run this statement against the Scry database:
+
+    INSERT OR IGNORE INTO tutor_paused_days (day) VALUES (date('now'));
+
+The row stops new dispatches until the next UTC day. Remove today's row to resume earlier. The health endpoint reports the effective pause as tutor_ai_paused. Cached lessons stay available during a pause.
+
 ## Performance benchmark
 
 Run the harness with Node, system Chrome, and an active desktop display.
@@ -689,6 +699,7 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | [STUDY-1] Study shows only the card in front of me: no rail or visible Study label/purpose (kept for screen readers), one centered 720 px column shared with the review, no answered or upcoming cards, the count as the only sense of place, no creator line or date on Study (still on the card's page), one understated Copy ID (`scry#<id>` in its tooltip and name, "Copied" announced without moving focus), Snooze and Delete as quiet icon-and-label utilities lighter than Check; Feedback still carries the card reference; `GET /api/v1/due` still lists the queue | TestStory_STUDY1_StudyShowsOnlyTheCurrentCard; TestStory_STUDY1_CardUtilitiesOrderAndShape; TestStory_STUDY1_FocusedLineUnderTheSubjectHeader; TestStory_STUDY1_OneCenteredColumnNoRail; TestStory_STUDY1_APIStillListsTheQueue; TestD9_TheWhyLivesInTheReviewAndTheAnsweredCardLeaves; TestSched2_APIAndBrowserShareAdmission (paused Study opens under the hidden heading); headed: scripts/verify-study1.mjs, scripts/verify-sched2.mjs, scripts/verify-surfaces.mjs |
 | [FB-1] Fixed corner Feedback, exact viewport position, optional full-page preview, private-field exclusions and existing submission | TestUX_F1_FeedbackIsFixedInTheCorner; TestFB1StickyViewportAndSTUDIO1TutorBrowser |
 | [STUDIO-1] Private concept tutor, review dismissal and focus return, exact-card context, interactive example, verified references and cache | TestSTUDIO1TutorPersonalizesExactReviewAndCaches; TestFB1StickyViewportAndSTUDIO1TutorBrowser; TestConceptStudioRoundTripPreservesReviewQueueAndSchedule |
+| [STUDIO-1] Tutor monthly admission ceilings, 80% model downgrade, cached fallback, global pause and recovery | TestTutorBudgetDowngradeCircuitBreakerAndKillSwitch; TestTutorBudgetConcurrentAdmissionAndRecovery |
 | UX review F2: the phone waiting card starts at the top with nothing to scroll; the next card never inherits the review's scroll | TestUX_F2_PhoneStudyCardStartsAtTheTopWithNothingToScroll |
 | UX review F3: missing words in an exact text's word comparison are an AA pill in light and dark | TestUX_F3_MissingWordsAreLegibleInLightAndDark |
 | UX review F5: a quiet Copy ID instead of a boxed `scry#N` chip; no creator line or date in Study | TestUX_F5_QuietCopyIDInsteadOfBoxedReferenceChip |

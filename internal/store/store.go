@@ -131,6 +131,7 @@ func (s *Store) migrateAdded() error {
 		explanationsSchema,
 		studioCacheSchema,
 		tutorCacheSchema,
+		tutorPauseSchema,
 		tutorUsageSchema,
 		feedbackSchema,
 		feedbackIndex,

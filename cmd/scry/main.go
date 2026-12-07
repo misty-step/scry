@@ -230,6 +230,15 @@ func build(log *slog.Logger) (*app.App, error) {
 	}()
 	cfg := app.DefaultConfig()
 	cfg.TestMode = test
+	if raw := os.Getenv("AI_KILL_SWITCH"); raw != "" {
+		switch strings.ToLower(raw) {
+		case "1", "true", "on":
+			cfg.AIKillSwitch = true
+		case "0", "false", "off":
+		default:
+			return nil, errors.New("AI_KILL_SWITCH must be true or false")
+		}
+	}
 	cfg.BuildSHA = resolveBuildSHA()
 	cfg.BackupDir = env("BACKUP_DIR", "")
 	if cfg.BackupDir != "" {

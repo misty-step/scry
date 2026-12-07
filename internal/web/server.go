@@ -564,6 +564,10 @@ func (s *Server) errorPage(w http.ResponseWriter, r *http.Request, status int) {
 // secret, DSN or token.
 func (s *Server) healthz(w http.ResponseWriter, r *http.Request) {
 	rd := s.App.Readiness()
+	paused, pauseErr := s.App.Store.TutorPaused(r.Context(), s.App.Now())
+	if pauseErr != nil {
+		s.Log.WarnContext(r.Context(), "tutor pause status unavailable", "err", pauseErr)
+	}
 	body := map[string]any{
 		"service": "scry", "status": "ok", "database": "ok", "db": true,
 		"build_sha": rd.BuildSHA, "mode": rd.Mode, "release": rd.BuildSHA, "environment": rd.Mode,
@@ -571,6 +575,7 @@ func (s *Server) healthz(w http.ResponseWriter, r *http.Request) {
 		"billing_mode": rd.BillingMode, "auth_mode": rd.AuthMode,
 		"providers": rd.Providers, "models": rd.Models, "grading_chain": rd.GradingChain, "speech_route": rd.SpeechRoute, "warnings": rd.Warnings,
 		"feedback_events": s.App.FeedbackEventsStatus(r.Context()),
+		"tutor_ai_paused": s.App.Cfg.AIKillSwitch || paused || pauseErr != nil,
 	}
 	if err := s.App.Health(r.Context()); err != nil {
 		s.Log.ErrorContext(r.Context(), "health check failed", "err", err)

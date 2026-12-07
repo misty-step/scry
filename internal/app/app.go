@@ -30,7 +30,8 @@ import (
 
 // Config is the product's numbers. Prices cover costs plus a small margin.
 type Config struct {
-	TestMode bool
+	TestMode     bool
+	AIKillSwitch bool // blocks paid tutor requests while serving existing lessons
 	// BuildSHA is the commit this binary was built from, for /healthz.
 	BuildSHA string
 

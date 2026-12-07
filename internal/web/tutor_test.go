@@ -115,6 +115,58 @@ func TestSTUDIO1TutorPersonalizesExactReviewAndCaches(t *testing.T) {
 	}
 }
 
+func TestTutorBudgetDowngradeCircuitBreakerAndKillSwitch(t *testing.T) {
+	w := newWorld(t)
+	const email = "tutor-budget@example.com"
+	b, card := seedStudio(t, w, email)
+	teacher, search := &tutorTeacher{}, &tutorSearch{}
+	w.app.Cfg.TestMode = false
+	w.app.Explainer, w.app.References = teacher, search
+	user := w.user(email)
+	seedSpend := func(tokens, micros int64) {
+		t.Helper()
+		_, err := w.store.DB().Exec(`INSERT INTO tutor_usage VALUES (?, ?, ?, ?)
+			ON CONFLICT (user_id, month) DO UPDATE SET tokens=excluded.tokens, micros=excluded.micros`,
+			user.ID, w.now().UTC().Format("2006-01"), tokens, micros)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	seedSpend(0, 640_000)
+	cached := fmt.Sprintf("/concepts/%d/tutor", card.IdeaID)
+	has(t, b.mustGet(cached), "Shared tutoring explanation.")
+	if len(teacher.models) != 1 || teacher.models[0] != ai.DefaultOpenRouterExplainModel {
+		t.Fatalf("80%% tier: %v", teacher.models)
+	}
+
+	other := s139Item(t, w.lib(email), "How do you decide what to prioritize?")
+	uncached := fmt.Sprintf("/concepts/%d/tutor?card=%d", other.IdeaID, other.ID)
+	for _, budget := range [][2]int64{{300_000, 0}, {0, 800_000}} {
+		seedSpend(budget[0], budget[1])
+		has(t, b.mustGet(uncached), "Compare the costs and benefits.", "retrieval-practice")
+		has(t, b.mustGet(cached), "Shared tutoring explanation.", "https://example.com/guide")
+	}
+	seedSpend(0, 0)
+	w.app.Cfg.AIKillSwitch = true
+	has(t, b.mustGet(uncached), "Compare the costs and benefits.")
+	has(t, b.mustGet(cached), "Shared tutoring explanation.")
+	w.app.Cfg.AIKillSwitch = false
+	healthBefore := b.mustGet("/healthz")
+	has(t, healthBefore, `"tutor_ai_paused":false`)
+	if _, err := w.store.DB().Exec(`INSERT INTO tutor_paused_days VALUES (?)`, w.now().UTC().Format("2006-01-02")); err != nil {
+		t.Fatal(err)
+	}
+	has(t, b.mustGet("/healthz"), `"tutor_ai_paused":true`)
+	has(t, b.mustGet(uncached), "Compare the costs and benefits.")
+	if len(teacher.models) != 1 || search.calls != 1 {
+		t.Fatalf("100%% cap or kill switch dispatched: %v, %d", teacher.models, search.calls)
+	}
+	if paused, err := w.store.TutorPaused(ctx, w.now().AddDate(0, 0, 1)); err != nil || paused {
+		t.Fatalf("daily pause after UTC rollover: %v, %v", paused, err)
+	}
+
+}
+
 func TestFB1StickyViewportAndSTUDIO1TutorBrowser(t *testing.T) {
 	if os.Getenv("SCRY_BROWSER_SMOKE") != "1" {
 		t.Skip("set SCRY_BROWSER_SMOKE=1 with Chrome and npm ci --prefix scripts")

@@ -15,6 +15,14 @@ const tutorUsageSchema = `CREATE TABLE IF NOT EXISTS tutor_usage (
 	PRIMARY KEY (user_id, month)
 )`
 
+const tutorPauseSchema = `CREATE TABLE IF NOT EXISTS tutor_paused_days (day TEXT PRIMARY KEY)`
+
+func (s *Store) TutorPaused(ctx context.Context, now time.Time) (bool, error) {
+	var paused bool
+	err := s.db.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM tutor_paused_days WHERE day = ?)`, now.UTC().Format("2006-01-02")).Scan(&paused)
+	return paused, err
+}
+
 const tutorCacheSchema = `CREATE TABLE IF NOT EXISTS tutor_cache (
 	user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
 	concept_id INTEGER NOT NULL REFERENCES ideas(id) ON DELETE CASCADE,
@@ -26,31 +34,42 @@ const tutorCacheSchema = `CREATE TABLE IF NOT EXISTS tutor_cache (
 
 // AdmitTutor charges the maximum cost before dispatch, including on an
 // ambiguous provider failure. The first write serializes admission before reading usage.
-func (u *UserStore) AdmitTutor(ctx context.Context, now time.Time, tokens, cost, maxTokens, maxMicros int64) (bool, error) {
+func (u *UserStore) AdmitTutor(ctx context.Context, now time.Time, tokens, regular, cheap, maxTokens, maxMicros int64) (bool, bool, error) {
 	tx, err := u.s.db.BeginTx(ctx, nil)
 	if err != nil {
-		return false, err
+		return false, false, err
 	}
 	defer tx.Rollback()
-	month := now.UTC().Format("2006-01")
+	utc := now.UTC()
+	month := utc.Format("2006-01")
 	if _, err := tx.ExecContext(ctx, `INSERT INTO tutor_usage VALUES (?, ?, 0, 0)
 		ON CONFLICT DO NOTHING`, u.uid, month); err != nil {
-		return false, err
+		return false, false, err
+	}
+	var paused bool
+	if err := tx.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM tutor_paused_days WHERE day = ?)`,
+		utc.Format("2006-01-02")).Scan(&paused); err != nil || paused {
+		return false, false, err
 	}
 	var usedTokens, usedMicros int64
 	if err := tx.QueryRowContext(ctx, `SELECT tokens, micros FROM tutor_usage
 		WHERE user_id = ? AND month = ?`, u.uid, month).Scan(&usedTokens, &usedMicros); err != nil {
-		return false, err
+		return false, false, err
+	}
+	downgraded := usedTokens >= maxTokens*4/5 || usedMicros >= maxMicros*4/5
+	cost := regular
+	if downgraded {
+		cost = cheap
 	}
 	if usedTokens >= maxTokens || usedMicros >= maxMicros ||
 		tokens > maxTokens-usedTokens || cost > maxMicros-usedMicros {
-		return false, nil
+		return false, false, nil
 	}
 	if _, err := tx.ExecContext(ctx, `UPDATE tutor_usage SET tokens = tokens + ?, micros = micros + ?
 		WHERE user_id = ? AND month = ?`, tokens, cost, u.uid, month); err != nil {
-		return false, err
+		return false, false, err
 	}
-	return true, tx.Commit()
+	return true, downgraded, tx.Commit()
 }
 
 func (u *UserStore) TutorCache(ctx context.Context, concept int64, hash string, now time.Time) ([]byte, error) {
