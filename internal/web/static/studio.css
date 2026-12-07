@@ -161,3 +161,4 @@
 @media(min-width:950px) {
   .studio-keys:has(a:nth-child(26):last-child) { grid-template-columns: repeat(13,minmax(0,1fr)); }
 }
+.neighbors { overflow-wrap: anywhere; }

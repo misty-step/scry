@@ -23,6 +23,13 @@
     {{if .Unavailable}}<p class="meta" role="status">{{if .Studio.Cards}}No cards for this concept are ready to practice right now.{{else}}This concept has no cards yet.{{end}}</p>{{end}}
   </header>
 
+  {{if or .Studio.Foundations .Studio.Dependents}}
+  <nav class="studio-neighborhood" aria-label="Concept connections"><div class="neighbors">
+    {{with .Studio.Foundations}}<div><h3>Prerequisites</h3>{{range .}}<a href="/concepts/{{.ID}}">{{.Title}}</a><small class="meta">{{.Reviewed}} of {{.Cards}} reviewed · {{.Stable}} stable</small>{{end}}</div><span aria-hidden="true">→</span>{{end}}
+    <strong>{{.Studio.Idea.Title}}</strong>
+    {{with .Studio.Dependents}}<span aria-hidden="true">→</span><div><h3>Builds on this</h3>{{range .}}<a href="/concepts/{{.ID}}">{{.Title}}</a><small class="meta">{{.Reviewed}} of {{.Cards}} reviewed · {{.Stable}} stable</small>{{end}}</div>{{end}}
+  </div></nav>{{end}}
+
   {{with .Selected}}
   <section class="studio-explorer" id="explorer" aria-labelledby="explorer-title">
     <div class="studio-sectionhead"><h2 id="explorer-title">Card explorer</h2><span class="meta">{{$.Position}} / {{len $.Studio.Cards}}</span></div>
@@ -33,6 +40,7 @@
       <div class="screen-actions"><a href="/library/items/{{.ID}}">Open card ↗</a><button type="button" data-listen hidden>Listen back</button></div>
     </div>
     <nav class="studio-keys" aria-label="Choose a card">{{range $.Keys}}<a href="{{.URL}}" aria-label="{{.Prompt}}" title="{{.Prompt}}"{{if .Active}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}</nav>
+  {{with $.Variants}}<nav aria-label="Same concept"><h3>Same concept</h3><ul>{{range .}}<li><a class="link" href="/concepts/{{$.Studio.Idea.ID}}?inspect={{.ID}}#explorer">{{.Prompt}}</a> <small class="meta">{{if .Reviews}}{{printf "%.1f" .Stability}} days stability{{else}}Unreviewed{{end}}</small></li>{{end}}</ul></nav>{{end}}
   </section>{{end}}
 
   <section class="studio-references" aria-labelledby="studio-reference-title">
@@ -89,12 +97,6 @@
   </div>
 
   </section>
-  {{if or .Studio.Foundations .Studio.Dependents}}
-  <nav class="studio-neighborhood" aria-label="Concept connections"><div class="neighbors">
-    {{with .Studio.Foundations}}<div><h3>Prerequisites</h3>{{range .}}<a href="/concepts/{{.ID}}">{{.Title}}</a>{{end}}</div><span aria-hidden="true">→</span>{{end}}
-    <strong>{{.Studio.Idea.Title}}</strong>
-    {{with .Studio.Dependents}}<span aria-hidden="true">→</span><div><h3>Builds on this</h3>{{range .}}<a href="/concepts/{{.ID}}">{{.Title}}</a>{{end}}</div>{{end}}
-  </div></nav>{{end}}
   {{if or .Studio.Prerequisites .Studio.BuildsOn}}
   <section class="studio-neighborhood"><h2>Knowledge neighborhood</h2><div class="neighbors">
     {{with .Studio.Prerequisites}}<div><h3>Prerequisites</h3>{{range .}}<a href="/library/items/{{.ID}}">{{.Prompt}}</a>{{end}}</div><span aria-hidden="true">→</span>{{end}}

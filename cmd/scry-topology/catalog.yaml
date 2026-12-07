@@ -1,0 +1,28 @@
+01m91sb05wk2gbh8w8paq5nrah:
+  - key: trigger
+    title: Event-triggered agent intake
+    definition: A persistent agent can remain idle until an incoming event matches a subscription that specifies work to start.
+    prompt: An agent must react when an invoice changes. How can it stay available without continuously running a model?
+    answer: Register the relevant event and match incoming changes to a subscription that starts the handler.
+    evidence: Receives incoming events from triggers and matches them to active subscriptions.
+  - key: attention
+    builds_on: [trigger]
+    title: Attention costs in proactive delivery
+    definition: Matching an event creates an opportunity to work. A separate delivery decision protects the user's attention.
+    prompt: A watcher finds ten technically relevant updates each morning. Why might delivering fewer make it more useful?
+    answer: Repeated low-value interruptions teach people to mute it. Filter staged work for timely value before interrupting.
+    evidence: Too much noise and users mute the agent
+01m96zrd3tds61qc1ghagxvprd:
+  - key: outcome
+    title: Cost per verified outcome
+    definition: The economic frontier measures the cost of achieving a verifiable real-world result at the required quality.
+    prompt: Two claims processors achieve the same verified business outcome. What improvement would advance the cost-to-outcome frontier?
+    answer: Deliver that result reliably at a lower cost per successful claim.
+    evidence: Every AI system a firm deploys should deliver a real-world outcome that can be concretely verified.
+  - key: routing
+    builds_on: [outcome]
+    title: Routing inference by marginal return
+    definition: Allocate additional reasoning where its expected improvement to the outcome justifies the extra cost.
+    prompt: Most claims are routine, but a few are ambiguous and costly to mishandle. How should outcome evaluations guide model routing?
+    answer: Qualify inexpensive processing on routine cases and escalate difficult cases where extra reasoning materially improves the verified outcome.
+    evidence: Spend intelligence where outcomes vary and stakes are high

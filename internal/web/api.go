@@ -1013,7 +1013,12 @@ func (s *Server) alreadyReviewed(ctx context.Context, w http.ResponseWriter, a *
 		// Removed since it was answered: the judgment is still the learner's.
 		it = store.Item{ID: rv.ItemID, Prompt: rv.GradedPrompt, Answer: rv.GradedExpected}
 	}
+	credits, creditErr := a.us.CreditFeedback(ctx, rv.ID)
+	if creditErr != nil {
+		return creditErr
+	}
 	body := s.reviewBody(rv, it, a.user)
+	body["implicitCredits"] = credits
 	if err != nil {
 		delete(body, "schedule")
 	}
@@ -1223,7 +1228,12 @@ func (s *Server) apiReviewAdd(w http.ResponseWriter, r *http.Request, a *apiCtx)
 			s.Log.ErrorContext(ctx, "api: moving on after an answer failed", "err", err, "user", a.user.ID)
 		}
 	}
+	credits, creditErr := a.us.CreditFeedback(ctx, rv.ID)
+	if creditErr != nil {
+		return creditErr
+	}
 	body := s.reviewBody(rv, it, a.user)
+	body["implicitCredits"] = credits
 	s.studyAfter(ctx, a, body)
 	if err := s.addLegacyPrefetch(ctx, a, body, rv.ItemID, prefetch); err != nil {
 		return err
@@ -1329,7 +1339,12 @@ func (s *Server) apiAgain(w http.ResponseWriter, r *http.Request, a *apiCtx) err
 	if cur, err := a.us.Item(ctx, id); err == nil {
 		it = cur
 	}
+	credits, creditErr := a.us.CreditFeedback(ctx, rv.ID)
+	if creditErr != nil {
+		return creditErr
+	}
 	body := s.reviewBody(rv, it, a.user)
+	body["implicitCredits"] = credits
 	s.studyAfter(ctx, a, body)
 	writeJSON(w, http.StatusCreated, body)
 	return nil
@@ -1369,14 +1384,23 @@ func (s *Server) apiReviewGet(w http.ResponseWriter, r *http.Request, a *apiCtx)
 	it, err := a.us.Item(ctx, rv.ItemID)
 	if errors.Is(err, store.ErrNotFound) {
 		// The card was removed since; the judgment is still the learner's.
-		body := map[string]any{"review": reviewView(rv, false), "question": rv.GradedPrompt, "expected": rv.GradedExpected}
+		credits, err := a.us.CreditFeedback(ctx, rv.ID)
+		if err != nil {
+			return err
+		}
+		body := map[string]any{"review": reviewView(rv, false), "question": rv.GradedPrompt, "expected": rv.GradedExpected, "implicitCredits": credits}
 		writeJSON(w, http.StatusOK, body)
 		return nil
 	}
 	if err != nil {
 		return err
 	}
-	writeJSON(w, http.StatusOK, s.reviewBody(rv, it, a.user))
+	body := s.reviewBody(rv, it, a.user)
+	body["implicitCredits"], err = a.us.CreditFeedback(ctx, rv.ID)
+	if err != nil {
+		return err
+	}
+	writeJSON(w, http.StatusOK, body)
 	return nil
 }
 

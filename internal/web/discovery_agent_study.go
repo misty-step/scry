@@ -55,7 +55,8 @@ var (
 		"latency_ms": object{"type": "number", "description": "Server processing time after authentication, through the due query. In POST responses this also includes processing the review request."},
 	}, "cards", "batch_size", "has_more", "total_due", "server_time", "latency_ms", "prefetch")
 	studyReviewResult = schema(object{
-		"card_id": idSchema, "review_id": idSchema, "rating": enum("correct", "almost", "incorrect"), "reason": stringSchema,
+		"implicitCredits": array(schema(object{"conceptId": idSchema, "title": stringSchema, "relation": enum("prerequisite", "same_concept_variant"), "deltaDays": object{"type": "number"}}, "conceptId", "title", "relation", "deltaDays")),
+		"card_id":         idSchema, "review_id": idSchema, "rating": enum("correct", "almost", "incorrect"), "reason": stringSchema,
 		"reviewed_at": studyDateTime, "duration_ms": object{"type": "integer"}, "schedule": studySchedule, "replayed": object{"type": "boolean"},
 	}, "card_id", "review_id", "rating", "reason", "reviewed_at", "schedule", "replayed")
 )

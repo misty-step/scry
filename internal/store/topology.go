@@ -19,6 +19,53 @@ const baselineBackfill = `UPDATE items AS t SET direct_stability=stability, dire
  WHERE item_id=t.id AND user_id=t.user_id AND practice=0 ORDER BY id DESC LIMIT 1),'')
  WHERE reps>0 AND direct_reviewed_at=0`
 
+func (s *Store) migrateCreditMetadata() error {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	var version int
+	if err = tx.QueryRow("PRAGMA user_version").Scan(&version); err != nil || version >= 3 {
+		return err
+	}
+	_, err = tx.Exec(`ALTER TABLE implicit_credits ADD COLUMN concept_id INTEGER NOT NULL DEFAULT 0;
+ ALTER TABLE implicit_credits ADD COLUMN concept_title TEXT NOT NULL DEFAULT '';
+ ALTER TABLE implicit_credits ADD COLUMN relation TEXT NOT NULL DEFAULT '';
+ PRAGMA user_version=3`)
+	if err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+type CreditFeedback struct {
+	ConceptID int64   `json:"conceptId"`
+	Title     string  `json:"title"`
+	Relation  string  `json:"relation"`
+	DeltaDays float64 `json:"deltaDays"`
+}
+
+// CreditFeedback reports the largest applied item gain for each concept.
+func (u *UserStore) CreditFeedback(ctx context.Context, review int64) ([]CreditFeedback, error) {
+	rows, err := u.s.db.QueryContext(ctx, `SELECT concept_id,concept_title,relation,max(applied_delta)
+ FROM implicit_credits WHERE user_id=? AND source_review_id=? AND applied_delta>0 AND concept_id<>0
+ GROUP BY concept_id,concept_title,relation ORDER BY concept_title,concept_id`, u.uid, review)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []CreditFeedback{}
+	for rows.Next() {
+		var c CreditFeedback
+		if err := rows.Scan(&c.ConceptID, &c.Title, &c.Relation, &c.DeltaDays); err != nil {
+			return nil, err
+		}
+		out = append(out, c)
+	}
+	return out, rows.Err()
+}
+
 func (s *Store) migrateTopology() error {
 	tx, err := s.db.Begin()
 	if err != nil {
@@ -177,8 +224,9 @@ const targetsSQL = `
    WHERE id IS NOT NULL AND id <> ?4 GROUP BY id
  )
  SELECT t.id, w.weight, t.stability, t.direct_stability,
-        t.direct_reviewed_at, t.direct_due_at, t.direct_retention
- FROM winners w CROSS JOIN items t ON t.id = w.id WHERE w.weight > 0`
+        t.direct_reviewed_at, t.direct_due_at, t.direct_retention, t.idea_id, i.title,
+ CASE WHEN t.idea_id=?2 THEN 'same_concept_variant' ELSE 'prerequisite' END
+ FROM winners w CROSS JOIN items t ON t.id = w.id JOIN ideas i ON i.id=t.idea_id AND i.user_id=t.user_id WHERE w.weight > 0`
 
 func (u *UserStore) propagate(ctx context.Context, tx *sql.Tx, r Review, concept int64, group sql.NullInt64, gain float64) error {
 	if group.Valid && r.SessionID != 0 {
@@ -199,7 +247,7 @@ func (u *UserStore) propagate(ctx context.Context, tx *sql.Tx, r Review, concept
 		var e ImplicitCredit
 		var weight, before, direct, retention float64
 		var at, due int64
-		if err := rows.Scan(&e.ItemID, &weight, &before, &direct, &at, &due, &retention); err != nil {
+		if err := rows.Scan(&e.ItemID, &weight, &before, &direct, &at, &due, &retention, &e.ConceptID, &e.Title, &e.Relation); err != nil {
 			return err
 		}
 		e.Stability, e.DueAt, e.Deadline = srs.ImplicitSchedule(before, direct, weight*gain, retention, at, due)
@@ -220,7 +268,7 @@ func (u *UserStore) propagate(ctx context.Context, tx *sql.Tx, r Review, concept
 
 func (u *UserStore) applyCredits(ctx context.Context, tx *sql.Tx, r Review, effects []ImplicitCredit) error {
 	for _, e := range effects {
-		if err := one(tx.StmtContext(ctx, u.s.insertCredit).ExecContext(ctx, u.uid, r.ID, e.ItemID, e.Delta, e.Stability, e.DueAt, ts(r.At), e.Deadline)); err != nil {
+		if err := one(tx.StmtContext(ctx, u.s.insertCredit).ExecContext(ctx, u.uid, r.ID, e.ItemID, e.Delta, e.Stability, e.DueAt, ts(r.At), e.Deadline, e.ConceptID, e.Title, e.Relation)); err != nil {
 			return err
 		}
 		if _, err := tx.StmtContext(ctx, u.s.applyCredit).ExecContext(ctx, e.Stability, e.DueAt, e.Deadline, e.ItemID, u.uid); err != nil {
@@ -230,7 +278,7 @@ func (u *UserStore) applyCredits(ctx context.Context, tx *sql.Tx, r Review, effe
 	return nil
 }
 
-const insertCreditSQL = `INSERT INTO implicit_credits SELECT ?1,?2,id,?4,?5,?6,?7,?8 FROM items WHERE user_id=?1 AND id=?3`
+const insertCreditSQL = `INSERT INTO implicit_credits SELECT ?1,?2,id,?4,?5,?6,?7,?8,?9,?10,?11 FROM items WHERE user_id=?1 AND id=?3`
 const applyCreditSQL = `UPDATE items SET stability=?1,due_at=max(?2,snoozed_until),verification_deadline=?3 WHERE id=?4 AND user_id=?5`
 
 func (u *UserStore) directTransition(ctx context.Context, tx *sql.Tx, r Review, next srs.State, archived *ReviewEvent) error {
