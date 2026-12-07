@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"slices"
 	"time"
 )
 
@@ -31,6 +32,48 @@ func (u *UserStore) consolidateSections(ctx context.Context, tx *sql.Tx, destina
 	if count != len(sections) {
 		return ErrNotFound
 	}
+	return u.mergeValidated(ctx, tx, destination, sections, ids, now)
+}
+
+// MergeConcepts also accepts fragments that live outside the destination's outline.
+func (u *UserStore) MergeConcepts(ctx context.Context, destination int64, sources []int64, now time.Time) error {
+	return u.tx(ctx, func(tx *sql.Tx) error {
+		dest, err := u.idea(ctx, tx, destination)
+		if err != nil {
+			return err
+		}
+		encoded, err := json.Marshal(sources)
+		if err != nil {
+			return err
+		}
+		ids := string(encoded)
+		var count int
+		if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM ideas WHERE user_id=? AND deleted_at=0 AND id<>? AND id IN(SELECT value FROM json_each(?))`, u.uid, destination, ids).Scan(&count); err != nil {
+			return err
+		}
+		if count == 0 || count != len(sources) {
+			return ErrNotFound
+		}
+		// Keep the remaining outline at its supported two levels. If the destination
+		// absorbs its own parent it takes the parent's place at the root.
+		parent := dest.ParentID
+		if slices.Contains(sources, parent) {
+			if _, err := tx.ExecContext(ctx, "UPDATE ideas SET parent_id=NULL WHERE user_id=? AND id=?", u.uid, destination); err != nil {
+				return err
+			}
+			parent = 0
+		}
+		if parent == 0 {
+			parent = destination
+		}
+		if _, err := tx.ExecContext(ctx, `UPDATE ideas SET parent_id=? WHERE user_id=? AND parent_id IN(SELECT value FROM json_each(?)) AND id NOT IN(SELECT value FROM json_each(?))`, parent, u.uid, ids, ids); err != nil {
+			return err
+		}
+		return u.mergeValidated(ctx, tx, destination, sources, ids, now)
+	})
+}
+
+func (u *UserStore) mergeValidated(ctx context.Context, tx *sql.Tx, destination int64, sections []int64, ids string, now time.Time) error {
 	// Removing internal edges before testing the redirected ones avoids transient cycles.
 	const changed = `user_id=?1 AND (from_concept_id IN(SELECT value FROM json_each(?2)) OR to_concept_id IN(SELECT value FROM json_each(?2)))`
 	rows, err := tx.QueryContext(ctx, `SELECT from_concept_id,to_concept_id,relation,confidence FROM concept_edges WHERE `+changed, u.uid, ids)
