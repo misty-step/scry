@@ -174,7 +174,8 @@ func New(a *app.App, log *slog.Logger) *Server {
 	mux.Handle("POST /study/delete", s.member(s.studyDelete))
 	mux.Handle("POST /study/restore", s.member(s.studyRestore))
 
-	mux.Handle("GET /concepts/{id}", s.member(s.studio))
+	mux.Handle("GET /concepts/{id}", s.member(s.conceptTutor))
+	mux.Handle("GET /concepts/{id}/tutor", s.member(s.conceptTutor))
 	mux.Handle("GET /concepts/{id}/studio", s.member(s.studio))
 	mux.Handle("POST /concepts/{id}/practice", s.member(s.studioPractice))
 

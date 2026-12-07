@@ -40,7 +40,7 @@
       <div class="screen-actions"><a href="/library/items/{{.ID}}">Open card ↗</a><button type="button" data-listen hidden>Listen back</button></div>
     </div>
     <nav class="studio-keys" aria-label="Choose a card">{{range $.Keys}}<a href="{{.URL}}" aria-label="{{.Prompt}}" title="{{.Prompt}}"{{if .Active}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}</nav>
-  {{with $.Variants}}<nav aria-label="Same concept"><h3>Same concept</h3><ul>{{range .}}<li><a class="link" href="/concepts/{{$.Studio.Idea.ID}}?inspect={{.ID}}#explorer">{{.Prompt}}</a> <small class="meta">{{if .Reviews}}{{printf "%.1f" .Stability}} days stability{{else}}Unreviewed{{end}}</small></li>{{end}}</ul></nav>{{end}}
+  {{with $.Variants}}<nav aria-label="Same concept"><h3>Same concept</h3><ul>{{range .}}<li><a class="link" href="/concepts/{{$.Studio.Idea.ID}}/studio?inspect={{.ID}}#explorer">{{.Prompt}}</a> <small class="meta">{{if .Reviews}}{{printf "%.1f" .Stability}} days stability{{else}}Unreviewed{{end}}</small></li>{{end}}</ul></nav>{{end}}
   </section>{{end}}
 
   <section class="studio-references" aria-labelledby="studio-reference-title">

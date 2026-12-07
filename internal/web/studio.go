@@ -103,7 +103,7 @@ func (s *Server) studio(w http.ResponseWriter, r *http.Request, c *rc) error {
 				}
 			}
 			query.Set("inspect", strconv.FormatInt(card.ID, 10))
-			keys = append(keys, key{studioPath(id) + "?" + query.Encode() + "#explorer", label, card.Prompt, index == i})
+			keys = append(keys, key{studioPath(id) + "/studio?" + query.Encode() + "#explorer", label, card.Prompt, index == i})
 		}
 		data["Keys"] = keys
 	}

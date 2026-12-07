@@ -130,3 +130,14 @@ func learningPlate() *Figure {
 	return plate("learning-science", "Stepping stones cross a stream toward a path through a birch grove.",
 		"Each step asks you to reach a little beyond what comes easily.")
 }
+
+// Tutorial is plain text that can be rendered as an interactive worked example.
+type Tutorial struct {
+	Explanation string         `json:"explanation"`
+	Steps       []TutorialStep `json:"steps"`
+}
+
+type TutorialStep struct {
+	Label string `json:"label"`
+	Body  string `json:"body"`
+}

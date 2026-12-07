@@ -130,6 +130,8 @@ func (s *Store) migrateAdded() error {
 		firstPresentationsSchema,
 		explanationsSchema,
 		studioCacheSchema,
+		tutorCacheSchema,
+		tutorUsageSchema,
 		feedbackSchema,
 		feedbackIndex,
 		// [FB-1]: the feedback.created outbox.
@@ -416,7 +418,7 @@ func LatestSnapshot(dir string) (string, time.Time) {
 var userTables = []string{
 	"subscriptions", "subscription_attempts", "reservations", "topups", "ledger", "usage", "ideas", "concept_edges", "idea_links", "variant_groups", "items", "item_bridges",
 	"study_sessions", "session_items", "first_presentations", "reviews", "review_commits", "direct_transitions", "implicit_credits", "session_variant_burials", "agent_review_receipts", "review_explanations", "drafts", "suggestions", "agent_tokens",
-	"learning_resources", "studio_cache", "item_tags", "idea_pending_links", "feedback", "push_subscriptions", "reminder_settings",
+	"learning_resources", "studio_cache", "tutor_cache", "tutor_usage", "item_tags", "idea_pending_links", "feedback", "push_subscriptions", "reminder_settings",
 }
 
 // UserTables returns the names of the tables that hold learner-owned rows.
@@ -469,6 +471,9 @@ func (s *Store) RestoreUser(ctx context.Context, snapshot, email string) (int64,
 		return 0, err
 	}
 	for i := len(userTables) - 1; i >= 0; i-- {
+		if userTables[i] == "tutor_usage" {
+			continue // restoring older content must not reopen spent budget
+		}
 		if _, err := tx.ExecContext(ctx, `DELETE FROM `+userTables[i]+` WHERE user_id = ?`, uid); err != nil {
 			return 0, err
 		}
@@ -493,7 +498,12 @@ func (s *Store) RestoreUser(ctx context.Context, snapshot, email string) (int64,
 		if err != nil {
 			return 0, err
 		}
-		res, err := tx.ExecContext(ctx, `INSERT INTO `+t+` (`+cols+`) SELECT `+cols+` FROM snap.`+t+` WHERE user_id = ?`, uid)
+		statement := `INSERT INTO ` + t + ` (` + cols + `) SELECT ` + cols + ` FROM snap.` + t + ` WHERE user_id = ?`
+		if t == "tutor_usage" {
+			statement += ` ON CONFLICT (user_id, month) DO UPDATE SET
+				tokens = max(tutor_usage.tokens, excluded.tokens), micros = max(tutor_usage.micros, excluded.micros)`
+		}
+		res, err := tx.ExecContext(ctx, statement, uid)
 		if err != nil {
 			return 0, fmt.Errorf("restore %s: %w", t, err)
 		}

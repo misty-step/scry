@@ -38,9 +38,17 @@ func (u *UserStore) SaveStudioCache(ctx context.Context, ideaID int64, kind, fin
 }
 
 func (u *UserStore) StudioCards(ctx context.Context, scope int64) ([]Item, error) {
+	return u.studioCards(ctx, scope, -1)
+}
+
+func (u *UserStore) TutorCards(ctx context.Context, scope int64) ([]Item, error) {
+	return u.studioCards(ctx, scope, 3)
+}
+
+func (u *UserStore) studioCards(ctx context.Context, scope int64, limit int) ([]Item, error) {
 	return scanItems(u.s.db.QueryContext(ctx, `SELECT `+itemCols+itemWithMaterialFrom+`
 		WHERE t.user_id = ?1 AND t.deleted_at = 0 AND i.deleted_at = 0`+studyScope+`
-		ORDER BY (i.id = ?3) DESC, t.exact, t.id`, u.uid, nil, scope))
+		ORDER BY (i.id = ?3) DESC, t.exact, t.id LIMIT ?4`, u.uid, nil, scope, limit))
 }
 
 // StudioProgress uses the same stable-card criterion as scheduled study.

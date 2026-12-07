@@ -269,11 +269,15 @@ func (c *Claude) Explain(ctx context.Context, in ExplainInput) (retS string, ret
 
 // completeExplanation shares the bounded, metered transport for review and Studio explanations.
 func (c *Claude) completeExplanation(ctx context.Context, model, system, user string, normalize func(string) string) (string, Usage, error) {
+	return c.completeBoundedExplanation(ctx, model, system, user, ExplainMaxTokens, normalize)
+}
+
+func (c *Claude) completeBoundedExplanation(ctx context.Context, model, system, user string, outputLimit int, normalize func(string) string) (string, Usage, error) {
 	if c.OpenRouter {
-		return c.explainOpenRouter(ctx, model, system, user, normalize)
+		return c.explainOpenRouter(ctx, model, system, user, outputLimit, normalize)
 	}
 	payload, _ := json.Marshal(map[string]any{
-		"model": model, "max_tokens": ExplainMaxTokens, "system": system,
+		"model": model, "max_tokens": outputLimit, "system": system,
 		// A short answer to a narrow question: low effort keeps it quick.
 		"output_config": map[string]any{"effort": "low"},
 		"messages":      []map[string]string{{"role": "user", "content": user}},
