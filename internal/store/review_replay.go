@@ -11,6 +11,8 @@ import (
 
 // ImplicitCredit is a resolved effect. Dates use the SQLite schedule's Unix seconds.
 type ImplicitCredit struct {
+	ConceptID        int64
+	Title, Relation  string
 	ItemID           int64
 	Delta, Stability float64
 	DueAt, Deadline  int64
@@ -58,14 +60,14 @@ func (u *UserStore) NextReviewEvent(ctx context.Context, after int64) (ReviewEve
 		return e, err
 	}
 	d.Last, d.Due = tm(at), tm(due)
-	rows, err := tx.QueryContext(ctx, `SELECT target_item_id,applied_delta,stability,due_at,verification_deadline FROM implicit_credits WHERE user_id=? AND source_review_id=? ORDER BY target_item_id`, u.uid, id)
+	rows, err := tx.QueryContext(ctx, `SELECT target_item_id,applied_delta,stability,due_at,verification_deadline,concept_id,concept_title,relation FROM implicit_credits WHERE user_id=? AND source_review_id=? ORDER BY target_item_id`, u.uid, id)
 	if err != nil {
 		return e, err
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var c ImplicitCredit
-		if err := rows.Scan(&c.ItemID, &c.Delta, &c.Stability, &c.DueAt, &c.Deadline); err != nil {
+		if err := rows.Scan(&c.ItemID, &c.Delta, &c.Stability, &c.DueAt, &c.Deadline, &c.ConceptID, &c.Title, &c.Relation); err != nil {
 			return e, err
 		}
 		e.Credits = append(e.Credits, c)

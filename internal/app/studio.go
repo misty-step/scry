@@ -23,7 +23,7 @@ type ConceptStudio struct {
 	Stable, Reviews         int
 	Materials               []store.Resource
 	Prerequisites, BuildsOn []store.StudioNeighbor
-	Foundations, Dependents []store.Idea
+	Foundations, Dependents []store.ConceptNeighbor
 }
 
 func (a *App) ConceptStudio(ctx context.Context, u store.User, id, cardID int64) (ConceptStudio, error) {

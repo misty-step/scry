@@ -198,14 +198,15 @@ func (in apiAgentReviewInput) review(now time.Time) (store.AgentReview, error) {
 }
 
 type apiAgentReviewResult struct {
-	ReviewID   int64       `json:"review_id"`
-	CardID     int64       `json:"card_id"`
-	Rating     string      `json:"rating"`
-	Reason     string      `json:"reason"`
-	ReviewedAt string      `json:"reviewed_at"`
-	DurationMS *int64      `json:"duration_ms,omitempty"`
-	Schedule   apiSchedule `json:"schedule"`
-	Replayed   bool        `json:"replayed"`
+	ImplicitCredits []store.CreditFeedback `json:"implicitCredits"`
+	ReviewID        int64                  `json:"review_id"`
+	CardID          int64                  `json:"card_id"`
+	Rating          string                 `json:"rating"`
+	Reason          string                 `json:"reason"`
+	ReviewedAt      string                 `json:"reviewed_at"`
+	DurationMS      *int64                 `json:"duration_ms,omitempty"`
+	Schedule        apiSchedule            `json:"schedule"`
+	Replayed        bool                   `json:"replayed"`
 }
 
 func (s *Server) apiAgentReviewAdd(w http.ResponseWriter, r *http.Request, a *apiCtx) error {
@@ -273,7 +274,11 @@ func (s *Server) submitAgentReviews(w http.ResponseWriter, r *http.Request, a *a
 	views := make([]apiAgentReviewResult, 0, len(results))
 	for _, result := range results {
 		rv := result.Review
-		views = append(views, apiAgentReviewResult{ReviewID: rv.ID, CardID: rv.ItemID, Rating: apiVerdict(rv.Verdict), Reason: rv.Reason,
+		credits, err := a.us.CreditFeedback(r.Context(), rv.ID)
+		if err != nil {
+			return err
+		}
+		views = append(views, apiAgentReviewResult{ImplicitCredits: credits, ReviewID: rv.ID, CardID: rv.ItemID, Rating: apiVerdict(rv.Verdict), Reason: rv.Reason,
 			ReviewedAt: apiTime(rv.At), DurationMS: rv.DurationMS, Schedule: s.scheduleView(a.user, store.Item{Sched: result.Schedule}, 0), Replayed: result.Replayed})
 	}
 	body := map[string]any{"reviews": views}

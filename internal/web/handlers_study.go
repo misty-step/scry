@@ -468,6 +468,11 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 				j.Explanation = cached
 			}
 		}
+		credits, err := c.us.CreditFeedback(ctx, pendingReview.ID)
+		if err != nil {
+			s.Log.ErrorContext(ctx, "reading review credits", "err", err)
+		}
+		data["ImplicitCredits"] = credits
 		data["Judged"] = j
 		data["LearnConcept"] = studyStudioPath(shown.Item.IdeaID, store.StudioReview{Session: sess.ID, Review: pendingReview.ID, Card: shown.Item.ID})
 		data["Cloze"] = isReviewCloze(shown.Item)

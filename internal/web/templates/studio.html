@@ -33,6 +33,7 @@
       <div class="screen-actions"><a href="/library/items/{{.ID}}">Open card ↗</a><button type="button" data-listen hidden>Listen back</button></div>
     </div>
     <nav class="studio-keys" aria-label="Choose a card">{{range $.Keys}}<a href="{{.URL}}" aria-label="{{.Prompt}}" title="{{.Prompt}}"{{if .Active}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}</nav>
+  {{with .Variants}}<nav aria-label="Same concept"><h3>Same concept</h3>{{range .}}<a class="link" href="/concepts/{{$.Studio.Idea.ID}}?inspect={{.ID}}#explorer">{{.Prompt}}</a>{{end}}</nav>{{end}}
   </section>{{end}}
 
   <section class="studio-references" aria-labelledby="studio-reference-title">
@@ -91,9 +92,9 @@
   </section>
   {{if or .Studio.Foundations .Studio.Dependents}}
   <nav class="studio-neighborhood" aria-label="Concept connections"><div class="neighbors">
-    {{with .Studio.Foundations}}<div><h3>Prerequisites</h3>{{range .}}<a href="/concepts/{{.ID}}">{{.Title}}</a>{{end}}</div><span aria-hidden="true">→</span>{{end}}
+    {{with .Studio.Foundations}}<div><h3>Prerequisites</h3>{{range .}}<a href="/concepts/{{.ID}}">{{.Title}}</a><small class="meta">{{.Reviewed}} of {{.Cards}} reviewed</small>{{end}}</div><span aria-hidden="true">→</span>{{end}}
     <strong>{{.Studio.Idea.Title}}</strong>
-    {{with .Studio.Dependents}}<span aria-hidden="true">→</span><div><h3>Builds on this</h3>{{range .}}<a href="/concepts/{{.ID}}">{{.Title}}</a>{{end}}</div>{{end}}
+    {{with .Studio.Dependents}}<span aria-hidden="true">→</span><div><h3>Builds on this</h3>{{range .}}<a href="/concepts/{{.ID}}">{{.Title}}</a><small class="meta">{{.Reviewed}} of {{.Cards}} reviewed</small>{{end}}</div>{{end}}
   </div></nav>{{end}}
   {{if or .Studio.Prerequisites .Studio.BuildsOn}}
   <section class="studio-neighborhood"><h2>Knowledge neighborhood</h2><div class="neighbors">

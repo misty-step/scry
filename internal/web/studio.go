@@ -80,6 +80,10 @@ func (s *Server) studio(w http.ResponseWriter, r *http.Request, c *rc) error {
 			}
 		}
 		current := view.Cards[index]
+		data["Variants"], err = c.us.StudioVariants(r.Context(), current.ID)
+		if err != nil {
+			return err
+		}
 		materials, err := c.us.CardResources(r.Context(), current.ID)
 		if err != nil {
 			return err

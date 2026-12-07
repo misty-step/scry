@@ -110,6 +110,7 @@
               <div><dt>Reviews</dt><dd data-review-total="{{.Total}}">{{if .Trail}}<span class="trail" data-trail role="img" aria-label="Recent verdicts, oldest first: {{range $i, $m := .Trail}}{{if $i}}, {{end}}{{$m.Label}}{{end}}">{{range .Trail}}<span class="trail-mark trail-{{.Verdict}}" data-trail-verdict="{{.Verdict}}" role="img" title="{{.Label}}" aria-label="{{.Label}}"></span>{{end}}</span>{{end}}</dd></div>
             </dl>
           </details>{{else}}<p class="meta">Schedule unavailable.</p>{{end}}
+          {{with .ImplicitCredits}}<p class="meta credit-feedback">Reinforced {{plural (len .) "connected concept" "connected concepts"}}: {{range $i,$c := .}}{{if $i}}, {{end}}<a href="/concepts/{{.ConceptID}}">{{.Title}}</a>{{end}}.</p>{{end}}
           {{if .ActivePractice}}<p class="meta practice-note">Practice only. Your review schedule hasn't changed.</p>{{else if .Judged.Practice}}<p class="meta practice-note">Practice attempt: the schedule did not move.</p>{{end}}
         </section>
 {{end}}

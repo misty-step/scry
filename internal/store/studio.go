@@ -90,9 +90,15 @@ func (u *UserStore) StudioNeighbors(ctx context.Context, scope int64) (before, a
 	return before, after, rows.Err()
 }
 
+type ConceptNeighbor struct {
+	ID              int64
+	Title           string
+	Reviewed, Cards int
+}
+
 // ConceptNeighbors returns the two views of each immediate prerequisite fact.
-func (u *UserStore) ConceptNeighbors(ctx context.Context, id int64) (before, after []Idea, err error) {
-	rows, err := u.s.db.QueryContext(ctx, `SELECT i.id,i.title,e.to_concept_id=?2 FROM concept_edges e
+func (u *UserStore) ConceptNeighbors(ctx context.Context, id int64) (before, after []ConceptNeighbor, err error) {
+	rows, err := u.s.db.QueryContext(ctx, `SELECT i.id,i.title,e.to_concept_id=?2, (SELECT count(*) FROM items t WHERE t.user_id=i.user_id AND t.idea_id=i.id AND t.deleted_at=0 AND t.reps>0), (SELECT count(*) FROM items t WHERE t.user_id=i.user_id AND t.idea_id=i.id AND t.deleted_at=0) FROM concept_edges e
  JOIN ideas i ON i.id=CASE WHEN e.to_concept_id=?2 THEN e.from_concept_id ELSE e.to_concept_id END AND i.user_id=e.user_id
  WHERE e.user_id=?1 AND e.live=1 AND e.relation='prerequisite' AND (e.to_concept_id=?2 OR e.from_concept_id=?2)
  ORDER BY i.title,i.id`, u.uid, id)
@@ -101,9 +107,9 @@ func (u *UserStore) ConceptNeighbors(ctx context.Context, id int64) (before, aft
 	}
 	defer rows.Close()
 	for rows.Next() {
-		var idea Idea
+		var idea ConceptNeighbor
 		var incoming bool
-		if err := rows.Scan(&idea.ID, &idea.Title, &incoming); err != nil {
+		if err := rows.Scan(&idea.ID, &idea.Title, &incoming, &idea.Reviewed, &idea.Cards); err != nil {
 			return nil, nil, err
 		}
 		if incoming {
@@ -113,4 +119,24 @@ func (u *UserStore) ConceptNeighbors(ctx context.Context, id int64) (before, aft
 		}
 	}
 	return before, after, rows.Err()
+}
+
+// StudioVariants lists only alternate prompts in the selected card's explicit group.
+func (u *UserStore) StudioVariants(ctx context.Context, item int64) ([]StudioNeighbor, error) {
+	rows, err := u.s.db.QueryContext(ctx, `SELECT p.id,p.prompt FROM items t JOIN items p
+ ON p.user_id=t.user_id AND p.variant_group_id=t.variant_group_id AND p.idea_id=t.idea_id
+ WHERE t.user_id=? AND t.id=? AND p.deleted_at=0 AND p.id<>t.id ORDER BY p.id`, u.uid, item)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var peers []StudioNeighbor
+	for rows.Next() {
+		var p StudioNeighbor
+		if err := rows.Scan(&p.ID, &p.Prompt); err != nil {
+			return nil, err
+		}
+		peers = append(peers, p)
+	}
+	return peers, rows.Err()
 }

@@ -104,5 +104,15 @@ func (u *UserStore) consolidateSections(ctx context.Context, tx *sql.Tx, destina
 		}
 	}
 	_, err = tx.ExecContext(ctx, `UPDATE ideas SET deleted_at=?2 WHERE user_id=?1 AND id IN(SELECT value FROM json_each(?3))`, u.uid, ts(now), ids)
-	return err
+	if err != nil {
+		return err
+	}
+	var violated bool
+	if err := tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM pragma_foreign_key_check)").Scan(&violated); err != nil {
+		return err
+	}
+	if violated {
+		return errors.New("foreign key violation during consolidation")
+	}
+	return nil
 }
