@@ -72,3 +72,18 @@ func TestCreditFeedbackSurvivesConceptEdits(t *testing.T) {
 		t.Fatalf("feedback = %+v, want %+v", got, want)
 	}
 }
+
+func TestReadwiseCrossArticleCycleIsAtomic(t *testing.T) {
+	w := topologyFixture(t)
+	a := ReadwiseArticle{ID: "first", Title: "First", URL: "https://first.example", Concepts: []ReadwiseConcept{{Key: "routing", Title: "Routing", Prompt: "When?", Answer: "On an event", BuildsOn: []string{"second/event"}}}}
+	b := ReadwiseArticle{ID: "second", Title: "Second", URL: "https://second.example", Concepts: []ReadwiseConcept{{Key: "event", Title: "Event", Prompt: "What?", Answer: "A signal"}}}
+	pair := []ReadwiseArticle{a, b}
+	w.check(w.ImportReadwise(w.ctx, pair, w.now, false))
+	b.Concepts[0].BuildsOn = []string{"first/routing"}
+	if err := w.ImportReadwise(w.ctx, []ReadwiseArticle{b}, w.now, false); !errors.Is(err, ErrPrerequisiteCycle) {
+		t.Fatal(err)
+	}
+	if w.number("SELECT count(*) FROM concept_edges") != 1 {
+		t.Fatal("cycle changed edges")
+	}
+}

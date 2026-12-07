@@ -1384,7 +1384,11 @@ func (s *Server) apiReviewGet(w http.ResponseWriter, r *http.Request, a *apiCtx)
 	it, err := a.us.Item(ctx, rv.ItemID)
 	if errors.Is(err, store.ErrNotFound) {
 		// The card was removed since; the judgment is still the learner's.
-		body := map[string]any{"review": reviewView(rv, false), "question": rv.GradedPrompt, "expected": rv.GradedExpected}
+		credits, err := a.us.CreditFeedback(ctx, rv.ID)
+		if err != nil {
+			return err
+		}
+		body := map[string]any{"review": reviewView(rv, false), "question": rv.GradedPrompt, "expected": rv.GradedExpected, "implicitCredits": credits}
 		writeJSON(w, http.StatusOK, body)
 		return nil
 	}

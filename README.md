@@ -1227,3 +1227,34 @@ SQLite snapshots and learner exports include the graph, direct baselines, sessio
 | Indexed 100k and 1M hubs with 80 distinct credit targets | `TestTopologyScaleIndexedPropagation`, `BenchmarkTopologyPropagation` |
 
 For repeatable timings, run `go test ./internal/store -run '^TestTopologyScaleIndexedPropagation$' -v -count=1`. Set `SCRY_TEST_DURABLE_SQLITE=1` to include production SQLite sync behavior. Fixture creation and checking the recorded effects are outside the timer. The local timing includes the source review, target selection, journal and schedule writes. A second timer includes beginning and committing the same transaction, including any durable storage flush.
+
+### Readwise archives and concept consolidation
+
+Run the topology CLI beside the service, against an existing SQLite database. Select the learner explicitly. The two built-in editorial plans cover *Table Stakes for Proactive Agents* and *The Two Frontiers of Intelligence*. Each plan verifies a supporting passage in the supplied Markdown, creates a concept definition and application question, and attaches the original article as a study material to the concept and card.
+
+```sh
+go run ./cmd/scry-topology --db data/demo.db --learner phaedrus@example.com --dry-run import first.md second.md
+go run ./cmd/scry-topology --db data/demo.db --learner phaedrus@example.com import first.md second.md
+go run ./cmd/scry-topology --db data/demo.db --learner phaedrus@example.com merge DESTINATION_ID SOURCE_ID SOURCE_ID
+```
+
+Dry runs exercise the import on a temporary, consistent database snapshot. A real import commits all supplied files together. Identity uses the learner, Readwise archive ID and stable concept key. Reimporting preserves existing cards, edits and schedules. A title collision with an independently created concept stops the import.
+
+For another archive, provide a YAML plan in the format of [the included catalog](cmd/scry-topology/catalog.yaml), or add its concept list under `scry` in the Markdown front matter. Each `builds_on` entry names a foundation key in the same archive or an `archive-id/key` in this batch or an earlier import. Both directions of navigation use one stored prerequisite edge. To draft a plan with the configured model, run the following command and review its definitions, prompts, evidence and dependencies before importing. Live drafting sends the article body to the configured provider and uses `OPENROUTER_API_KEY` or `ANTHROPIC_API_KEY`, with optional `SCRY_DRAFT_MODEL`. Ordinary imports run offline.
+
+```sh
+SCRY_MODE=live go run ./cmd/scry-topology draft article.md > plan.yaml
+go run ./cmd/scry-topology --catalog plan.yaml --db data/demo.db --learner phaedrus@example.com --dry-run import article.md
+```
+
+Review responses include `implicitCredits`. Each entry records the concept ID, title at review time, relation and largest applied stability gain in days for that concept. Filtered or capped gains of zero produce no feedback line.
+
+| Behavior | Automated test |
+| --- | --- |
+| Review feedback and retry | TestAgentReviewReturnsCommittedImplicitCreditsOnRetry, TestCreditFeedbackSurvivesConceptEdits |
+| Directed navigation, variants and post-answer feedback | TestHeadedTopologyAndReinforcement |
+| Lossless NATO consolidation and cycle rollback | TestTopologyLosslessConsolidationAndCycleRollback, TestMergeConceptsAcrossOutlinePreservesChildren |
+| Source grounding, dry run and repeat import | TestReadwiseMarkdownRequiresCitedEvidence, TestDraftUncataloguedMarkdownAndImportSavedPlan, TestReadwiseTopologyDryRunIdempotencyAndCycleRollback |
+| Cross-article edges and atomic cycle rejection | TestReadwiseCrossArticleCycleIsAtomic |
+
+Run the headed browser test on a desktop with Chrome using `npm ci --prefix scripts` and `SCRY_TOPOLOGY_BROWSER=1 go test -count=1 -v ./internal/web -run '^TestHeadedTopologyAndReinforcement$'`.

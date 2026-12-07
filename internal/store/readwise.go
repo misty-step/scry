@@ -5,13 +5,14 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 )
 
 // ReadwiseConcept is one grounded recall target. Key is stable within its archive.
 type ReadwiseConcept struct {
 	Key, Title, Definition, Prompt, Answer, Evidence string
-	BuildsOn                                         []string `yaml:"builds_on"`
+	BuildsOn                                         []string `yaml:"builds_on" json:"builds_on"`
 }
 type ReadwiseArticle struct {
 	ID, Title, URL string
@@ -23,50 +24,39 @@ type ReadwiseArticle struct {
 func (u *UserStore) ImportReadwise(ctx context.Context, articles []ReadwiseArticle, now time.Time, preview bool) error {
 	rollback := errors.New("preview complete")
 	err := u.tx(ctx, func(tx *sql.Tx) error {
-		for _, a := range articles {
-			ids := map[string]int64{}
-			for _, c := range a.Concepts {
-				if _, ok := ids[c.Key]; ok {
-					return fmt.Errorf("duplicate concept key %q", c.Key)
+		ids := map[string]int64{}
+		for _, article := range articles {
+			for _, c := range article.Concepts {
+				key := article.ID + "/" + c.Key
+				if _, ok := ids[key]; ok {
+					return fmt.Errorf("duplicate concept key %q", key)
 				}
-				origin := "readwise:" + a.ID + "/" + c.Key
-				var id int64
-				var removed int64
-				err := tx.QueryRowContext(ctx, "SELECT id,deleted_at FROM ideas WHERE user_id=? AND origin=?", u.uid, origin).Scan(&id, &removed)
-				if errors.Is(err, sql.ErrNoRows) {
-					var created bool
-					id, created, err = u.ensureIdea(ctx, tx, 0, c.Title, c.Definition, origin, now)
-					if err != nil {
-						return err
-					}
-					if !created {
-						return fmt.Errorf("existing concept title %q has a different origin", c.Title)
-					}
-					material := Resource{Kind: "article", Title: a.Title, URL: a.URL, Body: c.Evidence}
-					if err = u.attachMaterial(ctx, tx, id, material, now); err != nil {
-						return err
-					}
-					var materialID int64
-					if err = tx.QueryRowContext(ctx, "SELECT id FROM learning_resources WHERE user_id=? AND idea_id=? AND url=?", u.uid, id, a.URL).Scan(&materialID); err != nil {
-						return err
-					}
-					_, err = u.addItem(ctx, tx, NewItem{IdeaID: id, Prompt: c.Prompt, Answer: c.Answer, Source: a.URL, sourceMaterialID: materialID}, now)
-				}
+				id, err := u.importReadwiseConcept(ctx, tx, article, c, now)
 				if err != nil {
 					return err
 				}
-				if removed != 0 {
-					return fmt.Errorf("imported concept %q has been removed", c.Title)
-				}
-				ids[c.Key] = id
+				ids[key] = id
 			}
-			for _, c := range a.Concepts {
-				for _, foundation := range c.BuildsOn {
-					from, ok := ids[foundation]
-					if !ok {
-						return fmt.Errorf("unknown prerequisite %q", foundation)
+		}
+		for _, article := range articles {
+			for _, c := range article.Concepts {
+				to := ids[article.ID+"/"+c.Key]
+				for _, ref := range c.BuildsOn {
+					key := ref
+					if !strings.Contains(ref, "/") {
+						key = article.ID + "/" + ref
 					}
-					if err := u.setConceptEdge(ctx, tx, from, ids[c.Key], Prerequisite, 1); err != nil {
+					from, ok := ids[key]
+					if !ok {
+						err := tx.QueryRowContext(ctx, "SELECT id FROM ideas WHERE user_id=? AND origin=? AND deleted_at=0", u.uid, "readwise:"+key).Scan(&from)
+						if errors.Is(err, sql.ErrNoRows) {
+							return fmt.Errorf("unknown prerequisite %q", key)
+						}
+						if err != nil {
+							return err
+						}
+					}
+					if err := u.setConceptEdge(ctx, tx, from, to, Prerequisite, 1); err != nil {
 						return err
 					}
 				}
@@ -81,4 +71,36 @@ func (u *UserStore) ImportReadwise(ctx context.Context, articles []ReadwiseArtic
 		return nil
 	}
 	return err
+}
+
+func (u *UserStore) importReadwiseConcept(ctx context.Context, tx *sql.Tx, a ReadwiseArticle, c ReadwiseConcept, now time.Time) (int64, error) {
+	origin := "readwise:" + a.ID + "/" + c.Key
+	var id, removed int64
+	err := tx.QueryRowContext(ctx, "SELECT id,deleted_at FROM ideas WHERE user_id=? AND origin=?", u.uid, origin).Scan(&id, &removed)
+	if err == nil {
+		if removed != 0 {
+			return 0, fmt.Errorf("imported concept %q has been removed", c.Title)
+		}
+		return id, nil
+	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return 0, err
+	}
+	id, created, err := u.ensureIdea(ctx, tx, 0, c.Title, c.Definition, origin, now)
+	if err != nil {
+		return 0, err
+	}
+	if !created {
+		return 0, fmt.Errorf("existing concept title %q has a different origin", c.Title)
+	}
+	material := Resource{Kind: "article", Title: a.Title, URL: a.URL, Body: c.Evidence}
+	if err := u.attachMaterial(ctx, tx, id, material, now); err != nil {
+		return 0, err
+	}
+	var materialID int64
+	if err := tx.QueryRowContext(ctx, "SELECT id FROM learning_resources WHERE user_id=? AND idea_id=? AND url=?", u.uid, id, a.URL).Scan(&materialID); err != nil {
+		return 0, err
+	}
+	_, err = u.addItem(ctx, tx, NewItem{IdeaID: id, Prompt: c.Prompt, Answer: c.Answer, Source: a.URL, sourceMaterialID: materialID}, now)
+	return id, err
 }

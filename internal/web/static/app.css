@@ -2335,6 +2335,6 @@ main:has(.knowledge-map) > .library-views { margin-bottom: var(--s3); }
 .signin-card #clerk-auth { min-width: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .credit-feedback { animation: credit-arrival 180ms ease-out; }
+  .credit-feedback { animation: credit-arrival 180ms var(--ease); }
   @keyframes credit-arrival { from { opacity: 0; } to { opacity: 1; } }
 }

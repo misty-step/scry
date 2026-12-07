@@ -2168,3 +2168,10 @@ The explorer follows the same scope as concept practice, including immediate sub
 - The oldest verification deadline takes precedence once reached. A group marker belongs to its session ID, including while that session is suspended. Later sessions use a fresh ID. Sessionless agent reviews can credit peers and foundations.
 - Consolidation is an explicit learner-scoped edit. The NATO parent accepts its three section IDs in one patch, so the upgrade preserves customized outlines and every pre-existing card. Existing bridge-card learning links still open the individual card.
 - The scale test times local writes for 31 reviews and reports median, p95 and maximum. A separate timer includes SQLite commit latency. Each hub has eight winning first hops, 64 second hops, and eight variant targets. The indexed candidate pools include additional lower-priority and unproven cards.
+
+### Visible topology and Readwise
+
+- The contract defines variant edges between cards in one concept. The explorer lists the selected card’s explicit peers under “Same concept.” The directed strip shows only immediate concept prerequisites and dependents, with reviewed and stable counts for their own live cards.
+- Several variant cards can gain stability in one concept. The feedback counts unique concepts and reports the largest actual gain to an individual card. Titles and relations are captured with each new effect so retries survive graph edits. Historical credits created before metadata capture keep their scheduling and replay records and have no inferred display label.
+- A generic merge can absorb concepts outside the destination’s outline. Surviving children move under a root destination or beside a nested destination. Absorbing the destination’s parent promotes the destination to the root, preserving the two-level outline.
+- Readwise archive IDs and concept keys identify imports across file moves and title edits. The two requested readings use offline editorial plans grounded in exact passages. New readings can supply their own plans or use live drafting to produce reviewable YAML. Dependencies must be explicit, including across articles.
