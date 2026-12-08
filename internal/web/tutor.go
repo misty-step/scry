@@ -15,11 +15,12 @@ func (s *Server) conceptTutor(w http.ResponseWriter, r *http.Request, c *rc) err
 		return err
 	}
 	query := r.URL.Query()
-	tutor, err := s.App.Tutor(r.Context(), c.user, id, positiveID(query.Get("card")), positiveID(query.Get("review")))
+	cardID, reviewID := positiveID(query.Get("card")), positiveID(query.Get("review"))
+	w.Header().Set("Cache-Control", "private, no-store")
+	tutor, err := s.App.Tutor(r.Context(), c.user, id, cardID, reviewID)
 	if err != nil {
 		return err
 	}
-	w.Header().Set("Cache-Control", "private, no-store")
 	if strings.HasSuffix(r.URL.Path, "/tutor") {
 		w.Header().Add("Vary", "Accept")
 		if r.Header.Get("Accept") != "text/html" {
@@ -35,7 +36,7 @@ func (s *Server) conceptTutor(w http.ResponseWriter, r *http.Request, c *rc) err
 		return err
 	}
 	back := "/library"
-	origin, err := c.us.StudioReturn(r.Context(), id, positiveID(query.Get("card")), positiveID(query.Get("session")), positiveID(query.Get("review")))
+	origin, err := c.us.StudioReturn(r.Context(), id, cardID, positiveID(query.Get("session")), reviewID)
 	if err == nil && query.Get("from") == "study" {
 		back = studioReviewPath(origin)
 	} else if err != nil && !errors.Is(err, store.ErrNotFound) {

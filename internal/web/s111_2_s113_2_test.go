@@ -214,7 +214,7 @@ func TestStory_S113_2_MotionTokensAreEaseOutWithin120To240ms(t *testing.T) {
 	}
 	// The repeating marks DESIGN allows: the processing spinner and
 	// progress line, and the dot-grid ripple. Nothing else loops.
-	loops := map[string]bool{"spin": true, "slide": true, "dot-ripple": true}
+	loops := map[string]bool{"spin": true, "slide": true, "dot-ripple": true, "grading-pulse": true}
 	src := regexp.MustCompile(`(?s)/\*.*?\*/`).ReplaceAllString(css, "")
 	decls := regexp.MustCompile(`(?m)(?:^|[\s;{])((?:transition|animation)(?:-duration|-timing-function)?)\s*:\s*([^;}]+)`).FindAllStringSubmatch(src, -1)
 	if len(decls) < 40 {
@@ -393,7 +393,7 @@ func TestStory_S113_2_WaitsSayTheirWordWithTheControlDisabled(t *testing.T) {
 		`control.setAttribute("aria-disabled", "true");`, "h.timer = setTimeout(show, WAIT_DELAY);")
 	has(t, js, "var WAIT_DELAY = 400;")
 	// Each flow's word.
-	has(t, js, `waitWord(status, "checking"); }, WAIT_DELAY);`, `waitWord(status, "still checking"); }, 3000);`,
+	has(t, js, `waitWord(status, "checking", "Reviewing your answer…"); }, WAIT_DELAY);`, `waitWord(status, "still checking", "Taking a little longer…"); }, 3000);`,
 		`hold(save, "saving", { live: failed });`,
 		`snooze: ["snoozing",`, `delete: ["removing",`, `hold(button, "importing", { now: true, live: status });`,
 		`hold(a, "preparing", { live: status });`)

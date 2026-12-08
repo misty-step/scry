@@ -133,6 +133,8 @@ func learningPlate() *Figure {
 
 // Tutorial is plain text that can be rendered as an interactive worked example.
 type Tutorial struct {
+	Title       string         `json:"title,omitempty"`
+	Why         string         `json:"why,omitempty"`
 	Explanation string         `json:"explanation"`
 	Steps       []TutorialStep `json:"steps"`
 }

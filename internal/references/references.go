@@ -259,20 +259,102 @@ func (Fixture) Find(_ context.Context, topic studio.Topic) ([]Reference, error) 
 	return Select(topic, Editorial(topic)), nil
 }
 
-// FindTutor searches with the concept title alone. A retrieved highlight is
-// evidence the provider reached the page and gives Select text to check.
-func (s *Search) FindTutor(ctx context.Context, topic studio.Topic) ([]Reference, error) {
-	if s.exaKey == "" {
-		return nil, nil
+const DeliberatePractice = "Anders Ericsson’s deliberate practice"
+
+// TutorCardTopic keeps the reviewed card independent of its library grouping.
+func TutorCardTopic(prompt, answer, concept string) studio.Topic {
+	topic := studio.Topic{Prompt: prompt, Answer: answer}
+	front := strings.ToLower(prompt)
+	switch {
+	case strings.Contains(front, "deliberate practice"),
+		strings.Contains(strings.ToLower(answer), "deliberate practice"):
+		topic.Title = DeliberatePractice
+	case concept != "" && (strings.Contains(front, strings.ToLower(concept)) || strings.Contains(strings.ToLower(answer), strings.ToLower(concept))):
+		topic.Title = concept
 	}
-	refs, err := s.exa(ctx, topic.Query()+" educational guide worked example or video explanation")
-	var retrieved []Reference
-	for _, ref := range refs {
-		if strings.TrimSpace(ref.Summary) != "" {
-			retrieved = append(retrieved, ref)
-		}
-	}
-	return Select(topic, retrieved), err
+	return topic
 }
 
-func (s *Search) CanFindTutor() bool { return s.exaKey != "" }
+func TutorEditorial(topic studio.Topic) []Reference {
+	if topic.Title == DeliberatePractice {
+		return []Reference{
+			{"The Role of Deliberate Practice in the Acquisition of Expert Performance", "https://doi.org/10.1037/0033-295X.100.3.363", "Ericsson, Krampe and Tesch-Römer", "The original study describes deliberate practice in the training of musicians."},
+			{"Why the Original Definition of Deliberate Practice Matters", "https://doi.org/10.3389/fpsyg.2019.02396", "Ericsson and Harwell", "How expert guidance, focused tasks and feedback distinguish deliberate practice."},
+			{"Revisiting Ericsson, Krampe and Tesch-Römer’s Deliberate Practice Study", "https://pmc.ncbi.nlm.nih.gov/articles/PMC6731745/", "Royal Society Open Science", "A later study tests how different definitions of practice affect the results."},
+		}
+	}
+	return Editorial(topic)
+}
+
+// SelectTutor checks discovery results against the card rather than its deck.
+// When no named topic is available, require distinct card terms in the title.
+func SelectTutor(topic studio.Topic, input []Reference) []Reference {
+	editorial := map[string]bool{}
+	for _, ref := range TutorEditorial(topic) {
+		editorial[ref.URL] = true
+	}
+	cardTerms := tutorTerms(topic.Prompt + " " + topic.Answer)
+	var selected []Reference
+	for _, ref := range cleanDistinct(input, 0) {
+		title := strings.ToLower(ref.Title)
+		switch {
+		case editorial[ref.URL]:
+		case topic.Title == DeliberatePractice:
+			if !strings.Contains(title, "deliberate practice") {
+				continue
+			}
+		case topic.Title != "":
+			if !termsMatch(topic.Title, title) {
+				continue
+			}
+		default:
+			titleTerms := tutorTerms(title)
+			matches := 0
+			for term := range titleTerms {
+				if cardTerms[term] {
+					matches++
+				}
+			}
+			if matches < 2 || matches*2 < len(titleTerms) {
+				continue
+			}
+		}
+		selected = append(selected, ref)
+	}
+	return cleanDistinct(selected, 3)
+}
+
+func tutorTerms(text string) map[string]bool {
+	terms := map[string]bool{}
+	for _, word := range strings.FieldsFunc(strings.ToLower(text), func(r rune) bool { return !unicode.IsLetter(r) }) {
+		switch word {
+		case "about", "does", "explain", "from", "have", "that", "their", "this", "what", "when", "where", "which", "with", "would":
+			continue
+		}
+		if len(word) >= 4 {
+			terms[word] = true
+		}
+	}
+	return terms
+}
+
+func (s *Search) FindTutor(ctx context.Context, topic studio.Topic) ([]Reference, error) {
+	query := topic.Query() + " educational guide worked example"
+	if s.exaKey != "" {
+		refs, err := s.exa(ctx, query)
+		if len(SelectTutor(topic, refs)) >= 2 || s.braveKey == "" {
+			return refs, err
+		}
+		more, braveErr := s.brave(ctx, query)
+		if len(refs)+len(more) != 0 {
+			return append(refs, more...), nil
+		}
+		return nil, errors.Join(err, braveErr)
+	}
+	if s.braveKey != "" {
+		return s.brave(ctx, query)
+	}
+	return nil, nil
+}
+
+func (s *Search) CanFindTutor() bool { return s.CanSearchMedia() }

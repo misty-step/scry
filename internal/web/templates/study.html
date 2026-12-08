@@ -141,6 +141,15 @@
           </ul>
         </details>
         {{end}}
+{{end}}
+
+{{define "review-tools"}}
+        <div class="review-tools" role="group" aria-label="Learn and manage this card">
+          {{if .LearnConcept}}
+          <a class="studio-launch" data-learn-concept href="{{.LearnConcept}}">
+            {{icon "layers"}}<strong>Learn this concept →</strong>
+          </a>
+          {{end}}
         <div class="review-foot card-utilities" data-card-utilities>
         <div class="utility-main">
         <details class="edit-card" data-edit{{if .EditOpen}} open{{end}}>
@@ -177,6 +186,7 @@
         <div class="utility-end">{{template "copy-id" .Item}}{{template "shortcuts" .}}</div>
         </div>
         <p class="meta status-line manage-status" role="status" aria-live="polite" data-manage-status></p>
+        </div>
 {{end}}
 
 {{define "review-next"}}
@@ -209,9 +219,6 @@
         {{template "study-context" .}}
         <h1 class="prompt display" data-prompt><span data-core-prompt{{if not .Judged.CorePrompt}} hidden{{end}}>{{reviewContent .Judged.CorePrompt .Item.Exact}}</span><a class="link prompt-fallback" href="#full-question" data-prompt-fallback{{if .Judged.CorePrompt}} hidden{{end}}>Read the full question {{icon "arrow"}}</a></h1>
         <p class="meta" data-read-prompt{{if not (and .Judged.CorePrompt .Judged.ExtendedPrompt)}} hidden{{end}}><a class="link quiet extended-link" href="#full-question">Full question {{icon "arrow"}}</a></p>
-        <div class="long-answer" id="full-question" tabindex="-1" data-full-prompt{{if not .Judged.ExtendedPrompt}} hidden{{end}}>
-          <div class="long-text" data-extended-prompt>{{reviewContent .Item.Prompt .Item.Exact}}</div>
-        </div>
         <div class="review-reading">
           <p class="verdict"><span class="why">{{.Judged.Why}}{{with .Judged.ExactCount}} {{.}}{{end}}</span></p>
           <dl class="compare review-compare">
@@ -225,6 +232,7 @@
               <dd class="compare-answer" data-core-answer><span data-canonical>{{reviewContent .Judged.Expected .Item.Exact}}</span></dd>
             </div>
           </dl>
+          {{template "review-tools" .}}
           {{if eq .Judged.Kind "exact"}}
           <details id="word-comparison" class="exact-comparison" open>
             <summary class="link quiet">Word comparison</summary>
@@ -232,18 +240,14 @@
           </details>
           {{end}}
         </div>
+        <div class="long-answer" id="full-question" tabindex="-1" data-full-prompt{{if not .Judged.ExtendedPrompt}} hidden{{end}}>
+          <div class="long-text" data-extended-prompt>{{reviewContent .Item.Prompt .Item.Exact}}</div>
+        </div>
         {{template "review-schedule" .}}
         {{template "explain" .}}
         {{template "review-next" .}}
         <p class="meta status-line manage-status next-status" role="status" data-next-status></p>
       </article>
-      {{if .LearnConcept}}
-      <a class="studio-launch" data-learn-concept href="{{.LearnConcept}}" aria-labelledby="studio-launch-title" aria-describedby="studio-launch-description">
-        <span class="studio-launch-icon">{{icon "layers"}}</span>
-        <span class="studio-launch-copy"><strong id="studio-launch-title">Learn this concept →</strong><span class="meta" id="studio-launch-description"><span data-concept-name>{{.Item.IdeaTitle}}</span></span></span>
-        <span class="signal-pip" aria-hidden="true"></span>
-      </a>
-      {{end}}
       {{with .Bridge}}{{template "struggle" .}}{{end}}
       {{template "review-details" .}}
       {{if .BackToReview}}<a class="link quiet studio-text-action" href="{{.BackToReview}}">← Back to review</a>{{end}}
@@ -266,6 +270,7 @@
 {{.Draft}}</textarea>
         </div>
         <div class="answer-status">
+          <span class="grading-mark" aria-hidden="true"><span></span><span></span><span></span></span>
           <p class="status meta status-line" id="status" role="status" aria-live="polite" data-status{{if .Message}} data-failed{{end}}>{{if .Message}}{{.Message}} {{if .MessageLink}}<a class="link" href="{{if .MessageHref}}{{.MessageHref}}{{else}}/billing{{end}}">{{.MessageLink}}</a>{{end}}{{end}}</p>
         </div>
         <div class="answer-actions">

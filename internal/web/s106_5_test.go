@@ -445,9 +445,9 @@ func TestS106_5_KeysAndIcons(t *testing.T) {
 	w.model.script = []ai.Judgment{{Verdict: srs.Missed, Reason: "Not it."}}
 	review := b.answer(item, "apple")
 	foot := between(t, review, `class="review-foot`, `data-manage-status`)
-	between(t, review, `data-next-form`, `class="review-foot`)
+	between(t, review, `class="review-foot`, `data-next-form`)
 	// STUDY-1: one quiet icon-and-label row (unbordered, never boxed
-	// buttons), Edit card then Snooze then Delete, below Next card.
+	// buttons), Edit card then Snooze then Delete, before Next card.
 	has(t, foot, `aria-keyshortcuts="E">`, "icon-pencil", "Edit card",
 		`class="utility" data-snooze aria-keyshortcuts="S">`, "icon-snooze", "Snooze</button>",
 		`class="utility" data-delete>`, "icon-bin", "Delete</button>")

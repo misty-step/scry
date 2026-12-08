@@ -16,18 +16,21 @@
 {{end}}
 {{define "tutor-content"}}
 <h1 class="title" id="tutor-title">{{.Title}}</h1>
+{{with .Lesson.Why}}<p class="tutor-why">{{.}}</p>{{end}}
 <section aria-label="Explanation">
   <p>{{.Lesson.Explanation}}</p>
 </section>
+{{if .Lesson.Steps}}
 <section aria-labelledby="tutor-example">
   <h2 class="title" id="tutor-example">Worked example</h2>
-  {{range $index, $step := .Lesson.Steps}}
-  <details class="tutor-step"{{if eq $index 0}} open{{end}}>
-    <summary>{{$step.Label}}</summary>
-    <p>{{$step.Body}}</p>
-  </details>
-  {{end}}
+  <ol class="tutor-example">
+    {{range .Lesson.Steps}}
+    <li class="tutor-step"><h3>{{.Label}}</h3><p>{{.Body}}</p></li>
+    {{end}}
+  </ol>
 </section>
+{{end}}
+{{if .Resources}}
 <section aria-labelledby="tutor-resources">
   <h2 class="title" id="tutor-resources">Keep learning</h2>
   <ul class="tutor-resources">
@@ -37,4 +40,5 @@
     </li>{{end}}
   </ul>
 </section>
+{{end}}
 {{end}}

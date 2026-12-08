@@ -61,16 +61,35 @@
 {{if .User}}
 </div>
 <footer class="foot-app">
-  <div class="foot frame">
-    <button type="button" class="feedback-trigger" data-feedback-open aria-label="Feedback" aria-haspopup="dialog" aria-controls="feedback-sheet" hidden>{{icon "feedback"}}<span data-feedback-label>Feedback</span></button><span class="sr" role="status" data-feedback-sent></span>
-    <nav class="foot-actions" aria-label="Account">
-      <form method="post" action="/signout">
-        <input type="hidden" name="csrf" value="{{.CSRF}}">
-        <button class="link quiet">Sign out</button>
-      </form>
+  <div class="frame footer-inner">
+    <nav class="footer-grid" aria-label="Footer">
+      <div>
+        <h2>Study</h2>
+        <a href="/study">Review cards</a>
+        <a href="/learn">Create cards</a>
+      </div>
+      <div>
+        <h2>Library</h2>
+        <a href="/library">Your library</a>
+      </div>
+      <div>
+        <h2>Account</h2>
+        <a href="/settings">Settings</a>
+        <form method="post" action="/signout">
+          <input type="hidden" name="csrf" value="{{.CSRF}}">
+          <button type="submit">Sign out</button>
+        </form>
+      </div>
+      <div>
+        <h2>Colophon</h2>
+        <p>Made by Misty Step.</p>
+        <p>Your library and review history are private.</p>
+      </div>
     </nav>
+    <a class="footer-wordmark" href="/" aria-label="Scry home">scry</a>
     {{if .TestMode}}<p class="meta foot-mode">test mode · no real charges or model · speech is simulated</p>{{end}}
   </div>
+  <button type="button" class="feedback-trigger" data-feedback-open aria-label="Feedback" aria-haspopup="dialog" aria-controls="feedback-sheet" hidden>{{icon "feedback"}}<span data-feedback-label>Feedback</span></button><span class="sr" role="status" data-feedback-sent></span>
 </footer>
 {{else if not .Resolving}}
 <footer class="foot frame foot-public">

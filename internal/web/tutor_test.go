@@ -82,15 +82,15 @@ func TestSTUDIO1TutorPersonalizesExactReviewAndCaches(t *testing.T) {
 	w.app.Explainer, w.app.References = teacher, search
 	path := fmt.Sprintf("/concepts/%d/tutor?card=%d&review=%d", card.IdeaID, card.ID, session.PendingReviewID)
 	for range 2 {
-		has(t, b.mustGet(path), "Personalized tutoring explanation.", "Second move", "https://example.com/guide")
+		has(t, b.mustGet(path), "Personalized tutoring explanation.", "Second move", "Improving Students’ Learning With Effective Learning Techniques")
 	}
-	if len(teacher.inputs) != 2 || teacher.inputs[0].Origin.Prompt != "" || len(teacher.inputs[0].Misses) != 0 ||
-		teacher.inputs[1].Origin.Prompt != studioPrompt || teacher.inputs[1].Origin.Answer != card.Answer ||
-		len(teacher.inputs[1].Misses) == 0 || teacher.inputs[1].Base == nil ||
-		len(teacher.inputs[1].Mastered) != 1 || teacher.inputs[1].Mastered[0] != "Prioritization" {
+	if len(teacher.inputs) != 1 || teacher.inputs[0].Origin.Prompt != studioPrompt ||
+		teacher.inputs[0].Origin.Answer != card.Answer || teacher.inputs[0].Attempt == nil ||
+		*teacher.inputs[0].Attempt != "" || len(teacher.inputs[0].Mastered) != 1 ||
+		teacher.inputs[0].Mastered[0] != "Prioritization" {
 		t.Fatalf("model inputs: %+v", teacher.inputs)
 	}
-	if search.calls != 1 || search.topic.Prompt != "" || search.topic.Answer != "" {
+	if search.calls != 1 || search.topic.Prompt != studioPrompt || search.topic.Answer != card.Answer || search.topic.Parent != "" {
 		t.Fatalf("search context or cache: %+v", search)
 	}
 	req, err := http.NewRequest(http.MethodGet, w.srv.URL+path, nil)
@@ -102,17 +102,57 @@ func TestSTUDIO1TutorPersonalizesExactReviewAndCaches(t *testing.T) {
 	if status != 200 {
 		t.Fatalf("fragment status %d", status)
 	}
-	has(t, html, "Personalized tutoring explanation.", "<details", `rel="noopener noreferrer"`)
-	hasNot(t, html, "Card explorer", "Add study materials", "Knowledge neighborhood", "studio-plate")
+	has(t, html, "Personalized tutoring explanation.", "<ol class=\"tutor-example\">", `rel="noopener noreferrer"`)
+	hasNot(t, html, "<details", "https://example.com/guide", "Card explorer", "Add study materials", "Knowledge neighborhood", "studio-plate")
 
 	other := w.browser()
 	other.signUpNoCard("tutor-other@example.com")
 	if status, _ := other.get(path); status != 404 {
 		t.Fatalf("foreign tutor status %d", status)
 	}
-	if len(teacher.models) != 2 || search.calls != 1 {
+	if len(teacher.models) != 1 || search.calls != 1 {
 		t.Fatalf("unexpected external calls: %v, %d", teacher.models, search.calls)
 	}
+}
+
+const ericssonPrompt = "How does Anders Ericsson’s deliberate practice differ from ordinary repetition?"
+const ericssonAnswer = "Deliberate practice targets a specific weakness with a focused exercise, expert feedback, and repeated adjustments."
+const tutorRubric = "The answer gets the concept wrong, reverses cause and effect, contradicts it, parrots keywords without showing understanding."
+
+func seedEricsson(t *testing.T, w *world, email string) (*browser, store.Item) {
+	t.Helper()
+	b, token := s139Learner(t, w, email)
+	body := fmt.Sprintf(`{"items":[{"question":%q,"answer":%q,"idea":"Learning Science"}]}`, ericssonPrompt, ericssonAnswer)
+	if status, reply := w.api("POST", "/api/v1/items", token, body); status != http.StatusCreated {
+		t.Fatalf("seed card: %d %s", status, reply)
+	}
+	return b, s139Item(t, w.lib(email), ericssonPrompt)
+}
+
+func TestTutorEricssonDrawerDoesNotLeakJevRubric(t *testing.T) {
+	w := newWorld(t)
+	b, card := seedEricsson(t, w, "ericsson@example.com")
+	w.model.script = []ai.Judgment{{Verdict: srs.Missed, Reason: tutorRubric}}
+	b.mustGet("/study")
+	review := b.answer(card, "idk")
+	has(t, review, tutorRubric, "idk", "Learn this concept")
+	session, err := w.lib("ericsson@example.com").ActiveSession(ctx)
+	if err != nil || session == nil {
+		t.Fatalf("review session: %+v, %v", session, err)
+	}
+	path := fmt.Sprintf("/concepts/%d/tutor?card=%d&review=%d", card.IdeaID, card.ID, session.PendingReviewID)
+	req, err := http.NewRequest(http.MethodGet, w.srv.URL+path, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Accept", "text/html")
+	status, html := b.do(req)
+	if status != 200 {
+		t.Fatalf("tutor status: %d", status)
+	}
+	has(t, html, "Anders Ericsson’s deliberate practice", "You skipped this one", ericssonAnswer, "violin teacher",
+		"<ol class=\"tutor-example\">", "10.1037/0033-295X.100.3.363", "10.3389/fpsyg.2019.02396", `target="_blank" rel="noopener noreferrer"`)
+	hasNot(t, html, "<details", "reverses cause and effect", "Test fixture:", "Dunlosky", "Retrieval practice", "Interleaving")
 }
 
 func TestFB1StickyViewportAndSTUDIO1TutorBrowser(t *testing.T) {
@@ -122,7 +162,7 @@ func TestFB1StickyViewportAndSTUDIO1TutorBrowser(t *testing.T) {
 	w := newWorld(t)
 	for _, device := range []string{"desktop", "mobile"} {
 		email := "tutor-" + device + "@example.com"
-		seedStudio(t, w, email)
+		seedEricsson(t, w, email)
 		us := w.lib(email)
 		for i := 1; i <= 30; i++ {
 			_, err := us.CreateIdea(ctx, 0, fmt.Sprintf("Browser scroll fixture %02d", i), "", "test", w.now())
@@ -132,6 +172,7 @@ func TestFB1StickyViewportAndSTUDIO1TutorBrowser(t *testing.T) {
 		}
 
 	}
+	w.model.script = []ai.Judgment{{Verdict: srs.Missed, Reason: tutorRubric}, {Verdict: srs.Missed, Reason: tutorRubric}}
 	cmd := exec.CommandContext(t.Context(), "node", "../../scripts/tutor-smoke.cjs", w.srv.URL)
 	output, err := cmd.CombinedOutput()
 	t.Log(string(output))
