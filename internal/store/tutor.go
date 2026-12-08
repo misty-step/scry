@@ -7,14 +7,6 @@ import (
 	"time"
 )
 
-const tutorUsageSchema = `CREATE TABLE IF NOT EXISTS tutor_usage (
-	user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-	month TEXT NOT NULL,
-	tokens INTEGER NOT NULL,
-	micros INTEGER NOT NULL,
-	PRIMARY KEY (user_id, month)
-)`
-
 const tutorCacheSchema = `CREATE TABLE IF NOT EXISTS tutor_cache (
 	user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
 	concept_id INTEGER NOT NULL REFERENCES ideas(id) ON DELETE CASCADE,
@@ -23,35 +15,6 @@ const tutorCacheSchema = `CREATE TABLE IF NOT EXISTS tutor_cache (
 	expires_at INTEGER NOT NULL,
 	PRIMARY KEY (concept_id, content_hash)
 )`
-
-// AdmitTutor charges the maximum cost before dispatch, including on an
-// ambiguous provider failure. The first write serializes admission before reading usage.
-func (u *UserStore) AdmitTutor(ctx context.Context, now time.Time, tokens, cost, maxTokens, maxMicros int64) (bool, error) {
-	tx, err := u.s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return false, err
-	}
-	defer tx.Rollback()
-	month := now.UTC().Format("2006-01")
-	if _, err := tx.ExecContext(ctx, `INSERT INTO tutor_usage VALUES (?, ?, 0, 0)
-		ON CONFLICT DO NOTHING`, u.uid, month); err != nil {
-		return false, err
-	}
-	var usedTokens, usedMicros int64
-	if err := tx.QueryRowContext(ctx, `SELECT tokens, micros FROM tutor_usage
-		WHERE user_id = ? AND month = ?`, u.uid, month).Scan(&usedTokens, &usedMicros); err != nil {
-		return false, err
-	}
-	if usedTokens >= maxTokens || usedMicros >= maxMicros ||
-		tokens > maxTokens-usedTokens || cost > maxMicros-usedMicros {
-		return false, nil
-	}
-	if _, err := tx.ExecContext(ctx, `UPDATE tutor_usage SET tokens = tokens + ?, micros = micros + ?
-		WHERE user_id = ? AND month = ?`, tokens, cost, u.uid, month); err != nil {
-		return false, err
-	}
-	return true, tx.Commit()
-}
 
 func (u *UserStore) TutorCache(ctx context.Context, concept int64, hash string, now time.Time) ([]byte, error) {
 	var body []byte

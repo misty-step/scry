@@ -14,11 +14,6 @@ import (
 	"scry/internal/studio"
 )
 
-const tutorTokenCap = 300_000
-const tutorMicrosCap = 800_000
-const tutorSearchMicros = 20_000
-const tutorInputTokens = ai.ExplainInputChars + 1024
-
 type ConceptTutor struct {
 	Title     string                 `json:"title"`
 	Lesson    studio.Tutorial        `json:"lesson"`
@@ -116,7 +111,7 @@ func (a *App) Tutor(ctx context.Context, user store.User, id, cardID, reviewID i
 	base := fallbackTutorial(in)
 	base = tutorCached(ctx, a, user.ID, id, "base-v1", []any{in, regular, cheap}, base,
 		func(work context.Context) (studio.Tutorial, bool) {
-			return a.generateTutor(work, us, model, regular, in, 550)
+			return a.generateTutor(work, model, regular, in, 550)
 		})
 	lesson := base
 	if cardID != 0 || len(personalized.Misses)+len(personalized.Mastered) > 0 {
@@ -129,10 +124,10 @@ func (a *App) Tutor(ctx context.Context, user store.User, id, cardID, reviewID i
 		personalized.Base = &base
 		lesson = tutorCached(ctx, a, user.ID, id, "delta-v1", []any{personalized, regular, cheap}, lesson,
 			func(work context.Context) (studio.Tutorial, bool) {
-				return a.generateTutor(work, us, model, cheap, personalized, 340)
+				return a.generateTutor(work, model, cheap, personalized, 340)
 			})
 	}
-	return ConceptTutor{Title: idea.Title, Lesson: lesson, Resources: a.tutorResources(ctx, us, user.ID, id, topic)}, ctx.Err()
+	return ConceptTutor{Title: idea.Title, Lesson: lesson, Resources: a.tutorResources(ctx, user.ID, id, topic)}, ctx.Err()
 }
 
 func fallbackTutorial(in ai.TutorInput) studio.Tutorial {
@@ -166,17 +161,8 @@ func recallSteps(card ai.StudioCard) []studio.TutorialStep {
 	}
 }
 
-func (a *App) generateTutor(ctx context.Context, us *store.UserStore, model ai.TutorTeacher, modelName string, in ai.TutorInput, limit int) (studio.Tutorial, bool) {
+func (a *App) generateTutor(ctx context.Context, model ai.TutorTeacher, modelName string, in ai.TutorInput, limit int) (studio.Tutorial, bool) {
 	if modelName == "" {
-		return studio.Tutorial{}, false
-	}
-	tokens := int64(tutorInputTokens + limit)
-	admitted, err := us.AdmitTutor(ctx, a.now(), tokens,
-		BudgetMicros(modelName, tutorInputTokens, int64(limit)), tutorTokenCap, tutorMicrosCap)
-	if err != nil {
-		a.Log.WarnContext(ctx, "tutor budget unavailable", "err", err)
-	}
-	if err != nil || !admitted {
 		return studio.Tutorial{}, false
 	}
 	lesson, err := model.TeachTutor(ctx, modelName, in, limit)
@@ -186,7 +172,7 @@ func (a *App) generateTutor(ctx context.Context, us *store.UserStore, model ai.T
 	return lesson, err == nil
 }
 
-func (a *App) tutorResources(ctx context.Context, us *store.UserStore, uid, id int64, topic studio.Topic) []references.Reference {
+func (a *App) tutorResources(ctx context.Context, uid, id int64, topic studio.Topic) []references.Reference {
 	editorial := references.Clean(references.Editorial(topic))
 	fallback := editorial
 	if len(fallback) == 0 {
@@ -201,10 +187,6 @@ func (a *App) tutorResources(ctx context.Context, us *store.UserStore, uid, id i
 	}
 	return tutorCached(ctx, a, uid, id, "resources-v1", topic, fallback,
 		func(work context.Context) ([]references.Reference, bool) {
-			ok, err := us.AdmitTutor(work, a.now(), 0, tutorSearchMicros, tutorTokenCap, tutorMicrosCap)
-			if !ok || err != nil {
-				return nil, false
-			}
 			results, err := finder.FindTutor(work, topic)
 			if err != nil {
 				a.Log.WarnContext(work, "tutor reference search unavailable")

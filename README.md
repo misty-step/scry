@@ -73,7 +73,7 @@ Choose **Learn this concept →** after an answer or Reveal. Close the drawer wi
 
 The private GET /concepts/{id}/tutor endpoint takes optional card and review IDs. It serves JSON to the signed-in learner and an HTML fragment to the drawer. The shared lesson uses the concept summary and up to three sample cards. A smaller model request adapts it to the originating question and graded answer, recent misses or reveals, and mastered neighbors. The model sees these bounded excerpts. Exa, when configured with EXA_API_KEY, receives only the concept and parent titles. Scry screens Exa results for retrieved highlights and topic relevance. Editorial links and a retrieval-practice guide cover provider failures and local test mode. Test mode makes no external tutor calls. BRAVE_API_KEY continues to configure the older Studio. [Exa Search API](https://exa.ai/docs/reference/search)
 
-The tutor caches the shared lesson, worked example and external resources in SQLite for seven days, keyed by concept ID and content hash. It caches the personalized refinement separately by its exact inputs. Opening the same lesson with the same context uses the cache. SQLite backups and per-learner recovery include the tutor cache and budget ledger.
+The tutor caches the shared lesson, worked example and external resources in SQLite for seven days, keyed by concept ID and content hash. It caches the personalized refinement separately by its exact inputs. Opening the same lesson with the same context uses the cache. SQLite backups and per-learner recovery include the tutor cache.
 
 Run the tutor and feedback browser proof with system Chromium and a disposable SQLite server. Set CHROME_BIN to override the Chrome path.
 
