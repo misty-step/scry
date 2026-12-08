@@ -1,0 +1,40 @@
+{{define "main"}}
+<article class="tutor-page" data-tutor-page aria-labelledby="tutor-title">
+  <a class="link tutor-return" href="{{.TutorBack}}">← {{if .TutorOrigin.Session}}Review{{else}}Library{{end}}</a>
+  {{template "tutor-content" .Tutor}}
+  {{if .TutorUnavailable}}<p role="status">This concept has no cards yet.</p>{{end}}
+  <form method="post" action="{{.PracticeURL}}">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    {{with .TutorOrigin}}
+    <input type="hidden" name="card" value="{{.Card}}">
+    <input type="hidden" name="session" value="{{.Session}}">
+    <input type="hidden" name="review" value="{{.Review}}">
+    {{end}}
+    <button class="btn" type="submit">Practice concept</button>
+  </form>
+</article>
+{{end}}
+{{define "tutor-content"}}
+<h1 class="title" id="tutor-title">{{.Title}}</h1>
+<section aria-label="Explanation">
+  <p>{{.Lesson.Explanation}}</p>
+</section>
+<section aria-labelledby="tutor-example">
+  <h2 class="title" id="tutor-example">Worked example</h2>
+  {{range $index, $step := .Lesson.Steps}}
+  <details class="tutor-step"{{if eq $index 0}} open{{end}}>
+    <summary>{{$step.Label}}</summary>
+    <p>{{$step.Body}}</p>
+  </details>
+  {{end}}
+</section>
+<section aria-labelledby="tutor-resources">
+  <h2 class="title" id="tutor-resources">Keep learning</h2>
+  <ul class="tutor-resources">
+    {{range .Resources}}<li>
+      <a class="link" href="{{.URL}}" target="_blank" rel="noopener noreferrer">{{.Title}}</a>
+      {{with .Summary}}<p>{{.}}</p>{{end}}
+    </li>{{end}}
+  </ul>
+</section>
+{{end}}

@@ -67,18 +67,18 @@ to this service once recording stops (no repeated live transcription).
 SCRY_TEST_SPEECH supplies a reproducible phrase for voice demos.
 
 
-## Concept Learning Studio
+## Concept tutor
 
-Reveal or submit a card, then choose **Learn this concept →**. The Studio is also linked from Library's Concepts view and Knowledge Map inspector. **← Back to review** preserves the open judgment. **Practice cards for this concept** starts scoped recall with ordinary admission and scheduling. When no scheduled card is eligible, it offers schedule-neutral recall of previously reviewed cards.
+Choose **Learn this concept →** after an answer or Reveal. Close the drawer with Escape, its Close button, or the backdrop to resume the same review. Library and Knowledge Map links open a standalone lesson with a **Practice concept** action for scoped recall. The previous Studio remains on the /studio subroute for bookmarked explorer and diagram views.
 
-Studio reference discovery combines the parent topic and concept title with a short sample question and answer. Opening a concept from review uses the reviewed card as the sample. In live mode this context is sent to enabled search providers. Exa (`EXA_API_KEY`) and Brave (`BRAVE_API_KEY`) search for guides, YouTube explainers and visual references. Wikipedia can contribute one relevant article. Curated sources cover selected topics, including a video, ICAO guide and printable NATO alphabet chart. Scry filters candidates by topic and domain, then uses the configured explanation model to screen the candidate metadata before caching links. When no candidate passes, the concept page links back to its study materials. The first visit for a concept that needs discovery may wait for it. Results are private to the concept owner and cached in SQLite for seven days. The regular SQLite backup and per-learner restore include the Studio cache. The existing model adapter supplies metered lessons for uncurated concepts and caches successful lessons for 30 days. Test mode (`SCRY_MODE=test`) uses offline reference and lesson fixtures. `SCRY_TEST_MODE=1` also forces offline reference discovery.
+The private GET /concepts/{id}/tutor endpoint takes optional card and review IDs. It serves JSON to the signed-in learner and an HTML fragment to the drawer. The shared lesson uses the concept summary and up to three sample cards. A smaller model request adapts it to the originating question and graded answer, recent misses or reveals, and mastered neighbors. The model sees these bounded excerpts. Exa, when configured with EXA_API_KEY, receives only the concept and parent titles. Scry screens Exa results for retrieved highlights and topic relevance. Editorial links and a retrieval-practice guide cover provider failures and local test mode. Test mode makes no external tutor calls. BRAVE_API_KEY continues to configure the older Studio. [Exa Search API](https://exa.ai/docs/reference/search)
 
-Run the Studio browser proof against a disposable SQLite-backed Scry server. Set `CHROME_BIN` to override the Chrome path and `SCRY_STUDIO_SCREENSHOTS` to save a capture of each configuration. With `EVOKE_OUT` set, the proof also saves desktop and mobile Studio captures to that directory.
+The tutor caches the shared lesson, worked example and external resources in SQLite for seven days, keyed by concept ID and content hash. It caches the personalized refinement separately by its exact inputs. Opening the same lesson with the same context uses the cache. SQLite backups and per-learner recovery include the tutor cache.
 
-```sh
-npm ci --prefix scripts
-SCRY_BROWSER_SMOKE=1 SCRY_CHROME_HEADED=1 DISPLAY=:0 go test -p 2 -count=1 -v ./internal/web -run '^TestConceptStudioBrowserSmoke$'
-```
+Run the tutor and feedback browser proof with system Chromium and a disposable SQLite server. Set CHROME_BIN to override the Chrome path.
+
+    npm ci --prefix scripts
+    SCRY_BROWSER_SMOKE=1 go test -count=1 -v ./internal/web -run '^TestFB1StickyViewportAndSTUDIO1TutorBrowser$'
 
 ## Performance benchmark
 
@@ -128,8 +128,10 @@ DISPLAY=:0 DBUS_SESSION_BUS_ADDRESS=/dev/null node scripts/verify-review-modalit
 
 ## Feedback and Web Push
 
-Learners submit feedback through the signed-in shell or their Settings API
-token. See `/llms.txt` and `/openapi.json` for the API. Screenshots are optional
+Learners submit feedback from a fixed corner action on signed-in pages or with
+their Settings API token. The optional PNG captures the current scroll position
+before the feedback form opens. Choose **Capture full page** for a scaled preview
+of the entire document. Both views exclude form values and private fields. See `/llms.txt` and `/openapi.json` for the API. Screenshots are optional
 base64 PNGs (512 KiB decoded cap); the in-page viewport rendering uses no remote
 assets. The page must already be open to capture offline; sending is online.
 
@@ -685,7 +687,8 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | [REV-2] Why is retryable, shared across web/API, and durably keyed to one graded attempt. Study materials teach the idea and never list sibling quiz cards; they are withheld until grading | TestRev2_WhyCoalescesAndSurvivesSQLiteReopen; TestRev2_WebAndAPIShareSavedWhy; TestStory_S139_2_ReviewShowsStudyMaterialsOnlyAfterGrading; TestStory_S139_2_AskWhyNamesTheGapToRebuild |
 | [AX-5] Copyable references and immutable provenance, private inspection/rewrites, public agent skill; in Study the reference is the quiet Copy ID action and provenance stays on the card's own page | TestAx5_PublicAgentSkillAndPrivateStableRef; TestStory_STUDY1_StudyShowsOnlyTheCurrentCard; headed: scripts/verify-active-folio.mjs, scripts/verify-study1.mjs |
 | [STUDY-1] Study shows only the card in front of me: no rail or visible Study label/purpose (kept for screen readers), one centered 720 px column shared with the review, no answered or upcoming cards, the count as the only sense of place, no creator line or date on Study (still on the card's page), one understated Copy ID (`scry#<id>` in its tooltip and name, "Copied" announced without moving focus), Snooze and Delete as quiet icon-and-label utilities lighter than Check; Feedback still carries the card reference; `GET /api/v1/due` still lists the queue | TestStory_STUDY1_StudyShowsOnlyTheCurrentCard; TestStory_STUDY1_CardUtilitiesOrderAndShape; TestStory_STUDY1_FocusedLineUnderTheSubjectHeader; TestStory_STUDY1_OneCenteredColumnNoRail; TestStory_STUDY1_APIStillListsTheQueue; TestD9_TheWhyLivesInTheReviewAndTheAnsweredCardLeaves; TestSched2_APIAndBrowserShareAdmission (paused Study opens under the hidden heading); headed: scripts/verify-study1.mjs, scripts/verify-sched2.mjs, scripts/verify-surfaces.mjs |
-| UX review 2026-12-03 · Footer Feedback: a quiet icon and word, no underline or box | TestUX_F1_FeedbackLivesInTheQuietFooter |
+| [FB-1] Fixed corner Feedback, exact viewport position, optional full-page preview, private-field exclusions and existing submission | TestUX_F1_FeedbackIsFixedInTheCorner; TestFB1StickyViewportAndSTUDIO1TutorBrowser |
+| [STUDIO-1] Private concept tutor, review dismissal and focus return, exact-card context, interactive example, verified references and cache | TestSTUDIO1TutorPersonalizesExactReviewAndCaches; TestFB1StickyViewportAndSTUDIO1TutorBrowser; TestConceptStudioRoundTripPreservesReviewQueueAndSchedule |
 | UX review F2: the phone waiting card starts at the top with nothing to scroll; the next card never inherits the review's scroll | TestUX_F2_PhoneStudyCardStartsAtTheTopWithNothingToScroll |
 | UX review F3: missing words in an exact text's word comparison are an AA pill in light and dark | TestUX_F3_MissingWordsAreLegibleInLightAndDark |
 | UX review F5: a quiet Copy ID instead of a boxed `scry#N` chip; no creator line or date in Study | TestUX_F5_QuietCopyIDInsteadOfBoxedReferenceChip |

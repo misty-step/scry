@@ -12,17 +12,50 @@
   const sent = document.querySelector("[data-feedback-sent]");
   // The trigger is an icon and its word; only the word changes.
   const label = trigger.querySelector("[data-feedback-label]") || trigger;
-  let report, removed = false;
+  const scope = dialog.querySelector("[data-feedback-scope]");
+  const fullPage = form.elements.full_page;
+  const viewLabel = dialog.querySelector("[data-feedback-view]");
+  let report, removed = false, viewportImage = "", pageImage = "";
+
+  // Leave room for controls that share the bottom edge.
+  let lift = 0, pending = false;
+  function placeTrigger() {
+    pending = false;
+    const corner = trigger.getBoundingClientRect();
+    const bottom = corner.bottom + lift;
+    const top = corner.top + lift;
+    let offset = 0;
+    for (const dock of document.querySelectorAll(".answer-actions, .review-dock, .shelf-bar:not([hidden])")) {
+      const area = dock.getBoundingClientRect();
+      if (area.width && area.height && area.right > corner.left && area.left < corner.right &&
+          area.bottom > top && area.top < bottom && area.top > innerHeight / 2) {
+        offset = Math.max(offset, bottom - area.top + 8);
+      }
+    }
+    lift = Math.ceil(offset);
+    trigger.style.setProperty("--feedback-lift", lift + "px");
+  }
+  function schedulePlacement() {
+    if (!pending) {
+      pending = true;
+      requestAnimationFrame(placeTrigger);
+    }
+  }
+  window.addEventListener("scroll", schedulePlacement, { passive: true, capture: true });
+  window.addEventListener("resize", schedulePlacement);
+  window.visualViewport?.addEventListener("resize", schedulePlacement);
+  new ResizeObserver(schedulePlacement).observe(document.querySelector("main"));
 
   // Reconstruct the visible text and major surfaces at their actual viewport
   // positions. No DOM serialization, screen/media permissions, images,
   // assets, form values or remote resources enter the bitmap.
-  function captureView() {
+  function captureView(full = false) {
     const viewport = window.visualViewport;
-    const x = viewport ? viewport.offsetLeft : 0;
-    const y = viewport ? viewport.offsetTop : 0;
-    const width = viewport ? viewport.width : document.documentElement.clientWidth;
-    const height = viewport ? viewport.height : window.innerHeight;
+    const root = document.documentElement;
+    const x = full ? -window.scrollX : (viewport?.offsetLeft || 0);
+    const y = full ? -window.scrollY : (viewport?.offsetTop || 0);
+    const width = full ? root.scrollWidth : (viewport?.width || root.clientWidth);
+    const height = full ? root.scrollHeight : (viewport?.height || window.innerHeight);
     const scale = Math.min(1, 960 / Math.max(width, height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.floor(width * scale));
@@ -104,7 +137,7 @@
 
     function paint(el, depth, zoom = 1) {
       if (el.matches("[data-map-graph]")) { paintGraph(el, depth); return; }
-      if (depth > 36 || el.matches("script, style, svg, [hidden], .sr, [data-capture-private], dialog, select, option")) return;
+      if (depth > 36 || (el === trigger && depth > 0) || el.matches("script, style, svg, [hidden], .sr, [data-capture-private], dialog, select, option")) return;
       const style = getComputedStyle(el);
       if (style.visibility !== "visible" || style.display === "none" || Number(style.opacity) === 0) return;
       const r = el.getBoundingClientRect();
@@ -137,7 +170,7 @@
       if (clipped) ctx.restore();
     }
 
-    for (const el of document.querySelectorAll("body > header, body > main, body > footer, .app-viewport > header, .app-viewport > main")) paint(el, 0);
+    for (const el of document.querySelectorAll("body > header, body > main, body > footer, body > footer .feedback-trigger, .app-viewport > header, .app-viewport > main")) paint(el, 0);
     const url = canvas.toDataURL("image/png");
     const base64 = url.split(",")[1];
     return base64 && base64.length <= 699052 ? url : "";
@@ -150,7 +183,15 @@
     attachment.textContent = message;
   }
 
+  function selectImage(url) {
+    delete report.screenshot_png;
+    if (url) report.screenshot_png = url.split(",")[1];
+    viewLabel.textContent = fullPage.checked ? "Full page" : "Current view";
+    setAttachment(url, url ? "Only the preview above will be attached." : removed ? "Screenshot removed." : "No screenshot attached.");
+  }
+
   trigger.hidden = false;
+  placeTrigger();
   trigger.addEventListener("click", () => {
     if (!submit.disabled) {
       const card = document.querySelector("[data-feedback-card]");
@@ -158,20 +199,30 @@
       if (card) report.card_ref = "scry#" + card.dataset.feedbackCard;
       dialog.querySelector("[data-feedback-context]").textContent =
         report.path + (report.card_ref ? " · " + report.card_ref : "");
-      let url = "";
-      try { if (!removed) url = captureView(); } catch (_) { /* feedback still works without the image */ }
-      if (url) report.screenshot_png = url.split(",")[1];
-      setAttachment(url, url ? "Only the preview above will be attached." : removed ? "Screenshot removed." : "No screenshot attached.");
+      viewportImage = "";
+      pageImage = "";
+      fullPage.checked = false;
+      if (!removed) {
+        try {
+          viewportImage = captureView();
+          pageImage = captureView(true);
+        } catch (_) { /* feedback works without an image */ }
+      }
+      scope.hidden = !pageImage || pageImage === viewportImage;
+      selectImage(viewportImage);
     }
     sent.textContent = "";
     label.textContent = "Feedback";
     dialog.showModal();
   });
+  fullPage.addEventListener("change", () => selectImage(fullPage.checked ? pageImage : viewportImage));
   dialog.querySelector("[data-feedback-close]").addEventListener("click", () => dialog.close());
   dialog.querySelector("[data-feedback-remove]").addEventListener("click", () => {
     removed = true;
-    delete report.screenshot_png;
-    setAttachment("", "Screenshot removed.");
+    viewportImage = "";
+    pageImage = "";
+    scope.hidden = true;
+    selectImage("");
     form.elements.note.focus();
   });
   dialog.addEventListener("close", () => trigger.focus());
@@ -189,6 +240,7 @@
     form.elements.note.readOnly = true;
     const remove = dialog.querySelector("[data-feedback-remove]");
     remove.disabled = true;
+    fullPage.disabled = true;
     status.textContent = "Sending…";
     const request = new AbortController();
     const deadline = setTimeout(() => request.abort(), 15000);
@@ -202,6 +254,8 @@
       form.reset();
       report = null;
       removed = false;
+      viewportImage = "";
+      pageImage = "";
       setAttachment("", "");
       dialog.close();
       sent.textContent = "Feedback sent.";
@@ -214,6 +268,7 @@
       clearTimeout(deadline);
       form.elements.note.readOnly = false;
       remove.disabled = false;
+      fullPage.disabled = false;
       submit.disabled = false;
       submit.removeAttribute("aria-busy");
     }

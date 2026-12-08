@@ -1743,13 +1743,19 @@ html.gutter-stable { scrollbar-gutter: stable; }
   font: 400 var(--meta)/1.3 var(--mono);
   white-space: nowrap;
 }
-/* The Feedback trigger shares the footer's quiet type: its 16 px icon 6 px before a Meta mono word in ink-muted, ink on
-   hover and focus. No underline, box, fill or heavier weight. */
+/* Keep the secondary feedback action visible without leaving the current view. */
 .feedback-trigger {
   display: inline-flex; align-items: center; gap: 6px;
-  min-height: var(--touch); padding: 0; margin: 0;
-  border: 0; background: none; cursor: pointer;
+  min-height: var(--touch); margin: 0; cursor: pointer;
   font: 400 var(--meta)/1.4 var(--mono); color: var(--ink-muted); text-decoration: none; white-space: nowrap;
+  position: fixed;
+  inset-inline-end: max(var(--s3), env(safe-area-inset-right));
+  inset-block-end: calc(max(var(--s3), env(safe-area-inset-bottom)) + var(--feedback-lift, 0px));
+  z-index: 4;
+  padding-inline: var(--s2);
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius, 4px);
   transition: color var(--motion-quick) var(--ease);
 }
 .feedback-trigger[hidden] { display: none; }
@@ -2337,4 +2343,74 @@ main:has(.knowledge-map) > .library-views { margin-bottom: var(--s3); }
 @media (prefers-reduced-motion: no-preference) {
   .credit-feedback { animation: credit-arrival 180ms var(--ease); }
   @keyframes credit-arrival { from { opacity: 0; } to { opacity: 1; } }
+}
+
+.feedback-scope:not([hidden]) { display: flex; align-items: center; gap: var(--s2); min-height: var(--touch); }
+@media (max-width: 760px) {
+  .in-session:not(.in-review) .feedback-trigger {
+    inset-block-end: calc(var(--answer-dock-space) + var(--keyboard-inset, 0px) + var(--s2));
+  }
+}
+
+.tutor-page {
+  width: min(100%, 36rem);
+  margin-inline: auto 0;
+  padding-block: var(--s4) var(--s6);
+}
+.tutor-return, .tutor-drawer-head button { display: inline-flex; align-items: center; min-height: var(--touch); }
+.tutor-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(100%, 36rem);
+  max-width: 100%;
+  height: 100%;
+  max-height: 100dvh;
+  box-sizing: border-box;
+  margin: 0;
+  padding: max(var(--s3), env(safe-area-inset-top)) max(var(--s5), env(safe-area-inset-right))
+    max(var(--s5), env(safe-area-inset-bottom)) max(var(--s5), env(safe-area-inset-left));
+  border: 0;
+  border-inline-start: 1px solid var(--line);
+  background: var(--page);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+html:has(.tutor-drawer[open]) { overflow: hidden; }
+.tutor-drawer[open] { animation: tutor-slide var(--motion-arrive) var(--ease) both; }
+.tutor-drawer::backdrop { background: rgb(0 0 0 / 35%); }
+.tutor-drawer-head { display: flex; justify-content: flex-end; }
+:is(.tutor-page, .tutor-drawer) { overflow-wrap: anywhere; }
+:is(.tutor-page, .tutor-drawer) section { margin-block: var(--s4); }
+:is(.tutor-page, .tutor-drawer) p { margin-block: var(--s2); }
+.tutor-step { border-block-end: 1px solid var(--line); }
+.tutor-step summary { padding-block: var(--s2); min-height: var(--touch); cursor: pointer; }
+.tutor-resources { margin-block: var(--s2); padding: 0; list-style: none; }
+.tutor-resources li { border-block-end: 1px solid var(--line); padding-block: var(--s2); }
+.tutor-resources a { display: inline-flex; align-items: center; min-height: var(--touch); }
+.tutor-skeleton { display: grid; gap: var(--s3); margin-block: var(--s4); }
+.tutor-skeleton span {
+  display: block;
+  width: 90%;
+  height: 1em;
+  overflow: hidden;
+  background: var(--sunken);
+}
+.tutor-skeleton span::after {
+  content: "";
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: var(--line);
+  opacity: .5;
+  animation: slide 1.4s linear infinite;
+}
+.tutor-skeleton span:nth-child(2) { width: 73%; }
+.tutor-skeleton span:nth-child(3) { width: 82%; }
+@keyframes tutor-slide { from { clip-path: inset(0 0 0 100%); transform: translateX(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .tutor-drawer[open], .tutor-skeleton span::after { animation: none; }
+  .tutor-skeleton span::after { display: none; }
+}
+@media (max-width: 760px) {
+  .tutor-drawer { width: calc(100% - var(--s3)); }
 }

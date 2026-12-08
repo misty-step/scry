@@ -130,6 +130,7 @@ func (s *Store) migrateAdded() error {
 		firstPresentationsSchema,
 		explanationsSchema,
 		studioCacheSchema,
+		tutorCacheSchema,
 		feedbackSchema,
 		feedbackIndex,
 		// [FB-1]: the feedback.created outbox.
@@ -416,7 +417,7 @@ func LatestSnapshot(dir string) (string, time.Time) {
 var userTables = []string{
 	"subscriptions", "subscription_attempts", "reservations", "topups", "ledger", "usage", "ideas", "concept_edges", "idea_links", "variant_groups", "items", "item_bridges",
 	"study_sessions", "session_items", "first_presentations", "reviews", "review_commits", "direct_transitions", "implicit_credits", "session_variant_burials", "agent_review_receipts", "review_explanations", "drafts", "suggestions", "agent_tokens",
-	"learning_resources", "studio_cache", "item_tags", "idea_pending_links", "feedback", "push_subscriptions", "reminder_settings",
+	"learning_resources", "studio_cache", "tutor_cache", "item_tags", "idea_pending_links", "feedback", "push_subscriptions", "reminder_settings",
 }
 
 // UserTables returns the names of the tables that hold learner-owned rows.

@@ -471,10 +471,10 @@ func TestSlice41_Design_AntiSlopRulesHoldInTheStyleSheet(t *testing.T) {
 	if m := regexp.MustCompile(`(?m)(^|[\s;{])color:\s*var\(--ink-ghost\)`).FindString(css); m != "" {
 		t.Errorf("app.css colors text with ink-ghost: %q", m)
 	}
-	// The only looping marks are the two processing ones and (S113-2) the
-	// checking indicator, and reduced motion stills everything.
-	if n := strings.Count(css, "infinite"); n != 3 {
-		t.Errorf("%d looping animations, want the spinner, the progress line and the checking indicator only", n)
+	// Looping marks indicate processing, including the tutor skeleton.
+	// Reduced motion stills them.
+	if n := strings.Count(css, "infinite"); n != 4 {
+		t.Errorf("%d looping animations, want the spinner, progress line, checking indicator and tutor skeleton", n)
 	}
 	if !strings.Contains(css, "@media (prefers-reduced-motion: reduce)") || !strings.Contains(css, "animation: none !important;") {
 		t.Error("reduced motion no longer stills animations")

@@ -118,7 +118,9 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
         await verifyViewport();
 
         const visitStudio = async () => {
-          await Promise.all([page.waitForURL(/\/concepts\/\d+\?from=study/), activate(learn)]);
+          const legacy = new URL(await learn.getAttribute("href"), base);
+          legacy.pathname += "/studio";
+          await page.goto(legacy.href);
           await page.getByRole("heading", { name: "Elaborative Interrogation" }).waitFor();
         };
         await visitStudio();

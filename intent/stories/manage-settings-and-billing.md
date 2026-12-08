@@ -12,4 +12,4 @@ Open Settings, select Billing and compare the plan details with those reached fr
 
 ## Contracts
 
-Study, Library, Create and Settings are the four main destinations. Settings opens with General and Billing sections. My plan, allowance, payment history and plan actions live under Billing, and the `/billing` bookmark still opens that section. The footer keeps Sign out and Feedback.
+Study, Library, Create and Settings are the four main destinations. Settings opens with General and Billing sections. My plan, allowance, payment history and plan actions live under Billing, and the `/billing` bookmark still opens that section. The footer keeps Sign out. Feedback stays fixed in the lower-right corner.

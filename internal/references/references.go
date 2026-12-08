@@ -258,3 +258,21 @@ type Fixture struct{}
 func (Fixture) Find(_ context.Context, topic studio.Topic) ([]Reference, error) {
 	return Select(topic, Editorial(topic)), nil
 }
+
+// FindTutor searches with the concept title alone. A retrieved highlight is
+// evidence the provider reached the page and gives Select text to check.
+func (s *Search) FindTutor(ctx context.Context, topic studio.Topic) ([]Reference, error) {
+	if s.exaKey == "" {
+		return nil, nil
+	}
+	refs, err := s.exa(ctx, topic.Query()+" educational guide worked example or video explanation")
+	var retrieved []Reference
+	for _, ref := range refs {
+		if strings.TrimSpace(ref.Summary) != "" {
+			retrieved = append(retrieved, ref)
+		}
+	}
+	return Select(topic, retrieved), err
+}
+
+func (s *Search) CanFindTutor() bool { return s.exaKey != "" }

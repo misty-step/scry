@@ -64,9 +64,9 @@ func TestConceptStudioRoundTripPreservesReviewQueueAndSchedule(t *testing.T) {
 	has(t, review, from, "Learn this concept →", "No answer given.")
 	hasNot(t, review, "Word comparison", "data-again")
 	page := b.mustGet(from)
-	hasNot(t, page, "Concept Learning Studio", "Back to review")
-	has(t, page, "← Review</a>", "Practice concept", "Why it works", "Worked example",
-		"data-studio-diagram", "data-studio-step", "target=\"_blank\" rel=\"noopener noreferrer\"", "studio-learning-science.webp")
+	hasNot(t, page, "Card explorer", "Add study materials", "studio-learning-science.webp")
+	has(t, page, "← Review</a>", "Practice concept", "Worked example",
+		"target=\"_blank\" rel=\"noopener noreferrer\"", studioPrompt)
 	reopened := fmt.Sprintf("/study?on=1&resume=%d&review=%d", before.ID, before.PendingReviewID)
 	has(t, b.mustGet(reopened), "data-review", studioPrompt, "No answer given.")
 	after, err := us.ActiveSession(ctx)
@@ -80,7 +80,7 @@ func TestConceptStudioRoundTripPreservesReviewQueueAndSchedule(t *testing.T) {
 	}
 	has(t, page, "Improving Students’ Learning With Effective Learning Techniques")
 	other := s139Item(t, us, "How do you decide what to prioritize?")
-	uncurated := fmt.Sprintf("/concepts/%d", other.IdeaID)
+	uncurated := fmt.Sprintf("/concepts/%d/studio", other.IdeaID)
 	b.mustGet(uncurated)
 	b.mustGet(uncurated)
 	if finder.calls.Load() != 1 {
@@ -329,7 +329,7 @@ func TestNATOStudioVerifiesReviewedUniformCardBeforeRenderingOrCaching(t *testin
 	b.addSet("nato-alphabet")
 	us := w.lib(email)
 	card := s139Item(t, us, "NATO alphabet: U")
-	view := fmt.Sprintf("/concepts/%d?card=%d", card.IdeaID, card.ID)
+	view := fmt.Sprintf("/concepts/%d/studio?card=%d", card.IdeaID, card.ID)
 	v := &studioVerifier{fail: true}
 	w.app.Explainer = v
 	hasNot(t, b.mustGet(view), "www.icao.int", "www.youtube.com", "www.nato.int")
@@ -357,7 +357,7 @@ func TestConceptStudioExplorerMaterialsAndDirectedBridges(t *testing.T) {
 	const email = "studio-explorer@example.com"
 	b, card := seedStudio(t, w, email)
 	us := w.lib(email)
-	concept := fmt.Sprintf("/concepts/%d", card.IdeaID)
+	concept := fmt.Sprintf("/concepts/%d/studio", card.IdeaID)
 	hasNot(t, b.mustGet(concept), "Knowledge neighborhood")
 	material := store.Resource{Kind: "diagram", Title: "Recall diagram", Body: "Follow the path from question to explanation."}
 	if err := us.ChangeIdeaConnections(ctx, card.IdeaID, store.IdeaConnections{Materials: []store.Resource{material}}, w.now()); err != nil {
@@ -386,7 +386,7 @@ func TestConceptStudioExplorerMaterialsAndDirectedBridges(t *testing.T) {
 	page := b.mustGet(fmt.Sprintf("%s?inspect=%d", concept, selected))
 	has(t, page, "5 cards · 0 reviews", "data-answer>Explanation 4", "Recall diagram", material.Body, "Prerequisites", fmt.Sprintf("/library/items/%d", bridge))
 	hasNot(t, page, ">Builds on<")
-	page = b.mustGet(fmt.Sprintf("/concepts/%d", other.IdeaID))
+	page = b.mustGet(fmt.Sprintf("/concepts/%d/studio", other.IdeaID))
 	has(t, page, ">Builds on<", fmt.Sprintf("/library/items/%d", card.ID))
 	hasNot(t, page, ">Prerequisites<")
 }
@@ -404,7 +404,7 @@ func TestTopologyPatchAndConceptMiniMap(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	page := func(id int64) string { return b.mustGet(fmt.Sprintf("/concepts/%d", id)) }
+	page := func(id int64) string { return b.mustGet(fmt.Sprintf("/concepts/%d/studio", id)) }
 	hasNot(t, page(child), `aria-label="Concept connections"`)
 	patch := func(id, foundation int64) int {
 		code, _ := w.api("PATCH", fmt.Sprintf("/api/v1/ideas/%d", id), token, fmt.Sprintf(`{"prerequisites":[{"conceptId":%d,"confidence":0.8}]}`, foundation))

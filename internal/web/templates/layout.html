@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="{{asset "app.css"}}">
 <script src="{{asset "app.js"}}" defer></script>
 {{block "head" .}}{{end}}
-{{if .User}}<script src="{{asset "feedback.js"}}" defer></script>{{end}}{{if and .User (not .Bare)}}<script src="{{asset "reminders.js"}}" defer></script>{{end}}
+{{if .User}}<script src="{{asset "feedback.js"}}" defer></script>{{if .Session}}<script src="{{asset "tutor.js"}}" defer></script>{{end}}{{end}}{{if and .User (not .Bare)}}<script src="{{asset "reminders.js"}}" defer></script>{{end}}
 {{if .Resolving}}<script src="/static/resolve.js" defer></script>{{end}}
 {{if .ClerkKey}}<script defer crossorigin="anonymous" data-clerk-publishable-key="{{.ClerkKey}}" src="{{.ClerkScript}}"></script><script defer src="{{asset "clerk.js"}}"></script>{{end}}
 </head>
@@ -79,6 +79,12 @@
 </footer>
 {{end}}
 {{if .User}}
+{{if .Session}}
+<dialog id="concept-tutor" class="tutor-drawer" aria-label="Concept tutor">
+  <div class="tutor-drawer-head"><button type="button" class="link quiet" data-tutor-close autofocus>Close</button></div>
+  <div data-tutor-content></div>
+</dialog>
+{{end}}
 <dialog id="feedback-sheet" class="feedback-sheet" aria-labelledby="feedback-title">
   <header class="feedback-head">
     <h2 class="title" id="feedback-title" tabindex="-1" autofocus>Feedback</h2>
@@ -91,8 +97,9 @@
       <label class="label" for="feedback-note">What should we know?</label>
       <textarea class="input" id="feedback-note" name="note" rows="3" maxlength="2000" required></textarea>
     </div>
+    <label class="feedback-scope" data-feedback-scope hidden><input type="checkbox" name="full_page"> Capture full page</label>
     <figure class="feedback-preview" data-feedback-preview hidden>
-      <figcaption><span class="label">Current view</span><button type="button" class="link quiet" data-feedback-remove>Remove screenshot</button></figcaption>
+      <figcaption><span class="label" data-feedback-view>Current view</span><button type="button" class="link quiet" data-feedback-remove>Remove screenshot</button></figcaption>
       <img alt="Preview of the attached Scry view">
     </figure>
     <p class="meta" data-feedback-attachment role="status"></p>
