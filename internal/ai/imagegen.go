@@ -17,6 +17,10 @@ import (
 	"net/http"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
+
+	"scry/internal/safeerr"
 )
 
 const (
@@ -61,15 +65,18 @@ func (g *NanoBananaGenerator) Generate(ctx context.Context, in ImageRequest) (Im
 		Text  string    `json:"text,omitempty"`
 		Image *imageURL `json:"image_url,omitempty"`
 	}
-	parts := []part{{Type: "text", Text: in.Prompt}}
-	for _, source := range in.Images {
-		parts = append(parts, part{Type: "image_url", Image: &imageURL{"data:image/png;base64," + base64.StdEncoding.EncodeToString(source)}})
+	var content any = in.Prompt
+	if len(in.Images) > 0 {
+		parts := []part{{Type: "text", Text: in.Prompt}}
+		for _, source := range in.Images {
+			parts = append(parts, part{Type: "image_url", Image: &imageURL{"data:image/png;base64," + base64.StdEncoding.EncodeToString(source)}})
+		}
+		content = parts
 	}
 	payload, err := json.Marshal(map[string]any{
 		"model": NanoBananaModel, "modalities": []string{"image", "text"},
-		"image_config": map[string]string{"image_size": in.Size},
-		"provider":     map[string]bool{"allow_fallbacks": false},
-		"messages":     []map[string]any{{"role": "user", "content": parts}},
+		"image_config": map[string]string{"aspect_ratio": "1:1", "image_size": in.Size},
+		"messages":     []map[string]any{{"role": "user", "content": content}},
 	})
 	if err != nil {
 		return ImageResult{}, err
@@ -93,7 +100,9 @@ func (g *NanoBananaGenerator) Generate(ctx context.Context, in ImageRequest) (Im
 	}
 	defer resp.Body.Close()
 	var out struct {
-		Error   *routerError `json:"error"`
+		Error *struct {
+			Message any `json:"message"`
+		} `json:"error"`
 		Usage   *routerUsage `json:"usage"`
 		Choices []struct {
 			FinishReason string `json:"finish_reason"`
@@ -111,6 +120,12 @@ func (g *NanoBananaGenerator) Generate(ctx context.Context, in ImageRequest) (Im
 	out.Usage.apply(&use)
 	result := ImageResult{CostMicros: use.CostMicros}
 	if resp.StatusCode != http.StatusOK || out.Error != nil {
+		if out.Error != nil {
+			message, _ := out.Error.Message.(string)
+			if summary := imageErrorSummary(message, g.key); summary != "" {
+				return result, fmt.Errorf("image provider status %d: %s", resp.StatusCode, summary)
+			}
+		}
 		return result, fmt.Errorf("image provider status %d", resp.StatusCode)
 	}
 	if len(out.Choices) != 1 || len(out.Choices[0].Message.Images) != 1 {
@@ -130,6 +145,22 @@ func (g *NanoBananaGenerator) Generate(ctx context.Context, in ImageRequest) (Im
 	}
 	result.PNG, err = cleanPNG(raw)
 	return result, err
+}
+
+func imageErrorSummary(message, key string) string {
+	message = safeerr.RedactString(message, key)
+	message = strings.Join(strings.FieldsFunc(message, func(r rune) bool {
+		return r == ' ' || !unicode.IsPrint(r)
+	}), " ")
+	const limit = 200
+	if len(message) > limit {
+		end := limit
+		for !utf8.RuneStart(message[end]) {
+			end--
+		}
+		message = strings.TrimSpace(message[:end])
+	}
+	return message
 }
 
 // cleanPNG validates bounds before allocating pixels and re-encodes the image
