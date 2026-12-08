@@ -7,7 +7,7 @@
   let source, request;
 
   document.addEventListener("click", async event => {
-    const link = event.target.closest("[data-review] a[href], a[data-learn-concept]");
+    const link = event.target.closest("a[data-learn-concept]");
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey ||
         event.ctrlKey || event.shiftKey || event.altKey || link.target) return;
     const url = new URL(link.href);
@@ -26,7 +26,10 @@
       const response = await fetch(url, { headers: { Accept: "text/html" }, redirect: "error", signal: controller.signal });
       if (!response.ok) throw new Error();
       const html = await response.text();
-      if (request === controller && drawer.open) content.innerHTML = html;
+      if (request === controller && drawer.open) {
+        content.innerHTML = html;
+        drawer.scrollTop = 0;
+      }
     } catch (_) {
       if (request !== controller || !drawer.open) return;
       const message = document.createElement("p");

@@ -184,7 +184,7 @@ if ("serviceWorker" in navigator) {
 
   // waitWord says a wait's word in a status line. A later word ("still
   // checking", "transcribing") cross-fades in over the last, in place.
-  function waitWord(el, word) {
+  function waitWord(el, word, label) {
     if (!el) return;
     clearTimeout(el.tellTimer);
     el.classList.remove("is-out", "is-in");
@@ -199,7 +199,7 @@ if ("serviceWorker" in navigator) {
     var w = doc.createElement("span");
     w.className = "wait-word";
     w.setAttribute("data-wait-word", word);
-    w.textContent = word;
+    w.textContent = label || word;
     box.appendChild(w);
     if (old) {
       old.classList.add("is-leaving");
@@ -764,8 +764,8 @@ if ("serviceWorker" in navigator) {
         if (growAnswer) growAnswer();
       };
       tell(status, "");
-      slow = setTimeout(function () { waitWord(status, "checking"); }, WAIT_DELAY);
-      slower = setTimeout(function () { waitWord(status, "still checking"); }, 3000);
+      slow = setTimeout(function () { waitWord(status, "checking", "Reviewing your answer…"); }, WAIT_DELAY);
+      slower = setTimeout(function () { waitWord(status, "still checking", "Taking a little longer…"); }, 3000);
       post(form, revealing ? { reveal: "1" } : null, 90000).then(function (r) {
         if (!r.ok) { fail(statusFrom(r.html)); return; }
         settle();
@@ -964,7 +964,6 @@ if ("serviceWorker" in navigator) {
       var learn = $("[data-learn-concept]");
       if (learn && j.concept_path) {
         learn.href = j.concept_path + new URL(learn.href).search;
-        $("[data-concept-name]", learn).textContent = j.idea;
       }
       if (j.idea && form.elements.idea) {
         form.elements.idea.value = j.idea;

@@ -51,6 +51,12 @@ const { chromium } = require("playwright-core");
         click(page.getByRole("button", { name: "Sign in", exact: true })),
       ]);
       await page.goto(base + "/library");
+      const footer = page.locator(".foot-app");
+      assert.deepEqual(await footer.getByRole("heading").allTextContents(), ["Study", "Library", "Account", "Colophon"]);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await footer.getByRole("button", { name: "Sign out" }).click({ trial: true });
+      await feedback.click({ trial: true });
+      assert.equal(await noOverflow(), 0);
       const scroll = await page.evaluate(() => {
         const main = document.querySelector("main");
         const fixture = document.createElement("section");
@@ -95,10 +101,37 @@ const { chromium } = require("playwright-core");
 
       await page.goto(base + "/study");
       await dockClear(".answer-actions");
-      await click(page.getByRole("button", { name: "Reveal", exact: true }));
+      await page.locator("#answer").fill("idk");
+      const check = page.getByRole("button", { name: "Check", exact: true });
+      const before = await check.boundingBox();
+      let releaseGrade;
+      const gradeGate = new Promise(resolve => { releaseGrade = resolve; });
+      await page.route("**/study/answer", async route => {
+        await gradeGate;
+        await route.continue();
+      }, { times: 1 });
+      await click(check);
+      try {
+        const status = page.locator("#status");
+        await status.getByText("Reviewing your answer…").waitFor();
+        assert.equal(await status.getAttribute("aria-live"), "polite");
+        assert.deepEqual(await check.boundingBox(), before);
+        assert.equal(await page.locator(".grading-mark").evaluate(
+          el => getComputedStyle(el).animationName), touch ? "none" : "grading-pulse");
+        await status.getByText("Taking a little longer…").waitFor();
+        assert.deepEqual(await check.boundingBox(), before);
+        assert.equal(await noOverflow(), 0);
+      } finally {
+        releaseGrade();
+      }
       const launch = page.locator("[data-learn-concept]");
       await launch.waitFor();
       const review = page.locator("[data-review]");
+      await page.waitForFunction(() => window.scrollY === 0);
+      for (const selector of ["[data-learn-concept]", "[data-edit-toggle]", "[data-snooze]", "[data-delete]", "[data-copy-id]"]) {
+        const rect = await review.locator(selector).evaluate(el => el.getBoundingClientRect().toJSON());
+        assert(rect.top >= 0 && rect.bottom <= height, `${device} ${selector} ends at ${rect.bottom} (fold ${height})`);
+      }
       await review.locator(".review-dock").scrollIntoViewIfNeeded();
       await dockClear(".review-dock");
       assert.equal(await noOverflow(), 0);
@@ -107,14 +140,19 @@ const { chromium } = require("playwright-core");
       const drawer = page.getByRole("dialog", { name: "Concept tutor" });
       const open = async () => {
         await click(launch);
-        await drawer.getByRole("heading", { name: "Elaborative Interrogation", exact: true }).waitFor();
+        await drawer.getByRole("heading", { name: "Anders Ericsson’s deliberate practice", exact: true }).waitFor();
         assert.equal(page.url(), url);
         assert.equal(await noOverflow(), 0);
         assert.doesNotMatch(await drawer.innerText(), /Card explorer|Add study materials|Further study|Knowledge neighborhood|Builds on this|\d+ cards · \d+ reviews/i);
         assert.equal(await drawer.locator("img").count(), 0);
-        assert(await drawer.getByText("How does elaborative interrogation help you learn a fact?", { exact: true }).isVisible());
+        assert.doesNotMatch(await drawer.innerText(), /reverses cause and effect|test fixture:|dunlosky|retrieval practice|interleaving/i);
+        assert.equal(await drawer.locator("details").count(), 0);
+        assert(await drawer.getByText("Isolate the hard part", { exact: true }).isVisible());
+        assert(await drawer.getByText("Use feedback and repeat", { exact: true }).isVisible());
+        assert(await drawer.getByText(/You skipped this one/).isVisible());
         const links = await drawer.locator(".tutor-resources a").evaluateAll(anchors => anchors.map(a => [a.target, a.rel]));
-        assert(links.length);
+        assert.equal(links.length, 3);
+        assert.equal(await drawer.locator('.tutor-resources a[href*="0033-295X"]').count(), 1);
         for (const link of links) assert.deepEqual(link, ["_blank", "noopener noreferrer"]);
       };
       // Hold the response briefly so the loading state and reduced motion are testable.
@@ -135,8 +173,6 @@ const { chromium } = require("playwright-core");
         release();
       }
       await opening;
-      await click(drawer.getByText("Compare with the expected answer"));
-      assert(await drawer.getByText("Ask why the fact holds and explain it using what you already know.", { exact: true }).isVisible());
       await page.keyboard.press("Escape");
       await drawer.waitFor({ state: "hidden" });
       await page.waitForFunction(() => document.activeElement.matches("[data-learn-concept]"));
@@ -148,15 +184,15 @@ const { chromium } = require("playwright-core");
       await page.mouse.click(4, height / 2);
       await drawer.waitFor({ state: "hidden" });
       assert.equal(await page.locator("[data-feedback-card]").getAttribute("data-feedback-card"), card);
-      assert.equal(await review.locator("[data-verdict-label]").textContent(), "Revealed");
+      assert.equal(await review.locator("[data-submitted]").textContent(), "idk");
 
       await page.goto(new URL(await launch.getAttribute("href"), base).href);
       const direct = page.locator("[data-tutor-page]");
-      await direct.getByRole("heading", { name: "Elaborative Interrogation", exact: true }).waitFor();
+      await direct.getByRole("heading", { name: "Anders Ericsson’s deliberate practice", exact: true }).waitFor();
       assert.doesNotMatch(await direct.innerText(), /Card explorer|Add study materials|Knowledge neighborhood/);
       assert.equal(await noOverflow(), 0);
       assert.deepEqual(errors, []);
-      console.log(`${width}×${height}: zero horizontal overflow and browser errors; viewport/full-page feedback and tutor dismissal passed`);
+      console.log(`${width}×${height}: zero horizontal overflow and browser errors; checking, above-fold actions, footer, feedback and tutor passed`);
       await context.close();
     }
   } finally {

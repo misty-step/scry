@@ -48,7 +48,11 @@ func (u *UserStore) SaveTutorCache(ctx context.Context, concept int64, hash stri
 func (u *UserStore) TutorMisses(ctx context.Context, concept int64, since time.Time) ([]Review, error) {
 	rows, err := u.s.db.QueryContext(ctx, `SELECT `+reviewCols+` FROM reviews
 		WHERE user_id = ?1 AND at >= ?2 AND (verdict IN ('close', 'missed') OR revealed = 1) AND item_id IN
-		(SELECT id FROM items WHERE user_id = ?1 AND idea_id = ?3 AND deleted_at = 0)
+		(SELECT id FROM items WHERE user_id = ?1 AND deleted_at = 0 AND idea_id IN (
+		SELECT ?3
+		UNION SELECT to_concept_id FROM concept_edges WHERE user_id = ?1 AND from_concept_id = ?3 AND live = 1
+		UNION SELECT from_concept_id FROM concept_edges WHERE user_id = ?1 AND to_concept_id = ?3 AND live = 1
+	))
 		ORDER BY at DESC, id DESC LIMIT 3`, u.uid, ts(since), concept)
 	if err != nil {
 		return nil, err

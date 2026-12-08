@@ -72,5 +72,5 @@ func TestStudyCraft_CheckingIndicatorRespectsReducedMotion(t *testing.T) {
 		"animation: dot-ripple", ".answer-status .wait-words { position: absolute;")
 	js, _ := staticAsset(t, w, "/static/app.js")
 	has(t, funcBody(t, js, "initStudy"), "hold(trigger);", "input.readOnly = true;", "release(trigger);",
-		`waitWord(status, "checking")`, `waitWord(status, "still checking")`)
+		`waitWord(status, "checking", "Reviewing your answer…")`, `waitWord(status, "still checking", "Taking a little longer…")`)
 }

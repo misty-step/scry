@@ -5,11 +5,11 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
 	"scry/internal/ai"
 	"scry/internal/references"
-	"scry/internal/srs"
 	"scry/internal/store"
 	"scry/internal/studio"
 )
@@ -26,25 +26,15 @@ type tutorFinder interface {
 }
 
 // Tutor reads learner data only through the authenticated user's store. Only
-// concept titles are sent to search. Review history is used in the model delta.
+// card or concept text is sent to search. Review history goes only to the tutor.
 func (a *App) Tutor(ctx context.Context, user store.User, id, cardID, reviewID int64) (ConceptTutor, error) {
 	us := a.Store.For(user.ID)
 	idea, err := us.Idea(ctx, id)
 	if err != nil {
 		return ConceptTutor{}, err
 	}
-	cards, err := us.TutorCards(ctx, id)
-	if err != nil {
-		return ConceptTutor{}, err
-	}
-	line := func(text string, limit int) string { return ai.Clip(ai.PlainLine(text), limit) }
-	in := ai.TutorInput{Title: line(idea.Title, 170), Summary: line(idea.Summary, 350)}
-	for _, card := range cards {
-		in.Cards = append(in.Cards, ai.StudioCard{Prompt: line(card.Prompt, 200), Answer: line(card.Answer, 280)})
-	}
-
-	var personalized ai.TutorInput
-	personalized.Title = in.Title
+	in := ai.TutorInput{Title: idea.Title, Summary: idea.Summary}
+	topic := studio.Topic{Title: idea.Title}
 	if cardID != 0 {
 		card, err := us.Item(ctx, cardID)
 		if err != nil {
@@ -53,7 +43,7 @@ func (a *App) Tutor(ctx context.Context, user store.User, id, cardID, reviewID i
 		if card.IdeaID != id {
 			return ConceptTutor{}, store.ErrNotFound
 		}
-		prompt, answer := card.Prompt, card.Answer
+		in.Origin = ai.StudioCard{Prompt: card.Prompt, Answer: card.Answer}
 		if reviewID != 0 {
 			review, err := us.Review(ctx, reviewID)
 			if err != nil {
@@ -63,16 +53,23 @@ func (a *App) Tutor(ctx context.Context, user store.User, id, cardID, reviewID i
 				return ConceptTutor{}, store.ErrNotFound
 			}
 			if review.GradedPrompt != "" {
-				prompt, answer = review.GradedPrompt, review.GradedExpected
+				in.Origin = ai.StudioCard{Prompt: review.GradedPrompt, Answer: review.GradedExpected}
 			}
-			if review.Reveal || review.Verdict != srs.Right {
-				personalized.Misses = append(personalized.Misses,
-					ai.TutorMiss{Question: line(prompt, 145), Answer: line(review.Answer, 170), Reason: line(review.Reason, 165)})
-			}
+			in.Attempt = &review.Answer
 		}
-		personalized.Origin = ai.StudioCard{Prompt: line(prompt, 375), Answer: line(answer, 550)}
-	} else if reviewID != 0 {
-		return ConceptTutor{}, store.ErrNotFound
+		topic = references.TutorCardTopic(in.Origin.Prompt, in.Origin.Answer, idea.Title)
+		in.Title, in.Summary = topic.Title, ""
+	} else {
+		if reviewID != 0 {
+			return ConceptTutor{}, store.ErrNotFound
+		}
+		cards, err := us.TutorCards(ctx, id)
+		if err != nil {
+			return ConceptTutor{}, err
+		}
+		for _, card := range cards {
+			in.Cards = append(in.Cards, ai.StudioCard{Prompt: ai.Clip(ai.PlainLine(card.Prompt), 200), Answer: ai.Clip(ai.PlainLine(card.Answer), 280)})
+		}
 	}
 
 	misses, err := us.TutorMisses(ctx, id, a.now().AddDate(0, 0, -30))
@@ -80,57 +77,95 @@ func (a *App) Tutor(ctx context.Context, user store.User, id, cardID, reviewID i
 		return ConceptTutor{}, err
 	}
 	for _, review := range misses {
-		if review.ID != reviewID && len(personalized.Misses) < 3 {
-			personalized.Misses = append(personalized.Misses, ai.TutorMiss{
-				Question: line(review.GradedPrompt, 145), Answer: line(review.Answer, 170), Reason: line(review.Reason, 165),
+		if review.ID != reviewID {
+			in.Misses = append(in.Misses, ai.TutorMiss{
+				Question: ai.Clip(ai.PlainLine(review.GradedPrompt), 145),
+				Answer:   ai.Clip(ai.PlainLine(review.Answer), 170),
 			})
 		}
 	}
-	mastered, err := us.TutorMastered(ctx, id, EndOfDay(user, a.now()))
+	in.Mastered, err = us.TutorMastered(ctx, id, EndOfDay(user, a.now()))
 	if err != nil {
 		return ConceptTutor{}, err
 	}
-	for _, title := range mastered {
-		personalized.Mastered = append(personalized.Mastered, line(title, 100))
-	}
-
-	topic := studio.Topic{Title: in.Title}
-	if idea.ParentID != 0 {
-		parent, err := us.Idea(ctx, idea.ParentID)
-		if err != nil {
-			return ConceptTutor{}, err
-		}
-		topic.Parent = line(parent.Title, 170)
-	}
 
 	model, _ := a.Explainer.(ai.TutorTeacher)
-	regular, cheap := "", ""
+	modelName := ""
 	if model != nil && !a.Cfg.TestMode {
-		regular, cheap = model.TutorModels()
-	}
-	base := fallbackTutorial(in)
-	base = tutorCached(ctx, a, user.ID, id, "base-v1", []any{in, regular, cheap}, base,
-		func(work context.Context) (studio.Tutorial, bool) {
-			return a.generateTutor(work, model, regular, in, 550)
-		})
-	lesson := base
-	if cardID != 0 || len(personalized.Misses)+len(personalized.Mastered) > 0 {
+		regular, cheap := model.TutorModels()
+		modelName = regular
 		if cardID != 0 {
-			lesson.Steps = recallSteps(personalized.Origin)
+			modelName = cheap
 		}
-		if len(personalized.Misses) > 0 && personalized.Misses[0].Reason != "" {
-			lesson.Explanation = personalized.Misses[0].Reason + " " + base.Explanation
-		}
-		personalized.Base = &base
-		lesson = tutorCached(ctx, a, user.ID, id, "delta-v1", []any{personalized, regular, cheap}, lesson,
-			func(work context.Context) (studio.Tutorial, bool) {
-				return a.generateTutor(work, model, cheap, personalized, 340)
-			})
 	}
-	return ConceptTutor{Title: idea.Title, Lesson: lesson, Resources: a.tutorResources(ctx, user.ID, id, topic)}, ctx.Err()
+	fallback := fallbackTutorial(in)
+	if !ai.SafeTutorLesson(fallback) {
+		fallback = studio.Tutorial{Explanation: "Open the card to revisit the core idea."}
+	}
+	lesson := tutorCached(ctx, a, user.ID, id, "lesson-v2", []any{in, modelName}, fallback,
+		func(work context.Context) (studio.Tutorial, bool) {
+			return a.generateTutor(work, model, modelName, in, 550)
+		})
+	if !ai.SafeTutorLesson(lesson) {
+		lesson = fallback
+	}
+	title := in.Title
+	if (cardID == 0 || title == "") && lesson.Title != "" {
+		title = lesson.Title
+	}
+	if title == "" {
+		title = ai.PlainLine(in.Origin.Prompt)
+	}
+	if !ai.SafeTutorText(title) {
+		title = "Card tutor"
+	}
+	lesson.Title = "" // The card tutor envelope owns the visible title.
+	var resources []references.Reference
+	for _, ref := range a.tutorResources(ctx, user.ID, id, topic) {
+		if ai.SafeTutorText(ref.Title) && ai.SafeTutorText(ref.Summary) && ai.SafeTutorText(ref.Source) {
+			resources = append(resources, ref)
+		}
+	}
+	return ConceptTutor{Title: title, Lesson: lesson, Resources: resources}, ctx.Err()
 }
 
 func fallbackTutorial(in ai.TutorInput) studio.Tutorial {
+	if in.Origin.Prompt != "" {
+		answer := in.Origin.Answer
+		if !ai.SafeTutorText(answer) {
+			answer = "Open the card to read its expected answer."
+		}
+		lesson := studio.Tutorial{
+			Why:         "Use the core idea to answer this card in your own words.",
+			Explanation: answer,
+			Steps: []studio.TutorialStep{
+				{Label: "Start with the question", Body: in.Origin.Prompt},
+				{Label: "Connect it to the core idea", Body: answer},
+			},
+		}
+		if !ai.SafeTutorText(lesson.Steps[0].Body) {
+			lesson.Steps[0].Body = "Recall what the card asks you to explain."
+		}
+		if in.Title == references.DeliberatePractice {
+			lesson.Why = "A specific target and feedback make each repetition a chance to improve."
+			lesson.Steps = []studio.TutorialStep{
+				{Label: "Isolate the hard part", Body: "A violin teacher notices an uneven shift and assigns a two-note drill at a slower tempo."},
+				{Label: "Use feedback and repeat", Body: "The player listens for a clean landing, adjusts finger placement, and repeats the shift before returning to the phrase."},
+			}
+		}
+		if in.Attempt != nil {
+			attempt := strings.TrimSpace(*in.Attempt)
+			switch strings.Trim(strings.ToLower(attempt), ".!?") {
+			case "", "idk", "i don't know", "i don’t know":
+				lesson.Explanation = "You skipped this one. Here’s the core idea. " + answer
+			default:
+				if ai.SafeTutorText(attempt) {
+					lesson.Explanation = "You wrote “" + ai.Clip(ai.PlainLine(attempt), 160) + "”. Compare that with the core idea. " + answer
+				}
+			}
+		}
+		return lesson
+	}
 	curated, _ := studio.Curated(in.Title)
 	if curated.Intuition != "" {
 		return studio.Tutorial{Explanation: curated.Intuition, Steps: []studio.TutorialStep{
@@ -169,33 +204,23 @@ func (a *App) generateTutor(ctx context.Context, model ai.TutorTeacher, modelNam
 	if err != nil {
 		a.Log.WarnContext(ctx, "tutor provider unavailable")
 	}
-	return lesson, err == nil
+	return lesson, err == nil && ai.SafeTutorLesson(lesson)
 }
 
 func (a *App) tutorResources(ctx context.Context, uid, id int64, topic studio.Topic) []references.Reference {
-	editorial := references.Clean(references.Editorial(topic))
-	fallback := editorial
-	if len(fallback) == 0 {
-		fallback = []references.Reference{{
-			Title: "Retrieval practice", URL: "https://www.learningscientists.org/retrieval-practice", Source: "The Learning Scientists",
-			Summary: "Use these practice techniques with the worked example above.",
-		}}
-	}
+	editorial := references.TutorEditorial(topic)
 	finder, enabled := a.References.(tutorFinder)
 	if !enabled || !finder.CanFindTutor() {
-		return fallback
+		return references.SelectTutor(topic, editorial)
 	}
-	return tutorCached(ctx, a, uid, id, "resources-v1", topic, fallback,
+	return tutorCached(ctx, a, uid, id, "resources-v2", topic, references.SelectTutor(topic, editorial),
 		func(work context.Context) ([]references.Reference, bool) {
 			results, err := finder.FindTutor(work, topic)
 			if err != nil {
 				a.Log.WarnContext(work, "tutor reference search unavailable")
 				return nil, false
 			}
-			if combined := references.Clean(append(results, editorial...)); len(combined) > 0 {
-				return combined, true
-			}
-			return fallback, true
+			return references.SelectTutor(topic, append(editorial, results...)), true
 		})
 }
 
