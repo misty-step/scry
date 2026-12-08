@@ -1,5 +1,9 @@
 # NOTES
 
+## D3 visual learning aids
+
+The overview and design already require spoiler-safe review and responsive framing. They leave visual quiz variants and media delivery open. The story pairs an unlabeled prompt with a matching annotated reveal, extends spoiler checks to accessibility and network data, and uses the existing 390×844 and 1440×900 viewports. A learner-authorized same-origin proxy serves R2 media. The supplied image price serves as a budget estimate. Mirari indexes the story by path under its existing discovery rules.
+
 ## Mirari v2 migration
 
 The static gallery had no Scry route or embed. Its replacement is the Mirari HTML view backed by Evoke walkthroughs on R2. Legacy verification reports remain in Git history at `03d1e40f`. Mirari reads per-unit receipts from `.mirari/proofs/`. The contract anchors and Intent unit IDs carry forward.
