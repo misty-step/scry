@@ -120,7 +120,7 @@ func (s *Server) discoveryOrigin(r *http.Request) string {
 	return "https://scry.mistystep.io"
 }
 
-var discoveryLinks = object{"index": indexPath, "llms": llmsPath, "openapi": openAPIPath, "health": healthPath, "skill": skillPath}
+var discoveryLinks = object{"index": indexPath, "llms": llmsPath, "openapi": openAPIPath, "health": healthPath, "skill": skillPath, "agent_capabilities": agentRoot + "/capabilities", "mcp": mcpPath}
 
 func (s *Server) apiDiscovery(w http.ResponseWriter, r *http.Request) {
 	w.Header().Add("Vary", "Accept")
@@ -199,6 +199,7 @@ word for word. Your library and study history are private.
 - [OpenAPI description](%s)
 `, llmsPath, openAPIPath)
 	fmt.Fprint(w, "\n"+agentStudyGuide)
+	fmt.Fprintln(w, "\nNative Streamable HTTP MCP is available at /mcp. The authenticated REST and MCP manifest is at /api/v1/agent/capabilities.")
 }
 
 func (s *Server) llms(w http.ResponseWriter, r *http.Request) {
@@ -211,6 +212,7 @@ func (s *Server) llms(w http.ResponseWriter, r *http.Request) {
 	origin := s.discoveryOrigin(r)
 	fmt.Fprintf(w, "# Scry API\n\n> Private libraries and spaced-repetition study.\n\nBase URL: %s\n\n%s\n\n%s", origin, bearerHelp, quickstarts(origin))
 	fmt.Fprint(w, "\n"+agentStudyGuide)
+	fmt.Fprintln(w, "\nNative Streamable HTTP MCP is available at /mcp. The authenticated REST and MCP manifest is at /api/v1/agent/capabilities.")
 	fmt.Fprintln(w, "\n## Agent Skill\n\n- [Scry Agent Skill](/skill.md): API, CLI, MCP and atomic card craft.")
 	fmt.Fprintln(w, "\n## Public (no token; GET and HEAD)")
 	for _, route := range s.discoveryRoutes() {

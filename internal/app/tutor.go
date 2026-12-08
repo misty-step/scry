@@ -89,12 +89,30 @@ func (a *App) Tutor(ctx context.Context, user store.User, id, cardID, reviewID i
 		return ConceptTutor{}, err
 	}
 
+	return a.teachTutor(ctx, user.ID, id, cardID != 0, in, topic)
+}
+
+// CardTutor teaches the current card using only its question, expected answer
+// and this attempt. It can be called without starting or changing Study.
+func (a *App) CardTutor(ctx context.Context, user store.User, cardID int64, answer string) (ConceptTutor, error) {
+	card, err := a.Store.For(user.ID).Item(ctx, cardID)
+	if err != nil {
+		return ConceptTutor{}, err
+	}
+	topic := references.TutorCardTopic(card.Prompt, card.Answer, card.IdeaTitle)
+	in := ai.TutorInput{
+		Title: topic.Title, Origin: ai.StudioCard{Prompt: card.Prompt, Answer: card.Answer}, Attempt: &answer,
+	}
+	return a.teachTutor(ctx, user.ID, card.IdeaID, true, in, topic)
+}
+
+func (a *App) teachTutor(ctx context.Context, uid, id int64, cardScoped bool, in ai.TutorInput, topic studio.Topic) (ConceptTutor, error) {
 	model, _ := a.Explainer.(ai.TutorTeacher)
 	modelName := ""
 	if model != nil && !a.Cfg.TestMode {
 		regular, cheap := model.TutorModels()
 		modelName = regular
-		if cardID != 0 {
+		if cardScoped {
 			modelName = cheap
 		}
 	}
@@ -102,15 +120,15 @@ func (a *App) Tutor(ctx context.Context, user store.User, id, cardID, reviewID i
 	if !ai.SafeTutorLesson(fallback) {
 		fallback = studio.Tutorial{Explanation: "Open the card to revisit the core idea."}
 	}
-	lesson := tutorCached(ctx, a, user.ID, id, "lesson-v2", []any{in, modelName}, fallback,
+	lesson := tutorCached(ctx, a, uid, id, "lesson-v4", []any{in, modelName}, fallback,
 		func(work context.Context) (studio.Tutorial, bool) {
 			return a.generateTutor(work, model, modelName, in, 550)
 		})
-	if !ai.SafeTutorLesson(lesson) {
+	if !groundedTutorLesson(in, lesson) {
 		lesson = fallback
 	}
 	title := in.Title
-	if (cardID == 0 || title == "") && lesson.Title != "" {
+	if (!cardScoped || title == "") && lesson.Title != "" {
 		title = lesson.Title
 	}
 	if title == "" {
@@ -121,8 +139,8 @@ func (a *App) Tutor(ctx context.Context, user store.User, id, cardID, reviewID i
 	}
 	lesson.Title = "" // The card tutor envelope owns the visible title.
 	var resources []references.Reference
-	for _, ref := range a.tutorResources(ctx, user.ID, id, topic) {
-		if ai.SafeTutorText(ref.Title) && ai.SafeTutorText(ref.Summary) && ai.SafeTutorText(ref.Source) {
+	for _, ref := range a.tutorResources(ctx, uid, id, topic) {
+		if ai.SafeTutorText(ref.Title) && ai.SafeTutorText(ref.Summary) && ai.SafeTutorText(ref.Source) && ai.SafeTutorText(ref.URL) {
 			resources = append(resources, ref)
 		}
 	}
@@ -159,9 +177,7 @@ func fallbackTutorial(in ai.TutorInput) studio.Tutorial {
 			case "", "idk", "i don't know", "i don’t know":
 				lesson.Explanation = "You skipped this one. Here’s the core idea. " + answer
 			default:
-				if ai.SafeTutorText(attempt) {
-					lesson.Explanation = "You wrote “" + ai.Clip(ai.PlainLine(attempt), 160) + "”. Compare that with the core idea. " + answer
-				}
+				lesson.Explanation = "Compare your answer with the core idea. " + answer
 			}
 		}
 		return lesson
@@ -204,7 +220,35 @@ func (a *App) generateTutor(ctx context.Context, model ai.TutorTeacher, modelNam
 	if err != nil {
 		a.Log.WarnContext(ctx, "tutor provider unavailable")
 	}
-	return lesson, err == nil && ai.SafeTutorLesson(lesson)
+	return lesson, err == nil && groundedTutorLesson(in, lesson)
+}
+
+// Keep the known mixed-deck regression out of generated lessons as well as
+// search results. The card may legitimately mention these ideas in a contrast.
+func groundedTutorLesson(in ai.TutorInput, lesson studio.Tutorial) bool {
+	if !ai.SafeTutorLesson(lesson) || strings.TrimSpace(lesson.Explanation) == "" || len(lesson.Steps) < 2 {
+		return false
+	}
+	if in.Title != references.DeliberatePractice {
+		return true
+	}
+	card := strings.ToLower(in.Origin.Prompt + " " + in.Origin.Answer)
+	explanation := strings.ToLower(lesson.Explanation)
+	if !strings.Contains(explanation, "deliberate practice") && !strings.Contains(explanation, "ericsson") && !strings.Contains(explanation, "feedback") {
+		return false
+	}
+	var text strings.Builder
+	text.WriteString(lesson.Title + " " + lesson.Why + " " + lesson.Explanation)
+	for _, step := range lesson.Steps {
+		text.WriteString(" " + step.Label + " " + step.Body)
+	}
+	output := strings.ToLower(text.String())
+	for _, topic := range []string{"dunlosky", "retrieval practice", "interleaving"} {
+		if strings.Contains(output, topic) && !strings.Contains(card, topic) {
+			return false
+		}
+	}
+	return true
 }
 
 func (a *App) tutorResources(ctx context.Context, uid, id int64, topic studio.Topic) []references.Reference {

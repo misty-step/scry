@@ -391,7 +391,7 @@ func (it AgentItem) check(n int) error {
 // nothing: a refused item adds none. It returns the new items' ids.
 func (a *App) AgentAdd(ctx context.Context, t store.AgentToken, source string, items []AgentItem) ([]int64, error) {
 	if err := checkAgentItems(source, items); err != nil {
-		return nil, err
+		return nil, fieldErr("card", err.Error())
 	}
 	sugs := make([]store.Suggestion, 0, len(items))
 	for _, it := range items {
