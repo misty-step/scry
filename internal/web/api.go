@@ -44,10 +44,11 @@ import (
 
 // apiCtx is one authenticated API request: the token and its learner.
 type apiCtx struct {
-	token store.AgentToken
-	user  store.User
-	us    *store.UserStore
-	rc    *rc // the same learner, for the helpers pages use
+	agentSurface bool
+	token        store.AgentToken
+	user         store.User
+	us           *store.UserStore
+	rc           *rc // the same learner, for the helpers pages use
 }
 
 type apiHandler func(w http.ResponseWriter, r *http.Request, a *apiCtx) error
@@ -78,21 +79,25 @@ func (s *Server) api(member bool, h apiHandler) http.HandlerFunc {
 		}
 		us := s.App.Store.For(u.ID)
 		a := &apiCtx{token: t, user: u, us: us, rc: &rc{user: u, us: us, signedIn: true}}
-		err = h(w, r, a)
-		var fe *app.FieldError
-		switch {
-		case err == nil:
-		case errors.Is(err, store.ErrNotFound):
-			apiError(w, http.StatusNotFound, "That isn't in your library.")
-		case errors.As(err, &fe):
-			writeJSON(w, http.StatusUnprocessableEntity, map[string]string{"error": fe.Msg, "field": apiField(fe.Field)})
-		case errors.Is(err, app.ErrNoPlan), errors.Is(err, app.ErrPlanEnded):
-			apiError(w, http.StatusPaymentRequired, "this learner has no active plan")
-		default:
-			s.Log.ErrorContext(r.Context(), "api handler failed", "err", err, "path", r.URL.Path)
-			s.App.Alert.Notify(r.Context(), "An API request failed", r.Method+" "+r.URL.Path+": "+err.Error())
-			apiError(w, http.StatusInternalServerError, "try again")
-		}
+		s.serveAPI(w, r, a, h)
+	}
+}
+
+func (s *Server) serveAPI(w http.ResponseWriter, r *http.Request, a *apiCtx, h apiHandler) {
+	err := h(w, r, a)
+	var fe *app.FieldError
+	switch {
+	case err == nil:
+	case errors.Is(err, store.ErrNotFound):
+		apiError(w, http.StatusNotFound, "That isn't in your library.")
+	case errors.As(err, &fe):
+		writeJSON(w, http.StatusUnprocessableEntity, map[string]string{"error": fe.Msg, "field": apiField(fe.Field)})
+	case errors.Is(err, app.ErrNoPlan), errors.Is(err, app.ErrPlanEnded):
+		apiError(w, http.StatusPaymentRequired, "this learner has no active plan")
+	default:
+		s.Log.ErrorContext(r.Context(), "api handler failed", "err", err, "path", r.URL.Path)
+		s.App.Alert.Notify(r.Context(), "An API request failed", r.Method+" "+r.URL.Path+": "+err.Error())
+		apiError(w, http.StatusInternalServerError, "try again")
 	}
 }
 
@@ -1017,7 +1022,7 @@ func (s *Server) alreadyReviewed(ctx context.Context, w http.ResponseWriter, a *
 	if creditErr != nil {
 		return creditErr
 	}
-	body := s.reviewBody(rv, it, a.user)
+	body := s.agentAwareReviewBody(rv, it, a)
 	body["implicitCredits"] = credits
 	if err != nil {
 		delete(body, "schedule")
@@ -1232,7 +1237,7 @@ func (s *Server) apiReviewAdd(w http.ResponseWriter, r *http.Request, a *apiCtx)
 	if creditErr != nil {
 		return creditErr
 	}
-	body := s.reviewBody(rv, it, a.user)
+	body := s.agentAwareReviewBody(rv, it, a)
 	body["implicitCredits"] = credits
 	s.studyAfter(ctx, a, body)
 	if err := s.addLegacyPrefetch(ctx, a, body, rv.ItemID, prefetch); err != nil {
@@ -1348,6 +1353,20 @@ func (s *Server) apiAgain(w http.ResponseWriter, r *http.Request, a *apiCtx) err
 	s.studyAfter(ctx, a, body)
 	writeJSON(w, http.StatusCreated, body)
 	return nil
+}
+
+// Keep legacy feedback intact and expose only learner-facing feedback on the agent surface.
+func (s *Server) agentAwareReviewBody(rv store.Review, it store.Item, a *apiCtx) map[string]any {
+	body := s.reviewBody(rv, it, a.user)
+	if !a.agentSurface {
+		return body
+	}
+	review := body["review"].(apiReview)
+	if !ai.SafeTutorText(review.Reason) || strings.TrimSpace(review.Reason) == "" {
+		review.Reason = ai.PlainWhy(rv.Verdict)
+	}
+	body["review"] = review
+	return body
 }
 
 // reviewBody is a judgment as the post-answer review shows it.

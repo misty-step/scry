@@ -42,3 +42,8 @@ docker:
 
 clean:
 	rm -rf bin data
+
+# Offline card tutor regression battery. Writes one JSON report to stdout.
+.PHONY: eval-tutor
+eval-tutor:
+	@./scripts/run-tutor-eval.sh

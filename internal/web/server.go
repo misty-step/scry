@@ -93,6 +93,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 		serveAsset(w, r, assets)
 	})
 	s.registerDiscovery(mux)
+	s.registerAgentAPI(mux)
 	mux.HandleFunc("GET /offline", func(w http.ResponseWriter, r *http.Request) {
 		page, err := staticFS.ReadFile("static/offline.html")
 		if err != nil {
@@ -336,6 +337,25 @@ func (s *Server) setCookie(w http.ResponseWriter, r *http.Request, token string,
 // load resolves the session cookie and, for anything that changes state,
 // checks the CSRF token.
 func (s *Server) load(w http.ResponseWriter, r *http.Request) (*rc, bool) {
+	c := s.loadSession(w, r)
+	if r.Method != http.MethodGet && r.Method != http.MethodHead && c.signedIn {
+		got := r.Header.Get("X-CSRF-Token")
+		if got == "" {
+			got = r.FormValue("csrf")
+		}
+		if !validCSRF(got, c.sess.CSRF) {
+			s.errorPage(w, r, http.StatusForbidden)
+			return nil, false
+		}
+	}
+	return c, true
+}
+
+func validCSRF(got, want string) bool {
+	return want != "" && subtle.ConstantTimeCompare([]byte(got), []byte(want)) == 1
+}
+
+func (s *Server) loadSession(w http.ResponseWriter, r *http.Request) *rc {
 	c := &rc{}
 	if provider, ok := s.App.Auth.(*auth.Clerk); ok {
 		if ck, err := r.Cookie("__session"); err == nil {
@@ -386,17 +406,7 @@ func (s *Server) load(w http.ResponseWriter, r *http.Request) (*rc, bool) {
 			}
 		}
 	}
-	if r.Method != http.MethodGet && r.Method != http.MethodHead && c.signedIn {
-		got := r.Header.Get("X-CSRF-Token")
-		if got == "" {
-			got = r.FormValue("csrf")
-		}
-		if subtle.ConstantTimeCompare([]byte(got), []byte(c.sess.CSRF)) != 1 {
-			s.errorPage(w, r, http.StatusForbidden)
-			return nil, false
-		}
-	}
-	return c, true
+	return c
 }
 
 func (s *Server) run(w http.ResponseWriter, r *http.Request, c *rc, h handler) {
@@ -534,7 +544,7 @@ func (s *Server) trialChip(sub store.Subscription) map[string]string {
 }
 
 func (s *Server) errorPage(w http.ResponseWriter, r *http.Request, status int) {
-	if strings.HasPrefix(r.URL.Path, "/api/") {
+	if strings.HasPrefix(r.URL.Path, "/api/") || r.URL.Path == mcpPath {
 		writeJSON(w, status, map[string]string{"error": http.StatusText(status)})
 		return
 	}

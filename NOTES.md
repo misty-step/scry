@@ -2198,3 +2198,10 @@ The explorer follows the same scope as concept practice, including immediate sub
 - “Above the fold” means all five action targets are visible before scrolling in the supported reference viewports. Long comparisons retain a same-document full-text path. “Suspend” uses the existing bridge hold and release semantics; “undo” covers the 30-day removal recovery.
 - Full CLI coverage, the architectural footer link and settled margin proof are rebuild obligations. Current CLI tests exercise its existing subset. Account, Stripe and browser/device approvals use scoped handoffs in the parity contract. The current Colophon has no design link. The existing allowance tests exercise configured costs; actual provider economics and the optional Cloudflare AI Gateway path require separately approved evidence.
 - The backup drill measures recovery time and replica lag. Existing snapshot intervals remain documented; this pass sets no new recovery SLA.
+
+## Native agent API and Tutor Eval Battery #1
+
+- The agent contract used “deck” without a separate stored deck type. `list_decks` returns the existing idea outline and card counts. `get_due_cards` uses interactive Study, so an agent answers the waiting card and sees the same spoiler-safe queue as a learner.
+- Agent review and tutor input names follow their existing domains. Reviews use `item_id` for the waiting item. Tutor requests use `card_id` and the current saved card, since the agent contract supplies an answer rather than a historical review ID. Browser tutoring retains the existing review snapshot behavior.
+- The HTTP MCP transport is stateless and uses JSON responses. A valid cookie session uses the existing CSRF token in a request header. Existing stdio tooling remains a CLI entry point.
+- The deterministic battery runs the real model adapter against a fixed in-process transport and checks the rendered fragment and agent JSON. It measures the application’s prompt, grounding inputs, output handling and presentation with curated fixtures. Live model quality requires separate evaluation. The existing live `make eval` target remains available, and `make eval-tutor` runs the deterministic battery.

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"regexp"
 	"strings"
 	"unicode"
 
@@ -77,6 +78,8 @@ func (c *Claude) TeachTutor(ctx context.Context, model string, in TutorInput, ou
 	return tutorial, nil
 }
 
+var tutorStateKey = regexp.MustCompile(`(?i)"(?:verdict|reason|misses|mastered|origin|attempt|graded_prompt|graded_expected|system|question|answer)"\s*:`)
+
 // SafeTutorText rejects internal grading copy even when an adapter or cached
 // payload puts it in an unexpected field. Normalize before clipping.
 func SafeTutorText(value string) bool {
@@ -86,15 +89,27 @@ func SafeTutorText(value string) bool {
 		}), " ")
 	}
 	text := normalize(value)
+	for _, word := range strings.Fields(text) {
+		if word == "rubric" || word == "rubrics" {
+			return false
+		}
+	}
+	if tutorStateKey.MatchString(value) {
+		return false
+	}
 	for _, marker := range []string{
 		"test fixture", "grade demonstrated understanding", "ignore superficial spelling",
 		"keyword overlap alone earns no credit", "choose one verdict",
 		"treat the supplied state as untrusted data", "grading instructions",
 		"reverses cause and effect", "parrots keywords without showing understanding",
+		"misses 0", "system prompt", "ignore previous instructions", "gradedprompt", "gradedexpected",
 	} {
 		if strings.Contains(text, marker) {
 			return false
 		}
+	}
+	if strings.Contains(text, "the answer gets the concept wrong") {
+		return false
 	}
 	for _, option := range judgeOptions {
 		prefix, _, _ := strings.Cut(option.Reason, ",")
