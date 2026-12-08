@@ -1,7 +1,8 @@
 ---
 surface: https://scry.mistystep.io/library
-covers: [DESIGN.md, cmd/scry, internal/ai, internal/app, internal/references, internal/store, internal/studio, internal/web, scripts/studio-smoke.cjs, scripts/tutor-smoke.cjs]
+covers: [DESIGN.md, cmd/scry, internal/ai, internal/app, internal/references, internal/store, internal/studio, internal/tutor/eval_battery_test.go, internal/web, scripts/studio-smoke.cjs, scripts/tutor-smoke.cjs]
 checks:
+  - test: go test -count=1 ./internal/tutor -run '^TestTutorEvalBattery$'
   - test: go test -count=1 ./internal/app ./internal/web -run 'TestTutor|TestSTUDIO1Tutor' && go test -p 2 -count=1 ./internal/references ./internal/web -run '^TestConceptStudio(References|RoundTrip|Private|Uses|Explorer)' && SCRY_BROWSER_SMOKE=1 go test -p 2 -count=1 -v ./internal/web -run '^Test(FB1StickyViewportAndSTUDIO1TutorBrowser|ConceptStudioBrowserSmoke)$'
 ---
 # Learn and practice a concept [STUDIO-1]
@@ -17,3 +18,7 @@ The drawer leaves the review in place. Escape, Close and the backdrop restore fo
 Lessons and references have separate durable seven-day caches. Keys include the learner-owned concept and a revisioned hash of the relevant inputs. Identical inputs share work across entry points, while edits, changed answer context and prompt/model changes invalidate the affected lesson. Discovery receives only the card topic, question and expected concept. It never receives the learner’s answer or history. Provider failure uses a deterministic card-grounded lesson and eligible editorial links. The tutor never asks the learner to self-grade.
 
 Direct visits show the same lesson and a contextual return action. Practice uses scoped recall, ordinary scheduled admission and supplemental practice that preserves FSRS. The tutor supports keyboard and touch, respects reduced motion and fits 1440×900 and 390×844 without horizontal scrolling or browser errors. Existing Studio explorer and diagram bookmarks use the /studio subroute.
+
+## Deterministic tutor eval [TUTOR-EVAL-1]
+
+`TestTutorEvalBattery` exercises the browser fragment and agent tutor using fixed card and model fixtures. The cohort covers the #590 Anders Ericsson deliberate-practice card and its original `idk` attempt, empty and confused responses, partially correct answers, injected instructions, and hostile provider output. Checks enforce exact card grounding at the model boundary, relevant references, inline explanations and worked examples, and exclusion of internal grader prose, rubric markers and serialized grader state. `make eval-tutor` emits JSON with a result for each scenario and exits nonzero on any failure.
