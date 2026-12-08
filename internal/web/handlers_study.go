@@ -537,6 +537,18 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 			data["Prompt"] = waitingPrompt(cur.Item)
 			data["Cloze"] = isReviewCloze(cur.Item)
 		}
+		visuals := s.cardVisuals(ctx, c.us, cur.Item.ID, judged)
+		if judged {
+			if visuals.Reveal.ID != 0 {
+				data["QuizReveal"] = visualView(visuals.Reveal)
+			}
+			if visuals.Supplemental.ID != 0 {
+				data["SupplementalVisual"] = visualView(visuals.Supplemental)
+			}
+		} else if visuals.Front.ID != 0 {
+			data["QuizFront"] = quizFront(visuals.Front, cur.Item.Answer)
+			data["Prompt"] = quizPrompt(cur.Item)
+		}
 		var near []string
 		if !judged {
 			for _, e := range sess.Entries {

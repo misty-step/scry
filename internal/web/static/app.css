@@ -1548,6 +1548,9 @@ html.gutter-stable { scrollbar-gutter: stable; }
 .study-paper { padding: var(--study-inset); border: 1px solid transparent; }
 .session { --study-inset: 24px; }
 .study-paper .prompt { max-width: none; }
+.asking:has(> .visual-aid), .reading:has(> .visual-aid) { grid-template-columns: minmax(0, 1fr); }
+.visual-aid { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); }
+.compare-cell .visual-aid { margin-top: var(--s2); }
 .study-context { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
 .study-subject { display: flex; align-items: center; min-height: 25px; gap: var(--s2); }
 .waiting-deck, .review-path { flex: 1; min-width: 0; }

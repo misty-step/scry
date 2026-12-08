@@ -10,18 +10,25 @@ import (
 	"scry/internal/speech"
 )
 
+type ImageGenerationReadiness struct {
+	Provider       string `json:"provider"`
+	Model          string `json:"model,omitempty"`
+	BudgetCapCents int64  `json:"budget_cap_cents"`
+}
+
 // Readiness is what /healthz says about how this process is wired: which
 // build it is, which mode, and which real adapters are in place. It holds
 // adapter labels only, never a key, secret, DSN or token.
 type Readiness struct {
-	BuildSHA    string
-	Mode        string // live or test
-	Grading     bool   // the real Jev grader judges answers
-	Drafting    bool   // real Claude drafts study material (via OpenRouter or Anthropic)
-	Explainer   bool   // real Claude writes explanations (via OpenRouter or Anthropic)
-	Speech      bool   // a real transcriber hears spoken answers (OpenRouter or OpenAI)
-	BillingMode string // stripe-live, stripe-test or test
-	AuthMode    string // clerk-live, clerk-test or local
+	BuildSHA        string
+	Mode            string // live or test
+	Grading         bool   // the real Jev grader judges answers
+	Drafting        bool   // real Claude drafts study material (via OpenRouter or Anthropic)
+	Explainer       bool   // real Claude writes explanations (via OpenRouter or Anthropic)
+	Speech          bool   // a real transcriber hears spoken answers (OpenRouter or OpenAI)
+	BillingMode     string // stripe-live, stripe-test or test
+	AuthMode        string // clerk-live, clerk-test or local
+	ImageGeneration ImageGenerationReadiness
 	// Providers is the exact active adapter for each capability.
 	Providers map[string]string
 	// Models is the model each AI capability is configured to call
@@ -84,6 +91,13 @@ func (a *App) Readiness() Readiness {
 	r.Models["explainer"] = ai.ExplainModel(a.Explainer)
 	r.Models["speech"] = speech.ModelOf(a.Speech)
 	r.SpeechRoute = speech.RouteOf(a.Speech)
+
+	r.ImageGeneration = ImageGenerationReadiness{Provider: "disabled", BudgetCapCents: a.Cfg.ImageBudgetCapCents}
+	if _, ok := a.ImageGenerator.(*ai.NanoBananaGenerator); ok {
+		r.ImageGeneration.Provider, r.ImageGeneration.Model = "openrouter", ai.NanoBananaModel
+	} else if a.Cfg.TestMode {
+		r.ImageGeneration.Provider, r.ImageGeneration.Model = "test", ai.NanoBananaModel
+	}
 
 	r.BillingMode = "test"
 	if a.Pay != nil {

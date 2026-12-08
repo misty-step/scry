@@ -827,3 +827,34 @@ func TestSlice36_SpeechRouteRejectedAtBootInEveryMode(t *testing.T) {
 		"OPENAI_API_KEY": "oai-OPENAIstandin0008", "SCRY_STRIPE_MODE": "test", "SCRY_SPEECH_ROUTE": "chat"})
 	mustFail(t, "SCRY_SPEECH_ROUTE=chat needs OPENROUTER_API_KEY")
 }
+
+func TestVisualImageGeneratorModeAndBudget(t *testing.T) {
+	t.Run("test stays free with a key and the feature enabled", func(t *testing.T) {
+		modeEnv(t, "test", map[string]string{
+			"SCRY_IMAGEGEN_ENABLED": "true", "OPENROUTER_API_KEY": slice20Keys["OPENROUTER_ONLY"],
+			"SCRY_IMAGEGEN_BUDGET_CAP_CENTS": "0",
+		})
+		a, err := tryBuild(t)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, ok := a.ImageGenerator.(ai.FakeImageGenerator); !ok || a.Cfg.ImageBudgetCapCents != 0 {
+			t.Fatalf("test image setup: %T, cap %d", a.ImageGenerator, a.Cfg.ImageBudgetCapCents)
+		}
+	})
+	t.Run("live opt-in uses Nano Banana through OpenRouter", func(t *testing.T) {
+		modeEnv(t, "live", liveKeys, map[string]string{
+			"SCRY_IMAGEGEN_ENABLED": "true", "OPENROUTER_API_KEY": slice20Keys["OPENROUTER_ONLY"],
+			"SCRY_IMAGEGEN_BUDGET_CAP_CENTS": "",
+		})
+		a, err := tryBuild(t)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ready := a.Readiness()
+		if _, ok := a.ImageGenerator.(*ai.NanoBananaGenerator); !ok || a.Cfg.ImageBudgetCapCents != 1172 ||
+			ready.ImageGeneration.Provider != "openrouter" || ready.ImageGeneration.Model != ai.NanoBananaModel {
+			t.Fatalf("live image setup: %T, cap %d, readiness %+v", a.ImageGenerator, a.Cfg.ImageBudgetCapCents, ready)
+		}
+	})
+}

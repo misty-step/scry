@@ -47,7 +47,7 @@ func (u *UserStore) Export(ctx context.Context, now time.Time) (Export, error) {
 					continue
 				}
 				if b, ok := vals[i].([]byte); ok {
-					if t == "feedback" && c == "screenshot_png" {
+					if (t == "feedback" && c == "screenshot_png") || (t == "visual_image_jobs" && c == "data") {
 						row[c] = base64.StdEncoding.EncodeToString(b)
 					} else {
 						row[c] = string(b)

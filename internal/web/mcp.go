@@ -7,6 +7,7 @@ import (
 	"mime"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -200,6 +201,11 @@ func (op agentOperation) mcpRequest(r *http.Request, args map[string]json.RawMes
 		case "string":
 			if json.Unmarshal(raw, &value) != nil || (field["minLength"] == 1 && strings.TrimSpace(value) == "") {
 				return nil, "Invalid string argument: " + key
+			}
+		case "array":
+			var values []int64
+			if json.Unmarshal(raw, &values) != nil || values == nil || len(values) > field["maxItems"].(int) || slices.ContainsFunc(values, func(id int64) bool { return id < 1 }) {
+				return nil, "Invalid image ID list: " + key
 			}
 		case "boolean":
 			if string(raw) != "true" && string(raw) != "false" {

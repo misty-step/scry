@@ -244,6 +244,8 @@ a restart with an event pending, and a missing secret.
 | SCRY_TEST_CHARGE_DELAY | Test mode only: hold each fake top-up charge (e.g. 4s) |
 | SCRY_TEST_CLERK_STANDIN | Test mode only, with both Clerk keys: verify Clerk session tokens offline (`standin-ok.<email>` is a verified session, anything else is rejected) so the [S140-2] resolver can be driven headed with a stand-in `clerk.browser.js`; boot refuses it in live mode |
 | OPENROUTER_API_KEY | Live: the one AI key. When set it carries all four AI capabilities (Jev grading, Claude drafting, the “Why?” explainer, speech) and no ANTHROPIC_API_KEY or OPENAI_API_KEY is needed or read. A JWT-shaped value stops the boot. |
+| SCRY_IMAGEGEN_ENABLED | Optional. Set to `true` in live mode to enable Nano Banana 3 through `OPENROUTER_API_KEY`. Defaults to disabled in live mode. Test mode always uses the deterministic PNG adapter. |
+| SCRY_IMAGEGEN_BUDGET_CAP_CENTS | Lifetime image-generation cap in cents for each learner and for the deployment. Defaults to `1172`. A zero cap allows cached and zero-cost images. |
 | TYPESAFE_API_KEY, ANTHROPIC_API_KEY, OPENAI_API_KEY | Live, optional direct fallbacks used only when OPENROUTER_API_KEY is unset: Jev on Typesafe, drafting and explanations on Anthropic, speech on OpenAI. Each missing one is named at boot; a JWT-shaped one stops the boot. |
 | SCRY_JUDGE_MODEL | Live: the primary decisions model of the grading chain (Jev). Default typesafe/jev-1.14 on OpenRouter (POST /api/alpha/decisions; must be a vendor/model slug there, or the boot stops), jev-latest on Typesafe |
 | SCRY_JUDGE_FALLBACK_MODELS | Live, OpenRouter only ([S113-1]): comma-separated fallback decisions models, asked in order when the one before is unavailable, errors or replies unreadably. Unset: openai/gpt-6-luna-decisions,google/gemini-decision-1. Set but empty: no fallbacks. Each must be a vendor/model slug or the boot stops. Ignored (with a warning) without OPENROUTER_API_KEY |
@@ -429,6 +431,8 @@ retaining BACKUP_KEEP copies. Manual backup:
     SCRY_DB=data/demo.db bin/scry backup backups
     docker exec scry /scry backup /backups
 
+Visual PNGs and their generation ledger are part of SQLite snapshots and
+per-learner restoration. The learner export encodes their PNG bytes as base64.
 The production host also streams SQLite to a scoped R2 replica through
 [Litestream](deploy/host/litestream.yml). For a restore drill, use a restricted,
 disposable host with the replica credentials and production Litestream config.
@@ -472,6 +476,35 @@ every row the learner owns (without token hashes), on any plan state, plus
 ### Native agent API and MCP
 
 Use a Settings → API Tokens bearer token with `GET /api/v1/agent/capabilities` for the OpenAPI and tool manifest. An MCP client can connect directly to `/mcp` over Streamable HTTP using the same bearer token. Existing browser sessions also work, with `X-CSRF-Token` required on session POST, PATCH and DELETE requests. Agent reviews use Scry’s interactive study queue and grading, and the tutor accepts a card ID and an answer without advancing the session.
+
+### Visual learning aids and quizzes
+
+POST to `/api/v1/agent/cards/{id}/visual-aids` or call `generate_visual_aid`
+over MCP with the same fields and the card's `id`. Both require an active plan.
+
+- Use `prompt` and `alt_text` to attach a supplemental visual. Pass the
+  previous visual ID as `edit_source` for the targeted revision that
+  `overmind imagegen --edit` describes. Pass ordered `layers` with up to
+  three reference visual IDs from your library in the same role.
+- Use `role: "quiz_front"` and include `reveal_prompt` and `reveal_alt_text`
+  to build a quiz pair. Describe only visible cues in the front alt text.
+  The generated front is the source image for the annotation pass.
+- `GET /api/v1/agent/study/next` returns the unlabeled prompt and its image.
+  `POST /api/v1/agent/study/review` returns the annotated image with the
+  canonical answer. Fetch its same-origin URL with the same bearer token
+  while that judgment is active. The browser uses its session cookie.
+  Supplemental aids appear in the library and after grading.
+
+Generation is fixed at 1K with a 4¢ live reservation per image, including edits.
+The quiz pair reserves both missing images before dispatch. Provider-reported
+cost settles in microdollars. An uncertain charge counts at the estimate.
+Matching requests share one reservation and cached PNG per learner. A pending
+request that outlasts the wait returns 409. A request over the cap returns 402.
+The `image_generation` field in `/healthz` reports the adapter, model and cap.
+
+To verify the four viewport/theme combinations in headed Chrome, install the
+existing browser tooling with `npm ci --prefix scripts`, then run
+`SCRY_BROWSER_SMOKE=1 go test -count=1 ./internal/web -run '^TestVisualBrowserSmoke$'`.
 
 Run the offline tutor battery with `go test -v -run '^TestTutorEvalBattery$' ./internal/tutor`. Run `make eval-tutor` with Node.js for the JSON report and a nonzero exit on failure. The eval uses fixed fixtures without model credentials or network calls.
 
@@ -752,6 +785,7 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | Story: favorite book core ideas | TestStory_TurnAFavoriteBookIntoASetOfItsCoreIdeas |
 | [S106-3] Import and export decks: Anki .apkg (basic and cloze), UTF-8 CSV/TSV (header optional), Markdown (Scry export or `---` card blocks) up to 20 MiB with bounded unzipping, straight into the library at no allowance cost; unstructured Markdown to the drafting agent; HTML to plain text, media skipped; Markdown, CSV and JSON downloads on any plan state that import back intact | TestS106_3_ImportSectionAndDownloadsAreLinked; TestS106_3_ImportApkgCSVMarkdownIntoLibrary; TestS106_3_UnstructuredMarkdownGoesToDrafting; TestS106_3_ImportRefusedInWords; TestS106_3_ExportRoundTrip; TestS106_3_ExportOnAnyPlanState; internal/deck.TestS106_3_*; internal/store.TestS106_3_StoreImportExportRoundTrip |
 | [S106-6] Nothing else changes; every change is proved headed: the whole suite stays green, and scripts/verify-slice106.mjs walks the landing Specimen, Create from Markdown, imports, exports round-trip, five-destination navigation, /inbox, the API, and Snooze / Edit card / Delete / restore in a headed Chrome at 1440×900 and 390×844, light and dark, with 0 console/page/CSP/request problems and no sideways scroll | go test ./...; scripts/verify-slice106.mjs |
+| [Visual learning aids and quizzes](intent/stories/visual-learning-aids.md) | TestVisualGenerationConcurrentRetryEditAndMCP, TestVisualD187BudgetCapBeforeAnyQuizDispatch, TestVisualQuizStudySpoilerGuardAndPNGDelivery, TestVisualBrowserSmoke, store.TestVisualJobsD187CapInFlightGlobalAndSettled, store.TestVisualJobsRecoveryDoesNotReplayUncertainDispatch, store.TestVisualBackupRestoresPrivateAssetAndSpend, ai.TestNanoBananaVisualGeneratorUsesChatCompletionsAndEditInputs, ai.TestFakeVisualGeneratorIsDeterministicAndFree, cmd/scry.TestVisualImageGeneratorModeAndBudget |
 | [AGENT-BATCH] Scoped due pages and <50 ms HTTP p95, atomic ordered writes, durable retries, exact judging and FSRS parity, single and batch prefetch, agent discovery | TestAgentBatch_FetchOrderingLimitsScopeAndEmpty; TestAgentBatch_LatencyP95Under50ms; BenchmarkAgentBatchDueHTTP600Cards; TestAgentBatch_ReviewsAtomicIdempotentAndPrefetch; TestAgentBatch_FSRSParityExactAndSinglePrefetch; TestAgentBatch_ConcurrentRetryAndNewCardCap; TestAgentBatch_Discovery; TestAgentBatch_RetrySurvivesRestoreAndLaterReview; TestAgentBatch_ScopedBridgeAndInteractiveQueue; TestAX1_API_AuthAndPlanGateEveryRoute |
 | [AGENT-BATCH] Spoken prompts and answers, deck cues, nonoverlapping fetch and commit lookahead, and voice discovery | TestAgentBatch_SpokenText; TestAgentBatch_VoiceCursorAndPiggybackedRefill; TestAgentBatch_VoiceDiscovery; BenchmarkAgentVoiceFetchHTTP600Cards; BenchmarkAgentVoicePiggybackCommitHTTP600Cards |
 | [AX-6] Native agent REST and MCP discovery, private library and Study operations, safe feedback, session CSRF and bearer revocation | TestAX6_AgentRESTCoreWorkflow, TestAX6_AgentMCPHandshakeToolsAndIsolation, TestAX6_AgentSessionAndCSRF, TestAX6_AgentPlanGate |

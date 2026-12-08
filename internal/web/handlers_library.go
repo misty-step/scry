@@ -159,8 +159,15 @@ func (s *Server) itemPage(w http.ResponseWriter, r *http.Request, c *rc) error {
 	if st.HeldBy > 0 {
 		due = "held · " + due + " on its own schedule"
 	}
+	visuals := s.cardVisuals(r.Context(), c.us, it.ID, false)
+	var images []visualAidView
+	for _, aid := range []store.VisualAid{visuals.Front, visuals.Supplemental} {
+		if aid.ID != 0 {
+			images = append(images, visualView(aid))
+		}
+	}
 	return s.render(w, r, c, http.StatusOK, "item.html", map[string]any{
-		"Title": "Item", "Nav": "library", "Item": it, "Due": due, "History": history,
+		"Title": "Item", "Nav": "library", "Item": it, "Due": due, "History": history, "VisualAids": images,
 		"Bridge":    bridgeViewFor(r.Context(), c, it, st, "item"),
 		"Connected": s.cardConnected(r.Context(), c, it),
 		"Flash":     libraryFlash[r.URL.Query().Get("ok")], "Error": map[string]string{"needboth": "An item needs both a question and an answer."}[r.URL.Query().Get("err")],
