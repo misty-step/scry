@@ -1,0 +1,17 @@
+---
+surface: https://scry.mistystep.io/signin
+covers: [internal/auth, internal/web, cmd/scry]
+checks:
+  - test: go test ./internal/auth ./internal/web ./cmd/scry
+---
+# Start and recover a verified account
+
+## Journey
+
+Open the landing specimen, sign up, verify email, start Study, and recover access by email after forgetting the password.
+
+## Contracts
+
+The landing page opens with “Remember everything.” and one trial action. The specimen demonstrates prompt, answer and judgment, pauses on hover or focus, and shows the judged frame without script or under reduced motion. The installable shell opens daily recall and caches only public offline assets. The seven-day trial starts at signup with no payment card. Verified email gates Study and Billing. Returning learners can reset a password by email. A valid signed-in arrival resolves directly to the intended screen, with explicit recovery on failure.
+
+Live auth uses Clerk and server-verified sessions. Test boot uses the local adapter with no keys, or a matched Clerk development pair when both keys are present. Live and development keys never mix. Live use of development keys is an explicit staged cutover visible in health. Provider credentials come from the environment, and demo credentials stay out of public forms and logs. See [the full account and landing contract](../overview.md#user-stories) and [the visual states](../../DESIGN.md#landing).
