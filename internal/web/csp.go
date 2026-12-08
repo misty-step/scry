@@ -83,7 +83,7 @@ func (p *csp) clerk(origin string) {
 
 // policy restricts resources to Scry's origin and, on pages that support
 // integrations, adds the sources the configured providers need.
-func (s *Server) policy(providerSources bool) string {
+func (s *Server) policy(providerSources, localImages bool) string {
 	p := newCSP()
 	p.add("default-src", "'self'")
 	p.add("script-src", "'self'")
@@ -98,6 +98,9 @@ func (s *Server) policy(providerSources bool) string {
 		if provider, ok := s.App.Auth.(*auth.Clerk); ok && provider.Configured() {
 			p.clerk("https://" + provider.Domain())
 		}
+	}
+	if localImages {
+		p.sources["img-src"] = []string{"'self'", "data:"}
 	}
 	if len(p.sources["frame-src"]) == 0 {
 		p.add("frame-src", "'none'")

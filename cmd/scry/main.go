@@ -218,6 +218,23 @@ func build(log *slog.Logger) (*app.App, error) {
 	if _, err := speech.ParseSpeechRoute(env("SCRY_SPEECH_ROUTE", "")); err != nil {
 		return nil, err
 	}
+	var imageGenerator ai.ImageGenerator
+	switch env("SCRY_IMAGEGEN_ENABLED", "false") {
+	case "false":
+	case "true":
+		if !test {
+			key := env("OPENROUTER_API_KEY", "")
+			if key == "" || safeerr.LooksLikeJWT(key) {
+				return nil, errors.New("SCRY_IMAGEGEN_ENABLED=true needs an OpenRouter API key in OPENROUTER_API_KEY")
+			}
+			imageGenerator = ai.NewNanoBananaGenerator(key)
+		}
+	default:
+		return nil, errors.New("SCRY_IMAGEGEN_ENABLED must be true or false")
+	}
+	if test {
+		imageGenerator = ai.FakeImageGenerator{}
+	}
 	st, err := store.Open(env("SCRY_DB", "data/scry.db"))
 	if err != nil {
 		return nil, err
@@ -230,6 +247,13 @@ func build(log *slog.Logger) (*app.App, error) {
 	}()
 	cfg := app.DefaultConfig()
 	cfg.TestMode = test
+	if raw := env("SCRY_IMAGEGEN_BUDGET_CAP_CENTS", ""); raw != "" {
+		cap, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil || cap < 0 || cap > (1<<63-1)/10000 {
+			return nil, errors.New("SCRY_IMAGEGEN_BUDGET_CAP_CENTS must be a non-negative integer number of cents")
+		}
+		cfg.ImageBudgetCapCents = cap
+	}
 	cfg.BuildSHA = resolveBuildSHA()
 	cfg.BackupDir = env("BACKUP_DIR", "")
 	if cfg.BackupDir != "" {
@@ -245,7 +269,7 @@ func build(log *slog.Logger) (*app.App, error) {
 			}
 		}
 	}
-	a := &app.App{Store: st, Log: log, Now: time.Now, Cfg: cfg}
+	a := &app.App{Store: st, Log: log, Now: time.Now, Cfg: cfg, ImageGenerator: imageGenerator}
 	if !test && os.Getenv("SCRY_TEST_MODE") != "1" {
 		a.References = references.New(os.Getenv("EXA_API_KEY"), os.Getenv("BRAVE_API_KEY"))
 	} else {
@@ -461,6 +485,7 @@ func build(log *slog.Logger) (*app.App, error) {
 		"grading", rd.Providers["grading"], "drafting", rd.Providers["drafting"], "explainer", a.Explainer.Name(), "speech", a.Speech.Name(),
 		"grading_model", rd.Models["grading"], "drafting_model", rd.Models["drafting"], "explainer_model", rd.Models["explainer"],
 		"speech_model", rd.Models["speech"], "speech_route", rd.SpeechRoute,
+		"image_generation", rd.ImageGeneration.Provider, "image_model", rd.ImageGeneration.Model, "image_budget_cap_cents", rd.ImageGeneration.BudgetCapCents,
 		"grading_fallbacks", strings.Join(rd.GradingChain.Fallbacks, ","), "grading_escalation", rd.GradingChain.Escalation,
 		"grading_escalation_provider", rd.GradingChain.EscalationProvider)
 	ok = true

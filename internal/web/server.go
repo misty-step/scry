@@ -94,6 +94,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 	})
 	s.registerDiscovery(mux)
 	s.registerAgentAPI(mux)
+	mux.HandleFunc("GET "+visualImagesPath+"{id}/image", s.visualImage)
 	mux.HandleFunc("GET /offline", func(w http.ResponseWriter, r *http.Request) {
 		page, err := staticFS.ReadFile("static/offline.html")
 		if err != nil {
@@ -310,11 +311,11 @@ func (s *Server) observe(next http.Handler) http.Handler {
 func (s *Server) secure(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
-		switch r.URL.Path {
-		case indexPath, llmsPath, openAPIPath:
-			h.Set("Content-Security-Policy", s.policy(false))
+		switch {
+		case r.URL.Path == indexPath, r.URL.Path == llmsPath, r.URL.Path == openAPIPath, strings.HasPrefix(r.URL.Path, visualImagesPath):
+			h.Set("Content-Security-Policy", s.policy(false, true))
 		default:
-			h.Set("Content-Security-Policy", s.policy(true))
+			h.Set("Content-Security-Policy", s.policy(true, false))
 		}
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "same-origin")
@@ -475,10 +476,15 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, c *rc, status in
 	if data == nil {
 		data = map[string]any{}
 	}
+	if data["QuizFront"] != nil || data["QuizReveal"] != nil || data["SupplementalVisual"] != nil {
+		w.Header().Set("Content-Security-Policy", s.policy(true, true))
+	} else if aids, ok := data["VisualAids"].([]visualAidView); ok && len(aids) > 0 {
+		w.Header().Set("Content-Security-Policy", s.policy(true, true))
+	}
 	if page == "landing.html" {
 		// The public study specimen needs only Scry's assets. A returning
 		// Clerk session renders the resolver, which retains provider access.
-		w.Header().Set("Content-Security-Policy", s.policy(false))
+		w.Header().Set("Content-Security-Policy", s.policy(false, true))
 	} else if provider, ok := s.App.Auth.(*auth.Clerk); ok && provider.Configured() {
 		data["ClerkKey"] = provider.PublishableKey
 		data["ClerkScript"] = "https://" + provider.Domain() + "/npm/@clerk/clerk-js@5/dist/clerk.browser.js"
@@ -580,7 +586,8 @@ func (s *Server) healthz(w http.ResponseWriter, r *http.Request) {
 		"grading": rd.Grading, "drafting": rd.Drafting, "explainer": rd.Explainer, "speech": rd.Speech,
 		"billing_mode": rd.BillingMode, "auth_mode": rd.AuthMode,
 		"providers": rd.Providers, "models": rd.Models, "grading_chain": rd.GradingChain, "speech_route": rd.SpeechRoute, "warnings": rd.Warnings,
-		"feedback_events": s.App.FeedbackEventsStatus(r.Context()),
+		"feedback_events":  s.App.FeedbackEventsStatus(r.Context()),
+		"image_generation": rd.ImageGeneration,
 	}
 	if err := s.App.Health(r.Context()); err != nil {
 		s.Log.ErrorContext(r.Context(), "health check failed", "err", err)

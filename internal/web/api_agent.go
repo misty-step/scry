@@ -30,10 +30,13 @@ func (s *Server) agentOperations() []agentOperation {
 		{"list_decks", "GET", "/decks", "List library ideas (the card groups Scry uses as decks).", s.apiIdeas, true, []object{search}, nil, []int{200}},
 		{"list_cards", "GET", "/cards", "List cards with optional text search and idea scope.", s.apiItems, true, page, nil, []int{200, 400, 404}},
 		{"search_cards", "GET", "/cards", "Search card questions, answers and idea titles.", s.apiItems, true, page, nil, []int{200, 400, 404}},
+		{"get_next_study_card", "GET", "/study/next", "Start or continue Study and get the next spoiler-safe prompt.", s.apiDue, true, []object{scope}, nil, []int{200, 400, 404}},
 		{"get_due_cards", "GET", "/study/due", "Start or continue interactive Study and get the waiting card and queue without answers.", s.apiDue, true, []object{scope}, nil, []int{200, 400, 404}},
 		{"create_card", "POST", "/cards", "Create one card in a named idea.", s.agentCreateCard, true, nil,
 			schema(object{"question": stringSchema, "answer": stringSchema, "idea": stringSchema, "summary": stringSchema, "source": stringSchema, "exact": object{"type": "boolean"}}, "question", "answer", "idea"), []int{201, 400, 422}},
 		{"update_card", "PATCH", "/cards/{id}", "Edit a card. Omitted fields keep their values.", s.apiItemEdit, true, nil, edit, []int{200, 400, 404, 422}},
+		{"generate_visual_aid", "POST", "/cards/{id}/visual-aids", "Generate or edit a supplemental image or an unlabeled visual quiz with its annotated reveal.", s.agentGenerateVisualAid, true, nil,
+			visualAidInputSchema, []int{201, 400, 402, 404, 409, 422, 503}},
 		{"snooze_card", "POST", "/cards/{id}/snooze", "Snooze a card until tomorrow in the learner’s timezone.", s.apiItemSnooze, true, nil, nil, []int{200, 404}},
 		{"delete_card", "DELETE", "/cards/{id}", "Remove a card. It can be restored for 30 days through the library.", s.apiItemRemove, true, nil, nil, []int{200, 404}},
 		{"submit_review", "POST", "/study/review", "Grade the waiting card and return the verdict, feedback and schedule.", s.apiReviewAdd, true, nil,
@@ -212,6 +215,8 @@ func (s *Server) agentCapabilities(w http.ResponseWriter, r *http.Request) {
 		switch op.name {
 		case "create_card":
 			responses["201"].(object)["content"] = content(jsonType, schema(object{"id": idSchema}, "id"))
+		case "generate_visual_aid":
+			responses["201"].(object)["content"] = content(jsonType, schema(object{"visual_aids": array(visualAidSchema)}, "visual_aids"))
 		case "submit_review":
 			for _, code := range []string{"200", "201"} {
 				responses[code].(object)["content"] = content(jsonType, agentSubmittedReviewSchema)
@@ -233,6 +238,9 @@ func (s *Server) agentCapabilities(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+var visualAidSchema = schema(object{"id": idSchema, "role": enum(store.VisualSupplemental, store.VisualQuizFront, store.VisualQuizReveal),
+	"url": stringSchema, "alt_text": stringSchema}, "id", "role", "url", "alt_text")
+
 var agentSubmittedReviewSchema = object{
 	"type": "object", "required": []string{"review", "question", "expected"},
 	"properties": object{
@@ -240,7 +248,7 @@ var agentSubmittedReviewSchema = object{
 			"properties": object{"id": idSchema, "item_id": idSchema, "verdict": enum("correct", "almost", "incorrect"),
 				"reason": object{"type": "string", "description": "One-line learner-facing feedback."}, "judged_by": enum("model", "exact")}},
 		"question": stringSchema, "expected": stringSchema, "schedule": object{"type": "object"},
-		"already_reviewed": object{"type": "boolean"},
+		"already_reviewed": object{"type": "boolean"}, "visual_aids": array(visualAidSchema),
 	},
 }
 

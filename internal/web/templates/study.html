@@ -230,8 +230,10 @@
             <div class="compare-cell">
               <dt class="meta core-idea"><span class="signal-pip" aria-hidden="true"></span>Core idea</dt>
               <dd class="compare-answer" data-core-answer><span data-canonical>{{reviewContent .Judged.Expected .Item.Exact}}</span></dd>
+              {{with .QuizReveal}}<dd>{{template "visual-aid" .}}</dd>{{end}}
             </div>
           </dl>
+          {{with .SupplementalVisual}}{{template "visual-aid" .}}{{end}}
           {{template "review-tools" .}}
           {{if eq .Judged.Kind "exact"}}
           <details id="word-comparison" class="exact-comparison" open>
@@ -257,6 +259,7 @@
     <div class="current asking study-paper" data-asking>
       {{template "study-context" .}}
       <h1 class="prompt display" id="prompt">{{reviewContent .Prompt .Item.Exact}}</h1>
+      {{with .QuizFront}}{{template "visual-aid" .}}{{end}}
       <form method="post" action="/study/answer" class="answer" data-answer-form{{if .Cloze}} data-cloze{{end}} autocomplete="off">
         <input type="hidden" name="csrf" value="{{.CSRF}}">
         <input type="hidden" name="item_id" value="{{.Item.ID}}">

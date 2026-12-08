@@ -30,7 +30,8 @@ import (
 
 // Config is the product's numbers. Prices cover costs plus a small margin.
 type Config struct {
-	TestMode bool
+	TestMode            bool
+	ImageBudgetCapCents int64
 	// BuildSHA is the commit this binary was built from, for /healthz.
 	BuildSHA string
 
@@ -54,8 +55,9 @@ type Config struct {
 // DefaultConfig is the plan as shipped.
 func DefaultConfig() Config {
 	return Config{
-		PriceCents:      500,
-		AllowanceMicros: 3_000_000,
+		PriceCents:          500,
+		ImageBudgetCapCents: 1172,
+		AllowanceMicros:     3_000_000,
 		// The no-card trial's cap: $0.50 of metered usage, enforced at
 		// admission. A hold is only admitted while what the trial has
 		// spent, plus what its settles wrote off (period overage), plus
@@ -80,10 +82,11 @@ func DefaultConfig() Config {
 
 // App is the running product.
 type App struct {
-	Store *store.Store
-	Auth  auth.Provider
-	Pay   billing.Processor
-	Model ai.Model
+	Store          *store.Store
+	Auth           auth.Provider
+	Pay            billing.Processor
+	Model          ai.Model
+	ImageGenerator ai.ImageGenerator
 	// Explainer writes on-demand explanations after a verdict; nil means
 	// the fixed criterion sentence is all there is.
 	Explainer   ai.Explainer

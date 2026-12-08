@@ -2,7 +2,33 @@
 
 ## D3 visual learning aids
 
-The overview and design already require spoiler-safe review and responsive framing. They leave visual quiz variants and media delivery open. The story pairs an unlabeled prompt with a matching annotated reveal, extends spoiler checks to accessibility and network data, and uses the existing 390×844 and 1440×900 viewports. A learner-authorized same-origin proxy serves R2 media. The supplied image price serves as a budget estimate. Mirari indexes the story by path under its existing discovery rules.
+The overview and design already require spoiler-safe review and responsive framing. They leave visual quiz variants and media delivery open. The story pairs an unlabeled prompt with a matching annotated reveal, extends spoiler checks to accessibility and network data, and uses the existing 390×844 and 1440×900 viewports. The story specifies a learner-authorized same-origin proxy and R2 media. The supplied image price serves as a budget estimate. Mirari indexes the story by path under its existing discovery rules.
+
+For Track I2, the request allowed SQLite BLOBs. Scry stores one PNG per learner
+and complete generation request. A card attachment points to those bytes
+through its request hash. The existing Litestream replica copies the assets
+and spend ledger to R2 along with the database. Per-learner backup and restore
+carry both tables. The intentional owner-controlled JSON export includes
+the assets alongside the other card data under S106-3.
+
+The story leaves the API shape, edit publication, and budget window open.
+Authors use the native REST or MCP tool with the prompt and optional
+`edit_source` and `layers` fields corresponding to the Overmind workflow.
+One supplemental visual and one quiz pair can be active per card. A new
+revision becomes active after all its images are ready. Earlier source IDs
+remain stable for retries and targeted edits. Both the learner and deployment
+caps use the configured lifetime amount. Settlements use reported
+microdollars or the estimate when cost is unavailable. A dispatched job whose
+outcome is uncertain keeps its estimated charge to prevent replay.
+
+The reveal image and its metadata are available while that card's judgment is
+the active review. An agent's visual quiz judgment stays active until Study
+advances. Supplemental images can contain labels, so Study displays them after
+grading. The front uses the story's unlabeled prompt and author-supplied cue
+description. It uses DESIGN's existing Study column and 1 px line token.
+The fake tests exercise delivery and reveal controls with a deterministic
+diagram. The content of live generated pixels still needs the story's
+independent visual quality check.
 
 ## Mirari v2 migration
 

@@ -750,14 +750,15 @@ func (s *Server) apiShelfAdd(w http.ResponseWriter, r *http.Request, a *apiCtx) 
 
 // apiCard is a card in the study queue: never its answer.
 type apiCard struct {
-	ID       int64  `json:"id"`
-	Position int    `json:"position"`           // its place in the session, from 1
-	Question string `json:"question,omitempty"` // as Study shows it while the card waits
-	Hidden   bool   `json:"hidden,omitempty"`   // withheld: it would give the waiting card's answer away
-	Deck     string `json:"deck,omitempty"`     // where the waiting card is from, spoiler-safe
-	Label    string `json:"label,omitempty"`    // for a line of an exact text: which text and line
-	Exact    bool   `json:"exact"`              // judged word for word
-	New      bool   `json:"new"`                // never reviewed
+	VisualAids []visualAidView `json:"visual_aids,omitempty"`
+	ID         int64           `json:"id"`
+	Position   int             `json:"position"`           // its place in the session, from 1
+	Question   string          `json:"question,omitempty"` // as Study shows it while the card waits
+	Hidden     bool            `json:"hidden,omitempty"`   // withheld: it would give the waiting card's answer away
+	Deck       string          `json:"deck,omitempty"`     // where the waiting card is from, spoiler-safe
+	Label      string          `json:"label,omitempty"`    // for a line of an exact text: which text and line
+	Exact      bool            `json:"exact"`              // judged word for word
+	New        bool            `json:"new"`                // never reviewed
 }
 
 type apiSession struct {
@@ -805,11 +806,18 @@ func (s *Server) queueView(ctx context.Context, a *apiCtx, sess *store.StudySess
 		card := apiCard{ID: e.Item.ID, Position: i + 1, Exact: e.Item.Exact, New: e.Item.Sched.Reps == 0}
 		if e.Item.ID == cur.Item.ID {
 			card.Question = waitingPrompt(e.Item)
+			if front := s.cardVisuals(ctx, a.us, e.Item.ID, false).Front; front.ID != 0 {
+				card.Question = quizPrompt(e.Item)
+				card.VisualAids = []visualAidView{quizFront(front, e.Item.Answer)}
+			}
 			card.Label = exactLabel(e.Item, false, sess.RetryItemID == e.Item.ID)
 			queue = append(queue, card)
 			continue
 		}
 		cue, ok := cueWhile(e.Item, cur.Item.Answer)
+		if ok && quotesAnswer(cue, e.Item.Answer) && s.cardVisuals(ctx, a.us, e.Item.ID, false).Front.ID != 0 {
+			cue = quizPrompt(e.Item)
+		}
 		if !relatedOK || related[e.Item.ID] || !ok {
 			card.Hidden = true
 		} else {
@@ -1023,6 +1031,7 @@ func (s *Server) alreadyReviewed(ctx context.Context, w http.ResponseWriter, a *
 		return creditErr
 	}
 	body := s.agentAwareReviewBody(rv, it, a)
+	addReviewVisuals(body, s.cardVisuals(ctx, a.us, rv.ItemID, true))
 	body["implicitCredits"] = credits
 	if err != nil {
 		delete(body, "schedule")
@@ -1097,8 +1106,8 @@ func (s *Server) studyAfter(ctx context.Context, a *apiCtx, body map[string]any)
 // the card's correct answer, its new schedule and the next waiting card.
 //
 // The session then moves on by itself, as "Next card" does, with one
-// exception: an exact text's word-for-word judgment stays up, as it does
-// on the Study screen, so that "Again" can be asked for it (apiAgain). The
+// exceptions. Exact judgments stay up for "Again" (apiAgain), and visual
+// quiz judgments stay up for authorized delivery of the reveal image. The
 // next answer, or GET /api/v1/due once no card waits behind it, moves on.
 //
 // A card the session has already scored is never judged twice: repeating
@@ -1228,7 +1237,8 @@ func (s *Server) apiReviewAdd(w http.ResponseWriter, r *http.Request, a *apiCtx)
 	if err != nil {
 		it = sess.Current().Item
 	}
-	if rv.Judge != "exact" {
+	visuals := s.cardVisuals(ctx, a.us, it.ID, true)
+	if rv.Judge != "exact" && visuals.Reveal.ID == 0 {
 		if err := s.App.Next(ctx, a.user, false); err != nil {
 			s.Log.ErrorContext(ctx, "api: moving on after an answer failed", "err", err, "user", a.user.ID)
 		}
@@ -1238,6 +1248,7 @@ func (s *Server) apiReviewAdd(w http.ResponseWriter, r *http.Request, a *apiCtx)
 		return creditErr
 	}
 	body := s.agentAwareReviewBody(rv, it, a)
+	addReviewVisuals(body, visuals)
 	body["implicitCredits"] = credits
 	s.studyAfter(ctx, a, body)
 	if err := s.addLegacyPrefetch(ctx, a, body, rv.ItemID, prefetch); err != nil {

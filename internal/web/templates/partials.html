@@ -221,3 +221,5 @@
   <button class="btn struggle-btn" data-build-bridges{{if eq .From "study"}} aria-describedby="review-bridge-cue"{{end}}>{{icon "bridge"}}<span data-build-label>{{if eq .From "study"}}Break into smaller steps{{else}}Build bridge cards{{end}}</span></button>
 </form>
 {{end}}
+
+{{define "visual-aid"}}<img class="visual-aid" src="{{.URL}}" alt="{{.AltText}}" data-visual-role="{{.Role}}">{{end}}
