@@ -114,6 +114,25 @@ Scry’s product contract lives in [intent/overview.md](intent/overview.md). The
 
 Use `mirari view --html` to browse the units and their Proof, or `mirari view --json` for machine-readable output. After cold verification, `mirari prove <id> --bundle <file>` records the verifier’s Evoke bundle with its R2 walkthrough URL and digest. `mirari check` reports proof freshness against the checkout.
 
+The overview retains the numbered story and business-rule anchors. The catalog contains 25 atomic units, with the overview serving as its index and full product contract. The design and formal specifications retain their own source files. Rebuild targets such as complete CLI parity are obligations; existing check commands establish the covered behavior, and Mirari Proof records independent end-to-end verification.
+
+| Intent unit | Runnable check entry point |
+| --- | --- |
+| [Verified accounts](intent/stories/start-and-recover-an-account.md) | Clerk adapter suites and `TestStory_Newcomer_`, `TestStory_ForgotPassword_`, `TestStory_S140_2_` |
+| [FSRS recall](intent/stories/pace-recall-with-fsrs.md) | `internal/srs`, `TestSched2_APIAndBrowserShareAdmission`, `scripts/verify-sched2.mjs` |
+| [Recall modalities](intent/stories/use-recall-modalities.md) | `internal/exact`, `TestReviewClozeRevealKeepsAnswerOutOfWaitingMarkup`, `TestSlice36_TranscribeMetersBothSpeechRoutes` |
+| [Library creation and transfer](intent/stories/create-and-transfer-decks.md) | `TestStory_StarterShelf_`, `TestStory_TurnAFavoriteBookIntoASetOfItsCoreIdeas`, `TestS106_3_` |
+| [Review reminders](intent/stories/receive-review-reminders.md) | `TestS5_ReminderSettingsAndTestRoutesArePrivateAndValidateInput`, `internal/webpush` |
+| [Paid allowance and modes](intent/invariants/paid-allowance-and-provider-modes.md) | Stripe, trial, allowance and reservation suites |
+| [Private recovery](intent/invariants/private-and-recoverable-data.md) | `TestRule_Durability_`, `TestRule_RecoveryCannotOverwriteAnotherLearnersIdentity`, disposable restore drill |
+| [Incident recovery](intent/invariants/observe-and-recover-service.md) | `TestSlice20_ReadinessLabelsBothRoutes`, `TestStory_ContinuousMonitoringFaultDrillRestartRecovery`, `deploy/fault-drill.py` |
+| [Agent parity](intent/constraints/agent-operates-every-journey.md) | `TestAX2_CLI_OperatesScryEndToEndInJSON`, `TestAgentBatch_`, `scripts/verify-cli.sh` (current CLI subset) |
+| [First-viewport actions](intent/constraints/review-actions-fit-the-first-viewport.md) | `TestFB1StickyViewportAndSTUDIO1TutorBrowser` with `SCRY_BROWSER_SMOKE=1` |
+
+### Standing loops
+
+[mirari.yaml](mirari.yaml) declares the standing loops. Upstream Mirari v2 discovers Intent and Proof directly from the tree. `standing_loops` is a Scry-owned extension read by operators or external scheduling infrastructure. Each named declaration gives its trigger, owner, surface, intent IDs, entry point, pass condition, evidence and failure handoff. The deployment already runs the host watchdog. The declarations describe recurring obligations for the other loops and do not install schedules or grant provider access.
+
 To replay the no-self-grading check, install the browser dependencies with `npm ci --prefix scripts`, start a fresh test-mode Scry database with `SCRY_TEST_JUDGMENTS=right,close,missed`, then run `node scripts/verify-no-self-grading.mjs http://127.0.0.1:8080` with Chrome 151 installed. The script prints a JSON report for both viewport sizes in light and dark.
 
 The browser checks need `DISPLAY`, `/usr/bin/google-chrome` and `playwright-core` in `scripts/node_modules` (`cd scripts && npm ci`). Video capture also needs the system `ffmpeg` and Playwright's recorder (`cd scripts && npx playwright-core install ffmpeg`).
@@ -171,7 +190,7 @@ and a 14-second H.264 recording. It uses system Chrome and FFmpeg.
 The walkthrough substitutes only the browser push device interface and does
 not contact push services.
 
-### Feedback events to Chimera
+### Feedback events to Overmind
 
 With `SCRY_FEEDBACK_WEBHOOK_URL` and `SCRY_FEEDBACK_WEBHOOK_SECRET` both set,
 saving feedback (browser or API) also writes one `feedback.created` event to
@@ -198,7 +217,7 @@ The outbox is not learner data: export, per-user restore and
 `/api/v1/feedback` never include it, and a restore leaves queued events alone.
 `node scripts/verify-fb1-events.mjs <origin> <media-dir> <receiver-log>`
 drives the real feedback form headed while a local signature-checking
-receiver (`scripts/fb1-receiver.mjs`) stands in for Chimera, and
+receiver (`scripts/fb1-receiver.mjs`) stands in for Overmind, and
 `scripts/verify-fb1-events-failures.sh <scry-binary> <transcript>` runs the
 real binary through a failing (503, 503), slow (4 s) and unreachable target,
 a restart with an event pending, and a missing secret.
@@ -219,7 +238,7 @@ a restart with an event pending, and a missing secret.
 | SCRY_TEST_WEB_PUSH | Test mode only: 1 creates an ephemeral public application key and uses a no-network delivery fixture |
 | SCRY_VAPID_PUBLIC_KEY, SCRY_VAPID_PRIVATE_KEY | Optional live Web Push P-256 key pair (base64url, no padding). Absent or invalid disables enrollment, not Scry. Keep the pair stable across deployments; rotation requires learners to turn reminders off and opt in again. |
 | SCRY_VAPID_SUBJECT | Public HTTPS operator contact URL for Web Push; defaults to https://scry.mistystep.io |
-| SCRY_FEEDBACK_WEBHOOK_URL, SCRY_FEEDBACK_WEBHOOK_SECRET | Optional, any mode ([FB-1]): the Chimera target (absolute http(s) URL) and its HMAC signing secret. With both set, each saved feedback queues one `feedback.created` event in the SQLite outbox and a background loop POSTs it signed. With either unset no event is queued; a half or malformed pair logs one error naming neither value and leaves events off. `/healthz` shows `feedback_events` (configured, target host, pending/delivered/failed), never the path, query or secret |
+| SCRY_FEEDBACK_WEBHOOK_URL, SCRY_FEEDBACK_WEBHOOK_SECRET | Optional, any mode ([FB-1]): the Overmind receiver (absolute http(s) URL) and its HMAC signing secret. With both set, each saved feedback queues one `feedback.created` event in the SQLite outbox and a background loop POSTs it signed. With either unset no event is queued; a half or malformed pair logs one error naming neither value and leaves events off. `/healthz` shows `feedback_events` (configured, target host, pending/delivered/failed), never the path, query or secret |
 | SCRY_TEST_EXPLAIN | Test mode only: fail or slow exercises the explanation fallback |
 | SCRY_TEST_CLOCK | Test mode only: start the app clock at an RFC 3339 instant (zone kept) |
 | SCRY_TEST_CHARGE_DELAY | Test mode only: hold each fake top-up charge (e.g. 4s) |
@@ -409,6 +428,18 @@ retaining BACKUP_KEEP copies. Manual backup:
 
     SCRY_DB=data/demo.db bin/scry backup backups
     docker exec scry /scry backup /backups
+
+The production host also streams SQLite to a scoped R2 replica through
+[Litestream](deploy/host/litestream.yml). For a restore drill, use a restricted,
+disposable host with the replica credentials and production Litestream config.
+Set `RESTORE_DB` to an absent path on that host:
+
+    litestream restore -config /etc/scry/litestream.yml -o "$RESTORE_DB" /srv/scry/data/scry.db
+    sqlite3 "$RESTORE_DB" 'PRAGMA integrity_check; PRAGMA foreign_key_check;'
+
+Require `ok` from the integrity check and no foreign-key rows. Record the
+source timestamp, replica lag and restore duration. Use a disposable copy for
+the application checks below with outbound billing, alerts and feedback isolated.
 
 Copy completed snapshots to separate encrypted storage. A second directory on
 the same disk is not disaster recovery. Default recovery-point objective is up

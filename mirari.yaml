@@ -1,1 +1,94 @@
 version: 2
+
+# Scry's standing-loop declarations. Mirari v2 discovers Intent and Proof
+# from the tree. An operator or external scheduler runs these declarations.
+standing_loops:
+  live-watchdog:
+    trigger: continuous via scry-watch and after each deploy
+    owner: operations
+    surface: production health and public landing
+    intents: [invariants/observe-and-recover-service]
+    entrypoint: deploy/host/scry-watch.service and scripts/verify-live.mjs
+    pass: Health reports the deployed SHA, availability and adapter state. Probe failures open one incident, trigger bounded recovery and close on success.
+    evidence: Timestamped incident transitions, probe status and build SHA.
+    on_failure: Page the operator on an open incident and retain the restart outcome.
+
+  judge-eval-gauntlet:
+    trigger: nightly offline and before changes to the chain, model, rubric or provider
+    owner: learning quality
+    surface: disposable fixtures and approved budgeted provider evaluation
+    intents: [invariants/semantic-concept-grading, invariants/no-self-grading, invariants/paid-allowance-and-provider-modes]
+    entrypoint: go test ./internal/ai ./internal/app ./internal/web ./evals/... -run 'Test.*(S113|SemanticConceptGrading|NoSelfGrading|Eval)'
+    pass: Paraphrases, deceptive overlap, exact comparisons, every fallback, abstention, rubric redaction, retry and single-charge fixtures pass. Model changes also pass the approved bounded grading eval with no regression on previously passing critical cases.
+    evidence: Fixture results and, for approved provider runs, redacted verdict confusion matrix, model IDs, latency and settled cost.
+    on_failure: Block model promotion and assign the failing cases to the grading owner. Keep paid evaluations opt-in and within the approved cap.
+
+  tutor-grounding-regression:
+    trigger: nightly and before changes to review, tutor, references or cache keys
+    owner: learning quality
+    surface: disposable seeded app and headed Chromium
+    intents: [stories/learn-and-practice-a-concept, constraints/review-actions-fit-the-first-viewport]
+    entrypoint: go test ./internal/app ./internal/references ./internal/web -run 'TestTutor|TestSTUDIO1Tutor|TestConceptStudioReferences' with the headed tutor check declared in its intent
+    pass: Review and Reveal use the originating card and actual answer context, render inline steps and topical safe links, preserve the pending review and reuse only matching cache entries. All five review actions fit both viewports.
+    evidence: Fixture results and a de-identified desktop and phone walkthrough with scroll and focus checks.
+    on_failure: Block promotion of the affected change and record the smallest synthetic reproducer.
+
+  personas-qa:
+    trigger: nightly and before release
+    owner: product quality
+    surface: seeded disposable app, headed Chromium and compiled scry-cli
+    intents: [stories/start-and-recover-an-account, stories/study-current-card-in-focus, stories/review-exact-and-almost-answers, stories/use-recall-modalities, stories/pace-recall-with-fsrs, stories/manage-library-and-cards, stories/browse-knowledge-map-with-rollups, stories/create-and-transfer-decks, stories/receive-review-reminders, stories/manage-settings-and-billing, stories/study-in-batches-with-an-agent, constraints/agent-operates-every-journey, constraints/every-screen-fits-desktop-and-phone]
+    entrypoint: make build, scripts/verify-ux-review.mjs, scripts/verify-cli.sh and the README contract-to-proof commands
+    pass: New, returning, trial-expired, paying, mobile, keyboard and agent learners complete the story matrix using isolated accounts. Both viewport sizes in both themes show 0 px horizontal overflow and no unexpected errors.
+    evidence: Story-by-persona results, artifact URLs and explicit missing paths in the browser or CLI matrix.
+    on_failure: Open a tracked regression or parity gap with the affected paths and release impact.
+
+  nightly-hone:
+    trigger: "UTC cron 30 2 * * *"
+    owner: engineering
+    surface: clean checkout with no provider credentials
+    intents: [invariants/fsrs-and-core-tests-stay-green, stories/pace-recall-with-fsrs, knowledge-topology]
+    entrypoint: go build ./... && go vet ./... && make test && make verify-formal
+    pass: Build, vet, tests and formal checks pass. Record performance against the committed agent and topology baselines.
+    evidence: Commit SHA, check exits, formal receipt and baseline deltas.
+    on_failure: Route the smallest failing test or measured regression to its owner for a reviewed fix.
+
+  weekly-quintessence-reaper:
+    trigger: "UTC cron 0 15 * * 1"
+    owner: maintainers
+    surface: checkout, intent catalog and Mirari Proof
+    intents: [stories/browse-scry-living-gallery, invariants/fsrs-and-core-tests-stay-green]
+    entrypoint: mirari view --json and mirari check --json
+    pass: Every public capability has one governing contract, named checks and current independent proof. Redundant contracts, dead paths and stale proof each have a tracked disposition.
+    evidence: Coverage and freshness report with IDs, proposed simplifications and surviving checks.
+    on_failure: Assign missing evidence and propose small reviewed cleanup PRs that preserve IDs and behavior.
+
+  sentry-auto-triage:
+    trigger: new or regressed production Sentry issue, deduplicated by issue and release
+    owner: operations
+    surface: redacted production event metadata
+    intents: [invariants/observe-and-recover-service]
+    entrypoint: Sentry issue alert and the README monitoring runbook
+    pass: Each issue gets a severity, affected release and route, incident correlation and a reproduction or a concrete missing signal.
+    evidence: Redacted issue link, build SHA and triage outcome.
+    on_failure: Escalate active outages to the operator and queue a reviewed fix or rollback decision.
+
+  backup-restore-drill:
+    trigger: "UTC cron 0 9 * * 6 and after replication or schema changes"
+    owner: operations
+    surface: restricted disposable storage and isolated app with external writes disabled
+    intents: [invariants/private-and-recoverable-data]
+    entrypoint: deploy/host/litestream.yml and the README durability, privacy and backup runbook
+    pass: Restore a replicated database, run SQLite integrity checks, verify account isolation and sample library and review history, and rehearse same-lineage selective restore.
+    evidence: Source timestamp, replica lag, recovery duration and redacted integrity and application results.
+    on_failure: Page on unusable replicas and keep the last verified recovery point available.
+
+  feedback-delivery-rehearsal:
+    trigger: weekly and before changes to capture, signing, outbox or receiver configuration
+    owner: operations
+    surface: disposable seeded app and local Overmind-compatible receiver
+    intents: [stories/send-signed-feedback-to-chimera, constraints/every-screen-fits-desktop-and-phone]
+    entrypoint: scripts/verify-fb1-events.mjs and scripts/verify-fb1-events-failures.sh
+    pass: The fixed control opens mid-scroll, snapshots both scopes privately, and one saved note yields one event ID with a valid signature through retries and restart.
+    evidence: Redacted receiver transcript, outbox state and viewport capture walkthrough.
+    on_failure: Preserve the outbox and investigate signature, capture or delivery failures without replaying production learner notes.
