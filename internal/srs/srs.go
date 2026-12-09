@@ -306,37 +306,15 @@ func apply(t Transition, s State, now time.Time) State {
 // rep, lapses grown only by a miss of a reviewed card, and a due date at
 // least a day after now.
 func NextChecked(s State, v Verdict, now time.Time) (State, error) {
-	from := s.CardState()
-	t, ok := LookupTransition(from, v)
-	if !ok {
-		return s, &TransitionError{From: from, Verdict: v, Err: ErrInvalidVerdict, Detail: fmt.Sprintf("%q is not right, close or missed", string(v))}
+	if err := RequiresNext(s, v); err != nil {
+		return s, err
 	}
-	if err := ValidateState(s); err != nil {
-		return s, &TransitionError{From: from, Verdict: v, Err: ErrInvalidState, Detail: err.Error()}
-	}
+	t, _ := LookupTransition(s.CardState(), v)
 	n := apply(t, s, now)
 	if err := checkStep(s, n, t, now); err != nil {
-		return s, &TransitionError{From: from, Verdict: v, Err: ErrInvalidState, Detail: "produced " + err.Error()}
+		return s, &TransitionError{From: t.From, Verdict: v, Err: ErrInvalidState, Detail: "produced " + err.Error()}
 	}
 	return n, nil
-}
-
-// checkStep is the post-condition of one transition.
-func checkStep(s, n State, t Transition, now time.Time) error {
-	if err := ValidateState(n); err != nil {
-		return err
-	}
-	switch {
-	case n.CardState() != t.To:
-		return fmt.Errorf("%w: state %s, want %s", ErrInvalidState, n.CardState(), t.To)
-	case n.Reps != s.Reps+1:
-		return fmt.Errorf("%w: reps %d -> %d", ErrInvalidState, s.Reps, n.Reps)
-	case t.Lapse && n.Lapses != s.Lapses+1, !t.Lapse && n.Lapses != s.Lapses:
-		return fmt.Errorf("%w: lapses %d -> %d", ErrInvalidState, s.Lapses, n.Lapses)
-	case !n.Last.Equal(now):
-		return fmt.Errorf("%w: last review %s, want %s", ErrInvalidState, n.Last, now)
-	}
-	return nil
 }
 
 // sanitize maps any state onto one the transition formulas are defined
