@@ -387,7 +387,52 @@ type HighWater struct {
 	RollbackSignature string `json:"rollback_signature,omitempty"`
 }
 
-var buildSHA = regexp.MustCompile(`^[0-9a-f]{7,40}$`)
+var (
+	buildSHA    = regexp.MustCompile(`^[0-9a-f]{7,40}$`)
+	ed25519Sig  = regexp.MustCompile(`^ed25519:[0-9a-fA-F]{128}$`)
+	ledgerMoves = map[string]bool{"bootstrap": true, "same": true, "forward": true, "rollback": true}
+)
+
+// SignatureID is a signature's identity: the canonical lowercase
+// "ed25519:<128 hex>" of its 64 bytes, or "" when it is no Ed25519
+// signature. verifyEnvelope decodes hex in either case, so a spent rollback
+// must be recognized by its bytes, not its spelling.
+func SignatureID(sig string) string {
+	if !ed25519Sig.MatchString(sig) {
+		return ""
+	}
+	return strings.ToLower(sig)
+}
+
+// highWaterLineProblem says why a logged high_water is not what this guard
+// writes, or "" when it is (or is absent, as on legacy lines). It returns the
+// canonical rollback signature the line spent, if any.
+func highWaterLineProblem(raw json.RawMessage, present, allow bool) (string, string) {
+	if !present {
+		return "", ""
+	}
+	var hw map[string]json.RawMessage
+	if json.Unmarshal(raw, &hw) != nil || hw == nil {
+		return "high_water is not an object", ""
+	}
+	var sha, move, sig string
+	if v, ok := hw["sha"]; ok && (json.Unmarshal(v, &sha) != nil || (sha != "" && !buildSHA.MatchString(sha))) {
+		return "high_water.sha is not a build SHA", ""
+	}
+	if v, ok := hw["move"]; !ok || json.Unmarshal(v, &move) != nil || (allow && !ledgerMoves[move]) || (!allow && move != "" && !ledgerMoves[move]) {
+		return fmt.Sprintf("high_water.move %s is not a move", strings.TrimSpace(string(hw["move"]))), ""
+	}
+	v, ok := hw["rollback_signature"]
+	switch {
+	case ok && move != "rollback":
+		return "rollback_signature on a move that is not a rollback", ""
+	case !ok && move == "rollback" && allow:
+		return "a rollback records no rollback_signature", ""
+	case ok && (json.Unmarshal(v, &sig) != nil || SignatureID(sig) == ""):
+		return "high_water.rollback_signature is not an Ed25519 signature", ""
+	}
+	return "", SignatureID(sig)
+}
 
 // sameBuild reports whether two build SHAs, either possibly short, name the
 // same commit.
@@ -411,7 +456,8 @@ func hasBuild(list []string, sha string) bool {
 // guard writes decisions and scry-deploy and scry-rollback write host
 // reverts ({"repo", "event": "revert", "sha": <from>, "live_sha": <to>}).
 // Anything else (a blank, torn or non-JSON line, an ALLOW without a build
-// SHA, an unknown event) is tampering or a torn write: Problem says where.
+// SHA, an unknown event, a malformed high_water) is tampering or a torn
+// write: Problem says where. Rollbacks holds canonical SignatureIDs.
 func ReadLedger(raw []byte) Ledger {
 	var l Ledger
 	if len(raw) == 0 {
@@ -440,9 +486,6 @@ func ReadLedger(raw []byte) Ledger {
 		}
 		var repo, event, sha, live string
 		var allow *bool
-		var hw struct {
-			RollbackSignature string `json:"rollback_signature"`
-		}
 		if json.Unmarshal(e["repo"], &repo) != nil || repo == "" {
 			return fail("line %d names no repo", n)
 		}
@@ -461,6 +504,11 @@ func ReadLedger(raw []byte) Ledger {
 		if json.Unmarshal(e["allow"], &allow) != nil || allow == nil {
 			return fail("line %d records no allow decision", n)
 		}
+		hwRaw, hwPresent := e["high_water"]
+		problem, spent := highWaterLineProblem(hwRaw, hwPresent, *allow)
+		if problem != "" {
+			return fail("line %d: %s", n, problem)
+		}
 		if !*allow {
 			continue
 		}
@@ -468,8 +516,8 @@ func ReadLedger(raw []byte) Ledger {
 			return fail("line %d allows %q, not a build SHA", n, sha)
 		}
 		replace(sha, l.HighWater)
-		if raw, ok := e["high_water"]; ok && json.Unmarshal(raw, &hw) == nil && hw.RollbackSignature != "" {
-			l.Rollbacks = append(l.Rollbacks, hw.RollbackSignature)
+		if spent != "" && !hasSignature(l.Rollbacks, spent) {
+			l.Rollbacks = append(l.Rollbacks, spent)
 		}
 	}
 	return l
@@ -533,8 +581,9 @@ func checkRollback(in Input, mark string, spent []string) (string, string) {
 	}
 	var env map[string]any
 	_ = json.Unmarshal(in.Promotion, &env)
-	sig, _ := env["signature"].(string) // verifyEnvelope read this exact key
-	if hasSignature(spent, sig) {
+	raw, _ := env["signature"].(string) // verifyEnvelope read this exact key
+	sig := SignatureID(raw)
+	if sig == "" || hasSignature(spent, sig) {
 		return "", "rollback promotion was already used"
 	}
 	return sig, ""
@@ -551,9 +600,10 @@ func LedgerLine(at time.Time, liveSHA string, d Decision) []byte {
 	return line
 }
 
+// hasSignature compares canonical SignatureIDs.
 func hasSignature(list []string, sig string) bool {
 	for _, s := range list {
-		if strings.EqualFold(s, sig) {
+		if id := SignatureID(sig); id != "" && SignatureID(s) == id {
 			return true
 		}
 	}

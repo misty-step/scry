@@ -466,3 +466,57 @@ func TestScryDeployHealthRevertMovesTheHighWaterMarkBack(t *testing.T) {
 		t.Fatalf("replaying the reverted build: exit %d, want 3", got)
 	}
 }
+
+// A spent rollback re-encoded in uppercase hex verifies (hex decodes in either
+// case) but is still the same signature: the guard logs it canonically and
+// denies the replay.
+func TestGuardCLIDeniesARollbackReplayedInAnotherHexCase(t *testing.T) {
+	s := newSigner(t)
+	ledger := filepath.Join(s.dir, "deploy-guard.jsonl")
+	guard := func(sha, live, attestation string, extra ...string) (int, string) {
+		var out bytes.Buffer
+		args := append([]string{"--binary", s.bin, "--sha", sha, "--live-sha", live, "--attestation", attestation, "--ledger", ledger}, extra...)
+		return run(args, func(k string) string { return s.env[k] }, &out), out.String()
+	}
+	one, two := "c0de0001"+strings.Repeat("1", 32), "c0de0002"+strings.Repeat("2", 32)
+	oneAtt := s.attest(one, "a1bddbbb"+strings.Repeat("0", 32))
+	if got, out := guard(one[:8], "a1bddbbb", oneAtt); got != 0 {
+		t.Fatalf("bootstrap: %d\n%s", got, out)
+	}
+	twoAtt := s.attest(two, one)
+	if got, out := guard(two[:8], one[:8], twoAtt); got != 0 {
+		t.Fatalf("forward: %d\n%s", got, out)
+	}
+	rollback := s.promote(one, map[string]any{"rollback": true, "rollback_from": two[:8]})
+	raw, _ := os.ReadFile(rollback)
+	var env map[string]any
+	json.Unmarshal(raw, &env)
+	sig := env["signature"].(string)
+	upper := filepath.Join(s.dir, "upper.json")
+	os.WriteFile(upper, []byte(strings.Replace(string(raw), sig, "ed25519:"+strings.ToUpper(strings.TrimPrefix(sig, "ed25519:")), 1)), 0o644)
+	if got, out := guard(one[:8], two[:8], oneAtt, "--promotion", upper); got != 0 {
+		t.Fatalf("the uppercase spelling is a valid rollback: %d\n%s", got, out)
+	}
+	if l := deployguard.ReadLedger(mustRead(t, ledger)); !reflect.DeepEqual(l.Rollbacks, []string{sig}) {
+		t.Fatalf("logged %v, want the canonical %s", l.Rollbacks, sig)
+	}
+	// The owner moves the mark back to two; the one→… rollback from two must stay spent.
+	back := s.promote(two, map[string]any{"rollback": true, "rollback_from": one[:8]})
+	if got, out := guard(two[:8], one[:8], twoAtt, "--promotion", back); got != 0 {
+		t.Fatalf("owner moves the mark back: %d\n%s", got, out)
+	}
+	for _, p := range []string{rollback, upper} {
+		if got, out := guard(one[:8], two[:8], oneAtt, "--promotion", p); got != 1 || !strings.Contains(out, "rollback promotion was already used") {
+			t.Fatalf("replay %s: %d\n%s", filepath.Base(p), got, out)
+		}
+	}
+}
+
+func mustRead(t *testing.T, path string) []byte {
+	t.Helper()
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return raw
+}

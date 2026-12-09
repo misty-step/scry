@@ -26,8 +26,9 @@ func TestReadLedgerTracksTheHighWaterMark(t *testing.T) {
 	got := ReadLedger([]byte(allowLine("1111111") + denyLine("4444444") + allowLine("2222222") + allowLine("2222222") +
 		`{"repo":"misty-step/overmind","allow":true,"sha":"` + strings.Repeat("5", 40) + `"}` + "\n" +
 		allowLine("3333333", `,"high_water":{"sha":"2222222","move":"forward"}`) + revertLine("3333333", "2222222") + denyLine("1111111") +
-		allowLine("1111111", `,"high_water":{"sha":"2222222","move":"rollback","rollback_signature":"ed25519:ab"}`)))
-	want := Ledger{HighWater: "1111111", Superseded: []string{"1111111", "2222222", "3333333"}, Rollbacks: []string{"ed25519:ab"}}
+		allowLine("1111111", `,"high_water":{"sha":"2222222","move":"rollback","rollback_signature":"ed25519:`+strings.Repeat("AB", 64)+`"}`)))
+	// A spent rollback is recorded by its canonical lowercase identity.
+	want := Ledger{HighWater: "1111111", Superseded: []string{"1111111", "2222222", "3333333"}, Rollbacks: []string{"ed25519:" + strings.Repeat("ab", 64)}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %+v, want %+v", got, want)
 	}
@@ -220,5 +221,94 @@ func TestLegacyProductionLedgerUpgradesToTheNextForwardDeploy(t *testing.T) {
 	upgraded = ReadLedger(append(append([]byte(legacyLine), LedgerLine(time.Now(), legacySHA, evaluate(attest(next, legacySHA), next[:7], legacySHA, nil))...), '\n'))
 	if want := (Ledger{HighWater: next[:7], Superseded: []string{legacySHA}}); !reflect.DeepEqual(upgraded, want) {
 		t.Fatalf("legacy + new line: got %+v, want %+v", upgraded, want)
+	}
+}
+
+func TestMalformedHighWaterOrRollbackMetadataFailsClosed(t *testing.T) {
+	sig := "ed25519:" + strings.Repeat("cd", 64)
+	hw := func(v string) string { return allowLine("2222222", `,"high_water":`+v) }
+	for line, want := range map[string]string{
+		hw(`{"sha":"1111111","move":"rollback","rollback_signature":12345}`):                       "line 2: high_water.rollback_signature is not an Ed25519 signature",
+		hw(`{"sha":"1111111","move":"rollback"}`):                                                  "line 2: a rollback records no rollback_signature",
+		hw(`{"sha":"1111111","move":"rollback","rollback_signature":null}`):                        "rollback_signature is not an Ed25519 signature",
+		hw(`{"sha":"1111111","move":"rollback","rollback_signature":""}`):                          "rollback_signature is not an Ed25519 signature",
+		hw(`{"sha":"1111111","move":"rollback","rollback_signature":true}`):                        "rollback_signature is not an Ed25519 signature",
+		hw(`{"sha":"1111111","move":"rollback","rollback_signature":["` + sig + `"]}`):             "rollback_signature is not an Ed25519 signature",
+		hw(`{"sha":"1111111","move":"rollback","rollback_signature":{"s":"` + sig + `"}}`):         "rollback_signature is not an Ed25519 signature",
+		hw(`{"sha":"1111111","move":"rollback","rollback_signature":"` + sig[:len(sig)-2] + `"}`):  "rollback_signature is not an Ed25519 signature",
+		hw(`{"sha":"1111111","move":"rollback","rollback_signature":"` + sig[8:] + `"}`):           "rollback_signature is not an Ed25519 signature",
+		hw(`{"sha":"1111111","move":"rollback","rollback_signature":"` + sig[:len(sig)-1] + `g"}`): "rollback_signature is not an Ed25519 signature",
+		hw(`{"sha":"1111111","move":"forward","rollback_signature":"` + sig + `"}`):                "rollback_signature on a move that is not a rollback",
+		hw(`12345`):                          "line 2: high_water is not an object",
+		hw(`"rollback"`):                     "high_water is not an object",
+		hw(`["x"]`):                          "high_water is not an object",
+		hw(`true`):                           "high_water is not an object",
+		hw(`null`):                           "high_water is not an object",
+		hw(`{"sha":"1111111"}`):              "high_water.move  is not a move",
+		hw(`{"sha":"1111111","move":""}`):    `high_water.move "" is not a move`,
+		hw(`{"sha":"1111111","move":7}`):     "high_water.move 7 is not a move",
+		hw(`{"sha":"1111111","move":"up"}`):  `high_water.move "up" is not a move`,
+		hw(`{"sha":"xyz","move":"forward"}`): "high_water.sha is not a build SHA",
+		hw(`{"sha":7,"move":"forward"}`):     "high_water.sha is not a build SHA",
+		`{"repo":"misty-step/scry","allow":false,"sha":"2222222","high_water":{"sha":"1111111","move":"rollback","rollback_signature":7}}` + "\n": "line 2: high_water.rollback_signature is not an Ed25519 signature",
+	} {
+		l := ReadLedger([]byte(allowLine("1111111") + line))
+		if l.HighWater != "" || !strings.Contains(l.Problem, want) {
+			t.Errorf("%s: got %+v, want problem %q", line, l, want)
+		}
+	}
+	// What this guard writes is valid: each allowed move, and a denial.
+	ok := allowLine("1111111", `,"high_water":{"sha":"","move":"bootstrap"}`) + `{"repo":"misty-step/scry","allow":false,"sha":"4444444","high_water":{"sha":"1111111","move":""}}` + "\n" +
+		allowLine("2222222", `,"high_water":{"sha":"1111111","move":"forward"}`) + allowLine("2222222", `,"high_water":{"sha":"2222222","move":"same"}`) +
+		allowLine("1111111", `,"high_water":{"sha":"2222222","move":"rollback","rollback_signature":"`+sig+`"}`)
+	if got, want := ReadLedger([]byte(ok)), (Ledger{HighWater: "1111111", Superseded: []string{"1111111", "2222222"}, Rollbacks: []string{sig}}); !reflect.DeepEqual(got, want) {
+		t.Fatalf("valid lines: got %+v, want %+v", got, want)
+	}
+	// A deploy over a malformed ledger is denied, even forward from the legacy mark.
+	f := newFixture(t)
+	if d := f.run(nil, Input{Ledger: ReadLedger([]byte(allowLine(live) + hw(`{"sha":"1111111","move":"rollback","rollback_signature":12345}`)))}); d.Allow ||
+		!strings.Contains(strings.Join(d.Preconditions, "\n"), "deploy ledger is unreadable (line 2: high_water.rollback_signature") {
+		t.Errorf("malformed ledger: %+v", d.Preconditions)
+	}
+	// The legacy scry-prod line has no high_water key at all and stays valid.
+	if got := ReadLedger([]byte(legacyLine)); got.Problem != "" || got.HighWater != "9011360623d6413b8da986ce3e2a7fd0afb0515b" {
+		t.Fatalf("legacy line: %+v", got)
+	}
+}
+
+func TestASpentRollbackIsSpentInAnyHexCase(t *testing.T) {
+	f := newFixture(t)
+	good := f.promo(map[string]any{"rollback": true, "rollback_from": "cccccccc"})
+	lower := sigOf(t, good)
+	respell := func(sig string) []byte { return []byte(strings.Replace(string(good), lower, sig, 1)) }
+	hexPart := strings.TrimPrefix(lower, "ed25519:")
+	mixed := []byte(hexPart)
+	for i := range mixed {
+		if i%2 == 1 {
+			mixed[i] = strings.ToUpper(string(mixed[i]))[0]
+		}
+	}
+	upper := "ed25519:" + strings.ToUpper(hexPart)
+	spellings := map[string][]byte{"lower": good, "upper": respell(upper), "mixed": respell("ed25519:" + string(mixed))}
+	if SignatureID(upper) != lower || SignatureID("ed25519:"+strings.Repeat("ab", 63)) != "" || SignatureID("ED25519:"+hexPart) != "" {
+		t.Fatal("SignatureID must canonicalize exactly the ed25519:<128 hex> form")
+	}
+	ledger := allowLine("20731235") + allowLine("cccccccc")
+	// Every spelling verifies (hex decodes in either case), and each logs the canonical identity.
+	for name, p := range spellings {
+		d := f.run(nil, Input{Ledger: ReadLedger([]byte(ledger)), LiveSHA: "cccccccc", Promotion: p})
+		if !d.Allow || d.HighWater.Move != "rollback" || d.HighWater.RollbackSignature != lower {
+			t.Errorf("%s spelling: %+v %v", name, d.HighWater, d.Preconditions)
+		}
+	}
+	// Whichever spelling was spent, every spelling is spent.
+	for spentAs, sp := range spellings {
+		spent := ledger + allowLine("20731235", `,"high_water":{"sha":"cccccccc","move":"rollback","rollback_signature":"`+sigOf(t, sp)+`"}`) + allowLine("cccccccc")
+		for name, p := range spellings {
+			d := f.run(nil, Input{Ledger: ReadLedger([]byte(spent)), LiveSHA: "cccccccc", Promotion: p})
+			if d.Allow || !strings.Contains(strings.Join(d.Preconditions, "\n"), "rollback promotion was already used") {
+				t.Errorf("spent as %s, replayed as %s: %v", spentAs, name, d.Preconditions)
+			}
+		}
 	}
 }
