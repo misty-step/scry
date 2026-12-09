@@ -241,11 +241,20 @@ func TestEveryWalkedRequestNeedsAnHTTPStatusIn100To399(t *testing.T) {
 		"410":         {status(410), "410 on GET /x"},
 		"500":         {status(500), "500 on GET /x"},
 		"503":         {status(503), "503 on GET /x"},
+		// Exact lowercase key only, as overmind reads it.
+		"key Status":               {func(r map[string]any) { delete(r, "status"); r["Status"] = 200 }, "no status on GET /x"},
+		"key STATUS":               {func(r map[string]any) { delete(r, "status"); r["STATUS"] = 200 }, "no status on GET /x"},
+		"key ſtatus":               {func(r map[string]any) { delete(r, "status"); r["ſtatus"] = 200 }, "no status on GET /x"},
+		"key Status beside status": {func(r map[string]any) { r["status"] = 404; r["Status"] = 200 }, "404 on GET /x"},
 	} {
 		d := f.run(nil, withRequest(c.edit))
 		if d.Allow || !reflect.DeepEqual(failed(d), []string{"zero_404_or_5xx"}) || !reflect.DeepEqual(d.Facts[2].Reasons, []string{c.want}) {
 			t.Errorf("status %s: want only zero_404_or_5xx [%s], got %v %v", name, c.want, failed(d), d.Facts[2].Reasons)
 		}
+	}
+	// A case-folded alias never overrides the exact key.
+	if d := f.run(nil, withRequest(func(r map[string]any) { r["status"] = 200; r["STATUS"] = 500 })); !d.Allow {
+		t.Errorf(`{"status": 200, "STATUS": 500} is status 200: %v`, failed(d))
 	}
 	for _, ok := range []int{100, 200, 204, 301, 303, 399} {
 		if d := f.run(nil, withRequest(status(ok))); !d.Allow {

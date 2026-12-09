@@ -399,8 +399,37 @@ func verifyEnvelope(domain string, raw []byte, key string, out any) error {
 	if !ed25519.Verify(pub, []byte(domain+"\n"+msg), sigBytes) {
 		return fmt.Errorf("signature does not verify")
 	}
-	_ = json.Unmarshal(raw, out) // shape errors surface as vetoes on zero values
+	// encoding/json matches keys case-insensitively (even "ſtatus" for
+	// "status"); overmind reads only the exact key. Decode the signed payload
+	// with every non-exact key dropped, so {"Status": 200} is no status here
+	// too. Shape errors surface as vetoes on zero values.
+	exact, _ := json.Marshal(exactKeys(env))
+	_ = json.Unmarshal(exact, out)
 	return nil
+}
+
+var wireKey = regexp.MustCompile(`^[a-z0-9_]+$`)
+
+// exactKeys drops every object key that is not lowercase ASCII, the only
+// spelling of a wire field name.
+func exactKeys(v any) any {
+	switch v := v.(type) {
+	case map[string]any:
+		out := make(map[string]any, len(v))
+		for k, x := range v {
+			if wireKey.MatchString(k) {
+				out[k] = exactKeys(x)
+			}
+		}
+		return out
+	case []any:
+		out := make([]any, len(v))
+		for i, x := range v {
+			out[i] = exactKeys(x)
+		}
+		return out
+	}
+	return v
 }
 
 var hexKey = regexp.MustCompile(`^(?:ed25519:)?([0-9a-fA-F]{64})$`)
