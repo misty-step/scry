@@ -29,14 +29,26 @@ standing_loops:
     surface: disposable seeded app and headed Chromium
     intents: [stories/learn-and-practice-a-concept, constraints/review-actions-fit-the-first-viewport]
     entrypoint: go test ./internal/app ./internal/references ./internal/web -run 'TestTutor|TestSTUDIO1Tutor|TestConceptStudioReferences' with the headed tutor check declared in its intent
-    pass: Review and Reveal use the originating card and actual answer context, render inline steps and topical safe links, preserve the pending review and reuse only matching cache entries. All five review actions fit both viewports.
+    pass: Review and Reveal use the originating card and actual answer context, render inline steps and topical safe links, preserve the pending review and reuse only matching cache entries. All four review actions (Learn this concept, Edit card, Snooze, Delete) fit both viewports; Copy ID left Study and its review on 2026-12-08.
     evidence: Fixture results and a de-identified desktop and phone walkthrough with scroll and focus checks.
     on_failure: Block promotion of the affected change and record the smallest synthetic reproducer.
+
+  # DRAFT (2026-12-09 vision audit, amendment A2): owner grilling required before merge.
+  learn-stage-walk:
+    trigger: nightly and before changes to the Learn stage, tutor prompts, plates or mastery
+    owner: learning quality
+    surface: disposable seeded app and headed Chromium
+    intents: [stories/learn-one-thing-at-a-time, stories/visual-learning-aids]
+    entrypoint: go test ./internal/web ./internal/app -run 'TestStory_LEARN|TestLearnMastery' and scripts/verify-mastering-polish.mjs
+    pass: A never-studied card opens its Learn stage; diagnose → Just tell me → plate (reserved 4:3, CLS 0) → devil's-advocate check → recall completes at 1440×900 and 390×844 with 0 px overflow and 0 console errors; a lapsed session never yields "Not here".
+    evidence: Report JSON, desktop and phone screenshots and walkthrough video.
+    on_failure: Block promotion of the affected change and record the smallest reproducer.
 
   personas-qa:
     trigger: nightly and before release
     owner: product quality
     surface: seeded disposable app, headed Chromium and compiled scry-cli
+    # stories/browse-knowledge-map-with-rollups keeps its ID for stability. Since the 2026-12-08 ruling it governs the Topics outline and one-hop neighborhood, not the retired Knowledge Map page.
     intents: [stories/start-and-recover-an-account, stories/study-current-card-in-focus, stories/review-exact-and-almost-answers, stories/use-recall-modalities, stories/pace-recall-with-fsrs, stories/manage-library-and-cards, stories/browse-knowledge-map-with-rollups, stories/create-and-transfer-decks, stories/receive-review-reminders, stories/manage-settings-and-billing, stories/study-in-batches-with-an-agent, constraints/agent-operates-every-journey, constraints/every-screen-fits-desktop-and-phone]
     entrypoint: make build, scripts/verify-ux-review.mjs, scripts/verify-cli.sh and the README contract-to-proof commands
     pass: New, returning, trial-expired, paying, mobile, keyboard and agent learners complete the story matrix using isolated accounts. Both viewport sizes in both themes show 0 px horizontal overflow and no unexpected errors.

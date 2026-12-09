@@ -10,8 +10,8 @@ I can browse Scry’s Intent and open the walkthroughs attached to its Proof.
 
 ## Journey
 
-1. Run `mirari view --html` and open the rendered view. Find Study and review, the Knowledge Map, and Library.
-2. Follow their Proof to see the real app at 1440×900 and 390×844. Watch a learner open Keyboard shortcuts and submit an almost-correct exact text with a missing word, then explore the Knowledge Map, Library, Done and Feedback.
+1. Run `mirari view --html` and open the rendered view. Find Study and review, Topics, and a concept's page.
+2. Follow their Proof to see the real app at 1440×900 and 390×844. Watch a learner open Keyboard shortcuts and submit an almost-correct exact text with a missing word, then explore Topics, a concept's one-hop neighborhood, Done and Feedback.
 
 ## Contracts
 
