@@ -2,8 +2,10 @@
 # verify-formal.sh: Scry's formal and property-based verification in one go.
 #
 #   1. Quint, on every specs/*.qnt: typecheck, the spec's own tests, and
-#      random simulation of inv_all with the Rust backend; and on
-#      formal/deploy_guard.qnt, the deploy guard's high-water mark.
+#      random simulation of inv_all with the Rust backend; on
+#      formal/deploy_guard.qnt, the deploy guard's high-water mark. Then
+#      formal/check.sh: formal/srs_mastery.qnt and its mutants, each of which
+#      must be killed.
 #      VERIFY_APALACHE=1 also runs bounded model checking with Apalache
 #      (quint verify), each run capped by APALACHE_TIMEOUT seconds.
 #   2. Go rapid stateful property tests and the explicit state machine
@@ -143,6 +145,12 @@ if [ "$VERIFY_APALACHE" = "1" ]; then
 		rm -rf _apalache-out
 	fi
 fi
+
+# formal/: the SRS / Mastery contract, its non-vacuity witnesses and its
+# negative-control mutants (every mutant must be killed). VERIFY_APALACHE
+# passes through.
+run "formal/check.sh (SRS/Mastery contract + mutants)" \
+	env QUINT_SAMPLES="$QUINT_SAMPLES" QUINT_STEPS="$QUINT_STEPS" VERIFY_APALACHE="$VERIFY_APALACHE" ./formal/check.sh
 
 # ---------------------------------------------------------------- 2. rapid
 

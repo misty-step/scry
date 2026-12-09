@@ -139,7 +139,11 @@ func (a *App) SeedDemo(ctx context.Context) error {
 			state := it.Sched
 			for _, p := range plan {
 				at := now.Add(-time.Duration(p.daysAgo)*24*time.Hour - time.Hour)
-				state = srs.Next(state, p.v, at)
+				next, err := srs.NextChecked(state, p.v, at)
+				if err != nil {
+					return err
+				}
+				state = next
 				reason := "That matches the answer."
 				answer := it.Answer
 				if p.v != srs.Right {
