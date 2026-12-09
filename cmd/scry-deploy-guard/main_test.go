@@ -25,7 +25,7 @@ type world struct {
 
 // newWorld writes a build, an attestation the witness signed for it, and an
 // owner promotion, with the diff from the live build a1bddbbb touching UX.
-func newWorld(t *testing.T) world {
+func newWorld(t *testing.T, edits ...func(payload map[string]any)) world {
 	t.Helper()
 	dir := t.TempDir()
 	wpub, wpriv, _ := ed25519.GenerateKey(rand.Reader)
@@ -43,6 +43,9 @@ func newWorld(t *testing.T) world {
 		"tests":   map[string]any{"exit_code": 0, "sha": full, "passed": 1873, "failed": 0},
 		"walk": map[string]any{"browser": "Google Chrome 151", "headed": true, "authenticated": true, "mode": "live", "sha": full,
 			"requests": []any{map[string]any{"method": "GET", "url": "/study", "status": 200}}, "assets": []any{}, "provider_calls": []any{}},
+	}
+	for _, edit := range edits {
+		edit(payload)
 	}
 	write := func(name, domain string, p map[string]any, k ed25519.PrivateKey) string {
 		raw, err := deployguard.Sign(domain, p, k)
@@ -108,6 +111,31 @@ func TestGuardCLIAllowsDeniesAndLogsEveryDecision(t *testing.T) {
 
 func runGuard(args []string, env map[string]string) int {
 	return run(args, func(k string) string { return env[k] }, &bytes.Buffer{})
+}
+
+// A walked request without an explicit 100..399 status denies at the CLI,
+// even with an owner promotion covering the UX diff.
+func TestGuardCLIDeniesAWalkedRequestWithoutAnAnsweredStatus(t *testing.T) {
+	for name, edit := range map[string]func(r map[string]any){
+		"omitted": func(r map[string]any) { delete(r, "status") },
+		"0":       func(r map[string]any) { r["status"] = 0 },
+		"403":     func(r map[string]any) { r["status"] = 403 },
+		"404":     func(r map[string]any) { r["status"] = 404 },
+		"500":     func(r map[string]any) { r["status"] = 500 },
+	} {
+		w := newWorld(t, func(p map[string]any) {
+			walk := p["walk"].(map[string]any)
+			r := map[string]any{"method": "GET", "url": "/x", "status": 200}
+			edit(r)
+			walk["requests"] = append(walk["requests"].([]any), r)
+		})
+		var out bytes.Buffer
+		args := []string{"--binary", w.bin, "--sha", sha, "--live-sha", "a1bddbbb", "--attestation", w.attestation,
+			"--promotion", w.promotion, "--ledger", filepath.Join(w.dir, "ledger.jsonl")}
+		if got := run(args, func(k string) string { return w.env[k] }, &out); got != 1 || !strings.Contains(out.String(), "zero_404_or_5xx") {
+			t.Errorf("status %s: exit %d, want 1 denying zero_404_or_5xx\n%s", name, got, out.String())
+		}
+	}
 }
 
 func TestGuardCLIHelpExitsZero(t *testing.T) {

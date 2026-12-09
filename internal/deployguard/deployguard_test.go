@@ -209,6 +209,54 @@ func TestOmittedOrNullEvidenceInSignedJSONDenies(t *testing.T) {
 	}
 }
 
+// Every walked request carries an explicit HTTP status in 100..399 (overmind
+// #536 parity). In the signed wire form an omitted, null, 0, non-integer or
+// 4xx/5xx status denies fact 3 alone; 401 stays fact 1's veto.
+func TestEveryWalkedRequestNeedsAnHTTPStatusIn100To399(t *testing.T) {
+	f := newFixture(t)
+	withRequest := func(edit func(r map[string]any)) Input {
+		raw, _ := json.Marshal(evidence())
+		var m map[string]any
+		json.Unmarshal(raw, &m)
+		r := map[string]any{"method": "GET", "url": "/x", "status": 200}
+		edit(r)
+		walk := m["walk"].(map[string]any)
+		walk["requests"] = append(walk["requests"].([]any), r)
+		return Input{Attestation: sign(t, AttestationDomain, m, f.witness)}
+	}
+	status := func(v any) func(map[string]any) { return func(r map[string]any) { r["status"] = v } }
+	for name, c := range map[string]struct {
+		edit func(map[string]any)
+		want string
+	}{
+		"omitted":     {func(r map[string]any) { delete(r, "status") }, "no status on GET /x"},
+		"null":        {status(nil), "no status on GET /x"},
+		"0":           {status(0), "no status on GET /x"},
+		"non-integer": {status(200.5), "no status on GET /x"},
+		"string":      {status("200"), "no status on GET /x"},
+		"99":          {status(99), "99 on GET /x"},
+		"400":         {status(400), "400 on GET /x"},
+		"403":         {status(403), "403 on GET /x"},
+		"404":         {status(404), "404 on GET /x"},
+		"410":         {status(410), "410 on GET /x"},
+		"500":         {status(500), "500 on GET /x"},
+		"503":         {status(503), "503 on GET /x"},
+	} {
+		d := f.run(nil, withRequest(c.edit))
+		if d.Allow || !reflect.DeepEqual(failed(d), []string{"zero_404_or_5xx"}) || !reflect.DeepEqual(d.Facts[2].Reasons, []string{c.want}) {
+			t.Errorf("status %s: want only zero_404_or_5xx [%s], got %v %v", name, c.want, failed(d), d.Facts[2].Reasons)
+		}
+	}
+	for _, ok := range []int{100, 200, 204, 301, 303, 399} {
+		if d := f.run(nil, withRequest(status(ok))); !d.Allow {
+			t.Errorf("status %d is an answered route: %v", ok, failed(d))
+		}
+	}
+	if d := f.run(func(a *Attestation) { a.Walk.Requests[1].Status = 0 }, Input{}); d.Allow || !reflect.DeepEqual(failed(d), []string{"zero_404_or_5xx"}) {
+		t.Errorf("a zero-status row denies even beside a 200: %v", failed(d))
+	}
+}
+
 func TestDiffScopeIsTheAttestedBaseSHA(t *testing.T) {
 	f := newFixture(t)
 	if d := f.run(nil, Input{}); !d.Allow || d.Scope != "attested" || d.BaseSHA == nil || *d.BaseSHA != live+strings.Repeat("0", 32) {

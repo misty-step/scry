@@ -235,12 +235,17 @@ func Evaluate(in Input) Decision {
 	}
 
 	// 3. Every walked route answered. POST→303→GET→404 ends in a 404 and fails here.
+	// Strict schema (overmind parity): every request carries an HTTP status in
+	// 100..399. An omitted, null or non-integer status decodes to 0 and is not
+	// evidence of an answer; 401 is fact 1's veto.
 	if len(w.Requests) == 0 {
 		veto(Facts[2], "no walked routes recorded")
 	}
 	loaded := false
 	for _, r := range w.Requests {
-		if r.Status == 404 || r.Status >= 500 {
+		if r.Status == 0 {
+			veto(Facts[2], "no status on %s %s", r.Method, r.URL)
+		} else if r.Status != 401 && (r.Status < 100 || r.Status >= 400) {
 			veto(Facts[2], "%d on %s %s", r.Status, r.Method, r.URL)
 		}
 		loaded = loaded || (r.Status >= 200 && r.Status < 300)
