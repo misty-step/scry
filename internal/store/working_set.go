@@ -7,7 +7,7 @@ import (
 )
 
 // Ideas can nest one level; this is also the StudyCandidates scope.
-const studyScope = ` AND (?3 = 0 OR i.id = ?3 OR i.parent_id = ?3)`
+const studyScope = ` AND (?3 = 0 OR i.id = ?3 OR i.parent_id = ?3)` + notPaused
 
 const liveStudy = ` WHERE t.user_id = ?1 AND t.deleted_at = 0 AND i.deleted_at = 0 AND` + notHeld + studyScope
 

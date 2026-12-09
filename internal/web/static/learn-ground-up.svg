@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360" role="img" aria-label="Break a problem down to its basic truths, then rebuild">
+  <rect width="480" height="360" fill="#FAF8F4"/>
+  <g fill="none" stroke="#161616" stroke-width="2" stroke-linejoin="round">
+    <path d="M40 250 V170 a50 50 0 0 1 100 0 V250"/>
+    <path d="M60 250 V172 a30 30 0 0 1 60 0 V250"/>
+    <path d="M40 200 H60 M120 200 H140 M40 225 H60 M120 225 H140 M64 150 l-12 -10 M116 150 l12 -10 M90 140 V120"/>
+  </g>
+  <path d="M158 210 H196" stroke="#6B6B67" stroke-width="2" marker-end="url(#a)"/>
+  <g fill="#FAF8F4" stroke="#161616" stroke-width="2">
+    <rect x="212" y="226" width="22" height="22"/><rect x="240" y="226" width="22" height="22"/><rect x="226" y="200" width="22" height="22"/>
+    <rect x="254" y="200" width="22" height="22" fill="#0A58FF" stroke="#0A58FF"/>
+  </g>
+  <path d="M290 210 H328" stroke="#6B6B67" stroke-width="2" marker-end="url(#a)"/>
+  <g fill="#FAF8F4" stroke="#161616" stroke-width="2">
+    <rect x="352" y="226" width="22" height="22"/><rect x="380" y="226" width="22" height="22"/><rect x="408" y="226" width="22" height="22"/>
+    <rect x="366" y="200" width="22" height="22"/><rect x="394" y="200" width="22" height="22" fill="#0A58FF" stroke="#0A58FF"/>
+    <rect x="380" y="174" width="22" height="22"/>
+  </g>
+  <path d="M24 250.5 H456" stroke="#D4D4CE" stroke-width="1.5"/>
+  <g font-family="Geist, Helvetica, Arial, sans-serif" font-size="15" fill="#161616" text-anchor="middle">
+    <text x="90" y="282">How it’s done</text><text x="244" y="282">What must be true</text><text x="391" y="282">Rebuilt</text>
+  </g>
+  <g font-family="Geist, Helvetica, Arial, sans-serif" font-size="12" fill="#6B6B67" text-anchor="middle">
+    <text x="90" y="300">copied assumptions</text><text x="244" y="300">basic facts</text><text x="391" y="300">a new design</text>
+  </g>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#6B6B67" stroke-width="1.6"/></marker></defs>
+</svg>

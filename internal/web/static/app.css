@@ -2465,3 +2465,130 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
 @media (max-width: 760px) {
   .tutor-drawer { width: calc(100% - var(--s3)); }
 }
+
+/* ---- Learn stage ("One thing at a time", owner ruling 2026-12-08) ----
+   A Queued card is never asked cold, and Teach me opens the same stage.
+   It shows one thing: the tutor's one question, or the micro-intuition
+   beside its plate, or the hand-off to spaced recall. Questions keep the
+   720 px Study column; the teaching step widens the stage for its plate. */
+.session:has(.learn-teach.has-plate) { max-width: 1040px; }
+.learn-stage { gap: var(--s4); animation: card-in var(--motion-arrive) var(--ease) both; }
+.learn-head { display: flex; align-items: center; gap: var(--s3); min-height: 25px; }
+.learn-concept { display: flex; align-items: center; gap: var(--s2); flex: 1; min-width: 0; font: 500 16px/1.3 var(--text); color: var(--ink); }
+.learn-concept .icon { width: 16px; height: 16px; flex: none; }
+.learn-concept-name, .learn-concept .meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.learn-concept .meta { flex: none; max-width: 40%; color: var(--ink-muted); }
+.mastery { display: inline-flex; align-items: center; gap: var(--s2); flex: none; }
+.mastery-bars { display: inline-flex; align-items: end; gap: 3px; height: 14px; }
+.mastery-bars i { width: 6px; height: 12px; border-radius: 1px; background: var(--stone-line); transition: background-color var(--motion-arrive) var(--ease); }
+.mastery-bars i.is-on { background: var(--signal); }
+.mastery-state { color: var(--ink-muted); font: 500 var(--micro)/1 var(--mono); }
+
+.learn-ask, .learn-done { display: grid; gap: var(--s3); max-width: 720px; }
+.learn-question, .learn-title { font: 500 clamp(26px, 2.6vw, 34px)/1.2 var(--text); letter-spacing: -0.015em; color: var(--ink); overflow-wrap: anywhere; max-width: 30ch; }
+.learn-claim { font: 400 var(--reading)/1.55 var(--text); color: var(--ink-body); max-width: var(--measure); }
+.learn-feedback {
+  display: flex; align-items: flex-start; gap: var(--s2); max-width: var(--measure);
+  font: 400 var(--body)/1.5 var(--text); color: var(--ink-body);
+  animation: rise-in var(--motion-arrive) var(--ease) both;
+}
+.learn-feedback .icon { flex: none; margin-top: 2px; }
+.learn-feedback[data-verdict="right"] .icon { color: var(--right); }
+.learn-feedback[data-verdict="missed"] .icon { color: var(--missed); }
+.learn-feedback strong { color: var(--ink); font-weight: 600; }
+.learn-form { display: grid; gap: var(--s2); }
+/* The tutor's reply field grows with its text and never scrolls inside a
+   small box: no max height, the page scrolls instead. */
+.learn-input { max-height: none; overflow-y: hidden; font-size: 20px; }
+.learn-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.learn-actions form { display: contents; }
+.learn-tell { display: inline-flex; align-items: center; gap: var(--s1); min-height: var(--touch); padding: 0 var(--s1); }
+.learn-tell .icon { width: 16px; height: 16px; }
+.learn-count { margin-inline-start: auto; color: var(--ink-muted); }
+
+.learn-teach { display: grid; gap: var(--s5); align-items: start; }
+.learn-teach.has-plate { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+.learn-reading { display: grid; gap: var(--s3); min-width: 0; align-content: start; }
+.learn-what { font: 500 var(--answer)/1.4 var(--text); color: var(--ink); max-width: var(--measure); overflow-wrap: anywhere; }
+.learn-line { font: 400 var(--reading)/1.55 var(--text); color: var(--ink-body); max-width: var(--measure); }
+.learn-line strong { color: var(--ink); font-weight: 600; }
+.learn-plate { display: grid; gap: var(--s2); margin: 0; }
+.learn-plate img {
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain;
+  background: #FAF8F4; border: 1px solid var(--line); border-radius: 12px;
+}
+.learn-plate figcaption { color: var(--ink-muted); }
+.plate-wait {
+  display: flex; align-items: center; justify-content: center; gap: var(--s2); aspect-ratio: 4 / 3;
+  border: 1px solid var(--line); border-radius: 12px; color: var(--ink-muted); font: 400 var(--meta)/1.4 var(--mono);
+}
+.plate-wait .grading-mark { opacity: 1; }
+
+.learn-chat { border-top: 1px solid var(--line); padding-top: var(--s2); }
+.learn-chat-toggle {
+  display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--touch); cursor: pointer; list-style: none;
+  color: var(--ink-body); font: 500 var(--body)/1 var(--text);
+}
+.learn-chat-toggle::-webkit-details-marker { display: none; }
+.learn-chat-toggle .icon { width: 16px; height: 16px; }
+.learn-chat-toggle .icon-chevron { transition: transform var(--motion-quick) var(--ease); }
+.learn-chat[open] .learn-chat-toggle .icon-chevron { transform: rotate(180deg); }
+.learn-thread { display: grid; gap: var(--s3); margin: var(--s2) 0 var(--s3); padding: 0; list-style: none; }
+.learn-thread li { display: grid; gap: var(--s1); animation: rise-in var(--motion-arrive) var(--ease) both; }
+.learn-asked { color: var(--ink); font: 500 var(--body)/1.5 var(--text); }
+.learn-reply { color: var(--ink-body); font: 400 var(--body)/1.55 var(--text); max-width: var(--measure); }
+.learn-ask-form { display: grid; gap: var(--s2); }
+.learn-quick { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.btn-small { min-height: 36px; padding: 0 var(--s3); font-size: 15px; }
+.learn-ask-row { display: flex; gap: var(--s2); }
+.learn-ask-row .input { flex: 1; min-width: 0; }
+
+/* Teach me on the waiting card: a clear secondary action at the row's
+   start, with its key. */
+.teach-me { margin-inline-end: auto; border-color: var(--line); }
+.teach-me .icon { width: 18px; height: 18px; }
+.teach-me kbd { margin-inline-start: 2px; }
+
+@media (max-width: 760px) {
+  .learn-teach.has-plate { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+  .learn-question, .learn-title { font-size: 24px; }
+  .learn-input { font-size: 18px; }
+  .learn-actions .btn-accent { flex: 1 1 100%; }
+  .learn-actions .btn:not(.btn-accent) { flex: 1 1 auto; }
+  .learn-count { margin-inline-start: 0; }
+  .teach-me { margin-inline-end: 0; }
+  .teach-me kbd { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .learn-stage, .learn-feedback, .learn-thread li { animation: none; }
+  .mastery-bars i, .learn-chat-toggle .icon-chevron { transition: none; }
+}
+.learn-form { position: relative; }
+.learn-stage { grid-template-columns: minmax(0, 1fr); }
+.learn-stage > *, .learn-teach > *, .learn-ask > *, .learn-done > * { min-width: 0; }
+.teach-me { white-space: nowrap; }
+@media (max-width: 760px) {
+  .answer-actions .teach-me { padding: 0 var(--s3); flex: none; }
+  .answer-actions .btn { padding-inline: var(--s3); }
+}
+@media (max-width: 760px) {
+  body.in-session.in-learn { padding-bottom: calc(var(--touch) + var(--s5) + env(safe-area-inset-bottom, 0px)); }
+  .in-session.in-learn .feedback-trigger { inset-block-end: calc(var(--s2) + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Topics (owner ruling 2026-12-08): honest totals up front, each concept's
+   place on the 0–5 ladder, and Pause in Study beside Study this idea. */
+.topic-totals { font: 500 var(--title)/1.25 var(--text); color: var(--ink); letter-spacing: -0.01em; }
+.topic-states { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); color: var(--ink-muted); }
+.topic-create { display: inline-flex; align-items: center; gap: var(--s1); min-height: var(--touch); margin-inline-start: auto; }
+.topic-create .icon { width: 16px; height: 16px; }
+.outline-row { display: flex; align-items: baseline; }
+.outline-level { display: inline-flex; align-items: center; gap: var(--s1); flex: none; margin-inline-start: auto; padding-inline-start: var(--s2); }
+.mastery-bars.mini { height: 10px; gap: 2px; }
+.mastery-bars.mini i { width: 3px; height: 9px; }
+.mastery-bars:not(.mini) i { background: var(--line); }
+.mastery-bars i.is-on { background: var(--signal); }
+.outline-paused { color: var(--ink-muted); }
+.concept-steer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin-block: var(--s2); }
+.concept-steer .btn .icon { width: 16px; height: 16px; }
+.concept-steer .meta { flex-basis: 100%; color: var(--ink-muted); }

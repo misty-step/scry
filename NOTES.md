@@ -94,6 +94,19 @@ make docker
 Done means all of these pass, the README table covers every story and rule, and this note records the results.
 
 
+## Learn stage and two-tab Topics (owner ruling 2026-12-08)
+
+Choices where the ruling was silent:
+
+- **Teach me on a reviewed card is a Reveal.** "No self-grading" forbids a "Missed it" button, so Teach me on a card with reviews records the same blank, model-judged answer as Reveal (FSRS sees the lapse) and then teaches. On a never-reviewed card it records nothing. Test mode's fake judge still calls a blank answer right, as Reveal always did there.
+- **The comprehension check is typed, not tapped.** A one-tap "I get it" would be a self-grade, so the check is a one-line reply the model judges with a one-line reason. "I don't know" is a declared non-answer and is not judged.
+- **Ladder thresholds.** FSRS stability under 2 days is level 1, under 7 is 2, under 21 is 3, under 60 is 4, else 5. A latest Missed verdict caps a card at 2. The tutor can place a card at 1–3 only. A concept's level is the floor of its cards' mean.
+- **Diagnostic length.** Three questions on a brand-new concept (every card Queued), two otherwise, inside the ruling's 3–5 for new topics.
+- **Learn first is on in the running app** (`SCRY_LEARN_FIRST`, default on in `cmd/scry`). The Go test harness keeps the cold first recall so the existing recall contracts stay exercised; the [LEARN-1] tests turn it on.
+- **Plates.** The Nano Banana 3 key available to this build was rejected (OpenRouter 401 "User not found"), so no images were generated and nothing was spent. The demo concepts ship hand-drawn SVG plates (`internal/web/static/learn-*.svg`); any other concept gets a Nano Banana 3 plate on request when image generation is configured, through the existing budget-capped pipeline.
+- **Topics, not Library, in words.** `/library` keeps its URL and API; the visible name is Topics. Create moved to the Topics header and Settings to the footer; their `g` keys remain.
+- **Retired, not deleted.** The Knowledge Map page now redirects to Topics; its layout code and the agent topology JSON remain for the API. Copy ID left Study cards only.
+
 ## Ambiguities
 
 These are the implementation choices made where the contract left behavior,

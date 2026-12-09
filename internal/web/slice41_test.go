@@ -792,9 +792,7 @@ func TestSlice41_Nav_StudyAndCreateAreUnmistakable(t *testing.T) {
 		nav = nav[:strings.Index(nav, "</nav>")]
 		for _, want := range []string{
 			`<a href="/study"`, `icon-cards`, `<span class="nav-tooltip" aria-hidden="true">Study</span>`,
-			`icon-library`, `<span class="nav-tooltip" aria-hidden="true">Library</span>`,
-			`<a href="/learn"`, `icon-create`, `<span class="nav-tooltip" aria-hidden="true">Create</span>`,
-			`icon-settings`, `<span class="nav-tooltip" aria-hidden="true">Settings</span>`,
+			`icon-library`, `<span class="nav-tooltip" aria-hidden="true">Topics</span>`,
 		} {
 			if !strings.Contains(nav, want) {
 				t.Errorf("%s: the navigation is missing %s", path, want)
@@ -803,13 +801,17 @@ func TestSlice41_Nav_StudyAndCreateAreUnmistakable(t *testing.T) {
 		if strings.Contains(nav, "Learn") || strings.Contains(nav, "Inbox") {
 			t.Errorf("%s: the navigation still says Learn or Inbox", path)
 		}
-		if strings.Count(nav, "<svg") != 4 || strings.Count(nav, `aria-hidden="true"`) != 8 {
+		// Owner ruling 2026-12-08: two tabs. Create opens from Topics and
+		// Settings from the footer; both keep their g-keys.
+		hasNot(t, nav, `<a href="/learn"`, `<a href="/settings"`)
+		if strings.Count(nav, "<svg") != 2 || strings.Count(nav, `aria-hidden="true"`) != 4 {
 			t.Errorf("%s: want one hidden icon per destination, got %d", path, strings.Count(nav, "<svg"))
 		}
 		hasNot(t, page, "g n learn")
 	}
 	create := b.mustGet("/learn")
-	has(t, create, "<title>Create · scry</title>", "Generate cards with AI", "What do you want to know?", `<a href="/learn" aria-current="page"`)
+	has(t, create, "<title>Create · scry</title>", "Generate cards with AI", "What do you want to know?")
+	has(t, b.mustGet("/library"), `href="/learn"`) // Create is one tap from Topics
 	if n := len(strings.Fields("Generate cards with AI")); n != 4 {
 		t.Fatalf("the Create purpose line has %d words", n)
 	}
@@ -965,7 +967,7 @@ func TestSlice41_PlainCopy_SettingsAndPagePurposes(t *testing.T) {
 	b.addSet("kitchen-numbers")
 	for path, purpose := range map[string]string{
 		"/study":    "Recall what's due today",
-		"/library":  "Every card you have, grouped by idea.",
+		"/library":  "Every concept you are learning, by topic.",
 		"/learn":    "Generate cards with AI",
 		"/billing":  "Your plan, what you have used and what you have been charged.",
 		"/settings": "Appearance, your study profile, API tokens and your data.",

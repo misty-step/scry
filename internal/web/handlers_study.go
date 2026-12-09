@@ -668,6 +668,9 @@ func (s *Server) study(w http.ResponseWriter, r *http.Request, c *rc) error {
 		data["Saved"], data["EditOpen"] = true, true
 	}
 	data["Note"] = s.studyNote(r, c)
+	if err := s.applyLearn(r.Context(), r, c, data); err != nil {
+		return err
+	}
 	return s.render(w, r, c, http.StatusOK, "study.html", data)
 }
 
@@ -930,6 +933,12 @@ func (s *Server) studyAnswer(w http.ResponseWriter, r *http.Request, c *rc) erro
 	if err == nil || errors.Is(err, app.ErrStale) {
 		return s.afterStudy(w, r, c)
 	}
+	return s.studyAnswerFailed(w, r, c, err, draft)
+}
+
+// studyAnswerFailed re-renders Study with the words for a judgment that
+// could not run (a model outage or the allowance), keeping the draft.
+func (s *Server) studyAnswerFailed(w http.ResponseWriter, r *http.Request, c *rc, err error, draft string) error {
 	status, msg, link, href := http.StatusServiceUnavailable, "", "", "/billing"
 	switch {
 	case errors.Is(err, app.ErrJudgeUnavailable):
@@ -952,6 +961,9 @@ func (s *Server) studyAnswer(w http.ResponseWriter, r *http.Request, c *rc) erro
 	}
 	data := s.studyData(r.Context(), c, sess)
 	data["Message"], data["MessageLink"], data["MessageHref"], data["Draft"] = msg, link, href, draft
+	if err := s.applyLearn(r.Context(), r, c, data); err != nil {
+		return err
+	}
 	return s.render(w, r, c, status, "study.html", data)
 }
 
@@ -998,6 +1010,9 @@ func (s *Server) studyPrefetch(w http.ResponseWriter, r *http.Request, c *rc) er
 		entry := &entries[i]
 		if entry.Review != nil || entry.Item.ID == from {
 			continue
+		}
+		if s.App.NeedsLearn(ctx, c.user, entry.Item) {
+			break // a Queued card opens its Learn stage from the server
 		}
 		data := s.studyCardData(ctx, c, sess, entry)
 		data["CSRF"] = c.sess.CSRF

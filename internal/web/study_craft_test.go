@@ -18,7 +18,7 @@ func TestStudyCraft_SettingsContainsBillingAtTheExistingRoute(t *testing.T) {
 	billing := b.mustGet("/billing")
 	has(t, between(t, billing, `aria-label="Settings sections">`, "</nav>"),
 		`href="/settings">General`, `href="/billing" aria-current="page">Billing`)
-	has(t, between(t, billing, `aria-label="Main">`, "</nav>"), `href="/settings" aria-current="page"`)
+	hasNot(t, between(t, billing, `aria-label="Main">`, "</nav>"), `href="/settings"`) // two tabs; Settings is in the footer
 	has(t, billing, `id="billing" aria-labelledby="billing-title"`, "History", "Your plan, what you have used and what you have been charged.")
 	for _, path := range []string{"/study", "/library", "/learn", "/shelf", "/settings", "/billing", "/billing/card"} {
 		page := b.mustGet(path)

@@ -10,6 +10,7 @@
       <div><dt>Edit card</dt><dd><kbd>E</kbd></dd></div>
       {{else}}
       <div><dt>Check answer</dt><dd><kbd>Enter</kbd></dd></div>
+      {{if not .Item.Exact}}<div><dt>Teach me first</dt><dd><kbd>?</kbd></dd></div>{{end}}
       <div><dt>New line</dt><dd><kbd>Shift</kbd> + <kbd>Enter</kbd></dd></div>
       {{if .Cloze}}<div><dt>Reveal (empty answer)</dt><dd><kbd>Space</kbd></dd></div>{{end}}
       {{end}}
@@ -89,7 +90,7 @@
         <div class="utility-main">
 {{template "manage" .}}
         </div>
-        <div class="utility-end">{{template "copy-id" .Item}}{{template "shortcuts" .}}</div>
+        <div class="utility-end">{{template "shortcuts" .}}</div>
         <p class="meta status-line manage-status" role="status" aria-live="polite" data-manage-status></p>
       </div>
 {{end}}
@@ -183,7 +184,7 @@
         </details>
 {{template "manage" .}}
         </div>
-        <div class="utility-end">{{template "copy-id" .Item}}{{template "shortcuts" .}}</div>
+        <div class="utility-end">{{template "shortcuts" .}}</div>
         </div>
         <p class="meta status-line manage-status" role="status" aria-live="polite" data-manage-status></p>
         </div>
@@ -213,7 +214,9 @@
   <header class="sr" data-study-heading><h2>Study</h2><p>{{.Purpose}}</p></header>
 
   <div class="session-flow">
-    {{if .Judged}}
+    {{if .Learn}}
+    {{template "learn-stage" .}}
+    {{else if .Judged}}
     <div class="current judged judged-{{.Judged.Kind}}" data-judged data-review data-kind="{{.Judged.Kind}}"{{if .Cloze}} data-cloze-revealed{{end}}>
       <article class="review-card study-paper">
         {{template "study-context" .}}
@@ -277,6 +280,7 @@
           <p class="status meta status-line" id="status" role="status" aria-live="polite" data-status{{if .Message}} data-failed{{end}}>{{if .Message}}{{.Message}} {{if .MessageLink}}<a class="link" href="{{if .MessageHref}}{{.MessageHref}}{{else}}/billing{{end}}">{{.MessageLink}}</a>{{end}}{{end}}</p>
         </div>
         <div class="answer-actions">
+          {{if not .Item.Exact}}<button type="submit" class="btn teach-me" formaction="/study/teach" formnovalidate data-teach aria-keyshortcuts="?">{{icon "bulb"}}<span>Teach me</span><kbd class="recall-space" aria-hidden="true">?</kbd></button>{{end}}
           <button class="btn btn-accent" data-check>Check</button>
           <button type="submit" class="btn answer-reveal" name="reveal" value="1" data-reveal{{if .Cloze}} aria-keyshortcuts="Space"{{end}}>Reveal{{if .Cloze}}<kbd class="recall-space" aria-hidden="true">Space</kbd>{{end}}</button>
         </div>
@@ -290,3 +294,100 @@
   </div>
 </section>
 {{end}}
+
+{{/* The Learn stage ("One thing at a time"): a Queued card is never asked
+     cold, and Teach me opens the same stage. It shows exactly one thing:
+     the tutor's one current question, or the micro-intuition with its
+     plate, or the hand-off to spaced recall. */}}
+{{define "learn-hidden"}}<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="item_id" value="{{.Learn.ItemID}}">{{end}}
+
+{{define "learn-feedback"}}{{with .Learn.Last}}<p class="learn-feedback" data-learn-feedback data-verdict="{{.Verdict}}">{{icon $.Learn.LastIcon}}<span><strong>{{$.Learn.LastMark}}.</strong> {{.Feedback}}</span></p>{{end}}{{end}}
+
+{{define "learn-chat"}}
+        <details class="learn-chat" data-learn-chat{{if .Learn.Chat}} open{{end}}>
+          <summary class="learn-chat-toggle">{{icon "feedback"}}<span>Ask a follow-up</span>{{icon "chevron"}}</summary>
+          {{with .Learn.Chat}}<ol class="learn-thread" data-learn-thread>{{range .}}<li><p class="learn-asked">{{.Ask}}</p><p class="learn-reply">{{.Reply}}</p></li>{{end}}</ol>{{end}}
+          <form method="post" action="/study/learn/ask" class="learn-ask-form" data-learn-form="ask">
+            {{template "learn-hidden" .}}
+            <div class="learn-quick" role="group" aria-label="Quick follow-ups">
+              <button class="btn btn-small" name="quick" value="Why does this matter?">Why?</button>
+              <button class="btn btn-small" name="quick" value="Give me another example.">Another example</button>
+              <button class="btn btn-small" type="button" data-learn-compare>Compare to…</button>
+            </div>
+            <div class="learn-ask-row">
+              <label class="sr" for="learn-ask">Ask the tutor about this idea</label>
+              <input class="input" id="learn-ask" name="ask" maxlength="300" autocomplete="off" placeholder="Ask anything about this idea" data-learn-ask>
+              <button class="btn" data-learn-ask-send>Ask</button>
+            </div>
+          </form>
+        </details>
+{{end}}
+
+{{define "learn-stage"}}{{with .Learn}}
+    <div class="current learn-stage study-paper" data-learn data-phase="{{.Phase}}" data-item="{{.ItemID}}">
+      <header class="learn-head">
+        <p class="learn-concept" title="{{.Concept}}">{{icon "layers"}}<span class="learn-concept-name">{{.Concept}}</span>{{with .Topic}}<span class="meta"> · {{.}}</span>{{end}}</p>
+        <div class="mastery" data-mastery="{{.Level}}" role="img" aria-label="Mastery level {{.Level}} of 5, {{.State}}">
+          <span class="mastery-bars" aria-hidden="true">{{range .Bars}}<i{{if .}} class="is-on"{{end}}></i>{{end}}</span>
+          <span class="mastery-state" aria-hidden="true">{{.State}}</span>
+        </div>
+      </header>
+
+      {{if .Question}}
+      <section class="learn-ask" aria-labelledby="learn-question" data-learn-step="{{.Step}}">
+        {{template "learn-feedback" $}}
+        {{with .Question.Claim}}<p class="learn-claim">Someone claims: “{{.}}”</p>{{end}}
+        <h1 class="learn-question" id="learn-question" data-prompt>{{.Question.Question}}</h1>
+        <form method="post" action="/study/learn/answer" class="learn-form" data-learn-form="answer" autocomplete="off">
+          {{template "learn-hidden" $}}
+          <input type="hidden" name="step" value="{{sub .Step 1}}">
+          <label class="sr" for="learn-answer">Your answer</label>
+          <textarea class="answer-input learn-input" id="learn-answer" name="answer" rows="2" placeholder="Type what you think" autofocus autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-describedby="learn-status" data-learn-input>
+{{$.Draft}}</textarea>
+          <p class="meta status-line" id="learn-status" role="status" aria-live="polite" data-learn-status{{if $.Message}} data-failed{{end}}>{{$.Message}}</p>
+          <div class="learn-actions">
+            <button class="btn btn-accent" data-learn-submit>Answer</button>
+            <button class="btn" name="skip" value="1" formnovalidate data-learn-skip aria-keyshortcuts="?">I don’t know</button>
+            <button class="link quiet learn-tell" form="learn-tell" data-learn-tell aria-keyshortcuts="T">{{icon "book"}}Just tell me</button>
+            <span class="meta learn-count" aria-label="Question {{.Step}} of {{.Total}}">{{.Step}} / {{.Total}}</span>
+          </div>
+        </form>
+        <form method="post" action="/study/learn/move" id="learn-tell" data-learn-form="tell" hidden>{{template "learn-hidden" $}}<input type="hidden" name="to" value="tell"></form>
+      </section>
+
+      {{else if eq .Phase "teach"}}
+      <section class="learn-teach{{if or .Plate .PlatePending}} has-plate{{end}}" aria-labelledby="learn-title">
+        {{if or .Plate .PlatePending}}
+        <figure class="learn-plate" data-learn-plate{{if .PlatePending}} data-plate-pending{{end}}>
+          {{with .Plate}}<img src="{{.URL}}" alt="{{.Alt}}" width="{{.Width}}" height="{{.Height}}" decoding="async">{{with .Caption}}<figcaption class="meta">{{.}}</figcaption>{{end}}
+          {{else}}<div class="plate-wait" role="status" data-plate-wait><span class="grading-mark" aria-hidden="true"><span></span><span></span><span></span></span>Drawing a diagram…</div>{{end}}
+        </figure>
+        {{end}}
+        <div class="learn-reading">
+          {{template "learn-feedback" $}}
+          <h1 class="learn-title" id="learn-title" data-prompt>{{.Prompt}}</h1>
+          <p class="learn-what" data-learn-what>{{.What}}</p>
+          <p class="learn-line"><strong>Why it matters.</strong> {{.Why}}</p>
+          <p class="learn-line"><strong>Picture it.</strong> {{.Like}}</p>
+          <div class="learn-actions">
+            <form method="post" action="/study/learn/move" data-learn-form="check">{{template "learn-hidden" $}}<input type="hidden" name="to" value="check"><button class="btn btn-accent" data-learn-check>Check my understanding</button></form>
+            <form method="post" action="/study/learn/done" data-learn-form="done">{{template "learn-hidden" $}}<input type="hidden" name="study_id" value="{{$.StudyID}}"><input type="hidden" name="review_id" value="{{.ReviewID}}"><button class="btn" data-learn-done>Back to recall</button></form>
+          </div>
+          {{template "learn-chat" $}}
+        </div>
+      </section>
+
+      {{else}}
+      <section class="learn-done" aria-labelledby="learn-title">
+        {{template "learn-feedback" $}}
+        <h1 class="learn-title" id="learn-title">{{if .Knew}}You already know this one.{{else}}Ready to recall it.{{end}}</h1>
+        <p class="learn-line">{{if .ReviewID}}Level {{.Level}} of 5 · {{.State}}. FSRS brings this card back soon and spaces it out as your recall holds.{{else}}Level {{.Level}} of 5 · {{.State}}. Next, recall the card from memory; FSRS spaces it out from there.{{end}}</p>
+        <div class="learn-actions">
+          <form method="post" action="/study/learn/done" data-learn-form="done">{{template "learn-hidden" $}}<input type="hidden" name="study_id" value="{{$.StudyID}}"><input type="hidden" name="review_id" value="{{.ReviewID}}"><button class="btn btn-accent" data-learn-done>{{if .ReviewID}}{{if $.Last}}Finish session{{else}}Next card{{end}}{{else}}Recall it now{{end}}</button></form>
+          <form method="post" action="/study/learn/move" data-learn-form="teach">{{template "learn-hidden" $}}<input type="hidden" name="to" value="teach"><button class="btn">Review the idea again</button></form>
+        </div>
+        {{template "learn-chat" $}}
+      </section>
+      {{end}}
+    </div>
+{{end}}{{end}}

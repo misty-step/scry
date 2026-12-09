@@ -304,7 +304,7 @@ func TestDesign_NoInboxPurposeLine_InboxOpensLibrary(t *testing.T) {
 	if !strings.HasPrefix(b.path, "/library") {
 		t.Fatalf("/inbox ended at %s", b.path)
 	}
-	has(t, page, `<p class="purpose">Every card you have, grouped by idea.</p>`)
+	has(t, page, `<p class="purpose">Every concept you are learning, by topic.</p>`)
 	hasNot(t, page, "Nothing waiting.", "Cards suggested by external scripts or tools wait here until you approve them.")
 }
 

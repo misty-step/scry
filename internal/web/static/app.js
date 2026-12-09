@@ -340,7 +340,7 @@ if ("serviceWorker" in navigator) {
       var done = $("[data-session-done]");
       // F2: a new waiting card (after Next card, Snooze or Delete) starts at
       // the top too; the longer review's scroll offset never carries over.
-      if (done || $("[data-asking]") || (opts && opts.top && $("[data-review]"))) window.scrollTo(0, 0);
+      if (done || $("[data-asking]") || (opts && opts.top && $("[data-review], [data-learn]"))) window.scrollTo(0, 0);
       if (frameReview()) return;
       if (done) $("h1", done).focus({ preventScroll: true });
       var focus = $("main [autofocus]");
@@ -384,12 +384,12 @@ if ("serviceWorker" in navigator) {
   // post sends a form by fetch and resolves with the page that came back
   // (and whether it was a success); timeout (ms) gives up on a request
   // that never answers.
-  function post(form, extra, timeout) {
+  function post(form, extra, timeout, url) {
     var body = new URLSearchParams(new FormData(form));
     if (extra) Object.keys(extra).forEach(function (k) { body.set(k, extra[k]); });
     var ctl = timeout && window.AbortController ? new AbortController() : null;
     var timer = ctl ? setTimeout(function () { ctl.abort(); }, timeout) : 0;
-    return fetch(form.action, {
+    return fetch(url || form.action, {
       method: "POST", body: body, credentials: "same-origin",
       headers: { "X-Requested-With": "fetch" }, signal: ctl ? ctl.signal : undefined
     }).then(function (res) {
@@ -718,8 +718,15 @@ if ("serviceWorker" in navigator) {
     growAnswer = answerField(input);
 
     // Enter checks. Shift+Enter starts a new line. Space reveals an empty cloze.
+    // "?" in an empty field is Teach me.
     input.addEventListener("keydown", function (e) {
       if (e.isComposing || e.keyCode === 229) return;
+      var teach = $("[data-teach]", form);
+      if (e.key === "?" && input.value === "" && teach && !input.readOnly) {
+        e.preventDefault();
+        form.requestSubmit(teach);
+        return;
+      }
       if (e.key === "Enter" && !e.shiftKey && !e.altKey) {
         e.preventDefault();
         form.requestSubmit();
@@ -740,6 +747,7 @@ if ("serviceWorker" in navigator) {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (check.disabled || reveal.disabled) return;
+      if (e.submitter && e.submitter.hasAttribute("data-teach")) { teachMe(form, e.submitter, status); return; }
       var revealing = e.submitter === reveal;
       var trigger = revealing ? reveal : check;
       hold(trigger);
@@ -1556,6 +1564,121 @@ if ("serviceWorker" in navigator) {
     if (e.persisted) $$("form[data-bridge-build][data-sent]").forEach(bridgeBuildReset);
   });
 
+  // ---- Learn stage ------------------------------------------------------
+  //
+  // Teach me, and every step of the Learn stage, posts by fetch and swaps
+  // the stage in place (a 200 ms fade and rise, nothing under reduced
+  // motion). The server renders every step whole, so cached content
+  // appears with no loading flash; "Thinking…" shows only after 400 ms.
+  function teachMe(form, button, status) {
+    hold(button);
+    var giveBack = setAside($$("[data-check], [data-reveal]", form));
+    var fail = function (nodes) {
+      release(button);
+      giveBack();
+      tell(status, nodes || "Couldn't open the lesson just now. Try again.");
+      status.setAttribute("data-failed", "");
+    };
+    post(form, null, 90000, button.formAction).then(function (r) {
+      if (!r.ok) { fail(statusFrom(r.html)); return; }
+      swap(r.html, r.url, { top: true, vt: "card" });
+    }, function () { fail(); });
+  }
+
+  var learnFocus = null;
+  function initLearn() {
+    var stage = $("[data-learn]");
+    if (!stage) return;
+    var input = $("[data-learn-input]", stage);
+    if (input) {
+      growAnswer = answerField(input);
+      input.addEventListener("keydown", function (e) {
+        if (e.isComposing || e.keyCode === 229) return;
+        if (e.key === "Enter" && !e.shiftKey && !e.altKey) {
+          e.preventDefault();
+          input.form.requestSubmit($("[data-learn-submit]", input.form));
+        } else if (e.key === "?" && input.value === "") {
+          e.preventDefault();
+          input.form.requestSubmit($("[data-learn-skip]", input.form));
+        }
+      });
+    }
+    var compare = $("[data-learn-compare]", stage);
+    if (compare) compare.addEventListener("click", function () {
+      var ask = $("[data-learn-ask]", stage);
+      ask.value = "Compare it to ";
+      ask.focus();
+      ask.setSelectionRange(ask.value.length, ask.value.length);
+    });
+    $$("form[data-learn-form]", stage).forEach(function (form) {
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (stage.hasAttribute("data-busy")) return;
+        var kind = form.getAttribute("data-learn-form");
+        var button = e.submitter || $("button", form);
+        var extra = null;
+        if (button && button.name) { extra = {}; extra[button.name] = button.value; }
+        if (kind === "ask" && !extra && !$("[data-learn-ask]", form).value.trim()) {
+          $("[data-learn-ask]", form).focus();
+          return;
+        }
+        stage.setAttribute("data-busy", "");
+        hold(button);
+        var status = $("[data-learn-status]", stage);
+        if (input) input.readOnly = true;
+        var slow = status ? setTimeout(function () { waitWord(status, "thinking", "Thinking…"); }, WAIT_DELAY) : 0;
+        post(form, extra, 60000).then(function (r) {
+          clearTimeout(slow);
+          learnFocus = kind === "ask" ? "ask" : null;
+          swap(r.html, r.url, { top: kind !== "ask", vt: kind === "ask" ? null : "card" });
+        }, function () {
+          clearTimeout(slow);
+          stage.removeAttribute("data-busy");
+          release(button);
+          if (input) input.readOnly = false;
+          if (status) { tell(status, "Couldn't reach the tutor just now. Your answer is still here; try again."); status.setAttribute("data-failed", ""); }
+          else nudge(button);
+        });
+      });
+    });
+    if (learnFocus === "ask") {
+      learnFocus = null;
+      var ask = $("[data-learn-ask]", stage);
+      var thread = $("[data-learn-thread]", stage);
+      if (thread && thread.lastElementChild) thread.lastElementChild.scrollIntoView({ block: "nearest", behavior: still.matches ? "auto" : "smooth" });
+      if (ask) ask.focus({ preventScroll: true });
+    }
+    var plate = $("[data-plate-pending]", stage);
+    if (plate) {
+      var body = new URLSearchParams({ csrf: $("input[name=csrf]", stage).value, item_id: stage.dataset.item });
+      fetch("/study/learn/plate", { method: "POST", body: body, credentials: "same-origin", headers: { Accept: "application/json" } })
+        .then(function (res) { return res.ok ? res.json() : Promise.reject(); })
+        .then(function (j) {
+          if (!plate.isConnected) return;
+          var img = doc.createElement("img");
+          img.src = j.url; img.alt = j.alt; img.width = 1024; img.height = 1024; img.decoding = "async";
+          plate.replaceChildren(img);
+          plate.removeAttribute("data-plate-pending");
+        }).catch(function () {
+          if (!plate.isConnected) return;
+          plate.closest(".learn-teach").classList.remove("has-plate");
+          plate.remove();
+        });
+    }
+  }
+
+  // Learn keys outside fields: ? is I don't know (or Teach me on a waiting
+  // card), T is Just tell me.
+  doc.addEventListener("keydown", function (e) {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.repeat || typing(e.target) || e.target.closest("#feedback-sheet, #concept-tutor")) return;
+    var target = null;
+    if (e.key === "?") target = $("[data-learn-skip]") || $("[data-teach]");
+    else if (e.key === "t" || e.key === "T") target = $("[data-learn-tell]");
+    if (!target) return;
+    e.preventDefault();
+    if (target.form) target.form.requestSubmit(target); else target.click();
+  });
+
   function init() {
     initTZ();
     initExamples();
@@ -1565,6 +1688,7 @@ if ("serviceWorker" in navigator) {
     initShelf();
     initBusy();
     initStudy();
+    initLearn();
     initShortcuts();
     initRows();
     initDraft();
