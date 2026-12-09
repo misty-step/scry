@@ -74,19 +74,20 @@ func TestS106_4_InboxRedirects303ToLibrary(t *testing.T) {
 			t.Errorf("%s %s = %d to %q, want 303 to /library", c.method, c.path, resp.StatusCode, resp.Header.Get("Location"))
 		}
 	}
-	// Followed by a signed-in browser, it lands on Library.
+	// Followed by a signed-in browser, it lands on Topics (today's Library).
 	page := b.mustGet("/inbox")
-	if b.path != "/library/ideas/1" && b.path != "/library" && !strings.HasPrefix(b.path, "/library") {
+	if b.path != "/library" {
 		t.Errorf("/inbox ended at %s", b.path)
 	}
-	has(t, page, "Every card you have, grouped by idea.")
+	has(t, page, `<h1 class="display page-title">`, "Topics", "data-topics-totals")
 }
 
-// S106-4 and the phone story: the navigation holds four destinations —
-// Study, Library, Create, Settings — with no Inbox in it, in the
-// headers, the key hints or the keys themselves. Their names are accessible
-// and shown as tooltips.
-func TestS106_4_NavHasFourPrimaryDestinations(t *testing.T) {
+// S106-4, the phone story and the two-tab ruling: the navigation holds
+// exactly two destinations, Study and Topics, with no Inbox, Create or
+// Settings in it, in the headers, the key hints or the keys themselves.
+// Their names are accessible and shown as tooltips. Create and Settings
+// stay reachable from the signed-in footer on every page.
+func TestS106_4_NavHasTwoDestinations_StudyAndTopics(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
 	b.signUp("nav@example.com")
@@ -103,24 +104,27 @@ func TestS106_4_NavHasFourPrimaryDestinations(t *testing.T) {
 		for _, m := range labelRE.FindAllStringSubmatch(nav[1], -1) {
 			labels = append(labels, m[1])
 		}
-		if got := strings.Join(labels, ","); got != "Study,Library,Create,Settings" {
+		if got := strings.Join(labels, ","); got != "Study,Topics" {
 			t.Errorf("%s navigation = %s", path, got)
 		}
-		if strings.Count(nav[1], "<a ") != 4 {
-			t.Errorf("%s navigation has %d links, want 4", path, strings.Count(nav[1], "<a "))
+		if strings.Count(nav[1], "<a ") != 2 {
+			t.Errorf("%s navigation has %d links, want 2", path, strings.Count(nav[1], "<a "))
 		}
+		has(t, nav[1], `href="/study"`, `href="/library"`, `<span class="nav-tooltip" aria-hidden="true">Topics</span>`)
 		hasNot(t, page, `href="/inbox"`, "icon-inbox", `class="count"`, "g i inbox")
-		hasNot(t, nav[1], "/billing", "Feedback")
+		hasNot(t, nav[1], "/billing", "Feedback", "/learn", "/settings", "Library", "Create")
+		foot := between(t, page, `<footer class="foot-app">`, `</footer>`)
+		has(t, foot, `<a href="/learn">Create cards</a>`, `<a href="/settings">Settings</a>`)
 		if strings.Contains(strings.ToLower(visibleText(page)), "inbox") {
 			t.Errorf("%s still says Inbox", path)
 		}
 	}
 	css, _ := os.ReadFile("static/app.css")
 	if !strings.Contains(string(css), ".top-app .nav a::before { content: \"\"; position: absolute; inset: -2px; }") {
-		t.Error("the phone navigation is not four equal columns")
+		t.Error("the phone navigation icons lost their 44 px touch areas")
 	}
 	js, _ := os.ReadFile("static/app.js")
-	if strings.Contains(string(js), `"/inbox"`) || !strings.Contains(string(js), `var go = { s: "/study", l: "/library", n: "/learn", b: "/billing" };`) {
+	if strings.Contains(string(js), `"/inbox"`) || !strings.Contains(string(js), `var go = { s: "/study", l: "/library", t: "/library", n: "/learn", b: "/billing" };`) {
 		t.Error("the g-keys still reach an Inbox")
 	}
 }
@@ -191,7 +195,8 @@ func TestS106_4_EveryTokenAddsToLibrary(t *testing.T) {
 	if len(items) != 8 || items[0].IdeaTitle != "Faction" || items[0].Source != "from reading agent · The Federalist Papers" {
 		t.Fatalf("added items = %+v", items)
 	}
-	has(t, b.mustGet("/library"), "Faction", "Which Federalist paper is about faction?")
+	has(t, b.mustGet("/library"), "Faction")
+	has(t, b.mustGet(fmt.Sprintf("/library/ideas/%d", items[0].IdeaID)), "Faction", "Which Federalist paper is about faction?")
 
 	// exact and summary are honoured.
 	status, out := w.api("POST", "/api/v1/items", old, `{"items": [{"question": "Recite the motto", "answer": "Know thyself", "idea": "Mottos", "summary": "Short lines.", "exact": true}]}`)
@@ -472,10 +477,10 @@ func mustDraftID(t *testing.T, path string) int64 {
 	return id
 }
 
-// S106-2: Library has no hand-written card forms. "Add an item" and "Add an
+// S106-2: Topics has no hand-written card forms. "Add an item" and "Add an
 // exact text" are gone, their addresses send the learner to Create (303)
-// and add nothing, and the outline ends with "Starter shelf · Create or
-// import cards". An existing card is still edited on its own page.
+// and add nothing, and the list of Topics ends with "Starter shelf · Create
+// or import cards". An existing card is still edited on its own page.
 func TestS106_2_NoHandWrittenCardForms(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
@@ -486,9 +491,9 @@ func TestS106_2_NoHandWrittenCardForms(t *testing.T) {
 	idea := outline[len(outline)-1]
 	page := b.mustGet(fmt.Sprintf("/library/ideas/%d", idea.ID))
 	hasNot(t, page, "Add an item", "Add an exact text", "/library/texts", "/items\" class=\"form\"", `name="prompt"`, `name="answer"`)
-	end := `<p class="pane-links meta" data-outline-end><a class="link quiet" href="/shelf">Starter shelf</a> · <a class="link quiet" href="/learn#import">Create or import cards</a></p>`
-	if strings.Count(page, end) != 2 {
-		t.Errorf("the outline (desktop pane and phone picker) should both end with Starter shelf · Create or import cards: %d", strings.Count(page, end))
+	end := `<p class="meta topics-end" data-outline-end><a class="link quiet" href="/shelf">Starter shelf</a> · <a class="link quiet" href="/learn#import">Create or import cards</a></p>`
+	if topics := b.mustGet("/library"); strings.Count(topics, end) != 1 {
+		t.Errorf("Topics should end with Starter shelf · Create or import cards: %d", strings.Count(topics, end))
 	}
 	n0, _, _ := lib.Counts(ctx, w.now())
 	for _, c := range []struct{ method, path string }{

@@ -6,8 +6,16 @@ import (
 	"time"
 )
 
-// Ideas can nest one level; this is also the StudyCandidates scope.
-const studyScope = ` AND (?3 = 0 OR i.id = ?3 OR i.parent_id = ?3)`
+// topicPaused is true for an item whose Topic (its top-level idea) the
+// learner has paused. It needs the idea joined as i.
+const topicPaused = ` EXISTS (SELECT 1 FROM ideas tp WHERE tp.id = COALESCE(i.parent_id, i.id)
+	AND tp.user_id = i.user_id AND tp.paused_at != 0)`
+
+// Ideas can nest one level; this is also the StudyCandidates scope. Scope
+// 0 is the interleaved session across every Topic the learner has not
+// paused; an explicit scope (Focus) studies a Topic or Concept whether or
+// not its Topic is paused.
+const studyScope = ` AND ((?3 = 0 AND NOT` + topicPaused + `) OR i.id = ?3 OR i.parent_id = ?3)`
 
 const liveStudy = ` WHERE t.user_id = ?1 AND t.deleted_at = 0 AND i.deleted_at = 0 AND` + notHeld + studyScope
 

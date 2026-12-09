@@ -1,87 +1,140 @@
-{{define "outline"}}<ol class="outline">
-      {{range .Outline}}
-      <li><a class="outline-row{{if .Depth}} is-sub{{end}}" href="/library/ideas/{{.ID}}"{{if and $.Idea (eq $.Idea.ID .ID)}} aria-current="true"{{end}}><span class="outline-num">{{.Number}}</span><span class="outline-title">{{.Title}}</span></a></li>
-      {{end}}
-    </ol>{{end}}
+{{define "head"}}<link rel="stylesheet" href="{{asset "topics.css"}}"><script src="{{asset "topics.js"}}" defer></script>{{end}}
+
+{{/* [LADDER-1] A Concept's rung: the state in words, with five bar
+     segments filled to the level. The bar is decoration; the words carry
+     the meaning. */}}
+{{define "mastery"}}<span class="mastery" data-mastery data-level="{{.Level}}" data-state="{{.State}}"><span class="mastery-bar" aria-hidden="true">{{range .Segments}}<span class="mastery-seg{{if .}} is-on{{end}}"></span>{{end}}</span><span class="mastery-words">{{.Label}}</span></span>{{end}}
+
+{{/* Pause or Resume, then the Topic's one study action. Given
+     dict "T" topicRow "CSRF" token "From" ("topics" or "topic"). */}}
+{{define "topic-actions"}}
+<div class="topic-actions">
+  <form method="post" action="/library/ideas/{{.T.ID}}/pause" class="topic-pause" data-pause-form>
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <input type="hidden" name="from" value="{{.From}}">
+    <input type="hidden" name="paused" value="{{if .T.Paused}}0{{else}}1{{end}}" data-pause-value>
+    <button class="topic-quiet" data-pause aria-label="{{if .T.Paused}}Resume{{else}}Pause{{end}} {{.T.Title}}"><span data-pause-word="pause"{{if .T.Paused}} hidden{{end}}>{{icon "hold"}}Pause</span><span data-pause-word="resume"{{if not .T.Paused}} hidden{{end}}>{{icon "release"}}Resume</span></button>
+  </form>
+  {{if .T.Cards}}<a class="btn topic-focus" href="/study/idea/{{.T.ID}}{{if .T.Diagnostic}}?diagnostic=1{{end}}" data-topic-focus data-study-idea aria-label="{{if .T.Diagnostic}}Start diagnostic{{else}}Focus{{end}}: {{.T.Title}}">{{icon "cards"}}{{if .T.Diagnostic}}Start diagnostic{{else}}Focus{{end}}</a>{{end}}
+</div>
+{{end}}
+
+{{/* What a Topic adds up to, and whether it is paused, in words. */}}
+{{define "topic-facts"}}
+<p class="topic-facts meta"><span>{{.Counts}}</span><span class="topic-states">{{.States}}</span><span class="topic-due"{{if or .Paused (not .Due)}} hidden{{end}} data-topic-due>{{.DueLabel}}</span><span class="topic-paused"{{if not .Paused}} hidden{{end}} data-topic-paused>Paused · left out of Study</span></p>
+{{end}}
+
+{{define "concept-rows"}}
+<ul class="concepts">
+  {{range .}}
+  <li class="concept"{{if .Hidden}} hidden{{end}} data-concept data-title="{{lower .Title}}"><a class="concept-link" href="/library/ideas/{{.ID}}"><span class="concept-title">{{.Title}}</span>{{template "mastery" .Mastery}}<span class="concept-cards meta">{{.CardCount}}</span></a></li>
+  {{end}}
+</ul>
+{{end}}
+
 {{define "main"}}
 {{template "flash" .}}
-<header class="page-head">
-  <h1 class="display page-title">{{icon "library"}}Library</h1>
-  <p class="purpose">Every card you have, grouped by idea.</p>
-</header>
-{{template "library-views" false}}
-{{/* On phones the idea comes first: a compact, collapsible idea picker
-   stands in for the full outline above it, so tapping an idea lands straight
-   on its content (DESIGN.md, Library and concept links). */}}
-<details class="idea-picker" data-idea-picker>
-  <summary class="picker-summary"><span class="meta">Ideas</span><span class="picker-current">{{if .Query}}Results for “{{.Query}}”{{else if .Idea}}<span class="outline-num">{{.Idea.Number}}</span> {{.Idea.Title}}{{end}}</span><span class="micro picker-hint" aria-hidden="true">all ideas</span></summary>
-  <div class="picker-body">
-    <form method="get" action="/library" class="search" role="search">
-      <label class="sr" for="q-picker">Search your library</label>
-      <input class="input mono" id="q-picker" name="q" type="search" value="{{.Query}}" placeholder="Search" data-picker-search>
-    </form>
-    {{template "outline" .}}
-    <p class="pane-links meta" data-outline-end><a class="link quiet" href="/shelf">Starter shelf</a> · <a class="link quiet" href="/learn#import">Create or import cards</a></p>
+{{if .Index}}
+<div class="topics-page">
+<header class="page-head topics-head">
+  <div class="topics-title">
+    <h1 class="display page-title">{{icon "library"}}Topics</h1>
+    <a class="link quiet topics-create" href="/learn" data-topics-create>Create cards</a>
   </div>
-</details>
-<div class="library">
-  <nav class="pane pane-outline" aria-label="Ideas">
-    <form method="get" action="/library" class="search" role="search">
-      <label class="sr" for="q">Search your library</label>
-      <input class="input mono" id="q" name="q" type="search" value="{{.Query}}" placeholder="Search" data-search>
-      <span class="micro search-key" aria-hidden="true">/</span>
-    </form>
-    {{template "outline" .}}
-    <p class="pane-links meta" data-outline-end><a class="link quiet" href="/shelf">Starter shelf</a> · <a class="link quiet" href="/learn#import">Create or import cards</a></p>
-  </nav>
-
-  <article class="pane pane-idea">
-    {{if .Query}}
-      <h2 class="title">Results for “{{.Query}}”</h2>
-      <p class="meta">{{plural (len .Results) "item" "items"}}</p>
-      {{if .Results}}
-      <ul class="rows">
-        {{range .Results}}
-        <li class="row item-row"><a class="row-main" href="/library/items/{{.Item.ID}}"><span class="item-q">{{.Prompt}}</span><span class="item-a">{{.Answer}}</span>{{template "rowcue" .Struggle}}</a><span class="meta item-idea">{{.Item.IdeaTitle}}</span><span class="meta due">{{.Due}}</span>{{template "material-ref" .Item.Material}}{{template "card-meta" .Item}}</li>
-        {{end}}
-      </ul>
-      {{else}}<p class="lede">Nothing in your library matches that.</p>{{end}}
-      <p class="meta"><a class="link quiet" href="/library">Clear search</a></p>
-    {{else}}
-      <p class="meta">{{.Idea.Number}}</p>
-      <div class="idea-head">
-        <h2 class="title idea-title">{{.Idea.Title}}</h2>
-        {{/* S111-1: a quiet focused session; the navigation's Study opens every deck. */}}
-        <a class="link studio-text-action" href="/concepts/{{.Idea.ID}}">Learn this concept →</a>
-        <a class="link quiet meta study-idea" href="/study/idea/{{.Idea.ID}}" data-study-idea>{{icon "cards"}}Study this idea</a>
+  <p class="topics-totals meta" data-topics-totals>{{range $i, $part := .Totals.Parts}}{{if $i}} · {{end}}<span>{{$part}}</span>{{end}}</p>
+</header>
+<form method="get" action="/library" class="search topics-search" role="search" data-topics-search>
+  <label class="sr" for="q">Search topics, concepts and cards</label>
+  <input class="input" id="q" name="q" type="search" value="{{.Query}}" placeholder="Search topics and concepts" autocomplete="off" spellcheck="false" enterkeyhint="search" data-search>
+  <span class="micro search-key" aria-hidden="true">/</span>
+</form>
+<p class="meta topics-status" data-topics-status{{if .Query}} data-query="{{.Query}}"{{end}}>{{if .Query}}<span data-topics-served>{{.Matches}} match “{{.Query}}” · <a class="link quiet" href="/library">Clear search</a></span>{{end}}<span role="status" aria-live="polite" data-topics-live></span></p>
+<span class="sr" role="status" aria-live="polite" data-pause-said></span>
+<ol class="topics" data-topics>
+  {{range .Topics}}
+  <li class="topic{{if .Paused}} is-paused{{end}}" id="topic-{{.ID}}"{{if .Hidden}} hidden{{end}} data-topic data-title="{{lower .Title}}">
+    <div class="topic-head">
+      <div class="topic-name">
+        <h2 class="title topic-title"><a href="/library/ideas/{{.ID}}">{{icon .Icon}}<span>{{.Title}}</span></a></h2>
+        {{template "topic-facts" .}}
       </div>
-      {{if .Idea.Summary}}<p class="idea-summary">{{.Idea.Summary}}</p>{{end}}
-      {{template "idea-materials" .}}
-
-      {{if .Related}}
-      <section class="links" aria-label="How this idea connects">
-        <span class="links-box links-self">{{truncate 34 .Idea.Title}}</span>
-        <svg class="links-lines" aria-hidden="true" focusable="false">{{range $i, $r := .Related}}<line x1="0" y1="50%" x2="100%" y2="{{yPct $i (len $.Related)}}" pathLength="1"></line>{{end}}</svg>
-        <ul class="links-list">
-          {{range .Related}}<li><a class="links-box" href="/library/ideas/{{.ID}}">{{truncate 34 .Title}}</a></li>{{end}}
-        </ul>
-      </section>
-      {{end}}
-
-      <h3 class="section-label meta">Items</h3>
-      {{if .Items}}
-      <ul class="rows">
-        {{range .Items}}
-        <li class="row item-row"><a class="row-main" href="/library/items/{{.Item.ID}}"><span class="item-q">{{.Item.Prompt}}</span>{{template "rowcue" .Struggle}}</a>{{if .Item.Exact}}<span class="meta item-idea">exact</span>{{end}}<span class="meta due{{if eq .Due "due today"}} is-due{{end}}{{if eq .Due "held"}} is-held{{end}}">{{.Due}}</span>{{template "material-ref" .Item.Material}}{{template "card-meta" .Item}}</li>
-        {{end}}
-      </ul>
-      {{else}}<p class="lede">No items here yet.</p>{{end}}
-
-      <form method="post" action="/library/ideas/{{.Idea.ID}}/remove" class="inline-form">
-        <input type="hidden" name="csrf" value="{{.CSRF}}">
-        <button class="link quiet">Remove this idea</button>
-      </form>
+      {{template "topic-actions" dict "T" . "CSRF" $.CSRF "From" "topics"}}
+    </div>
+    {{if .Concepts}}{{template "concept-rows" .Concepts}}{{end}}
+  </li>
+  {{end}}
+</ol>
+<p class="lede topics-none"{{if not .NoTopics}} hidden{{end}} data-topics-none>No topic or concept has that in its name.</p>
+{{if .Query}}
+<section class="card-results" aria-labelledby="card-results-title" data-card-results>
+  <h2 class="title" id="card-results-title">Cards matching “{{.Query}}”</h2>
+  {{if .Results}}
+  <ul class="rows">
+    {{range .Results}}
+    <li class="row item-row"><a class="row-main" href="/library/items/{{.Item.ID}}"><span class="item-q">{{.Prompt}}</span><span class="item-a">{{.Answer}}</span>{{template "rowcue" .Struggle}}</a><span class="meta item-idea">{{.Item.IdeaTitle}}</span><span class="meta due">{{.Due}}</span>{{template "material-ref" .Item.Material}}</li>
     {{end}}
-  </article>
+  </ul>
+  {{else}}<p class="lede">No card matches that.</p>{{end}}
+</section>
+{{end}}
+<p class="meta topics-end" data-outline-end><a class="link quiet" href="/shelf">Starter shelf</a> · <a class="link quiet" href="/learn#import">Create or import cards</a></p>
 </div>
+{{else}}
+<article class="topic-page{{if and .Topic .Topic.Paused}} is-paused{{end}}"{{if .IsTopic}} data-topic{{end}}>
+  <span class="sr" role="status" aria-live="polite" data-pause-said></span>
+  <nav class="crumbs" aria-label="Breadcrumb"><a class="link quiet" href="/library">Topics</a>{{if and .Topic (not .IsTopic)}}<span aria-hidden="true">/</span><a class="link quiet" href="/library/ideas/{{.Topic.ID}}">{{.Topic.Title}}</a>{{end}}</nav>
+  <div class="idea-head">
+    <h1 class="title idea-title">{{if .IsTopic}}{{if .Topic}}{{icon .Topic.Icon}}{{end}}{{end}}<span>{{.Idea.Title}}</span></h1>
+    {{if and .IsTopic .Topic}}{{template "topic-actions" dict "T" .Topic "CSRF" .CSRF "From" "topic"}}
+    {{else if .Items}}<div class="topic-actions"><a class="btn topic-focus" href="/study/idea/{{.Idea.ID}}" data-study-idea>{{icon "cards"}}Focus</a></div>{{end}}
+  </div>
+  {{if and .IsTopic .Topic}}{{template "topic-facts" .Topic}}{{end}}
+  {{with .Concept}}<p class="concept-state" data-concept-state>{{template "mastery" .Mastery}}<span class="meta">{{.CardCount}}</span>{{if and $.Topic (not $.IsTopic) $.Topic.Paused}}<span class="meta topic-paused">Its topic is paused</span>{{end}}</p>{{end}}
+  {{if .Idea.Summary}}<p class="idea-summary">{{.Idea.Summary}}</p>{{end}}
+  {{if not .Nested}}<p class="concept-learn"><a class="link studio-text-action" href="/concepts/{{.Idea.ID}}">Learn this concept →</a></p>{{end}}
+
+  {{if .Nested}}
+  <section class="topic-concepts" aria-labelledby="concepts-title">
+    <h2 class="title" id="concepts-title">Concepts</h2>
+    {{template "concept-rows" .Nested}}
+  </section>
+  {{end}}
+
+  {{template "idea-materials" .}}
+
+  {{/* One hop only: the Concept's direct neighbours, grouped in words.
+       Omitted when it has no links. */}}
+  {{if .Hood}}
+  <section class="hood" aria-labelledby="hood-title" data-neighbourhood>
+    <h2 class="title" id="hood-title">Connections</h2>
+    {{range .Hood}}
+    <div class="hood-group" data-hood="{{.Slug}}">
+      <h3 class="hood-name">{{.Name}}</h3>
+      <ul class="concepts">
+        {{range .Links}}<li class="concept"><a class="concept-link" href="/library/ideas/{{.ID}}"><span class="concept-title">{{.Title}}{{if .Topic}}<span class="concept-topic meta">{{.Topic}}</span>{{end}}</span>{{template "mastery" .Mastery}}</a></li>{{end}}
+      </ul>
+    </div>
+    {{end}}
+  </section>
+  {{end}}
+
+  {{if or .Items (not .Nested)}}
+  <section class="concept-cards-list" aria-labelledby="cards-title">
+    <h2 class="title" id="cards-title">Cards</h2>
+    {{if .Items}}
+    <ul class="rows">
+      {{range .Items}}
+      <li class="row item-row"><a class="row-main" href="/library/items/{{.Item.ID}}"><span class="item-q">{{.Item.Prompt}}</span>{{template "rowcue" .Struggle}}</a>{{if .Item.Exact}}<span class="meta item-idea">exact</span>{{end}}<span class="meta due{{if eq .Due "due today"}} is-due{{end}}{{if eq .Due "held"}} is-held{{end}}">{{.Due}}</span>{{template "material-ref" .Item.Material}}</li>
+      {{end}}
+    </ul>
+    {{else}}<p class="lede">No cards here yet.</p>{{end}}
+  </section>
+  {{end}}
+
+  <form method="post" action="/library/ideas/{{.Idea.ID}}/remove" class="inline-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <button class="link quiet">Remove this {{if .IsTopic}}topic{{else}}concept{{end}}</button>
+  </form>
+</article>
+{{end}}
 {{end}}

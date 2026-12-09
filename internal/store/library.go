@@ -24,6 +24,10 @@ type Idea struct {
 	Depth    int
 	Items    int // items directly under this idea
 	Removed  time.Time
+	// Paused reports that the learner paused this Topic (a top-level idea):
+	// it and the Concepts inside it are left out of the interleaved Study
+	// session and its due counts until resumed. Always false for a Concept.
+	Paused bool
 }
 
 // Item is one question in the library with its schedule.
@@ -99,7 +103,8 @@ func (u *UserStore) Outline(ctx context.Context) ([]Idea, error) {
 func (u *UserStore) outline(ctx context.Context, q querier) ([]Idea, error) {
 	rows, err := q.QueryContext(ctx, `
 		SELECT i.id, COALESCE(i.parent_id, 0), i.title, i.summary, i.origin,
-		       (SELECT COUNT(*) FROM items t WHERE t.idea_id = i.id AND t.user_id = i.user_id AND t.deleted_at = 0)
+		       (SELECT COUNT(*) FROM items t WHERE t.idea_id = i.id AND t.user_id = i.user_id AND t.deleted_at = 0),
+		       i.parent_id IS NULL AND i.paused_at != 0
 		FROM ideas i WHERE i.user_id = ? AND i.deleted_at = 0
 		ORDER BY i.position, i.id`, u.uid)
 	if err != nil {
@@ -110,7 +115,7 @@ func (u *UserStore) outline(ctx context.Context, q querier) ([]Idea, error) {
 	kids := map[int64][]Idea{}
 	for rows.Next() {
 		var i Idea
-		if err := rows.Scan(&i.ID, &i.ParentID, &i.Title, &i.Summary, &i.Origin, &i.Items); err != nil {
+		if err := rows.Scan(&i.ID, &i.ParentID, &i.Title, &i.Summary, &i.Origin, &i.Items, &i.Paused); err != nil {
 			return nil, err
 		}
 		if i.ParentID == 0 {
@@ -142,9 +147,9 @@ func (u *UserStore) Idea(ctx context.Context, id int64) (Idea, error) {
 func (u *UserStore) idea(ctx context.Context, q querier, id int64) (Idea, error) {
 	var i Idea
 	err := q.QueryRowContext(ctx, `
-		SELECT id, COALESCE(parent_id, 0), title, summary, origin FROM ideas
+		SELECT id, COALESCE(parent_id, 0), title, summary, origin, parent_id IS NULL AND paused_at != 0 FROM ideas
 		WHERE id = ? AND user_id = ? AND deleted_at = 0`, id, u.uid).
-		Scan(&i.ID, &i.ParentID, &i.Title, &i.Summary, &i.Origin)
+		Scan(&i.ID, &i.ParentID, &i.Title, &i.Summary, &i.Origin, &i.Paused)
 	return i, notFound(err)
 }
 
@@ -392,20 +397,26 @@ func (u *UserStore) Stats(ctx context.Context, dueBefore, dayStart, weekStart ti
 	return st, nil
 }
 
+// itemTopicPaused is topicPaused for a query that reads items alone (as t).
+const itemTopicPaused = ` EXISTS (SELECT 1 FROM ideas pi JOIN ideas tp ON tp.id = COALESCE(pi.parent_id, pi.id) AND tp.user_id = pi.user_id
+	WHERE pi.id = t.idea_id AND pi.user_id = t.user_id AND tp.paused_at != 0)`
+
 // Counts reports how many items the library holds and how many are due
-// before the given moment (a card held by bridges is not due).
+// before the given moment (a card held by bridges, or in a paused Topic,
+// is not due).
 func (u *UserStore) Counts(ctx context.Context, dueBefore time.Time) (items, due int, err error) {
 	err = u.s.db.QueryRowContext(ctx, `
-		SELECT COUNT(*), COALESCE(SUM(t.due_at < ? AND`+notHeld+`), 0) FROM items t WHERE t.user_id = ? AND t.deleted_at = 0`,
+		SELECT COUNT(*), COALESCE(SUM(t.due_at < ? AND`+notHeld+` AND NOT`+itemTopicPaused+`), 0) FROM items t WHERE t.user_id = ? AND t.deleted_at = 0`,
 		ts(dueBefore), u.uid).Scan(&items, &due)
 	return
 }
 
 // NextDue is when the next item falls due, or zero if the library is
-// empty. A card held by bridges is not counted until its hold ends.
+// empty. A card held by bridges is not counted until its hold ends, nor a
+// card in a paused Topic until the Topic is resumed.
 func (u *UserStore) NextDue(ctx context.Context) (time.Time, error) {
 	var v sql.NullInt64
-	err := u.s.db.QueryRowContext(ctx, `SELECT MIN(t.due_at) FROM items t WHERE t.user_id = ? AND t.deleted_at = 0 AND`+notHeld, u.uid).Scan(&v)
+	err := u.s.db.QueryRowContext(ctx, `SELECT MIN(t.due_at) FROM items t WHERE t.user_id = ? AND t.deleted_at = 0 AND`+notHeld+` AND NOT`+itemTopicPaused, u.uid).Scan(&v)
 	return tm(v.Int64), err
 }
 

@@ -8,7 +8,10 @@ import (
 	"scry/internal/store"
 )
 
-func TestStory_MAP1_ConnectedMapLayersActualDependenciesAndKeepsNeutralLinks(t *testing.T) {
+// The Knowledge Map page is retired (Topics shows each Concept's one-hop
+// neighbourhood instead), so nothing lays the graph out any more. The JSON
+// of GET /api/v1/ideas/map still carries the same typed graph.
+func TestStory_MAP1_ConceptGraphJSONKeepsTypedDependenciesAndNeutralLinks(t *testing.T) {
 	data := store.ConceptMap{
 		Outline: []store.Idea{
 			{ID: 1, Title: "Folder"}, {ID: 6, ParentID: 1, Title: "Foundation"},
@@ -20,63 +23,27 @@ func TestStory_MAP1_ConnectedMapLayersActualDependenciesAndKeepsNeutralLinks(t *
 		Bridges: []store.ConceptBridge{{From: 6, To: 5, Active: true}, {From: 6, To: 5}, {From: 5, To: 5}},
 	}
 	m := makeKnowledgeMap(data)
-	m.layout()
 	want := [][3]any{{int64(1), int64(6), "outline"}, {int64(1), int64(2), "outline"},
 		{int64(5), int64(7), "related"}, {int64(5), int64(2), "source"}, {int64(6), int64(5), "bridge"}}
 	var got [][3]any
 	for _, e := range m.Edges {
 		got = append(got, [3]any{e.A, e.B, e.Kind})
-		for _, path := range []string{e.Path, e.Mobile} {
-			if !strings.HasPrefix(path, "M") || !strings.Contains(path, " C") {
-				t.Fatalf("missing Bézier path for %+v", e)
-			}
-		}
 	}
 	if !reflect.DeepEqual(got, want) || len(m.Bridges) != 3 {
 		t.Fatalf("typed graph = %v, bridges = %v", got, m.Bridges)
 	}
-
 	byID := map[int64]mapNode{}
 	for _, node := range m.Nodes {
 		byID[node.ID] = node
 	}
-	first, next, last := byID[6], byID[5], byID[2]
-	if first.Desktop.X >= next.Desktop.X || next.Desktop.X >= last.Desktop.X ||
-		first.Phone.Y >= next.Phone.Y || next.Phone.Y >= last.Phone.Y {
-		t.Fatalf("dependency direction did not determine the layer: %v → %v → %v", first, next, last)
+	if d := byID[5].Description; !strings.Contains(d, "Foundation") || !strings.Contains(d, "Application") || !strings.Contains(d, "Other idea") {
+		t.Fatalf("a concept's description names its direct neighbours: %q", d)
 	}
-	if len(next.Prereqs) != 1 || next.Prereqs[0].ID != 6 || len(next.Unlocks) != 1 || next.Unlocks[0].ID != 2 ||
-		len(next.Context) != 1 || next.Context[0].ID != 7 {
-		t.Fatalf("inspector confused dependency and related links: %+v", next)
+	if d := byID[7].Description; strings.Contains(d, "Foundation") {
+		t.Fatalf("a description reaches beyond one hop: %q", d)
 	}
-
-	// A back edge keeps its direction. Its strongly connected group shares
-	// a layer, and the next dependency still advances from that layer.
-	data.Bridges = append(data.Bridges, store.ConceptBridge{From: 5, To: 6})
-	cycle := makeKnowledgeMap(data)
-	cycle.layout()
-	for _, node := range cycle.Nodes {
-		byID[node.ID] = node
-	}
-	if byID[5].Desktop.X != byID[6].Desktop.X || byID[2].Desktop.X <= byID[5].Desktop.X {
-		t.Fatalf("cycle did not retain the downstream layer: %+v", byID)
-	}
-	for _, view := range []knowledgeMap{m, cycle} {
-		for i, a := range view.Nodes {
-			for _, b := range view.Nodes[i+1:] {
-				overlap := func(x, y mapBox) bool {
-					return x.X < y.X+y.W && y.X < x.X+x.W && x.Y < y.Y+y.H && y.Y < x.Y+x.H
-				}
-				if overlap(a.Desktop, b.Desktop) || overlap(a.Phone, b.Phone) {
-					t.Fatalf("overlapping nodes %q and %q", a.Title, b.Title)
-				}
-			}
-		}
-	}
-	again := makeKnowledgeMap(data)
-	again.layout()
-	if !reflect.DeepEqual(cycle, again) {
-		t.Fatal("identical snapshots produced different layouts")
+	if again := makeKnowledgeMap(data); !reflect.DeepEqual(m, again) {
+		t.Fatal("identical snapshots produced different graphs")
 	}
 }
 

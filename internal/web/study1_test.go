@@ -13,8 +13,9 @@ import (
 )
 
 // [STUDY-1] Study shows only the card in front of me: no rail, no answered
-// rows, no upcoming cards, no creator line or date; one understated Copy
-// ID; Snooze and Delete as quiet icon-and-label utilities. Proved through
+// rows, no upcoming cards, no creator line or date and no Copy ID (that
+// lives on the card's own page); Snooze and Delete as quiet icon-and-label
+// utilities. Proved through
 // the server as a browser drives it (the headed half is
 // scripts/verify-study1.mjs).
 
@@ -31,7 +32,7 @@ var (
 // study1Only checks one Study page (waiting or review) against STUDY-1.
 func study1Only(t *testing.T, when, page string, id int64) {
 	t.Helper()
-	ref := "scry#" + strconv.FormatInt(id, 10)
+	ref := "scry#" + strconv.FormatInt(id, 10) + `"`
 	if !study1HeadRE.MatchString(page) {
 		t.Errorf("%s: Study's heading and purpose are not kept for screen readers", when)
 	}
@@ -48,15 +49,8 @@ func study1Only(t *testing.T, when, page string, id int64) {
 	if study1VisRefRE.MatchString(page) {
 		t.Errorf("%s: the raw reference is printed on the card", when)
 	}
-	m := study1CopyRE.FindStringSubmatch(page)
-	if m == nil {
-		t.Fatalf("%s: no Copy ID utility", when)
-	}
-	if m[1] != ref || m[2] != ref || m[3] != ref {
-		t.Errorf("%s: Copy ID copies %q, names %q, tooltip %q; want %q", when, m[1], m[2], m[3], ref)
-	}
-	has(t, m[0], ">Copy ID<", ">Copied<", "icon-copy", "icon-check")
-	hasNot(t, m[0], `class="btn`)
+	// Copy ID is not a Study control; the reference is nowhere on the card.
+	hasNot(t, page, "data-copy-id", "data-copy-ref", "Copy ID", ref)
 	// Feedback ([FB-1]) still picks up the current card.
 	has(t, page, fmt.Sprintf(`data-feedback-card="%d"`, id))
 }
@@ -100,14 +94,24 @@ func TestStory_STUDY1_StudyShowsOnlyTheCurrentCard(t *testing.T) {
 	// The card's own page keeps who made it and when ([AX-5]).
 	card := b.mustGet("/library/items/" + strconv.FormatInt(it.ID, 10))
 	has(t, card, `data-card-meta`, `class="card-creator">By `, fmt.Sprintf(`data-copy-ref="scry#%d"`, it.ID))
+	if m := study1CopyRE.FindStringSubmatch(card); m == nil {
+		t.Error("the card's own page lost Copy ID")
+	} else {
+		ref := "scry#" + strconv.FormatInt(it.ID, 10)
+		if m[1] != ref || m[2] != ref || m[3] != ref {
+			t.Errorf("Copy ID copies %q, names %q, tooltip %q; want %q", m[1], m[2], m[3], ref)
+		}
+		has(t, m[0], ">Copy ID<", ">Copied<", "icon-copy", "icon-check")
+		hasNot(t, m[0], `class="btn`)
+	}
 	if !study1DateRE.MatchString(card) {
 		t.Error("the card's own page lost its creation date")
 	}
 }
 
-// Waiting: Snooze, Delete, then Copy ID, after Check in keyboard order, in
-// one row under the answer controls, then the key hints. Review: Edit card,
-// Snooze, Delete, Copy ID in the card-management row, not in the dock.
+// Waiting: Snooze then Delete, after Check in keyboard order, in one row
+// under the answer controls, then the key hints. Review: Edit card, Snooze,
+// Delete in the card-management row, not in the dock. Neither holds Copy ID.
 func TestStory_STUDY1_CardUtilitiesOrderAndShape(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
@@ -115,7 +119,7 @@ func TestStory_STUDY1_CardUtilitiesOrderAndShape(t *testing.T) {
 	b.addSet("nato-alphabet")
 	page := b.mustGet("/study")
 	item, _ := b.current(page)
-	order := []string{`data-answer-line`, `data-check>Check</button>`, `data-card-utilities`, `data-snooze`, `data-delete`, `data-copy-id`, `data-shortcuts`, `data-manage-status`}
+	order := []string{`data-answer-line`, `data-check>Check</button>`, `data-card-utilities`, `data-snooze`, `data-delete`, `data-shortcuts`, `data-manage-status`}
 	last := -1
 	for _, mark := range order {
 		i := strings.Index(page, mark)
@@ -126,7 +130,7 @@ func TestStory_STUDY1_CardUtilitiesOrderAndShape(t *testing.T) {
 	}
 	row := between(t, page, "data-card-utilities", "data-manage-status")
 	has(t, row, `<button class="utility" data-snooze aria-keyshortcuts="S">`, "icon-snooze", `<button class="utility" data-delete>`, "icon-bin")
-	hasNot(t, row, item.Answer, `class="btn`)
+	hasNot(t, row, item.Answer, `class="btn`, "data-copy-id", "Copy ID")
 
 	w.model.script = []ai.Judgment{{Verdict: srs.Close, Reason: "Nearly."}}
 	review := b.answer(item, "almost")
@@ -134,7 +138,7 @@ func TestStory_STUDY1_CardUtilitiesOrderAndShape(t *testing.T) {
 	hasNot(t, dock, "data-copy-id", "data-snooze", "data-delete")
 	foot := between(t, review, `class="review-foot card-utilities"`, `data-manage-status`)
 	last = -1
-	for _, mark := range []string{`data-edit-toggle`, `data-snooze`, `data-delete`, `data-copy-id`} {
+	for _, mark := range []string{`data-edit-toggle`, `data-snooze`, `data-delete`} {
 		i := strings.Index(foot, mark)
 		if i < 0 || i < last {
 			t.Fatalf("review: %q is missing or out of order", mark)
@@ -142,7 +146,7 @@ func TestStory_STUDY1_CardUtilitiesOrderAndShape(t *testing.T) {
 		last = i
 	}
 	has(t, foot, `<summary class="utility edit-toggle" data-edit-toggle aria-keyshortcuts="E">`)
-	hasNot(t, foot, `class="btn edit-toggle`, `class="btn manage-btn`, `ref-chip`)
+	hasNot(t, foot, `class="btn edit-toggle`, `class="btn manage-btn`, `ref-chip`, "data-copy-id", "Copy ID")
 }
 
 // A focused session's line sits under the subject header at every width

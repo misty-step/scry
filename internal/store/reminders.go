@@ -215,11 +215,12 @@ func (u *UserStore) ClaimTestPush(ctx context.Context, endpoint, auth string, no
 }
 
 // DueReviewWindow uses the same candidates as Study: scheduled reviews,
-// not introductions, excluding deleted cards/decks and held parents.
+// not introductions, excluding deleted cards/decks, held parents and
+// paused Topics.
 func (u *UserStore) DueReviewWindow(ctx context.Context, now time.Time) (count int, latest time.Time, err error) {
 	var due int64
 	err = u.s.db.QueryRowContext(ctx, `SELECT COUNT(*), COALESCE(MAX(t.due_at),0)`+itemFrom+`
 		WHERE t.user_id=? AND t.deleted_at=0 AND i.deleted_at=0 AND t.reps>0 AND t.due_at<=? AND`+
-		notHeld, u.uid, ts(now)).Scan(&count, &due)
+		notHeld+` AND NOT`+topicPaused, u.uid, ts(now)).Scan(&count, &due)
 	return count, tm(due), err
 }
