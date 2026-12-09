@@ -37,12 +37,12 @@ func newWorld(t *testing.T) world {
 	sum := sha256.Sum256([]byte("#!/bin/sh\necho scry\n"))
 	full := sha + strings.Repeat("a", 32)
 	payload := map[string]any{
-		"repo": deployguard.Repo, "sha": full, "base": "a1bddbbb" + strings.Repeat("0", 32),
+		"repo": deployguard.Repo, "sha": full, "base_sha": "a1bddbbb" + strings.Repeat("0", 32),
 		"changed": []any{map[string]any{"status": "M", "path": "internal/web/server.go"}},
 		"build":   map[string]any{"exit_code": 0, "sha": full, "binary_sha256": hex.EncodeToString(sum[:])},
 		"tests":   map[string]any{"exit_code": 0, "sha": full, "passed": 1873, "failed": 0},
 		"walk": map[string]any{"browser": "Google Chrome 151", "headed": true, "authenticated": true, "mode": "live", "sha": full,
-			"requests": []any{map[string]any{"method": "GET", "url": "/study", "status": 200}}},
+			"requests": []any{map[string]any{"method": "GET", "url": "/study", "status": 200}}, "assets": []any{}, "provider_calls": []any{}},
 	}
 	write := func(name, domain string, p map[string]any, k ed25519.PrivateKey) string {
 		raw, err := deployguard.Sign(domain, p, k)
@@ -82,15 +82,43 @@ func TestGuardCLIAllowsDeniesAndLogsEveryDecision(t *testing.T) {
 	if got := run("--path-b-bugfix", " "); got != 2 {
 		t.Fatalf("blank Path B reason: exit %d, want 2", got)
 	}
+	// A live build that is not the attested base_sha is unknown scope: Path B can't carry it.
+	other := []string{"--binary", w.bin, "--sha", sha, "--live-sha", "cccccccc", "--attestation", w.attestation, "--ledger", ledger, "--path-b-bugfix", "P0"}
+	if got := runGuard(other, w.env); got != 1 {
+		t.Fatalf("live build is not the attested base: exit %d, want 1", got)
+	}
 	raw, _ := os.ReadFile(ledger)
 	lines := strings.Split(strings.TrimSpace(string(raw)), "\n")
-	var last struct {
-		Allow       bool   `json:"allow"`
-		PathBBugfix string `json:"path_b_bugfix"`
-		LiveSHA     string `json:"live_sha"`
+	var allowed, denied struct {
+		Allow       bool                    `json:"allow"`
+		PathBBugfix string                  `json:"path_b_bugfix"`
+		LiveSHA     string                  `json:"live_sha"`
+		BaseSHA     *string                 `json:"base_sha"`
+		Scope       string                  `json:"scope"`
+		Diff        []deployguard.DiffEntry `json:"diff"`
 	}
-	if len(lines) != 3 || json.Unmarshal([]byte(lines[2]), &last) != nil || !last.Allow || last.PathBBugfix != "P0 #598" || last.LiveSHA != "a1bddbbb" {
+	if len(lines) != 4 || json.Unmarshal([]byte(lines[2]), &allowed) != nil || !allowed.Allow || allowed.PathBBugfix != "P0 #598" ||
+		allowed.LiveSHA != "a1bddbbb" || allowed.BaseSHA == nil || allowed.Scope != "attested" || len(allowed.Diff) != 1 || !allowed.Diff[0].UX {
 		t.Fatalf("ledger: %s", raw)
+	}
+	if json.Unmarshal([]byte(lines[3]), &denied) != nil || denied.Allow || denied.BaseSHA != nil || !strings.Contains(denied.Scope, "not the attested base_sha") {
+		t.Fatalf("ledger: %s", lines[3])
+	}
+}
+
+func runGuard(args []string, env map[string]string) int {
+	return run(args, func(k string) string { return env[k] }, &bytes.Buffer{})
+}
+
+func TestGuardCLIHelpExitsZero(t *testing.T) {
+	for _, args := range [][]string{{"--help"}, {"-h"}, {"-help"}, {"--sha", "x", "--help"}} {
+		var out bytes.Buffer
+		if got := run(args, func(string) string { return "" }, &out); got != 0 || !strings.Contains(out.String(), "usage: scry-deploy-guard") || !strings.Contains(out.String(), "-live-sha") {
+			t.Errorf("%v: exit %d, output %q", args, got, out.String())
+		}
+	}
+	if got := run(nil, func(string) string { return "" }, &bytes.Buffer{}); got != 2 {
+		t.Errorf("no arguments: exit %d, want 2", got)
 	}
 }
 

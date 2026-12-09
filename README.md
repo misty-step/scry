@@ -421,18 +421,22 @@ installs a build only when `scry-deploy-guard` (`make build` writes
 bin/scry-deploy-guard; install.sh installs it) allows it. The guard checks the
 exact staged bytes against an attestation signed by the witness key in
 `/etc/scry/deploy-trust.env` (`DEPLOY_WITNESS_PUBLIC_KEY`). The attestation
-binds the SHA and binary hash and must prove six facts, none judged by a model:
+binds the SHA, binary hash and `base_sha` (the live build the witness diffed
+against, with the `changed` list) and must prove six facts, none judged by a model:
 `zero_401_or_stub` (live mode, no 401, no failed provider call, no stub),
 `zero_svg_standins` (generated media is never SVG and carries a provider request
 ID), `zero_404_or_5xx` (including POST→303→GET→404), `real_authenticated_browser_walk`
 (headed Chrome, signed in, at this SHA), `clean_build_and_tests` (exit 0 at this
-SHA, a non-empty suite) and `owner_promotion_digest`. When the attested diff
-from the live build touches a deployed UX surface (`internal/web/` and other
-web, static or template directories, excluding tests), or its base is not the
-live build, the guard also needs an Owner Verdict Promotion Digest signed by
+SHA, a non-empty suite) and `owner_promotion_digest`. Omitted evidence is never
+read as zero: `walk.provider_calls` and `walk.assets` must be arrays (`[]` when
+empty), and `tests.passed` and `tests.failed` explicit counts (`failed` 0,
+`passed` above 0). When the attested diff from the live build touches a deployed
+UX surface (`internal/web/` and other web, static or template directories,
+excluding tests), or the scope is unknown (no full `base_sha`, no `changed`
+list, or a `base_sha` that is not the live build), the guard also needs an Owner Verdict Promotion Digest signed by
 `DEPLOY_OWNER_PUBLIC_KEY` for this repository and SHA. The only alternative is
-`--path-b-bugfix "<reason>"`, which allows edits to existing UX files and
-nothing else. A denied build exits 3 and changes nothing. Every decision,
+`--path-b-bugfix "<reason>"`, whose whole attested diff, UX or not, may only
+modify existing files. A denied build exits 3 and changes nothing. Every decision,
 including each override, is appended to /srv/scry/deploy-guard.jsonl. Overmind's
 `node scripts/deploy-guard.mjs sign attestation|promotion <payload.json> --private-key <pem>`
 writes both envelopes. The private keys never live on this host.

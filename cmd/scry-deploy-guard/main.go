@@ -4,12 +4,16 @@
 //
 //	scry-deploy-guard --binary <file> --sha <sha> --live-sha <sha|""> --attestation <file>
 //	                  [--promotion <file> | --path-b-bugfix "<reason>"] [--ledger <file>]
+//
+// --live-sha must match the base_sha the witness signed; otherwise the diff
+// scope is unknown and only a promotion digest can allow the build.
 package main
 
 import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -23,9 +27,16 @@ import (
 
 func main() { os.Exit(run(os.Args[1:], os.Getenv, os.Stderr)) }
 
+const usage = "usage: scry-deploy-guard --binary <file> --sha <sha> --live-sha <sha> --attestation <file> [--promotion <file> | --path-b-bugfix <reason>] [--ledger <file>]"
+
 func run(args []string, getenv func(string) string, out io.Writer) int {
 	fs := flag.NewFlagSet("scry-deploy-guard", flag.ContinueOnError)
 	fs.SetOutput(out)
+	fs.Usage = func() {
+		fmt.Fprintln(out, usage)
+		fmt.Fprintln(out, "Allows a build only when a witness-signed attestation for its SHA, binary and attested base_sha proves six facts. Exit 0 ALLOW, 1 DENY, 2 usage error.")
+		fs.PrintDefaults()
+	}
 	binary := fs.String("binary", "", "build to install")
 	sha := fs.String("sha", "", "SHA the build is installed as")
 	live := fs.String("live-sha", "", "SHA of the live build; empty means unknown scope")
@@ -34,6 +45,9 @@ func run(args []string, getenv func(string) string, out io.Writer) int {
 	pathB := fs.String("path-b-bugfix", "", "logged reason for a narrow bugfix that edits only existing UX files")
 	ledger := fs.String("ledger", "/srv/scry/deploy-guard.jsonl", "decision log")
 	if err := fs.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return 0
+		}
 		return 2
 	}
 	var reason *string
@@ -43,7 +57,7 @@ func run(args []string, getenv func(string) string, out io.Writer) int {
 		}
 	})
 	if *binary == "" || *sha == "" || *attestation == "" || (reason != nil && strings.TrimSpace(*reason) == "") {
-		fmt.Fprintln(out, "usage: scry-deploy-guard --binary <file> --sha <sha> --live-sha <sha> --attestation <file> [--promotion <file> | --path-b-bugfix <reason>]")
+		fmt.Fprintln(out, usage)
 		return 2
 	}
 	in := deployguard.Input{PathB: reason, SHA: *sha, LiveSHA: *live,

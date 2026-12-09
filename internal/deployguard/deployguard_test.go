@@ -33,12 +33,14 @@ func newKey(t *testing.T) key {
 
 func zero() *int { z := 0; return &z }
 
+func n(i int) *int { return &i }
+
 func evidence() Attestation {
 	var a Attestation
-	a.Repo, a.SHA, a.Base = Repo, sha, live+strings.Repeat("0", 32)
+	a.Repo, a.SHA, a.BaseSHA = Repo, sha, live+strings.Repeat("0", 32)
 	a.Changed = []Change{{"M", "internal/store/store.go"}}
 	a.Build = Step{ExitCode: zero(), SHA: sha, BinarySHA256: binHash}
-	a.Tests = Step{ExitCode: zero(), SHA: sha, Passed: 1873}
+	a.Tests = Step{ExitCode: zero(), SHA: sha, Passed: n(1873), Failed: zero()}
 	a.Walk.Browser, a.Walk.Headed, a.Walk.Authenticated, a.Walk.Mode, a.Walk.SHA = "Google Chrome 151", true, true, "live", sha
 	a.Walk.Requests = []Observation{{Method: "GET", URL: "/study", Status: 200}, {Method: "POST", URL: "/study/learn/move", Status: 303}}
 	a.Walk.Assets = []Observation{{URL: "/media/plate.webp", ContentType: "image/webp", ProviderRequestID: "gen-1"}}
@@ -124,6 +126,7 @@ func TestEachMissingFactDeniesOnThatFactAlone(t *testing.T) {
 			},
 			func(a *Attestation) { a.Walk.ProviderCalls[0].Status = 401 }, // Escape 2: OpenRouter 401
 			func(a *Attestation) { a.Walk.Requests[0].Stub = true },
+			func(a *Attestation) { a.Walk.ProviderCalls = nil }, // omitted, never read as "none"
 		},
 		"zero_svg_standins": {
 			func(a *Attestation) {
@@ -131,6 +134,7 @@ func TestEachMissingFactDeniesOnThatFactAlone(t *testing.T) {
 			},
 			func(a *Attestation) { a.Walk.Assets[0].ContentType = "image/svg+xml; charset=utf-8" },
 			func(a *Attestation) { a.Walk.Assets[0].ProviderRequestID = " " },
+			func(a *Attestation) { a.Walk.Assets = nil },
 		},
 		"zero_404_or_5xx": {
 			func(a *Attestation) {
@@ -153,9 +157,13 @@ func TestEachMissingFactDeniesOnThatFactAlone(t *testing.T) {
 			func(a *Attestation) { one := 1; a.Build.ExitCode = &one },
 			func(a *Attestation) { a.Tests.ExitCode = nil },
 			func(a *Attestation) { a.Tests.SHA = "bbbbbbbb" },
-			func(a *Attestation) { a.Tests.Passed = 0 },
-			func(a *Attestation) { a.Tests.Failed = 1 },
+			func(a *Attestation) { a.Tests.Passed = zero() },
+			func(a *Attestation) { a.Tests.Failed = n(1) },
+			func(a *Attestation) { a.Tests.Failed = n(-1) },
 			func(a *Attestation) { a.Tests.Skipped = true },
+			func(a *Attestation) { a.Tests.Failed = nil },
+			func(a *Attestation) { a.Tests.Passed = nil },
+			func(a *Attestation) { a.Tests = Step{} },
 		},
 	}
 	for fact, mutations := range cases {
@@ -169,6 +177,72 @@ func TestEachMissingFactDeniesOnThatFactAlone(t *testing.T) {
 	d := f.run(func(a *Attestation) { a.Walk.Requests = nil }, Input{})
 	if !reflect.DeepEqual(failed(d), []string{"zero_404_or_5xx", "real_authenticated_browser_walk"}) {
 		t.Errorf("empty walk: %v", failed(d))
+	}
+}
+
+// The wire form, not the Go struct: an omitted or null array or count in the
+// signed JSON must veto exactly like a nil field.
+func TestOmittedOrNullEvidenceInSignedJSONDenies(t *testing.T) {
+	f := newFixture(t)
+	for name, c := range map[string]struct {
+		edit func(m map[string]any)
+		fact string
+	}{
+		"provider_calls omitted": {func(m map[string]any) { delete(m["walk"].(map[string]any), "provider_calls") }, "zero_401_or_stub"},
+		"provider_calls null":    {func(m map[string]any) { m["walk"].(map[string]any)["provider_calls"] = nil }, "zero_401_or_stub"},
+		"assets omitted":         {func(m map[string]any) { delete(m["walk"].(map[string]any), "assets") }, "zero_svg_standins"},
+		"failed omitted":         {func(m map[string]any) { delete(m["tests"].(map[string]any), "failed") }, "clean_build_and_tests"},
+		"failed null":            {func(m map[string]any) { m["tests"].(map[string]any)["failed"] = nil }, "clean_build_and_tests"},
+		"passed omitted":         {func(m map[string]any) { delete(m["tests"].(map[string]any), "passed") }, "clean_build_and_tests"},
+	} {
+		raw, _ := json.Marshal(evidence())
+		var m map[string]any
+		json.Unmarshal(raw, &m)
+		c.edit(m)
+		d := f.run(nil, Input{Attestation: sign(t, AttestationDomain, m, f.witness)})
+		if d.Allow || !reflect.DeepEqual(failed(d), []string{c.fact}) {
+			t.Errorf("%s: want only %s to fail, got %v", name, c.fact, failed(d))
+		}
+	}
+	if d := f.run(func(a *Attestation) { a.Walk.ProviderCalls, a.Walk.Assets = []Observation{}, []Observation{} }, Input{}); !d.Allow {
+		t.Errorf("explicitly empty provider_calls and assets are valid evidence: %v", failed(d))
+	}
+}
+
+func TestDiffScopeIsTheAttestedBaseSHA(t *testing.T) {
+	f := newFixture(t)
+	if d := f.run(nil, Input{}); !d.Allow || d.Scope != "attested" || d.BaseSHA == nil || *d.BaseSHA != live+strings.Repeat("0", 32) {
+		t.Fatalf("attested base that is the live build: %+v", d)
+	}
+	for name, c := range map[string]struct {
+		mutate func(*Attestation)
+		live   string
+		want   string
+	}{
+		"no base_sha":          {func(a *Attestation) { a.BaseSHA = "" }, live, "commits to no base_sha"},
+		"short base_sha":       {func(a *Attestation) { a.BaseSHA = live }, live, "commits to no base_sha"},
+		"uppercase base_sha":   {func(a *Attestation) { a.BaseSHA = strings.ToUpper(a.BaseSHA) }, live, "commits to no base_sha"},
+		"live is not the base": {nil, "cccccccc", "live build cccccccc is not the attested base_sha"},
+		"changed omitted":      {func(a *Attestation) { a.Changed = nil }, live, "records no changed list"},
+	} {
+		for _, pathB := range []*string{nil, ptr("hotfix")} {
+			d := f.run(c.mutate, Input{LiveSHA: c.live, PathB: pathB})
+			if d.Allow || !reflect.DeepEqual(failed(d), []string{"owner_promotion_digest"}) || !strings.Contains(d.Facts[5].Reasons[0], c.want) || d.Diff != nil || d.BaseSHA != nil {
+				t.Errorf("%s (Path B %v): %v %+v", name, pathB != nil, failed(d), d.Facts[5].Reasons)
+			}
+		}
+		if d := f.run(c.mutate, Input{LiveSHA: c.live, Promotion: f.promo(nil)}); !d.Allow {
+			t.Errorf("%s: a promoted digest covers unknown scope: %v", name, d.Facts[5].Reasons)
+		}
+	}
+	// The omitted base_sha in signed JSON, not only the zero struct value.
+	raw, _ := json.Marshal(evidence())
+	var m map[string]any
+	json.Unmarshal(raw, &m)
+	delete(m, "base_sha")
+	m["base"] = live + strings.Repeat("0", 32) // the pre-v1 field name no longer binds scope
+	if d := f.run(nil, Input{Attestation: sign(t, AttestationDomain, m, f.witness)}); d.Allow {
+		t.Errorf("an attestation without base_sha must not prove scope: %+v", d)
 	}
 }
 
@@ -296,6 +370,22 @@ func TestPathBCannotCarryARedesignOrUnknownScope(t *testing.T) {
 		if d.Allow || !strings.Contains(d.Facts[5].Reasons[0], "Path B allows only edits") {
 			t.Errorf("%s: %+v", name, d.Facts[5])
 		}
+	}
+	// Path B classifies the whole diff: a non-UX add, delete or type change needs a digest too.
+	for _, extra := range []Change{{"A", "internal/store/new.go"}, {"D", "internal/store/store.go"}, {"T", "deploy/host/scry-deploy"}, {"A", "internal/web/fix_test.go"}} {
+		mutate := func(a *Attestation) { uxEdit(a); a.Changed = append(a.Changed, extra) }
+		d := f.run(mutate, Input{PathB: ptr("hotfix")})
+		if d.Allow || d.Facts[5].Reasons[0] != "Path B allows only edits to existing files: "+extra.Status+" "+extra.Path {
+			t.Errorf("Path B with %v: %+v", extra, d.Facts[5])
+		}
+		if d := f.run(mutate, Input{Promotion: f.promo(nil)}); !d.Allow {
+			t.Errorf("a digest covers %v: %v", extra, d.Facts[5].Reasons)
+		}
+	}
+	d := f.run(uxEdit, Input{PathB: ptr("hotfix")})
+	want := []DiffEntry{{"M", "internal/store/store.go", false}, {"M", "internal/web/server.go", true}}
+	if !d.Allow || !reflect.DeepEqual(d.Diff, want) {
+		t.Errorf("classified diff: %+v", d.Diff)
 	}
 	if d := f.run(func(a *Attestation) { uxEdit(a); a.Walk.Mode = "test" }, Input{PathB: ptr("hotfix")}); !reflect.DeepEqual(failed(d), []string{"zero_401_or_stub"}) {
 		t.Errorf("Path B must not lift a fact veto: %v", failed(d))

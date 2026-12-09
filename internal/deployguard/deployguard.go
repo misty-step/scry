@@ -59,12 +59,13 @@ type Change struct {
 	Path   string `json:"path"`
 }
 
+// Step counts are pointers so an omitted count is a veto, never a zero.
 type Step struct {
 	ExitCode     *int   `json:"exit_code"`
 	SHA          string `json:"sha"`
 	BinarySHA256 string `json:"binary_sha256"`
-	Passed       int    `json:"passed"`
-	Failed       int    `json:"failed"`
+	Passed       *int   `json:"passed"`
+	Failed       *int   `json:"failed"`
 	Skipped      bool   `json:"skipped"`
 }
 
@@ -78,10 +79,13 @@ type Observation struct {
 	ProviderRequestID string `json:"provider_request_id"`
 }
 
+// Attestation is the witness-signed evidence. BaseSHA is the live build the
+// witness diffed against (overmind's base_sha); Changed is that diff. A nil
+// slice means the field was omitted or null, which is never read as empty.
 type Attestation struct {
 	Repo    string   `json:"repo"`
 	SHA     string   `json:"sha"`
-	Base    string   `json:"base"`
+	BaseSHA string   `json:"base_sha"`
 	Changed []Change `json:"changed"`
 	Build   Step     `json:"build"`
 	Tests   Step     `json:"tests"`
@@ -121,11 +125,21 @@ type FactResult struct {
 	Reasons []string `json:"reasons"`
 }
 
+// DiffEntry is one attested change, classified.
+type DiffEntry struct {
+	Status string `json:"status"`
+	Path   string `json:"path"`
+	UX     bool   `json:"ux"`
+}
+
 type Decision struct {
 	Allow         bool         `json:"allow"`
 	SHA           string       `json:"sha"`
+	BaseSHA       *string      `json:"base_sha"`
+	Scope         string       `json:"scope"`
 	Preconditions []string     `json:"preconditions"`
 	Facts         []FactResult `json:"facts"`
+	Diff          []DiffEntry  `json:"diff"`
 	UXPaths       []string     `json:"ux_paths"`
 	Promotion     *Promotion   `json:"promotion"`
 	PathBBugfix   string       `json:"path_b_bugfix,omitempty"`
@@ -137,7 +151,27 @@ func sameSHA(full, short string) bool {
 	return len(short) >= 7 && strings.HasPrefix(full, short)
 }
 
-var svg = regexp.MustCompile(`(?i)image/svg|\.svg(?:[?#]|$)`)
+var (
+	svg     = regexp.MustCompile(`(?i)image/svg|\.svg(?:[?#]|$)`)
+	fullSHA = regexp.MustCompile(`^[0-9a-f]{40}$`)
+)
+
+// ScopeProblem says why the attested diff scope can't be trusted, or "" when
+// it can: the witness must sign a full base_sha, it must be the live build
+// the host is replacing, and the attested diff must be present.
+func ScopeProblem(a Attestation, liveSHA string) string {
+	switch {
+	case !fullSHA.MatchString(a.BaseSHA):
+		return "attestation commits to no base_sha"
+	case liveSHA == "":
+		return "no live build to compare (first deploy)"
+	case !sameSHA(a.BaseSHA, liveSHA):
+		return fmt.Sprintf("live build %s is not the attested base_sha %s", liveSHA, a.BaseSHA)
+	case a.Changed == nil:
+		return "attestation records no changed list"
+	}
+	return ""
+}
 
 // Evaluate returns the decision for one deploy. It never errors: anything it
 // cannot prove is a veto.
@@ -166,6 +200,9 @@ func Evaluate(in Input) Decision {
 	if w.Mode != "live" {
 		veto(Facts[0], "walk ran in mode %q, not live", w.Mode)
 	}
+	if w.ProviderCalls == nil {
+		veto(Facts[0], "walk.provider_calls is missing (record [] when no provider was called)")
+	}
 	for _, r := range w.Requests {
 		if r.Status == 401 {
 			veto(Facts[0], "401 on %s %s", r.Method, r.URL)
@@ -185,6 +222,9 @@ func Evaluate(in Input) Decision {
 	}
 
 	// 2. Generated media is real: raster or video with a provider request ID.
+	if w.Assets == nil {
+		veto(Facts[1], "walk.assets (media) is missing (record [] when the walk showed no media)")
+	}
 	for _, asset := range w.Assets {
 		if svg.MatchString(asset.ContentType) || svg.MatchString(asset.URL) {
 			veto(Facts[1], "SVG stand-in %s", asset.URL)
@@ -233,41 +273,57 @@ func Evaluate(in Input) Decision {
 			veto(Facts[4], "%s ran at %q", name, step.SHA)
 		}
 	}
-	if a.Tests.Passed < 1 || a.Tests.Failed > 0 || a.Tests.Skipped {
-		veto(Facts[4], "test proof is empty, failing or skipped")
+	if p := a.Tests.Passed; p == nil || *p < 1 {
+		veto(Facts[4], "tests.passed is %s, not a count above 0", count(p))
+	}
+	if f := a.Tests.Failed; f == nil || *f != 0 {
+		veto(Facts[4], "tests.failed is %s, not 0", count(f))
+	}
+	if a.Tests.Skipped {
+		veto(Facts[4], "test suite was skipped")
 	}
 
 	// 6. A UX change ships only as an owner-promoted digest, or a logged narrow Path B fix.
-	d := Decision{SHA: in.SHA, Preconditions: pre}
-	known := in.LiveSHA != "" && sameSHA(a.Base, in.LiveSHA)
+	// The scope is the witness-attested base_sha diff; anything unproven is unknown scope.
+	d := Decision{SHA: in.SHA, Preconditions: pre, Scope: "attested"}
+	unknown := ScopeProblem(a, in.LiveSHA)
 	var ux []Change
-	for _, c := range a.Changed {
-		if IsUXPath(c.Path) {
-			ux = append(ux, c)
-			d.UXPaths = append(d.UXPaths, c.Path)
+	if unknown == "" {
+		d.BaseSHA = &a.BaseSHA
+		d.Diff = []DiffEntry{}
+		for _, c := range a.Changed {
+			d.Diff = append(d.Diff, DiffEntry{c.Status, c.Path, IsUXPath(c.Path)})
+			if IsUXPath(c.Path) {
+				ux = append(ux, c)
+				d.UXPaths = append(d.UXPaths, c.Path)
+			}
 		}
+	} else {
+		d.Scope = unknown
 	}
-	if !known || len(ux) > 0 {
+	if unknown != "" || len(ux) > 0 {
 		scope := fmt.Sprintf("%d UX path(s) changed", len(ux))
-		if !known {
-			scope = "unknown diff scope (attested base is not the live build)"
+		if unknown != "" {
+			scope = "unknown diff scope (" + unknown + ")"
 		}
 		p, why := checkPromotion(in)
 		switch {
 		case why == "":
 			d.Promotion = p
 		case in.PathB != nil:
+			// Path B is a narrow fix to existing files: every path in the whole
+			// diff, UX or not, must be a plain modification.
 			var redesign []string
-			if !known {
-				redesign = append(redesign, "unknown scope")
+			if unknown != "" {
+				redesign = append(redesign, "unknown scope ("+unknown+")")
 			}
-			for _, c := range ux {
+			for _, c := range d.Diff {
 				if c.Status != "M" {
 					redesign = append(redesign, c.Status+" "+c.Path)
 				}
 			}
 			if len(redesign) > 0 {
-				veto(Facts[5], "Path B allows only edits to existing UX files: %s", strings.Join(redesign, ", "))
+				veto(Facts[5], "Path B allows only edits to existing files: %s", strings.Join(redesign, ", "))
 			} else {
 				d.PathBBugfix = strings.TrimSpace(*in.PathB)
 			}
@@ -283,6 +339,13 @@ func Evaluate(in Input) Decision {
 		d.Facts = append(d.Facts, FactResult{Fact: f, OK: ok, Reasons: append([]string{}, reasons[f]...)})
 	}
 	return d
+}
+
+func count(n *int) string {
+	if n == nil {
+		return "missing"
+	}
+	return strconv.Itoa(*n)
 }
 
 func checkPromotion(in Input) (*Promotion, string) {

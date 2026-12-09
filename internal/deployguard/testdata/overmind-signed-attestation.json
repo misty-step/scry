@@ -1,7 +1,7 @@
 {
   "repo": "misty-step/scry",
   "sha": "2073123500000000000000000000000000000000",
-  "base": "a1bddbbb00000000000000000000000000000000",
+  "base_sha": "a1bddbbb00000000000000000000000000000000",
   "changed": [
     {
       "status": "M",
@@ -65,5 +65,5 @@
       }
     ]
   },
-  "signature": "ed25519:eba393e27beca401194a39f6b1794a0a2239ee028b2ab6a67d8bbc9a8e267301ade96ca9fbeaecbabb98d061e715724cbfc648c27d420b6b9aed9f0e8372d502"
+  "signature": "ed25519:929a6fef21cca5d0de97061d693cf0a697b51704c068e907f76dd7ebbaa1a49c1a7cc77b506345de0c547d873dcb9ca60d7d5d32c941459bba682f6ef6a54902"
 }
