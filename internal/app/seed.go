@@ -189,9 +189,40 @@ func (a *App) SeedDemo(ctx context.Context) error {
 	if err := seedMapConnections(ctx, us, now); err != nil {
 		return err
 	}
+	if err := seedDiagramConcepts(ctx, us, now); err != nil {
+		return err
+	}
 	// F14: never the account's email or password, in any log.
 	a.Log.InfoContext(ctx, "demo data seeded", "account", "demo")
 	return nil
+}
+
+// seedDiagramConcepts files three systems concepts that have built-in step
+// diagrams under one topic, as the reading agent would. Their cards are
+// snoozed to tomorrow, like the map's, so the first day's demo Study queue
+// is unchanged; /concepts/{id} and /diagrams show the diagrams at once, and
+// tomorrow's Study opens each Queued card in its Learn stage beside one.
+func seedDiagramConcepts(ctx context.Context, us *store.UserStore, now time.Time) error {
+	const topic, source = "How systems agree", "Designing Data-Intensive Applications"
+	cards := []store.Suggestion{
+		{IdeaTitle: "TCP three-way handshake", IdeaSummary: "SYN, SYN-ACK, ACK: both sides prove they can send and receive before data flows.",
+			Prompt: "What three segments open a TCP connection, in order?", Answer: "SYN, then SYN-ACK, then ACK."},
+		{IdeaTitle: "TCP three-way handshake",
+			Prompt: "Why does each side of a TCP connection pick a random starting sequence number?", Answer: "So stray segments from an old connection can't be mistaken for the new one."},
+		{IdeaTitle: "B-tree node split", IdeaSummary: "A full node splits around its middle key, which moves up into the parent.",
+			Prompt: "What happens when an insert overflows a B-tree leaf?", Answer: "It splits around its middle key, which moves up into the parent."},
+		{IdeaTitle: "B-tree node split",
+			Prompt: "When does a B-tree grow taller?", Answer: "Only when the root itself splits, so every leaf stays at the same depth."},
+		{IdeaTitle: "Raft leader election", IdeaSummary: "The first follower to time out asks for votes; a majority makes it leader for the term.",
+			Prompt: "How does a Raft follower become a candidate?", Answer: "Its election timer runs out without a heartbeat, so it starts a new term and votes for itself."},
+		{IdeaTitle: "Raft leader election",
+			Prompt: "Why can't two Raft leaders win the same term?", Answer: "Each node votes once per term and winning needs a majority, and two majorities always overlap."},
+	}
+	for i := range cards {
+		cards[i].Agent, cards[i].Source, cards[i].ParentTitle = "reading agent", source, topic
+	}
+	_, err := us.AddFromAgent(ctx, cards, now.AddDate(0, 0, -1))
+	return err
 }
 
 // Keep the new prompts out of the first day's demo Study queue so its

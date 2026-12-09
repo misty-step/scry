@@ -30,6 +30,8 @@ The Active Folio is the design contract, including Phaedrus’s 2026-11-29 rulin
 
 Both are SIL Open Font License faces, served from Scry itself. No third face. Hierarchy comes from size and weight.
 
+*Owner ruling 2026-12-09 (step diagrams):* **Kalam** (SIL OFL, self-hosted Latin subsets) is allowed **only inside step-diagram plates**, for hand-lettered labels on the drawing. It never sets interface text: titles, captions, controls and counters stay Geist and Geist Mono.
+
 | Step | Size / line height | Weight | Use |
 | --- | --- | --- | --- |
 | Judgment | 96–160 px / 1.0 (fluid; 72 px on phones) | 600 | The struck answer and the right answer on a miss in the landing Specimen |
@@ -351,6 +353,16 @@ A tile shows its title, a compact card and due count, and a written mastery stat
 A hairline toolbar holds search, mastery filter, zoom, Fit to view and Outline. The graph supports drag, touch pinch and arrow-key navigation. Enter opens the selected node. The inspector slides 8 px while fading over 200 ms, from the right on desktop and from the bottom on phones. It shows mastery, card counts, the Study action and materials link, prerequisites, downstream concepts, other connections and a preview of up to three questions. Escape closes it and returns focus. Keyboard actions and reduced-motion preferences resolve immediately. The server-rendered outline still opens Study materials without JavaScript. Keep the viewport at 390 px free of sideways scrolling and serve all assets locally.
 
 States: empty library (the starter shelf), an idea with no links (the diagram is omitted, not drawn empty), search results (same rows, matched words highlighted cleanly). No hand-written card forms ("Add an item", "Add an exact text"); an existing card is edited on its own page or in Study. The outline ends with "Starter shelf · Create or import cards" (`/shelf`, `/learn`).
+
+### Step diagrams ([DIAGRAM-1], owner ruling 2026-12-09)
+
+A concept can carry a hand-drawn step diagram (`diagram_steps_v1`): Rough.js strokes on the plate's warm paper (a low-glare stone frame in dark mode), 2–8 steps, each a short label and **one caption line**. It shows on the concept page (`/concepts/{id}`, under the title; the tutor drawer stays plate-free), in the Learn stage's plate slot (the card's own supplemental visual still wins; the diagram comes before a curated or generated plate), and in the gallery of built-in diagrams at `/diagrams`.
+
+- **One frame.** The 4:3 drawing, the step bar and the caption share one hairline frame with a 12 px radius. The step bar is numbered stops on a signal rail, then **Prev**, **Play / Pause**, **Next**, **Replay** and a `n / N` Meta counter in tabular figures. Keys: ← and → step, Space plays or pauses, Home and End jump. On phones Prev and Next show their icons only.
+- **Above the fold.** At 1440×900 and 390×844 the drawing and every control sit in the first viewport on all three surfaces. Nothing in the frame scrolls; the page is the only scroller.
+- **Words first.** The caption and counter change at once in one polite live region; every caption shares one grid cell, so the block never changes height (CLS 0). No eyebrow above the title.
+- **Motion is content.** Inside the plate a stroke that appears on a forward step traces itself by hand (560 ms; 760 ms for emphasized strokes) and a packet may fly its path once (900 ms), on the one ease-out. Play never loops and stops on the last step. Interface motion stays 120–240 ms. Under reduced motion every step snaps to its final state; nothing traces, flies or fades.
+- **Safe by construction.** Specs hold no colors, markup or script: tones name tokens, strings render as text, and the server validates every spec (ids, references, coordinates inside the viewBox, short plain text). Rough.js and the engine are vendored same-origin files under `script-src 'self'`; styles change only through CSSOM. Without script the frame lists the steps instead.
 
 ### Concept tutor ([STUDIO-1])
 

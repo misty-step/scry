@@ -67,6 +67,9 @@ func (s *Server) discoveryRoutes() []discoveryRoute {
 		{"GET /api/v1/ideas/{id}", "Get an idea, its cards, resources and related ideas", nil, s.apiIdea, activePlanAPI, []int{200, 404}, nil, nil},
 		{"DELETE /api/v1/ideas/{id}", "Remove an idea and its descendants and cards; restorable for 30 days", nil, s.apiIdeaRemove, activePlanAPI, []int{200, 404}, nil, nil},
 		{"POST /api/v1/ideas/{id}/restore", "Restore a recently removed idea", nil, s.apiIdeaRestore, bearerAPI, []int{200, 404}, nil, nil},
+		{"GET /api/v1/ideas/{id}/diagram", "Get the idea's hand-drawn step diagram (its own, else a curated match)", nil, s.apiDiagramGet, activePlanAPI, []int{200, 404}, nil, nil},
+		{"PUT /api/v1/ideas/{id}/diagram", "Attach or replace the idea's step diagram (diagram_steps_v1, validated)", nil, s.apiDiagramPut, activePlanAPI, []int{200, 400, 404, 422}, nil, diagramSchema},
+		{"DELETE /api/v1/ideas/{id}/diagram", "Remove the idea's own step diagram", nil, s.apiDiagramDelete, activePlanAPI, []int{200, 404}, nil, nil},
 		{"GET /api/v1/items", "List, search and page through cards (ref, created_by and created_at included)", nil, s.apiItems, activePlanAPI, []int{200, 400, 404}, []object{search, idea,
 			query("due", "Filter to cards due today with 1 or true.", enum("0", "1", "false", "true")),
 			query("limit", "Page size (50 by default; capped at 200).", object{"type": "integer", "minimum": 0}),
@@ -328,6 +331,8 @@ func (route discoveryRoute) operation(method, path string) object {
 		case path == "/api/v1/ideas" && method == "post" && code == http.StatusCreated:
 			response["headers"] = object{"Location": object{"schema": stringSchema}}
 			response["content"] = content(jsonType, conceptDetailSchema)
+		case path == "/api/v1/ideas/{id}/diagram" && method != "delete" && code == http.StatusOK:
+			response["content"] = content(jsonType, diagramResponse)
 		case path == "/api/v1/ideas/{id}" && (method == "get" || method == "patch") && code == http.StatusOK:
 			response["content"] = content(jsonType, conceptDetailSchema)
 		case path == "/api/v1/feedback" && code == http.StatusCreated:

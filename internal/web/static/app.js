@@ -1779,6 +1779,32 @@ if ("serviceWorker" in navigator) {
     if (target.form) target.form.requestSubmit(target); else target.click();
   });
 
+  // Step diagrams: the first time a page, or a Learn stage swapped in
+  // place, shows one, load the vendored Rough.js and then the engine (same
+  // origin, versioned URLs from the figure). diagram.js mounts every
+  // diagram on the page when it runs, and again on each later call here.
+  var diagramLoad = null;
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var script = doc.createElement("script");
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = reject;
+      doc.head.append(script);
+    });
+  }
+  function initDiagrams() {
+    var fig = $("[data-diagram]");
+    if (!fig) return;
+    if (window.ScryDiagram) { window.ScryDiagram.mountAll(doc); return; }
+    if (diagramLoad) return;
+    diagramLoad = loadScript(fig.dataset.roughSrc).then(function () { return loadScript(fig.dataset.engineSrc); })
+      .catch(function () {
+        diagramLoad = null;
+        $$("[data-diagram]").forEach(function (f) { f.setAttribute("data-diagram-failed", ""); });
+      });
+  }
+
   function init() {
     initTZ();
     initExamples();
@@ -1789,6 +1815,7 @@ if ("serviceWorker" in navigator) {
     initBusy();
     initStudy();
     initLearn();
+    initDiagrams();
     initShortcuts();
     initRows();
     initDraft();
