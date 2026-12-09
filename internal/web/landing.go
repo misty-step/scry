@@ -3,6 +3,7 @@ package web
 import (
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -20,8 +21,9 @@ import (
 //     action belongs to (landing), never the action;
 //   - sign-in and the resolving screen refuse an action as next and use its
 //     page instead (returnTo), which also repairs links minted before this;
-//   - a GET of an action URL is answered 303 to its page (actionGET), so no
-//     bounce, bookmark or back button can reach a 404 there.
+//   - a GET of an action URL is answered 303 to its page by an explicit
+//     route (actionGET), so no bounce, bookmark or back button can reach a
+//     404 there.
 
 // landing is the page a POST-only action belongs to: Study for every Study
 // action, the concept's Studio for its practice, the item or idea for Topics
@@ -71,19 +73,47 @@ func landing(path string) (string, bool) {
 	return "", false
 }
 
-// isAction reports whether path is answered only to POST: the router has a
-// POST route for it and no GET route (a GET falls through to the catch-all).
-func (s *Server) isAction(path string) bool {
+// actionGET registers a GET (and so HEAD) of the POST-only form action at
+// path as a 303 to page, the action's own page; "{id}" in page is the
+// action's id. It is a plain handler: no session is read, refreshed or
+// cleared. Go's ServeMux matches it on the escaped path, so
+// /settings%2Ftheme is not /settings/theme and stays "Not here".
+func (s *Server) actionGET(mux *http.ServeMux, path, page string) {
+	pattern := http.MethodGet + " " + path
+	s.actions[pattern] = page
+	mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
+		to, _ := s.actionPage(r.URL)
+		if to == "" {
+			s.errorPage(w, r, http.StatusNotFound)
+			return
+		}
+		http.Redirect(w, r, to, http.StatusSeeOther)
+	})
+}
+
+// actionPage is where a GET of u goes when u names a POST-only form action
+// (ok), found by the router itself. page is "" for an action with no valid
+// id.
+func (s *Server) actionPage(u *url.URL) (page string, ok bool) {
 	if s.mux == nil {
-		return false
+		return "", false
 	}
-	u := &url.URL{Path: path}
-	_, post := s.mux.Handler(&http.Request{Method: http.MethodPost, URL: u, Host: "scry"})
-	if !strings.HasPrefix(post, http.MethodPost+" ") {
-		return false
+	_, pattern := s.mux.Handler(&http.Request{Method: http.MethodGet, URL: u, Host: "scry"})
+	page, ok = s.actions[pattern]
+	if !ok || !strings.Contains(page, "{id}") {
+		return page, ok
 	}
-	_, get := s.mux.Handler(&http.Request{Method: http.MethodGet, URL: u, Host: "scry"})
-	return get == "/"
+	want := strings.Split(strings.TrimPrefix(pattern, http.MethodGet+" "), "/")
+	got := strings.Split(u.EscapedPath(), "/")
+	i := slices.Index(want, "{id}")
+	if len(got) != len(want) || i < 0 {
+		return "", true
+	}
+	n, err := strconv.ParseInt(got[i], 10, 64)
+	if err != nil || n <= 0 {
+		return "", true
+	}
+	return strings.Replace(page, "{id}", strconv.FormatInt(n, 10), 1), true
 }
 
 // signinNext is where sign-in should return the learner after a signed-out
@@ -94,44 +124,32 @@ func (s *Server) signinNext(r *http.Request) string {
 	if r.Method == http.MethodGet || r.Method == http.MethodHead {
 		return s.returnTo(r.URL.RequestURI())
 	}
-	if to, ok := landing(r.URL.Path); ok {
+	if to, ok := landing(r.URL.EscapedPath()); ok {
 		return to
 	}
 	if ref, err := url.Parse(r.Referer()); err == nil && ref.Host == r.Host && ref.Path != "" {
-		if next := safeNext(ref.RequestURI()); next == ref.RequestURI() && !s.isAction(ref.Path) {
-			return next
+		if _, action := s.actionPage(ref); !action && safeNext(ref.RequestURI()) == ref.RequestURI() {
+			return ref.RequestURI()
 		}
 	}
 	return "/study"
 }
 
-// returnTo is safeNext that also refuses an action URL: an action is
-// replaced by its page (Study when it has none).
+// returnTo is safeNext that also refuses an action URL (/study/learn/move,
+// /learn/import, /signout): an action is replaced by the page its GET goes
+// to (Study when it has none).
 func (s *Server) returnTo(next string) string {
 	next = safeNext(next)
-	path, _, _ := strings.Cut(next, "?")
-	if !s.isAction(path) {
+	u, err := url.Parse(next)
+	if err != nil {
+		return "/study"
+	}
+	page, action := s.actionPage(u)
+	switch {
+	case !action:
 		return next
+	case page == "":
+		return "/study"
 	}
-	if to, ok := landing(path); ok {
-		return to
-	}
-	return "/study"
-}
-
-// actionGET answers a GET of an action URL with a 303 to its page; ok is
-// false for any other path.
-func (s *Server) actionGET(w http.ResponseWriter, r *http.Request) bool {
-	if r.Method != http.MethodGet && r.Method != http.MethodHead {
-		return false
-	}
-	if !s.isAction(r.URL.Path) {
-		return false
-	}
-	to, ok := landing(r.URL.Path)
-	if !ok {
-		return false
-	}
-	http.Redirect(w, r, to, http.StatusSeeOther)
-	return true
+	return page
 }

@@ -249,3 +249,100 @@ func TestP0_EveryLearnCTAAnswersOnStudy(t *testing.T) {
 		}
 	}
 }
+
+// Cold-verifier edge cases: a GET of /signout, /learn/import and an escaped
+// action path. Each GET of an action is an explicit route outside the
+// session, so it never signs anyone out, never asks to sign in for itself
+// and never matches a decoded path the router did not match.
+func TestP0_ActionGETsAreExplicitRoutesOutsideTheSession(t *testing.T) {
+	w := clerkWorld(t)
+	expired := map[string]string{"__session": "expired.jwt", "__client_uat": marker}
+	valid := map[string]string{"__session": auth.StandinPrefix + "edges@example.com", "__client_uat": marker}
+	open(t, w, "/study", valid)
+	for who, cookies := range map[string]map[string]string{"signed out": nil, "lapsed": expired, "signed in": valid} {
+		for _, method := range []string{http.MethodGet, http.MethodHead} {
+			for path, page := range map[string]string{"/signout": "/", "/learn/import": "/library", "/settings/theme": "/settings"} {
+				r := raw(t, w, method, path, nil, cookies)
+				if r.status != http.StatusSeeOther || r.location != page || len(r.cookies) != 0 {
+					t.Fatalf("%s %s %s = %d %q cookies %v, want 303 to %s touching no session", who, method, path, r.status, r.location, r.cookies, page)
+				}
+			}
+			// An escaped slash is one segment, not an action: "Not here".
+			for _, path := range []string{"/settings%2Ftheme", "/study%2Flearn%2Fmove", "/learn%2Fimport", "/signout%2F"} {
+				if r := raw(t, w, method, path, nil, cookies); r.status != http.StatusNotFound {
+					t.Fatalf("%s %s %s = %d %q, want 404", who, method, path, r.status, r.location)
+				}
+			}
+		}
+	}
+	// The GET of /signout left the session signed in.
+	if r := open(t, w, "/study", valid); r.status != http.StatusOK {
+		t.Fatalf("after GET /signout, /study = %d %q, want 200", r.status, r.location)
+	}
+	// /learn/import is never captured as a /learn/{id}, and a signed-out
+	// POST of it never returns to it.
+	r := raw(t, w, http.MethodPost, "/learn/import", url.Values{"csrf": {"x"}}, expired)
+	if r.status != http.StatusSeeOther || strings.Contains(r.location, "import") || !strings.HasPrefix(r.location, "/signin?next=%2F") {
+		t.Fatalf("lapsed POST /learn/import = %d %q, want sign-in returning to a page", r.status, r.location)
+	}
+	r = raw(t, w, http.MethodPost, "/learn/import", url.Values{}, nil)
+	if r.status != http.StatusSeeOther || strings.Contains(r.location, "import") {
+		t.Fatalf("signed-out POST /learn/import = %d %q", r.status, r.location)
+	}
+	// Sign-in and the resolving screen never return to an action.
+	for next, page := range map[string]string{"/learn/import": "/library", "/signout": "/", "/settings/theme": "/settings", "/learn/9/approve-all": "/learn/9", "/learn/x/approve-all": "/study"} {
+		r := open(t, w, "/signin?next="+url.QueryEscape(next), valid)
+		if r.status != http.StatusSeeOther || r.location != page {
+			t.Fatalf("signed-in /signin?next=%s = %d %q, want 303 to %s", next, r.status, r.location, page)
+		}
+		r = open(t, w, "/signin?next="+url.QueryEscape(next), expired)
+		if !strings.Contains(r.body, `data-final="`+page+`"`) {
+			t.Fatalf("resolving /signin?next=%s must resolve to %s:\n%s", next, page, r.body)
+		}
+	}
+	// A real draft is still /learn/{id}.
+	if r := open(t, w, "/learn/abc", valid); r.status == http.StatusSeeOther {
+		t.Fatalf("GET /learn/abc redirected to %q", r.location)
+	}
+}
+
+// The same in local test mode through a cookie jar: GET /signout keeps the
+// learner signed in, GET /learn/import lands on Library, and a signed-in POST
+// of /learn/import without a file is Create's refusal, never "Not here".
+func TestP0_LocalSignoutAndImportGETsKeepTheSession(t *testing.T) {
+	w := newWorld(t)
+	b := w.browser()
+	b.signUp("import-edges@example.com")
+	// first is the first answer to a GET, with the browser's cookies.
+	first := func(path string) (int, string) {
+		req, _ := http.NewRequest(http.MethodGet, w.srv.URL+path, nil)
+		c := &http.Client{Jar: b.c.Jar, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+		resp, err := c.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		return resp.StatusCode, resp.Header.Get("Location")
+	}
+	for path, want := range map[string]string{"/signout": "/", "/learn/import": "/library"} {
+		if status, to := first(path); status != http.StatusSeeOther || to != want {
+			t.Fatalf("signed-in GET %s = %d %q, want 303 to %s", path, status, to, want)
+		}
+	}
+	if status, _ := b.get("/settings"); status != http.StatusOK || b.path != "/settings" {
+		t.Fatalf("after GET /signout, /settings = %d at %s; the session ended", status, b.path)
+	}
+	status, body := b.post("/learn/import", "idea", "Forces")
+	if status != http.StatusOK || strings.Contains(body, "Not here") || !strings.Contains(body, "data-import-form") {
+		t.Fatalf("signed-in POST /learn/import with no file = %d at %s", status, b.path)
+	}
+	// Signed out, GET /learn/import goes to Library, then sign-in for it.
+	jar, _ := cookiejar.New(nil)
+	b.c.Jar = jar
+	if status, to := first("/learn/import"); status != http.StatusSeeOther || to != "/library" {
+		t.Fatalf("signed-out GET /learn/import = %d %q, want 303 to /library", status, to)
+	}
+	if status, to := first("/library"); status != http.StatusSeeOther || to != "/signin?next=%2Flibrary" {
+		t.Fatalf("signed-out GET /library = %d %q", status, to)
+	}
+}
