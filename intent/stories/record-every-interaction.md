@@ -1,6 +1,5 @@
 ---
-# status: draft (owner grilling required before merge, MIS-1215). Source: scry-ultimate-vision-audit-2026-12-09.
-# Mirari front matter allows only surface, surface_kind, covers and checks, so draft status lives in this comment and the Status line below.
+# Source: scry-ultimate-vision-audit-2026-12-09.
 surface: https://scry.mistystep.io/study
 covers: [internal/store, internal/app, internal/web, cmd/scry, intent/invariants/private-and-recoverable-data.md]
 checks:
@@ -8,7 +7,7 @@ checks:
 ---
 # Record every interaction [LEDGER-1] [LEDGER-2] [LEDGER-3]
 
-Status: DRAFT from the 2026-12-09 vision audit. It needs owner grilling before merge.
+Status: Accepted North Star intent (2026-12-09 vision audit). Not built yet.
 
 Source: the North Star's Pillar 1 ("This pillar ships first, because it is the only one with lead time"), and Phaedrus's "white whale", the Memory Engine (supercortex `projects/musings.md`).
 

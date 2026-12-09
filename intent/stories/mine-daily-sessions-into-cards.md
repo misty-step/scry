@@ -1,6 +1,5 @@
 ---
-# status: draft (owner grilling required before merge, MIS-1215). Source: scry-ultimate-vision-audit-2026-12-09.
-# Mirari front matter allows only surface, surface_kind, covers and checks, so draft status lives in this comment and the Status line below.
+# Source: scry-ultimate-vision-audit-2026-12-09.
 surface: https://scry.mistystep.io/api/v1
 covers: [internal/web/api.go, internal/store, intent/knowledge-topology.md, intent/stories/create-and-transfer-decks.md, mirari.yaml]
 checks:
@@ -8,7 +7,7 @@ checks:
 ---
 # What I meet during the day lands in Scry [CAPTURE-1] [CAPTURE-2] [CAPTURE-3]
 
-Status: DRAFT from the 2026-12-09 vision audit. It needs owner grilling before merge.
+Status: Accepted North Star intent (2026-12-09 vision audit). Not built yet.
 
 ## Journey
 

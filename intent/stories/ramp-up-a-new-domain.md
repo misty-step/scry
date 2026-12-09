@@ -1,6 +1,5 @@
 ---
-# status: draft (owner grilling required before merge, MIS-1215). Source: scry-ultimate-vision-audit-2026-12-09.
-# Mirari front matter allows only surface, surface_kind, covers and checks, so draft status lives in this comment and the Status line below.
+# Source: scry-ultimate-vision-audit-2026-12-09.
 surface: https://scry.mistystep.io/learn
 covers: [internal/app, internal/ai, internal/web, intent/knowledge-topology.md]
 checks:
@@ -8,7 +7,7 @@ checks:
 ---
 # Ramp up a new domain [RAMP-1] [RAMP-2]
 
-Status: DRAFT from the 2026-12-09 vision audit. The evidence is thin (a walk prompt, a bookmark, a Math Academy spark). **Owner to confirm** the domains and whether this belongs in Scry or in an agent ("Ontology Gardener").
+Status: Accepted North Star intent (2026-12-09 vision audit). Not built yet. The evidence is thin (a walk prompt, a bookmark, a Math Academy spark). Before building, settle the domains and whether this belongs in Scry or in an agent ("Ontology Gardener").
 
 ## Journey
 

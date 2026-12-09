@@ -1,6 +1,5 @@
 ---
-# status: draft (owner grilling required before merge, MIS-1215). Source: scry-ultimate-vision-audit-2026-12-09.
-# Mirari front matter allows only surface, surface_kind, covers and checks, so draft status lives in this comment and the Status line below.
+# Source: scry-ultimate-vision-audit-2026-12-09.
 surface: https://scry.mistystep.io/
 covers: [intent/overview.md, intent/stories, intent/invariants, intent/constraints, intent/knowledge-topology.md, DESIGN.md]
 checks:
@@ -8,7 +7,7 @@ checks:
 ---
 # Scry's vision [VISION-1]
 
-Status: DRAFT from the 2026-12-09 vision audit. It needs owner grilling before merge (MIS-1215: a contract merge is a human gate).
+Status: Accepted North Star intent (2026-12-09 vision audit).
 
 This file is the present-tense home for Scry's ultimate vision. It restores the North Star that was dropped from `docs/NORTH-STAR.md` (#537) and retired from supercortex (#179). It records which of the North Star's parts still stand after the owner ruling of 2026-12-08. Every pillar either links to the stories that realize it or is marked **Not yet**.
 
@@ -31,18 +30,18 @@ This file is the present-tense home for Scry's ultimate vision. It restores the 
 | Pillar | Realized by | State |
 |---|---|---|
 | Learn before quiz: the Socratic, one-thing-at-a-time tutor | [LEARN-1] | Live |
-| One honest mastery ladder: Queued · Learning · Mastering | [LEARN-2], [LADDER-1] | Live; MAP-1 reconciled by amendment A1 (ladder thresholds owner to confirm) |
+| One honest mastery ladder: Queued · Learning · Mastering | [LEARN-2], [LADDER-1] | Live; MAP-1 reconciled by amendment A1 (ladder thresholds in [LEARN-2]) |
 | Topics → Concepts → cards, with typed edges | knowledge-topology, [LEARN-4], [GRAPH-1], [GRAPH-2] | Partly live |
 | Descend to a missing prerequisite, then return | [BRIDGE-1], [DESCEND-1] | Bridges live; descent Not yet |
 | Visual understanding that earns its place | [LEARN-3], visual-learning-aids, [EARN-1]–[EARN-3] | Plates live; Earned Not yet |
 | Mnemonics, audio and animation | [MNEMO-1] | Not yet (audio and video gated on [EARN-1]) |
 | Agents are first-class curators and study partners | [AX-1]–[AX-6], [AX-7], [ATTRIB-1] | Partly live |
 | Ambient capture from my day | [S106-2]–[S106-4], [CAPTURE-1], [CAPTURE-2] | Partly live |
-| Ramp up a new domain | [RAMP-1] | Not yet (owner to confirm) |
+| Ramp up a new domain | [RAMP-1] | Not yet (domains open, see [RAMP-1]) |
 | Every interaction recorded as evidence | [LEDGER-1]–[LEDGER-3] | Not yet (ships first: only pillar with lead time) |
 | Prediction proven before it acts | [PREDICT-1], [PREDICT-2] | Drifted: implicit credit acts today |
-| Hands-free walking study | [AGENT-BATCH], [WALK-1] | Partly live; **Owner Decision Needed** on self-grading gestures (see [WALK-1]) |
-| Word-perfect recitation of fixed texts | exact-text rules, [RECITE-1] | Partly live (owner to confirm fading cues) |
+| Hands-free walking study | [AGENT-BATCH], [WALK-1] | Partly live; ruled: model-graded spoken answers (`gemini-decision-1`, frontier escalation on abstention), steering-only gestures, no self-grading (see [WALK-1]) |
+| Word-perfect recitation of fixed texts | exact-text rules, [RECITE-1] | Partly live; fading cues Not yet |
 | Feedback straight into the factory | [FB-1] | Live |
 
 ## Contracts

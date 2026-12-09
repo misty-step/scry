@@ -1,6 +1,5 @@
 ---
-# status: draft (owner grilling required before merge, MIS-1215). Source: scry-ultimate-vision-audit-2026-12-09.
-# Mirari front matter allows only surface, surface_kind, covers and checks, so draft status lives in this comment and the Status line below.
+# Source: scry-ultimate-vision-audit-2026-12-09.
 surface: https://scry.mistystep.io/study
 covers: [internal/exact, internal/web, intent/stories/review-exact-and-almost-answers.md]
 checks:
@@ -8,7 +7,7 @@ checks:
 ---
 # Recite fixed texts as cues fade [RECITE-1]
 
-Status: DRAFT from the 2026-12-09 vision audit. This comes from the 2026-10-20 direction (scry VISION.md, retired), which concept-first superseded. **Owner to confirm** it is still wanted before merge.
+Status: Accepted North Star intent (2026-12-09 vision audit). Not built yet. It comes from the 2026-10-20 direction (scry VISION.md, retired), which concept-first superseded. Before building, check that fading cues still fit the concept-first direction.
 
 ## Journey
 

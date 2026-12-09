@@ -1,6 +1,5 @@
 ---
-# status: draft (owner grilling required before merge, MIS-1215). Source: scry-ultimate-vision-audit-2026-12-09.
-# Mirari front matter allows only surface, surface_kind, covers and checks, so draft status lives in this comment and the Status line below.
+# Source: scry-ultimate-vision-audit-2026-12-09.
 surface: https://scry.mistystep.io/study
 covers: [intent/knowledge-topology.md, internal/store/topology.go, internal/app, evals]
 checks:
@@ -8,7 +7,7 @@ checks:
 ---
 # Prove prediction before it acts [PREDICT-1] [PREDICT-2]
 
-Status: DRAFT from the 2026-12-09 vision audit. It needs owner grilling before merge. It resolves a drift: `overview.md` lists "performance prediction for untested concepts" under Not now, yet `knowledge-topology.md` already moves schedules using fixed transfer coefficients (variant 0.50, prerequisite 0.20 / 0.06).
+Status: Accepted North Star intent (2026-12-09 vision audit). Not built yet. It resolves a drift: `overview.md` lists "performance prediction for untested concepts" under Not now, yet `knowledge-topology.md` already moves schedules using fixed transfer coefficients (variant 0.50, prerequisite 0.20 / 0.06).
 
 ## Journey
 

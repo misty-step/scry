@@ -36,7 +36,7 @@ A committed, direct, scored **Correct** answer (automatic FSRS Good or Easy) sup
 
 ### Readwise provenance
 
-Amendment A4 item 4 of the 2026-12-09 vision audit adds this section, which `stories/create-and-transfer-decks.md` cites. It records what a Readwise archive import preserves today. The draft [CAPTURE-3] proposes richer fields (book, author, highlight location, highlight text and import time) pending owner grilling.
+Amendment A4 item 4 of the 2026-12-09 vision audit adds this section, which `stories/create-and-transfer-decks.md` cites. It records what a Readwise archive import preserves today. [CAPTURE-3] adds richer fields (book, author, highlight location, highlight text and import time), which are not imported yet.
 
 - **Origin.** Each imported concept carries the origin `readwise:<article id>/<concept key>`. Keys are unique within an archive, so a re-import of the same archive is idempotent and resolves to the same concepts.
 - **Source material.** The article becomes the concept's `article` study material with its title, URL and the concept's evidence excerpt. The concept's card cites the article URL as its source and links to that material.

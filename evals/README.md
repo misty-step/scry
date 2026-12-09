@@ -196,7 +196,7 @@ accuracy, FPR, FNR, abstentions, latency and cost, like grading.
 
 ### Planned, not implemented: Learn stage (`learn`)
 
-This is DRAFT amendment A2 of the 2026-12-09 vision audit and needs owner grilling. No `learn` surface exists in `scry-eval` yet. When one is built, it scores live-model Learn turns:
+This is amendment A2 of the 2026-12-09 vision audit. No `learn` surface exists in `scry-eval` yet. When one is built, it scores live-model Learn turns:
 
 - Diagnostic questions ask one thing at a time and leak no answer.
 - Devil's-advocate claims are plausibly wrong and come with a grounded rebuttal.

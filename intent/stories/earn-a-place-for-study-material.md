@@ -1,6 +1,5 @@
 ---
-# status: draft (owner grilling required before merge, MIS-1215). Source: scry-ultimate-vision-audit-2026-12-09.
-# Mirari front matter allows only surface, surface_kind, covers and checks, so draft status lives in this comment and the Status line below.
+# Source: scry-ultimate-vision-audit-2026-12-09.
 surface: https://scry.mistystep.io/study
 covers: [internal/app, internal/web, internal/ai, evals, intent/stories/visual-learning-aids.md, intent/stories/learn-one-thing-at-a-time.md]
 checks:
@@ -8,7 +7,7 @@ checks:
 ---
 # Material earns its place [EARN-1] [EARN-2] [EARN-3]
 
-Status: DRAFT from the 2026-12-09 vision audit. It needs owner grilling before merge.
+Status: Accepted North Star intent (2026-12-09 vision audit). Not built yet.
 
 Source: North Star, "Earned. Each kind of material must show, from the ledger, that people who open it do better on the next review. A kind that does not is removed."
 

@@ -33,7 +33,7 @@ standing_loops:
     evidence: Fixture results and a de-identified desktop and phone walkthrough with scroll and focus checks.
     on_failure: Block promotion of the affected change and record the smallest synthetic reproducer.
 
-  # DRAFT (2026-12-09 vision audit, amendment A2): owner grilling required before merge.
+  # 2026-12-09 vision audit, amendment A2.
   learn-stage-walk:
     trigger: nightly and before changes to the Learn stage, tutor prompts, plates or mastery
     owner: learning quality
