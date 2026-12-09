@@ -7,6 +7,8 @@ mkdir -p /srv/scry/builds /srv/scry/data /etc/scry /usr/local/lib/scry
 chown scry:scry /srv/scry /srv/scry/data
 install -m 0644 scry-lib.sh /usr/local/lib/scry/scry-lib.sh
 install -m 0755 scry-deploy scry-rollback scry-status /usr/local/bin/
+# Deploy authority: build it with `make build`; scry-deploy refuses every build without it.
+install -m 0755 ../../bin/scry-deploy-guard /usr/local/bin/scry-deploy-guard
 install -m 0644 scry.service /etc/systemd/system/scry.service
 # The watcher's unit; enable it once /usr/local/bin/scry-watch is installed.
 install -m 0644 scry-watch.service /etc/systemd/system/scry-watch.service
@@ -17,6 +19,8 @@ umask 077
   env | grep -E '^ALERT_WEBHOOK_URL=' || true
   env | grep -E '^SCRY_(STRIPE_MODE|JUDGE_MODE|JUDGE_MODEL|DRAFT_MODEL|EXPLAIN_MODEL|SPEECH_MODEL|WATCH_[A-Z_]*)=' || true
 } > /etc/scry/scry.env
+# Trust roots only: public keys. The witness and owner private keys never live on this host.
+{ echo "DEPLOY_WITNESS_PUBLIC_KEY=${DEPLOY_WITNESS_PUBLIC_KEY:?}"; echo "DEPLOY_OWNER_PUBLIC_KEY=${DEPLOY_OWNER_PUBLIC_KEY:?}"; } > /etc/scry/deploy-trust.env
 systemctl daemon-reload
 systemctl enable scry >/dev/null
 

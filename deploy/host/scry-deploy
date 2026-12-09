@@ -1,19 +1,32 @@
 #!/usr/bin/env bash
-# scry-deploy <binary> <sha>: install the build, switch to it, and keep it only
-# if /healthz is ok within 30s; otherwise switch back to the previous good build.
+# scry-deploy <binary> <sha> <attestation.json> [--promotion <file> | --path-b-bugfix "<reason>"]:
+# install the build only if scry-deploy-guard allows it (a witness-signed
+# attestation of six facts, plus an owner promotion digest when the diff from
+# the live build touches UX), switch to it, and keep it only if /healthz is ok
+# within 30s; otherwise switch back to the previous good build.
 set -euo pipefail
 # Run inside a transient systemd unit so the gate finishes even if the caller
 # (an SSH session, boat exec or an alert hook) is cut off, and hold a lock so
 # two deploys or rollbacks never interleave.
 if [ -z "${SCRY_DETACHED:-}" ]; then
-  exec systemd-run --quiet --wait --pipe --collect --setenv=SCRY_DETACHED=1 \
+  exec systemd-run --quiet --wait --pipe --collect --same-dir --setenv=SCRY_DETACHED=1 \
     --unit="scry-$(basename "$0")-$(date +%s)-$$" "$(readlink -f "$0")" "$@"
 fi
 exec 9>"${SCRY_ROOT:-/srv/scry}/.lock"; flock 9
-. /usr/local/lib/scry/scry-lib.sh
-bin=$1; sha=$2
-install -o root -m 0755 "$bin" "$ROOT/builds/scry.$sha"
+. "${SCRY_LIB:-/usr/local/lib/scry}/scry-lib.sh"
+bin=$1; sha=$2; attestation=${3:?usage: scry-deploy <binary> <sha> <attestation.json> [--promotion <file> | --path-b-bugfix <reason>]}
+shift 3
+# Deploy authority: the guard checks the exact bytes that get installed.
+[ -r /etc/scry/deploy-trust.env ] && { set -a; . /etc/scry/deploy-trust.env; set +a; }
+incoming=$(mktemp "$ROOT/builds/.incoming.XXXXXX")
+trap 'rm -f "$incoming"' EXIT
+install -o "$(id -u)" -m 0755 "$bin" "$incoming"
 prev=$(current_sha)
+if ! "${SCRY_GUARD:-/usr/local/bin/scry-deploy-guard}" --binary "$incoming" --sha "$sha" --live-sha "$prev" \
+     --attestation "$attestation" --ledger "$ROOT/deploy-guard.jsonl" "$@"; then
+  log "deploy $sha denied by scry-deploy-guard"; exit 3
+fi
+mv -f "$incoming" "$ROOT/builds/scry.$sha"
 log "deploy $sha (was ${prev:-none})"
 switch_to "$sha"
 if healthy; then

@@ -1,0 +1,163 @@
+package main
+
+import (
+	"bytes"
+	"crypto/ed25519"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"scry/internal/deployguard"
+)
+
+const sha = "20731235"
+
+type world struct {
+	dir, bin, attestation, promotion string
+	env                              map[string]string
+}
+
+// newWorld writes a build, an attestation the witness signed for it, and an
+// owner promotion, with the diff from the live build a1bddbbb touching UX.
+func newWorld(t *testing.T) world {
+	t.Helper()
+	dir := t.TempDir()
+	wpub, wpriv, _ := ed25519.GenerateKey(rand.Reader)
+	opub, opriv, _ := ed25519.GenerateKey(rand.Reader)
+	bin := filepath.Join(dir, "scry")
+	if err := os.WriteFile(bin, []byte("#!/bin/sh\necho scry\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256([]byte("#!/bin/sh\necho scry\n"))
+	full := sha + strings.Repeat("a", 32)
+	payload := map[string]any{
+		"repo": deployguard.Repo, "sha": full, "base": "a1bddbbb" + strings.Repeat("0", 32),
+		"changed": []any{map[string]any{"status": "M", "path": "internal/web/server.go"}},
+		"build":   map[string]any{"exit_code": 0, "sha": full, "binary_sha256": hex.EncodeToString(sum[:])},
+		"tests":   map[string]any{"exit_code": 0, "sha": full, "passed": 1873, "failed": 0},
+		"walk": map[string]any{"browser": "Google Chrome 151", "headed": true, "authenticated": true, "mode": "live", "sha": full,
+			"requests": []any{map[string]any{"method": "GET", "url": "/study", "status": 200}}},
+	}
+	write := func(name, domain string, p map[string]any, k ed25519.PrivateKey) string {
+		raw, err := deployguard.Sign(domain, p, k)
+		if err != nil {
+			t.Fatal(err)
+		}
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, raw, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	return world{dir: dir, bin: bin,
+		attestation: write("attestation.json", deployguard.AttestationDomain, payload, wpriv),
+		promotion: write("promotion.json", deployguard.PromotionDomain, map[string]any{"repo": deployguard.Repo, "sha": full,
+			"deck": "scry-learn-gen3", "candidate": "arm-b", "decision": "promote"}, opriv),
+		env: map[string]string{"DEPLOY_WITNESS_PUBLIC_KEY": "ed25519:" + hex.EncodeToString(wpub), "DEPLOY_OWNER_PUBLIC_KEY": "ed25519:" + hex.EncodeToString(opub)},
+	}
+}
+
+func TestGuardCLIAllowsDeniesAndLogsEveryDecision(t *testing.T) {
+	w := newWorld(t)
+	ledger := filepath.Join(w.dir, "ledger.jsonl")
+	run := func(extra ...string) int {
+		args := append([]string{"--binary", w.bin, "--sha", sha, "--live-sha", "a1bddbbb", "--attestation", w.attestation, "--ledger", ledger}, extra...)
+		return run(args, func(k string) string { return w.env[k] }, &bytes.Buffer{})
+	}
+	if got := run(); got != 1 {
+		t.Fatalf("UX diff without a digest: exit %d, want 1", got)
+	}
+	if got := run("--promotion", w.promotion); got != 0 {
+		t.Fatalf("promoted digest: exit %d, want 0", got)
+	}
+	if got := run("--path-b-bugfix", "P0 #598"); got != 0 {
+		t.Fatalf("Path B: exit %d, want 0", got)
+	}
+	if got := run("--path-b-bugfix", " "); got != 2 {
+		t.Fatalf("blank Path B reason: exit %d, want 2", got)
+	}
+	raw, _ := os.ReadFile(ledger)
+	lines := strings.Split(strings.TrimSpace(string(raw)), "\n")
+	var last struct {
+		Allow       bool   `json:"allow"`
+		PathBBugfix string `json:"path_b_bugfix"`
+		LiveSHA     string `json:"live_sha"`
+	}
+	if len(lines) != 3 || json.Unmarshal([]byte(lines[2]), &last) != nil || !last.Allow || last.PathBBugfix != "P0 #598" || last.LiveSHA != "a1bddbbb" {
+		t.Fatalf("ledger: %s", raw)
+	}
+}
+
+// scry-deploy runs the guard on the staged bytes before it installs or
+// switches anything, and a denied build leaves the host exactly as it was.
+func TestScryDeployInstallsOnlyWhatTheGuardAllows(t *testing.T) {
+	for _, tool := range []string{"bash", "flock", "install"} {
+		if _, err := exec.LookPath(tool); err != nil {
+			t.Skip(tool + " not available")
+		}
+	}
+	w := newWorld(t)
+	guard := filepath.Join(w.dir, "scry-deploy-guard")
+	if out, err := exec.Command("go", "build", "-o", guard, ".").CombinedOutput(); err != nil {
+		t.Fatalf("build guard: %v\n%s", err, out)
+	}
+	root := filepath.Join(w.dir, "srv")
+	os.MkdirAll(filepath.Join(root, "builds"), 0o755)
+	os.WriteFile(filepath.Join(root, "builds", "scry.a1bddbbb"), []byte("old"), 0o755)
+	os.Symlink(filepath.Join(root, "builds", "scry.a1bddbbb"), filepath.Join(root, "current"))
+	host, _ := filepath.Abs("../../deploy/host")
+	// The real library, with systemd and the health probe stubbed out.
+	lib := filepath.Join(w.dir, "lib")
+	os.MkdirAll(lib, 0o755)
+	os.WriteFile(filepath.Join(lib, "scry-lib.sh"), []byte(". "+filepath.Join(host, "scry-lib.sh")+"\n"+
+		`switch_to() { ln -sfn "$ROOT/builds/scry.$1" "$ROOT/current"; }`+"\nhealthy() { return 0; }\n"), 0o644)
+
+	deploy := func(bin string, extra ...string) int {
+		cmd := exec.Command("bash", append([]string{filepath.Join(host, "scry-deploy"), bin, sha, w.attestation}, extra...)...)
+		cmd.Env = append(os.Environ(), "SCRY_DETACHED=1", "SCRY_ROOT="+root, "SCRY_LIB="+lib, "SCRY_GUARD="+guard,
+			"DEPLOY_WITNESS_PUBLIC_KEY="+w.env["DEPLOY_WITNESS_PUBLIC_KEY"], "DEPLOY_OWNER_PUBLIC_KEY="+w.env["DEPLOY_OWNER_PUBLIC_KEY"])
+		out, err := cmd.CombinedOutput()
+		t.Logf("%s", out)
+		if ee, ok := err.(*exec.ExitError); ok {
+			return ee.ExitCode()
+		}
+		return 0
+	}
+	current := func() string { target, _ := os.Readlink(filepath.Join(root, "current")); return filepath.Base(target) }
+	untouched := func(label string) {
+		t.Helper()
+		entries, _ := os.ReadDir(filepath.Join(root, "builds"))
+		if current() != "scry.a1bddbbb" || len(entries) != 1 {
+			t.Fatalf("%s: host changed: current=%s builds=%d", label, current(), len(entries))
+		}
+	}
+
+	if got := deploy(w.bin); got != 3 {
+		t.Fatalf("UX diff without a digest: exit %d, want 3", got)
+	}
+	untouched("no digest")
+	swapped := filepath.Join(w.dir, "other")
+	os.WriteFile(swapped, []byte("#!/bin/sh\necho stand-in\n"), 0o755)
+	if got := deploy(swapped, "--promotion", w.promotion); got != 3 {
+		t.Fatalf("unattested binary: exit %d, want 3", got)
+	}
+	untouched("swapped binary")
+	if got := deploy(w.bin, "--promotion", w.promotion); got != 0 {
+		t.Fatalf("promoted digest: exit %d, want 0", got)
+	}
+	if current() != "scry."+sha {
+		t.Fatalf("current = %s, want scry.%s", current(), sha)
+	}
+	if good, _ := os.ReadFile(filepath.Join(root, "good.log")); strings.TrimSpace(string(good)) != sha {
+		t.Fatalf("good.log = %q", good)
+	}
+	if ledger, _ := os.ReadFile(filepath.Join(root, "deploy-guard.jsonl")); strings.Count(string(ledger), "\n") != 3 {
+		t.Fatalf("ledger lines: %s", ledger)
+	}
+}

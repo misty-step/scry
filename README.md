@@ -414,6 +414,29 @@ using `SCRY_WATCH_RESTART_CMD`. The legacy watchdog script remains tested for
 deployments not using the incident watcher. See NOTES.md's MIS-1210 monitoring
 runbook for configuration and the end-to-end drill.
 
+## Deploy authority
+
+`deploy/host/scry-deploy <binary> <sha> <attestation.json> [--promotion <file> | --path-b-bugfix "<reason>"]`
+installs a build only when `scry-deploy-guard` (`make build` writes
+bin/scry-deploy-guard; install.sh installs it) allows it. The guard checks the
+exact staged bytes against an attestation signed by the witness key in
+`/etc/scry/deploy-trust.env` (`DEPLOY_WITNESS_PUBLIC_KEY`). The attestation
+binds the SHA and binary hash and must prove six facts, none judged by a model:
+`zero_401_or_stub` (live mode, no 401, no failed provider call, no stub),
+`zero_svg_standins` (generated media is never SVG and carries a provider request
+ID), `zero_404_or_5xx` (including POST→303→GET→404), `real_authenticated_browser_walk`
+(headed Chrome, signed in, at this SHA), `clean_build_and_tests` (exit 0 at this
+SHA, a non-empty suite) and `owner_promotion_digest`. When the attested diff
+from the live build touches a deployed UX surface (`internal/web/` and other
+web, static or template directories, excluding tests), or its base is not the
+live build, the guard also needs an Owner Verdict Promotion Digest signed by
+`DEPLOY_OWNER_PUBLIC_KEY` for this repository and SHA. The only alternative is
+`--path-b-bugfix "<reason>"`, which allows edits to existing UX files and
+nothing else. A denied build exits 3 and changes nothing. Every decision,
+including each override, is appended to /srv/scry/deploy-guard.jsonl. Overmind's
+`node scripts/deploy-guard.mjs sign attestation|promotion <payload.json> --private-key <pem>`
+writes both envelopes. The private keys never live on this host.
+
 ## Durability, privacy and backup
 
 SQLite uses WAL, FULL synchronous writes, foreign keys, and transactions (only
@@ -751,12 +774,12 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | Story: signup, trial and study within a minute; understand Scry at a glance, see one judged card on the landing page, add Scry to the home screen | TestStory_Newcomer_SignUpStartTrialAndStudyWithinAMinute; TestStory_Newcomer_SeesAJudgedCardAtAGlanceAndCanAddScryToTheHomeScreen; TestDesign_BrandMarkBesideTheWordmark |
 | [S113-3] [S125-1] One mark everywhere, the exact L3-S3 fanned deck (DESIGN.md's canonical SVG, verbatim): the 24 px header mark beside `scry` on every page in the active mode's fixed fills, the adaptive 32-grid SVG favicon and hinted 16/32 px PNGs (`/favicon.ico`), the 64 px squircle app icon light and dark, the dark 180/192/512 home-screen, maskable (inside the 80% safe zone) and social preview icons; neither the lens nor the interim flat outline deck left anywhere; the Study icon stays a line glyph; the mark never animates | TestStory_S113_3_S125_1_OneL3S3MarkEverywhere; TestDesign_S125_1_CanonicalSVGIsDesignVerbatim; TestDesign_S125_1_MarkFillsFollowTheModeAndNeverAnimate; TestDesign_S125_1_FaviconsAreHintedAndKeepTheMark; TestDesign_S125_1_AppIconsSquircleAndMaskable; TestDesign_S125_1_NoLensOrInterimDeckRemains; TestDesign_S113_3_StudyIconStaysALineGlyph; TestDesign_BrandMarkBesideTheWordmark; scripts/render-brand.py redraws every asset; scripts/verify-slice125.mjs checks every surface headed |
 | [S135-1] The landing page is clean on a phone: at 760 px and below the drafting band runs edge to edge with only top and bottom rules and no ruler ticks, content 16 px from the screen edges; one full-width 48 px "Start the 7-day trial" (no hero "Sign in" on any width; Sign in stays once in the header); the terms "7 days free · no card needed · $5/month after" on one line, breaking only after a " · "; Prompt and Answer drawn as the phone's own Study screen (field, Return to check, mic, bordered Check, one card coming up), so no stage leaves a blank run over 24 px and the Specimen keeps one height. Also the Specimen's [S131-1] subject header (layers icon, "Mental models · Set 1", "4 / 11", no "Study ·") | TestStory_S135_1_TheLandingPageIsCleanOnAPhone; TestDesign_S135_1_LandingOnPhones; TestDesign_S131_1_SpecimenSubjectHeader; headed: scripts/verify-slice135.mjs |
-| [S138-1] The landing page says "Remember everything.": the one `h1` reads exactly "Remember everything." in Display type within the hero's 16ch measure (two lines, "Remember" over "everything."); the page `<title>` and `og:title` read "Remember everything · scry"; "Keep what's worth knowing" appears nowhere a visitor can see it; the lede, trial action, trial terms, Specimen, rows and site description are unchanged | TestStory_S138_1_TheLandingPageSaysRememberEverything; TestDesign_S138_1_HeadlineKeepsDisplayAndItsMeasure; TestStory_Newcomer_SeesAJudgedCardAtAGlanceAndCanAddScryToTheHomeScreen; scripts/verify-slice138.mjs checks it headed against the pre-change build |
+| [S138-1] The landing page says "Remember everything.": the one `h1` reads exactly "Remember everything." in Display type within the hero's 16ch measure (two lines, "Remember" over "everything."); the page `<title>` and `og:title` read "Remember everything · scry"; "Keep what's worth knowing" appears nowhere a visitor can see it; the lede, trial action, trial terms, Specimen, rows and site description are unchanged | TestStory_S138_1_TheLandingPageSaysRememberEverything; TestDesign_S138_1_HeadlineKeepsDisplayAndItsMeasure; TestStory_Newcomer_SeesAJudgedCardAtAGlanceAndCanAddScryToTheHomeScreen |
 | [REV-1] Compact review core and Next on arrival; the untruncated full comparison stays in the window's scroll | TestStory_S139_1_LongAnswerGetsTheWholePage; TestREV1_ReviewLeadNeverStopsAtAbbreviationInitialOrDecimal; TestSlice70_Review_ShowsTheCurrentCardOnly; headed: scripts/verify-active-folio.mjs |
 | Track C-1 rich review content, keyboard cloze reveal and post-answer bridge inspection | TestReviewCodeBlockHighlightsAndKeepsCopyTextSafe; TestReviewMathFormatsFractionsAndScriptsWithoutTeXDelimiters; TestReviewRichContentKeepsFullCodeWhenCompactLeadWouldSplitFence; TestReviewClozeRevealKeepsAnswerOutOfWaitingMarkup; TestReviewRelatedBridgesShowsOnlyLinkedConceptsAndCitedExcerptsAfterAnswer; headed: scripts/verify-review-modalities.mjs |
 | [REV-2] Why is retryable, shared across web/API, and durably keyed to one graded attempt. Study materials teach the idea and never list sibling quiz cards; they are withheld until grading | TestRev2_WhyCoalescesAndSurvivesSQLiteReopen; TestRev2_WebAndAPIShareSavedWhy; TestStory_S139_2_ReviewShowsStudyMaterialsOnlyAfterGrading; TestStory_S139_2_AskWhyNamesTheGapToRebuild |
-| [AX-5] Copyable references and immutable provenance, private inspection/rewrites, public agent skill; in Study the reference is the quiet Copy ID action and provenance stays on the card's own page | TestAx5_PublicAgentSkillAndPrivateStableRef; TestStory_STUDY1_StudyShowsOnlyTheCurrentCard; headed: scripts/verify-active-folio.mjs, scripts/verify-study1.mjs |
-| [STUDY-1] Study shows only the card in front of me: no rail or visible Study label/purpose (kept for screen readers), one centered 720 px column shared with the review, no answered or upcoming cards, the count as the only sense of place, no creator line or date on Study (still on the card's page), one understated Copy ID (`scry#<id>` in its tooltip and name, "Copied" announced without moving focus), Snooze and Delete as quiet icon-and-label utilities lighter than Check; Feedback still carries the card reference; `GET /api/v1/due` still lists the queue | TestStory_STUDY1_StudyShowsOnlyTheCurrentCard; TestStory_STUDY1_CardUtilitiesOrderAndShape; TestStory_STUDY1_FocusedLineUnderTheSubjectHeader; TestStory_STUDY1_OneCenteredColumnNoRail; TestStory_STUDY1_APIStillListsTheQueue; TestD9_TheWhyLivesInTheReviewAndTheAnsweredCardLeaves; TestSched2_APIAndBrowserShareAdmission (paused Study opens under the hidden heading); headed: scripts/verify-study1.mjs, scripts/verify-sched2.mjs, scripts/verify-surfaces.mjs |
+| [AX-5] Copyable references and immutable provenance, private inspection/rewrites, public agent skill; in Study the reference is the quiet Copy ID action and provenance stays on the card's own page | TestAx5_PublicAgentSkillAndPrivateStableRef; TestStory_STUDY1_StudyShowsOnlyTheCurrentCard; headed: scripts/verify-active-folio.mjs |
+| [STUDY-1] Study shows only the card in front of me: no rail or visible Study label/purpose (kept for screen readers), one centered 720 px column shared with the review, no answered or upcoming cards, the count as the only sense of place, no creator line or date on Study (still on the card's page), one understated Copy ID (`scry#<id>` in its tooltip and name, "Copied" announced without moving focus), Snooze and Delete as quiet icon-and-label utilities lighter than Check; Feedback still carries the card reference; `GET /api/v1/due` still lists the queue | TestStory_STUDY1_StudyShowsOnlyTheCurrentCard; TestStory_STUDY1_CardUtilitiesOrderAndShape; TestStory_STUDY1_FocusedLineUnderTheSubjectHeader; TestStory_STUDY1_OneCenteredColumnNoRail; TestStory_STUDY1_APIStillListsTheQueue; TestD9_TheWhyLivesInTheReviewAndTheAnsweredCardLeaves; TestSched2_APIAndBrowserShareAdmission (paused Study opens under the hidden heading); headed: scripts/verify-sched2.mjs, scripts/verify-surfaces.mjs |
 | [FB-1] Fixed corner Feedback, exact viewport position, optional full-page preview, private-field exclusions and existing submission | TestUX_F1_FeedbackIsFixedInTheCorner; TestFB1StickyViewportAndSTUDIO1TutorBrowser |
 | [STUDIO-1] Private concept tutor, review dismissal and focus return, exact-card context, inline example, verified references and cache | TestTutorRejectsRubricFromStoredReviewAndModel; TestTutorEricssonDrawerDoesNotLeakJevRubric; TestSTUDIO1TutorPersonalizesExactReviewAndCaches; TestFB1StickyViewportAndSTUDIO1TutorBrowser; TestConceptStudioRoundTripPreservesReviewQueueAndSchedule |
 | [LEARN-1] Learn stage: Queued cards never cold-quizzed; Teach me (`?`) on the card front; one Socratic question at a time with I don't know and Just tell me; micro-intuition with plate; devil's-advocate check; inline follow-up chat; no schedule change, no reference before a reply | TestStory_LEARN1_QueuedCardOpensLearnStageNeverColdQuiz; TestStory_LEARN1_TeachMeOnTheCardFront; TestStory_LEARN1_InlineFollowUpChat; TestLearn_ClaudePackIsBoundedParsedAndTrimmed; TestLearn_PackGuardRejectsGraderCopy; TestLearn_FakeRepliesAreCrispAndGrounded; TestLearnRunsAndPausedTopicsArePrivate |
@@ -779,8 +802,8 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | [SCHED-2] Scoped active working set, headroom at first presentation, schedule-neutral practice and a session-local override | TestSched2_StoredThresholdLatestScoredVerdictAndLiveScope; TestSched2_PendingReservesSlotAcrossFocusSwitchAndMidnight; TestSched2_PracticeMissOrderExactLineOrderAndSchedule; TestSched2_OverrideIsDueFirstWithSpareRoomAndExpiresAtDone; TestSched2_APIAndBrowserShareAdmission; headed: scripts/verify-sched2.mjs |
 | [MAP-1] Concept materials before cards, map links and due facts, source provenance, authenticated attachment/updates and two-learner isolation, discovery, restart and recovery | `TestStory_MAP1_*` (web and store); headed `scripts/verify-map1.mjs` |
 | [S139-2] Connected learning: `POST /api/v1/items` (and `/api/v1/suggestions`) accepts optional `resources`, `ideaResources`, `relatedTags` and `relatedIdeas`, old shape unchanged (201), bad values 422 naming item and field, 400 for unknown fields, wrong types and >1 MiB; related cards (same idea, shared tag, linked idea; max 5; no exact-text lines or removed cards, stand-alone exact cards included; idea titles matched with Unicode case folding; never across learners) in the authenticated API, and teaching resources in a closed "Study materials" disclosure after grading (never while a card waits: a related card's question is not in the waiting page's markup, its scrollback and coming-up row reads "Card N"), on the card page and (resources only) the idea page; resources and tags survive Recently removed and are in the JSON export; Ask Why? on Almost/Incorrect ends in one "Rebuild:" sentence within 280 characters naming the concrete gap | TestStory_S139_2_APIAcceptsConnectedFieldsBackwardCompatible; TestStory_S139_2_APIRefusesBadConnectedFields; TestStory_S139_2_RelatedCardsOrderLimitAndRemoval; TestStory_S139_2_ConnectedLearningStaysInMyLibrary; TestStory_S139_2_ReviewShowsStudyMaterialsOnlyAfterGrading; TestStory_S139_2_AskWhyNamesTheGapToRebuild; TestDesign_S139_2_RelatedAndResourcesDisclosure; TestStory_S139_2_RelatedIdeasMatchAccentedTitlesInAnyCase; TestStory_S139_2_RelatedCardsKeepStandAloneExactCardsAndDropExactTextLines; TestStory_S139_2_RelatedCardsStopAtFive; headed: scripts/verify-active-folio.mjs |
-| [S140-1] The top of the app is crisp on a phone: `header.top` on a solid `page` ground with no backdrop-filter, filter, opacity, transform, will-change, blend mode or text shadow in it (the underline's clip draw and the mark's own geometry exempt); nothing in the header moves when pressed; the mark, wordmark, trial line and each navigation icon and label on whole CSS pixels (app.js snaps by relative offset on phones); `padding-top: env(safe-area-inset-top)` added to the 48/56 px rows and a fixed solid `page` strip that tall above the page; inactive phone destinations in ink-body (≥7:1); exactly one applying `theme-color` for the rendered mode (#FFFFFF / #12101A), changed at once with Settings; no `black-translucent`; manifest `theme_color` #12101A; desktop header unchanged | TestStory_S140_1_OneApplyingThemeColorForTheRenderedMode; TestStory_S140_1_TheHeaderIsASolidStillGroundOnAPhone; headed: scripts/verify-slice140.mjs |
-| [S140-2] No sign-in flash when already signed in: with Clerk, a non-zero `__client_uat` and no verified `__session` serves the resolving screen at the requested URL (mark and wordmark only; "opening" after 400 ms; "Still opening." with Try again and Sign in after 4 s); Clerk signed in → `location.replace` to the final URL (`/` → `/study`, `/signin` → `safeNext(next)`, every other page itself with its query); signed out → `__client_uat=0` and one reload; a rejected arrival shows recovery at once; recovery's Sign in opens `/signin?next=<final>` once without the resolver; no marker or `0` keeps today's 303 and landing page; signed-in `/signin` goes straight to its next target; local sign-in unchanged | TestStory_S140_2_SignedOutKeepsTodays303AndLandingPage; TestStory_S140_2_AMarkerWithoutAValidSessionNeverGetsTheSignInScreenFirst; TestStory_S140_2_SignedInFinalURLs; TestStory_S140_2_ARejectedArrivalShowsRecoveryAtOnce; TestStory_S140_2_RecoverySignInSkipsTheResolverForThatVisitOnly; TestStory_S140_2_LocalSignInIsUnchanged; TestStory_S140_2_TheResolvingScreenIsDrawnInTheLearnersMode; TestStory_S140_2_ResolverScriptFollowsClerk; TestStory_S140_2_SignInReturnsOnlyToTheServersValidatedNext; TestStory_S140_2_TheHeaderDoesNotMoveOnArrival; TestStory_S140_2_ClerkStandInIsTestModeOnly; TestClerkFrontendStandIn; headed: scripts/verify-slice140.mjs |
+| [S140-1] The top of the app is crisp on a phone: `header.top` on a solid `page` ground with no backdrop-filter, filter, opacity, transform, will-change, blend mode or text shadow in it (the underline's clip draw and the mark's own geometry exempt); nothing in the header moves when pressed; the mark, wordmark, trial line and each navigation icon and label on whole CSS pixels (app.js snaps by relative offset on phones); `padding-top: env(safe-area-inset-top)` added to the 48/56 px rows and a fixed solid `page` strip that tall above the page; inactive phone destinations in ink-body (≥7:1); exactly one applying `theme-color` for the rendered mode (#FFFFFF / #12101A), changed at once with Settings; no `black-translucent`; manifest `theme_color` #12101A; desktop header unchanged | TestStory_S140_1_OneApplyingThemeColorForTheRenderedMode; TestStory_S140_1_TheHeaderIsASolidStillGroundOnAPhone |
+| [S140-2] No sign-in flash when already signed in: with Clerk, a non-zero `__client_uat` and no verified `__session` serves the resolving screen at the requested URL (mark and wordmark only; "opening" after 400 ms; "Still opening." with Try again and Sign in after 4 s); Clerk signed in → `location.replace` to the final URL (`/` → `/study`, `/signin` → `safeNext(next)`, every other page itself with its query); signed out → `__client_uat=0` and one reload; a rejected arrival shows recovery at once; recovery's Sign in opens `/signin?next=<final>` once without the resolver; no marker or `0` keeps today's 303 and landing page; signed-in `/signin` goes straight to its next target; local sign-in unchanged | TestStory_S140_2_SignedOutKeepsTodays303AndLandingPage; TestStory_S140_2_AMarkerWithoutAValidSessionNeverGetsTheSignInScreenFirst; TestStory_S140_2_SignedInFinalURLs; TestStory_S140_2_ARejectedArrivalShowsRecoveryAtOnce; TestStory_S140_2_RecoverySignInSkipsTheResolverForThatVisitOnly; TestStory_S140_2_LocalSignInIsUnchanged; TestStory_S140_2_TheResolvingScreenIsDrawnInTheLearnersMode; TestStory_S140_2_ResolverScriptFollowsClerk; TestStory_S140_2_SignInReturnsOnlyToTheServersValidatedNext; TestStory_S140_2_TheHeaderDoesNotMoveOnArrival; TestStory_S140_2_ClerkStandInIsTestModeOnly; TestClerkFrontendStandIn |
 | [S106-1] Landing hero and Study Specimen: the Specimen steps Prompt, Answer, Judged on its own or by its step controls, holds on hover or focus, rests on Judged without script or under reduced motion; four schedule facts on one line each in a flush 2x2 grid; four How Scry works rows with icons (Slice 106) | TestS106_1_LandingSpecimenStepsAndRestsOnJudged; TestS106_1_SpecimenScheduleGridCSS; TestS106_1_HowScryWorksRowsHaveIcons; TestStory_Newcomer_SeesAJudgedCardAtAGlanceAndCanAddScryToTheHomeScreen |
 | Story: forgot password: reset by email through Clerk's sign-in, then sign in with the new password; `/signin` shows one "Sign in" heading over the Clerk panel with no lede, no header Sign in link and Clerk's own title and subtitle hidden (sign-up keeps its lede and Clerk's header) | TestStory_ForgotPassword_ResetByEmailThroughClerksSignIn; TestClerkFrontendStandIn; TestClerkConfiguredFormsUsePublishableDomain (these cover the server page and Scry's mount of Clerk's SignIn, including the "Reset your password" heading on its forgot/reset-password routes; Clerk itself completes the emailed reset and the sign-in with the new password, which stay outside automated test coverage — the stand-in simulates no reset) |
 | Story: about 30 starter sets | TestStory_StarterShelf_EmptyLibraryPicksFromAboutThirtySetsAndStarts |
@@ -932,23 +955,6 @@ records a walkthrough per config and an icon board (needs
     make build BUILD_SHA=$(git rev-parse HEAD)
     DISPLAY=:0 node scripts/verify-slice125.mjs --bin ./bin/scry --sha $(git rev-parse HEAD) --media /tmp/s125
 
-`scripts/verify-slice138.mjs` checks the landing headline ([S138-1]) in a real
-headed Chrome at desktop 1440x900 and phone 390x844 (touch, DPR 2), light and
-dark, each against its own fresh test-mode Scry: the page's one `h1` reads
-exactly "Remember everything." in Display type, sets as "Remember" over
-"everything." with no word broken and nothing clipped or scrolling sideways;
-`document.title` and `og:title` are "Remember everything · scry"; neither the
-page text nor the served HTML holds "Keep what's worth knowing". With
-`--baseline-bin` (a build of the commit before the change) it reads the rest of
-the hero, the four rows, the header, footer and head from that build too and
-requires them to be identical. The walkthrough steps the Specimen, opens
-"Start the 7-day trial", returns, and signs in from the header into Study.
-`--expect-fail` turns it into a negative control against an old build.
-
-    make build BUILD_SHA=$(git rev-parse HEAD)
-    DISPLAY=:0 node scripts/verify-slice138.mjs --bin ./bin/scry --sha $(git rev-parse HEAD) \
-         --baseline-bin /tmp/scry-before --media /tmp/s138
-
 For SCHED-2, build with `make build BUILD_SHA=$(git rev-parse HEAD)`, install the browser script dependencies with `npm --prefix scripts ci` and `(cd scripts && npx playwright-core install ffmpeg)`, then run `node scripts/verify-sched2.mjs ~/chief-evidence/media` with a desktop DISPLAY (or `xvfb-run -a`). The script starts disposable test-mode Scry servers and visits both scopes at both viewport sizes in light and dark.
 
 For the Calm Typographic Sheet, run the headed Active Folio journey.
@@ -983,50 +989,9 @@ SCRY_BROWSER_SMOKE=1 SCRY_CHROME_HEADED=1 \
 
 The [public Chrome 151 walkthrough](https://artifacts.mistystep.io/a/scry-mirari-proof-2026-12-06/v/a76aa836-cdba-4d75-bd23-97141a9b639a/) shows the landing specimen and sign-in on desktop and phone. The [historical Quiet Focus captures](https://github.com/misty-step/scry/tree/03d1e40fa69078ca1fe8ee40a1dc2e9c547918e9/.mirari/verification/s06-quiet-focus) show the seeded Study and review screens.
 
-For [STUDY-1], run the headed Study walkthrough. It checks every waiting
-card and review of a ten-card session (no rail, one centered column, no
-answered or upcoming rows, no creator line or date, the count), copies with
-Copy ID and reads the clipboard and announcement, opens Feedback for the card
-reference, grades Correct, Almost and Incorrect, then Snoozes and Deletes
-(restorable in Settings) and opens the card's own page. It records a video and
-screenshots per config at 1440×900 and 390×844, light and dark:
-
-    make build BUILD_SHA=$(git rev-parse HEAD)
-    DISPLAY=:0 SCRY_VERIFY_SHA=$(git rev-parse HEAD) node scripts/verify-study1.mjs /tmp/scry-study1-evidence
-
-`scripts/verify-slice139.mjs` is the historical proof for the pre-Folio review.
 `scripts/browser-smoke.cjs`, `verify-slice41.mjs` and `verify-slice70.mjs`
 predate [STUDY-1] and still look for the removed rail, scrollback and
 "coming up" list; they are historical.
-
-`scripts/verify-slice140.mjs` checks the phone top bar ([S140-1]) and opening
-while signed in ([S140-2]) in a real headed Chrome, each config against its own
-fresh test-mode Scry:
-
-    make build BUILD_SHA=$(git rev-parse HEAD)
-    DISPLAY=:0 node scripts/verify-slice140.mjs --bin ./bin/scry --sha <sha> \
-         --base-bin /tmp/scry-before --media /tmp/s140
-
-[S140-1] runs at 390x844, deviceScaleFactor 3, mobile and touch, light and
-dark, on the landing page and Sign in signed out and on Study, Library and
-Settings for a fresh no-card trial with 40 cards, at the top and after
-scrolling 600 px: header ground, soft layers, still on press (CDP
-`CSS.forcePseudoState` and a held `Input.dispatchTouchEvent`), whole pixels,
-a 47 px inset (`Emulation.setSafeAreaInsetsOverride`, the 0–47 px band read
-back from a screenshot), theme-color for system light and dark and for a
-Settings mode against the system (at once and after reload), the status-bar
-style, the manifest colour and contrast; at 1440x900 the desktop header is
-compared with the `--base-bin` build. [S140-2] runs at 390x844 and 1440x900,
-light and dark, against a Clerk-mode Scry (made-up test keys plus
-`SCRY_TEST_CLERK_STANDIN=1`) with a stand-in `clerk.browser.js` served by
-request routing that answers signed in, signed out, rejected, never or
-blocked after a set delay; every animation frame and DOM mutation is sampled
-into sessionStorage from navigation start to arrival. It proves the page and
-its signals, never the OS bars: the real iPhone and Android checks run after
-deploy.
-
-    make build BUILD_SHA=$(git rev-parse HEAD)
-    DISPLAY=:0 node scripts/verify-slice139.mjs --bin ./bin/scry --sha $(git rev-parse HEAD) --media /tmp/s139
 
 `scripts/verify-slice54.mjs` checks the Slice 54 brand and craft pass the same
 way, as the seeded demo learner, at desktop 1440x900 and phone 390x844 (touch):
