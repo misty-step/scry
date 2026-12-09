@@ -4,7 +4,7 @@
 #   /srv/scry/good.log           shas that passed the health gate, oldest first
 #   /srv/scry/bad.log            shas rolled back away from
 ROOT=${SCRY_ROOT:-/srv/scry}
-PORT=$(sed -n 's/^PORT=//p' /etc/scry/scry.env 2>/dev/null); PORT=${PORT:-8080}
+PORT=$(sed -n 's/^PORT=//p' /etc/scry/scry.env 2>/dev/null || true); PORT=${PORT:-8080}
 current_sha() { basename "$(readlink "$ROOT/current" 2>/dev/null)" | sed 's/^scry\.//'; }
 # Newest good sha never rolled back away from.
 last_good() { rollback_target ""; }

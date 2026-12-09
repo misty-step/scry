@@ -1,0 +1,69 @@
+{
+  "repo": "misty-step/scry",
+  "sha": "2073123500000000000000000000000000000000",
+  "base_sha": "a1bddbbb00000000000000000000000000000000",
+  "changed": [
+    {
+      "status": "M",
+      "path": "internal/web/server.go"
+    },
+    {
+      "status": "M",
+      "path": "internal/web/learn.go"
+    }
+  ],
+  "build": {
+    "command": "make build",
+    "exit_code": 0,
+    "sha": "2073123500000000000000000000000000000000",
+    "binary_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "tests": {
+    "command": "go test ./...",
+    "exit_code": 0,
+    "sha": "2073123500000000000000000000000000000000",
+    "passed": 1873,
+    "failed": 0
+  },
+  "walk": {
+    "browser": "Google Chrome 151",
+    "headed": true,
+    "authenticated": true,
+    "mode": "live",
+    "sha": "2073123500000000000000000000000000000000",
+    "idle_seconds": 95.5,
+    "note": "Énergie “quoted” \u0001 <tag> &  ",
+    "requests": [
+      {
+        "method": "GET",
+        "url": "/study",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "url": "/study/learn/move",
+        "status": 303
+      },
+      {
+        "method": "GET",
+        "url": "/study/learn",
+        "status": 200
+      }
+    ],
+    "assets": [
+      {
+        "url": "/media/learn-nato.webp",
+        "content_type": "image/webp",
+        "provider_request_id": "gen-1765"
+      }
+    ],
+    "provider_calls": [
+      {
+        "provider": "openrouter",
+        "status": 200,
+        "request_id": "gen-1765"
+      }
+    ]
+  },
+  "signature": "ed25519:929a6fef21cca5d0de97061d693cf0a697b51704c068e907f76dd7ebbaa1a49c1a7cc77b506345de0c547d873dcb9ca60d7d5d32c941459bba682f6ef6a54902"
+}
