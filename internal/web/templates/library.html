@@ -1,15 +1,17 @@
+{{define "outline-level"}}<span class="outline-level" title="{{if .Paused}}Paused · {{end}}{{.M.State}} · level {{.M.Level}} of 5">{{if .Paused}}<span class="meta outline-paused">Paused</span>{{end}}<span class="mastery-bars mini" aria-hidden="true">{{range (bars .M.Level)}}<i{{if .}} class="is-on"{{end}}></i>{{end}}</span><span class="sr">{{.M.State}}, level {{.M.Level}} of 5{{if .Paused}}, paused{{end}}</span></span>{{end}}
 {{define "outline"}}<ol class="outline">
       {{range .Outline}}
-      <li><a class="outline-row{{if .Depth}} is-sub{{end}}" href="/library/ideas/{{.ID}}"{{if and $.Idea (eq $.Idea.ID .ID)}} aria-current="true"{{end}}><span class="outline-num">{{.Number}}</span><span class="outline-title">{{.Title}}</span></a></li>
+      <li><a class="outline-row{{if .Depth}} is-sub{{end}}" href="/library/ideas/{{.ID}}"{{if and $.Idea (eq $.Idea.ID .ID)}} aria-current="true"{{end}}><span class="outline-num">{{.Number}}</span><span class="outline-title">{{.Title}}</span>{{template "outline-level" (dict "M" (index $.Standing.ByIdea .ID) "Paused" (index $.Standing.Paused .ID))}}</a></li>
       {{end}}
     </ol>{{end}}
 {{define "main"}}
 {{template "flash" .}}
 <header class="page-head">
-  <h1 class="display page-title">{{icon "library"}}Library</h1>
-  <p class="purpose">Every card you have, grouped by idea.</p>
+  <h1 class="display page-title">{{icon "library"}}Topics</h1>
+  <p class="purpose">Every concept you are learning, by topic.</p>
+  {{with .Standing}}<p class="topic-totals" data-totals><span>{{plural .Topics "topic" "topics"}}</span> · <span>{{plural .Concepts "concept" "concepts"}}</span> · <span>{{plural .Cards "card" "cards"}}</span></p>
+  <p class="meta topic-states" data-states><span>Queued {{.Queued}}</span> · <span>Learning {{.Learning}}</span> · <span>Maintaining {{.Maintaining}}</span> <a class="link quiet topic-create" href="/learn">{{icon "create"}}Create cards</a></p>{{end}}
 </header>
-{{template "library-views" false}}
 {{/* On phones the idea comes first: a compact, collapsible idea picker
    stands in for the full outline above it, so tapping an idea lands straight
    on its content (DESIGN.md, Library and concept links). */}}
@@ -55,6 +57,16 @@
         <a class="link studio-text-action" href="/concepts/{{.Idea.ID}}">Learn this concept →</a>
         <a class="link quiet meta study-idea" href="/study/idea/{{.Idea.ID}}" data-study-idea>{{icon "cards"}}Study this idea</a>
       </div>
+      {{with $.Standing}}{{$m := index .ByIdea $.Idea.ID}}{{$p := index .Paused $.Idea.ID}}
+      <div class="concept-steer" data-concept-steer>
+        <div class="mastery" role="img" aria-label="Mastery level {{$m.Level}} of 5, {{$m.State}}"><span class="mastery-bars" aria-hidden="true">{{range (bars $m.Level)}}<i{{if .}} class="is-on"{{end}}></i>{{end}}</span><span class="mastery-state" aria-hidden="true">{{$m.State}}</span></div>
+        <form method="post" action="/library/ideas/{{$.Idea.ID}}/pause" class="inline-form">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          <input type="hidden" name="paused" value="{{if $p}}0{{else}}1{{end}}">
+          <button class="btn btn-small" data-pause-topic aria-pressed="{{if $p}}true{{else}}false{{end}}">{{if $p}}{{icon "release"}}Resume in Study{{else}}{{icon "hold"}}Pause in Study{{end}}</button>
+        </form>
+        {{if $p}}<p class="meta">Paused: its cards stay out of Study until you resume it. Study this idea still works.</p>{{end}}
+      </div>{{end}}
       {{if .Idea.Summary}}<p class="idea-summary">{{.Idea.Summary}}</p>{{end}}
       {{template "idea-materials" .}}
 

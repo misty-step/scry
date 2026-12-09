@@ -106,10 +106,12 @@ func TestStory_MAP1_MaterialsBeforeRecallAndLearnerIsolation(t *testing.T) {
 	}
 	has(t, saved, "Study material added.", "Worked example")
 
+	// Owner ruling 2026-12-08: the whole-library map page is retired. The
+	// concept's own page shows its one-hop neighborhood instead.
 	mapPage := alice.mustGet("/library?view=map")
-	has(t, mapPage, "Knowledge Map", "Opportunity cost", "Trade-offs", "Connected to Trade-offs", "1 due today",
-		fmt.Sprintf(`data-map-from="%d" data-map-to="%d"`, root, other), page+"#study-materials")
-	hasNot(t, mapPage, "Bob's private idea")
+	has(t, mapPage, "<h1 class=\"display page-title\">", "Topics")
+	hasNot(t, mapPage, "data-map-graph", "Bob's private idea")
+	has(t, between(t, alice.mustGet(page), `aria-label="How this idea connects"`, "</section>"), fmt.Sprintf(`href="/library/ideas/%d"`, other))
 	// Moving a card does not change the source it was derived from.
 	api(aliceToken, "PATCH", item, `{"idea":"Trade-offs"}`, 200)
 	moved := api(aliceToken, "GET", item, "", 200)["item"].(map[string]any)
@@ -119,10 +121,10 @@ func TestStory_MAP1_MaterialsBeforeRecallAndLearnerIsolation(t *testing.T) {
 	has(t, alice.mustGet(strings.Replace(item, "/api/v1", "/library", 1)), fmt.Sprintf(`href="%s#material-%d"`, page, source))
 	api(aliceToken, "PATCH", item, `{"idea":"Opportunity cost"}`, 200)
 	api(aliceToken, "PATCH", as, fmt.Sprintf(`{"unlinkIdeas":[%d]}`, other), 200)
-	hasNot(t, alice.mustGet("/library?view=map"), "data-map-from=")
+	hasNot(t, alice.mustGet(page), `aria-label="How this idea connects"`)
 	api(aliceToken, "DELETE", as, "", 200)
 	api(aliceToken, "PATCH", as, patch, 404)
-	hasNot(t, alice.mustGet("/library?view=map"), "Opportunity cost")
+	hasNot(t, alice.mustGet("/library"), "Opportunity cost")
 	api(aliceToken, "POST", as+"/restore", "", 200)
 	has(t, alice.mustGet(page), "Worked example", "The next best alternative", "Derived from")
 }
@@ -161,13 +163,13 @@ func TestStory_MAP1_ConnectedMapHTMLAndJSONShareLivePrivateTopology(t *testing.T
 		t.Fatal(err)
 	}
 
+	// The browser map page is retired (owner ruling 2026-12-08); the agent
+	// topology JSON below is unchanged. A concept page shows one hop.
 	page := alice.mustGet("/library?view=map")
-	has(t, page, "Knowledge Map", "data-map-graph", "data-map-node", "data-map-inspector",
-		fmt.Sprintf(`data-map-node="%d" data-node-id="%d" data-outline-number="1" data-mastery="unseen" data-cards="2" data-due="1"`, folder, folder),
-		fmt.Sprintf(`data-edge="bridge" data-map-from="%d" data-map-to="%d"`, foundation, advanced),
-		fmt.Sprintf(`data-map-jump="%d"`, foundation), fmt.Sprintf(`href="/study/idea/%d"`, advanced),
-		"Study this concept", "Card preview", "Where does each branch lead?", "2 cards, 2 in sub-concepts.")
-	hasNot(t, page, "private canonical answer", "private bridge answer")
+	hasNot(t, page, "data-map-graph", "private canonical answer", "private bridge answer")
+	concept := alice.mustGet(fmt.Sprintf("/library/ideas/%d", foundation))
+	has(t, between(t, concept, `aria-label="How this idea connects"`, "</section>"), fmt.Sprintf(`href="/library/ideas/%d"`, advanced))
+	hasNot(t, concept, "private canonical answer")
 
 	if status, _ := w.api("GET", "/api/v1/ideas/map", "", ""); status != http.StatusUnauthorized {
 		t.Fatalf("anonymous map = %d", status)

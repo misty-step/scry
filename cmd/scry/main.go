@@ -247,6 +247,9 @@ func build(log *slog.Logger) (*app.App, error) {
 	}()
 	cfg := app.DefaultConfig()
 	cfg.TestMode = test
+	// Learn first: a never-studied card opens its Learn stage and is never
+	// asked cold. SCRY_LEARN_FIRST=0 restores cold first recalls.
+	cfg.LearnFirst = env("SCRY_LEARN_FIRST", "1") != "0"
 	if raw := env("SCRY_IMAGEGEN_BUDGET_CAP_CENTS", ""); raw != "" {
 		cap, err := strconv.ParseInt(raw, 10, 64)
 		if err != nil || cap < 0 || cap > (1<<63-1)/10000 {

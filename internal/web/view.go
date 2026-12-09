@@ -38,6 +38,7 @@ var funcs = template.FuncMap{
 	"yPct":          func(i, n int) string { return fmt.Sprintf("%.2f%%", (float64(i)+0.5)/float64(n)*100) },
 	"truncate":      truncate,
 	"icon":          icon,
+	"bars":          masteryBars,
 	"mark":          brandMark,
 	"asset":         assetURL,
 	"reviewContent": reviewContent,

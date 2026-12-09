@@ -93,7 +93,7 @@ func TestUX_F2_PhoneStudyCardStartsAtTheTopWithNothingToScroll(t *testing.T) {
 		t.Error("the phone session still reserves a min-height")
 	}
 	js, _ := staticAsset(t, w, "/static/app.js")
-	has(t, js, `if (done || $("[data-asking]") || (opts && opts.top && $("[data-review]"))) window.scrollTo(0, 0);`)
+	has(t, js, `if (done || $("[data-asking]") || (opts && opts.top && $("[data-review], [data-learn]"))) window.scrollTo(0, 0);`)
 }
 
 // F3: a missing word in an exact text's word comparison is a pill whose
@@ -126,8 +126,8 @@ func TestUX_F3_MissingWordsAreLegibleInLightAndDark(t *testing.T) {
 	}
 }
 
-// F5: no loud boxed scry#N chip anywhere. Study and its review carry only
-// the quiet Copy ID (no creator line or date); Library rows and the card's
+// F5: no loud boxed scry#N chip anywhere. Study and its review carry no
+// reference at all (owner ruling 2026-12-08; no creator line or date); Library rows and the card's
 // own page keep provenance and date with the same quiet Copy ID.
 func TestUX_F5_QuietCopyIDInsteadOfBoxedReferenceChip(t *testing.T) {
 	w := newWorld(t)
@@ -146,7 +146,12 @@ func TestUX_F5_QuietCopyIDInsteadOfBoxedReferenceChip(t *testing.T) {
 		if m := visibleRef.FindString(page); m != "" {
 			t.Errorf("%s prints the raw reference %q", name, m)
 		}
-		has(t, page, fmt.Sprintf(`<button type="button" class="copy-id" data-copy-ref="scry#%d" data-copy-id aria-label="Copy ID scry#%d" title="scry#%d">`, it.ID, it.ID, it.ID))
+		copyID := fmt.Sprintf(`<button type="button" class="copy-id" data-copy-ref="scry#%d" data-copy-id aria-label="Copy ID scry#%d" title="scry#%d">`, it.ID, it.ID, it.ID)
+		if name == "waiting" || name == "review" {
+			hasNot(t, page, copyID) // owner ruling 2026-12-08: no Copy ID on Study cards
+		} else {
+			has(t, page, copyID)
+		}
 	}
 	for _, page := range []string{study, review} {
 		hasNot(t, page, "data-card-meta", "card-creator", "By learner")
@@ -258,19 +263,17 @@ func TestUX_F9_PageTitlesShareOneScaleAndRhythm(t *testing.T) {
 		".page-title .icon { width: 0.6em; height: 0.6em; color: var(--ink-muted); }")
 }
 
-// F10: on the running Knowledge Map, a starter set's top-level idea (all
-// of whose cards sit in its sections) reports its descendants' cards and
-// due count instead of "No cards yet".
-func TestUX_F10_KnowledgeMapFolderCountsItsDescendants(t *testing.T) {
+// F10 (superseded by the owner ruling of 2026-12-08): the whole-library
+// Knowledge Map is retired. Its address opens Topics, whose header states
+// the honest totals, and each topic rolls up its sections' cards.
+func TestUX_F10_RetiredKnowledgeMapOpensTopicsWithHonestTotals(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
 	b.signUp("f10@example.com")
 	b.addSet("nato-alphabet")
 	page := b.mustGet("/library?view=map")
-	root := between(t, page, `<span class="map-name">NATO phonetic alphabet</span>`, `</a>`)
-	hasNot(t, root, "No cards yet")
-	has(t, root, `map-status meta is-due">`, " due today</span>")
-	has(t, page, "26 cards, 26 in sub-concepts. Connected to Letters A–I; Letters J–R; Letters S–Z.")
+	hasNot(t, page, "data-map-graph", "Knowledge Map")
+	has(t, page, "data-totals", ">1 topic<", ">3 concepts<", ">26 cards<", "Queued 3", "Learning 0", "Maintaining 0")
 }
 
 // F12: Done names the next review in plain words, not the algorithm.

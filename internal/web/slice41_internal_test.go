@@ -494,7 +494,7 @@ func TestSlice41_Design_AntiSlopRulesHoldInTheStyleSheet(t *testing.T) {
 	// view): exactly one scroll reset, gated on that swap. F2: a new waiting
 	// card is framed at the top by the same one reset.
 	src := string(js)
-	const reframe = `if (done || $("[data-asking]") || (opts && opts.top && $("[data-review]"))) window.scrollTo(0, 0);`
+	const reframe = `if (done || $("[data-asking]") || (opts && opts.top && $("[data-review], [data-learn]"))) window.scrollTo(0, 0);`
 	if n := strings.Count(src, "scrollTo("); n != 1 || strings.Count(src, reframe) != 1 {
 		t.Errorf("app.js has %d scrollTo calls; want only the review/Done reframe %q", n, reframe)
 	}

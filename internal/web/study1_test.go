@@ -48,15 +48,11 @@ func study1Only(t *testing.T, when, page string, id int64) {
 	if study1VisRefRE.MatchString(page) {
 		t.Errorf("%s: the raw reference is printed on the card", when)
 	}
-	m := study1CopyRE.FindStringSubmatch(page)
-	if m == nil {
-		t.Fatalf("%s: no Copy ID utility", when)
+	// Owner ruling 2026-12-08: Copy ID left the Study card. The reference
+	// stays on the card's own page and in the API.
+	if study1CopyRE.MatchString(page) {
+		t.Errorf("%s: Copy ID is back on the Study card (%s)", when, ref)
 	}
-	if m[1] != ref || m[2] != ref || m[3] != ref {
-		t.Errorf("%s: Copy ID copies %q, names %q, tooltip %q; want %q", when, m[1], m[2], m[3], ref)
-	}
-	has(t, m[0], ">Copy ID<", ">Copied<", "icon-copy", "icon-check")
-	hasNot(t, m[0], `class="btn`)
 	// Feedback ([FB-1]) still picks up the current card.
 	has(t, page, fmt.Sprintf(`data-feedback-card="%d"`, id))
 }
@@ -105,7 +101,7 @@ func TestStory_STUDY1_StudyShowsOnlyTheCurrentCard(t *testing.T) {
 	}
 }
 
-// Waiting: Snooze, Delete, then Copy ID, after Check in keyboard order, in
+// Waiting: Snooze, Delete (Copy ID retired from Study, 2026-12-08), after Check in keyboard order, in
 // one row under the answer controls, then the key hints. Review: Edit card,
 // Snooze, Delete, Copy ID in the card-management row, not in the dock.
 func TestStory_STUDY1_CardUtilitiesOrderAndShape(t *testing.T) {
@@ -115,7 +111,7 @@ func TestStory_STUDY1_CardUtilitiesOrderAndShape(t *testing.T) {
 	b.addSet("nato-alphabet")
 	page := b.mustGet("/study")
 	item, _ := b.current(page)
-	order := []string{`data-answer-line`, `data-check>Check</button>`, `data-card-utilities`, `data-snooze`, `data-delete`, `data-copy-id`, `data-shortcuts`, `data-manage-status`}
+	order := []string{`data-answer-line`, `data-check>Check</button>`, `data-card-utilities`, `data-snooze`, `data-delete`, `data-shortcuts`, `data-manage-status`}
 	last := -1
 	for _, mark := range order {
 		i := strings.Index(page, mark)
@@ -134,7 +130,9 @@ func TestStory_STUDY1_CardUtilitiesOrderAndShape(t *testing.T) {
 	hasNot(t, dock, "data-copy-id", "data-snooze", "data-delete")
 	foot := between(t, review, `class="review-foot card-utilities"`, `data-manage-status`)
 	last = -1
-	for _, mark := range []string{`data-edit-toggle`, `data-snooze`, `data-delete`, `data-copy-id`} {
+	hasNot(t, page, "data-copy-id")
+	hasNot(t, foot, "data-copy-id")
+	for _, mark := range []string{`data-edit-toggle`, `data-snooze`, `data-delete`} {
 		i := strings.Index(foot, mark)
 		if i < 0 || i < last {
 			t.Fatalf("review: %q is missing or out of order", mark)

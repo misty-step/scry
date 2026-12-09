@@ -79,7 +79,7 @@ func TestS106_4_InboxRedirects303ToLibrary(t *testing.T) {
 	if b.path != "/library/ideas/1" && b.path != "/library" && !strings.HasPrefix(b.path, "/library") {
 		t.Errorf("/inbox ended at %s", b.path)
 	}
-	has(t, page, "Every card you have, grouped by idea.")
+	has(t, page, "Every concept you are learning, by topic.")
 }
 
 // S106-4 and the phone story: the navigation holds four destinations —
@@ -103,11 +103,11 @@ func TestS106_4_NavHasFourPrimaryDestinations(t *testing.T) {
 		for _, m := range labelRE.FindAllStringSubmatch(nav[1], -1) {
 			labels = append(labels, m[1])
 		}
-		if got := strings.Join(labels, ","); got != "Study,Library,Create,Settings" {
+		if got := strings.Join(labels, ","); got != "Study,Topics" { // owner ruling 2026-12-08: two tabs
 			t.Errorf("%s navigation = %s", path, got)
 		}
-		if strings.Count(nav[1], "<a ") != 4 {
-			t.Errorf("%s navigation has %d links, want 4", path, strings.Count(nav[1], "<a "))
+		if strings.Count(nav[1], "<a ") != 2 {
+			t.Errorf("%s navigation has %d links, want 2", path, strings.Count(nav[1], "<a "))
 		}
 		hasNot(t, page, `href="/inbox"`, "icon-inbox", `class="count"`, "g i inbox")
 		hasNot(t, nav[1], "/billing", "Feedback")

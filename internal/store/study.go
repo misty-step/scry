@@ -291,7 +291,7 @@ func (u *UserStore) LastEndedSession(ctx context.Context) (*StudySession, error)
 const sessionEntriesSQL = `SELECT si.position, si.review_id, COALESCE(t.variant_group_id,0), ` + itemCols + `
 		FROM session_items si JOIN items t ON t.id = si.item_id AND t.user_id = si.user_id
 		JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id` + materialJoin + `
-		WHERE si.session_id = ? AND si.user_id = ? AND ((t.deleted_at = 0 AND i.deleted_at = 0 AND` + notHeld + ` AND ` + unburied + `) OR si.review_id != 0)
+		WHERE si.session_id = ? AND si.user_id = ? AND ((t.deleted_at = 0 AND i.deleted_at = 0 AND` + notHeld + ` AND ` + unburied + ` AND ` + sessionUnpaused + `) OR si.review_id != 0)
 		ORDER BY si.position`
 
 func (u *UserStore) session(ctx context.Context, where string) (*StudySession, error) {
@@ -480,7 +480,7 @@ func (u *UserStore) guardAnswer(ctx context.Context, tx *sql.Tx, r Review, hold 
 	err = tx.QueryRowContext(ctx, `
 		SELECT si.item_id FROM session_items si JOIN items t ON t.id = si.item_id AND t.user_id = si.user_id
 		JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id
-		WHERE si.session_id = ? AND si.user_id = ? AND si.review_id = 0 AND t.deleted_at = 0 AND i.deleted_at = 0 AND`+notHeld+` AND `+unburied+`
+		WHERE si.session_id = ? AND si.user_id = ? AND si.review_id = 0 AND t.deleted_at = 0 AND i.deleted_at = 0 AND`+notHeld+` AND `+unburied+` AND `+sessionUnpaused+`
 		ORDER BY si.position LIMIT 1`,
 		r.SessionID, u.uid).Scan(&current)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {

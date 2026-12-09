@@ -60,7 +60,9 @@ func (s *Server) library(w http.ResponseWriter, r *http.Request, c *rc) error {
 func (s *Server) libraryPage(w http.ResponseWriter, r *http.Request, c *rc, form materialForm) error {
 	ctx := r.Context()
 	if r.PathValue("id") == "" && r.URL.Query().Get("view") == "map" {
-		return s.libraryMap(w, r, c)
+		// Owner ruling 2026-12-08: the whole-library Knowledge Map is
+		// retired. A concept's one-hop neighborhood lives on its page.
+		return back(w, r, "/library")
 	}
 	outline, err := c.us.Outline(ctx)
 	if err != nil {
@@ -69,7 +71,12 @@ func (s *Server) libraryPage(w http.ResponseWriter, r *http.Request, c *rc, form
 	if len(outline) == 0 && r.PathValue("id") == "" {
 		return back(w, r, "/shelf")
 	}
-	data := map[string]any{"Title": "Library", "Nav": "library", "Outline": outline, "Flash": libraryFlash[r.URL.Query().Get("ok")]}
+	data := map[string]any{"Title": "Topics", "Nav": "library", "Outline": outline, "Flash": libraryFlash[r.URL.Query().Get("ok")]}
+	if standing, err := s.App.Standing(ctx, c.user, outline); err == nil {
+		data["Standing"] = standing
+	} else {
+		s.Log.ErrorContext(ctx, "topics: reading mastery", "err", err)
+	}
 	// After an import, Library opens on the imported idea with a plain
 	// count (S106-3): "Imported 42 cards."
 	if n, err := strconv.Atoi(r.URL.Query().Get("imported")); err == nil && n > 0 {
@@ -360,4 +367,16 @@ func (s *Server) draftApproveAll(w http.ResponseWriter, r *http.Request, c *rc) 
 		return err
 	}
 	return back(w, r, "/learn/"+strconv.FormatInt(id, 10))
+}
+
+// ideaPause pauses or resumes a topic in Study ("Pause in Study").
+func (s *Server) ideaPause(w http.ResponseWriter, r *http.Request, c *rc) error {
+	id, err := pathID(r)
+	if err != nil {
+		return err
+	}
+	if err := s.App.SetTopicPaused(r.Context(), c.user, id, r.FormValue("paused") == "1"); err != nil {
+		return err
+	}
+	return back(w, r, "/library/ideas/"+strconv.FormatInt(id, 10))
 }

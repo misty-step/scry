@@ -30,7 +30,10 @@ import (
 
 // Config is the product's numbers. Prices cover costs plus a small margin.
 type Config struct {
-	TestMode            bool
+	TestMode bool
+	// LearnFirst opens never-studied cards in the Learn stage (Queued,
+	// level 0) instead of asking them cold. cmd/scry turns it on.
+	LearnFirst          bool
 	ImageBudgetCapCents int64
 	// BuildSHA is the commit this binary was built from, for /healthz.
 	BuildSHA string

@@ -3,7 +3,14 @@
   --canvas: light-dark(#fafaf9, #171715);
   background: var(--canvas);
 }
-.in-studio .top { min-height: 60px; max-width: none; padding-inline: max(5vw, calc((100% - 936px) / 2)); background: var(--paper); border-bottom: 1px solid var(--line); }
+/* The masthead is the shared one, untouched: the same frame, height,
+   padding, mark and lowercase wordmark as Study, Topics and Learn, so the
+   wordmark never moves when a concept opens. Only the return link differs;
+   on phones it takes the second row where the navigation sits elsewhere. */
+@media (max-width: 840px) {
+  .in-studio .top-app .brand { flex-basis: 100%; }
+  .in-studio .top-app nav { display: flex; align-items: center; height: 52px; }
+}
 .studio-back { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-body); text-decoration: none; }
 .in-studio main.frame { max-width: none; padding: clamp(20px,4vw,62px) 20px; }
 .studio { max-width: 936px; margin: auto; padding: clamp(22px,5vw,68px); background: var(--paper); border: 1px solid var(--line); overflow-wrap: anywhere; }
