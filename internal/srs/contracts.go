@@ -30,12 +30,35 @@ func RequiresNext(s State, v Verdict) error {
 // EnsuresNext is the postcondition of a review of s judged v at now that
 // produced n. It holds whenever RequiresNext(s, v) held and n is
 // NextChecked's (or, for valid input, Next's) result.
+// A violation matches ErrContractViolation (and so ErrInvalidState).
 func EnsuresNext(s, n State, v Verdict, now time.Time) error {
 	t, ok := LookupTransition(s.CardState(), v)
 	if !ok {
 		return fmt.Errorf("%w: %q is not right, close or missed", ErrInvalidVerdict, string(v))
 	}
-	return checkStep(s, n, t, now)
+	if err := checkStep(s, n, t, now); err != nil {
+		return fmt.Errorf("%w: %v", ErrContractViolation, err)
+	}
+	return nil
+}
+
+// NextRepaired schedules a review of a stored state that fails RequiresNext
+// (a legacy row out of bounds): it repairs the state exactly as Next does
+// (see sanitize) and then holds the result to the same postcondition as
+// NextChecked, relative to the repaired state. It is the only repair path a
+// writer may use: unlike Next, it returns a *TransitionError matching
+// ErrContractViolation instead of a schedule that breaks the contract.
+func NextRepaired(s State, v Verdict, now time.Time) (State, error) {
+	if !v.Valid() {
+		return s, &TransitionError{From: s.CardState(), Verdict: v, Err: ErrInvalidVerdict, Detail: fmt.Sprintf("%q is not right, close or missed", string(v))}
+	}
+	r, from := sanitize(s)
+	t, _ := LookupTransition(from, v)
+	n := apply(t, r, now)
+	if err := checkStep(r, n, t, now); err != nil {
+		return s, &TransitionError{From: from, Verdict: v, Err: ErrContractViolation, Detail: "repair produced " + err.Error()}
+	}
+	return n, nil
 }
 
 // checkStep is the post-condition of one transition t from s to n:
@@ -47,7 +70,8 @@ func EnsuresNext(s, n State, v Verdict, now time.Time) error {
 //     implicit credit may lift it to MaxStability);
 //   - a miss (t.MinInterval) comes back exactly one day later;
 //   - a recall never lowers stability that was within maxDays, unless the
-//     review is dated before the last one; a lapse never raises it.
+//     review is dated before the last one; a lapse never raises it (above
+//     the MinStability floor, which only a repaired legacy state is under).
 func checkStep(s, n State, t Transition, now time.Time) error {
 	if err := ValidateState(n); err != nil {
 		return err
@@ -67,7 +91,7 @@ func checkStep(s, n State, t Transition, now time.Time) error {
 		return fmt.Errorf("%w: a miss is due %s later, want %s", ErrInvalidState, n.Due.Sub(now), MinInterval)
 	case t.Effect == EffectRecall && s.Stability <= maxDays && !now.Before(s.Last) && n.Stability < s.Stability:
 		return fmt.Errorf("%w: a recall lowered stability %v -> %v", ErrInvalidState, s.Stability, n.Stability)
-	case t.Effect == EffectForget && n.Stability > s.Stability:
+	case t.Effect == EffectForget && n.Stability > max(s.Stability, MinStability):
 		return fmt.Errorf("%w: a lapse raised stability %v -> %v", ErrInvalidState, s.Stability, n.Stability)
 	}
 	return nil

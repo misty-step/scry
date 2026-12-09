@@ -25,6 +25,7 @@ import (
 	"scry/internal/billing"
 	"scry/internal/references"
 	"scry/internal/speech"
+	"scry/internal/srs"
 	"scry/internal/store"
 )
 
@@ -103,6 +104,11 @@ type App struct {
 	Log     *slog.Logger
 	Now     func() time.Time
 	Cfg     Config
+
+	// scheduleStep computes one judged review's FSRS step; nil means
+	// srs.NextChecked. Tests inject a drifted scheduler here to prove the
+	// write path (nextSchedule) refuses it instead of persisting it.
+	scheduleStep func(srs.State, srs.Verdict, time.Time) (srs.State, error)
 
 	drafts sync.WaitGroup
 	// topupsInFlight holds the top-up keys being charged by this process.

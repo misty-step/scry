@@ -158,14 +158,47 @@ func exactJudgment(r *store.Review) Detail {
 	return Detail{Ops: d.Ops, Diff: &exactCount{d.Missing, d.Swapped, d.Extra}}
 }
 
+// nextSchedule is the only place a judged review's FSRS schedule is computed
+// for writing (Answer and agent reviews). It fails closed: any error makes
+// RecordJudgedAnswer / RecordAgentReviews roll back, so neither the review nor
+// the schedule is stored.
+//
+//   - A stored state outside the model's bounds (a legacy row: RequiresNext
+//     fails) is repaired with srs.NextRepaired, which checks its own result.
+//   - A result that breaks the postcondition (srs.ErrContractViolation) is a
+//     scheduler bug: it is reported and refused, never retried through the
+//     unchecked srs.Next.
+//   - Whatever the scheduler returned is checked once more with
+//     srs.EnsuresNext before it can reach the store, so a scheduler that
+//     drifted without noticing still cannot persist a bad schedule.
 func (a *App) nextSchedule(ctx context.Context, userID int64, item store.Item, verdict srs.Verdict, at time.Time) (srs.State, error) {
-	next, err := srs.NextChecked(item.Sched, verdict, at)
-	if errors.Is(err, srs.ErrInvalidState) {
+	step := a.scheduleStep
+	if step == nil {
+		step = srs.NextChecked
+	}
+	refuse := func(err error) (srs.State, error) {
+		a.Log.ErrorContext(ctx, "schedule broke the FSRS contract; review not recorded", "err", err, "user", userID, "item", item.ID)
+		a.Alert.Notify(ctx, "A review schedule broke the FSRS contract", err.Error())
+		return srs.State{}, err
+	}
+	next, err := step(item.Sched, verdict, at)
+	switch {
+	case errors.Is(err, srs.ErrContractViolation):
+		return refuse(err)
+	case errors.Is(err, srs.ErrInvalidState):
 		a.Log.ErrorContext(ctx, "item schedule out of bounds; repaired", "err", err, "user", userID, "item", item.ID)
 		a.Alert.Notify(ctx, "An item's schedule was out of bounds", err.Error())
-		return srs.Next(item.Sched, verdict, at), nil
+		if next, err = srs.NextRepaired(item.Sched, verdict, at); err != nil {
+			return refuse(err)
+		}
+		return next, nil
+	case err != nil:
+		return srs.State{}, err
 	}
-	return next, err
+	if err := srs.EnsuresNext(item.Sched, next, verdict, at); err != nil {
+		return refuse(err)
+	}
+	return next, nil
 }
 
 // NormalizeAnswer tidies a submitted answer while keeping the line breaks

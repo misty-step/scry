@@ -109,6 +109,11 @@ var (
 	ErrInvalidVerdict = errors.New("srs: invalid verdict")
 	// ErrInvalidState is a memory state outside the model's bounds.
 	ErrInvalidState = errors.New("srs: invalid memory state")
+	// ErrContractViolation is a scheduler result that breaks the transition
+	// postcondition (EnsuresNext): a bug in the scheduler, never bad input.
+	// It also matches ErrInvalidState, so callers that only test for that
+	// still refuse the result; callers must never repair or persist it.
+	ErrContractViolation = fmt.Errorf("%w: scheduler broke its postcondition", ErrInvalidState)
 )
 
 // TransitionError says which scheduling transition was refused and why.
@@ -312,7 +317,7 @@ func NextChecked(s State, v Verdict, now time.Time) (State, error) {
 	t, _ := LookupTransition(s.CardState(), v)
 	n := apply(t, s, now)
 	if err := checkStep(s, n, t, now); err != nil {
-		return s, &TransitionError{From: t.From, Verdict: v, Err: ErrInvalidState, Detail: "produced " + err.Error()}
+		return s, &TransitionError{From: t.From, Verdict: v, Err: ErrContractViolation, Detail: "produced " + err.Error()}
 	}
 	return n, nil
 }
@@ -347,7 +352,9 @@ func sanitize(s State) (State, CardState) {
 // such a verdict always mapped to), so it also counts the lapse and the
 // one-day interval a miss has; and a broken memory state is repaired
 // (see sanitize) instead of propagating NaN or out-of-range values.
-// Callers that can report an error should use NextChecked.
+// Callers that can report an error should use NextChecked; anything that
+// persists a schedule must use NextChecked or NextRepaired, never Next,
+// because Next does not check its own result.
 func Next(s State, v Verdict, now time.Time) State {
 	if !v.Valid() {
 		v = Missed

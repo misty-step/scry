@@ -398,3 +398,51 @@ func TestRapidReplayIsDeterministic(t *testing.T) {
 		}
 	})
 }
+
+// TestNextRepairedIsContractChecked: the writer's repair path agrees with
+// NextChecked on valid states, repairs every broken state into a valid one
+// exactly as Next does, and reports a drifted result as ErrContractViolation
+// (which also matches ErrInvalidState) instead of returning it.
+func TestNextRepairedIsContractChecked(t *testing.T) {
+	at := t0.Add(72 * time.Hour)
+	valid := []State{{}, Next(State{}, Right, t0), Next(Next(State{}, Close, t0), Missed, t0.Add(48*time.Hour))}
+	for _, s := range valid {
+		for _, v := range Verdicts {
+			want, err := NextChecked(s, v, at)
+			got, rerr := NextRepaired(s, v, at)
+			if err != nil || rerr != nil || !sameState(got, want) {
+				t.Fatalf("NextRepaired(%+v, %s) = %+v, %v; NextChecked = %+v, %v", s, v, got, rerr, want, err)
+			}
+		}
+	}
+	broken := []State{
+		{Stability: math.NaN(), Difficulty: 5, Reps: 1, Last: t0, Due: t0.Add(48 * time.Hour)},
+		{Stability: 3, Difficulty: math.Inf(1), Reps: 1, Last: t0, Due: t0.Add(48 * time.Hour)},
+		{Reps: -1},
+		{Stability: 3, Difficulty: 5, Reps: 1, Lapses: 2, Last: t0, Due: t0.Add(48 * time.Hour)},
+		{Stability: 0.01, Difficulty: 5, Reps: 1, Last: t0, Due: t0.Add(48 * time.Hour)},
+		{Stability: 3, Difficulty: 11, Reps: 1, Last: t0, Due: t0.Add(-time.Hour)},
+		{Stability: 9000, Difficulty: 5, Reps: 2, Last: t0, Due: t0.Add(time.Hour)},
+	}
+	for _, s := range broken {
+		for _, v := range Verdicts {
+			if _, err := NextChecked(s, v, at); !errors.Is(err, ErrInvalidState) || errors.Is(err, ErrContractViolation) {
+				t.Fatalf("NextChecked(%+v) = %v, want a precondition ErrInvalidState", s, err)
+			}
+			got, err := NextRepaired(s, v, at)
+			if err != nil || ValidateState(got) != nil || !sameState(got, Next(s, v, at)) {
+				t.Fatalf("NextRepaired(%+v, %s) = %+v, %v", s, v, got, err)
+			}
+		}
+	}
+	if _, err := NextRepaired(State{}, "good", at); !errors.Is(err, ErrInvalidVerdict) {
+		t.Fatalf("NextRepaired(good) = %v, want ErrInvalidVerdict", err)
+	}
+	// The cold verifier's drift: a miss 48 hours out.
+	s := Next(State{}, Right, t0)
+	n := Next(s, Missed, at)
+	n.Due = at.Add(48 * time.Hour)
+	if err := EnsuresNext(s, n, Missed, at); !errors.Is(err, ErrContractViolation) || !errors.Is(err, ErrInvalidState) {
+		t.Fatalf("EnsuresNext on a 48-hour miss = %v, want ErrContractViolation", err)
+	}
+}
