@@ -1655,23 +1655,117 @@ if ("serviceWorker" in navigator) {
       if (ask) ask.focus({ preventScroll: true });
     }
     var plate = $("[data-plate-pending]", stage);
-    if (plate) {
-      var body = new URLSearchParams({ csrf: $("input[name=csrf]", stage).value, item_id: stage.dataset.item });
-      fetch("/study/learn/plate", { method: "POST", body: body, credentials: "same-origin", headers: { Accept: "application/json" } })
-        .then(function (res) { return res.ok ? res.json() : Promise.reject(); })
-        .then(function (j) {
-          if (!plate.isConnected) return;
-          var img = doc.createElement("img");
-          img.src = j.url; img.alt = j.alt; img.width = 1024; img.height = 1024; img.decoding = "async";
-          plate.replaceChildren(img);
-          plate.removeAttribute("data-plate-pending");
-        }).catch(function () {
-          if (!plate.isConnected) return;
-          plate.closest(".learn-teach").classList.remove("has-plate");
-          plate.remove();
-        });
-    }
+    if (plate) drawPlate(stage, plate);
   }
+
+  // A pending Learn plate: ask the same-origin image pipeline for it,
+  // waiting out "Still drawing" (409 + Retry-After) a few times. The
+  // frame already holds the plate's 4:3 space, so the diagram is decoded
+  // first and then replaces the skeleton in place: nothing moves (CLS 0).
+  // On failure the plate's column closes and the text takes the width.
+  function drawPlate(stage, plate) {
+    var frame = $("[data-plate-frame]", plate);
+    var words = $("[data-plate-words]", plate);
+    var body = new URLSearchParams({ csrf: $("input[name=csrf]", stage).value, item_id: stage.dataset.item }).toString();
+    var tries = 0;
+    var slow = setTimeout(function () { if (words && plate.isConnected) words.textContent = "Still drawing. The idea stands on its own meanwhile."; }, 12000);
+    var give = function () {
+      clearTimeout(slow);
+      if (!plate.isConnected) return;
+      var teach = plate.closest(".learn-teach");
+      if (teach) teach.classList.remove("has-plate");
+      plate.remove();
+    };
+    var ask = function () {
+      var ctl = window.AbortController ? new AbortController() : null;
+      var timer = ctl ? setTimeout(function () { ctl.abort(); }, 90000) : 0;
+      fetch("/study/learn/plate", { method: "POST", body: body, credentials: "same-origin", signal: ctl && ctl.signal,
+        headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" } })
+        .then(function (res) {
+          clearTimeout(timer);
+          if (res.status === 409 && ++tries < 8) {
+            var wait = Math.min(Math.max(Number(res.headers.get("Retry-After")) || 3, 1), 10);
+            setTimeout(function () { if (plate.isConnected) ask(); }, wait * 1000);
+            return null;
+          }
+          return res.ok ? res.json() : Promise.reject();
+        })
+        .then(function (j) {
+          if (!j) return;
+          if (!j.url) return Promise.reject();
+          var img = new Image(1024, 1024);
+          img.alt = j.alt || "";
+          img.decoding = "async";
+          img.src = j.url;
+          return (img.decode ? img.decode() : Promise.resolve()).then(function () {
+            clearTimeout(slow);
+            if (!plate.isConnected) return;
+            var link = doc.createElement("a");
+            link.className = "plate-zoom";
+            link.href = j.url; link.target = "_blank"; link.rel = "noopener";
+            link.setAttribute("data-plate-zoom", "");
+            img.setAttribute("data-plate-arrived", "");
+            var hint = doc.createElement("span");
+            hint.className = "plate-zoom-hint";
+            hint.setAttribute("aria-hidden", "true");
+            hint.innerHTML = EXPAND_ICON;
+            var sr = doc.createElement("span");
+            sr.className = "sr";
+            sr.textContent = "Enlarge diagram";
+            link.append(img, hint, sr);
+            frame.replaceChildren(link);
+            plate.removeAttribute("data-plate-pending");
+            plate.removeAttribute("aria-busy");
+          });
+        })
+        .catch(function () { clearTimeout(timer); give(); });
+    };
+    ask();
+  }
+
+  // The expand icon, the same fixed markup icons.go draws (trusted, never
+  // built from learner or model text).
+  var EXPAND_ICON = '<svg class="icon icon-expand" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 4.5h5v5M9.5 19.5h-5v-5M19.5 4.5l-5.75 5.75M4.5 19.5l5.75-5.75"/></svg>';
+  var CLOSE_ICON = '<svg class="icon icon-remove" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
+
+  // Enlarge a Learn plate in place: one modal dialog with the same image
+  // as large as the window allows and its caption. Escape, the close
+  // button or a click on the backdrop closes it, and focus returns to the
+  // plate. Without script the plate is a plain link to the image.
+  doc.addEventListener("click", function (e) {
+    var link = e.target.closest && e.target.closest("[data-plate-zoom]");
+    if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    var dialog = doc.createElement("dialog");
+    if (typeof dialog.showModal !== "function") return;
+    e.preventDefault();
+    var shown = $("img", link);
+    var caption = link.closest("figure") && $("figcaption", link.closest("figure"));
+    dialog.className = "plate-dialog";
+    dialog.setAttribute("aria-label", "Diagram");
+    var inner = doc.createElement("div");
+    inner.className = "plate-dialog-inner";
+    var img = doc.createElement("img");
+    img.src = shown.currentSrc || shown.src; img.alt = shown.alt;
+    var bar = doc.createElement("div");
+    bar.className = "plate-dialog-bar";
+    var note = doc.createElement("p");
+    note.className = "meta";
+    note.textContent = caption ? caption.textContent : "";
+    var close = doc.createElement("button");
+    close.type = "button";
+    close.className = "btn btn-small plate-dialog-close";
+    close.innerHTML = CLOSE_ICON;
+    close.append("Close");
+    bar.append(note, close);
+    inner.append(img, bar);
+    dialog.append(inner);
+    close.addEventListener("click", function () { dialog.close(); });
+    dialog.addEventListener("click", function (ev) { if (ev.target === dialog) dialog.close(); });
+    dialog.addEventListener("close", function () { dialog.remove(); if (link.isConnected) link.focus({ preventScroll: true }); });
+    doc.body.append(dialog);
+    dialog.showModal();
+    close.focus();
+  });
 
   // Learn keys outside fields: ? is I don't know (or Teach me on a waiting
   // card), T is Just tell me.

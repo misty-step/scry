@@ -10,7 +10,7 @@
   <h1 class="display page-title">{{icon "library"}}Topics</h1>
   <p class="purpose">Every concept you are learning, by topic.</p>
   {{with .Standing}}<p class="topic-totals" data-totals><span>{{plural .Topics "topic" "topics"}}</span> · <span>{{plural .Concepts "concept" "concepts"}}</span> · <span>{{plural .Cards "card" "cards"}}</span></p>
-  <p class="meta topic-states" data-states><span>Queued {{.Queued}}</span> · <span>Learning {{.Learning}}</span> · <span>Maintaining {{.Maintaining}}</span> <a class="link quiet topic-create" href="/learn">{{icon "create"}}Create cards</a></p>{{end}}
+  <p class="meta topic-states" data-states><span>Queued {{.Queued}}</span> · <span>Learning {{.Learning}}</span> · <span>Mastering {{.Mastering}}</span> <a class="link quiet topic-create" href="/learn">{{icon "create"}}Create cards</a></p>{{end}}
 </header>
 {{/* On phones the idea comes first: a compact, collapsible idea picker
    stands in for the full outline above it, so tapping an idea lands straight

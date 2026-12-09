@@ -273,7 +273,7 @@ func TestUX_F10_RetiredKnowledgeMapOpensTopicsWithHonestTotals(t *testing.T) {
 	b.addSet("nato-alphabet")
 	page := b.mustGet("/library?view=map")
 	hasNot(t, page, "data-map-graph", "Knowledge Map")
-	has(t, page, "data-totals", ">1 topic<", ">3 concepts<", ">26 cards<", "Queued 3", "Learning 0", "Maintaining 0")
+	has(t, page, "data-totals", ">1 topic<", ">3 concepts<", ">26 cards<", "Queued 3", "Learning 0", "Mastering 0")
 }
 
 // F12: Done names the next review in plain words, not the algorithm.

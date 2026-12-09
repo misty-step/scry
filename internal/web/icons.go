@@ -37,8 +37,12 @@ var iconPaths = map[string]string{
 	"history":   `<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4v4.5H8"/><path d="M12 7.5V12l3 2"/>`,
 	"calendar":  `<rect x="4" y="5.5" width="16" height="14.5" rx="1.5"/><path d="M4 10h16M8 3.5v4M16 3.5v4"/>`,
 	"spinner":   `<path d="M21 12a9 9 0 1 1-9-9"/>`,
-	// Managing a card in Study (S106-5): Snooze, a crescent moon; Delete, a bin.
-	"snooze": `<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/>`,
+	// Enlarge a Learn plate (two corners drawn outward).
+	"expand": `<path d="M14.5 4.5h5v5M9.5 19.5h-5v-5M19.5 4.5l-5.75 5.75M4.5 19.5l5.75-5.75"/>`,
+	// Managing a card in Study (S106-5): Snooze, an alarm clock with a "z"
+	// on its face (owner ruling 2026-12-09: the old crescent moon read as
+	// "dark mode" or "sleep", not "later"); Delete, a bin.
+	"snooze": `<circle cx="12" cy="13" r="7.5"/><path d="M2.75 6.25l3-3M21.25 6.25l-3-3M6.75 18.5L5 20.5M17.25 18.5L19 20.5M9.75 10.5h4.5l-4.5 5h4.5"/>`,
 	"bin":    `<path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5"/>`,
 
 	// Bridge cards (Slice 75): a bridge (a deck on two piers over an arch)

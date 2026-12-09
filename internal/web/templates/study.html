@@ -280,7 +280,7 @@
           <p class="status meta status-line" id="status" role="status" aria-live="polite" data-status{{if .Message}} data-failed{{end}}>{{if .Message}}{{.Message}} {{if .MessageLink}}<a class="link" href="{{if .MessageHref}}{{.MessageHref}}{{else}}/billing{{end}}">{{.MessageLink}}</a>{{end}}{{end}}</p>
         </div>
         <div class="answer-actions">
-          {{if not .Item.Exact}}<button type="submit" class="btn teach-me" formaction="/study/teach" formnovalidate data-teach aria-keyshortcuts="?">{{icon "bulb"}}<span>Teach me</span><kbd class="recall-space" aria-hidden="true">?</kbd></button>{{end}}
+          {{if not .Item.Exact}}<button type="submit" class="btn teach-me" formaction="/study/teach" formnovalidate data-teach aria-keyshortcuts="?">{{icon "bulb"}}<span>Teach me</span></button>{{end}}
           <button class="btn btn-accent" data-check>Check</button>
           <button type="submit" class="btn answer-reveal" name="reveal" value="1" data-reveal{{if .Cloze}} aria-keyshortcuts="Space"{{end}}>Reveal{{if .Cloze}}<kbd class="recall-space" aria-hidden="true">Space</kbd>{{end}}</button>
         </div>
@@ -299,6 +299,8 @@
      cold, and Teach me opens the same stage. It shows exactly one thing:
      the tutor's one current question, or the micro-intuition with its
      plate, or the hand-off to spaced recall. */}}
+{{define "plate-zoom"}}<a class="plate-zoom" href="{{.URL}}" target="_blank" rel="noopener" data-plate-zoom><img src="{{.URL}}" alt="{{.Alt}}" width="{{.Width}}" height="{{.Height}}" decoding="async"><span class="plate-zoom-hint" aria-hidden="true">{{icon "expand"}}</span><span class="sr">Enlarge diagram</span></a>{{end}}
+
 {{define "learn-hidden"}}<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="item_id" value="{{.Learn.ItemID}}">{{end}}
 
 {{define "learn-feedback"}}{{with .Learn.Last}}<p class="learn-feedback" data-learn-feedback data-verdict="{{.Verdict}}">{{icon $.Learn.LastIcon}}<span><strong>{{$.Learn.LastMark}}.</strong> {{.Feedback}}</span></p>{{end}}{{end}}
@@ -358,9 +360,19 @@
       {{else if eq .Phase "teach"}}
       <section class="learn-teach{{if or .Plate .PlatePending}} has-plate{{end}}" aria-labelledby="learn-title">
         {{if or .Plate .PlatePending}}
-        <figure class="learn-plate" data-learn-plate{{if .PlatePending}} data-plate-pending{{end}}>
-          {{with .Plate}}<img src="{{.URL}}" alt="{{.Alt}}" width="{{.Width}}" height="{{.Height}}" decoding="async">{{with .Caption}}<figcaption class="meta">{{.}}</figcaption>{{end}}
-          {{else}}<div class="plate-wait" role="status" data-plate-wait><span class="grading-mark" aria-hidden="true"><span></span><span></span><span></span></span>Drawing a diagram…</div>{{end}}
+        {{/* The plate's 4:3 frame owns its space from the first paint, so a
+             drawn diagram replaces its skeleton in place (no layout shift).
+             A shown diagram is a link to the full image; app.js opens it
+             in a dialog instead. */}}
+        <figure class="learn-plate" data-learn-plate{{if .PlatePending}} data-plate-pending aria-busy="true"{{end}}>
+          <div class="plate-frame" data-plate-frame>
+          {{with .Plate}}{{template "plate-zoom" .}}
+          {{else}}<div class="plate-wait" data-plate-wait>
+              <svg class="plate-ghost" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><path d="M44 150c14-34 26 34 40 0s26 34 40 0"/><path d="M176 150h44M210 140l10 10-10 10"/><rect x="256" y="84" width="104" height="36" rx="4"/><rect x="256" y="132" width="104" height="36" rx="4"/><rect x="256" y="180" width="104" height="36" rx="4"/></svg>
+              <p class="plate-status meta" role="status" data-plate-status><span class="grading-mark" aria-hidden="true"><span></span><span></span><span></span></span><span data-plate-words>Drawing a diagram…</span></p>
+            </div>{{end}}
+          </div>
+          {{with .Plate}}{{with .Caption}}<figcaption class="meta">{{.}}</figcaption>{{end}}{{end}}
         </figure>
         {{end}}
         <div class="learn-reading">
