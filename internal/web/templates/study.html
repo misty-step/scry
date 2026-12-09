@@ -208,7 +208,7 @@
 {{end}}
 
 {{define "main"}}
-<section class="session{{if .Judged}} session-review{{end}}" data-session data-study-id="{{.StudyID}}"{{if .Item}} data-feedback-card="{{.Item.ID}}" data-deck-key="{{.DeckKey}}"{{end}}>
+<section class="session{{if .Judged}} session-review{{end}}" data-session data-study-id="{{.StudyID}}"{{if .Item}} data-feedback-card="{{.Item.ID}}" data-deck-key="{{.DeckKey}}"{{end}}{{with .DiagramWarm}} data-diagram-warm data-rough-src="{{.Rough}}" data-engine-src="{{.Engine}}"{{end}}>
   {{/* STUDY-1: the navigation already marks Study, so Study's heading and
        purpose are for screen readers only: no rail, at any width. */}}
   <header class="sr" data-study-heading><h2>Study</h2><p>{{.Purpose}}</p></header>
@@ -238,6 +238,7 @@
           </dl>
           {{with .SupplementalVisual}}{{template "visual-aid" .}}{{end}}
           {{template "review-tools" .}}
+          {{with .StudyDiagram}}<div class="review-diagram" data-review-diagram>{{template "step-diagram" .}}</div>{{end}}
           {{if eq .Judged.Kind "exact"}}
           <details id="word-comparison" class="exact-comparison" open>
             <summary class="link quiet">Word comparison</summary>
@@ -349,8 +350,12 @@
           <p class="meta status-line" id="learn-status" role="status" aria-live="polite" data-learn-status{{if $.Message}} data-failed{{end}}>{{$.Message}}</p>
           <div class="learn-actions">
             <button class="btn btn-accent" data-learn-submit>Answer</button>
-            <button class="btn" name="skip" value="1" formnovalidate data-learn-skip aria-keyshortcuts="?">I don’t know</button>
-            <button class="link quiet learn-tell" form="learn-tell" data-learn-tell aria-keyshortcuts="T">{{icon "book"}}Just tell me</button>
+            {{/* [LEARN-1] One stuck action, never twins: in the diagnostic it
+                 opens the micro-intuition (/study/learn/move, to=tell); in a
+                 check it records an honest unjudged miss and shows the point
+                 (/study/learn/answer, skip=1). */}}
+            {{if eq .Phase "diagnose"}}<button class="btn learn-stuck" form="learn-tell" data-learn-stuck aria-keyshortcuts="? T">{{icon "book"}}<span>Show me</span></button>
+            {{else}}<button class="btn learn-stuck" name="skip" value="1" formnovalidate data-learn-stuck aria-keyshortcuts="? T">{{icon "book"}}<span>Show me</span></button>{{end}}
             <span class="meta learn-count" aria-label="Question {{.Step}} of {{.Total}}">{{.Step}} / {{.Total}}</span>
           </div>
         </form>

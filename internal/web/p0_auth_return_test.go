@@ -225,7 +225,7 @@ func TestP0_EveryLearnCTAAnswersOnStudy(t *testing.T) {
 		return ""
 	}
 	page := b.mustGet("/study")
-	has(t, page, "I don’t know", "Just tell me", `aria-label="Question 1 of 3"`)
+	has(t, page, "Show me", `aria-label="Question 1 of 3"`)
 	page = press(page, "/study/learn/answer", "", "skip", "1")
 	has(t, page, `aria-label="Question 2 of 3"`)
 	page = press(page, "/study/learn/answer", "", "answer", "Build up from basic truths")

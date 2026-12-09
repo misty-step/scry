@@ -476,8 +476,9 @@ func TestSlice41_Design_AntiSlopRulesHoldInTheStyleSheet(t *testing.T) {
 	}
 	// Looping marks indicate processing, including the tutor skeleton.
 	// Reduced motion stills them.
-	if n := strings.Count(css, "infinite"); n != 5 {
-		t.Errorf("%d looping animations, want the spinner, progress line, grading dots, background ripple and tutor skeleton", n)
+	// [STUDYFAST-1] adds the thinking waveform.
+	if n := strings.Count(css, "infinite"); n != 6 {
+		t.Errorf("%d looping animations, want the spinner, progress line, grading dots, thinking waveform, background ripple and tutor skeleton", n)
 	}
 	if !strings.Contains(css, "@media (prefers-reduced-motion: reduce)") || !strings.Contains(css, "animation: none !important;") {
 		t.Error("reduced motion no longer stills animations")

@@ -62,7 +62,8 @@ func TestStory_LEARN1_QueuedCardOpensLearnStageNeverColdQuiz(t *testing.T) {
 	if m := learnCountRE.FindStringSubmatch(page); m == nil || m[1] != "1" || m[2] != "3" {
 		t.Fatalf("a brand-new topic opens a three-question diagnostic: %v", m)
 	}
-	has(t, page, "Before we start: what do you already know about", "I don’t know", "Just tell me", `data-mastery="1"`, "Learning")
+	has(t, page, "Before we start: what do you already know about", "Show me", `data-learn-stuck`, `data-mastery="1"`, "Learning")
+	hasNot(t, page, "I don’t know", "Just tell me")
 
 	// I don't know records no judgment; the next question follows.
 	calls := w.model.judgeCalls()
