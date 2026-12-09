@@ -436,7 +436,10 @@ excluding tests), or the scope is unknown (no full `base_sha`, no `changed`
 list, or a `base_sha` that is not the live build), the guard also needs an Owner Verdict Promotion Digest signed by
 `DEPLOY_OWNER_PUBLIC_KEY` for this repository and SHA. The only alternative is
 `--path-b-bugfix "<reason>"`, whose whole attested diff, UX or not, may only
-modify existing files. A denied build exits 3 and changes nothing. Every decision,
+modify existing files. A denied build exits 3 and changes nothing. Those two
+are the caller's only choices: every other guard input (`--binary`, `--sha`,
+`--live-sha`, `--ledger`, the trust roots) is host-owned, so any other argument
+exits 64 before the lock, the staged build or the guard runs. Every decision,
 including each override, is appended to /srv/scry/deploy-guard.jsonl. Overmind's
 `node scripts/deploy-guard.mjs sign attestation|promotion <payload.json> --private-key <pem>`
 writes both envelopes. The private keys never live on this host.

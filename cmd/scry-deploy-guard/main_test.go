@@ -122,15 +122,22 @@ func TestGuardCLIHelpExitsZero(t *testing.T) {
 	}
 }
 
-// scry-deploy runs the guard on the staged bytes before it installs or
-// switches anything, and a denied build leaves the host exactly as it was.
-func TestScryDeployInstallsOnlyWhatTheGuardAllows(t *testing.T) {
+type hostEnv struct {
+	root      string
+	deploy    func(bin string, extra ...string) int
+	current   func() string
+	untouched func(label string)
+}
+
+// newHost stages a host whose live build is a1bddbbb, running the real
+// scry-deploy and guard with systemd and the health probe stubbed out.
+func newHost(t *testing.T, w world) hostEnv {
+	t.Helper()
 	for _, tool := range []string{"bash", "flock", "install"} {
 		if _, err := exec.LookPath(tool); err != nil {
 			t.Skip(tool + " not available")
 		}
 	}
-	w := newWorld(t)
 	guard := filepath.Join(w.dir, "scry-deploy-guard")
 	if out, err := exec.Command("go", "build", "-o", guard, ".").CombinedOutput(); err != nil {
 		t.Fatalf("build guard: %v\n%s", err, out)
@@ -165,6 +172,15 @@ func TestScryDeployInstallsOnlyWhatTheGuardAllows(t *testing.T) {
 			t.Fatalf("%s: host changed: current=%s builds=%d", label, current(), len(entries))
 		}
 	}
+	return hostEnv{root: root, deploy: deploy, current: current, untouched: untouched}
+}
+
+// scry-deploy runs the guard on the staged bytes before it installs or
+// switches anything, and a denied build leaves the host exactly as it was.
+func TestScryDeployInstallsOnlyWhatTheGuardAllows(t *testing.T) {
+	w := newWorld(t)
+	h := newHost(t, w)
+	root, deploy, current, untouched := h.root, h.deploy, h.current, h.untouched
 
 	if got := deploy(w.bin); got != 3 {
 		t.Fatalf("UX diff without a digest: exit %d, want 3", got)
@@ -187,5 +203,53 @@ func TestScryDeployInstallsOnlyWhatTheGuardAllows(t *testing.T) {
 	}
 	if ledger, _ := os.ReadFile(filepath.Join(root, "deploy-guard.jsonl")); strings.Count(string(ledger), "\n") != 3 {
 		t.Fatalf("ledger lines: %s", ledger)
+	}
+}
+
+// The caller chooses only --promotion or --path-b-bugfix. Every other guard
+// input (the binary, SHA, live SHA, ledger, trust roots) is host-owned, so
+// scry-deploy refuses any other argument before the lock, the guard or the
+// staged build, and the host is left exactly as it was.
+func TestScryDeployRejectsCallerOverridesOfHostOwnedGuardInputs(t *testing.T) {
+	w := newWorld(t)
+	h := newHost(t, w)
+	stand := filepath.Join(w.dir, "stand-in")
+	os.WriteFile(stand, []byte("#!/bin/sh\necho stand-in\n"), 0o755)
+	key := filepath.Join(w.dir, "attacker.pub")
+	os.WriteFile(key, []byte(w.env["DEPLOY_WITNESS_PUBLIC_KEY"]), 0o644)
+	for _, c := range []struct {
+		bin  string
+		args []string
+	}{
+		{w.bin, []string{"--promotion", w.promotion, "--witness-key", key}},
+		{w.bin, []string{"--witness-key", key}},
+		{w.bin, []string{"--promotion", w.promotion, "--live-sha", "a1bddbbb"}},
+		{w.bin, []string{"--live-sha", sha, "--path-b-bugfix", "P0"}},
+		// Go's flag package keeps the last value: a trailing --binary would vouch
+		// for the attested build while scry-deploy installs the stand-in.
+		{stand, []string{"--promotion", w.promotion, "--binary", w.bin}},
+		{w.bin, []string{"--promotion", w.promotion, "--sha", sha + strings.Repeat("a", 32)}},
+		{w.bin, []string{"--promotion", w.promotion, "--ledger", os.DevNull}},
+		{w.bin, []string{"-promotion", w.promotion}},
+		{w.bin, []string{"--promotion=" + w.promotion}},
+		{w.bin, []string{"--promotion", w.promotion, "--promotion", w.promotion}},
+		{w.bin, []string{"--promotion"}},
+		{w.bin, []string{"--promotion", "--live-sha"}},
+		{w.bin, []string{"--path-b-bugfix", ""}},
+		{w.bin, []string{"--promotion", w.promotion, "extra"}},
+	} {
+		if got := h.deploy(c.bin, c.args...); got != 64 {
+			t.Errorf("%q: exit %d, want 64", c.args, got)
+		}
+		h.untouched(strings.Join(c.args, " "))
+		for _, name := range []string{".lock", "deploy-guard.jsonl", "deploy.log", "good.log", "bad.log"} {
+			if _, err := os.Stat(filepath.Join(h.root, name)); err == nil {
+				t.Fatalf("%q: host wrote %s", c.args, name)
+			}
+		}
+	}
+	// The allowlisted choice still deploys.
+	if got := h.deploy(w.bin, "--promotion", w.promotion); got != 0 || h.current() != "scry."+sha {
+		t.Fatalf("promoted digest: exit %d, current %s", got, h.current())
 	}
 }

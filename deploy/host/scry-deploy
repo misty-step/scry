@@ -5,6 +5,25 @@
 # the live build touches UX), switch to it, and keep it only if /healthz is ok
 # within 30s; otherwise switch back to the previous good build.
 set -euo pipefail
+# Parse before anything else runs: the caller chooses only the build, its SHA,
+# the attestation, and at most one of --promotion <file> or
+# --path-b-bugfix <reason>. Every other guard input (--binary, --sha,
+# --live-sha, --ledger, the trust roots) is host-owned. The guard's flag parser
+# keeps the last value, so any other argument is refused (exit 64) before the
+# lock, the staged build or the guard.
+usage='usage: scry-deploy <binary> <sha> <attestation.json> [--promotion <file> | --path-b-bugfix <reason>]'
+refuse() { printf 'scry-deploy: %s\n%s\n' "$1" "$usage" >&2; exit 64; }
+[ $# -ge 3 ] || refuse "missing arguments"
+bin=$1; sha=$2; attestation=$3
+[[ $sha =~ ^[0-9a-f]{7,40}$ ]] || refuse "sha is not a hex commit SHA: $sha"
+choice=()
+for ((i = 4; i <= $#; i += 2)); do
+  flag=${!i}; j=$((i + 1)); value=${!j-}
+  case $flag in --promotion | --path-b-bugfix) ;; *) refuse "argument not allowed: $flag" ;; esac
+  [ "${#choice[@]}" -eq 0 ] || refuse "only one of --promotion or --path-b-bugfix, once"
+  [ -n "${value//[[:space:]]/}" ] && [ "${value#-}" = "$value" ] || refuse "$flag needs a value"
+  choice=("$flag" "$value")
+done
 # Run inside a transient systemd unit so the gate finishes even if the caller
 # (an SSH session, boat exec or an alert hook) is cut off, and hold a lock so
 # two deploys or rollbacks never interleave.
@@ -14,8 +33,6 @@ if [ -z "${SCRY_DETACHED:-}" ]; then
 fi
 exec 9>"${SCRY_ROOT:-/srv/scry}/.lock"; flock 9
 . "${SCRY_LIB:-/usr/local/lib/scry}/scry-lib.sh"
-bin=$1; sha=$2; attestation=${3:?usage: scry-deploy <binary> <sha> <attestation.json> [--promotion <file> | --path-b-bugfix <reason>]}
-shift 3
 # Deploy authority: the guard checks the exact bytes that get installed.
 [ -r /etc/scry/deploy-trust.env ] && { set -a; . /etc/scry/deploy-trust.env; set +a; }
 incoming=$(mktemp "$ROOT/builds/.incoming.XXXXXX")
@@ -23,7 +40,7 @@ trap 'rm -f "$incoming"' EXIT
 install -o "$(id -u)" -m 0755 "$bin" "$incoming"
 prev=$(current_sha)
 if ! "${SCRY_GUARD:-/usr/local/bin/scry-deploy-guard}" --binary "$incoming" --sha "$sha" --live-sha "$prev" \
-     --attestation "$attestation" --ledger "$ROOT/deploy-guard.jsonl" "$@"; then
+     --attestation "$attestation" --ledger "$ROOT/deploy-guard.jsonl" ${choice[@]+"${choice[@]}"}; then
   log "deploy $sha denied by scry-deploy-guard"; exit 3
 fi
 mv -f "$incoming" "$ROOT/builds/scry.$sha"
