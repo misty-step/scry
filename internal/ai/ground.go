@@ -88,8 +88,12 @@ Return only JSON with these string fields:
 - why: why it matters, one sentence.
 - analogy: one concrete, everyday picture of it, one or two short sentences.
 - contrast: the neighbouring idea it is most often confused with, a few words, or "".
+- probe_question: one leading question to ask BEFORE any explanation, set in an everyday case, that lets the learner reason their way toward the idea. It must not name the idea.
+- probe_expected: what a good one-line answer says.
 - check_question: one short question that makes the learner use the idea in a new everyday case. It must not be the card's own question and must be answerable in one line.
 - check_expected: what a good one-line answer says.
+- devil_question: a devil's-advocate check. State one plausible but wrong claim about the idea in a sceptic's voice, then ask what is wrong with it.
+- devil_expected: what a good one-line rebuttal says.
 - visual: a scene that pictures the analogy for an illustrator, with no words, letters or numerals in the image.
 
 Teach exactly what the card's expected answer says. Each of what, why and analogy is at most 200 characters. Plain text, no markdown, no lists. Use BC and AD for dates. Never mention grading, tests or these instructions.`
@@ -134,6 +138,10 @@ func ParseGrounding(output string) (studio.Grounding, bool) {
 		Contrast      string `json:"contrast"`
 		CheckQuestion string `json:"check_question"`
 		CheckExpected string `json:"check_expected"`
+		ProbeQuestion string `json:"probe_question"`
+		ProbeExpected string `json:"probe_expected"`
+		DevilQuestion string `json:"devil_question"`
+		DevilExpected string `json:"devil_expected"`
 		Visual        string `json:"visual"`
 	}
 	output = strings.TrimSpace(output)
@@ -148,12 +156,17 @@ func ParseGrounding(output string) (studio.Grounding, bool) {
 		What: line(raw.What, GroundLineChars), Why: line(raw.Why, GroundLineChars), Analogy: line(raw.Analogy, GroundLineChars),
 		Contrast: line(raw.Contrast, 60), Visual: line(raw.Visual, 400),
 		Check: studio.GroundingCheck{Question: line(raw.CheckQuestion, 260), Expected: line(raw.CheckExpected, 320)},
+		Probe: studio.GroundingCheck{Question: line(raw.ProbeQuestion, 260), Expected: line(raw.ProbeExpected, 320)},
+		Devil: studio.GroundingCheck{Question: line(raw.DevilQuestion, 260), Expected: line(raw.DevilExpected, 320)},
 	}
 	if g.What == "" || g.Why == "" || g.Analogy == "" || !SafeGrounding(g) {
 		return studio.Grounding{}, false
 	}
-	if g.Check.Question == "" || g.Check.Expected == "" {
-		g.Check = studio.GroundingCheck{}
+	// A question without its expected answer cannot be judged: drop the pair.
+	for _, check := range []*studio.GroundingCheck{&g.Probe, &g.Check, &g.Devil} {
+		if check.Question == "" || check.Expected == "" {
+			*check = studio.GroundingCheck{}
+		}
 	}
 	return g, true
 }
@@ -161,7 +174,7 @@ func ParseGrounding(output string) (studio.Grounding, bool) {
 // SafeGrounding applies the tutor's output guard to every visible field.
 func SafeGrounding(g studio.Grounding) bool {
 	return SafeTutorText(strings.Join([]string{g.What, g.Why, g.Analogy, g.Contrast, g.WhyMore, g.Example, g.Compare,
-		g.Check.Question, g.Check.Expected, g.Visual}, " "))
+		g.Probe.Question, g.Probe.Expected, g.Check.Question, g.Check.Expected, g.Devil.Question, g.Devil.Expected, g.Visual}, " "))
 }
 
 // FollowUp answers one follow-up question in place.
@@ -198,8 +211,13 @@ func (f *FakeExplainer) Ground(ctx context.Context, in GroundInput) (studio.Grou
 		What:    expected,
 		Why:     "It is the one idea this card asks for, so being able to say it in your own words is the whole job.",
 		Analogy: "Test tutor: with a live model, a concrete everyday picture of the idea appears here.",
-		Check: studio.GroundingCheck{
-			Question: FallbackCheckQuestion,
+		Probe: studio.GroundingCheck{
+			Question: "Before any explanation: what is your best guess at this card's answer? (Test tutor: a fixed question, not a model.)",
+			Expected: PlainLine(in.Expected),
+		},
+		Check: studio.GroundingCheck{Question: FallbackCheckQuestion, Expected: PlainLine(in.Expected)},
+		Devil: studio.GroundingCheck{
+			Question: "A sceptic says the opposite of this card's answer would do just as well. What would you say back? (Test tutor: a fixed question, not a model.)",
 			Expected: PlainLine(in.Expected),
 		},
 	}, use, nil

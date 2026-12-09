@@ -11,6 +11,7 @@
       {{else}}
       <div><dt>Check answer</dt><dd><kbd>Enter</kbd></dd></div>
       <div><dt>New line</dt><dd><kbd>Shift</kbd> + <kbd>Enter</kbd></dd></div>
+      {{if .TeachCard}}<div><dt>Teach me this card</dt><dd><kbd>?</kbd></dd></div>{{end}}
       {{if .Cloze}}<div><dt>Reveal (empty answer)</dt><dd><kbd>Space</kbd></dd></div>{{end}}
       {{end}}
       <div><dt>Snooze card</dt><dd><kbd>S</kbd></dd></div>
@@ -146,7 +147,7 @@
 {{define "review-tools"}}
         <div class="review-tools" role="group" aria-label="Learn and manage this card">
           {{if .LearnConcept}}
-          <a class="studio-launch" data-learn-concept href="{{.LearnConcept}}">
+          <a class="studio-launch" data-learn-concept{{if .LearnCard}} data-teach-open data-teach-review data-teach-card="{{.LearnCard}}"{{end}} href="{{.LearnConcept}}">
             {{icon "layers"}}<strong>Learn this concept →</strong>
           </a>
           {{end}}
@@ -260,7 +261,19 @@
       {{template "study-context" .}}
       <h1 class="prompt display" id="prompt">{{reviewContent .Prompt .Item.Exact}}</h1>
       {{with .QuizFront}}{{template "visual-aid" .}}{{end}}
-      <form method="post" action="/study/answer" class="answer" data-answer-form{{if .Cloze}} data-cloze{{end}} autocomplete="off">
+      {{$cold := and .ColdHold (not .Draft) (not .Message)}}
+      {{if $cold}}
+      {{/* [LADDER-1]: a Queued Concept is taught before it is quizzed. The
+           answer form stays in the page, closed, behind "quiz me". */}}
+      <div class="teach-first" data-teach-first>
+        <p class="teach-first-line">New to you. Scry teaches a concept before it quizzes you on it.</p>
+        <div class="teach-first-actions">
+          <a class="btn btn-accent teach-open" href="/study?on=1&amp;teach={{.TeachCard}}" data-teach-open data-teach-card="{{.TeachCard}}" aria-keyshortcuts="?">{{icon "bulb"}}Teach me<kbd aria-hidden="true">?</kbd></a>
+          <a class="link quiet" href="/study?on=1&amp;quiz=1" data-quiz-me>I know this — quiz me</a>
+        </div>
+      </div>
+      {{end}}
+      <form method="post" action="/study/answer" class="answer" data-answer-form{{if .Cloze}} data-cloze{{end}} autocomplete="off"{{if $cold}} hidden data-quiz-closed{{end}}>
         <input type="hidden" name="csrf" value="{{.CSRF}}">
         <input type="hidden" name="item_id" value="{{.Item.ID}}">
         {{/* S111-2: one auto-expanding multiline field. rows="3" without
@@ -276,9 +289,14 @@
           <span class="grading-mark" aria-hidden="true"><span></span><span></span><span></span></span>
           <p class="status meta status-line" id="status" role="status" aria-live="polite" data-status{{if .Message}} data-failed{{end}}>{{if .Message}}{{.Message}} {{if .MessageLink}}<a class="link" href="{{if .MessageHref}}{{.MessageHref}}{{else}}/billing{{end}}">{{.MessageLink}}</a>{{end}}{{end}}</p>
         </div>
-        <div class="answer-actions">
-          <button class="btn btn-accent" data-check>Check</button>
-          <button type="submit" class="btn answer-reveal" name="reveal" value="1" data-reveal{{if .Cloze}} aria-keyshortcuts="Space"{{end}}>Reveal{{if .Cloze}}<kbd class="recall-space" aria-hidden="true">Space</kbd>{{end}}</button>
+        <div class="answer-foot">
+          {{if .TeachCard}}
+          <p class="teach-entry" data-teach-entry>{{with .TeachInvite}}<span class="teach-invite">{{.}}</span>{{end}}<a class="utility teach-open" href="/study?on=1&amp;teach={{.TeachCard}}" data-teach-open data-teach-card="{{.TeachCard}}" aria-keyshortcuts="?">{{icon "bulb"}}{{if .Diagnostic}}I don't know yet — teach me{{else}}Teach me{{end}}<kbd aria-hidden="true">?</kbd></a></p>
+          {{end}}
+          <div class="answer-actions">
+            <button class="btn btn-accent" data-check>Check</button>
+            <button type="submit" class="btn answer-reveal" name="reveal" value="1" data-reveal{{if .Cloze}} aria-keyshortcuts="Space"{{end}}>Reveal{{if .Cloze}}<kbd class="recall-space" aria-hidden="true">Space</kbd>{{end}}</button>
+          </div>
         </div>
       </form>
       {{template "utilities-waiting" .}}
@@ -286,7 +304,115 @@
       {{if .BackToReview}}<a class="link quiet studio-text-action" href="{{.BackToReview}}">← Back to review</a>{{end}}
     </div>
     {{end}}
+    {{if or .TeachCard .LearnCard}}
+    <section class="teach-stage study-paper" id="teach" data-teach-stage aria-label="Lesson" tabindex="-1"{{if not .Teach}} hidden{{end}}>{{with .Teach}}{{template "teach" .}}{{end}}</section>
+    {{end}}
 
   </div>
 </section>
+{{end}}
+
+{{/* [LEARN-1]: the full-stage lesson. One question is on stage at a time. */}}
+{{define "teach-idea"}}
+<div class="teach-ground{{if or .Plate .Drawing}} has-plate{{end}}">
+  {{with .Plate}}
+  <figure class="teach-plate">
+    <img src="{{.URL}}" alt="{{.Alt}}" width="{{.Width}}" height="{{.Height}}" decoding="async" data-teach-plate>
+    {{with .Caption}}<figcaption class="meta">{{.}}</figcaption>{{end}}
+  </figure>
+  {{end}}
+  {{if .Drawing}}
+  <figure class="teach-plate is-drawing" data-teach-drawing><p class="meta" role="status">Drawing a plate…</p></figure>
+  {{end}}
+  <ul class="teach-lines">
+    {{range .Lines}}<li>{{icon .Icon}}<p><strong>{{.Label}}</strong> {{.Text}}</p></li>
+    {{end}}
+  </ul>
+</div>
+{{end}}
+
+{{define "teach-ticks"}}{{if gt .Steps 1}}<span class="session-ticks teach-ticks" aria-hidden="true">{{range .Ticks}}<i class="session-tick{{with .}} {{.}}{{end}}"></i>{{end}}</span>{{end}}{{end}}
+
+{{define "teach"}}
+<header class="teach-head">
+  <div class="teach-concept">
+    <h2 class="teach-title" id="teach-title">{{icon "layers"}}<span>{{.Title}}</span></h2>
+    <p class="meta teach-level" data-teach-level="{{.Level}}"><span class="mastery-bar" aria-hidden="true">{{range .Bars}}<i{{if .}} class="is-on"{{end}}></i>{{end}}</span><span data-teach-level-words>{{.LevelWords}}</span></p>
+  </div>
+  <a class="utility teach-close" href="/study?on=1" data-teach-close>{{icon "remove"}}Close</a>
+</header>
+<div class="teach-body" data-teach-body data-item="{{.ItemID}}" data-step="{{.Step}}" data-kind="{{.Kind}}"{{if .Review}} data-review{{end}}>
+  <p class="sr" data-teach-step>{{.StepWords}}</p>
+  {{if .After}}{{with .After}}
+  <div class="teach-after" data-teach-after>
+    <p class="teach-asked">{{$.Question}}</p>
+    {{if not .Told}}
+    <p class="teach-given" data-teach-given>{{.Answer}}</p>
+    <p class="teach-verdict" data-verdict="{{.Verdict}}" role="status">{{icon .Icon}}<strong>{{.Word}}</strong> <span>{{.Why}}</span></p>
+    {{end}}
+    <p class="teach-expected" data-teach-expected><strong>A good answer.</strong> {{.Expected}}</p>
+    {{if .IdeaOpen}}
+    {{template "teach-idea" .}}
+    {{else}}
+    <details class="teach-again">
+      <summary class="utility">{{icon "bulb"}}Show the idea again{{icon "chevron"}}</summary>
+      {{template "teach-idea" .}}
+    </details>
+    {{end}}
+    {{if .Drawing}}
+    <form method="post" action="/study/teach/plate" data-teach-plate-form hidden>
+      <input type="hidden" name="csrf" value="{{$.CSRF}}">
+      <input type="hidden" name="item_id" value="{{$.ItemID}}">
+    </form>
+    {{end}}
+    {{if .CanAsk}}
+    <details class="teach-chat" data-teach-chat{{if or .Thread $.AskError}} open{{end}}>
+      <summary class="utility">{{icon "feedback"}}Ask a question{{icon "chevron"}}</summary>
+      <ol class="teach-thread" data-teach-thread aria-live="polite">{{range .Thread}}<li><p class="teach-ask">{{.Ask}}</p><p class="teach-reply">{{.Reply}}</p></li>{{end}}</ol>
+      <form method="post" action="/study/teach/ask" class="teach-ask-form" data-teach-ask autocomplete="off">
+        <input type="hidden" name="csrf" value="{{$.CSRF}}">
+        <input type="hidden" name="item_id" value="{{$.ItemID}}">
+        <input type="hidden" name="step" value="{{$.Step}}">
+        <input type="hidden" name="thread" value="{{$.ThreadJSON}}" data-teach-thread-field>
+        <div class="teach-chips" role="group" aria-label="Quick questions">
+          {{range .Chips}}<button class="btn teach-chip" name="kind" value="{{.Kind}}"{{if .Prefill}} data-teach-prefill="{{.Prefill}}"{{end}}>{{.Label}}</button>
+          {{end}}
+        </div>
+        <div class="teach-ask-line">
+          <label class="sr" for="teach-ask">Your question</label>
+          <textarea class="input teach-grow" id="teach-ask" name="ask" rows="1" maxlength="300" placeholder="Or ask in your own words" enterkeyhint="send" data-teach-ask-input>{{$.AskDraft}}</textarea>
+          <button class="btn" data-teach-send>Ask</button>
+        </div>
+        <p class="meta status-line teach-status" role="status" aria-live="polite" data-teach-ask-status>{{$.AskError}}{{if and $.AskError $.ErrorLink}} <a class="link" href="{{$.ErrorHref}}">{{$.ErrorLink}}</a>{{end}}</p>
+      </form>
+    </details>
+    {{end}}
+    <div class="teach-actions">
+      {{if .Last}}
+      <a class="btn btn-ink" href="{{if $.Review}}/study?on=1{{else}}/study?on=1&amp;quiz=1{{end}}" data-teach-done data-teach-focus>{{if $.Review}}Back to review{{else}}Recall the card{{end}}</a>
+      {{else}}
+      <a class="btn btn-ink" href="/study/teach?item_id={{$.ItemID}}&amp;step={{.Next}}" data-teach-next data-step="{{.Next}}" data-teach-focus>Next question</a>
+      {{end}}
+      {{if and (not .Told) (ne (print .Verdict) "right")}}<a class="link quiet" href="/study/teach?item_id={{$.ItemID}}&amp;step={{$.Step}}" data-teach-next data-step="{{$.Step}}" data-teach-retry>Try again</a>{{end}}
+      {{template "teach-ticks" $}}
+    </div>
+    {{if not .Told}}<p class="meta teach-practice">Practice only. Your review schedule hasn't changed.</p>{{end}}
+  </div>
+  {{end}}{{else}}
+  <form method="post" action="/study/teach/check" class="teach-question" data-teach-check autocomplete="off">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <input type="hidden" name="item_id" value="{{.ItemID}}">
+    <input type="hidden" name="step" value="{{.Step}}">
+    {{if .Review}}<input type="hidden" name="review" value="1">{{end}}
+    <label class="teach-q" for="teach-answer" data-teach-question>{{.Question}}</label>
+    <textarea class="answer-input teach-grow teach-answer" id="teach-answer" name="answer" rows="3" maxlength="1000" placeholder="Your answer, in a line or two" autocapitalize="sentences" enterkeyhint="send" aria-describedby="teach-status" data-teach-answer data-teach-focus>{{.Draft}}</textarea>
+    <p class="meta status-line teach-status" id="teach-status" role="status" aria-live="polite" data-teach-status>{{.Error}}{{if and .Error .ErrorLink}} <a class="link" href="{{.ErrorHref}}">{{.ErrorLink}}</a>{{end}}</p>
+    <div class="teach-actions">
+      <button class="btn btn-ink" data-teach-submit>Check</button>
+      <button class="link quiet" name="tell" value="1" data-teach-tell>Just tell me</button>
+      {{template "teach-ticks" .}}
+    </div>
+  </form>
+  {{end}}
+</div>
 {{end}}

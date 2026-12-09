@@ -474,6 +474,9 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 		}
 		data["ImplicitCredits"] = credits
 		data["Judged"] = j
+		if !shown.Item.Exact {
+			data["LearnCard"] = shown.Item.ID
+		}
 		data["LearnConcept"] = studyStudioPath(shown.Item.IdeaID, store.StudioReview{Session: sess.ID, Review: pendingReview.ID, Card: shown.Item.ID})
 		data["Cloze"] = isReviewCloze(shown.Item)
 		data["ActivePractice"] = sess.Mode.IsPractice()
@@ -574,9 +577,17 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 			data["Header"], data["DeckIcon"] = waitingSubject(ctx, c, cur.Item, place, near...)
 		}
 	}
+	s.teachFront(ctx, c, data, sess)
 	data["Total"] = len(sess.Entries)
 	if sess.Scope != 0 {
 		data["Focused"] = s.focusedLine(ctx, c, sess, cur, judged)
+	}
+	if sess.Diagnostic() {
+		// [LADDER-1]: the diagnostic says what it is and how long it runs.
+		data["Focused"] = "Diagnostic"
+		if pos, ok := data["Position"].(int); ok {
+			data["Focused"] = "Diagnostic · question " + strconv.Itoa(pos) + " of " + strconv.Itoa(len(sess.Entries))
+		}
 	}
 	if sess.StudioParentID != 0 {
 		if origin, err := c.us.SuspendedStudioReview(ctx, sess.StudioParentID); err == nil {
@@ -668,6 +679,17 @@ func (s *Server) study(w http.ResponseWriter, r *http.Request, c *rc) error {
 		data["Saved"], data["EditOpen"] = true, true
 	}
 	data["Note"] = s.studyNote(r, c)
+	if r.URL.Query().Get("quiz") == "1" {
+		data["ColdHold"] = false
+	}
+	if id := positiveID(r.URL.Query().Get("teach")); id != 0 && id == data["TeachCard"] {
+		// Without script the lesson opens on the Study page itself.
+		t, err := s.teachLesson(w, r, c, id)
+		if err != nil {
+			return err
+		}
+		data["Teach"] = teachQuestion(c.sess.CSRF, t, int(positiveID(r.URL.Query().Get("step"))), false)
+	}
 	return s.render(w, r, c, http.StatusOK, "study.html", data)
 }
 
@@ -1133,6 +1155,17 @@ func (s *Server) studyIdea(w http.ResponseWriter, r *http.Request, c *rc) error 
 	}
 	if r.URL.Query().Get("choose") != "" {
 		return s.studyChoice(w, r, c, id)
+	}
+	if r.URL.Query().Get("diagnostic") == "1" {
+		// [LADDER-1]: a new Topic opens with a short diagnostic. With too
+		// few Queued Concepts for one, the Topic is studied as usual.
+		sess, err := s.App.StudyDiagnostic(r.Context(), c.user, id)
+		if err != nil {
+			return err
+		}
+		if sess != nil {
+			return back(w, r, studyOn(""))
+		}
 	}
 	sess, err := s.App.StudyIdea(r.Context(), c.user, id)
 	if err != nil {

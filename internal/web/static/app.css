@@ -2402,31 +2402,10 @@ main:has(.knowledge-map) > .library-views { margin-bottom: var(--s3); }
   margin-inline: auto 0;
   padding-block: var(--s4) var(--s6);
 }
-.tutor-return, .tutor-drawer-head button { display: inline-flex; align-items: center; min-height: var(--touch); }
-.tutor-drawer {
-  position: fixed;
-  inset: 0 0 0 auto;
-  width: min(100%, 36rem);
-  max-width: 100%;
-  height: 100%;
-  max-height: 100dvh;
-  box-sizing: border-box;
-  margin: 0;
-  padding: max(var(--s3), env(safe-area-inset-top)) max(var(--s5), env(safe-area-inset-right))
-    max(var(--s5), env(safe-area-inset-bottom)) max(var(--s5), env(safe-area-inset-left));
-  border: 0;
-  border-inline-start: 1px solid var(--line);
-  background: var(--page);
-  color: var(--ink);
-  overscroll-behavior: contain;
-}
-html:has(.tutor-drawer[open]) { overflow: hidden; }
-.tutor-drawer[open] { animation: tutor-slide var(--motion-arrive) var(--ease) both; }
-.tutor-drawer::backdrop { background: rgb(0 0 0 / 35%); }
-.tutor-drawer-head { display: flex; justify-content: flex-end; }
-:is(.tutor-page, .tutor-drawer) { overflow-wrap: anywhere; }
-:is(.tutor-page, .tutor-drawer) section { margin-block: var(--s4); }
-:is(.tutor-page, .tutor-drawer) p { margin-block: var(--s2); }
+.tutor-return { display: inline-flex; align-items: center; min-height: var(--touch); }
+.tutor-page { overflow-wrap: anywhere; }
+.tutor-page section { margin-block: var(--s4); }
+.tutor-page p { margin-block: var(--s2); }
 .tutor-why { color: var(--ink-muted); }
 .tutor-example {
   margin-block: var(--s3); padding: var(--s2) var(--s3) var(--s2) var(--s5);
@@ -2438,30 +2417,131 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
 .tutor-resources { margin-block: var(--s2); padding: 0; list-style: none; }
 .tutor-resources li { border-block-end: 1px solid var(--line); padding-block: var(--s2); }
 .tutor-resources a { display: inline-flex; align-items: center; min-height: var(--touch); }
-.tutor-skeleton { display: grid; gap: var(--s3); margin-block: var(--s4); }
-.tutor-skeleton span {
-  display: block;
-  width: 90%;
-  height: 1em;
-  overflow: hidden;
-  background: var(--sunken);
+
+/* ---- Learn first ([LEARN-1]) -------------------------------------------- */
+
+/* "Teach me" on the front of the card, before any reveal. A Queued
+   Concept's card is taught first: its answer form waits, closed, behind
+   "quiz me" ([LADDER-1]). */
+.answer[hidden], .teach-first[hidden] { display: none; }
+.answer-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s2) var(--s3); min-width: 0; }
+.answer-foot .answer-actions { margin-inline-start: auto; }
+.teach-entry {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s1);
+  min-width: 0; max-width: none; margin-inline-start: calc(-1 * var(--s2));
 }
-.tutor-skeleton span::after {
-  content: "";
-  display: block;
-  width: 40%;
-  height: 100%;
-  background: var(--line);
-  opacity: .5;
-  animation: slide 1.4s linear infinite;
+.teach-invite { padding-inline-start: var(--s2); color: var(--ink-muted); font-size: var(--body); }
+.teach-open { text-decoration: none; }
+.teach-open.utility { color: var(--ink); }
+.teach-open .icon { width: 18px; height: 18px; flex: none; }
+.teach-open kbd {
+  min-width: 20px; padding: 1px 5px; margin-inline-start: var(--s1);
+  border: 1px solid var(--ink-ghost); border-radius: var(--radius-control);
+  font: 400 11px/1.4 var(--mono); text-align: center; color: var(--ink-muted);
 }
-.tutor-skeleton span:nth-child(2) { width: 73%; }
-.tutor-skeleton span:nth-child(3) { width: 82%; }
-@keyframes tutor-slide { from { clip-path: inset(0 0 0 100%); transform: translateX(8px); } }
+.btn-accent.teach-open kbd { color: inherit; border-color: currentColor; }
+.teach-first { display: grid; gap: var(--s3); }
+.teach-first-line { color: var(--ink-body); font-size: var(--reading); }
+.teach-first-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
+
+/* The lesson takes the whole stage: the card, its utilities, the
+   navigation's destinations, Feedback and the footer step aside. The mark
+   and wordmark keep their place (visibility, never display). */
+body.teaching .nav { visibility: hidden; }
+body.teaching .current, body.teaching .study-note, body.teaching .feedback-trigger, body.teaching .foot-app { display: none; }
+.teach-stage {
+  display: grid; gap: var(--s4); min-width: 0; outline: none;
+  background: var(--raised); border-color: var(--line); border-radius: var(--radius-control);
+}
+.teach-stage[hidden] { display: none; }
+.teach-stage p { max-width: none; }
+.teach-wait { color: var(--ink-muted); }
+.teach-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); }
+.teach-concept { display: grid; gap: var(--s1); min-width: 0; }
+.teach-title { display: flex; align-items: center; gap: var(--s2); min-width: 0; font: 500 var(--reading)/1.4 var(--text); color: var(--ink); }
+.teach-title .icon { width: 16px; height: 16px; flex: none; }
+.teach-title span { overflow-wrap: anywhere; }
+.teach-level { display: flex; align-items: center; gap: var(--s2); color: var(--ink-muted); }
+.mastery-bar { display: inline-flex; gap: 2px; }
+.mastery-bar i { width: 14px; height: 4px; border-radius: 1px; background: var(--ink-ghost); }
+.mastery-bar i.is-on { background: var(--signal); }
+.teach-close { flex: none; margin: -10px calc(-1 * var(--s2)) -10px 0; text-decoration: none; }
+.teach-body { display: grid; gap: var(--s3); min-width: 0; }
+.teach-question, .teach-after { display: grid; gap: var(--s3); min-width: 0; }
+.teach-q {
+  display: block; font: 500 clamp(22px, 2.3vw, 28px)/1.25 var(--text); letter-spacing: -0.01em;
+  color: var(--ink); overflow-wrap: anywhere;
+}
+/* Answers grow with what is written: the page scrolls, never the box. */
+.teach-grow { resize: none; overflow: hidden; }
+.teach-stage .teach-answer { max-width: none; max-height: none; overflow: hidden; min-height: calc(4.5em + 26px); }
+.teach-status { min-height: 1.4em; color: var(--ink); }
+.teach-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
+.teach-ticks { margin-inline-start: auto; }
+.teach-question .teach-status { margin-block: calc(-1 * var(--s1)); }
+.teach-asked { color: var(--ink-muted); font-size: var(--reading); }
+.teach-given {
+  padding: var(--s2) var(--s3); background: var(--sunken); border-radius: var(--radius-control);
+  color: var(--ink-body); font-size: var(--reading); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.teach-verdict { font-size: var(--reading); color: var(--ink-body); }
+.teach-verdict .icon { width: 18px; height: 18px; margin-inline-end: var(--s2); vertical-align: -3px; color: var(--ink); }
+.teach-verdict strong { color: var(--ink); font-weight: 600; }
+.teach-verdict[data-verdict="right"] .icon { color: var(--right); }
+.teach-verdict[data-verdict="missed"] .icon { color: var(--missed); }
+.teach-expected { font-size: var(--reading); color: var(--ink-body); overflow-wrap: anywhere; }
+.teach-expected strong, .teach-lines strong { color: var(--ink); font-weight: 600; }
+.teach-ground { display: grid; gap: var(--s4); padding-block: var(--s4); border-block: 1px solid var(--line); }
+.teach-ground.has-plate { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; }
+.teach-plate { display: grid; gap: var(--s2); margin: 0; min-width: 0; }
+.teach-plate img {
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover;
+  background: #FAF8F4; border: 1px solid var(--line); border-radius: var(--radius-control);
+}
+.teach-plate figcaption { color: var(--ink-muted); }
+/* A paper plate on a dark page is dimmed so it does not glare. */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .teach-plate img { filter: brightness(0.86); } }
+:root[data-theme="dark"] .teach-plate img { filter: brightness(0.86); }
+.teach-plate.is-drawing {
+  aspect-ratio: 4 / 3; place-items: center;
+  border: 1px dashed var(--ink-ghost); border-radius: var(--radius-control); color: var(--ink-muted);
+}
+.teach-lines { display: grid; gap: var(--s3); margin: 0; padding: 0; list-style: none; }
+.teach-lines li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: var(--s2); align-items: start; }
+.teach-lines .icon { width: 18px; height: 18px; margin-top: 3px; color: var(--ink-muted); }
+.teach-lines p { font-size: var(--reading); line-height: 1.5; color: var(--ink-body); overflow-wrap: anywhere; }
+:is(.teach-again, .teach-chat) > summary { width: fit-content; margin-inline-start: calc(-1 * var(--s2)); list-style: none; }
+:is(.teach-again, .teach-chat) > summary::-webkit-details-marker { display: none; }
+:is(.teach-again, .teach-chat) > summary .icon:last-child { width: 16px; height: 16px; transition: transform var(--motion-quick) var(--ease); }
+:is(.teach-again, .teach-chat)[open] > summary .icon:last-child { transform: rotate(180deg); }
+.teach-again > .teach-ground { margin-top: var(--s2); }
+.teach-thread { display: grid; gap: var(--s3); margin: var(--s2) 0 0; padding: 0; list-style: none; }
+.teach-thread:empty { display: none; }
+.teach-thread li { display: grid; gap: var(--s1); }
+.teach-ask { font-weight: 500; color: var(--ink); }
+.teach-reply { color: var(--ink-body); font-size: var(--reading); overflow-wrap: anywhere; }
+.teach-ask-form { display: grid; gap: var(--s2); margin-top: var(--s3); }
+.teach-chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.teach-chip { padding: var(--s2) var(--s3); font-weight: 400; line-height: 1.3; text-align: start; }
+.teach-ask-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); align-items: start; }
+.teach-ask-line .input { background: var(--page); line-height: 1.5; }
+.teach-practice { color: var(--ink-muted); }
+@keyframes teach-out { to { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .teach-stage.is-arriving { animation: card-in var(--motion-arrive) var(--ease) both; }
+  .teach-stage.is-leaving { animation: teach-out var(--motion-status) var(--ease) both; }
+  .teach-stage.is-turning .teach-body { animation: rise-in var(--motion-status) var(--ease) both; }
+  .current.is-returning { animation: fade-in var(--motion-status) var(--ease) both; }
+  .teach-thread li.is-new { animation: rise-in var(--motion-status) var(--ease) both; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .tutor-drawer[open], .tutor-skeleton span::after { animation: none; }
-  .tutor-skeleton span::after { display: none; }
+  :is(.teach-again, .teach-chat) > summary .icon:last-child { transition: none; }
 }
 @media (max-width: 760px) {
-  .tutor-drawer { width: calc(100% - var(--s3)); }
+  .teach-ground.has-plate { grid-template-columns: minmax(0, 1fr); }
+  .teach-actions .btn, .teach-first-actions .btn { flex: 1 1 100%; }
+  .teach-ask-line { grid-template-columns: minmax(0, 1fr); }
+  .teach-entry { margin-block-end: var(--s2); }
 }
+/* A key hint is no use without keys. */
+@media (hover: none) { .teach-open kbd { display: none; } }

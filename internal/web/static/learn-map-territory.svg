@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" role="img">
+  <rect width="960" height="720" fill="#FAF8F4"/>
+  <!-- The map is not the territory: the map still shows a bridge; on the ground it has fallen. -->
+  <defs>
+    <clipPath id="sheet"><rect width="310" height="380"/></clipPath>
+  </defs>
+  <g fill="none" stroke="#2B2B29" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- LEFT: the paper map, slightly rotated -->
+    <g transform="rotate(-4 265 360) translate(110 170)">
+      <rect width="310" height="380" fill="#EFEBE2" stroke="none"/>
+      <g clip-path="url(#sheet)">
+        <!-- two fold lines -->
+        <path d="M0 127H310M0 253H310" stroke="#CFC9BB"/>
+        <!-- river: a wavy band -->
+        <path d="M150 -20C200 60 100 120 150 190S205 320 160 400" stroke-width="46"/>
+        <path d="M150 -20C200 60 100 120 150 190S205 320 160 400" stroke="#CFC9BB" stroke-width="38"/>
+        <!-- road -->
+        <path d="M-10 222C40 222 55 190 95 190H205C250 190 265 160 320 160" stroke-width="5"/>
+      </g>
+      <rect width="310" height="380"/>
+      <!-- the bridge, intact, in cobalt -->
+      <g stroke="#0562EF" stroke-width="5">
+        <rect x="112" y="174" width="76" height="32" fill="#DCE8FD" stroke="none"/>
+        <path d="M98 160l14 14h76l14 -14M98 220l14 -14h76l14 14"/>
+        <path d="M106 190H194"/>
+      </g>
+    </g>
+
+    <!-- RIGHT: the ground itself -->
+    <g transform="translate(0 -10)">
+      <!-- two hills on the horizon -->
+      <path d="M626 290Q736 112 856 290Z" fill="#EFEBE2"/>
+      <path d="M514 290Q594 160 682 290Z" fill="#E1DCD0"/>
+      <!-- the land -->
+      <rect x="500" y="290" width="368" height="260" fill="#EFEBE2" stroke="none"/>
+      <!-- the same river, running toward us -->
+      <path d="M650 290C690 330 600 370 622 425C640 470 606 510 596 550H760C762 510 716 470 730 425C742 380 716 330 666 290Z" fill="#CFC9BB" stroke="none"/>
+      <path d="M650 290C690 330 600 370 622 425C640 470 606 510 596 550M666 290C716 330 742 380 730 425C716 470 762 510 760 550"/>
+      <path d="M500 290H868"/>
+      <!-- the same road: it stops short at both banks -->
+      <path d="M500 414H636l-8 9l10 6l-7 9H500zM868 414H718l7 8l-9 7l8 9H868z" fill="#FAF8F4" stroke="none"/>
+      <path d="M500 414H636l-8 9l10 6l-7 9H500M868 414H718l7 8l-9 7l8 9H868"/>
+      <!-- what is left of the bridge -->
+      <g fill="#FAF8F4">
+        <rect x="-18" y="-7" width="36" height="14" transform="translate(660 464) rotate(32)"/>
+        <rect x="-15" y="-7" width="30" height="14" transform="translate(704 480) rotate(-24)"/>
+        <rect x="-12" y="-7" width="24" height="14" transform="translate(674 514) rotate(8)"/>
+      </g>
+      <!-- trees -->
+      <g fill="#CFC9BB">
+        <path d="M546 388v-26M596 366v-26M808 390v-26M800 526v-26"/>
+        <circle cx="546" cy="350" r="17"/>
+        <circle cx="596" cy="328" r="17"/>
+        <circle cx="808" cy="352" r="17"/>
+        <circle cx="800" cy="488" r="17"/>
+      </g>
+    </g>
+  </g>
+</svg>

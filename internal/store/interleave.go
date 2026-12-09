@@ -118,7 +118,14 @@ const (
 	StudyOverride
 	StudyPractice
 	StudyStudioPractice
+	// StudyDiagnostic is a short first pass over a new Topic: a few
+	// questions from distinct Queued Concepts, scheduled like any other
+	// first answers ([LADDER-1]).
+	StudyDiagnostic
 )
+
+// Diagnostic reports whether the session is a Topic's diagnostic.
+func (s *StudySession) Diagnostic() bool { return s != nil && s.Mode == StudyDiagnostic }
 
 func (mode StudyMode) IsPractice() bool { return mode == StudyPractice || mode == StudyStudioPractice }
 
@@ -294,7 +301,7 @@ func (u *UserStore) PresentNew(ctx context.Context, sessionID, itemID int64, day
 			return err
 		}
 		hasRoom := mode == StudyOverride
-		if mode == StudyScheduled {
+		if mode == StudyScheduled || mode == StudyDiagnostic {
 			active, reserved, err := u.workingSet(ctx, tx, scope)
 			if err != nil {
 				return err

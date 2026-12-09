@@ -42,6 +42,44 @@ type Teach struct {
 	Aid store.VisualAid
 	// CanDraw reports that a plate can be generated for this lesson.
 	CanDraw bool
+	// CanAsk reports that follow-up questions can be answered.
+	CanAsk bool
+	// Level is the Concept's rung on the mastery ladder ([LADDER-1]).
+	Level srs.Level
+	Steps []TeachStep
+}
+
+// The tutor's questions, in the order they are asked.
+const (
+	StepProbe = "probe" // a leading question before any explanation
+	StepApply = "apply" // use the idea in a fresh case
+	StepDevil = "devil" // rebut a plausible wrong claim
+)
+
+// TeachStep is one question of the lesson. Exactly one is on stage at a time.
+type TeachStep struct {
+	Kind     string
+	Question string
+	Expected string
+}
+
+func teachSteps(card store.Item, g studio.Grounding) []TeachStep {
+	var steps []TeachStep
+	add := func(kind string, c studio.GroundingCheck) {
+		if c.Question != "" && c.Expected != "" {
+			steps = append(steps, TeachStep{kind, c.Question, c.Expected})
+		}
+	}
+	add(StepProbe, g.Probe)
+	if g.Check.Question != "" && g.Check.Expected != "" {
+		add(StepApply, g.Check)
+	} else {
+		// No tutor wrote a question: ask for the card's own answer, in
+		// the learner's words.
+		steps = append(steps, TeachStep{StepApply, ai.FallbackCheckQuestion, card.Answer})
+	}
+	add(StepDevil, g.Devil)
+	return steps
 }
 
 // TeachReply is one answered follow-up.
@@ -70,6 +108,12 @@ func (a *App) Teach(ctx context.Context, u store.User, cardID int64) (Teach, err
 	}
 	t := Teach{Card: card}
 	t.Grounding, t.Source = a.grounding(ctx, u, card)
+	t.Steps = teachSteps(card, t.Grounding)
+	_, grounder := a.Explainer.(ai.Grounder)
+	t.CanAsk = grounder || t.Source == TeachCurated
+	if t.Level, err = us.ConceptLevel(ctx, card.IdeaID); err != nil {
+		a.Log.WarnContext(ctx, "lesson: reading mastery level", "err", err)
+	}
 	if t.Grounding.Plate != nil {
 		return t, nil
 	}
@@ -78,7 +122,7 @@ func (a *App) Teach(ctx context.Context, u store.User, cardID int64) (Teach, err
 		a.Log.WarnContext(ctx, "lesson: reading card visuals", "err", err)
 	}
 	t.Aid = aids.Supplemental
-	t.CanDraw = t.Aid.ID == 0 && a.canDrawPlates() && platePrompt(t.Grounding) != ""
+	t.CanDraw = t.Aid.ID == 0 && t.Grounding.Plate == nil && a.canDrawPlates() && platePrompt(t.Grounding) != ""
 	return t, nil
 }
 
@@ -178,24 +222,29 @@ func (a *App) TeachAsk(ctx context.Context, u store.User, cardID int64, kind, as
 	return TeachReply{Ask: ask, Reply: reply}, nil
 }
 
-// TeachCheck judges the learner's one-line answer to the lesson's check.
+// TeachCheck judges the learner's answer to one of the lesson's questions.
 // The model decides, with its one-line reason: there is no self-rating and
-// no matcher. It is practice only: nothing is recorded against the card.
-func (a *App) TeachCheck(ctx context.Context, u store.User, cardID int64, answer string) (TeachVerdict, error) {
+// no matcher. It is practice only: nothing is recorded against the card and
+// the session does not move.
+func (a *App) TeachCheck(ctx context.Context, u store.User, cardID int64, kind, answer string) (TeachVerdict, error) {
 	t, err := a.Teach(ctx, u, cardID)
 	if err != nil {
 		return TeachVerdict{}, err
 	}
+	step, ok := t.Step(kind)
+	if !ok {
+		return TeachVerdict{}, store.ErrNotFound
+	}
 	answer = NormalizeAnswer(answer)
 	if strings.TrimSpace(answer) == "" {
-		return TeachVerdict{}, fieldErr("answer", "Write one line first.")
+		return TeachVerdict{}, fieldErr("answer", "Write a line first, or choose Just tell me.")
 	}
-	if len([]rune(answer)) > 600 {
-		return TeachVerdict{}, fieldErr("answer", "Keep it to a line or two.")
+	if len([]rune(answer)) > 1000 {
+		return TeachVerdict{}, fieldErr("answer", "Keep it to a few lines.")
 	}
-	in := ai.JudgeInput{Question: t.Card.Prompt, Expected: t.Card.Answer, Answer: answer}
-	if check := t.Grounding.Check; check.Question != "" && check.Expected != "" {
-		in.Question, in.Expected = check.Question, check.Expected
+	in := ai.JudgeInput{Question: step.Question, Expected: step.Expected, Answer: answer}
+	if step.Question == ai.FallbackCheckQuestion {
+		in.Question = t.Card.Prompt
 	}
 	reservation, err := a.reserve(ctx, u.ID, a.JudgeBudget())
 	if err != nil {
@@ -203,18 +252,20 @@ func (a *App) TeachCheck(ctx context.Context, u store.User, cardID int64, answer
 	}
 	j, _, err := a.judge(ctx, u.ID, cardID, reservation, in)
 	if err != nil || !j.Verdict.Valid() || strings.TrimSpace(j.Reason) == "" {
-		a.Log.WarnContext(ctx, "lesson check could not be judged", "err", err, "user", u.ID, "item", cardID)
+		a.Log.WarnContext(ctx, "lesson answer could not be judged", "err", err, "user", u.ID, "item", cardID)
 		return TeachVerdict{}, ErrJudgeUnavailable
 	}
-	return TeachVerdict{Verdict: j.Verdict, Reason: strings.Join(strings.Fields(j.Reason), " "), Expected: in.Expected}, nil
+	return TeachVerdict{Verdict: j.Verdict, Reason: strings.Join(strings.Fields(j.Reason), " "), Expected: step.Expected}, nil
 }
 
-// TeachCheckQuestion is the check a lesson asks.
-func TeachCheckQuestion(g studio.Grounding) string {
-	if g.Check.Question != "" && g.Check.Expected != "" {
-		return g.Check.Question
+// Step finds one of the lesson's questions by kind.
+func (t Teach) Step(kind string) (TeachStep, bool) {
+	for _, step := range t.Steps {
+		if step.Kind == kind {
+			return step, true
+		}
 	}
-	return ai.FallbackCheckQuestion
+	return TeachStep{}, false
 }
 
 // canDrawPlates reports whether a real image generator is configured. The

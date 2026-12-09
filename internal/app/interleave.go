@@ -225,7 +225,11 @@ func (a *App) study(ctx context.Context, u store.User, scope int64, switching bo
 	if mode == store.StudyPractice {
 		return a.startPractice(ctx, u, scope)
 	}
-	p, err := a.scheduledPlan(ctx, u, scope, mode)
+	plan := a.scheduledPlan
+	if mode == store.StudyDiagnostic {
+		plan = a.diagnosticPlan
+	}
+	p, err := plan(ctx, u, scope, mode)
 	if err != nil || len(p.Items) == 0 {
 		return nil, err
 	}

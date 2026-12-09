@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" role="img">
+  <rect width="960" height="720" fill="#FAF8F4"/>
+  <!-- Occam's razor: two routes between the same two points. Each circle is one more assumption. -->
+  <g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- the wandering route -->
+    <path stroke="#2B2B29" d="
+      M120 528C122 513 123 471 135 438C147 405 164 360 190 328
+      C216 296 257 262 290 248C323 234 364 232 390 243C416 254 442 288 445 313
+      C448 338 428 378 410 393C392 408 355 411 335 403C315 395 293 366 290 343
+      C287 320 297 288 315 263C333 238 369 207 400 193C431 179 468 173 500 178
+      C532 183 568 200 590 223C612 246 632 284 635 313C638 342 608 374 610 398
+      C612 422 629 450 650 458C671 466 714 462 735 448C756 434 773 398 775 373
+      C777 348 744 320 745 298C746 276 764 246 780 243C796 240 829 250 840 278
+      C851 306 846 371 846 413C846 455 841 509 840 528
+    "/>
+    <!-- its assumptions -->
+    <g fill="#FAF8F4" stroke="#2B2B29" stroke-width="4">
+      <circle cx="190" cy="328" r="12"/>
+      <circle cx="445" cy="313" r="12"/>
+      <circle cx="335" cy="403" r="12"/>
+      <circle cx="400" cy="193" r="12"/>
+      <circle cx="590" cy="223" r="12"/>
+      <circle cx="650" cy="458" r="12"/>
+      <circle cx="775" cy="373" r="12"/>
+      <circle cx="840" cy="278" r="12"/>
+    </g>
+    <!-- the straight route, with its single assumption -->
+    <path stroke="#0562EF" d="M120 528H840"/>
+    <circle cx="480" cy="528" r="12" fill="#DCE8FD" stroke="#0562EF" stroke-width="4"/>
+    <!-- the two shared endpoints -->
+    <circle cx="120" cy="528" r="14" fill="#2B2B29"/>
+    <circle cx="840" cy="528" r="14" fill="#2B2B29"/>
+  </g>
+</svg>

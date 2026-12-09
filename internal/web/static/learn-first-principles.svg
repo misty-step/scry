@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" role="img">
+  <rect width="960" height="720" fill="#FAF8F4"/>
+  <!-- First principles: a chair, the parts it is made of, and a bench built from the same parts. -->
+  <g stroke="#2B2B29" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- (a) chair, side view: 2 back slats, 1 seat slab, 4 legs, 3 pegs (far-side parts peek out, darker) -->
+    <g fill="#CFC9BB">
+      <rect x="132" y="232" width="22" height="148" transform="rotate(-7 143 380)"/>
+      <rect x="132" y="390" width="22" height="100"/>
+      <rect x="242" y="390" width="22" height="100"/>
+    </g>
+    <g fill="#EFEBE2">
+      <rect x="118" y="232" width="22" height="148" transform="rotate(-7 129 380)"/>
+      <rect x="118" y="390" width="22" height="100"/>
+      <rect x="228" y="390" width="22" height="100"/>
+    </g>
+    <rect x="114" y="364" width="154" height="26" fill="#E1DCD0"/>
+    <g fill="#2B2B29" stroke="none">
+      <circle cx="135" cy="377" r="4.5"/>
+      <circle cx="191" cy="377" r="4.5"/>
+      <circle cx="247" cy="377" r="4.5"/>
+    </g>
+
+    <path d="M303 343l18 18l-18 18" fill="none" stroke-width="5"/>
+
+    <!-- (b) the kit: 3 pegs, 2 back slats, 1 seat slab, 4 legs -->
+    <g fill="#CFC9BB">
+      <circle cx="398" cy="228" r="10"/>
+      <circle cx="434" cy="228" r="10"/>
+      <circle cx="470" cy="228" r="10"/>
+    </g>
+    <g fill="#EFEBE2">
+      <rect x="369" y="258" width="130" height="20"/>
+      <rect x="369" y="300" width="130" height="20"/>
+    </g>
+    <rect x="357" y="342" width="154" height="26" fill="#E1DCD0"/>
+    <g fill="#EFEBE2">
+      <rect x="363" y="390" width="22" height="100"/>
+      <rect x="403" y="390" width="22" height="100"/>
+      <rect x="443" y="390" width="22" height="100"/>
+      <rect x="483" y="390" width="22" height="100"/>
+    </g>
+
+    <path d="M546 343l18 18l-18 18" fill="none" stroke-width="5"/>
+
+    <!-- (c) a low bench from the same kit, in cobalt: the 2 slats end to end as the top,
+         the seat slab as the rail beneath, the 4 legs in pairs at the ends, the 3 pegs in the rail -->
+    <g stroke="#0562EF" fill="#DCE8FD">
+      <rect x="622" y="390" width="22" height="100"/>
+      <rect x="830" y="390" width="22" height="100"/>
+      <rect x="608" y="390" width="22" height="100"/>
+      <rect x="816" y="390" width="22" height="100"/>
+      <rect x="653" y="390" width="154" height="26"/>
+      <g fill="#0562EF" stroke="none">
+        <circle cx="674" cy="403" r="4.5"/>
+        <circle cx="730" cy="403" r="4.5"/>
+        <circle cx="786" cy="403" r="4.5"/>
+      </g>
+      <rect x="600" y="370" width="130" height="20"/>
+      <rect x="730" y="370" width="130" height="20"/>
+    </g>
+
+    <!-- shared ground line -->
+    <path d="M84 490H876" fill="none" stroke-width="5"/>
+  </g>
+</svg>

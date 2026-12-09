@@ -176,6 +176,13 @@ func New(a *app.App, log *slog.Logger) *Server {
 	mux.Handle("POST /study/delete", s.member(s.studyDelete))
 	mux.Handle("POST /study/restore", s.member(s.studyRestore))
 
+	// [LEARN-1]: the full-stage lesson for one card. Nothing here records
+	// a review or moves a schedule.
+	mux.Handle("GET /study/teach", s.member(s.studyTeach))
+	mux.Handle("POST /study/teach/check", s.member(s.studyTeachCheck))
+	mux.Handle("POST /study/teach/ask", s.member(s.studyTeachAsk))
+	mux.Handle("POST /study/teach/plate", s.member(s.studyTeachPlate))
+
 	mux.Handle("GET /concepts/{id}", s.member(s.conceptTutor))
 	mux.Handle("GET /concepts/{id}/tutor", s.member(s.conceptTutor))
 	mux.Handle("GET /concepts/{id}/studio", s.member(s.studio))
@@ -476,7 +483,7 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, c *rc, status in
 	if data == nil {
 		data = map[string]any{}
 	}
-	if data["QuizFront"] != nil || data["QuizReveal"] != nil || data["SupplementalVisual"] != nil {
+	if data["QuizFront"] != nil || data["QuizReveal"] != nil || data["SupplementalVisual"] != nil || data["TeachCard"] != nil || data["LearnCard"] != nil {
 		w.Header().Set("Content-Security-Policy", s.policy(true, true))
 	} else if aids, ok := data["VisualAids"].([]visualAidView); ok && len(aids) > 0 {
 		w.Header().Set("Content-Security-Policy", s.policy(true, true))

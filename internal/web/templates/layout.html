@@ -34,11 +34,11 @@
 <link rel="stylesheet" href="{{asset "app.css"}}">
 <script src="{{asset "app.js"}}" defer></script>
 {{block "head" .}}{{end}}
-{{if .User}}<script src="{{asset "feedback.js"}}" defer></script>{{if .Session}}<script src="{{asset "tutor.js"}}" defer></script>{{end}}{{end}}{{if and .User (not .Bare)}}<script src="{{asset "reminders.js"}}" defer></script>{{end}}
+{{if .User}}<script src="{{asset "feedback.js"}}" defer></script>{{if .Session}}<script src="{{asset "teach.js"}}" defer></script>{{end}}{{end}}{{if and .User (not .Bare)}}<script src="{{asset "reminders.js"}}" defer></script>{{end}}
 {{if .Resolving}}<script src="/static/resolve.js" defer></script>{{end}}
 {{if .ClerkKey}}<script defer crossorigin="anonymous" data-clerk-publishable-key="{{.ClerkKey}}" src="{{.ClerkScript}}"></script><script defer src="{{asset "clerk.js"}}"></script>{{end}}
 </head>
-<body{{if .Session}} class="in-session{{if .Judged}} in-review{{end}}"{{else if .Studio}} class="in-studio"{{end}}>
+<body{{if .Session}} class="in-session{{if .Judged}} in-review{{end}}{{if .Teach}} teaching{{end}}"{{else if .Studio}} class="in-studio"{{end}}>
 <a class="skip" href="#main">Skip to content</a>
 {{if .User}}<div class="app-viewport">{{end}}
 <header class="top frame{{if and .User (not .Bare)}} top-app{{end}}{{if .Resolving}}{{if not .BareHeader}} top-app{{end}} top-resolving{{end}}">
@@ -98,12 +98,6 @@
 </footer>
 {{end}}
 {{if .User}}
-{{if .Session}}
-<dialog id="concept-tutor" class="tutor-drawer" aria-label="Concept tutor">
-  <div class="tutor-drawer-head"><button type="button" class="link quiet" data-tutor-close autofocus>Close</button></div>
-  <div data-tutor-content></div>
-</dialog>
-{{end}}
 <dialog id="feedback-sheet" class="feedback-sheet" aria-labelledby="feedback-title">
   <header class="feedback-head">
     <h2 class="title" id="feedback-title" tabindex="-1" autofocus>Feedback</h2>
