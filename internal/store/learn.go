@@ -35,6 +35,14 @@ const pausedTopicsSchema = `CREATE TABLE IF NOT EXISTS paused_topics (
 // part of studyScope, so ?3 is the focused scope (0 when interleaved).
 const notPaused = ` AND (?3 != 0 OR NOT EXISTS (SELECT 1 FROM paused_topics pt WHERE pt.user_id = t.user_id AND (pt.idea_id = i.id OR pt.idea_id = i.parent_id)))`
 
+// sessionUnpaused steers a session that is already open: in an interleaved
+// session (scope 0) a waiting card whose topic is paused is no longer an
+// entry, so the pause takes effect at once, never on the next session. It
+// is a condition on session_items si, items t and ideas i, like unburied.
+const sessionUnpaused = ` NOT EXISTS (SELECT 1 FROM study_sessions ss0 JOIN paused_topics pt ON pt.user_id = ss0.user_id
+	WHERE ss0.id = si.session_id AND ss0.user_id = si.user_id AND ss0.scope_idea_id = 0
+	AND (pt.idea_id = i.id OR pt.idea_id = i.parent_id))`
+
 // LearnRun is a card's stored Learn-stage state.
 type LearnRun struct {
 	ItemID    int64

@@ -277,6 +277,100 @@ func TestStory_LEARN4_PausedTopicLeavesInterleavedStudy(t *testing.T) {
 	}
 }
 
+// [LEARN-4] Pause in Study steers a Study session that is already open:
+// with a card of topic A waiting on the Study page, pausing A in Topics and
+// coming back to Study never serves A's card (or any other card of A) —
+// in the recall view and in the Learn stage alike.
+func TestStory_LEARN4_PauseSteersAnAlreadyOpenSession(t *testing.T) {
+	for _, learnFirst := range []bool{false, true} {
+		t.Run("learnFirst="+strconv.FormatBool(learnFirst), func(t *testing.T) {
+			w := newWorld(t)
+			w.app.Cfg.LearnFirst = learnFirst
+			b := w.browser()
+			email := "pause-open-" + strconv.FormatBool(learnFirst) + "@example.com"
+			b.signUp(email)
+			b.addSet("nato-alphabet")
+			b.addSet("kitchen-numbers")
+			us := w.lib(email)
+			ctx := context.Background()
+
+			// waiting reads the card the Study page serves, in either view.
+			waiting := func(page string) int64 {
+				t.Helper()
+				if m := learnItemRE.FindStringSubmatch(page); m != nil {
+					id, _ := strconv.ParseInt(m[2], 10, 64)
+					return id
+				}
+				if it, ok := b.current(page); ok {
+					return it.ID
+				}
+				t.Fatalf("Study served no card")
+				return 0
+			}
+			topicOf := func(item int64) int64 {
+				t.Helper()
+				it, err := us.Item(ctx, item)
+				if err != nil {
+					t.Fatal(err)
+				}
+				place, err := us.IdeaPlace(ctx, it.IdeaID)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return place.TopicID
+			}
+
+			// Open a session: topic A's card is pending on the page.
+			first := waiting(b.mustGet("/study"))
+			topicA := topicOf(first)
+			before, err := us.ActiveSession(ctx)
+			if err != nil || before == nil {
+				t.Fatalf("no open session: %v", err)
+			}
+			pendingA := 0
+			for _, e := range before.Entries {
+				if e.Review == nil && topicOf(e.Item.ID) == topicA {
+					pendingA++
+				}
+			}
+			if pendingA == 0 {
+				t.Fatal("the open session holds no pending card of topic A")
+			}
+
+			// Topics -> Pause in Study on topic A.
+			b.post("/library/ideas/"+learnID(topicA)+"/pause", "paused", "1")
+
+			// Back to Study: the open session gives way past every A card.
+			page := b.mustGet("/study")
+			next := waiting(page)
+			if next == first || topicOf(next) == topicA {
+				t.Fatalf("Study served card %d of paused topic %d", next, topicA)
+			}
+			firstItem, _ := us.Item(ctx, first)
+			hasNot(t, page, `data-item="`+learnID(first)+`"`, firstItem.Prompt)
+			after, err := us.ActiveSession(ctx)
+			if err != nil || after == nil {
+				t.Fatalf("no open session after pausing: %v", err)
+			}
+			for _, e := range after.Entries {
+				if e.Review == nil && topicOf(e.Item.ID) == topicA {
+					t.Fatalf("paused topic card %d is still pending in the open session", e.Item.ID)
+				}
+			}
+			if learnFirst {
+				return
+			}
+			// The rest of the session never comes back to A either.
+			b.finish(func(it store.Item) string {
+				if topicOf(it.ID) == topicA {
+					t.Errorf("paused topic card %q was studied", it.Prompt)
+				}
+				return it.Answer
+			})
+		})
+	}
+}
+
 // [LEARN-4] Two tabs: Study and Topics. Topics states honest totals and
 // every concept's mastery up front; Create is one tap away.
 func TestStory_LEARN4_TwoTabNavAndHonestTopicTotals(t *testing.T) {

@@ -271,7 +271,7 @@ func (u *UserStore) PresentNew(ctx context.Context, sessionID, itemID int64, day
 			JOIN items t ON t.id = si.item_id AND t.user_id = si.user_id
 			JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id
 			WHERE ss.user_id = ? AND ss.id = ? AND ss.ended_at = 0 AND ss.pending_review_id = 0 AND ss.retry_item_id = 0
-			AND si.review_id = 0 AND t.deleted_at = 0 AND i.deleted_at = 0 AND`+notHeld+` AND `+unburied+`
+			AND si.review_id = 0 AND t.deleted_at = 0 AND i.deleted_at = 0 AND`+notHeld+` AND `+unburied+` AND `+sessionUnpaused+`
 			ORDER BY si.position LIMIT 1`, u.uid, sessionID).Scan(&current, &scope, &mode)
 		if errors.Is(err, sql.ErrNoRows) || (err == nil && current != itemID) {
 			return nil
