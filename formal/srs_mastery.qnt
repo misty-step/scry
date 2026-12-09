@@ -462,8 +462,12 @@ module srs_mastery_core {
   }
 
   // ------------------------------------------------------------------ non-vacuity witnesses
-  // formal/check.sh requires each of these to be VIOLATED by simulation: the interesting
-  // states (Mastering, a lapse, an implicit credit, a long interval) are actually reached.
+  // Each must be VIOLATED on a reachable trace: the interesting states (Mastering, a
+  // lapse, an implicit credit, a 3650-day interval) are actually reached while inv_all
+  // holds. The required gate is deterministic: module srs_mastery has one run test per
+  // witness, named witness_<name>_reachedTest, that starts from `init`, checks inv_all
+  // after every step and ends with not(witness_<name>). formal/check.sh requires all
+  // four; random simulation of the witnesses is supplemental evidence only.
   val witness_no_mastering: bool = CARDS.forall(c => level(c) < MASTERING_MIN_LEVEL)
   val witness_no_lapse: bool = CARDS.forall(c => fsrs.get(c).lapses == 0)
   val witness_no_credit: bool = CARDS.forall(c => fsrs.get(c).stab <= fsrs.get(c).dStab)
@@ -525,6 +529,44 @@ module srs_mastery {
   run seededStartSatisfiesInvariantsTest =
     init_seeded
       .expect(all { level(1) == 5, masteryState(level(1)) == "Mastering", replay(log) == fsrs, inv_all })
+
+  // ---------------------------------------------------------------- non-vacuity witnesses
+  // Deterministic traces from `init` (formal/check.sh gates on these four names).
+
+  run witness_no_mastering_reachedTest =
+    init.expect(inv_all)
+      .then(review(1, "right", "model", false, 100, 100, 6, false)).expect(inv_all)
+      .then(tick(3)).expect(inv_all)
+      .then(review(1, "right", "model", false, 1000, 100, 6, false)).expect(inv_all)
+      .expect(all { not(witness_no_mastering), masteryState(level(1)) == "Mastering" })
+
+  run witness_no_lapse_reachedTest =
+    init.expect(inv_all)
+      .then(review(1, "right", "exact", false, 100, 100, 6, false)).expect(inv_all)
+      .then(tick(3)).expect(inv_all)
+      .then(review(1, "missed", "model", false, 100, 60, 6, false)).expect(inv_all)
+      .expect(all { not(witness_no_lapse), fsrs.get(1).lapses == 1 })
+
+  run witness_no_credit_reachedTest =
+    init.expect(inv_all)
+      .then(review(2, "right", "model", false, 100, 100, 50, false)).expect(inv_all)
+      .then(review(1, "right", "model", false, 100, 100, 50, true)).expect(inv_all)
+      .expect(all { not(witness_no_credit), fsrs.get(2).stab > fsrs.get(2).dStab, lastStep.credited == 2 })
+
+  run witness_no_long_interval_reachedTest =
+    init.expect(inv_all)
+      .then(review(1, "right", "model", false, 100, 100, 6, false)).expect(inv_all)
+      .then(tick(3)).expect(inv_all)
+      .then(review(1, "right", "model", false, 1000, 100, 6, false)).expect(inv_all)
+      .then(tick(30)).expect(inv_all)
+      .then(review(1, "right", "model", false, 1000, 100, 6, false)).expect(inv_all)
+      .then(tick(400)).expect(inv_all)
+      .then(review(1, "right", "model", false, 1000, 100, 6, false)).expect(inv_all)
+      .expect(all {
+        not(witness_no_long_interval),
+        fsrs.get(1).stab == MAX_DIRECT_STABILITY_MILLI,
+        fsrs.get(1).due - fsrs.get(1).last == MAX_INTERVAL_DAYS,
+      })
 
   run upperClampHoldsTest =
     init

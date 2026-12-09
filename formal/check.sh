@@ -3,8 +3,13 @@
 #
 #   1. formal/srs_mastery.qnt (module srs_mastery): quint typecheck, quint test and
 #      random simulation of inv_all (Rust backend).
-#   2. Non-vacuity: each witness_* invariant must be VIOLATED, proving simulation
-#      reaches Mastering, a lapse, an implicit credit and a 3650-day interval.
+#   2. Non-vacuity (deterministic gate): for each witness_* invariant, the run test
+#      witness_<name>_reachedTest in module srs_mastery must pass: a fixed trace
+#      from `init` that keeps inv_all after every step and violates the witness,
+#      reaching Mastering, a lapse, an implicit credit and a 3650-day interval.
+#      It runs with a fixed WITNESS_SEED, so the gate never flakes. Random
+#      simulation of each witness is still run, as supplemental evidence only
+#      (reported as INFO, never a failure): a random search can miss a deep state.
 #   3. Negative controls: every formal/srs_mastery_mutants/*.qnt must be KILLED
 #      (inv_all and the invariant named in its "Killed by:" header both get a
 #      counterexample). A surviving mutant fails this script.
@@ -17,13 +22,16 @@
 #      single step from a violation, so Apalache never unrolls the many reviews
 #      it takes to reach the ceiling from `init` (that search ran for minutes).
 #
-# Checks 2-4 run as a pool of JOBS parallel jobs (default: CPU count) and every
-# Apalache run is capped at APALACHE_TIMEOUT seconds, so a cold run of the whole
-# script, Apalache included, takes about two minutes on 4 cores.
+# Checks 2-4 run as a pool of JOBS parallel jobs (default: CPU count). Without
+# Apalache the script takes about 30 s; with it, about two to three minutes on 4
+# cores. APALACHE_TIMEOUT is a hang guard, not a speed budget: the longest run
+# (inv_all from init) takes ~40 s alone but over 90 s while sharing 4 cores with
+# the other JVMs and simulations, so a tight cap made the gate flaky.
 #
-# Knobs: QUINT_SAMPLES (10000), QUINT_STEPS (30), VERIFY_APALACHE (0),
+# Knobs: QUINT_SAMPLES (10000), QUINT_STEPS (30), WITNESS_SEED (0x5c7d1a2b),
+# VERIFY_APALACHE (0),
 # APALACHE_STEPS (2), APALACHE_SEEDED_STEPS (1), APALACHE_MUTANT_STEPS (1),
-# APALACHE_TIMEOUT (90 s), APALACHE_HEAP (1500m), JOBS (nproc),
+# APALACHE_TIMEOUT (180 s), APALACHE_HEAP (1500m), JOBS (nproc),
 # APALACHE_MC (path to apalache-mc; default ~/.quint/apalache-dist-*/...).
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -34,13 +42,14 @@ VERIFY_APALACHE=${VERIFY_APALACHE:-0}
 APALACHE_STEPS=${APALACHE_STEPS:-2}
 APALACHE_SEEDED_STEPS=${APALACHE_SEEDED_STEPS:-1}
 APALACHE_MUTANT_STEPS=${APALACHE_MUTANT_STEPS:-1}
-APALACHE_TIMEOUT=${APALACHE_TIMEOUT:-90}
+APALACHE_TIMEOUT=${APALACHE_TIMEOUT:-180}
 APALACHE_HEAP=${APALACHE_HEAP:-1500m}
 JOBS=${JOBS:-$(nproc 2>/dev/null || echo 2)}
 
 SPEC=formal/srs_mastery.qnt
 MAIN=srs_mastery
 WITNESSES=(witness_no_mastering witness_no_lapse witness_no_credit witness_no_long_interval)
+WITNESS_SEED=${WITNESS_SEED:-0x5c7d1a2b}
 MUTANTS=(formal/srs_mastery_mutants/*.qnt)
 
 if ! command -v quint >/dev/null 2>&1; then
@@ -118,7 +127,7 @@ show() { [ -s "$tmp/$1.out" ] && sed 's/^/        /' "$tmp/$1.out"; return 0; }
 # ---------------------------------------------------------------- 1. the real spec
 start=$SECONDS
 echo "==> typecheck + test $SPEC"
-if quint typecheck "$SPEC" && quint test "$SPEC" --main="$MAIN"; then
+if quint typecheck "$SPEC" && quint test "$SPEC" --main="$MAIN" --match='^(?!witness_).*Test$'; then
 	pass "quint typecheck + test $MAIN"
 else
 	fail "quint typecheck + test $MAIN"
@@ -148,6 +157,9 @@ if [ "$VERIFY_APALACHE" = "1" ]; then
 	done
 fi
 job sim-real simulate "$SPEC" inv_all --main="$MAIN"
+# The deterministic witness gate: one fixed trace per witness, from init.
+job witness-gate quint test "$SPEC" --main="$MAIN" --seed="$WITNESS_SEED" \
+	--match='^witness_no_[a-z_]+_reachedTest$'
 for w in "${WITNESSES[@]}"; do
 	job "sim-$w" simulate "$SPEC" "$w" --main="$MAIN"
 done
@@ -168,16 +180,28 @@ case $(rc sim-real) in
 *) fail "quint run $MAIN inv_all (tool error)" ;;
 esac
 
-# 2. non-vacuity
+# 2. non-vacuity: the gate is the deterministic trace; random search is INFO only.
+echo "==> witness gate: quint test --match='^witness_no_*_reachedTest$' --seed=$WITNESS_SEED"
+grep -E '^ +(ok|[0-9]+\)) ' "$tmp/witness-gate.out" | sed 's/^ */        /'
+reached=0
 for w in "${WITNESSES[@]}"; do
-	echo "==> witness $w (must be violated)"
-	show "sim-$w"
+	if [ "$(rc witness-gate)" = 0 ] && grep -Eq "^ +ok ${w}_reachedTest passed" "$tmp/witness-gate.out"; then
+		reached=$((reached + 1))
+		pass "witness $w reached from init by ${w}_reachedTest (inv_all held at every step)"
+	else
+		fail "witness $w: ${w}_reachedTest missing or failing (inv_all may hold vacuously)"
+	fi
+done
+[ "$(rc witness-gate)" = 0 ] || show witness-gate
+info=()
+for w in "${WITNESSES[@]}"; do
 	case $(rc "sim-$w") in
-	1) pass "witness $w reached" ;;
-	0) fail "witness $w never reached: inv_all may hold vacuously" ;;
-	*) fail "witness $w (tool error)" ;;
+	1) info+=("INFO    supplemental: random simulation also reached $w ($(cat "$tmp/sim-$w.out" | tr -d '\n'))") ;;
+	0) info+=("INFO    supplemental: random simulation (${QUINT_SAMPLES} x ${QUINT_STEPS}) did not reach $w this run; the deterministic trace above is the gate") ;;
+	*) info+=("INFO    supplemental: random simulation of $w hit a tool error (not gating)") ;;
 	esac
 done
+echo "witnesses reached deterministically: $reached/${#WITNESSES[@]}"
 
 # 3. negative controls
 killed=0
@@ -234,9 +258,9 @@ if [ "$VERIFY_APALACHE" = "1" ]; then
 fi
 
 printf '\n==> summary (%ss)\n' "$((SECONDS - start))"
-printf '%s\n' "${results[@]}"
+printf '%s\n' "${results[@]}" "${info[@]}"
 if [ "$failed" -ne 0 ]; then
 	echo "formal/check.sh: FAILED" >&2
 	exit 1
 fi
-echo "formal/check.sh: all checks passed ($killed/$total mutants killed)"
+echo "formal/check.sh: all checks passed ($reached/${#WITNESSES[@]} witnesses reached deterministically, $killed/$total mutants killed)"
