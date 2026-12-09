@@ -15,14 +15,20 @@ import (
 
 // Mastery states. Every card and concept sits on the 0–5 ladder:
 // Queued is level 0 (never studied, never cold-quizzed), Learning is
-// levels 1–3 (the Socratic tutor and plates are active) and Maintaining
+// levels 1–3 (the Socratic tutor and plates are active) and Mastering
 // is levels 4–5 (FSRS keeps it). A missed review pulls a card back to
 // Learning: FSRS drops its stability, and a latest Missed verdict caps it
 // at level 2 regardless.
+//
+// The state word is derived on every read from the card's FSRS schedule
+// and its Learn run; it is never stored in SQLite, sent in the JSON API or
+// kept in a run's body. So the owner's rename of levels 4–5 from
+// "Maintaining" to "Mastering" (2026-12-09) changes the label only and
+// needs no migration: every existing card and run reads as before.
 const (
-	Queued      = "Queued"
-	Learning    = "Learning"
-	Maintaining = "Maintaining"
+	Queued    = "Queued"
+	Learning  = "Learning"
+	Mastering = "Mastering"
 )
 
 type Mastery struct {
@@ -37,7 +43,7 @@ func masteryState(level int) string {
 	case level <= 3:
 		return Learning
 	default:
-		return Maintaining
+		return Mastering
 	}
 }
 
@@ -78,28 +84,28 @@ func MasteryOf(s srs.State, last srs.Verdict, run store.LearnRun) Mastery {
 }
 
 // ConceptMastery summarises a concept's cards: Queued when none has been
-// studied, Maintaining when every card is maintained, Learning otherwise.
+// studied, Mastering when every card is mastered, Learning otherwise.
 // Its level is the cards' mean, rounded down.
 func ConceptMastery(cards []Mastery) Mastery {
 	if len(cards) == 0 {
 		return Mastery{0, Queued}
 	}
-	sum, queued, kept := 0, 0, 0
+	sum, queued, mastered := 0, 0, 0
 	for _, c := range cards {
 		sum += c.Level
 		switch c.State {
 		case Queued:
 			queued++
-		case Maintaining:
-			kept++
+		case Mastering:
+			mastered++
 		}
 	}
 	level := sum / len(cards)
 	switch {
 	case queued == len(cards):
 		return Mastery{0, Queued}
-	case kept == len(cards):
-		return Mastery{max(level, 4), Maintaining}
+	case mastered == len(cards):
+		return Mastery{max(level, 4), Mastering}
 	}
 	return Mastery{min(max(level, 1), 3), Learning}
 }
@@ -556,10 +562,10 @@ func (a *App) LearnFinish(ctx context.Context, u store.User, itemID int64) error
 // Standing is the learner's honest library totals and every concept's
 // place on the mastery ladder.
 type Standing struct {
-	Topics, Concepts, Cards       int
-	Queued, Learning, Maintaining int // concepts in each state
-	ByIdea                        map[int64]Mastery
-	Paused                        map[int64]bool
+	Topics, Concepts, Cards     int
+	Queued, Learning, Mastering int // concepts in each state
+	ByIdea                      map[int64]Mastery
+	Paused                      map[int64]bool
 }
 
 // Standing places every concept (an idea with cards) on the ladder. A
@@ -607,7 +613,7 @@ func (a *App) Standing(ctx context.Context, u store.User, outline []store.Idea) 
 		case Learning:
 			st.Learning++
 		default:
-			st.Maintaining++
+			st.Mastering++
 		}
 	}
 	return st, nil

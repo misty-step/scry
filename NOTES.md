@@ -107,6 +107,17 @@ Choices where the ruling was silent:
 - **Topics, not Library, in words.** `/library` keeps its URL and API; the visible name is Topics. Create moved to the Topics header and Settings to the footer; their `g` keys remain.
 - **Retired, not deleted.** The Knowledge Map page now redirects to Topics; its layout code and the agent topology JSON remain for the API. Copy ID left Study cards only.
 
+## Mastering and Learn polish (owner ruling 2026-12-09)
+
+Choices where the ruling was silent:
+
+- **Mastering is a label change only.** Levels 4–5 read **Mastering** instead of Maintaining everywhere a learner sees the ladder (Topics totals, concept pages, outline titles, the Learn header and its hand-off). The state word is derived on every read from FSRS stability and the Learn run and is never stored in SQLite, a run's JSON body or the agent API, so no migration runs and every existing card reads exactly as before (`TestLearnMastery_RenamedMasteringNeedsNoMigration`). The retired Knowledge Map's own "Mastered" filter word is unchanged; that page redirects to Topics.
+- **Teach me loses its `?` hint, not its key.** The bulb and the word are the whole button. `?` still presses it and is announced through `aria-keyshortcuts` and listed under Keyboard shortcuts.
+- **Snooze is an alarm clock with a z.** Drawn on the shared 24 px grid at stroke 1.75: a 7.5 radius face, two bells, two feet and a z where the hands would be.
+- **The plate frame owns its space.** One 4:3 frame holds the generating skeleton, then the drawn image (decoded before the swap), so the diagram's arrival never shifts layout. The skeleton's schematic is fixed inline SVG, not a model asset. A 409 "Still drawing" is retried (Retry-After, at most eight times) instead of closing the plate; a request is abandoned after 90 s, and failure still closes the plate's column as DESIGN.md says.
+- **Enlarge is the stage's only overlay.** The ruling forbids drawers and modals as the way Learn opens. A learner pressing a drawn plate to see it larger is a separate, optional act, so it opens one native `<dialog>`; without script the plate is a plain link to its image.
+- **Larger plate.** With a plate the stage widens from 1040 px to the 1120 px page frame and the plate column from about 49% to about 57% (1.35fr : 1fr), so at 1440×900 the plate is drawn about 569 px wide instead of 468 px (about 48% more area) and the reading column keeps about 420 px, near 50 characters a line.
+
 ## Ambiguities
 
 These are the implementation choices made where the contract left behavior,

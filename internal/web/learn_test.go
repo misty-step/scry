@@ -196,7 +196,7 @@ func TestStory_LEARN3_LivePlateIsSameOriginAndReused(t *testing.T) {
 	b.addSet("astronomy")
 	it, _ := b.current(b.mustGet("/study"))
 	_, page := b.post("/study/teach", "item_id", learnID(it.ID))
-	has(t, page, "data-plate-pending", "Drawing a diagram…")
+	has(t, page, "data-plate-pending", "Drawing a diagram…", `aria-busy="true"`, "data-plate-frame", `class="plate-status meta" role="status"`)
 	plate := func() map[string]string {
 		t.Helper()
 		form := "csrf=" + b.csrf + "&item_id=" + learnID(it.ID)
@@ -225,8 +225,8 @@ func TestStory_LEARN3_LivePlateIsSameOriginAndReused(t *testing.T) {
 	csp := res.Header.Get("Content-Security-Policy")
 	res.Body.Close()
 	page = b.mustGet("/study?on=1&learn=1")
-	has(t, page, `src="`+first["url"]+`"`)
-	hasNot(t, page, "data-plate-pending")
+	has(t, page, `src="`+first["url"]+`"`, `href="`+first["url"]+`"`, "data-plate-zoom", "data-plate-frame", "Enlarge diagram")
+	hasNot(t, page, "data-plate-pending", "aria-busy")
 	if csp != "" && !strings.Contains(csp, "img-src 'self' data:") {
 		t.Fatalf("image CSP widened: %s", csp)
 	}
@@ -384,4 +384,29 @@ func TestStory_LEARN4_TwoTabNavAndHonestTopicTotals(t *testing.T) {
 		t.Fatalf("nav: %s", nav)
 	}
 	has(t, page, "Topics</h1>", ">1 topic<", ">4 concepts<", ">22 cards<", "Queued 4", `href="/learn"`, "outline-level", "Queued, level 0 of 5")
+}
+
+// [LEARN-1] Teach me is one cohesive control: the bulb and its word, with
+// no second glyph (the old "?" key hint) on the button. Its key stays in
+// aria-keyshortcuts and the Keyboard shortcuts list.
+func TestStory_LEARN1_TeachMeIsOneIconAndItsWord(t *testing.T) {
+	w := newWorld(t)
+	b := w.browser()
+	b.signUp("teach-balance@example.com")
+	b.addSet("nato-alphabet")
+	page := b.mustGet("/study")
+	start := strings.Index(page, `class="btn teach-me"`)
+	if start < 0 {
+		t.Fatal("no Teach me button")
+	}
+	button := page[start : start+strings.Index(page[start:], "</button>")]
+	if n := strings.Count(button, "<svg"); n != 1 || !strings.Contains(button, "icon-bulb") {
+		t.Fatalf("Teach me draws %d icons, want the one bulb: %s", n, button)
+	}
+	for _, bad := range []string{"<kbd", ">?<"} {
+		if strings.Contains(button, bad) {
+			t.Fatalf("Teach me still carries %q: %s", bad, button)
+		}
+	}
+	has(t, page, `aria-keyshortcuts="?"`, "<dt>Teach me first</dt><dd><kbd>?</kbd></dd>")
 }
