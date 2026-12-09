@@ -25,44 +25,13 @@ type mapNode struct {
 	Stable      int                 `json:"stable"`
 	SubCards    int                 `json:"descendant_cards"`
 	Preview     []store.ConceptCard `json:"preview,omitempty"`
-	Due         bool                `json:"-"`
-	Prereqs     []mapJump           `json:"-"`
-	Unlocks     []mapJump           `json:"-"`
-	Context     []mapJump           `json:"-"`
-	BridgeCards []mapBridge         `json:"-"`
-	Desktop     mapBox              `json:"-"`
-	Phone       mapBox              `json:"-"`
-}
-
-func (n mapNode) MasteryLabel() string {
-	switch n.Mastery {
-	case "needs-review":
-		return "Needs review"
-	case "mastered":
-		return "Mastered"
-	case "learning":
-		return "Learning"
-	default:
-		return "Unseen"
-	}
-}
-
-type mapJump struct {
-	ID    int64
-	Title string
-	Label string
 }
 
 type mapEdge struct {
-	A      int64  `json:"from"`
-	B      int64  `json:"to"`
-	Kind   string `json:"kind"`
-	Path   string `json:"-"`
-	Mobile string `json:"-"`
+	A    int64  `json:"from"`
+	B    int64  `json:"to"`
+	Kind string `json:"kind"`
 }
-
-func (e mapEdge) Directional() bool { return e.Kind != "related" }
-func (e mapEdge) Dependency() bool  { return e.Kind == "bridge" || e.Kind == "source" }
 
 type mapBridge struct {
 	From   int64             `json:"from"`
@@ -72,13 +41,15 @@ type mapBridge struct {
 	Active bool              `json:"active"`
 }
 
+// knowledgeMap is the body of GET /api/v1/ideas/map: every concept with
+// its rolled-up counts and mastery, and the typed connections between
+// them. The Knowledge Map page it once drew is retired (Topics lists
+// Concepts with their one-hop neighbourhood instead); the JSON stays for
+// agents and scripts ([AX-1]).
 type knowledgeMap struct {
 	Nodes   []mapNode   `json:"nodes"`
 	Edges   []mapEdge   `json:"edges"`
 	Bridges []mapBridge `json:"bridges"`
-	Graph   []mapNode   `json:"-"`
-	Desktop mapLayout   `json:"-"`
-	Phone   mapLayout   `json:"-"`
 }
 
 // rollUp includes every descendant once, even if a malformed parent cycle
@@ -125,20 +96,6 @@ func rollUp(outline []store.Idea, facts map[int64]store.ConceptFacts) map[int64]
 	return total
 }
 
-func (s *Server) libraryMap(w http.ResponseWriter, r *http.Request, c *rc) error {
-	data, err := c.us.Map(r.Context(), app.EndOfDay(c.user, s.App.Now()))
-	if err != nil {
-		return err
-	}
-	view := makeKnowledgeMap(data)
-	if len(view.Nodes) > 0 {
-		view.layout()
-	}
-	return s.render(w, r, c, http.StatusOK, "knowledge-map.html", map[string]any{
-		"Title": "Knowledge Map", "Nav": "library", "Map": view,
-	})
-}
-
 func (s *Server) apiKnowledgeMap(w http.ResponseWriter, r *http.Request, a *apiCtx) error {
 	data, err := a.us.Map(r.Context(), app.EndOfDay(a.user, s.App.Now()))
 	if err != nil {
@@ -156,7 +113,7 @@ func makeKnowledgeMap(data store.ConceptMap) knowledgeMap {
 		f := totals[i.ID]
 		n := mapNode{ID: i.ID, ParentID: i.ParentID, Title: i.Title, Summary: i.Summary, Number: i.Number,
 			Cards: f.items, DueCount: f.due, Held: f.held, Reviewed: f.reviewed, Stable: f.stable,
-			SubCards: f.items - i.Items, Mastery: f.mastery(), Due: f.due > 0}
+			SubCards: f.items - i.Items, Mastery: f.mastery()}
 		switch {
 		case f.due > 0:
 			n.Status = fmt.Sprintf("%d due today", f.due)
@@ -203,27 +160,11 @@ func makeKnowledgeMap(data store.ConceptMap) knowledgeMap {
 		}
 		seenEdges[edge] = true
 		view.Edges = append(view.Edges, edge)
-		from, to := &view.Nodes[ai], &view.Nodes[bi]
 		pair := [2]int64{min(a, b), max(a, b)}
 		if !seenPairs[pair] {
 			seenPairs[pair] = true
-			neighbors[a] = append(neighbors[a], to.Title)
-			neighbors[b] = append(neighbors[b], from.Title)
-		}
-		jump := func(n *mapNode, label string) mapJump { return mapJump{ID: n.ID, Title: n.Title, Label: label} }
-		switch kind {
-		case "bridge":
-			from.Unlocks = append(from.Unlocks, jump(to, "Bridge cards lead to"))
-			to.Prereqs = append(to.Prereqs, jump(from, "Bridge cards"))
-		case "source":
-			from.Unlocks = append(from.Unlocks, jump(to, "Cards derived here"))
-			to.Prereqs = append(to.Prereqs, jump(from, "Source material"))
-		case "outline":
-			from.Context = append(from.Context, jump(to, "Contains"))
-			to.Context = append(to.Context, jump(from, "Part of"))
-		case "related":
-			from.Context = append(from.Context, jump(to, "Related idea"))
-			to.Context = append(to.Context, jump(from, "Related idea"))
+			neighbors[a] = append(neighbors[a], view.Nodes[bi].Title)
+			neighbors[b] = append(neighbors[b], view.Nodes[ai].Title)
 		}
 	}
 	for _, i := range data.Outline {
@@ -236,20 +177,13 @@ func makeKnowledgeMap(data store.ConceptMap) knowledgeMap {
 		add(e.A, e.B, "source")
 	}
 	for _, b := range data.Bridges {
-		from, ok := index[b.From]
-		if !ok {
+		if _, ok := index[b.From]; !ok {
 			continue
 		}
-		to, ok := index[b.To]
-		if !ok {
+		if _, ok := index[b.To]; !ok {
 			continue
 		}
-		bridge := mapBridge{From: b.From, To: b.To, Bridge: b.Bridge, Lead: b.Lead, Active: b.Active}
-		view.Bridges = append(view.Bridges, bridge)
-		view.Nodes[from].BridgeCards = append(view.Nodes[from].BridgeCards, bridge)
-		if from != to {
-			view.Nodes[to].BridgeCards = append(view.Nodes[to].BridgeCards, bridge)
-		}
+		view.Bridges = append(view.Bridges, mapBridge{From: b.From, To: b.To, Bridge: b.Bridge, Lead: b.Lead, Active: b.Active})
 		add(b.From, b.To, "bridge")
 	}
 	for i := range view.Nodes {

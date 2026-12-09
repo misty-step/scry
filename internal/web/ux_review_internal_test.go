@@ -7,9 +7,10 @@ import (
 	"scry/internal/store"
 )
 
-// UX review 2026-12-03, F10: Knowledge Map folders roll up their
-// descendants' cards and due counts, so a parent whose 15+ cards sit in
-// sub-concepts never says "No cards yet".
+// UX review 2026-12-03, F10: the concept graph (GET /api/v1/ideas/map; its
+// page, the Knowledge Map, is retired) rolls a folder's descendants' cards
+// and due counts up, so a parent whose 15+ cards sit in sub-concepts never
+// says "No cards yet".
 func TestUX_F10_KnowledgeMapRollsUpDescendantCounts(t *testing.T) {
 	outline := []store.Idea{
 		{ID: 1, Title: "Physics", Number: "1"},
@@ -55,8 +56,8 @@ func TestUX_F10_KnowledgeMapRollsUpDescendantCounts(t *testing.T) {
 		8: {"Up to date", false, 3},
 	} {
 		n := byID[id]
-		if n.Status != want.status || n.Due != want.due || n.Cards != want.cards {
-			t.Errorf("%s: status %q due %v cards %d, want %q %v %d", n.Title, n.Status, n.Due, n.Cards, want.status, want.due, want.cards)
+		if n.Status != want.status || (n.DueCount > 0) != want.due || n.Cards != want.cards {
+			t.Errorf("%s: status %q due %v cards %d, want %q %v %d", n.Title, n.Status, n.DueCount > 0, n.Cards, want.status, want.due, want.cards)
 		}
 	}
 	for _, n := range view.Nodes {

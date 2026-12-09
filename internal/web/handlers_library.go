@@ -44,23 +44,29 @@ var libraryFlash = map[string]string{
 	"removed":  "Removed. You can restore it in Settings for 30 days.",
 	"saved":    "Saved.",
 	"material": "Study material added.",
-	"approved": "Approved. It's in your library.",
+	"approved": "Approved. It's in your topics.",
 	// Slice 75: bridge cards.
 	"held":      "Bridges added. This card is held until each bridge is answered Correct or Almost Correct once.",
-	"released":  "Hold released. The card is due again on its own schedule; its bridges stay in your library.",
+	"released":  "Hold released. The card is due again on its own schedule; its bridges stay with your cards.",
 	"nobridges": "This card isn't offered bridge cards right now.",
-	// S111-1: "Study this idea" with nothing eligible in it.
-	"nothingdue": "Nothing in this idea is due today.",
+	// S111-1: Focus with nothing eligible in the Topic or Concept.
+	"nothingdue": "Nothing here is due today.",
+	// Topics: Pause and Resume without script.
+	"paused":  "Paused. This topic is left out of Study until you resume it.",
+	"resumed": "Resumed. This topic is back in Study.",
 }
 
 func (s *Server) library(w http.ResponseWriter, r *http.Request, c *rc) error {
 	return s.libraryPage(w, r, c, materialForm{})
 }
 
+// libraryPage is Topics (/library): every Topic with its Concepts, or, at
+// /library/ideas/{id}, one Topic or Concept. The retired Knowledge Map's
+// address (?view=map) answers 303 to Topics.
 func (s *Server) libraryPage(w http.ResponseWriter, r *http.Request, c *rc, form materialForm) error {
 	ctx := r.Context()
-	if r.PathValue("id") == "" && r.URL.Query().Get("view") == "map" {
-		return s.libraryMap(w, r, c)
+	if r.PathValue("id") == "" && r.URL.Query().Has("view") {
+		return back(w, r, "/library")
 	}
 	outline, err := c.us.Outline(ctx)
 	if err != nil {
@@ -69,51 +75,85 @@ func (s *Server) libraryPage(w http.ResponseWriter, r *http.Request, c *rc, form
 	if len(outline) == 0 && r.PathValue("id") == "" {
 		return back(w, r, "/shelf")
 	}
-	data := map[string]any{"Title": "Library", "Nav": "library", "Outline": outline, "Flash": libraryFlash[r.URL.Query().Get("ok")]}
-	// After an import, Library opens on the imported idea with a plain
+	topics, totals, err := s.topics(ctx, c, outline)
+	if err != nil {
+		return err
+	}
+	data := map[string]any{"Title": "Topics", "Nav": "library", "Flash": libraryFlash[r.URL.Query().Get("ok")]}
+	// After an import, Topics opens on the imported Topic with a plain
 	// count (S106-3): "Imported 42 cards."
 	if n, err := strconv.Atoi(r.URL.Query().Get("imported")); err == nil && n > 0 {
 		data["Flash"] = "Imported " + plural(n, "card", "cards") + "."
 	}
-	if q := strings.TrimSpace(r.URL.Query().Get("q")); q != "" && r.PathValue("id") == "" {
-		items, err := c.us.Search(ctx, q)
-		if err != nil {
-			return err
+	if r.PathValue("id") == "" {
+		data["Index"], data["Totals"] = true, totals
+		if q := strings.TrimSpace(r.URL.Query().Get("q")); q != "" {
+			items, err := c.us.Search(ctx, q)
+			if err != nil {
+				return err
+			}
+			shownTopics, shownConcepts := filterTopics(topics, q)
+			data["Query"], data["Results"] = q, s.itemRows(ctx, c, items, strings.Fields(q))
+			data["Matches"] = plural(shownTopics, "topic", "topics") + " · " + plural(shownConcepts, "concept", "concepts") + " · " + plural(len(items), "card", "cards")
+			data["NoTopics"] = shownTopics == 0
+			data["Title"] = "Search: " + q
 		}
-		data["Query"], data["Results"] = q, s.itemRows(ctx, c, items, strings.Fields(q))
-		data["Title"] = "Search: " + q
+		data["Topics"] = topics
 		return s.render(w, r, c, http.StatusOK, "library.html", data)
 	}
-	var id int64
-	if r.PathValue("id") == "" {
-		id = outline[0].ID
-	} else {
-		if id, err = pathID(r); err != nil {
-			return err
-		}
+	id, err := pathID(r)
+	if err != nil {
+		return err
 	}
 	idea, err := c.us.Idea(ctx, id)
 	if err != nil {
 		return err
 	}
-	for _, o := range outline {
-		if o.ID == id {
-			idea.Number, idea.Depth = o.Number, o.Depth
+	// The Topic this page is in: the idea itself when it is top-level.
+	topicID := idea.ParentID
+	if topicID == 0 {
+		topicID = idea.ID
+	}
+	for i := range topics {
+		t := &topics[i]
+		if t.ID != topicID {
+			continue
+		}
+		data["Topic"] = t
+		for j := range t.Concepts {
+			if t.Concepts[j].ID == id {
+				data["Concept"] = &t.Concepts[j]
+			}
+		}
+		if idea.ParentID == 0 {
+			// A Topic lists the Concepts nested in it; its own cards, when
+			// it has any, are on this same page.
+			var nested []conceptRow
+			for _, row := range t.Concepts {
+				if row.ID != id {
+					nested = append(nested, row)
+				}
+			}
+			data["Nested"] = nested
 		}
 	}
-	related, err := c.us.Related(ctx, id)
+	hood, err := s.neighbourhood(ctx, c, id, outline)
 	if err != nil {
 		return err
 	}
-	if len(related) > 8 {
-		related = related[:8]
-	}
-	items, err := c.us.Items(ctx, id)
+	all, err := c.us.Items(ctx, id)
 	if err != nil {
 		return err
 	}
-	data["Title"], data["Idea"], data["Related"], data["Items"] = idea.Title, idea, related, s.itemRows(ctx, c, items, nil)
-	data["OpenParent"] = idea.ParentID
+	// Items also lists the cards of the Concepts nested in a Topic; those
+	// are on their own Concept's page.
+	items := all[:0:0]
+	for _, it := range all {
+		if it.IdeaID == id {
+			items = append(items, it)
+		}
+	}
+	data["Title"], data["Idea"], data["IsTopic"], data["Hood"], data["Items"] = idea.Title, idea, idea.ParentID == 0, hood, s.itemRows(ctx, c, items, nil)
 	materials, err := c.us.IdeaResources(ctx, id)
 	if err != nil {
 		return err

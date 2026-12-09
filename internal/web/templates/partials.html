@@ -100,9 +100,9 @@
   -H "Content-Type: application/json" \
   -d '{"source": "The Federalist Papers", "items": [{"question": "Who wrote Federalist No. 10?", "answer": "James Madison", "idea": "Faction"}]}'</pre>{{end}}
 
-{{/* AX-5, F5: provenance and creation date stay on Library rows and the
-     card's own page (never in Study), with the same quiet Copy ID as Study:
-     no boxed scry#<id> chip anywhere. */}}
+{{/* AX-5, F5: provenance, creation date and the quiet Copy ID stay on the
+     card's own page, never in Study or on a Concept's rows: no boxed
+     scry#<id> chip anywhere. */}}
 {{define "card-meta"}}
 <div class="card-meta meta" data-card-meta>
   <span class="card-creator">By {{.CreatedBy}}</span>
@@ -111,10 +111,11 @@
 </div>
 {{end}}
 
-{{/* STUDY-1, AX-5: Study's one understated card reference. A plain text
-     button (no box, no chip); the raw scry#<id> is only in its tooltip and
-     accessible name. The glyphs and labels share one cell each, so the
-     "Copied" cross-fade never moves the row. */}}
+{{/* AX-5: the card's one understated reference, on its own page (not in
+     Study). A plain text button (no box, no
+     chip); the raw scry#<id> is only in its tooltip and accessible name.
+     The glyphs and labels share one cell each, so the "Copied" cross-fade
+     never moves the row. */}}
 {{define "copy-id"}}
 <span class="copy-id-cell">
   <button type="button" class="copy-id" data-copy-ref="{{.Ref}}" data-copy-id aria-label="Copy ID {{.Ref}}" title="{{.Ref}}"><span class="copy-id-glyph" aria-hidden="true"><span data-copy-glyph="copy">{{icon "copy"}}</span><span data-copy-glyph="done">{{icon "check"}}</span></span><span class="copy-id-words" aria-hidden="true"><span data-copy-word="idle">Copy ID</span><span data-copy-word="done">Copied</span><span data-copy-word="fail">Couldn't copy</span></span></button>
@@ -130,17 +131,10 @@
 </details>
 {{end}}{{end}}
 
-{{define "library-views"}}
-<nav class="library-views" aria-label="Library views">
-  <a href="/library"{{if not .}} aria-current="page"{{end}}>Concepts</a>
-  <a href="/library?view=map"{{if .}} aria-current="page"{{end}}>Knowledge Map</a>
-</nav>
-{{end}}
-
 {{define "idea-materials"}}
 <section class="idea-materials" id="study-materials" tabindex="-1" aria-labelledby="materials-title">
   <div class="materials-heading">
-    <h3 class="title" id="materials-title">{{icon "books"}} Study materials</h3>
+    <h2 class="title" id="materials-title">{{icon "books"}} Study materials</h2>
     <span class="meta">{{with .Connected}}{{.Count}}{{end}}</span>
   </div>
   <p class="purpose">Read, watch, or revisit your notes before practicing.</p>

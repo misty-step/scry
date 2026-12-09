@@ -426,7 +426,7 @@ func TestStory_S139_2_ReviewShowsStudyMaterialsOnlyAfterGrading(t *testing.T) {
 	card := b.mustGet("/library/items/" + strconv.FormatInt(long.ID, 10))
 	has(t, detailsRE.FindString(card), "· 3 materials", "The road not taken")
 	idea := b.mustGet("/library/ideas/" + strconv.FormatInt(long.IdeaID, 10))
-	materials := between(t, idea, `class="idea-materials"`, "<h3 class=\"section-label meta\">Items")
+	materials := between(t, idea, `class="idea-materials"`, `id="cards-title"`)
 	has(t, materials, "A map of one choice", "DIAGRAM")
 	hasNot(t, materials, "The road not taken", s139Same)
 	lone := s139Item(t, lib, s139OneWord)

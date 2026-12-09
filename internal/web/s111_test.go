@@ -194,8 +194,11 @@ func TestS111_1_Web_StudyThisIdeaOpensAFocusedSessionOverOnlyThatIdea(t *testing
 	}
 	hasNot(t, body, "data-focused")
 
+	// Nothing in the Topic has been studied, so its one action is the
+	// diagnostic; the address is the same focused session.
 	page := b.mustGet("/library/ideas/" + strconv.FormatInt(kitchen.ID, 10))
-	has(t, page, `href="/study/idea/`+strconv.FormatInt(kitchen.ID, 10)+`"`, "Study this idea", "data-study-idea")
+	has(t, page, `href="/study/idea/`+strconv.FormatInt(kitchen.ID, 10)+`?diagnostic=1"`, "Start diagnostic", "data-study-idea")
+	hasNot(t, page, "Study this idea")
 	body = b.mustGet("/study/idea/" + strconv.FormatInt(kitchen.ID, 10))
 	if b.path != "/study" {
 		t.Fatalf("Study this idea ended at %s", b.path)
@@ -214,6 +217,10 @@ func TestS111_1_Web_StudyThisIdeaOpensAFocusedSessionOverOnlyThatIdea(t *testing
 	it, _ := b.current(body)
 	body = b.answerNext(it, "x")
 	has(t, body, "data-focused")
+	// One Concept has left Queued, so the Topic's action is Focus now.
+	page = b.mustGet("/library/ideas/" + strconv.FormatInt(kitchen.ID, 10))
+	has(t, page, `href="/study/idea/`+strconv.FormatInt(kitchen.ID, 10)+`" data-topic-focus data-study-idea`, "Focus")
+	hasNot(t, page, "Start diagnostic")
 	// Study all decks, the navigation's Study and "g s" are all plain
 	// /study, which always opens every deck interleaved: the focused
 	// session gives way, with no focused line.
@@ -228,7 +235,7 @@ func TestS111_1_Web_StudyThisIdeaOpensAFocusedSessionOverOnlyThatIdea(t *testing
 	if !strings.HasPrefix(b.path, "/library/ideas/") {
 		t.Fatalf("an empty Study this idea ended at %s", b.path)
 	}
-	has(t, page, "Nothing in this idea is due today.")
+	has(t, page, "Nothing here is due today.")
 	// Another learner's idea is not found.
 	other := w.browser()
 	other.signUp("other@example.com")

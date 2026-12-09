@@ -83,7 +83,7 @@ func TestStory_MAP1_MaterialsBeforeRecallAndLearnerIsolation(t *testing.T) {
 	hasNot(t, waiting, "The next best alternative", "Derived from", "source_material_id")
 
 	idea := alice.mustGet(page)
-	materials := between(t, idea, `class="idea-materials"`, `<h3 class="section-label meta">Items`)
+	materials := between(t, idea, `class="idea-materials"`, `id="cards-title"`)
 	has(t, materials, "The next best alternative", "Add study material")
 	has(t, idea, fmt.Sprintf(`href="%s#material-%d"`, page, source), "Derived from", "What is forgone?")
 	hasNot(t, materials, "What is forgone?")
@@ -106,10 +106,17 @@ func TestStory_MAP1_MaterialsBeforeRecallAndLearnerIsolation(t *testing.T) {
 	}
 	has(t, saved, "Study material added.", "Worked example")
 
-	mapPage := alice.mustGet("/library?view=map")
-	has(t, mapPage, "Knowledge Map", "Opportunity cost", "Trade-offs", "Connected to Trade-offs", "1 due today",
-		fmt.Sprintf(`data-map-from="%d" data-map-to="%d"`, root, other), page+"#study-materials")
-	hasNot(t, mapPage, "Bob's private idea")
+	// The Knowledge Map is retired: its address opens Topics, which lists
+	// the learner's own Topics, and the Concept's page shows the link.
+	topics := alice.mustGet("/library?view=map")
+	if alice.path != "/library" {
+		t.Fatalf("the retired map opened %s, want Topics at /library", alice.path)
+	}
+	has(t, topics, "Opportunity cost", "Trade-offs")
+	hasNot(t, topics, "Bob's private idea", "Knowledge Map", "data-map-")
+	hood := between(t, alice.mustGet(page), `data-neighbourhood`, `</section>`)
+	has(t, hood, `data-hood="related"`, fmt.Sprintf(`href="/library/ideas/%d"`, other), "Trade-offs")
+	hasNot(t, hood, "Bob's private idea")
 	// Moving a card does not change the source it was derived from.
 	api(aliceToken, "PATCH", item, `{"idea":"Trade-offs"}`, 200)
 	moved := api(aliceToken, "GET", item, "", 200)["item"].(map[string]any)
@@ -119,15 +126,18 @@ func TestStory_MAP1_MaterialsBeforeRecallAndLearnerIsolation(t *testing.T) {
 	has(t, alice.mustGet(strings.Replace(item, "/api/v1", "/library", 1)), fmt.Sprintf(`href="%s#material-%d"`, page, source))
 	api(aliceToken, "PATCH", item, `{"idea":"Opportunity cost"}`, 200)
 	api(aliceToken, "PATCH", as, fmt.Sprintf(`{"unlinkIdeas":[%d]}`, other), 200)
-	hasNot(t, alice.mustGet("/library?view=map"), "data-map-from=")
+	hasNot(t, alice.mustGet(page), "data-neighbourhood")
 	api(aliceToken, "DELETE", as, "", 200)
 	api(aliceToken, "PATCH", as, patch, 404)
-	hasNot(t, alice.mustGet("/library?view=map"), "Opportunity cost")
+	hasNot(t, alice.mustGet("/library"), "Opportunity cost")
 	api(aliceToken, "POST", as+"/restore", "", 200)
 	has(t, alice.mustGet(page), "Worked example", "The next best alternative", "Derived from")
 }
 
-func TestStory_MAP1_ConnectedMapHTMLAndJSONShareLivePrivateTopology(t *testing.T) {
+// The Knowledge Map page is retired. A Concept's page shows its one-hop
+// neighbourhood from the same live, private topology the graph JSON
+// (GET /api/v1/ideas/map) serves.
+func TestStory_MAP1_NeighbourhoodHTMLAndGraphJSONShareLivePrivateTopology(t *testing.T) {
 	w := newWorld(t)
 	alice, token := s139Learner(t, w, "map-graph@example.com")
 	_, otherToken := s139Learner(t, w, "map-outsider@example.com")
@@ -161,13 +171,19 @@ func TestStory_MAP1_ConnectedMapHTMLAndJSONShareLivePrivateTopology(t *testing.T
 		t.Fatal(err)
 	}
 
-	page := alice.mustGet("/library?view=map")
-	has(t, page, "Knowledge Map", "data-map-graph", "data-map-node", "data-map-inspector",
-		fmt.Sprintf(`data-map-node="%d" data-node-id="%d" data-outline-number="1" data-mastery="unseen" data-cards="2" data-due="1"`, folder, folder),
-		fmt.Sprintf(`data-edge="bridge" data-map-from="%d" data-map-to="%d"`, foundation, advanced),
-		fmt.Sprintf(`data-map-jump="%d"`, foundation), fmt.Sprintf(`href="/study/idea/%d"`, advanced),
-		"Study this concept", "Card preview", "Where does each branch lead?", "2 cards, 2 in sub-concepts.")
-	hasNot(t, page, "private canonical answer", "private bridge answer")
+	// The bridge card's Concept (Foundations) leads to the card it
+	// scaffolds (in Decision trees). The two are also linked as related;
+	// each is listed once, under the directed heading.
+	page := alice.mustGet(fmt.Sprintf("/library/ideas/%d", advanced))
+	hood := between(t, page, `data-neighbourhood`, `</section>`)
+	has(t, hood, `data-hood="builds-on"`, "Builds on", fmt.Sprintf(`href="/library/ideas/%d"`, foundation), "Foundations")
+	hasNot(t, hood, `data-hood="related"`, `data-hood="leads-to"`)
+	has(t, page, fmt.Sprintf(`href="/study/idea/%d"`, advanced), "Where does each branch lead?")
+	hasNot(t, page, "private canonical answer", "private bridge answer", "Knowledge Map")
+	back := between(t, alice.mustGet(fmt.Sprintf("/library/ideas/%d", foundation)), `data-neighbourhood`, `</section>`)
+	has(t, back, `data-hood="leads-to"`, "Leads to", fmt.Sprintf(`href="/library/ideas/%d"`, advanced), "Decision trees")
+	// The folder is a Topic of two Concepts and two cards.
+	has(t, alice.mustGet(fmt.Sprintf("/library/ideas/%d", folder)), "2 concepts · 2 cards", "Foundations", "Decision trees")
 
 	if status, _ := w.api("GET", "/api/v1/ideas/map", "", ""); status != http.StatusUnauthorized {
 		t.Fatalf("anonymous map = %d", status)

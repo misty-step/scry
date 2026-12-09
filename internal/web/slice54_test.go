@@ -260,10 +260,11 @@ func TestStory_Review_StaysFramedAtTheQuestionAndJudgment(t *testing.T) {
 	has(t, css, "border-left: 2px solid var(--line); padding-left: var(--s3); }")
 }
 
-// intent/overview.md: "On phones, opening an idea shows that idea and its cards
-// immediately above a compact collapsible outline." DESIGN.md: on phones
-// the active idea renders first beneath a compact collapsible idea picker.
-func TestStory_Library_OnPhonesTheIdeaComesFirstWithACollapsibleOutline(t *testing.T) {
+// DESIGN.md, Topics: a Concept's page is one column at every width. The
+// two-pane outline and the phone's collapsible idea picker are gone; a
+// breadcrumb leads back to its Topic and to Topics, and the Concept's own
+// state and cards follow at once.
+func TestStory_Topics_OnPhonesAConceptPageIsTheConceptAndItsCards(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
 	b.signUp("phone@example.com")
@@ -271,30 +272,36 @@ func TestStory_Library_OnPhonesTheIdeaComesFirstWithACollapsibleOutline(t *testi
 	lib := b.mustGet("/library")
 	ideaURL := regexp.MustCompile(`href="(/library/ideas/\d+)"`).FindAllStringSubmatch(lib, -1)
 	if len(ideaURL) < 2 {
-		t.Fatal("no ideas")
+		t.Fatal("no concepts")
 	}
 	page := b.mustGet(ideaURL[1][1])
-	picker := strings.Index(page, `<details class="idea-picker" data-idea-picker>`)
-	idea := strings.Index(page, `<article class="pane pane-idea">`)
-	if picker < 0 || idea < picker {
-		t.Fatal("the idea picker is missing or below the idea")
+	hasNot(t, page, "idea-picker", "data-idea-picker", `<ol class="outline">`, "outline-num", "pane-outline", "pane-idea", "q-picker")
+	crumbs := between(t, page, `<nav class="crumbs" aria-label="Breadcrumb">`, "</nav>")
+	has(t, crumbs, `<a class="link quiet" href="/library">Topics</a>`, `href="`+ideaURL[0][1]+`">NATO phonetic alphabet</a>`)
+	// The Concept, its state in words, then its cards, in that order.
+	last := -1
+	for _, mark := range []string{`<nav class="crumbs"`, `<h1 class="title idea-title">`, "data-concept-state", `id="cards-title"`, `class="row item-row"`} {
+		i := strings.Index(page, mark)
+		if i < 0 || i < last {
+			t.Fatalf("%q is missing or out of order on a Concept page", mark)
+		}
+		last = i
 	}
-	body := page[picker : strings.Index(page[picker:], "</details>")+picker]
-	// Closed by default (compact), naming the open idea; the outline is inside.
-	has(t, body, `<span class="picker-current"><span class="outline-num">1.1</span>`, `<ol class="outline">`, `aria-current="true"`)
 	css, _ := staticAsset(t, w, "/static/app.css")
-	phone := css[strings.Index(css, "@media (max-width: 760px)"):]
-	has(t, css, ".idea-picker { display: none; }", "font-variant-numeric: tabular-nums; color: var(--ink-muted); }")
-	has(t, phone, ".idea-picker { display: block;", ".pane-outline { display: none; }")
-	// "/" on a phone opens the picker and focuses its search, since the
-	// outline's own search is hidden there.
-	has(t, body, `id="q-picker" name="q" type="search"`, "data-picker-search>")
+	hasNot(t, css, ".idea-picker", ".pane-outline", ".outline-row")
+	topics, _ := staticAsset(t, w, "/static/topics.css")
+	phone := topics[strings.Index(topics, "@media (max-width: 760px)"):]
+	// At 390 px a Concept row stacks its name above its bar and card count.
+	has(t, phone, ".concept-link { grid-template-columns: minmax(0, 1fr) auto; }", ".concept-link .concept-title { grid-column: 1 / -1; }")
+	// "/" focuses the one search field on Topics at every width.
+	has(t, lib, `id="q" name="q" type="search"`, "data-search>")
 	js, _ := staticAsset(t, w, "/static/app.js")
-	has(t, js, `search.offsetParent === null && picker && picker.offsetParent !== null`, `search = $("[data-picker-search]", picker);`, "picker.open = true;")
+	has(t, js, `var search = $("[data-search]");`)
+	hasNot(t, js, "data-picker-search", "data-idea-picker")
 }
 
-// DESIGN.md, purpose lines (S106-4): there is no Inbox page or purpose
-// line; its address opens Library, whose purpose line is its own.
+// DESIGN.md, page headers (S106-4): there is no Inbox page or purpose
+// line; its address opens Topics, which leads with its own totals line.
 func TestDesign_NoInboxPurposeLine_InboxOpensLibrary(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
@@ -304,7 +311,8 @@ func TestDesign_NoInboxPurposeLine_InboxOpensLibrary(t *testing.T) {
 	if !strings.HasPrefix(b.path, "/library") {
 		t.Fatalf("/inbox ended at %s", b.path)
 	}
-	has(t, page, `<p class="purpose">Every card you have, grouped by idea.</p>`)
+	has(t, page, `<h1 class="display page-title">`, `</svg>Topics</h1>`, `<p class="topics-totals meta" data-topics-totals><span>1 topic</span>`)
+	hasNot(t, page, "Every card you have, grouped by idea.")
 	hasNot(t, page, "Nothing waiting.", "Cards suggested by external scripts or tools wait here until you approve them.")
 }
 
@@ -366,7 +374,7 @@ func TestDesign_Slice54_CraftRulesHoldInTheStyleSheet(t *testing.T) {
 	if m := regexp.MustCompile(`[^\n]*:hover[^\n]*`).FindString(outside); m != "" {
 		t.Errorf("a hover rule applies on touch screens: %q", m)
 	}
-	for _, sel := range []string{".btn:hover", ".tile:hover", ".outline-row:hover", ".sug:hover", ".tile-add:hover"} {
+	for _, sel := range []string{".btn:hover", ".tile:hover", ".sug:hover", ".tile-add:hover"} {
 		if !strings.Contains(hover, sel) {
 			t.Errorf("hover block is missing %s", sel)
 		}

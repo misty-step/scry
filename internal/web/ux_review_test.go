@@ -141,12 +141,18 @@ func TestUX_F5_QuietCopyIDInsteadOfBoxedReferenceChip(t *testing.T) {
 	review := b.answer(it, "almost")
 	card := b.mustGet("/library/items/" + strconv.FormatInt(it.ID, 10))
 	idea := b.mustGet(fmt.Sprintf("/library/ideas/%d", it.IdeaID))
-	for name, page := range map[string]string{"waiting": study, "review": review, "card page": card, "library": idea} {
+	copyID := fmt.Sprintf(`<button type="button" class="copy-id" data-copy-ref="scry#%d" data-copy-id aria-label="Copy ID scry#%d" title="scry#%d">`, it.ID, it.ID, it.ID)
+	for name, page := range map[string]string{"waiting": study, "review": review, "card page": card, "concept": idea} {
 		hasNot(t, page, "ref-chip", `class="btn ref-chip`)
 		if m := visibleRef.FindString(page); m != "" {
 			t.Errorf("%s prints the raw reference %q", name, m)
 		}
-		has(t, page, fmt.Sprintf(`<button type="button" class="copy-id" data-copy-ref="scry#%d" data-copy-id aria-label="Copy ID scry#%d" title="scry#%d">`, it.ID, it.ID, it.ID))
+		// Copy ID is on the card's own page and nowhere else.
+		if name == "card page" {
+			has(t, page, copyID)
+		} else {
+			hasNot(t, page, "data-copy-id", "data-copy-ref", "Copy ID")
+		}
 	}
 	for _, page := range []string{study, review} {
 		hasNot(t, page, "data-card-meta", "card-creator", "By learner")
@@ -187,11 +193,15 @@ func TestUX_F6_CardToolsLookTheSameWaitingAndInReview(t *testing.T) {
 	rule := cssRule(t, css, ".utility")
 	has(t, rule, "gap: var(--s2);", "border: 0;", "background: transparent;", "font: 500 var(--body)/1.35 var(--text); color: var(--ink-body);")
 	hasNot(t, rule, "text-decoration: underline", "width: 100%")
-	// Wrapped onto its own line at 390 px (Edit card, Snooze and Delete fill
-	// the first), Copy ID's icon starts on the column edge with the tools'
-	// icons: the cell hangs its padding into the gutter as .utility-main does.
+	// The tools' icons start on the column edge: the row hangs its padding
+	// into the gutter. Copy ID left Study, and its Study-only rules with it.
 	has(t, cssRule(t, css, ".utility-main"), "margin-inline-start: calc(-1 * var(--s2));")
-	has(t, cssRule(t, css, ".card-utilities > .copy-id-cell"), "margin-inline-start: calc(-1 * var(--s2));")
+	hasNot(t, css, ".card-utilities > .copy-id-cell", ".session .copy-id")
+	for name, row := range map[string]string{"waiting": waiting, "review": review} {
+		if strings.Contains(row, "data-copy-id") || strings.Contains(row, "Copy ID") {
+			t.Errorf("%s card tools still hold Copy ID", name)
+		}
+	}
 }
 
 // F7: the Full comparison below the fold reads at the main comparison's
@@ -227,8 +237,9 @@ func TestUX_F8_AlmostShowsTheCorrectAnswerTextInline(t *testing.T) {
 	hasNot(t, review, "Full correct answer")
 }
 
-// F9: Library, Create, Billing, Settings and Done share one page title:
-// Display type with the destination's icon, and one header rhythm.
+// F9: Topics, Create, Billing, Settings and Done share one page title:
+// Display type with the destination's icon, and one header rhythm. Topics
+// carries its totals line where the others carry a purpose line.
 func TestUX_F9_PageTitlesShareOneScaleAndRhythm(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
@@ -236,18 +247,22 @@ func TestUX_F9_PageTitlesShareOneScaleAndRhythm(t *testing.T) {
 	b.addSet("nato-alphabet")
 	for path, want := range map[string]string{
 		"/library":          `<h1 class="display page-title"><svg class="icon icon-library"`,
-		"/library?view=map": `<h1 class="display page-title"><svg class="icon icon-library"`,
 		"/learn":            `<h1 class="display page-title"><svg class="icon icon-create"`,
 		"/billing":          `<h1 class="display page-title"><svg class="icon icon-settings"`,
 		"/settings":         `<h1 class="display page-title"><svg class="icon icon-settings"`,
 	} {
 		page := b.mustGet(path)
-		head := between(t, page, `<header class="page-head">`, `</header>`)
+		head := between(t, page, `<header class="page-head`, `</header>`)
 		has(t, head, want)
 		if path == "/billing" {
 			head = between(t, page, `id="billing-title">`, "</header>")
 		}
-		has(t, head, `<p class="purpose">`)
+		if path == "/library" {
+			has(t, head, `</svg>Topics</h1>`, `<p class="topics-totals meta" data-topics-totals>`)
+			hasNot(t, head, `<p class="purpose">`)
+		} else {
+			has(t, head, `<p class="purpose">`)
+		}
 		hasNot(t, page, `<h1 class="title`)
 	}
 	done := b.finish(func(it store.Item) string { return it.Answer })
@@ -258,19 +273,21 @@ func TestUX_F9_PageTitlesShareOneScaleAndRhythm(t *testing.T) {
 		".page-title .icon { width: 0.6em; height: 0.6em; color: var(--ink-muted); }")
 }
 
-// F10: on the running Knowledge Map, a starter set's top-level idea (all
-// of whose cards sit in its sections) reports its descendants' cards and
-// due count instead of "No cards yet".
-func TestUX_F10_KnowledgeMapFolderCountsItsDescendants(t *testing.T) {
+// F10, on Topics (the Knowledge Map is retired): a starter set's Topic,
+// all of whose cards sit in its Concepts, reports its Concepts' cards
+// instead of reading as empty.
+func TestUX_F10_TopicCountsItsConceptsCards(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
 	b.signUp("f10@example.com")
 	b.addSet("nato-alphabet")
-	page := b.mustGet("/library?view=map")
-	root := between(t, page, `<span class="map-name">NATO phonetic alphabet</span>`, `</a>`)
-	hasNot(t, root, "No cards yet")
-	has(t, root, `map-status meta is-due">`, " due today</span>")
-	has(t, page, "26 cards, 26 in sub-concepts. Connected to Letters A–I; Letters J–R; Letters S–Z.")
+	page := b.mustGet("/library")
+	root := between(t, page, `<span>NATO phonetic alphabet</span>`, `</ol>`)
+	hasNot(t, root, "No cards yet", "0 cards")
+	has(t, root, "3 concepts · 26 cards", "3 queued · 0 learning · 0 maintaining")
+	for _, name := range []string{"Letters A–I", "Letters J–R", "Letters S–Z"} {
+		has(t, root, name)
+	}
 }
 
 // F12: Done names the next review in plain words, not the algorithm.

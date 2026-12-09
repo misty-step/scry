@@ -780,8 +780,11 @@ func TestSlice41_EmptyLibrary_StudySaysSoAndOffersTwoWaysForward(t *testing.T) {
 	has(t, b.mustGet("/study"), "data-answer-form")
 }
 
-// Item 4: Study and Create are told apart at a glance.
-func TestSlice41_Nav_StudyAndCreateAreUnmistakable(t *testing.T) {
+// Item 4, as redesigned: the bar holds two destinations, Study and Topics,
+// each an icon with its name. Create and Settings left the bar and are
+// reached from the footer (and Create from the Topics header); on their own
+// pages no destination is marked current.
+func TestSlice41_Nav_StudyAndTopicsAreTheOnlyDestinations(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
 	b.signUp("nav@example.com")
@@ -791,25 +794,40 @@ func TestSlice41_Nav_StudyAndCreateAreUnmistakable(t *testing.T) {
 		nav := page[strings.Index(page, `<nav class="nav"`):]
 		nav = nav[:strings.Index(nav, "</nav>")]
 		for _, want := range []string{
-			`<a href="/study"`, `icon-cards`, `<span class="nav-tooltip" aria-hidden="true">Study</span>`,
-			`icon-library`, `<span class="nav-tooltip" aria-hidden="true">Library</span>`,
-			`<a href="/learn"`, `icon-create`, `<span class="nav-tooltip" aria-hidden="true">Create</span>`,
-			`icon-settings`, `<span class="nav-tooltip" aria-hidden="true">Settings</span>`,
+			`<a href="/study"`, `icon-cards`, `aria-label="Study"`, `<span class="nav-tooltip" aria-hidden="true">Study</span>`,
+			`<a href="/library"`, `icon-library`, `aria-label="Topics"`, `<span class="nav-tooltip" aria-hidden="true">Topics</span>`,
 		} {
 			if !strings.Contains(nav, want) {
 				t.Errorf("%s: the navigation is missing %s", path, want)
 			}
 		}
-		if strings.Contains(nav, "Learn") || strings.Contains(nav, "Inbox") {
-			t.Errorf("%s: the navigation still says Learn or Inbox", path)
+		for _, gone := range []string{"Learn", "Inbox", "Library", "Create", "Settings", `href="/learn"`, `href="/settings"`, "icon-create", "icon-settings"} {
+			if strings.Contains(nav, gone) {
+				t.Errorf("%s: the navigation still holds %s", path, gone)
+			}
 		}
-		if strings.Count(nav, "<svg") != 4 || strings.Count(nav, `aria-hidden="true"`) != 8 {
-			t.Errorf("%s: want one hidden icon per destination, got %d", path, strings.Count(nav, "<svg"))
+		if strings.Count(nav, "<a ") != 2 || strings.Count(nav, "<svg") != 2 || strings.Count(nav, `aria-hidden="true"`) != 4 {
+			t.Errorf("%s: want two destinations with one hidden icon each, got %d links and %d icons", path, strings.Count(nav, "<a "), strings.Count(nav, "<svg"))
 		}
+		current := strings.Count(nav, `aria-current="page"`)
+		switch path {
+		case "/study", "/library", "/shelf":
+			if current != 1 {
+				t.Errorf("%s: %d destinations are marked current, want one", path, current)
+			}
+		default:
+			if current != 0 {
+				t.Errorf("%s: a destination is marked current on a page that is neither", path)
+			}
+		}
+		// Create and Settings stay one step away on every page.
+		foot := page[strings.Index(page, `<footer class="foot-app">`):]
+		has(t, foot, `<a href="/learn">Create cards</a>`, `<a href="/settings">Settings</a>`)
 		hasNot(t, page, "g n learn")
 	}
 	create := b.mustGet("/learn")
-	has(t, create, "<title>Create · scry</title>", "Generate cards with AI", "What do you want to know?", `<a href="/learn" aria-current="page"`)
+	has(t, create, "<title>Create · scry</title>", "Generate cards with AI", "What do you want to know?")
+	hasNot(t, create, `<a href="/learn" aria-current="page"`)
 	if n := len(strings.Fields("Generate cards with AI")); n != 4 {
 		t.Fatalf("the Create purpose line has %d words", n)
 	}
@@ -965,7 +983,7 @@ func TestSlice41_PlainCopy_SettingsAndPagePurposes(t *testing.T) {
 	b.addSet("kitchen-numbers")
 	for path, purpose := range map[string]string{
 		"/study":    "Recall what's due today",
-		"/library":  "Every card you have, grouped by idea.",
+		"/library":  "<span>1 topic</span>",
 		"/learn":    "Generate cards with AI",
 		"/billing":  "Your plan, what you have used and what you have been charged.",
 		"/settings": "Appearance, your study profile, API tokens and your data.",

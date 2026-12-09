@@ -1,0 +1,111 @@
+/* ---- Topics (DESIGN.md, Topics) -----------------------------------------
+   Topics and the Concepts inside them: honest totals under the title, one
+   search field, then ruled Topics whose Concepts each show a 0-5 mastery
+   bar beside the state in words. Type, hairlines and line icons only. */
+
+.topics-page { max-width: 880px; }
+.topics-head { margin-bottom: var(--s4); }
+.topics-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--s4); }
+.topics-totals { max-width: none; color: var(--ink-body); font-variant-numeric: tabular-nums; }
+.topics-totals > span, .topic-facts > span { white-space: nowrap; }
+
+.topics-search { max-width: 480px; margin-bottom: 0; }
+.topics-search .input { padding-right: var(--s6); }
+/* The status line keeps its row, so the list never moves as words arrive. */
+.topics-status { min-height: var(--touch); display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s2); font-variant-numeric: tabular-nums; }
+
+.topics { border-top: 1px solid var(--line); }
+.topic { padding: var(--s3) 0 var(--s4); border-bottom: 1px solid var(--line); }
+.topic[hidden], .concept[hidden] { display: none; }
+.topic-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--s2) var(--s4); }
+.topic-name { flex: 1 1 320px; min-width: 0; display: grid; gap: var(--s1); }
+.topic-title a {
+  display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--touch);
+  color: var(--ink); text-decoration: none;
+  transition: color var(--motion-quick) var(--ease);
+}
+.topic-title .icon, .idea-title .icon { width: 20px; height: 20px; color: var(--ink-muted); }
+.topic-facts { display: flex; flex-wrap: wrap; gap: 0 var(--s3); max-width: none; font-variant-numeric: tabular-nums; }
+.topic-due { color: var(--accent); }
+.topic-paused { color: var(--ink); }
+.topic-facts [hidden] { display: none; }
+
+.topic-actions { display: flex; align-items: center; gap: var(--s2); flex: none; }
+.topic-pause { display: flex; }
+/* Pause and Resume: a quiet text button beside the bordered Focus. */
+.topic-quiet {
+  display: inline-flex; align-items: center; min-height: var(--touch); padding: 0 var(--s2);
+  background: none; border: 0; border-radius: var(--radius-control); cursor: pointer;
+  font: 500 var(--body)/1 var(--text); color: var(--ink-body);
+  transition: color var(--motion-quick) var(--ease), background-color var(--motion-quick) var(--ease);
+}
+.topic-quiet > span { display: inline-flex; align-items: center; gap: 6px; }
+.topic-quiet > span[hidden] { display: none; }
+.topic-quiet[aria-busy="true"] { cursor: progress; color: var(--ink-muted); }
+.topic-focus { gap: var(--s2); padding: 0 var(--s3); white-space: nowrap; }
+.topic-quiet .icon, .topic-focus .icon { width: 16px; height: 16px; }
+
+/* A paused Topic recedes to ink-muted; "Paused" says why in ink. */
+.topic.is-paused .topic-title a, .topic.is-paused .concept-title { color: var(--ink-muted); }
+
+/* Concepts: title, the mastery bar with its state in words, the cards. */
+.concepts { margin-top: var(--s2); }
+.concept-link {
+  display: grid; grid-template-columns: minmax(0, 1fr) 232px 104px; align-items: center; gap: var(--s1) var(--s3);
+  min-height: var(--touch); padding: var(--s2);
+  margin-inline: calc(-1 * var(--s2)); border-radius: var(--radius-control);
+  color: var(--ink-body); text-decoration: none;
+  transition: background-color var(--motion-quick) var(--ease), color var(--motion-quick) var(--ease);
+}
+.concept-title { min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
+.concept-topic { display: block; }
+.concept-cards { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* [LADDER-1] Five small segments filled to the rung. Decoration only: the
+   words beside it say the state. */
+.mastery { display: inline-flex; align-items: center; gap: var(--s2); min-width: 0; }
+.mastery-bar { display: inline-flex; gap: 2px; flex: none; }
+.mastery-seg { width: 12px; height: 6px; background: var(--ink-ghost); }
+.mastery[data-state="Learning"] .mastery-seg.is-on { background: var(--accent); }
+.mastery[data-state="Maintaining"] .mastery-seg.is-on { background: var(--right); }
+.mastery-words { font: 400 var(--meta)/1.4 var(--mono); color: var(--ink-body); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.topics-none { margin-top: var(--s4); }
+.card-results { margin-top: var(--s6); }
+.card-results .rows { margin-top: var(--s3); }
+.topics-end { margin-top: var(--s4); }
+
+/* ---- One Topic or Concept ---------------------------------------------- */
+
+.topic-page { max-width: 880px; }
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s2); color: var(--ink-muted); }
+.crumbs a { overflow-wrap: anywhere; }
+.topic-page .idea-head { align-items: center; }
+.topic-page .idea-title { display: flex; align-items: center; gap: var(--s2); margin-top: 0; }
+.topic-page > .topic-facts { margin-top: var(--s1); }
+.concept-state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); margin-top: var(--s2); }
+.concept-learn { margin-top: var(--s1); }
+.topic-page > section { margin-top: var(--s6); }
+.topic-page > section > .rows { margin-top: var(--s3); }
+.hood-group { margin-top: var(--s3); }
+.hood-name { font: 500 var(--body)/1.4 var(--text); color: var(--ink-body); }
+.hood .concepts { margin-top: 0; }
+.hood .concept-link { grid-template-columns: minmax(0, 1fr) 232px; }
+
+@media (hover: hover) {
+  .concept-link:hover { background: var(--sunken); }
+  .topic-title a:hover > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .topic-quiet:hover:not(:disabled) { background: var(--sunken); color: var(--ink); }
+}
+
+@media (max-width: 760px) {
+  .topic-actions { flex: 1 1 100%; justify-content: space-between; margin-inline-start: calc(-1 * var(--s2)); }
+  .concept-link { grid-template-columns: minmax(0, 1fr) auto; }
+  .concept-link .concept-title { grid-column: 1 / -1; }
+  .hood .concept-link { grid-template-columns: minmax(0, 1fr); }
+  .topics-search { max-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topic-title a, .topic-quiet, .concept-link { transition: none; }
+}

@@ -338,9 +338,11 @@ func TestStory_S113_2_EveryMotionMomentIsDrawn(t *testing.T) {
 		// Error: a nudge 4 px to the side and back, once (180 ms).
 		"@keyframes nudge { 0%, 100% { transform: none; } 50% { transform: translateX(var(--nudge)); } }",
 		".is-nudged { animation: nudge var(--motion-leave) var(--ease); }",
-		// Idea links draw in (240 ms); the Specimen cross-fades (200 ms).
-		"stroke-dasharray: 1; animation: draw var(--motion-draw) var(--ease) both;",
+		// The Specimen cross-fades (200 ms). The idea-links diagram and its
+		// draw-in went with the Knowledge Map; a Concept's connections are
+		// plain links now.
 		"transition: opacity 200ms var(--ease), visibility 0s linear 200ms;")
+	hasNot(t, css, "@keyframes draw", "animation: draw ")
 	// The script swaps cards inside a view transition named by kind.
 	js, _ := staticAsset(t, w, "/static/app.js")
 	has(t, funcBody(t, js, "move"), "doc.startViewTransition(apply)", `root.setAttribute("data-vt", kind);`, `card.classList.add("is-arriving");`)

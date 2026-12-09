@@ -219,6 +219,11 @@ func (s *Store) migrateAdded() error {
 	if err := s.addColumn("study_sessions", "studio_parent_id", "INTEGER NOT NULL DEFAULT 0"); err != nil {
 		return err
 	}
+	// Topics: when the learner paused a Topic (a top-level idea); 0 while
+	// it is in the interleaved session (see SetTopicPaused).
+	if err := s.addColumn("ideas", "paused_at", "INTEGER NOT NULL DEFAULT 0"); err != nil {
+		return err
+	}
 	for _, q := range []string{
 		agentReviewReceiptsSchema,
 		agentReviewReceiptIndex,

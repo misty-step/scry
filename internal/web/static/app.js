@@ -428,7 +428,7 @@ if ("serviceWorker" in navigator) {
 
   // ---- Global keys -------------------------------------------------------
 
-  var go = { s: "/study", l: "/library", n: "/learn", b: "/billing" };
+  var go = { s: "/study", l: "/library", t: "/library", n: "/learn", b: "/billing" };
   var pendingG = 0;
   doc.addEventListener("keydown", function (e) {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.target.closest("#feedback-sheet, #concept-tutor")) return;
@@ -470,13 +470,7 @@ if ("serviceWorker" in navigator) {
     }
     pendingG = e.key === "g" ? Date.now() : 0;
     if (e.key === "/") {
-      // On phones the outline (and its search) is hidden; the collapsible
-      // idea picker holds the search instead, so open it and focus that.
-      var search = $("[data-search]"), picker = $("[data-idea-picker]");
-      if (search && search.offsetParent === null && picker && picker.offsetParent !== null) {
-        search = $("[data-picker-search]", picker);
-        if (search) picker.open = true;
-      }
+      var search = $("[data-search]");
       if (search && search.offsetParent !== null) { e.preventDefault(); search.focus(); search.select(); }
     }
   });
@@ -866,16 +860,16 @@ if ("serviceWorker" in navigator) {
     }
   });
 
-  // Delegate across Study's in-place swaps and Library rows.
+  // Copy ID lives on the card's own page.
   doc.addEventListener("click", async function (e) {
     var button = e.target.closest("[data-copy-ref]");
     if (!button) return;
     var ref = button.dataset.copyRef, note = $("[data-copy-feedback]", button.parentNode);
     clearTimeout(button.copyTimer);
     note.textContent = "";
-    // STUDY-1, F5: Copy ID (in Study, Library rows and the card's page)
-    // turns its icon to a check and reads "Copied" for about 2 s, and the
-    // polite region says "Copied scry#<id>"; focus stays on the button.
+    // F5: Copy ID (on the card's own page; not in Study) turns its icon to
+    // a check and reads "Copied" for about 2 s, and the polite region says
+    // "Copied scry#<id>"; focus stays on the button.
     var study = button.hasAttribute("data-copy-id");
     button.classList.remove("is-copied", "is-failed");
     try {

@@ -284,7 +284,10 @@ func TestStory_TurnAFavoriteBookIntoASetOfItsCoreIdeas(t *testing.T) {
 	if len(related) == 0 {
 		t.Errorf("%q has no links", outline[1].Title)
 	}
-	has(t, b.mustGet("/library"), "Meditations", "1.1", "The dichotomy of control")
+	// On Topics the book is one Topic holding its core ideas as Concepts.
+	topics := b.mustGet("/library")
+	has(t, topics, "<span>Meditations</span>", "4 concepts · 8 cards", `<span class="concept-title">The dichotomy of control</span>`)
+	hasNot(t, topics, "outline-num")
 }
 
 // Story: As a learner, I open Scry, get what's due, answer by typing or
@@ -539,11 +542,14 @@ func TestStory_SeeHowIdeasConnect_AndEachItemBelongsToAnIdea(t *testing.T) {
 	lib := w.lib("learner@example.com")
 	outline, _ := lib.Outline(ctx)
 
-	// The library is a numbered outline with sub-ideas nested one level.
+	// Topics lists each Topic with its Concepts nested one level beneath.
 	page := b.mustGet("/library")
-	has(t, page, `<span class="outline-num">1</span>`, `<span class="outline-num">1.1</span>`, "Kitchen numbers", "Spoons and cups", `aria-current="true"`)
+	kitchen := between(t, page, "<span>Kitchen numbers</span>", "</ol>")
+	has(t, kitchen, `<span class="concept-title">Spoons and cups</span>`, `<span class="concept-title">Weight and metric</span>`)
+	hasNot(t, page, "outline-num")
 
-	// An idea's page draws its links to related ideas, each label a link.
+	// A Concept's page lists its direct connections, each one a link that
+	// carries its own mastery state in words.
 	var spoons, weight store.Idea
 	for _, o := range outline {
 		switch o.Title {
@@ -554,15 +560,17 @@ func TestStory_SeeHowIdeasConnect_AndEachItemBelongsToAnIdea(t *testing.T) {
 		}
 	}
 	page = b.mustGet(fmt.Sprintf("/library/ideas/%d", spoons.ID))
-	has(t, page, `aria-label="How this idea connects"`, fmt.Sprintf(`<a class="links-box" href="/library/ideas/%d">Weight and metric</a>`, weight.ID),
-		"<line ", "In US customary cooking measures, how many teaspoons are in a tablespoon?", "due today")
+	hood := between(t, page, "data-neighbourhood", "</section>")
+	has(t, hood, fmt.Sprintf(`<a class="concept-link" href="/library/ideas/%d"><span class="concept-title">Weight and metric`, weight.ID), `<span class="mastery-words">Queued</span>`)
+	has(t, page, "In US customary cooking measures, how many teaspoons are in a tablespoon?", "due today")
+	hasNot(t, page, `class="links"`, "<line ")
 
-	// An idea with no links has no diagram at all.
+	// A Concept with no links has no connections section at all.
 	lonely, err := lib.CreateIdea(ctx, 0, "Unconnected", "An idea with no links.", "", w.now())
 	if err != nil {
 		t.Fatal(err)
 	}
-	hasNot(t, b.mustGet(fmt.Sprintf("/library/ideas/%d", lonely)), `class="links"`, "<line ")
+	hasNot(t, b.mustGet(fmt.Sprintf("/library/ideas/%d", lonely)), "data-neighbourhood", "Connections", `class="links"`, "<line ")
 
 	// Every item belongs to an idea: the schema will not hold one without.
 	if _, err := w.store.DB().Exec(`INSERT INTO items (user_id, idea_id, prompt, answer, created_at, due_at) VALUES (?, NULL, 'q', 'a', 0, 0)`, w.user("learner@example.com").ID); err == nil {
@@ -578,9 +586,10 @@ func TestStory_SeeHowIdeasConnect_AndEachItemBelongsToAnIdea(t *testing.T) {
 		t.Errorf("adding to a missing idea: %v", err)
 	}
 
-	// Search shows the same rows with the matched words highlighted.
+	// Search, without script, answers from the server: the matching cards
+	// with the matched words highlighted.
 	page = b.mustGet("/library?q=teaspoons")
-	has(t, page, "Results for “teaspoons”", "<mark>teaspoons</mark>", "1 item")
+	has(t, between(t, page, "data-card-results", "</section>"), "Cards matching “teaspoons”", "<mark>teaspoons</mark>", `class="row item-row"`)
 }
 
 // Story: As a learner, my library and history are mine alone, and nobody
