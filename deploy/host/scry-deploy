@@ -54,5 +54,6 @@ echo "$sha" >> "$ROOT/bad.log"
 target=$(rollback_target "$sha")
 [ -n "$target" ] || { log "no good build to return to"; exit 2; }
 switch_to "$target"
+record_revert "$sha" "$target"
 healthy && log "returned to $target" || log "returned to $target but it is unhealthy"
 exit 1

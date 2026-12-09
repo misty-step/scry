@@ -1,18 +1,21 @@
 // scry-deploy-guard decides whether scry-deploy may install a build. It reads
 // trusted keys from DEPLOY_WITNESS_PUBLIC_KEY and DEPLOY_OWNER_PUBLIC_KEY,
-// appends every decision to the ledger, and exits 0 only on ALLOW.
+// reads the ledger's high-water mark, appends every decision to the ledger,
+// and exits 0 only on ALLOW.
 //
 //	scry-deploy-guard --binary <file> --sha <sha> --live-sha <sha|""> --attestation <file>
 //	                  [--promotion <file> | --path-b-bugfix "<reason>"] [--ledger <file>]
 //
 // --live-sha must match the base_sha the witness signed; otherwise the diff
-// scope is unknown and only a promotion digest can allow the build.
+// scope is unknown and only a promotion digest can allow the build. Once the
+// ledger holds an ALLOW, a build that is superseded, or whose base_sha or
+// --live-sha is not the ledger's latest ALLOW, is a silent downgrade that only
+// an owner-signed --promotion {rollback: true, rollback_from: <mark>} lifts.
 package main
 
 import (
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -35,6 +38,7 @@ func run(args []string, getenv func(string) string, out io.Writer) int {
 	fs.Usage = func() {
 		fmt.Fprintln(out, usage)
 		fmt.Fprintln(out, "Allows a build only when a witness-signed attestation for its SHA, binary and attested base_sha proves six facts. Exit 0 ALLOW, 1 DENY, 2 usage error.")
+		fmt.Fprintln(out, "The ledger's latest ALLOW is a high-water mark: a superseded build, or one not attested against it, is a silent downgrade unless --promotion is an owner-signed rollback {rollback: true, rollback_from: <mark>}.")
 		fs.PrintDefaults()
 	}
 	binary := fs.String("binary", "", "build to install")
@@ -80,15 +84,15 @@ func run(args []string, getenv func(string) string, out io.Writer) int {
 	}
 	sum := sha256.Sum256(bin)
 	in.BinarySHA256 = hex.EncodeToString(sum[:])
+	// The ledger is the high-water mark: an unreadable one is an unknown mark.
+	if raw, err := os.ReadFile(*ledger); err == nil {
+		in.Ledger = deployguard.ReadLedger(raw)
+	} else if !errors.Is(err, os.ErrNotExist) {
+		in.Ledger = deployguard.Ledger{Problem: "cannot read " + *ledger}
+	}
 
 	d := deployguard.Evaluate(in)
-	line, _ := json.Marshal(struct {
-		At      string `json:"at"`
-		Repo    string `json:"repo"`
-		LiveSHA string `json:"live_sha"`
-		deployguard.Decision
-	}{time.Now().UTC().Format(time.RFC3339), deployguard.Repo, *live, d})
-	if err := appendLine(*ledger, line); err != nil {
+	if err := appendLine(*ledger, deployguard.LedgerLine(time.Now(), *live, d)); err != nil {
 		fmt.Fprintln(out, "deploy-guard: DENY: cannot write the decision ledger")
 		return 1
 	}
@@ -117,9 +121,18 @@ func appendLine(path string, line []byte) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
-	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_RDWR, 0o644)
 	if err != nil {
 		return err
+	}
+	// Never glue a decision onto a torn last line: the torn line stays its own
+	// (denying) line until the owner repairs it.
+	last := []byte{'\n'}
+	if st, err := f.Stat(); err == nil && st.Size() > 0 {
+		_, _ = f.ReadAt(last, st.Size()-1)
+	}
+	if last[0] != '\n' {
+		line = append([]byte{'\n'}, line...)
 	}
 	if _, err := f.Write(append(line, '\n')); err != nil {
 		f.Close()

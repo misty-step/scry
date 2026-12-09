@@ -444,6 +444,22 @@ including each override, is appended to /srv/scry/deploy-guard.jsonl. Overmind's
 `node scripts/deploy-guard.mjs sign attestation|promotion <payload.json> --private-key <pem>`
 writes both envelopes. The private keys never live on this host.
 
+The guard reads that ledger first, so releases only move forward. Its latest
+ALLOW is a high-water mark (the host has no git history, so order comes from the
+ledger alone). A build that ALLOW superseded, a live build that is not the mark,
+or an attestation whose `base_sha` is not the mark (a stale attestation) is a
+silent downgrade and denied, even with an old promotion digest. Redeploying the
+mark is idempotent, and a fresh ledger allows the first deploy. Existing ledger
+lines need no new field. Only an owner-signed rollback promotion
+(`rollback: true`, `rollback_from: <mark>`) lifts it, once. When it also names the
+promoted `deck` and `candidate`, it also covers the rollback's unknown diff scope.
+`scry-deploy`'s health-gate revert and `scry-rollback` append a
+`{"event":"revert"}` line, so the mark follows the live build and the reverted
+build stays superseded. A torn or tampered ledger line denies until the owner
+repairs it. [`formal/deploy_guard.qnt`](formal/deploy_guard.qnt) is the model:
+Apalache refutes the pre-fix guard and finds no downgrade in the fixed one
+(`internal/deployguard/formal_contract_test.go`).
+
 ## Durability, privacy and backup
 
 SQLite uses WAL, FULL synchronous writes, foreign keys, and transactions (only

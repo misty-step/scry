@@ -25,3 +25,14 @@ healthy() {
   return 1
 }
 log() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*" | tee -a "$ROOT/deploy.log"; }
+# record_revert <from> <to>: the host switched the live build back. The guard's
+# ledger high-water mark follows it to <to>, and <from> is superseded. Without
+# this line the mark stays at <from>, and the guard denies the next deploy
+# until the owner signs a rollback promotion.
+record_revert() {
+  local ledger=$ROOT/deploy-guard.jsonl
+  [[ $1 =~ ^[0-9a-f]{7,40}$ && $2 =~ ^[0-9a-f]{7,40}$ ]] || { log "revert $1 -> $2 not recorded: not build SHAs"; return 0; }
+  # Never glue onto a torn last line; the guard fails closed on it either way.
+  [ -s "$ledger" ] && [ -n "$(tail -c1 "$ledger")" ] && echo >> "$ledger"
+  printf '{"at":"%s","repo":"misty-step/scry","event":"revert","sha":"%s","live_sha":"%s"}\n' "$(date -u +%FT%TZ)" "$1" "$2" >> "$ledger"
+}

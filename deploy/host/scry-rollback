@@ -17,4 +17,5 @@ target=$(rollback_target "$cur")
 echo "$cur" >> "$ROOT/bad.log"
 log "rollback $cur -> $target"
 switch_to "$target"
+record_revert "$cur" "$target"
 if healthy; then log "rollback to $target healthy"; else log "rollback to $target unhealthy"; exit 1; fi

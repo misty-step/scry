@@ -2,8 +2,10 @@
 # verify-formal.sh: Scry's formal and property-based verification in one go.
 #
 #   1. Quint, on every specs/*.qnt: typecheck, the spec's own tests, and
-#      random simulation of inv_all with the Rust backend. Then formal/check.sh:
-#      formal/srs_mastery.qnt and its mutants, each of which must be killed.
+#      random simulation of inv_all with the Rust backend; on
+#      formal/deploy_guard.qnt, the deploy guard's high-water mark. Then
+#      formal/check.sh: formal/srs_mastery.qnt and its mutants, each of which
+#      must be killed.
 #      VERIFY_APALACHE=1 also runs bounded model checking with Apalache
 #      (quint verify), each run capped by APALACHE_TIMEOUT seconds.
 #   2. Go rapid stateful property tests and the explicit state machine
@@ -98,6 +100,17 @@ for spec in "${specs[@]}"; do
 		quint run "$spec" --backend=rust --invariant=inv_all --max-samples="$QUINT_SAMPLES" --max-steps="$QUINT_STEPS"
 done
 
+# The deploy guard's ledger high-water mark (formal/deploy_guard.qnt) is one
+# parameterized model: scry_fixed is the guard, scry_buggy the pre-fix guard
+# whose ledger was write-only (the negative control Apalache must refute).
+guard_spec=formal/deploy_guard.qnt
+run "quint typecheck deploy_guard" quint typecheck "$guard_spec"
+for main in scry_buggy scry_fixed; do
+	run "quint test deploy_guard $main" quint test --main="$main" "$guard_spec"
+done
+run "quint run deploy_guard scry_fixed safety (${QUINT_SAMPLES}x${QUINT_STEPS})" \
+	quint run "$guard_spec" --main=scry_fixed --invariant=safety --max-samples="$QUINT_SAMPLES" --max-steps="$QUINT_STEPS"
+
 if [ "$VERIFY_APALACHE" = "1" ]; then
 	if ! command -v java >/dev/null 2>&1; then
 		echo "verify-formal: VERIFY_APALACHE=1 needs Java 17+ on PATH" >&2
@@ -119,6 +132,13 @@ if [ "$VERIFY_APALACHE" = "1" ]; then
 					timeout "${APALACHE_TIMEOUT}s" quint verify "$spec" --inductive-invariant=inv_inductive
 			fi
 		done
+		if [ "$apalache_running" = "0" ]; then
+			pkill -f 'apalache[.]jar server' >/dev/null 2>&1 || true
+		fi
+		run "apalache deploy_guard scry_fixed safety (bounded, 8 steps)" \
+			timeout "${APALACHE_TIMEOUT}s" quint verify "$guard_spec" --main=scry_fixed --invariant=safety --max-steps=8
+		refuted() { ! timeout "${APALACHE_TIMEOUT}s" quint verify "$guard_spec" --main=scry_buggy --invariant=safety --max-steps=8; }
+		run "apalache deploy_guard scry_buggy safety is refuted (negative control)" refuted
 		if [ "$apalache_running" = "0" ]; then
 			pkill -f 'apalache[.]jar server' >/dev/null 2>&1 || true
 		fi
