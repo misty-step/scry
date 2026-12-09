@@ -223,3 +223,37 @@
 {{end}}
 
 {{define "visual-aid"}}<img class="visual-aid" src="{{.URL}}" alt="{{.AltText}}" data-visual-role="{{.Role}}">{{end}}
+
+{{/* A step diagram (diagram_steps_v1): a hand-drawn plate and its step bar.
+     Everything the learner reads is server-rendered: the step stops, the
+     counter, and the caption stack (every caption shares one grid cell, so
+     the height never changes as steps move: CLS 0). diagram.js draws the
+     plate with the vendored Rough.js from the JSON spec, which html/template
+     escapes for its script context; the spec carries no markup or color.
+     Without script, the plate's frame shows the steps as a list instead. */}}
+{{define "step-diagram"}}
+<figure class="diagram" data-diagram data-diagram-id="{{.Spec.ID}}" data-rough-src="{{.Rough}}" data-engine-src="{{.Engine}}" aria-label="{{.Spec.Concept}}, a step diagram in {{len .Stops}} steps">
+  <div class="diagram-frame">
+    <svg class="diagram-svg" data-diagram-svg role="img" aria-label="{{.Spec.Alt}}" viewBox="0 0 {{.Width}} {{.Height}}" width="{{.Width}}" height="{{.Height}}" focusable="false"></svg>
+    <ol class="diagram-text" data-diagram-text>{{range .Stops}}<li><strong>{{.Label}}.</strong> {{.Caption}}</li>{{end}}</ol>
+  </div>
+  <div class="diagram-bar" data-diagram-controls>
+    <div class="diagram-timeline" role="group" aria-label="Steps"{{if gt (len .Stops) 5}} data-many{{end}}>
+      <span class="diagram-rail" aria-hidden="true"><i data-diagram-progress></i></span>
+      {{range .Stops}}<button type="button" class="diagram-stop" data-diagram-go="{{.Index}}" aria-label="Step {{.N}}: {{.Label}}"{{if eq .Index 0}} aria-current="step"{{end}} disabled><span class="diagram-stop-n" aria-hidden="true">{{.N}}</span><span class="diagram-stop-label" aria-hidden="true">{{.Label}}</span></button>{{end}}
+    </div>
+    <div class="diagram-transport">
+      <button type="button" class="btn diagram-btn diagram-prev" data-diagram-prev aria-label="Previous step" aria-keyshortcuts="ArrowLeft" disabled>{{icon "step-prev"}}<span class="diagram-word">Prev</span></button>
+      <button type="button" class="btn diagram-btn diagram-play" data-diagram-play aria-keyshortcuts="Space" disabled>{{icon "play"}}{{icon "pause"}}<span data-diagram-play-word>Play</span></button>
+      <button type="button" class="btn diagram-btn diagram-next" data-diagram-next aria-label="Next step" aria-keyshortcuts="ArrowRight" disabled><span class="diagram-word">Next</span>{{icon "step-next"}}</button>
+      <button type="button" class="btn diagram-btn diagram-replay" data-diagram-replay aria-label="Replay from step 1" disabled>{{icon "replay"}}<span class="diagram-word">Replay</span></button>
+      <span class="meta diagram-count" data-diagram-count aria-hidden="true"><span data-diagram-now>1</span> / {{len .Stops}}</span>
+    </div>
+  </div>
+  <div class="diagram-caption" data-diagram-caption aria-live="polite" aria-atomic="true">
+    <p class="diagram-line" data-diagram-line><span class="sr" data-diagram-where>Step 1 of {{len .Stops}}. </span><strong data-diagram-label>{{.First.Label}}.</strong> <span data-diagram-words>{{.First.Caption}}</span></p>
+    {{range .Stops}}<p class="diagram-line diagram-sizer" aria-hidden="true"><strong>{{.Label}}.</strong> {{.Caption}}</p>{{end}}
+  </div>
+  <script type="application/json" data-diagram-spec>{{.Spec}}</script>
+</figure>
+{{end}}

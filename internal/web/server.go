@@ -188,6 +188,8 @@ func New(a *app.App, log *slog.Logger) *Server {
 	mux.Handle("GET /concepts/{id}", s.member(s.conceptTutor))
 	mux.Handle("GET /concepts/{id}/tutor", s.member(s.conceptTutor))
 	mux.Handle("GET /concepts/{id}/studio", s.member(s.studio))
+	mux.Handle("GET /diagrams", s.member(s.diagrams))
+	mux.Handle("GET /diagrams/{id}", s.member(s.diagrams))
 	mux.Handle("POST /concepts/{id}/practice", s.member(s.studioPractice))
 
 	mux.Handle("GET /library", s.member(s.library))

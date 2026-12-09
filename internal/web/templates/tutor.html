@@ -1,7 +1,9 @@
 {{define "main"}}
 <article class="tutor-page" data-tutor-page aria-labelledby="tutor-title">
   <a class="link tutor-return" href="{{.TutorBack}}">← {{if .TutorOrigin.Session}}Review{{else}}Library{{end}}</a>
-  {{template "tutor-content" .Tutor}}
+  {{template "tutor-head" .Tutor}}
+  {{with .Diagram}}{{template "step-diagram" .}}{{end}}
+  {{template "tutor-body" .Tutor}}
   {{if .TutorUnavailable}}<p role="status">This concept has no cards yet.</p>{{end}}
   <form method="post" action="{{.PracticeURL}}">
     <input type="hidden" name="csrf" value="{{.CSRF}}">
@@ -14,9 +16,12 @@
   </form>
 </article>
 {{end}}
-{{define "tutor-content"}}
+{{define "tutor-content"}}{{template "tutor-head" .}}{{template "tutor-body" .}}{{end}}
+{{define "tutor-head"}}
 <h1 class="title" id="tutor-title">{{.Title}}</h1>
 {{with .Lesson.Why}}<p class="tutor-why">{{.}}</p>{{end}}
+{{end}}
+{{define "tutor-body"}}
 <section aria-label="Explanation">
   <p>{{.Lesson.Explanation}}</p>
 </section>

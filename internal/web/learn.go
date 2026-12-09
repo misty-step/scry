@@ -28,6 +28,7 @@ type learnView struct {
 	Example      string
 	Plate        *plateView
 	PlatePending bool
+	Diagram      *diagramView // a step diagram, drawn in the plate's place
 	Level        int
 	State        string
 	Bars         []bool
@@ -84,11 +85,14 @@ func (s *Server) learnView(ctx context.Context, c *rc, stage app.LearnStage, rev
 			}
 		}
 	}
-	// The plate: the card's own supplemental aid, else a curated plate,
-	// else (live image generation configured) one drawn on request.
+	// The plate: the card's own supplemental aid, else the concept's step
+	// diagram (its own, then a curated one), else a curated plate, else
+	// (live image generation configured) one drawn on request.
 	if aids := s.cardVisuals(ctx, c.us, stage.Item.ID, true); aids.Supplemental.ID != 0 {
 		view := visualView(aids.Supplemental)
 		v.Plate = &plateView{URL: view.URL, Alt: view.AltText, Width: 1024, Height: 1024}
+	} else if d, source := s.App.ConceptDiagram(ctx, c.us, stage.Item.IdeaID); d != nil {
+		v.Diagram = newDiagramView(d, source)
 	} else if f := stage.Plate; f != nil {
 		v.Plate = curatedPlate(f)
 	} else if s.App.ImageGenerator != nil {

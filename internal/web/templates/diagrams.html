@@ -1,0 +1,7 @@
+{{define "main"}}
+<article class="diagram-page" aria-labelledby="diagram-title">
+  <nav class="diagram-switch" aria-label="Step diagrams">{{range .DiagramLinks}}<a href="{{.URL}}"{{if .Current}} aria-current="page"{{end}}>{{.Concept}}</a>{{end}}</nav>
+  <h1 class="diagram-page-title" id="diagram-title">{{.Diagram.Spec.Concept}}</h1>
+  {{template "step-diagram" .Diagram}}
+</article>
+{{end}}

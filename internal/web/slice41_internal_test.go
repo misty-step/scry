@@ -440,9 +440,12 @@ func TestSlice41_Design_AntiSlopRulesHoldInTheStyleSheet(t *testing.T) {
 			t.Errorf("app.css contains %q", bad)
 		}
 	}
+	// Owner ruling 2026-12-09 (DESIGN.md, Type): Kalam, the hand face, is
+	// allowed only inside step-diagram plates; handwritten_diagram_test.go
+	// holds it there. Interface chrome stays Geist and Geist Mono.
 	faces := regexp.MustCompile(`font-family:\s*"([^"]+)"`).FindAllStringSubmatch(css, -1)
 	for _, f := range faces {
-		if f[1] != "Geist" && f[1] != "Geist Mono" {
+		if f[1] != "Geist" && f[1] != "Geist Mono" && f[1] != "Kalam" {
 			t.Errorf("a third typeface is declared: %q", f[1])
 		}
 	}

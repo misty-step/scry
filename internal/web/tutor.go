@@ -42,8 +42,9 @@ func (s *Server) conceptTutor(w http.ResponseWriter, r *http.Request, c *rc) err
 	} else if err != nil && !errors.Is(err, store.ErrNotFound) {
 		return err
 	}
+	d, source := s.App.ConceptDiagram(r.Context(), c.us, id)
 	return s.render(w, r, c, http.StatusOK, "tutor.html", map[string]any{
-		"Title": tutor.Title, "Nav": "library", "Tutor": tutor,
+		"Title": tutor.Title, "Nav": "library", "Tutor": tutor, "Diagram": newDiagramView(d, source),
 		"TutorBack": back, "TutorOrigin": origin, "PracticeURL": studioPath(id) + "/practice",
 		"TutorUnavailable": query.Get("unavailable") == "1",
 	})

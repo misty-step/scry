@@ -2259,3 +2259,11 @@ The explorer follows the same scope as concept practice, including immediate sub
 - Agent review and tutor input names follow their existing domains. Reviews use `item_id` for the waiting item. Tutor requests use `card_id` and the current saved card, since the agent contract supplies an answer rather than a historical review ID. Browser tutoring retains the existing review snapshot behavior.
 - The HTTP MCP transport is stateless and uses JSON responses. A valid cookie session uses the existing CSRF token in a request header. Existing stdio tooling remains a CLI entry point.
 - The deterministic battery runs the real model adapter against a fixed in-process transport and checks the rendered fragment and agent JSON. It measures the application’s prompt, grounding inputs, output handling and presentation with curated fixtures. Live model quality requires separate evaluation. The existing live `make eval` target remains available, and `make eval-tutor` runs the deterministic battery.
+
+## Step diagrams (2026-12-09)
+
+- DESIGN.md said "No third face" and capped motion at 240 ms. The approved prototype (`scry-fluted-briny-v1`) needs a hand face and longer in-plate strokes, so both rulings are scoped: Kalam only inside diagram plates, and stroke traces / packet flights only inside the plate. CSS transitions stay within 120–240 ms; the long motion runs through the Web Animations API in `diagram.js`.
+- DESIGN.md's tutor section omits plates. The standalone `/concepts/{id}` page now shows the concept's step diagram under its title; the drawer fragment (`/concepts/{id}/tutor`) is unchanged.
+- The prototype's Inspect toggle and its hidden-detail elements were dropped (one thing at a time); the details that carry the idea (sequence numbers, depths, the term) became ordinary elements. Captions were cut to one line (≤110 characters).
+- A learner's own spec is stored per idea (`idea_diagrams`, in `userTables` so export and restore carry it) and is re-validated when read; a curated spec matches by concept title, then topic title, like curated Learn copy.
+- The demo seed adds a "How systems agree" topic with TCP, B-tree and Raft concepts (two Queued cards each), so the Learn stage diagram is reachable in `make run` with a focused session.

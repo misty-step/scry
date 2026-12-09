@@ -1,0 +1,39 @@
+{
+  "schema": "diagram_steps_v1",
+  "id": "tcp-three-way-handshake",
+  "concept": "TCP three-way handshake",
+  "viewBox": [560, 420],
+  "alt": "Client and server lifelines exchange SYN, SYN-ACK and ACK; both reach ESTABLISHED before data flows.",
+  "elements": [
+    {"id": "client", "kind": "box", "at": [150, 44], "w": 150, "h": 46, "text": "Client", "face": "hand", "weight": 700},
+    {"id": "server", "kind": "box", "at": [410, 44], "w": 150, "h": 46, "text": "Server", "face": "hand", "weight": 700},
+    {"id": "c-life", "kind": "line", "from": [150, 68], "to": [150, 404], "tone": "faint", "dash": true},
+    {"id": "s-life", "kind": "line", "from": [410, 68], "to": [410, 404], "tone": "faint", "dash": true},
+    {"id": "c-closed", "kind": "text", "at": [136, 104], "text": "CLOSED", "face": "mono", "anchor": "end", "recede": true},
+    {"id": "s-listen", "kind": "text", "at": [424, 104], "text": "LISTEN", "face": "mono", "anchor": "start", "hot": true, "recede": true},
+    {"id": "c-synsent", "kind": "text", "at": [136, 134], "text": "SYN-SENT", "face": "mono", "anchor": "end", "hot": true, "recede": true, "on": 2},
+    {"id": "syn", "kind": "arrow", "from": [150, 132], "to": [410, 182], "text": "SYN", "draw": true, "hot": true, "recede": true, "on": 2},
+    {"id": "syn-hdr", "kind": "text", "at": [280, 157], "along": [[150, 132], [410, 182]], "offset": 22, "text": "seq = 1000", "face": "mono", "size": 14, "tone": "body", "on": 2},
+    {"id": "s-synrcvd", "kind": "text", "at": [424, 208], "text": "SYN-RECEIVED", "face": "mono", "anchor": "start", "hot": true, "recede": true, "on": 3},
+    {"id": "synack", "kind": "arrow", "from": [410, 206], "to": [150, 256], "text": "SYN-ACK", "draw": true, "hot": true, "recede": true, "on": 3},
+    {"id": "synack-hdr", "kind": "text", "at": [280, 231], "along": [[410, 206], [150, 256]], "offset": 22, "text": "seq = 5000 · ack = 1001", "face": "mono", "size": 14, "tone": "body", "on": 3},
+    {"id": "c-est", "kind": "text", "at": [136, 282], "text": "ESTABLISHED", "face": "mono", "anchor": "end", "hot": true, "on": 4},
+    {"id": "ack", "kind": "arrow", "from": [150, 280], "to": [410, 330], "text": "ACK", "draw": true, "hot": true, "recede": true, "on": 4},
+    {"id": "ack-hdr", "kind": "text", "at": [280, 305], "along": [[150, 280], [410, 330]], "offset": 22, "text": "seq = 1001 · ack = 5001", "face": "mono", "size": 14, "tone": "body", "on": 4},
+    {"id": "s-est", "kind": "text", "at": [424, 334], "text": "ESTABLISHED", "face": "mono", "anchor": "start", "hot": true, "on": 5},
+    {"id": "data", "kind": "arrow", "from": [150, 362], "to": [410, 396], "text": "data", "draw": true, "hot": true, "on": 5},
+    {"id": "rtt", "kind": "path", "d": "M 40 132 C 28 134 28 150 28 194 C 28 238 28 254 40 256", "tone": "signal", "draw": true, "on": 5},
+    {"id": "rtt-t", "kind": "text", "at": [40, 196], "text": "1 round trip", "face": "hand", "size": 19, "anchor": "start", "tone": "signal", "on": 5, "delay": 300},
+    {"id": "pk-syn", "kind": "packet", "w": 52, "h": 24, "text": "SYN"},
+    {"id": "pk-synack", "kind": "packet", "w": 78, "h": 24, "text": "SYN-ACK"},
+    {"id": "pk-ack", "kind": "packet", "w": 52, "h": 24, "text": "ACK"},
+    {"id": "pk-data", "kind": "packet", "w": 56, "h": 24, "text": "data"}
+  ],
+  "steps": [
+    {"label": "Listen", "caption": "The server listens on port 443. The client has nothing open yet.", "tone": {"c-closed": "ink"}},
+    {"label": "SYN", "caption": "The client sends SYN with a random starting number, seq = 1000.", "travel": [{"id": "pk-syn", "from": [150, 132], "to": [410, 182]}]},
+    {"label": "SYN-ACK", "caption": "The server acks 1001 and sends its own starting number, 5000.", "travel": [{"id": "pk-synack", "from": [410, 206], "to": [150, 256]}]},
+    {"label": "ACK", "caption": "The client acks 5001. Both directions work, so it is ESTABLISHED.", "travel": [{"id": "pk-ack", "from": [150, 280], "to": [410, 330]}]},
+    {"label": "Open", "caption": "The server is ESTABLISHED too. Data flows after one round trip.", "tone": {"c-est": "signal"}, "travel": [{"id": "pk-data", "from": [150, 362], "to": [410, 396], "delay": 150}]}
+  ]
+}

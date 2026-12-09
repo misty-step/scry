@@ -358,8 +358,12 @@
       </section>
 
       {{else if eq .Phase "teach"}}
-      <section class="learn-teach{{if or .Plate .PlatePending}} has-plate{{end}}" aria-labelledby="learn-title">
-        {{if or .Plate .PlatePending}}
+      <section class="learn-teach{{if or .Diagram .Plate .PlatePending}} has-plate{{end}}" aria-labelledby="learn-title">
+        {{if .Diagram}}
+        {{/* A step diagram takes the plate's place: drawn by hand, one step
+             at a time, with its controls under the 4:3 frame. */}}
+        <div class="learn-plate learn-diagram" data-learn-diagram>{{template "step-diagram" .Diagram}}</div>
+        {{else if or .Plate .PlatePending}}
         {{/* The plate's 4:3 frame owns its space from the first paint, so a
              drawn diagram replaces its skeleton in place (no layout shift).
              A shown diagram is a link to the full image; app.js opens it
