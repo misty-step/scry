@@ -7,6 +7,12 @@ checks:
 ---
 # Learn and practice a concept [STUDIO-1]
 
+> [!NOTE]
+> **Open design question: tutor container** (2026-12-09 vision audit, amendment A4 item 2). This does not block merge. [STUDIO-1] specifies a drawer over the review, but [LEARN-1] (`stories/learn-one-thing-at-a-time.md`) says the Learn stage has "no drawer, modal or page jump". Pick one before changing the tutor container:
+> (a) declare this drawer the post-review *study material* surface, explicitly outside the Learn stage; or
+> (b) fold it into the Learn stage's Review-the-idea step and retire the drawer.
+> Until then this contract is unchanged.
+
 ## Journey
 
 Open **Learn this concept →** after an answer or Reveal. Read the tutor’s explanation, read an inline worked example, and follow external resources. Dismiss the drawer to continue the pending review. Reopen the concept from Library to start focused practice.

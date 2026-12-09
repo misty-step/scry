@@ -194,6 +194,16 @@ transcript. Also p50/p95 latency and $/1,000 five-second clips (Σ exact cost /
 catalog-rate estimate is recorded separately, never as exact. 4C and 4D report
 accuracy, FPR, FNR, abstentions, latency and cost, like grading.
 
+### Planned, not implemented: Learn stage (`learn`)
+
+This is amendment A2 of the 2026-12-09 vision audit. No `learn` surface exists in `scry-eval` yet. When one is built, it scores live-model Learn turns:
+
+- Diagnostic questions ask one thing at a time and leak no answer.
+- Devil's-advocate claims are plausibly wrong and come with a grounded rebuttal.
+- The micro-intuition stays within 2–3 sentences and is grounded in the card.
+
+Spend is opt-in under `EVAL_MAX_SPEND`, like the four surfaces above.
+
 ## Blind comparison
 
 `blind-samples.json` lists every explainer case and every drafting request

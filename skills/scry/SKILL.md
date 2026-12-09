@@ -28,8 +28,9 @@ card content. A 404 also covers a card outside the learner's library.
   server with command `scry-cli` and args `["mcp"]`. Discover tools with
   `tools/list`. For `scry#42`, pass the numeric `id: 42` to `items_get`, then
   use `items_edit` with the fields to change. Use `items_add` for new cards.
-  If your build does not ship `mcp`, use the CLI or API above; there is no
-  hosted MCP endpoint.
+  Scry also hosts a native MCP endpoint: `POST /mcp` (Streamable HTTP,
+  JSON-RPC 2.0) with the same bearer token, alongside REST discovery at
+  `GET /api/v1/agent/capabilities` ([AX-6]).
 
 To help a learner study, use `GET /api/v1/due`, `scry-cli due`, or MCP `due`.
 Show only the waiting prompt and let the learner retrieve the answer before

@@ -34,6 +34,15 @@ A committed, direct, scored **Correct** answer (automatic FSRS Good or Easy) sup
 - **Overlapping paths.** Exclude the answered item. Take the largest candidate per target item across all eligible paths and relations. Apply it once. Credited items emit no review events.
 - **A miss.** Almost or Incorrect on B follows B’s usual FSRS transition. It can surface A as a quiet **Prerequisite** link on B’s Concept page or as an optional review hint. Every neighbor retains its stability, due date, verdict and eligibility. Following the link is the learner’s choice.
 
+### Readwise provenance
+
+Amendment A4 item 4 of the 2026-12-09 vision audit adds this section, which `stories/create-and-transfer-decks.md` cites. It records what a Readwise archive import preserves today. [CAPTURE-3] adds richer fields (book, author, highlight location, highlight text and import time), which are not imported yet.
+
+- **Origin.** Each imported concept carries the origin `readwise:<article id>/<concept key>`. Keys are unique within an archive, so a re-import of the same archive is idempotent and resolves to the same concepts.
+- **Source material.** The article becomes the concept's `article` study material with its title, URL and the concept's evidence excerpt. The concept's card cites the article URL as its source and links to that material.
+- **Edges.** Each `builds_on` declaration becomes a `prerequisite` edge with confidence 1. Declarations may refer forward, across articles in the archive, or to a concept from an earlier Readwise import. The DAG rule above holds.
+- **Atomic and safe.** The whole archive imports in one transaction. An unknown prerequisite, a cycle (including across articles), a removed imported concept or a title already owned by a different origin rolls back everything. A preview runs the identical writes and rolls them back.
+
 ### Bounded work and direct verification
 
 Use indexed, ordered adjacency. At each expansion take at most the first eight incoming edges by descending confidence, then ascending foundation ID. Read at most eight variant peers by ascending item ID for credit. The session marker covers the entire group in one write. Maintain the target-item ordering and neighbor indexes on edits and schedule changes so a review never enumerates a concept’s cards or sorts a hub’s neighbors. For source degree d, prerequisite traversal reads at most `min(d, 8) × (1 + 8)` edges. Including variants, graph work is O(deg(v)) with constant overhead for an isolated source. The review path has no global walk, transitive closure or PageRank recomputation. At both 100,000 and 1,000,000 or more concepts, the local propagation step per review must take < 5 ms, including target selection and recording its effects. Exercise a high-degree hub at both sizes.
