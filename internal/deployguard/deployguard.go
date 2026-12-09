@@ -7,6 +7,16 @@
 // Ed25519 over domain + "\n" + canonical JSON of the payload without
 // "signature", so `node scripts/deploy-guard.mjs sign …` in overmind signs
 // what this package verifies.
+//
+// The decision ledger is read before every decision and is a monotonic
+// high-water mark (formal/deploy_guard.qnt, Apalache-checked). The host has no
+// git history, so order comes from the ledger alone: its latest ALLOW (or host
+// revert) is the mark, and every SHA it replaced is superseded. A deploy must
+// redeploy the mark, or be a never-superseded build whose witness diffed
+// against the mark (base_sha) on a host still running the mark. Anything else
+// is a silent downgrade, denied unless the owner signs a single-use rollback
+// promotion {rollback: true, rollback_from: <mark>} for the build. An
+// unreadable ledger is an unknown mark and denies until the owner repairs it.
 package deployguard
 
 import (
@@ -21,6 +31,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 )
 
 const (
@@ -107,6 +118,10 @@ type Promotion struct {
 	Deck      string `json:"deck"`
 	Candidate string `json:"candidate"`
 	Decision  string `json:"decision"`
+	// A rollback promotion: the owner moves the ledger high-water mark from
+	// RollbackFrom back to SHA.
+	Rollback     bool   `json:"rollback,omitempty"`
+	RollbackFrom string `json:"rollback_from,omitempty"`
 }
 
 // Input is everything the host knows: the build it is asked to install and
@@ -117,6 +132,9 @@ type Input struct {
 	SHA, LiveSHA           string
 	BinarySHA256           string
 	WitnessKey, OwnerKey   string
+	// Ledger is ReadLedger of the decision ledger. The zero value is a fresh
+	// ledger (bootstrap).
+	Ledger Ledger
 }
 
 type FactResult struct {
@@ -143,6 +161,7 @@ type Decision struct {
 	UXPaths       []string     `json:"ux_paths"`
 	Promotion     *Promotion   `json:"promotion"`
 	PathBBugfix   string       `json:"path_b_bugfix,omitempty"`
+	HighWater     HighWater    `json:"high_water"`
 }
 
 // sameSHA accepts the short SHAs Scry's builds are named by.
@@ -290,7 +309,12 @@ func Evaluate(in Input) Decision {
 
 	// 6. A UX change ships only as an owner-promoted digest, or a logged narrow Path B fix.
 	// The scope is the witness-attested base_sha diff; anything unproven is unknown scope.
-	d := Decision{SHA: in.SHA, Preconditions: pre, Scope: "attested"}
+	// A still-valid attestation for an older build must not replace a newer one.
+	hw, downgrade := checkHighWater(in, a)
+	if downgrade != "" {
+		pre = append(pre, downgrade)
+	}
+	d := Decision{SHA: in.SHA, Preconditions: pre, Scope: "attested", HighWater: hw}
 	unknown := ScopeProblem(a, in.LiveSHA)
 	var ux []Change
 	if unknown == "" {
@@ -344,6 +368,285 @@ func Evaluate(in Input) Decision {
 		d.Facts = append(d.Facts, FactResult{Fact: f, OK: ok, Reasons: append([]string{}, reasons[f]...)})
 	}
 	return d
+}
+
+// Ledger is the high-water state of the decision ledger for Repo.
+type Ledger struct {
+	HighWater  string   // SHA of the latest ALLOW or host revert; "" on a fresh ledger
+	Superseded []string // every SHA a later ALLOW or host revert replaced
+	Rollbacks  []string // signatures of rollback promotions already spent
+	Problem    string   // why the ledger can't be read: the mark is unknown
+}
+
+// HighWater is where a deploy leaves the ledger high-water mark: SHA is the
+// mark before it ("" on a fresh ledger), Move is bootstrap, same, forward or
+// rollback, and "" when the deploy would be a silent downgrade.
+type HighWater struct {
+	SHA               string `json:"sha"`
+	Move              string `json:"move"`
+	RollbackSignature string `json:"rollback_signature,omitempty"`
+}
+
+var (
+	buildSHA    = regexp.MustCompile(`^[0-9a-f]{7,40}$`)
+	ed25519Sig  = regexp.MustCompile(`^ed25519:[0-9a-fA-F]{128}$`)
+	ledgerMoves = map[string]bool{"bootstrap": true, "same": true, "forward": true, "rollback": true}
+)
+
+// SignatureID is a signature's identity: the canonical lowercase
+// "ed25519:<128 hex>" of its 64 bytes, or "" when it is no Ed25519
+// signature. verifyEnvelope decodes hex in either case, so a spent rollback
+// must be recognized by its bytes, not its spelling.
+func SignatureID(sig string) string {
+	if !ed25519Sig.MatchString(sig) {
+		return ""
+	}
+	return strings.ToLower(sig)
+}
+
+// revertKeys are the fields of a host revert record (scry-lib.sh record_revert).
+var revertKeys = map[string]bool{"at": true, "repo": true, "event": true, "sha": true, "live_sha": true}
+
+// jsonString decodes raw as a JSON string; null, numbers, booleans, arrays and
+// objects are not strings (encoding/json would decode null as "").
+func jsonString(raw json.RawMessage) (string, bool) {
+	var s string
+	t := bytes.TrimSpace(raw)
+	if len(t) == 0 || t[0] != '"' || json.Unmarshal(t, &s) != nil {
+		return "", false
+	}
+	return s, true
+}
+
+// highWaterLineProblem says why a logged high_water is not what this guard
+// writes, or "" when it is (or is absent, as on legacy lines). It returns the
+// canonical rollback signature the line spent, if any.
+func highWaterLineProblem(raw json.RawMessage, present, allow bool) (string, string) {
+	if !present {
+		return "", ""
+	}
+	var hw map[string]json.RawMessage
+	if json.Unmarshal(raw, &hw) != nil || hw == nil {
+		return "high_water is not an object", ""
+	}
+	if v, ok := hw["sha"]; ok {
+		if sha, isStr := jsonString(v); !isStr || (sha != "" && !buildSHA.MatchString(sha)) {
+			return "high_water.sha is not a build SHA", ""
+		}
+	}
+	move, isStr := jsonString(hw["move"])
+	if !isStr || (allow && !ledgerMoves[move]) || (!allow && move != "" && !ledgerMoves[move]) {
+		return fmt.Sprintf("high_water.move %s is not a move", strings.TrimSpace(string(hw["move"]))), ""
+	}
+	v, ok := hw["rollback_signature"]
+	sig, _ := jsonString(v)
+	switch {
+	case ok && move != "rollback":
+		return "rollback_signature on a move that is not a rollback", ""
+	case !ok && move == "rollback" && allow:
+		return "a rollback records no rollback_signature", ""
+	case ok && SignatureID(sig) == "":
+		return "high_water.rollback_signature is not an Ed25519 signature", ""
+	}
+	return "", SignatureID(sig)
+}
+
+// sameBuild reports whether two build SHAs, either possibly short, name the
+// same commit.
+func sameBuild(a, b string) bool {
+	if len(a) > len(b) {
+		a, b = b, a
+	}
+	return buildSHA.MatchString(a) && buildSHA.MatchString(b) && strings.HasPrefix(b, a)
+}
+
+func hasBuild(list []string, sha string) bool {
+	for _, s := range list {
+		if sameBuild(s, sha) {
+			return true
+		}
+	}
+	return false
+}
+
+// ReadLedger reads the decision ledger: one JSON object per line, as the
+// guard writes decisions and scry-deploy and scry-rollback write host
+// reverts ({"repo", "event": "revert", "sha": <from>, "live_sha": <to>}).
+// Anything else (a blank, torn or non-JSON line, an ALLOW without a build
+// SHA, an unknown event, a malformed high_water) is tampering or a torn
+// write: Problem says where. Rollbacks holds canonical SignatureIDs.
+func ReadLedger(raw []byte) Ledger {
+	var l Ledger
+	if len(raw) == 0 {
+		return l
+	}
+	fail := func(format string, args ...any) Ledger {
+		return Ledger{Problem: fmt.Sprintf(format, args...)}
+	}
+	lines := strings.Split(string(raw), "\n")
+	if lines[len(lines)-1] != "" {
+		return fail("line %d is not newline-terminated (a partial write)", len(lines))
+	}
+	replace := func(to string, from ...string) {
+		for _, f := range from {
+			if f != "" && !sameBuild(f, to) && !hasBuild(l.Superseded, f) {
+				l.Superseded = append(l.Superseded, f)
+			}
+		}
+		l.HighWater = to
+	}
+	for i, line := range lines[:len(lines)-1] {
+		n := i + 1
+		var e map[string]json.RawMessage
+		if json.Unmarshal([]byte(line), &e) != nil || e == nil {
+			return fail("line %d is not a JSON object", n)
+		}
+		var allow *bool
+		repo, ok := jsonString(e["repo"])
+		if !ok || repo == "" {
+			return fail("line %d names no repo", n)
+		}
+		if repo != Repo {
+			continue
+		}
+		// Every string this ledger writes is a JSON string: never null, a
+		// number, an array or an object (base_sha alone may be null).
+		for _, k := range []string{"at", "sha", "live_sha", "event", "scope", "path_b_bugfix"} {
+			if raw, present := e[k]; present {
+				if _, ok := jsonString(raw); !ok {
+					return fail("line %d: %s is not a string", n, k)
+				}
+			}
+		}
+		if raw, present := e["base_sha"]; present && string(bytes.TrimSpace(raw)) != "null" {
+			if _, ok := jsonString(raw); !ok {
+				return fail("line %d: base_sha is not a string or null", n)
+			}
+		}
+		sha, _ := jsonString(e["sha"])
+		if raw, present := e["event"]; present {
+			// A host revert is exactly what record_revert writes: no decision
+			// fields (allow, high_water, …) ride along on it.
+			for k := range e {
+				if !revertKeys[k] {
+					return fail("line %d: a host revert carries %q, which only a guard decision records", n, k)
+				}
+			}
+			event, _ := jsonString(raw)
+			live, _ := jsonString(e["live_sha"])
+			if event != "revert" || !buildSHA.MatchString(sha) || !buildSHA.MatchString(live) {
+				return fail("line %d is not a host revert from one build SHA to another", n)
+			}
+			replace(live, sha, l.HighWater)
+			continue
+		}
+		if json.Unmarshal(e["allow"], &allow) != nil || allow == nil {
+			return fail("line %d records no allow decision", n)
+		}
+		hwRaw, hwPresent := e["high_water"]
+		problem, spent := highWaterLineProblem(hwRaw, hwPresent, *allow)
+		if problem != "" {
+			return fail("line %d: %s", n, problem)
+		}
+		if !*allow {
+			continue
+		}
+		if !buildSHA.MatchString(sha) {
+			return fail("line %d allows %q, not a build SHA", n, sha)
+		}
+		replace(sha, l.HighWater)
+		if spent != "" && !hasSignature(l.Rollbacks, spent) {
+			l.Rollbacks = append(l.Rollbacks, spent)
+		}
+	}
+	return l
+}
+
+// checkHighWater says where this deploy leaves the ledger high-water mark, and
+// why it would be a silent downgrade ("" when it would not).
+func checkHighWater(in Input, a Attestation) (HighWater, string) {
+	l := in.Ledger
+	if l.Problem != "" {
+		return HighWater{}, "silent_downgrade: the deploy ledger is unreadable (" + l.Problem + "), so its high-water mark is unknown"
+	}
+	mark := l.HighWater
+	if mark == "" {
+		return HighWater{Move: "bootstrap"}, ""
+	}
+	hw := HighWater{SHA: mark}
+	if sameBuild(in.SHA, mark) {
+		hw.Move = "same"
+		return hw, ""
+	}
+	sig, notRollback := checkRollback(in, mark, l.Rollbacks)
+	if notRollback == "" {
+		hw.Move, hw.RollbackSignature = "rollback", sig
+		return hw, ""
+	}
+	var why string
+	switch {
+	case hasBuild(l.Superseded, in.SHA):
+		why = in.SHA + " was deployed and then superseded"
+	case !sameBuild(in.LiveSHA, mark):
+		why = fmt.Sprintf("live build %q is not the high-water mark", in.LiveSHA)
+	case !fullSHA.MatchString(a.BaseSHA):
+		why = "an attestation with no base_sha cannot be proven newer than the high-water mark"
+	case !sameBuild(a.BaseSHA, mark):
+		why = "attested base_sha " + a.BaseSHA + " is not the high-water mark (a stale attestation)"
+	default:
+		hw.Move = "forward"
+		return hw, ""
+	}
+	return hw, fmt.Sprintf("silent_downgrade: %s %s (monotonic_high_water); %s", why, mark, notRollback)
+}
+
+// checkRollback returns the signature of an owner-signed, unspent rollback
+// promotion from mark to this build, or why the promotion is not one.
+func checkRollback(in Input, mark string, spent []string) (string, string) {
+	if len(in.Promotion) == 0 {
+		return "", "no owner-signed rollback promotion"
+	}
+	var p Promotion
+	if err := verifyEnvelope(PromotionDomain, in.Promotion, in.OwnerKey, &p); err != nil {
+		return "", "rollback promotion " + err.Error()
+	}
+	switch {
+	case !p.Rollback:
+		return "", "the promotion is not a rollback promotion (rollback: true)"
+	case p.Repo != Repo || !sameSHA(p.SHA, in.SHA):
+		return "", fmt.Sprintf("rollback promotion is for %s@%s, not this build", p.Repo, p.SHA)
+	case !sameBuild(p.RollbackFrom, mark):
+		return "", fmt.Sprintf("rollback promotion is from %q, not the high-water mark %s", p.RollbackFrom, mark)
+	}
+	var env map[string]any
+	_ = json.Unmarshal(in.Promotion, &env)
+	raw, _ := env["signature"].(string) // verifyEnvelope read this exact key
+	sig := SignatureID(raw)
+	if sig == "" || hasSignature(spent, sig) {
+		return "", "rollback promotion was already used"
+	}
+	return sig, ""
+}
+
+// LedgerLine is the ledger record of one decision, as ReadLedger reads it.
+func LedgerLine(at time.Time, liveSHA string, d Decision) []byte {
+	line, _ := json.Marshal(struct {
+		At      string `json:"at"`
+		Repo    string `json:"repo"`
+		LiveSHA string `json:"live_sha"`
+		Decision
+	}{at.UTC().Format(time.RFC3339), Repo, liveSHA, d})
+	return line
+}
+
+// hasSignature compares canonical SignatureIDs.
+func hasSignature(list []string, sig string) bool {
+	for _, s := range list {
+		if id := SignatureID(sig); id != "" && SignatureID(s) == id {
+			return true
+		}
+	}
+	return false
 }
 
 func count(n *int) string {
