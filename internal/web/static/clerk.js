@@ -97,3 +97,54 @@ window.addEventListener("load", async function () {
  var form=document.querySelector('form[action="/signout"]');
  if(form) form.addEventListener("submit",function(e){e.preventDefault();window.Clerk.signOut({redirectUrl:"/"});});
 });
+
+// A learner who reads a question for two minutes must not be bounced to
+// sign-in by their own click. Clerk's __session token lives about 60 s and
+// is refreshed by a background poller that browsers throttle in idle tabs,
+// so a form posted after a pause can carry an expired token. Before any
+// same-origin POST leaves the page, the token's own expiry is read from the
+// cookie; with under 15 s left, the submit is held, Clerk is asked for a
+// fresh token (which rewrites __session) and the same submit, with the same
+// button and typed text, is sent again. Clerk not loaded, signed out, or no
+// answer within 5 s: the submit goes as it is, and the server's sign-in
+// return lands on the action's page, never the action (landing.go).
+function sessionLeft(cookie, now) {
+ var m = /(?:^|;\s*)__session=([^;]+)/.exec(cookie || "");
+ if (!m) return -1;
+ try {
+ var part = m[1].split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+ var claims = JSON.parse(atob(part + "===".slice((part.length + 3) % 4)));
+ return claims.exp * 1000 - now;
+ } catch (err) { return -1; }
+}
+
+function freshSession() {
+ var clerk = window.Clerk, session = clerk && clerk.session;
+ if (!session || typeof session.getToken !== "function" || sessionLeft(document.cookie, Date.now()) > 15000) return Promise.resolve(false);
+ return new Promise(function (resolve) {
+ var timer = setTimeout(function () { resolve(false); }, 5000);
+ session.getToken({skipCache: true}).then(function () { clearTimeout(timer); resolve(true); }, function () { clearTimeout(timer); resolve(false); });
+ });
+}
+window.scryFreshSession = freshSession;
+
+if (typeof document.addEventListener === "function") {
+ var refreshed = typeof WeakSet === "function" ? new WeakSet() : null;
+ document.addEventListener("submit", function (e) {
+ var form = e.target;
+ if (!refreshed || !form || (form.method || "").toLowerCase() !== "post") return;
+ if (refreshed.has(form)) { refreshed.delete(form); return; }
+ var clerk = window.Clerk;
+ if (!clerk || !clerk.session || sessionLeft(document.cookie, Date.now()) > 15000) return;
+ try { if (new URL(form.action, location.href).origin !== location.origin) return; } catch (err) { return; }
+ e.preventDefault();
+ e.stopImmediatePropagation();
+ var submitter = e.submitter && e.submitter.form === form ? e.submitter : null;
+ form.setAttribute("aria-busy", "true");
+ freshSession().then(function () {
+ form.removeAttribute("aria-busy");
+ refreshed.add(form);
+ if (submitter) form.requestSubmit(submitter); else form.requestSubmit();
+ });
+ }, true);
+}

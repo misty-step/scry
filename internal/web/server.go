@@ -46,6 +46,7 @@ type Server struct {
 
 	pages   map[string]*template.Template
 	handler http.Handler
+	mux     *http.ServeMux // the routes, for isAction (landing.go)
 
 	mu       sync.Mutex
 	attempts map[string][]time.Time
@@ -88,6 +89,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 	}
 
 	mux := http.NewServeMux()
+	s.mux = mux
 	assets := embeddedAssets()
 	mux.HandleFunc("GET /static/", func(w http.ResponseWriter, r *http.Request) {
 		serveAsset(w, r, assets)
@@ -243,7 +245,14 @@ func New(a *app.App, log *slog.Logger) *Server {
 	mux.Handle("POST /settings/restore/{id}", s.authed(s.settingsRestore))
 	mux.Handle("GET /settings/export", s.authed(s.settingsExport))
 
-	mux.Handle("/", s.public(func(w http.ResponseWriter, r *http.Request, c *rc) error { return store.ErrNotFound }))
+	mux.Handle("/", s.public(func(w http.ResponseWriter, r *http.Request, c *rc) error {
+		// A GET of a POST-only action (a sign-in bounce, a bookmark, the
+		// back button) goes to the action's page, never "Not here".
+		if s.actionGET(w, r) {
+			return nil
+		}
+		return store.ErrNotFound
+	}))
 
 	s.handler = s.observe(s.secure(mux))
 	return s
@@ -458,7 +467,9 @@ func (s *Server) authed(h handler) http.Handler {
 				s.run(w, r, c, s.resolving)
 				return
 			}
-			http.Redirect(w, r, "/signin?next="+url.QueryEscape(r.URL.RequestURI()), http.StatusSeeOther)
+			// A POST's own URL is never the return target: sign-in ends in
+			// a GET, which an action does not answer (landing.go).
+			http.Redirect(w, r, "/signin?next="+url.QueryEscape(s.signinNext(r)), http.StatusSeeOther)
 			return
 		}
 		s.run(w, r, c, h)
