@@ -7,9 +7,11 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -279,5 +281,188 @@ func TestScryDeployRejectsCallerOverridesOfHostOwnedGuardInputs(t *testing.T) {
 	// The allowlisted choice still deploys.
 	if got := h.deploy(w.bin, "--promotion", w.promotion); got != 0 || h.current() != "scry."+sha {
 		t.Fatalf("promoted digest: exit %d, current %s", got, h.current())
+	}
+}
+
+// signer signs attestations and promotions for any build under one witness and
+// one owner key, so a ledger can span several builds.
+type signer struct {
+	t          *testing.T
+	dir, bin   string
+	wpriv, opr ed25519.PrivateKey
+	env        map[string]string
+	n          int
+}
+
+func newSigner(t *testing.T) *signer {
+	t.Helper()
+	dir := t.TempDir()
+	wpub, wpriv, _ := ed25519.GenerateKey(rand.Reader)
+	opub, opriv, _ := ed25519.GenerateKey(rand.Reader)
+	bin := filepath.Join(dir, "scry")
+	os.WriteFile(bin, []byte("#!/bin/sh\necho scry\n"), 0o755)
+	return &signer{t: t, dir: dir, bin: bin, wpriv: wpriv, opr: opriv,
+		env: map[string]string{"DEPLOY_WITNESS_PUBLIC_KEY": "ed25519:" + hex.EncodeToString(wpub), "DEPLOY_OWNER_PUBLIC_KEY": "ed25519:" + hex.EncodeToString(opub)}}
+}
+
+func (s *signer) write(domain string, payload map[string]any, key ed25519.PrivateKey) string {
+	s.t.Helper()
+	raw, err := deployguard.Sign(domain, payload, key)
+	if err != nil {
+		s.t.Fatal(err)
+	}
+	s.n++
+	path := filepath.Join(s.dir, fmt.Sprintf("signed-%d.json", s.n))
+	os.WriteFile(path, raw, 0o644)
+	return path
+}
+
+// attest signs a non-UX build of full SHA sha, diffed against base.
+func (s *signer) attest(full, base string) string {
+	sum := sha256.Sum256([]byte("#!/bin/sh\necho scry\n"))
+	return s.write(deployguard.AttestationDomain, map[string]any{
+		"repo": deployguard.Repo, "sha": full, "base_sha": base,
+		"changed": []any{map[string]any{"status": "M", "path": "internal/store/store.go"}},
+		"build":   map[string]any{"exit_code": 0, "sha": full, "binary_sha256": hex.EncodeToString(sum[:])},
+		"tests":   map[string]any{"exit_code": 0, "sha": full, "passed": 1873, "failed": 0},
+		"walk": map[string]any{"browser": "Google Chrome 151", "headed": true, "authenticated": true, "mode": "live", "sha": full,
+			"requests": []any{map[string]any{"method": "GET", "url": "/study", "status": 200}}, "assets": []any{}, "provider_calls": []any{}},
+	}, s.wpriv)
+}
+
+func (s *signer) promote(full string, extra map[string]any) string {
+	p := map[string]any{"repo": deployguard.Repo, "sha": full, "deck": "scry-learn-gen3", "candidate": "arm-b", "decision": "promote"}
+	for k, v := range extra {
+		p[k] = v
+	}
+	return s.write(deployguard.PromotionDomain, p, s.opr)
+}
+
+// The upgrade path on scry-prod: its ledger already holds the pre-fix guard's
+// ALLOW for 9011360… (no high_water, no sequence). The next forward build is
+// allowed, a replay of an older build is denied, and only the owner rolls back.
+func TestGuardCLIUpgradesTheLegacyProductionLedgerAndBlocksSilentDowngrades(t *testing.T) {
+	s := newSigner(t)
+	const legacy = `{"at":"2026-12-09T06:52:50Z","repo":"misty-step/scry","live_sha":"2073123","allow":true,` +
+		`"sha":"9011360623d6413b8da986ce3e2a7fd0afb0515b","base_sha":"207312353d6b0ef5b34cd457908969d88bbb0d44","scope":"attested",` +
+		`"preconditions":null,"facts":[{"fact":"zero_401_or_stub","ok":true,"reasons":[]},{"fact":"zero_svg_standins","ok":true,"reasons":[]},` +
+		`{"fact":"zero_404_or_5xx","ok":true,"reasons":[]},{"fact":"real_authenticated_browser_walk","ok":true,"reasons":[]},` +
+		`{"fact":"clean_build_and_tests","ok":true,"reasons":[]},{"fact":"owner_promotion_digest","ok":true,"reasons":[]}],` +
+		`"diff":[{"status":"M","path":"internal/store/store.go","ux":false}],"ux_paths":null,"promotion":null}` + "\n"
+	const mark, prev = "9011360623d6413b8da986ce3e2a7fd0afb0515b", "207312353d6b0ef5b34cd457908969d88bbb0d44"
+	next, after := "4c1d2e3f"+strings.Repeat("4", 32), "5e6f7a8b"+strings.Repeat("5", 32)
+	ledger := filepath.Join(s.dir, "deploy-guard.jsonl")
+	os.WriteFile(ledger, []byte(legacy), 0o644)
+	guard := func(sha, live, attestation string, extra ...string) (int, string) {
+		var out bytes.Buffer
+		args := append([]string{"--binary", s.bin, "--sha", sha, "--live-sha", live, "--attestation", attestation, "--ledger", ledger}, extra...)
+		return run(args, func(k string) string { return s.env[k] }, &out), out.String()
+	}
+	last := func() deployguard.Decision {
+		raw, _ := os.ReadFile(ledger)
+		lines := strings.Split(strings.TrimSpace(string(raw)), "\n")
+		var d deployguard.Decision
+		json.Unmarshal([]byte(lines[len(lines)-1]), &d)
+		return d
+	}
+
+	// The build before the legacy mark, with its old digest: the pre-fix guard
+	// (a ledger it never read) allows the downgrade; this guard denies it.
+	oldAtt, oldDigest := s.attest(prev, strings.Repeat("1", 40)), s.promote(prev, nil)
+	blind := filepath.Join(s.dir, "blind.jsonl")
+	if got := run([]string{"--binary", s.bin, "--sha", "2073123", "--live-sha", "9011360", "--attestation", oldAtt, "--promotion", oldDigest, "--ledger", blind},
+		func(k string) string { return s.env[k] }, &bytes.Buffer{}); got != 0 {
+		t.Fatalf("negative control: with no ledger history the replay is allowed (the pre-fix behavior): exit %d", got)
+	}
+	if got, out := guard("2073123", "9011360", oldAtt, "--promotion", oldDigest); got != 1 || !strings.Contains(out, "silent_downgrade") {
+		t.Fatalf("replaying an older build over the legacy mark: exit %d\n%s", got, out)
+	}
+
+	// Upgrade: the next forward commit, attested against the legacy mark.
+	nextAtt := s.attest(next, mark)
+	if got, out := guard(next[:7], "9011360", nextAtt); got != 0 || last().HighWater != (deployguard.HighWater{SHA: mark, Move: "forward"}) {
+		t.Fatalf("forward from the legacy mark: exit %d %+v\n%s", got, last().HighWater, out)
+	}
+	// (Live is now the build itself, not its attested base: unknown scope, so a digest.)
+	if got, _ := guard(next[:7], next[:7], nextAtt, "--promotion", s.promote(next, nil)); got != 0 || last().HighWater.Move != "same" {
+		t.Fatalf("same-SHA redeploy: exit %d %+v", got, last().HighWater)
+	}
+	legacyAtt := s.attest(mark, prev)
+	if got, out := guard("9011360", next[:7], legacyAtt, "--promotion", s.promote(mark, nil)); got != 1 ||
+		!strings.Contains(out, "9011360 was deployed and then superseded 4c1d2e3") {
+		t.Fatalf("replaying the superseded legacy build: exit %d\n%s", got, out)
+	}
+	if got, out := guard(after[:8], next[:7], s.attest(after, mark)); got != 1 || !strings.Contains(out, "a stale attestation") {
+		t.Fatalf("an attestation diffed against the superseded mark: exit %d\n%s", got, out)
+	}
+
+	// The owner's rollback from the mark, once; it also names the candidate, so
+	// it covers the unknown diff scope of a rollback.
+	rollback := s.promote(mark, map[string]any{"rollback": true, "rollback_from": next[:7]})
+	if got, out := guard("9011360", next[:7], legacyAtt, "--promotion", rollback); got != 0 || last().HighWater.Move != "rollback" {
+		t.Fatalf("owner rollback: exit %d\n%s", got, out)
+	}
+	if got, _ := guard(after[:8], "9011360", s.attest(after, mark)); got != 0 {
+		t.Fatalf("forward again from the rolled-back mark: exit %d", got)
+	}
+	if got, out := guard("9011360", after[:8], legacyAtt, "--promotion", rollback); got != 1 || !strings.Contains(out, "not the high-water mark") {
+		t.Fatalf("the spent rollback from an old mark: exit %d\n%s", got, out)
+	}
+
+	// A torn last line is an unknown mark; the next decision lands on its own line.
+	f, _ := os.OpenFile(ledger, os.O_APPEND|os.O_WRONLY, 0o644)
+	f.WriteString(`{"repo":"misty-step/scry","allow":tr`)
+	f.Close()
+	if got, out := guard(after[:8], after[:8], s.attest(after, mark)); got != 1 || !strings.Contains(out, "deploy ledger is unreadable") {
+		t.Fatalf("torn ledger: exit %d\n%s", got, out)
+	}
+	raw, _ := os.ReadFile(ledger)
+	lines := strings.Split(strings.TrimSuffix(string(raw), "\n"), "\n")
+	if lines[len(lines)-2] != `{"repo":"misty-step/scry","allow":tr` || !strings.HasPrefix(lines[len(lines)-1], `{"at":`) {
+		t.Fatalf("the torn line must stay its own line:\n%s", raw)
+	}
+}
+
+// scry-deploy's health gate reverts a build that fails /healthz and records
+// the revert, so the guard's mark follows the live build: the fix deploys
+// forward from it, and the reverted build cannot be replayed.
+func TestScryDeployHealthRevertMovesTheHighWaterMarkBack(t *testing.T) {
+	s := newSigner(t)
+	w := world{dir: s.dir, bin: s.bin, env: s.env}
+	h := newHost(t, w)
+	lib := filepath.Join(s.dir, "lib", "scry-lib.sh")
+	raw, _ := os.ReadFile(lib)
+	// Builds named bad* fail the health gate.
+	os.WriteFile(lib, append(raw, []byte(`healthy() { case "$(current_sha)" in bad*) return 1;; esac; }`+"\n")...), 0o644)
+	host, _ := filepath.Abs("../../deploy/host")
+	guard := filepath.Join(s.dir, "scry-deploy-guard")
+	deploy := func(sha, attestation string) int {
+		cmd := exec.Command("bash", filepath.Join(host, "scry-deploy"), s.bin, sha, attestation)
+		cmd.Env = append(os.Environ(), "SCRY_DETACHED=1", "SCRY_ROOT="+h.root, "SCRY_LIB="+filepath.Dir(lib), "SCRY_GUARD="+guard,
+			"DEPLOY_WITNESS_PUBLIC_KEY="+s.env["DEPLOY_WITNESS_PUBLIC_KEY"], "DEPLOY_OWNER_PUBLIC_KEY="+s.env["DEPLOY_OWNER_PUBLIC_KEY"])
+		out, err := cmd.CombinedOutput()
+		t.Logf("%s", out)
+		if ee, ok := err.(*exec.ExitError); ok {
+			return ee.ExitCode()
+		}
+		return 0
+	}
+	good, bad, fix := "c00d0001"+strings.Repeat("1", 32), "bad00002"+strings.Repeat("2", 32), "f1c00003"+strings.Repeat("3", 32)
+	if got := deploy(good[:8], s.attest(good, "a1bddbbb"+strings.Repeat("0", 32))); got != 0 || h.current() != "scry."+good[:8] {
+		t.Fatalf("first deploy: exit %d current %s", got, h.current())
+	}
+	badAtt := s.attest(bad, good)
+	if got := deploy(bad[:8], badAtt); got != 1 || h.current() != "scry."+good[:8] {
+		t.Fatalf("unhealthy build: exit %d current %s, want 1 and back on %s", got, h.current(), good[:8])
+	}
+	ledger, _ := os.ReadFile(filepath.Join(h.root, "deploy-guard.jsonl"))
+	if l := deployguard.ReadLedger(ledger); l.Problem != "" || l.HighWater != good[:8] || !reflect.DeepEqual(l.Superseded, []string{good[:8], bad[:8]}) {
+		t.Fatalf("after the revert: %+v\n%s", l, ledger)
+	}
+	if got := deploy(fix[:8], s.attest(fix, good)); got != 0 || h.current() != "scry."+fix[:8] {
+		t.Fatalf("the fix, attested against the reverted-to build: exit %d current %s", got, h.current())
+	}
+	if got := deploy(bad[:8], badAtt); got != 3 || h.current() != "scry."+fix[:8] {
+		t.Fatalf("replaying the reverted build: exit %d, want 3", got)
 	}
 }
