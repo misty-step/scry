@@ -87,12 +87,12 @@ func isNavigation(r *http.Request) bool {
 // ([S140-2], Final URLs when signed in): "/" opens Study, /signin opens its
 // next target when safeNext accepts it (else Study), and every other
 // signed-in page is itself, query included.
-func finalURL(r *http.Request) string {
+func (s *Server) finalURL(r *http.Request) string {
 	switch r.URL.Path {
 	case "/":
 		return "/study"
 	case "/signin":
-		return safeNext(r.URL.Query().Get("next"))
+		return s.returnTo(r.URL.Query().Get("next"))
 	}
 	return r.URL.RequestURI()
 }
@@ -101,7 +101,7 @@ func finalURL(r *http.Request) string {
 // redirect. With the arrival cookie (the load after Clerk confirmed sign-in
 // that the server still could not verify) it opens straight on recovery.
 func (s *Server) resolving(w http.ResponseWriter, r *http.Request, c *rc) error {
-	final := finalURL(r)
+	final := s.finalURL(r)
 	recovery := c.arrival
 	if recovery {
 		s.clearCookie(w, r, arrivalCookie)

@@ -46,6 +46,8 @@ type Server struct {
 
 	pages   map[string]*template.Template
 	handler http.Handler
+	mux     *http.ServeMux    // the routes, for actionPage (landing.go)
+	actions map[string]string // GET pattern of a POST-only form action -> its page
 
 	mu       sync.Mutex
 	attempts map[string][]time.Time
@@ -73,7 +75,7 @@ type handler func(w http.ResponseWriter, r *http.Request, c *rc) error
 
 // New builds the server and its routes.
 func New(a *app.App, log *slog.Logger) *Server {
-	s := &Server{App: a, Log: log, attempts: map[string][]time.Time{}}
+	s := &Server{App: a, Log: log, attempts: map[string][]time.Time{}, actions: map[string]string{}}
 	s.pages = map[string]*template.Template{}
 	names, err := fs.Glob(templateFS, "templates/*.html")
 	if err != nil {
@@ -88,6 +90,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 	}
 
 	mux := http.NewServeMux()
+	s.mux = mux
 	assets := embeddedAssets()
 	mux.HandleFunc("GET /static/", func(w http.ResponseWriter, r *http.Request) {
 		serveAsset(w, r, assets)
@@ -242,6 +245,30 @@ func New(a *app.App, log *slog.Logger) *Server {
 	mux.Handle("POST /settings/tokens/{id}/revoke", s.authed(s.settingsRevoke))
 	mux.Handle("POST /settings/restore/{id}", s.authed(s.settingsRestore))
 	mux.Handle("GET /settings/export", s.authed(s.settingsExport))
+
+	// A GET or HEAD of a POST-only form action (a sign-in bounce, a
+	// bookmark, the back button) is a 303 to the action's page, never "Not
+	// here" (landing.go). Each is an explicit route outside the session.
+	for page, actions := range map[string][]string{
+		"/": {"/signout"},
+		"/study": {"/study/answer", "/study/next", "/study/speech", "/study/explain", "/study/edit",
+			"/study/snooze", "/study/delete", "/study/restore", "/study/teach",
+			"/study/learn/answer", "/study/learn/move", "/study/learn/ask", "/study/learn/done", "/study/learn/plate"},
+		"/shelf":                {"/shelf/add"},
+		"/concepts/{id}/studio": {"/concepts/{id}/practice"},
+		"/library/ideas/{id}":   {"/library/ideas/{id}/materials", "/library/ideas/{id}/remove", "/library/ideas/{id}/pause", "/library/ideas/{id}/items"},
+		"/library/items/{id}":   {"/library/items/{id}/remove", "/library/items/{id}/bridges/draft", "/library/items/{id}/bridges/preview", "/library/items/{id}/bridges", "/library/items/{id}/bridges/release"},
+		"/library":              {"/suggestions/{id}/approve", "/suggestions/{id}/dismiss", "/learn/import"},
+		"/learn/{id}":           {"/learn/{id}/approve-all"},
+		"/billing":              {"/billing/topup", "/billing/cancel", "/billing/resume"},
+		"/settings": {"/settings/feedback", "/settings/reminders", "/settings/reminders/schedule", "/settings/reminders/device",
+			"/settings/reminders/test", "/settings/reminders/revoke", "/settings/theme", "/settings/about", "/settings/tokens",
+			"/settings/tokens/{id}/revoke", "/settings/restore/{id}"},
+	} {
+		for _, path := range actions {
+			s.actionGET(mux, path, page)
+		}
+	}
 
 	mux.Handle("/", s.public(func(w http.ResponseWriter, r *http.Request, c *rc) error { return store.ErrNotFound }))
 
@@ -458,7 +485,9 @@ func (s *Server) authed(h handler) http.Handler {
 				s.run(w, r, c, s.resolving)
 				return
 			}
-			http.Redirect(w, r, "/signin?next="+url.QueryEscape(r.URL.RequestURI()), http.StatusSeeOther)
+			// A POST's own URL is never the return target: sign-in ends in
+			// a GET, which an action does not answer (landing.go).
+			http.Redirect(w, r, "/signin?next="+url.QueryEscape(s.signinNext(r)), http.StatusSeeOther)
 			return
 		}
 		s.run(w, r, c, h)

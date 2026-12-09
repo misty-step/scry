@@ -310,7 +310,9 @@ if ("serviceWorker" in navigator) {
   function swap(html, url, opts) {
     var next = typeof html === "string" ? new DOMParser().parseFromString(html, "text/html") : html;
     var main = $("main", next);
-    if (!main) { location.href = url; return; }
+    // A fetch that ended on sign-in (a session that really did end) is a
+    // page of its own, never painted into Study.
+    if (!main || (url && new URL(url, location.href).pathname === "/signin")) { location.href = url; return; }
     var apply = function () {
       var oldSession = $("[data-deck-key]");
       $("main").replaceChildren(...main.childNodes);
@@ -1627,18 +1629,22 @@ if ("serviceWorker" in navigator) {
         var status = $("[data-learn-status]", stage);
         if (input) input.readOnly = true;
         var slow = status ? setTimeout(function () { waitWord(status, "thinking", "Thinking…"); }, WAIT_DELAY) : 0;
-        post(form, extra, 60000).then(function (r) {
-          clearTimeout(slow);
-          learnFocus = kind === "ask" ? "ask" : null;
-          swap(r.html, r.url, { top: kind !== "ask", vt: kind === "ask" ? null : "card" });
-        }, function () {
+        var failed = function () {
           clearTimeout(slow);
           stage.removeAttribute("data-busy");
           release(button);
           if (input) input.readOnly = false;
           if (status) { tell(status, "Couldn't reach the tutor just now. Your answer is still here; try again."); status.setAttribute("data-failed", ""); }
           else nudge(button);
-        });
+        };
+        post(form, extra, 60000).then(function (r) {
+          // Only a Study page replaces the stage: an error page (a 404, a
+          // refused request) keeps the learner's question and answer.
+          if (!r.ok && r.html.indexOf("data-learn") < 0 && r.html.indexOf("data-session-done") < 0) { failed(); return; }
+          clearTimeout(slow);
+          learnFocus = kind === "ask" ? "ask" : null;
+          swap(r.html, r.url, { top: kind !== "ask", vt: kind === "ask" ? null : "card" });
+        }, failed);
       });
     });
     if (learnFocus === "ask") {

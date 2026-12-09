@@ -80,7 +80,7 @@ func (s *Server) clerkForm(w http.ResponseWriter, r *http.Request, c *rc, provid
 	// clerk.js uses this value as is and never reads ?next= itself.
 	next := "/study"
 	if !signup {
-		next = safeNext(r.URL.Query().Get("next"))
+		next = s.returnTo(r.URL.Query().Get("next"))
 	}
 	return s.render(w, r, c, http.StatusOK, "clerk.html", map[string]any{
 		"Title": title, "Lede": lede, "Bare": true, "Configured": provider.Configured(), "SignUp": signup, "TrialDays": s.App.Cfg.TrialDays,
@@ -143,7 +143,7 @@ func (s *Server) land(w http.ResponseWriter, r *http.Request, c *rc) error {
 // ([S140-2]), unless the learner chose "Sign in" on the recovery state.
 func (s *Server) signinForm(w http.ResponseWriter, r *http.Request, c *rc) error {
 	if c.signedIn {
-		return back(w, r, safeNext(r.URL.Query().Get("next")))
+		return back(w, r, s.returnTo(r.URL.Query().Get("next")))
 	}
 	if provider, ok := s.App.Auth.(*auth.Clerk); ok {
 		if c.direct {
@@ -153,7 +153,7 @@ func (s *Server) signinForm(w http.ResponseWriter, r *http.Request, c *rc) error
 		}
 		return s.clerkForm(w, r, c, provider)
 	}
-	return s.render(w, r, c, http.StatusOK, "signin.html", map[string]any{"Title": "Sign in", "Bare": true, "Next": r.URL.Query().Get("next")})
+	return s.render(w, r, c, http.StatusOK, "signin.html", map[string]any{"Title": "Sign in", "Bare": true, "Next": s.returnTo(r.URL.Query().Get("next"))})
 }
 
 // safeNext is a same-origin path to return to, else Study. "/\host" is
@@ -191,7 +191,7 @@ func (s *Server) signin(w http.ResponseWriter, r *http.Request, c *rc) error {
 		return err
 	}
 	s.setCookie(w, r, token, app.SessionTTL)
-	return back(w, r, safeNext(r.FormValue("next")))
+	return back(w, r, s.returnTo(r.FormValue("next")))
 }
 
 func (s *Server) signout(w http.ResponseWriter, r *http.Request, c *rc) error {
