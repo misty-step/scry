@@ -404,6 +404,20 @@ func SignatureID(sig string) string {
 	return strings.ToLower(sig)
 }
 
+// revertKeys are the fields of a host revert record (scry-lib.sh record_revert).
+var revertKeys = map[string]bool{"at": true, "repo": true, "event": true, "sha": true, "live_sha": true}
+
+// jsonString decodes raw as a JSON string; null, numbers, booleans, arrays and
+// objects are not strings (encoding/json would decode null as "").
+func jsonString(raw json.RawMessage) (string, bool) {
+	var s string
+	t := bytes.TrimSpace(raw)
+	if len(t) == 0 || t[0] != '"' || json.Unmarshal(t, &s) != nil {
+		return "", false
+	}
+	return s, true
+}
+
 // highWaterLineProblem says why a logged high_water is not what this guard
 // writes, or "" when it is (or is absent, as on legacy lines). It returns the
 // canonical rollback signature the line spent, if any.
@@ -415,20 +429,23 @@ func highWaterLineProblem(raw json.RawMessage, present, allow bool) (string, str
 	if json.Unmarshal(raw, &hw) != nil || hw == nil {
 		return "high_water is not an object", ""
 	}
-	var sha, move, sig string
-	if v, ok := hw["sha"]; ok && (json.Unmarshal(v, &sha) != nil || (sha != "" && !buildSHA.MatchString(sha))) {
-		return "high_water.sha is not a build SHA", ""
+	if v, ok := hw["sha"]; ok {
+		if sha, isStr := jsonString(v); !isStr || (sha != "" && !buildSHA.MatchString(sha)) {
+			return "high_water.sha is not a build SHA", ""
+		}
 	}
-	if v, ok := hw["move"]; !ok || json.Unmarshal(v, &move) != nil || (allow && !ledgerMoves[move]) || (!allow && move != "" && !ledgerMoves[move]) {
+	move, isStr := jsonString(hw["move"])
+	if !isStr || (allow && !ledgerMoves[move]) || (!allow && move != "" && !ledgerMoves[move]) {
 		return fmt.Sprintf("high_water.move %s is not a move", strings.TrimSpace(string(hw["move"]))), ""
 	}
 	v, ok := hw["rollback_signature"]
+	sig, _ := jsonString(v)
 	switch {
 	case ok && move != "rollback":
 		return "rollback_signature on a move that is not a rollback", ""
 	case !ok && move == "rollback" && allow:
 		return "a rollback records no rollback_signature", ""
-	case ok && (json.Unmarshal(v, &sig) != nil || SignatureID(sig) == ""):
+	case ok && SignatureID(sig) == "":
 		return "high_water.rollback_signature is not an Ed25519 signature", ""
 	}
 	return "", SignatureID(sig)
@@ -484,18 +501,40 @@ func ReadLedger(raw []byte) Ledger {
 		if json.Unmarshal([]byte(line), &e) != nil || e == nil {
 			return fail("line %d is not a JSON object", n)
 		}
-		var repo, event, sha, live string
 		var allow *bool
-		if json.Unmarshal(e["repo"], &repo) != nil || repo == "" {
+		repo, ok := jsonString(e["repo"])
+		if !ok || repo == "" {
 			return fail("line %d names no repo", n)
 		}
 		if repo != Repo {
 			continue
 		}
-		_ = json.Unmarshal(e["sha"], &sha)
-		if raw, ok := e["event"]; ok {
-			_ = json.Unmarshal(e["live_sha"], &live)
-			if json.Unmarshal(raw, &event) != nil || event != "revert" || !buildSHA.MatchString(sha) || !buildSHA.MatchString(live) {
+		// Every string this ledger writes is a JSON string: never null, a
+		// number, an array or an object (base_sha alone may be null).
+		for _, k := range []string{"at", "sha", "live_sha", "event", "scope", "path_b_bugfix"} {
+			if raw, present := e[k]; present {
+				if _, ok := jsonString(raw); !ok {
+					return fail("line %d: %s is not a string", n, k)
+				}
+			}
+		}
+		if raw, present := e["base_sha"]; present && string(bytes.TrimSpace(raw)) != "null" {
+			if _, ok := jsonString(raw); !ok {
+				return fail("line %d: base_sha is not a string or null", n)
+			}
+		}
+		sha, _ := jsonString(e["sha"])
+		if raw, present := e["event"]; present {
+			// A host revert is exactly what record_revert writes: no decision
+			// fields (allow, high_water, …) ride along on it.
+			for k := range e {
+				if !revertKeys[k] {
+					return fail("line %d: a host revert carries %q, which only a guard decision records", n, k)
+				}
+			}
+			event, _ := jsonString(raw)
+			live, _ := jsonString(e["live_sha"])
+			if event != "revert" || !buildSHA.MatchString(sha) || !buildSHA.MatchString(live) {
 				return fail("line %d is not a host revert from one build SHA to another", n)
 			}
 			replace(live, sha, l.HighWater)

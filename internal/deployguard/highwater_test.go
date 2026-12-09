@@ -312,3 +312,72 @@ func TestASpentRollbackIsSpentInAnyHexCase(t *testing.T) {
 		}
 	}
 }
+
+func TestAHostRevertCarryingDecisionMetadataFailsClosed(t *testing.T) {
+	base := allowLine("1111111") + allowLine("2222222")
+	revert := func(extra string) string {
+		return `{"at":"t","repo":"misty-step/scry","event":"revert","sha":"2222222","live_sha":"1111111"` + extra + "}\n"
+	}
+	for extra, want := range map[string]string{
+		`,"high_water":123`:                `line 3: a host revert carries "high_water"`,
+		`,"high_water":{"move":"forward"}`: `line 3: a host revert carries "high_water"`,
+		`,"high_water":{"sha":"2222222","move":"rollback","rollback_signature":"ed25519:` + strings.Repeat("ab", 64) + `"}`: `carries "high_water"`,
+		`,"high_water":null`:  `carries "high_water"`,
+		`,"allow":true`:       `carries "allow"`,
+		`,"preconditions":[]`: `carries "preconditions"`,
+	} {
+		l := ReadLedger([]byte(base + revert(extra)))
+		if l.HighWater != "" || !strings.Contains(l.Problem, want) {
+			t.Errorf("revert with %s: got %+v, want problem %q", extra, l, want)
+		}
+	}
+	for name, line := range map[string]string{
+		"event not a string": `{"repo":"misty-step/scry","event":["revert"],"sha":"2222222","live_sha":"1111111"}`,
+		"event not revert":   `{"repo":"misty-step/scry","event":"rollback","sha":"2222222","live_sha":"1111111"}`,
+		"from not a string":  `{"repo":"misty-step/scry","event":"revert","sha":["2222222"],"live_sha":"1111111"}`,
+		"from null":          `{"repo":"misty-step/scry","event":"revert","sha":null,"live_sha":"1111111"}`,
+		"to a number":        `{"repo":"misty-step/scry","event":"revert","sha":"2222222","live_sha":1111111}`,
+		"to missing":         `{"repo":"misty-step/scry","event":"revert","sha":"2222222"}`,
+		"to empty":           `{"repo":"misty-step/scry","event":"revert","sha":"2222222","live_sha":""}`,
+		"repo not a string":  `{"repo":["misty-step/scry"],"event":"revert","sha":"2222222","live_sha":"1111111"}`,
+		"repo empty":         `{"repo":"","event":"revert","sha":"2222222","live_sha":"1111111"}`,
+		"at not a string":    `{"at":1,"repo":"misty-step/scry","event":"revert","sha":"2222222","live_sha":"1111111"}`,
+	} {
+		if l := ReadLedger([]byte(base + line + "\n")); l.HighWater != "" || l.Problem == "" {
+			t.Errorf("%s: got %+v, want a ledger problem", name, l)
+		}
+	}
+	// What record_revert writes moves the mark.
+	if l := ReadLedger([]byte(base + revert(""))); l.Problem != "" || l.HighWater != "1111111" {
+		t.Fatalf("a clean revert: %+v", l)
+	}
+}
+
+func TestWrongTypedStringFieldsOnDecisionLinesFailClosed(t *testing.T) {
+	for name, line := range map[string]string{
+		"sha an array":           `{"repo":"misty-step/scry","allow":true,"sha":["2222222"]}`,
+		"sha null":               `{"repo":"misty-step/scry","allow":true,"sha":null}`,
+		"denied sha a number":    `{"repo":"misty-step/scry","allow":false,"sha":2222222}`,
+		"live_sha an object":     `{"repo":"misty-step/scry","allow":true,"sha":"2222222","live_sha":{"s":"1111111"}}`,
+		"live_sha null":          `{"repo":"misty-step/scry","allow":true,"sha":"2222222","live_sha":null}`,
+		"base_sha an array":      `{"repo":"misty-step/scry","allow":true,"sha":"2222222","base_sha":["` + strings.Repeat("1", 40) + `"]}`,
+		"at a number":            `{"at":5,"repo":"misty-step/scry","allow":true,"sha":"2222222"}`,
+		"scope a boolean":        `{"repo":"misty-step/scry","allow":true,"sha":"2222222","scope":true}`,
+		"allow a string":         `{"repo":"misty-step/scry","allow":"true","sha":"2222222"}`,
+		"allow null":             `{"repo":"misty-step/scry","allow":null,"sha":"2222222"}`,
+		"high_water.sha array":   `{"repo":"misty-step/scry","allow":true,"sha":"2222222","high_water":{"sha":["1111111"],"move":"forward"}}`,
+		"high_water.sha null":    `{"repo":"misty-step/scry","allow":true,"sha":"2222222","high_water":{"sha":null,"move":"forward"}}`,
+		"high_water.move array":  `{"repo":"misty-step/scry","allow":true,"sha":"2222222","high_water":{"sha":"1111111","move":["forward"]}}`,
+		"high_water.move null":   `{"repo":"misty-step/scry","allow":false,"sha":"2222222","high_water":{"sha":"1111111","move":null}}`,
+		"rollback_signature arr": `{"repo":"misty-step/scry","allow":true,"sha":"2222222","high_water":{"sha":"1111111","move":"rollback","rollback_signature":["ed25519:` + strings.Repeat("ab", 64) + `"]}}`,
+	} {
+		if l := ReadLedger([]byte(allowLine("1111111") + line + "\n")); l.HighWater != "" || l.Problem == "" {
+			t.Errorf("%s: got %+v, want a ledger problem", name, l)
+		}
+	}
+	// Legacy lines: base_sha null (unknown scope) and every field a string; no high_water.
+	legacyDeny := `{"at":"2026-12-09T06:40:00Z","repo":"misty-step/scry","live_sha":"","allow":false,"sha":"9011360","base_sha":null,"scope":"no live build to compare (first deploy)","preconditions":null,"facts":[],"diff":null,"ux_paths":null,"promotion":null}` + "\n"
+	if l := ReadLedger([]byte(legacyDeny + legacyLine)); l.Problem != "" || l.HighWater != "9011360623d6413b8da986ce3e2a7fd0afb0515b" {
+		t.Fatalf("legacy lines: %+v", l)
+	}
+}
