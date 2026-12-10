@@ -220,12 +220,10 @@ func (a *App) learnPack(ctx context.Context, uid int64, it store.Item, in ai.Lea
 	return pack, nil
 }
 
-// learnTeacher is the live Learn adapter and its model, or nil in test
-// mode, where the deterministic pack and FakeLearn replies apply.
+// Learn uses the configured explanation adapter. FakeExplainer does not
+// teach, so ordinary test mode uses the deterministic pack and replies,
+// while an explicit SCRY_AI_MODE=live preview uses the same tutor as live.
 func (a *App) learnTeacher() (ai.LearnTeacher, string) {
-	if a.Cfg.TestMode {
-		return nil, ""
-	}
 	teacher, ok := a.Explainer.(ai.LearnTeacher)
 	if !ok {
 		return nil, ""
@@ -473,8 +471,8 @@ func (a *App) LearnAnswer(ctx context.Context, u store.User, itemID int64, step 
 	return a.LearnStage(ctx, u, itemID, false)
 }
 
-// LearnMove changes phase on the learner's request: "tell" is the Just
-// tell me escape hatch (straight to the micro-intuition), "check" starts
+// LearnMove changes phase on the learner's request: "tell" is the Show
+// me escape hatch (straight to the micro-intuition), "check" starts
 // the devil's-advocate checks and "teach" reopens the explanation.
 func (a *App) LearnMove(ctx context.Context, u store.User, itemID int64, to string) (LearnStage, error) {
 	us := a.Store.For(u.ID)

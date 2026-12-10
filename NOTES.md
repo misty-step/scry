@@ -2267,3 +2267,31 @@ The explorer follows the same scope as concept practice, including immediate sub
 - The prototype's Inspect toggle and its hidden-detail elements were dropped (one thing at a time); the details that carry the idea (sequence numbers, depths, the term) became ordinary elements. Captions were cut to one line (≤110 characters).
 - A learner's own spec is stored per idea (`idea_diagrams`, in `userTables` so export and restore carry it) and is re-validated when read; a curated spec matches by concept title, then topic title, like curated Learn copy.
 - The demo seed adds a "How systems agree" topic with TCP, B-tree and Raft concepts (two Queued cards each), so the Learn stage diagram is reachable in `make run` with a focused session.
+
+## Study experience — 2026-12-10
+
+- “One stuck action” means one control, not a second, visually quieter
+  escape competing on the same card. Prose recall uses **Teach me**;
+  exact/cloze recall keeps **Reveal**. In the tutor, **Show me** opens
+  the diagnostic explanation or reveals the point of a check without
+  asking the learner to grade themselves.
+- Snooze predicts from the read-only queue. The original live nodes stay
+  intact until confirmation; the learner can type on the prediction but
+  cannot submit it. Drafts on displaced predictions are held only in
+  the current browser session and keyed to the exact card and prompt.
+  Queued lessons that need server admission/model work are not represented
+  by a speculative recall screen. Unpreviewable Snooze uses a quiet pending
+  state. The server remains authoritative for both queue and progress.
+- A curated or attached step diagram takes precedence over a still
+  supplemental image inside Study, not in the library. Concepts without
+  an authored step sequence retain the existing visual/text fallbacks
+  rather than drawing a generic sequence unrelated to the concept.
+  Phone Feedback sits in the navigation band when a step diagram is
+  present so it cannot cover replay as the plate scrolls.
+- Reproduce the browser checks with
+  `npm --prefix scripts ci` and
+  `DISPLAY=:0 node scripts/verify-study-experience.mjs /tmp/scry-study-evidence`
+  after `make build`. The assertions exercise a real service and a fresh
+  SQLite database per viewport. The deterministic test adapters make
+  timing and rollback tests repeatable; the production adapter path is
+  unchanged and can also be exercised with `SCRY_AI_MODE=live`.

@@ -48,8 +48,11 @@ var iconPaths = map[string]string{
 	// Managing a card in Study (S106-5): Snooze, an alarm clock with a "z"
 	// on its face (owner ruling 2026-12-09: the old crescent moon read as
 	// "dark mode" or "sleep", not "later"); Delete, a bin.
-	"snooze": `<circle cx="12" cy="13" r="7.5"/><path d="M2.75 6.25l3-3M21.25 6.25l-3-3M6.75 18.5L5 20.5M17.25 18.5L19 20.5M9.75 10.5h4.5l-4.5 5h4.5"/>`,
-	"bin":    `<path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5"/>`,
+	"snooze":       `<circle cx="12" cy="13" r="7.5"/><path d="M2.75 6.25l3-3M21.25 6.25l-3-3M6.75 18.5L5 20.5M17.25 18.5L19 20.5M9.75 10.5h4.5l-4.5 5h4.5"/>`,
+	"system-theme": `<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>`,
+	"light-theme":  `<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>`,
+	"dark-theme":   `<path d="M20.9 13.3A9 9 0 0 1 10.7 3.1a9 9 0 1 0 10.2 10.2Z"/>`,
+	"bin":          `<path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5"/>`,
 
 	// Bridge cards (Slice 75): a bridge (a deck on two piers over an arch)
 	// for the struggle cue and bridge cards, a pause in a circle for a held

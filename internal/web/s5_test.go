@@ -82,7 +82,8 @@ func TestS5_RevealUsesTheExistingGradedBlankAttempt(t *testing.T) {
 	if len(item) != 2 {
 		t.Fatal("no active card")
 	}
-	has(t, waiting, `name="reveal" value="1" data-reveal>Reveal</button>`)
+	has(t, waiting, `formaction="/study/teach"`, `data-teach`)
+	hasNot(t, waiting, `data-reveal`)
 	code, review := b.post("/study/answer", "item_id", item[1], "answer", "my private unfinished draft", "reveal", "1")
 	if code != http.StatusOK {
 		t.Fatalf("reveal returned %d", code)

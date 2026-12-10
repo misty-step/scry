@@ -112,7 +112,7 @@ func TestStory_Settings_AnOlderThemeSaveArrivingLateNeverOverwritesANewerOne(t *
 	// flush included. No clock and no tab storage are involved.
 	js, _ := staticAsset(t, w, "/static/app.js")
 	has(t, js, `const tabId = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + "-" + String(Math.random()).slice(2));`,
-		"let seq = 0;", "seq += 1;", `latest = { theme: radio.value, tabId: tabId, seq: seq };`,
+		"let seq = 0;", "seq += 1;", `latest = { theme: theme, tabId: tabId, seq: seq };`,
 		`b.set("theme_tab", choice.tabId);`, `b.set("theme_seq", String(choice.seq))`)
 	theme := js[strings.Index(js, "function initTheme()"):]
 	theme = theme[:strings.Index(theme, "function init()")]

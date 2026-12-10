@@ -114,7 +114,7 @@ async function verify(width, height) {
     assert.equal(await page.getByLabel("Time zone", { exact: true }).inputValue(), "America/Los_Angeles");
     assert.equal(await page.getByLabel("Minimum due cards").inputValue(), "2");
     await page.goto(base + "/study");
-    await dock(page, ["[data-check]", "[data-reveal]"], height - 34);
+    await dock(page, ["[data-check]", "[data-teach], [data-reveal]"], height - 34);
 
     const ideas = await context.request.get(base + "/api/v1/ideas?q=Apostles", {
       headers: { Authorization: "Bearer scry_demo_reading_agent_token" }
@@ -150,7 +150,7 @@ async function verify(width, height) {
         visualViewport.dispatchEvent(new Event("resize"));
       });
     }
-    await dock(page, ["[data-check]", "[data-reveal]"], height - 34);
+    await dock(page, ["[data-check]", "[data-teach], [data-reveal]"], height - 34);
 
     await page.waitForFunction(() => navigator.serviceWorker.controller);
     assert.deepEqual(await page.evaluate(async () => {
@@ -222,7 +222,7 @@ async function capture() {
     await signIn(context);
     await page.goto(base + "/study");
     await fit(page, viewport.width);
-    await dock(page, ["[data-check]", "[data-reveal]"], viewport.height - 34);
+    await dock(page, ["[data-check]", "[data-teach], [data-reveal]"], viewport.height - 34);
     const prompt = await page.locator("#prompt").innerText();
     console.log("First demo prompt:", prompt);
     await pause(750);
@@ -237,10 +237,15 @@ async function capture() {
     await page.locator("[data-next]").tap();
     await page.locator("[data-answer-input]").waitFor();
     await pause(600);
-    await page.locator("[data-reveal]").tap();
-    await page.getByText("No answer given.").waitFor();
+    if (await page.locator("[data-teach]").count()) {
+      await page.locator("[data-teach]").tap();
+      await page.locator("[data-learn][data-phase=teach]").waitFor();
+    } else {
+      await page.locator("[data-reveal]").tap();
+      await page.getByText("No answer given.").waitFor();
+    }
     await pause(950);
-    await page.locator(".nav").getByRole("link", { name: "Settings" }).tap();
+    await page.getByRole("navigation", { name: "Footer" }).getByRole("link", { name: "Settings" }).tap();
     const themeSave = page.waitForResponse(response => response.url().endsWith("/settings/theme") && response.request().method() === "POST");
     await pause(650);
     await page.getByText("Dark", { exact: true }).tap();
@@ -253,7 +258,7 @@ async function capture() {
     await fit(page, viewport.width);
     await shot("mobile-study-dark");
     await pause(1000);
-    await page.locator(".nav").getByRole("link", { name: "Settings" }).tap();
+    await page.getByRole("navigation", { name: "Footer" }).getByRole("link", { name: "Settings" }).tap();
     await page.locator("#reminders").evaluate(node => node.scrollIntoView({ block: "start" }));
     const toggle = page.getByRole("switch", { name: "Review reminders" });
     await tapTarget(page.locator(".reminders-controls .check"));

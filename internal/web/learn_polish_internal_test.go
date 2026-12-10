@@ -23,7 +23,7 @@ func TestStory_LEARN3_PlateFrameReservesItsSpaceAndEnlarges(t *testing.T) {
 		".session:has(.learn-teach.has-plate) { max-width: var(--frame); }",
 		".learn-teach.has-plate { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }",
 		".tutor-skeleton span::after, .plate-wait::after {",
-		".answer-status:has(.wait-words) .grading-mark, .plate-status .grading-mark {",
+		".plate-status .grading-mark {",
 		".plate-wait::after { display: none; }",
 	} {
 		if !strings.Contains(cs, want) {

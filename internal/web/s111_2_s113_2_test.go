@@ -80,7 +80,7 @@ func TestStory_S111_2_EnterChecksShiftEnterNewLineSpaceRevealsCloze(t *testing.T
 	has(t, study, `if (e.isComposing || e.keyCode === 229) return;`,
 		`if (e.key === "Enter" && !e.shiftKey && !e.altKey) {`, "form.requestSubmit();",
 		`input.value === "" && form.hasAttribute("data-cloze")`, "pressReveal(reveal);",
-		"if (check.disabled || reveal.disabled) return;")
+		"if (check.disabled) return;")
 	hasNot(t, js, "getUserMedia", "toggleVoice", "appendSpoken")
 }
 
@@ -214,7 +214,7 @@ func TestStory_S113_2_MotionTokensAreEaseOutWithin120To240ms(t *testing.T) {
 	}
 	// The repeating marks DESIGN allows: the processing spinner and
 	// progress line, and the dot-grid ripple. Nothing else loops.
-	loops := map[string]bool{"spin": true, "slide": true, "dot-ripple": true, "grading-pulse": true}
+	loops := map[string]bool{"spin": true, "slide": true, "dot-ripple": true, "think-wave": true, "grading-pulse": true}
 	src := regexp.MustCompile(`(?s)/\*.*?\*/`).ReplaceAllString(css, "")
 	decls := regexp.MustCompile(`(?m)(?:^|[\s;{])((?:transition|animation)(?:-duration|-timing-function)?)\s*:\s*([^;}]+)`).FindAllStringSubmatch(src, -1)
 	if len(decls) < 40 {
@@ -344,7 +344,7 @@ func TestStory_S113_2_EveryMotionMomentIsDrawn(t *testing.T) {
 	// The script swaps cards inside a view transition named by kind.
 	js, _ := staticAsset(t, w, "/static/app.js")
 	has(t, funcBody(t, js, "move"), "doc.startViewTransition(apply)", `root.setAttribute("data-vt", kind);`, `card.classList.add("is-arriving");`)
-	has(t, js, `swap(r.html, r.url, { vt: "card" });`, `swap(r.html, r.url, { vt: kind === "restore" ? "card" : "leave" });`,
+	has(t, js, `swap(actual, r.url, { vt: pending ? null : snooze ? "leave" : "card" });`, `swap(r.html, r.url, { vt: kind === "restore" ? "card" : "leave" });`,
 		`swap(r.html, r.url, { top: true, vt: "verdict" });`,
 		// The active dot follows the destination.
 		"if (nav && here && nav.innerHTML !== here.innerHTML) {", "here.innerHTML = nav.innerHTML;")
@@ -393,7 +393,7 @@ func TestStory_S113_2_WaitsSayTheirWordWithTheControlDisabled(t *testing.T) {
 		`control.setAttribute("aria-disabled", "true");`, "h.timer = setTimeout(show, WAIT_DELAY);")
 	has(t, js, "var WAIT_DELAY = 400;")
 	// Each flow's word.
-	has(t, js, `waitWord(status, "checking", "Reviewing your answer…"); }, WAIT_DELAY);`, `waitWord(status, "still checking", "Taking a little longer…"); }, 3000);`,
+	has(t, js, `slow = thinkAfter(status);`,
 		`hold(save, "saving", { live: failed });`,
 		`snooze: ["snoozing",`, `delete: ["removing",`, `hold(button, "importing", { now: true, live: status });`,
 		`hold(a, "preparing", { live: status });`)
@@ -430,7 +430,7 @@ func TestStory_S113_2_FailuresSayWhatHappenedKeepInputAndRetryInPlace(t *testing
 		`var IMPORT_BROKE = "Couldn't import that just now. Your file and idea title are still here; try again.";`)
 	// Each failure nudges what it names and gives the control back; nothing
 	// falls back to a bare error page.
-	for _, fn := range []string{"initEdit", "initManage", "initNext", "initImport", "initDownloads", "initStudy"} {
+	for _, fn := range []string{"initEdit", "initManage", "advanceStudy", "initImport", "initDownloads", "initStudy"} {
 		body := funcBody(t, js, fn)
 		if !strings.Contains(body, "nudge(") {
 			t.Errorf("%s: a failure does not nudge its control", fn)
@@ -438,7 +438,7 @@ func TestStory_S113_2_FailuresSayWhatHappenedKeepInputAndRetryInPlace(t *testing
 		hasNot(t, body, "form.submit()")
 	}
 	// Snooze and Delete set the card's other actions aside, and give them back.
-	has(t, funcBody(t, js, "initManage"), `setAside($$("[data-snooze], [data-delete], [data-restore], [data-check], [data-reveal], [data-next], [data-again], [data-edit-save]")`, "giveBack();")
+	has(t, funcBody(t, js, "initManage"), `setAside($$(studyActions)`, "giveBack();")
 	// Import: a refusal is read from the page that came back and said in
 	// place; the chosen file and the idea title are never cleared.
 	imp := funcBody(t, js, "initImport")
@@ -468,12 +468,13 @@ func TestStory_S113_2_BackRestoredPagesGiveEveryControlBack(t *testing.T) {
 	has(t, funcBody(t, js, "release"), `control.removeAttribute("aria-busy");`, `control.removeAttribute("data-waiting");`, "control.disabled = false;")
 }
 
-// The dot ripple persists while the label changes and the old text leaves the live region.
-func TestStory_S113_2_CheckingLabelCrossfadesWhileRippleContinues(t *testing.T) {
+// The wave occupies the reserved line and stays still under reduced motion.
+func TestStory_S113_2_ThinkingWaveform(t *testing.T) {
 	w := newWorld(t)
 	css, _ := staticAsset(t, w, "/static/app.css")
-	has(t, cssRule(t, css, ".wait-word.is-leaving"), "animation: status-out var(--motion-quick) var(--ease) both;", "pointer-events: none;")
-	has(t, css, `main.frame:has([data-check][aria-busy], [data-reveal][aria-busy], [data-edit-save][aria-busy])::before`)
+	has(t, cssRule(t, css, ".answer-status .wait-words"), "position: absolute;")
+	has(t, css, "@keyframes think-wave", ".think-wave i { animation: none;", "font-variant-numeric: tabular-nums;")
 	js, _ := staticAsset(t, w, "/static/app.js")
-	has(t, funcBody(t, js, "waitWord"), `old.classList.add("is-leaving");`, `old.setAttribute("aria-hidden", "true");`, "old.remove()")
+	has(t, funcBody(t, js, "thinking"), `wave.setAttribute("aria-hidden", "true");`,
+		`secs.setAttribute("aria-hidden", "true");`, `line.append(wave, "Thinking"`)
 }

@@ -521,6 +521,7 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 		// [STUDY-1], [AX-5]: no creator line or creation date on the Study
 		// screen (they stay on the card's own page); only Copy ID.
 		data["Item"] = cur.Item
+		data["SnoozeDropsEntry"] = !judged && cur.Review == nil
 		// The count is the card's place among the session's cards as they
 		// stand: a card snoozed or removed from the session leaves no gap.
 		data["Position"] = cur.Position
@@ -542,12 +543,24 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 			if visuals.Reveal.ID != 0 {
 				data["QuizReveal"] = visualView(visuals.Reveal)
 			}
-			if visuals.Supplemental.ID != 0 {
+			// [DIAGRAM-STUDY-1]: the concept's animated step diagram takes
+			// the supplemental slot; a static image shows only without one.
+			if d, source := s.App.ConceptDiagram(ctx, c.us, cur.Item.IdeaID); d != nil {
+				data["StudyDiagram"] = newDiagramView(d, source)
+			} else if visuals.Supplemental.ID != 0 {
 				data["SupplementalVisual"] = visualView(visuals.Supplemental)
 			}
 		} else if visuals.Front.ID != 0 {
 			data["QuizFront"] = quizFront(visuals.Front, cur.Item.Answer)
 			data["Prompt"] = quizPrompt(cur.Item)
+		}
+		// [STUDYFAST-2]: a waiting card whose concept has a step diagram
+		// warms the engine (asset URLs only, never the spec), so its review
+		// mounts the diagram with no script round-trip.
+		if !judged {
+			if d, _ := s.App.ConceptDiagram(ctx, c.us, cur.Item.IdeaID); d != nil {
+				data["DiagramWarm"] = map[string]string{"Rough": assetURL("rough.js"), "Engine": assetURL("diagram.js")}
+			}
 		}
 		var near []string
 		if !judged {

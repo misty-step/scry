@@ -2,8 +2,10 @@
    Rough.js (rough.js) and steps through it: Prev, Play / Pause, Next,
    Replay, the step stops, and the keys ← → Space (Home / End).
 
-   Words first: the caption and counter change at once; strokes trace and
-   packets fly only to back them up. Under prefers-reduced-motion every step
+   Minimum text: the drawing carries the mechanism (strokes trace, packets
+   fly, tones shift, dither shades what is hot); on the canvas words are
+   short labels only. The step caption is spoken in a visually hidden live
+   region, never painted under the drawing. Under prefers-reduced-motion every step
    snaps to its final state and nothing traces, flies or fades.
 
    CSP: no eval, no inline styles, no innerHTML. Styles are written through
@@ -57,10 +59,28 @@
     });
   }
 
+  // Dither: two ordered-dither tiles (ink and signal) per drawing, 1.5
+  // unit pixels on a 4 unit grid, ids unique to this figure.
+  var ditherN = 0;
+  function dither(svg, spec) {
+    var defs = el("defs", {}, svg), ids = {};
+    ditherN++;
+    ["ink", "signal"].forEach(function (tone) {
+      var id = "dz-" + seed(spec.id) + "-" + ditherN + "-" + tone;
+      var pat = el("pattern", { id: id, width: 4, height: 4, patternUnits: "userSpaceOnUse" }, defs);
+      [[0, 0], [2, 2]].forEach(function (xy) {
+        el("rect", { x: xy[0], y: xy[1], width: 1.5, height: 1.5, "class": "dither-px-" + tone }, pat);
+      });
+      ids[tone] = "url(#" + id + ")";
+    });
+    return ids;
+  }
+
   function draw(svg, spec) {
     var rc = root.rough.svg(svg);
     var nodes = [];
     svg.textContent = "";
+    var dz = dither(svg, spec);
     spec.elements.forEach(function (e) {
       var g = el("g", { "class": "el", "data-el": e.id }, svg);
       var o = { roughness: 0.9, bowing: 0.7, strokeWidth: 1.6, stroke: "currentColor", seed: seed(spec.id + ":" + e.id) };
@@ -68,19 +88,30 @@
       var n = { e: e, g: g, vis: null, draws: [] };
       var stroke = function (node) { tag(node, e.dash ? "stroke" : "stroke drawable"); g.appendChild(node); n.draws.push(node); return node; };
       var paper = function (name, attrs) { tag(el(name, attrs, g), "paperfill"); };
+      // A dithered drop shade, 4 units down and right, under the paper.
+      var shade = function (name, attrs) {
+        ["ink", "signal"].forEach(function (tone) {
+          var a = Object.assign({}, attrs, { fill: dz[tone] });
+          if (name === "rect") { a.x += 4; a.y += 4; } else { a.cx = 3; a.cy = 3; }
+          tag(el(name, a, g), "dither-shade dither-shade-" + tone);
+        });
+      };
       var hatch = function (node) { tag(node, "hatch"); g.appendChild(node); };
       var fillHatch = { stroke: "none", fill: "currentColor", fillStyle: "hachure", hachureGap: 6, fillWeight: 0.9, hachureAngle: -41 };
       var w = e.w || 0, h = e.h || 0;
       switch (e.kind) {
         case "box":
         case "key":
-          if (e.paper !== false) paper("rect", { x: -w / 2, y: -h / 2, width: w, height: h, rx: 3 });
+          if (e.paper !== false) {
+            if (e.kind === "box") shade("rect", { x: -w / 2, y: -h / 2, width: w, height: h, rx: 3 });
+            paper("rect", { x: -w / 2, y: -h / 2, width: w, height: h, rx: 3 });
+          }
           if (e.fill === "hatch") hatch(rc.rectangle(-w / 2, -h / 2, w, h, Object.assign({}, o, fillHatch)));
           if (e.outline !== false) stroke(rc.rectangle(-w / 2, -h / 2, w, h, e.kind === "key" ? Object.assign({}, o, { roughness: 0.7, strokeWidth: 1.4 }) : o));
           if (e.text) text(g, 0, 1, e.text, e.face, e.size || (e.kind === "key" ? 23 : 22), "middle", e.weight);
           break;
         case "circle":
-          if (e.paper) paper("circle", { cx: 0, cy: 0, r: e.r });
+          if (e.paper) { shade("circle", { cx: 0, cy: 0, r: e.r }); paper("circle", { cx: 0, cy: 0, r: e.r }); }
           if (e.fill === "hatch") hatch(rc.circle(0, 0, e.r * 2, Object.assign({}, o, fillHatch)));
           if (e.outline !== false) stroke(rc.circle(0, 0, e.r * 2, o));
           if (e.text) text(g, 0, 1, e.text, e.face, e.size || 22, "middle", e.weight);
@@ -138,6 +169,7 @@
           break;
         case "packet":
           if (e.text) {
+            shade("rect", { x: -e.w / 2, y: -e.h / 2, width: e.w, height: e.h, rx: 3 });
             paper("rect", { x: -e.w / 2, y: -e.h / 2, width: e.w, height: e.h, rx: 3 });
             stroke(rc.rectangle(-e.w / 2, -e.h / 2, e.w, e.h, Object.assign({}, o, { roughness: 0.6, strokeWidth: 1.4 })));
             text(g, 0, 1, e.text, "mono", 12, "middle", 500);

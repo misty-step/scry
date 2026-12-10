@@ -62,8 +62,7 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
         assert.equal(await progress.locator(".session-tick.is-current").count(), 1);
         assert.equal(await progress.locator(".session-tick.is-current")
           .evaluate(tick => [...tick.parentElement.children].indexOf(tick)), position - 1);
-        assert.equal(await progress.locator(".session-gauge-label").evaluate(el => getComputedStyle(el).textTransform), "uppercase");
-        assert.equal(await progress.locator("[data-session-count]").evaluate(el => getComputedStyle(el).clipPath), "inset(50%)");
+        assert.ok(await progress.locator("[data-session-count]").isVisible());
         assert(await progress.evaluate(el => el.getBoundingClientRect().right <= el.parentElement.getBoundingClientRect().right));
       };
       const grid = () => page.locator("main").evaluate(main => {

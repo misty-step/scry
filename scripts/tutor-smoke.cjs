@@ -113,12 +113,11 @@ const { chromium } = require("playwright-core");
       await click(check);
       try {
         const status = page.locator("#status");
-        await status.getByText("Reviewing your answer…").waitFor();
+        await status.locator(".think-wave").waitFor();
         assert.equal(await status.getAttribute("aria-live"), "polite");
         assert.deepEqual(await check.boundingBox(), before);
-        assert.equal(await page.locator(".grading-mark").evaluate(
-          el => getComputedStyle(el).animationName), touch ? "none" : "grading-pulse");
-        await status.getByText("Taking a little longer…").waitFor();
+        assert.equal(await page.locator(".think-wave i").first().evaluate(
+          el => getComputedStyle(el).animationName), touch ? "none" : "think-wave");
         assert.deepEqual(await check.boundingBox(), before);
         assert.equal(await noOverflow(), 0);
       } finally {

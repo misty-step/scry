@@ -14,7 +14,7 @@
 // fixed fixtures; auth and billing the local fakes; nothing leaves the
 // machine). The grading chain is forced down a scripted path per model
 // submission (SCRY_TEST_JUDGE_PATHS), each judgment waits 3.6 s
-// (SCRY_TEST_JUDGE_DELAY) so "checking" and "still checking" can be seen,
+// (SCRY_TEST_JUDGE_DELAY) so the Thinking waveform and clock can be seen,
 // and the verdicts are scripted (SCRY_TEST_JUDGMENTS). The server's own
 // "judge chain" log lines prove which models each submission reached.
 //
@@ -94,14 +94,9 @@ function check(config, name, ok, detail = "") {
   console.log(`${ok ? "PASS" : "FAIL"} [${config}] ${name}${detail !== "" ? " — " + detail : ""}`);
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-// The status line's current word: while "checking" cross-fades into "still
-// checking" in place both are in the DOM; the newest is the last.
-const statusWord = (page) => page.evaluate(() => {
-  const st = document.querySelector("#status");
-  if (!st) return "";
-  const words = st.querySelectorAll(".wait-word[data-wait-word]");
-  return words.length ? words[words.length - 1].dataset.waitWord : st.textContent.trim();
-}).catch(() => "");
+// The live status stays on one word; only the visual clock advances.
+const statusWord = (page) => page.evaluate(() =>
+  document.querySelector("#status .thinking")?.textContent.trim() || "").catch(() => "");
 
 // ---- the server ---------------------------------------------------------
 
@@ -174,17 +169,6 @@ const initScript = () => {
   document.addEventListener("securitypolicyviolation", (e) => window.__csp.push(e.violatedDirective + " " + e.blockedURI));
   window.__vt = [];
   window.addEventListener("pagereveal", (e) => window.__vt.push(!!e.viewTransition));
-  // Every wait word that starts leaving: its classes and the animation the
-  // cascade gives it at that moment (must be status-out, never the pulse).
-  window.__leaving = [];
-  new MutationObserver((ms) => {
-    for (const m of ms) {
-      const t = m.target;
-      if (t.classList && t.classList.contains("wait-word") && t.classList.contains("is-leaving") && !(m.oldValue || "").includes("is-leaving")) {
-        window.__leaving.push({ word: t.dataset.waitWord, pulsing: t.classList.contains("is-pulsing"), anim: getComputedStyle(t).animationName });
-      }
-    }
-  }).observe(document, { subtree: true, attributes: true, attributeFilter: ["class"], attributeOldValue: true });
   window.__anims = new Map();
   const props = (a) => {
     try {
@@ -306,7 +290,7 @@ async function reviewShot(page, config, name) {
 
 // ---- motion rules -------------------------------------------------------
 
-const LOOPS = /^(dot-ripple|spin|slide|specimen)/; // the Study grid and processing marks
+const LOOPS = /^(dot-ripple|think-wave|spin|slide|specimen)/; // the Study grid and processing marks
 function bezier(e) {
   const m = /cubic-bezier\(([^)]+)\)/.exec(e || "");
   return m ? m[1].split(",").map(Number) : null;
@@ -415,14 +399,9 @@ async function submit(page, config, srv, k, lines, opts = {}) {
   await sleep(2450); // ~3.05 s after Enter; the fixture answers at 3.6 s
   const w2 = await statusWord(page);
   if (k <= 1 || opts.shots) {
-    // Capture once the cross-fade is over: one word left, fully faded in.
-    await page.waitForFunction(() => document.querySelectorAll("#status .wait-word").length === 1, null, { timeout: 400 }).catch(() => {});
-    await settle(page, 300);
-    const ww = await page.evaluate(() => [...document.querySelectorAll("#status .wait-word")].map((w) => ({ word: w.dataset.waitWord, cls: w.className, op: Number(getComputedStyle(w).opacity) })));
-    check(config, `S113-2 submission ${k + 1}: "still checking" stands alone when captured (no overlap with "checking")`, ww.length === 1 && ww[0].word === "still checking" && ww[0].op >= 0.6, JSON.stringify(ww));
-    await page.screenshot({ path: path.join(MEDIA, `${config}-study-still-checking.png`) });
-    const leaving = await page.evaluate(() => window.__leaving || []);
-    check(config, `S113-2 submission ${k + 1}: the leaving "checking" fades out (status-out)`, leaving.length > 0 && leaving.every((l) => !l.pulsing && /^status-out/.test(l.anim)), JSON.stringify(leaving.slice(-2)));
+    const count = await page.locator("#status .think-wave i").count();
+    check(config, `S113-2 submission ${k + 1}: one waveform with twelve columns`, count === 12, count);
+    await page.screenshot({ path: path.join(MEDIA, `${config}-study-thinking.png`) });
   }
   if (path_ === "all-fail") {
     await page.waitForSelector("#status[data-failed]", { timeout: 15000 });
@@ -432,7 +411,7 @@ async function submit(page, config, srv, k, lines, opts = {}) {
   page.off("request", count);
   const tag = `S113-1/2 submission ${k + 1} (${path_})`;
   check(config, `${tag}: Check disabled and busy at once, field kept read-only`, busy.disabled && busy.aria === "true" && busy.ro, JSON.stringify(busy));
-  check(config, `${tag}: no word before 400 ms, then "checking", "still checking" after 3 s`, busy.status === "" && w1 === "checking" && w2 === "still checking", `${JSON.stringify(busy.status)} → ${w1} → ${w2}`);
+  check(config, `${tag}: no word before 400 ms, then one waveform with an elapsed clock`, busy.status === "" && /^Thinking [01]s$/.test(w1) && /^Thinking [23]s$/.test(w2), `${JSON.stringify(busy.status)} → ${w1} → ${w2}`);
   check(config, `${tag}: a second Enter sends nothing`, posts === 1, `${posts} POSTs`);
   const lines_ = chainLines(srv.logPath).slice(before);
   const ch = lines_[0] || {};
@@ -742,7 +721,7 @@ async function journey(browser, c, port) {
     await signIn(rp, base);
     await rp.goto(base + "/study");
     let rw = "";
-    for (let tries = 0; tries < 4 && rw !== "still checking"; tries++) {
+    for (let tries = 0; tries < 4 && !rw.startsWith("Thinking"); tries++) {
       await rp.waitForSelector("[data-asking], [data-judged]");
       if (await rp.$("[data-judged]")) { await rp.click("[data-next]"); await rp.waitForSelector("[data-asking]"); }
       await rp.fill("#answer", "a reduced-motion answer");
@@ -752,7 +731,7 @@ async function journey(browser, c, port) {
       rw = await statusWord(rp);
     }
     await collectAnims(rp, ranims);
-    check(config, "reduced motion: the wait still says itself in words (\"still checking\")", rw === "still checking", rw);
+    check(config, "reduced motion: the wait still says itself in words", /^Thinking [23]s$/.test(rw), rw);
     await rp.waitForSelector("[data-judged]", { timeout: 15000 });
     await sleep(300);
     await collectAnims(rp, ranims);

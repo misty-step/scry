@@ -15,7 +15,7 @@
 //   2. Teach me is one bulb and its word (no <kbd>, one <svg>) with equal
 //      inner padding on both sides; Snooze draws the alarm clock.
 //   3. A fresh learner's never-studied astronomy card opens its Learn stage;
-//      "Just tell me" opens the micro-intuition; the plate's generating
+//      "Show me" opens the micro-intuition; the plate's generating
 //      skeleton holds a 4:3 frame (the plate request is held 2.5 s so the
 //      state is visible), and the drawn diagram replaces it with zero layout
 //      shift (frame and reading column unmoved; CLS from PerformanceObserver
@@ -23,9 +23,9 @@
 //   4. The demo's curated NATO plate is drawn large (desktop >= 560 px) or
 //      full column width (phone), enlarges in a dialog, and Escape closes it
 //      with focus back on the plate.
-//   5. P0 (#598): with the session cleared mid-question, Just tell me goes
+//   5. P0 (#598): with the session cleared mid-question, Show me goes
 //      to sign-in, and signing in lands on Study (never "Not here"); the
-//      Learn stage then still answers Just tell me. GET of the action URL
+//      Learn stage then still answers Show me. GET of the action URL
 //      answers 303 to /study.
 //
 // Every page: 0 px sideways overflow, 0 console errors, 0 page errors,
@@ -182,7 +182,7 @@ async function run(name, port) {
     await page.locator("dialog.plate-dialog").waitFor({ state: "detached", timeout: 3000 }).catch(() => {});
     ok("enlarge_backdrop_closes", (await page.locator("dialog.plate-dialog").count()) === 0);
 
-    // 3 + 5. A fresh learner: Queued card, P0 lapse, Just tell me, generating plate.
+    // 3 + 5. A fresh learner: Queued card, P0 lapse, Show me, generating plate.
     const ctx2 = await browser.newContext({ ...viewports[name], ...video });
     await countCSP(ctx2);
     const p2 = await ctx2.newPage();
@@ -200,14 +200,14 @@ async function run(name, port) {
     const state = (await p2.locator(".learn-head .mastery-state").innerText()).trim();
     // A never-studied card is never asked cold: it opens in the diagnose
     // phase (opening it starts its run, so the header already reads
-    // Learning · level 1), with Just tell me on offer and no answer form.
+    // Learning · level 1), with Show me on offer and no answer form.
     ok("queued_card_opens_learn", (await p2.locator('[data-learn][data-phase="diagnose"]').count()) === 1 && ["Queued", "Learning"].includes(state) &&
-      (await p2.locator("[data-learn-tell]").count()) === 1 && (await p2.locator("[data-answer-form]").count()) === 0, { state });
+      (await p2.locator("[data-learn-stuck]").count()) === 1 && (await p2.locator("[data-answer-form]").count()) === 0, { state });
     await shot2("3-learn-diagnose-queued");
 
     // P0: the session lapses while the learner reads the question.
     await ctx2.clearCookies();
-    await Promise.all([p2.waitForURL(u => u.pathname === "/signin"), p2.locator("[data-learn-tell]").click()]);
+    await Promise.all([p2.waitForURL(u => u.pathname === "/signin"), p2.locator("[data-learn-stuck]").click()]);
     const next = new URL(p2.url()).searchParams.get("next") || "";
     ok("p0_lapsed_goes_to_signin_with_page_next", !next.startsWith("/study/learn/"), { url: p2.url() });
     await p2.fill("#email", email);
@@ -218,12 +218,12 @@ async function run(name, port) {
     const getMove = await ctx2.request.get(base + "/study/learn/move", { maxRedirects: 0 });
     ok("p0_get_action_303_study", getMove.status() === 303 && getMove.headers()["location"] === "/study", { status: getMove.status(), location: getMove.headers()["location"] });
 
-    // Just tell me, with the plate request held so its generating state shows.
+    // Show me, with the plate request held so its generating state shows.
     let release;
     const held = new Promise(res => { release = res; });
     await p2.route("**/study/learn/plate", async route => { await held; await route.continue(); });
     await startCLS(p2);
-    await p2.locator("[data-learn-tell]").click();
+    await p2.locator("[data-learn-stuck]").click();
     await p2.locator("[data-plate-wait]").waitFor();
     await p2.waitForTimeout(700);
     const f1 = await box(p2, "[data-plate-frame]");

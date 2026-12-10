@@ -35,7 +35,7 @@ func learnID(id int64) string { return strconv.FormatInt(id, 10) }
 
 // [LEARN-1] A Queued card is never asked cold. Study opens it in its Learn
 // stage: a diagnostic of three questions on a brand-new topic, shown one at
-// a time, with I don't know and Just tell me; then the micro-intuition with
+// a time, with Show me; then the micro-intuition with
 // its self-hosted plate; then a devil's-advocate check; then recall. The
 // tutor's turns are model-judged and never touch the FSRS schedule, and no
 // reference answer reaches the page before the learner replies.
@@ -62,7 +62,7 @@ func TestStory_LEARN1_QueuedCardOpensLearnStageNeverColdQuiz(t *testing.T) {
 	if m := learnCountRE.FindStringSubmatch(page); m == nil || m[1] != "1" || m[2] != "3" {
 		t.Fatalf("a brand-new topic opens a three-question diagnostic: %v", m)
 	}
-	has(t, page, "Before we start: what do you already know about", "I don’t know", "Just tell me", `data-mastery="1"`, "Learning")
+	has(t, page, "Before we start: what do you already know about", "Show me", "data-learn-stuck", `data-mastery="1"`, "Learning")
 
 	// I don't know records no judgment; the next question follows.
 	calls := w.model.judgeCalls()
@@ -78,10 +78,10 @@ func TestStory_LEARN1_QueuedCardOpensLearnStageNeverColdQuiz(t *testing.T) {
 		t.Fatalf("judge calls = %d, want exactly one for the reply", w.model.judgeCalls()-calls)
 	}
 	has(t, again, `aria-label="Question 3 of 3"`)
-	// Just tell me: the escape hatch to the micro-intuition and its plate.
+	// Show me: the escape hatch to the micro-intuition and its plate.
 	_, page = b.post("/study/learn/move", "item_id", learnID(id), "to", "tell")
 	if phase, _ := learnStage(t, page); phase != "teach" {
-		t.Fatalf("Just tell me opened %q", phase)
+		t.Fatalf("Show me opened %q", phase)
 	}
 	has(t, page, `src="/static/learn-ground-up.svg?v=`, `alt="A finished arch`, "Why it matters.", "Picture it.", "Check my understanding", "Back to recall")
 	has(t, page, it.Answer)

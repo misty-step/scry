@@ -105,7 +105,7 @@ func TestS106_5_SnoozeBeforeAnswerRecordsNoReview(t *testing.T) {
 	if !ok || next.ID == item.ID || sessionHas(t, lib, item.ID) {
 		t.Fatalf("the session did not move on from the snoozed card (next %d)", next.ID)
 	}
-	has(t, page, fmt.Sprintf(`<span class="sr" data-session-count>Card 1 of %d</span>`, total-1))
+	has(t, page, fmt.Sprintf(`<span class="session-gauge-label" data-session-count>Card 1 of %d</span>`, total-1))
 	// It is not due again today.
 	if due, _ := lib.DueItems(ctx, tomorrow, 200); func() bool {
 		for _, it := range due {

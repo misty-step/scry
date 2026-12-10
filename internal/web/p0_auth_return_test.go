@@ -15,7 +15,7 @@ import (
 // ---- P0 2026-12-09: a lapsed session never turns a click into "Not here" --
 //
 // scry-prod, verbatim: a learner read a Learn question for 81 s, pressed
-// Just tell me, and Clerk's 60 s session token had lapsed meanwhile.
+// Show me, and Clerk's 60 s session token had lapsed meanwhile.
 //
 //	POST /study/learn/move 303 user=0  -> /signin?next=/study/learn/move
 //	GET  /signin           303 user=1  -> /study/learn/move
@@ -161,7 +161,7 @@ var formRE = regexp.MustCompile(`(?s)<form method="post" action="(/study/[^"]+)"
 var hiddenRE = regexp.MustCompile(`<input type="hidden" name="([^"]+)" value="([^"]*)">`)
 
 // The same replay in local test mode, end to end through a cookie jar: a
-// learner mid-Learn whose session has ended presses Just tell me, signs in
+// learner mid-Learn whose session has ended presses Show me, signs in
 // again and lands on Study with the stage, 200, never 404.
 func TestP0_LapsedLocalSessionJustTellMeLandsOnStudy(t *testing.T) {
 	w := newWorld(t)
@@ -191,8 +191,7 @@ func TestP0_LapsedLocalSessionJustTellMeLandsOnStudy(t *testing.T) {
 	}
 }
 
-// Every Study form on every Learn step answers 200 on Study: Answer, I don't
-// know, Just tell me, Check my understanding, Back to recall and the
+// Every Study form on every Learn step answers 200 on Study: Answer, Show me, Check my understanding, Back to recall and the
 // follow-up chat, each pressed as the page draws it.
 func TestP0_EveryLearnCTAAnswersOnStudy(t *testing.T) {
 	w := newWorld(t)
@@ -206,12 +205,16 @@ func TestP0_EveryLearnCTAAnswersOnStudy(t *testing.T) {
 	press := func(page, action, to string, extra ...string) string {
 		t.Helper()
 		for _, m := range formRE.FindAllStringSubmatch(page, -1) {
-			if m[1] != action || (to != "" && !strings.Contains(m[2], `name="to" value="`+to+`"`)) {
+			actionMatch := m[1] == action || strings.Contains(m[2], `formaction="`+action+`"`)
+			if !actionMatch || (to != "" && !strings.Contains(m[2], `name="to" value="`+to+`"`)) {
 				continue
 			}
 			var kv []string
 			for _, h := range hiddenRE.FindAllStringSubmatch(m[2], -1) {
 				kv = append(kv, h[1], h[2])
+			}
+			if to != "" {
+				kv = append(kv, "to", to)
 			}
 			kv = append(kv, extra...)
 			status, body := b.post(action, kv...)
@@ -225,19 +228,20 @@ func TestP0_EveryLearnCTAAnswersOnStudy(t *testing.T) {
 		return ""
 	}
 	page := b.mustGet("/study")
-	has(t, page, "I don’t know", "Just tell me", `aria-label="Question 1 of 3"`)
-	page = press(page, "/study/learn/answer", "", "skip", "1")
+	has(t, page, "Show me", "data-learn-stuck", `aria-label="Question 1 of 3"`)
+	page = press(page, "/study/learn/answer", "", "answer", "I am not sure")
 	has(t, page, `aria-label="Question 2 of 3"`)
 	page = press(page, "/study/learn/answer", "", "answer", "Build up from basic truths")
 	has(t, page, `aria-label="Question 3 of 3"`)
 	page = press(page, "/study/learn/move", "tell")
 	if phase, _ := learnStage(t, page); phase != "teach" {
-		t.Fatalf("Just tell me opened %q", phase)
+		t.Fatalf("Show me opened %q", phase)
 	}
 	page = press(page, "/study/learn/ask", "", "quick", "Why does this matter?")
 	page = press(page, "/study/learn/move", "check")
 	has(t, page, `aria-label="Question 1 of`)
-	page = press(page, "/study/learn/move", "tell")
+	has(t, page, `name="skip" value="1" formnovalidate data-learn-stuck`)
+	page = press(page, "/study/learn/answer", "", "skip", "1")
 	page = press(page, "/study/learn/done", "")
 	page = b.mustGet("/study")
 	if _, ok := b.current(page); !ok && !strings.Contains(page, "data-learn") {

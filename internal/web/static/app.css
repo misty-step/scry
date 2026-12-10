@@ -1340,7 +1340,6 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
 .wait-word { font: 400 var(--meta)/1.4 var(--mono); animation: fade-in var(--motion-status) var(--ease) both; }
 /* Leaving comes after pulsing so a leaving "checking" always fades out
    (same specificity: the later rule wins), and it never takes a click. */
-.wait-word.is-leaving { animation: status-out var(--motion-quick) var(--ease) both; pointer-events: none; }
 [data-waiting] { cursor: progress; }
 
 /* An error nudges the field or control it names once: 4 px to the side and
@@ -1580,8 +1579,8 @@ html.gutter-stable { scrollbar-gutter: stable; }
 .study-context .focus-line { display: flex; align-items: baseline; gap: var(--s1); }
 .study-context .focus-line a { flex: none; }
 .session-gauge { display: flex; align-items: center; flex: none; gap: 6px; margin-inline-start: auto; }
-.session-gauge-label { color: var(--ink-muted); font: 500 var(--micro)/1 var(--mono); text-transform: uppercase; }
-.session-ticks { display: flex; align-items: end; gap: 3px; height: 14px; padding-block-end: 2px; }
+.session-gauge-label { color: var(--ink-muted); font: 500 var(--micro)/1 var(--mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.session-ticks { display: flex; max-inline-size: 4rem; overflow: hidden; align-items: end; gap: 3px; height: 14px; padding-block-end: 2px; }
 .session-tick { width: 1px; height: 6px; background: var(--ink-faint); }
 .session-tick.is-complete { background: var(--signal); }
 .session-tick.is-current { width: 2px; height: 12px; background: var(--signal); }
@@ -1605,6 +1604,7 @@ html.gutter-stable { scrollbar-gutter: stable; }
 .review-mark .icon { width: 14px; height: 14px; }
 .review-mark[data-verdict="right"] { color: var(--right); }
 .review-mark + .session-gauge { margin-inline-start: 4px; }
+.learn-head .session-gauge { margin-inline-start: auto; }
 .session-review .prompt-fallback { min-width: var(--touch); min-height: var(--touch); }
 .review-reading { display: grid; gap: var(--s3); border-top: 1px solid var(--line); padding-block-start: var(--s3); }
 .review-card .verdict .why { color: var(--ink-body); font-size: var(--body); }
@@ -1708,12 +1708,11 @@ html.gutter-stable { scrollbar-gutter: stable; }
    show its full message and any retry or allowance link. */
 .answer-status { position: relative; min-block-size: calc(1.4 * var(--meta)); }
 .answer-status .wait-words { position: absolute; inset-block-start: 0; inset-inline-start: 0; }
-.answer-status .wait-words { padding-inline-start: 24px; }
 .grading-mark {
   display: none; position: absolute; inset: .56em auto auto 0;
   align-items: center; gap: 3px; height: 6px; color: var(--ink-muted);
 }
-.answer-status:has(.wait-words) .grading-mark, .plate-status .grading-mark {
+.plate-status .grading-mark {
   display: flex;
   animation: grading-pulse 1.4s var(--ease) infinite alternate;
 }
@@ -1723,7 +1722,7 @@ html.gutter-stable { scrollbar-gutter: stable; }
   to { opacity: 1; transform: translateY(-1px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .answer-status:has(.wait-words) .grading-mark, .plate-status .grading-mark { animation: none; }
+  .plate-status .grading-mark { animation: none; }
 }
 
 @keyframes dot-ripple { to { background-position: 100% 100%; } }
@@ -2520,8 +2519,8 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
 .learn-input { max-height: none; overflow-y: hidden; font-size: 20px; }
 .learn-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
 .learn-actions form { display: contents; }
-.learn-tell { display: inline-flex; align-items: center; gap: var(--s1); min-height: var(--touch); padding: 0 var(--s1); }
-.learn-tell .icon { width: 16px; height: 16px; }
+.learn-stuck { display: inline-flex; align-items: center; gap: var(--s1); white-space: nowrap; }
+.learn-stuck .icon { width: 16px; height: 16px; flex: none; }
 .learn-count { margin-inline-start: auto; color: var(--ink-muted); }
 
 /* Picture it: the plate leads at about 57% of the frame on desktop and
@@ -2634,7 +2633,7 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
 /* Teach me on the waiting card: a clear secondary action at the row's
    start, one bulb and its word, evenly padded. Its key (?) is in
    aria-keyshortcuts and the Keyboard shortcuts list, not on the button. */
-.teach-me { margin-inline-end: auto; border-color: var(--line); }
+.teach-me { border-color: var(--line); }
 .teach-me .icon { width: 18px; height: 18px; flex: none; }
 
 @media (max-width: 760px) {
@@ -2814,4 +2813,115 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .diagram .el, .diagram .ring-prog, .diagram-rail i, .diagram-stop, .diagram-stop::before { transition: none; }
+}
+
+/* Dither ([DIAGRAM-STUDY-1]): a soft ordered-dither shade under boxes,
+   circles and packets, ink-muted at rest and signal while the element is
+   hot. Print texture on the warm paper; never under text, never meaning. */
+.diagram .dither-px-ink { fill: var(--diagram-muted); }
+.diagram .dither-px-signal { fill: var(--signal); }
+.diagram .dither-shade { transition: opacity var(--motion-arrive) var(--ease); }
+.diagram .dither-shade-signal, .diagram .tone-signal .dither-shade-ink { opacity: 0; }
+.diagram .tone-signal .dither-shade-signal { opacity: .9; }
+.diagram .tone-muted .dither-shade-ink, .diagram .tone-faint .dither-shade-ink { opacity: .55; }
+
+/* Where the review shows a diagram: under its actions, in the same card. */
+.review-diagram { margin-top: var(--s4); }
+
+/* [STUDYFAST-1] Thinking, not a spinner: twelve 3 px columns of 1 px
+   checker dither, each stepping through four heights so a calm wave runs
+   left to right; then the word and the elapsed seconds in tabular
+   figures. Under reduced motion the wave holds a still silhouette. */
+.wait-word.thinking { display: inline-flex; align-items: center; gap: var(--s2); white-space: nowrap; }
+.think-wave { display: inline-flex; align-items: stretch; gap: 1px; height: 12px; color: var(--signal); }
+.think-wave i {
+  width: 3px;
+  background: currentColor;
+  mask: url("/static/dither.svg") 0 0 / 2px 2px;
+  clip-path: inset(75% 0 0 0);
+  animation: think-wave 1.2s steps(4, jump-none) infinite alternate;
+}
+.think-wave i:nth-child(2) { animation-delay: -100ms; }
+.think-wave i:nth-child(3) { animation-delay: -200ms; }
+.think-wave i:nth-child(4) { animation-delay: -300ms; }
+.think-wave i:nth-child(5) { animation-delay: -400ms; }
+.think-wave i:nth-child(6) { animation-delay: -500ms; }
+.think-wave i:nth-child(7) { animation-delay: -600ms; }
+.think-wave i:nth-child(8) { animation-delay: -700ms; }
+.think-wave i:nth-child(9) { animation-delay: -800ms; }
+.think-wave i:nth-child(10) { animation-delay: -900ms; }
+.think-wave i:nth-child(11) { animation-delay: -1000ms; }
+.think-wave i:nth-child(12) { animation-delay: -1100ms; }
+@keyframes think-wave { from { clip-path: inset(75% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+.think-secs { min-width: 3ch; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  .think-wave i { animation: none; clip-path: inset(50% 0 0 0); }
+  .think-wave i:nth-child(3n+2) { clip-path: inset(25% 0 0 0); }
+  .think-wave i:nth-child(4n) { clip-path: inset(0 0 0 0); }
+}
+
+
+/* Keep the live wait in a reserved line, out of the action row. */
+.learn-wait { position: relative; min-block-size: calc(1.4 * var(--meta)); }
+.learn-wait:not([data-failed]) .wait-words { position: absolute; inset: 0 auto auto 0; }
+.learn-more p + p { margin-block-start: var(--s2); }
+
+/* In Study the drawing and short labels lead; keep the narration in the
+   live region and in the no-script/error fallback. */
+.in-session .diagram { position: relative; }
+.in-session .diagram-caption {
+  position: absolute; inline-size: 1px; block-size: 1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+[data-snooze-pending] { opacity: .55; transition: opacity var(--motion-quick) var(--ease); }
+.study-toast {
+  position: fixed; z-index: 5; inset: auto 0 calc(var(--s4) + env(safe-area-inset-bottom));
+  margin: 0 auto; width: max-content;
+  max-width: calc(100vw - 2 * var(--s4)); padding: var(--s1) var(--s3);
+  border: 1px solid var(--line); border-radius: var(--control-radius);
+  background: var(--page); color: var(--ink); pointer-events: none;
+}
+@media (max-width: 760px) {
+  /* Anchor Feedback in the mobile navigation band, not over the plate.
+     It scrolls off with that band, so it cannot cover Replay on the way by. */
+  .in-session:has([data-diagram]) .feedback-trigger:not([hidden]) {
+    position: absolute; inset: auto; inset-inline-start: var(--s3);
+    inset-block-start: calc(env(safe-area-inset-top, 0px) + 52px);
+    border-color: transparent; background: transparent;
+  }
+  .learn-head { gap: var(--s2); }
+  .learn-head .session-ticks, .learn-head .learn-concept .meta, .learn-head .mastery-bars { display: none; }
+  .in-session .diagram-transport { gap: 4px; }
+  .in-session .diagram-btn { padding-inline: 5px; }
+  .in-session .diagram-play { width: 78px; }
+  .study-toast { inset-block-end: calc(var(--answer-dock-space) + var(--keyboard-inset, 0px) + var(--s2)); }
+}
+@media (max-width: 380px) {
+  .in-session .diagram-replay { width: var(--touch); }
+  .in-session .diagram-replay .diagram-word { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-snooze-pending] { transition: none; }
+}
+
+.theme-switch:not([hidden]) { display: block; position: absolute; inset-inline-end: var(--s3); inset-block-start: 50%; translate: 0 -50%; }
+.theme-button {
+  display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0;
+  color: var(--ink-muted); background: transparent; border: 0; border-radius: var(--radius-control);
+  cursor: pointer; transition: background-color var(--motion-quick) var(--ease), color var(--motion-quick) var(--ease);
+}
+.theme-button .icon { width: 16px; height: 16px; display: none; }
+:root:not([data-theme]) .theme-button .icon-system-theme,
+:root[data-theme="light"] .theme-button .icon-light-theme,
+:root[data-theme="dark"] .theme-button .icon-dark-theme { display: block; }
+@media (hover: hover) {
+  .theme-button:hover { background: var(--sunken); color: var(--ink); }
+}
+.theme-button:active { background: var(--line); color: var(--ink); }
+@media (max-width: 840px) {
+  .theme-switch:not([hidden]) { inset-block-start: auto; inset-block-end: 4px; translate: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-button { transition: none; }
 }

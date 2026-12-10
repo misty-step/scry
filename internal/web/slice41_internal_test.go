@@ -476,8 +476,8 @@ func TestSlice41_Design_AntiSlopRulesHoldInTheStyleSheet(t *testing.T) {
 	}
 	// Looping marks indicate processing, including the tutor skeleton.
 	// Reduced motion stills them.
-	if n := strings.Count(css, "infinite"); n != 5 {
-		t.Errorf("%d looping animations, want the spinner, progress line, grading dots, background ripple and tutor skeleton", n)
+	if n := strings.Count(css, "infinite"); n != 6 {
+		t.Errorf("%d looping animations, want the spinner, progress line, plate dots, background ripple, tutor skeleton and thinking wave", n)
 	}
 	if !strings.Contains(css, "@media (prefers-reduced-motion: reduce)") || !strings.Contains(css, "animation: none !important;") {
 		t.Error("reduced motion no longer stills animations")
@@ -498,8 +498,8 @@ func TestSlice41_Design_AntiSlopRulesHoldInTheStyleSheet(t *testing.T) {
 	// card is framed at the top by the same one reset.
 	src := string(js)
 	const reframe = `if (done || $("[data-asking]") || (opts && opts.top && $("[data-review], [data-learn]"))) window.scrollTo(0, 0);`
-	if n := strings.Count(src, "scrollTo("); n != 1 || strings.Count(src, reframe) != 1 {
-		t.Errorf("app.js has %d scrollTo calls; want only the review/Done reframe %q", n, reframe)
+	if n := strings.Count(src, "scrollTo("); n != 2 || strings.Count(src, reframe) != 1 || strings.Count(src, "window.scrollTo(0, scroll);") != 1 {
+		t.Errorf("app.js has %d scrollTo calls; want only the review/Done reframe and rollback restoration %q", n, reframe)
 	}
 	for _, bad := range []string{"location.reload", "window.scroll(", "scrollTop ="} {
 		if strings.Contains(src, bad) {
