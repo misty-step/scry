@@ -5,12 +5,14 @@ import (
 	"encoding/json"
 	"errors"
 
+	"scry/internal/ai"
 	"scry/internal/store"
 	"scry/internal/studio"
 )
 
 // Where a concept's step diagram came from.
 const (
+	DiagramFromLearn   = "learn"   // generated for this card, in its Learn stage only
 	DiagramFromIdea    = "idea"    // attached to the learner's idea (PUT /api/v1/ideas/{id}/diagram)
 	DiagramFromCurated = "curated" // a reviewed built-in matched by concept or topic title
 )
@@ -67,4 +69,33 @@ func (a *App) AttachDiagram(ctx context.Context, us *store.UserStore, idea int64
 		return nil, err
 	}
 	return d, nil
+}
+
+// LearnDiagram draws a card-specific plate only when teaching and no
+// authored visual is available. The private cache coalesces reloads and
+// invalidates on edits; a generated card plate never overwrites a concept.
+func (a *App) LearnDiagram(ctx context.Context, u store.User, it store.Item) *studio.Diagram {
+	drawer, ok := a.Explainer.(ai.LearnDiagrammer)
+	if !ok {
+		return nil
+	}
+	in, _ := a.learnInput(ctx, a.Store.For(u.ID), it)
+	model := ai.ExplainModel(a.Explainer)
+	return tutorCached(ctx, a, u.ID, it.IdeaID, "learn-diagram-v1", []any{in, model}, (*studio.Diagram)(nil), ai.LearnDiagramTimeout,
+		func(work context.Context) (*studio.Diagram, bool) {
+			reservation, err := a.reserve(work, u.ID, BudgetMicros(model, explainInTokens, ai.LearnDiagramMaxTokens))
+			if err != nil {
+				return nil, false
+			}
+			d, use, err := drawer.LearnDiagram(work, model, in)
+			if use.Model != "" {
+				a.settle(u.ID, reservation, "judge", use, 0)
+			}
+			if err != nil || d == nil || d.Validate() != nil || !d.HasVisualSteps() {
+				a.Log.WarnContext(work, "learn diagram unavailable", "item", it.ID, "err", err)
+				return nil, false
+			}
+			a.Log.InfoContext(work, "learn diagram generated", "item", it.ID, "model", use.Model, "steps", len(d.Steps))
+			return d, true
+		})
 }

@@ -1711,8 +1711,8 @@ if ("serviceWorker" in navigator) {
       form.addEventListener("submit", function (e) {
         e.preventDefault();
         if (stage.hasAttribute("data-busy")) return;
-        var kind = form.getAttribute("data-learn-form");
         var button = e.submitter || $("button", form);
+        var kind = button?.hasAttribute("data-learn-done") ? "done" : form.dataset.learnForm;
         var extra = null;
         if (button && button.name) { extra = {}; extra[button.name] = button.value; }
         if (kind === "ask" && !extra && !$("[data-learn-ask]", form).value.trim()) {

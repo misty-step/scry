@@ -2295,3 +2295,10 @@ The explorer follows the same scope as concept practice, including immediate sub
   SQLite database per viewport. The deterministic test adapters make
   timing and rollback tests repeatable; the production adapter path is
   unchanged and can also be exercised with `SCRY_AI_MODE=live`.
+
+## Learn budget and animated plates
+
+- Count a lesson as 60 seconds **in addition to** the subsequent 20-second recall. The automatic limit is two distinct pending Learn concepts; two cards from one concept each still cost a lesson. Voluntary Teach me on a due review stays available. This is a planning estimate, not a countdown or forced cutoff.
+- The floor of the mean is kept even when the concept's state cannot be inferred from that number (e.g. levels 5 and 3 average 4, but the concept is Learning). A reviewed card reads from FSRS only; a tutor run cannot override a latest Missed verdict. Opening a diagnostic without answering does not itself raise a card above Queued.
+- “Show me” is the one reveal control, using the wording of DESIGN.md. A blank or literal “I don't know” has the same effect without a judgment. A wrong opening answer gets the model's reason, but the teaching point waits until Teach so it cannot give away the next diagnostic prompt.
+- Generate a validated step diagram for Teach only when there is no attached/curated diagram or established still plate. Cache it privately using the card content and model, and retain the budgeted Nano Banana still-image fallback when animation generation fails. Model calls never widen the asset CSP.

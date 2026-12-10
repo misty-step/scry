@@ -488,3 +488,28 @@ func CuratedDiagram(concept, topic string) (*Diagram, bool) {
 	}
 	return nil, false
 }
+
+// HasVisualSteps is the extra quality floor for a generated Learn plate:
+// show actual geometry at entry and change more than just labels or tone.
+func (d *Diagram) HasVisualSteps() bool {
+	visible, changes := false, false
+	geometry := make(map[string]bool, len(d.Elements))
+	for _, e := range d.Elements {
+		if e.Kind == "text" {
+			continue
+		}
+		geometry[e.ID] = true
+		visible = visible || e.On <= 1
+		changes = changes || e.On > 1 || e.Off > 1
+	}
+	for i, step := range d.Steps {
+		if i == 0 {
+			continue
+		}
+		for id := range step.Move {
+			changes = changes || geometry[id]
+		}
+		changes = changes || len(step.Ring) != 0 || len(step.Travel) != 0
+	}
+	return visible && changes
+}

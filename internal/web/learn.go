@@ -68,10 +68,12 @@ func (s *Server) learnView(ctx context.Context, c *rc, stage app.LearnStage, rev
 		v.Topic = ""
 	}
 	if v.Last != nil {
-		switch v.Last.Verdict {
-		case srs.Right:
+		switch {
+		case v.Last.Skipped:
+			v.LastMark, v.LastIcon = "Revealed", "book"
+		case v.Last.Verdict == srs.Right:
 			v.LastMark, v.LastIcon = "Right", "verdict-right"
-		case srs.Close:
+		case v.Last.Verdict == srs.Close:
 			v.LastMark, v.LastIcon = "Partly", "verdict-close"
 		default:
 			v.LastMark, v.LastIcon = "Not yet", "verdict-missed"
@@ -85,6 +87,9 @@ func (s *Server) learnView(ctx context.Context, c *rc, stage app.LearnStage, rev
 			}
 		}
 	}
+	if v.Phase != app.PhaseTeach {
+		return v // do not send or generate a plate before Teach
+	}
 	// The plate ([DIAGRAM-STUDY-1], [LEARN-3]): the concept's animated step
 	// diagram (its own, then a curated one) wins over a static image; else
 	// the card's own supplemental aid, else a curated plate, else (live
@@ -96,6 +101,8 @@ func (s *Server) learnView(ctx context.Context, c *rc, stage app.LearnStage, rev
 		v.Plate = &plateView{URL: view.URL, Alt: view.AltText, Width: 1024, Height: 1024}
 	} else if f := stage.Plate; f != nil {
 		v.Plate = curatedPlate(f)
+	} else if d := s.App.LearnDiagram(ctx, c.user, stage.Item); d != nil {
+		v.Diagram = newDiagramView(d, app.DiagramFromLearn)
 	} else if s.App.ImageGenerator != nil {
 		v.PlatePending = true
 	}
@@ -119,7 +126,7 @@ func (s *Server) applyLearn(ctx context.Context, r *http.Request, c *rc, data ma
 	var err error
 	var reviewID int64
 	if j, judged := data["Judged"].(judgedView); judged {
-		if !asked || j.Kind == "exact" {
+		if !asked || j.Kind == "exact" || !j.Reveal {
 			return nil
 		}
 		reviewID = j.ReviewID
@@ -143,6 +150,35 @@ func learnItem(r *http.Request) int64 {
 	return id
 }
 
+// A stale form must not create a Learn run on a different card or move a
+// new session. Pending reveals are the same lesson over a saved review.
+func (s *Server) isCurrentLesson(r *http.Request, c *rc) (bool, error) {
+	ctx := r.Context()
+	sess, err := c.us.ActiveSession(ctx)
+	if err != nil || sess == nil {
+		return false, err
+	}
+	if session, _ := strconv.ParseInt(r.FormValue("study_id"), 10, 64); session != 0 && session != sess.ID {
+		return false, nil
+	}
+	if review, _ := strconv.ParseInt(r.FormValue("review_id"), 10, 64); review != 0 && review != sess.PendingReviewID {
+		return false, nil
+	}
+	if sess.PendingReviewID != 0 {
+		review, err := c.us.Review(ctx, sess.PendingReviewID)
+		return err == nil && review.Reveal && review.ItemID == learnItem(r), err
+	}
+	cur := sess.Current()
+	return cur != nil && cur.Item.ID == learnItem(r) && !cur.Item.Exact, nil
+}
+
+func staleLesson(w http.ResponseWriter, r *http.Request, err error) error {
+	if err != nil {
+		return err
+	}
+	return back(w, r, studyOn(""))
+}
+
 // learnBack re-renders the stage after a Learn action: the page's script
 // swaps it in place; without script, the redirect lands on the stage.
 func learnBack(w http.ResponseWriter, r *http.Request) error {
@@ -158,6 +194,9 @@ func (s *Server) studyTeach(w http.ResponseWriter, r *http.Request, c *rc) error
 	it, err := c.us.Item(r.Context(), id)
 	if err != nil {
 		return back(w, r, studyOn(""))
+	}
+	if ok, err := s.isCurrentLesson(r, c); err != nil || !ok {
+		return staleLesson(w, r, err)
 	}
 	if it.Sched.Reps == 0 || it.Exact {
 		if it.Exact {
@@ -189,7 +228,10 @@ func (s *Server) learnFailed(w http.ResponseWriter, r *http.Request, c *rc, err 
 // studyLearnAnswer judges one reply to the tutor's current question.
 func (s *Server) studyLearnAnswer(w http.ResponseWriter, r *http.Request, c *rc) error {
 	step, _ := strconv.Atoi(r.FormValue("step"))
-	_, err := s.App.LearnAnswer(r.Context(), c.user, learnItem(r), step, r.FormValue("answer"), r.FormValue("skip") == "1")
+	if ok, err := s.isCurrentLesson(r, c); err != nil || !ok {
+		return staleLesson(w, r, err)
+	}
+	_, err := s.App.LearnAnswer(r.Context(), c.user, learnItem(r), r.FormValue("phase"), step, r.FormValue("answer"), r.FormValue("skip") == "1")
 	if err != nil {
 		return s.learnFailed(w, r, c, err)
 	}
@@ -198,6 +240,9 @@ func (s *Server) studyLearnAnswer(w http.ResponseWriter, r *http.Request, c *rc)
 
 // studyLearnMove is Show me, Check my understanding and Review the idea again.
 func (s *Server) studyLearnMove(w http.ResponseWriter, r *http.Request, c *rc) error {
+	if ok, err := s.isCurrentLesson(r, c); err != nil || !ok {
+		return staleLesson(w, r, err)
+	}
 	if _, err := s.App.LearnMove(r.Context(), c.user, learnItem(r), r.FormValue("to")); err != nil {
 		return s.learnFailed(w, r, c, err)
 	}
@@ -206,6 +251,9 @@ func (s *Server) studyLearnMove(w http.ResponseWriter, r *http.Request, c *rc) e
 
 // studyLearnAsk is the optional inline follow-up chat.
 func (s *Server) studyLearnAsk(w http.ResponseWriter, r *http.Request, c *rc) error {
+	if ok, err := s.isCurrentLesson(r, c); err != nil || !ok {
+		return staleLesson(w, r, err)
+	}
 	ask := strings.TrimSpace(r.FormValue("ask"))
 	if ask == "" {
 		ask = strings.TrimSpace(r.FormValue("quick"))
@@ -220,6 +268,9 @@ func (s *Server) studyLearnAsk(w http.ResponseWriter, r *http.Request, c *rc) er
 // Teach me after a reveal moves on like Next card (its lapse is already
 // scheduled); a Queued card is asked from memory next.
 func (s *Server) studyLearnDone(w http.ResponseWriter, r *http.Request, c *rc) error {
+	if ok, err := s.isCurrentLesson(r, c); err != nil || !ok {
+		return staleLesson(w, r, err)
+	}
 	id := learnItem(r)
 	if err := s.App.LearnFinish(r.Context(), c.user, id); err != nil {
 		if errors.Is(err, store.ErrNotFound) {

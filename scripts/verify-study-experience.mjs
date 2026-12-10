@@ -162,7 +162,8 @@ try {
       const tcp = ideas.ideas.find(i => /TCP three-way handshake/.test(i.title));
       await page.goto(base + "/study/idea/" + tcp.id);
       if (await q("[data-learn-stuck]").count()) {
-        assert.equal(await q(".learn-ask .learn-actions button").count(), 2);
+        assert.equal(await q("[data-learn-stuck]").count(), 1);
+        assert.ok(await q("[data-learn-done]").isVisible());
         await q("[data-learn-input]").press("?");
       } else {
         await q("[data-teach]").click();

@@ -3,10 +3,14 @@ package web_test
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -62,24 +66,23 @@ func TestStory_LEARN1_QueuedCardOpensLearnStageNeverColdQuiz(t *testing.T) {
 	if m := learnCountRE.FindStringSubmatch(page); m == nil || m[1] != "1" || m[2] != "3" {
 		t.Fatalf("a brand-new topic opens a three-question diagnostic: %v", m)
 	}
-	has(t, page, "Before we start: what do you already know about", "Show me", "data-learn-stuck", `data-mastery="1"`, "Learning")
+	has(t, page, "Before we start: what do you already know about", "Show me", "data-learn-stuck", `data-mastery="0"`, "Queued")
 
-	// I don't know records no judgment; the next question follows.
+	// One diagnostic reply advances one step; a stale resubmit is ignored.
 	calls := w.model.judgeCalls()
-	_, page = b.post("/study/learn/answer", "item_id", learnID(id), "step", "0", "skip", "1")
-	if w.model.judgeCalls() != calls {
-		t.Fatal("I don't know must not call the judge")
-	}
-	has(t, page, "No answer given. The point:", `aria-label="Question 2 of 3"`)
-	// A reply is judged by the model, once; a stale resubmit is ignored.
+	_, page = b.post("/study/learn/answer", "item_id", learnID(id), "step", "0", "answer", "I think it means asking why")
+	has(t, page, `aria-label="Question 2 of 3"`)
 	_, page = b.post("/study/learn/answer", "item_id", learnID(id), "step", "1", "answer", "Build up from basic truths")
 	_, again := b.post("/study/learn/answer", "item_id", learnID(id), "step", "1", "answer", "Build up from basic truths")
-	if w.model.judgeCalls() != calls+1 {
-		t.Fatalf("judge calls = %d, want exactly one for the reply", w.model.judgeCalls()-calls)
+	if w.model.judgeCalls() != calls+2 {
+		t.Fatalf("judge calls = %d, want one per reply", w.model.judgeCalls()-calls)
 	}
 	has(t, again, `aria-label="Question 3 of 3"`)
 	// Show me: the escape hatch to the micro-intuition and its plate.
 	_, page = b.post("/study/learn/move", "item_id", learnID(id), "to", "tell")
+	if w.model.judgeCalls() != calls+2 {
+		t.Fatal("Show me must not call the judge")
+	}
 	if phase, _ := learnStage(t, page); phase != "teach" {
 		t.Fatalf("Show me opened %q", phase)
 	}
@@ -409,4 +412,100 @@ func TestStory_LEARN1_TeachMeIsOneIconAndItsWord(t *testing.T) {
 		}
 	}
 	has(t, page, `aria-keyshortcuts="?"`, "<dt>Teach me first</dt><dd><kbd>?</kbd></dd>")
+}
+
+// A normal five-minute session leaves room for the lesson plus its recall,
+// after clearing the due cards. A second lesson cannot fit this queue.
+func TestStory_LEARN5_BudgetPutsDueReviewsBeforeOneLesson(t *testing.T) {
+	w, b, token := agentWorld(t, "learn-budget@example.com")
+	var due []int64
+	for i := range 11 {
+		ids := w.addCards(token, "Familiar", fmt.Sprintf("Review %d?", i), "A familiar answer.")
+		due = append(due, ids...)
+	}
+	// The production Study path records real review schedules, then we
+	// advance the learner's clock to make them due, without sleeping.
+	b.finish(func(it store.Item) string { return it.Answer })
+	b.finish(func(it store.Item) string { return it.Answer }) // daily new cap: the eleventh below is seeded separately
+	// Only ten new cards can be introduced that day; advance and introduce
+	// the remaining one before making all schedules due together.
+	w.advance(24 * time.Hour)
+	b.finish(func(it store.Item) string { return it.Answer })
+	w.advance(8 * 24 * time.Hour)
+
+	newIDs := w.addCards(token, "Fresh", "What changes here?", "The new card's answer.")
+	w.addCards(token, "Another new concept", "What comes after?", "A different answer.")
+	w.app.Cfg.LearnFirst = true
+	page := b.mustGet("/study")
+	learnerSeconds := 0
+	for i := range due {
+		it, ok := b.current(page)
+		if !ok || it.Sched.Reps == 0 || !slices.Contains(due, it.ID) {
+			t.Fatalf("card %d: wanted a due review first, got %+v", i+1, it)
+		}
+		page = b.answerNext(it, it.Answer)
+		learnerSeconds += 20
+	}
+	phase, id := learnStage(t, page)
+	if phase != "diagnose" || id != newIDs[0] {
+		t.Fatalf("expected one new Learn stage, got %s on %d", phase, id)
+	}
+	// Leave from the first prompt, not via a second escape hatch.
+	has(t, page, "Show me", "Back to recall")
+	_, page = b.post("/study/learn/done", "item_id", learnID(id))
+	learnerSeconds += 60
+	it, ok := b.current(page)
+	if !ok || it.ID != id {
+		t.Fatal("leaving Learn did not return to recall")
+	}
+	page = b.answerNext(it, it.Answer)
+	learnerSeconds += 20
+	if learnerSeconds != 300 || !strings.Contains(page, "data-session-done") {
+		t.Fatalf("expected a finished 300-second session, got %d seconds at %s", learnerSeconds, b.path)
+	}
+}
+
+func TestStory_LEARN6_TeachGeneratesValidatedAnimatedDiagramOnce(t *testing.T) {
+	w, b, token := agentWorld(t, "learn-diagram@example.com")
+	w.app.Cfg.LearnFirst = true
+	ids := w.addCards(token, "Pinhole camera", "Why is the image upside down?", "Light rays cross at the pinhole.")
+	var drawn atomic.Int32
+	provider := httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		var req struct {
+			System    string
+			MaxTokens int `json:"max_tokens"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			t.Error(err)
+			rw.WriteHeader(400)
+			return
+		}
+		content := `{"what":"Light rays cross at the pinhole.","why":"The rays arrive in reverse order.","like":"It is like swap lanes at a junction.","diagnostic":[{"question":"How does light travel?","answer":"In straight lines."}]}`
+		if strings.Contains(req.System, "diagram_steps_v1") {
+			drawn.Add(1)
+			if req.MaxTokens != ai.LearnDiagramMaxTokens {
+				t.Errorf("unbounded diagram request: %d", req.MaxTokens)
+			}
+			content = `{"schema":"diagram_steps_v1","id":"pinhole-camera","concept":"Pinhole camera","viewBox":[560,420],"alt":"A light ray crosses the pinhole.","elements":[{"id":"hole","kind":"circle","at":[280,210],"r":12},{"id":"ray","kind":"arrow","from":[120,110],"to":[440,310],"tone":"signal","draw":true,"on":2}],"steps":[{"label":"Opening","caption":"Light heads for the opening."},{"label":"Cross","caption":"The top ray reaches the bottom of the screen."}]}`
+		}
+		json.NewEncoder(rw).Encode(map[string]any{"content": []map[string]string{{"type": "text", "text": content}}, "usage": map[string]int{"input_tokens": 70, "output_tokens": 110}})
+	}))
+	defer provider.Close()
+	claude := ai.NewClaude("provider-test-key", "")
+	claude.BaseURL = provider.URL
+	w.app.Explainer = claude
+	initial := b.mustGet("/study")
+	_, id := learnStage(t, initial)
+	if id != ids[0] || drawn.Load() != 0 {
+		t.Fatal("a diagram was drawn before asking to see it")
+	}
+	hasNot(t, initial, "data-diagram-spec", "Light rays cross at the pinhole.")
+	_, teach := b.post("/study/learn/move", "item_id", learnID(id), "to", "tell")
+	has(t, teach, "data-learn-diagram", "data-diagram-play", "data-diagram-replay")
+	checkFigure(t, figureOf(t, teach), "pinhole-camera", 2)
+	again := b.mustGet("/study")
+	checkFigure(t, figureOf(t, again), "pinhole-camera", 2)
+	if drawn.Load() != 1 {
+		t.Fatalf("model drew %d diagrams; expected the persisted plate to be reused", drawn.Load())
+	}
 }

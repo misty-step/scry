@@ -48,7 +48,7 @@ func TestS111_1_PlanRanksAndOrdersCards(t *testing.T) {
 		review(1, 10, 72*time.Hour, time.Hour),
 		review(2, 10, 72*time.Hour, 3*time.Hour),
 		review(3, 20, 72*time.Hour, 2*time.Hour),
-	}, nil, now, 300, 10, nil))
+	}, nil, now, 300, 10, nil, nil))
 	if want := []int64{2, 3, 1}; !eq(got, want) {
 		t.Fatalf("ties by due: %v, want %v", got, want)
 	}
@@ -58,7 +58,7 @@ func TestS111_1_PlanRanksAndOrdersCards(t *testing.T) {
 		review(1, 10, 96*time.Hour, time.Hour),
 		review(2, 10, 72*time.Hour, time.Hour),
 		review(3, 10, 48*time.Hour, time.Hour),
-	}, []store.StudyCandidate{fresh(4, 20, false), fresh(5, 10, false)}, now, 300, 10, nil))
+	}, []store.StudyCandidate{fresh(4, 20, false), fresh(5, 10, false)}, now, 300, 10, nil, nil))
 	if want := []int64{1, 2, 3, 4, 5}; !eq(got, want) {
 		t.Fatalf("streak breaking: %v, want %v", got, want)
 	}
@@ -69,7 +69,7 @@ func TestS111_1_PlanRanksAndOrdersCards(t *testing.T) {
 	for i := int64(1); i <= 14; i++ {
 		many = append(many, review(i, i%2, time.Duration(100+i)*time.Hour, time.Hour))
 	}
-	got = ids(planSession(many, []store.StudyCandidate{fresh(100, 5, true), fresh(101, 6, false)}, now, 300, 10, nil))
+	got = ids(planSession(many, []store.StudyCandidate{fresh(100, 5, true), fresh(101, 6, false)}, now, 300, 10, nil, nil))
 	in := map[int64]bool{}
 	for _, id := range got {
 		in[id] = true
@@ -80,8 +80,25 @@ func TestS111_1_PlanRanksAndOrdersCards(t *testing.T) {
 
 	// The daily limit: with none left, only a card already presented today
 	// may come.
-	got = ids(planSession(nil, []store.StudyCandidate{fresh(7, 1, false), fresh(8, 2, false)}, now, 300, 0, map[int64]int64{8: 1}))
+	got = ids(planSession(nil, []store.StudyCandidate{fresh(7, 1, false), fresh(8, 2, false)}, now, 300, 0, map[int64]int64{8: 1}, nil))
 	if want := []int64{8}; !eq(got, want) {
 		t.Fatalf("limit spent: %v, want %v", got, want)
+	}
+}
+
+func TestLearnMastery_PlanCapsQueuedConceptsWithoutCappingKnownCards(t *testing.T) {
+	fresh := []store.StudyCandidate{}
+	for i, concept := range []int64{10, 10, 20, 30, 40} {
+		fresh = append(fresh, store.StudyCandidate{Deck: concept, Item: store.Item{ID: int64(i + 1), IdeaID: concept}})
+	}
+	got := planSession(nil, fresh, time.Now(), 300, 10, nil,
+		func(it store.Item) bool { return it.IdeaID != 40 })
+	if len(got) != 4 {
+		t.Fatalf("plan has %d cards, want two new concepts plus the learned card", len(got))
+	}
+	for _, card := range got {
+		if card.IdeaID == 30 {
+			t.Fatal("a third unlearned concept entered the session")
+		}
 	}
 }

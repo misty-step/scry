@@ -31,7 +31,9 @@ const (
 	// DailyNewCards is how many new cards may be presented in a day.
 	DailyNewCards = 10
 	// newCandidates is how many new cards a plan reads to fill its room.
-	newCandidates = 200
+	newCandidates    = 200
+	learnSeconds     = 60
+	maxLearnConcepts = 2
 )
 
 // LearnerDay is the learner's local date, the key of the daily limit.
@@ -65,7 +67,7 @@ func exactGroup(it store.Item) (string, bool) {
 // comment above). reviews and fresh are the candidates as the store lists
 // them; newLeft is how many first presentations the day still allows, and
 // presented the new cards already presented today, which cost none.
-func planSession(reviews, fresh []store.StudyCandidate, now time.Time, budget float64, newLeft int, presented map[int64]int64) []planned {
+func planSession(reviews, fresh []store.StudyCandidate, now time.Time, budget float64, newLeft int, presented map[int64]int64, needsLearn func(store.Item) bool) []planned {
 	urgent := append([]store.StudyCandidate(nil), reviews...)
 	sort.SliceStable(urgent, func(i, j int) bool {
 		ri, rj := urgent[i].Sched.RetrievabilityAt(now), urgent[j].Sched.RetrievabilityAt(now)
@@ -78,8 +80,7 @@ func planSession(reviews, fresh []store.StudyCandidate, now time.Time, budget fl
 		return urgent[i].ID < urgent[j].ID
 	})
 	spent := 0.0
-	fits := func(it store.Item, n int) bool {
-		c := cardCost(it)
+	fits := func(c float64, n int) bool {
 		// The first card always fits, so a budget smaller than one card
 		// still studies something.
 		if n >= 15 || (n > 0 && spent+c > budget) {
@@ -90,7 +91,7 @@ func planSession(reviews, fresh []store.StudyCandidate, now time.Time, budget fl
 	}
 	var revs, news []planned
 	for _, c := range urgent {
-		if !fits(c.Item, len(revs)) {
+		if !fits(cardCost(c.Item), len(revs)) {
 			break
 		}
 		revs = append(revs, planned{c, true})
@@ -100,12 +101,24 @@ func planSession(reviews, fresh []store.StudyCandidate, now time.Time, budget fl
 		// line with only 20 seconds left) still takes priority over new.
 		return interleave(revs, nil)
 	}
+	introduced := map[int64]bool{}
 	for _, c := range fresh {
 		_, free := presented[c.ID]
 		if !free && newLeft <= 0 {
 			continue
 		}
-		if fits(c.Item, len(revs)+len(news)) {
+		cost := cardCost(c.Item)
+		learn := needsLearn != nil && needsLearn(c.Item)
+		if learn {
+			if !introduced[c.IdeaID] && len(introduced) >= maxLearnConcepts {
+				continue
+			}
+			cost += learnSeconds // the lesson, then a separate recall
+		}
+		if fits(cost, len(revs)+len(news)) {
+			if learn {
+				introduced[c.IdeaID] = true
+			}
 			news = append(news, planned{c, false})
 			if !free {
 				newLeft--
@@ -255,7 +268,15 @@ func (a *App) scheduledPlan(ctx context.Context, u store.User, scope int64, mode
 		return p, nil
 	}
 	left := facts.room(mode)
-	plan := planSession(reviews, fresh, now, a.Cfg.SessionBudget.Seconds(), left, facts.Shown)
+	var needsLearn func(store.Item) bool
+	if a.Cfg.LearnFirst && len(fresh) > 0 {
+		runs, err := us.LearnLevels(ctx)
+		if err != nil {
+			return p, err
+		}
+		needsLearn = func(it store.Item) bool { return needsLearnFirst(it, runs[it.ID]) }
+	}
+	plan := planSession(reviews, fresh, now, a.Cfg.SessionBudget.Seconds(), left, facts.Shown, needsLearn)
 	if len(plan) == 0 {
 		return p, nil
 	}

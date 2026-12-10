@@ -120,7 +120,7 @@ func (a *App) teachTutor(ctx context.Context, uid, id int64, cardScoped bool, in
 	if !ai.SafeTutorLesson(fallback) {
 		fallback = studio.Tutorial{Explanation: "Open the card to revisit the core idea."}
 	}
-	lesson := tutorCached(ctx, a, uid, id, "lesson-v4", []any{in, modelName}, fallback,
+	lesson := tutorCached(ctx, a, uid, id, "lesson-v4", []any{in, modelName}, fallback, ai.ExplainTimeout,
 		func(work context.Context) (studio.Tutorial, bool) {
 			return a.generateTutor(work, model, modelName, in, 550)
 		})
@@ -257,7 +257,7 @@ func (a *App) tutorResources(ctx context.Context, uid, id int64, topic studio.To
 	if !enabled || !finder.CanFindTutor() {
 		return references.SelectTutor(topic, editorial)
 	}
-	return tutorCached(ctx, a, uid, id, "resources-v2", topic, references.SelectTutor(topic, editorial),
+	return tutorCached(ctx, a, uid, id, "resources-v2", topic, references.SelectTutor(topic, editorial), ai.ExplainTimeout,
 		func(work context.Context) ([]references.Reference, bool) {
 			results, err := finder.FindTutor(work, topic)
 			if err != nil {
@@ -268,7 +268,7 @@ func (a *App) tutorResources(ctx context.Context, uid, id int64, topic studio.To
 		})
 }
 
-func tutorCached[T any](ctx context.Context, a *App, uid, id int64, kind string, input any, fallback T, load func(context.Context) (T, bool)) T {
+func tutorCached[T any](ctx context.Context, a *App, uid, id int64, kind string, input any, fallback T, timeout time.Duration, load func(context.Context) (T, bool)) T {
 	raw, _ := json.Marshal(input)
 	hash := fmt.Sprintf("%x", sha256.Sum256(append([]byte(kind+"\x00"), raw...)))
 	us := a.Store.For(uid)
@@ -285,7 +285,7 @@ func tutorCached[T any](ctx context.Context, a *App, uid, id int64, kind string,
 		return value
 	}
 	job := a.studioLoads.DoChan(fmt.Sprintf("tutor/%d/%d/%s", uid, id, hash), func() (any, error) {
-		work, cancel := context.WithTimeout(context.WithoutCancel(ctx), ai.ExplainTimeout)
+		work, cancel := context.WithTimeout(context.WithoutCancel(ctx), timeout)
 		defer cancel()
 		if value, ok := read(work); ok {
 			return value, nil

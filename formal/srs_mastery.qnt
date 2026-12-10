@@ -204,11 +204,10 @@ module srs_mastery_core {
   pure def masteryLevel(f: Fsrs, l: Learn): int = {
     val tutorCap = if (MUTANT == "tutor_lifts_mastery") 5 else TUTOR_MAX_LEVEL
     val tutor = clamp(l.level, 1, tutorCap)
-    if (f.reps == 0) (if (not(l.started)) 0 else tutor)
+    if (f.reps == 0) (if (l.level == 0 and l.at < 0) 0 else tutor)
     else {
       val base = stabilityLevel(f.stab)
-      val capped = if (f.verdict == "missed" and base > MISSED_CAP_LEVEL) MISSED_CAP_LEVEL else base
-      if (l.at >= 0 and l.at >= f.last and tutor > capped) tutor else capped
+      if (f.verdict == "missed") min2(base, MISSED_CAP_LEVEL) else base
     }
   }
   pure def masteryState(level: int): str =
@@ -490,6 +489,7 @@ module srs_mastery {
       .then(review(1, "right", "exact", false, 100, 100, 6, false))
       .then(review(1, "right", "exact", false, 1000, 100, 6, false))
       .then(tick(30)).then(review(1, "missed", "model", false, 100, 100, 6, false))
+      .then(learnTurn(1, 3, true))
       .expect(all {
         fsrs.get(1).lapses == 1, fsrs.get(1).due - fsrs.get(1).last == 1,
         fsrs.get(1).stab <= 37140, level(1) <= 2, inv_all,

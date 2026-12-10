@@ -273,8 +273,12 @@ func (c *Claude) completeExplanation(ctx context.Context, model, system, user st
 }
 
 func (c *Claude) completeBoundedExplanation(ctx context.Context, model, system, user string, outputLimit int, normalize func(string) string) (string, Usage, error) {
+	return c.completeTimedExplanation(ctx, model, system, user, outputLimit, ExplainTimeout, normalize)
+}
+
+func (c *Claude) completeTimedExplanation(ctx context.Context, model, system, user string, outputLimit int, timeout time.Duration, normalize func(string) string) (string, Usage, error) {
 	if c.OpenRouter {
-		return c.explainOpenRouter(ctx, model, system, user, outputLimit, normalize)
+		return c.explainOpenRouter(ctx, model, system, user, outputLimit, timeout, normalize)
 	}
 	payload, _ := json.Marshal(map[string]any{
 		"model": model, "max_tokens": outputLimit, "system": system,
@@ -293,7 +297,7 @@ func (c *Claude) completeBoundedExplanation(ctx context.Context, model, system, 
 	req.Header.Set("x-api-key", c.secret)
 	req.Header.Set("anthropic-version", "2023-06-01")
 	req.Header.Set("Content-Type", "application/json")
-	resp, err := c.client(ExplainTimeout).Do(req)
+	resp, err := c.client(timeout).Do(req)
 	if err != nil {
 		return "", Usage{}, errors.New("explanation provider unreachable")
 	}
