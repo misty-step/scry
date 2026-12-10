@@ -81,3 +81,23 @@ func TestLearn_FakeRepliesAreCrispAndGrounded(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestLearn_DiagramRejectsInvalidOrTextOnlySpecs(t *testing.T) {
+	for name, output := range map[string]string{
+		"unknown fields":  `{"schema":"diagram_steps_v1","script":"anything"}`,
+		"text only":       `{"schema":"diagram_steps_v1","id":"text-only","concept":"Example","viewBox":[560,420],"alt":"A label appears.","elements":[{"id":"label","kind":"text","at":[100,100],"text":"Hello","on":2}],"steps":[{"label":"Start","caption":"Nothing yet."},{"label":"Label","caption":"The words appear."}]}`,
+		"static geometry": `{"schema":"diagram_steps_v1","id":"static","concept":"Example","viewBox":[560,420],"alt":"A circle.","elements":[{"id":"point","kind":"circle","at":[100,100],"r":12}],"steps":[{"label":"Start","caption":"A circle."},{"label":"Finish","caption":"The same circle."}]}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				json.NewEncoder(w).Encode(map[string]any{"content": []map[string]string{{"type": "text", "text": output}}})
+			}))
+			defer server.Close()
+			c := NewClaude("stand-in", "")
+			c.BaseURL = server.URL
+			if got, _, err := c.LearnDiagram(context.Background(), DefaultExplainModel, LearnInput{Concept: "Example"}); got != nil || err == nil {
+				t.Fatalf("diagram accepted: %+v, %v", got, err)
+			}
+		})
+	}
+}

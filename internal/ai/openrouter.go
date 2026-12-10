@@ -189,7 +189,7 @@ func (c *Claude) draftOpenRouter(ctx context.Context, user string, sink DraftSin
 	return res, use, err
 }
 
-func (c *Claude) explainOpenRouter(ctx context.Context, model, system, user string, outputLimit int, normalize func(string) string) (string, Usage, error) {
+func (c *Claude) explainOpenRouter(ctx context.Context, model, system, user string, outputLimit int, timeout time.Duration, normalize func(string) string) (string, Usage, error) {
 	payload, _ := json.Marshal(map[string]any{
 		"model": model, "max_tokens": outputLimit,
 		"messages": []map[string]string{{"role": "system", "content": system}, {"role": "user", "content": user}},
@@ -198,7 +198,7 @@ func (c *Claude) explainOpenRouter(ctx context.Context, model, system, user stri
 	if err != nil {
 		return "", Usage{}, errors.New("invalid explanation endpoint")
 	}
-	resp, err := c.client(ExplainTimeout).Do(req)
+	resp, err := c.client(timeout).Do(req)
 	if err != nil {
 		return "", Usage{}, errors.New("explanation provider unreachable")
 	}

@@ -24,14 +24,16 @@ func TestLearnMastery_LadderMapsFSRSAndTutorRuns(t *testing.T) {
 		state string
 	}{
 		{"never studied", srs.State{}, "", store.LearnRun{}, 0, app.Queued},
-		{"tutor started", srs.State{}, "", store.LearnRun{Level: 0, Body: []byte(`{"phase":"diagnose"}`)}, 1, app.Learning},
+		{"tutor started", srs.State{}, "", store.LearnRun{Level: 0, Body: []byte(`{"phase":"diagnose"}`)}, 0, app.Queued},
 		{"tutor placed it", srs.State{}, "", store.LearnRun{Level: 3, LearnedAt: at}, 3, app.Learning},
 		{"one day", srs.State{Reps: 1, Stability: 1, Last: at}, srs.Right, store.LearnRun{}, 1, app.Learning},
 		{"ten days", srs.State{Reps: 3, Stability: 10, Last: at}, srs.Right, store.LearnRun{}, 3, app.Learning},
+		{"just below mastering", srs.State{Reps: 4, Stability: 20.9, Last: at}, srs.Right, store.LearnRun{}, 3, app.Learning},
+		{"first day of mastering", srs.State{Reps: 4, Stability: 21, Last: at}, srs.Right, store.LearnRun{}, 4, app.Mastering},
 		{"a month", srs.State{Reps: 5, Stability: 30, Last: at}, srs.Right, store.LearnRun{}, 4, app.Mastering},
 		{"a season", srs.State{Reps: 8, Stability: 120, Last: at}, srs.Right, store.LearnRun{}, 5, app.Mastering},
 		{"missed while long", srs.State{Reps: 8, Stability: 120, Last: at}, srs.Missed, store.LearnRun{}, 2, app.Learning},
-		{"relearned after a miss", srs.State{Reps: 4, Stability: 1.5, Last: at}, srs.Missed, store.LearnRun{Level: 3, LearnedAt: at.Add(time.Hour)}, 3, app.Learning},
+		{"relearned after a miss", srs.State{Reps: 4, Stability: 1.5, Last: at}, srs.Missed, store.LearnRun{Level: 3, LearnedAt: at.Add(time.Hour)}, 1, app.Learning},
 	} {
 		if got := app.MasteryOf(c.s, c.last, c.run); got.Level != c.level || got.State != c.state {
 			t.Errorf("%s: %+v, want %d %s", c.name, got, c.level, c.state)
@@ -69,6 +71,8 @@ func TestLearnMastery_ConceptRollup(t *testing.T) {
 		{[]app.Mastery{q, q}, app.Mastery{Level: 0, State: app.Queued}},
 		{[]app.Mastery{q, l}, app.Mastery{Level: 1, State: app.Learning}},
 		{[]app.Mastery{m, l}, app.Mastery{Level: 3, State: app.Learning}},
+		{[]app.Mastery{q, {Level: 1, State: app.Learning}}, app.Mastery{Level: 0, State: app.Learning}},
+		{[]app.Mastery{m, {Level: 3, State: app.Learning}}, app.Mastery{Level: 4, State: app.Learning}},
 		{[]app.Mastery{m, m}, app.Mastery{Level: 5, State: app.Mastering}},
 	} {
 		if got := app.ConceptMastery(c.cards); got != c.want {

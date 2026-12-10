@@ -324,6 +324,8 @@
         </details>
 {{end}}
 
+{{define "learn-position"}}<input type="hidden" name="study_id" value="{{.StudyID}}"><input type="hidden" name="review_id" value="{{.Learn.ReviewID}}">{{end}}
+
 {{define "learn-stage"}}{{with .Learn}}
     <div class="current learn-stage study-paper" data-learn data-phase="{{.Phase}}" data-item="{{.ItemID}}">
       <header class="learn-head">
@@ -342,6 +344,8 @@
         <h1 class="learn-question" id="learn-question" data-prompt>{{.Question.Question}}</h1>
         <form method="post" action="/study/learn/answer" class="learn-form" data-learn-form="answer" autocomplete="off">
           {{template "learn-hidden" $}}
+          {{template "learn-position" $}}
+          <input type="hidden" name="phase" value="{{.Phase}}">
           <input type="hidden" name="step" value="{{sub .Step 1}}">
           <label class="sr" for="learn-answer">Your answer</label>
           <textarea class="answer-input learn-input" id="learn-answer" name="answer" rows="2" placeholder="Type what you think" autofocus autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-describedby="learn-status" data-learn-input>
@@ -350,6 +354,7 @@
           <div class="learn-actions">
             <button class="btn btn-accent" data-learn-submit>Answer</button>
             <button class="btn learn-stuck" {{if eq .Phase "diagnose"}}formaction="/study/learn/move" name="to" value="tell"{{else}}name="skip" value="1"{{end}} formnovalidate data-learn-stuck aria-keyshortcuts="? T">{{icon "book"}}<span>Show me</span></button>
+            <button class="link quiet" formaction="/study/learn/done" formnovalidate data-learn-done>Back to recall</button>
             <span class="meta learn-count" aria-label="Question {{.Step}} of {{.Total}}">{{.Step}} / {{.Total}}</span>
           </div>
         </form>
@@ -386,7 +391,7 @@
           <p class="learn-line"><strong>Picture it.</strong> {{.Like}}</p>{{end}}
           <div class="learn-actions">
             <form method="post" action="/study/learn/move" data-learn-form="check">{{template "learn-hidden" $}}<input type="hidden" name="to" value="check"><button class="btn btn-accent" data-learn-check>Check my understanding</button></form>
-            <form method="post" action="/study/learn/done" data-learn-form="done">{{template "learn-hidden" $}}<input type="hidden" name="study_id" value="{{$.StudyID}}"><input type="hidden" name="review_id" value="{{.ReviewID}}"><button class="btn" data-learn-done>Back to recall</button></form>
+            <form method="post" action="/study/learn/done" data-learn-form="done">{{template "learn-hidden" $}}{{template "learn-position" $}}<button class="btn" data-learn-done>Back to recall</button></form>
           </div>
           <p class="meta status-line learn-wait" role="status" data-learn-status></p>
           {{template "learn-chat" $}}
@@ -399,7 +404,7 @@
         <h1 class="learn-title" id="learn-title">{{if .Knew}}You already know this one.{{else}}Ready to recall it.{{end}}</h1>
         <p class="learn-line">{{if .ReviewID}}Level {{.Level}} of 5 · {{.State}}. FSRS brings this card back soon and spaces it out as your recall holds.{{else}}Level {{.Level}} of 5 · {{.State}}. Next, recall the card from memory; FSRS spaces it out from there.{{end}}</p>
         <div class="learn-actions">
-          <form method="post" action="/study/learn/done" data-learn-form="done">{{template "learn-hidden" $}}<input type="hidden" name="study_id" value="{{$.StudyID}}"><input type="hidden" name="review_id" value="{{.ReviewID}}"><button class="btn btn-accent" data-learn-done>{{if .ReviewID}}{{if $.Last}}Finish session{{else}}Next card{{end}}{{else}}Recall it now{{end}}</button></form>
+          <form method="post" action="/study/learn/done" data-learn-form="done">{{template "learn-hidden" $}}{{template "learn-position" $}}<button class="btn btn-accent" data-learn-done>{{if .ReviewID}}{{if $.Last}}Finish session{{else}}Next card{{end}}{{else}}Recall it now{{end}}</button></form>
           <form method="post" action="/study/learn/move" data-learn-form="teach">{{template "learn-hidden" $}}<input type="hidden" name="to" value="teach"><button class="btn">Review the idea again</button></form>
         </div>
         {{template "learn-chat" $}}

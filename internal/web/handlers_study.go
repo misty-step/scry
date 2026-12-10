@@ -133,6 +133,7 @@ type judgedView struct {
 	Explainable    bool
 	Explanation    string
 	Skipped        bool
+	Reveal         bool
 	CorePrompt     string
 	ExtendedPrompt bool
 }
@@ -438,6 +439,7 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 		j := judgedView{Verdict: pendingReview.Verdict, Answer: pendingReview.Answer,
 			Why:      ai.ShownWhy(pendingReview.Verdict, pendingReview.Reason, pendingReview.Answer),
 			Skipped:  strings.TrimSpace(pendingReview.Answer) == "",
+			Reveal:   pendingReview.Reveal,
 			Expected: shown.Item.Answer, ReviewID: pendingReview.ID, Practice: pendingReview.Practice}
 		j.Grade, j.MarkIcon = verdictBadge(pendingReview.Verdict)
 		switch {

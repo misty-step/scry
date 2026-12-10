@@ -125,7 +125,11 @@ func TestRapidMasteryContract(t *testing.T) {
 			}
 			return true
 		}
-		if (c.State == Mastering) != all(Mastering) || (c.State == Queued) != all(Queued) || c.State != masteryState(c.Level) {
+		sum := 0
+		for _, m := range cards {
+			sum += m.Level
+		}
+		if (c.State == Mastering) != all(Mastering) || (c.State == Queued) != all(Queued) || c.Level != sum/len(cards) {
 			t.Fatalf("ConceptMastery(%+v) = %+v", cards, c)
 		}
 	})

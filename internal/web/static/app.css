@@ -2521,6 +2521,7 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
 .learn-actions form { display: contents; }
 .learn-stuck { display: inline-flex; align-items: center; gap: var(--s1); white-space: nowrap; }
 .learn-stuck .icon { width: 16px; height: 16px; flex: none; }
+.learn-actions .link { min-block-size: var(--touch); }
 .learn-count { margin-inline-start: auto; color: var(--ink-muted); }
 
 /* Picture it: the plate leads at about 57% of the frame on desktop and
