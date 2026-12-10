@@ -93,13 +93,24 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
           page.waitForURL(url => url.pathname === "/study"),
           activate(page.getByRole("button", { name: "Sign in", exact: true })),
         ]);
-        const reveal = page.getByRole("button", { name: "Reveal", exact: true });
-        await reveal.waitFor();
+        const recallForm = page.locator("[data-answer-form]");
+        await recallForm.waitFor();
         const texture = await grid();
         assert.match(texture[0], /\/static\/grid\.svg/);
         await verifyViewport();
         assert.equal(await learn.count(), 0);
-        await activate(reveal);
+        // Prose now offers Teach me, not a second Reveal affordance.
+        // Set up the revealed review through its still-supported POST so
+        // this Studio test keeps covering the same review round trip.
+        assert.equal(await recallForm.locator("[data-teach]").count(), 1);
+        assert.equal(await recallForm.locator("[data-reveal]").count(), 0);
+        const revealed = await context.request.post(base + "/study/answer", { form: {
+          csrf: await recallForm.locator("[name=csrf]").inputValue(),
+          item_id: await recallForm.locator("[name=item_id]").inputValue(),
+          reveal: "1",
+        } });
+        assert.ok(revealed.ok());
+        await page.goto(revealed.url());
         await review.waitFor();
         assert.equal(await review.locator("[data-again], #word-comparison").count(), 0);
         assert.equal(await review.getByRole("button", { name: /^(again|hard|good|easy|knew it|missed it)$/i }).count(), 0);
