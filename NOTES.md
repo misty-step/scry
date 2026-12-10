@@ -2302,3 +2302,10 @@ The explorer follows the same scope as concept practice, including immediate sub
 - The floor of the mean is kept even when the concept's state cannot be inferred from that number (e.g. levels 5 and 3 average 4, but the concept is Learning). A reviewed card reads from FSRS only; a tutor run cannot override a latest Missed verdict. Opening a diagnostic without answering does not itself raise a card above Queued.
 - “Show me” is the one reveal control, using the wording of DESIGN.md. A blank or literal “I don't know” has the same effect without a judgment. A wrong opening answer gets the model's reason, but the teaching point waits until Teach so it cannot give away the next diagnostic prompt.
 - Generate a validated step diagram for Teach only when there is no attached/curated diagram or established still plate. Cache it privately using the card content and model, and retain the budgeted Nano Banana still-image fallback when animation generation fails. Model calls never widen the asset CSP.
+
+## Umber Gable A · Reading Room
+
+- Older visual rulings on Signal Cobalt, the review grid and flat card edges yield to the Umber Gable brief. The canonical mark artwork stays unchanged. Existing study order, grading, shortcuts, and scheduling remain unchanged.
+- Appearance is a three-way cycle so a manual choice is reversible. Account choices are saved through Settings; signed-out choices are browser-local and do not overwrite an account's preference.
+- Hairlines are decorative. Contrasting semantic inks carry verdict/hold text and borders; focus is independent of the vermilion active cue.
+- The no-streak product rule remains in place; Reading Room uses vermilion for the active position rather than inventing a streak UI.

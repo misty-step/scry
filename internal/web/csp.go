@@ -86,7 +86,8 @@ func (p *csp) clerk(origin string) {
 func (s *Server) policy(providerSources, localImages bool) string {
 	p := newCSP()
 	p.add("default-src", "'self'")
-	p.add("script-src", "'self'")
+	// Hash of the synchronous appearance bootstrap in layout.html.
+	p.add("script-src", "'self'", "'sha256-/PbtKKzAFyq7AVbiPovBGUmTlEB9NClGZumRTRtvV0Q='")
 	p.add("style-src", "'self'")
 	p.add("img-src", "'self'", "data:")
 	p.add("font-src", "'self'")

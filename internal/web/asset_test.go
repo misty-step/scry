@@ -27,7 +27,7 @@ func TestVersionedAssetsNegotiateCompressionAndRevalidate(t *testing.T) {
 	plain := fetch(url, "br;q=0, gzip;q=0", "")
 	if plain.Code != 200 || plain.Header().Get("Content-Encoding") != "" ||
 		!strings.Contains(plain.Header().Get("Cache-Control"), "immutable") ||
-		!strings.Contains(plain.Body.String(), assetURL("fonts/Geist-Variable.woff2")) {
+		!strings.Contains(plain.Body.String(), assetURL("fonts/ibm-plex-sans-latin-400-normal.woff2")) {
 		t.Fatalf("identity versioned CSS: %d %v", plain.Code, plain.Header())
 	}
 	if stale := fetch("/static/app.css?v=stale", "", ""); strings.Contains(stale.Header().Get("Cache-Control"), "immutable") {

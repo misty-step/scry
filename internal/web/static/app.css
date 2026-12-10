@@ -1,20 +1,56 @@
 /* Scry. Every value here is a DESIGN.md token or follows from one. */
 
 @font-face {
-  font-family: "Geist";
-  src: url("/static/fonts/Geist-Variable.woff2") format("woff2");
-  font-weight: 100 900;
+  font-family: "Instrument Serif";
+  src: url("/static/fonts/instrument-serif-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
   font-display: swap;
 }
 @font-face {
-  font-family: "Geist Mono";
-  src: url("/static/fonts/GeistMono-Variable.woff2") format("woff2");
-  font-weight: 100 900;
+  font-family: "IBM Plex Sans";
+  src: url("/static/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/static/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/static/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/static/fonts/ibm-plex-sans-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/static/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/static/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/static/fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
   font-display: swap;
 }
 /* Kalam, the hand face, lives only inside step-diagram plates (DESIGN.md,
    Type: owner ruling 2026-12-09). A browser fetches it only when a plate
-   draws hand-lettered labels; interface chrome stays Geist and Geist Mono. */
+   draws hand-lettered labels; interface chrome stays IBM Plex Sans and IBM Plex Mono. */
 @font-face {
   font-family: "Kalam";
   src: url("/static/fonts/Kalam-400.woff2") format("woff2");
@@ -32,38 +68,31 @@
 
 :root {
   color-scheme: light;
+  --ink-faint: #837A6B;
+  --editorial: #D23F1E;
+  --hold: #5C4B39;
+  --almost: #684916;
 
   /* Color, light */
-  --stone: #F7F7F5;
-  --panel: rgba(252,252,250,.94);
-  --stone-ink: #161616;
-  --stone-body: #3B3B39;
-  --stone-muted: #6B6B67;
-  --stone-faint: #A4A49F;
-  --stone-line: #E3E3DE;
-  --stone-edge: #D4D4CE;
-  --stone-sunken: #EFEFEB;
-  --signal: #0A58FF;
-  --page: #FFFFFF;
-  --raised: #FFFFFF;
-  --sunken: #F4F4F6;
-  --ink: #0B1015;
-  --ink-rgb: 11 16 21;
-  --ink-body: rgb(var(--ink-rgb) / 75%);
-  --ink-muted: rgb(var(--ink-rgb) / 60%);
-  --ink-ghost: rgb(var(--ink-rgb) / 20%);
-  --line: rgb(var(--ink-rgb) / 12%);
-  --accent: #0562EF;
-  --on-accent: #FFFFFF;
-  --right: #1E7F4E;
-  --close: #EEF17C;
-  --close-fill: #EEF17C;
-  --missed: #C23B26;
+  --signal: #54483A;
+  --page: #ECE7DB;
+  --raised: #F3EFE5;
+  --sunken: #E3DCCF;
+  --ink: #1B1A16;
+  --ink-body: #38352D;
+  --ink-muted: #5E5A4F;
+  --ink-ghost: #837A6B;
+  --line: #1B1A1626;
+  --accent: #54483A;
+  --on-accent: #F3EFE5;
+  --right: #286047;
+  --close-fill: #F4E4BD;
+  --missed: #972E1F;
   /* F3: a missing word in an exact text's word comparison is a pill: ink
      on the highlighter (17:1) with a 2 px olive edge (5.6:1 on page), so
      it is legible and unmistakable, never a 1.2:1 yellow underline. */
   --missing-fill: #EEF17C;
-  --missing-ink: #0B1015;
+  --missing-ink: #1B1A16;
   --missing-edge: #6E6A00;
   --grid-opacity: 0.06;
   /* The brand mark's own fixed fills (DESIGN.md, Brand mark; [S125-1]):
@@ -74,8 +103,9 @@
   --mark-bar: #FFFFFF;
 
   /* Type */
-  --text: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
+  --serif: "Instrument Serif", Georgia, serif;
+  --text: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
   --judgment: clamp(96px, 11vw, 160px);
   --display: clamp(40px, 4.2vw, 48px);
   --title: 24px;
@@ -114,7 +144,6 @@
   --motion-leave: 180ms;  /* Snooze or Delete leaving, the error nudge */
   --motion-arrive: 200ms; /* verdict, the next card, Edit card drawer, Specimen stages */
   --motion-draw: 240ms;   /* an idea's link lines */
-  --motion-ripple: 1.6s;  /* dot-grid ripple */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --rise: 4px;            /* status lines and the verdict rise this far */
   --rise-card: 8px;       /* the next card rises, a leaving card moves left, this far */
@@ -125,31 +154,27 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --stone: #171715;
-    --panel: rgba(32,32,29,.94);
-    --stone-ink: #F2F2EE;
-    --stone-body: #D3D3CE;
-    --stone-muted: #A7A7A0;
-    --stone-faint: #797973;
-    --stone-line: #373733;
-    --stone-edge: #53534D;
-    --stone-sunken: #252522;
-    --signal: #80A9FF;
-    --page: #12101A;
-    --raised: #1A1522;
-    --sunken: #241E2F;
-    --ink: #FFFFFF;
-    --ink-rgb: 255 255 255;
-    --ink-ghost: rgb(var(--ink-rgb) / 22%);
-    --line: rgb(var(--ink-rgb) / 16%);
-    --accent: #4D8DFF;
-    --on-accent: #12101A;
-    --right: #5FD39A;
-    --close-fill: rgb(238 241 124 / 30%);
+    --ink-faint: #737E8A;
+    --editorial: #E85B3A;
+    --hold: #B8C6D9;
+    --almost: #E5C484;
+    --ink-muted: #9AA2AB;
+    --ink-body: #C9C6BD;
+    --signal: #7EA2FF;
+    --page: #0E1115;
+    --raised: #13171C;
+    --sunken: #1D242C;
+    --ink: #ECE8DE;
+    --ink-ghost: #737E8A;
+    --line: #ECE8DE1F;
+    --accent: #7EA2FF;
+    --on-accent: #0E1115;
+    --right: #8BCDA8;
+    --close-fill: #30281A;
     --missing-fill: #545337; /* the close highlighter at 30% on page, opaque */
-    --missing-ink: #FFFFFF;
+    --missing-ink: #ECE8DE;
     --missing-edge: #EEF17C;
-    --missed: #FF7A66;
+    --missed: #FF9684;
     --mark-back: #334155;
     --mark-middle: #64748B;
     --mark-top: #3B82F6;
@@ -158,31 +183,27 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --stone: #171715;
-  --panel: rgba(32,32,29,.94);
-  --stone-ink: #F2F2EE;
-  --stone-body: #D3D3CE;
-  --stone-muted: #A7A7A0;
-  --stone-faint: #797973;
-  --stone-line: #373733;
-  --stone-edge: #53534D;
-  --stone-sunken: #252522;
-  --signal: #80A9FF;
-  --page: #12101A;
-  --raised: #1A1522;
-  --sunken: #241E2F;
-  --ink: #FFFFFF;
-  --ink-rgb: 255 255 255;
-  --ink-ghost: rgb(var(--ink-rgb) / 22%);
-  --line: rgb(var(--ink-rgb) / 16%);
-  --accent: #4D8DFF;
-  --on-accent: #12101A;
-  --right: #5FD39A;
-  --close-fill: rgb(238 241 124 / 30%);
+  --ink-faint: #737E8A;
+  --editorial: #E85B3A;
+  --hold: #B8C6D9;
+  --almost: #E5C484;
+  --ink-muted: #9AA2AB;
+  --ink-body: #C9C6BD;
+  --signal: #7EA2FF;
+  --page: #0E1115;
+  --raised: #13171C;
+  --sunken: #1D242C;
+  --ink: #ECE8DE;
+  --ink-ghost: #737E8A;
+  --line: #ECE8DE1F;
+  --accent: #7EA2FF;
+  --on-accent: #0E1115;
+  --right: #8BCDA8;
+  --close-fill: #30281A;
   --missing-fill: #545337; /* the close highlighter at 30% on page, opaque */
-  --missing-ink: #FFFFFF;
+  --missing-ink: #ECE8DE;
   --missing-edge: #EEF17C;
-  --missed: #FF7A66;
+  --missed: #FF9684;
   --mark-back: #334155;
   --mark-middle: #64748B;
   --mark-top: #3B82F6;
@@ -396,10 +417,10 @@ p { max-width: var(--measure); }
 }
 /* Press: down 1 px (120 ms), back on release. */
 .btn:active { transform: translateY(1px); }
-.btn-accent { background: var(--accent); border-color: var(--accent); color: var(--on-accent); transition: transform var(--motion-quick) var(--ease); }
+.btn-accent { background: var(--ink); border-color: var(--ink); color: var(--on-accent); border-radius: 999px; transition: transform var(--motion-quick) var(--ease); }
 /* Next card: the review's one filled action, in archival ink rather than
    the electric accent (DESIGN.md, Post-answer review). */
-.btn-ink { background: var(--ink); border-color: var(--ink); color: var(--page); transition: transform var(--motion-quick) var(--ease); }
+.btn-ink { border-radius: 999px; background: var(--ink); border-color: var(--ink); color: var(--on-accent); transition: transform var(--motion-quick) var(--ease); }
 .btn[aria-busy="true"] { cursor: progress; }
 .btn:disabled:active, .btn[aria-disabled="true"]:active { transform: none; }
 .btn:disabled, .btn[aria-disabled="true"] { color: var(--ink-muted); border-color: var(--line); background: transparent; cursor: default; }
@@ -640,26 +661,6 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 
 /* ---- Study session ----------------------------------------------------- */
 
-body:is(.in-session, .in-studio) {
-  --page: var(--stone);
-  --raised: var(--panel);
-  --sunken: var(--stone-sunken);
-  --ink: var(--stone-ink);
-  --ink-body: var(--stone-body);
-  --ink-muted: var(--stone-muted);
-  --ink-faint: var(--stone-faint);
-  --line: var(--stone-line);
-  --ink-ghost: var(--stone-edge);
-  --accent: var(--signal);
-}
-/* The masked dot grid stays fixed as its ink ripples during waits. */
-:is(.in-session, .in-studio) main.frame { position: relative; isolation: isolate; }
-:is(.in-session, .in-studio) main.frame::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background-color: var(--ink); opacity: .10;
-  mask: url("/static/grid.svg") 0 0 / 16px 16px;
-}
-
 /* STUDY-1: one card, one centered column. No rail at any width: the
    waiting card and its review share the same left edge and width, so
    answering never shifts the prompt sideways. */
@@ -747,7 +748,7 @@ body:is(.in-session, .in-studio) {
 .no-answer { color: var(--ink-muted); }
 .compare-empty { color: var(--ink-muted); font-weight: 400; }
 .verdict-right { color: var(--right); }
-.verdict-close { color: var(--ink); background: var(--close-fill); border-color: var(--ink-ghost); }
+.verdict-close { color: var(--almost); background: var(--close-fill); border-color: var(--almost); }
 .verdict-missed { color: var(--missed); }
 /* This card's schedule: one hairline frame divided by 1 px rules, four
    facts across and Reviews on its own row (two across on phones). Labels
@@ -776,7 +777,7 @@ body:is(.in-session, .in-studio) {
 .trail { display: inline-flex; align-items: center; gap: 6px; }
 .trail-mark { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .trail-right { color: var(--right); }
-.trail-close { color: light-dark(#946700, #efb84d); }
+.trail-close { color: var(--almost); }
 .trail-missed { color: var(--missed); }
 .practice-note { color: var(--ink-muted); }
 /* Editing and card management stay together below the review core. */
@@ -933,7 +934,8 @@ body:is(.in-session, .in-studio) {
 .struggle-line .icon { width: 16px; height: 16px; flex: none; margin-top: 0.22em; color: currentColor; }
 .struggle-line.meta { font: 400 var(--meta)/1.4 var(--mono); color: var(--ink-muted); }
 .struggle-line.meta .icon { margin-top: 0.05em; }
-.struggle.is-held .struggle-line { color: var(--ink); }
+.struggle.is-held { border-color: var(--hold); }
+.struggle.is-held .struggle-line { color: var(--hold); }
 .struggle-note { max-width: var(--measure); }
 .struggle-form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
 .struggle-btn { font: 400 var(--meta)/1.4 var(--mono); }
@@ -1003,7 +1005,7 @@ body:is(.in-session, .in-studio) {
 .picker-body { padding: var(--s3) 0 var(--s4); border-bottom: 1px solid var(--line); }
 .outline-title { overflow-wrap: anywhere; }
 .pane-links { margin-top: var(--s4); padding-left: var(--s3); }
-.idea-title { margin-top: var(--s1); }
+.idea-title { margin-top: var(--s1); font-size: clamp(32px, 4vw, 52px); }
 .idea-summary { margin-top: var(--s2); font-size: var(--reading); }
 
 /* The idea and its links: thin accent lines to hairline-boxed labels. */
@@ -1298,7 +1300,7 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
   .specimen-step:not(:disabled):hover { color: var(--ink); }
   .hero .btn:not(.btn-accent):hover { background: var(--raised); }
   .btn:hover { background: var(--sunken); border-color: var(--ink); }
-  .btn-accent:hover { background: var(--accent); border-color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  .btn-accent:hover { background: var(--ink); border-color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
   .btn-ink:hover { background: var(--ink); border-color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
   .link:hover { color: var(--ink); }
   /* STUDY-1: Snooze, Delete and Edit card take a sunken fill on hover;
@@ -1561,7 +1563,7 @@ html.gutter-stable { scrollbar-gutter: stable; }
 .resolving-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
 
 /* Study and review reserve identical context and prompt boxes. */
-.study-paper { padding: var(--study-inset); border: 1px solid transparent; }
+.study-paper { padding: var(--study-inset); }
 .session { --study-inset: 24px; }
 .study-paper .prompt { max-width: none; }
 .asking:has(> .visual-aid), .reading:has(> .visual-aid) { grid-template-columns: minmax(0, 1fr); }
@@ -1591,10 +1593,7 @@ html.gutter-stable { scrollbar-gutter: stable; }
 ::view-transition-group(study-deck), ::view-transition-new(study-deck) { animation: none; }
 ::view-transition-old(study-deck) { animation: card-out var(--motion-quick) var(--ease) both; }
 
-/* Quiet Focus review. The flat waiting surface shares the card's inset. */
-.review-card {
-  background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
-}
+/* Review and waiting share the same paper geometry. */
 .review-card { display: grid; min-width: 0; gap: var(--s3); }
 .review-subject { color: var(--ink-muted); }
 .review-mark {
@@ -1653,6 +1652,7 @@ html.gutter-stable { scrollbar-gutter: stable; }
 .review-secondary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s1); }
 .review-dock .dock-secondary, .review-dock .struggle-btn { border-color: transparent; gap: var(--s2); }
 .review-dock [data-explain][aria-expanded="true"] .icon { transform: rotate(180deg); }
+.session .review-dock .btn-ink { border-radius: 999px; padding-inline: var(--s3); }
 .review-dock kbd { color: inherit; background: none; border-color: currentColor; margin-inline-start: var(--s1); }
 .review-card .next-status:empty { display: none; }
 .review-bridge { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
@@ -1725,15 +1725,6 @@ html.gutter-stable { scrollbar-gutter: stable; }
   .plate-status .grading-mark { animation: none; }
 }
 
-@keyframes dot-ripple { to { background-position: 100% 100%; } }
-@media (prefers-reduced-motion: no-preference) {
-  .in-session main.frame:has([data-check][aria-busy], [data-reveal][aria-busy], [data-edit-save][aria-busy])::before {
-    background-image: repeating-radial-gradient(ellipse at 30% 20%, transparent 0 42px, var(--ink) 98px, transparent 151px);
-    background-color: var(--ink-muted);
-    background-size: 180% 180%;
-    animation: dot-ripple var(--motion-ripple) var(--ease) infinite alternate;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .shortcuts-popover { transition: none; animation: none !important; }
   .session :is(.utility, .copy-id, .review-dock .btn, .review-bridge .btn, .shortcuts-trigger):active:not(:disabled) { transform: none; }
@@ -2432,7 +2423,7 @@ main:has(.knowledge-map) > .library-views { margin-bottom: var(--s3); }
     max(var(--s5), env(safe-area-inset-bottom)) max(var(--s5), env(safe-area-inset-left));
   border: 0;
   border-inline-start: 1px solid var(--line);
-  background: var(--page);
+  background: var(--raised);
   color: var(--ink);
   overscroll-behavior: contain;
 }
@@ -2497,7 +2488,7 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
 .learn-concept .meta { flex: none; max-width: 40%; color: var(--ink-muted); }
 .mastery { display: inline-flex; align-items: center; gap: var(--s2); flex: none; }
 .mastery-bars { display: inline-flex; align-items: end; gap: 3px; height: 14px; }
-.mastery-bars i { width: 6px; height: 12px; border-radius: 1px; background: var(--stone-line); transition: background-color var(--motion-arrive) var(--ease); }
+.mastery-bars i { width: 6px; height: 12px; border-radius: 1px; background: var(--line); transition: background-color var(--motion-arrive) var(--ease); }
 .mastery-bars i.is-on { background: var(--signal); }
 .mastery-state { color: var(--ink-muted); font: 500 var(--micro)/1 var(--mono); }
 
@@ -2602,12 +2593,12 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
   --plate-ghost: rgb(11 16 21 / 13%); --plate-dim: none;
 }
 :root[data-theme="dark"] :is(.plate-frame, .plate-dialog, .plate-zoom-hint, .diagram) {
-  --plate-paper: var(--stone-sunken); --plate-ink: var(--stone-ink); --plate-meta: var(--stone-muted);
+  --plate-paper: var(--sunken); --plate-ink: var(--ink); --plate-meta: var(--ink-muted);
   --plate-ghost: rgb(255 255 255 / 12%); --plate-dim: brightness(.83);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) :is(.plate-frame, .plate-dialog, .plate-zoom-hint, .diagram) {
-    --plate-paper: var(--stone-sunken); --plate-ink: var(--stone-ink); --plate-meta: var(--stone-muted);
+    --plate-paper: var(--sunken); --plate-ink: var(--ink); --plate-meta: var(--ink-muted);
     --plate-ghost: rgb(255 255 255 / 12%); --plate-dim: brightness(.83);
   }
 }
@@ -2690,7 +2681,7 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
    strokes inside the frame and changes words, so nothing moves (CLS 0).
    Nothing here scrolls: the page is the only scroller. */
 .diagram {
-  --diagram-body: var(--stone-body); --diagram-muted: var(--stone-muted); --diagram-faint: var(--stone-faint);
+  --diagram-body: var(--ink-body); --diagram-muted: var(--ink-muted); --diagram-faint: var(--ink-faint);
   display: grid; margin: 0; min-width: 0;
   border: 1px solid var(--line); border-radius: 12px; background: var(--plate-paper); color: var(--plate-ink);
 }
@@ -2749,7 +2740,7 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
 .diagram-stop:disabled { cursor: default; }
 .diagram-stop::before {
   content: ""; position: absolute; top: -1px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%;
-  background: var(--plate-paper); border: 1.5px solid var(--stone-edge);
+  background: var(--plate-paper); border: 1.5px solid var(--ink-ghost);
   transition: background-color var(--motion-arrive) var(--ease), border-color var(--motion-arrive) var(--ease);
 }
 .diagram-stop-n { font-size: var(--micro); font-variant-numeric: tabular-nums; }
@@ -2762,7 +2753,7 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
 @media (hover: hover) { .diagram-stop:not(:disabled):hover { color: var(--plate-ink); } }
 
 .diagram-transport { display: flex; align-items: center; gap: var(--s2); }
-.diagram-btn { gap: 6px; padding: 0 var(--s3); border-color: var(--stone-edge); color: var(--diagram-body); font: 400 var(--meta)/1 var(--mono); white-space: nowrap; }
+.diagram-btn { gap: 6px; padding: 0 var(--s3); border-color: var(--ink-ghost); color: var(--diagram-body); font: 400 var(--meta)/1 var(--mono); white-space: nowrap; }
 .diagram-btn .icon { width: 16px; height: 16px; }
 @media (hover: hover) { .diagram-btn:not(:disabled):hover { border-color: var(--plate-ink); color: var(--plate-ink); } }
 .diagram-play { width: 104px; }
@@ -2906,7 +2897,7 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
   [data-snooze-pending] { transition: none; }
 }
 
-.theme-switch:not([hidden]) { display: block; position: absolute; inset-inline-end: var(--s3); inset-block-start: 50%; translate: 0 -50%; }
+.theme-switch:not([hidden]) { display: block; flex: none; }
 .theme-button {
   display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0;
   color: var(--ink-muted); background: transparent; border: 0; border-radius: var(--radius-control);
@@ -2921,8 +2912,40 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
 }
 .theme-button:active { background: var(--line); color: var(--ink); }
 @media (max-width: 840px) {
-  .theme-switch:not([hidden]) { inset-block-start: auto; inset-block-end: 4px; translate: none; }
+  .top-app:not(.top-resolving) .theme-switch:not([hidden]) { position: absolute; inset-inline-end: var(--s3); inset-block-end: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .theme-button { transition: none; }
+}
+
+/* Reading Room: a quiet loose leaf, with room around the prompt. */
+.display, .idea-title, .tile-title, .learn-title, .learn-question {
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.hero .display { font-size: clamp(56px, 7vw, 104px); line-height: .88; }
+.hero { background: var(--raised); }
+.study-paper {
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 4%), 0 10px 24px rgb(0 0 0 / 5%);
+}
+.session .prompt { font-size: clamp(38px, 4vw, 58px); line-height: 1.02; }
+.study-paper .prompt { padding-block: 8px 12px; }
+.session-tick.is-current, .top-app .nav [aria-current]::after { background: var(--editorial); }
+.review-mark[data-verdict="close"] { color: var(--almost); }
+.review-mark[data-verdict="missed"] { color: var(--missed); }
+:is(kbd, .schedule-list, .schedule-strip, .due) { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+@media (min-width: 761px) { .session { --study-inset: 38px; } }
+@media (max-width: 760px) {
+  .top:not(.top-app) { gap: 0 8px; flex-wrap: nowrap; }
+  .top:not(.top-app) .theme-switch, .top:not(.top-app) .nav { margin-inline-start: auto; }
+  .top:not(.top-app):has(.nav) .theme-switch { margin-inline-start: 0; }
+  :is(.bridge-links a, .footer-grid a, .footer-grid button, .tutor-drawer a, .settings-nav a, .topic-create, .pane-links a) {
+    display: inline-flex; align-items: center; min-height: var(--touch);
+  }
+  :is(.outline-row, .picker-summary, .row-main) { min-height: var(--touch); }
+  .study-paper .prompt { font-size: 38px; }
 }

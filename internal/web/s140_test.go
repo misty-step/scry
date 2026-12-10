@@ -224,7 +224,7 @@ func TestStory_S140_2_TheResolvingScreenIsDrawnInTheLearnersMode(t *testing.T) {
 		t.Fatalf("scry_theme = %q after a dark page", theme)
 	}
 	r = open(t, w, "/study", map[string]string{"__client_uat": marker, "scry_theme": "dark"})
-	if !strings.Contains(r.body, `<html lang="en" data-theme="dark">`) || strings.Count(r.body, `name="theme-color"`) != 1 || !strings.Contains(r.body, `<meta name="theme-color" content="#12101A" data-theme-color>`) {
+	if !strings.Contains(r.body, `<html lang="en" data-theme="dark">`) || strings.Count(r.body, `name="theme-color"`) != 1 || !strings.Contains(r.body, `<meta name="theme-color" content="#0E1115" data-theme-color>`) {
 		t.Fatal("the resolving screen is not drawn dark with one dark theme-color")
 	}
 }
@@ -308,9 +308,9 @@ func TestStory_S140_1_OneApplyingThemeColorForTheRenderedMode(t *testing.T) {
 	b.signUp("signal@example.com")
 	metaRE := regexp.MustCompile(`<meta name="theme-color"[^>]*>`)
 	for theme, want := range map[string][]string{
-		"system": {`<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" data-theme-color>`, `<meta name="theme-color" content="#12101A" media="(prefers-color-scheme: dark)" data-theme-color>`},
-		"light":  {`<meta name="theme-color" content="#FFFFFF" data-theme-color>`},
-		"dark":   {`<meta name="theme-color" content="#12101A" data-theme-color>`},
+		"system": {`<meta name="theme-color" content="#ECE7DB" media="(prefers-color-scheme: light)" data-theme-color>`, `<meta name="theme-color" content="#0E1115" media="(prefers-color-scheme: dark)" data-theme-color>`},
+		"light":  {`<meta name="theme-color" content="#ECE7DB" data-theme-color>`},
+		"dark":   {`<meta name="theme-color" content="#0E1115" data-theme-color>`},
 	} {
 		if _, err := w.lib("signal@example.com").SetUserTheme(t.Context(), theme, "", 0); err != nil {
 			t.Fatal(err)
@@ -331,11 +331,11 @@ func TestStory_S140_1_OneApplyingThemeColorForTheRenderedMode(t *testing.T) {
 	if n := len(metaRE.FindAllString(body, -1)); n != 2 {
 		t.Fatalf("landing has %d theme-color tags", n)
 	}
-	if !strings.Contains(readStatic(t, "manifest.webmanifest"), `"theme_color": "#12101A"`) {
-		t.Fatal("the manifest theme_color must stay #12101A")
+	if !strings.Contains(readStatic(t, "manifest.webmanifest"), `"theme_color": "#0E1115"`) {
+		t.Fatal("the manifest theme_color must stay #0E1115")
 	}
 	js := readStatic(t, "app.js")
-	if !strings.Contains(js, "syncThemeColor(theme);") || !strings.Contains(js, `{ light: "#F7F7F5", dark: "#171715" }`) {
+	if !strings.Contains(js, "syncThemeColor(theme);") || !strings.Contains(js, `{ light: "#ECE7DB", dark: "#0E1115" }`) {
 		t.Fatal("app.js must update theme-color at once when Settings changes the mode")
 	}
 }

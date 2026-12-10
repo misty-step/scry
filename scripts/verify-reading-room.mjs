@@ -1,0 +1,100 @@
+import { chromium } from 'playwright-core';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+
+const binary = process.env.SCRY_BINARY || './bin/scry';
+const output = process.env.SCRY_MEDIA || '/home/user/reading-room';
+await mkdir(output, { recursive: true });
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+try {
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    for (const colorScheme of ['light', 'dark']) {
+      const prefix = `${width}-${colorScheme}`;
+      // Each walk starts with its own immutable seed, so judging in one
+      // recording cannot alter the starting card in the next.
+      const db = await mkdtemp(join(tmpdir(), 'scry-reading-room-'));
+      const port = process.env.SCRY_QA_PORT || '18080';
+      const baseURL = `http://127.0.0.1:${port}`;
+      const app = spawn(binary, [], { stdio: 'ignore', env: { ...process.env,
+        SCRY_MODE: 'test', SCRY_SEED_DEMO: '1', SCRY_DB: join(db, 'demo.db'), PORT: port } });
+      try {
+        for (let attempt = 0;; attempt++) {
+          if (app.exitCode !== null || attempt >= 100) throw Error('QA fixture did not start');
+          try { if ((await fetch(baseURL + '/healthz')).ok) break; } catch {}
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+        const context = await browser.newContext({ baseURL, viewport: { width, height }, colorScheme,
+          recordVideo: { dir: output, size: { width, height } } });
+        const page = await context.newPage();
+        const foreignFonts = [];
+        page.on('request', request => {
+          if (request.resourceType() === 'font' && new URL(request.url()).origin !== new URL(baseURL).origin) foreignFonts.push(request.url());
+        });
+        const background = () => page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor);
+        const canvas = { light: 'rgb(236, 231, 219)', dark: 'rgb(14, 17, 21)' };
+        const other = colorScheme === 'light' ? 'dark' : 'light';
+        const toggle = page.locator('[data-theme-button]');
+        async function capture(name) {
+          await page.evaluate(() => document.fonts.ready);
+          assert.equal(await background(), canvas[colorScheme], name);
+          assert.ok(await toggle.isVisible(), name);
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${prefix}: ${name} overflow`);
+          await page.screenshot({path: `${output}/${prefix}-${name}.png`, animations: 'disabled'});
+        }
+        await page.goto('/');
+        await capture('landing');
+        await page.emulateMedia({ colorScheme: other });
+        assert.equal(await background(), canvas[other]);
+        await toggle.click(); // System → Light
+        await page.reload();
+        assert.equal(await background(), canvas.light);
+        await toggle.click(); // Light → Dark
+        await page.goto('/signin');
+        assert.equal(await background(), canvas.dark);
+        await toggle.click(); // Dark → System
+        await page.emulateMedia({ colorScheme });
+        await capture('signin');
+        await page.fill('#email', 'phaedrus@example.com');
+        await page.fill('#password', 'know-thyself');
+        await Promise.all([page.waitForNavigation(), page.locator('main form button.btn-accent').click()]);
+        await page.goto('/library');
+        await capture('dashboard');
+        const deck = page.locator('.pane-outline a[href^="/library/ideas/"]').nth(1);
+        await page.goto(await deck.getAttribute("href"));
+        await capture('deck');
+        for (const route of ['/learn', '/settings', '/billing']) {
+          await page.goto(route);
+          await capture(route.slice(1));
+        }
+        await page.goto('/study');
+        await capture('active-study');
+        await page.locator('#answer').fill('A deliberately incomplete answer for the demo.');
+        await page.locator('[data-check]').click();
+        await page.locator('[data-judged]').waitFor();
+        await capture('review');
+        const why = page.locator('[data-explain]');
+        if (await why.isVisible()) {
+          await why.click();
+          await capture('why');
+        }
+        assert.deepEqual(foreignFonts, []);
+        const video = page.video();
+        await context.close();
+        await video.saveAs(`${output}/${prefix}-walkthrough.webm`);
+      } finally {
+        if (app.exitCode === null) {
+          const stopped = once(app, 'exit');
+          app.kill();
+          await stopped;
+        }
+        await rm(db, { recursive: true, force: true });
+      }
+    }
+  }
+} finally {
+  await browser.close();
+}

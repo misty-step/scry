@@ -99,7 +99,7 @@ func TestStory_Newcomer_SeesAJudgedCardAtAGlanceAndCanAddScryToTheHomeScreen(t *
 	if err := json.NewDecoder(res.Body).Decode(&m); err != nil {
 		t.Fatal(err)
 	}
-	if m.Start != "/study" || m.Disp != "standalone" || m.Bg != "#12101A" || len(m.Icons) < 2 {
+	if m.Start != "/study" || m.Disp != "standalone" || m.Bg != "#0E1115" || len(m.Icons) < 2 {
 		t.Errorf("manifest = %+v", m)
 	}
 	for _, icon := range append(m.Icons, struct{ Src, Sizes, Type string }{Src: "/static/icon-180.png", Type: "image/png"}) {

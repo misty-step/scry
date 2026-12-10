@@ -95,7 +95,7 @@ func TestS5_RevealUsesTheExistingGradedBlankAttempt(t *testing.T) {
 func TestS5_OfflineShellUsesPublicAssetsAndCanonicalInstallMetadata(t *testing.T) {
 	w := newWorld(t)
 	page, _ := staticAsset(t, w, "/offline")
-	has(t, page, "You’re offline.", `href="/static/offline.css"`, "#FFFFFF", "#12101A")
+	has(t, page, "You’re offline.", `href="/static/offline.css"`, "#ECE7DB", "#0E1115")
 	hasNot(t, page, "<script", "name=\"csrf\"", "/signout")
 	res, err := w.srv.Client().Get(w.srv.URL + "/offline")
 	if err != nil {
@@ -115,7 +115,7 @@ func TestS5_OfflineShellUsesPublicAssetsAndCanonicalInstallMetadata(t *testing.T
 	if err := json.Unmarshal([]byte(manifest), &meta); err != nil {
 		t.Fatal(err)
 	}
-	if meta.ID != "/study" || meta.Start != "/study" || meta.Display != "standalone" || meta.Theme != "#12101A" {
+	if meta.ID != "/study" || meta.Start != "/study" || meta.Display != "standalone" || meta.Theme != "#0E1115" {
 		t.Fatalf("invalid install metadata: %+v", meta)
 	}
 	for _, icon := range meta.Icons {

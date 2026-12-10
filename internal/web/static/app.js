@@ -1452,9 +1452,7 @@ if ("serviceWorker" in navigator) {
   // the light/dark pair, of which exactly one applies. Changed at once
   // with the mode, before the save reaches the server.
   function syncThemeColor(theme) {
-    var palette = doc.body.classList.contains("in-session") ? { light: "#F7F7F5", dark: "#171715" } :
-      doc.body.classList.contains("in-studio") ? { light: "#FAFAF9", dark: "#171715" } :
-      { light: "#FFFFFF", dark: "#12101A" };
+    var palette = { light: "#ECE7DB", dark: "#0E1115" };
     var head = doc.head;
     if (!head) return;
     $$('meta[name="theme-color"]').forEach(function (m) { m.parentNode.removeChild(m); });
@@ -1509,12 +1507,20 @@ if ("serviceWorker" in navigator) {
     window.addEventListener("pageshow", snapHeader);
   }
 
+  function saveGuestTheme(theme) {
+    try {
+      if (theme === "system") localStorage.removeItem("scry.guest-theme");
+      else localStorage.setItem("scry.guest-theme", theme);
+    } catch (_) {}
+  }
+
   var themeFlush = null;
   function initTheme() {
     var settings = $("[data-theme-form]"), toggle = $("[data-theme-switch]");
     var form = toggle || settings;
     if (!form) return;
     var saving = false, pending = false, latest = null;
+    var account = settings || (toggle && toggle.hasAttribute("data-theme-account"));
     const tabId = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + "-" + String(Math.random()).slice(2));
     let seq = 0;
     // The body is built when the POST is sent, from the choice it carries.
@@ -1562,6 +1568,10 @@ if ("serviceWorker" in navigator) {
       else root.setAttribute("data-theme", theme);
       syncThemeColor(theme);
       announce(theme);
+      if (!account) {
+        saveGuestTheme(theme);
+        return;
+      }
       seq += 1;
       latest = { theme: theme, tabId: tabId, seq: seq };
       saveTheme();
