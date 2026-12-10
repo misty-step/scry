@@ -2272,7 +2272,7 @@ The explorer follows the same scope as concept practice, including immediate sub
 
 - “One stuck action” means one control, not a second, visually quieter
   escape competing on the same card. Prose recall uses **Teach me**;
-  exact/cloze recall keeps **Reveal**. In the tutor, **Show me** opens
+  exact, cloze and visual-quiz recall keep **Reveal**. In the tutor, **Show me** opens
   the diagnostic explanation or reveals the point of a check without
   asking the learner to grade themselves.
 - Snooze predicts from the read-only queue. The original live nodes stay

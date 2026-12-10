@@ -10,7 +10,7 @@
       <div><dt>Edit card</dt><dd><kbd>E</kbd></dd></div>
       {{else}}
       <div><dt>Check answer</dt><dd><kbd>Enter</kbd></dd></div>
-      {{if not (or .Item.Exact .Cloze)}}<div><dt>Teach me first</dt><dd><kbd>?</kbd></dd></div>{{end}}
+      {{if not (or .Item.Exact .Cloze .QuizFront)}}<div><dt>Teach me first</dt><dd><kbd>?</kbd></dd></div>{{end}}
       <div><dt>New line</dt><dd><kbd>Shift</kbd> + <kbd>Enter</kbd></dd></div>
       {{if .Cloze}}<div><dt>Reveal (empty answer)</dt><dd><kbd>Space</kbd></dd></div>{{end}}
       {{end}}
@@ -280,7 +280,7 @@
         </div>
         <div class="answer-actions">
           <button class="btn btn-accent" data-check>Check</button>
-          {{if or .Item.Exact .Cloze}}<button type="submit" class="btn answer-reveal" name="reveal" value="1" data-reveal{{if .Cloze}} aria-keyshortcuts="Space"{{end}}>Reveal{{if .Cloze}}<kbd class="recall-space" aria-hidden="true">Space</kbd>{{end}}</button>
+          {{if or .Item.Exact .Cloze .QuizFront}}<button type="submit" class="btn answer-reveal" name="reveal" value="1" data-reveal{{if .Cloze}} aria-keyshortcuts="Space"{{end}}>Reveal{{if .Cloze}}<kbd class="recall-space" aria-hidden="true">Space</kbd>{{end}}</button>
           {{else}}<button type="submit" class="btn teach-me" formaction="/study/teach" formnovalidate data-teach aria-keyshortcuts="?">{{icon "bulb"}}<span>Teach me</span></button>{{end}}
         </div>
       </form>
