@@ -53,7 +53,7 @@ func TestStory_S111_2_AnswerFieldIsAGrowingTextarea(t *testing.T) {
 	has(t, css, "--answer: 22px;", "--answer: 18px;")
 	has(t, cssRule(t, css, ".answer-input"), "font: 400 var(--answer)/1.5 var(--text);", "max-width: 64ch;",
 		"border: 1px solid var(--line); border-radius: var(--radius-control);", "background: var(--page);", "padding: 12px var(--s3);",
-		"caret-color: var(--accent);", "white-space: pre-wrap; overflow-wrap: anywhere;", "overflow-x: hidden; overflow-y: auto; resize: none;",
+		"caret-color: var(--signal);", "white-space: pre-wrap; overflow-wrap: anywhere;", "overflow-x: hidden; overflow-y: auto; resize: none;",
 		"max-height: 45vh;")
 	has(t, css, ".js-focus.kbd-nav .answer-input:focus-visible {\n  border-color: var(--ink); outline: none;\n}",
 		".answer-input::placeholder { color: var(--ink-muted); opacity: 1; }",
@@ -207,14 +207,14 @@ func TestStory_S113_2_MotionTokensAreEaseOutWithin120To240ms(t *testing.T) {
 		t.Fatalf("--ease = %q, want DESIGN's crisp ease-out cubic-bezier(0.2, 0, 0, 1)", got)
 	}
 	for name, want := range map[string]string{"--motion-quick": "120ms", "--motion-status": "160ms", "--motion-leave": "180ms",
-		"--motion-arrive": "200ms", "--motion-draw": "240ms", "--motion-ripple": "1.6s", "--rise": "4px", "--rise-card": "8px", "--nudge": "4px"} {
+		"--motion-arrive": "200ms", "--motion-draw": "240ms", "--rise": "4px", "--rise-card": "8px", "--nudge": "4px"} {
 		if mc.vars[name] != want {
 			t.Errorf("%s = %q, want %q", name, mc.vars[name], want)
 		}
 	}
 	// The repeating marks DESIGN allows: the processing spinner and
 	// progress line, and the dot-grid ripple. Nothing else loops.
-	loops := map[string]bool{"spin": true, "slide": true, "dot-ripple": true, "think-wave": true, "grading-pulse": true}
+	loops := map[string]bool{"spin": true, "slide": true, "think-wave": true, "grading-pulse": true}
 	src := regexp.MustCompile(`(?s)/\*.*?\*/`).ReplaceAllString(css, "")
 	decls := regexp.MustCompile(`(?m)(?:^|[\s;{])((?:transition|animation)(?:-duration|-timing-function)?)\s*:\s*([^;}]+)`).FindAllStringSubmatch(src, -1)
 	if len(decls) < 40 {
@@ -314,7 +314,6 @@ func TestStory_S113_2_EveryMotionMomentIsDrawn(t *testing.T) {
 		".btn:active { transform: translateY(1px); }", "transform var(--motion-quick) var(--ease);",
 		":focus-visible { animation: ring-in var(--motion-quick) var(--ease); }", "@keyframes ring-in { from { outline-color: transparent; } }",
 		// Checking: the same dot grid percolates while pending.
-		"animation: dot-ripple var(--motion-ripple) var(--ease) infinite alternate;",
 		// Verdict: the strike draws by clip once; the rest rises 4 px.
 		"@keyframes strike { from { clip-path: inset(0 100% 0 0); }", ".struck-text { animation: strike 200ms var(--ease) both; }",
 		".judged .judgment-right, .judged .compare, .judged .expected, .judged .verdict { animation: rise-in var(--motion-arrive) var(--ease) both; }",

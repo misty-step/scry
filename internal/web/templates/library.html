@@ -1,3 +1,4 @@
+{{define "ledger-row"}}<li class="row item-row"><a class="row-main" href="/library/items/{{.Item.ID}}"><span class="item-q">{{.Item.Prompt}}</span>{{template "rowcue" .Struggle}}</a>{{if .Item.Exact}}<span class="meta item-idea">exact</span>{{end}}<span class="meta due{{if eq .Due "due today"}} is-due{{end}}{{if eq .Due "held"}} is-held{{end}}">{{.Due}}</span>{{template "material-ref" .Item.Material}}{{template "card-meta" .Item}}</li>{{end}}
 {{define "outline-level"}}<span class="outline-level" title="{{if .Paused}}Paused · {{end}}{{.M.State}} · level {{.M.Level}} of 5">{{if .Paused}}<span class="meta outline-paused">Paused</span>{{end}}<span class="mastery-bars mini" aria-hidden="true">{{range (bars .M.Level)}}<i{{if .}} class="is-on"{{end}}></i>{{end}}</span><span class="sr">{{.M.State}}, level {{.M.Level}} of 5{{if .Paused}}, paused{{end}}</span></span>{{end}}
 {{define "outline"}}<ol class="outline">
       {{range .Outline}}
@@ -10,7 +11,7 @@
   <h1 class="display page-title">{{icon "library"}}Topics</h1>
   <p class="purpose">Every concept you are learning, by topic.</p>
   {{with .Standing}}<p class="topic-totals" data-totals><span>{{plural .Topics "topic" "topics"}}</span> · <span>{{plural .Concepts "concept" "concepts"}}</span> · <span>{{plural .Cards "card" "cards"}}</span></p>
-  <p class="meta topic-states" data-states><span>Queued {{.Queued}}</span> · <span>Learning {{.Learning}}</span> · <span>Mastering {{.Mastering}}</span> <a class="link quiet topic-create" href="/learn">{{icon "create"}}Create cards</a></p>{{end}}
+  <p class="meta topic-states" data-states><span>Queued {{.Queued}}</span><span>Learning {{.Learning}}</span><span>Mastering {{.Mastering}}</span> <a class="link quiet topic-create" href="/learn">{{icon "create"}}Create cards</a></p>{{end}}
 </header>
 {{/* On phones the idea comes first: a compact, collapsible idea picker
    stands in for the full outline above it, so tapping an idea lands straight
@@ -69,6 +70,17 @@
       </div>{{end}}
       {{if .Idea.Summary}}<p class="idea-summary">{{.Idea.Summary}}</p>{{end}}
       {{template "idea-materials" .}}
+      <h3 class="section-label meta">Items</h3>
+      {{if .Ledger}}<div class="ledger-columns">
+        {{range .Ledger}}<section class="ledger-column">
+          <h4>{{.Label}} <span class="meta">{{len .Rows}}</span></h4>
+          {{if .Rows}}<ul class="rows">{{range .Rows}}{{template "ledger-row" .}}{{end}}</ul>
+          {{else}}<p class="meta ledger-empty">No cards</p>{{end}}
+        </section>{{end}}
+      </div>{{else if .Items}}
+      <ul class="rows">{{range .Items}}{{template "ledger-row" .}}{{end}}</ul>
+      {{else}}<p class="lede">No items here yet.</p>{{end}}
+
 
       {{if .Related}}
       <section class="links" aria-label="How this idea connects">
@@ -79,15 +91,6 @@
         </ul>
       </section>
       {{end}}
-
-      <h3 class="section-label meta">Items</h3>
-      {{if .Items}}
-      <ul class="rows">
-        {{range .Items}}
-        <li class="row item-row"><a class="row-main" href="/library/items/{{.Item.ID}}"><span class="item-q">{{.Item.Prompt}}</span>{{template "rowcue" .Struggle}}</a>{{if .Item.Exact}}<span class="meta item-idea">exact</span>{{end}}<span class="meta due{{if eq .Due "due today"}} is-due{{end}}{{if eq .Due "held"}} is-held{{end}}">{{.Due}}</span>{{template "material-ref" .Item.Material}}{{template "card-meta" .Item}}</li>
-        {{end}}
-      </ul>
-      {{else}}<p class="lede">No items here yet.</p>{{end}}
 
       <form method="post" action="/library/ideas/{{.Idea.ID}}/remove" class="inline-form">
         <input type="hidden" name="csrf" value="{{.CSRF}}">

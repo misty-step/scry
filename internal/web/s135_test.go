@@ -131,7 +131,7 @@ func TestDesign_S135_1_LandingOnPhones(t *testing.T) {
 	has(t, phone, "border-top: 1px solid var(--line);", "overflow: hidden; text-overflow: ellipsis; white-space: nowrap;")
 	// Judged: the question recedes to Title in ink-body; answers 8 px apart
 	// at Body size inside 12 px; the badge 6 px over a 15 px why.
-	has(t, phone, `.specimen [data-specimen-stage="judged"] .specimen-prompt { font: 500 var(--title)/1.25 var(--text); color: var(--ink-body); }`,
+	has(t, phone, `.specimen [data-specimen-stage="judged"] .specimen-prompt { font: 500 var(--title)/1.25 var(--serif); color: var(--ink-body); }`,
 		".specimen .compare { gap: var(--s2); padding: 12px 0; }", ".specimen .compare-answer { font-size: var(--body); line-height: 1.35; }",
 		".specimen .verdict { flex-direction: column; align-items: flex-start; gap: 6px; }", ".specimen .why { font-size: 15px; line-height: 1.35; }")
 }

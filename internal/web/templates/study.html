@@ -56,7 +56,7 @@
   <div class="study-subject{{if .Judged}} review-subject{{else}} waiting-subject{{end}}"{{if not .Judged}} data-subject-header{{end}}>
     {{if .Judged}}
     <p class="meta review-path" title="{{.Header}}" data-review-path>{{.Header}}</p>
-    <strong class="review-mark" data-verdict="{{.Judged.Verdict}}">{{icon .Judged.MarkIcon}}<span data-verdict-label>{{.Judged.Mark}}</span> <span class="sr" data-verdict-grade>{{.Judged.Grade}}</span></strong>
+    <strong class="review-mark" data-verdict="{{.Judged.Verdict}}">{{icon .Judged.MarkIcon}}<span{{if not .Judged.Skipped}} hidden{{end}} data-verdict-label>{{.Judged.Mark}}</span><span{{if .Judged.Skipped}} class="sr"{{end}} data-verdict-grade>{{.Judged.Grade}}</span></strong>
     {{else}}
     <p class="waiting-deck" data-waiting-deck title="{{.Header}}">{{if .Header}}{{icon .DeckIcon}}{{end}}<span data-deck-tag data-study-header>{{.Header}}</span></p>
     {{end}}
@@ -96,7 +96,7 @@
 
 {{define "review-schedule"}}
         <section class="review-schedule" aria-label="This card's schedule"{{if .Telemetry}} data-telemetry{{end}}>
-          {{with .Telemetry}}<details class="schedule-breakdown">
+          {{with .Telemetry}}<details class="schedule-breakdown" open>
             <summary class="schedule-strip">
               <span class="schedule-facts">
                 <span>{{icon "calendar"}}<span data-next-rel aria-label="{{.NextRel}}">{{.NextShort}}</span></span>
@@ -105,6 +105,7 @@
             </summary>
             <dl class="schedule-list" id="review-schedule-details">
               {{if .NextDate}}<div><dt>Next review</dt><dd data-next-review><time datetime="{{.NextISO}}">{{.NextDate}}</time></dd></div>{{end}}
+              {{if .Interval}}<div><dt>Interval</dt><dd>{{.Interval}}</dd></div>{{end}}
               {{if .Stability}}<div><dt>Stability</dt><dd data-stability>{{.Stability}}</dd></div>
               <div><dt>Difficulty</dt><dd data-difficulty>{{.Difficulty}}</dd></div>{{end}}
               <div><dt>Reviews</dt><dd data-review-total="{{.Total}}">{{if .Trail}}<span class="trail" data-trail role="img" aria-label="Recent verdicts, oldest first: {{range $i, $m := .Trail}}{{if $i}}, {{end}}{{$m.Label}}{{end}}">{{range .Trail}}<span class="trail-mark trail-{{.Verdict}}" data-trail-verdict="{{.Verdict}}" role="img" title="{{.Label}}" aria-label="{{.Label}}"></span>{{end}}</span>{{end}}</dd></div>
@@ -183,7 +184,7 @@
         </details>
 {{template "manage" .}}
         </div>
-        <div class="utility-end">{{template "shortcuts" .}}</div>
+
         </div>
         <p class="meta status-line manage-status" role="status" aria-live="polite" data-manage-status></p>
         </div>
@@ -218,6 +219,7 @@
     {{else if .Judged}}
     <div class="current judged judged-{{.Judged.Kind}}" data-judged data-review data-kind="{{.Judged.Kind}}"{{if .Cloze}} data-cloze-revealed{{end}}>
       <article class="review-card study-paper">
+        <div class="ledger-review-body">
         {{template "study-context" .}}
         <h1 class="prompt display" data-prompt><span data-core-prompt{{if not .Judged.CorePrompt}} hidden{{end}}>{{reviewContent .Judged.CorePrompt .Item.Exact}}</span><a class="link prompt-fallback" href="#full-question" data-prompt-fallback{{if .Judged.CorePrompt}} hidden{{end}}>Read the full question {{icon "arrow"}}</a></h1>
         <p class="meta" data-read-prompt{{if not (and .Judged.CorePrompt .Judged.ExtendedPrompt)}} hidden{{end}}><a class="link quiet extended-link" href="#full-question">Full question {{icon "arrow"}}</a></p>
@@ -247,11 +249,16 @@
         <div class="long-answer" id="full-question" tabindex="-1" data-full-prompt{{if not .Judged.ExtendedPrompt}} hidden{{end}}>
           <div class="long-text" data-extended-prompt>{{reviewContent .Item.Prompt .Item.Exact}}</div>
         </div>
-        {{template "review-schedule" .}}
         {{template "explain" .}}
         {{template "review-next" .}}
         <p class="meta status-line manage-status next-status" role="status" data-next-status></p>
         {{with .StudyDiagram}}<div class="review-diagram" data-review-diagram>{{template "step-diagram" .}}</div>{{end}}
+        </div>
+        <section class="ledger-review-rail" aria-label="Review metadata">
+          <h2 class="meta">Schedule</h2>
+          {{template "review-schedule" .}}
+          {{template "shortcuts" .}}
+        </section>
       </article>
       {{with .Bridge}}{{template "struggle" .}}{{end}}
       {{template "review-details" .}}

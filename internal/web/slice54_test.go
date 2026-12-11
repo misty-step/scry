@@ -99,7 +99,7 @@ func TestStory_Newcomer_SeesAJudgedCardAtAGlanceAndCanAddScryToTheHomeScreen(t *
 	if err := json.NewDecoder(res.Body).Decode(&m); err != nil {
 		t.Fatal(err)
 	}
-	if m.Start != "/study" || m.Disp != "standalone" || m.Bg != "#12101A" || len(m.Icons) < 2 {
+	if m.Start != "/study" || m.Disp != "standalone" || m.Bg != "#0E1115" || len(m.Icons) < 2 {
 		t.Errorf("manifest = %+v", m)
 	}
 	for _, icon := range append(m.Icons, struct{ Src, Sizes, Type string }{Src: "/static/icon-180.png", Type: "image/png"}) {
@@ -353,7 +353,7 @@ func TestDesign_Slice54_CraftRulesHoldInTheStyleSheet(t *testing.T) {
 		".input:focus { border-color: var(--ink);",
 		"@media (hover: hover) {",
 		`[aria-current="page"]::after`, "width: 4px; height: 4px;",
-		"display: block; max-width: 720px; margin-inline: auto;",
+		"display: block; max-width: var(--frame); margin-inline: auto;",
 		"grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);",
 		".hero::before", `mask: url("/static/grid.svg")`,
 		".mark { width: 24px; height: 24px;", ".mark-top { fill: var(--mark-top); }",

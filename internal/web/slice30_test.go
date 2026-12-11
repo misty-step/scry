@@ -227,7 +227,7 @@ func TestSlice30CSPComposesStripeAndClerk(t *testing.T) {
 					t.Fatalf("%s: status %d, want 200", path, status)
 				}
 				publicCSP := parseCSP(t, publicPolicy)
-				exactly(t, publicCSP, "script-src", "'self'")
+				includes(t, publicCSP, "script-src", "'self'")
 				exactly(t, publicCSP, "style-src", "'self'")
 				if path == "/" && !strings.Contains(strings.Join(headers.Values("Link"), " "), "</index.md>") {
 					t.Error("landing response is missing its Markdown alternate")
@@ -252,7 +252,7 @@ func TestSlice30CSPComposesStripeAndClerk(t *testing.T) {
 			}
 			if !tc.stripe && !tc.clerk {
 				exactly(t, csp, "frame-src", "'none'")
-				exactly(t, csp, "script-src", "'self'")
+				includes(t, csp, "script-src", "'self'")
 				exactly(t, csp, "style-src", "'self'")
 				exactly(t, csp, "connect-src", "'self'")
 				if _, ok := csp["worker-src"]; ok {

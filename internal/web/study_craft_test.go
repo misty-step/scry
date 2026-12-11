@@ -68,8 +68,9 @@ func TestStudyCraft_CheckingIndicatorRespectsReducedMotion(t *testing.T) {
 	has(t, page, `role="status" aria-live="polite" data-status`)
 	hasNot(t, page, "data-mic", "Speak your answer", "Dictate")
 	css, _ := staticAsset(t, w, "/static/app.css")
-	has(t, css, "@keyframes dot-ripple", "@media (prefers-reduced-motion: no-preference)",
-		"animation: dot-ripple", ".answer-status .wait-words { position: absolute;")
+	hasNot(t, css, "dot-ripple", ".in-session main.frame::before")
+	has(t, css, "@media (prefers-reduced-motion: no-preference)",
+		".answer-status .wait-words { position: absolute;")
 	js, _ := staticAsset(t, w, "/static/app.js")
 	has(t, funcBody(t, js, "initStudy"), "hold(trigger);", "input.readOnly = true;", "release(trigger);",
 		`slow = thinkAfter(status);`)

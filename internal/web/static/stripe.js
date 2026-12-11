@@ -38,13 +38,26 @@
 
   if (!window.Stripe) { fail("stripe_script_missing"); return; }
 
+  function cardStyle() {
+    // Stripe runs inside its own iframe. Send resolved colors, not Scry CSS variables.
+    var ink = typeof getComputedStyle === "function" ? getComputedStyle(mount).color : "#1B1A16";
+    var meta = document.querySelector("meta[data-theme-color]:not([media])");
+    var dark = meta ? meta.content === "#0E1115" : !!window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    return { base: { fontSize: "16px", lineHeight: "24px", color: ink,
+      "::placeholder": { color: dark ? "#9AA2AB" : "#5E5A4F" } } };
+  }
   var stripe, card;
   try {
     stripe = window.Stripe(mount.dataset.key);
     // 16px text on a 24px line: the field's frame is a full line tall and
     // phones don't zoom into it.
-    card = stripe.elements().create("card", { style: { base: { fontSize: "16px", lineHeight: "24px" } } });
+    card = stripe.elements().create("card", { style: cardStyle() });
     card.mount(mount);
+    if (typeof card.update === "function" && typeof MutationObserver !== "undefined") {
+      var refresh = function () { card.update({ style: cardStyle() }); };
+      new MutationObserver(refresh).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", refresh);
+    }
   } catch (err) {
     fail("stripe_mount_failed");
     return;

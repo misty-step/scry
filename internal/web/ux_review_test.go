@@ -105,19 +105,21 @@ func TestUX_F3_MissingWordsAreLegibleInLightAndDark(t *testing.T) {
 	rule := cssRule(t, css, ".exact-comparison .x-missing")
 	has(t, rule, "background: var(--missing-fill); color: var(--missing-ink);", "border-bottom: 2px solid var(--missing-edge);", "border-radius: var(--radius-control);")
 	hasNot(t, rule, "underline", "close-fill")
-	for _, mode := range []struct{ name, head string }{
-		{"light", ":root {"},
-		{"dark (system)", "@media (prefers-color-scheme: dark) {\n  :root:not([data-theme=\"light\"]) {"},
-		{"dark (setting)", ":root[data-theme=\"dark\"] {"},
-	} {
-		block := cssBlock(t, css, mode.head)
-		page := cssToken(t, block, "--page")
-		fill, ink, edge := cssToken(t, block, "--missing-fill"), cssToken(t, block, "--missing-ink"), cssToken(t, block, "--missing-edge")
+	for idx, mode := range []string{"light", "dark"} {
+		token := func(name string) string {
+			m := regexp.MustCompile(name + `: light-dark\((#[\dA-Fa-f]{6}), (#[\dA-Fa-f]{6})\);`).FindStringSubmatch(css)
+			if m == nil {
+				t.Fatalf("no light/dark pair for %s", name)
+			}
+			return m[idx+1]
+		}
+		page := token("--page")
+		fill, ink, edge := token("--missing-fill"), token("--missing-ink"), token("--missing-edge")
 		if c := contrast(ink, fill); c < 4.5 {
-			t.Errorf("%s: missing word text is %.2f:1 on its pill, want >= 4.5", mode.name, c)
+			t.Errorf("%s: missing word text is %.2f:1 on its pill, want >= 4.5", mode, c)
 		}
 		if c := contrast(edge, page); c < 3 {
-			t.Errorf("%s: missing word edge is %.2f:1 on page, want >= 3", mode.name, c)
+			t.Errorf("%s: missing word edge is %.2f:1 on page, want >= 3", mode, c)
 		}
 	}
 	// The old marker really was illegible: the bare highlighter on white.

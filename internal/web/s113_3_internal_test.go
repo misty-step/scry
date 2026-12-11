@@ -241,26 +241,19 @@ func TestDesign_S125_1_MarkFillsFollowTheModeAndNeverAnimate(t *testing.T) {
 			t.Errorf("app.css is missing %q", w)
 		}
 	}
-	block := func(open string) string {
-		i := strings.Index(css, open)
-		if i < 0 {
-			t.Fatalf("app.css has no %q block", open)
+	for _, layer := range []string{"back", "middle", "top", "bar"} {
+		if !strings.Contains(css, "--mark-"+layer+": light-dark("+l3Light[layer]+", "+l3Dark[layer]+");") {
+			t.Errorf("the %s layer does not follow the rendered color scheme", layer)
 		}
-		j := strings.Index(css[i:], "\n}")
-		return css[i : i+j]
 	}
-	for open, pal := range map[string]map[string]string{
-		":root {\n": l3Light, ":root:not([data-theme=\"light\"]) {": l3Dark, ":root[data-theme=\"dark\"] {": l3Dark,
+	for _, rule := range []string{
+		`:root { color-scheme: light dark; }`,
+		`:root[data-theme="light"] { color-scheme: light; }`,
+		`:root[data-theme="dark"] { color-scheme: dark; }`,
 	} {
-		b := block(open)
-		for _, layer := range []string{"back", "middle", "top", "bar"} {
-			if !strings.Contains(b, "--mark-"+layer+": "+pal[layer]+";") {
-				t.Errorf("%s sets no --mark-%s: %s", open, layer, pal[layer])
-			}
+		if !strings.Contains(css, rule) {
+			t.Errorf("missing %s", rule)
 		}
-	}
-	if !strings.Contains(css, "@media (prefers-color-scheme: dark) {\n  :root:not([data-theme=\"light\"]) {") {
-		t.Error("the dark mark fills do not follow the system setting")
 	}
 	// Every rule whose selector names the mark (not .trail-mark, not the
 	// highlighter <mark>) sets no motion and no theme accent.

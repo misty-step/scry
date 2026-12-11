@@ -2302,3 +2302,10 @@ The explorer follows the same scope as concept practice, including immediate sub
 - The floor of the mean is kept even when the concept's state cannot be inferred from that number (e.g. levels 5 and 3 average 4, but the concept is Learning). A reviewed card reads from FSRS only; a tutor run cannot override a latest Missed verdict. Opening a diagnostic without answering does not itself raise a card above Queued.
 - “Show me” is the one reveal control, using the wording of DESIGN.md. A blank or literal “I don't know” has the same effect without a judgment. A wrong opening answer gets the model's reason, but the teaching point waits until Teach so it cannot give away the next diagnostic prompt.
 - Generate a validated step diagram for Teach only when there is no attached/curated diagram or established still plate. Cache it privately using the card content and model, and retain the budgeted Nano Banana still-image fallback when animation generation fails. Model calls never widen the asset CSP.
+
+## Umber Gable B · Ledger
+- “Dashboard” is the existing Topics index; no new route or scheduling behavior.
+- Card columns reuse the existing mastery calculation. A hold remains separate from mastery.
+- Signed-out appearance is device-local; signed-in appearance continues using the account preference and existing save ordering. System is a distinct reset choice.
+- Kept the approved brand mark and the plate-only Kalam exception; neither is an interface face.
+- Blind Verdict candidate collection is run-level work: this branch is the Ledger candidate, not an owner selection or merge.

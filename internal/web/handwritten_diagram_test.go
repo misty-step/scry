@@ -211,7 +211,7 @@ func TestStory_DIAGRAM3_CSPSafeVendoredAssets(t *testing.T) {
 	for _, path := range []string{"/concepts/" + strconv.FormatInt(it.IdeaID, 10), "/diagrams", "/diagrams/tcp-three-way-handshake"} {
 		res, _ := fetch(path)
 		csp := res.Header.Get("Content-Security-Policy")
-		for _, want := range []string{"script-src 'self';", "style-src 'self';", "font-src 'self';", "img-src 'self' data:;"} {
+		for _, want := range []string{"script-src 'self' 'sha256-", "style-src 'self';", "font-src 'self';", "img-src 'self' data:;"} {
 			if !strings.Contains(csp, want) {
 				t.Errorf("%s: CSP %q lacks %q", path, csp, want)
 			}

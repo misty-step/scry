@@ -422,7 +422,7 @@ func TestSlice41_Icons_TemplatesUseOnlyDrawnIconsAndNoEmoji(t *testing.T) {
 }
 
 // Slice 41, item 9: the anti-slop rules of DESIGN.md hold in the style
-// sheet and scripts: Geist only, served from Scry, with no glows,
+// sheet and scripts: Umber Gable faces, served from Scry, with no glows,
 // gradients, shadows or third-party font hosts.
 func TestSlice41_Design_AntiSlopRulesHoldInTheStyleSheet(t *testing.T) {
 	raw, err := staticFS.ReadFile("static/app.css")
@@ -442,10 +442,10 @@ func TestSlice41_Design_AntiSlopRulesHoldInTheStyleSheet(t *testing.T) {
 	}
 	// Owner ruling 2026-12-09 (DESIGN.md, Type): Kalam, the hand face, is
 	// allowed only inside step-diagram plates; handwritten_diagram_test.go
-	// holds it there. Interface chrome stays Geist and Geist Mono.
+	// holds it there. Interface chrome stays IBM Plex and Instrument Serif.
 	faces := regexp.MustCompile(`font-family:\s*"([^"]+)"`).FindAllStringSubmatch(css, -1)
 	for _, f := range faces {
-		if f[1] != "Geist" && f[1] != "Geist Mono" && f[1] != "Kalam" {
+		if f[1] != "IBM Plex Sans" && f[1] != "IBM Plex Mono" && f[1] != "Instrument Serif" && f[1] != "Kalam" {
 			t.Errorf("a third typeface is declared: %q", f[1])
 		}
 	}
@@ -476,8 +476,8 @@ func TestSlice41_Design_AntiSlopRulesHoldInTheStyleSheet(t *testing.T) {
 	}
 	// Looping marks indicate processing, including the tutor skeleton.
 	// Reduced motion stills them.
-	if n := strings.Count(css, "infinite"); n != 6 {
-		t.Errorf("%d looping animations, want the spinner, progress line, plate dots, background ripple, tutor skeleton and thinking wave", n)
+	if n := strings.Count(css, "infinite"); n != 5 {
+		t.Errorf("%d looping animations, want the spinner, progress line, plate dots, tutor skeleton and thinking wave", n)
 	}
 	if !strings.Contains(css, "@media (prefers-reduced-motion: reduce)") || !strings.Contains(css, "animation: none !important;") {
 		t.Error("reduced motion no longer stills animations")

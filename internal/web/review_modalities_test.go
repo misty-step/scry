@@ -97,10 +97,12 @@ func TestCorrectNATOReviewDOMShowsOneScheduleAndNoSiblingChunk(t *testing.T) {
 				if disclosure == nil {
 					t.Fatalf("%s outside schedule disclosure", attr.Key)
 				}
+				open := false
 				for _, a := range disclosure.Attr {
-					if a.Key == "open" {
-						t.Error("technical details open by default")
-					}
+					open = open || a.Key == "open"
+				}
+				if !open {
+					t.Error("the Ledger schedule should start expanded")
 				}
 				if attr.Key == "data-trail-verdict" && (node.FirstChild != nil || attr.Val != "right") {
 					t.Error("history should contain one empty verdict dot")

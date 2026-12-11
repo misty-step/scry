@@ -1452,9 +1452,7 @@ if ("serviceWorker" in navigator) {
   // the light/dark pair, of which exactly one applies. Changed at once
   // with the mode, before the save reaches the server.
   function syncThemeColor(theme) {
-    var palette = doc.body.classList.contains("in-session") ? { light: "#F7F7F5", dark: "#171715" } :
-      doc.body.classList.contains("in-studio") ? { light: "#FAFAF9", dark: "#171715" } :
-      { light: "#FFFFFF", dark: "#12101A" };
+    var palette = { light: "#ECE7DB", dark: "#0E1115" };
     var head = doc.head;
     if (!head) return;
     $$('meta[name="theme-color"]').forEach(function (m) { m.parentNode.removeChild(m); });
@@ -1507,6 +1505,10 @@ if ("serviceWorker" in navigator) {
     if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(snapHeader);
     window.addEventListener("load", snapHeader);
     window.addEventListener("pageshow", snapHeader);
+  }
+
+  function savePublicTheme(theme) {
+    try { localStorage.setItem("scry-public-theme", theme); } catch (_) {}
   }
 
   var themeFlush = null;
@@ -1564,7 +1566,11 @@ if ("serviceWorker" in navigator) {
       announce(theme);
       seq += 1;
       latest = { theme: theme, tabId: tabId, seq: seq };
-      saveTheme();
+      if (form.dataset.themeLocal !== undefined) {
+        savePublicTheme(theme);
+      } else {
+        saveTheme();
+      }
     }
     var radios = settings ? $$("input[name=theme]", settings) : [];
     radios.forEach(function (radio) {

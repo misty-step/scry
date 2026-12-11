@@ -6,13 +6,13 @@
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Scry gets what's worth knowing into your head and keeps it there, for the fewest minutes a day.">
 <title>{{if .Title}}{{.Title}} · {{end}}scry</title>
-{{$light := "#FFFFFF"}}{{$dark := "#12101A"}}
-{{if .Studio}}{{$light = "#FAFAF9"}}{{$dark = "#171715"}}{{else if .Session}}{{$light = "#F7F7F5"}}{{$dark = "#171715"}}{{end}}
+{{$light := "#ECE7DB"}}{{$dark := "#0E1115"}}
 {{if eq .Theme "light"}}<meta name="theme-color" content="{{$light}}" data-theme-color>
 {{else if eq .Theme "dark"}}<meta name="theme-color" content="{{$dark}}" data-theme-color>
 {{else}}<meta name="theme-color" content="{{$light}}" media="(prefers-color-scheme: light)" data-theme-color>
 <meta name="theme-color" content="{{$dark}}" media="(prefers-color-scheme: dark)" data-theme-color>
 {{end}}
+<script data-theme-bootstrap{{if and (not .User) (not .Resolving)}} data-public{{end}}>if(document.currentScript.hasAttribute("data-public"))try{var t=localStorage.getItem("scry-public-theme");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;document.querySelectorAll("meta[data-theme-color]").forEach(function(m){if(m.media.includes(t)){m.removeAttribute("media")}else{m.remove()}})}}catch(_){}</script>
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/icon-180.png">
@@ -28,8 +28,8 @@
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="scry">
 <meta name="twitter:card" content="summary">
-<link rel="preload" href="{{asset "fonts/Geist-Variable.woff2"}}" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{{asset "fonts/GeistMono-Variable.woff2"}}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{asset "fonts/ibm-plex-sans-latin-400-normal.woff2"}}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{asset "fonts/instrument-serif-latin-400-normal.woff2"}}" as="font" type="font/woff2" crossorigin>
 <script src="{{asset "transition.js"}}" blocking="render"></script>
 <link rel="stylesheet" href="{{asset "app.css"}}">
 <script src="{{asset "app.js"}}" defer></script>
@@ -49,15 +49,16 @@
     <a href="/study"{{if eq .Nav "study"}} aria-current="page"{{end}} aria-label="Study">{{icon "cards"}}<span class="nav-tooltip" aria-hidden="true">Study</span></a>
     <a href="/library"{{if eq .Nav "library"}} aria-current="page"{{end}} aria-label="Topics">{{icon "library"}}<span class="nav-tooltip" aria-hidden="true">Topics</span></a>
   </nav>
-  <form method="post" action="/settings/theme" class="theme-switch" data-theme-switch hidden>
-    <input type="hidden" name="csrf" value="{{.CSRF}}">
-    <button type="button" class="theme-button" data-theme-button aria-label="Appearance">
-      {{icon "system-theme"}}{{icon "light-theme"}}{{icon "dark-theme"}}
-    </button>
-  </form>
   {{else if and (not .User) (not .Resolving) (ne .Path "/signin")}}
   <nav class="nav" aria-label="Account"><a href="/signin">Sign in</a></nav>
   {{end}}
+  {{if .User}}<form method="post" action="/settings/theme" class="theme-switch" data-theme-switch hidden>
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+  {{else}}<div class="theme-switch" data-theme-switch data-theme-local hidden>{{end}}
+    <button type="button" class="theme-button" data-theme-button aria-label="Appearance">
+      {{icon "system-theme"}}{{icon "light-theme"}}{{icon "dark-theme"}}
+    </button>
+  {{if .User}}</form>{{else}}</div>{{end}}
 </header>
 <main id="main" class="frame" tabindex="-1">
 {{template "main" .}}

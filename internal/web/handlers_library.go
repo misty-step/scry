@@ -120,6 +120,25 @@ func (s *Server) libraryPage(w http.ResponseWriter, r *http.Request, c *rc, form
 		return err
 	}
 	data["Title"], data["Idea"], data["Related"], data["Items"] = idea.Title, idea, related, s.itemRows(ctx, c, items, nil)
+	if st, ok := data["Standing"].(app.Standing); ok {
+		type column struct {
+			Label string
+			Rows  []itemRow
+		}
+		columns := []column{{Label: "Queued"}, {Label: "Learning"}, {Label: "Mastering"}}
+		for _, row := range data["Items"].([]itemRow) {
+			n := 0
+			switch st.ByCard[row.Item.ID].State {
+			case app.Learning:
+				n = 1
+			case app.Mastering:
+				n = 2
+			}
+			columns[n].Rows = append(columns[n].Rows, row)
+		}
+		data["Ledger"] = columns
+	}
+
 	data["OpenParent"] = idea.ParentID
 	materials, err := c.us.IdeaResources(ctx, id)
 	if err != nil {

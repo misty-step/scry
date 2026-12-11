@@ -170,9 +170,9 @@ func TestSlice70_Design_InkNextCardKeyboardRingCompactNav(t *testing.T) {
 	}
 	css, _ := staticAsset(t, w, "/static/app.css")
 	has(t, css,
-		".btn-ink { background: var(--ink); border-color: var(--ink); color: var(--page);",
+		".btn-ink { background: var(--ink); border-color: var(--ink); color: var(--on-accent);",
 		".js-focus :focus-visible { outline: none; }",
-		".js-focus.kbd-nav :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }",
+		".js-focus.kbd-nav :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }",
 		".telemetry {\n  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));",
 		".trail-mark { width: 8px; height: 8px;")
 	if strings.Contains(css, "2563eb") || strings.Contains(strings.ToLower(css), "#2563eb") {

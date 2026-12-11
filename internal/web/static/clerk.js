@@ -14,18 +14,18 @@ function token(name, fallback) {
 
 // appearance makes the embedded Clerk panel one of Scry's surfaces in both
 // modes (DESIGN.md, Sign-up and trial): page/raised surface, a 1 px line
-// border, square card, 4 px controls, Geist, 16 px inputs, and no shadows
+// border, square card, 4 px controls, IBM Plex Sans, 16 px inputs, and no shadows
 // or gradients, so dark mode never flashes a bright white card. On Sign in
 // only, Clerk's own title and subtitle are hidden: Scry's one "Sign in"
 // heading (#auth-heading) already names the page. Sign up keeps them.
 function appearance(signin) {
- var page = token("page", "#FFFFFF"), raised = token("raised", "#FFFFFF"), ink = token("ink", "#0B1015"),
- muted = token("ink-muted", "rgba(11, 16, 21, 0.6)"), line = token("line", "rgba(11, 16, 21, 0.12)"),
- accent = token("accent", "#0562EF"), onAccent = token("on-accent", "#FFFFFF"), sunken = token("sunken", "#F4F4F6");
+ var page = token("page", "#ECE7DB"), raised = token("raised", "#F3EFE5"), ink = token("ink", "#1B1A16"),
+ muted = token("ink-muted", "#5E5A4F"), line = token("line", "#1B1A1626"),
+ accent = ink, onAccent = token("on-accent", "#F3EFE5"), sunken = page;
  var flat = {boxShadow: "none", backgroundImage: "none"};
  function with_(o) { var r = {}; for (var k in flat) r[k] = flat[k]; for (var j in o) r[j] = o[j]; return r; }
  var look = {
- variables: {fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif", fontFamilyButtons: "Geist, ui-sans-serif, system-ui, sans-serif",
+ variables: {fontFamily: "IBM Plex Sans, ui-sans-serif, system-ui, sans-serif", fontFamilyButtons: "IBM Plex Sans, ui-sans-serif, system-ui, sans-serif",
  fontSize: "16px", borderRadius: "4px", colorPrimary: accent, colorTextOnPrimaryBackground: onAccent,
  colorBackground: raised, colorText: ink, colorTextSecondary: muted, colorInputBackground: page,
  colorInputText: ink, colorNeutral: ink, colorShimmer: "transparent"},
@@ -35,7 +35,7 @@ function appearance(signin) {
  card: with_({borderRadius: "0", background: raised, border: "0"}),
  footer: with_({background: page, borderTop: "1px solid " + line, borderRadius: "0"}),
  formFieldInput: with_({fontSize: "16px", borderRadius: "4px", border: "1px solid " + line, background: page, color: ink}),
- formButtonPrimary: with_({borderRadius: "4px", background: accent, color: onAccent}),
+ formButtonPrimary: with_({borderRadius: "999px", background: accent, color: onAccent}),
  socialButtonsBlockButton: with_({borderRadius: "4px", border: "1px solid " + line}),
  otpCodeFieldInput: with_({fontSize: "16px", border: "1px solid " + line}),
  badge: with_({borderRadius: "4px"}),

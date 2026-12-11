@@ -1,6 +1,6 @@
-:root { color-scheme: light dark; background: #fff; color: #12101a; font: 16px/1.5 system-ui, sans-serif; }
+:root { color-scheme: light dark; background: #ECE7DB; color: #0E1115; font: 16px/1.5 system-ui, sans-serif; }
 @media (prefers-color-scheme: dark) {
-  :root { background: #12101a; color: #fff; }
+  :root { background: #0E1115; color: #ECE7DB; }
 }
 body {
   margin: 0;

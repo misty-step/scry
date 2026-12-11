@@ -186,7 +186,7 @@ func TestStory_STUDY1_OneCenteredColumnNoRail(t *testing.T) {
 	w := newWorld(t)
 	css, _ := staticAsset(t, w, "/static/app.css")
 	session := cssRule(t, css, ".session")
-	has(t, session, "display: block; max-width: 720px; margin-inline: auto;")
+	has(t, session, "display: block; max-width: var(--frame); margin-inline: auto;")
 	hasNot(t, session, "grid-template-columns")
 	hasNot(t, css, "196px")
 	kicker := cssRule(t, css, ".study-kicker")

@@ -2,6 +2,7 @@ package web_test
 
 import (
 	"encoding/base64"
+	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -224,7 +225,7 @@ func TestStory_S140_2_TheResolvingScreenIsDrawnInTheLearnersMode(t *testing.T) {
 		t.Fatalf("scry_theme = %q after a dark page", theme)
 	}
 	r = open(t, w, "/study", map[string]string{"__client_uat": marker, "scry_theme": "dark"})
-	if !strings.Contains(r.body, `<html lang="en" data-theme="dark">`) || strings.Count(r.body, `name="theme-color"`) != 1 || !strings.Contains(r.body, `<meta name="theme-color" content="#12101A" data-theme-color>`) {
+	if !strings.Contains(r.body, `<html lang="en" data-theme="dark">`) || strings.Count(r.body, `name="theme-color"`) != 1 || !strings.Contains(r.body, `<meta name="theme-color" content="#0E1115" data-theme-color>`) {
 		t.Fatal("the resolving screen is not drawn dark with one dark theme-color")
 	}
 }
@@ -308,9 +309,9 @@ func TestStory_S140_1_OneApplyingThemeColorForTheRenderedMode(t *testing.T) {
 	b.signUp("signal@example.com")
 	metaRE := regexp.MustCompile(`<meta name="theme-color"[^>]*>`)
 	for theme, want := range map[string][]string{
-		"system": {`<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" data-theme-color>`, `<meta name="theme-color" content="#12101A" media="(prefers-color-scheme: dark)" data-theme-color>`},
-		"light":  {`<meta name="theme-color" content="#FFFFFF" data-theme-color>`},
-		"dark":   {`<meta name="theme-color" content="#12101A" data-theme-color>`},
+		"system": {`<meta name="theme-color" content="#ECE7DB" media="(prefers-color-scheme: light)" data-theme-color>`, `<meta name="theme-color" content="#0E1115" media="(prefers-color-scheme: dark)" data-theme-color>`},
+		"light":  {`<meta name="theme-color" content="#ECE7DB" data-theme-color>`},
+		"dark":   {`<meta name="theme-color" content="#0E1115" data-theme-color>`},
 	} {
 		if _, err := w.lib("signal@example.com").SetUserTheme(t.Context(), theme, "", 0); err != nil {
 			t.Fatal(err)
@@ -331,11 +332,11 @@ func TestStory_S140_1_OneApplyingThemeColorForTheRenderedMode(t *testing.T) {
 	if n := len(metaRE.FindAllString(body, -1)); n != 2 {
 		t.Fatalf("landing has %d theme-color tags", n)
 	}
-	if !strings.Contains(readStatic(t, "manifest.webmanifest"), `"theme_color": "#12101A"`) {
-		t.Fatal("the manifest theme_color must stay #12101A")
+	if !strings.Contains(readStatic(t, "manifest.webmanifest"), `"theme_color": "#0E1115"`) {
+		t.Fatal("the manifest theme_color must stay #0E1115")
 	}
 	js := readStatic(t, "app.js")
-	if !strings.Contains(js, "syncThemeColor(theme);") || !strings.Contains(js, `{ light: "#F7F7F5", dark: "#171715" }`) {
+	if !strings.Contains(js, "syncThemeColor(theme);") || !strings.Contains(js, `{ light: "#ECE7DB", dark: "#0E1115" }`) {
 		t.Fatal("app.js must update theme-color at once when Settings changes the mode")
 	}
 }
@@ -411,5 +412,53 @@ func TestStory_S140_2_TheHeaderDoesNotMoveOnArrival(t *testing.T) {
 	css := readStatic(t, "app.css")
 	if !strings.Contains(css, "html.gutter-stable { scrollbar-gutter: stable; }") || !strings.Contains(css, ".top-app.top-resolving { min-height: 0; }") {
 		t.Fatal("app.css does not reserve the gutter, or lets the bare resolving header shrink")
+	}
+}
+
+func TestUmberGableThemeToggleAndFOUCHeadBootstrapOnEveryView(t *testing.T) {
+	w := newWorld(t)
+	guest, member := w.browser(), w.browser()
+	member.signUp("ledger-theme@example.com")
+	member.addSet("nato-alphabet")
+	study := member.mustGet("/study")
+	item, ok := member.current(study)
+	if !ok {
+		t.Fatal("expected a study card")
+	}
+	assertPage := func(path, body string) {
+		t.Helper()
+		head, _, _ := strings.Cut(body, "</head>")
+		if !strings.Contains(body, "data-theme-button") ||
+			!strings.Contains(head, `name="color-scheme"`) ||
+			!strings.Contains(head, "data-theme-bootstrap") ||
+			strings.Index(head, "data-theme-bootstrap") > strings.Index(head, `rel="stylesheet"`) {
+			t.Errorf("%s lacks the shared toggle or pre-style theme bootstrap", path)
+		}
+	}
+	for _, path := range []string{"/", "/signin", "/signup"} {
+		assertPage(path, guest.mustGet(path))
+	}
+	for _, path := range []string{"/study", "/library", "/learn", "/settings", "/billing", "/signup/card",
+		fmt.Sprintf("/library/ideas/%d", item.IdeaID), fmt.Sprintf("/library/items/%d", item.ID)} {
+		assertPage(path, member.mustGet(path))
+	}
+	assertPage("graded review", member.answer(item, "Alfa"))
+}
+
+func TestUmberGableThemeTokensAndNoExternalFontURLs(t *testing.T) {
+	css := readStatic(t, "app.css")
+	for _, token := range []string{
+		"#ECE7DB", "#F3EFE5", "#1B1A16", "#5E5A4F", "#1B1A1626", "#D23F1E",
+		"#0E1115", "#13171C", "#ECE8DE", "#9AA2AB", "#ECE8DE1F", "#E85B3A", "#7EA2FF",
+		"Instrument Serif", "IBM Plex Sans", "IBM Plex Mono",
+	} {
+		if !strings.Contains(css, token) {
+			t.Errorf("missing theme token %s", token)
+		}
+	}
+	for _, face := range regexp.MustCompile(`(?s)@font-face\s*\{.*?\}`).FindAllString(css, -1) {
+		if !strings.Contains(face, `src: url("/static/fonts/`) || strings.Contains(face, "://") {
+			t.Errorf("font isn't self-hosted: %s", face)
+		}
 	}
 }

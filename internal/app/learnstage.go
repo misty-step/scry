@@ -576,7 +576,7 @@ func (a *App) LearnFinish(ctx context.Context, u store.User, itemID int64) error
 type Standing struct {
 	Topics, Concepts, Cards     int
 	Queued, Learning, Mastering int // concepts in each state
-	ByIdea                      map[int64]Mastery
+	ByIdea, ByCard              map[int64]Mastery
 	Paused                      map[int64]bool
 }
 
@@ -602,14 +602,16 @@ func (a *App) Standing(ctx context.Context, u store.User, outline []store.Idea) 
 	}
 	own := map[int64][]Mastery{}
 	rolled := map[int64][]Mastery{}
+	byCard := make(map[int64]Mastery, len(cards))
 	for _, c := range cards {
 		m := MasteryOf(srs.State{Reps: c.Reps, Stability: c.Stability, Last: c.LastReview}, srs.Verdict(c.LastVerdict), runs[c.ItemID])
+		byCard[c.ItemID] = m
 		own[c.IdeaID] = append(own[c.IdeaID], m)
 		for id, depth := c.IdeaID, 0; id != 0 && depth < 8; id, depth = parent[id], depth+1 {
 			rolled[id] = append(rolled[id], m)
 		}
 	}
-	st := Standing{Cards: len(cards), ByIdea: map[int64]Mastery{}, Paused: paused}
+	st := Standing{Cards: len(cards), ByIdea: map[int64]Mastery{}, Paused: paused, ByCard: byCard}
 	for _, idea := range outline {
 		if idea.ParentID == 0 {
 			st.Topics++
