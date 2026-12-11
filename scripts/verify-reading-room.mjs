@@ -11,7 +11,7 @@ const output = process.env.SCRY_MEDIA || '/home/user/reading-room';
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 try {
-  const verdict = process.env.SCRY_TEST_JUDGMENTS || 'missed';
+  const verdict = process.env.SCRY_TEST_JUDGMENTS || 'right,close,missed';
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     for (const colorScheme of ['light', 'dark']) {
       const prefix = `${width}-${colorScheme}`;
@@ -50,13 +50,14 @@ try {
         await capture('landing');
         await page.emulateMedia({ colorScheme: other });
         assert.equal(await background(), canvas[other]);
-        await toggle.click(); // System → Light
+        await toggle.click(); // System → opposite of the effective OS theme
+        assert.equal(await background(), canvas[colorScheme]);
         await page.reload();
-        assert.equal(await background(), canvas.light);
-        await toggle.click(); // Light → Dark
+        assert.equal(await background(), canvas[colorScheme]);
+        await toggle.click(); // opposite → explicit OS-matching theme
         await page.goto('/signin');
-        assert.equal(await background(), canvas.dark);
-        await toggle.click(); // Dark → System
+        assert.equal(await background(), canvas[other]);
+        await toggle.click(); // explicit OS-matching theme → System
         await page.emulateMedia({ colorScheme });
         await capture('signin');
         await page.fill('#email', 'phaedrus@example.com');
@@ -73,10 +74,16 @@ try {
         }
         await page.goto('/study');
         await capture('active-study');
-        await page.locator('#answer').fill('A deliberately incomplete answer for the demo.');
-        await page.locator('[data-check]').click();
-        await page.locator('[data-judged]').waitFor();
-        await capture('review');
+        for (const [index, grade] of verdict.split(',').entries()) {
+          if (index) {
+            await page.locator('[data-next]').click();
+            await page.locator('[data-asking]').waitFor();
+          }
+          await page.locator('#answer').fill('A fixture answer for the demo verdict cycle.');
+          await page.locator('[data-check]').click();
+          await page.locator(`[data-judged] [data-verdict="${grade}"]`).waitFor();
+          await capture(`review-${grade}`);
+        }
         const why = page.locator('[data-explain]');
         if (await why.isVisible()) {
           await why.click();
@@ -91,6 +98,40 @@ try {
           await page.keyboard.press('Escape');
           await page.locator('#concept-tutor[open]').waitFor({ state: 'hidden' });
         }
+        await page.locator('[data-next]').click();
+        const teach = page.locator('[data-teach]');
+        await teach.waitFor();
+        await teach.click();
+        await page.locator('[data-learn]').waitFor();
+        await capture('teach-me');
+
+        await page.goto('/library?q=premortem');
+        const held = page.locator('.row-main').filter({ hasText: 'How do you use a premortem' }).first();
+        await held.click();
+        await page.locator('.struggle.is-held').waitFor();
+        await capture('bridge-hold');
+
+        const added = await context.request.post('/api/v1/items', {
+          headers: { Authorization: 'Bearer scry_demo_reading_agent_token' },
+          data: { items: [{
+            idea: 'Beta blockers: mechanism, indications and contraindications in chronic cardiovascular conditions',
+            question: 'What beta blocker considerations should a clinician review before prescribing?',
+            answer: 'Compare indications, contraindications and drug interactions before selecting any medication.'
+          }] }
+        });
+        assert.equal(added.status(), 201, await added.text());
+        await page.goto('/library?q=beta');
+        const result = page.locator('.item-row').filter({ hasText: 'chronic cardiovascular conditions' }).first();
+        const measure = await result.locator('.row-main').boundingBox();
+        assert.ok(measure?.width >= 240, `Question and answer measure: ${measure?.width}px`);
+        await capture('long-search-results');
+        const feedback = page.locator('[data-feedback-open]');
+        if (width === 390) {
+          const box = await feedback.boundingBox();
+          const main = await page.locator('main').boundingBox();
+          assert.ok(box && main && box.y + box.height <= main.y, 'Feedback sits above content');
+        }
+
         assert.deepEqual(foreignFonts, []);
         const video = page.video();
         await context.close();

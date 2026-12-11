@@ -99,7 +99,7 @@
      not theme tokens, only the light/dark pair switches. */
   --mark-back: #CBD5E1;
   --mark-middle: #1E293B;
-  --mark-top: #0562EF;
+  --mark-top: #54483A;
   --mark-bar: #FFFFFF;
 
   /* Type */
@@ -177,7 +177,7 @@
     --missed: #FF9684;
     --mark-back: #334155;
     --mark-middle: #64748B;
-    --mark-top: #3B82F6;
+    --mark-top: #7EA2FF;
     --mark-bar: #DBEAFE;
   }
 }
@@ -206,7 +206,7 @@
   --missed: #FF9684;
   --mark-back: #334155;
   --mark-middle: #64748B;
-  --mark-top: #3B82F6;
+  --mark-top: #7EA2FF;
   --mark-bar: #DBEAFE;
 }
 
@@ -297,7 +297,7 @@ main.frame { flex: 1; padding-top: var(--section); padding-bottom: var(--section
 .footer-grid p + p { margin-block-start: var(--s1); }
 .footer-wordmark {
   display: block; width: fit-content; margin-block-start: var(--s3);
-  font: 600 clamp(72px, 16vw, 176px)/1 var(--text);
+  font: 600 clamp(72px, 16vw, 176px)/1.20 var(--text);
   letter-spacing: -.08em; color: var(--ink); text-decoration: none;
 }
 .foot-mode { margin-block-start: var(--s2); }
@@ -305,7 +305,6 @@ main.frame { flex: 1; padding-top: var(--section); padding-bottom: var(--section
   .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer-grid > div:nth-child(3) { border-inline-start: 0; }
   .footer-grid > div:nth-child(n + 3) { border-block-start: 1px solid var(--line); }
-  .foot-mode { margin-inline-end: 112px; }
 }
 
 /* ---- Type steps -------------------------------------------------------- */
@@ -914,7 +913,9 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 .row-main { flex: 1; min-width: 0; display: grid; gap: var(--s1); text-decoration: none; color: var(--ink-body); padding: var(--s1) 0; }
 .item-a { color: var(--ink-muted); }
 .item-q, .item-a { min-width: 0; overflow-wrap: anywhere; }
-.item-idea, .due { white-space: nowrap; }
+.item-idea, .due { min-inline-size: 0; overflow-wrap: anywhere; }
+.item-row .item-idea { flex: 0 1 24%; }
+.item-row .row-main { flex-basis: 50%; }
 .due.is-due { color: var(--accent); }
 .section-label { margin: var(--s6) 0 var(--s2); }
 .history-row .history-why { flex: 1; min-width: 0; }
@@ -1273,6 +1274,7 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
   .row-keys { display: none !important; }
   .item-row { flex-wrap: wrap; }
   .item-row .row-main { flex-basis: 100%; }
+  .item-row .item-idea { flex-basis: auto; }
   .history td { padding-right: var(--s2); }
   /* Slice 75: bridge panels and cards run 8 px into the 16 px gutter, so
      each is at least 366 px wide at 390 px. */
@@ -2102,9 +2104,10 @@ main:has(.knowledge-map) > .library-views { margin-bottom: var(--s3); }
 [data-mastery="learning"] .map-indicator::after { content: ""; display: block; width: 50%; height: 100%; background: currentColor; }
 .map-name { overflow-wrap: anywhere; }
 .map-node .map-name {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  display: block;
+  min-inline-size: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   align-self: center;
   overflow: hidden;
   font-size: 15px;
@@ -2398,11 +2401,6 @@ main:has(.knowledge-map) > .library-views { margin-bottom: var(--s3); }
 }
 
 .feedback-scope:not([hidden]) { display: flex; align-items: center; gap: var(--s2); min-height: var(--touch); }
-@media (max-width: 760px) {
-  .in-session:not(.in-review) .feedback-trigger {
-    inset-block-end: calc(var(--answer-dock-space) + var(--keyboard-inset, 0px) + var(--s2));
-  }
-}
 
 .tutor-page {
   width: min(100%, 36rem);
@@ -2594,12 +2592,12 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
 }
 :root[data-theme="dark"] :is(.plate-frame, .plate-dialog, .plate-zoom-hint, .diagram) {
   --plate-paper: var(--sunken); --plate-ink: var(--ink); --plate-meta: var(--ink-muted);
-  --plate-ghost: rgb(255 255 255 / 12%); --plate-dim: brightness(.83);
+  --plate-ghost: rgb(255 255 255 / 12%); --plate-dim: brightness(.58) saturate(.72);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) :is(.plate-frame, .plate-dialog, .plate-zoom-hint, .diagram) {
     --plate-paper: var(--sunken); --plate-ink: var(--ink); --plate-meta: var(--ink-muted);
-    --plate-ghost: rgb(255 255 255 / 12%); --plate-dim: brightness(.83);
+    --plate-ghost: rgb(255 255 255 / 12%); --plate-dim: brightness(.58) saturate(.72);
   }
 }
 
@@ -2654,7 +2652,6 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
 }
 @media (max-width: 760px) {
   body.in-session.in-learn { padding-bottom: calc(var(--touch) + var(--s5) + env(safe-area-inset-bottom, 0px)); }
-  .in-session.in-learn .feedback-trigger { inset-block-end: calc(var(--s2) + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* Topics (owner ruling 2026-12-08): honest totals up front, each concept's
@@ -2875,12 +2872,16 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
   background: var(--page); color: var(--ink); pointer-events: none;
 }
 @media (max-width: 760px) {
-  /* Anchor Feedback in the mobile navigation band, not over the plate.
-     It scrolls off with that band, so it cannot cover Replay on the way by. */
-  .in-session:has([data-diagram]) .feedback-trigger:not([hidden]) {
+  /* Feedback scrolls with the nav band, never over the content. */
+  .feedback-trigger:not([hidden]) {
     position: absolute; inset: auto; inset-inline-start: var(--s3);
     inset-block-start: calc(env(safe-area-inset-top, 0px) + 52px);
     border-color: transparent; background: transparent;
+  }
+  .feedback-trigger [data-feedback-label] { display: none; }
+  .feedback-trigger:not([hidden]) { min-inline-size: var(--touch); justify-content: center; }
+  body:has(.top:not(.top-app)) .feedback-trigger:not([hidden]) {
+    position: static; margin: var(--s3);
   }
   .learn-head { gap: var(--s2); }
   .learn-head .session-ticks, .learn-head .learn-concept .meta, .learn-head .mastery-bars { display: none; }
@@ -2949,3 +2950,7 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
   :is(.outline-row, .picker-summary, .row-main) { min-height: var(--touch); }
   .study-paper .prompt { font-size: 38px; }
 }
+
+/* Local illustration SVGs inherit color-scheme (including explicit
+   overrides) from the embedding image and paint their own dark palette. */
+:is(.plate-frame, .plate-dialog, .plate-zoom, .studio-plate) img[src^="/static/learn-"] { filter: none; }

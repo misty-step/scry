@@ -1,17 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360" role="img" aria-label="Letters B, D and P blur together over a noisy signal but arrive as distinct code words">
-  <rect width="480" height="360" fill="#FAF8F4"/>
-  <path d="M28 180 q10 -30 20 0 t20 0 q6 -44 12 0 t12 6 q8 -22 16 -6 t18 10 q6 -40 14 -10 t16 0 q8 -24 18 0 t18 0" fill="none" stroke="#6B6B67" stroke-width="2" stroke-linejoin="round"/>
-  <g font-family="Geist, Helvetica, Arial, sans-serif" font-size="44" font-weight="600" fill="#161616" opacity="0.34" text-anchor="middle">
+  <style>svg{--paper:#F3EFE5;--ink:#1B1A16;--muted:#5E5A4F;--accent:#54483A;}@media(prefers-color-scheme:dark){svg{--paper:#13171C;--ink:#ECE8DE;--muted:#9AA2AB;--accent:#7EA2FF;}}</style>
+  <rect width="480" height="360" fill="var(--paper)"/>
+  <path d="M28 180 q10 -30 20 0 t20 0 q6 -44 12 0 t12 6 q8 -22 16 -6 t18 10 q6 -40 14 -10 t16 0 q8 -24 18 0 t18 0" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linejoin="round"/>
+  <g font-family="Helvetica, Arial, sans-serif" font-size="44" font-weight="600" fill="var(--ink)" opacity="0.34" text-anchor="middle">
     <text x="86" y="258">B</text><text x="102" y="262">D</text><text x="118" y="256">P</text>
   </g>
-  <g font-family="Geist, Helvetica, Arial, sans-serif" font-size="12" fill="#6B6B67" text-anchor="middle"><text x="104" y="290">letters blur in static</text></g>
-  <path d="M212 180 H262" stroke="#6B6B67" stroke-width="2" marker-end="url(#a)"/>
-  <g fill="#FAF8F4" stroke="#161616" stroke-width="2">
-    <rect x="290" y="92" width="150" height="50" rx="4"/><rect x="290" y="155" width="150" height="50" rx="4" stroke="#0A58FF"/><rect x="290" y="218" width="150" height="50" rx="4"/>
+  <g font-family="Helvetica, Arial, sans-serif" font-size="12" fill="var(--muted)" text-anchor="middle"><text x="104" y="290">letters blur in static</text></g>
+  <path d="M212 180 H262" stroke="var(--muted)" stroke-width="2" marker-end="url(#a)"/>
+  <g fill="var(--paper)" stroke="var(--ink)" stroke-width="2">
+    <rect x="290" y="92" width="150" height="50" rx="4"/><rect x="290" y="155" width="150" height="50" rx="4" stroke="var(--accent)"/><rect x="290" y="218" width="150" height="50" rx="4"/>
   </g>
-  <g font-family="Geist, Helvetica, Arial, sans-serif" font-size="20" fill="#161616" text-anchor="middle">
-    <text x="365" y="124">Bravo</text><text x="365" y="187" fill="#0A58FF">Delta</text><text x="365" y="250">Papa</text>
+  <g font-family="Helvetica, Arial, sans-serif" font-size="20" fill="var(--ink)" text-anchor="middle">
+    <text x="365" y="124">Bravo</text><text x="365" y="187" fill="var(--accent)">Delta</text><text x="365" y="250">Papa</text>
   </g>
-  <g font-family="Geist, Helvetica, Arial, sans-serif" font-size="12" fill="#6B6B67" text-anchor="middle"><text x="365" y="296">words stay distinct</text></g>
-  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#6B6B67" stroke-width="1.6"/></marker></defs>
+  <g font-family="Helvetica, Arial, sans-serif" font-size="12" fill="var(--muted)" text-anchor="middle"><text x="365" y="296">words stay distinct</text></g>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="var(--muted)" stroke-width="1.6"/></marker></defs>
 </svg>

@@ -1554,12 +1554,16 @@ if ("serviceWorker" in navigator) {
         }).catch(function () {});
       } catch (err) { /* nothing else to try */ }
     };
-    var modes = ["system", "light", "dark"];
+    function nextMode(theme) {
+      var system = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      var opposite = system === "dark" ? "light" : "dark";
+      return theme === "system" ? opposite : theme === opposite ? system : "system";
+    }
     var names = { system: "System", light: "Light", dark: "Dark" };
     var button = toggle && $("[data-theme-button]", toggle);
     function announce(theme) {
       if (!button) return;
-      var label = "Appearance: " + names[theme] + ". Switch to " + names[modes[(modes.indexOf(theme) + 1) % modes.length]];
+      var label = "Appearance: " + names[theme] + ". Switch to " + names[nextMode(theme)];
       button.setAttribute("aria-label", label);
       button.title = label;
     }
@@ -1583,8 +1587,11 @@ if ("serviceWorker" in navigator) {
     if (button) {
       announce(root.dataset.theme || "system");
       toggle.hidden = false;
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
+        announce(root.dataset.theme || "system");
+      });
       button.addEventListener("click", function () {
-        var next = modes[(modes.indexOf(root.dataset.theme || "system") + 1) % modes.length];
+        var next = nextMode(root.dataset.theme || "system");
         radios.forEach(function (radio) { radio.checked = radio.value === next; });
         choose(next);
       });

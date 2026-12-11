@@ -2310,3 +2310,7 @@ The explorer follows the same scope as concept practice, including immediate sub
 - Hairlines are decorative. Contrasting semantic inks carry verdict/hold text and borders; focus is independent of the vermilion active cue.
 - The no-streak product rule remains in place; Reading Room uses vermilion for the active position rather than inventing a streak UI.
 - Browser walkthroughs use an isolated seeded SQLite fixture per viewport and theme. After `make build` and `npm ci --prefix scripts`, install the Playwright FFmpeg helper (`cd scripts && npx playwright-core install ffmpeg`), then run `node scripts/verify-reading-room.mjs` from the repository root.
+
+- Blind-verification follow-up: the shared appearance cycle starts by visibly opposing the OS. Signed-in choices stay account-scoped, with System restorable through either Settings or the masthead.
+- The preview cycles deterministic Right, Close, Missed fixtures regardless of answer text. Search for “premortem” and open “How do you use a premortem to think through second-order effects?” to see the seeded bridge hold.
+- Draft approval routing and the low-confidence rapid next-card input report were outside the requested theme/layout follow-up and were not changed.

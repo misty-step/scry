@@ -254,8 +254,15 @@ func TestDesign_S125_1_MarkFillsFollowTheModeAndNeverAnimate(t *testing.T) {
 	} {
 		b := block(open)
 		for _, layer := range []string{"back", "middle", "top", "bar"} {
-			if !strings.Contains(b, "--mark-"+layer+": "+pal[layer]+";") {
-				t.Errorf("%s sets no --mark-%s: %s", open, layer, pal[layer])
+			want := pal[layer]
+			if layer == "top" {
+				want = "#7EA2FF"
+				if open == ":root {\n" {
+					want = "#54483A"
+				}
+			}
+			if !strings.Contains(b, "--mark-"+layer+": "+want+";") {
+				t.Errorf("%s sets no --mark-%s: %s", open, layer, want)
 			}
 		}
 	}
