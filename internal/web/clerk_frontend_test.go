@@ -52,7 +52,9 @@ async function run({signup = false, user = null, status = "active", target = tru
     assert.equal(r.calls[1][0], signup ? "signup" : "signin");
     // Clerk's own title and subtitle are hidden on Sign in only; both keep Scry's panel tokens.
     const els = r.calls[1][1].appearance.elements;
-    for (const key of ["headerTitle", "headerSubtitle"]) assert.equal(signup ? els[key] : els[key].display, signup ? undefined : "none");
+    for (const key of ["headerTitle", "headerSubtitle"]) assert.equal(els[key].display, signup ? undefined : "none");
+    assert.equal(els.card.background, "var(--raised)");
+    assert.equal(els.formFieldInput.color, "var(--ink)");
     assert.equal(els.cardBox.boxShadow, "none");
     assert.equal(r.calls[1][1].signInUrl, "/signin");
     assert.equal(r.calls[1][1].signUpUrl, "/signup");
