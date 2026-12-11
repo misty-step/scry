@@ -802,11 +802,6 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 .study-note { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s2); color: var(--ink-muted); max-width: none; }
 .study-note-form { display: inline-flex; }
 .study-note .link { font: inherit; }
-/* Open, Edit card takes the whole row (its form keeps its measure), so
-   Snooze and Delete stay together under the form. */
-.review-foot .edit-card[open] { max-width: none; }
-.review-foot .edit-card[open] .edit-form { max-width: 560px; }
-.review-foot .utility-main:has(> .edit-card[open]) { flex: 1 1 100%; }
 /* Settings → Recently removed: an idea's title or a card's question, then
    what it is and when it was removed; on phones the title has its own line. */
 .removed-row { flex-wrap: wrap; column-gap: var(--s3); }
@@ -2347,11 +2342,7 @@ main:has(.knowledge-map) > .library-views { margin-bottom: var(--s3); }
 }
 
 .feedback-scope:not([hidden]) { display: flex; align-items: center; gap: var(--s2); min-height: var(--touch); }
-@media (max-width: 760px) {
-  .in-session:not(.in-review) .feedback-trigger {
-    inset-block-end: calc(var(--answer-dock-space) + var(--keyboard-inset, 0px) + var(--s2));
-  }
-}
+
 
 .tutor-page {
   width: min(100%, 36rem);
@@ -2603,7 +2594,6 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
 }
 @media (max-width: 760px) {
   body.in-session.in-learn { padding-bottom: calc(var(--touch) + var(--s5) + env(safe-area-inset-bottom, 0px)); }
-  .in-session.in-learn .feedback-trigger { inset-block-end: calc(var(--s2) + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* Topics (owner ruling 2026-12-08): honest totals up front, each concept's
@@ -2824,13 +2814,6 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
   background: var(--page); color: var(--ink); pointer-events: none;
 }
 @media (max-width: 760px) {
-  /* Anchor Feedback in the mobile navigation band, not over the plate.
-     It scrolls off with that band, so it cannot cover Replay on the way by. */
-  .in-session:has([data-diagram]) .feedback-trigger:not([hidden]) {
-    position: absolute; inset: auto; inset-inline-start: var(--s3);
-    inset-block-start: calc(env(safe-area-inset-top, 0px) + 52px);
-    border-color: transparent; background: transparent;
-  }
   .learn-head { gap: var(--s2); }
   .learn-head .session-ticks, .learn-head .learn-concept .meta, .learn-head .mastery-bars { display: none; }
   .in-session .diagram-transport { gap: 4px; }
@@ -2909,3 +2892,45 @@ html { background: var(--page); }
 }
 
 .session .review-dock .btn-ink { border-radius: 999px; padding-inline: var(--s3); }
+
+/* Keep the review actions together. The native disclosure still owns its
+   form, but contributes its summary and content as separate grid items. */
+.review-tools .utility-main {
+  display: grid;
+  grid-template-columns: max-content max-content minmax(max-content, 1fr);
+  justify-items: start;
+  justify-content: start;
+}
+.review-tools:has(.edit-card[open]) .review-foot { flex-basis: 100%; }
+.review-tools .edit-card { display: contents; }
+.review-tools .edit-card::details-content {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  justify-self: stretch;
+}
+.review-tools .edit-card:not([open])::details-content { display: none; }
+.review-tools .edit-form {
+  margin: 0 0 var(--s2) var(--s2);
+  max-width: 560px;
+  padding-top: var(--s2);
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 760px) {
+  /* Compact variants may reduce visual padding, not the hit area. */
+  .skip, .btn-small, .bridge-links .link, .bridges-kicker .link {
+    min-height: var(--touch);
+  }
+
+  /* Keep the same footer action, without overlaying content or the dock. */
+  .foot-app .feedback-trigger {
+    position: static;
+    margin: 0 0 var(--s3);
+  }
+
+  /* The landing band meets the shared header rather than drawing a
+     second rule with a blank strip between the two. */
+  .top + main.frame:has(> .hero) { padding-top: 0; }
+  .top + main.frame > .hero { border-top: 0; }
+}

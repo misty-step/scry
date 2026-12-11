@@ -60,8 +60,8 @@ func contrast(a, b string) float64 {
 	return (la + 0.05) / (lb + 0.05)
 }
 
-// Feedback uses quiet type in a fixed corner while remaining a shell action.
-func TestUX_F1_FeedbackIsFixedInTheCorner(t *testing.T) {
+// Feedback uses quiet type and leaves mobile content unobstructed.
+func TestUX_F1_FeedbackIsFixedOnDesktopAndInFlowOnMobile(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
 	b.signUp("f1@example.com")
@@ -74,6 +74,7 @@ func TestUX_F1_FeedbackIsFixedInTheCorner(t *testing.T) {
 	css, _ := staticAsset(t, w, "/static/app.css")
 	rule := cssRule(t, css, ".feedback-trigger")
 	has(t, rule, "gap: 6px;", "position: fixed;", "--feedback-lift", "font: 400 var(--meta)/1.4 var(--mono); color: var(--ink-muted); text-decoration: none;")
+	has(t, cssRule(t, css, ".foot-app .feedback-trigger"), "position: static;")
 	has(t, css, ".feedback-trigger .icon { width: 16px; height: 16px; }", "  .feedback-trigger:hover { color: var(--ink); }")
 	js, _ := staticAsset(t, w, "/static/feedback.js")
 	has(t, js, `const label = trigger.querySelector("[data-feedback-label]") || trigger;`, `label.textContent = "Sent";`)

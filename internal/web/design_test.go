@@ -124,3 +124,15 @@ func TestD11_KeyboardShortcutsLiveInOneDisclosure(t *testing.T) {
 		}
 	}
 }
+
+func TestLedger_MobileCompactActionsAndLandingBand(t *testing.T) {
+	b, _ := staticFS.ReadFile("static/app.css")
+	for _, rule := range []string{
+		".skip, .btn-small, .bridge-links .link, .bridges-kicker .link {\n    min-height: var(--touch);",
+		".top + main.frame:has(> .hero) { padding-top: 0; }",
+	} {
+		if !strings.Contains(string(b), rule) {
+			t.Errorf("missing mobile layout rule %q", rule)
+		}
+	}
+}

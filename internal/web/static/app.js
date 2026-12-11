@@ -422,7 +422,8 @@ if ("serviceWorker" in navigator) {
     if (!shortcuts) return;
     e.preventDefault();
     shortcuts.open = false;
-    $("summary", shortcuts).focus({ preventScroll: true });
+    // Resume review at its continuation action; waiting cards keep the disclosure trigger.
+    ($("[data-next]") || $("summary", shortcuts)).focus({ preventScroll: true });
   }, true);
 
   // ---- Global keys -------------------------------------------------------
@@ -1235,16 +1236,6 @@ if ("serviceWorker" in navigator) {
     var rows = $$("[data-row]");
     if (!rows.length) return;
     rows.forEach(function (row) {
-      row.addEventListener("keydown", function (e) {
-        if (e.target !== row || e.metaKey || e.ctrlKey || e.altKey) return;
-        var all = $$("[data-row]");
-        var i = all.indexOf(row);
-        var key = e.key.toLowerCase();
-        if (key === "j" || e.key === "ArrowDown") { e.preventDefault(); (all[i + 1] || row).focus(); }
-        else if (key === "k" || e.key === "ArrowUp") { e.preventDefault(); (all[i - 1] || row).focus(); }
-        else if (key === "a") { e.preventDefault(); decide(row, $("form[data-approve]", row), i); }
-        else if (key === "d") { e.preventDefault(); decide(row, $("form[data-dismiss]", row), i); }
-      });
       $$("form", row).forEach(function (form) {
         form.addEventListener("submit", function (e) {
           e.preventDefault();
@@ -1253,6 +1244,26 @@ if ("serviceWorker" in navigator) {
       });
     });
   }
+
+  // The first pending suggestion is the default from the page itself.
+  // Never take focus from a control or intercept arrows outside the row.
+  doc.addEventListener("keydown", function (e) {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || $("[data-draft]") === null) return;
+    var all = $$("[data-draft] [data-row]");
+    var fromPage = e.target === doc.body || e.target === $("[data-draft]") || e.target === $("#main");
+    var row = fromPage ? all[0] : e.target;
+    var i = all.indexOf(row);
+    if (i < 0) return;
+    var key = e.key.toLowerCase();
+    if (key === "j" || (!fromPage && e.key === "ArrowDown")) {
+      e.preventDefault(); (all[i + 1] || row).focus();
+    } else if (key === "k" || (!fromPage && e.key === "ArrowUp")) {
+      e.preventDefault(); (all[i - 1] || row).focus();
+    } else if (key === "a" || key === "d") {
+      var form = $(key === "a" ? "form[data-approve]" : "form[data-dismiss]", row);
+      if (form) { e.preventDefault(); decide(row, form, i); }
+    }
+  });
 
   // decide approves or dismisses a row: it collapses upward, then the
   // page is brought in line with the server.
