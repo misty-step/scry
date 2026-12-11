@@ -2309,3 +2309,4 @@ The explorer follows the same scope as concept practice, including immediate sub
 - Appearance is a three-way cycle so a manual choice is reversible. Account choices are saved through Settings; signed-out choices are browser-local and do not overwrite an account's preference.
 - Hairlines are decorative. Contrasting semantic inks carry verdict/hold text and borders; focus is independent of the vermilion active cue.
 - The no-streak product rule remains in place; Reading Room uses vermilion for the active position rather than inventing a streak UI.
+- Browser walkthroughs use an isolated seeded SQLite fixture per viewport and theme. After `make build` and `npm ci --prefix scripts`, install the Playwright FFmpeg helper (`cd scripts && npx playwright-core install ffmpeg`), then run `node scripts/verify-reading-room.mjs` from the repository root.

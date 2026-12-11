@@ -31,14 +31,19 @@ function appearance(signin) {
  colorInputText: ink, colorNeutral: ink, colorShimmer: "transparent"},
  elements: {
  rootBox: {width: "100%"},
- cardBox: with_({width: "100%", maxWidth: "none", border: "1px solid " + line, borderRadius: "0", background: raised}),
- card: with_({borderRadius: "0", background: raised, border: "0"}),
- footer: with_({background: page, borderTop: "1px solid " + line, borderRadius: "0"}),
- formFieldInput: with_({fontSize: "16px", borderRadius: "4px", border: "1px solid " + line, background: page, color: ink}),
+ cardBox: with_({width: "100%", maxWidth: "none", border: "1px solid " + line, borderRadius: "0", background: "var(--raised)", borderColor: "var(--line)"}),
+ card: with_({borderRadius: "0", background: "var(--raised)", color: "var(--ink)", border: "0"}),
+ footer: with_({background: "var(--page)", borderTop: "1px solid var(--line)", borderRadius: "0"}),
+ formFieldInput: with_({fontSize: "16px", borderRadius: "4px", border: "1px solid var(--line)", background: "var(--page)", color: "var(--ink)"}),
  formButtonPrimary: with_({borderRadius: "999px", background: "var(--ink)", color: "var(--on-accent)"}),
  socialButtonsBlockButton: with_({borderRadius: "4px", border: "1px solid " + line}),
  otpCodeFieldInput: with_({fontSize: "16px", border: "1px solid " + line}),
  badge: with_({borderRadius: "4px"}),
+ headerTitle: {color: "var(--ink)"},
+ headerSubtitle: {color: "var(--ink-muted)"},
+ formFieldLabel: {color: "var(--ink)"},
+ footerActionText: {color: "var(--ink-muted)"},
+ footerActionLink: {color: "var(--accent)"},
  dividerLine: {background: line},
  identityPreview: with_({background: sunken, borderRadius: "4px"})
  }

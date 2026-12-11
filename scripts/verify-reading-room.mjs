@@ -11,6 +11,7 @@ const output = process.env.SCRY_MEDIA || '/home/user/reading-room';
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 try {
+  const verdict = process.env.SCRY_TEST_JUDGMENTS || 'missed';
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     for (const colorScheme of ['light', 'dark']) {
       const prefix = `${width}-${colorScheme}`;
@@ -20,7 +21,7 @@ try {
       const port = process.env.SCRY_QA_PORT || '18080';
       const baseURL = `http://127.0.0.1:${port}`;
       const app = spawn(binary, [], { stdio: 'ignore', env: { ...process.env,
-        SCRY_MODE: 'test', SCRY_SEED_DEMO: '1', SCRY_DB: join(db, 'demo.db'), PORT: port } });
+        SCRY_MODE: 'test', SCRY_TEST_JUDGMENTS: verdict, SCRY_SEED_DEMO: '1', SCRY_DB: join(db, 'demo.db'), PORT: port } });
       try {
         for (let attempt = 0;; attempt++) {
           if (app.exitCode !== null || attempt >= 100) throw Error('QA fixture did not start');
@@ -79,7 +80,16 @@ try {
         const why = page.locator('[data-explain]');
         if (await why.isVisible()) {
           await why.click();
+          await page.locator('#explanation').waitFor({ state: 'visible' });
           await capture('why');
+        }
+        const tutor = page.locator('[data-learn-concept]');
+        if (await tutor.isVisible()) {
+          await tutor.click();
+          await page.locator('#concept-tutor[open]').waitFor();
+          await capture('tutor');
+          await page.keyboard.press('Escape');
+          await page.locator('#concept-tutor[open]').waitFor({ state: 'hidden' });
         }
         assert.deepEqual(foreignFonts, []);
         const video = page.video();

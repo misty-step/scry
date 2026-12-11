@@ -1,7 +1,7 @@
 # Scry
 
 One Go service: private libraries, model-judged study, exact texts, AI-drafted cards from a topic or pasted notes, and a headless API with its own CLI (`scry-cli`) so a learner's agents can work in the library and study as the learner does.
-Server-rendered HTML, self-hosted IBM Plex Sans fonts, SQLite, no frontend build step.
+Server-rendered HTML, self-hosted Instrument Serif and IBM Plex fonts, SQLite, no frontend build step.
 
 Where Scry is heading, in stages, is Scry's North Star, kept in Misty Step's `supercortex` repository (`projects/scry-north-star.md`). It is direction, not contract: intent/overview.md and DESIGN.md say what Scry does today.
 
@@ -1080,7 +1080,7 @@ release, an active bridge's post-answer review saying "Bridge card · leads
 up to …" with the parent's page linked (absent while the bridge waits; the
 link is pressed and opens the held parent; a second learner gets a 404 for
 it); and on every page no sideways scroll, bridge panels at least 366 px
-wide on the phone, 16 px `stroke="currentColor"` cue icons, IBM Plex Sans only (no
+wide on the phone, 16 px `stroke="currentColor"` cue icons, locally hosted fonts (no
 Inter), no game copy, and zero console, page, request, 5xx or CSP errors.
 One of the bridges is edited, key by key, to a valid 400-character question
 with no spaces and accepted; every surface showing it must keep it inside its
@@ -1254,7 +1254,7 @@ and [drafting SSE](https://platform.claude.com/docs/en/build-with-claude/streami
 | Slice 41 (6): the shelf leads with broad sets; the Creeds close it | TestSlice41_Shelf_HeadlineOrderIconsAndCounts; internal/starter.TestSlice41_ShelfOrder_BroadSetsLeadAndTheCreedsComeLast |
 | Slice 41 (7): card and top-up forms show a processing state and come back on an error | TestSlice41_Processing_CardAndTopUpFormsCarryTheBusyState; TestReviewBrowserSmoke |
 | Slice 41 (8): API Tokens without can_add, Study profile and page purposes (no Inbox since S106-4) | TestSlice41_PlainCopy_SettingsAndPagePurposes; TestS106_4_EveryTokenAddsToLibrary |
-| Slice 41 (9): one inline line-icon family; IBM Plex Sans only; no glows, gradients, shadows or emoji | TestSlice41_Icons_OneFamilyOfInlineLineIcons; TestSlice41_Icons_TemplatesUseOnlyDrawnIconsAndNoEmoji; TestSlice41_Design_AntiSlopRulesHoldInTheStyleSheet; internal/starter.TestSlice41_Icons_EverySetNamesAKnownIcon |
+| Slice 41 (9): one inline line-icon family; self-hosted type; no glows, gradients or emoji | TestSlice41_Icons_OneFamilyOfInlineLineIcons; TestSlice41_Icons_TemplatesUseOnlyDrawnIconsAndNoEmoji; TestSlice41_Design_AntiSlopRulesHoldInTheStyleSheet; internal/starter.TestSlice41_Icons_EverySetNamesAKnownIcon |
 | Slice 41 pass 2 (B1): no cue quotes the answer still owed, however short ("Go"), in "coming up" or the scrollback; an exact text named for its own line ("Daffodils") is asked for under a neutral title in the rail, label, prompt, page title, lists, and named again in the review; no starter text loses its title | TestSlice41_Spoiler_ShortExactAnswerIsNotShownInComingUp; TestSlice41_Spoiler_AnswerBearingExactTitleIsNeutralUntilAnswered; TestSlice41_Spoiler_UpcomingCueThatQuotesTheAnswerIsHeldBack; TestSlice41_Spoiler_ExactTitleThatGivesTheLineAwayIsNeutralWhileWaiting; TestSlice41_Spoiler_CuesShownWhileAnAnswerIsOwed; TestSlice41_Spoiler_EveryStarterExactTextKeepsItsTitle; scripts/verify-slice41.mjs (exactSpoilers) |
 | Slice 41 pass 2 (B2): "Coming up" cues are readable text (ink-muted at Meta size, 4.5:1 or better in light and dark, desktop and phone); ghost opacity colors no text | TestSlice41_Design_AntiSlopRulesHoldInTheStyleSheet; scripts/verify-slice41.mjs (the contrast audit no longer skips `.upcoming`, and reports it by name) |
 | Slice 41 pass 2 (B3): a card confirmation that arrives for a superseded attempt (after the 30 second timeout or a newer submit) is ignored; only the retry's payment method is posted | TestSlice41_Processing_SupersededStripeAttemptIsIgnored; scripts/verify-stripe-retry.mjs (run by scripts/verify-slice41.mjs) |
