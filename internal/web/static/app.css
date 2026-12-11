@@ -1652,7 +1652,7 @@ html.gutter-stable { scrollbar-gutter: stable; }
 .review-secondary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s1); }
 .review-dock .dock-secondary, .review-dock .struggle-btn { border-color: transparent; gap: var(--s2); }
 .review-dock [data-explain][aria-expanded="true"] .icon { transform: rotate(180deg); }
-.session .review-dock .btn-ink { border-radius: 999px; padding-inline: var(--s3); }
+.session .review-dock .btn.btn-ink { border-radius: 999px; padding-inline: var(--s3); }
 .review-dock kbd { color: inherit; background: none; border-color: currentColor; margin-inline-start: var(--s1); }
 .review-card .next-status:empty { display: none; }
 .review-bridge { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
