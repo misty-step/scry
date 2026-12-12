@@ -9,7 +9,7 @@ checks:
 
 ## Journey
 
-Open **Learn this concept →** after an answer or Reveal. Read the tutor’s explanation, read an inline worked example, and follow external resources. Return from a full-page lesson to continue the pending review. Reopen the concept from Library to start focused practice.
+Open **Learn this concept** after an answer or Reveal. See how my answer relates to the idea. Ask for a simpler explanation in one tap, work through an example, replay a relevant diagram and follow trustworthy resources when available. Return from a full-page lesson to continue the pending review. Reopen the concept from Library to start focused practice.
 
 ## Contracts
 

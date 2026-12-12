@@ -2,6 +2,8 @@
 
 Bring Scry (`https://scry.mistystep.io`) into the Misty Step Umber Gable aesthetic family — honoring `mistystep.io`'s warm archival editorial craft while leaving tasteful room for Scry's calm, long-session spaced-repetition focus — with mandatory System-default Light and Dark theme support across every view.
 
+For sign-in, Study and the concept lesson, use the selected Quiet Focus paper and ink palette in [DESIGN.md](../DESIGN.md). Preserve the same theme preference across surfaces.
+
 ## Requirements
 
 ### 1. Harmonized Umber Gable Aesthetic (with Study-Native Poise)
