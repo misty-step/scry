@@ -68,7 +68,7 @@ func TestStory_LEARN1_QueuedCardOpensLearnStageNeverColdQuiz(t *testing.T) {
 	if phase, _ := learnStage(t, page); phase != "teach" {
 		t.Fatalf("Teach me opened %q", phase)
 	}
-	has(t, page, `src="/static/learn-ground-up.svg?v=`, `alt="A finished arch`, "Why it matters", "Check my understanding", "Try from memory")
+	has(t, page, `src="/static/learn-ground-up.svg?v=`, `alt="A finished arch`, "Why it matters", "Start practice", "Try from memory")
 	has(t, page, it.Answer)
 	// The devil's-advocate check, then done.
 	_, page = b.post("/study/learn/move", "item_id", learnID(id), "to", "check")
@@ -548,11 +548,42 @@ func TestStory_LEARN6_TeachGeneratesValidatedAnimatedDiagramOnce(t *testing.T) {
 	hasNot(t, initial, "data-diagram-spec", "Light rays cross at the pinhole.")
 	_, teach := b.post("/study/learn/move", "item_id", learnID(id), "to", "teach")
 	has(t, teach, "data-learn-diagram", "data-diagram-play", "data-diagram-replay", "A ray from the treetop")
-	hasNot(t, teach, "Check my understanding")
+	hasNot(t, teach, "Start practice")
 	checkFigure(t, figureOf(t, teach), "pinhole-camera", 2)
 	again := b.mustGet("/study")
 	checkFigure(t, figureOf(t, again), "pinhole-camera", 2)
 	if drawn.Load() != 1 {
 		t.Fatalf("model drew %d diagrams; expected the persisted plate to be reused", drawn.Load())
 	}
+}
+
+func TestStory_PHONE1_LessonSectionsAndMultilineFollowUp(t *testing.T) {
+	w := newWorld(t)
+	w.app.Cfg.LearnFirst = true
+	b := w.browser()
+	b.signUp("phone-lesson@example.com")
+	b.addSet("mental-models")
+	_, id := learnStage(t, b.mustGet("/study"))
+	_, page := b.post("/study/learn/move", "item_id", learnID(id), "to", "teach")
+	has(t, page, `<summary>Question`, `<summary>Answer`, `<summary>Worked example`, `<summary>Diagram`, `<textarea rows="3" class="input" id="learn-ask"`, "Apply the idea")
+	hasNot(t, page, "Quick check")
+}
+
+func TestStory_PHONE1_DelayedPredictionLesson(t *testing.T) {
+	w, b, token := agentWorld(t, "cue-learning@example.com")
+	w.app.Cfg.LearnFirst = true
+	const question = "Why do delayed cue-only judgments of learning predict recall better than immediate ratings?"
+	ids := w.addCards(token, "Metacognition", question, "The cue must retrieve the answer from long-term memory.")
+	preview := b.mustGet("/study")
+	has(t, preview, question)
+	hasNot(t, preview, "river → glass")
+	id := learnID(ids[0])
+	_, page := b.post("/study/learn/move", "item_id", id, "to", "teach")
+	has(t, page, "A judgment of learning is a prediction", "river → glass")
+	checkFigure(t, figureOf(t, page), "delayed-judgment", 4)
+	_, page = b.post("/study/learn/ask", "item_id", id, "ask", "Which word?\r\nWhy wait?")
+	has(t, page, "Which word?\nWhy wait?")
+	_, page = b.post("/study/learn/done", "item_id", id)
+	has(t, page, question, "data-asking")
+	hasNot(t, page, "river → glass", "data-diagram-spec")
 }

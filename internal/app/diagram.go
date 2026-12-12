@@ -82,7 +82,7 @@ func (a *App) LearnDiagram(ctx context.Context, u store.User, it store.Item, exa
 	in, _ := a.learnInput(ctx, a.Store.For(u.ID), it)
 	in.Example = example
 	model := ai.ExplainModel(a.Explainer)
-	return tutorCached(ctx, a, u.ID, it.IdeaID, "learn-diagram-v2", []any{in, model}, (*studio.Diagram)(nil), ai.LearnDiagramTimeout,
+	return tutorCached(ctx, a, u.ID, it.IdeaID, "learn-diagram-v3", []any{in, model}, (*studio.Diagram)(nil), ai.LearnDiagramTimeout,
 		func(work context.Context) (*studio.Diagram, bool) {
 			reservation, err := a.reserve(work, u.ID, BudgetMicros(model, explainInTokens, ai.LearnDiagramMaxTokens))
 			if err != nil {

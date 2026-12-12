@@ -91,3 +91,10 @@ var curatedLearn = map[string]LearnCurated{
 			"US measures nest: 3 teaspoons, 1 tablespoon; 16 tablespoons, 1 cup."),
 	},
 }
+
+// IsDelayedJudgment selects the paired-associate lesson only for a comparison
+// of immediate and delayed cue-only predictions, never for grading.
+func IsDelayedJudgment(question, expected string) bool {
+	q := strings.ToLower(question)
+	return strings.Contains(q, "judgments of learning") && strings.Contains(q, "cue-only") && strings.Contains(q, "delayed") && strings.Contains(q, "immediate") && strings.Contains(strings.ToLower(expected), "long-term")
+}

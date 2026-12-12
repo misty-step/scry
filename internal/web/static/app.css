@@ -2490,8 +2490,7 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
 
 /* [STUDYFAST-1] Thinking, not a spinner: twelve 3 px columns of 1 px
    checker dither, each stepping through four heights so a calm wave runs
-   left to right; then the word and the elapsed seconds in tabular
-   figures. Under reduced motion the wave holds a still silhouette. */
+   left to right. Under reduced motion the wave holds a still silhouette. */
 .wait-word.thinking { display: inline-flex; align-items: center; gap: var(--s2); white-space: nowrap; }
 .think-wave { display: inline-flex; align-items: stretch; gap: 1px; height: 12px; color: var(--signal); }
 .think-wave i {
@@ -2513,7 +2512,6 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
 .think-wave i:nth-child(11) { animation-delay: -1000ms; }
 .think-wave i:nth-child(12) { animation-delay: -1100ms; }
 @keyframes think-wave { from { clip-path: inset(75% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
-.think-secs { min-width: 3ch; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) {
   .think-wave i { animation: none; clip-path: inset(50% 0 0 0); }
   .think-wave i:nth-child(3n+2) { clip-path: inset(25% 0 0 0); }
@@ -2770,4 +2768,48 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
   .index-heading .btn .icon { display: none; }
   :is(.in-session, body:has(.concept-index, .archive-head)) .top-app:has(.nav):not(:has(.trial-chip)) .nav a { padding-inline: 6px; }
   .index-heading .page-title { font-size: 39px; }
+}
+
+/* Paper continues behind the system status area. */
+html { background-color: var(--page); }
+@media (max-width: 760px) {
+  body::before { height: calc(env(safe-area-inset-top, 0px) + 1px); background-color: var(--page); }
+}
+.session .btn, .answer-actions .btn { border-radius: 999px; }
+.signin-card {
+  width: min(100%, 25rem); margin-block: clamp(28px, 8svh, 88px);
+  padding: 0 6px; border: 0; background: transparent;
+}
+.signin-card .display { font: 400 clamp(50px, 7vw, 72px)/1 var(--serif); text-align: center; }
+.signin-card .phase-plate { margin: 0 auto -6px; }
+.footer-phases { display: flex; gap: 8px; }
+.footer-phases .phase-plate { width: 30px; }
+.signin-card .input { min-height: 48px; border-radius: 10px; background: var(--raised); }
+.signin-card > .meta { text-align: center; }
+.foot-app { background: var(--page); }
+.footer-inner { display: grid; grid-template-columns: 1fr 3fr; gap: 24px; align-items: start; }
+.footer-wordmark {
+  grid-area: 1/1; display: flex; align-items: center; gap: 14px; margin: 0;
+  font: 400 58px/.95 var(--serif); letter-spacing: -.045em;
+}
+.footer-grid { grid-template-columns: repeat(3,1fr); border: 0; gap: 12px; }
+.footer-grid > div { padding: 0; }
+.footer-grid > div + div { border: 0; }
+.footer-grid > div:last-child {
+  grid-column: 1/-1; border-top: 1px solid var(--line); padding-top: 16px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 14px;
+}
+.footer-grid > div:last-child p { margin: 0; color: var(--ink-muted); }
+.footer-grid > div:last-child h2 { display: none; }
+.footer-grid h2 { color: var(--ink-muted); font: 400 14px var(--text); }
+.footer-grid :is(a,button) { text-decoration: none; color: var(--ink); }
+.footer-grid :is(a,button):focus-visible { color: var(--accent); text-decoration: underline; }
+.foot-mode { grid-column: 1/-1; }
+@media (max-width: 760px) {
+  .footer-inner { grid-template-columns: 1fr; gap: 24px; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .footer-grid > div:nth-child(2) { grid-column: 1; grid-row: 2; margin-top: -12px; }
+  .footer-grid > div:nth-child(3) { grid-column: 2; grid-row: 1/3; border: 0; }
+  .footer-grid > div:nth-child(2) h2 { display: none; }
+  .footer-wordmark { width: 100%; justify-content: space-between; }
 }

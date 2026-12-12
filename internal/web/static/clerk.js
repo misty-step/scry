@@ -43,7 +43,16 @@ function appearance(signin) {
  identityPreview: with_({background: sunken, borderRadius: "4px"})
  }
  };
- if (signin) { look.elements.cardBox.border = "0"; look.elements.card.padding = "0"; look.elements.headerTitle = {display: "none"}; look.elements.headerSubtitle = {display: "none"}; }
+ if (signin) {
+ look.variables.colorBackground = page;
+ look.elements.cardBox.background = page;
+ look.elements.card.background = page;
+ look.elements.formFieldInput.background = raised;
+ look.elements.formFieldInput.minHeight = "48px";
+ look.elements.formFieldInput.borderRadius = "10px";
+ look.elements.formButtonPrimary.minHeight = "48px";
+ look.elements.socialButtonsBlockButton.borderRadius = "999px";
+ look.elements.cardBox.border = "0"; look.elements.card.padding = "0"; look.elements.headerTitle = {display: "none"}; look.elements.headerSubtitle = {display: "none"}; }
  return look;
 }
 

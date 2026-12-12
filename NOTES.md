@@ -1,5 +1,9 @@
 # NOTES
 
+## Phone lessons
+
+The original prompt stays authoritative for review. Teach me may restate it in plain language. The delayed judgment example pairs a reviewed explanation with a four-step diagram. Generation uses new cache keys for future teaching and preserves existing saved materials. Playback starts once at 65% visibility unless the learner has interacted or requests reduced motion. Apply the idea opens a different practice problem. Retry uses the original card. Both leave the original grade intact.
+
 ## Study priorities, lessons and evidence
 
 - Pins apply to the concept’s own cards. They reorder already eligible reviews and prioritize new work and practice within existing limits. The open plan stays fixed. A focused session still includes descendants. A pause takes precedence over pins.

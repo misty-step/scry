@@ -183,31 +183,24 @@ if ("serviceWorker" in navigator) {
   }
 
   // The text is announced once; the dither and elapsed seconds are visual.
-  function thinking(status, started) {
+  function thinking(status) {
     var wave = doc.createElement("span");
     wave.className = "think-wave";
     wave.setAttribute("aria-hidden", "true");
     for (var i = 0; i < 12; i++) wave.append(doc.createElement("i"));
-    var secs = doc.createElement("span");
-    secs.className = "think-secs";
-    secs.setAttribute("aria-hidden", "true");
+    var label = doc.createElement("span");
+    label.className = "sr";
+    label.textContent = "Thinking";
     var words = doc.createElement("span"), line = doc.createElement("span");
     words.className = "wait-words";
     line.className = "wait-word thinking";
-    line.append(wave, "Thinking", " ", secs);
+    line.append(wave, label);
     words.append(line);
     tell(status, [words]);
-    function tick() {
-      if (!secs.isConnected) return;
-      secs.textContent = Math.floor((performance.now() - started) / 1000) + "s";
-      setTimeout(tick, 250);
-    }
-    tick();
   }
 
   function thinkAfter(status) {
-    var started = performance.now();
-    return setTimeout(function () { if (status.isConnected) thinking(status, started); }, WAIT_DELAY);
+    return setTimeout(function () { if (status.isConnected) thinking(status); }, WAIT_DELAY);
   }
 
   // labelNode is the control's own word: its last text node with letters
@@ -1804,7 +1797,7 @@ if ("serviceWorker" in navigator) {
       if (!plate.isConnected) return;
       var teach = plate.closest(".learn-teach");
       if (teach) teach.classList.remove("has-plate");
-      plate.remove();
+      (plate.closest(".lesson-part") || plate).remove();
     };
     var ask = function () {
       var ctl = window.AbortController ? new AbortController() : null;

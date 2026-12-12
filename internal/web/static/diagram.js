@@ -320,6 +320,11 @@
       apply(i, { anim: !(how && how.anim === false), forward: forward });
       sync(changed || (how && how.announce));
     }
+    var observer;
+    function cancelIntro() {
+      if (observer) observer.disconnect();
+      observer = null;
+    }
     function stopTimer() { clearTimeout(timer); timer = 0; }
     function schedule() {
       stopTimer();
@@ -344,15 +349,16 @@
       sync(false);
     };
     api.play = function () {
+      cancelIntro();
       if (api.i >= last) { api.replay(); return; }
       api.playing = true;
       go(api.i + 1);
       if (api.i < last) schedule(); else api.playing = false;
       sync(false);
     };
-    api.pause = function (quiet) { var was = api.playing; stopTimer(); api.playing = false; if (was && !quiet) sync(false); };
+    api.pause = function (quiet) { cancelIntro(); var was = api.playing; stopTimer(); api.playing = false; if (was && !quiet) sync(false); };
     api.toggle = function () { if (api.playing) api.pause(); else api.play(); };
-    api.destroy = function () { stopTimer(); api.playing = false; mounted = mounted.filter(function (m) { return m !== api; }); };
+    api.destroy = function () { cancelIntro(); stopTimer(); api.playing = false; mounted = mounted.filter(function (m) { return m !== api; }); };
 
     ui.prev.addEventListener("click", api.prev);
     ui.next.addEventListener("click", api.next);
@@ -365,6 +371,20 @@
     apply(0, { anim: true, forward: true });
     sync(false);
     fig.setAttribute("data-diagram-live", "");
+    // Let the learner read the explanation before the first step advances.
+    if (root.IntersectionObserver && !reduce.matches && fig.closest("[data-learn-diagram]")) {
+      observer = new root.IntersectionObserver(function (entries) {
+        if (!observer || !fig.isConnected) { cancelIntro(); return; }
+        if (entries[0].intersectionRatio < 0.65) return;
+        cancelIntro();
+        if (!reduce.matches && !doc.hidden && !fig.contains(doc.activeElement)) api.replay();
+      }, { threshold: 0.65 });
+      observer.observe(fig);
+      var panel = fig.closest("details");
+      if (panel) panel.addEventListener("toggle", function () {
+        if (!panel.open) api.pause(true);
+      });
+    }
     return api;
   }
 
@@ -390,7 +410,7 @@
   // The one diagram keys act on: the one holding focus, else the only one
   // on the page. Fields, the feedback sheet and dialogs keep their keys.
   function target(e) {
-    var live = mounted.filter(function (m) { return m.fig.isConnected; });
+    var live = mounted.filter(function (m) { return m.fig.isConnected && !m.fig.closest("details:not([open])"); });
     var t = e.target;
     for (var k = 0; k < live.length; k++) if (live[k].fig.contains(t)) return live[k];
     return live.length === 1 ? live[0] : null;

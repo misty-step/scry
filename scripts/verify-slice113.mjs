@@ -14,7 +14,7 @@
 // fixed fixtures; auth and billing the local fakes; nothing leaves the
 // machine). The grading chain is forced down a scripted path per model
 // submission (SCRY_TEST_JUDGE_PATHS), each judgment waits 3.6 s
-// (SCRY_TEST_JUDGE_DELAY) so the Thinking waveform and clock can be seen,
+// (SCRY_TEST_JUDGE_DELAY) so the Thinking waveform can be seen,
 // and the verdicts are scripted (SCRY_TEST_JUDGMENTS). The server's own
 // "judge chain" log lines prove which models each submission reached.
 //
@@ -411,7 +411,7 @@ async function submit(page, config, srv, k, lines, opts = {}) {
   page.off("request", count);
   const tag = `S113-1/2 submission ${k + 1} (${path_})`;
   check(config, `${tag}: Check disabled and busy at once, field kept read-only`, busy.disabled && busy.aria === "true" && busy.ro, JSON.stringify(busy));
-  check(config, `${tag}: no word before 400 ms, then one waveform with an elapsed clock`, busy.status === "" && /^Thinking [01]s$/.test(w1) && /^Thinking [23]s$/.test(w2), `${JSON.stringify(busy.status)} → ${w1} → ${w2}`);
+  check(config, `${tag}: no word before 400 ms, then one waveform with a steady accessible label`, busy.status === "" && w1 === "Thinking" && w2 === "Thinking", `${JSON.stringify(busy.status)} → ${w1} → ${w2}`);
   check(config, `${tag}: a second Enter sends nothing`, posts === 1, `${posts} POSTs`);
   const lines_ = chainLines(srv.logPath).slice(before);
   const ch = lines_[0] || {};
@@ -731,7 +731,7 @@ async function journey(browser, c, port) {
       rw = await statusWord(rp);
     }
     await collectAnims(rp, ranims);
-    check(config, "reduced motion: the wait still says itself in words", /^Thinking [23]s$/.test(rw), rw);
+    check(config, "reduced motion: the wait still says itself in words", rw === "Thinking", rw);
     await rp.waitForSelector("[data-judged]", { timeout: 15000 });
     await sleep(300);
     await collectAnims(rp, ranims);

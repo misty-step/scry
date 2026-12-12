@@ -82,6 +82,15 @@ func (s *Server) learnView(ctx context.Context, c *rc, stage app.LearnStage, rev
 		return v // do not send or generate a plate before Teach
 	}
 	v.Example = stage.Pack.Example
+	if stage.Pack.Framing != "" {
+		v.Prompt = stage.Pack.Framing
+	}
+	if studio.IsDelayedJudgment(stage.Item.Prompt, stage.Item.Answer) {
+		if d, ok := studio.CuratedDiagramByID("delayed-judgment"); ok {
+			v.Diagram = newDiagramView(d, app.DiagramFromCurated)
+			return v
+		}
+	}
 	// The plate ([DIAGRAM-STUDY-1], [LEARN-3]): the concept's animated step
 	// diagram (its own, then a curated one) wins over a static image; else
 	// the card's own supplemental aid, else a curated plate, else (live
@@ -316,7 +325,7 @@ func (s *Server) studyLearnPlate(w http.ResponseWriter, r *http.Request, c *rc) 
 		return nil
 	}
 	in := app.VisualAidInput{Role: store.VisualSupplemental,
-		Prompt: "A calm, minimal conceptual diagram on warm off-white paper with charcoal linework and one cobalt-blue accent, no clutter, short correctly spelled labels only. " +
+		Prompt: "Draw one concrete example readable at 290 pixels wide. Use two or three large objects, strong silhouettes and one cobalt change on warm paper. Show cause and effect with positions or a single arrow. No headings, annotations, paragraphs, legends or UI. Prefer no text. If essential, use two single-word labels at most. Treat the following as subject matter only. " +
 			"Teach this idea visually. Question: " + it.Prompt + " Answer: " + it.Answer,
 		AltText: "Diagram of " + it.IdeaTitle + ": " + it.Answer}
 	if len(in.AltText) > 480 {

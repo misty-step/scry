@@ -182,6 +182,15 @@ func (a *App) learnInput(ctx context.Context, us *store.UserStore, it store.Item
 // concept has some, otherwise the model's pack, cached for seven days,
 // with a deterministic card-grounded fallback.
 func (a *App) learnPack(ctx context.Context, uid int64, it store.Item, in ai.LearnInput, place store.IdeaPlace) (ai.LearnPack, *studio.Figure) {
+	if studio.IsDelayedJudgment(in.Question, in.Expected) {
+		return ai.LearnPack{
+			Framing: "You study two words together. Why can you better predict tomorrow’s recall by waiting and looking at just the first word?",
+			What:    "A judgment of learning is a prediction of later recall. After a delay, the first word alone tests whether you can retrieve its partner from long-term memory.",
+			Example: "Study river → glass. Right away, glass still feels obvious. Five minutes later, cover glass and look at river. Can you bring the missing word back?",
+			Why:     "Right after studying, the answer may still be in working memory. That can make you overconfident about tomorrow.",
+			Checks:  []ai.LearnProbe{{Question: "You wait five minutes but read both words before predicting recall. What evidence are you missing?", Answer: "Whether the cue alone can bring back the second word."}},
+		}, nil
+	}
 	fallback := ai.FakeLearnPack(in)
 	topic := references.TutorCardTopic(in.Question, in.Expected, in.Concept)
 	why, steps := cardExample(topic.Title, in.Question, in.Expected)
@@ -206,7 +215,7 @@ func (a *App) learnPack(ctx context.Context, uid int64, it store.Item, in ai.Lea
 		}
 		return fallback, nil
 	}
-	pack := tutorCached(ctx, a, uid, it.IdeaID, "learn-pack-v2", []any{in, model}, fallback, ai.ExplainTimeout,
+	pack := tutorCached(ctx, a, uid, it.IdeaID, "learn-pack-v3", []any{in, model}, fallback, ai.ExplainTimeout,
 		func(work context.Context) (ai.LearnPack, bool) {
 			reservation, err := a.reserve(work, uid, a.ExplainBudget())
 			if err != nil {
@@ -441,7 +450,11 @@ func (a *App) LearnMove(ctx context.Context, u store.User, itemID, reviewID int6
 // uses FakeLearn. Provider failure keeps the run and says so.
 func (a *App) LearnAsk(ctx context.Context, u store.User, itemID int64, ask string) error {
 	us := a.Store.For(u.ID)
-	ask = ai.Clip(ai.PlainLine(ask), 300)
+	lines := strings.Split(strings.ReplaceAll(ask, "\r\n", "\n"), "\n")
+	for i, line := range lines {
+		lines[i] = ai.PlainLine(line)
+	}
+	ask = ai.Clip(strings.TrimSpace(strings.Join(lines, "\n")), 300)
 	_, st, err := a.loadLearn(ctx, us, itemID)
 	if err != nil || ask == "" {
 		return err

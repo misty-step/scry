@@ -321,7 +321,7 @@
             </div>
             <div class="learn-ask-row">
               <label class="sr" for="learn-ask">Ask the tutor about this idea</label>
-              <input class="input" id="learn-ask" name="ask" maxlength="300" autocomplete="off" placeholder="Ask anything about this idea" data-learn-ask>
+              <textarea rows="3" class="input" id="learn-ask" name="ask" maxlength="300" autocomplete="off" placeholder="Ask anything about this idea" data-learn-ask></textarea>
               <button class="btn" data-learn-ask-send>Ask</button>
             </div>
           </form>
@@ -391,16 +391,18 @@
 
       {{else if eq .Phase "teach"}}
       <section class="learn-teach{{if or .Diagram .Plate .PlatePending}} has-plate{{end}}" aria-labelledby="learn-title">
+        {{if or .Diagram .Plate .PlatePending}}
+        <details open class="lesson-part learn-plate"><summary>Diagram{{icon "chevron"}}</summary>
         {{if .Diagram}}
         {{/* A step diagram takes the plate's place: drawn by hand, one step
              at a time, with its controls under the 4:3 frame. */}}
-        <div class="learn-plate learn-diagram" data-learn-diagram>{{template "step-diagram" .Diagram}}</div>
+        <div class="learn-diagram" data-learn-diagram>{{template "step-diagram" .Diagram}}</div>
         {{else if or .Plate .PlatePending}}
         {{/* The plate's 4:3 frame owns its space from the first paint, so a
              drawn diagram replaces its skeleton in place (no layout shift).
              A shown diagram is a link to the full image; app.js opens it
              in a dialog instead. */}}
-        <figure class="learn-plate" data-learn-plate{{if .PlatePending}} data-plate-pending aria-busy="true"{{end}}>
+        <figure class="lesson-image" data-learn-plate{{if .PlatePending}} data-plate-pending aria-busy="true"{{end}}>
           <div class="plate-frame" data-plate-frame>
           {{with .Plate}}{{template "plate-zoom" .}}
           {{else}}<div class="plate-wait" data-plate-wait>
@@ -412,10 +414,12 @@
           {{with .Plate}}{{with .Caption}}<figcaption class="meta">{{.}}</figcaption>{{end}}{{end}}
         </figure>
         {{end}}
+        </details>
+        {{end}}
         <div class="learn-reading">
-          <h1 class="learn-title" id="learn-title" data-prompt>{{.Prompt}}</h1>
-          <p class="learn-what" data-learn-what>{{.What}}</p>
-          {{with .Example}}<section class="learn-example"><h2 class="sr">Worked example</h2><p class="learn-line">{{.}}</p></section>{{end}}
+          <details open class="lesson-part lesson-question"><summary>Question{{icon "chevron"}}</summary><h1 class="learn-title" id="learn-title" data-prompt>{{.Prompt}}</h1></details>
+          <details open class="lesson-part lesson-answer"><summary>Answer{{icon "chevron"}}</summary><p class="learn-what" data-learn-what>{{.What}}</p></details>
+          {{with .Example}}<details open class="lesson-part learn-example"><summary>Worked example{{icon "chevron"}}</summary><p class="learn-line">{{.}}</p></details>{{end}}
           <div class="learn-practice">
             <div class="learn-actions">
               {{if .ReviewID}}
@@ -426,12 +430,8 @@
               {{end}}
               <form method="post" action="/study/learn/done" data-learn-form="done">
                 {{template "learn-hidden" $}}{{template "learn-position" $}}
-                <button class="{{if .ReviewID}}link quiet{{else}}btn btn-accent{{end}}" data-learn-done>{{template "learn-next" $}}</button>
+                <button class="{{if .ReviewID}}btn{{else}}btn btn-accent{{end}}" data-learn-done>{{template "learn-next" $}}</button>
               </form>
-              {{if .Total}}<form method="post" action="/study/learn/move" data-learn-form="check">
-                {{template "learn-hidden" $}}{{template "learn-position" $}}
-                <button class="link quiet" name="to" value="check" data-learn-check>{{if .ReviewID}}Quick check{{else}}Check my understanding{{end}}</button>
-              </form>{{end}}
             </div>
             <p class="meta status-line learn-wait" role="status" data-learn-status></p>
           </div>
@@ -440,6 +440,13 @@
               <summary class="learn-chat-toggle">{{icon "bulb"}}<span>Why it matters</span>{{icon "chevron"}}</summary>
               {{with .Why}}<p class="learn-line">{{.}}</p>{{end}}{{with .Like}}<p class="learn-line">{{.}}</p>{{end}}
             </details>{{end}}
+            {{if .Total}}<details class="learn-chat">
+              <summary class="learn-chat-toggle">{{icon "book"}}<span>Apply the idea</span>{{icon "chevron"}}</summary>
+              <p class="learn-line">Use the idea in a different situation. This practice leaves your review date unchanged.</p>
+              <form method="post" action="/study/learn/move" data-learn-form="check">
+                {{template "learn-hidden" $}}{{template "learn-position" $}}
+                <button class="link quiet" name="to" value="check" data-learn-check>Start practice</button>
+              </form></details>{{end}}
             {{template "learn-chat" $}}
             <details class="learn-chat" data-lesson-sources>
               <summary class="learn-chat-toggle">{{icon "books"}}<span>{{if .Sources.Materials}}Notes and sources{{else}}Further reading{{end}}{{with .Sources.Count}} · {{.}}{{end}}</span>{{icon "chevron"}}</summary>
