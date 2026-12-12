@@ -1,6 +1,6 @@
 ---
 surface: https://scry.mistystep.io/library
-covers: [intent/overview.md, internal/app, internal/store, internal/web]
+covers: [intent/overview.md, internal/app, internal/store, internal/web, evals/cmd/scry-predict]
 checks:
   - test: go test -count=1 ./...
 ---
@@ -33,6 +33,12 @@ A committed, direct, scored **Correct** answer (automatic FSRS Good or Easy) sup
 - **Foundations.** Follow incoming prerequisite edges once or twice from the answered concept. For path length h the candidate gain is `lambda_prereq_h × ΔS × product(edge confidences)`, with `lambda_prereq_1 = 0.20` and `lambda_prereq_2 = 0.06`. Each edge carries confidence in [0, 1]. Each reached concept can credit one proven item, the earliest directly due, breaking ties by stable item ID. A proven item is live, unheld and has Correct as its latest direct scored verdict. An unseen item receives no inferred schedule.
 - **Overlapping paths.** Exclude the answered item. Take the largest candidate per target item across all eligible paths and relations. Apply it once. Credited items emit no review events.
 - **A miss.** Almost or Incorrect on B follows B’s usual FSRS transition. It can surface A as a quiet **Prerequisite** link on B’s Concept page or as an optional review hint. Every neighbor retains its stability, due date, verdict and eligibility. Following the link is the learner’s choice.
+
+### Testing transfer on later answers
+
+NATO A and B are distinct targets even when filed together. Knowing A may help predict B, or the two may interfere. Test this separately from credit for another phrasing of A. A learner's earlier snapshot fixes concept membership, variant groups and fitted parameters. Replay later answers in commit order, forecasting each before using its result. Compare direct-only FSRS, the recorded schedule including credit, and a same-concept prediction using the last answer on a different target. No effect and negative effects are valid outcomes.
+
+Score Correct against all other directly judged answers, excluding practice and Reveal. Report first attempts separately using a training-only base rate because FSRS has no initial recall estimate. Report sample counts, log loss, Brier score and calibration error, including the cases where transfer could matter. This local [prediction evaluation](../evals/prediction.md) changes no schedules, mastery or eligibility. It cannot establish a causal benefit or satisfy the randomized trial in [PREDICT-2](stories/prove-implicit-credit-before-it-acts.md).
 
 ### Readwise provenance
 

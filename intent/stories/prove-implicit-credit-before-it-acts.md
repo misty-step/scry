@@ -7,7 +7,7 @@ checks:
 ---
 # Prove prediction before it acts [PREDICT-1] [PREDICT-2]
 
-Status: Accepted North Star intent (2026-12-09 vision audit). Not built yet. It resolves a drift: `overview.md` lists "performance prediction for untested concepts" under Not now, yet `knowledge-topology.md` already moves schedules using fixed transfer coefficients (variant 0.50, prerequisite 0.20 / 0.06).
+The [offline evaluation](../../evals/prediction.md) compares held-out predictions. The prospective ledger, randomized trial and automatic gate are still open. The existing variant and prerequisite coefficients in `knowledge-topology.md` still move schedules. The experimental sibling prediction runs only in the evaluation.
 
 ## Journey
 
