@@ -382,6 +382,15 @@ func TestFB1_SlowTargetNeverDelaysSubmissionAndPendingEventsSurviveRestart(t *te
 	if len(bus.received()) != 1 {
 		t.Fatal("the background loop did not deliver after the response")
 	}
+	// Receipt is recorded before the bus responds. Wait for the sender's
+	// commit too, or cancellation can leave the first event pending and
+	// its retry consumes the 502 meant for the second event.
+	for w.outbox()[0].Status != "delivered" && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	if w.outbox()[0].Status != "delivered" {
+		t.Fatal("the sender did not record the acknowledged event")
+	}
 	cancel()
 	<-done
 
