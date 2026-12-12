@@ -8,7 +8,7 @@
       <a class="link" href="/library">Find concepts</a>
       <a class="link" href="/library?view=topics">All topics</a>
       {{with .OutlinePrevious}}<a class="link" href="{{.}}">← Previous</a>{{end}}
-      {{if gt .OutlinePages 1}}<span class="meta">{{.OutlinePage}} / {{.OutlinePages}}</span>{{end}}
+      {{if gt .OutlinePages 1}}<span class="meta">{{count .OutlinePage}} / {{count .OutlinePages}}</span>{{end}}
       {{with .OutlineNext}}<a class="link" href="{{.}}">Next →</a>{{end}}
     </nav>
     {{end}}{{end}}
@@ -17,8 +17,8 @@
 <header class="page-head archive-head">
   <h1 class="display page-title">{{icon "library"}}Topics</h1>
   <div class="sr"><p class="purpose">Every concept you are learning, by topic.</p></div>
-  {{with .Standing}}<p class="topic-totals" data-totals><span>{{plural .Topics "topic" "topics"}}</span> · <span>{{plural .Concepts "concept" "concepts"}}</span> · <span>{{plural .Cards "card" "cards"}}</span></p>
-  <p class="meta topic-states" data-states><a href="/library?state=queued">Queued {{.Queued}}</a> · <a href="/library?state=learning">Learning {{.Learning}}</a> · <a href="/library?state=mastering">Mastering {{.Mastering}}</a> <a class="link quiet topic-create" href="/learn">{{icon "create"}}Create cards</a></p>{{end}}
+  {{with .Standing}}<p class="topic-totals" data-totals><span>{{countLabel .Topics "topic" "topics"}}</span> · <span>{{countLabel .Concepts "concept" "concepts"}}</span> · <span>{{countLabel .Cards "card" "cards"}}</span></p>
+  <p class="meta topic-states" data-states><a href="/library?state=queued">Queued {{count .Queued}}</a> · <a href="/library?state=learning">Learning {{count .Learning}}</a> · <a href="/library?state=mastering">Mastering {{count .Mastering}}</a> <a class="link quiet topic-create" href="/learn">{{icon "create"}}Create cards</a></p>{{end}}
 </header>
 {{/* On phones the idea comes first: a compact, collapsible idea picker
    stands in for the full outline above it, so tapping an idea lands straight
@@ -61,7 +61,7 @@
       {{else}}<p class="lede">Nothing in your library matches that.</p>{{end}}
       <p class="meta"><a class="link quiet" href="/library?view=topics">Clear search</a></p>
     {{else}}
-      {{with .Items}}<p class="meta" data-topic-count>{{if or $.ItemPrevious $.ItemNext}}{{$.ItemTotal}} cards · On this page{{else}}{{plural (len .Rows) "card" "cards"}}{{end}} · {{.New}} new · {{plural .ReviewsDue "review" "reviews"}} due today{{if .SubCards}}<span class="sr">, {{.SubCards}} in sub-concepts</span>{{end}}</p>{{end}}
+      {{with .Items}}<p class="meta" data-topic-count>{{if or $.ItemPrevious $.ItemNext}}{{count $.ItemTotal}} cards · On this page{{else}}{{plural (len .Rows) "card" "cards"}}{{end}} · {{.New}} new · {{plural .ReviewsDue "review" "reviews"}} due today{{if .SubCards}}<span class="sr">, {{.SubCards}} in sub-concepts</span>{{end}}</p>{{end}}
       <div class="idea-head">
         <h2 class="title idea-title">{{.Idea.Title}}</h2>
         {{/* S111-1: a quiet focused session; the navigation's Study opens every deck. */}}
@@ -102,7 +102,7 @@
       {{if or .ItemPrevious .ItemNext}}
       <nav class="outline-pages" aria-label="Card pages">
         {{with .ItemPrevious}}<a class="link" href="{{.}}">← Previous</a>{{end}}
-        <span class="meta">{{.ItemPage}} / {{.ItemPages}}</span>
+        <span class="meta">{{count .ItemPage}} / {{count .ItemPages}}</span>
         {{with .ItemNext}}<a class="link" href="{{.}}">Next →</a>{{end}}
       </nav>
       {{end}}

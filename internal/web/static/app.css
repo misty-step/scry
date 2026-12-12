@@ -2290,6 +2290,7 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
 /* Topics (owner ruling 2026-12-08): honest totals up front, each concept's
    place on the 0–5 ladder, and Pause in Study beside Study this idea. */
 .topic-totals { font: 400 var(--meta)/1.5 var(--mono); color: var(--ink-muted); }
+.topic-totals span { white-space: nowrap; }
 .archive-head.page-head { margin-bottom: 20px; gap: 6px; }
 .archive-head .topic-states > a { display: inline-flex; align-items: center; min-height: var(--touch); }
 .outline-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; padding-block: 10px; font-size: 14px; }

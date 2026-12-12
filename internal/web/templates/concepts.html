@@ -6,16 +6,16 @@
       <div>
         <h1 class="display page-title">{{icon "library"}}Topics</h1>
         <div class="sr"><p class="purpose">Every concept you are learning, by topic.</p></div>
-        {{with .Index}}<p class="topic-totals" data-totals><span>{{plural .Topics "topic" "topics"}}</span> · <span>{{plural .Concepts "concept" "concepts"}}</span> · <span>{{plural .Cards "card" "cards"}}</span></p>{{end}}
+        {{with .Index}}<p class="topic-totals" data-totals><span>{{countLabel .Topics "topic" "topics"}}</span> · <span>{{countLabel .Concepts "concept" "concepts"}}</span> · <span>{{countLabel .Cards "card" "cards"}}</span></p>{{end}}
       </div>
       <a class="btn btn-ink" href="/learn">{{icon "create"}}Create cards</a>
     </div>
   </header>
   <nav class="phase-index" data-states aria-label="Concept states">
     {{range .Phases}}
-    <a class="phase-link" href="{{.URL}}" data-filter="{{.Slug}}"{{if eq $.State .Slug}} aria-current="page"{{end}} aria-label="{{.Name}} {{.Count}}" aria-describedby="why-{{.Slug}}">
+    <a class="phase-link" href="{{.URL}}" data-filter="{{.Slug}}"{{if eq $.State .Slug}} aria-current="page"{{end}} aria-label="{{.Name}} {{count .Count}}" aria-describedby="why-{{.Slug}}">
       <span class="phase-plate" aria-hidden="true" data-phase-name="{{.Name}}"></span>
-      <span class="phase-text"><span class="phase-name">{{.Name}}</span> <span class="phase-count">{{.Count}}</span>
+      <span class="phase-text"><span class="phase-name">{{.Name}}</span> <span class="phase-count">{{count .Count}}</span>
       <span class="phase-question" id="why-{{.Slug}}">{{.Question}}</span></span>
     </a>
     {{end}}
@@ -23,7 +23,7 @@
   <section class="index-results" aria-label="Concepts">
     <div class="index-tools">
       <div class="index-scope">
-        <h2>{{.Heading}}{{if or .Search .State}} <span class="meta">{{.Index.Matches}}</span>{{end}}</h2>
+        <h2>{{.Heading}}{{if or .Search .State}} <span class="meta">{{count .Index.Matches}}</span>{{end}}</h2>
         {{if .State}}<a class="link quiet" href="{{.All}}">All concepts</a>{{end}}
       </div>
       <form method="get" action="/library" class="search" role="search">
@@ -44,7 +44,7 @@
       <li data-concept-row>
         <a class="concept-name" href="/library/ideas/{{.ID}}">{{if .Topic}}<span class="concept-parent">{{.Topic}}</span>{{end}}<span>{{.Title}}</span></a>
         <span class="concept-progress"><span class="concept-phase">{{.Mastery.State}}</span>{{template "outline-level" (dict "M" .Mastery "Paused" .Paused)}}</span>
-        <span class="concept-cards">{{plural .Cards "card" "cards"}}{{if .ReviewsDue}} <span class="nowrap">· {{.ReviewsDue}} due</span>{{end}}</span>
+        <span class="concept-cards">{{countLabel .Cards "card" "cards"}}{{if .ReviewsDue}} <span class="nowrap">· {{count .ReviewsDue}} due</span>{{end}}</span>
         {{if .Paused}}<a class="row-action" href="/library/ideas/{{.PausedID}}">Manage<span class="sr"> {{.Title}}</span> <span aria-hidden="true">→</span></a>
         {{else if or .ReviewsDue .New}}<a class="row-action" href="/study/idea/{{.ID}}">{{if .ReviewsDue}}Review{{else if eq .Mastery.State "Queued"}}Start{{else}}Continue{{end}}<span class="sr"> {{.Title}}</span> <span aria-hidden="true">→</span></a>
         {{else}}<a class="row-action" href="/concepts/{{.ID}}">Explore<span class="sr"> {{.Title}}</span> <span aria-hidden="true">→</span></a>{{end}}
@@ -64,7 +64,7 @@
       <a class="link quiet" href="/shelf">Starter shelf</a>
       <a class="link quiet" href="/learn#import">Create or import cards</a>
       {{with .Previous}}<a class="link" rel="prev" href="{{.}}">← Previous</a>{{end}}
-      {{if gt .Index.Pages 1}}<span class="meta">{{.Index.Page}} / {{.Index.Pages}}</span>{{end}}
+      {{if gt .Index.Pages 1}}<span class="meta">{{count .Index.Page}} / {{count .Index.Pages}}</span>{{end}}
       {{with .Next}}<a class="link" rel="next" href="{{.}}">Next →</a>{{end}}
     </nav>
   </section>

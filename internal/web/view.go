@@ -7,6 +7,7 @@ import (
 	"html/template"
 	"net/http"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -23,15 +24,22 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 }
 
 var funcs = template.FuncMap{
-	"videoEmbed":    references.VideoEmbed,
-	"iso":           apiTime,
-	"date":          func(t time.Time) string { return t.Format("January 2") },
-	"dateY":         func(t time.Time) string { return t.Format("January 2, 2006") },
-	"short":         func(t time.Time) string { return t.Format("Jan 2, 2006") },
-	"money":         money,
-	"amount":        func(cents int64) string { return fmt.Sprintf("$%d.%02d", cents/100, cents%100) },
-	"micros":        func(m int64) string { return money((m + 5000) / 10000) },
-	"plural":        plural,
+	"videoEmbed": references.VideoEmbed,
+	"iso":        apiTime,
+	"date":       func(t time.Time) string { return t.Format("January 2") },
+	"dateY":      func(t time.Time) string { return t.Format("January 2, 2006") },
+	"short":      func(t time.Time) string { return t.Format("Jan 2, 2006") },
+	"money":      money,
+	"amount":     func(cents int64) string { return fmt.Sprintf("$%d.%02d", cents/100, cents%100) },
+	"micros":     func(m int64) string { return money((m + 5000) / 10000) },
+	"plural":     plural,
+	"count":      groupedCount,
+	"countLabel": func(n int, one, many string) string {
+		if n == 1 {
+			return "1 " + one
+		}
+		return groupedCount(n) + " " + many
+	},
 	"add":           func(a, b int) int { return a + b },
 	"sub":           func(a, b int) int { return a - b },
 	"lower":         strings.ToLower,
@@ -60,6 +68,14 @@ func money(cents int64) string {
 		return fmt.Sprintf("$%d", cents/100)
 	}
 	return fmt.Sprintf("$%d.%02d", cents/100, cents%100)
+}
+
+// Group large counts on Topics without changing numeric form values or URLs.
+func groupedCount(n int) string {
+	if n < 1000 {
+		return strconv.Itoa(n)
+	}
+	return fmt.Sprintf("%s,%03d", groupedCount(n/1000), n%1000)
 }
 
 func plural(n int, one, many string) string {

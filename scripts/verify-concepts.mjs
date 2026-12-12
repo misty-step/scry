@@ -65,7 +65,7 @@ try {
           assert.equal(check.ground, colorScheme === "dark" ? "rgb(14, 17, 21)" : "rgb(236, 231, 219)");
           await page.screenshot({ path: path.join(out, tag + "-" + label + ".png") });
         };
-        const counts = () => q(".phase-count").evaluateAll(nodes => nodes.map(n => Number(n.innerText)));
+        const counts = () => q(".phase-count").evaluateAll(nodes => nodes.map(n => Number(n.innerText.replaceAll(",", ""))));
         const phase = async (state, count) => {
           const link = q('[data-filter="' + state + '"]');
           await act(link);
@@ -85,7 +85,7 @@ try {
         const before = await counts();
         assert.equal(before.length, 3);
         assert.ok(before.every(n => n > 0));
-        assert.equal(before.reduce((a, n) => a + n, 0), parseInt(await q("[data-totals] span").nth(1).innerText()));
+        assert.equal(before.reduce((a, n) => a + n, 0), parseInt((await q("[data-totals] span").nth(1).innerText()).replaceAll(",", "")));
         await shot("topics");
         await phase("mastering", before[2]);
         await shot("mastering");

@@ -122,10 +122,10 @@ async function run(name, port) {
     await page.goto(base + "/library");
     const states = await page.locator("[data-states] a").evaluateAll(links =>
       links.map(a => [a.getAttribute("aria-label"), a.search]));
-    const total = parseInt(await page.locator("[data-totals] span").nth(1).innerText());
+    const total = parseInt((await page.locator("[data-totals] span").nth(1).innerText()).replaceAll(",", ""));
     ok("topics_states", states.length === 3 && ["Queued","Learning","Mastering"].every((name, i) =>
       states[i][0].startsWith(name + " ") && states[i][1] === "?state=" + name.toLowerCase()) &&
-      states.reduce((n, [label]) => n + Number(label.split(" ")[1]), 0) === total, { states, total });
+      states.reduce((n, [label]) => n + Number(label.split(" ")[1].replaceAll(",", "")), 0) === total, { states, total });
     const html = await page.content();
     ok("no_maintaining_topics", !/Maintaining/.test(html));
     ok("topics_overflow_0", (await overflow(page)) === 0, { px: await overflow(page) });
