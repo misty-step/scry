@@ -178,7 +178,7 @@ func (s *Server) agentTutor(w http.ResponseWriter, r *http.Request, a *apiCtx) e
 	}
 	resources := make([]object, 0, len(lesson.Resources))
 	for _, ref := range lesson.Resources {
-		resources = append(resources, object{"title": ref.Title, "url": ref.URL, "source": ref.Source, "summary": ref.Summary})
+		resources = append(resources, object{"title": ref.Title, "url": ref.URL, "source": ref.Source, "summary": ref.Summary, "format": ref.Format()})
 	}
 	writeJSON(w, http.StatusOK, object{"title": lesson.Title, "lesson": lesson.Lesson, "resources": resources})
 	return nil
@@ -258,5 +258,5 @@ var agentTutorSchema = schema(object{
 		"why": stringSchema, "explanation": stringSchema, "simpler": stringSchema,
 		"steps": array(schema(object{"label": stringSchema, "body": stringSchema}, "label", "body")),
 	}, "explanation", "steps"),
-	"resources": array(schema(object{"title": stringSchema, "url": stringSchema, "source": stringSchema, "summary": stringSchema}, "title", "url")),
+	"resources": array(schema(object{"title": stringSchema, "url": stringSchema, "source": stringSchema, "summary": stringSchema, "format": stringSchema}, "title", "url")),
 }, "title", "lesson", "resources")

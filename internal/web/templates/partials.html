@@ -251,6 +251,17 @@
 </figure>
 {{end}}
 
+{{define "spacing-practice"}}
+<figure class="spacing-practice" aria-label="Three tests in one sitting on Monday, compared with one test on each of Monday, Wednesday and Friday.">
+  <figcaption>Three tests<button type="button" class="btn" data-spacing-replay>{{icon "replay"}} Replay</button></figcaption>
+  <div class="practice-days" aria-hidden="true">
+    <span></span><span>Mon</span><span>Wed</span><span>Fri</span>
+    <b>Crammed</b><span class="practice-mass"><i></i><i></i><i></i></span><span></span><span></span>
+    <b>Spaced</b><span><i></i></span><span><i></i></span><span><i></i></span>
+  </div>
+</figure>
+{{end}}
+
 {{define "lesson-sources"}}
   {{with .Materials}}
   <div data-capture-private>{{template "material-list" .}}</div>
@@ -259,8 +270,8 @@
   {{if .Links}}
   <ul class="tutor-resources">
     {{range .Links}}<li>
-      <a class="link" href="{{.URL}}" target="_blank" rel="noopener noreferrer">{{.Title}}</a>
-      {{with .Source}}<p class="meta">{{.}}</p>{{end}}
+      <p class="meta">{{.Format}}{{with .Source}} · {{.}}{{end}}</p>
+      <a href="{{.URL}}" target="_blank" rel="noopener noreferrer">{{.Title}}</a>
       {{with .Summary}}<p class="learn-reply">{{.}}</p>{{end}}
       {{if .Saved}}<p class="meta">Saved to concept</p>
       {{else}}
@@ -270,7 +281,7 @@
         <input type="hidden" name="url" value="{{.URL}}">
         <input type="hidden" name="kind" value="link">
         <input type="hidden" name="body" value="{{.Summary}}">
-        <button class="link quiet" aria-label="Save {{.Title}} to concept">Save to concept</button>
+        <button class="btn" aria-label="Save {{.Title}} to concept">{{icon "bookmark"}} Save to concept</button>
         <span class="meta" role="status"></span>
       </form>
       {{end}}
@@ -278,7 +289,7 @@
   </ul>
   {{end}}
   <div class="source-actions">
-    <a class="link" href="/library/ideas/{{.IdeaID}}#material-title" target="_blank" rel="noopener noreferrer">{{icon "plus"}} Add a source in Topics</a>
-    {{if .Count}}<a class="link quiet" href="/library/ideas/{{.IdeaID}}#study-materials" target="_blank" rel="noopener noreferrer">All materials {{icon "arrow"}}</a>{{end}}
+    <a class="btn" href="/library/ideas/{{.IdeaID}}#material-title" target="_blank" rel="noopener noreferrer">{{icon "plus"}} Add source</a>
+    {{if .Count}}<a class="btn" href="/library/ideas/{{.IdeaID}}#study-materials" target="_blank" rel="noopener noreferrer">All materials</a>{{end}}
   </div>
 {{end}}

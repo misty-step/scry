@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"scry/internal/app"
+	"scry/internal/references"
 	"scry/internal/srs"
 	"scry/internal/store"
 )
@@ -76,9 +77,17 @@ func (s *Server) conceptTutor(w http.ResponseWriter, r *http.Request, c *rc) err
 		return err
 	}
 	d, source := s.App.ConceptDiagram(r.Context(), c.us, id)
+	if cardID != 0 {
+		materials, err := c.us.LessonMaterials(r.Context(), cardID, lessonSourceLimit)
+		if err != nil {
+			return err
+		}
+		view.Sources.includeMaterials(materials, 0)
+	}
 	return s.render(w, r, c, http.StatusOK, "tutor.html", map[string]any{
 		"Title": tutor.Title, "Nav": nav, "Tutor": view, "Diagram": newDiagramView(d, source),
 		"TutorBack": back, "TutorOrigin": origin, "PracticeURL": studioPath(id) + "/practice",
 		"TutorUnavailable": query.Get("unavailable") == "1",
+		"SpacingExample":   cardID != 0 && tutor.Title == references.SpacingEffect,
 	})
 }

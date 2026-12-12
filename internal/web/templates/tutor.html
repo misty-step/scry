@@ -1,9 +1,17 @@
 {{define "head"}}<script src="{{asset "tutor.js"}}" defer></script>{{end}}
 {{define "main"}}
 <article class="tutor-page" data-tutor-page aria-labelledby="tutor-title">
-  <a class="link tutor-return" href="{{.TutorBack}}">← {{if .TutorOrigin.Session}}Review{{else}}Topics{{end}}</a>
+  <a class="btn tutor-return" href="{{.TutorBack}}">{{if .TutorOrigin.Session}}Back to review{{else}}Back to Topics{{end}}</a>
   {{template "tutor-lesson" .Tutor}}
-  {{with .Diagram}}{{template "step-diagram" .}}{{end}}
+  {{if .Diagram}}<div data-learn-diagram>{{template "step-diagram" .Diagram}}</div>
+  {{else if .SpacingExample}}{{template "spacing-practice" .}}{{end}}
+  <div class="tutor-options">
+  {{with .Tutor.Lesson.Simpler}}
+  <details id="simpler">
+    <summary class="btn">Simpler {{icon "chevron"}}</summary>
+    <p>{{.}}</p>
+  </details>
+  {{end}}
   {{if .Tutor.Retry.Review}}
   {{template "tutor-retry" .Tutor}}
   {{else if .TutorUnavailable}}<p role="status">This concept has no cards yet.</p>
@@ -15,9 +23,10 @@
     <input type="hidden" name="session" value="{{.Session}}">
     <input type="hidden" name="review" value="{{.Review}}">
     {{end}}
-    <button class="btn btn-accent" type="submit">Practice concept {{icon "arrow"}}</button>
+    <button class="btn btn-accent" type="submit">Practice concept</button>
   </form>
   {{end}}
+  </div>
   {{with .Tutor.Question}}
   <details class="tutor-more">
     <summary>Question {{icon "chevron"}}</summary>
@@ -54,8 +63,7 @@
   <input type="hidden" name="study_id" value="{{.Retry.Session}}">
   <input type="hidden" name="review_id" value="{{.Retry.Review}}">
   <input type="hidden" name="item_id" value="{{.Retry.Card}}">
-  <button class="btn btn-accent" name="to" value="retry">Try again {{icon "arrow"}}</button>
-  <p class="meta">Your review schedule stays the same.</p>
+  <button class="btn btn-accent" name="to" value="retry" title="Your review schedule stays the same">Try again</button>
 </form>
 {{end}}
 {{define "tutor-more"}}
@@ -66,7 +74,7 @@
 </details>
 {{end}}
 <details class="tutor-more" data-lesson-sources>
-  <summary>Sources {{icon "chevron"}}</summary>
+  <summary>Sources{{with .Sources.Count}} · {{.}}{{end}} {{icon "chevron"}}</summary>
   {{template "lesson-sources" .Sources}}
 </details>
 {{end}}

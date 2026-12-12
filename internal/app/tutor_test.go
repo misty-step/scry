@@ -118,8 +118,8 @@ func TestTutorSpacingReviewUsesAConcreteWorkedExample(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.Lesson.Explanation != expected || len(got.Lesson.Steps) != 2 {
-		t.Fatalf("expected the saved review answer and one worked example: %+v", got.Lesson)
+	if !strings.Contains(got.Lesson.Explanation, "effort of recalling") || len(got.Lesson.Explanation) >= len(expected) || len(got.Lesson.Steps) != 2 {
+		t.Fatalf("expected a short explanation of the graded snapshot and one worked example: %+v", got.Lesson)
 	}
 	if got.Title != references.SpacingEffect || !strings.Contains(got.Lesson.Simpler, "Finding it again") ||
 		len(got.Resources) != 2 || got.Resources[0].Format() != "Video" || got.Resources[1].Format() != "Article" {

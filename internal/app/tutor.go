@@ -220,6 +220,7 @@ func fallbackTutorial(in ai.TutorInput) studio.Tutorial {
 		lesson := studio.Tutorial{Explanation: answer}
 		switch in.Title {
 		case references.SpacingEffect:
+			lesson.Explanation = "You forget a little between sessions. The effort of recalling the answer helps you remember it longer."
 			lesson.Simpler = "Wait until the word starts to slip away. Finding it again is the part that helps you remember."
 		case references.DeliberatePractice:
 			lesson.Simpler = "Pick one thing you keep getting wrong. Have someone show you how to fix it. Try that part again."

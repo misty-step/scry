@@ -135,14 +135,14 @@ func TestTutorEricssonLessonDoesNotLeakJevRubric(t *testing.T) {
 	w.model.script = []ai.Judgment{{Verdict: srs.Missed, Reason: tutorRubric}}
 	b.mustGet("/study")
 	review := b.answer(card, "idk")
-	has(t, review, tutorRubric, "idk", "Learn this concept")
-	hasNot(t, review, "concept-tutor", "tutor-drawer")
+	has(t, review, "idk", "Learn this concept")
+	hasNot(t, review, "concept-tutor", "tutor-drawer", tutorRubric)
 	session, err := w.lib("ericsson@example.com").ActiveSession(ctx)
 	if err != nil || session == nil {
 		t.Fatalf("review session: %+v, %v", session, err)
 	}
 	lesson := b.mustGet(fmt.Sprintf("/concepts/%d?from=study&card=%d&session=%d&review=%d", card.IdeaID, card.ID, session.ID, session.PendingReviewID))
-	has(t, lesson, "data-tutor-page", "← Review</a>", "Why it matters", "data-lesson-sources", "#material-title", "Try again")
+	has(t, lesson, "data-tutor-page", "Back to review</a>", "Why it matters", "data-lesson-sources", "#material-title", "Try again")
 	hasNot(t, lesson, "Practice concept", "concept-tutor", "tutor-drawer", tutorRubric)
 	path := fmt.Sprintf("/concepts/%d/tutor?card=%d&review=%d", card.IdeaID, card.ID, session.PendingReviewID)
 	req, err := http.NewRequest(http.MethodGet, w.srv.URL+path, nil)
@@ -157,6 +157,37 @@ func TestTutorEricssonLessonDoesNotLeakJevRubric(t *testing.T) {
 	has(t, html, "Anders Ericsson’s deliberate practice", "You skipped this one", ericssonAnswer, "violin teacher",
 		"<ol class=\"tutor-example\">", "10.1037/0033-295X.100.3.363", "10.3389/fpsyg.2019.02396", `target="_blank" rel="noopener noreferrer"`)
 	hasNot(t, html, "<details", "reverses cause and effect", "Test fixture:", "Dunlosky", "Retrieval practice", "Interleaving")
+}
+
+func TestSTUDIO1SpacingLessonConnectsTheExampleDiagramAndSimplerExplanation(t *testing.T) {
+	w := newWorld(t)
+	const email = "spacing-lesson@example.com"
+	b, token := s139Learner(t, w, email)
+	const question = "Why does the spacing effect beat cramming?"
+	const expected = "Some forgetting between tests makes retrieval take effort and helps you remember later."
+	body := fmt.Sprintf(`{"items":[{"question":%q,"answer":%q,"idea":"Learning Science","resources":[{"kind":"explainer","title":"My notes","body":"Monday word list"}]}]}`, question, expected)
+	if status, reply := w.api("POST", "/api/v1/items", token, body); status != http.StatusCreated {
+		t.Fatalf("seed card: %d %s", status, reply)
+	}
+	us := w.lib(email)
+	card := s139Item(t, us, question)
+	w.model.script = []ai.Judgment{{Verdict: srs.Missed, Reason: "What do you practice after the break?"}}
+	waiting := b.mustGet("/study")
+	hasNot(t, waiting, "manzana", "practice-mass", "Monday word list")
+	review := b.answer(card, "It gives you a rest.")
+	has(t, review, expected, "data-review-example", "manzana", "data-spacing-replay", "Study Strategies: Spaced Practice")
+	session, err := us.ActiveSession(ctx)
+	if err != nil || session == nil {
+		t.Fatalf("review session: %+v, %v", session, err)
+	}
+	path := fmt.Sprintf("/concepts/%d?from=study&card=%d&session=%d&review=%d", card.IdeaID, card.ID, session.ID, session.PendingReviewID)
+	lesson := b.mustGet(path)
+	has(t, lesson, "The spacing effect", "data-spacing-replay", "Crammed", "Spaced", "manzana",
+		`id="simpler"`, "Finding it again", "Monday word list", "Video · The Learning Scientists", "Article · Cepeda")
+	hasNot(t, lesson, "→", "←")
+	fragment := b.mustGet(fmt.Sprintf("/concepts/%d/tutor?card=%d&review=%d", card.IdeaID, card.ID, session.PendingReviewID))
+	has(t, fragment, `"simpler":`)
+	hasNot(t, fragment, "Monday word list")
 }
 
 func TestFB1StickyViewportAndSTUDIO1TutorBrowser(t *testing.T) {

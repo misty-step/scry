@@ -61,11 +61,11 @@ func TestConceptStudioRoundTripPreservesReviewQueueAndSchedule(t *testing.T) {
 	}
 	concept := fmt.Sprintf("/concepts/%d", card.IdeaID)
 	from := fmt.Sprintf("%s?from=study&card=%d&session=%d&review=%d", concept, card.ID, before.ID, before.PendingReviewID)
-	has(t, review, from, "Learn this concept →", "No answer given.")
+	has(t, review, from, "Learn this concept", "No answer given.")
 	hasNot(t, review, "Word comparison", "data-again")
 	page := b.mustGet(from)
 	hasNot(t, page, "Card explorer", "Add study materials", "studio-learning-science.webp")
-	has(t, page, "← Review</a>", "Try again", "Example",
+	has(t, page, "Back to review</a>", "Try again", "Example",
 		"target=\"_blank\" rel=\"noopener noreferrer\"", studioPrompt)
 	reopened := fmt.Sprintf("/study?on=1&resume=%d&review=%d", before.ID, before.PendingReviewID)
 	has(t, b.mustGet(reopened), "data-review", studioPrompt, "No answer given.")
@@ -74,7 +74,7 @@ func TestConceptStudioRoundTripPreservesReviewQueueAndSchedule(t *testing.T) {
 		t.Fatalf("round trip changed the active review: %+v %v", after, err)
 	}
 	b.mustGet(concept)
-	has(t, b.mustGet(fmt.Sprintf("/library/ideas/%d", card.IdeaID)), concept, "Learn this concept →")
+	has(t, b.mustGet(fmt.Sprintf("/library/ideas/%d", card.IdeaID)), concept, "Learn this concept")
 	if finder.calls.Load() != 0 {
 		t.Fatalf("curated Studio called reference discovery %d times", finder.calls.Load())
 	}
@@ -99,15 +99,15 @@ func TestConceptStudioRoundTripPreservesReviewQueueAndSchedule(t *testing.T) {
 		"session", strconv.FormatInt(before.ID, 10), "review", strconv.FormatInt(before.PendingReviewID, 10)); status != 200 {
 		t.Fatalf("open practice: %d %s", status, body)
 	} else {
-		has(t, body, studioPrompt, "← Back to review")
-		hasNot(t, body, "Learn this concept →", "How do you decide what to prioritize?")
+		has(t, body, studioPrompt, "Back to review")
+		hasNot(t, body, "Learn this concept", "How do you decide what to prioritize?")
 	}
 	practice, err := us.ActiveSession(ctx)
 	if err != nil || practice.ID == before.ID || practice.Scope != card.IdeaID || practice.Mode != store.StudyStudioPractice {
 		t.Fatalf("not in supplemental concept practice: %+v %v", practice, err)
 	}
 	practiceReview := b.answer(card, "It connects a fact to prior knowledge.")
-	has(t, practiceReview, "Practice only. Your review schedule hasn't changed.", "← Back to review")
+	has(t, practiceReview, "Practice only. Your review schedule hasn't changed.", "Back to review")
 	afterPractice, _ := us.Item(ctx, card.ID)
 	stillPresented, _ := us.PresentedOn(ctx, day)
 	history, _ := us.History(ctx, card.ID)
@@ -149,7 +149,7 @@ func TestConceptStudioPrivateAndEmptyConcept(t *testing.T) {
 		t.Fatal(err)
 	}
 	path := fmt.Sprintf("/concepts/%d", id)
-	has(t, b.mustGet(path), "Practice concept", "← Topics</a>")
+	has(t, b.mustGet(path), "Practice concept", "Back to Topics</a>")
 	if status, body := b.post(path + "/practice"); status != 200 {
 		t.Fatalf("empty practice = %d", status)
 	} else {
@@ -163,13 +163,13 @@ func TestConceptStudioUsesScheduledAdmissionForNewCards(t *testing.T) {
 	b, card := seedStudio(t, w, email)
 	us := w.lib(email)
 	concept := fmt.Sprintf("/concepts/%d", card.IdeaID)
-	has(t, b.mustGet(concept), "← Topics</a>")
+	has(t, b.mustGet(concept), "Back to Topics</a>")
 	status, page := b.post(concept + "/practice")
 	if status != http.StatusOK {
 		t.Fatalf("open recall from Concepts: %d", status)
 	}
 	has(t, page, studioPrompt)
-	hasNot(t, page, "← Back to review", "How do you decide what to prioritize?")
+	hasNot(t, page, "Back to review", "How do you decide what to prioritize?")
 	session, err := us.ActiveSession(ctx)
 	if err != nil || session == nil || session.Scope != card.IdeaID || session.Mode != store.StudyScheduled ||
 		len(session.Entries) != 1 || session.Entries[0].Item.ID != card.ID {

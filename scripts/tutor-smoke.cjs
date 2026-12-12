@@ -189,11 +189,15 @@ const { chromium } = require("playwright-core");
       // Observe in the original document. Playwright locators wait for the
       // new document and cannot see the old one during navigation.
       const loading = launch.evaluate(link => new Promise(resolve => {
+        const before = [link.offsetWidth, link.offsetHeight];
         const observer = new MutationObserver(() => {
           const status = link.querySelector('[role="status"]');
           if (!status) return;
           observer.disconnect();
-          resolve([status.innerText.trim(), status.offsetHeight > 0,
+          const box = status.getBoundingClientRect(), bounds = link.getBoundingClientRect();
+          resolve([status.innerText.trim(), box.height > 0 && box.left >= bounds.left &&
+            box.top >= bounds.top && box.bottom <= bounds.bottom && box.right <= bounds.right &&
+            link.offsetWidth === before[0] && link.offsetHeight === before[1],
             getComputedStyle(status.querySelector("span"), "::after").animationName]);
         });
         observer.observe(link, { childList: true });
@@ -201,7 +205,7 @@ const { chromium } = require("playwright-core");
       }));
       const opening = click(launch);
       try {
-        assert.deepEqual(await loading, ["Preparing your lesson…", true, touch ? "none" : "slide"]);
+        assert.deepEqual(await loading, ["Preparing…", true, touch ? "none" : "slide"]);
       } finally {
         release();
       }
@@ -209,6 +213,13 @@ const { chromium } = require("playwright-core");
       await checkLesson();
       await settle();
       if (output) await page.screenshot({path: path.join(output, device + "-" + colorScheme + ".png"), fullPage: true});
+      const simpler = lesson.locator("#simpler");
+      await click(simpler.locator("summary"));
+      await simpler.getByText(/Pick one thing/).waitFor();
+      assert.equal(await noOverflow(), 0);
+      assert.equal(page.url(), url);
+      await click(simpler.locator("summary"));
+      assert.equal(await simpler.locator("p").isVisible(), false);
       await page.keyboard.press("Escape");
       await checkReturn();
       await click(launch);
@@ -232,7 +243,7 @@ const { chromium } = require("playwright-core");
       if (output) await page.screenshot({path: path.join(output, device + "-" + colorScheme + "-sources.png"), fullPage: true});
       const [topics] = await Promise.all([
         context.waitForEvent("page"),
-        click(lesson.getByRole("link", { name: "Add a source in Topics" })),
+        click(lesson.getByRole("link", { name: "Add source" })),
       ]);
       await topics.locator("#material-title").waitFor();
       await topics.close();
@@ -254,7 +265,7 @@ const { chromium } = require("playwright-core");
       await direct.goto(url.split("?")[0]);
       const standalone = direct.locator("[data-tutor-page]");
       await standalone.getByRole("button", { name: "Practice concept" }).waitFor();
-      assert.equal(await standalone.locator(".tutor-return").innerText(), "← Topics");
+      assert.equal(await standalone.locator(".tutor-return").innerText(), "Back to Topics");
       await standalone.locator(".tutor-return").click();
       await direct.waitForURL(base + "/library");
       assert.deepEqual(errors, []);
