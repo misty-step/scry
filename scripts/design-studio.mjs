@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Stage the comparison as a portable, local-only HTML document and its shared assets.
-import { readFile, mkdir, cp, writeFile } from 'node:fs/promises';
+import { readFile, readdir, mkdir, cp, writeFile } from 'node:fs/promises';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
@@ -8,7 +8,8 @@ const source=join(root,'design/studio');
 const target=resolve(process.argv[2] || join(root,'design/studio/preview'));
 if(target===source) throw new Error('Choose an output directory outside design/studio.');
 await mkdir(target,{recursive:true});
-const sources=Object.fromEntries(await Promise.all(['a','b','c'].map(async id=>[id,await readFile(join(source,id+'.html'),'utf8')])));
+const files=(await readdir(source)).filter(name=>name.endsWith('.html')&&name!=='index.html');
+const sources=Object.fromEntries(await Promise.all(files.map(async name=>[name.slice(0,-5),await readFile(join(source,name),'utf8')])));
 // Escape HTML script delimiters, including sequences supplied by prototype content.
 const data=JSON.stringify(sources).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
 const template=await readFile(join(source,'index.html'),'utf8');
