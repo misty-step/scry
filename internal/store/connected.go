@@ -263,6 +263,21 @@ func (u *UserStore) CardResources(ctx context.Context, itemID int64) ([]Resource
 		ORDER BY (r.item_id IS NULL), r.id`, itemID, u.uid))
 }
 
+// LessonMaterials gives the cited reading priority, including when the
+// learner has since moved the card. Follow it with the card's attachments
+// and the newest concept materials. Never follow a removed source idea.
+func (u *UserStore) LessonMaterials(ctx context.Context, itemID int64, limit int) ([]Resource, error) {
+	return scanResources(u.s.db.QueryContext(ctx, `
+		SELECT r.id, r.kind, r.title, r.url, r.body`+itemWithMaterialFrom+`
+		JOIN learning_resources r ON r.id IN (
+			SELECT m.id
+			UNION ALL SELECT id FROM learning_resources WHERE user_id = t.user_id AND item_id = t.id
+			UNION ALL SELECT id FROM learning_resources WHERE user_id = t.user_id AND idea_id = t.idea_id)
+		WHERE t.id = ? AND t.user_id = ? AND t.deleted_at = 0 AND i.deleted_at = 0
+		ORDER BY (r.id IS m.id) DESC, (r.item_id IS NULL), r.id DESC LIMIT ?`,
+		itemID, u.uid, limit))
+}
+
 // ItemTags lists a card's related tags, as stored (trimmed, case-folded).
 func (u *UserStore) ItemTags(ctx context.Context, itemID int64) ([]string, error) {
 	rows, err := u.s.db.QueryContext(ctx, `SELECT tag FROM item_tags WHERE user_id = ? AND item_id = ? ORDER BY tag`, u.uid, itemID)

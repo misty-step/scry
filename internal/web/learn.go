@@ -136,7 +136,7 @@ func (s *Server) applyLearn(ctx context.Context, r *http.Request, c *rc, data ma
 	}
 	view := s.learnView(ctx, c, stage, reviewID)
 	if stage.State.Phase == app.PhaseTeach {
-		view.Sources, err = sourcesFor(ctx, c, stage.Item.IdeaID, lessonReferences(stage))
+		view.Sources, err = teachingSources(ctx, c, stage)
 		if err != nil {
 			return err
 		}

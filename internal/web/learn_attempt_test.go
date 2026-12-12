@@ -130,10 +130,64 @@ func TestStory_LEARN8_SavedSourceIsPrivateDurableAndIdempotent(t *testing.T) {
 		t.Fatalf("persisted refs: %+v %v", refs, err)
 	}
 	has(t, b.mustGet(ideaPath), title)
-	has(t, b.mustGet("/study?on=1&learn=1"), "Saved to concept")
+	lesson := b.mustGet("/study?on=1&learn=1")
+	has(t, lesson, "Notes and sources", title)
+	if strings.Count(lesson, fields.Get("url")) != 1 {
+		t.Fatal("the saved source is repeated as a suggestion")
+	}
 	other := w.browser()
 	other.signUp("reference-other@example.com")
 	if status, _ := other.post(ideaPath+"/materials", "title", "Foreign", "url", fields.Get("url"), "kind", "link"); status != 404 {
 		t.Fatalf("foreign save = %d", status)
 	}
+}
+
+func TestStory_LEARN8_TeachShowsCitedNoteThenCardAndConceptMaterials(t *testing.T) {
+	w, b, token := agentWorld(t, "my-materials@example.com")
+	w.app.Cfg.LearnFirst = true
+	status, idea := w.api("POST", "/api/v1/ideas", token, `{"title":"Probability","ideaResources":[
+		{"kind":"explainer","title":"Notebook","body":"Restrict the sample to rainy days.\nThen count the late trains."},
+		{"kind":"explainer","title":"Older note","body":"Other relevant ideas."},
+		{"kind":"article","title":"Timetable","url":"https://reading.example/times","body":"Morning service."},
+		{"kind":"explainer","title":"Example cases","body":"Five trains were late."},
+		{"kind":"explainer","title":"Newest note","body":"Twenty rainy days."}
+	]}`)
+	if status != 201 {
+		t.Fatalf("create study material %d: %v", status, idea)
+	}
+	source := int64(idea["resources"].([]any)[0].(map[string]any)["id"].(float64))
+	ideaID := int64(idea["idea"].(map[string]any)["id"].(float64))
+	status, added := w.api("POST", "/api/v1/items", token, fmt.Sprintf(`{"items":[{"idea":"Probability","question":"What is the denominator?","answer":"The conditioning event.","sourceMaterialId":%d,"resources":[{"kind":"explainer","title":"From this card","body":"The weather decides which days count."}]}]}`, source))
+	if status != 201 {
+		t.Fatalf("create card %d: %v", status, added)
+	}
+	first := b.mustGet("/study")
+	hasNot(t, first, "Notebook", "rainy days", "reading.example", "data-lesson-sources")
+	_, id := learnStage(t, first)
+	_, page := b.post("/study/learn/move", "item_id", learnID(id), "to", "teach")
+	reading := between(t, page, "data-lesson-sources", "</details>")
+	has(t, reading, "Notes and sources · 5", "SOURCE", "Notebook", "Restrict the sample to rainy days.\nThen count the late trains.", "From this card", "Newest note", "Morning service.", `href="https://reading.example/times"`, fmt.Sprintf("/library/ideas/%d#study-materials", ideaID))
+	hasNot(t, reading, "Older note")
+	if strings.Index(reading, "Notebook") > strings.Index(reading, "From this card") || strings.Index(reading, "From this card") > strings.Index(reading, "Newest note") {
+		t.Fatal("citation and card material must precede concept notes")
+	}
+	// Moving a card preserves its citation but does not include the rest
+	// of the old concept. Removing the old concept hides that citation.
+	status, _ = w.api("PATCH", "/api/v1/items/"+learnID(id), token, `{"idea":"Train delays"}`)
+	if status != 200 {
+		t.Fatalf("move card %d", status)
+	}
+	moved := b.mustGet("/study")
+	has(t, moved, "Notebook", "From this card")
+	hasNot(t, moved, "Timetable", "Newest note")
+	status, _ = w.api("DELETE", "/api/v1/ideas/"+learnID(ideaID), token, "")
+	if status != 200 {
+		t.Fatalf("remove concept %d", status)
+	}
+	page = b.mustGet("/study")
+	has(t, page, "From this card")
+	hasNot(t, page, "Notebook")
+	_, recall := b.post("/study/learn/done", "item_id", learnID(id))
+	has(t, recall, "data-answer-input")
+	hasNot(t, recall, "From this card", "data-lesson-sources")
 }

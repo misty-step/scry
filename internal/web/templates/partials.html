@@ -253,6 +253,10 @@
 {{end}}
 
 {{define "lesson-sources"}}
+  {{with .Materials}}
+  <div data-capture-private>{{template "material-list" .}}</div>
+  {{if $.Links}}<p class="meta">Suggested reading</p>{{end}}
+  {{end}}
   {{if .Links}}
   <ul class="tutor-resources">
     {{range .Links}}<li>
@@ -274,5 +278,5 @@
     </li>{{end}}
   </ul>
   {{end}}
-  <a class="link quiet" href="/library/ideas/{{.IdeaID}}#study-materials" target="_blank" rel="noopener noreferrer">{{if .Links}}View saved sources{{else}}Add a source in Topics{{end}} {{icon "arrow"}}</a>
+  <a class="link quiet" href="/library/ideas/{{.IdeaID}}#study-materials" target="_blank" rel="noopener noreferrer">{{if .Count}}View all materials in Topics{{else}}Add a source in Topics{{end}} {{icon "arrow"}}</a>
 {{end}}

@@ -1,0 +1,45 @@
+/* Read the example and take one retrieval action before optional help. */
+.learn-teach .learn-what {
+  padding: 0;
+  border: 0;
+}
+.learn-example {
+  border-inline-start: 2px solid var(--signal);
+  padding-inline-start: var(--s3);
+  overflow-wrap: anywhere;
+}
+.learn-example .learn-line {
+  font-size: var(--body);
+  line-height: 1.55;
+}
+.learn-practice .learn-actions {
+  gap: 0 var(--s3);
+}
+.learn-practice .learn-wait:empty {
+  min-block-size: 0;
+}
+.learn-extras {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.learn-extras .learn-chat { padding: 0; }
+.learn-extras .learn-chat[open] { padding-block-end: var(--s3); }
+.learn-extras .learn-chat-toggle {
+  display: flex;
+  justify-content: start;
+  line-height: 1.4;
+}
+.learn-extras .icon-chevron { margin-inline-start: auto; }
+.learn-extras [data-save-source] button {
+  min-height: var(--touch);
+}
+
+@media (max-width: 760px) {
+  .learn-teach.has-plate { gap: var(--s3); }
+  .learn-practice .learn-actions { margin-top: 0; justify-content: center; }
+  .learn-practice .learn-actions .link { padding-inline: var(--s1); }
+  .learn-teach.has-plate .learn-plate { grid-row: 4; }
+  .learn-teach.has-plate:has(.learn-example) .learn-plate { grid-row: 5; }
+  /* Keep animation controls above the optional example on a phone. */
+  .learn-teach.has-plate:has(.learn-example) .learn-diagram { grid-row: 3; }
+}

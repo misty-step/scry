@@ -1,3 +1,5 @@
+{{define "head"}}<link rel="stylesheet" href="{{asset "learn.css"}}">{{end}}
+
 {{define "shortcuts"}}
 <details class="shortcuts" data-shortcuts>
   <summary class="shortcuts-trigger" role="button" aria-label="Keyboard shortcuts" aria-expanded="false" aria-controls="study-shortcuts" title="Keyboard shortcuts">{{icon "keyboard"}}</summary>
@@ -412,19 +414,37 @@
         <div class="learn-reading">
           <h1 class="learn-title" id="learn-title" data-prompt>{{.Prompt}}</h1>
           <p class="learn-what" data-learn-what>{{.What}}</p>
-          <div class="learn-actions">
-            <form method="post" action="/study/learn/done" data-learn-form="done">{{template "learn-hidden" $}}{{template "learn-position" $}}<button class="btn btn-accent" data-learn-done>{{template "learn-next" $}}</button></form>
-            {{template "learn-retry" $}}
-            {{if .Total}}<form method="post" action="/study/learn/move" data-learn-form="check">{{template "learn-hidden" $}}{{template "learn-position" $}}<input type="hidden" name="to" value="check"><button class="btn" data-learn-check>Check my understanding</button></form>{{end}}
+          {{with .Example}}<section class="learn-example"><h2 class="sr">Worked example</h2><p class="learn-line">{{.}}</p></section>{{end}}
+          <div class="learn-practice">
+            <div class="learn-actions">
+              {{if .ReviewID}}
+              <form method="post" action="/study/learn/move" data-learn-form="retry">
+                {{template "learn-hidden" $}}{{template "learn-position" $}}
+                <button class="btn btn-accent" name="to" value="retry">Try again from memory</button>
+              </form>
+              {{end}}
+              <form method="post" action="/study/learn/done" data-learn-form="done">
+                {{template "learn-hidden" $}}{{template "learn-position" $}}
+                <button class="{{if .ReviewID}}link quiet{{else}}btn btn-accent{{end}}" data-learn-done>{{template "learn-next" $}}</button>
+              </form>
+              {{if .Total}}<form method="post" action="/study/learn/move" data-learn-form="check">
+                {{template "learn-hidden" $}}{{template "learn-position" $}}
+                <button class="link quiet" name="to" value="check" data-learn-check>{{if .ReviewID}}Quick check{{else}}Check my understanding{{end}}</button>
+              </form>{{end}}
+            </div>
+            <p class="meta status-line learn-wait" role="status" data-learn-status></p>
           </div>
-          <p class="meta status-line learn-wait" role="status" data-learn-status></p>
-          {{with .Example}}<div class="learn-example"><h2 class="meta">Worked example</h2><p class="learn-line">{{.}}</p></div>{{end}}
-          {{if or .Why .Like}}<details class="learn-more"><summary class="link quiet">Why it matters</summary>{{with .Why}}<p class="learn-line">{{.}}</p>{{end}}{{with .Like}}<p class="learn-line">{{.}}</p>{{end}}</details>{{end}}
-          {{template "learn-chat" $}}
-          <details class="learn-chat">
-            <summary class="learn-chat-toggle">{{icon "books"}}<span>Further reading{{if .Sources.Links}} · {{len .Sources.Links}}{{end}}</span>{{icon "chevron"}}</summary>
-            {{template "lesson-sources" .Sources}}
-          </details>
+          <div class="learn-extras">
+            {{if or .Why .Like}}<details class="learn-chat learn-more">
+              <summary class="learn-chat-toggle">{{icon "bulb"}}<span>Why it matters</span>{{icon "chevron"}}</summary>
+              {{with .Why}}<p class="learn-line">{{.}}</p>{{end}}{{with .Like}}<p class="learn-line">{{.}}</p>{{end}}
+            </details>{{end}}
+            {{template "learn-chat" $}}
+            <details class="learn-chat" data-lesson-sources>
+              <summary class="learn-chat-toggle">{{icon "books"}}<span>{{if .Sources.Materials}}Notes and sources{{else}}Further reading{{end}}{{with .Sources.Count}} · {{.}}{{end}}</span>{{icon "chevron"}}</summary>
+              {{template "lesson-sources" .Sources}}
+            </details>
+          </div>
         </div>
       </section>
 
