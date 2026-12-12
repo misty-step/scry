@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en" data-screen="review">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Study · Scry</title>
+<link rel="icon" href="favicon.svg">
+<style>
+@font-face{font-family:Geist;src:url("fonts/Geist-Variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Plex Mono;src:url("fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
+:root{
+  color-scheme:light dark;
+  --paper:#f7f4ed;--ink:#211e19;--muted:#635e55;--line:#cfc7b8;
+  --signal:#aa2a16;--button:#b32e19;--button-hover:#8e2413;--on-button:#fff9f2;
+  --mark:#eddfd0;--field:#fbf8f1;
+  --sans:Geist,Helvetica,Arial,sans-serif;--mono:"Plex Mono",ui-monospace,monospace;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --paper:#201e1a;--ink:#f4eee2;--muted:#c1b7a8;--line:#564e42;
+    --signal:#ff907b;--button:#f77c66;--button-hover:#ff9b87;--on-button:#251711;
+    --mark:#4a352a;--field:#29251f;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,p{margin:0}
+button,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--signal);outline-offset:4px}
+h1:focus-visible{outline:none}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.keep-together{white-space:nowrap}
+:where(h1,h2,p){overflow-wrap:anywhere}
+.brand{
+  display:flex;align-items:center;gap:6px;
+  font:500 16px/1 var(--mono);letter-spacing:-.06em;
+}
+.brand img{width:25px;height:25px}
+.top{
+  width:min(calc(100% - 96px),1120px);
+  min-height:72px;margin-inline:auto;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;
+}
+main{width:min(calc(100% - 96px),840px);margin:clamp(52px,9vh,92px) auto 48px}
+.meta-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.deck{font-size:15px;font-weight:600}
+.position{display:flex;align-items:center;gap:12px;color:var(--muted);font:500 13px/1 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ticks{display:flex;gap:3px}
+.ticks i{display:block;width:3px;height:11px;background:var(--line)}
+.ticks i:nth-child(-n+5){background:var(--muted)}
+.ticks i:nth-child(6){background:var(--signal)}
+[data-screen="recall"] .ticks i:nth-child(6){background:var(--muted)}
+[data-screen="recall"] .ticks i:nth-child(7){background:var(--signal)}
+.prompt{
+  max-width:25ch;font-size:clamp(34px,4vw,57px);
+  line-height:1.01;font-weight:600;letter-spacing:-.063em;text-wrap:balance;
+  margin-bottom:40px;
+}
+.comparison{
+  display:grid;grid-template-columns:1fr 1.45fr;
+  border-top:2px solid var(--ink);border-bottom:1px solid var(--line);
+}
+.answer{min-width:0;padding:23px 22px 30px 0}
+.answer+.answer{border-left:1px solid var(--line);padding:23px 0 30px 34px}
+.label{
+  font:500 13px/1.4 var(--mono);color:var(--muted);
+  letter-spacing:-.01em;margin-bottom:12px;
+}
+.answer p{font-size:clamp(22px,2.17vw,31px);line-height:1.2;letter-spacing:-.041em}
+.learner p{color:var(--muted)}
+.reference p{font-weight:500}
+mark{
+  color:inherit;background:transparent;
+  box-shadow:inset 0 -.32em 0 var(--mark);
+  text-decoration:underline;text-decoration-color:var(--signal);
+  text-decoration-thickness:1px;text-underline-offset:.16em;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+}
+.assessment{
+  display:grid;grid-template-columns:1fr 1.45fr;align-items:baseline;
+  padding-block:19px 20px;border-bottom:1px solid var(--line);
+}
+.verdict{display:flex;align-items:baseline;gap:9px;font-size:15px;font-weight:650;color:var(--signal);flex:none;white-space:nowrap}
+.verdict-mark{display:inline-block;width:8px;height:8px;border:1.5px solid currentColor;transform:rotate(45deg);flex:none}
+.reason{padding-left:35px;color:var(--muted);font-size:16px;line-height:1.42}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:20px}
+.quiet,.primary{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:48px;border:0;border-radius:2px;font-weight:600;text-decoration:none;
+  transition:background-color 140ms ease-out,color 140ms ease-out,transform 170ms cubic-bezier(.19,1,.22,1);
+}
+.quiet{color:var(--ink);background:none;padding:0 0;text-align:left}
+.quiet:hover{color:var(--signal)}
+.quiet span{border-bottom:1px solid var(--line)}
+.quiet:hover span{border-color:var(--signal)}
+.primary{padding:0 17px 0 19px;min-width:149px;background:var(--button);color:var(--on-button)}
+.primary:hover{background:var(--button-hover)}
+.primary svg,.quiet svg{display:block;transition:transform 170ms cubic-bezier(.19,1,.22,1)}
+.quiet:hover svg,.primary:hover svg{transform:translateX(3px)}
+.back:hover svg{transform:translateX(-3px)}
+.quiet:active,.primary:active{transform:translateY(1px) scale(.985)}
+.lesson-back{margin:-14px 0 16px}
+.lesson .prompt{margin-bottom:22px}
+.lesson-lede{max-width:32ch;font-size:25px;line-height:1.3;letter-spacing:-.035em}
+.example{border-top:2px solid var(--ink);border-bottom:1px solid var(--line);margin-top:34px;padding:20px 0 25px}
+.example p{max-width:55ch;font-size:17px}
+.example p+p{margin-top:10px}
+.recall label{display:block}
+.recall textarea{
+  display:block;width:100%;min-height:160px;margin-top:10px;padding:16px;
+  background:var(--field);border:1px solid var(--line);border-radius:2px;color:var(--ink);resize:vertical;
+}
+.recall textarea::placeholder{color:var(--muted)}
+.entered{animation:arrive 220ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes arrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:620px){
+  .top{width:calc(100% - 36px);min-height:53px}
+  .brand{font-size:14px}
+  .brand img{width:22px;height:22px}
+  main{width:calc(100% - 36px);margin:27px auto 30px}
+  .meta-line{margin-bottom:14px}
+  .deck{font-size:14px}
+  .position{font-size:12px}
+  .prompt{font-size:clamp(31px,8.6vw,43px);line-height:1.04;margin-bottom:24px;text-wrap:pretty}
+  .comparison{display:block}
+  .answer{padding:14px 0 17px}
+  .answer+.answer{border-left:0;border-top:1px solid var(--line);padding:14px 0 19px}
+  .label{margin-bottom:7px}
+  .answer p{font-size:22px;line-height:1.21}
+  .assessment{display:flex;align-items:baseline;gap:12px;padding-block:15px 17px}
+  .verdict{font-size:14px;gap:7px}
+  .reason{padding-left:0;font-size:14px}
+  .actions{gap:10px;padding-top:13px}
+  .quiet,.primary{min-height:48px}
+  .primary{min-width:123px;padding-inline:13px}
+  .actions .quiet{font-size:14px;gap:6px}
+  .actions .quiet svg{width:13px}
+  .lesson-lede{font-size:23px}
+  .example{margin-top:29px}
+}
+@media(max-width:345px){
+  .actions{align-items:stretch;flex-direction:column-reverse}
+  .actions .quiet{align-self:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  button:hover svg,button:active{transform:none!important}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><img src="favicon.svg" alt=""><span>scry</span></div></header>
+<main>
+  <div class="meta-line">
+    <span class="deck">Learning Science</span>
+    <div class="position" role="img" aria-label="Card 6 of 8">
+      <span class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="numerator" aria-hidden="true">6 / 8</span>
+    </div>
+  </div>
+  <section data-view="review" aria-labelledby="review-title">
+    <h1 class="prompt" id="review-title" tabindex="-1">Why does spacing practice improve <span class="keep-together">long-term</span> recall?</h1>
+    <div class="comparison" data-primary-task>
+      <section class="answer learner" aria-labelledby="learner-label">
+        <h2 class="label" id="learner-label">Your answer</h2>
+        <p>It gives your brain time to rest.</p>
+      </section>
+      <section class="answer reference" aria-labelledby="reference-label">
+        <h2 class="label" id="reference-label">Correct answer</h2>
+        <p>Some forgetting makes retrieval <mark>more effortful</mark>. Successful retrieval strengthens later recall.</p>
+      </section>
+    </div>
+    <div class="assessment">
+      <p class="verdict"><span class="verdict-mark" aria-hidden="true"></span><span>Missed<span class="visually-hidden">, partial understanding</span></span></p>
+      <p class="reason">You identified the gap in time. What matters is the effort of retrieving after that gap.</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="quiet" data-go="lesson">
+        <span>Learn this concept</span>
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="M2.5 8h10.75M8.5 3.25 13.25 8 8.5 12.75" stroke="currentColor" stroke-width="1.35"/></svg>
+      </button>
+      <button type="button" class="primary" data-go="recall">
+        Next card
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="M2.5 8h10.75M8.5 3.25 13.25 8 8.5 12.75" stroke="currentColor" stroke-width="1.55"/></svg>
+      </button>
+    </div>
+  </section>
+  <section class="lesson" data-view="lesson" aria-labelledby="lesson-title" hidden>
+    <div class="lesson-back">
+      <button type="button" class="quiet back" data-go="review">
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="M13.5 8H2.75M7.5 12.75 2.75 8 7.5 3.25" stroke="currentColor" stroke-width="1.35"/></svg>
+        <span>Back to review</span>
+      </button>
+    </div>
+    <h1 class="prompt" id="lesson-title" tabindex="-1">Spacing practice</h1>
+    <p class="lesson-lede">Wait long enough for recall to take effort, then try retrieving the answer.</p>
+    <section class="example" aria-labelledby="example-label">
+      <h2 class="label" id="example-label">Example</h2>
+      <p>You learn that <em>manzana</em> means apple. Five seconds later, the word is still fresh. Tomorrow, you have to reach for it.</p>
+      <p>Bringing it to mind tomorrow makes it easier to retrieve next week.</p>
+    </section>
+  </section>
+  <section class="recall" data-view="recall" aria-labelledby="recall-title" hidden>
+    <h1 class="prompt" id="recall-title" tabindex="-1">What is interleaving in practice?</h1>
+    <label for="next-answer" class="label">Your answer</label>
+    <textarea id="next-answer" placeholder="Type your answer" spellcheck="false"></textarea>
+  </section>
+</main>
+<script>
+  const views = [...document.querySelectorAll('[data-view]')];
+  const position = document.querySelector('.position');
+  const numerator = document.querySelector('.numerator');
+  const learn = document.querySelector('[data-go="lesson"]');
+  window.showScreen = function (name, fromControl = false) {
+    const next = views.find(view => view.dataset.view === name);
+    if (!next) return;
+    const previous = document.documentElement.dataset.screen;
+    document.documentElement.dataset.screen = name;
+    for (const view of views) {
+      view.hidden = view !== next;
+      if (view.hidden) view.classList.remove('entered');
+    }
+    const current = name === 'recall' ? 7 : 6;
+    position.setAttribute('aria-label', `Card ${current} of 8`);
+    numerator.textContent = `${current} / 8`;
+    window.scrollTo(0, 0);
+    if (fromControl) {
+      next.classList.add('entered');
+      const focusTarget = name === 'review' && previous === 'lesson'
+        ? learn
+        : next.querySelector('h1');
+      focusTarget.focus({preventScroll: true});
+    }
+  };
+  document.querySelectorAll('[data-go]').forEach(control => {
+    control.addEventListener('click', () => window.showScreen(control.dataset.go, true));
+  });
+</script>
+</body>
+</html>
