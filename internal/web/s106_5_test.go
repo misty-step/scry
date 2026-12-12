@@ -445,7 +445,7 @@ func TestS106_5_KeysAndIcons(t *testing.T) {
 	w.model.script = []ai.Judgment{{Verdict: srs.Missed, Reason: "Not it."}}
 	review := b.answer(item, "apple")
 	foot := between(t, review, `class="review-foot`, `data-manage-status`)
-	between(t, review, `class="review-foot`, `data-next-form`)
+	between(t, review, `data-next-form`, `class="review-foot`)
 	// The quiet icons keep their names on hover and keyboard focus.
 	has(t, foot, `aria-keyshortcuts="E">`, "icon-pencil", `class="utility-tip">Edit card</span>`,
 		`class="utility" data-snooze aria-keyshortcuts="S">`, "icon-snooze", `class="utility-tip">Snooze</span>`,

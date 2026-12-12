@@ -59,13 +59,12 @@
 <div class="study-context">
   <div class="study-subject{{if .Judged}} review-subject{{else}} waiting-subject{{end}}"{{if not .Judged}} data-subject-header{{end}}>
     {{if .Judged}}
-    <p class="meta review-path" title="{{.Header}}" data-review-path>{{.Header}}</p>
-    <strong class="review-mark" data-verdict="{{.Judged.Verdict}}">{{icon .Judged.MarkIcon}}<span data-verdict-label>{{.Judged.Mark}}</span> <span class="sr" data-verdict-grade>{{.Judged.Grade}}</span></strong>
+    <p class="review-path">{{icon "cards"}}<span title="{{.Header}}" data-review-path>{{.Header}}</span></p>
     {{else}}
     <p class="waiting-deck" data-waiting-deck title="{{.Header}}">{{if .Header}}{{icon .DeckIcon}}{{end}}<span data-deck-tag data-study-header>{{.Header}}</span></p>
     {{end}}
     {{with .Focused}}<p class="meta focus-line" data-focused><span class="sr">{{.}}</span><a href="/study" data-study-all title="Study all decks">{{icon "remove"}}<span class="sr">Study all decks</span></a></p>{{end}}
-    {{with .ConceptState}}<span class="card-phase" data-phase-name="{{.}}"><span data-card-state>{{.}}</span></span>{{end}}
+    {{with .ConceptState}}<span class="card-phase" data-phase-name="{{.}}" title="{{.}}"><span data-card-state>{{.}}</span></span>{{end}}
     {{template "session-gauge" .}}
   </div>
   {{if .Item.Exact}}<p class="meta exact-label"{{if .ExactLabel}} title="{{.ExactLabel}}"{{end}}>{{.ExactLabel}}</p>{{end}}
@@ -122,7 +121,7 @@
 {{define "review-details"}}
         {{with .Connected}}
           <details class="review-drawer" id="review-materials" data-review-materials>
-            <summary class="link quiet" data-materials-fallback>Study materials</summary>
+            <summary class="recall-bridges-toggle"><span>{{icon "books"}} Study materials</span>{{icon "chevron"}}</summary>
             <div aria-label="Study materials">{{template "material-list" .}}</div>
           </details>
         {{end}}
@@ -135,11 +134,11 @@
             {{range .}}
             <li class="recall-bridge-row">
               <div>
-                <p class="meta recall-relation">{{.Relation}}</p>
                 <p class="recall-bridge-title">{{.Title}}</p>
+                <p class="meta recall-relation">{{.Relation}}</p>
                 {{if .Excerpt}}<p class="recall-bridge-excerpt">{{.Excerpt}}</p>{{end}}
               </div>
-              <a class="link quiet recall-inspect" href="{{.URL}}" target="_blank" rel="noopener" aria-label="Inspect {{.Title}} (opens in a new tab)">Inspect {{icon "arrow"}}</a>
+              <a class="link quiet recall-inspect" href="{{.URL}}" target="_blank" rel="noopener" aria-label="Inspect {{.Title}} (opens in a new tab)">{{icon "arrow"}}</a>
             </li>
             {{end}}
           </ul>
@@ -149,11 +148,9 @@
 
 {{define "review-tools"}}
         <div class="review-tools" role="group" aria-label="Learn and manage this card">
-          {{if .LearnConcept}}
-          <a class="studio-launch" data-learn-concept href="{{.LearnConcept}}">
-            Learn this concept →
-          </a>
-          {{end}}
+          {{template "review-next" .}}
+          <p class="meta status-line manage-status next-status" role="status" data-next-status></p>
+            {{if .Judged.Explainable}}<button class="btn dock-secondary" type="submit" form="review-explain" data-explain aria-expanded="{{if .ExplainOpen}}true{{else}}false{{end}}" aria-controls="explanation"><span data-explain-label>Why?</span>{{icon "chevron"}}</button>{{end}}
         <div class="review-foot card-utilities" data-card-utilities>
         <div class="utility-main">
         <details class="edit-card" data-edit{{if .EditOpen}} open{{end}}>
@@ -195,6 +192,11 @@
 
 {{define "review-next"}}
         <div class="review-dock" role="group" aria-label="Review actions">
+          {{if .LearnConcept}}
+          <a class="studio-launch" data-learn-concept href="{{.LearnConcept}}">
+            {{icon "book"}} Learn this concept →
+          </a>
+          {{end}}
           <form method="post" action="/study/next" class="judged-actions" id="review-next" data-next-form>
             <input type="hidden" name="csrf" value="{{.CSRF}}">
             <input type="hidden" name="study_id" value="{{.StudyID}}">
@@ -202,8 +204,6 @@
             <button class="btn btn-ink" data-autofocus-no-scroll data-next{{if .Last}} data-last{{end}}>{{if .Last}}Finish session{{else}}Next card{{end}}</button>
           </form>
           <div class="review-secondary">
-            {{if .Judged.Explainable}}<button class="btn dock-secondary" type="submit" form="review-explain" data-explain aria-expanded="{{if .ExplainOpen}}true{{else}}false{{end}}" aria-controls="explanation"><span data-explain-label>Why?</span>{{icon "chevron"}}</button>{{end}}
-            {{if .Connected}}<button class="btn dock-secondary" type="button" data-connected-toggle aria-expanded="false" aria-controls="review-materials" hidden>Study materials</button>{{end}}
             {{if eq .Judged.Kind "exact"}}<button class="btn dock-secondary" type="submit" form="review-next" name="again" value="1" data-again>Again</button>{{end}}
             {{with .Bridge}}{{if .Struggle.Offer}}{{template "bridge-build" .}}{{end}}{{end}}
           </div>
@@ -223,24 +223,28 @@
     <div class="current judged judged-{{.Judged.Kind}}" data-judged data-review data-kind="{{.Judged.Kind}}"{{if .Cloze}} data-cloze-revealed{{end}}>
       <article class="review-card study-paper">
         {{template "study-context" .}}
-        <h1 class="prompt display" data-prompt><span data-core-prompt{{if not .Judged.CorePrompt}} hidden{{end}}>{{reviewContent .Judged.CorePrompt .Item.Exact}}</span><a class="link prompt-fallback" href="#full-question" data-prompt-fallback{{if .Judged.CorePrompt}} hidden{{end}}>Read the full question {{icon "arrow"}}</a></h1>
-        <p class="meta" data-read-prompt{{if not (and .Judged.CorePrompt .Judged.ExtendedPrompt)}} hidden{{end}}><a class="link quiet extended-link" href="#full-question">Full question {{icon "arrow"}}</a></p>
+        <h1 class="prompt display" data-prompt><span data-core-prompt>{{if .Judged.CorePrompt}}{{reviewContent .Judged.CorePrompt .Item.Exact}}{{else}}{{reviewContent .Item.Prompt .Item.Exact}}{{end}}</span></h1>
+        <details id="full-question" data-full-prompt{{if not (and .Judged.CorePrompt .Judged.ExtendedPrompt)}} hidden{{end}}>
+          <summary class="extended-link">Full question {{icon "chevron"}}</summary>
+          <div class="long-text" data-extended-prompt>{{if .Judged.ExtendedPrompt}}{{reviewContent .Item.Prompt .Item.Exact}}{{end}}</div>
+        </details>
         <div class="review-reading">
-          <p class="verdict"><span class="why">{{.Judged.Why}}{{with .Judged.ExactCount}} {{.}}{{end}}</span></p>
+          <p class="verdict">
+            <strong class="review-mark" data-verdict="{{.Judged.Verdict}}">{{icon .Judged.MarkIcon}}<span data-verdict-label>{{.Judged.Mark}}</span> <span class="sr" data-verdict-grade>{{.Judged.Grade}}</span></strong>
+            <span class="why">{{.Judged.Why}}{{with .Judged.ExactCount}} {{.}}{{end}}</span></p>
           <dl class="compare review-compare">
-            <div class="compare-cell">
-              <dt class="meta">Your answer</dt>
-              {{if .Judged.Skipped}}<dd class="compare-answer compare-empty" data-submitted data-skipped>No answer given.</dd>
-              {{else}}<dd class="compare-answer" data-submitted>{{reviewContent .Judged.Answer .Item.Exact}}</dd>{{end}}
-            </div>
             <div class="compare-cell">
               <dt class="meta">Correct answer</dt>
               <dd class="compare-answer" data-core-answer><span data-canonical>{{reviewContent .Judged.Expected .Item.Exact}}</span></dd>
               {{with .QuizReveal}}<dd>{{template "visual-aid" .}}</dd>{{end}}
             </div>
+            <div class="compare-cell">
+              <dt class="meta">Your answer</dt>
+              {{if .Judged.Skipped}}<dd class="compare-answer compare-empty" data-submitted data-skipped>No answer given.</dd>
+              {{else}}<dd class="compare-answer" data-submitted>{{reviewContent .Judged.Answer .Item.Exact}}</dd>{{end}}
+            </div>
           </dl>
           {{with .SupplementalVisual}}{{template "visual-aid" .}}{{end}}
-          {{template "review-tools" .}}
           {{if eq .Judged.Kind "exact"}}
           <details id="word-comparison" class="exact-comparison" open>
             <summary class="link quiet">Word comparison</summary>
@@ -248,13 +252,9 @@
           </details>
           {{end}}
         </div>
-        <div class="long-answer" id="full-question" tabindex="-1" data-full-prompt{{if not .Judged.ExtendedPrompt}} hidden{{end}}>
-          <div class="long-text" data-extended-prompt>{{reviewContent .Item.Prompt .Item.Exact}}</div>
-        </div>
-        {{template "review-schedule" .}}
+        {{template "review-tools" .}}
         {{template "explain" .}}
-        {{template "review-next" .}}
-        <p class="meta status-line manage-status next-status" role="status" data-next-status></p>
+        {{template "review-schedule" .}}
         {{with .StudyDiagram}}<div class="review-diagram" data-review-diagram>{{template "step-diagram" .}}</div>{{end}}
       </article>
       {{with .Bridge}}{{template "struggle" .}}{{end}}
@@ -347,7 +347,10 @@
       </form>
       <p class="meta status-line learn-wait" role="status" data-learn-status></p>
       {{else if eq .Phase "retry"}}
-      <header class="learn-head"><p class="meta">Practice only</p>{{template "session-gauge" $}}</header>
+      <header class="learn-head">
+        {{with .Topic}}<p class="learn-concept">{{icon "cards"}}<span class="learn-concept-name" data-study-header>{{.}}</span></p>{{end}}
+        <p class="meta">Practice only</p>{{template "session-gauge" $}}
+      </header>
       {{else}}
       <header class="learn-head">
         <p class="learn-concept" title="{{.Concept}}">{{icon "layers"}}<span class="learn-concept-name">{{.Concept}}</span>{{with .Topic}}<span class="meta"> · {{.}}</span>{{end}}</p>

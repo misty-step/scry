@@ -94,12 +94,12 @@ async function dimensions(page, viewport) {
       if (el.classList.contains("sr")) return false;
       const { left, right, width } = el.getBoundingClientRect();
       return width > 1 && (left < -0.5 || right > document.documentElement.clientWidth + 0.5);
-    }).length,
+    }).map(el => [el.tagName, el.className, el.getBoundingClientRect().toJSON()]),
     csp: window.proofCSP,
     styles: Array.from(document.styleSheets).some(sheet => (sheet.href && new URL(sheet.href).pathname === "/static/app.css") && sheet.cssRules.length > 10),
     imageFailures: [...document.images].filter(el => el.getBoundingClientRect().width && !(el.complete && el.naturalWidth > 0)).length,
   }));
-  assert.deepEqual(d, { viewport: [viewport.width, viewport.height], overflow: 0, outOfColumn: 0, csp: [], styles: true, imageFailures: 0 });
+  assert.deepEqual(d, { viewport: [viewport.width, viewport.height], overflow: 0, outOfColumn: [], csp: [], styles: true, imageFailures: 0 });
   return d;
 }
 
@@ -151,7 +151,7 @@ try {
       const schedule = page.locator(".schedule-strip");
       const next = () => page.locator("[data-next]");
       const why = page.getByRole("button", { name: "Why?", exact: true });
-      const materials = page.getByRole("button", { name: "Study materials", exact: true });
+      const materials = page.locator("#review-materials summary");
       const submit = async (answer, verdict) => {
         await page.locator("[data-learn], [data-answer-form]").first().waitFor();
         if (await page.locator("[data-learn]").isVisible()) {
@@ -191,13 +191,11 @@ try {
         assert.ok(info.breadcrumb.bottom <= info.questions.y && info.questions.bottom <= info.verdict.y);
         for (const [name, b] of Object.entries(info.boxes)) assert.ok(b.y >= 0 && b.h > 0, `${config}: ${name} ${JSON.stringify(b)}`);
         for (const [name, b] of info.targetSizes) assert.ok(b.w >= 44 && b.h >= 44, `undersized ${name} (${b.w}×${b.h})`);
-        const [your, canonical] = info.cells;
-        if (phone) {
-          assert.ok(your.bottom <= canonical.y);
-        } else {
-          assert.equal(your.y, canonical.y);
-          assert.equal(your.w, canonical.w);
-        }
+        const [canonical, your] = info.cells;
+        assert.ok(canonical.bottom <= your.y);
+        assert.equal(your.x, canonical.x);
+        assert.equal(your.w, canonical.w);
+        assert.ok(await page.locator(".compare-cell").first().locator("[data-core-answer]").count());
         return { ...d, ...info };
       };
 
@@ -232,9 +230,19 @@ try {
       assert.equal(await page.locator("[data-submitted]").textContent(), longMiss);
       assert.equal(await page.locator("[data-core-answer]").textContent(), reviewAnswer);
       assert.equal(await why.getAttribute("aria-expanded"), "false");
-      assert.equal(await materials.getAttribute("aria-expanded"), "false");
+      assert.equal(await materials.evaluate(el => el.parentElement.open), false);
       const review = await assertArrival();
       await shot("review");
+      const show = page.locator(".review-compare .answer-length");
+      assert.equal(await show.count(), 2);
+      for (const toggle of await show.all()) {
+        await activate(toggle, "Enter");
+        assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+        const content = toggle.locator("../..").locator(".compare-answer");
+        assert.ok(await content.evaluate(el => el.scrollHeight <= el.clientHeight + 1));
+        await activate(toggle, "Enter");
+        assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+      }
       await activate(schedule, "Space");
       assert.ok(await page.locator(".schedule-list").isVisible());
       assert.equal(await schedule.locator(".schedule-facts svg").count(), 1);
@@ -246,7 +254,7 @@ try {
       await activate(schedule, "Enter");
       assert.equal(await page.locator(".schedule-list").isVisible(), false);
       await activate(materials, "Enter");
-      assert.equal(await materials.getAttribute("aria-expanded"), "true");
+      assert.equal(await materials.evaluate(el => el.parentElement.open), true);
       assert.ok(await page.getByRole("link", { name: "Test design handbook" }).isVisible());
       assert.equal(await page.locator("#review-materials a[href^='/library/items/']").count(), 0);
       if (!phone) assert.equal(await materials.evaluate(el => document.activeElement === el), true);

@@ -51,7 +51,7 @@ func TestStory_LEARN7_PracticeAfterMissKeepsReviewAndHidesAnswer(t *testing.T) {
 	}
 	hasNot(t, post("move", "to", "retry", "review_id", learnID(sess.PendingReviewID+1)), "Practice only")
 	page := post("move", "to", "retry")
-	has(t, page, ericssonPrompt, "Practice only", "Back to review", "data-learn-input")
+	has(t, page, ericssonPrompt, "Practice only", "data-study-header", "Back to review", "data-learn-input")
 	hasNot(t, page, ericssonAnswer, first, "violin teacher", "data-canonical", "data-save-source", "An edited answer.")
 	page = post("answer", "phase", "retry", "step", "0", "answer", "Feedback on an isolated motion guides each correction.")
 	has(t, page, "data-learn-feedback", "Back to review", "Try again")

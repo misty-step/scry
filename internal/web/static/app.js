@@ -685,6 +685,35 @@ if ("serviceWorker" in navigator) {
     $$("[data-copy-code][hidden]").forEach(function (button) { button.hidden = false; });
   }
 
+  // Keep the decision in reach on small screens. Measure rendered lines,
+  // including explicit line breaks. Never hide a focusable child (e.g. Copy).
+  function fitComparison() {
+    $$(".review-compare .compare-answer").forEach(function (answer) {
+      var cell = answer.parentElement, label = $("dt", cell);
+      var toggle = $(".answer-length", label);
+      if (toggle) toggle.remove();
+      answer.classList.remove("fold-answer");
+      if (answer.querySelector("button, a, [tabindex]")) return;
+      var lines = parseFloat(getComputedStyle(answer).lineHeight);
+      if (!lines || answer.scrollHeight <= 5 * lines + 1) return;
+      toggle = document.createElement("button");
+      toggle.className = "answer-length";
+      toggle.type = "button";
+      var name = label.textContent.toLowerCase();
+      function expand(open) {
+        answer.classList.toggle("fold-answer", !open);
+        toggle.textContent = open ? "Show less" : "Show more";
+        toggle.setAttribute("aria-label", toggle.textContent + " of " + name);
+        toggle.setAttribute("aria-expanded", String(open));
+      }
+      toggle.addEventListener("click", function () {
+        expand(toggle.getAttribute("aria-expanded") !== "true");
+      });
+      label.appendChild(toggle);
+      expand(false);
+    });
+  }
+
   function initStudy() {
     enableCodeCopy();
     var session = $("[data-session]");
@@ -694,10 +723,12 @@ if ("serviceWorker" in navigator) {
     }
     var form = $("[data-answer-form]");
     var nextForm = $("[data-next-form]");
-    if (nextForm) initNext(nextForm);
+    if (nextForm) {
+      initNext(nextForm);
+      fitComparison();
+    }
     if (!$("[data-unconfirmed-card]")) prefetchStudy($("[data-session]"));
     initExplain();
-    initReviewMaterials();
     initEdit();
     initManage();
     growAnswer = null;
@@ -771,19 +802,6 @@ if ("serviceWorker" in navigator) {
         settle();
         swap(r.html, r.url, { top: true, vt: "verdict" });
       }, function () { fail(); });
-    });
-  }
-
-  function initReviewMaterials() {
-    var toggle = $("[data-connected-toggle][aria-controls='review-materials']");
-    if (!toggle) return;
-    var drawer = $("#review-materials");
-    $("[data-materials-fallback]", drawer).hidden = true;
-    toggle.hidden = false;
-    toggle.addEventListener("click", function () {
-      drawer.open = !drawer.open;
-      toggle.setAttribute("aria-expanded", String(drawer.open));
-      if (drawer.open) drawer.scrollIntoView({ block: "nearest" });
     });
   }
 
@@ -971,12 +989,10 @@ if ("serviceWorker" in navigator) {
       $$("[data-canonical]").forEach(function (el) { el.innerHTML = j.answer_html; });
       $$("[data-extended-prompt]").forEach(function (el) { el.innerHTML = j.prompt_html; });
       var prompt = $("[data-core-prompt]");
-      prompt.innerHTML = j.core_prompt_html;
-      prompt.hidden = !j.core_prompt;
-      $("[data-prompt-fallback]").hidden = !!j.core_prompt;
-      $("[data-read-prompt]").hidden = !j.core_prompt || !j.extended_prompt;
-      $("[data-full-prompt]").hidden = !j.extended_prompt;
+      prompt.innerHTML = j.core_prompt ? j.core_prompt_html : j.prompt_html;
+      $("[data-full-prompt]").hidden = !j.core_prompt || !j.extended_prompt;
       enableCodeCopy();
+      fitComparison();
       $("[data-review]").toggleAttribute("data-cloze-revealed", j.cloze);
       form.elements.prompt.value = j.prompt;
       form.elements.answer.value = j.answer;
@@ -985,7 +1001,7 @@ if ("serviceWorker" in navigator) {
       var state = $("[data-card-state]");
       if (state) {
         state.textContent = j.concept_state;
-        state.parentNode.dataset.phaseName = j.concept_state;
+        state.parentNode.title = state.parentNode.dataset.phaseName = j.concept_state;
         state.parentNode.hidden = !j.concept_state;
       }
       var learn = $("[data-learn-concept]");

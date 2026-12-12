@@ -144,6 +144,12 @@ func (s *Server) applyLearn(ctx context.Context, r *http.Request, c *rc, data ma
 		return err
 	}
 	view := s.learnView(ctx, c, stage, reviewID)
+	if stage.State.Phase == app.PhaseRetry {
+		// A reviewed card has a revealed breadcrumb. Derive the retry
+		// subject anew from the saved prompt and answer.
+		place, _ := c.us.IdeaPlace(ctx, stage.Item.IdeaID)
+		view.Topic, _ = waitingCardSubject(ctx, c, stage.Item, place, nil)
+	}
 	if stage.State.Phase == app.PhaseTeach {
 		view.Sources, err = teachingSources(ctx, c, stage)
 		if err != nil {
