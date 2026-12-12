@@ -446,11 +446,10 @@ func TestS106_5_KeysAndIcons(t *testing.T) {
 	review := b.answer(item, "apple")
 	foot := between(t, review, `class="review-foot`, `data-manage-status`)
 	between(t, review, `class="review-foot`, `data-next-form`)
-	// STUDY-1: one quiet icon-and-label row (unbordered, never boxed
-	// buttons), Edit card then Snooze then Delete, before Next card.
-	has(t, foot, `aria-keyshortcuts="E">`, "icon-pencil", "Edit card",
-		`class="utility" data-snooze aria-keyshortcuts="S">`, "icon-snooze", "Snooze</button>",
-		`class="utility" data-delete>`, "icon-bin", "Delete</button>")
+	// The quiet icons keep their names on hover and keyboard focus.
+	has(t, foot, `aria-keyshortcuts="E">`, "icon-pencil", `class="utility-tip">Edit card</span>`,
+		`class="utility" data-snooze aria-keyshortcuts="S">`, "icon-snooze", `class="utility-tip">Snooze</span>`,
+		`class="utility" data-delete>`, "icon-bin", `class="utility-tip">Delete</span>`)
 	hasNot(t, foot, "manage-btn", `class="btn edit-toggle"`)
 	has(t, review, "<dt>Next card</dt><dd><kbd>Enter</kbd> / <kbd>Space</kbd>")
 

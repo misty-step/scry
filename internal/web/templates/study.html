@@ -74,18 +74,17 @@
 
 {{/* S106-5, STUDY-1: Snooze and Delete. Each form carries only the card's
      id: no question, no answer, so a waiting card never shows its answer
-     here. In the waiting card and in the review they are the same quiet
-     icon-and-label utilities (DESIGN.md, Study session: Card utilities). */}}
+     here. In review the labels double as tooltips. */}}
 {{define "manage"}}
           <form method="post" action="/study/snooze" class="manage-form" data-manage-form>
             <input type="hidden" name="csrf" value="{{.CSRF}}">
             <input type="hidden" name="item_id" value="{{.Item.ID}}">
-            <button class="utility" data-snooze aria-keyshortcuts="S">{{icon "snooze"}}Snooze</button>
+            <button class="utility" data-snooze aria-keyshortcuts="S">{{icon "snooze"}}{{if .Judged}}<span class="utility-tip">Snooze</span>{{else}}Snooze{{end}}</button>
           </form>
           <form method="post" action="/study/delete" class="manage-form" data-manage-form>
             <input type="hidden" name="csrf" value="{{.CSRF}}">
             <input type="hidden" name="item_id" value="{{.Item.ID}}">
-            <button class="utility" data-delete>{{icon "bin"}}Delete</button>
+            <button class="utility" data-delete>{{icon "bin"}}{{if .Judged}}<span class="utility-tip">Delete</span>{{else}}Delete{{end}}</button>
           </form>
 {{end}}
 
@@ -152,13 +151,13 @@
         <div class="review-tools" role="group" aria-label="Learn and manage this card">
           {{if .LearnConcept}}
           <a class="studio-launch" data-learn-concept href="{{.LearnConcept}}">
-            {{icon "layers"}}<strong>Learn this concept →</strong>
+            Learn this concept →
           </a>
           {{end}}
         <div class="review-foot card-utilities" data-card-utilities>
         <div class="utility-main">
         <details class="edit-card" data-edit{{if .EditOpen}} open{{end}}>
-          <summary class="utility edit-toggle" data-edit-toggle aria-keyshortcuts="E">{{icon "pencil"}}Edit card</summary>
+          <summary class="utility edit-toggle" data-edit-toggle aria-keyshortcuts="E">{{icon "pencil"}}<span class="utility-tip">Edit card</span></summary>
           <form method="post" action="/study/edit" class="form edit-form" data-edit-form novalidate>
             <input type="hidden" name="csrf" value="{{.CSRF}}">
             <input type="hidden" name="item_id" value="{{.Item.ID}}">
@@ -230,12 +229,12 @@
           <p class="verdict"><span class="why">{{.Judged.Why}}{{with .Judged.ExactCount}} {{.}}{{end}}</span></p>
           <dl class="compare review-compare">
             <div class="compare-cell">
-              <dt class="meta">Your thinking</dt>
+              <dt class="meta">Your answer</dt>
               {{if .Judged.Skipped}}<dd class="compare-answer compare-empty" data-submitted data-skipped>No answer given.</dd>
               {{else}}<dd class="compare-answer" data-submitted>{{reviewContent .Judged.Answer .Item.Exact}}</dd>{{end}}
             </div>
             <div class="compare-cell">
-              <dt class="meta core-idea"><span class="signal-pip" aria-hidden="true"></span>Core idea</dt>
+              <dt class="meta">Correct answer</dt>
               <dd class="compare-answer" data-core-answer><span data-canonical>{{reviewContent .Judged.Expected .Item.Exact}}</span></dd>
               {{with .QuizReveal}}<dd>{{template "visual-aid" .}}</dd>{{end}}
             </div>

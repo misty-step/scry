@@ -52,7 +52,7 @@ func TestStudyCraft_ReviewUsesTheSameComparisonForAllAnswerShapes(t *testing.T) 
 			}
 			review := b.answer(item, tc.submitted)
 			comparison := between(t, review, `class="compare review-compare"`, "</dl>")
-			has(t, comparison, "Your thinking", "Core idea", "data-submitted>"+tc.submitted, "data-canonical>"+canonical)
+			has(t, comparison, "Your answer", "Correct answer", "data-submitted>"+tc.submitted, "data-canonical>"+canonical)
 			hasNot(t, comparison, "Full answer", "Full correct answer")
 			has(t, between(t, review, `data-shortcuts>`, "</details>"), "Keyboard shortcuts", "<kbd>Space</kbd>")
 		})

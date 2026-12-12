@@ -555,7 +555,7 @@ func TestSlice41_Review_EveryAnswerStopsOnTheReviewWithItsFacts(t *testing.T) {
 		if got := canonicalRE.FindStringSubmatch(review); got == nil || got[1] != item.Answer {
 			t.Errorf("%s: correct answer shown as %v, want %q", c.kind, got, item.Answer)
 		}
-		has(t, review, "Your thinking", "Core idea")
+		has(t, review, "Your answer", "Correct answer")
 		hasNot(t, review, "judgment-struck", "struck-text", "judgment-right", "verdict-badge")
 
 		// The schedule on screen is the stored one.

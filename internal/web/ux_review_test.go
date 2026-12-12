@@ -162,10 +162,8 @@ func TestUX_F5_QuietCopyIDInsteadOfBoxedReferenceChip(t *testing.T) {
 	has(t, cssRule(t, css, ".copy-id"), "border: 0;", "background: none;", "color: var(--ink-muted);")
 }
 
-// F6: Edit card, Snooze and Delete are one quiet icon-and-label treatment
-// in the waiting card and in its review: the same unbordered .utility
-// controls, never bare underlined links in one state and bordered boxes in
-// the other.
+// F6: Quiet unbordered controls keep their names as visible labels while
+// waiting and reveal the same names on hover and focus in review.
 func TestUX_F6_CardToolsLookTheSameWaitingAndInReview(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
@@ -178,9 +176,11 @@ func TestUX_F6_CardToolsLookTheSameWaitingAndInReview(t *testing.T) {
 	review := between(t, b.answer(it, "nope"), `class="review-foot card-utilities"`, "data-manage-status")
 	// The open Edit card form's own Save button is not a card tool.
 	review = regexp.MustCompile(`(?s)<form method="post" action="/study/edit".*?</form>`).ReplaceAllString(review, "")
+	has(t, waiting, `Snooze</button>`, `Delete</button>`)
+	has(t, review, `class="utility-tip">Snooze</span>`, `class="utility-tip">Delete</span>`, `class="utility-tip">Edit card</span>`)
 	for name, row := range map[string]string{"waiting": waiting, "review": review} {
-		has(t, row, `<button class="utility" data-snooze aria-keyshortcuts="S"><svg class="icon icon-snooze"`, `Snooze</button>`,
-			`<button class="utility" data-delete><svg class="icon icon-bin"`, `Delete</button>`)
+		has(t, row, `<button class="utility" data-snooze aria-keyshortcuts="S"><svg class="icon icon-snooze"`,
+			`<button class="utility" data-delete><svg class="icon icon-bin"`)
 		for _, bad := range []string{`class="btn`, `class="link`, "manage-btn", "wide"} {
 			if strings.Contains(row, bad) {
 				t.Errorf("%s card tools use %q", name, bad)

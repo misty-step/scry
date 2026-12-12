@@ -213,7 +213,7 @@ if ("serviceWorker" in navigator) {
   // labelNode is the control's own word: its last text node with letters
   // (an icon may sit before or after it), or the text in a dedicated label.
   function labelNode(control) {
-    control = control.querySelector("[data-explain-label]") || control;
+    control = control.querySelector("[data-explain-label], .utility-tip") || control;
     for (var n = control.lastChild; n; n = n.previousSibling) {
       if (n.nodeType === 3 && n.nodeValue.trim()) return n;
     }
