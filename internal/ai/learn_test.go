@@ -11,11 +11,10 @@ import (
 )
 
 // [LEARN-1] The live Learn adapter makes one bounded request with the card
-// as data, parses the pack, trims every field and keeps two probes each.
+// as data, parses the pack, trims every field and keeps at most two checks.
 func TestLearn_ClaudePackIsBoundedParsedAndTrimmed(t *testing.T) {
 	pack := LearnPack{What: "  Multiply each outcome by its probability, then add.  ", Why: "Odds alone mislead.", Like: "Like an umbrella call.",
-		Diagnostic: []LearnProbe{{Question: "Q1?", Answer: "A1"}, {Question: "Q2?", Answer: "A2"}, {Question: "Q3?", Answer: "A3"}},
-		Checks:     []LearnProbe{{Claim: "90% bets always pay.", Question: "Right?", Answer: "No."}}}
+		Checks: []LearnProbe{{Claim: "90% bets always pay.", Question: "Right?", Answer: "No."}, {Question: "Q2?", Answer: "A2"}, {Question: "Q3?", Answer: "A3"}}}
 	body, _ := json.Marshal(pack)
 	var got map[string]any
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -32,7 +31,7 @@ func TestLearn_ClaudePackIsBoundedParsedAndTrimmed(t *testing.T) {
 	if err != nil || use.OutputTokens != 150 {
 		t.Fatalf("%+v %v", use, err)
 	}
-	if out.What != "Multiply each outcome by its probability, then add." || len(out.Diagnostic) != 2 || len(out.Checks) != 1 {
+	if out.What != "Multiply each outcome by its probability, then add." || len(out.Checks) != 2 || out.Checks[1].Answer != "A2" {
 		t.Fatalf("pack: %+v", out)
 	}
 	if got["max_tokens"] != float64(900) || !strings.Contains(got["system"].(string), "devil's-advocate") {
@@ -63,8 +62,11 @@ func TestLearn_PackGuardRejectsGraderCopy(t *testing.T) {
 func TestLearn_FakeRepliesAreCrispAndGrounded(t *testing.T) {
 	in := LearnInput{Question: "How many teaspoons in a tablespoon?", Expected: "3", Concept: "Spoons and cups", Summary: "US measures nest in threes."}
 	pack := FakeLearnPack(in)
-	if pack.What != "3." || pack.Why != "US measures nest in threes." || len(pack.Checks) != 1 || pack.Checks[0].Claim == "" {
+	if pack.What != "3." || pack.Why != "US measures nest in threes." || len(pack.Checks) != 0 || pack.Like != "" {
 		t.Fatalf("pack: %+v", pack)
+	}
+	if got := FakeLearnPack(LearnInput{Expected: "éclair…"}).What; got != "Éclair…" {
+		t.Fatalf("broken vocabulary: %q", got)
 	}
 	pack.Example = "Half a tablespoon is 1½ teaspoons."
 	for ask, want := range map[string]string{

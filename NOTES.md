@@ -94,6 +94,10 @@ make docker
 Done means all of these pass, the README table covers every story and rule, and this note records the results.
 
 
+## Exact text
+
+Prose punctuation can be skipped. Preserve punctuation that changes the value of a number, including an attached minus sign, separators between digits, and a trailing percent sign. Require punctuation itself when it is the whole target. Normalize equivalent accented characters for comparison and keep the original spelling in the word diff.
+
 ## Learn stage and two-tab Topics (owner ruling 2026-12-08)
 
 Choices where the ruling was silent:
@@ -101,11 +105,11 @@ Choices where the ruling was silent:
 - **Teach me on a reviewed card is a Reveal.** "No self-grading" forbids a "Missed it" button, so Teach me on a card with reviews records the same blank, model-judged answer as Reveal (FSRS sees the lapse) and then teaches. On a never-reviewed card it records nothing. The default test fixture gives a blank a miss. An explicit test script still controls every grade.
 - **The comprehension check is typed, not tapped.** A one-tap "I get it" would be a self-grade, so the check is a one-line reply the model judges with a one-line reason. "I don't know" is a declared non-answer and is not judged.
 - **Ladder thresholds.** FSRS stability under 2 days is level 1, under 7 is 2, under 21 is 3, under 60 is 4, else 5. A latest Missed verdict caps a card at 2. The tutor can place a card at 1–3 only. A concept's level is the floor of its cards' mean.
-- **Diagnostic length.** Three questions on a brand-new concept (every card Queued), two otherwise, inside the ruling's 3–5 for new topics.
+- **First encounter.** Use the real prompt and let the learner choose teaching or recall. This protects the answer and avoids generating a lesson on arrival. An unfinished diagnostic resumes at this choice with its earlier replies preserved. Offer a separate comprehension check only when the lesson has one. On phones put the answer and actions before a concept-wide illustration. Use the same Feedback placement as an animated illustration so a caption stays readable on a short screen.
 - **Learn first is on in the running app** (`SCRY_LEARN_FIRST`, default on in `cmd/scry`). The Go test harness keeps the cold first recall so the existing recall contracts stay exercised; the [LEARN-1] tests turn it on.
 - **Plates.** The Nano Banana 3 key available to this build was rejected (OpenRouter 401 "User not found"), so no images were generated and nothing was spent. The demo concepts ship hand-drawn SVG plates (`internal/web/static/learn-*.svg`); any other concept gets a Nano Banana 3 plate on request when image generation is configured, through the existing budget-capped pipeline.
 - **Topics, not Library, in words.** `/library` keeps its URL and API; the visible name is Topics. Create moved to the Topics header and Settings to the footer; their `g` keys remain.
-- **Topics counts.** Count the selected topic’s visible cards, including sub-concepts. A held card belongs in the total and is excluded from the due count. Old map links open Topics. Only the agent API needs the full graph.
+- **Topics counts.** Count the selected topic’s visible cards, including sub-concepts. Split cards available today into new cards and graded reviews. Held cards only count toward the total. Old map links open Topics. Only the agent API needs the full graph.
 
 ## Mastering and Learn polish (owner ruling 2026-12-09)
 
@@ -2272,8 +2276,7 @@ The explorer follows the same scope as concept practice, including immediate sub
 
 - “One stuck action” means one control, not a second, visually quieter
   escape competing on the same card. Prose recall uses **Teach me**;
-  exact, cloze and visual-quiz recall keep **Reveal**. In the tutor, **Show me** opens
-  the diagnostic explanation or reveals the point of a check without
+  exact, cloze and visual-quiz recall keep **Reveal**. In the tutor, **Show me** reveals the point of a check without
   asking the learner to grade themselves.
 - Snooze predicts from the read-only queue. The original live nodes stay
   intact until confirmation; the learner can type on the prediction but
@@ -2299,6 +2302,6 @@ The explorer follows the same scope as concept practice, including immediate sub
 ## Learn budget and animated plates
 
 - Count a lesson as 60 seconds **in addition to** the subsequent 20-second recall. The automatic limit is two distinct pending Learn concepts; two cards from one concept each still cost a lesson. Voluntary Teach me on a due review stays available. This is a planning estimate, not a countdown or forced cutoff.
-- The floor of the mean is kept even when the concept's state cannot be inferred from that number (e.g. levels 5 and 3 average 4, but the concept is Learning). A reviewed card reads from FSRS only; a tutor run cannot override a latest Missed verdict. Opening a diagnostic without answering does not itself raise a card above Queued.
-- “Show me” is the one reveal control, using the wording of DESIGN.md. A blank or literal “I don't know” has the same effect without a judgment. A wrong opening answer gets the model's reason, but the teaching point waits until Teach so it cannot give away the next diagnostic prompt.
+- The floor of the mean is kept even when the concept's state cannot be inferred from that number (e.g. levels 5 and 3 average 4, but the concept is Learning). A reviewed card reads from FSRS only; a tutor run cannot override a latest Missed verdict. Viewing a preview does not itself raise a card above Queued.
+- “Show me” is the one reveal control, using the wording of DESIGN.md. A blank or literal “I don't know” has the same effect without a judgment.
 - Generate a validated step diagram for Teach only when there is no attached/curated diagram or established still plate. Cache it privately using the card content and model, and retain the budgeted Nano Banana still-image fallback when animation generation fails. Model calls never widen the asset CSP.

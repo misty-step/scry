@@ -27,14 +27,14 @@ func TestStory_LEARN_DiagramBeatsSupplementalPNGInStudy(t *testing.T) {
 		t.Fatalf("supplemental aid not stored: %v %v", aids, err)
 	}
 
-	// Learn stage: Show me (the diagnostic's stuck action) opens the
+	// Learn stage: Teach me opens the
 	// micro-intuition with the diagram in the plate slot.
 	page := b.mustGet("/study")
 	phase, id := learnStage(t, page)
-	if phase != "diagnose" || id != ids[0] {
+	if phase != "preview" || id != ids[0] {
 		t.Fatalf("Learn stage = %s on %d", phase, id)
 	}
-	_, page = b.post("/study/learn/move", "item_id", learnID(id), "to", "tell")
+	_, page = b.post("/study/learn/move", "item_id", learnID(id), "to", "teach")
 	has(t, page, `data-learn-diagram`)
 	checkFigure(t, figureOf(t, page), "tcp-three-way-handshake", 5)
 	hasNot(t, page, "/api/v1/visual-aids/", "data-plate-zoom")

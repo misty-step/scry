@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	"scry/internal/ai"
 	"scry/internal/app"
 	"scry/internal/srs"
 	"scry/internal/store"
@@ -16,7 +17,7 @@ import (
 // learnView is the Learn stage as the Study template draws it: one
 // tutor question at a time, or the micro-intuition with its plate, or the
 // hand-off to recall. It never carries a reference answer before the
-// learner has replied (app.LearnTurn keeps those unexported).
+// learner has replied.
 type learnView struct {
 	ItemID       int64
 	Phase        string
@@ -25,9 +26,9 @@ type learnView struct {
 	Prompt       string
 	What, Why    string
 	Like         string
-	Example      string
 	Plate        *plateView
 	PlatePending bool
+	TestImage    bool
 	Diagram      *diagramView // a step diagram, drawn in the plate's place
 	Level        int
 	State        string
@@ -38,11 +39,7 @@ type learnView struct {
 	LastMark     string
 	LastIcon     string
 	Chat         []app.LearnChat
-	Told         bool
-	Revealed     bool
 	ReviewID     int64
-	Knew         bool // the diagnostic was all right: straight to recall
-	NewTopic     bool
 }
 
 type plateView struct {
@@ -60,10 +57,10 @@ func masteryBars(level int) []bool {
 
 func (s *Server) learnView(ctx context.Context, c *rc, stage app.LearnStage, reviewID int64) learnView {
 	v := learnView{ItemID: stage.Item.ID, Phase: stage.State.Phase, Concept: stage.Concept, Topic: stage.Topic,
-		Prompt: stage.Item.Prompt, What: stage.Pack.What, Why: stage.Pack.Why, Like: stage.Pack.Like, Example: stage.Pack.Example,
+		Prompt: stage.Item.Prompt, What: stage.Pack.What, Why: stage.Pack.Why, Like: stage.Pack.Like,
 		Level: stage.Mastery.Level, State: stage.Mastery.State, Bars: masteryBars(stage.Mastery.Level),
 		Question: stage.Question, Step: stage.State.Step + 1, Total: stage.Total, Last: stage.Last,
-		Chat: stage.State.Chat, Told: stage.State.Told, Revealed: stage.State.Revealed, ReviewID: reviewID, NewTopic: stage.NewTopic}
+		Chat: stage.State.Chat, ReviewID: reviewID}
 	if v.Topic == v.Concept {
 		v.Topic = ""
 	}
@@ -79,14 +76,6 @@ func (s *Server) learnView(ctx context.Context, c *rc, stage app.LearnStage, rev
 			v.LastMark, v.LastIcon = "Not yet", "verdict-missed"
 		}
 	}
-	if v.Phase == app.PhaseDone {
-		v.Knew = !v.Told && len(stage.State.Turns) > 0 && !v.Revealed
-		for _, t := range stage.State.Turns {
-			if t.Phase != app.PhaseDiagnose || t.Verdict != srs.Right {
-				v.Knew = false
-			}
-		}
-	}
 	if v.Phase != app.PhaseTeach {
 		return v // do not send or generate a plate before Teach
 	}
@@ -99,12 +88,14 @@ func (s *Server) learnView(ctx context.Context, c *rc, stage app.LearnStage, rev
 	} else if aids := s.cardVisuals(ctx, c.us, stage.Item.ID, true); aids.Supplemental.ID != 0 {
 		view := visualView(aids.Supplemental)
 		v.Plate = &plateView{URL: view.URL, Alt: view.AltText, Width: 1024, Height: 1024}
+		_, v.TestImage = s.App.ImageGenerator.(ai.FakeImageGenerator)
 	} else if f := stage.Plate; f != nil {
 		v.Plate = curatedPlate(f)
 	} else if d := s.App.LearnDiagram(ctx, c.user, stage.Item); d != nil {
 		v.Diagram = newDiagramView(d, app.DiagramFromLearn)
 	} else if s.App.ImageGenerator != nil {
 		v.PlatePending = true
+		_, v.TestImage = s.App.ImageGenerator.(ai.FakeImageGenerator)
 	}
 	return v
 }
@@ -141,7 +132,10 @@ func (s *Server) applyLearn(ctx context.Context, r *http.Request, c *rc, data ma
 		return err
 	}
 	data["Learn"] = s.learnView(ctx, c, stage, reviewID)
-	data["Title"] = "Learn · " + stage.Concept
+	// The concept name itself can be the answer. Keep the Study title on preview.
+	if stage.State.Phase != app.PhasePreview {
+		data["Title"] = "Learn · " + stage.Concept
+	}
 	return nil
 }
 
@@ -198,12 +192,12 @@ func (s *Server) studyTeach(w http.ResponseWriter, r *http.Request, c *rc) error
 	if ok, err := s.isCurrentLesson(r, c); err != nil || !ok {
 		return staleLesson(w, r, err)
 	}
-	if it.Sched.Reps == 0 || it.Exact {
-		if it.Exact {
-			return back(w, r, studyOn(""))
-		}
-		if _, err := s.App.LearnStage(r.Context(), c.user, id, true); err != nil {
-			return err
+	if it.Exact {
+		return back(w, r, studyOn(""))
+	}
+	if it.Sched.Reps == 0 {
+		if err := s.App.LearnMove(r.Context(), c.user, id, app.PhaseTeach); err != nil {
+			return s.learnFailed(w, r, c, err)
 		}
 		return learnBack(w, r)
 	}
@@ -231,19 +225,19 @@ func (s *Server) studyLearnAnswer(w http.ResponseWriter, r *http.Request, c *rc)
 	if ok, err := s.isCurrentLesson(r, c); err != nil || !ok {
 		return staleLesson(w, r, err)
 	}
-	_, err := s.App.LearnAnswer(r.Context(), c.user, learnItem(r), r.FormValue("phase"), step, r.FormValue("answer"), r.FormValue("skip") == "1")
+	err := s.App.LearnAnswer(r.Context(), c.user, learnItem(r), r.FormValue("phase"), step, r.FormValue("answer"), r.FormValue("skip") == "1")
 	if err != nil {
 		return s.learnFailed(w, r, c, err)
 	}
 	return learnBack(w, r)
 }
 
-// studyLearnMove is Show me, Check my understanding and Review the idea again.
+// studyLearnMove is Teach me, Check my understanding and Review the idea again.
 func (s *Server) studyLearnMove(w http.ResponseWriter, r *http.Request, c *rc) error {
 	if ok, err := s.isCurrentLesson(r, c); err != nil || !ok {
 		return staleLesson(w, r, err)
 	}
-	if _, err := s.App.LearnMove(r.Context(), c.user, learnItem(r), r.FormValue("to")); err != nil {
+	if err := s.App.LearnMove(r.Context(), c.user, learnItem(r), r.FormValue("to")); err != nil {
 		return s.learnFailed(w, r, c, err)
 	}
 	return learnBack(w, r)
@@ -258,7 +252,7 @@ func (s *Server) studyLearnAsk(w http.ResponseWriter, r *http.Request, c *rc) er
 	if ask == "" {
 		ask = strings.TrimSpace(r.FormValue("quick"))
 	}
-	if _, err := s.App.LearnAsk(r.Context(), c.user, learnItem(r), ask); err != nil {
+	if err := s.App.LearnAsk(r.Context(), c.user, learnItem(r), ask); err != nil {
 		return s.learnFailed(w, r, c, err)
 	}
 	return learnBack(w, r)

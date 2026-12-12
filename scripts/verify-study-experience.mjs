@@ -164,7 +164,7 @@ try {
       if (await q("[data-learn-stuck]").count()) {
         assert.equal(await q("[data-learn-stuck]").count(), 1);
         assert.ok(await q("[data-learn-done]").isVisible());
-        await q("[data-learn-input]").press("?");
+        await q("[data-learn-stuck]").press("?");
       } else {
         await q("[data-teach]").click();
       }
@@ -177,7 +177,7 @@ try {
       const feedback = q("[data-feedback-open]");
       const controls = await replay.boundingBox();
       assert.ok(controls.y >= 0 && controls.y + controls.height <= viewport.height);
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), "Diagram overflows the page");
       for (const offset of [0, 100, 250, 400]) {
         await page.evaluate(y => window.scrollTo(0, y), offset);
         const [r, f] = await Promise.all([replay.boundingBox(), feedback.boundingBox()]);

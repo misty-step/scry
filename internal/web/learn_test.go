@@ -19,9 +19,8 @@ import (
 )
 
 var (
-	learnItemRE  = regexp.MustCompile(`(?s)data-learn data-phase="([a-z]+)" data-item="(\d+)"`)
-	learnStepRE  = regexp.MustCompile(`name="step" value="(\d+)"`)
-	learnCountRE = regexp.MustCompile(`aria-label="Question (\d+) of (\d+)"`)
+	learnItemRE = regexp.MustCompile(`(?s)data-learn data-phase="([a-z]+)" data-item="(\d+)"`)
+	learnStepRE = regexp.MustCompile(`name="step" value="(\d+)"`)
 )
 
 // learnStage reads the Learn stage's phase and card off a Study page.
@@ -37,12 +36,8 @@ func learnStage(t *testing.T, page string) (string, int64) {
 
 func learnID(id int64) string { return strconv.FormatInt(id, 10) }
 
-// [LEARN-1] A Queued card is never asked cold. Study opens it in its Learn
-// stage: a diagnostic of three questions on a brand-new topic, shown one at
-// a time, with Show me; then the micro-intuition with
-// its self-hosted plate; then a devil's-advocate check; then recall. The
-// tutor's turns are model-judged and never touch the FSRS schedule, and no
-// reference answer reaches the page before the learner replies.
+// [LEARN-1] Every new card offers teaching before recall. Seeing the
+// prompt creates no lesson, reveals no answer and calls no provider.
 func TestStory_LEARN1_QueuedCardOpensLearnStageNeverColdQuiz(t *testing.T) {
 	w := newWorld(t)
 	w.app.Cfg.LearnFirst = true
@@ -52,41 +47,28 @@ func TestStory_LEARN1_QueuedCardOpensLearnStageNeverColdQuiz(t *testing.T) {
 	us := w.lib("learn-first@example.com")
 	page := b.mustGet("/study")
 	phase, id := learnStage(t, page)
-	if phase != "diagnose" {
+	if phase != "preview" {
 		t.Fatalf("a Queued card opened in %q", phase)
 	}
 	it, err := us.Item(context.Background(), id)
 	if err != nil {
 		t.Fatal(err)
 	}
-	hasNot(t, page, "data-answer-form", "data-check", it.Answer, "Why it matters.")
-	if strings.Count(page, `class="learn-question"`) != 1 {
-		t.Fatal("the tutor must ask exactly one question at a time")
+	has(t, page, it.Prompt, "Teach me", "Try from memory", "Card 1 of")
+	hasNot(t, page, "data-answer-form", "data-learn-input", "data-learn-what", it.Answer, "Question 1 of")
+	run, err := us.LearnRun(ctx, id)
+	if err != nil || len(run.Body) != 0 {
+		t.Fatalf("preview created a lesson: %+v %v", run, err)
 	}
-	if m := learnCountRE.FindStringSubmatch(page); m == nil || m[1] != "1" || m[2] != "3" {
-		t.Fatalf("a brand-new topic opens a three-question diagnostic: %v", m)
-	}
-	has(t, page, "Before we start: what do you already know about", "Show me", "data-learn-stuck", `data-mastery="0"`, "Queued")
-
-	// One diagnostic reply advances one step; a stale resubmit is ignored.
 	calls := w.model.judgeCalls()
-	_, page = b.post("/study/learn/answer", "item_id", learnID(id), "step", "0", "answer", "I think it means asking why")
-	has(t, page, `aria-label="Question 2 of 3"`)
-	_, page = b.post("/study/learn/answer", "item_id", learnID(id), "step", "1", "answer", "Build up from basic truths")
-	_, again := b.post("/study/learn/answer", "item_id", learnID(id), "step", "1", "answer", "Build up from basic truths")
-	if w.model.judgeCalls() != calls+2 {
-		t.Fatalf("judge calls = %d, want one per reply", w.model.judgeCalls()-calls)
-	}
-	has(t, again, `aria-label="Question 3 of 3"`)
-	// Show me: the escape hatch to the micro-intuition and its plate.
-	_, page = b.post("/study/learn/move", "item_id", learnID(id), "to", "tell")
-	if w.model.judgeCalls() != calls+2 {
-		t.Fatal("Show me must not call the judge")
+	_, page = b.post("/study/learn/move", "item_id", learnID(id), "to", "teach")
+	if w.model.judgeCalls() != calls {
+		t.Fatal("Teach me must not call the judge")
 	}
 	if phase, _ := learnStage(t, page); phase != "teach" {
-		t.Fatalf("Show me opened %q", phase)
+		t.Fatalf("Teach me opened %q", phase)
 	}
-	has(t, page, `src="/static/learn-ground-up.svg?v=`, `alt="A finished arch`, "Why it matters.", "Picture it.", "Check my understanding", "Back to recall")
+	has(t, page, `src="/static/learn-ground-up.svg?v=`, `alt="A finished arch`, "Why it matters", "Check my understanding", "Try from memory")
 	has(t, page, it.Answer)
 	// The devil's-advocate check, then done.
 	_, page = b.post("/study/learn/move", "item_id", learnID(id), "to", "check")
@@ -97,24 +79,79 @@ func TestStory_LEARN1_QueuedCardOpensLearnStageNeverColdQuiz(t *testing.T) {
 	if phase, _ := learnStage(t, page); phase != "done" {
 		t.Fatalf("after the checks the stage is %q", phase)
 	}
-	has(t, page, "Ready to recall it.", "Recall it now")
+	has(t, page, "Try from memory")
+	// A repeated check submission cannot grade or advance again.
+	_, again := b.post("/study/learn/answer", "item_id", learnID(id), "step", step, "answer", "second reply")
+	if w.model.judgeCalls() != calls+1 || !strings.Contains(again, "Try from memory") {
+		t.Fatal("a stale submission graded the same check twice")
+	}
 	// The schedule never moved while learning.
 	if it, _ := us.Item(context.Background(), id); it.Sched.Reps != 0 {
 		t.Fatal("the Learn stage changed the FSRS schedule")
 	}
-	// Back to recall: the same card is now asked from memory.
+	// Try from memory: the same card is now asked from memory.
 	_, page = b.post("/study/learn/done", "item_id", learnID(id))
 	cur, ok := b.current(page)
 	if !ok || cur.ID != id {
-		t.Fatalf("Recall it now should ask the learned card next (got %v)", cur.ID)
+		t.Fatalf("Try from memory should ask the learned card next (got %v)", cur.ID)
 	}
 	hasNot(t, page, "data-learn ")
+}
+
+func TestStory_LEARN1_PreviewHidesAnswerInPageTitle(t *testing.T) {
+	w, b, token := agentWorld(t, "preview-title@example.com")
+	w.app.Cfg.LearnFirst = true
+	w.addCards(token, "Wellington", "Which city is New Zealand’s capital?", "Wellington")
+	page := b.mustGet("/study")
+	has(t, page, "Teach me", "Try from memory")
+	hasNot(t, page, "Wellington")
+	_, id := learnStage(t, page)
+	_, recall := b.post("/study/learn/done", "item_id", learnID(id))
+	has(t, recall, "data-answer-input")
+	hasNot(t, recall, "Wellington")
+}
+
+// [LEARN-1] An unfinished lesson from an older release must not force
+// another question, show the earlier answer, or lose the learner's work.
+func TestStory_LEARN1_ResumeAndTryFromMemory(t *testing.T) {
+	w := newWorld(t)
+	w.app.Cfg.LearnFirst = true
+	b := w.browser()
+	b.signUp("resume@example.com")
+	b.addSet("nato-alphabet")
+	us := w.lib("resume@example.com")
+	_, id := learnStage(t, b.mustGet("/study"))
+	before, err := us.Item(ctx, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := []byte(`{"phase":"diagnose","step":1,"level":1,"turns":[{"phase":"diagnose","question":"A?","answer":"old answer"}]}`)
+	if err := us.SaveLearnRun(ctx, id, 1, old, false, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	page := b.mustGet("/study")
+	has(t, page, "Teach me", "Try from memory")
+	hasNot(t, page, "old answer", before.Answer, "data-learn-input")
+	_, page = b.post("/study/learn/done", "item_id", learnID(id))
+	it, ok := b.current(page)
+	if !ok || it.ID != id || w.model.judgeCalls() != 0 {
+		t.Fatal("trying recall must return the same card without grading")
+	}
+	hasNot(t, page, "data-learn ", "old answer", before.Answer)
+	run, err := us.LearnRun(ctx, id)
+	if err != nil || !strings.Contains(string(run.Body), "old answer") {
+		t.Fatal("previous turns lost")
+	}
+	after, err := us.Item(ctx, id)
+	if err != nil || before.Sched != after.Sched {
+		t.Fatalf("recall moved the schedule: %+v", after.Sched)
+	}
 }
 
 // [LEARN-1] Teach me sits on the front of every non-exact waiting card,
 // before any reveal, with its ? key. On a card already in review it is an
 // honest Reveal (the model-judged blank answer FSRS sees as a lapse), and
-// the Learn stage opens over the review, skipping the diagnostic.
+// the lesson opens over the review.
 func TestStory_LEARN1_TeachMeOnTheCardFront(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
@@ -151,7 +188,7 @@ func TestStory_LEARN1_TeachMeOnTheCardFront(t *testing.T) {
 	if len(h) < 2 || strings.TrimSpace(h[0].Answer) != "" || !h[0].Reveal { // newest first
 		t.Fatal("Teach me on a reviewed card must record the blank, model-judged reveal")
 	}
-	has(t, page, `src="/static/learn-nato.svg?v=`, "Why it matters.", due.Answer)
+	has(t, page, `src="/static/learn-nato.svg?v=`, "Why it matters", due.Answer)
 	hasNot(t, page, "data-copy-id", "Schedule details", "YOUR THINKING")
 	// Done hands back to the next card like Next card.
 	review := regexp.MustCompile(`name="review_id" value="(\d+)"`).FindStringSubmatch(page)
@@ -199,7 +236,7 @@ func TestStory_LEARN3_LivePlateIsSameOriginAndReused(t *testing.T) {
 	b.addSet("astronomy")
 	it, _ := b.current(b.mustGet("/study"))
 	_, page := b.post("/study/teach", "item_id", learnID(it.ID))
-	has(t, page, "data-plate-pending", "Drawing a diagram…", `aria-busy="true"`, "data-plate-frame", `class="plate-status meta" role="status"`)
+	has(t, page, "Test image · placeholder only", "data-plate-pending", "Drawing a diagram…", `aria-busy="true"`, "data-plate-frame", `class="plate-status meta" role="status"`)
 	plate := func() map[string]string {
 		t.Helper()
 		form := "csrf=" + b.csrf + "&item_id=" + learnID(it.ID)
@@ -447,11 +484,11 @@ func TestStory_LEARN5_BudgetPutsDueReviewsBeforeOneLesson(t *testing.T) {
 		learnerSeconds += 20
 	}
 	phase, id := learnStage(t, page)
-	if phase != "diagnose" || id != newIDs[0] {
+	if phase != "preview" || id != newIDs[0] {
 		t.Fatalf("expected one new Learn stage, got %s on %d", phase, id)
 	}
 	// Leave from the first prompt, not via a second escape hatch.
-	has(t, page, "Show me", "Back to recall")
+	has(t, page, "Teach me", "Try from memory")
 	_, page = b.post("/study/learn/done", "item_id", learnID(id))
 	learnerSeconds += 60
 	it, ok := b.current(page)
@@ -469,8 +506,9 @@ func TestStory_LEARN6_TeachGeneratesValidatedAnimatedDiagramOnce(t *testing.T) {
 	w, b, token := agentWorld(t, "learn-diagram@example.com")
 	w.app.Cfg.LearnFirst = true
 	ids := w.addCards(token, "Pinhole camera", "Why is the image upside down?", "Light rays cross at the pinhole.")
-	var drawn atomic.Int32
+	var drawn, requests atomic.Int32
 	provider := httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
 		var req struct {
 			System    string
 			MaxTokens int `json:"max_tokens"`
@@ -480,7 +518,7 @@ func TestStory_LEARN6_TeachGeneratesValidatedAnimatedDiagramOnce(t *testing.T) {
 			rw.WriteHeader(400)
 			return
 		}
-		content := `{"what":"Light rays cross at the pinhole.","why":"The rays arrive in reverse order.","like":"It is like swap lanes at a junction.","diagnostic":[{"question":"How does light travel?","answer":"In straight lines."}]}`
+		content := `{"what":"Light rays cross at the pinhole.","why":"The rays arrive in reverse order.","like":"It is like swap lanes at a junction."}`
 		if strings.Contains(req.System, "diagram_steps_v1") {
 			drawn.Add(1)
 			if req.MaxTokens != ai.LearnDiagramMaxTokens {
@@ -496,12 +534,13 @@ func TestStory_LEARN6_TeachGeneratesValidatedAnimatedDiagramOnce(t *testing.T) {
 	w.app.Explainer = claude
 	initial := b.mustGet("/study")
 	_, id := learnStage(t, initial)
-	if id != ids[0] || drawn.Load() != 0 {
-		t.Fatal("a diagram was drawn before asking to see it")
+	if id != ids[0] || requests.Load() != 0 {
+		t.Fatal("a model ran before the learner requested help")
 	}
 	hasNot(t, initial, "data-diagram-spec", "Light rays cross at the pinhole.")
-	_, teach := b.post("/study/learn/move", "item_id", learnID(id), "to", "tell")
+	_, teach := b.post("/study/learn/move", "item_id", learnID(id), "to", "teach")
 	has(t, teach, "data-learn-diagram", "data-diagram-play", "data-diagram-replay")
+	hasNot(t, teach, "Check my understanding")
 	checkFigure(t, figureOf(t, teach), "pinhole-camera", 2)
 	again := b.mustGet("/study")
 	checkFigure(t, figureOf(t, again), "pinhole-camera", 2)

@@ -326,8 +326,21 @@
 
 {{define "learn-position"}}<input type="hidden" name="study_id" value="{{.StudyID}}"><input type="hidden" name="review_id" value="{{.Learn.ReviewID}}">{{end}}
 
+{{define "learn-next"}}{{if .Learn.ReviewID}}{{if .Last}}Finish session{{else}}Next card{{end}}{{else}}Try from memory{{end}}{{end}}
+
 {{define "learn-stage"}}{{with .Learn}}
     <div class="current learn-stage study-paper" data-learn data-phase="{{.Phase}}" data-item="{{.ItemID}}">
+      {{if eq .Phase "preview"}}
+      {{template "study-context" $}}
+      <h1 class="prompt display" data-prompt>{{reviewContent $.Prompt false}}</h1>
+      {{with $.QuizFront}}{{template "visual-aid" .}}{{end}}
+      <form method="post" action="/study/learn/move" class="learn-actions" data-learn-form="teach">
+        {{template "learn-hidden" $}}{{template "learn-position" $}}
+        <button class="btn btn-accent" name="to" value="teach" data-learn-stuck aria-keyshortcuts="? T" autofocus>{{icon "bulb"}}Teach me</button>
+        <button class="btn" formaction="/study/learn/done" data-learn-done>{{template "learn-next" $}}</button>
+      </form>
+      <p class="meta status-line learn-wait" role="status" data-learn-status></p>
+      {{else}}
       <header class="learn-head">
         <p class="learn-concept" title="{{.Concept}}">{{icon "layers"}}<span class="learn-concept-name">{{.Concept}}</span>{{with .Topic}}<span class="meta"> · {{.}}</span>{{end}}</p>
         {{template "session-gauge" $}}
@@ -336,6 +349,7 @@
           <span class="mastery-state" aria-hidden="true">{{.State}}</span>
         </div>
       </header>
+      {{end}}
 
       {{if .Question}}
       <section class="learn-ask" aria-labelledby="learn-question" data-learn-step="{{.Step}}">
@@ -353,9 +367,9 @@
           <p class="meta status-line learn-wait" id="learn-status" role="status" aria-live="polite" data-learn-status{{if $.Message}} data-failed{{end}}>{{$.Message}}</p>
           <div class="learn-actions">
             <button class="btn btn-accent" data-learn-submit>Answer</button>
-            <button class="btn learn-stuck" {{if eq .Phase "diagnose"}}formaction="/study/learn/move" name="to" value="tell"{{else}}name="skip" value="1"{{end}} formnovalidate data-learn-stuck aria-keyshortcuts="? T">{{icon "book"}}<span>Show me</span></button>
-            <button class="link quiet" formaction="/study/learn/done" formnovalidate data-learn-done>Back to recall</button>
-            <span class="meta learn-count" aria-label="Question {{.Step}} of {{.Total}}">{{.Step}} / {{.Total}}</span>
+            <button class="btn learn-stuck" name="skip" value="1" formnovalidate data-learn-stuck aria-keyshortcuts="? T">{{icon "book"}}<span>Show me</span></button>
+            <button class="link quiet" formaction="/study/learn/done" formnovalidate data-learn-done>{{template "learn-next" $}}</button>
+            {{if gt .Total 1}}<span class="meta learn-count" aria-label="Question {{.Step}} of {{.Total}}">{{.Step}} / {{.Total}}</span>{{end}}
           </div>
         </form>
       </section>
@@ -379,33 +393,30 @@
               <p class="plate-status meta" role="status" data-plate-status><span class="grading-mark" aria-hidden="true"><span></span><span></span><span></span></span><span data-plate-words>Drawing a diagram…</span></p>
             </div>{{end}}
           </div>
+          {{if .TestImage}}<figcaption class="meta">Test image · placeholder only</figcaption>{{end}}
           {{with .Plate}}{{with .Caption}}<figcaption class="meta">{{.}}</figcaption>{{end}}{{end}}
         </figure>
         {{end}}
         <div class="learn-reading">
-          {{template "learn-feedback" $}}
           <h1 class="learn-title" id="learn-title" data-prompt>{{.Prompt}}</h1>
           <p class="learn-what" data-learn-what>{{.What}}</p>
-          {{if .Diagram}}<details class="learn-more"><summary class="link quiet">Why it matters</summary><p class="learn-line">{{.Why}}</p><p class="learn-line">{{.Like}}</p></details>
-          {{else}}<p class="learn-line"><strong>Why it matters.</strong> {{.Why}}</p>
-          <p class="learn-line"><strong>Picture it.</strong> {{.Like}}</p>{{end}}
           <div class="learn-actions">
-            <form method="post" action="/study/learn/move" data-learn-form="check">{{template "learn-hidden" $}}<input type="hidden" name="to" value="check"><button class="btn btn-accent" data-learn-check>Check my understanding</button></form>
-            <form method="post" action="/study/learn/done" data-learn-form="done">{{template "learn-hidden" $}}{{template "learn-position" $}}<button class="btn" data-learn-done>Back to recall</button></form>
+            <form method="post" action="/study/learn/done" data-learn-form="done">{{template "learn-hidden" $}}{{template "learn-position" $}}<button class="btn btn-accent" data-learn-done>{{template "learn-next" $}}</button></form>
+            {{if .Total}}<form method="post" action="/study/learn/move" data-learn-form="check">{{template "learn-hidden" $}}{{template "learn-position" $}}<input type="hidden" name="to" value="check"><button class="btn" data-learn-check>Check my understanding</button></form>{{end}}
           </div>
           <p class="meta status-line learn-wait" role="status" data-learn-status></p>
+          {{if or .Why .Like}}<details class="learn-more"><summary class="link quiet">Why it matters</summary>{{with .Why}}<p class="learn-line">{{.}}</p>{{end}}{{with .Like}}<p class="learn-line">{{.}}</p>{{end}}</details>{{end}}
           {{template "learn-chat" $}}
         </div>
       </section>
 
-      {{else}}
+      {{else if eq .Phase "done"}}
       <section class="learn-done" aria-labelledby="learn-title">
         {{template "learn-feedback" $}}
-        <h1 class="learn-title" id="learn-title">{{if .Knew}}You already know this one.{{else}}Ready to recall it.{{end}}</h1>
-        <p class="learn-line">{{if .ReviewID}}Level {{.Level}} of 5 · {{.State}}. FSRS brings this card back soon and spaces it out as your recall holds.{{else}}Level {{.Level}} of 5 · {{.State}}. Next, recall the card from memory; FSRS spaces it out from there.{{end}}</p>
+        <h1 class="sr" id="learn-title">Practice complete</h1>
         <div class="learn-actions">
-          <form method="post" action="/study/learn/done" data-learn-form="done">{{template "learn-hidden" $}}{{template "learn-position" $}}<button class="btn btn-accent" data-learn-done>{{if .ReviewID}}{{if $.Last}}Finish session{{else}}Next card{{end}}{{else}}Recall it now{{end}}</button></form>
-          <form method="post" action="/study/learn/move" data-learn-form="teach">{{template "learn-hidden" $}}<input type="hidden" name="to" value="teach"><button class="btn">Review the idea again</button></form>
+          <form method="post" action="/study/learn/done" data-learn-form="done">{{template "learn-hidden" $}}{{template "learn-position" $}}<button class="btn btn-accent" data-learn-done>{{template "learn-next" $}}</button></form>
+          <form method="post" action="/study/learn/move" data-learn-form="teach">{{template "learn-hidden" $}}{{template "learn-position" $}}<input type="hidden" name="to" value="teach"><button class="btn">Review the idea again</button></form>
         </div>
         {{template "learn-chat" $}}
       </section>

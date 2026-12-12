@@ -61,16 +61,16 @@ func TestStory_DIAGRAM1_StepDiagramOnConceptStudyAndGallery(t *testing.T) {
 		t.Error("the tutor drawer fragment must not carry the diagram")
 	}
 
-	// Study: the Queued card opens its Learn stage; Just tell me shows the
+	// Study: the Queued card opens its Learn stage; Teach me shows the
 	// diagram in the plate slot, with no self-grading control anywhere.
 	page := b.mustGet("/study")
 	phase, id := learnStage(t, page)
-	if phase != "diagnose" || id != ids[0] {
+	if phase != "preview" || id != ids[0] {
 		t.Fatalf("Learn stage = %s on %d", phase, id)
 	}
-	_, page = b.post("/study/learn/move", "item_id", learnID(id), "to", "tell")
+	_, page = b.post("/study/learn/move", "item_id", learnID(id), "to", "teach")
 	if phase, _ := learnStage(t, page); phase != "teach" {
-		t.Fatalf("Just tell me opened %q", phase)
+		t.Fatalf("Teach me opened %q", phase)
 	}
 	has(t, page, `class="learn-teach has-plate"`, `data-learn-diagram`)
 	checkFigure(t, figureOf(t, page), "tcp-three-way-handshake", 5)

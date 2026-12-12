@@ -7,11 +7,8 @@ import "strings"
 // probes. The card's own answer always supplies "what it is".
 type LearnCurated struct {
 	Why, Like, Example string
-	// Diagnostic and Checks are question/answer pairs; a check's Claim is
-	// the confident misconception it asks the learner to weigh.
-	Diagnostic []Probe
-	Checks     []Probe
-	Plate      *Figure
+	Checks             []Probe
+	Plate              *Figure
 }
 
 type Probe struct{ Claim, Question, Answer string }
@@ -37,9 +34,6 @@ var curatedLearn = map[string]LearnCurated{
 		Why:     "Copying how things are usually done copies their mistakes too; starting from what must be true shows options nobody tried.",
 		Like:    "Like a cook who knows why bread rises rather than one who can only follow the recipe: change the oven or the flour and only the first can adapt.",
 		Example: "Battery packs looked too costly to make cheaply. Pricing the raw metals inside one showed the materials were a small share of the price, so the cost lay in how packs were built.",
-		Diagnostic: []Probe{
-			{Question: "When you copy how something is usually done, what do you carry along with it without checking?", Answer: "Its assumptions and mistakes, which you inherit without testing whether they are true."},
-		},
 		Checks: []Probe{{
 			Claim:    "First-principles thinking means ignoring everything other people already know.",
 			Question: "Is that right? What does it actually ask you to drop?",
@@ -52,9 +46,6 @@ var curatedLearn = map[string]LearnCurated{
 		Why:     "A likely small win can be worth less than an unlikely large one; weighing both keeps you from judging a bet by its odds alone.",
 		Like:    "Like deciding on an umbrella: a 30% chance of rain is worth acting on if getting wet ruins a suit, not if it only dampens a sleeve.",
 		Example: "A $10 ticket with a 1 in 100 chance of $500: 0.01 × $500 = $5 expected back, less than the $10 it costs, so the bet loses money on average.",
-		Diagnostic: []Probe{
-			{Question: "Why isn't the chance of winning alone enough to tell you whether a bet is worth taking?", Answer: "Because what you win or lose matters too; a likely outcome can be small and an unlikely one large."},
-		},
 		Checks: []Probe{{
 			Claim:    "A bet you win 90% of the time is always a good bet.",
 			Question: "Does that hold? What would make it a bad bet?",
@@ -67,9 +58,6 @@ var curatedLearn = map[string]LearnCurated{
 		Why:     "The first effect of a decision is the obvious one; the effects that follow often decide whether it was a good idea.",
 		Like:    "Like the story of a cobra bounty: paying for dead snakes led people to breed cobras, so a reward meant to cut their number grew it.",
 		Example: "A city widens a road to cut traffic. First effect: faster trips. Second effect: faster trips draw more drivers, and within a few years the road is as crowded as before.",
-		Diagnostic: []Probe{
-			{Question: "After a decision's first effect, what question should you ask next?", Answer: "And then what? What does that effect cause in turn."},
-		},
 		Checks: []Probe{{
 			Claim:    "If a policy hits its target number, the policy worked.",
 			Question: "Is that safe to conclude? What could go wrong?",
@@ -82,9 +70,6 @@ var curatedLearn = map[string]LearnCurated{
 		Why:     "Over a noisy radio or phone line, letters like B, D and P sound alike; one agreed word per letter can't be mistaken for another.",
 		Like:    "Like saying “M as in Mike” to someone on a bad phone line, except every operator in the world agrees on the same word.",
 		Example: "Spelling the code BD7 over a crackling radio: “Bravo Delta Seven” arrives intact even when static swallows part of each word.",
-		Diagnostic: []Probe{
-			{Question: "Why spell letters with whole words instead of saying the letters themselves?", Answer: "Letters such as B, D and P sound alike over noise; distinct words cannot be confused."},
-		},
 		Checks: []Probe{{
 			Claim:    "Any word starting with the right letter works just as well.",
 			Question: "Is that so? Why agree on one fixed word per letter?",
@@ -97,9 +82,6 @@ var curatedLearn = map[string]LearnCurated{
 		Why:     "US recipes jump between spoons and cups; knowing how the measures nest lets you scale or swap them without a chart.",
 		Like:    "Like coins: three teaspoons make a tablespoon the way small coins add up to a larger one, and sixteen tablespoons make a cup.",
 		Example: "Halving a recipe that needs 1 tablespoon of oil: you need half a tablespoon, which is 1½ teaspoons.",
-		Diagnostic: []Probe{
-			{Question: "Which is larger, a teaspoon or a tablespoon?", Answer: "A tablespoon."},
-		},
 		Checks: []Probe{{
 			Claim:    "A tablespoon is twice a teaspoon.",
 			Question: "Is that right? How many teaspoons really fit in a tablespoon?",

@@ -107,15 +107,12 @@ func ConceptMastery(cards []Mastery) Mastery {
 	return Mastery{level, Learning}
 }
 
-// Learn phases, in order. Diagnose asks what the learner already knows,
-// one question at a time; Teach shows the micro-intuition and plate;
-// Check asks devil's-advocate questions, one at a time; Done hands back
-// to spaced recall.
+// Preview is a read-only choice. Only teaching and checks need lesson content.
 const (
-	PhaseDiagnose = "diagnose"
-	PhaseTeach    = "teach"
-	PhaseCheck    = "check"
-	PhaseDone     = "done"
+	PhasePreview = "preview"
+	PhaseTeach   = "teach"
+	PhaseCheck   = "check"
+	PhaseDone    = "done"
 )
 
 // LearnTurn is one tutor question and the learner's reply with the
@@ -128,9 +125,6 @@ type LearnTurn struct {
 	Verdict  srs.Verdict `json:"verdict,omitempty"`
 	Feedback string      `json:"feedback,omitempty"`
 	Skipped  bool        `json:"skipped,omitempty"`
-	// reference is what the model judge compares a reply with. It is
-	// never stored with the turn or rendered before the reply.
-	reference string
 }
 
 type LearnChat struct {
@@ -140,14 +134,12 @@ type LearnChat struct {
 
 // LearnState is the stored tutor run for one card.
 type LearnState struct {
-	Phase           string      `json:"phase"`
-	Step            int         `json:"step"`
-	DiagnosticCount int         `json:"diagnostic_count,omitempty"`
-	Level           int         `json:"level"`
-	Told            bool        `json:"told,omitempty"`
-	Revealed        bool        `json:"revealed,omitempty"` // entered by Teach me on a reviewed card
-	Turns           []LearnTurn `json:"turns,omitempty"`
-	Chat            []LearnChat `json:"chat,omitempty"`
+	Phase    string      `json:"phase"`
+	Step     int         `json:"step"`
+	Level    int         `json:"-"`                  // stored once in learn_runs.level
+	Revealed bool        `json:"revealed,omitempty"` // entered by Teach me on a reviewed card
+	Turns    []LearnTurn `json:"turns,omitempty"`
+	Chat     []LearnChat `json:"chat,omitempty"`
 }
 
 // LearnStage is everything the Study page shows for a card in its Learn
@@ -164,7 +156,6 @@ type LearnStage struct {
 	Question *LearnTurn
 	Last     *LearnTurn // the most recent judged turn, for feedback
 	Total    int        // questions in the current phase
-	NewTopic bool
 }
 
 const maxLearnChat = 6
@@ -191,12 +182,7 @@ func (a *App) learnInput(ctx context.Context, us *store.UserStore, it store.Item
 func (a *App) learnPack(ctx context.Context, uid int64, it store.Item, in ai.LearnInput, place store.IdeaPlace) (ai.LearnPack, *studio.Figure) {
 	fallback := ai.FakeLearnPack(in)
 	if curated, ok := studio.CuratedLearn(place.Title, place.Topic); ok {
-		pack := fallback
-		pack.Why, pack.Like, pack.Example = curated.Why, curated.Like, curated.Example
-		pack.Diagnostic, pack.Checks = nil, nil
-		for _, p := range curated.Diagnostic {
-			pack.Diagnostic = append(pack.Diagnostic, ai.LearnProbe{Question: p.Question, Answer: p.Answer})
-		}
+		pack := ai.LearnPack{What: fallback.What, Why: curated.Why, Like: curated.Like, Example: curated.Example}
 		for _, p := range curated.Checks {
 			pack.Checks = append(pack.Checks, ai.LearnProbe{Claim: p.Claim, Question: p.Question, Answer: p.Answer})
 		}
@@ -280,7 +266,13 @@ func (a *App) loadLearn(ctx context.Context, us *store.UserStore, item int64) (s
 	}
 	var st LearnState
 	if len(run.Body) > 0 {
-		_ = json.Unmarshal(run.Body, &st)
+		if err := json.Unmarshal(run.Body, &st); err != nil {
+			return run, LearnState{}, err
+		}
+	}
+	st.Level = run.Level
+	if st.Phase == "" || st.Phase == "diagnose" {
+		st.Phase, st.Step = PhasePreview, 0
 	}
 	return run, st, nil
 }
@@ -290,246 +282,150 @@ func (a *App) saveLearn(ctx context.Context, us *store.UserStore, item int64, st
 	return us.SaveLearnRun(ctx, item, st.Level, body, learned, a.now())
 }
 
-// diagnosticQuestions opens with prior knowledge only for a new concept;
-// every diagnostic then asks the card question and one transfer probe.
-func diagnosticQuestions(it store.Item, in ai.LearnInput, pack ai.LearnPack, newTopic bool) []LearnTurn {
-	var qs []LearnTurn
-	if newTopic {
-		known := in.Summary
-		if known == "" {
-			known = in.Expected
-		}
-		qs = append(qs, LearnTurn{Phase: PhaseDiagnose, Question: "Before we start: what do you already know about " + in.Concept + "? One line is enough.", reference: known})
-	}
-	qs = append(qs, LearnTurn{Phase: PhaseDiagnose, Question: it.Prompt, reference: it.Answer})
-	probes := pack.Diagnostic
-	if len(probes) == 0 {
-		probes = ai.FakeLearnPack(in).Diagnostic
-	}
-	p := probes[0]
-	qs = append(qs, LearnTurn{Phase: PhaseDiagnose, Question: p.Question, reference: p.Answer})
-	return qs
-}
-
-func checkQuestions(it store.Item, pack ai.LearnPack) []LearnTurn {
-	var qs []LearnTurn
-	for _, p := range pack.Checks {
-		qs = append(qs, LearnTurn{Phase: PhaseCheck, Question: p.Question, Claim: p.Claim, reference: p.Answer})
-	}
-	if len(qs) == 0 {
-		qs = append(qs, LearnTurn{Phase: PhaseCheck, Question: "Say it back in one line: " + ai.PlainLine(it.Prompt), reference: it.Answer})
-	}
-	return qs
-}
-
-// LearnStage builds the Learn stage for one of the learner's cards,
-// starting a run when there is none. revealed marks a run entered by
-// Teach me; it skips the diagnostic and opens on the micro-intuition.
+// LearnStage resumes a lesson. A queued card has no stored state until
+// the learner chooses an action. Incomplete diagnostics from earlier
+// versions resume at the same choice without dropping previous turns.
 func (a *App) LearnStage(ctx context.Context, u store.User, itemID int64, revealed bool) (LearnStage, error) {
 	us := a.Store.For(u.ID)
 	it, err := us.Item(ctx, itemID)
 	if err != nil {
 		return LearnStage{}, err
 	}
-	in, place := a.learnInput(ctx, us, it)
-	pack, plate := a.learnPack(ctx, u.ID, it, in, place)
 	run, st, err := a.loadLearn(ctx, us, it.ID)
 	if err != nil {
 		return LearnStage{}, err
 	}
-	newTopic := st.DiagnosticCount == 3 || (st.DiagnosticCount == 0 && a.newTopic(ctx, us, it))
-	// A new run starts the first time, and whenever Teach me opens a card
-	// whose last lesson has ended. Teach me skips the diagnostic: the
-	// learner has said they don't know it yet.
-	if st.Phase == "" || (revealed && !st.Revealed) {
-		st = LearnState{Phase: PhaseDiagnose, Level: max(run.Level, 0), Chat: st.Chat, DiagnosticCount: 2}
-		if newTopic {
-			st.DiagnosticCount = 3
-		}
-		if revealed || it.Sched.Reps != 0 {
-			st.Phase, st.Revealed, st.Level = PhaseTeach, true, max(st.Level, 1)
-		}
+	if revealed && !st.Revealed {
+		st = LearnState{Phase: PhaseTeach, Revealed: true, Level: max(run.Level, 1), Chat: st.Chat}
 		if err := a.saveLearn(ctx, us, it.ID, st, false); err != nil {
 			return LearnStage{}, err
 		}
 		run.Level = st.Level
-		run.Body = []byte("{}")
 	}
-	stage := LearnStage{Item: it, Concept: in.Concept, Topic: place.Topic, Pack: pack, Plate: plate, State: st, NewTopic: newTopic}
-	var qs []LearnTurn
-	switch st.Phase {
-	case PhaseDiagnose:
-		qs = diagnosticQuestions(it, in, pack, newTopic)
-	case PhaseCheck:
-		qs = checkQuestions(it, pack)
-	}
-	stage.Total = len(qs)
-	if st.Step < len(qs) {
-		q := qs[st.Step]
-		stage.Question = &q
-	}
-	for i := len(st.Turns) - 1; i >= 0; i-- {
-		if st.Turns[i].Phase == st.Phase || st.Phase == PhaseTeach || st.Phase == PhaseDone {
-			stage.Last = &st.Turns[i]
-			break
-		}
-	}
-	if stage.Last != nil && stage.Last.Phase == PhaseDiagnose && st.Phase != PhaseDiagnose {
-		stage.Last = nil // the diagnostic's last word is not news once teaching starts
-	}
-	run.Level = st.Level
+	stage := LearnStage{Item: it, State: st}
 	stage.Mastery = MasteryOf(it.Sched, a.lastVerdict(ctx, us, it), run)
+	switch st.Phase {
+	case PhasePreview:
+		return stage, nil
+	case PhaseTeach, PhaseCheck, PhaseDone:
+	default:
+		return LearnStage{}, ErrLearnClosed
+	}
+	in, place := a.learnInput(ctx, us, it)
+	stage.Concept, stage.Topic = in.Concept, place.Topic
+	if st.Phase != PhaseDone {
+		stage.Pack, stage.Plate = a.learnPack(ctx, u.ID, it, in, place)
+		stage.Total = len(stage.Pack.Checks)
+	}
+	if st.Phase == PhaseCheck {
+		if st.Step < 0 || st.Step >= stage.Total {
+			// An expired or unavailable pack may no longer offer this check.
+			stage.State.Phase = PhaseTeach
+			return stage, nil
+		}
+		q := stage.Pack.Checks[st.Step]
+		stage.Question = &LearnTurn{Phase: PhaseCheck, Question: q.Question, Claim: q.Claim}
+	}
+	if n := len(st.Turns); n > 0 && (st.Phase == PhaseDone || st.Step > 0) && st.Turns[n-1].Phase == PhaseCheck {
+		stage.Last = &st.Turns[n-1]
+	}
 	return stage, nil
-}
-
-// newTopic reports whether every card of this card's concept is still Queued.
-func (a *App) newTopic(ctx context.Context, us *store.UserStore, it store.Item) bool {
-	items, err := us.Items(ctx, it.IdeaID)
-	if err != nil {
-		return false
-	}
-	runs, _ := us.LearnLevels(ctx)
-	for _, other := range items {
-		if other.ID == it.ID {
-			continue
-		}
-		if MasteryOf(other.Sched, "", runs[other.ID]).State != Queued {
-			return false
-		}
-	}
-	return true
 }
 
 // LearnAnswer judges the learner's reply to the tutor's current question
 // with the model judge (a one-line reason, no keyword matching), stores
 // the turn and moves the run on. skip records "I don't know" without a
 // judgment. It never touches the card's FSRS schedule.
-func (a *App) LearnAnswer(ctx context.Context, u store.User, itemID int64, phase string, step int, answer string, skip bool) (LearnStage, error) {
+func (a *App) LearnAnswer(ctx context.Context, u store.User, itemID int64, phase string, step int, answer string, skip bool) error {
 	us := a.Store.For(u.ID)
 	stage, err := a.LearnStage(ctx, u, itemID, false)
 	if err != nil {
-		return stage, err
+		return err
 	}
 	st := stage.State
 	if stage.Question == nil || st.Step != step || (phase != "" && st.Phase != phase) {
-		return stage, ErrLearnClosed // a double submit or a stale tab: show where the run stands
+		return ErrLearnClosed // a double submit or a stale tab: show where the run stands
 	}
 	turn := *stage.Question
-	reference := turn.reference
-	turn.reference = ""
+	reference := stage.Pack.Checks[step].Answer
 	answer = NormalizeAnswer(answer)
 	if skip || answer == "" || strings.EqualFold(strings.TrimRight(strings.ReplaceAll(answer, "’", "'"), ".! "), "I don't know") {
-		if st.Phase == PhaseDiagnose {
-			return a.LearnMove(ctx, u, itemID, "tell")
-		}
 		turn.Skipped = true
 		turn.Feedback = "No answer given. The point: " + reference
 	} else {
 		turn.Answer = answer
 		if _, err := a.Plan(ctx, u.ID); err != nil {
-			return stage, err
+			return err
 		}
 		reservation, err := a.reserve(ctx, u.ID, a.JudgeBudget())
 		if err != nil {
-			return stage, err
+			return err
 		}
 		j, _, err := a.judge(ctx, u.ID, itemID, reservation, ai.JudgeInput{Question: turn.Question, Expected: reference, Answer: answer})
 		if err != nil || !j.Verdict.Valid() || strings.TrimSpace(j.Reason) == "" {
-			return stage, ErrJudgeUnavailable
+			return ErrJudgeUnavailable
 		}
 		turn.Verdict = j.Verdict
 		turn.Feedback = ai.Clip(ai.PlainLine(ai.ShownWhy(j.Verdict, j.Reason, answer)), 260)
-		// The opening diagnostic may share its reference with the next
-		// prompt. Save the point for the explanation instead of spoiling it.
-		if st.Phase == PhaseCheck && j.Verdict != srs.Right {
+		if j.Verdict != srs.Right {
 			turn.Feedback += " The point: " + reference
 		}
 	}
 	st.Turns = append(st.Turns, turn)
 	st.Step++
-	switch st.Phase {
-	case PhaseDiagnose:
-		right := 0
-		for _, t := range st.Turns {
-			if t.Phase == PhaseDiagnose && t.Verdict == srs.Right {
-				right++
-			}
-		}
-		st.Level = min(max(right, 1), 3)
-		switch {
-		case st.Step >= stage.Total && right == stage.Total:
-			st.Phase, st.Step = PhaseDone, 0 // already knows it: straight to recall
-		case st.Step >= stage.Total:
-			st.Phase, st.Step = PhaseTeach, 0
-		}
-	case PhaseCheck:
-		if turn.Verdict == srs.Right {
-			st.Level = min(st.Level+1, 3)
-		}
-		if st.Step >= stage.Total {
-			st.Phase, st.Step = PhaseDone, 0
-		}
+	if turn.Verdict == srs.Right {
+		st.Level = min(st.Level+1, 3)
 	}
-	if err := a.saveLearn(ctx, us, itemID, st, false); err != nil {
-		return stage, err
+	if st.Step >= stage.Total {
+		st.Phase, st.Step = PhaseDone, 0
 	}
-	return a.LearnStage(ctx, u, itemID, false)
+	return a.saveLearn(ctx, us, itemID, st, false)
 }
 
-// LearnMove changes phase on the learner's request: "tell" is the Show
-// me escape hatch (straight to the micro-intuition), "check" starts
-// the devil's-advocate checks and "teach" reopens the explanation.
-func (a *App) LearnMove(ctx context.Context, u store.User, itemID int64, to string) (LearnStage, error) {
+// LearnMove advances only along a choice offered on the current screen.
+// The redirected GET loads any required lesson content once.
+func (a *App) LearnMove(ctx context.Context, u store.User, itemID int64, to string) error {
 	us := a.Store.For(u.ID)
-	stage, err := a.LearnStage(ctx, u, itemID, false)
+	_, st, err := a.loadLearn(ctx, us, itemID)
 	if err != nil {
-		return stage, err
+		return err
 	}
-	st := stage.State
-	switch to {
-	case "tell":
-		st.Told = true
-		st.Phase, st.Step = PhaseTeach, 0
-		st.Level = max(st.Level, 1)
-	case "check":
-		if st.Phase != PhaseTeach {
-			return stage, ErrLearnClosed
-		}
-		st.Phase, st.Step = PhaseCheck, 0
-	case "teach":
-		if st.Phase != PhaseDone {
-			return stage, ErrLearnClosed
-		}
-		st.Phase, st.Step = PhaseTeach, 0
+	switch {
+	case to == PhaseTeach && (st.Phase == PhasePreview || st.Phase == PhaseDone):
+		st.Phase, st.Level = PhaseTeach, max(st.Level, 1)
+	case to == PhaseCheck && st.Phase == PhaseTeach:
+		st.Phase = PhaseCheck
 	default:
-		return stage, ErrLearnClosed
+		return ErrLearnClosed
 	}
-	if err := a.saveLearn(ctx, us, itemID, st, false); err != nil {
-		return stage, err
-	}
-	return a.LearnStage(ctx, u, itemID, false)
+	st.Step = 0
+	return a.saveLearn(ctx, us, itemID, st, false)
 }
 
 // LearnAsk answers an optional inline follow-up ("Why?", "Another
 // example", "Compare to …" or the learner's own question) in place. Live
 // replies come from the explanation model on a reserved budget; test mode
 // uses FakeLearn. Provider failure keeps the run and says so.
-func (a *App) LearnAsk(ctx context.Context, u store.User, itemID int64, ask string) (LearnStage, error) {
+func (a *App) LearnAsk(ctx context.Context, u store.User, itemID int64, ask string) error {
 	us := a.Store.For(u.ID)
 	ask = ai.Clip(ai.PlainLine(ask), 300)
-	stage, err := a.LearnStage(ctx, u, itemID, false)
+	_, st, err := a.loadLearn(ctx, us, itemID)
 	if err != nil || ask == "" {
-		return stage, err
+		return err
 	}
-	if stage.State.Phase != PhaseTeach && stage.State.Phase != PhaseDone {
-		return stage, ErrLearnClosed
+	if st.Phase != PhaseTeach && st.Phase != PhaseDone {
+		return ErrLearnClosed
 	}
-	in, _ := a.learnInput(ctx, us, stage.Item)
+	it, err := us.Item(ctx, itemID)
+	if err != nil {
+		return err
+	}
+	in, place := a.learnInput(ctx, us, it)
 	reply := ""
 	if teacher, model := a.learnTeacher(); teacher != nil {
 		reservation, err := a.reserve(ctx, u.ID, a.ExplainBudget())
 		if err != nil {
-			return stage, err
+			return err
 		}
 		work, cancel := context.WithTimeout(ctx, 20*time.Second)
 		text, use, err := teacher.LearnReply(work, model, in, ask)
@@ -541,20 +437,17 @@ func (a *App) LearnAsk(ctx context.Context, u store.User, itemID int64, ask stri
 			a.Log.WarnContext(ctx, "learn follow-up unavailable", "user", u.ID)
 		}
 	} else {
-		reply = ai.FakeLearnReply(in, stage.Pack, ask)
+		pack, _ := a.learnPack(ctx, u.ID, it, in, place)
+		reply = ai.FakeLearnReply(in, pack, ask)
 	}
 	if reply == "" || !ai.SafeTutorText(reply) {
-		reply = "Couldn't answer that just now. The core idea: " + stage.Pack.What
+		reply = "Couldn't answer that just now. Try again."
 	}
-	st := stage.State
 	st.Chat = append(st.Chat, LearnChat{Ask: ask, Reply: reply})
 	if len(st.Chat) > maxLearnChat {
 		st.Chat = st.Chat[len(st.Chat)-maxLearnChat:]
 	}
-	if err := a.saveLearn(ctx, us, itemID, st, false); err != nil {
-		return stage, err
-	}
-	return a.LearnStage(ctx, u, itemID, false)
+	return a.saveLearn(ctx, us, itemID, st, false)
 }
 
 // LearnFinish leaves the Learn stage for spaced recall. The card keeps

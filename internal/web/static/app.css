@@ -2180,7 +2180,7 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
 /* Picture it: the plate leads at about 57% of the frame on desktop and
    stays in view (sticky) while the reading column and its follow-ups
    grow; the reading column is one quiet stack: the question, its answer,
-   a hairline, then the two run-in lines and the actions. */
+   a hairline, actions and optional detail. */
 .learn-teach { display: grid; gap: var(--s5); align-items: start; }
 .learn-teach.has-plate { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
 .learn-reading { display: grid; gap: var(--s3); min-width: 0; align-content: start; }
@@ -2292,7 +2292,8 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
 
 @media (max-width: 760px) {
   .learn-teach.has-plate { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
-  .learn-teach.has-plate .learn-plate { position: static; }
+  .learn-teach.has-plate .learn-reading { display: contents; }
+  .learn-teach.has-plate .learn-plate { position: static; grid-row: 4; }
   .learn-question, .learn-title { font-size: 24px; }
   .learn-input { font-size: 18px; }
   .learn-actions .btn-accent { flex: 1 1 100%; }
@@ -2539,7 +2540,7 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
 @media (max-width: 760px) {
   /* Anchor Feedback in the mobile navigation band, not over the plate.
      It scrolls off with that band, so it cannot cover Replay on the way by. */
-  .in-session:has([data-diagram]) .feedback-trigger:not([hidden]) {
+  .in-session:has([data-diagram], .learn-plate) .feedback-trigger:not([hidden]) {
     position: absolute; inset: auto; inset-inline-start: var(--s3);
     inset-block-start: calc(env(safe-area-inset-top, 0px) + 52px);
     border-color: transparent; background: transparent;

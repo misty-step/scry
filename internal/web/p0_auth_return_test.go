@@ -175,7 +175,7 @@ func TestP0_LapsedLocalSessionJustTellMeLandsOnStudy(t *testing.T) {
 		// The session ends while the learner thinks.
 		jar, _ := cookiejar.New(nil)
 		b.c.Jar = jar
-		status, body := b.post(action, "item_id", learnID(id), "to", "tell", "step", "0", "answer", "a thought")
+		status, body := b.post(action, "item_id", learnID(id), "to", "teach", "step", "0", "answer", "a thought")
 		if status != http.StatusOK || b.path != "/signin" || !strings.Contains(body, `name="next" value="/study"`) {
 			t.Fatalf("lapsed POST %s ended %d at %s; want the sign-in page returning to /study", action, status, b.path)
 		}
@@ -191,7 +191,7 @@ func TestP0_LapsedLocalSessionJustTellMeLandsOnStudy(t *testing.T) {
 	}
 }
 
-// Every Study form on every Learn step answers 200 on Study: Answer, Show me, Check my understanding, Back to recall and the
+// Every Study form on every Learn step answers 200 on Study: Answer, Show me, Check my understanding, Try from memory and the
 // follow-up chat, each pressed as the page draws it.
 func TestP0_EveryLearnCTAAnswersOnStudy(t *testing.T) {
 	w := newWorld(t)
@@ -228,26 +228,23 @@ func TestP0_EveryLearnCTAAnswersOnStudy(t *testing.T) {
 		return ""
 	}
 	page := b.mustGet("/study")
-	has(t, page, "Show me", "data-learn-stuck", `aria-label="Question 1 of 3"`)
-	page = press(page, "/study/learn/answer", "", "answer", "I am not sure")
-	has(t, page, `aria-label="Question 2 of 3"`)
-	page = press(page, "/study/learn/answer", "", "answer", "Build up from basic truths")
-	has(t, page, `aria-label="Question 3 of 3"`)
-	page = press(page, "/study/learn/move", "tell")
+	has(t, page, "Teach me", "Try from memory")
+	page = press(page, "/study/learn/move", "teach")
 	if phase, _ := learnStage(t, page); phase != "teach" {
-		t.Fatalf("Show me opened %q", phase)
+		t.Fatalf("Teach me opened %q", phase)
 	}
 	page = press(page, "/study/learn/ask", "", "quick", "Why does this matter?")
 	page = press(page, "/study/learn/move", "check")
-	has(t, page, `aria-label="Question 1 of`)
+	has(t, page, `data-learn-step="1"`)
+	hasNot(t, page, `aria-label="Question 1 of 1"`)
 	has(t, page, `name="skip" value="1" formnovalidate data-learn-stuck`)
 	page = press(page, "/study/learn/answer", "", "skip", "1")
 	page = press(page, "/study/learn/done", "")
 	page = b.mustGet("/study")
 	if _, ok := b.current(page); !ok && !strings.Contains(page, "data-learn") {
-		t.Fatal("Back to recall left Study without a card")
+		t.Fatal("Try from memory left Study without a card")
 	}
-	for _, want := range []string{"/study/learn/answer ", "/study/learn/move tell", "/study/learn/move check", "/study/learn/ask ", "/study/learn/done "} {
+	for _, want := range []string{"/study/learn/answer ", "/study/learn/move teach", "/study/learn/move check", "/study/learn/ask ", "/study/learn/done "} {
 		if !pressed[want] {
 			t.Fatalf("CTA %q was never pressed", want)
 		}

@@ -15,7 +15,7 @@
 //   2. Teach me is one bulb and its word (no <kbd>, one <svg>) with equal
 //      inner padding on both sides; Snooze draws the alarm clock.
 //   3. A fresh learner's never-studied astronomy card opens its Learn stage;
-//      "Show me" opens the micro-intuition; the plate's generating
+//      "Teach me" opens the micro-intuition; the plate's generating
 //      skeleton holds a 4:3 frame (the plate request is held 2.5 s so the
 //      state is visible), and the drawn diagram replaces it with zero layout
 //      shift (frame and reading column unmoved; CLS from PerformanceObserver
@@ -23,9 +23,9 @@
 //   4. The demo's curated NATO plate is drawn large (desktop >= 560 px) or
 //      full column width (phone), enlarges in a dialog, and Escape closes it
 //      with focus back on the plate.
-//   5. P0 (#598): with the session cleared mid-question, Show me goes
+//   5. P0 (#598): with the session cleared mid-question, Teach me goes
 //      to sign-in, and signing in lands on Study (never "Not here"); the
-//      Learn stage then still answers Show me. GET of the action URL
+//      Learn stage then still answers Teach me. GET of the action URL
 //      answers 303 to /study.
 //
 // Every page: 0 px sideways overflow, 0 console errors, 0 page errors,
@@ -110,7 +110,7 @@ async function run(name, port) {
   const ok = (k, v, detail) => { r.checks[k] = detail === undefined ? v : { pass: v, ...detail }; if (!v) r.log.push("FAIL " + k + " " + JSON.stringify(detail ?? "")); };
   try {
     await healthy(base);
-    const browser = await chromium.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", headless: false });
+    const browser = await chromium.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", headless: process.env.HEADLESS === "1" });
     const ctx = await browser.newContext({ ...viewports[name], ...video });
     await countCSP(ctx);
     const page = await ctx.newPage();
@@ -152,11 +152,24 @@ async function run(name, port) {
     await page.locator("[data-learn-plate] img").waitFor();
     await page.waitForTimeout(400);
     const frame = await box(page, "[data-plate-frame]");
-    const col = await box(page, ".learn-reading");
+    const col = await box(page, "[data-learn-what]");
+    const recallButton = await box(page, "[data-learn-done]");
     const vw = viewports[name].viewport.width;
+    if (name === "phone") {
+      ok("phone_recall_before_plate", recallButton.y + recallButton.height <= frame.y, { recallButton, frame });
+      const original = page.viewportSize();
+      await page.setViewportSize({ width: 320, height: 568 });
+      const caption = await box(page, "[data-learn-plate] figcaption");
+      const feedback = await box(page, "[data-feedback-open]");
+      const action = await box(page, "[data-learn-done]");
+      ok("small_phone_first_action_visible", action.y + action.height <= 568);
+      ok("small_phone_feedback_clear", feedback.y + feedback.height <= action.y && feedback.y + feedback.height <= caption.y);
+      ok("small_phone_overflow_0", (await overflow(page)) === 0);
+      await page.setViewportSize(original);
+    }
     ok("plate_4_3", Math.abs(frame.width / frame.height - 4 / 3) < 0.02, frame);
-    ok(name === "desktop" ? "plate_large_desktop" : "plate_full_width_phone",
-      name === "desktop" ? frame.width >= 560 && frame.x < col.x : frame.width >= vw - 90 && frame.y < col.y, { frame, col });
+    ok(name === "desktop" ? "plate_large_desktop" : "plate_full_width_below_answer_phone",
+      name === "desktop" ? frame.width >= 560 && frame.x < col.x : frame.width >= vw - 90 && frame.y >= col.y + col.height, { frame, col });
     ok("learn_overflow_0", (await overflow(page)) === 0);
     ok("learn_no_maintaining", !/Maintaining/.test(await page.content()));
     await shot("4-learn-curated-plate");
@@ -182,7 +195,7 @@ async function run(name, port) {
     await page.locator("dialog.plate-dialog").waitFor({ state: "detached", timeout: 3000 }).catch(() => {});
     ok("enlarge_backdrop_closes", (await page.locator("dialog.plate-dialog").count()) === 0);
 
-    // 3 + 5. A fresh learner: Queued card, P0 lapse, Show me, generating plate.
+    // 3 + 5. A fresh learner: Queued card, P0 lapse, Teach me, generating plate.
     const ctx2 = await browser.newContext({ ...viewports[name], ...video });
     await countCSP(ctx2);
     const p2 = await ctx2.newPage();
@@ -197,13 +210,12 @@ async function run(name, port) {
     await p2.waitForTimeout(600);
     await p2.goto(base + "/study");
     await p2.locator("[data-learn]").waitFor();
-    const state = (await p2.locator(".learn-head .mastery-state").innerText()).trim();
-    // A never-studied card is never asked cold: it opens in the diagnose
-    // phase (opening it starts its run, so the header already reads
-    // Learning · level 1), with Show me on offer and no answer form.
-    ok("queued_card_opens_learn", (await p2.locator('[data-learn][data-phase="diagnose"]').count()) === 1 && ["Queued", "Learning"].includes(state) &&
-      (await p2.locator("[data-learn-stuck]").count()) === 1 && (await p2.locator("[data-answer-form]").count()) === 0, { state });
-    await shot2("3-learn-diagnose-queued");
+    const preview = p2.locator('[data-learn][data-phase="preview"]');
+    ok("queued_card_opens_learn", await preview.isVisible() &&
+      await preview.getByRole("button", { name: "Teach me" }).isVisible() &&
+      await preview.getByRole("button", { name: "Try from memory" }).isVisible() &&
+      await p2.locator("[data-answer-form], [data-learn-input], [data-learn-what]").count() === 0);
+    await shot2("3-learn-preview");
 
     // P0: the session lapses while the learner reads the question.
     await ctx2.clearCookies();
@@ -218,7 +230,7 @@ async function run(name, port) {
     const getMove = await ctx2.request.get(base + "/study/learn/move", { maxRedirects: 0 });
     ok("p0_get_action_303_study", getMove.status() === 303 && getMove.headers()["location"] === "/study", { status: getMove.status(), location: getMove.headers()["location"] });
 
-    // Show me, with the plate request held so its generating state shows.
+    // Teach me, with the plate request held so its generating state shows.
     let release;
     const held = new Promise(res => { release = res; });
     await p2.route("**/study/learn/plate", async route => { await held; await route.continue(); });
