@@ -19,7 +19,7 @@ import (
 // Only the real model adapter evaluates meaning; this adapter exercises UI
 // and scheduling without making any claim about answer correctness.
 type Fake struct {
-	Judgment *Judgment // optional scripted result; default is a labelled right fixture
+	Judgment *Judgment // optional scripted result
 	// Delay is the pause before each drafted idea, so the "drafting" state
 	// can be seen in the demo. Tests leave it zero.
 	Delay time.Duration
@@ -112,8 +112,8 @@ func (f *Fake) Chain() *Chain {
 
 type fixtureKey struct{}
 
-// fixture is what one submission was scripted to do. It is chosen before
-// the chain starts, and never from the answer.
+// The fixture is selected before the chain starts. Explicit scripts always
+// win. The default distinguishes absence of input but never assesses meaning.
 type fixture struct {
 	path string
 	j    Judgment
@@ -134,6 +134,8 @@ func (f *Fake) Judge(ctx context.Context, in JudgeInput) (Judgment, Usage, error
 		v := f.Verdicts[f.next%len(f.Verdicts)]
 		f.next++
 		fx.j = Judgment{Verdict: v, Reason: CriterionSentence(v)}
+	case strings.TrimSpace(in.Answer) == "":
+		fx.j = Judgment{Verdict: srs.Missed, Reason: "Test fixture: no answer given."}
 	default:
 		fx.j = Judgment{Verdict: srs.Right, Reason: "Test fixture: right (not an assessment of your answer)."}
 	}

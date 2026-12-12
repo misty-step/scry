@@ -88,7 +88,7 @@ func TestS5_RevealUsesTheExistingGradedBlankAttempt(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("reveal returned %d", code)
 	}
-	has(t, review, "No answer given.", "Correct answer", "data-next")
+	has(t, review, "No answer given.", "Correct answer", "Incorrect", "data-next")
 	hasNot(t, review, "my private unfinished draft")
 }
 
