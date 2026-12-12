@@ -9,3 +9,5 @@ _apalache-out/
 /evals/results/
 /scripts/node_modules/
 node_modules/
+
+/design/studio/preview/

@@ -1,5 +1,13 @@
 # NOTES
 
+## Phone sign-in, review and lessons
+
+- The production design uses cobalt on warm paper. The comparison studio is a local, reusable design tool. Its three visual directions remain independent of the production interface.
+- The signed-out footer links directly to Misty Step. The sign-in header adds 22 px of paper beyond the system inset. The app cannot control browser-owned status bar effects. Clerk owns its forms and redirects. The surrounding heading announces progress and recovers on input, a visible error, a new step, or a 15-second timeout.
+- Keep strict answer-word checks for the current card, exact neighbors, answers up to four words and one-word subjects. Permit incidental overlap between a multiword subject and another explanatory answer. Preserve the whole-answer check. The API queue retains its existing stricter behavior.
+- Place the verdict and reason together under the question. Give the reference more weight than the attempt. Offer inline expansion beyond five lines without folding code controls. The quiet management row follows the learner’s main choice. The loader used during grading stays unchanged.
+- The review lesson has a URL and a return action. A missed item offers a retry that leaves its recorded grade and schedule intact. A direct lesson visit offers scoped practice. Generated examples advance a single scenario. If generation fails, show a grounded example when available and otherwise show the answer once. Only the generated lesson cache version changes.
+
 ## Clear cards and controls
 
 An agent import fails before writing if a non-exact prompt repeats its answer or consists entirely of a generic reference such as “What does this mean?” Errors identify the item to fix. Authored wording and exact recitation remain intact. Learn uses concise labels and one freeform question field. The footer leaves Study and Topics to the masthead.
@@ -2263,7 +2271,7 @@ The explorer follows the same scope as concept practice, including immediate sub
 ## Sticky feedback and concept tutoring
 
 - The feedback contract specifies an offline, privacy-filtered PNG. The corner action keeps the click at the learner's current scroll position and renders the live viewport geometry into that PNG. Browsers do not grant applications access to the compositor framebuffer without screen-sharing permission. Scry retains the local renderer and its private-field, form-value and external-media exclusions. It snapshots both capture scopes before the modal can change focus or layout.
-- The redesign specifies a drawer on review and the same experience on direct concept visits. Review uses a native modal over the existing document. Direct URLs render a single-column lesson with Return and Practice actions. The /studio subroute preserves the older explorer and diagram.
+- Review and direct visits use a single-column lesson with a contextual return action. The /studio subroute preserves the older explorer and diagram.
 - The number, age and definition of history signals were unspecified. The delta uses up to three misses or reveals from the last 30 days and up to three immediate live topology neighbors meeting the Knowledge Map mastery rules. The originating review's stored question and expected answer take precedence over later edits.
 - The tutor uses expandable plain-text steps for its structured example. Exa receives only concept titles and candidates must have retrieved highlights and pass the topic filter. When there is no topic-specific curated link, the tutor points to a vetted retrieval-practice guide that works with the lesson.
 - Content hashes cover the prompt revision and its inputs. Concept IDs are learner-owned, so shared lesson content is shared across entry points and review attempts for that concept. Distinct learners' libraries are isolated.
@@ -2293,7 +2301,7 @@ The explorer follows the same scope as concept practice, including immediate sub
 ## Step diagrams (2026-12-09)
 
 - DESIGN.md said "No third face" and capped motion at 240 ms. The approved prototype (`scry-fluted-briny-v1`) needs a hand face and longer in-plate strokes, so both rulings are scoped: Kalam only inside diagram plates, and stroke traces / packet flights only inside the plate. CSS transitions stay within 120–240 ms; the long motion runs through the Web Animations API in `diagram.js`.
-- DESIGN.md's tutor section omits plates. The standalone `/concepts/{id}` page now shows the concept's step diagram under its title; the drawer fragment (`/concepts/{id}/tutor`) is unchanged.
+- DESIGN.md's tutor section omits plates. The standalone `/concepts/{id}` page now shows the concept's step diagram under its title; the tutor fragment (`/concepts/{id}/tutor`) omits the diagram.
 - The prototype's Inspect toggle and its hidden-detail elements were dropped (one thing at a time); the details that carry the idea (sequence numbers, depths, the term) became ordinary elements. Captions were cut to one line (≤110 characters).
 - A learner's own spec is stored per idea (`idea_diagrams`, in `userTables` so export and restore carry it) and is re-validated when read; a curated spec matches by concept title, then topic title, like curated Learn copy.
 - The demo seed adds a "How systems agree" topic with TCP, B-tree and Raft concepts (two Queued cards each), so the Learn stage diagram is reachable in `make run` with a focused session.

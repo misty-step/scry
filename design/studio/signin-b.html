@@ -1,1 +1,304 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scry · Sign-in demo</title><link rel="icon" href="favicon.svg"><style>@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2)}@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-latin-500-normal.woff2);font-weight:500}@font-face{font-family:Instrument;src:url(fonts/instrument-serif-latin-400-normal.woff2)}@font-face{font-family:Mono;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2)}@font-face{font-family:Geist;src:url(fonts/Geist-Variable.woff2)}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans,Plex),sans-serif}header{height:90px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);margin:0 auto;width:min(100% - 64px,1120px)}.brand{display:flex;align-items:center;gap:9px;font:400 30px Instrument,serif}.brand img{width:30px;height:30px}.meta{font:12px Mono,monospace;color:var(--muted)}main{width:min(100% - 48px,1040px);margin:0 auto}.intro h1{font:400 clamp(48px,5vw,68px)/1.03 Instrument,serif;letter-spacing:-.025em;margin:0 0 18px}.intro p{font-size:18px;line-height:1.55;color:var(--muted);margin:0;max-width:420px}.panel h2{font-size:18px;margin:0 0 9px;font-weight:500}.panel p{margin:0 0 23px;color:var(--muted);line-height:1.55}.panel button{font:500 15px var(--sans,Plex),sans-serif;cursor:pointer;min-height:52px}.primary{display:flex;align-items:center;justify-content:space-between;gap:25px;width:100%;border:0;background:var(--action);color:var(--on);padding:0 20px}.primary:hover{filter:brightness(.9)}.secondary{border:0;padding:6px 0;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:4px}.secondary:focus-visible,.primary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}.status{min-height:25px;margin-top:16px;font-size:14px;color:var(--muted)}.status.error{color:var(--error)}[hidden]{display:none!important}footer{width:min(100% - 64px,1120px);border-top:1px solid var(--line);margin:0 auto;padding:22px 0 30px;font-size:13px;color:var(--muted)}footer a{color:inherit;text-underline-offset:4px}.frame{min-height:calc(100vh - 167px)}@media(max-width:700px){header{height:72px;width:calc(100% - 40px)}main{width:calc(100% - 40px)}footer{width:calc(100% - 40px)}.intro h1{font-size:48px}.meta{font-size:11px}} :root{--bg:#f7f4ed;--ink:#211e19;--muted:#635e55;--line:#cfc7b8;--action:#b32e19;--on:#fff9f2;--accent:#aa2a16;--error:#aa2a16;--sans:Geist}@media(prefers-color-scheme:dark){:root{--bg:#201e1a;--ink:#f4eee2;--muted:#c1b7a8;--line:#564e42;--action:#f77c66;--on:#251711;--accent:#ff907b;--error:#ff907b}}.brand{font:500 16px Mono,monospace;letter-spacing:-.05em}.content{display:grid;grid-template-columns:1fr 1fr;gap:10%;padding:clamp(100px,15vh,175px) 0}.intro .overline{font:12px Mono,monospace;letter-spacing:.04em;color:var(--accent);margin-bottom:25px}.intro h1{font:500 clamp(48px,5vw,70px)/1 Geist,sans-serif;letter-spacing:-.055em}.panel{border-top:4px solid var(--accent);padding:25px 0}.panel h2{font:500 24px Geist,sans-serif;letter-spacing:-.03em}.primary{border-radius:2px}@media(max-width:700px){.content{grid-template-columns:1fr;gap:46px;padding:62px 0 80px}}</style></head><body><div class="frame"><header><div class="brand"><img src="favicon.svg" alt="">Scry</div><span class="meta">SIGN IN</span></header><main><div class="content"><section class="intro"><p class="overline">A PRACTICE FOR REMEMBERING</p><h1>A little more<br>every day.</h1><p>Your ideas are waiting. Come back to what you are learning.</p></section><section class="panel"><h2>Sign in to Scry</h2><p>This is a local sign-in demo. It does not ask for or send any information.</p><button class="primary" id="try" type="button">Try sign-in demo <span aria-hidden="true">→</span></button><div class="status" role="status" aria-live="polite" id="status"></div><button class="secondary" id="reset" type="button" hidden>Reset demo</button></section></div></main></div><footer><a href="https://mistystep.io/" target="_blank" rel="noopener noreferrer">Misty Step ↗</a></footer><script>let timer;const button=document.getElementById('try'),status=document.getElementById('status'),reset=document.getElementById('reset');button.addEventListener('click',()=>{clearTimeout(timer);button.disabled=true;status.className='status';status.textContent='Checking demo…';reset.hidden=false;timer=setTimeout(()=>{status.className='status error';status.textContent='Demo sign-in could not finish. Try again or reset.';button.disabled=false;button.firstChild.textContent='Try again ';},900)});reset.addEventListener('click',()=>{clearTimeout(timer);status.textContent='';status.className='status';button.disabled=false;button.firstChild.textContent='Try sign-in demo ';reset.hidden=true;button.focus()});</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Scry · Sign-in demo</title>
+    <link rel="icon" href="favicon.svg" />
+    <style>
+      @font-face {
+        font-family: Plex;
+        src: url(fonts/ibm-plex-sans-latin-400-normal.woff2);
+      }
+      @font-face {
+        font-family: Plex;
+        src: url(fonts/ibm-plex-sans-latin-500-normal.woff2);
+        font-weight: 500;
+      }
+      @font-face {
+        font-family: Instrument;
+        src: url(fonts/instrument-serif-latin-400-normal.woff2);
+      }
+      @font-face {
+        font-family: Mono;
+        src: url(fonts/ibm-plex-mono-latin-400-normal.woff2);
+      }
+      @font-face {
+        font-family: Geist;
+        src: url(fonts/Geist-Variable.woff2);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.5 var(--sans, Plex),
+          sans-serif;
+      }
+      header {
+        height: 90px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+        margin: 0 auto;
+        width: min(100% - 64px, 1120px);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font:
+          400 30px Instrument,
+          serif;
+      }
+      .brand img {
+        width: 30px;
+        height: 30px;
+      }
+      .meta {
+        font:
+          12px Mono,
+          monospace;
+        color: var(--muted);
+      }
+      main {
+        width: min(100% - 48px, 1040px);
+        margin: 0 auto;
+      }
+      .intro h1 {
+        font:
+          400 clamp(48px, 5vw, 68px) / 1.03 Instrument,
+          serif;
+        letter-spacing: -0.025em;
+        margin: 0 0 18px;
+      }
+      .intro p {
+        font-size: 18px;
+        line-height: 1.55;
+        color: var(--muted);
+        margin: 0;
+        max-width: 420px;
+      }
+      .panel h2 {
+        font-size: 18px;
+        margin: 0 0 9px;
+        font-weight: 500;
+      }
+      .panel p {
+        margin: 0 0 23px;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+      .panel button {
+        font:
+          500 15px var(--sans, Plex),
+          sans-serif;
+        cursor: pointer;
+        min-height: 52px;
+      }
+      .primary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 25px;
+        width: 100%;
+        border: 0;
+        background: var(--action);
+        color: var(--on);
+        padding: 0 20px;
+      }
+      .primary:hover {
+        filter: brightness(0.9);
+      }
+      .secondary {
+        border: 0;
+        padding: 6px 0;
+        background: none;
+        color: var(--ink);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .secondary:focus-visible,
+      .primary:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+      }
+      .status {
+        min-height: 25px;
+        margin-top: 16px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .status.error {
+        color: var(--error);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      footer {
+        width: min(100% - 64px, 1120px);
+        border-top: 1px solid var(--line);
+        margin: 0 auto;
+        padding: 22px 0 30px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      footer a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+      .frame {
+        min-height: calc(100vh - 167px);
+      }
+      @media (max-width: 700px) {
+        header {
+          height: 72px;
+          width: calc(100% - 40px);
+        }
+        main {
+          width: calc(100% - 40px);
+        }
+        footer {
+          width: calc(100% - 40px);
+        }
+        .intro h1 {
+          font-size: 48px;
+        }
+        .meta {
+          font-size: 11px;
+        }
+      }
+      :root {
+        --bg: #f7f4ed;
+        --ink: #211e19;
+        --muted: #635e55;
+        --line: #cfc7b8;
+        --action: #b32e19;
+        --on: #fff9f2;
+        --accent: #aa2a16;
+        --error: #aa2a16;
+        --sans: Geist;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #201e1a;
+          --ink: #f4eee2;
+          --muted: #c1b7a8;
+          --line: #564e42;
+          --action: #f77c66;
+          --on: #251711;
+          --accent: #ff907b;
+          --error: #ff907b;
+        }
+      }
+      .brand {
+        font:
+          500 16px Mono,
+          monospace;
+        letter-spacing: -0.05em;
+      }
+      .content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10%;
+        padding: clamp(100px, 15vh, 175px) 0;
+      }
+      .intro .overline {
+        font:
+          12px Mono,
+          monospace;
+        letter-spacing: 0.04em;
+        color: var(--accent);
+        margin-bottom: 25px;
+      }
+      .intro h1 {
+        font:
+          500 clamp(48px, 5vw, 70px) / 1 Geist,
+          sans-serif;
+        letter-spacing: -0.055em;
+      }
+      .panel {
+        border-top: 4px solid var(--accent);
+        padding: 25px 0;
+      }
+      .panel h2 {
+        font:
+          500 24px Geist,
+          sans-serif;
+        letter-spacing: -0.03em;
+      }
+      .primary {
+        border-radius: 2px;
+      }
+      @media (max-width: 700px) {
+        .content {
+          grid-template-columns: 1fr;
+          gap: 46px;
+          padding: 62px 0 80px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <header>
+        <div class="brand"><img src="favicon.svg" alt="" />Scry</div>
+        <span class="meta">SIGN IN</span>
+      </header>
+      <main>
+        <div class="content">
+          <section class="intro">
+            <p class="overline">A PRACTICE FOR REMEMBERING</p>
+            <h1>A little more<br />every day.</h1>
+            <p>Your ideas are waiting. Come back to what you are learning.</p>
+          </section>
+          <section class="panel">
+            <h2>Sign in to Scry</h2>
+            <p>This is a local sign-in demo. It does not ask for or send any information.</p>
+            <button class="primary" id="try" type="button">
+              Try sign-in demo <span aria-hidden="true">→</span>
+            </button>
+            <div class="status" role="status" aria-live="polite" id="status"></div>
+            <button class="secondary" id="reset" type="button" hidden>Reset demo</button>
+          </section>
+        </div>
+      </main>
+    </div>
+    <footer>
+      <a href="https://mistystep.io/" target="_blank" rel="noopener noreferrer">Misty Step ↗</a>
+    </footer>
+    <script>
+      let timer;
+      const button = document.getElementById("try"),
+        status = document.getElementById("status"),
+        reset = document.getElementById("reset");
+      button.addEventListener("click", () => {
+        clearTimeout(timer);
+        button.disabled = true;
+        status.className = "status";
+        status.textContent = "Checking demo…";
+        reset.hidden = false;
+        timer = setTimeout(() => {
+          status.className = "status error";
+          status.textContent = "Demo sign-in could not finish. Try again or reset.";
+          button.disabled = false;
+          button.firstChild.textContent = "Try again ";
+        }, 900);
+      });
+      reset.addEventListener("click", () => {
+        clearTimeout(timer);
+        status.textContent = "";
+        status.className = "status";
+        button.disabled = false;
+        button.firstChild.textContent = "Try sign-in demo ";
+        reset.hidden = true;
+        button.focus();
+      });
+    </script>
+  </body>
+</html>
