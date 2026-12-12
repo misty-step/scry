@@ -173,6 +173,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 	mux.Handle("GET /study/idea/{id}", s.member(s.studyIdea))
 	mux.Handle("POST /study/speech", s.member(s.studySpeech))
 	mux.Handle("POST /study/explain", s.member(s.studyExplain))
+	mux.Handle("GET /study/ideas", s.member(s.studyIdeaSuggestions))
 	mux.Handle("POST /study/edit", s.member(s.studyEdit))
 	// S106-5: Snooze and Delete in Study, and Restore from its quiet line.
 	mux.Handle("POST /study/snooze", s.member(s.studySnooze))
@@ -381,7 +382,7 @@ func (s *Server) load(w http.ResponseWriter, r *http.Request) (*rc, bool) {
 			got = r.FormValue("csrf")
 		}
 		if !validCSRF(got, c.sess.CSRF) {
-			s.errorPage(w, r, http.StatusForbidden)
+			s.sessionErrorPage(w, r, c, http.StatusForbidden)
 			return nil, false
 		}
 	}
@@ -451,7 +452,7 @@ func (s *Server) run(w http.ResponseWriter, r *http.Request, c *rc, h handler) {
 	switch {
 	case err == nil:
 	case errors.Is(err, store.ErrNotFound):
-		s.errorPage(w, r, http.StatusNotFound)
+		s.sessionErrorPage(w, r, c, http.StatusNotFound)
 	case errors.Is(err, app.ErrNoPlan):
 		http.Redirect(w, r, "/signup/card", http.StatusSeeOther)
 	case errors.Is(err, app.ErrPlanEnded):
@@ -459,7 +460,7 @@ func (s *Server) run(w http.ResponseWriter, r *http.Request, c *rc, h handler) {
 	default:
 		s.Log.ErrorContext(r.Context(), "handler failed", "err", err, "path", r.URL.Path)
 		s.App.Alert.Notify(r.Context(), "A request failed", r.Method+" "+r.URL.Path+": "+err.Error())
-		s.errorPage(w, r, http.StatusInternalServerError)
+		s.sessionErrorPage(w, r, c, http.StatusInternalServerError)
 	}
 }
 
@@ -535,8 +536,8 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, c *rc, status in
 	data["TestMode"] = s.App.Cfg.TestMode
 	data["Path"] = r.URL.Path
 	data["Now"] = s.App.Now()
-	if _, ok := data["Theme"]; !ok {
-		data["Theme"] = "system"
+	if _, ok := data["Theme"]; !ok && (c == nil || !c.signedIn) {
+		data["Theme"] = guestTheme(r)
 	}
 	// Link previews need an absolute image URL: the configured external
 	// origin when there is one, else the origin this request came to.
@@ -588,6 +589,12 @@ func (s *Server) trialChip(sub store.Subscription) map[string]string {
 }
 
 func (s *Server) errorPage(w http.ResponseWriter, r *http.Request, status int) {
+	s.sessionErrorPage(w, r, nil, status)
+}
+
+// When the session is already known, keep the same appearance and controls
+// even on a missing page. Error handling must not require a database query.
+func (s *Server) sessionErrorPage(w http.ResponseWriter, r *http.Request, c *rc, status int) {
 	if strings.HasPrefix(r.URL.Path, "/api/") || r.URL.Path == mcpPath {
 		writeJSON(w, status, map[string]string{"error": http.StatusText(status)})
 		return
@@ -599,7 +606,13 @@ func (s *Server) errorPage(w http.ResponseWriter, r *http.Request, status int) {
 	case http.StatusForbidden:
 		head, line = "That didn't go through.", "The form had expired. Go back, reload the page and try again."
 	}
-	data := map[string]any{"Title": head, "Head": head, "Line": line, "TestMode": s.App.Cfg.TestMode, "Theme": "system", "Path": r.URL.Path, "Bare": true}
+	data := map[string]any{"Title": head, "Head": head, "Line": line, "TestMode": s.App.Cfg.TestMode, "Theme": guestTheme(r), "Path": r.URL.Path, "Bare": true}
+	if c != nil && c.signedIn {
+		data["User"] = c.user
+		data["CSRF"] = c.sess.CSRF
+		data["Theme"] = c.user.Theme
+	}
+	w.Header().Set("Cache-Control", "no-store")
 	var buf strings.Builder
 	if err := s.pages["error.html"].Execute(&buf, data); err != nil {
 		http.Error(w, head, status)

@@ -170,7 +170,7 @@ func TestSlice70_Design_InkNextCardKeyboardRingCompactNav(t *testing.T) {
 	}
 	css, _ := staticAsset(t, w, "/static/app.css")
 	has(t, css,
-		".btn-ink { background: var(--ink); border-color: var(--ink); color: var(--page);",
+		".btn-accent, .btn-ink {\n  background: var(--ink); border-color: var(--ink); color: var(--on-accent);",
 		".js-focus :focus-visible { outline: none; }",
 		".js-focus.kbd-nav :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }",
 		".telemetry {\n  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));",

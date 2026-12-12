@@ -284,7 +284,7 @@ func TestStory_TurnAFavoriteBookIntoASetOfItsCoreIdeas(t *testing.T) {
 	if len(related) == 0 {
 		t.Errorf("%q has no links", outline[1].Title)
 	}
-	has(t, b.mustGet("/library"), "Meditations", "1.1", "The dichotomy of control")
+	has(t, browseTopics(t, b), "Meditations", "1.1", "The dichotomy of control")
 }
 
 // Story: As a learner, I open Scry, get what's due, answer by typing or
@@ -540,7 +540,7 @@ func TestStory_SeeHowIdeasConnect_AndEachItemBelongsToAnIdea(t *testing.T) {
 	outline, _ := lib.Outline(ctx)
 
 	// The library is a numbered outline with sub-ideas nested one level.
-	page := b.mustGet("/library")
+	page := browseTopics(t, b)
 	has(t, page, `<span class="outline-num">1</span>`, `<span class="outline-num">1.1</span>`, "Kitchen numbers", "Spoons and cups", `aria-current="true"`)
 
 	// An idea's page draws its links to related ideas, each label a link.

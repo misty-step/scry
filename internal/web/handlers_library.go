@@ -69,6 +69,7 @@ var libraryFlash = map[string]string{
 	"nobridges": "This card isn't offered bridge cards right now.",
 	// S111-1: "Study this idea" with nothing eligible in it.
 	"nothingdue": "Nothing in this idea is due today.",
+	"dailynew":   "You’ve reached today’s limit for new cards. You can still explore this concept or start tomorrow.",
 }
 
 func (s *Server) library(w http.ResponseWriter, r *http.Request, c *rc) error {
@@ -82,19 +83,26 @@ func (s *Server) libraryPage(w http.ResponseWriter, r *http.Request, c *rc, form
 		// retired. A concept's one-hop neighborhood lives on its page.
 		return back(w, r, "/library")
 	}
-	outline, err := c.us.Outline(ctx)
+	if r.PathValue("id") == "" && r.URL.Query().Get("view") != "topics" && strings.TrimSpace(r.URL.Query().Get("q")) == "" {
+		return s.conceptIndex(w, r, c)
+	}
+	var id int64
+	var err error
+	if r.PathValue("id") != "" {
+		if id, err = pathID(r); err != nil {
+			return err
+		}
+	}
+	data := map[string]any{"Title": "Topics", "Nav": "library", "Flash": libraryFlash[r.URL.Query().Get("ok")], "ItemPages": 1}
+	window, err := s.libraryOutline(r, c, id, data)
 	if err != nil {
 		return err
 	}
+	outline := window.Ideas
 	if len(outline) == 0 && r.PathValue("id") == "" {
 		return back(w, r, "/shelf")
 	}
-	data := map[string]any{"Title": "Topics", "Nav": "library", "Outline": outline, "Flash": libraryFlash[r.URL.Query().Get("ok")]}
-	if standing, err := s.App.Standing(ctx, c.user, outline); err == nil {
-		data["Standing"] = standing
-	} else {
-		s.Log.ErrorContext(ctx, "topics: reading mastery", "err", err)
-	}
+	data["Outline"] = outline
 	// After an import, Library opens on the imported idea with a plain
 	// count (S106-3): "Imported 42 cards."
 	if n, err := strconv.Atoi(r.URL.Query().Get("imported")); err == nil && n > 0 {
@@ -109,13 +117,12 @@ func (s *Server) libraryPage(w http.ResponseWriter, r *http.Request, c *rc, form
 		data["Title"] = "Search: " + q
 		return s.render(w, r, c, http.StatusOK, "library.html", data)
 	}
-	var id int64
-	if r.PathValue("id") == "" {
-		id = outline[0].ID
-	} else {
-		if id, err = pathID(r); err != nil {
-			return err
+	if id == 0 {
+		if window.Page > 0 {
+			data["OutlineOnly"] = true
+			return s.render(w, r, c, http.StatusOK, "library.html", data)
 		}
+		id = outline[0].ID
 	}
 	idea, err := c.us.Idea(ctx, id)
 	if err != nil {
@@ -123,17 +130,19 @@ func (s *Server) libraryPage(w http.ResponseWriter, r *http.Request, c *rc, form
 	}
 	for _, o := range outline {
 		if o.ID == id {
-			idea.Number, idea.Depth = o.Number, o.Depth
+			idea.Number, idea.Depth, idea.Items = o.Number, o.Depth, o.Items
 		}
 	}
-	related, err := c.us.Related(ctx, id)
+	related, err := c.us.RelatedPreview(ctx, id, 8)
 	if err != nil {
 		return err
 	}
-	if len(related) > 8 {
-		related = related[:8]
+	var items []store.Item
+	if window.Page > 0 {
+		items, err = libraryItems(r, c, idea, window.SelectedCards, data)
+	} else {
+		items, err = c.us.Items(ctx, id)
 	}
-	items, err := c.us.Items(ctx, id)
 	if err != nil {
 		return err
 	}

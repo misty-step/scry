@@ -207,14 +207,13 @@ func TestStory_S113_2_MotionTokensAreEaseOutWithin120To240ms(t *testing.T) {
 		t.Fatalf("--ease = %q, want DESIGN's crisp ease-out cubic-bezier(0.2, 0, 0, 1)", got)
 	}
 	for name, want := range map[string]string{"--motion-quick": "120ms", "--motion-status": "160ms", "--motion-leave": "180ms",
-		"--motion-arrive": "200ms", "--motion-draw": "240ms", "--motion-ripple": "1.6s", "--rise": "4px", "--rise-card": "8px", "--nudge": "4px"} {
+		"--motion-arrive": "200ms", "--motion-draw": "240ms", "--rise": "4px", "--rise-card": "8px", "--nudge": "4px"} {
 		if mc.vars[name] != want {
 			t.Errorf("%s = %q, want %q", name, mc.vars[name], want)
 		}
 	}
-	// The repeating marks DESIGN allows: the processing spinner and
-	// progress line, and the dot-grid ripple. Nothing else loops.
-	loops := map[string]bool{"spin": true, "slide": true, "dot-ripple": true, "think-wave": true, "grading-pulse": true}
+	// Only processing marks may repeat. Study has a still background.
+	loops := map[string]bool{"spin": true, "slide": true, "think-wave": true, "grading-pulse": true}
 	src := regexp.MustCompile(`(?s)/\*.*?\*/`).ReplaceAllString(css, "")
 	decls := regexp.MustCompile(`(?m)(?:^|[\s;{])((?:transition|animation)(?:-duration|-timing-function)?)\s*:\s*([^;}]+)`).FindAllStringSubmatch(src, -1)
 	if len(decls) < 40 {
@@ -234,7 +233,7 @@ func TestStory_S113_2_MotionTokensAreEaseOutWithin120To240ms(t *testing.T) {
 					loop = true
 				}
 				if tok == "infinite" && !loop {
-					t.Errorf("%s: %q loops, and only the processing marks and the dot-grid ripple may", prop, item)
+					t.Errorf("%s: %q loops, and only processing marks may", prop, item)
 				}
 			}
 			var times []float64
@@ -313,8 +312,8 @@ func TestStory_S113_2_EveryMotionMomentIsDrawn(t *testing.T) {
 		// Hover, press and keyboard focus: 120 ms; the ring fades in.
 		".btn:active { transform: translateY(1px); }", "transform var(--motion-quick) var(--ease);",
 		":focus-visible { animation: ring-in var(--motion-quick) var(--ease); }", "@keyframes ring-in { from { outline-color: transparent; } }",
-		// Checking: the same dot grid percolates while pending.
-		"animation: dot-ripple var(--motion-ripple) var(--ease) infinite alternate;",
+		// Checking: only the inline status mark moves.
+		"animation: think-wave 1.2s steps(4, jump-none) infinite alternate;",
 		// Verdict: the strike draws by clip once; the rest rises 4 px.
 		"@keyframes strike { from { clip-path: inset(0 100% 0 0); }", ".struck-text { animation: strike 200ms var(--ease) both; }",
 		".judged .judgment-right, .judged .compare, .judged .expected, .judged .verdict { animation: rise-in var(--motion-arrive) var(--ease) both; }",
@@ -325,10 +324,10 @@ func TestStory_S113_2_EveryMotionMomentIsDrawn(t *testing.T) {
 		`html[data-vt="leave"]::view-transition-old(card) { animation: card-leave var(--motion-leave) var(--ease) both; }`,
 		"transform: translateX(calc(-1 * var(--rise-card)))", "::view-transition-group(top-bar), ::view-transition-group(card) { animation: none; }",
 		// Destination switch: a cross-fade under a still header, and the
-		// active destination marked by a dot.
+		// active destination marked by an ink segment.
 		"@view-transition { navigation: auto; }", ".top { view-transition-name: top-bar; }",
 		"::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--motion-status);",
-		`[aria-current="page"]::after`, "width: 4px; height: 4px;",
+		`.top-app .nav a[aria-current="page"] { background: var(--ink); color: var(--on-accent); }`,
 		// Edit card: height and opacity (200 ms); "Saved" fades in (160 ms).
 		".edit-card { interpolate-size: allow-keywords; }", "transition: block-size var(--motion-arrive) var(--ease), opacity var(--motion-arrive) var(--ease),",
 		".edit-status:not([hidden]) { animation: status-in var(--motion-status) var(--ease) both; }",
@@ -373,6 +372,9 @@ func TestStory_S113_2_ReducedMotionStopsTranslateScalePulse(t *testing.T) {
 	// No transform is left standing outside a motion: under reduced motion
 	// nothing is translated at rest.
 	src := regexp.MustCompile(`(?s)@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}`).ReplaceAllString(css, "")
+	// Hover and keyboard cues inside no-preference never apply for readers
+	// who request reduced motion. Check every rule still in effect.
+	src = regexp.MustCompile(`@media [^{]*\(prefers-reduced-motion: no-preference\)[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}`).ReplaceAllString(src, "")
 	for _, m := range regexp.MustCompile(`([^{}\n]+)\{[^{}]*transform:\s*(translate[^;]+);`).FindAllStringSubmatch(src, -1) {
 		if !strings.Contains(m[1], ":active") {
 			t.Errorf("%s is translated at rest (%s)", strings.TrimSpace(m[1]), m[2])

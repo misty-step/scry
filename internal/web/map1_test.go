@@ -140,9 +140,9 @@ func TestStory_MAP1_StarterCardsStayNewUntilGraded(t *testing.T) {
 	}
 	// First presentation spends introduction capacity. Only a scored answer
 	// gives the card a review schedule.
-	has(t, b.mustGet("/library"), "26 cards · 26 new · 0 reviews due today")
+	has(t, browseTopics(t, b), "26 cards · 26 new · 0 reviews due today")
 	b.answerNext(card, card.Answer)
-	has(t, b.mustGet("/library"), "26 cards · 25 new · 0 reviews due today")
+	has(t, browseTopics(t, b), "26 cards · 25 new · 0 reviews due today")
 }
 
 func TestStory_MAP1_TopicsSeparateNewCardsFromScheduledReviews(t *testing.T) {
@@ -156,7 +156,7 @@ func TestStory_MAP1_TopicsSeparateNewCardsFromScheduledReviews(t *testing.T) {
 
 	// Only the overdue card has a scheduled review today. The fresh card
 	// can be introduced as capacity allows. The other two keep their dates.
-	page := b.mustGet("/library")
+	page := browseTopics(t, b)
 	has(t, page, "4 cards · 1 new · 1 review due today")
 	for prompt, label := range map[string]string{
 		"Fresh?": "new", "Overdue?": "due today", "Snoozed?": "due tomorrow", "Later?": "in 2 days",
@@ -202,6 +202,9 @@ func TestStory_MAP1_ConnectedMapHTMLAndJSONShareLivePrivateTopology(t *testing.T
 	// The browser map page is retired (owner ruling 2026-12-08); the agent
 	// topology JSON below is unchanged. A concept page shows one hop.
 	page := alice.mustGet("/library?view=map")
+	has(t, page, "data-browse-topics")
+	hasNot(t, page, "data-map-graph", "private canonical answer", "private bridge answer")
+	page = alice.mustGet("/library?view=topics")
 	has(t, page, "2 cards · 1 new · 0 reviews due today", "2 in sub-concepts")
 	hasNot(t, page, "data-map-graph", "private canonical answer", "private bridge answer")
 	concept := alice.mustGet(fmt.Sprintf("/library/ideas/%d", foundation))

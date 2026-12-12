@@ -185,8 +185,8 @@ try {
         });
         assert.equal(info.scrollY, 0);
         assert.equal(info.h1, 1);
-        assert.equal(info.grid, '""');
-        assert.equal(info.paper, colorScheme === "dark" ? "rgb(23, 23, 21)" : "rgb(247, 247, 245)");
+        assert.equal(info.grid, "none");
+        assert.equal(info.paper, colorScheme === "dark" ? "rgb(14, 17, 21)" : "rgb(236, 231, 219)");
         assert.equal(info.compareBackground, "rgba(0, 0, 0, 0)");
         assert.ok(info.breadcrumb.bottom <= info.questions.y && info.questions.bottom <= info.verdict.y);
         for (const [name, b] of Object.entries(info.boxes)) assert.ok(b.y >= 0 && b.h > 0, `${config}: ${name} ${JSON.stringify(b)}`);
@@ -205,6 +205,8 @@ try {
       await page.goto(base + "/library?view=map");
       assert.equal(page.url(), base + "/library");
       assert.ok(await page.getByRole("heading", { name: "Topics", exact: true }).isVisible());
+      await activate(page.locator("[data-browse-topics]"), "Enter");
+      await page.waitForURL(base + "/library?view=topics");
       if (phone) await activate(page.locator("[data-idea-picker] summary"));
       await activate(page.locator(`.outline-row[href="/library/ideas/${data.idea}"]:visible`), "Enter");
       await page.waitForURL(base + "/library/ideas/" + data.idea);

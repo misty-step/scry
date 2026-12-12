@@ -71,7 +71,7 @@ test("S5 offline worker caches only its public shell and never replays signed-in
     },
     caches: {
       open: async () => shell,
-      keys: async () => ["unrelated", "scry-offline-v0", "scry-offline-v1"],
+      keys: async () => ["unrelated", "scry-offline-v0", "scry-offline-v1", "scry-offline-v2"],
       delete: async key => deleted.push(key)
     },
     self: {
@@ -92,7 +92,7 @@ test("S5 offline worker caches only its public shell and never replays signed-in
   assert.ok(installed.every(req => req.credentials === "omit" && req.redirect === "error"));
   await fire("activate");
   assert.ok(claimed);
-  assert.deepEqual(deleted, ["scry-offline-v0"]);
+  assert.deepEqual(deleted, ["scry-offline-v0", "scry-offline-v1"]);
 
   const request = { url: origin + "/settings", method: "GET", mode: "navigate" };
   assert.equal(await (await fire("fetch", { request })).text(), "Private account page");

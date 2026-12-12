@@ -97,16 +97,17 @@ func TestDesign_S135_1_LandingOnPhones(t *testing.T) {
 	css, _ := staticAsset(t, w, "/static/app.css")
 	has(t, cssRule(t, css, ".trial-terms-line"), "text-wrap: balance;")
 	has(t, cssRule(t, css, ".specimen-study"), "display: none;")
-	// Desktop keeps its ruler ticks and its 1 px frame.
-	has(t, cssRule(t, css, ".hero"), "border: 1px solid var(--line);")
-	has(t, cssRule(t, css, ".hero::after"), `url("/static/tick.svg") left top`)
+	// The specimen is the only framed panel. The full-bleed field can
+	// never intercept the trial action or the specimen controls.
+	hasNot(t, cssRule(t, css, ".hero"), "border:", "box-shadow:")
+	hasNot(t, css, ".hero::before", ".hero::after")
+	has(t, cssRule(t, css, "[data-memory-field]"), "width: 100vw;", "pointer-events: none;")
 
 	phone := css[strings.Index(css, "@media (max-width: 760px)"):]
 	phone = phone[:strings.Index(phone, "\n}\n")]
-	// The band runs to both screen edges with only top and bottom rules and
-	// no ruler ticks; content 24 px top, 32 px bottom, 16 px at the sides.
-	has(t, phone, "margin-inline: calc(-1 * var(--s3)); padding: var(--s4) var(--s3) var(--s5);", "border-inline: 0;",
-		".hero::after { display: none; }")
+	// One column with the same 16 px side insets as the header.
+	has(t, phone, ".frame { padding: 0 var(--s3); }", "grid-template-columns: minmax(0, 1fr); gap: var(--s5);",
+		"margin-inline: calc(-1 * var(--s3)); padding: var(--s4) var(--s3) var(--s5);", "border-inline: 0;")
 	// One full-width action at least 48 px tall, the terms 16 px under it.
 	has(t, phone, ".hero-act { gap: var(--s3); justify-items: stretch; }", ".hero-act .actions .btn { flex: 1 1 100%; min-height: var(--s6); }")
 	// The Specimen: 16 px inside, 4 px above the steps, parts 12 px apart.

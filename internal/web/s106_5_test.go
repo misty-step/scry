@@ -344,7 +344,7 @@ func TestS106_5_EditCardMovesToNewOrExistingIdea(t *testing.T) {
 
 	// An existing idea, named in another case.
 	status, out, _ := b.postJSON("/study/edit", "item_id", id, "prompt", "NATO: A", "answer", "Alfa", "idea", "letters j–r")
-	if status != 200 || out["saved"] != true || out["idea"] != "Letters J–R" || out["header"] != "NATO phonetic alphabet / Letters J–R" {
+	if status != 200 || out["saved"] != true || out["idea"] != "Letters J–R" || out["concept_state"] != "Learning" || out["header"] != "NATO phonetic alphabet / Letters J–R" {
 		t.Fatalf("edit to an existing idea: %d %v", status, out)
 	}
 	moved := mustItem(t, lib, item.ID)

@@ -1,3 +1,4 @@
+{{define "outline-level"}}<span class="outline-level" title="{{if .Paused}}Paused · {{end}}{{.M.State}} · level {{.M.Level}} of 5">{{if .Paused}}<span class="meta outline-paused">Paused</span>{{end}}<span class="mastery-bars mini" aria-hidden="true">{{range (bars .M.Level)}}<i{{if .}} class="is-on"{{end}}></i>{{end}}</span><span class="sr">{{.M.State}}, level {{.M.Level}} of 5{{if .Paused}}, paused{{end}}</span></span>{{end}}
 {{define "busy"}}<div class="busy" data-busy hidden>
   <p class="busy-line meta" role="status" aria-live="polite">{{icon "spinner"}}<span data-busy-text>{{.}}</span></p>
   <div class="busy-track" aria-hidden="true"><span class="busy-bar"></span></div>

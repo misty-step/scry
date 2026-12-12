@@ -1,7 +1,7 @@
 "use strict";
 
 const shellPrefix = "scry-offline-";
-const shellCache = shellPrefix + "v1";
+const shellCache = shellPrefix + "v2";
 const shellFiles = ["/offline", "/static/offline.css", "/static/icon-192.png"];
 
 self.addEventListener("install", event => event.waitUntil((async () => {

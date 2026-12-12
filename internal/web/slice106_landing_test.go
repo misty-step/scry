@@ -95,17 +95,25 @@ func TestS106_1_LandingSpecimenStepsAndRestsOnJudged(t *testing.T) {
 	phone = phone[:strings.Index(phone, "\n}\n")]
 	has(t, phone, ".specimen { padding: var(--s1) var(--s3) var(--s3); gap: 12px; }")
 
-	// The hero grid and its drafting band: sunken wash, 1 px line frame,
-	// the dot grid and ruler ticks; one column at 760 px and below.
+	// Let the type and specimen share the desktop spread, then stack them
+	// on a single column at 760 px and below.
 	hero := cssRule(t, css, ".hero")
-	has(t, hero, "grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);", "gap: var(--s6);", "background: var(--sunken);", "border: 1px solid var(--line);")
+	has(t, hero, "display: grid;", "grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);", "gap: clamp(32px, 5vw, 80px);")
 	hasNot(t, hero, "gradient", "shadow")
-	has(t, cssRule(t, css, ".hero::before"), `mask: url("/static/grid.svg")`, "opacity: var(--grid-opacity);")
-	has(t, cssRule(t, css, ".hero::after"), `url("/static/tick.svg") left top`, `url("/static/tick.svg") right top`, `url("/static/tick-major.svg")`)
 	has(t, phone, "grid-template-columns: minmax(0, 1fr); gap: var(--s5);")
-	if svg, _ := staticAsset(t, w, "/static/tick-major.svg"); !strings.Contains(svg, `<svg`) {
-		t.Error("the long ruler tick is missing")
-	}
+}
+
+func TestDesign_HalftoneFieldIsDecorativeAndLimitedToLanding(t *testing.T) {
+	w := newWorld(t)
+	b := w.browser()
+	home := b.mustGet("/")
+	has(t, home, `<canvas data-memory-field aria-hidden="true"></canvas>`, `<script defer src="/static/field.js?v=`)
+	field, _ := staticAsset(t, w, "/static/field.js")
+	has(t, field, "(prefers-reduced-motion: reduce)", "motion.matches")
+	hasNot(t, b.mustGet("/signin"), "data-memory-field", "/static/field.js")
+	b.signUp("landing-field@example.com")
+	b.addSet("kitchen-numbers")
+	hasNot(t, b.mustGet("/study"), "data-memory-field", "/static/field.js")
 }
 
 func TestS106_1_SpecimenScheduleGridCSS(t *testing.T) {

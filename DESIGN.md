@@ -1,10 +1,14 @@
 # Scry: design
 
-Scry is for someone who wants what matters to stay in their head, for about five minutes a day. It should feel like a precise, warm instrument: closer to Warp and Supermemory than to a book or a game. [intent/overview.md](intent/overview.md) owns what Scry does. This file owns how it looks and feels.
-
-The Active Folio is the design contract, including Phaedrus’s 2026-11-29 rulings and the promoted **scry-polish-s06 · Dieter Rams Quiet Focus** ruling (3–0). Quiet Focus governs signed-in navigation, the Study session, post-answer review and Concept Learning Studio.
+Scry helps a reader turn curiosity into understanding and keep it through recall. Follow the [Misty Step and Manaburn design contract](intent/umber-gable-theme-system.md). Use the editorial scale and halftone print of Umber Gable on the public page. Keep Study quiet and legible. These material, type, motion and navigation rules supersede earlier Quiet Focus treatments. The fanned deck mark, keyboard behavior and answer comparisons stay familiar.
 
 **Owner ruling 2026-12-08 · One Thing at a Time.** Two nouns: a **Topic** holds **Concepts**, and Concepts hold cards. Every card and concept sits on a 0–5 mastery ladder with three one-word states: **Queued** (level 0; never asked cold), **Learning** (levels 1–3; the Socratic tutor and visual plates are active) and **Mastering** (levels 4–5; FSRS keeps it). Missing a review pulls a card back to Learning. Signed-in navigation is two tabs, **Study** and **Topics**. The whole-library Knowledge Map and Copy ID on Study cards are retired. See Learn stage, Topics, and Page headers below. Where older text in this file disagrees, this ruling wins.
+
+## Concepts in Topics
+
+Each phase pairs a printed disc with its name, count and a question. A crescent asks “What do I want to know?”, a half disc “What am I coming to understand?” and a full disc “What do I know and want to keep?” An accent rule and an accessible current link identify the selected phase. On wide screens these links stay beside the results as the learner scrolls. On phones the questions stack above the list. Keep search close to the results. Show each concept’s parent, state, card count, due reviews and one useful next action. **All concepts** clears the state filter. **Browse topics** opens the numbered outline. Distinguish an empty phase from an empty search result.
+
+The masthead has the Scry mark, a segmented **Study** and **Topics** control, and a 44 px System, Light or Dark appearance button. Signed-out pages also have the appearance button. The browser choice is separate from the signed-in account preference.
 
 ## Non-negotiable product rule
 
@@ -17,7 +21,7 @@ The Active Folio is the design contract, including Phaedrus’s 2026-11-29 rulin
 - **Words first.** Every state is said in words. Color, highlight and strike back the words up and never carry the meaning alone.
 - **One thing at a time.** Each screen has one job and one main action.
 - **Calm, not ambiguous.** In review the verdict is unmistakable by weight and placement, not chrome.
-- **Keyboard first, touch equal.** Navigation and study actions have dedicated keys. Everything else is reachable by Tab and Enter. Actions have a 44 px touch target. Quiet Focus navigation uses 40 px icon buttons with 44 px touch areas on phones.
+- **Keyboard first, touch equal.** Navigation and study actions have dedicated keys. Everything else is reachable by Tab and Enter. Make phone targets at least 44 px tall.
 - **Simple is not plain.** Type, spacing and line icons distinguish the primary task, learning content and metadata. Icons accompany words; instructional media earns space by serving the concept.
 - **Never:** streaks, confetti, mascots, achievement badges, points, glows, violet gradients, gradient text, shadows under cards, filled or colored icon tiles, emoji as interface, stock imagery, eyebrow labels over every heading, or the Inter typeface. Copy is concrete: no "unlock", "elevate", "seamless" or "effortless".
 
@@ -25,17 +29,19 @@ The Active Folio is the design contract, including Phaedrus’s 2026-11-29 rulin
 
 | Role | Face | Use |
 | --- | --- | --- |
-| Text | Geist | Prompts, answers, reading, titles, buttons |
-| Mono | Geist Mono | Labels, counts, keys, sources, due dates, verdict tags, the wordmark |
+| Display | Instrument Serif 400 | Editorial headlines, concept names and deck titles. One optional italic accent in the hero. |
+| Text | IBM Plex Sans 400, 500, 600 | Prompts, answers, reading and controls |
+| Mono | IBM Plex Mono 400, 500 | Counts, keys, sources, due dates and verdict tags, with tabular figures |
 
-Both are SIL Open Font License faces, served from Scry itself. No third face. Hierarchy comes from size and weight.
+The fonts are self-hosted under the SIL Open Font License.
 
-*Owner ruling 2026-12-09 (step diagrams):* **Kalam** (SIL OFL, self-hosted Latin subsets) is allowed **only inside step-diagram plates**, for hand-lettered labels on the drawing. It never sets interface text: titles, captions, controls and counters stay Geist and Geist Mono.
+*Owner ruling 2026-12-09 (step diagrams):* **Kalam** (SIL OFL, self-hosted Latin subsets) is allowed **only inside step-diagram plates**, for hand-lettered labels on the drawing. It never sets interface text: titles, captions, controls and counters stay IBM Plex Sans and IBM Plex Mono.
 
 | Step | Size / line height | Weight | Use |
 | --- | --- | --- | --- |
 | Judgment | 96–160 px / 1.0 (fluid; 72 px on phones) | 600 | The struck answer and the right answer on a miss in the landing Specimen |
-| Display | 40–48 px / 1.1 (32 px on phones) | 500 | The current prompt, page titles |
+| Display | 46–64 px / 1.02 (44 px on phones) | 400 | Page titles |
+| Question | 27–38 px / 1.18 | 500 | Study prompt before and after an answer |
 | Title | 24 px / 1.25 | 500 | Idea titles, set titles |
 | Answer | 22 px / 1.5 (18 px on phones) | 400 | The learner's answer as it is typed in Study |
 | Body | 16–17 px / 1.55 | 400 | Reading, rows, the one-line why |
@@ -59,49 +65,23 @@ One family of inline SVG line icons, drawn on a 24 px grid: `stroke="currentColo
 
 ## Color
 
-Ink steps are the base ink at fixed opacity, so both modes keep the same hierarchy.
+| Token | Light | Dark |
+| --- | --- | --- |
+| Canvas | `#ECE7DB` | `#0E1115` |
+| Raised paper | `#F3EFE5` | `#13171C` |
+| Ink | `#1B1A16` | `#ECE8DE` |
+| Muted | `#5E5A4F` | `#9AA2AB` |
+| Hairline | `#1B1A1626` | `#ECE8DE1F` |
+| Vermilion | `#D23F1E` | `#E85B3A` |
+| Link and focus | `#A83118` | `#7EA2FF` |
+| Correct | `#23653F` | `#80D7A2` |
+| Incorrect | `#A02C1D` | `#FF917E` |
 
-| Token | Light | Dark | Use |
-| --- | --- | --- | --- |
-| page | `#FFFFFF` | `#12101A` | Page ground |
-| raised | `#FFFFFF` | `#1A1522` | Panels, hovered rows |
-| sunken | `#F4F4F6` | `#241E2F` | Fields, wells, the shelf hover |
-| ink | `#0B1015` | `#FFFFFF` | Primary text |
-| ink-body | ink at 75% | ink at 75% | Reading text |
-| ink-muted | ink at 60% | ink at 60% | Labels, sources, receded items, upcoming items |
-| ink-ghost | ink at 20% | ink at 22% | Control hairlines, disabled, the dot grid; never visible text |
-| line | ink at 12% | ink at 16% | Hairlines and rules |
-| accent | `#0562EF` | `#4D8DFF` | Signal Cobalt: the one main action, anything due, concept links, focus ring (the brand mark's top card uses its own fixed `#0562EF` / `#3B82F6`; see Brand mark) |
-| right | `#1E7F4E` | `#5FD39A` | The "right" tag |
-| close | `#EEF17C` fill, ink text | `#EEF17C` at 30% fill, ink text | Highlighter mark behind missing words in an exact text, and matched words in search; underline only for key or missing phrases in post-answer review |
-| missed | `#C23B26` | `#FF7A66` | The strike through a wrong answer and the "missed" tag |
-
-The accent appears at most once as a filled control per screen. Controls come in three weights: the one filled accent action, bordered secondary buttons (ink text, a ghost hairline that turns ink on hover), and quiet text links. Text inputs carry a 1 px `line` hairline border at rest (turning `ink` on focus) so field boundaries remain legible in both modes. Hover and focus are crisp, never soft: a fill or border change in 120 ms and a 2 px accent focus ring; a pressed button moves down 1 px (see Motion). The focus ring is for the keyboard only (`:focus-visible` after Tab or arrow navigation): a control Scry focuses by script after a tap, a click or typing in a field ("Next card" when a review opens) shows no ring, and no control ever wears two rings at once (a ring around an accent fill, or a ring beside a focus border). Without script the browser's own `:focus-visible` rule applies. Hover fills apply only on hover-capable pointers (`@media (hover: hover)`) so tapped controls never stick highlighted on touch devices. Mode follows the system setting, with a toggle in Settings. Contrast: every visible text, the upcoming items included, meets 4.5:1 in both modes; ghost opacity is never used for visible text.
-
-### Quiet Focus palette
-
-Study, post-answer review and Concept Learning Studio share these tokens. Faint ink is reserved for decorative marks. Text and controls use the stronger ink steps. Signal blue marks progress, focus and links. Review continuation uses solid ink and stone text.
-
-| Token | Light | Dark | Use |
-| --- | --- | --- | --- |
-| stone | `#F7F7F5` | `#171715` | Warm matte ground |
-| panel | `rgba(252,252,250,.94)` | `rgba(32,32,29,.94)` | Review card and Studio launch strip |
-| ink | `#161616` | `#F2F2EE` | Prompt and primary text |
-| ink-body | `#3B3B39` | `#D3D3CE` | Reading text |
-| ink-muted | `#6B6B67` | `#A7A7A0` | Labels and context |
-| ink-faint | `#A4A49F` | `#797973` | Decorative marks |
-| line | `#E3E3DE` | `#373733` | Hairlines |
-| ink-ghost | `#D4D4CE` | `#53534D` | Control hairlines |
-| signal | `#0A58FF` | `#80A9FF` | Signal blue |
-| dot | `rgba(22,22,22,.10)` | `rgba(242,242,238,.10)` | 16 × 16 px radial dot grid |
+Primary actions have ink backgrounds with paper lettering. The highlighter on an exact answer is reserved for a missing word. The canonical mark keeps its own fills.
 
 ## Shape, space and texture
 
-- Surfaces are square (radius 0). Controls, fields, the Quiet Focus review card and Studio launch strip use a 4 px radius. Navigation tooltips use a pill shape.
-- 1 px hairlines separate things; no shadows, no gradients, no blur.
-- Spacing steps: 4, 8, 16, 24, 32, 48, 64, 96 px. Section padding is 56 px on desktop, 40 px on phones.
-- Reading pages have a measure of at most 68 characters. Draft rows are exempt. The page frame is at most 1120 px.
-- Study (waiting and review) and Concept Learning Studio use the Quiet Focus 16 × 16 px dot grid on stone. The landing hero keeps its faint 22 px grid and calibrated edge ticks in a sunken drafting band. At 760 px and below the hero drops its side ruler ticks and side frame lines ([S135-1]). The Study grid percolates in place while checking or saving and stays still under reduced motion.
+Use fine rules and open space between rows. Cards have 12–16 px corners. Primary buttons are pills. Reading measure is at most 68 characters. The page frame is 1120 px. Reserve the tactile halftone field for the landing hero. Study has a solid ground with no repeating pattern, even during a wait. Use the in-place progress indicator.
 
 ## Motion ([S113-2])
 
@@ -117,7 +97,7 @@ Every action and every state change moves, subtly. Each is one deliberate transi
 | Verdict | The inline verdict, reason and comparison fade in with a 4 px rise (200 ms); the highlight, when present, draws once. The landing Specimen retains its drawn mark |
 | Card advance | A prepared next card appears at once and takes focus while the server confirms the queue position. If the buffer is empty, the normal review fade (120 ms) and card rise (200 ms, 8 px) apply after the response. The subject header does not rise with it: it holds its place and only its content changes (next row) |
 | Subject header ([S131-1]) | When the next card comes from a different deck, the header's icon and name cross-fade in place: the old ones fade out (120 ms) and the new ones fade in (160 ms), opacity only, ease-out, no rise, slide or scale. From the same deck they stay still. The count changes at once. Under reduced motion the new header simply appears |
-| Destination switch | Same-origin navigation cross-fades the main content (view transition, 160 ms); the header and navigation stay still and the signal dot marks the new destination |
+| Destination switch | Same-origin navigation cross-fades content over 160 ms. The current destination has a filled ink background. |
 | Edit card | The drawer opens and closes in height and opacity (200 ms); "Saved" fades in (160 ms) |
 | Study materials ([REV-2]) | The disclosure opens and closes in height and opacity (200 ms, ease-out), as the Edit card drawer; under reduced motion it opens and closes at once |
 | Snooze, Delete | Snooze paints a prepared next card on press; its draft field is editable and writes wait for confirmation. On failure it restores the original card, controls, draft, focus and scroll, and keeps text typed on the prediction for that exact card. Without a prepared card Snooze dims the current card in place while it posts. Delete keeps the 180 ms leave transition. |
@@ -126,13 +106,13 @@ Every action and every state change moves, subtly. Each is one deliberate transi
 | Idea links | An idea's link lines draw in once when its page opens (240 ms) |
 | Landing Specimen | Stages cross-fade (200 ms) every 3.5–4.5 s (see Landing) |
 
-Only three things repeat: the landing Study Specimen (the one ambient demonstration), the Study grid ripple, and the two processing marks of the card and billing forms (a 14 px spinner and a 2 px progress line; see "Card and billing forms: processing"), which import shares.
+Let the landing Study Specimen advance between its three stages. Busy indicators animate while work is pending. The reading surface stays still. The public dot field responds to a pointer or tap and rests when idle.
 
 **Reduced motion.** Under `prefers-reduced-motion: reduce` every transition becomes its final state or a plain opacity fade of at most 120 ms: nothing translates, scales, nudges, pulses, draws or loops (the strike shows already drawn, "checking" sits still, the Specimen rests on Judged, the spinner and progress line are still), and every state still says itself in words.
 
 ## Brand mark and wordmark ([S113-3], restored exactly in [S125-1])
 
-Scry's mark is **L3-S3, the Fanned Scry Reveal · Cobalt Tilt**, exactly as Phaedrus approved it in Visual Lab 1: three solid portrait playing cards fanned up and to the right, the top one in Signal Cobalt tilted 10° clockwise to reveal its prompt bar, a quiet nod to scrying, turning up the top card of a deck. It pairs with the lowercase Geist Mono wordmark (`scry`, ink). It replaces both the earlier scrying-lens mark and the interim flat-outline deck of PR #515 on every surface; neither may ship anywhere.
+Scry's mark is **L3-S3, the Fanned Scry Reveal · Cobalt Tilt**, exactly as Phaedrus approved it in Visual Lab 1: three solid portrait playing cards fanned up and to the right, the top one in Signal Cobalt tilted 10° clockwise to reveal its prompt bar, a quiet nod to scrying, turning up the top card of a deck. It pairs with the lowercase IBM Plex Mono wordmark (`scry`, ink). It replaces both the earlier scrying-lens mark and the interim flat-outline deck of PR #515 on every surface; neither may ship anywhere.
 
 **Canonical SVG (binding, verbatim).** This geometry is the mark. Every surface draws it from these numbers on a 32 × 32 grid, with no reinterpretation, redrawing, re-proportioning or rounding: three solid **portrait** cards, each `width="16" height="19" rx="2.5"` (taller than wide), stacked back to front, the top card rotated **10° clockwise** around (19, 14). Only the fills change between light and dark.
 
@@ -185,27 +165,27 @@ Browsers requesting HTML at `/api/v1` use the native plain-text `/llms.txt` view
 
 ### Landing
 
-A two-column desktop hero (`minmax(0, 1fr) minmax(0, 1.08fr)`, 48 px gap; one column at 760 px and below) on the drafting band:
+Set the hero in two columns at a 1 to 1.04 ratio, separated by a fluid 32–80 px gap. At 760 px and below, stack them. A full-bleed, two-ink halftone field frames the opening spread. Keep the type clear and the specimen opaque.
 
-- **Left:** Headline "Remember everything." ([S138-1]; Display, sentence case with its full stop, in the hero's existing 16ch headline measure, so it sets as two lines, "Remember" over "everything.", at 1440×900 and 390×844 and never breaks inside a word; the page `<title>` and `og:title` read "Remember everything · scry"), one plain lede naming active recall and spaced repetition, one filled accent action, "Start the 7-day trial", and the trial terms line. The hero has **no** second "Sign in" button ([S135-1]): "Sign in" lives once, in the header at the top right, on every width (on every signed-out page except `/signin`, which names itself in its heading). The trial terms line reads exactly "7 days free · no card needed · $5/month after" (Meta mono, ink-muted). Each of its three phrases ("7 days free", "no card needed", "$5/month after") is kept together (`white-space: nowrap` per phrase), and the line may break only at a " · " separator, balanced (`text-wrap: balance`), never leaving a single word alone on a line: it sits on one line at 1440×900 and at 390×844 (about 351 px of mono at 13 px inside the 358 px phone column), and on a narrower phone it breaks into two phrase-whole lines.
-- **Right:** the **Study Specimen**: `raised` (`page` in light), 1 px `line` border, radius 0, padding 24–28 px (16 px on phones; see Landing on phones); pure type, hairlines and line icons. Mono step controls (`1 · Prompt`, `2 · Answer`, `3 · Judged`; 44 px tall, reached by Tab, current one underlined) pick a stage: *Prompt* (the subject header of [S131-1]: the 16 px layers icon and "Mental models" with "· Set 1", and "4 / 11" at the right, never a "Study ·" prefix; the prompt "Hanlon's razor"; the answer field); *Answer* (a typed answer settles in the field); *Judged* ("Your answer" beside "Correct answer", the "Correct" badge with its 16 px icon, the one-line why, the schedule). The server renders Judged, so without script and under reduced motion it is complete and still. With script it moves on every 3.5–4.5 s (200 ms ease-out cross-fade), pausing on hover, focus or a chosen step. Stages share one fixed-height grid cell, so nothing below shifts; the subject header is the same in all three stages and never moves.
+- **Left:** Headline "Remember everything." ([S138-1]; Display, sentence case with its full stop, in the hero's existing 16ch headline measure, so it sets as two lines, "Remember" over "everything.", at 1440×900 and 390×844 and never breaks inside a word; the page `<title>` and `og:title` read "Remember everything · scry"), one plain lede naming active recall and spaced repetition, one filled ink action, "Start the 7-day trial", and the trial terms line. The hero has **no** second "Sign in" button ([S135-1]): "Sign in" lives once, in the header at the top right, on every width (on every signed-out page except `/signin`, which names itself in its heading). The trial terms line reads exactly "7 days free · no card needed · $5/month after" (Meta mono, ink-muted). Each of its three phrases ("7 days free", "no card needed", "$5/month after") is kept together (`white-space: nowrap` per phrase), and the line may break only at a " · " separator, balanced (`text-wrap: balance`), never leaving a single word alone on a line: it sits on one line at 1440×900 and at 390×844 (about 351 px of mono at 13 px inside the 358 px phone column), and on a narrower phone it breaks into two phrase-whole lines.
+- **Right:** the **Study Specimen**: `raised`, 1 px `line` border, 16 px radius, padding 24–28 px (16 px on phones; see Landing on phones); pure type, hairlines and line icons. Mono step controls (`1 · Prompt`, `2 · Answer`, `3 · Judged`; 44 px tall, reached by Tab, current one underlined) pick a stage: *Prompt* (the subject header of [S131-1]: the 16 px layers icon and "Mental models" with "· Set 1", and "4 / 11" at the right, never a "Study ·" prefix; the prompt "Hanlon's razor"; the answer field); *Answer* (a typed answer settles in the field); *Judged* ("Your answer" beside "Correct answer", the "Correct" badge with its 16 px icon, the one-line why, the schedule). The server renders Judged, so without script and under reduced motion it is complete and still. With script it moves on every 3.5–4.5 s (200 ms ease-out cross-fade), pausing on hover, focus or a chosen step. Stages share one fixed-height grid cell, so nothing below shifts; the subject header is the same in all three stages and never moves.
 - **Specimen schedule:** Next review "in 3 days", Interval "3 days", Stability "3.4 days", Difficulty "4.9 / 10" in a flush 2×2 grid (`repeat(2, minmax(0, 1fr))` at every width, no gap) of cells sharing 1 px `line` rules, padded 12–16 px on every side. Each cell: its 14 px icon and Meta label on one line (`white-space: nowrap`) over the value in ink, tabular figures, at least 12 px clear of every rule and border at 1440×900 and 390×844 in both modes. The post-answer review keeps its own table.
 
 **Landing on phones ([S135-1]).** At 760 px and below the hero is one clean column with one frame:
 
-- **Width and frames.** The page keeps its 16 px outer padding. The drafting band runs to both edges of the screen (it cancels the page's 16 px side padding), keeps its dot grid and its `sunken` wash, and has only top and bottom 1 px `line` rules: no side frame lines and no ruler ticks (`tick.svg` / `tick-major.svg` are not drawn on the hero at this width). Inside it the content is padded 24 px top, 32 px bottom and 16 px at the sides, so the headline, the action, the terms and the Study Specimen's border all sit exactly 16 px from the screen edges, aligned with the header and the rows below. The Specimen's own 1 px `line` border is the only box on the band: never a frame nested in a frame, and nothing scrolls sideways. At 390×844 the Specimen is 358 px wide with 16 px inside padding (4 px above the step controls, which are already 44 px tall), so its content column is 324 px.
+- **Width and frames.** Keep 16 px side padding. The field runs to both screen edges. The sample card is the only framed surface in the hero.
 - **One action.** "Start the 7-day trial" spans the column (full width, at least 48 px tall, its label centred), with the trial terms line 16 px under it. No second button sits beside or under it.
 - **Specimen rhythm.** Inside the Specimen and each stage, parts are 12 px apart. In Judged the question recedes to Title size (24 px, ink-body), as it does in the real review; "Your answer" and "Correct answer" stack with 8 px between them, their text at Body size (16 px / 1.35), inside 12 px of padding between the rules; the badge sits over the one-line why (15 px / 1.35) with 6 px between them; the schedule cells keep 12 px of padding and stay clear of every rule.
 - **Prompt and Answer borrow the phone Study controls.** Each of the two stages shows, top to bottom: the prompt at 28 px; the answer field drawn as the real one is (`page` ground, 1 px `line` border, 4 px radius, padded 12 px 16 px, Answer type 18 px / 1.5), holding "Type your answer" in ink-muted after a 2 px accent caret in *Prompt*, and the typed answer in ink in *Answer*; a row with "Return to check" (Micro, ink-muted) at the left and, at the right, the round 44 px mic and a bordered 44 px "Check" (bordered, not filled, because the hero's trial action is the screen's one accent fill); and under a 1 px `line` rule with 12 px above it, one upcoming card in Meta mono ink-muted ("NATO alphabet: K", one line, an ellipsis if it is ever too long), a Specimen-only cue (the real Study screen shows no upcoming cards; see Study session). The field takes the height the stage has left (at least 4 rows, 134 px; at 390×844 about 268 px), so its frame, not blank card, fills the space Judged needs. These drawn controls are a picture of Study: `aria-hidden="true"`, not focusable, and tapping them does nothing more than tapping the Specimen.
 - **No void, no jump.** The three stages still share one grid cell, so the Specimen keeps one height in every stage and nothing below it moves while it steps. At 390×844, light and dark, no stage leaves a blank run taller than 24 px between two of its parts or under its last part (before this change Prompt left 362 px and Answer 320 px blank at the bottom of the card); the subject header does not move between stages.
 
-Desktop is unchanged by [S135-1] apart from the single hero action and the new trial terms line.
+Keep the specimen controls and trial terms legible. Let whole phrases wrap when needed.
 
 Below the hero, four ruled rows (each with its icon) explain the daily ritual, AI judgment of understanding alongside word-for-word exact texts, the 30 starter sets, Markdown capture and deck imports, and private ownership (naming external scripts or tools rather than unexplained "agents"). Public pages end with a quiet hairline footer naming Misty Step and Scry's plain privacy commitment.
 
 ### Sign-up and trial
 
-One centered column. Email and password, and the 7-day trial starts at once, with no card: the newcomer lands on the starter shelf (Study once the library has items). Both Clerk and local sign-up pages keep `"7-day trial · no card needed"` visible above the heading, and the landing page says `"7 days free · no card needed · $5/month after"` ([S135-1]; see Landing). Sign in is restraint: `/signin` renders no instructional prose above the form panel, only the one "Sign in" heading (`#auth-heading`); on `/signin` alone, Clerk's own `headerTitle` and `headerSubtitle` are hidden (sign-up keeps its heading, lede and Clerk's header). The email input sits wholly within the top 45% of the viewport at 1440×900 and 390×844, and the public footer stays. Embedded Clerk auth panels inherit Scry's light and dark tokens (`page` / `raised` surface, 1 px `line` border, 0 px card radius, 4 px controls, Geist face, 16 px inputs, zero drop shadows or gradients) so dark mode never flashes a bright white card. States: empty, typing, error in words under the field (for example `"That email already has an account."`).
+One centered column. Email and password, and the 7-day trial starts at once, with no card: the newcomer lands on the starter shelf (Study once the library has items). Both Clerk and local sign-up pages keep `"7-day trial · no card needed"` visible above the heading, and the landing page says `"7 days free · no card needed · $5/month after"` ([S135-1]; see Landing). Sign in is restraint: `/signin` renders no instructional prose above the form panel, only the one "Sign in" heading (`#auth-heading`); on `/signin` alone, Clerk's own `headerTitle` and `headerSubtitle` are hidden (sign-up keeps its heading, lede and Clerk's header). The email input sits wholly within the top 45% of the viewport at 1440×900 and 390×844, and the public footer stays. Embedded Clerk auth panels inherit Scry's light and dark tokens (`page` / `raised` surface, 1 px `line` border, 0 px card radius, 4 px controls, IBM Plex Sans face, 16 px inputs, zero drop shadows or gradients) so dark mode never flashes a bright white card. States: empty, typing, error in words under the field (for example `"That email already has an account."`).
 
 During a no-card trial the top bar carries one quiet line after the wordmark, in micro mono text inside a hairline frame, never a banner or a color alarm: "Trial · 6 days left · Upgrade" ("last day" on the final day; "Trial ended · Add a card" after it), where only "Upgrade" (or "Add a card") is accent-colored, and the whole line links to the card step. It is not shown on bare pages (sign-up, sign-in, the card step) or once a card is on file.
 
@@ -222,7 +202,7 @@ Shown when the library is empty and reachable later from the library. Title "Pic
 
 Order: the first row is broad and instantly usable (NATO phonetic alphabet, Mental models, Kitchen numbers, World geography), then everyday knowledge and the core ideas of each subject. The Creeds and Passages worth keeping (word-for-word texts) close the shelf; they are never in the first row.
 
-States: default; hover (sunken fill on hover-capable pointers); adding (the button reads "Adding…" and is disabled); added (accent hairline outline and the accent tag "Added" with a check). Adding is confirmed in place: the page does not reload and the scroll position does not move. After the first add a bar pinned to the bottom of the window appears (with bottom safe-area padding on phones), without scrolling the page: the count ("2 sets added · 50 cards") and the screen's one filled accent action, "Start studying". Without JavaScript the same form posts and the page returns to the tile that was added.
+States: default; hover (sunken fill on hover-capable pointers); adding (the button reads "Adding…" and is disabled); added (accent hairline outline and the accent tag "Added" with a check). Adding is confirmed in place: the page does not reload and the scroll position does not move. After the first add a bar pinned to the bottom of the window appears (with bottom safe-area padding on phones), without scrolling the page: the count ("2 sets added · 50 cards") and the screen's one filled ink action, "Start studying". Without JavaScript the same form posts and the page returns to the tile that was added.
 
 ### Study session
 
@@ -231,12 +211,12 @@ The center of Scry. **One card, one centered column ([STUDY-1], owner ruling 202
 - **No left rail.** The top navigation already marks Study as current, so no Study screen (a waiting card, its review, Done or Empty Study) has a separate left column or rail at any width: no Study icon and name, no "Recall what's due today" purpose line, and no empty 196 px column. The page's Study heading and purpose stay in the markup for screen readers only (visually hidden, never `display: none`), as on phones and in Empty Study.
 - **One centered column.** The waiting card sits in the same centered column as the post-answer review, with the same inset and width (at most 720 px), so grading keeps the prompt anchored on both axes. Nothing sits to the left or right of it. On phones it is the full column inside the 16 px page padding (see Phones).
 - **Only the current card.** No answered cards recede above it and no upcoming cards sit below it: no previous-card rows (no "Card 1", no earlier question, no "correct" / "almost correct" verdict tags) and no "coming up" list (no "NATO alphabet: E", no "Card 5"), while a card waits or in its review. The session's only sense of place is the analog session gauge at the right of the subject header, in the same position in review.
-- **Top to bottom on desktop:** the subject header with the session gauge; the prompt at Display size; the answer field (see below); the status line; **Check** (the one filled accent action) and **Reveal**; then one quiet utility row, with the Keyboard shortcuts icon at its right edge.
+- **Top to bottom on desktop:** the subject header with the session gauge; the prompt in Plex Sans; the answer field (see below); the status line; **Check** (the one filled ink action) and **Reveal**; then one quiet utility row, with the Keyboard shortcuts icon at its right edge.
 - The waiting screen fits in the initial `1440×900` viewport. A touch-sized keyboard glyph named **Keyboard shortcuts** opens a small, trigger-aligned disclosure with labelled keys. Its pointer entrance uses scale and opacity for 160 ms with a strong ease-out. Keyboard activation and reduced motion open it instantly. The control exposes its expanded state and closes on Escape or an outside press. Escape restores its focus.
 
-**Card utilities ([STUDY-1], [S106-5], [AX-5]).** *Owner ruling 2026-12-08: Copy ID is retired from Study cards and their review; the row holds Snooze and Delete (and Edit card in the review) with Keyboard shortcuts at its right end. Copy ID stays on the card's own page and in Library rows, and Feedback still carries the card reference.* Previously: One quiet row below the answer controls on desktop, above the bottom Check and Reveal controls on phones, and below the review core (see Card management) holds the card's utility actions on one line: **Snooze** then **Delete** (after **Edit card** in the review) from the column's left edge, and **Copy ID** at the row's right end, the most understated of them. Each is an icon beside its word, 8 px apart, with at least 16 px between actions; on a narrow screen Copy ID may wrap to the next line, aligned left, and nothing clips or scrolls sideways:
+**Card utilities ([STUDY-1], [S106-5], [AX-5]).** The row holds Snooze and Delete, plus Edit card in review. Keyboard shortcuts sit at the end. Copy ID stays on the card’s own page and in Library rows. Feedback carries the card reference.
 
-- **Copy ID:** the 16 px copy icon (two offset rounded squares) and the word "Copy ID" in the utility bar’s body type, turning ink on hover and focus. It is a plain text button: no hairline box, border, chip, pill or fill, and the raw `scry#<id>` is not printed on the card. Its accessible name is "Copy ID scry#<id>" and its tooltip (`title`) shows `scry#<id>`. One tap or Enter copies exactly `scry#<id>`; the icon becomes a check and the label reads "Copied" for about 2 s (opacity cross-fade, 120–160 ms; at once under reduced motion), and a polite live region announces "Copied scry#<id>" without moving focus. If the clipboard is unavailable the label and polite announcement say "Couldn't copy"; the tooltip remains available on hover-capable pointers. The Feedback form ([FB-1]) still picks up the current card's `scry#<id>`.
+- **Copy ID in Library.** Give the plain copy icon and label an accessible name containing the reference. Change the label to “Copied” on success and announce it without moving focus.
 - **Snooze** (the alarm clock with a z: *owner ruling 2026-12-09*, the crescent moon read as dark mode or sleep, not "later") and **Delete** (the bin): each an 18 px icon with its word in Body-size Text at weight 500, ink-body at rest and ink on hover, unbordered at rest (a `sunken` fill appears on hover-capable pointers only), visibly lighter than **Check** so the primary action never competes. Delete follows Snooze and uses no red or accent fill. Their busy and failure words are unchanged (see Waits, errors and recovery).
 - **Not on the Study screen:** the card's creator line ("By learner …", "By <agent> …") and its creation date. Provenance and creation time stay on the card's own page and in the API ([AX-5]).
 - Every utility action is at least 44×44 CSS px on phones and at least 44 px tall on desktop, keyboard reachable in utility-row order, after Check in the waiting card’s keyboard order, with no overlap. On phones the row sits above the bottom controls' safe-area clearance (see Phones).
@@ -248,7 +228,7 @@ The center of Scry. **One card, one centered column ([STUDY-1], owner ruling 202
 - **Left: icon and name.** The deck's 16 px subject icon (see Icons), 8 px before the deck's name: the starter set's or top-level idea's own title as written ("NATO phonetic alphabet", "Mental models", "Kitchen numbers"), in Text at Body size (17 px; 16 px on phones), weight 500, in ink, and the icon in ink with it, so both meet 4.5:1 in light and dark. After the name, on the same line and only when the place has one, the section in Meta mono ink-muted after a middle dot: the neutral "· Set 1" while the card waits, the real section ("· Letters A–I") once the answer is in. For example: `[radio mast] NATO phonetic alphabet · Set 1`.
 - **Right: session gauge.** Use visible mono **Card 4 of 11** and a quiet row of hair-ticks. Completed ticks and the taller current needle are signal blue. Upcoming ticks are neutral. The ticks are decorative and the count is readable by assistive technology. Snoozing an unanswered card removes its entry from both the number and the tick row; snoozing after review keeps the recorded entry. The landing Specimen keeps its own count.
 - **Nothing else.** No "Study ·" prefix, no "Deck:" or "Subject:" label, no sentence about where the card comes from ("This card is from…"), no color per deck, and no fill, badge, pill or border around it: only the icon, the name (with its section) and the gauge.
-- **Layout.** The row spans the prompt's column on the prompt's left edge, at least 24 px tall, 16 px above the prompt. The icon is centred on the name's first line. The gauge stays on the first line. Very long context stays on that line with an ellipsis and the intact title available to assistive technology or on hover. The stable line keeps the prompt anchored on answer. The row fits without sideways scrolling at 1440×900 or 390×844, light or dark. The icon is `aria-hidden="true"`; the name carries the meaning, and the answer field's description includes it, so a screen-reader user hears the deck with the field.
+- **Layout.** Show the subject, concept phase and session gauge above the prompt. On phones give the subject its own line. Keep the prompt aligned on both faces, truncate long subjects with an ellipsis and preserve their full accessible name. Only show a spoiler-safe subject before grading.
 - **Spoiler-safe.** The name and section are exactly the spoiler-safe place of "No spoilers" (below), with its same checks. When the topic is dropped because it shares a word with an answer, the subject icon goes with it: the header shows the neutral deck icon with what is left ("Set 1", or "Current set") in the name's place and style. If nothing safe is left, only the gauge shows, at the right, and the row keeps its height so the prompt does not move.
 - **In the review.** The subject header gives way to the real concept breadcrumb and semantic verdict (see Post-answer review), with the gauge retained. Saving **Edit card** with another idea updates the breadcrumb; advancing restores the next card's spoiler-safe subject header.
 
@@ -262,7 +242,7 @@ States: typing; checking (after 400 ms the dither waveform and elapsed seconds a
 
 ### Learn stage ([LEARN-1], owner ruling 2026-12-08)
 
-An image produced by the test adapter carries a visible “Test image” caption. The Learn stage is how Study teaches. It opens in place of the waiting card, on the same Study page and dot grid, with no drawer, modal or page jump, and shows exactly one thing at a time.
+An image produced by the test adapter carries a visible “Test image” caption. The Learn stage is how Study teaches. It opens in place of the waiting card, on the same raised Study paper, with no drawer, modal or page jump, and shows exactly one thing at a time.
 
 - **Entry.** A **Queued** card (never studied, not an exact text) opens in its Learn stage and is never asked cold. Every other prose waiting card shows **Teach me** (the 18 px bulb icon and its word, evenly padded, a bordered secondary button with no second glyph: *owner ruling 2026-12-09*, its `?` key lives in `aria-keyshortcuts` and the Keyboard shortcuts list, not on the button) beside Check. In recall, Check is the primary action. Exact, cloze and visual-quiz recall instead offer **Reveal**, not a competing second stuck action. `?` in an empty answer field or outside fields presses it. On a never-reviewed card Teach me records nothing. On a card with reviews it is an honest Reveal (the same blank, model-judged answer), so FSRS sees the lapse; the stage then opens over the pending review.
 - **Header.** One row: the 16 px layers icon and the concept's name in ink (its topic after a middle dot in Meta), and at the right the visible session count and **mastery bars**: five 6 × 12 px bars, the first *level* in signal blue, the rest in `line`, then the state word in Micro mono. The graphic carries "Mastery level N of 5, State" for assistive technology. At phone widths, the topic and bars yield space to the concept, count and state word.
@@ -276,7 +256,7 @@ An image produced by the test adapter carries a visible “Test image” caption
 
 ### Post-answer review · Quiet Focus
 
-**Paper and hierarchy ([REV-1], [S139-1]).** A single Quiet Focus panel has a 1 px `line` border, 4 px radius and generous inset. Its header strip places the real deck/topic breadcrumb on the left and a quiet semantic mark on the right, with the session gauge still available. Keep the waiting prompt anchored when grading resolves. The question is the only H1, above a hairline. The page handles scrolling.
+**Paper and hierarchy ([REV-1], [S139-1]).** A single Quiet Focus panel has a 1 px `line` border, 16 px radius and generous inset. Its header strip places the real deck/topic breadcrumb on the left and a quiet semantic mark on the right, with the session gauge still available. Keep the waiting prompt anchored when grading resolves. The question is the only H1, above a hairline. The page handles scrolling.
 
 **Verdict and comparison.** The marks read **Understood** for Correct, **Revealed** for Reveal and blank attempts, and **Missed** for Almost or Incorrect. The underlying grade is available to screen readers, and the original one-line reason explains what was understood or missing. A hairline divides the two equal desktop columns **YOUR THINKING** and **• CORE IDEA**. The second label uses a signal-blue pip. On phones the columns stack in the same order with a horizontal rule. Show the learner's response and the reference once each, preserving line breaks and wrapping unbroken strings. A blank attempt says “No answer given.” Exact texts retain their word comparison, difference count and Again action. Conceptual cards use semantic judgment and prose only.
 
@@ -285,7 +265,7 @@ An image produced by the test adapter carries a visible “Test image” caption
 - Count the relative time from now using the existing elapsed-time rounding. Show “Due now” once passed. Keep the stored learner time zone (UTC fallback) for the date.
 - In active-set practice, put exactly one Meta line immediately below the strip, outside the disclosure: “Practice only. Your review schedule hasn't changed.” Keep it there when details open; it replaces any other practice schedule note and never shows the Study/Done override. Exact-text practice outside the active set still says that its schedule did not move.
 
-**Reference ([AX-5]).** The review uses the same quiet **Copy ID** utility as the waiting card (see Study session: Card utilities): the copy icon and "Copy ID", at least 44×44 CSS px, copying exactly `scry#<id>`, with the ID in its tooltip and accessible name. It sits beside Keyboard shortcuts at the right end of the card-management row, not in the primary dock, and never in a hairline box or chip. "Copied" feedback is announced without moving focus. The review shows no creator line ("By learner …") or creation date; those stay on the card's own page. The reference does not grant access.
+**Reference ([AX-5]).** Keep Copy ID, creator and creation date on the library side. The review is for the question, feedback and next decision.
 
 **Review actions.** The card ends in a single action bar. **Next card** is the solid ink action at the left. The last card uses **Finish session**. Offer **Why?** on conceptual Almost, Incorrect and Reveal reviews. Align its quiet chevron disclosure and **Break into smaller steps** at the right and allow wrapping on phones. Targets are at least 44 px tall. Enter or Space continues from the review while focused fields and controls keep their normal keys. A prefetched card is visible in under 50 ms.
 
@@ -315,7 +295,7 @@ A card the learner keeps missing (3 or more lapses, or its latest two graded ans
 
 ### Feedback and reminders ([FB-1])
 
-A quiet, touch-sized Feedback action stays fixed at the lower right on signed-in pages. It sits above any bottom controls it would overlap. On phones with a Study illustration, Feedback sits in the navigation row so the drawing, caption and actions remain clear. Sign out sits in Account in the signed-in footer and stays unobstructed by Feedback. Colophon links directly to the repository’s `DESIGN.md`. Study, Library, Account and Colophon share a hairline grid above a large wordmark. The grid folds to two columns on phones, with clearance for the fixed Feedback control. The header and main form a flex column at least `100dvh` tall, so the footer starts below the initial viewport. It opens a labelled bottom sheet on phones and a right drawer on desktop, with a native focus trap, Close and Escape; focus returns to the trigger. The form shows its path and optional card reference, a short note field, and the current viewport's rendered text and layout as an optional PNG preview, taken before the sheet opens at the current scroll position. A checkbox switches the preview to the full page. It does not capture browser chrome, typed field values, external media, the API token display or account email. “Remove screenshot” takes it out in one tap; sending is explicit, and a failure leaves the note and chosen attachment intact.
+Feedback stays within reach of signed-in learners. Keep it clear of study actions and the phone keyboard. On compact Topics it sits in the header area. On phones with an illustration, use a single labeled icon. Preserve consent, preview and offline delivery rules in [FB-1].
 
 Settings places **Reminders** just below Appearance. A labelled switch and a quiet status line explain permission, account opt-in and unavailability in words. Permission is requested only through the learner's action. A device can join an opted-in account explicitly; switching off stops all its devices. The review notification reads “Scry · Optimal review window”, with “N cards due for optimal review” (singular when one is due); it opens Study without showing card or account text.
 
@@ -326,18 +306,18 @@ Every top-level destination opens with its name and one plain line saying what i
 | Page | Purpose line |
 | --- | --- |
 | Study | Recall what's due today (screen readers only: the Study heading and this line are visually hidden on every Study screen, because the navigation already marks Study; see Study session) |
-| Topics | Every concept you are learning, by topic. |
+| Topics | Every concept you are learning, by topic. The purpose is spoken, with totals and three phase questions visible. |
 | Create | Generate cards with AI |
 | Billing | Your plan, what you have used and what you have been charged. |
 | Settings | Appearance, your study profile, API tokens and your data. |
 
-The signed-in top bar keeps the `scry` mark at the left and centers two 40×40 icon buttons, **Study** and **Topics** (owner ruling 2026-12-08). Each uses its destination as its `aria-label` and shows a crisp dark pill with the same wording on hover or keyboard focus. A 4 px signal-blue dot marks `aria-current="page"` below the icon. Create opens from the Topics header (**Create cards**) at `/learn`; Settings and Billing open from the footer's Account column; `g n` and `g b` still work. `/inbox` answers 303 to Topics. Both destinations and each icon's meaning stay available at 390 px without horizontal scrolling.
+The masthead pairs the mark with labeled **Study** and **Topics** links in one segmented pill. Each link has a 44 px content height and an accessible name. The active link uses ink with reversed text. **Create cards** opens /learn. Settings and Billing remain in the footer. Keep the keyboard shortcuts and the Inbox redirect to Topics.
 
 ### Library and concept links
 
-A slim header (name and purpose line), then two panes split by a hairline on wide screens; on phones, the active idea renders first beneath a compact collapsible idea picker so tapping an idea lands straight on its content instead of scrolling past the full outline.
+**Browse topics** and a selected concept open a numbered outline and a reading pane. On a phone, the compact idea picker opens above the selected content. Where the outline is paged, keep page navigation next to its list and provide a direct route back to all concepts.
 
-- **Left:** a numbered outline of ideas in tabular mono numbers and text titles, like a table of contents. The open idea has an accent rule at its left edge; sub-ideas nest one level.
+- **Left:** a numbered outline of ideas in tabular mono numbers and text titles, like a table of contents. The open idea has an accent wash; sub-ideas nest one level.
 - **Right:** the idea page. Title, a one-line summary, then Study materials. Below that, a small diagram of the idea and its related ideas uses thin accent lines to hairline-boxed labels, each label a link. Then "Items", ruled practice questions with mono due labels ("due today", "in 6 days"). Beside the idea's title sits one quiet text action, "Study this idea" (the Study icon and the words), which opens a focused session over that idea and its sub-ideas ([S111-1]); it is secondary to the navigation's Study, which always opens every deck interleaved.
 
 **Study materials ([MAP-1]).** A ruled exposure section with a Title heading, count and source list sits between the idea summary and practice. A quiet “Add study material” disclosure opens a short form: title, type, source URL and note or excerpt. When empty, the section says so and keeps the form available. Refused submissions retain their fields and explain the error there. A cited practice card gets a quiet “Derived from” link straight to the material row; the target gets an accent rule and a sunken fill.
@@ -362,13 +342,13 @@ A concept can carry a hand-drawn step diagram (`diagram_steps_v1`): Rough.js str
 
 ### Concept tutor ([STUDIO-1])
 
-The tutor opens over the pending review in a native modal drawer. Its right-aligned paper panel uses the page and line tokens, Geist type and a single reading column. Keep a narrow tappable backdrop on phones. Escape, Close and the backdrop return the learner to the original scroll and launch link. A short right-edge reveal and a loading shimmer stop under reduced motion. The standalone concept route uses the same content and retains contextual return and Practice concept actions.
+The tutor opens over the pending review in a native modal drawer. Its right-aligned paper panel uses the page and line tokens, IBM Plex Sans type and a single reading column. Keep a narrow tappable backdrop on phones. Escape, Close and the backdrop return the learner to the original scroll and launch link. A short right-edge reveal and a loading shimmer stop under reduced motion. The standalone concept route uses the same content and retains contextual return and Practice concept actions.
 
 Set the concept title and one line on why it matters above a short personalized explanation, a worked example with visible steps, and a ruled list of up to three relevant external resources. Open resource links in a separate tab with `target="_blank" rel="noopener noreferrer"`. Worked-example steps appear inline and are visible without expanding a control. Review launches use the saved question and expected answer with the learner’s actual submission. Use the same card and relevant editorial links when generation or discovery is unavailable. Omit progress counts, card exploration, topology columns and illustration plates from the tutor.
 
 ### Bookmarked Concept Learning Studio
 
-The cp03 Calm Editorial Studio remains available on the /studio subroute. A single hairline top bar holds the mark and a contextual return link. Frame a white paper sheet on a subtle #FAFAF9 dot grid, with stone surfaces in dark mode. Set the concept title in bold, tightly spaced Geist above its summary. Pair mastery dots and real counts with the ink **Practice concept →** button. Below a hairline, a cobalt dot-grid explorer shows one selected card with keyboard-accessible selectors. Further study uses two columns of real materials on desktop and one on phones. Show directional bridge cards around the current concept and omit empty sides.
+The bookmarked /studio subroute shares the masthead, paper, slate and type with the rest of the app. Show a large serif concept title, mastery dots, real counts and **Practice concept**. Separate the selected card and keyboard selectors from supporting materials with a hairline. Preserve the return link to the originating review or library.
 
 Use a short reason, one worked example and a local SVG with three labelled stops. Each stop links to its explanation in the same document. Hover, keyboard focus and selection use cobalt. Selecting a stop pulses its dot and adjacent connector once and underlines the matching section. Omit the motion under reduced motion. Show curated illustrations in a visible, eagerly loaded 4:3 plate with reserved dimensions, a 1 px hairline, a 12 px radius and a mono caption. Use warm paper (#FAF8F4) in light mode and a low-glare stone frame in dark mode. On desktop place the plate beside the diagram and explanations. On phones place it above them. Without a plate, place the diagram beside the explanations on desktop and stack them on phones. Show reference titles and sources on bordered cards. Open each source in a separate tab. If sources or practice cards are unavailable, say so in place and keep the return link available.
 
@@ -413,17 +393,17 @@ Top up, cancel, + Add, item rows, Settings and similar actions use Tab and Enter
 ## Phones
 
 **Top bar on phones ([S140-1]).** The top of the screen is the crispest thing on it. Scry draws the header; the phone draws its own status bar and browser bar.
-- **Solid ground:** `header.top` has a solid `page` ground in both modes, never transparent or translucent. Neither it, nor any HTML element inside it, nor the mark's outer `<svg>` carries `backdrop-filter`, `filter`, `opacity` below 1, `transform`, `will-change`, `mix-blend-mode` or `text-shadow`. Two things are exempt: the mark's canonical SVG geometry and the positioning of the navigation tooltips.
+- **Solid controls.** Place the mark, navigation and appearance control on opaque surfaces. Keep the area behind them clear of the field, shadows and filtering effects.
 - **Still on press:** nothing in the header moves when pressed. The Motion table's 1 px press nudge does not apply here, so press feedback in the header is color only.
 - **Whole pixels:** the mark (inline SVG at exactly 24×24), the wordmark, the trial line and each navigation icon sit on whole CSS pixels.
 - **Safe area:** the header adds `padding-top: env(safe-area-inset-top)` to the 48 px brand row and the 56 px signed-out row, never taking it out of them. A fixed, solid `page` strip the height of that inset sits above the page. Scrolled text and the dot grid pass under it with a hard edge. Where the inset is 0, nothing changes.
 - **OS chrome signals:** Scry signals the status bar and the browser or home-screen bar but does not paint them.
-  - The one applying `theme-color` is the rendered mode's `page` color, `#FFFFFF` or `#12101A`, or Quiet Focus stone on Study and Studio. It follows Settings at once.
+  - The one applying `theme-color` is the rendered mode's `page` color, `#ECE7DB` or `#0E1115`. It follows Settings at once.
   - `apple-mobile-web-app-status-bar-style` is absent or `default`, never `black-translucent`.
   - The manifest `theme_color` stays `#12101A`.
   - Desktop emulation proves these values and the header, not the bars themselves. Those are confirmed on a real iPhone and a real Android phone ([S140-1]).
-- **Navigation contrast:** the phone navigation icons use ink-body with at least 7:1 contrast against the header ground in both modes. The current icon uses ink and the 4 px signal dot.
+- **Navigation contrast.** Use the normal body ink for the inactive destination and the high-contrast ink pill for the active one.
 
-The row heights, the mark, the wordmark and the desktop header are unchanged on every route, except that on `/signin` the signed-out header, desktop and phone, omits its redundant Sign in link (the row keeps its height).
+Keep the mark and return link visible on Studio. The sign-in page omits its redundant sign-in link.
 
-Everything stacks into one column. The landing hero follows "Landing on phones" ([S135-1]): edge-to-edge drafting band without side ticks or side frame lines, 16 px side padding, one full-width trial action, and a Study Specimen with no blank void in any stage. The signed-out header keeps the Scry mark+wordmark and Sign in on one horizontal row (`56 px`); on `/signin` alone the Sign in link is omitted and the row keeps its height, so the page shows "Sign in" once, in its heading. When signed in, the brand row (`48 px`: mark, wordmark and any trial line) sits above one compact navigation row (`52 px`) that centers two 16 px icons (Study and Topics) in 40 px buttons with 44 px touch areas. Labels are shown as hover and focus tooltips. The current destination has a signal dot. Nothing in it scrolls sideways or wraps into a second row, so every destination stays in view and reachable by Tab. On the study session, nothing repeats "Study" and its purpose line under the navigation that already marks Study (as on desktop, there is no rail): the subject header ([S131-1]) sits directly above the prompt at the full column width (icon and name at 16 px, the gauge at the right), with the focused-session line and return link under it when applicable. Empty Study likewise hides its "Study · Recall what's due today" kicker visually (it stays for screen readers) and opens on its visible heading, "No cards to study yet." While a card waits the screen shows only that card ([STUDY-1]): no answered rows above it and no upcoming card below it, with compact vertical spacing above the prompt, and the Snooze, Delete and Copy ID utility row under the answer field; the post-answer screen uses the Quiet Focus card and its wrapping action bar, with supplemental content in the same window scroll ([REV-1], [S139-1]). The same Keyboard shortcuts icon is available on phones. On a touch keyboard (390×844) Return checks the answer (`enterkeyhint="send"`), and a typed answer wraps naturally across rows as one paragraph. A hardware keyboard on a phone or tablet still inserts a line break with Shift+Enter, and line breaks in pasted text are kept. The answer field spans the column (18 px Answer type, 12 px side padding), grows row by row like on desktop up to 45vh, and is kept scrolled into view above the keyboard and the bottom controls as it grows; nothing in it scrolls sideways. Check and Reveal are thumb-reachable with safe-area clearance. Next card leads the action bar inside the review; Snooze, Edit card and Delete sit above that clearance. The starter shelf is one column with its "Start studying" bar pinned to the bottom above safe-area insets. Nothing scrolls sideways at 390 px.
+Keep the phone landing page in one column with a full-width trial action. The signed-in header fits one row when there is room. A trial notice gets its own brand row. Both destinations stay in view. On the narrowest screens, preserve the words when there is no room for their icons.

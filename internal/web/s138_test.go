@@ -52,10 +52,8 @@ func TestStory_S138_1_TheLandingPageSaysRememberEverything(t *testing.T) {
 		`<meta property="og:description" content="Scry gets what's worth knowing into your head and keeps it there, for the fewest minutes a day.">`)
 }
 
-// DESIGN.md, Landing [S138-1]: the headline is Display, sentence case with
-// its full stop, "in the hero's existing 16ch headline measure, so it sets
-// as two lines". The measure and the Display face are unchanged; the
-// headline itself is what the template renders.
+// DESIGN.md, Landing [S138-1]: keep the two-word headline on two lines.
+// Only "everything." receives the italic, vermilion accent.
 func TestDesign_S138_1_HeadlineKeepsDisplayAndItsMeasure(t *testing.T) {
 	css, err := os.ReadFile("static/app.css")
 	if err != nil {
@@ -70,14 +68,9 @@ func TestDesign_S138_1_HeadlineKeepsDisplayAndItsMeasure(t *testing.T) {
 	if !regexp.MustCompile(`\.hero \.display \{ width: min-content; \}`).Match(css) {
 		t.Error("the hero headline is not min-content wide, so it can set on one line on phones")
 	}
-	if !regexp.MustCompile(`\.display \{ font: 500 var\(--display\)/1\.1 var\(--text\);`).Match(css) {
-		t.Error("the Display type role changed")
-	}
-	tpl, err := os.ReadFile("templates/landing.html")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(string(tpl), `<h1 class="display">Remember everything.</h1>`) {
-		t.Error("landing.html does not render the S138-1 headline")
-	}
+	sheet := string(css)
+	has(t, sheet, `--serif: "Instrument Serif",`)
+	has(t, cssRule(t, sheet, ".display"), "font: 400 var(--display)/", "var(--serif);")
+	has(t, cssRule(t, sheet, ".hero .display"), "font: italic 400", "var(--serif);", "color: var(--vermilion);")
+	has(t, cssRule(t, sheet, ".hero .display::first-line"), "font-style: normal;", "color: var(--ink);")
 }

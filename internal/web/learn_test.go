@@ -297,7 +297,11 @@ func TestStory_LEARN4_PausedTopicLeavesInterleavedStudy(t *testing.T) {
 	has(t, page, "data-pause-topic", "Pause in Study", `aria-pressed="false"`, "Queued")
 	_, page = b.post("/library/ideas/"+learnID(nato)+"/pause", "paused", "1")
 	has(t, page, "Resume in Study", `aria-pressed="true"`)
-	has(t, b.mustGet("/library"), "outline-paused")
+	index := b.mustGet("/library")
+	has(t, index, "outline-paused")
+	if strings.Count(index, `class="row-action" href="/library/ideas/`+learnID(nato)+`">Manage`) != 3 {
+		t.Fatal("each paused section should lead to its parent’s Resume control")
+	}
 	seen := 0
 	b.finish(func(it store.Item) string {
 		place, _ := us.IdeaPlace(context.Background(), it.IdeaID)

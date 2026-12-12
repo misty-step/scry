@@ -1,0 +1,72 @@
+{{define "main"}}
+{{template "flash" .}}
+<div class="concept-index">
+  <header class="page-head">
+    <div class="index-heading">
+      <div>
+        <h1 class="display page-title">{{icon "library"}}Topics</h1>
+        <div class="sr"><p class="purpose">Every concept you are learning, by topic.</p></div>
+        {{with .Index}}<p class="topic-totals" data-totals><span>{{plural .Topics "topic" "topics"}}</span> · <span>{{plural .Concepts "concept" "concepts"}}</span> · <span>{{plural .Cards "card" "cards"}}</span></p>{{end}}
+      </div>
+      <a class="btn btn-ink" href="/learn">{{icon "create"}}Create cards</a>
+    </div>
+  </header>
+  <nav class="phase-index" data-states aria-label="Concept states">
+    {{range .Phases}}
+    <a class="phase-link" href="{{.URL}}" data-filter="{{.Slug}}"{{if eq $.State .Slug}} aria-current="page"{{end}} aria-label="{{.Name}} {{.Count}}" aria-describedby="why-{{.Slug}}">
+      <span class="phase-plate" aria-hidden="true" data-phase-name="{{.Name}}"></span>
+      <span class="phase-text"><span class="phase-name">{{.Name}}</span> <span class="phase-count">{{.Count}}</span>
+      <span class="phase-question" id="why-{{.Slug}}">{{.Question}}</span></span>
+    </a>
+    {{end}}
+  </nav>
+  <section class="index-results" aria-label="Concepts">
+    <div class="index-tools">
+      <div class="index-scope">
+        <h2>{{.Heading}}{{if or .Search .State}} <span class="meta">{{.Index.Matches}}</span>{{end}}</h2>
+        {{if .State}}<a class="link quiet" href="{{.All}}">All concepts</a>{{end}}
+      </div>
+      <form method="get" action="/library" class="search" role="search">
+        {{if .State}}<input type="hidden" name="state" value="{{.State}}">{{end}}
+        <label class="sr" for="find">Search concepts and topics</label>
+        <input class="input" id="find" name="find" type="search" value="{{.Search}}" placeholder="Search concepts" data-search aria-keyshortcuts="/">
+        <button type="submit" aria-label="Search">→</button>
+      </form>
+      <a class="link quiet" data-browse-topics href="/library?view=topics">Browse topics</a>
+    </div>
+    {{if and .State .Index.Rows (not .Search)}}
+    <p class="phase-note">{{if eq .State "queued"}}Start with a lesson or try a question from memory.{{else if eq .State "learning"}}You’ve started these concepts. A missed review can bring one back here.{{else}}Every card has reached at least 21 days of memory stability. Scry will bring each one back when it’s due.{{end}}</p>
+    {{end}}
+    {{if .Search}}<p class="index-query">Matching “{{.Search}}” · <a class="link" href="{{.Clear}}">Clear search</a></p>{{end}}
+    {{if .Index.Rows}}
+    <ul class="concept-rows" aria-label="{{.Heading}}">
+      {{range .Index.Rows}}
+      <li data-concept-row>
+        <a class="concept-name" href="/library/ideas/{{.ID}}">{{if .Topic}}<span class="concept-parent">{{.Topic}}</span>{{end}}<span>{{.Title}}</span></a>
+        <span class="concept-progress"><span class="concept-phase">{{.Mastery.State}}</span>{{template "outline-level" (dict "M" .Mastery "Paused" .Paused)}}</span>
+        <span class="concept-cards">{{plural .Cards "card" "cards"}}{{if .ReviewsDue}} <span class="nowrap">· {{.ReviewsDue}} due</span>{{end}}</span>
+        {{if .Paused}}<a class="row-action" href="/library/ideas/{{.PausedID}}">Manage<span class="sr"> {{.Title}}</span> <span aria-hidden="true">→</span></a>
+        {{else if or .ReviewsDue .New}}<a class="row-action" href="/study/idea/{{.ID}}">{{if .ReviewsDue}}Review{{else if eq .Mastery.State "Queued"}}Start{{else}}Continue{{end}}<span class="sr"> {{.Title}}</span> <span aria-hidden="true">→</span></a>
+        {{else}}<a class="row-action" href="/concepts/{{.ID}}">Explore<span class="sr"> {{.Title}}</span> <span aria-hidden="true">→</span></a>{{end}}
+      </li>
+      {{end}}
+    </ul>
+    {{else}}
+    <section class="index-empty">
+      {{if .Search}}<h3>No matching concepts</h3><p>Try a shorter name or <a class="link" href="/library?q={{urlquery .Search}}">search inside cards</a>.</p><p><a class="link" href="/learn?q={{urlquery .Search}}">Create cards about this →</a></p>
+      {{else if eq .State "learning"}}<h3>Start with a question.</h3><p>Open a lesson or answer a card to move a concept here.</p>
+      {{else if eq .State "mastering"}}<h3>Let time test your memory.</h3><p>A concept moves here when every card has at least 21 days of memory stability and its last review was successful.</p>
+      {{else}}<h3>What would you like to know next?</h3><p><a class="link" href="/learn">Create cards</a> or choose a topic from the <a class="link" href="/shelf">starter shelf</a>.</p>{{end}}
+      {{if .State}}<a class="link" href="/library">See all concepts</a>{{end}}
+    </section>
+    {{end}}
+    <nav class="index-pages" aria-label="Concept pages">
+      <a class="link quiet" href="/shelf">Starter shelf</a>
+      <a class="link quiet" href="/learn#import">Create or import cards</a>
+      {{with .Previous}}<a class="link" rel="prev" href="{{.}}">← Previous</a>{{end}}
+      {{if gt .Index.Pages 1}}<span class="meta">{{.Index.Page}} / {{.Index.Pages}}</span>{{end}}
+      {{with .Next}}<a class="link" rel="next" href="{{.}}">Next →</a>{{end}}
+    </nav>
+  </section>
+</div>
+{{end}}

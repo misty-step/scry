@@ -191,7 +191,7 @@ func TestS106_4_EveryTokenAddsToLibrary(t *testing.T) {
 	if len(items) != 8 || items[0].IdeaTitle != "Faction" || items[0].Source != "from reading agent · The Federalist Papers" {
 		t.Fatalf("added items = %+v", items)
 	}
-	has(t, b.mustGet("/library"), "Faction", "Which Federalist paper is about faction?")
+	has(t, browseTopics(t, b), "Faction", "Which Federalist paper is about faction?")
 
 	// exact and summary are honoured.
 	status, out := w.api("POST", "/api/v1/items", old, `{"items": [{"question": "Recite the motto", "answer": "Know thyself", "idea": "Mottos", "summary": "Short lines.", "exact": true}]}`)

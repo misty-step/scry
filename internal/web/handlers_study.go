@@ -504,7 +504,8 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 		}
 		data["Last"] = remaining == 0
 		data["EditPrompt"], data["EditAnswer"], data["EditIdea"] = shown.Item.Prompt, shown.Item.Answer, shown.Item.IdeaTitle
-		data["IdeaTitles"], data["EditField"] = ideaChoices(ctx, c), ""
+		data["IdeaTitles"], _ = c.us.StudyIdeaTitles(ctx, "")
+		data["EditField"] = ""
 	}
 	// [STUDY-1]: the Study screen shows only the current card: no answered
 	// rows above it and no upcoming cards below it, while it waits or in
@@ -523,6 +524,11 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 		// [STUDY-1], [AX-5]: no creator line or creation date on the Study
 		// screen (they stay on the card's own page); only Copy ID.
 		data["Item"] = cur.Item
+		if m, err := s.App.ConceptMastery(ctx, c.user, cur.Item.IdeaID); err == nil {
+			data["ConceptState"] = m.State
+		} else {
+			s.Log.ErrorContext(ctx, "study: reading concept state", "err", err)
+		}
 		data["SnoozeDropsEntry"] = !judged && cur.Review == nil
 		// The count is the card's place among the session's cards as they
 		// stand: a card snoozed or removed from the session leaves no gap.
@@ -615,14 +621,11 @@ func (s *Server) focusedLine(ctx context.Context, c *rc, sess *store.StudySessio
 	if judged || cur == nil {
 		return "Focused · " + revealedHeader(place)
 	}
-	answers := []string{cur.Item.Answer}
-	items, err := c.us.Items(ctx, sess.Scope)
-	if err != nil {
+	answers, complete, err := c.us.FocusedAnswers(ctx, sess.Scope)
+	if err != nil || !complete {
 		return "Focused"
 	}
-	for _, it := range items {
-		answers = append(answers, it.Answer)
-	}
+	answers = append(answers, cur.Item.Answer)
 	for _, e := range sess.Entries {
 		answers = append(answers, e.Item.Answer)
 	}
@@ -689,22 +692,18 @@ func (s *Server) study(w http.ResponseWriter, r *http.Request, c *rc) error {
 	return s.render(w, r, c, http.StatusOK, "study.html", data)
 }
 
-// ideaChoices are the idea names Edit card offers (a <datalist>): every
-// idea in the library once, whatever its case.
-func ideaChoices(ctx context.Context, c *rc) []string {
-	titles, err := c.us.IdeaTitles(ctx)
-	if err != nil {
+func (s *Server) studyIdeaSuggestions(w http.ResponseWriter, r *http.Request, c *rc) error {
+	query := strings.TrimSpace(r.URL.Query().Get("q"))
+	if len(query) > app.MaxIdeaTitleLen {
+		writeJSON(w, http.StatusOK, []string{})
 		return nil
 	}
-	seen := map[string]bool{}
-	var out []string
-	for _, t := range titles {
-		if k := strings.ToLower(strings.TrimSpace(t)); k != "" && !seen[k] {
-			seen[k] = true
-			out = append(out, t)
-		}
+	titles, err := c.us.StudyIdeaTitles(r.Context(), query)
+	if err != nil {
+		return err
 	}
-	return out
+	writeJSON(w, http.StatusOK, titles)
+	return nil
 }
 
 // studyEdit saves an edit made in the post-answer review: the card's
@@ -760,11 +759,13 @@ func (s *Server) studyEdit(w http.ResponseWriter, r *http.Request, c *rc) error 
 	if wantsJSON(r) {
 		// Edits update the visible text and concept, not the review snapshot.
 		place, _ := c.us.IdeaPlace(r.Context(), it.IdeaID)
+		mastery, _ := s.App.ConceptMastery(r.Context(), c.user, it.IdeaID)
 		corePrompt, extendedPrompt := reviewPromptContent(it.Prompt, it.Exact)
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "saved": true, "item_id": it.ID, "prompt": it.Prompt, "answer": it.Answer,
 			"core_prompt": corePrompt, "extended_prompt": extendedPrompt,
 			"prompt_html": reviewContent(it.Prompt, it.Exact), "answer_html": reviewContent(it.Answer, it.Exact),
 			"core_prompt_html": reviewContent(corePrompt, it.Exact),
+			"concept_state":    mastery.State,
 			"cloze":            isReviewCloze(it), "concept_path": studioPath(it.IdeaID), "idea": it.IdeaTitle, "header": reviewPath(place)})
 		return nil
 	}
@@ -1176,7 +1177,11 @@ func (s *Server) studyIdea(w http.ResponseWriter, r *http.Request, c *rc) error 
 		if choices.Practice {
 			return s.renderDone(w, r, c, nil, id)
 		}
-		return back(w, r, "/library/ideas/"+strconv.FormatInt(id, 10)+"?ok=nothingdue")
+		message := "nothingdue"
+		if choices.Unseen && !choices.New {
+			message = "dailynew"
+		}
+		return back(w, r, "/library/ideas/"+strconv.FormatInt(id, 10)+"?ok="+message)
 	}
 	return back(w, r, studyOn(""))
 }

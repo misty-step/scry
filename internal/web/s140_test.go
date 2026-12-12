@@ -224,7 +224,7 @@ func TestStory_S140_2_TheResolvingScreenIsDrawnInTheLearnersMode(t *testing.T) {
 		t.Fatalf("scry_theme = %q after a dark page", theme)
 	}
 	r = open(t, w, "/study", map[string]string{"__client_uat": marker, "scry_theme": "dark"})
-	if !strings.Contains(r.body, `<html lang="en" data-theme="dark">`) || strings.Count(r.body, `name="theme-color"`) != 1 || !strings.Contains(r.body, `<meta name="theme-color" content="#12101A" data-theme-color>`) {
+	if !strings.Contains(r.body, `<html lang="en" data-theme="dark">`) || strings.Count(r.body, `name="theme-color"`) != 1 || !strings.Contains(r.body, `<meta name="theme-color" content="#0E1115" data-theme-color>`) {
 		t.Fatal("the resolving screen is not drawn dark with one dark theme-color")
 	}
 }
@@ -302,15 +302,32 @@ func TestStory_S140_2_SignInReturnsOnlyToTheServersValidatedNext(t *testing.T) {
 
 // ---- [S140-1] The top of the app is crisp on a phone ---------------------
 
+func TestStory_S140_1_FontPreloadsMatchTheLocalStylesheet(t *testing.T) {
+	w := newWorld(t)
+	page := w.browser().mustGet("/")
+	css, _ := staticAsset(t, w, "/static/app.css")
+	links := regexp.MustCompile(`<link rel="preload" href="(/static/fonts/[^"]+\.woff2\?v=[0-9a-f]{12})" as="font" type="font/woff2" crossorigin>`).FindAllStringSubmatch(page, -1)
+	if len(links) != 3 || strings.Count(page, `as="font"`) != len(links) {
+		t.Fatal("preload the three primary faces from versioned, local URLs")
+	}
+	for _, link := range links {
+		has(t, css, `url("`+link[1]+`")`)
+		font, mime := staticAsset(t, w, link[1])
+		if mime != "font/woff2" || !strings.HasPrefix(font, "wOF2") {
+			t.Errorf("invalid font preload %q (%s)", link[1], mime)
+		}
+	}
+}
+
 func TestStory_S140_1_OneApplyingThemeColorForTheRenderedMode(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
 	b.signUp("signal@example.com")
 	metaRE := regexp.MustCompile(`<meta name="theme-color"[^>]*>`)
 	for theme, want := range map[string][]string{
-		"system": {`<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" data-theme-color>`, `<meta name="theme-color" content="#12101A" media="(prefers-color-scheme: dark)" data-theme-color>`},
-		"light":  {`<meta name="theme-color" content="#FFFFFF" data-theme-color>`},
-		"dark":   {`<meta name="theme-color" content="#12101A" data-theme-color>`},
+		"system": {`<meta name="theme-color" content="#ECE7DB" media="(prefers-color-scheme: light)" data-theme-color>`, `<meta name="theme-color" content="#0E1115" media="(prefers-color-scheme: dark)" data-theme-color>`},
+		"light":  {`<meta name="theme-color" content="#ECE7DB" data-theme-color>`},
+		"dark":   {`<meta name="theme-color" content="#0E1115" data-theme-color>`},
 	} {
 		if _, err := w.lib("signal@example.com").SetUserTheme(t.Context(), theme, "", 0); err != nil {
 			t.Fatal(err)
@@ -335,15 +352,57 @@ func TestStory_S140_1_OneApplyingThemeColorForTheRenderedMode(t *testing.T) {
 		t.Fatal("the manifest theme_color must stay #12101A")
 	}
 	js := readStatic(t, "app.js")
-	if !strings.Contains(js, "syncThemeColor(theme);") || !strings.Contains(js, `{ light: "#F7F7F5", dark: "#171715" }`) {
+	if !strings.Contains(js, "syncThemeColor(theme);") || !strings.Contains(js, `anchor.dataset.light`) || !strings.Contains(js, `anchor.dataset.dark`) {
 		t.Fatal("app.js must update theme-color at once when Settings changes the mode")
 	}
+}
+
+// The initial HTML carries the mode before a stylesheet or script loads.
+// Guest choices are local to a browser and cannot override account settings.
+func TestStory_S140_1_ThemeFromTheFirstPaint(t *testing.T) {
+	w := newWorld(t)
+	for _, path := range []string{"/", "/signup", "/signin", "/not-here"} {
+		for _, mode := range []string{"system", "light", "dark", "unused"} {
+			page := open(t, w, path, map[string]string{"scry_guest_theme": mode}).body
+			has(t, page, `data-light="#ECE7DB" data-dark="#0E1115"`, "data-theme-button", "icon-light-theme", "icon-dark-theme", "icon-system-theme")
+			hasNot(t, page, `action="/settings/theme"`)
+			if mode == "system" || mode == "unused" {
+				has(t, page, `<html lang="en">`, `name="color-scheme" content="light dark"`)
+			} else {
+				has(t, page, `<html lang="en" data-theme="`+mode+`">`, `name="color-scheme" content="`+mode+`"`)
+			}
+			if strings.Count(page, "data-theme-button") != 1 {
+				t.Fatalf("%s should have one cycle button", path)
+			}
+		}
+	}
+	b := w.browser()
+	b.signUp("color@example.com")
+	origin, _ := url.Parse(w.srv.URL)
+	b.c.Jar.SetCookies(origin, []*http.Cookie{{Name: "scry_guest_theme", Value: "light", Path: "/"}})
+	has(t, b.mustGet("/settings"), `<html lang="en">`)
+	b.addSet("nato-alphabet")
+	if _, err := w.lib("color@example.com").SetUserTheme(t.Context(), "dark", "", 0); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"/study", "/shelf", "/library", "/settings", "/billing", "/learn", "/signup/card"} {
+		page := b.mustGet(path)
+		has(t, page, `<html lang="en" data-theme="dark">`, `name="color-scheme" content="dark"`, "data-theme-button", `action="/settings/theme"`)
+		if strings.Count(page, "data-theme-button") != 1 {
+			t.Fatalf("%s should have one cycle button", path)
+		}
+	}
+	status, missing := b.get("/not-here")
+	if status != http.StatusNotFound {
+		t.Fatalf("not-found response = %d", status)
+	}
+	has(t, missing, `<html lang="en" data-theme="dark">`, `action="/settings/theme"`)
 }
 
 func TestStory_S140_1_TheHeaderIsASolidStillGroundOnAPhone(t *testing.T) {
 	css := readStatic(t, "app.css")
 	for _, want := range []string{
-		".top { background-color: var(--page); }",
+		".wordmark, .top-app .nav, .theme-button, .top:not(.top-app) .nav a {\n  background: var(--raised);",
 		".top.frame { padding-top: env(safe-area-inset-top, 0px); }",
 		".top a:active, .top button:active { transform: none; }",
 		"height: env(safe-area-inset-top, 0px); background: var(--page); pointer-events: none;",

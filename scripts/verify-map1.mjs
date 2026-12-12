@@ -141,7 +141,7 @@ async function walkthrough(browser, layout, colorScheme) {
       }).length,
       ground: getComputedStyle(document.documentElement).getPropertyValue("--page").trim()
     }));
-    assert.deepEqual(metrics, { ...layout.viewport, overflow: 0, clipped: 0, ground: colorScheme === "dark" ? "#12101A" : "#FFFFFF" });
+    assert.deepEqual(metrics, { ...layout.viewport, overflow: 0, clipped: 0, ground: colorScheme === "dark" ? "#0E1115" : "#ECE7DB" });
     assert.equal(issues.length, 0, issues.join(", "));
   };
   const screenshot = async label => {
@@ -155,6 +155,8 @@ async function walkthrough(browser, layout, colorScheme) {
     assert.equal(page.url(), base + "/library");
     assert.ok(await page.getByRole("heading", { name: "Topics", exact: true }).isVisible());
     await screenshot("topics");
+    await click(page.locator("[data-browse-topics]"));
+    await page.waitForURL(base + "/library?view=topics");
     for (const [id, count, labels] of [
       [empty, "0 cards · 0 new · 0 reviews due today", []],
       [snoozed, "1 card · 0 new · 0 reviews due today", ["due tomorrow"]],

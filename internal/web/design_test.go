@@ -38,7 +38,7 @@ func TestG6_CheckUsesAccentForeground(t *testing.T) {
 		t.Fatal("checkbox label color overrides accent contrast")
 	}
 	css, _ := staticFS.ReadFile("static/app.css")
-	for _, token := range []string{"--on-accent: #FFFFFF;", "--on-accent: #12101A;", "color: var(--on-accent);"} {
+	for _, token := range []string{"--on-accent: #F3EFE5;", "--on-accent: #0E1115;", ".btn-accent, .btn-ink {\n  background: var(--ink); border-color: var(--ink); color: var(--on-accent);"} {
 		if !strings.Contains(string(css), token) {
 			t.Fatalf("missing accent contrast token: %s", token)
 		}

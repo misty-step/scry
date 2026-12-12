@@ -37,14 +37,17 @@ func representation(body []byte) assetRepresentation {
 // versions the URL, and each wire representation has its own validator.
 var embeddedAssets = sync.OnceValue(func() map[string]assetFile {
 	assets := map[string]assetFile{}
-	fonts := []string{"fonts/Geist-Variable.woff2", "fonts/GeistMono-Variable.woff2", "fonts/Kalam-400.woff2", "fonts/Kalam-700.woff2"}
+	fonts, err := fs.Glob(staticFS, "static/fonts/*.woff2")
+	if err != nil {
+		panic(err)
+	}
 	var replacements []string
 	for _, name := range fonts {
-		body, err := staticFS.ReadFile("static/" + name)
+		body, err := staticFS.ReadFile(name)
 		if err != nil {
 			panic(err)
 		}
-		replacements = append(replacements, "/static/"+name, "/static/"+name+"?v="+representation(body).etag[1:13])
+		replacements = append(replacements, "/"+name, "/"+name+"?v="+representation(body).etag[1:13])
 	}
 	fontURLs := strings.NewReplacer(replacements...)
 	if err := fs.WalkDir(staticFS, "static", func(file string, entry fs.DirEntry, err error) error {

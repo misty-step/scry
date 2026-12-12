@@ -1,8 +1,10 @@
+{{define "head"}}<script defer src="{{asset "field.js"}}"></script>{{end}}
 {{define "main"}}
 <section class="hero" aria-label="Scry">
+  <canvas data-memory-field aria-hidden="true"></canvas>
   <div class="hero-copy">
     <h1 class="display">Remember everything.</h1>
-    <p class="lede">Scry is active recall with spaced repetition: each day it asks you what's due, you answer by typing or speaking, and every answer is judged at once, so what matters stays in your head for about five minutes a day.</p>
+    <p class="lede">Scry is active recall with spaced repetition. Spend five minutes a day answering questions from memory. Type or speak. Get feedback while your answer is still fresh.</p>
     {{/* S135-1: one hero action; "Sign in" lives once, in the header. The
          terms keep each phrase whole: a separator is glued to the phrase
          before it, so the line breaks only after a " · ". */}}

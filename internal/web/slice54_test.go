@@ -268,7 +268,7 @@ func TestStory_Library_OnPhonesTheIdeaComesFirstWithACollapsibleOutline(t *testi
 	b := w.browser()
 	b.signUp("phone@example.com")
 	b.addSet("nato-alphabet")
-	lib := b.mustGet("/library")
+	lib := browseTopics(t, b)
 	ideaURL := regexp.MustCompile(`href="(/library/ideas/\d+)"`).FindAllStringSubmatch(lib, -1)
 	if len(ideaURL) < 2 {
 		t.Fatal("no ideas")
@@ -348,19 +348,20 @@ func TestDesign_Slice54_CraftRulesHoldInTheStyleSheet(t *testing.T) {
 	// A long typed answer never widens the page (S111-2: the answer field
 	// wraps and never scrolls sideways).
 	has(t, cssRule(t, css, ".answer-input"), "overflow-wrap: anywhere;", "overflow-x: hidden;")
+	has(t, cssRule(t, css, `.top-app .nav a[aria-current="page"]`), "background: var(--ink);", "color: var(--on-accent);")
+	has(t, cssRule(t, css, "[data-memory-field]"), "position: absolute;", "image-rendering: pixelated;", "pointer-events: none;")
 	has(t, css,
 		"border: 1px solid var(--line); border-radius: var(--radius-control);",
 		".input:focus { border-color: var(--ink);",
 		"@media (hover: hover) {",
-		`[aria-current="page"]::after`, "width: 4px; height: 4px;",
 		"display: block; max-width: 720px; margin-inline: auto;",
-		"grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);",
-		".hero::before", `mask: url("/static/grid.svg")`,
 		".mark { width: 24px; height: 24px;", ".mark-top { fill: var(--mark-top); }",
 		".wordmark { gap: var(--s2); }",
 		".example {", "border: 1px solid var(--line); border-radius: var(--radius-control);",
 	)
-	hoverBlocks := regexp.MustCompile(`(?s)@media \(hover: hover\) \{.*?\n}\n`)
+	// A block ends on the same line or at an unindented closing brace.
+	// Nested pointer queries stay inside their enclosing hover guard.
+	hoverBlocks := regexp.MustCompile(`(?ms)^@media \(hover: hover\)(?: and \(prefers-reduced-motion: no-preference\))? \{(?:[^\n]*\}$|\n.*?^\}$)`)
 	hover := strings.Join(hoverBlocks.FindAllString(css, -1), "\n")
 	outside := hoverBlocks.ReplaceAllString(css, "")
 	if m := regexp.MustCompile(`[^\n]*:hover[^\n]*`).FindString(outside); m != "" {
@@ -373,8 +374,8 @@ func TestDesign_Slice54_CraftRulesHoldInTheStyleSheet(t *testing.T) {
 	}
 	phone := css[strings.Index(css, "@media (max-width: 760px)"):]
 	phone = phone[:strings.Index(phone, "\n}\n")]
-	// Slice 70: signed in, one compact 52 px row holds all four destinations
-	// (S106-4; no sideways scroll), and the session clears the pinned bar.
+	// Signed in, one compact 52 px row holds Study and Topics, and the
+	// session clears the pinned bar.
 	has(t, css, ".top-app .nav { position: static; height: 52px; align-items: center; }")
 	has(t, phone, "min-height: 56px;",
 		"calc(var(--s3) + env(safe-area-inset-bottom, 0px))", "padding-bottom: calc(var(--answer-dock-space) + var(--s4) + var(--keyboard-inset, 0px));")

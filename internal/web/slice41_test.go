@@ -791,8 +791,8 @@ func TestSlice41_Nav_StudyAndCreateAreUnmistakable(t *testing.T) {
 		nav := page[strings.Index(page, `<nav class="nav"`):]
 		nav = nav[:strings.Index(nav, "</nav>")]
 		for _, want := range []string{
-			`<a href="/study"`, `icon-cards`, `<span class="nav-tooltip" aria-hidden="true">Study</span>`,
-			`icon-library`, `<span class="nav-tooltip" aria-hidden="true">Topics</span>`,
+			`<a href="/study"`, `icon-cards`, `<span class="nav-word" aria-hidden="true">Study</span>`,
+			`icon-library`, `<span class="nav-word" aria-hidden="true">Topics</span>`,
 		} {
 			if !strings.Contains(nav, want) {
 				t.Errorf("%s: the navigation is missing %s", path, want)

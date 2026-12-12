@@ -323,10 +323,7 @@ if ("serviceWorker" in navigator) {
         deck.classList.add("deck-arriving");
       }
       doc.title = next.title;
-      if (doc.body.className !== next.body.className) {
-        doc.body.className = next.body.className;
-        syncThemeColor(root.dataset.theme || "system");
-      }
+      doc.body.className = next.body.className;
       // Update the active navigation destination with the page.
       var nav = $(".nav", next), here = $(".nav");
       if (nav && here && nav.innerHTML !== here.innerHTML) {
@@ -913,6 +910,24 @@ if ("serviceWorker" in navigator) {
   function initEdit() {
     var form = $("[data-edit-form]");
     if (!form || !window.fetch) return;
+    var idea = form.elements.idea, list = $("[data-edit-ideas]", form), suggestTimer;
+    if (idea && list) idea.addEventListener("input", function (e) {
+      clearTimeout(suggestTimer);
+      if (e.isComposing) return;
+      var query = idea.value.trim();
+      suggestTimer = setTimeout(async function () {
+        if (!form.isConnected || doc.activeElement !== idea) return;
+        try {
+          var res = await fetch("/study/ideas?" + new URLSearchParams({ q: query }));
+          if (!res.ok) return;
+          var names = await res.json();
+          if (!form.isConnected || idea.value.trim() !== query) return;
+          list.replaceChildren(...names.map(function (name) { return new Option("", name); }));
+        } catch (_) {
+          // A lookup is optional. Any existing or new name still saves.
+        }
+      }, 160);
+    });
     var status = $("[data-edit-status]", form), save = $("[data-edit-save]", form), failed = $("[data-edit-fail]", form);
     var errors = $$("[data-edit-error]", form);
     var clearErrors = function () {
@@ -974,6 +989,12 @@ if ("serviceWorker" in navigator) {
       form.elements.answer.value = j.answer;
       var path = $("[data-review-path]");
       if (path) path.textContent = path.title = j.header;
+      var state = $("[data-card-state]");
+      if (state) {
+        state.textContent = j.concept_state;
+        state.parentNode.dataset.phaseName = j.concept_state;
+        state.parentNode.hidden = !j.concept_state;
+      }
       var learn = $("[data-learn-concept]");
       if (learn && j.concept_path) {
         learn.href = j.concept_path + new URL(learn.href).search;
@@ -981,9 +1002,11 @@ if ("serviceWorker" in navigator) {
       if (j.idea && form.elements.idea) {
         form.elements.idea.value = j.idea;
         // A newly named idea is offered from now on, too.
-        var list = $("[data-edit-ideas]", form);
         var known = list && $$("option", list).some(function (o) { return o.value.toLowerCase() === j.idea.toLowerCase(); });
-        if (list && !known) { var o = doc.createElement("option"); o.value = j.idea; list.appendChild(o); }
+        if (list && !known) {
+          list.prepend(new Option("", j.idea));
+          if (list.children.length > 50) list.lastElementChild.remove();
+        }
       }
       status.hidden = false;
       var moved = save.getBoundingClientRect().top - before;
@@ -1452,13 +1475,11 @@ if ("serviceWorker" in navigator) {
   // the light/dark pair, of which exactly one applies. Changed at once
   // with the mode, before the save reaches the server.
   function syncThemeColor(theme) {
-    var palette = doc.body.classList.contains("in-session") ? { light: "#F7F7F5", dark: "#171715" } :
-      doc.body.classList.contains("in-studio") ? { light: "#FAFAF9", dark: "#171715" } :
-      { light: "#FFFFFF", dark: "#12101A" };
     var head = doc.head;
-    if (!head) return;
-    $$('meta[name="theme-color"]').forEach(function (m) { m.parentNode.removeChild(m); });
     var anchor = $('meta[name="color-scheme"]');
+    var palette = { light: anchor.dataset.light, dark: anchor.dataset.dark };
+    anchor.content = theme === "system" ? "light dark" : theme;
+    $$('meta[name="theme-color"]').forEach(function (m) { m.remove(); });
     function add(content, media) {
       var m = doc.createElement("meta");
       m.setAttribute("name", "theme-color");
@@ -1530,7 +1551,7 @@ if ("serviceWorker" in navigator) {
       saving = true;
       pending = false;
       fetch(form.action, {
-        method: "POST", body: body(latest), credentials: "same-origin",
+        method: "POST", keepalive: true, body: body(latest), credentials: "same-origin",
         headers: { "X-Requested-With": "fetch" }
       }).catch(function () { /* the Save button still posts the plain way */ })
         .then(function () {
@@ -1562,6 +1583,15 @@ if ("serviceWorker" in navigator) {
       else root.setAttribute("data-theme", theme);
       syncThemeColor(theme);
       announce(theme);
+      if (toggle && toggle.hasAttribute("data-guest-theme")) {
+        // A public preference is limited to this browser. The server can
+        // apply it before CSS loads, even during a navigation without JS.
+        try {
+          doc.cookie = "scry_guest_theme=" + theme + "; Path=/; SameSite=Lax; Max-Age=" +
+            (theme === "system" ? 0 : 31536000) + (location.protocol === "https:" ? "; Secure" : "");
+        } catch (_) { /* The choice still applies when cookies are disabled. */ }
+        return;
+      }
       seq += 1;
       latest = { theme: theme, tabId: tabId, seq: seq };
       saveTheme();

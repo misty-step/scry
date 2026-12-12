@@ -60,6 +60,7 @@
     {{else}}
     <p class="waiting-deck" data-waiting-deck title="{{.Header}}">{{if .Header}}{{icon .DeckIcon}}{{end}}<span data-deck-tag data-study-header>{{.Header}}</span></p>
     {{end}}
+    {{with .ConceptState}}<span class="card-phase" data-phase-name="{{.}}"><span data-card-state>{{.}}</span></span>{{end}}
     {{template "session-gauge" .}}
   </div>
   {{with .Focused}}<p class="meta focus-line" data-focused><span title="{{.}}">{{.}}</span> · <a class="link quiet" href="/study" data-study-all>Study all decks</a></p>{{end}}
@@ -346,7 +347,7 @@
         {{template "session-gauge" $}}
         <div class="mastery" data-mastery="{{.Level}}" role="img" aria-label="Mastery level {{.Level}} of 5, {{.State}}">
           <span class="mastery-bars" aria-hidden="true">{{range .Bars}}<i{{if .}} class="is-on"{{end}}></i>{{end}}</span>
-          <span class="mastery-state" aria-hidden="true">{{.State}}</span>
+          <span class="mastery-state card-phase" data-phase-name="{{.State}}" aria-hidden="true">{{.State}}</span>
         </div>
       </header>
       {{end}}

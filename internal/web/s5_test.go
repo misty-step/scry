@@ -95,7 +95,7 @@ func TestS5_RevealUsesTheExistingGradedBlankAttempt(t *testing.T) {
 func TestS5_OfflineShellUsesPublicAssetsAndCanonicalInstallMetadata(t *testing.T) {
 	w := newWorld(t)
 	page, _ := staticAsset(t, w, "/offline")
-	has(t, page, "You’re offline.", `href="/static/offline.css"`, "#FFFFFF", "#12101A")
+	has(t, page, "You’re offline.", `href="/static/offline.css"`, "#ECE7DB", "#0E1115")
 	hasNot(t, page, "<script", "name=\"csrf\"", "/signout")
 	res, err := w.srv.Client().Get(w.srv.URL + "/offline")
 	if err != nil {

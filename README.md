@@ -1,7 +1,7 @@
 # Scry
 
 One Go service: private libraries, model-judged study, exact texts, AI-drafted cards from a topic or pasted notes, and a headless API with its own CLI (`scry-cli`) so a learner's agents can work in the library and study as the learner does.
-Server-rendered HTML, self-hosted Geist fonts, SQLite, no frontend build step.
+Server-rendered HTML, self-hosted Instrument Serif and IBM Plex, SQLite, no frontend build step.
 
 Where Scry is heading, in stages, is Scry's North Star, kept in Misty Step's `supercortex` repository (`projects/scry-north-star.md`). It is direction, not contract: intent/overview.md and DESIGN.md say what Scry does today.
 
@@ -68,6 +68,22 @@ the browser can request microphone permission and send validated PCM WAV audio
 to this service once recording stops (no repeated live transcription).
 SCRY_TEST_SPEECH supplies a reproducible phrase for voice demos.
 
+
+## Finding a concept
+
+Open **Topics** or press `g l`. Choose **Queued** for concepts you haven’t started, **Learning** for those you’ve begun, or **Mastering** for concepts whose cards all have at least 21 days of FSRS stability and no latest graded miss. A missed review can bring a concept back to Learning. Individual cards can be further along than their concept. Pausing affects Study separately.
+
+Press `/` to find a concept by title, parent topic or summary. Search and paging keep the selected state. The three counts always cover the whole library. **Browse topics** opens the numbered outline and card search. Appearance follows the operating system by default. Use the header button to cycle through System, Light and Dark. A guest choice stays in the browser, while the signed-in choice follows the account.
+
+The database keeps derived numeric card counts in `concept_counts`. Schema migration 4 builds them from existing cards, lessons and graded reviews. SQLite triggers maintain them in the same transaction as an edit. State is computed when reading. The per-user export excludes the derived table. Restoring source rows rebuilds it. Take the usual backup before upgrading and allow time for the initial scan.
+
+The optional benchmarks time application reads after seeding a disposable file-backed SQLite database. The first uses 100,000 concepts with ten cards each. The second uses one million concepts with three cards each.
+
+```sh
+go test ./internal/app -run '^$' -bench '^(BenchmarkConceptIndex|BenchmarkMillionConcepts)$' -benchtime=5x -benchmem
+```
+
+For the four Chrome walks, run `make build`, install the script dependencies with `npm --prefix scripts ci`, then run `CHROME=/path/to/chrome node scripts/verify-concepts.mjs /tmp/scry-concepts`. Set `HEADLESS=1` for headless Chrome. Each walk starts a separate test service and exercises the transition from Queued to Learning, lookup, detail, Study and review.
 
 ## Concept tutor
 
@@ -808,6 +824,7 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | [LEARN-2] 0–5 mastery ladder: Queued / Learning / Mastering; a missed review pulls a card back to Learning | TestLearnMastery_LadderMapsFSRSAndTutorRuns; TestLearnMastery_MissedReviewPullsMasteringBackToLearning; TestLearnMastery_ConceptRollup; TestLearnMastery_RenamedMasteringNeedsNoMigration |
 | [LEARN-3] Learn plates: curated self-hosted SVG, or Nano Banana 3 on request via the same-origin proxy under the strict CSP, reused; drawn large beside the text (full width on phones) with Enlarge; the 4:3 frame is reserved with a calm generating state so the diagram arrives with zero layout shift | TestStory_LEARN3_LivePlateIsSameOriginAndReused; TestStory_LEARN3_PlateFrameReservesItsSpaceAndEnlarges; headed: scripts/verify-mastering-polish.mjs |
 | [LEARN-4] Two-tab nav (Study, Topics), honest totals, Pause in Study, retired Knowledge Map page and Study Copy ID | TestStory_LEARN4_TwoTabNavAndHonestTopicTotals; TestStory_LEARN4_PausedTopicLeavesInterleavedStudy; TestStory_LEARN4_PauseSteersAnAlreadyOpenSession (pausing evicts the topic's waiting cards from an open interleaved session); TestDesign_NoColoredLeftBorderStripes (selected outline row is a tonal pill); TestDesign_MastheadWordmarkIdenticalOnEveryRouteIncludingStudio; TestUX_F10_RetiredKnowledgeMapOpensTopicsWithHonestTotals; TestS106_4_NavHasFourPrimaryDestinations (now two) |
+| [CONCEPTS-1] Queued, Learning and Mastering, search, paging, private counts and theme | TestStory_CONCEPTS1_IndexFollowsLearning, TestStory_CONCEPTS1_SearchKeepsStatePageAndPrivacy, TestStory_CONCEPTS1_ConceptIndexMatchesMastery, TestStory_CONCEPTS1_LargeOutlineAndCardPaging, TestConceptIndexMigratesAndTracksChanges, TestStory_S140_1_ThemeFromTheFirstPaint, scripts/verify-concepts.mjs |
 | [LEARN-5] Five-minute budget: due reviews before Learn, 60 seconds per lesson plus recall, at most two new Learn concepts | TestStory_LEARN5_BudgetPutsDueReviewsBeforeOneLesson; TestLearnMastery_PlanCapsQueuedConceptsWithoutCappingKnownCards |
 | [LEARN-6] Read-only prefetch, instant buffered advance and Snooze with rollback, dithered Thinking, and model-generated playable low-text plates | TestWalkthrough_PrefetchIsReadOnlyAndNextRejectsStaleReviews; TestStory_LEARN6_TeachGeneratesValidatedAnimatedDiagramOnce; TestLearn_DiagramRejectsInvalidOrTextOnlySpecs; headed: scripts/verify-study-experience.mjs |
 | UX review F2: the phone waiting card starts at the top with nothing to scroll; the next card never inherits the review's scroll | TestUX_F2_PhoneStudyCardStartsAtTheTopWithNothingToScroll |
@@ -1079,7 +1096,7 @@ release, an active bridge's post-answer review saying "Bridge card · leads
 up to …" with the parent's page linked (absent while the bridge waits; the
 link is pressed and opens the held parent; a second learner gets a 404 for
 it); and on every page no sideways scroll, bridge panels at least 366 px
-wide on the phone, 16 px `stroke="currentColor"` cue icons, Geist only (no
+wide on the phone, 16 px `stroke="currentColor"` cue icons, IBM Plex (no
 Inter), no game copy, and zero console, page, request, 5xx or CSP errors.
 One of the bridges is edited, key by key, to a valid 400-character question
 with no spaces and accepted; every surface showing it must keep it inside its
@@ -1253,7 +1270,7 @@ and [drafting SSE](https://platform.claude.com/docs/en/build-with-claude/streami
 | Slice 41 (6): the shelf leads with broad sets; the Creeds close it | TestSlice41_Shelf_HeadlineOrderIconsAndCounts; internal/starter.TestSlice41_ShelfOrder_BroadSetsLeadAndTheCreedsComeLast |
 | Slice 41 (7): card and top-up forms show a processing state and come back on an error | TestSlice41_Processing_CardAndTopUpFormsCarryTheBusyState; TestReviewBrowserSmoke |
 | Slice 41 (8): API Tokens without can_add, Study profile and page purposes (no Inbox since S106-4) | TestSlice41_PlainCopy_SettingsAndPagePurposes; TestS106_4_EveryTokenAddsToLibrary |
-| Slice 41 (9): one inline line-icon family; Geist only; no glows, gradients, shadows or emoji | TestSlice41_Icons_OneFamilyOfInlineLineIcons; TestSlice41_Icons_TemplatesUseOnlyDrawnIconsAndNoEmoji; TestSlice41_Design_AntiSlopRulesHoldInTheStyleSheet; internal/starter.TestSlice41_Icons_EverySetNamesAKnownIcon |
+| Slice 41 (9): one inline line-icon family; self-hosted fonts; no glows, gradients, shadows or emoji | TestSlice41_Icons_OneFamilyOfInlineLineIcons; TestSlice41_Icons_TemplatesUseOnlyDrawnIconsAndNoEmoji; TestSlice41_Design_AntiSlopRulesHoldInTheStyleSheet; internal/starter.TestSlice41_Icons_EverySetNamesAKnownIcon |
 | Slice 41 pass 2 (B1): no cue quotes the answer still owed, however short ("Go"), in "coming up" or the scrollback; an exact text named for its own line ("Daffodils") is asked for under a neutral title in the rail, label, prompt, page title, lists, and named again in the review; no starter text loses its title | TestSlice41_Spoiler_ShortExactAnswerIsNotShownInComingUp; TestSlice41_Spoiler_AnswerBearingExactTitleIsNeutralUntilAnswered; TestSlice41_Spoiler_UpcomingCueThatQuotesTheAnswerIsHeldBack; TestSlice41_Spoiler_ExactTitleThatGivesTheLineAwayIsNeutralWhileWaiting; TestSlice41_Spoiler_CuesShownWhileAnAnswerIsOwed; TestSlice41_Spoiler_EveryStarterExactTextKeepsItsTitle; scripts/verify-slice41.mjs (exactSpoilers) |
 | Slice 41 pass 2 (B2): "Coming up" cues are readable text (ink-muted at Meta size, 4.5:1 or better in light and dark, desktop and phone); ghost opacity colors no text | TestSlice41_Design_AntiSlopRulesHoldInTheStyleSheet; scripts/verify-slice41.mjs (the contrast audit no longer skips `.upcoming`, and reports it by name) |
 | Slice 41 pass 2 (B3): a card confirmation that arrives for a superseded attempt (after the 30 second timeout or a newer submit) is ignored; only the retry's payment method is posted | TestSlice41_Processing_SupersededStripeAttemptIsIgnored; scripts/verify-stripe-retry.mjs (run by scripts/verify-slice41.mjs) |

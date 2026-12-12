@@ -291,6 +291,8 @@ for (const [i, config] of cases.entries()) {
     await go("/library?view=map", "Topics");
     await title("Topics");
     check("F10 old map bookmarks open Topics", page.url() === base + "/library" && titles.Topics?.text === "Topics");
+    await tap(page.locator("[data-browse-topics]"));
+    await page.waitForURL(base + "/library?view=topics");
     const parents = await page.locator(".pane-outline li:has(+ li .is-sub) > .outline-row:not(.is-sub)").evaluateAll(rows => rows.map(row => row.pathname));
     check("F10 seeded Topics includes parent folders", parents.length >= 3, parents);
     for (const href of parents) {

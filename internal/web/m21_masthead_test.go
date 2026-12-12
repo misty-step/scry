@@ -88,6 +88,6 @@ func TestDesign_NoColoredLeftBorderStripes(t *testing.T) {
 	b := newWorld(t).browser()
 	b.signUp("pill@example.com")
 	b.addSet("kitchen-numbers")
-	page := b.mustGet("/library")
+	page := browseTopics(t, b)
 	has(t, page, `class="idea-picker"`, `class="outline-row`, `aria-current`)
 }

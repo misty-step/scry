@@ -298,6 +298,12 @@ func TestS111_1_Web_TenNewCardsADay_ReopeningStudySaysSo(t *testing.T) {
 	line := b.mustGet("/study")
 	has(t, line, "Practice active set")
 	hasNot(t, line, "Introduce new cards anyway")
+	b.addSet("kitchen-numbers")
+	outline, err := w.lib("ten@example.com").Outline(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	has(t, b.mustGet("/study/idea/"+learnID(outline[len(outline)-1].ID)), "today’s limit for new cards", "Learn this concept")
 	w.advance(24 * time.Hour)
 	if _, ok := b.current(b.mustGet("/study")); !ok {
 		t.Fatal("no card the next day")

@@ -52,6 +52,15 @@ func (s *Server) settings(w http.ResponseWriter, r *http.Request, c *rc) error {
 	return s.render(w, r, c, http.StatusOK, "settings.html", data)
 }
 
+// Only public views use the visitor’s cookie. A signed-in learner’s
+// account has its own preference, including an explicit return to System.
+func guestTheme(r *http.Request) string {
+	if ck, err := r.Cookie("scry_guest_theme"); err == nil && (ck.Value == "light" || ck.Value == "dark") {
+		return ck.Value
+	}
+	return "system"
+}
+
 func (s *Server) settingsTheme(w http.ResponseWriter, r *http.Request, c *rc) error {
 	theme := r.FormValue("theme")
 	if theme != "light" && theme != "dark" {
