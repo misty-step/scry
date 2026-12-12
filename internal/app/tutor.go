@@ -120,7 +120,7 @@ func (a *App) teachTutor(ctx context.Context, uid, id int64, cardScoped bool, in
 	if !ai.SafeTutorLesson(fallback) {
 		fallback = studio.Tutorial{Explanation: "Open the card to revisit the core idea."}
 	}
-	lesson := tutorCached(ctx, a, uid, id, "lesson-v4", []any{in, modelName}, fallback, ai.ExplainTimeout,
+	lesson := tutorCached(ctx, a, uid, id, "lesson-v5", []any{in, modelName}, fallback, ai.ExplainTimeout,
 		func(work context.Context) (studio.Tutorial, bool) {
 			return a.generateTutor(work, model, modelName, in, 550)
 		})
@@ -147,6 +147,24 @@ func (a *App) teachTutor(ctx context.Context, uid, id int64, cardScoped bool, in
 	return ConceptTutor{Title: title, Lesson: lesson, Resources: resources}, ctx.Err()
 }
 
+// Reuse the same worked example in the short lesson and the review tutor.
+// Match a specific card before consulting its broader library grouping.
+func cardExample(title, prompt, answer string) (string, []studio.TutorialStep) {
+	if title == references.DeliberatePractice {
+		return "A specific target and feedback make each repetition a chance to improve.", []studio.TutorialStep{
+			{Label: "Isolate the hard part", Body: "A violin teacher notices an uneven shift and assigns a two-note drill at a slower tempo."},
+			{Label: "Use feedback and repeat", Body: "The player listens for a clean landing, adjusts finger placement, and repeats the shift before returning to the phrase."},
+		}
+	}
+	if letter, ok := strings.CutPrefix(prompt, "NATO alphabet: "); ok && len(letter) == 1 {
+		return "A shared code word helps listeners distinguish letters that sound alike.", []studio.TutorialStep{
+			{Label: "Read a code over a noisy phone line", Body: "You need to pass on the code " + letter + "7. The letter alone can be hard to hear."},
+			{Label: "Substitute the agreed word", Body: "Say “" + answer + " Seven”. The listener can recover " + letter + " even if part of the word drops out."},
+		}
+	}
+	return "", nil
+}
+
 func fallbackTutorial(in ai.TutorInput) studio.Tutorial {
 	if in.Origin.Prompt != "" {
 		answer := in.Origin.Answer
@@ -164,12 +182,15 @@ func fallbackTutorial(in ai.TutorInput) studio.Tutorial {
 		if !ai.SafeTutorText(lesson.Steps[0].Body) {
 			lesson.Steps[0].Body = "Recall what the card asks you to explain."
 		}
-		if in.Title == references.DeliberatePractice {
-			lesson.Why = "A specific target and feedback make each repetition a chance to improve."
+		if copy, ok := studio.CuratedLearn(in.Title, ""); ok {
+			lesson.Why = copy.Why
 			lesson.Steps = []studio.TutorialStep{
-				{Label: "Isolate the hard part", Body: "A violin teacher notices an uneven shift and assigns a two-note drill at a slower tempo."},
-				{Label: "Use feedback and repeat", Body: "The player listens for a clean landing, adjusts finger placement, and repeats the shift before returning to the phrase."},
+				{Label: "Picture the situation", Body: copy.Like},
+				{Label: "Apply the idea", Body: copy.Example},
 			}
+		}
+		if why, steps := cardExample(in.Title, in.Origin.Prompt, answer); len(steps) > 0 {
+			lesson.Why, lesson.Steps = why, steps
 		}
 		if in.Attempt != nil {
 			attempt := strings.TrimSpace(*in.Attempt)
@@ -178,6 +199,9 @@ func fallbackTutorial(in ai.TutorInput) studio.Tutorial {
 				lesson.Explanation = "You skipped this one. Here’s the core idea. " + answer
 			default:
 				lesson.Explanation = "Compare your answer with the core idea. " + answer
+				if in.Title == references.DeliberatePractice {
+					lesson.Explanation = "Repeating a task gives you more attempts. In deliberate practice, feedback tells you what to change on the next attempt. " + answer
+				}
 			}
 		}
 		return lesson

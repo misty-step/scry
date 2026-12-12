@@ -266,6 +266,8 @@ func TutorCardTopic(prompt, answer, concept string) studio.Topic {
 	topic := studio.Topic{Prompt: prompt, Answer: answer}
 	front := strings.ToLower(prompt)
 	switch {
+	case strings.HasPrefix(front, "nato alphabet:"):
+		topic.Title = "NATO phonetic alphabet"
 	case strings.Contains(front, "deliberate practice"),
 		strings.Contains(strings.ToLower(answer), "deliberate practice"):
 		topic.Title = DeliberatePractice

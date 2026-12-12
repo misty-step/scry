@@ -310,7 +310,7 @@
           <summary class="learn-chat-toggle">{{icon "feedback"}}<span>Ask a follow-up</span>{{icon "chevron"}}</summary>
           {{with .Learn.Chat}}<ol class="learn-thread" data-learn-thread>{{range .}}<li><p class="learn-asked">{{.Ask}}</p><p class="learn-reply">{{.Reply}}</p></li>{{end}}</ol>{{end}}
           <form method="post" action="/study/learn/ask" class="learn-ask-form" data-learn-form="ask">
-            {{template "learn-hidden" .}}
+            {{template "learn-hidden" .}}{{template "learn-position" .}}
             <div class="learn-quick" role="group" aria-label="Quick follow-ups">
               <button class="btn btn-small" name="quick" value="Why does this matter?">Why?</button>
               <button class="btn btn-small" name="quick" value="Give me another example.">Another example</button>
@@ -329,6 +329,13 @@
 
 {{define "learn-next"}}{{if .Learn.ReviewID}}{{if .Last}}Finish session{{else}}Next card{{end}}{{else}}Try from memory{{end}}{{end}}
 
+{{define "learn-retry"}}{{if .Learn.ReviewID}}
+  <form method="post" action="/study/learn/move" data-learn-form="retry">
+    {{template "learn-hidden" .}}{{template "learn-position" .}}
+    <button class="btn" name="to" value="retry">Try again from memory</button>
+  </form>
+{{end}}{{end}}
+
 {{define "learn-stage"}}{{with .Learn}}
     <div class="current learn-stage study-paper" data-learn data-phase="{{.Phase}}" data-item="{{.ItemID}}">
       {{if eq .Phase "preview"}}
@@ -341,6 +348,8 @@
         <button class="btn" formaction="/study/learn/done" data-learn-done>{{template "learn-next" $}}</button>
       </form>
       <p class="meta status-line learn-wait" role="status" data-learn-status></p>
+      {{else if eq .Phase "retry"}}
+      <header class="learn-head"><p class="meta">Practice only</p>{{template "session-gauge" $}}</header>
       {{else}}
       <header class="learn-head">
         <p class="learn-concept" title="{{.Concept}}">{{icon "layers"}}<span class="learn-concept-name">{{.Concept}}</span>{{with .Topic}}<span class="meta"> · {{.}}</span>{{end}}</p>
@@ -357,6 +366,7 @@
         {{template "learn-feedback" $}}
         {{with .Question.Claim}}<p class="learn-claim">Someone claims: “{{.}}”</p>{{end}}
         <h1 class="learn-question" id="learn-question" data-prompt>{{.Question.Question}}</h1>
+        {{if eq .Phase "retry"}}<p class="learn-reply">Your original review and schedule stay the same.</p>{{end}}
         <form method="post" action="/study/learn/answer" class="learn-form" data-learn-form="answer" autocomplete="off">
           {{template "learn-hidden" $}}
           {{template "learn-position" $}}
@@ -370,6 +380,7 @@
             <button class="btn btn-accent" data-learn-submit>Answer</button>
             <button class="btn learn-stuck" name="skip" value="1" formnovalidate data-learn-stuck aria-keyshortcuts="? T">{{icon "book"}}<span>Show me</span></button>
             <button class="link quiet" formaction="/study/learn/done" formnovalidate data-learn-done>{{template "learn-next" $}}</button>
+            {{if .ReviewID}}<a class="link quiet" href="/study?on=1">Back to review</a>{{end}}
             {{if gt .Total 1}}<span class="meta learn-count" aria-label="Question {{.Step}} of {{.Total}}">{{.Step}} / {{.Total}}</span>{{end}}
           </div>
         </form>
@@ -403,11 +414,17 @@
           <p class="learn-what" data-learn-what>{{.What}}</p>
           <div class="learn-actions">
             <form method="post" action="/study/learn/done" data-learn-form="done">{{template "learn-hidden" $}}{{template "learn-position" $}}<button class="btn btn-accent" data-learn-done>{{template "learn-next" $}}</button></form>
+            {{template "learn-retry" $}}
             {{if .Total}}<form method="post" action="/study/learn/move" data-learn-form="check">{{template "learn-hidden" $}}{{template "learn-position" $}}<input type="hidden" name="to" value="check"><button class="btn" data-learn-check>Check my understanding</button></form>{{end}}
           </div>
           <p class="meta status-line learn-wait" role="status" data-learn-status></p>
+          {{with .Example}}<div class="learn-example"><h2 class="meta">Worked example</h2><p class="learn-line">{{.}}</p></div>{{end}}
           {{if or .Why .Like}}<details class="learn-more"><summary class="link quiet">Why it matters</summary>{{with .Why}}<p class="learn-line">{{.}}</p>{{end}}{{with .Like}}<p class="learn-line">{{.}}</p>{{end}}</details>{{end}}
           {{template "learn-chat" $}}
+          <details class="learn-chat">
+            <summary class="learn-chat-toggle">{{icon "books"}}<span>Further reading{{if .Sources.Links}} · {{len .Sources.Links}}{{end}}</span>{{icon "chevron"}}</summary>
+            {{template "lesson-sources" .Sources}}
+          </details>
         </div>
       </section>
 
@@ -418,6 +435,8 @@
         <div class="learn-actions">
           <form method="post" action="/study/learn/done" data-learn-form="done">{{template "learn-hidden" $}}{{template "learn-position" $}}<button class="btn btn-accent" data-learn-done>{{template "learn-next" $}}</button></form>
           <form method="post" action="/study/learn/move" data-learn-form="teach">{{template "learn-hidden" $}}{{template "learn-position" $}}<input type="hidden" name="to" value="teach"><button class="btn">Review the idea again</button></form>
+          {{template "learn-retry" $}}
+          {{if .ReviewID}}<a class="link quiet" href="/study?on=1">Back to review</a>{{end}}
         </div>
         {{template "learn-chat" $}}
       </section>

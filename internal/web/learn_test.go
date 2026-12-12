@@ -515,16 +515,20 @@ func TestStory_LEARN6_TeachGeneratesValidatedAnimatedDiagramOnce(t *testing.T) {
 		requests.Add(1)
 		var req struct {
 			System    string
-			MaxTokens int `json:"max_tokens"`
+			MaxTokens int                        `json:"max_tokens"`
+			Messages  []struct{ Content string } `json:"messages"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			t.Error(err)
 			rw.WriteHeader(400)
 			return
 		}
-		content := `{"what":"Light rays cross at the pinhole.","why":"The rays arrive in reverse order.","like":"It is like swap lanes at a junction."}`
+		content := `{"what":"Light rays cross at the pinhole.","why":"The rays arrive in reverse order.","example":"A ray from the treetop passes through the pinhole and lands at the bottom of the screen."}`
 		if strings.Contains(req.System, "diagram_steps_v1") {
 			drawn.Add(1)
+			if len(req.Messages) != 1 || !strings.Contains(req.Messages[0].Content, "A ray from the treetop") {
+				t.Error("diagram request omitted the worked example")
+			}
 			if req.MaxTokens != ai.LearnDiagramMaxTokens {
 				t.Errorf("unbounded diagram request: %d", req.MaxTokens)
 			}
@@ -543,7 +547,7 @@ func TestStory_LEARN6_TeachGeneratesValidatedAnimatedDiagramOnce(t *testing.T) {
 	}
 	hasNot(t, initial, "data-diagram-spec", "Light rays cross at the pinhole.")
 	_, teach := b.post("/study/learn/move", "item_id", learnID(id), "to", "teach")
-	has(t, teach, "data-learn-diagram", "data-diagram-play", "data-diagram-replay")
+	has(t, teach, "data-learn-diagram", "data-diagram-play", "data-diagram-replay", "A ray from the treetop")
 	hasNot(t, teach, "Check my understanding")
 	checkFigure(t, figureOf(t, teach), "pinhole-camera", 2)
 	again := b.mustGet("/study")

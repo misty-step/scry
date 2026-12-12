@@ -74,14 +74,15 @@ func (a *App) AttachDiagram(ctx context.Context, us *store.UserStore, idea int64
 // LearnDiagram draws a card-specific plate only when teaching and no
 // authored visual is available. The private cache coalesces reloads and
 // invalidates on edits; a generated card plate never overwrites a concept.
-func (a *App) LearnDiagram(ctx context.Context, u store.User, it store.Item) *studio.Diagram {
+func (a *App) LearnDiagram(ctx context.Context, u store.User, it store.Item, example string) *studio.Diagram {
 	drawer, ok := a.Explainer.(ai.LearnDiagrammer)
 	if !ok {
 		return nil
 	}
 	in, _ := a.learnInput(ctx, a.Store.For(u.ID), it)
+	in.Example = example
 	model := ai.ExplainModel(a.Explainer)
-	return tutorCached(ctx, a, u.ID, it.IdeaID, "learn-diagram-v1", []any{in, model}, (*studio.Diagram)(nil), ai.LearnDiagramTimeout,
+	return tutorCached(ctx, a, u.ID, it.IdeaID, "learn-diagram-v2", []any{in, model}, (*studio.Diagram)(nil), ai.LearnDiagramTimeout,
 		func(work context.Context) (*studio.Diagram, bool) {
 			reservation, err := a.reserve(work, u.ID, BudgetMicros(model, explainInTokens, ai.LearnDiagramMaxTokens))
 			if err != nil {

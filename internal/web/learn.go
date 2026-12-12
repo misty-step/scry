@@ -26,6 +26,8 @@ type learnView struct {
 	Prompt       string
 	What, Why    string
 	Like         string
+	Example      string
+	Sources      lessonSources
 	Plate        *plateView
 	PlatePending bool
 	TestImage    bool
@@ -79,6 +81,7 @@ func (s *Server) learnView(ctx context.Context, c *rc, stage app.LearnStage, rev
 	if v.Phase != app.PhaseTeach {
 		return v // do not send or generate a plate before Teach
 	}
+	v.Example = stage.Pack.Example
 	// The plate ([DIAGRAM-STUDY-1], [LEARN-3]): the concept's animated step
 	// diagram (its own, then a curated one) wins over a static image; else
 	// the card's own supplemental aid, else a curated plate, else (live
@@ -91,7 +94,7 @@ func (s *Server) learnView(ctx context.Context, c *rc, stage app.LearnStage, rev
 		_, v.TestImage = s.App.ImageGenerator.(ai.FakeImageGenerator)
 	} else if f := stage.Plate; f != nil {
 		v.Plate = curatedPlate(f)
-	} else if d := s.App.LearnDiagram(ctx, c.user, stage.Item); d != nil {
+	} else if d := s.App.LearnDiagram(ctx, c.user, stage.Item, stage.Pack.Example); d != nil {
 		v.Diagram = newDiagramView(d, app.DiagramFromLearn)
 	} else if s.App.ImageGenerator != nil {
 		v.PlatePending = true
@@ -117,23 +120,30 @@ func (s *Server) applyLearn(ctx context.Context, r *http.Request, c *rc, data ma
 	var err error
 	var reviewID int64
 	if j, judged := data["Judged"].(judgedView); judged {
-		if !asked || j.Kind == "exact" || !j.Reveal {
+		if !asked || j.Kind == "exact" || (!j.Reveal && j.Verdict == srs.Right) || isReviewCloze(item) || data["QuizReveal"] != nil {
 			return nil
 		}
 		reviewID = j.ReviewID
-		stage, err = s.App.LearnStage(ctx, c.user, item.ID, true)
+		stage, err = s.App.LearnStage(ctx, c.user, item.ID, reviewID)
 	} else {
 		if !asked && !s.App.NeedsLearn(ctx, c.user, item) {
 			return nil
 		}
-		stage, err = s.App.LearnStage(ctx, c.user, item.ID, false)
+		stage, err = s.App.LearnStage(ctx, c.user, item.ID, 0)
 	}
 	if err != nil {
 		return err
 	}
-	data["Learn"] = s.learnView(ctx, c, stage, reviewID)
+	view := s.learnView(ctx, c, stage, reviewID)
+	if stage.State.Phase == app.PhaseTeach {
+		view.Sources, err = sourcesFor(ctx, c, stage.Item.IdeaID, lessonReferences(stage))
+		if err != nil {
+			return err
+		}
+	}
+	data["Learn"] = view
 	// The concept name itself can be the answer. Keep the Study title on preview.
-	if stage.State.Phase != app.PhasePreview {
+	if stage.State.Phase != app.PhasePreview && stage.State.Phase != app.PhaseRetry {
 		data["Title"] = "Learn · " + stage.Concept
 	}
 	return nil
@@ -160,7 +170,11 @@ func (s *Server) isCurrentLesson(r *http.Request, c *rc) (bool, error) {
 	}
 	if sess.PendingReviewID != 0 {
 		review, err := c.us.Review(ctx, sess.PendingReviewID)
-		return err == nil && review.Reveal && review.ItemID == learnItem(r), err
+		if err != nil || review.ItemID != learnItem(r) || (!review.Reveal && review.Verdict == srs.Right) || positiveID(r.FormValue("review_id")) != sess.PendingReviewID {
+			return false, err
+		}
+		it, err := c.us.Item(ctx, review.ItemID)
+		return err == nil && !it.Exact && !isReviewCloze(it) && s.cardVisuals(ctx, c.us, it.ID, true).Front.ID == 0, err
 	}
 	cur := sess.Current()
 	return cur != nil && cur.Item.ID == learnItem(r) && !cur.Item.Exact, nil
@@ -196,7 +210,7 @@ func (s *Server) studyTeach(w http.ResponseWriter, r *http.Request, c *rc) error
 		return back(w, r, studyOn(""))
 	}
 	if it.Sched.Reps == 0 {
-		if err := s.App.LearnMove(r.Context(), c.user, id, app.PhaseTeach); err != nil {
+		if err := s.App.LearnMove(r.Context(), c.user, id, 0, app.PhaseTeach); err != nil {
 			return s.learnFailed(w, r, c, err)
 		}
 		return learnBack(w, r)
@@ -237,7 +251,7 @@ func (s *Server) studyLearnMove(w http.ResponseWriter, r *http.Request, c *rc) e
 	if ok, err := s.isCurrentLesson(r, c); err != nil || !ok {
 		return staleLesson(w, r, err)
 	}
-	if err := s.App.LearnMove(r.Context(), c.user, learnItem(r), r.FormValue("to")); err != nil {
+	if err := s.App.LearnMove(r.Context(), c.user, learnItem(r), positiveID(r.FormValue("review_id")), r.FormValue("to")); err != nil {
 		return s.learnFailed(w, r, c, err)
 	}
 	return learnBack(w, r)

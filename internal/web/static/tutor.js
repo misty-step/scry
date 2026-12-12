@@ -1,5 +1,36 @@
 (() => {
   "use strict";
+  // Both in-place Study lessons and the review drawer can change without
+  // a page load. Keep the learner on the current example while saving.
+  document.addEventListener("submit", async event => {
+    const form = event.target.closest("form[data-save-source]");
+    if (!form) return;
+    event.preventDefault();
+    const button = form.querySelector("button");
+    if (button.disabled) return;
+    const status = form.querySelector('[role="status"]');
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    status.textContent = "Saving…";
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch(form.action, {
+        method: "POST", body: new FormData(form), headers: { Accept: "application/json" },
+        redirect: "error", signal: controller.signal,
+      });
+      if (!response.ok || !(await response.json()).saved) throw new Error();
+      button.hidden = true;
+      status.textContent = "Saved to concept";
+    } catch (_) {
+      status.textContent = "Couldn’t save that source. Try again.";
+      button.disabled = false;
+    } finally {
+      clearTimeout(timeout);
+      button.removeAttribute("aria-busy");
+    }
+  });
+
   const drawer = document.querySelector("#concept-tutor");
   if (!drawer?.showModal) return;
   const content = drawer.querySelector("[data-tutor-content]");

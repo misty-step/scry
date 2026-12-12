@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"scry/internal/ai"
+	"scry/internal/references"
 	"scry/internal/srs"
 	"scry/internal/store"
 	"scry/internal/studio"
@@ -112,6 +113,7 @@ const (
 	PhasePreview = "preview"
 	PhaseTeach   = "teach"
 	PhaseCheck   = "check"
+	PhaseRetry   = "retry"
 	PhaseDone    = "done"
 )
 
@@ -136,8 +138,8 @@ type LearnChat struct {
 type LearnState struct {
 	Phase    string      `json:"phase"`
 	Step     int         `json:"step"`
-	Level    int         `json:"-"`                  // stored once in learn_runs.level
-	Revealed bool        `json:"revealed,omitempty"` // entered by Teach me on a reviewed card
+	Level    int         `json:"-"`                   // stored once in learn_runs.level
+	ReviewID int64       `json:"review_id,omitempty"` // bind a lesson to the original pending review
 	Turns    []LearnTurn `json:"turns,omitempty"`
 	Chat     []LearnChat `json:"chat,omitempty"`
 }
@@ -181,8 +183,17 @@ func (a *App) learnInput(ctx context.Context, us *store.UserStore, it store.Item
 // with a deterministic card-grounded fallback.
 func (a *App) learnPack(ctx context.Context, uid int64, it store.Item, in ai.LearnInput, place store.IdeaPlace) (ai.LearnPack, *studio.Figure) {
 	fallback := ai.FakeLearnPack(in)
+	topic := references.TutorCardTopic(in.Question, in.Expected, in.Concept)
+	why, steps := cardExample(topic.Title, in.Question, in.Expected)
+	if len(steps) > 0 {
+		fallback.Why = why
+		fallback.Example = steps[0].Body + " " + steps[1].Body
+	}
 	if curated, ok := studio.CuratedLearn(place.Title, place.Topic); ok {
 		pack := ai.LearnPack{What: fallback.What, Why: curated.Why, Like: curated.Like, Example: curated.Example}
+		if fallback.Example != "" {
+			pack.Example = fallback.Example
+		}
 		for _, p := range curated.Checks {
 			pack.Checks = append(pack.Checks, ai.LearnProbe{Claim: p.Claim, Question: p.Question, Answer: p.Answer})
 		}
@@ -190,9 +201,12 @@ func (a *App) learnPack(ctx context.Context, uid int64, it store.Item, in ai.Lea
 	}
 	teacher, model := a.learnTeacher()
 	if teacher == nil {
+		if lesson, _ := studio.Curated(topic.Title); fallback.Example == "" && lesson.Example != "" {
+			fallback.Example = lesson.Example
+		}
 		return fallback, nil
 	}
-	pack := tutorCached(ctx, a, uid, it.IdeaID, "learn-pack-v1", []any{in, model}, fallback, ai.ExplainTimeout,
+	pack := tutorCached(ctx, a, uid, it.IdeaID, "learn-pack-v2", []any{in, model}, fallback, ai.ExplainTimeout,
 		func(work context.Context) (ai.LearnPack, bool) {
 			reservation, err := a.reserve(work, uid, a.ExplainBudget())
 			if err != nil {
@@ -226,15 +240,15 @@ func (a *App) learnTeacher() (ai.LearnTeacher, string) {
 func (a *App) Mastery(ctx context.Context, u store.User, it store.Item) Mastery {
 	us := a.Store.For(u.ID)
 	run, _ := us.LearnRun(ctx, it.ID)
-	return MasteryOf(it.Sched, a.lastVerdict(ctx, us, it), run)
+	return cardMastery(ctx, us, it, run)
 }
 
-func (a *App) lastVerdict(ctx context.Context, us *store.UserStore, it store.Item) srs.Verdict {
-	if it.Sched.Reps == 0 {
-		return ""
+func cardMastery(ctx context.Context, us *store.UserStore, it store.Item, run store.LearnRun) Mastery {
+	var verdict string
+	if it.Sched.Reps > 0 {
+		it.Sched.Stability, verdict, _ = us.LastGradedEvidence(ctx, it.ID)
 	}
-	verdict, _ := us.LastGradedVerdict(ctx, it.ID)
-	return srs.Verdict(verdict)
+	return MasteryOf(it.Sched, srs.Verdict(verdict), run)
 }
 
 // NeedsLearn reports whether Study should open this card in its Learn
@@ -277,7 +291,7 @@ func (a *App) saveLearn(ctx context.Context, us *store.UserStore, item int64, st
 // LearnStage resumes a lesson. A queued card has no stored state until
 // the learner chooses an action. Incomplete diagnostics from earlier
 // versions resume at the same choice without dropping previous turns.
-func (a *App) LearnStage(ctx context.Context, u store.User, itemID int64, revealed bool) (LearnStage, error) {
+func (a *App) LearnStage(ctx context.Context, u store.User, itemID, reviewID int64) (LearnStage, error) {
 	us := a.Store.For(u.ID)
 	it, err := us.Item(ctx, itemID)
 	if err != nil {
@@ -287,17 +301,38 @@ func (a *App) LearnStage(ctx context.Context, u store.User, itemID int64, reveal
 	if err != nil {
 		return LearnStage{}, err
 	}
-	if revealed && !st.Revealed {
-		st = LearnState{Phase: PhaseTeach, Revealed: true, Level: max(run.Level, 1), Chat: st.Chat}
+	if reviewID != 0 && st.ReviewID != reviewID {
+		st = LearnState{Phase: PhaseTeach, ReviewID: reviewID, Level: max(run.Level, 1)}
 		if err := a.saveLearn(ctx, us, it.ID, st, false); err != nil {
 			return LearnStage{}, err
 		}
 		run.Level = st.Level
 	}
+	if st.ReviewID != 0 {
+		// An edit after the review must not change the question or silently
+		// substitute a new reference answer for the practice attempt.
+		rv, err := us.Review(ctx, st.ReviewID)
+		if err != nil {
+			return LearnStage{}, err
+		}
+		if rv.ItemID != itemID || it.Exact {
+			return LearnStage{}, ErrLearnClosed
+		}
+		if rv.GradedPrompt != "" {
+			it.Prompt, it.Answer = rv.GradedPrompt, rv.GradedExpected
+		}
+	}
 	stage := LearnStage{Item: it, State: st}
-	stage.Mastery = MasteryOf(it.Sched, a.lastVerdict(ctx, us, it), run)
+	stage.Mastery = cardMastery(ctx, us, it, run)
 	switch st.Phase {
 	case PhasePreview:
+		return stage, nil
+	case PhaseRetry:
+		// A retry is a single tutor turn, never a second scheduled review.
+		// Don't load the lesson, a diagram or references while answering.
+		stage.Question = &LearnTurn{Phase: PhaseRetry, Question: it.Prompt}
+		stage.Pack.Checks = []ai.LearnProbe{{Question: it.Prompt, Answer: it.Answer}}
+		stage.Total = 1
 		return stage, nil
 	case PhaseTeach, PhaseCheck, PhaseDone:
 	default:
@@ -318,7 +353,7 @@ func (a *App) LearnStage(ctx context.Context, u store.User, itemID int64, reveal
 		q := stage.Pack.Checks[st.Step]
 		stage.Question = &LearnTurn{Phase: PhaseCheck, Question: q.Question, Claim: q.Claim}
 	}
-	if n := len(st.Turns); n > 0 && (st.Phase == PhaseDone || st.Step > 0) && st.Turns[n-1].Phase == PhaseCheck {
+	if n := len(st.Turns); n > 0 && (st.Phase == PhaseDone || st.Step > 0) && (st.Turns[n-1].Phase == PhaseCheck || st.Turns[n-1].Phase == PhaseRetry) {
 		stage.Last = &st.Turns[n-1]
 	}
 	return stage, nil
@@ -330,7 +365,7 @@ func (a *App) LearnStage(ctx context.Context, u store.User, itemID int64, reveal
 // judgment. It never touches the card's FSRS schedule.
 func (a *App) LearnAnswer(ctx context.Context, u store.User, itemID int64, phase string, step int, answer string, skip bool) error {
 	us := a.Store.For(u.ID)
-	stage, err := a.LearnStage(ctx, u, itemID, false)
+	stage, err := a.LearnStage(ctx, u, itemID, 0)
 	if err != nil {
 		return err
 	}
@@ -365,7 +400,7 @@ func (a *App) LearnAnswer(ctx context.Context, u store.User, itemID int64, phase
 	}
 	st.Turns = append(st.Turns, turn)
 	st.Step++
-	if turn.Verdict == srs.Right {
+	if turn.Verdict == srs.Right && turn.Phase != PhaseRetry {
 		st.Level = min(st.Level+1, 3)
 	}
 	if st.Step >= stage.Total {
@@ -376,13 +411,19 @@ func (a *App) LearnAnswer(ctx context.Context, u store.User, itemID int64, phase
 
 // LearnMove advances only along a choice offered on the current screen.
 // The redirected GET loads any required lesson content once.
-func (a *App) LearnMove(ctx context.Context, u store.User, itemID int64, to string) error {
+func (a *App) LearnMove(ctx context.Context, u store.User, itemID, reviewID int64, to string) error {
 	us := a.Store.For(u.ID)
 	_, st, err := a.loadLearn(ctx, us, itemID)
 	if err != nil {
 		return err
 	}
 	switch {
+	case to == PhaseRetry && reviewID > 0:
+		// Enter directly from the tutor drawer, or repeat after feedback.
+		if st.ReviewID != reviewID {
+			st = LearnState{ReviewID: reviewID, Level: max(st.Level, 1)}
+		}
+		st.Phase = PhaseRetry
 	case to == PhaseTeach && (st.Phase == PhasePreview || st.Phase == PhaseDone):
 		st.Phase, st.Level = PhaseTeach, max(st.Level, 1)
 	case to == PhaseCheck && st.Phase == PhaseTeach:
@@ -451,7 +492,7 @@ func (a *App) LearnFinish(ctx context.Context, u store.User, itemID int64) error
 	if err != nil {
 		return err
 	}
-	st.Phase, st.Step, st.Revealed = PhaseDone, 0, false
+	st.Phase, st.Step, st.ReviewID = PhaseDone, 0, 0
 	st.Level = min(max(st.Level, 1), 3)
 	return a.saveLearn(ctx, us, itemID, st, true)
 }

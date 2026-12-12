@@ -1,3 +1,4 @@
+{{define "head"}}<script src="{{asset "tutor.js"}}" defer></script>{{end}}
 {{define "main"}}
 <article class="tutor-page" data-tutor-page aria-labelledby="tutor-title">
   <a class="link tutor-return" href="{{.TutorBack}}">← {{if .TutorOrigin.Session}}Review{{else}}Library{{end}}</a>
@@ -35,15 +36,22 @@
   </ol>
 </section>
 {{end}}
-{{if .Resources}}
+{{if .Retry.Review}}
+<form method="post" action="/study/learn/move">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <input type="hidden" name="study_id" value="{{.Retry.Session}}">
+  <input type="hidden" name="review_id" value="{{.Retry.Review}}">
+  <input type="hidden" name="item_id" value="{{.Retry.Card}}">
+  <button class="btn btn-accent" name="to" value="retry">Try again from memory</button>
+  <p class="meta">Practice without changing your schedule.</p>
+</form>
+{{end}}
+{{if .Sources.Links}}
 <section aria-labelledby="tutor-resources">
   <h2 class="title" id="tutor-resources">Keep learning</h2>
-  <ul class="tutor-resources">
-    {{range .Resources}}<li>
-      <a class="link" href="{{.URL}}" target="_blank" rel="noopener noreferrer">{{.Title}}</a>
-      {{with .Summary}}<p>{{.}}</p>{{end}}
-    </li>{{end}}
-  </ul>
+  {{template "lesson-sources" .Sources}}
 </section>
+{{else}}
+{{template "lesson-sources" .Sources}}
 {{end}}
 {{end}}
