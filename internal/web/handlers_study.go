@@ -360,20 +360,36 @@ func exactLabel(it store.Item, answered, retry bool) string {
 // Study's heading and this line are for screen readers only.
 const studyPurpose = "Recall what's due today"
 
-// waitingSubject picks a spoiler-safe label and keeps the starter icon only
-// if that label actually names its deck. The opaque topic ID is used solely
-// to distinguish deck transitions; it never includes hidden text.
+// waitingSubject keeps the API due queue's strict answer-word guard.
 func waitingSubject(ctx context.Context, c *rc, it store.Item, place store.IdeaPlace, near ...string) (string, string) {
 	answers := append([]string{it.Answer}, near...)
-	siblings, err := c.us.Items(ctx, it.IdeaID)
-	if err != nil {
-		return spoilerSafeHeader(store.IdeaPlace{Nested: place.Nested, Ordinal: place.Ordinal}, answers), "cards"
-	}
+	place, siblings := studySubjectCards(ctx, c, it, place)
 	for _, sib := range siblings {
 		answers = append(answers, sib.Answer)
 	}
-	label := spoilerSafeHeader(place, answers)
-	if label == place.Topic || (place.Topic != "" && label == place.Topic+" · "+neutralSetLabel(place)) {
+	return studySubjectIcon(place, spoilerSafeHeader(place, answers))
+}
+
+// waitingCardSubject is shared by the visible Study card and its prepared
+// HTML. Keep card metadata so exact lines remain protected at any length.
+func waitingCardSubject(ctx context.Context, c *rc, it store.Item, place store.IdeaPlace, near []store.Item) (string, string) {
+	place, siblings := studySubjectCards(ctx, c, it, place)
+	label := cardSpoilerSafeHeader(place, it, append(siblings, near...))
+	return studySubjectIcon(place, label)
+}
+
+func studySubjectCards(ctx context.Context, c *rc, it store.Item, place store.IdeaPlace) (store.IdeaPlace, []store.Item) {
+	siblings, err := c.us.Items(ctx, it.IdeaID)
+	if err != nil {
+		place.Topic = ""
+		return place, nil
+	}
+	return place, siblings
+}
+
+// Keep the starter icon only when the label actually names the deck.
+func studySubjectIcon(place store.IdeaPlace, label string) (string, string) {
+	if place.Topic != "" && (label == place.Topic || label == place.Topic+" · "+neutralSetLabel(place)) {
 		if set, ok := starter.Get(strings.TrimPrefix(place.Origin, "starter:")); ok {
 			return label, set.Icon
 		}
@@ -544,9 +560,8 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 	}
 	// [STUDY-1]: the Study screen shows only the current card: no answered
 	// rows above it and no upcoming cards below it, while it waits or in
-	// its review. The subject header's spoiler check still weighs the
-	// answers of the next few cards (and so of the cards related to this
-	// one, [S139-2]), exactly as before, so [S131-1] is unchanged.
+	// its review. The subject header still guards against answers from the
+	// next few cards as well as siblings in the library.
 	var related map[int64]bool
 	relatedOK := true
 	if !judged && cur != nil {
@@ -607,7 +622,7 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 				data["DiagramWarm"] = map[string]string{"Rough": assetURL("rough.js"), "Engine": assetURL("diagram.js")}
 			}
 		}
-		var near []string
+		var near []store.Item
 		if !judged {
 			for _, e := range sess.Entries {
 				if len(near) == 3 {
@@ -621,7 +636,7 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 						continue
 					}
 				}
-				near = append(near, e.Item.Answer)
+				near = append(near, e.Item)
 			}
 		}
 		place, _ := c.us.IdeaPlace(ctx, cur.Item.IdeaID)
@@ -629,7 +644,7 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 		if judged {
 			data["Header"] = reviewPath(place)
 		} else {
-			data["Header"], data["DeckIcon"] = waitingSubject(ctx, c, cur.Item, place, near...)
+			data["Header"], data["DeckIcon"] = waitingCardSubject(ctx, c, cur.Item, place, near)
 		}
 	}
 	data["Total"] = len(sess.Entries)

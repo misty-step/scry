@@ -79,6 +79,104 @@ func showsWord(text, word string) bool {
 	return regexp.MustCompile(`(?i)(^|[^\pL\pN])` + regexp.QuoteMeta(word) + `($|[^\pL\pN])`).MatchString(text)
 }
 
+func TestS131_1_HeaderRetainsTopicMentionedIncidentallyInAnotherExplanation(t *testing.T) {
+	w := newWorld(t)
+	b := w.browser()
+	const email = "topic-context@example.com"
+	b.signUp(email)
+	lib := w.lib(email)
+	topic, err := lib.CreateIdea(ctx, 0, "Learning Science", "", "", w.now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	const spacingPrompt = "Why does the spacing effect (distributed practice) beat massed cramming for long-term retention?"
+	add := func(question, answer string) int64 {
+		t.Helper()
+		id, err := lib.AddItem(ctx, store.NewItem{IdeaID: topic, Prompt: question, Answer: answer}, w.now())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	first := add("Why is recalling an answer better than rereading it?", "Retrieval makes the answer easier to bring to mind again.")
+	spacing := add(spacingPrompt, "Distributed sessions allow some forgetting, making retrieval effortful and strengthening later recall.")
+	other := add("How can practice transfer to new settings?", "Vary examples during learning so the useful principle can be recognized in new settings.")
+	page := b.mustGet("/study")
+	if current, ok := b.current(page); !ok || current.ID != first {
+		t.Fatalf("first waiting card = %d, want %d", current.ID, first)
+	}
+	if got := studyHeader(t, page); got != "Learning Science" {
+		t.Errorf("waiting header = %q, want Learning Science", got)
+	}
+
+	session, err := lib.ActiveSession(ctx)
+	if err != nil || session == nil {
+		t.Fatalf("load active session: %v", err)
+	}
+	var prepared []struct {
+		Item int64
+		HTML string
+	}
+	raw := b.mustGet(fmt.Sprintf("/study/prefetch?session=%d&item=%d", session.ID, first))
+	if err := json.Unmarshal([]byte(raw), &prepared); err != nil {
+		t.Fatal(err)
+	}
+	if len(prepared) != 2 || prepared[0].Item != spacing || prepared[1].Item != other {
+		t.Fatal("prefetch did not return the expected two cards in order")
+	}
+	if got := studyHeader(t, prepared[0].HTML); got != "Learning Science" {
+		t.Errorf("prefetched spacing header = %q, want Learning Science", got)
+	}
+	if got := studyHeader(t, prepared[1].HTML); got != "Current set" {
+		t.Errorf("prefetched header overlaps its own answer: %q", got)
+	}
+
+	page = b.answerNext(mustItem(t, lib, first), "Retrieval strengthens the memory.")
+	if current, ok := b.current(page); !ok || current.ID != spacing {
+		t.Fatalf("next waiting card = %d, want %d", current.ID, spacing)
+	}
+	if got := studyHeader(t, page); got != "Learning Science" {
+		t.Errorf("spacing header after Next = %q, want Learning Science", got)
+	}
+}
+
+func TestS131_1_HeaderGuardsShortNumericAnswerOfHeldSibling(t *testing.T) {
+	w := newWorld(t)
+	b := w.browser()
+	const email = "held-header@example.com"
+	b.signUp(email)
+	lib := w.lib(email)
+	topic, err := lib.CreateIdea(ctx, 0, "Kitchen measurements", "", "", w.now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var idea int64
+	for _, name := range []string{"Weight", "Temperature", "Volume"} {
+		idea, err = lib.CreateIdea(ctx, topic, name, "", "", w.now())
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	waiting, err := lib.AddItem(ctx, store.NewItem{IdeaID: idea, Prompt: "How many ounces are in a cup?", Answer: "Eight fluid ounces"}, w.now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	held, err := lib.AddItem(ctx, store.NewItem{IdeaID: idea, Prompt: "How many teaspoons are in a tablespoon?", Answer: "3 teaspoons"}, w.now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := lib.AcceptBridges(ctx, held, "unit-conversion", []store.BridgeCard{{Prompt: "What does tsp stand for?", Answer: "Teaspoon"}}, w.now()); err != nil {
+		t.Fatal(err)
+	}
+	page := b.mustGet("/study")
+	if current, ok := b.current(page); !ok || current.ID != waiting {
+		t.Fatalf("waiting card = %d, want %d", current.ID, waiting)
+	}
+	if got := studyHeader(t, page); got != "Kitchen measurements" {
+		t.Errorf("waiting header = %q, want the topic alone without Set 3", got)
+	}
+}
+
 // Item 1: while a card waits for its answer, nothing on the Study screen
 // names the answer to it or to the cards beside it.
 func TestSlice41_Spoiler_StudyScreenShowsNoAnswerBeforeItIsGiven(t *testing.T) {

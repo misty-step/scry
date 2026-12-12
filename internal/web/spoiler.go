@@ -2,6 +2,7 @@ package web
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -13,10 +14,9 @@ import (
 // learner is without ever printing an idea's own title: starter sections
 // used to be called things like "Alfa to India", which is two answers. It
 // prints the card's topic (the top-level set or idea) and a neutral set
-// number, and drops any part that shares a word with the answer to this
-// card or to any card beside it. Hand-made and AI-drafted ideas go through
-// the same guard, so a title that holds an answer falls back to "Set 1" or
-// "Current set".
+// number. The current answer and any short or exact neighboring answer
+// have word-level protection. A multiword topic may share an incidental
+// word with another card's explanatory answer.
 //
 // The same holds for every cue on the screen (the prompt, the exact-text
 // label, the "coming up" list and the scrollback): none quotes the answer
@@ -78,15 +78,47 @@ func neutralSetLabel(place store.IdeaPlace) string {
 	return "Current set"
 }
 
-// spoilerSafeHeader is what the Study rail shows while the card is still
-// to be answered. answers are the correct answers of the current card and
-// of every card of the same idea. It tries, in order, the topic with the
-// set number, the topic alone, the set number alone and "Current set", and
-// takes the first that shares no word with any of the answers. Even the
-// neutral labels are checked: "Set 3" beside a card whose answer is
-// "3 teaspoons" would print a word of the answer. If every label does, the
-// rail names no place at all and shows only the count.
+// spoilerSafeHeader applies the strict word guard used by the API queue
+// and the focused-session label.
 func spoilerSafeHeader(place store.IdeaPlace, answers []string) string {
+	return safeHeader(place, func(label string) bool { return leaksAnswer(label, answers) })
+}
+
+// Four words cover short labels such as names and quantities. Longer
+// model-graded answers may be explanatory prose.
+const shortHeaderAnswerWords = 4
+
+func cardSpoilerSafeHeader(place store.IdeaPlace, current store.Item, others []store.Item) string {
+	strict := []string{current.Answer}
+	var explanations []string
+	for _, it := range others {
+		if it.ID == current.ID {
+			continue
+		}
+		if it.Exact || len(strings.Fields(phrase(it.Answer))) <= shortHeaderAnswerWords {
+			strict = append(strict, it.Answer)
+		} else {
+			explanations = append(explanations, it.Answer)
+		}
+	}
+	// A one-word topic is itself the cue, so even a word shared with prose
+	// can give it away. Check the topic separately from the neutral set label.
+	topic := strings.TrimSpace(place.Topic)
+	topicLeaks := len(spoilerWords(topic)) == 1 && leaksAnswer(topic, explanations)
+	return safeHeader(place, func(label string) bool {
+		if topicLeaks && quotesAnswer(label, topic) {
+			return true
+		}
+		// The whole-answer check also covers single letters, common words
+		// and punctuation that the word guard deliberately ignores.
+		quotes := func(answer string) bool { return quotesAnswer(label, answer) }
+		return leaksAnswer(label, strict) || slices.ContainsFunc(strict, quotes) || slices.ContainsFunc(explanations, quotes)
+	})
+}
+
+// safeHeader tries the most specific labels first. Even a neutral set
+// number can spoil "3 teaspoons". When all labels leak, show only the count.
+func safeHeader(place store.IdeaPlace, leaks func(string) bool) string {
 	topic := strings.TrimSpace(place.Topic)
 	var candidates []string
 	if place.Nested && place.Ordinal > 0 {
@@ -100,7 +132,7 @@ func spoilerSafeHeader(place store.IdeaPlace, answers []string) string {
 	}
 	candidates = append(candidates, "Current set")
 	for _, label := range candidates {
-		if !leaksAnswer(label, answers) {
+		if !leaks(label) {
 			return label
 		}
 	}

@@ -81,6 +81,33 @@ func TestSlice41_Spoiler_EveryStarterSetHasASafeHeader(t *testing.T) {
 	}
 }
 
+func TestS131_1_CardHeaderGuardsCurrentAndOtherAnswers(t *testing.T) {
+	const sample = "Retrieval strengthens later recall."
+	const explanation = "Vary examples during learning so useful principles transfer."
+	for _, tc := range []struct {
+		name, topic, current, other, want string
+		ordinal                           int
+		exact                             bool
+	}{
+		{name: "current explanation gets the strict guard", topic: "Learning Science", current: explanation, other: sample, want: "Current set"},
+		{name: "another short answer gets the strict guard", topic: "Learning Science", current: sample, other: "Transfer of learning", want: "Current set"},
+		{name: "another exact answer gets the strict guard at any length", topic: "Learning Science", current: sample, other: explanation, exact: true, want: "Current set"},
+		{name: "the topic quotes another whole explanation", topic: explanation, current: sample, other: explanation, want: "Current set"},
+		{name: "a single-word topic can be an answer cue", topic: "Learning", current: sample, other: explanation, want: "Current set"},
+		{name: "the ordinal can give away a numerical answer", topic: "Kitchen measurements", current: sample, other: "3 teaspoons", ordinal: 3, want: "Kitchen measurements"},
+		{name: "a single-letter answer still counts", topic: "Grade B", current: "B", other: sample, want: "Current set"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			place := store.IdeaPlace{Topic: tc.topic, Nested: tc.ordinal > 0, Ordinal: tc.ordinal}
+			current := store.Item{ID: 1, Answer: tc.current}
+			others := []store.Item{{ID: 2, Answer: tc.other, Exact: tc.exact}}
+			if got := cardSpoilerSafeHeader(place, current, others); got != tc.want {
+				t.Errorf("header = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestSlice41_Spoiler_UpcomingCueThatQuotesTheAnswerIsHeldBack(t *testing.T) {
 	for _, c := range []struct {
 		text, answer string
