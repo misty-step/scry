@@ -6,6 +6,10 @@ Question-only corrections count as changed items; metadata edits do not.
 Tests protect the reviewed exact-text bytes and the per-set counts; they do not
 replace editorial fact-checking.
 
+## Later additions
+
+The original audit above covers 742 cards. Rhetoric and clear writing now adds 12 applied questions across three sections on ambiguity, delegation and testable claims. These include sentence rewrites and inference checks. The shelf now has 754 cards. No exact passages changed.
+
 ## Exact-text editions
 
 - Apostles’ and Nicene Creeds: 1662 Book of Common Prayer, Church of England

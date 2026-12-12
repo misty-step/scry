@@ -51,6 +51,39 @@
         {"q": "What is the curse of knowledge, which Steven Pinker blames for much unclear writing?", "a": "The difficulty of imagining what it is like not to know something that you know"},
         {"q": "In writing, what is parallel structure?", "a": "Giving the items in a list or pair the same grammatical form"}
       ]
+    },
+    {
+      "title": "Resolving ambiguity",
+      "summary": "When two readers can follow the same sentence and do different things, identify the words that let them diverge.",
+      "links": ["Plain style", "Delegating a decision"],
+      "items": [
+        {"q": "In “Nora will call Maya after she approves the draft,” two people could be “she.” How would you repair the ambiguity?", "a": "Replace “she” with the name or role of the person who must approve the draft."},
+        {"q": "“Move it there tomorrow” depends on the speaker’s situation. What linguistic term describes this dependence on context?", "a": "Deixis. Expressions such as “there” and “tomorrow” depend on the circumstances of the utterance."},
+        {"q": "A reviewer writes “Only flag drafts with errors.” Move “only” so it clearly restricts which drafts to flag.", "a": "Flag only drafts with errors."},
+        {"q": "Does “You need not publish” forbid publication? State exactly what it says about the obligation.", "a": "No. It removes the requirement to publish. It says nothing about whether publishing is permitted."}
+      ]
+    },
+    {
+      "title": "Delegating a decision",
+      "summary": "A good brief makes the goal, hard limits and freedom to choose the method easy to tell apart.",
+      "links": ["Resolving ambiguity", "Making a claim testable"],
+      "items": [
+        {"q": "“Choose the format at your discretion.” What choice has the writer delegated?", "a": "The recipient may use their judgment to choose the format."},
+        {"q": "A brief says “Keep every quote verbatim, even if that makes the piece longer.” Which instruction takes precedence?", "a": "Preserving the exact wording of the quotes takes priority over brevity."},
+        {"q": "A plan must cost at most $50. Within that limit, faster is better. Which part is a hard constraint?", "a": "The $50 ceiling. Speed is a preference among plans that meet it."},
+        {"q": "“Send the summary unless the figures conflict.” What specific condition suspends the instruction to send?", "a": "A conflict between the figures."}
+      ]
+    },
+    {
+      "title": "Making a claim testable",
+      "summary": "Translate an aim into something you can observe, then look for a case that would prove your claim wrong.",
+      "links": ["Delegating a decision", "Structure and the reader"],
+      "items": [
+        {"q": "A team turns “easy to use” into “a first-time reader can find the index within ten seconds.” What does it mean to operationalize an aim?", "a": "Define it in terms of an observable procedure or measurement."},
+        {"q": "What single observation would refute “Every exported chapter includes its footnotes”?", "a": "One exported chapter missing a footnote that was in the original."},
+        {"q": "A tutor wants students to understand an idea but counts minutes spent reading. What is the count acting as?", "a": "A proxy, an indirect measure standing in for the outcome of interest."},
+        {"q": "“The reader opened the guide, so the reader understood it.” What unspoken premise would make this inference valid?", "a": "Anyone who opens the guide understands it."}
+      ]
     }
   ]
 }

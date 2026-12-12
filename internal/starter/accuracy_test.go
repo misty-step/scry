@@ -20,7 +20,7 @@ func TestStory_StarterShelf_ReviewedTextAndCounts(t *testing.T) {
 		"logic-and-fallacies":    24,
 		"words-worth-owning":     24,
 		"latin-and-greek-roots":  24,
-		"rhetoric-and-writing":   20,
+		"rhetoric-and-writing":   32,
 		"philosophy":             24,
 		"psychology":             24,
 		"economics":              24,
