@@ -74,7 +74,7 @@ func (s *Server) discoveryRoutes() []discoveryRoute {
 			query("due", "Filter to cards due today with 1 or true.", enum("0", "1", "false", "true")),
 			query("limit", "Page size (50 by default; capped at 200).", object{"type": "integer", "minimum": 0}),
 			query("offset", "Number of cards to skip (default 0).", object{"type": "integer", "minimum": 0})}, nil},
-		{"POST /api/v1/items", "Add 1–50 cards directly to the library, all or none", s.apiAdd, nil, activePlanAPI, []int{201, 400, 404, 422}, nil, addCardsSchema},
+		{"POST /api/v1/items", "Add 1–50 cards directly to the library, all or none. Read each question without its heading. Name the subject and ask for one fact. Keep the answer short and complete.", s.apiAdd, nil, activePlanAPI, []int{201, 400, 404, 422}, nil, addCardsSchema},
 		{"POST /api/v1/suggestions", "Compatibility alias for POST /api/v1/items", s.apiAdd, nil, activePlanAPI, []int{201, 400, 404, 422}, nil, addCardsSchema},
 		{"GET /api/v1/items/{id}", "Get a card with its schedule, review history and related content", nil, s.apiItem, activePlanAPI, []int{200, 404}, nil, nil},
 		{"PATCH /api/v1/items/{id}", "Edit question, answer, idea or exact; omitted fields stay unchanged", nil, s.apiItemEdit, activePlanAPI, []int{200, 400, 404, 422}, nil, object{"type": "object", "properties": cardFields, "additionalProperties": false, "minProperties": 1}},

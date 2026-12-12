@@ -310,19 +310,14 @@
 
 {{define "learn-chat"}}
         <details class="learn-chat" data-learn-chat{{if .Learn.Chat}} open{{end}}>
-          <summary class="learn-chat-toggle">{{icon "feedback"}}<span>Ask a follow-up</span>{{icon "chevron"}}</summary>
+          <summary class="learn-chat-toggle">{{icon "feedback"}}<span>Ask</span>{{icon "chevron"}}</summary>
           {{with .Learn.Chat}}<ol class="learn-thread" data-learn-thread>{{range .}}<li><p class="learn-asked">{{.Ask}}</p><p class="learn-reply">{{.Reply}}</p></li>{{end}}</ol>{{end}}
           <form method="post" action="/study/learn/ask" class="learn-ask-form" data-learn-form="ask">
             {{template "learn-hidden" .}}{{template "learn-position" .}}
-            <div class="learn-quick" role="group" aria-label="Quick follow-ups">
-              <button class="btn btn-small" name="quick" value="Why does this matter?">Why?</button>
-              <button class="btn btn-small" name="quick" value="Give me another example.">Another example</button>
-              <button class="btn btn-small" type="button" data-learn-compare>Compare to…</button>
-            </div>
             <div class="learn-ask-row">
               <label class="sr" for="learn-ask">Ask the tutor about this idea</label>
-              <textarea rows="3" class="input" id="learn-ask" name="ask" maxlength="300" autocomplete="off" placeholder="Ask anything about this idea" data-learn-ask></textarea>
-              <button class="btn" data-learn-ask-send>Ask</button>
+              <textarea rows="3" class="input" id="learn-ask" name="ask" maxlength="300" autocomplete="off" placeholder="Your question" data-learn-ask></textarea>
+              <button class="btn" data-learn-ask-send>Send</button>
             </div>
           </form>
         </details>
@@ -335,7 +330,7 @@
 {{define "learn-retry"}}{{if .Learn.ReviewID}}
   <form method="post" action="/study/learn/move" data-learn-form="retry">
     {{template "learn-hidden" .}}{{template "learn-position" .}}
-    <button class="btn" name="to" value="retry">Try again from memory</button>
+    <button class="btn" name="to" value="retry">Try again</button>
   </form>
 {{end}}{{end}}
 
@@ -419,13 +414,13 @@
         <div class="learn-reading">
           <details open class="lesson-part lesson-question"><summary>Question{{icon "chevron"}}</summary><h1 class="learn-title" id="learn-title" data-prompt>{{.Prompt}}</h1></details>
           <details open class="lesson-part lesson-answer"><summary>Answer{{icon "chevron"}}</summary><p class="learn-what" data-learn-what>{{.What}}</p></details>
-          {{with .Example}}<details open class="lesson-part learn-example"><summary>Worked example{{icon "chevron"}}</summary><p class="learn-line">{{.}}</p></details>{{end}}
+          {{with .Example}}<details open class="lesson-part learn-example"><summary>Example{{icon "chevron"}}</summary><p class="learn-line">{{.}}</p></details>{{end}}
           <div class="learn-practice">
             <div class="learn-actions">
               {{if .ReviewID}}
               <form method="post" action="/study/learn/move" data-learn-form="retry">
                 {{template "learn-hidden" $}}{{template "learn-position" $}}
-                <button class="btn btn-accent" name="to" value="retry">Try again from memory</button>
+                <button class="btn btn-accent" name="to" value="retry">Try again</button>
               </form>
               {{end}}
               <form method="post" action="/study/learn/done" data-learn-form="done">
@@ -442,7 +437,7 @@
             </details>{{end}}
             {{if .Total}}<details class="learn-chat">
               <summary class="learn-chat-toggle">{{icon "book"}}<span>Apply the idea</span>{{icon "chevron"}}</summary>
-              <p class="learn-line">Use the idea in a different situation. This practice leaves your review date unchanged.</p>
+              <p class="learn-line">Try a new situation. Your schedule stays the same.</p>
               <form method="post" action="/study/learn/move" data-learn-form="check">
                 {{template "learn-hidden" $}}{{template "learn-position" $}}
                 <button class="link quiet" name="to" value="check" data-learn-check>Start practice</button>

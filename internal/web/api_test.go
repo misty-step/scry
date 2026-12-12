@@ -1262,3 +1262,25 @@ func TestAX1_API_BytesAfterTheJSONValueAre400AndChangeNothing(t *testing.T) {
 		t.Errorf("a malformed Again recorded or moved something: %d -> %d reviews, session %s", n, history(), w.phaseOf("strict@example.com"))
 	}
 }
+
+func TestStory_CLEAR1_AgentCardQuality(t *testing.T) {
+	w, _, token := agentWorld(t, "clear@example.com")
+	const vague = `{"idea":"Logic","question":"What does this mean?","answer":"A contradiction."}`
+	const valid = `{"idea":"Logic","question":"What is a contradiction?","answer":"Two incompatible claims."}`
+	for _, path := range []string{"/api/v1/items", "/api/v1/suggestions"} {
+		status, out := w.api("POST", path, token, `{"items":[`+valid+","+vague+`]}`)
+		if status != 422 || !strings.Contains(fmt.Sprint(out["error"]), "item 2") {
+			t.Fatalf("%s %d %v", path, status, out)
+		}
+	}
+	_, list := w.api("GET", "/api/v1/items", token, "")
+	if list["total"] != float64(0) {
+		t.Fatalf("partial import: %v", list)
+	}
+	for _, exact := range []bool{false, true} {
+		status, out := w.api("POST", "/api/v1/items", token, fmt.Sprintf(`{"items":[{"idea":"Logic","question":"A or B","answer":"A or B","exact":%t}]}`, exact))
+		if (!exact && status != 422) || (exact && status != 201) {
+			t.Fatalf("exact=%t %d %v", exact, status, out)
+		}
+	}
+}

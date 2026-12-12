@@ -12,3 +12,5 @@ Studying in Scry feels instantaneous, visually distinctive, and unmistakable on 
 - **Note for builders:** Inspect existing branch `origin/feat/study-animated-diagrams-speed` (PR #608) first — adopt what is solid, fix all edge-case bugs cleanly, and keep all Go and browser tests passing.
 
 - **[PHONE-1] Read a lesson on a phone.** The question and short answer open first. A labeled worked example and playable visual make the explanation concrete. Collapse sections independently. The primary action retrieves the answer from memory. During review, advancing is a secondary button. A separate optional exercise applies the idea to a new situation. Follow-ups support line breaks. Keep the wave, announce its meaning once and omit elapsed time.
+
+- **[CLEAR-1] Use the shortest clear label.** Give one concrete example and a single place to ask a question. Keep retrieval separate from transfer practice. During agent import, return the item number and a repair instruction for empty references and self-answering cards. Preserve exact-text material.

@@ -211,7 +211,8 @@ func TestStory_LEARN1_InlineFollowUpChat(t *testing.T) {
 	b.addSet("kitchen-numbers")
 	it, _ := b.current(b.mustGet("/study"))
 	_, page := b.post("/study/teach", "item_id", learnID(it.ID))
-	has(t, page, "Ask a follow-up", `name="quick" value="Why does this matter?"`, "Another example", "Compare to…")
+	has(t, page, "Ask", "Your question", "Send")
+	hasNot(t, page, "learn-quick")
 	_, page = b.post("/study/learn/ask", "item_id", learnID(it.ID), "quick", "Why does this matter?")
 	has(t, page, `<p class="learn-asked">Why does this matter?</p>`, "The core of it:", `data-learn-chat open`)
 	_, page = b.post("/study/learn/ask", "item_id", learnID(it.ID), "ask", "Compare it to metric spoons")
@@ -565,7 +566,7 @@ func TestStory_PHONE1_LessonSectionsAndMultilineFollowUp(t *testing.T) {
 	b.addSet("mental-models")
 	_, id := learnStage(t, b.mustGet("/study"))
 	_, page := b.post("/study/learn/move", "item_id", learnID(id), "to", "teach")
-	has(t, page, `<summary>Question`, `<summary>Answer`, `<summary>Worked example`, `<summary>Diagram`, `<textarea rows="3" class="input" id="learn-ask"`, "Apply the idea")
+	has(t, page, `<summary>Question`, `<summary>Answer`, `<summary>Example`, `<summary>Diagram`, `<textarea rows="3" class="input" id="learn-ask"`, "Apply the idea")
 	hasNot(t, page, "Quick check")
 }
 

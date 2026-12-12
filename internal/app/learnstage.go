@@ -184,10 +184,10 @@ func (a *App) learnInput(ctx context.Context, us *store.UserStore, it store.Item
 func (a *App) learnPack(ctx context.Context, uid int64, it store.Item, in ai.LearnInput, place store.IdeaPlace) (ai.LearnPack, *studio.Figure) {
 	if studio.IsDelayedJudgment(in.Question, in.Expected) {
 		return ai.LearnPack{
-			Framing: "You study two words together. Why can you better predict tomorrow’s recall by waiting and looking at just the first word?",
-			What:    "A judgment of learning is a prediction of later recall. After a delay, the first word alone tests whether you can retrieve its partner from long-term memory.",
-			Example: "Study river → glass. Right away, glass still feels obvious. Five minutes later, cover glass and look at river. Can you bring the missing word back?",
-			Why:     "Right after studying, the answer may still be in working memory. That can make you overconfident about tomorrow.",
+			Framing: "You study a word pair. Why does waiting, then seeing only the first word, help you predict what you’ll remember tomorrow?",
+			What:    "After a delay, you have to retrieve the second word from memory. Right away, it may still be in mind.",
+			Example: "Study river → glass. Five minutes later, look at river alone. Can you recall glass?",
+			Why:     "A judgment of learning is a prediction of later recall. A fresh memory can make you overconfident.",
 			Checks:  []ai.LearnProbe{{Question: "You wait five minutes but read both words before predicting recall. What evidence are you missing?", Answer: "Whether the cue alone can bring back the second word."}},
 		}, nil
 	}

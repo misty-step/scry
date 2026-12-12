@@ -1724,13 +1724,6 @@ if ("serviceWorker" in navigator) {
         }
       });
     }
-    var compare = $("[data-learn-compare]", stage);
-    if (compare) compare.addEventListener("click", function () {
-      var ask = $("[data-learn-ask]", stage);
-      ask.value = "Compare it to ";
-      ask.focus();
-      ask.setSelectionRange(ask.value.length, ask.value.length);
-    });
     $$("form[data-learn-form]", stage).forEach(function (form) {
       form.addEventListener("submit", function (e) {
         e.preventDefault();

@@ -32,7 +32,7 @@ func (s *Server) agentOperations() []agentOperation {
 		{"search_cards", "GET", "/cards", "Search card questions, answers and idea titles.", s.apiItems, true, page, nil, []int{200, 400, 404}},
 		{"get_next_study_card", "GET", "/study/next", "Start or continue Study and get the next spoiler-safe prompt.", s.apiDue, true, []object{scope}, nil, []int{200, 400, 404}},
 		{"get_due_cards", "GET", "/study/due", "Start or continue interactive Study and get the waiting card and queue without answers.", s.apiDue, true, []object{scope}, nil, []int{200, 400, 404}},
-		{"create_card", "POST", "/cards", "Create one card in a named idea.", s.agentCreateCard, true, nil,
+		{"create_card", "POST", "/cards", "Create one card in a named idea. Name the subject, ask one standalone question and give the shortest complete answer. Expand unfamiliar abbreviations.", s.agentCreateCard, true, nil,
 			schema(object{"question": stringSchema, "answer": stringSchema, "idea": stringSchema, "summary": stringSchema, "source": stringSchema, "exact": object{"type": "boolean"}}, "question", "answer", "idea"), []int{201, 400, 422}},
 		{"update_card", "PATCH", "/cards/{id}", "Edit a card. Omitted fields keep their values.", s.apiItemEdit, true, nil, edit, []int{200, 400, 404, 422}},
 		{"generate_visual_aid", "POST", "/cards/{id}/visual-aids", "Generate or edit a supplemental image or an unlabeled visual quiz with its annotated reveal.", s.agentGenerateVisualAid, true, nil,

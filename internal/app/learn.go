@@ -381,6 +381,18 @@ func (it AgentItem) check(n int) error {
 	if it.SourceMaterialID != nil && *it.SourceMaterialID < 1 {
 		return fmt.Errorf("item %d: sourceMaterialId must be a positive material ID", n)
 	}
+	// These are defects in the submitted material. Never infer a grade or
+	// rewrite an author's text. Exact recitation can deliberately repeat it.
+	if !it.Exact {
+		q := strings.Join(strings.Fields(it.Question), " ")
+		if q == strings.Join(strings.Fields(it.Answer), " ") {
+			return fmt.Errorf("item %d repeats the answer as the question. Ask for the missing fact", n)
+		}
+		switch strings.ToLower(q) {
+		case "what is this?", "what is it?", "what does this mean?", "why is this important?", "what is the above?", "explain the above":
+			return fmt.Errorf("item %d needs context. Name the subject in the question so it stands alone", n)
+		}
+	}
 	return it.checkConnected(n)
 }
 

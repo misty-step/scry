@@ -1,5 +1,9 @@
 # NOTES
 
+## Clear cards and controls
+
+An agent import fails before writing if a non-exact prompt repeats its answer or consists entirely of a generic reference such as “What does this mean?” Errors identify the item to fix. Authored wording and exact recitation remain intact. Learn uses concise labels and one freeform question field. The footer leaves Study and Topics to the masthead.
+
 ## Phone lessons
 
 The original prompt stays authoritative for review. Teach me may restate it in plain language. The delayed judgment example pairs a reviewed explanation with a four-step diagram. Generation uses new cache keys for future teaching and preserves existing saved materials. Playback starts once at 65% visibility unless the learner has interacted or requests reduced motion. Apply the idea opens a different practice problem. Retry uses the original card. Both leave the original grade intact.

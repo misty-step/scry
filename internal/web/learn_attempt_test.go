@@ -39,7 +39,7 @@ func TestStory_LEARN7_PracticeAfterMissKeepsReviewAndHidesAnswer(t *testing.T) {
 	req, _ := http.NewRequest(http.MethodGet, w.srv.URL+path, nil)
 	req.Header.Set("Accept", "text/html")
 	_, tutor := b.do(req)
-	has(t, tutor, "Try again from memory", "feedback tells you", "violin teacher", "Save to concept")
+	has(t, tutor, "Try again", "feedback tells you", "violin teacher", "Save to concept")
 	post := func(action string, kv ...string) string {
 		t.Helper()
 		args := []string{"study_id", learnID(sess.ID), "review_id", learnID(sess.PendingReviewID), "item_id", learnID(card.ID)}
@@ -54,7 +54,7 @@ func TestStory_LEARN7_PracticeAfterMissKeepsReviewAndHidesAnswer(t *testing.T) {
 	has(t, page, ericssonPrompt, "Practice only", "Back to review", "data-learn-input")
 	hasNot(t, page, ericssonAnswer, first, "violin teacher", "data-canonical", "data-save-source", "An edited answer.")
 	page = post("answer", "phase", "retry", "step", "0", "answer", "Feedback on an isolated motion guides each correction.")
-	has(t, page, "data-learn-feedback", "Back to review", "Try again from memory")
+	has(t, page, "data-learn-feedback", "Back to review", "Try again")
 	post("answer", "phase", "retry", "step", "0", "answer", "duplicate")
 	if n := w.model.judgeCalls(); n != 2 {
 		t.Fatalf("got %d judgments", n)
@@ -97,7 +97,7 @@ func TestStory_LEARN8_SavedSourceIsPrivateDurableAndIdempotent(t *testing.T) {
 	const title = "The ICAO spelling alphabet"
 	hasNot(t, page, title, "data-save-source")
 	_, page = b.post("/study/learn/move", "item_id", learnID(id), "to", "teach")
-	has(t, page, "Worked example", card.Answer+" Seven", title, "Save to concept", "Further reading")
+	has(t, page, "Example", card.Answer+" Seven", title, "Save to concept", "Further reading")
 	if search.calls != 0 {
 		t.Fatal("opening a lesson sent private data to search")
 	}

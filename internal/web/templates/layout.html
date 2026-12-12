@@ -70,28 +70,12 @@
 <footer class="foot-app">
   <div class="frame footer-inner">
     <nav class="footer-grid" aria-label="Footer">
-      <div>
-        <h2>Study</h2>
-        <a href="/study">Review cards</a>
-        <a href="/learn">Create cards</a>
-      </div>
-      <div>
-        <h2>Library</h2>
-        <a href="/library">Your library</a>
-      </div>
-      <div>
-        <h2>Account</h2>
-        <a href="/settings">Settings</a>
-        <form method="post" action="/signout">
-          <input type="hidden" name="csrf" value="{{.CSRF}}">
-          <button type="submit">Sign out</button>
-        </form>
-      </div>
-      <div>
-        <h2>Colophon</h2>
-        <p>Made by Misty Step.</p>
-        <p>Your library and review history are private.</p>
-      </div>
+      <a href="/learn">{{icon "plus"}}Create</a>
+      <a href="/settings">Settings</a>
+      <form method="post" action="/signout">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <button type="submit">Sign out</button>
+      </form>
     </nav>
     <a class="footer-wordmark" href="/" aria-label="Scry home">scry<span class="footer-phases" aria-hidden="true"><span class="phase-plate" data-phase-name="Queued"></span><span class="phase-plate" data-phase-name="Learning"></span><span class="phase-plate" data-phase-name="Mastering"></span></span></a>
     {{if .TestMode}}<p class="meta foot-mode">test mode · no real charges or model · speech is simulated</p>{{end}}

@@ -65,7 +65,7 @@ func TestConceptStudioRoundTripPreservesReviewQueueAndSchedule(t *testing.T) {
 	hasNot(t, review, "Word comparison", "data-again")
 	page := b.mustGet(from)
 	hasNot(t, page, "Card explorer", "Add study materials", "studio-learning-science.webp")
-	has(t, page, "← Review</a>", "Practice concept", "Worked example",
+	has(t, page, "← Review</a>", "Practice concept", "Example",
 		"target=\"_blank\" rel=\"noopener noreferrer\"", studioPrompt)
 	reopened := fmt.Sprintf("/study?on=1&resume=%d&review=%d", before.ID, before.PendingReviewID)
 	has(t, b.mustGet(reopened), "data-review", studioPrompt, "No answer given.")

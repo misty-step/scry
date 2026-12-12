@@ -28,7 +28,7 @@
 </section>
 {{if .Lesson.Steps}}
 <section aria-labelledby="tutor-example">
-  <h2 class="title" id="tutor-example">Worked example</h2>
+  <h2 class="title" id="tutor-example">Example</h2>
   <ol class="tutor-example">
     {{range .Lesson.Steps}}
     <li class="tutor-step"><h3>{{.Label}}</h3><p>{{.Body}}</p></li>
@@ -42,7 +42,7 @@
   <input type="hidden" name="study_id" value="{{.Retry.Session}}">
   <input type="hidden" name="review_id" value="{{.Retry.Review}}">
   <input type="hidden" name="item_id" value="{{.Retry.Card}}">
-  <button class="btn btn-accent" name="to" value="retry">Try again from memory</button>
+  <button class="btn btn-accent" name="to" value="retry">Try again</button>
   <p class="meta">Practice without changing your schedule.</p>
 </form>
 {{end}}
