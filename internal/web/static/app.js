@@ -411,11 +411,11 @@ if ("serviceWorker" in navigator) {
   }
 
   doc.addEventListener("pointerdown", function (e) {
-    var shortcuts = $("[data-shortcuts][open]");
+    var shortcuts = $("[data-shortcuts][open], [data-session-gauge][open]");
     if (shortcuts && !shortcuts.contains(e.target)) shortcuts.open = false;
   });
   doc.addEventListener("keydown", function (e) {
-    var shortcuts = e.key === "Escape" && $("[data-shortcuts][open]");
+    var shortcuts = e.key === "Escape" && $("[data-shortcuts][open], [data-session-gauge][open]");
     if (!shortcuts) return;
     e.preventDefault();
     shortcuts.open = false;
@@ -1166,6 +1166,7 @@ if ("serviceWorker" in navigator) {
     after.dataset.position = position;
     after.dataset.total = total;
     $("[data-session-count]", after).textContent = "Card " + position + " of " + total;
+    $("[data-session-ratio]", after).textContent = position + " / " + total;
     $$(".session-tick", after)[Number(before.dataset.position) - 1]?.remove();
   }
 

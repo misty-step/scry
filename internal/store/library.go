@@ -335,17 +335,18 @@ func (u *UserStore) ListItems(ctx context.Context, f ItemFilter) ([]Item, int, e
 // LibraryStats is the learner's library and history in numbers: facts read
 // from what is stored, nothing scored.
 type LibraryStats struct {
-	Ideas    int // live ideas, at every depth
-	Items    int // live cards
-	Due      int // due before the given moment and not held
-	New      int // never reviewed
-	Held     int // held out of study by bridge cards
-	NextDue  time.Time
-	Reviews  ReviewCounts // every graded review, and practice attempts
-	Today    ReviewCounts // since the start of the learner's day
-	Week     ReviewCounts // the last seven days
-	LastAt   time.Time    // the latest review of any kind
-	Presents int          // new cards first presented on the learner's day
+	Ideas      int // live ideas, at every depth
+	Items      int // live cards
+	Due        int // due before the given moment and not held
+	ReviewsDue int // previously graded subset of Due
+	New        int // never reviewed
+	Held       int // held out of study by bridge cards
+	NextDue    time.Time
+	Reviews    ReviewCounts // every graded review, and practice attempts
+	Today      ReviewCounts // since the start of the learner's day
+	Week       ReviewCounts // the last seven days
+	LastAt     time.Time    // the latest review of any kind
+	Presents   int          // new cards first presented on the learner's day
 }
 
 // Stats counts the learner's library and review history. dueBefore is the
@@ -361,9 +362,11 @@ func (u *UserStore) Stats(ctx context.Context, dueBefore, dayStart, weekStart ti
 		return st, err
 	}
 	if err = u.s.db.QueryRowContext(ctx, `
-		SELECT COALESCE(SUM(t.reps = 0), 0), COALESCE(SUM(NOT (`+notHeld+`)), 0)
+		SELECT COUNT(*) FILTER (WHERE t.reps = 0),
+		       COUNT(*) FILTER (WHERE t.topology_held = 1),
+		       COUNT(*) FILTER (WHERE t.reps > 0 AND t.due_at < ? AND t.topology_held = 0)
 		FROM items t JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id
-		WHERE t.user_id = ? AND t.deleted_at = 0 AND i.deleted_at = 0`, u.uid).Scan(&st.New, &st.Held); err != nil {
+		WHERE t.user_id = ? AND t.deleted_at = 0 AND i.deleted_at = 0`, ts(dueBefore), u.uid).Scan(&st.New, &st.Held, &st.ReviewsDue); err != nil {
 		return st, err
 	}
 	if st.NextDue, err = u.NextDue(ctx); err != nil {

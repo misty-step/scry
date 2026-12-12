@@ -399,6 +399,41 @@ func (s *Server) studyData(ctx context.Context, c *rc, sess *store.StudySession)
 	return s.studyCardData(ctx, c, sess, nil)
 }
 
+// A prepared card keeps the same remaining mix if a previous card is
+// snoozed. Derive both the strokes and counts from the eligible session.
+func sessionProgress(sess *store.StudySession, current int) ([]string, string) {
+	ticks := make([]string, len(sess.Entries))
+	var reviews, fresh, practice int
+	for i, e := range sess.Entries {
+		switch {
+		case i == current:
+			ticks[i] = "current"
+		case i < current || e.Review != nil:
+			ticks[i] = "complete"
+		case sess.Mode.IsPractice():
+			ticks[i] = "practice"
+			practice++
+		case e.Item.Sched.New():
+			ticks[i] = "new"
+			fresh++
+		default:
+			ticks[i] = "review"
+			reviews++
+		}
+	}
+	var groups []string
+	if practice > 0 {
+		groups = append(groups, plural(practice, "practice card", "practice cards"))
+	}
+	if reviews > 0 {
+		groups = append(groups, plural(reviews, "review", "reviews"))
+	}
+	if fresh > 0 {
+		groups = append(groups, strconv.Itoa(fresh)+" new")
+	}
+	return ticks, strings.Join(groups, " · ")
+}
+
 // studyCardData renders the reviewed or current card, or a specific waiting
 // card for the browser's read-only lookahead buffer.
 func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySession, waiting *store.SessionEntry) map[string]any {
@@ -536,6 +571,8 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 		for i := range sess.Entries {
 			if &sess.Entries[i] == cur {
 				data["Position"] = i + 1
+				data["SessionTicks"], data["SessionMix"] = sessionProgress(sess, i)
+				break
 			}
 		}
 		data["ExactLabel"] = exactLabel(cur.Item, judged, sess.RetryItemID == cur.Item.ID)
@@ -607,8 +644,8 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 	return data
 }
 
-// focusedLine is the one Meta line a focused session ("Study this idea",
-// [S111-1]) adds under the count: "Focused · <topic>", spoiler-safe like
+// focusedLine describes a focused session for assistive technology.
+// Its "Focused · <topic>" label is spoiler-safe like
 // the place line. While a card waits, the topic is checked against the
 // answers of every card in the focused idea and in the session; when none
 // is safe the line reads "Focused" alone. An interleaved session never

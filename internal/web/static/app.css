@@ -1400,8 +1400,6 @@ a.row-main { min-height: var(--touch); }
 
 /* S111-1: the focused-session line under the count, and "Study this idea"
    beside an idea's title. Quiet Meta mono, ink-muted, no badge. */
-.focus-line { color: var(--ink-muted); overflow-wrap: anywhere; }
-.focus-line .link { font: inherit; }
 .idea-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s1) var(--s3); }
 .idea-head .idea-title { min-width: 0; overflow-wrap: anywhere; }
 .study-idea { gap: 6px; font: 400 var(--meta)/1.4 var(--mono); text-decoration: none; }
@@ -1547,19 +1545,33 @@ html.gutter-stable { scrollbar-gutter: stable; }
 .waiting-deck, .review-path { flex: 1; min-width: 0; }
 .waiting-deck { display: flex; align-items: center; gap: var(--s2); font-size: 16px; font-weight: 500; view-transition-name: study-deck; }
 .waiting-deck .icon { width: 16px; height: 16px; flex: none; }
-.study-context :is([data-deck-tag], .review-path, .exact-label, .focus-line span) {
+.study-context :is([data-deck-tag], .review-path, .exact-label) {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .study-context .exact-label { min-height: 1.4em; }
-.study-context .focus-line { display: flex; align-items: baseline; gap: var(--s1); }
-.study-context .focus-line a { flex: none; }
-.session-gauge { display: flex; align-items: center; flex: none; gap: 6px; margin-inline-start: auto; }
-.session-gauge-label { color: var(--ink-muted); font: 500 var(--micro)/1 var(--mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.session-ticks { display: flex; max-inline-size: 4rem; overflow: hidden; align-items: end; gap: 3px; height: 14px; padding-block-end: 2px; }
-.session-tick { width: 1px; height: 6px; background: var(--ink-faint); }
+.study-context .focus-line { order: 1; flex: none; margin-inline-end: -10px; }
+.focus-line a { display: grid; place-items: center; width: var(--touch); height: var(--touch); color: var(--ink-muted); }
+.focus-line .icon { width: 18px; height: 18px; }
+.session-gauge { position: relative; flex: none; margin-inline-start: auto; view-transition-name: study-count; }
+.session-gauge summary {
+  display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer;
+  min-height: var(--touch); color: var(--ink-body); font: 500 var(--meta)/1 var(--mono);
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.session-gauge summary::-webkit-details-marker { display: none; }
+.session-gauge[open] summary, .session-gauge summary:hover, .focus-line a:hover { color: var(--accent); }
+.session-mix {
+  position: absolute; z-index: 3; inset-block-start: 100%; inset-inline-end: 0;
+  width: max-content; max-width: calc(100vw - 96px); padding: 8px 12px;
+  font: 400 13px/1.4 var(--text); color: var(--ink); background: var(--raised);
+  border: 1px solid var(--line); border-radius: var(--radius-control);
+}
+.session-ticks { display: flex; align-items: center; gap: 2px; height: 16px; }
+.session-tick { width: 2px; height: 8px; background: var(--ink-faint); }
 .session-tick.is-complete { background: var(--signal); }
-.session-tick.is-current { width: 2px; height: 12px; background: var(--signal); }
-.session-gauge { view-transition-name: study-count; }
+.session-tick.is-current { height: 16px; background: var(--signal); }
+.session-tick.is-new { background: none; border-block: 3px solid var(--signal); }
+.session-tick.is-practice { height: 3px; background: var(--ink-muted); }
 ::view-transition-group(study-count), ::view-transition-new(study-count) { animation: none; }
 ::view-transition-old(study-count) { display: none; }
 .deck-arriving { animation: fade-in var(--motion-status) var(--ease) both; }
@@ -1576,7 +1588,7 @@ html.gutter-stable { scrollbar-gutter: stable; }
 .review-mark .icon { width: 14px; height: 14px; }
 .review-mark[data-verdict="right"] { color: var(--right); }
 .review-mark + .session-gauge { margin-inline-start: 4px; }
-.learn-head .session-gauge { margin-inline-start: auto; }
+.learn-head .session-gauge { order: 1; }
 .session-review .prompt-fallback { min-width: var(--touch); min-height: var(--touch); }
 .review-reading { display: grid; gap: var(--s3); border-top: 1px solid var(--line); padding-block-start: var(--s3); }
 .review-card .verdict .why { color: var(--ink-body); font-size: var(--body); }
@@ -2695,12 +2707,13 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
   .row-action { grid-column: 2; grid-row: 2 / 4; gap: 7px; }
   .index-pages { gap: 8px; }
   .study-subject .card-phase { font-size: 11px; gap: 4px; }
-  .study-subject .session-ticks { display: none; }
   .study-subject { flex-wrap: wrap; gap: 4px 10px; }
-  .study-subject :is(.waiting-deck, .review-path) { flex-basis: 100%; }
+  .study-subject :is(.waiting-deck, .review-path) { flex-basis: 100%; line-height: 25px; }
   .study-subject .session-gauge { margin-inline-start: auto; }
   .review-subject .card-phase { order: -1; }
-  .review-subject .review-path { order: -2; }
+  .study-subject:has(.focus-line) :is(.waiting-deck, .review-path) { flex-basis: calc(100% - 54px); }
+  .study-subject :is(.waiting-deck, .review-path) { order: -3; }
+  .study-subject .focus-line { order: -2; }
   .trial-terms-line { font-size: 12px; }
   .specimen-steps { justify-content: space-between; gap: 4px; }
   .specimen-step { font-size: clamp(11px, 3.3vw, 13px); }

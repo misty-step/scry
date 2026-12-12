@@ -45,12 +45,14 @@
 {{end}}{{end}}
 
 {{define "session-gauge"}}
-<div class="session-gauge" data-session-gauge data-position="{{.Position}}" data-total="{{.Total}}">
-  <span class="session-gauge-label" data-session-count>Card {{.Position}} of {{.Total}}</span>
-  <span class="session-ticks" aria-hidden="true">
-    {{range $i := .Total}}<i class="session-tick{{if eq (add $i 1) $.Position}} is-current{{else if lt (add $i 1) $.Position}} is-complete{{end}}"></i>{{end}}
-  </span>
-</div>
+<details class="session-gauge" data-session-gauge data-position="{{.Position}}" data-total="{{.Total}}">
+  <summary title="Session progress">
+    <span class="sr"><span class="session-gauge-label" data-session-count>Card {{.Position}} of {{.Total}}</span></span>
+    <span aria-hidden="true" data-session-ratio>{{.Position}} / {{.Total}}</span>
+    <span class="session-ticks" aria-hidden="true">{{range .SessionTicks}}<i class="session-tick is-{{.}}"></i>{{end}}</span>
+  </summary>
+  {{with .SessionMix}}<p class="session-mix" data-session-mix>After this card · {{.}}</p>{{else}}<p class="session-mix">Last card</p>{{end}}
+</details>
 {{end}}
 
 {{define "study-context"}}
@@ -62,10 +64,10 @@
     {{else}}
     <p class="waiting-deck" data-waiting-deck title="{{.Header}}">{{if .Header}}{{icon .DeckIcon}}{{end}}<span data-deck-tag data-study-header>{{.Header}}</span></p>
     {{end}}
+    {{with .Focused}}<p class="meta focus-line" data-focused><span class="sr">{{.}}</span><a href="/study" data-study-all title="Study all decks">{{icon "remove"}}<span class="sr">Study all decks</span></a></p>{{end}}
     {{with .ConceptState}}<span class="card-phase" data-phase-name="{{.}}"><span data-card-state>{{.}}</span></span>{{end}}
     {{template "session-gauge" .}}
   </div>
-  {{with .Focused}}<p class="meta focus-line" data-focused><span title="{{.}}">{{.}}</span> · <a class="link quiet" href="/study" data-study-all>Study all decks</a></p>{{end}}
   {{if .Item.Exact}}<p class="meta exact-label"{{if .ExactLabel}} title="{{.ExactLabel}}"{{end}}>{{.ExactLabel}}</p>{{end}}
 </div>
 {{end}}

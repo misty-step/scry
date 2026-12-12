@@ -1507,7 +1507,7 @@ func (s *Server) apiStats(w http.ResponseWriter, r *http.Request, a *apiCtx) err
 		"learner": map[string]any{"email": a.user.Email, "timezone": loc.String(), "day": app.LearnerDay(a.user, now)},
 		"token":   map[string]any{"name": a.token.Name},
 		"library": map[string]any{"ideas": st.Ideas, "items": st.Items, "new": st.New, "held": st.Held,
-			"due_today": st.Due, "next_due_at": apiTime(st.NextDue)},
+			"due_today": st.Due, "reviews_due_today": st.ReviewsDue, "next_due_at": apiTime(st.NextDue)},
 		"reviews": map[string]any{"all": reviewCountsView(st.Reviews), "today": reviewCountsView(st.Today),
 			"last_7_days": reviewCountsView(st.Week), "last_review_at": apiTime(st.LastAt)},
 		"new_cards":   map[string]any{"presented_today": st.Presents, "daily_limit": app.DailyNewCards},
