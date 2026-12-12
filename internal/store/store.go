@@ -228,6 +228,8 @@ func (s *Store) migrateAdded() error {
 		agentReviewReceiptsSchema,
 		agentReviewReceiptIndex,
 		`CREATE INDEX IF NOT EXISTS first_presentations_shown_item ON first_presentations(user_id, item_id) WHERE shown = 1`,
+		`CREATE INDEX IF NOT EXISTS ideas_study_recent ON ideas(user_id, id DESC) WHERE deleted_at = 0`,
+		`CREATE INDEX IF NOT EXISTS ideas_study_title ON ideas(user_id, title COLLATE NOCASE) WHERE deleted_at = 0`,
 		`CREATE INDEX IF NOT EXISTS reviews_scored_item ON reviews(item_id, at DESC, id DESC) WHERE practice = 0`,
 		`CREATE INDEX IF NOT EXISTS reviews_study_latest ON reviews(item_id, user_id, at DESC, id DESC, verdict) WHERE practice = 0`,
 		`CREATE INDEX IF NOT EXISTS reviews_study_history ON reviews(item_id, user_id, at DESC, id DESC)`,

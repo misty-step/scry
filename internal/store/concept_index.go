@@ -26,6 +26,8 @@ type ConceptResult struct {
 	Matches, Page, Pages                       int
 }
 
+const conceptStateSQL = `CASE WHEN levels=0 THEN 1 WHEN mastered=cards THEN 3 ELSE 2 END`
+
 // The projection contains numeric aggregates only. State, today's due date
 // and pause status are evaluated at read time. RestoreUser rebuilds it via
 // ordinary inserts, so it does not belong in exports or userTables.
@@ -38,7 +40,7 @@ CREATE TABLE concept_counts (
 ) WITHOUT ROWID;
 
 CREATE VIEW concept_standing AS
-    SELECT c.*,CASE WHEN levels=0 THEN 1 WHEN mastered=cards THEN 3 ELSE 2 END AS state
+    SELECT c.*,` + conceptStateSQL + ` AS state
     FROM concept_counts c JOIN ideas i ON i.id=c.idea_id AND i.user_id=c.user_id
     WHERE c.cards>0 AND i.deleted_at=0;
 
@@ -109,6 +111,18 @@ func (s *Store) migrateConceptIndex() error {
 			cards := 0
 			if t.name == "items" {
 				cards = event.delta
+				// A review can grant credit to many related cards. Avoid
+				// re-reading history and rewriting aggregates when their
+				// stability stays within the same level in concept_levels.
+				if event.suffix == "subtract" || event.suffix == "replace" {
+					guard = ` WHEN OLD.idea_id <> NEW.idea_id
+						OR (OLD.deleted_at=0) <> (NEW.deleted_at=0)
+						OR (OLD.reps=0) <> (NEW.reps=0)
+						OR (OLD.stability<2) <> (NEW.stability<2)
+						OR (OLD.stability<7) <> (NEW.stability<7)
+						OR (OLD.stability<21) <> (NEW.stability<21)
+						OR (OLD.stability<60) <> (NEW.stability<60)`
+				}
 			}
 			body := fmt.Sprintf(`CREATE TRIGGER concept_%s_%s %s ON %s%s BEGIN
 				INSERT INTO concept_counts
@@ -126,23 +140,39 @@ func (s *Store) migrateConceptIndex() error {
 	return tx.Commit()
 }
 
+// Walk the learner's ordered counts once. A direct rowid lookup into ideas
+// checks ownership and deletion; a second composite-index probe for every
+// concept is substantially slower on large libraries.
+const liveConceptsSQL = `
+    FROM concept_counts c CROSS JOIN ideas i NOT INDEXED
+    WHERE c.user_id=?1 AND c.cards>0 AND i.id=c.idea_id
+      AND i.user_id=c.user_id AND i.deleted_at=0`
+
+const conceptTotalsSQL = `SELECT
+    (SELECT count(*) FROM ideas WHERE user_id=?1 AND parent_id IS NULL AND deleted_at=0) AS topics,
+    count(*) AS concepts,coalesce(sum(cards),0) AS cards,count(*) FILTER(WHERE levels=0) AS queued,
+    count(*) FILTER(WHERE mastered=cards) AS mastering` + liveConceptsSQL
+
+// Leave the plain browse path lazy so LIMIT stops it at the requested
+// page. Search needs the match count as well as that page, so retain only
+// the numeric rows that passed the literal title, summary or parent test.
+const conceptIndexSQL = `WITH matching AS (
+    SELECT * FROM concept_standing WHERE user_id=?1 AND (?3=0 OR state=?3)
+)` + conceptPageSQL
+
+const conceptSearchSQL = `WITH matching AS MATERIALIZED (
+    SELECT c.*,` + conceptStateSQL + ` AS state` + liveConceptsSQL + `
+    AND (?3=0 OR state=?3)
+    AND (instr(lower(i.title),lower(?4))>0
+      OR (i.summary<>'' AND instr(lower(i.summary),lower(?4))>0)
+      OR (i.parent_id IS NOT NULL AND EXISTS (
+          SELECT 1 FROM ideas p WHERE p.id=i.parent_id AND p.user_id=?1 AND p.deleted_at=0
+          AND instr(lower(p.title),lower(?4))>0)))
+)` + conceptPageSQL
+
 // Count the whole library and the filtered page in one snapshot. Only the
 // selected concepts need their summary, pause or local-day card counts.
-const conceptIndexSQL = `WITH concepts AS (
-    SELECT * FROM concept_standing WHERE user_id=?1
-), totals AS (
-    SELECT (SELECT count(*) FROM ideas WHERE user_id=?1 AND parent_id IS NULL AND deleted_at=0) AS topics,
-        count(*) AS concepts,coalesce(sum(cards),0) AS cards,count(*) FILTER(WHERE state=1) AS queued,
-        count(*) FILTER(WHERE state=3) AS mastering
-    FROM concepts
-), matching AS (
-    SELECT c.* FROM concepts c
-    WHERE (?3=0 OR state=?3) AND (?4='' OR EXISTS (
-        SELECT 1 FROM ideas i LEFT JOIN ideas p ON p.id=i.parent_id AND p.user_id=i.user_id AND p.deleted_at=0
-        WHERE i.id=c.idea_id AND i.user_id=?1 AND
-           (instr(lower(i.title),lower(?4))>0 OR instr(lower(i.summary),lower(?4))>0 OR instr(lower(p.title),lower(?4))>0)
-    ))
-), result AS MATERIALIZED (
+const conceptPageSQL = `, totals AS (` + conceptTotalsSQL + `), result AS MATERIALIZED (
     SELECT totals.*,CASE
         WHEN ?4<>'' THEN (SELECT count(*) FROM matching)
         WHEN ?3=1 THEN queued WHEN ?3=2 THEN concepts-queued-mastering WHEN ?3=3 THEN mastering
@@ -166,7 +196,11 @@ ORDER BY b.idea_id`
 
 func (u *UserStore) Concepts(ctx context.Context, f ConceptFilter) (ConceptResult, error) {
 	f.Limit = min(max(1, f.Limit), 100)
-	rows, err := u.s.db.QueryContext(ctx, conceptIndexSQL, u.uid, ts(f.Before), f.State, f.Search, f.Limit, max(1, f.Page)-1)
+	query := conceptIndexSQL
+	if f.Search != "" {
+		query = conceptSearchSQL
+	}
+	rows, err := u.s.db.QueryContext(ctx, query, u.uid, ts(f.Before), f.State, f.Search, f.Limit, max(1, f.Page)-1)
 	if err != nil {
 		return ConceptResult{}, err
 	}

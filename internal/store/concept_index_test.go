@@ -61,6 +61,17 @@ func TestConceptIndexMigratesAndTracksChanges(t *testing.T) {
 	check(1, 2, 2)
 	change("DELETE FROM reviews")
 	check(1, 5, 3)
+	for _, tc := range []struct {
+		stability    float64
+		level, state int
+	}{
+		{59.9, 4, 3}, {21, 4, 3}, {20.9, 3, 2}, {7, 3, 2}, {6.9, 2, 2}, {2, 2, 2}, {1.9, 1, 2}, {60, 5, 3},
+	} {
+		if _, err := s.db.Exec("UPDATE items SET stability=? WHERE id=1", tc.stability); err != nil {
+			t.Fatal(err)
+		}
+		check(1, tc.level, tc.state)
+	}
 	change("UPDATE items SET idea_id=1 WHERE id=2")
 	check(1, 4, 2) // mean 4, but the second card is still Learning
 	if _, _, err := us.ConceptStanding(ctx, 2); !errors.Is(err, ErrNotFound) {
@@ -104,5 +115,42 @@ func TestConceptIndexQueryPlan(t *testing.T) {
 	plan = strings.Join(explainStudy(t, s.db, candidates), "\n")
 	if !strings.Contains(plan, "(user_id=? AND item_id=?)") {
 		t.Errorf("expected lookup by learner and card: %s", plan)
+	}
+}
+
+func TestConceptSearchPageKeepsPrivateTotalsAndOnlyLiveMatches(t *testing.T) {
+	s, err := Open(filepath.Join(t.TempDir(), "search.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	ctx := t.Context()
+	_, err = s.db.Exec(`
+		INSERT INTO users(email,auth_subject,created_at) VALUES ('a@local','a',1),('b@local','b',1);
+		INSERT INTO ideas(user_id,title,summary,parent_id,created_at,deleted_at) VALUES
+			(1,'100% ocean','',NULL,1,0),
+			(1,'Blue whale','',1,1,0),
+			(1,'Seal','',1,1,0),
+			(1,'Tide','100% Ocean',NULL,1,0),
+			(1,'100X ocean','',NULL,1,0),
+			(1,'100% ocean deleted','',NULL,1,1),
+			(2,'100% ocean private','',NULL,1,0);
+		INSERT INTO items(user_id,idea_id,prompt,answer,created_at,due_at,reps,stability)
+			SELECT user_id,id,'Q','A',1,1,id IN (3,4),CASE id WHEN 4 THEN 25 ELSE 0 END FROM ideas WHERE id<>1;`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ state, page, matches, wantID int }{
+		{0, 1, 3, 2}, {0, 2, 3, 3}, {0, 99, 3, 4}, {1, 1, 1, 2}, {2, 1, 1, 3}, {3, 1, 1, 4},
+	} {
+		got, err := s.For(1).Concepts(ctx, ConceptFilter{Search: "100% oCeAn", State: tc.state, Page: tc.page, Limit: 1})
+		if err != nil || got.Topics != 3 || got.Concepts != 4 || got.Cards != 4 || got.Queued != 2 || got.Mastering != 1 || got.Matches != tc.matches || len(got.Rows) != 1 || got.Rows[0].ID != int64(tc.wantID) {
+			t.Fatalf("filter %+v: %+v %v", tc, got, err)
+		}
+	}
+	plan := strings.Join(explainStudy(t, s.db, perfQuery{"search", conceptSearchSQL, []any{1, 2, 0, "ocean", 24, 0}}), "\n")
+	t.Log(plan)
+	if strings.Count(plan, "MATERIALIZE matching") != 1 || !strings.Contains(plan, "SEARCH i USING INTEGER PRIMARY KEY") || strings.Contains(plan, "SCAN ideas") {
+		t.Errorf("expected one filtered result and direct idea lookups: %s", plan)
 	}
 }

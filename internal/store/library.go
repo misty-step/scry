@@ -151,13 +151,23 @@ func (u *UserStore) idea(ctx context.Context, q querier, id int64) (Idea, error)
 // Related returns the ideas an idea connects to: its links in either
 // direction and, for a top-level idea, the ideas inside it.
 func (u *UserStore) Related(ctx context.Context, id int64) ([]Idea, error) {
+	return u.RelatedPreview(ctx, id, -1)
+}
+
+// RelatedPreview keeps the same ordering as Related. Direct children come
+// first, so even a very large folder needs only its first limit children.
+func (u *UserStore) RelatedPreview(ctx context.Context, id int64, limit int) ([]Idea, error) {
 	rows, err := u.s.db.QueryContext(ctx, `
+		WITH children AS (
+			SELECT id FROM ideas WHERE user_id=?1 AND parent_id=?2 AND deleted_at=0
+			ORDER BY position,id LIMIT ?3
+		)
 		SELECT id, COALESCE(parent_id, 0), title, summary, origin FROM ideas
-		WHERE user_id = ?1 AND deleted_at = 0 AND id != ?2 AND (
-		      parent_id = ?2
-		   OR id IN (SELECT b_id FROM idea_links WHERE a_id = ?2 AND user_id = ?1)
-		   OR id IN (SELECT a_id FROM idea_links WHERE b_id = ?2 AND user_id = ?1))
-		ORDER BY (parent_id = ?2) DESC, position, id`, u.uid, id)
+		WHERE user_id = ?1 AND deleted_at = 0 AND id != ?2 AND id IN (
+		      SELECT id FROM children
+		   UNION SELECT b_id FROM idea_links WHERE a_id = ?2 AND user_id = ?1
+		   UNION SELECT a_id FROM idea_links WHERE b_id = ?2 AND user_id = ?1)
+		ORDER BY (parent_id = ?2) DESC, position, id LIMIT ?3`, u.uid, id, limit)
 	if err != nil {
 		return nil, err
 	}
