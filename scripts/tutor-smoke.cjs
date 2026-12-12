@@ -1,23 +1,31 @@
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const { chromium } = require("playwright-core");
 
 (async () => {
+  const output = process.env.SCRY_TUTOR_SCREENSHOTS;
+  if (output) fs.mkdirSync(output, { recursive: true });
   const browser = await chromium.launch({
     executablePath: process.env.CHROME_BIN || "/usr/bin/google-chrome",
+    headless: process.env.SCRY_CHROME_HEADED !== "1",
     args: ["--no-sandbox"],
   });
   const base = process.argv[2];
   try {
-    for (const [device, width, height] of [["desktop", 1440, 900], ["mobile", 390, 844]]) {
+    for (const [device, width, height] of [["mobile", 390, 844], ["desktop", 1440, 900]]) for (const colorScheme of ["light", "dark"]) {
       const touch = device === "mobile";
       const context = await browser.newContext({
-        viewport: { width, height }, isMobile: touch, hasTouch: touch,
+        viewport: { width, height }, colorScheme, isMobile: touch, hasTouch: touch,
         reducedMotion: touch ? "reduce" : "no-preference",
       });
       const page = await context.newPage();
       const errors = [];
-      page.on("pageerror", error => errors.push(error.message));
-      page.on("console", msg => { if (msg.type() === "error") errors.push(msg.text()); });
+      page.on("pageerror", error => errors.push(page.url() + " " + error.message));
+      page.on("response", response => {
+        if (response.status() >= 400) errors.push(response.status() + " " + response.url());
+      });
+      page.on("console", msg => { if (msg.type() === "error") errors.push(page.url() + " " + msg.text()); });
       await page.addInitScript(() => {
         const original = CanvasRenderingContext2D.prototype.fillText;
         window.captureWords = new Map();
@@ -31,7 +39,11 @@ const { chromium } = require("playwright-core");
         document.documentElement.scrollWidth - innerWidth,
         document.body.scrollWidth - document.body.clientWidth,
       ));
-      const click = locator => touch ? locator.tap() : locator.click();
+      const settle = () => page.waitForFunction(() => document.readyState === "complete" && !document.documentElement.matches(":active-view-transition"));
+      const click = async locator => {
+        await settle();
+        return touch ? locator.tap() : locator.click();
+      };
       const feedback = page.getByRole("button", { name: "Feedback", exact: true });
       const feedbackSheet = page.locator("#feedback-sheet");
       const dockClear = async selector => {
@@ -44,19 +56,25 @@ const { chromium } = require("playwright-core");
       };
 
       await page.goto(base + "/signin");
-      await page.locator("#email").fill(`tutor-${device}@example.com`);
+      await settle();
+      await page.locator("#email").fill(`tutor-${device}-${colorScheme}@example.com`);
       await page.locator("#password").fill("correct horse");
       await Promise.all([
         page.waitForURL(url => url.pathname === "/study"),
         click(page.getByRole("button", { name: "Sign in", exact: true })),
       ]);
+      await settle();
       await page.goto(base + "/library");
       const footer = page.locator(".foot-app");
-      assert.deepEqual(await footer.getByRole("heading").allTextContents(), ["Study", "Library", "Account", "Colophon"]);
+      assert(await footer.getByRole("link", { name: "Settings" }).isVisible());
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await footer.getByRole("button", { name: "Sign out" }).click({ trial: true });
       await feedback.click({ trial: true });
       assert.equal(await noOverflow(), 0);
+      // Phone Topics anchors Feedback in the masthead. Use Settings to exercise
+      // the fixed trigger and the scrolled viewport capture on both devices.
+      await click(footer.getByRole("link", { name: "Settings" }));
+      await settle();
       const scroll = await page.evaluate(() => {
         const main = document.querySelector("main");
         const fixture = document.createElement("section");
@@ -72,6 +90,7 @@ const { chromium } = require("playwright-core");
       assert(scroll > 500);
       assert.equal(await noOverflow(), 0);
       assert.equal(await feedback.evaluate(el => getComputedStyle(el).position), "fixed");
+      const [vw, vh] = await page.evaluate(() => [visualViewport.width, visualViewport.height]);
       await click(feedback);
       await feedbackSheet.waitFor();
       assert.equal(await page.evaluate(() => scrollY), scroll);
@@ -81,8 +100,8 @@ const { chromium } = require("playwright-core");
         private: words.includes("PRIVATEMARKER"),
       })).filter(shot => shot.visible));
       assert.deepEqual(capture.map(shot => [shot.offscreen, shot.private]), [[false, false], [true, false]]);
-      const scale = Math.min(1, 960 / Math.max(width, height));
-      assert.deepEqual([capture[0].width, capture[0].height], [Math.floor(width * scale), Math.floor(height * scale)]);
+      const scale = Math.min(1, 960 / Math.max(vw, vh));
+      assert.deepEqual([capture[0].width, capture[0].height], [Math.floor(vw * scale), Math.floor(vh * scale)]);
       const preview = feedbackSheet.locator("img");
       const viewportPNG = await preview.getAttribute("src");
       assert(viewportPNG?.startsWith("data:image/png;base64,"));
@@ -95,7 +114,7 @@ const { chromium } = require("playwright-core");
         click(feedbackSheet.getByRole("button", { name: "Send feedback" })),
       ]);
       assert.equal(submission.request().postDataJSON().screenshot_png, fullPNG.split(",")[1]);
-      assert.equal(submission.request().postDataJSON().path, "/library");
+      assert.equal(submission.request().postDataJSON().path, "/settings");
       await feedbackSheet.waitFor({ state: "hidden" });
       assert.equal(await page.evaluate(() => scrollY), scroll);
 
@@ -127,71 +146,120 @@ const { chromium } = require("playwright-core");
       await launch.waitFor();
       const review = page.locator("[data-review]");
       await page.waitForFunction(() => window.scrollY === 0);
-      for (const selector of ["[data-learn-concept]", "[data-edit-toggle]", "[data-snooze]", "[data-delete]", "[data-copy-id]"]) {
+      for (const selector of ["[data-learn-concept]", "[data-edit-toggle]", "[data-snooze]", "[data-delete]"]) {
         const rect = await review.locator(selector).evaluate(el => el.getBoundingClientRect().toJSON());
         assert(rect.top >= 0 && rect.bottom <= height, `${device} ${selector} ends at ${rect.bottom} (fold ${height})`);
       }
       await review.locator(".review-dock").scrollIntoViewIfNeeded();
       await dockClear(".review-dock");
       assert.equal(await noOverflow(), 0);
-      const url = page.url();
+      const url = new URL(await launch.getAttribute("href"), base).href;
       const card = await page.locator("[data-feedback-card]").getAttribute("data-feedback-card");
-      const drawer = page.getByRole("dialog", { name: "Concept tutor" });
-      const open = async () => {
-        await click(launch);
-        await drawer.getByRole("heading", { name: "Anders Ericsson’s deliberate practice", exact: true }).waitFor();
+      const lesson = page.locator("[data-tutor-page]");
+      const checkLesson = async () => {
+        assert.deepEqual(errors, []);
+        await lesson.getByRole("heading", { name: "Anders Ericsson’s deliberate practice", exact: true }).waitFor();
         assert.equal(page.url(), url);
+        await dockClear("[data-tutor-page]");
+        assert.equal(await page.locator("nav [aria-current=page]").getAttribute("aria-label"), "Study");
         assert.equal(await noOverflow(), 0);
-        assert.doesNotMatch(await drawer.innerText(), /Card explorer|Add study materials|Further study|Knowledge neighborhood|Builds on this|\d+ cards · \d+ reviews/i);
-        assert.equal(await drawer.locator("img").count(), 0);
-        assert.doesNotMatch(await drawer.innerText(), /reverses cause and effect|test fixture:|dunlosky|retrieval practice|interleaving/i);
-        assert.equal(await drawer.locator("details").count(), 0);
-        assert(await drawer.getByText("Isolate the hard part", { exact: true }).isVisible());
-        assert(await drawer.getByText("Use feedback and repeat", { exact: true }).isVisible());
-        assert(await drawer.getByText(/You skipped this one/).isVisible());
-        const links = await drawer.locator(".tutor-resources a").evaluateAll(anchors => anchors.map(a => [a.target, a.rel]));
-        assert.equal(links.length, 3);
-        assert.equal(await drawer.locator('.tutor-resources a[href*="0033-295X"]').count(), 1);
-        for (const link of links) assert.deepEqual(link, ["_blank", "noopener noreferrer"]);
+        assert.equal(await page.locator("#concept-tutor, [data-review]").count(), 0);
+        assert.doesNotMatch(await lesson.innerText(), /Card explorer|Add study materials|Knowledge neighborhood|reverses cause and effect|test fixture:|dunlosky|retrieval practice|interleaving/i);
+        assert(await lesson.getByText("Isolate the hard part", { exact: true }).isVisible());
+        assert(await lesson.getByText("Use feedback and repeat", { exact: true }).isVisible());
+        assert(await lesson.getByText(/You skipped this one/).isVisible());
+        assert.equal(await lesson.locator("details[open]").count(), 0);
+        assert.equal(await lesson.locator(".tutor-action button").count(), 1);
+        await lesson.getByRole("button", { name: "Try again" }).waitFor();
       };
-      // Hold the response briefly so the loading state and reduced motion are testable.
+      const checkReturn = async () => {
+        assert.deepEqual(errors, []);
+        await review.waitFor();
+        await page.waitForFunction(() => document.activeElement.matches("[data-learn-concept]"));
+        assert.equal(await page.locator("[data-feedback-card]").getAttribute("data-feedback-card"), card);
+        assert.equal(await review.locator("[data-submitted]").textContent(), "idk");
+      };
+
+      // Hold the real navigation until the learner can see its loading state.
       let release;
       const gate = new Promise(resolve => { release = resolve; });
-      await page.route(/\/concepts\/\d+\/tutor\?/, async route => {
+      await context.route("**/concepts/**", async route => {
         await gate;
         await route.continue();
       }, { times: 1 });
-      await launch.scrollIntoViewIfNeeded();
-      const reviewScroll = await page.evaluate(() => scrollY);
-      const opening = open();
+      // Observe in the original document. Playwright locators wait for the
+      // new document and cannot see the old one during navigation.
+      const loading = launch.evaluate(link => new Promise(resolve => {
+        const observer = new MutationObserver(() => {
+          const status = link.querySelector('[role="status"]');
+          if (!status) return;
+          observer.disconnect();
+          resolve([status.innerText.trim(), status.offsetHeight > 0,
+            getComputedStyle(status.querySelector("span"), "::after").animationName]);
+        });
+        observer.observe(link, { childList: true });
+        setTimeout(() => resolve([]), 5000);
+      }));
+      const opening = click(launch);
       try {
-        await drawer.getByRole("status").waitFor();
-        assert.equal(await drawer.locator(".tutor-skeleton span").first().evaluate(
-          el => getComputedStyle(el, "::after").animationName), touch ? "none" : "slide");
+        assert.deepEqual(await loading, ["Preparing your lesson…", true, touch ? "none" : "slide"]);
       } finally {
         release();
       }
       await opening;
+      await checkLesson();
+      await settle();
+      if (output) await page.screenshot({path: path.join(output, device + "-" + colorScheme + ".png"), fullPage: true, animations: "disabled"});
       await page.keyboard.press("Escape");
-      await drawer.waitFor({ state: "hidden" });
-      await page.waitForFunction(() => document.activeElement.matches("[data-learn-concept]"));
-      assert.equal(await page.evaluate(() => scrollY), reviewScroll);
-      await open();
-      await click(drawer.getByRole("button", { name: "Close", exact: true }));
-      await drawer.waitFor({ state: "hidden" });
-      await open();
-      await page.mouse.click(4, height / 2);
-      await drawer.waitFor({ state: "hidden" });
-      assert.equal(await page.locator("[data-feedback-card]").getAttribute("data-feedback-card"), card);
-      assert.equal(await review.locator("[data-submitted]").textContent(), "idk");
-
-      await page.goto(new URL(await launch.getAttribute("href"), base).href);
-      const direct = page.locator("[data-tutor-page]");
-      await direct.getByRole("heading", { name: "Anders Ericsson’s deliberate practice", exact: true }).waitFor();
-      assert.doesNotMatch(await direct.innerText(), /Card explorer|Add study materials|Knowledge neighborhood/);
+      await checkReturn();
+      await click(launch);
+      await checkLesson();
+      await settle();
+      await page.goBack();
+      await checkReturn();
+      await click(launch);
+      await checkLesson();
+      await click(lesson.getByText("Why it matters", { exact: true }));
+      await click(lesson.locator("[data-lesson-sources] summary"));
+      assert.equal(await lesson.locator("details[open]").count(), 2);
+      const links = await lesson.locator(".tutor-resources a").evaluateAll(anchors => anchors.map(a => [a.target, a.rel]));
+      assert.equal(links.length, 3);
+      assert.equal(await lesson.locator('.tutor-resources a[href*="0033-295X"]').count(), 1);
+      for (const link of links) assert.deepEqual(link, ["_blank", "noopener noreferrer"]);
+      const save = lesson.locator("[data-save-source]").first();
+      await click(save.getByRole("button"));
+      await save.getByText("Saved to concept").waitFor();
       assert.equal(await noOverflow(), 0);
+      if (output) await page.screenshot({path: path.join(output, device + "-" + colorScheme + "-sources.png"), fullPage: true, animations: "disabled"});
+      const [topics] = await Promise.all([
+        context.waitForEvent("page"),
+        click(lesson.getByRole("link", { name: "Add a source in Topics" })),
+      ]);
+      await topics.locator("#material-title").waitFor();
+      await topics.close();
+      await click(lesson.locator(".tutor-return"));
+      await checkReturn();
+      await click(launch);
+      await checkLesson();
+      await click(lesson.locator("[data-lesson-sources] summary"));
+      await lesson.getByText("Saved to concept").waitFor();
       assert.deepEqual(errors, []);
-      console.log(`${width}×${height}: zero horizontal overflow and browser errors; checking, above-fold actions, footer, feedback and tutor passed`);
+      await click(lesson.getByRole("button", { name: "Try again" }));
+      await page.locator("[data-learn-input]").waitFor();
+      assert.equal(await noOverflow(), 0);
+      await settle();
+      // A bookmarked concept starts a fresh visit with no study origin.
+      const direct = await context.newPage();
+      direct.on("pageerror", error => errors.push(error.message));
+      direct.on("console", msg => { if (msg.type() === "error") errors.push(msg.text()); });
+      await direct.goto(url.split("?")[0]);
+      const standalone = direct.locator("[data-tutor-page]");
+      await standalone.getByRole("button", { name: "Practice concept" }).waitFor();
+      assert.equal(await standalone.locator(".tutor-return").innerText(), "← Topics");
+      await standalone.locator(".tutor-return").click();
+      await direct.waitForURL(base + "/library");
+      assert.deepEqual(errors, []);
+      console.log(`${width}×${height} ${colorScheme}: zero horizontal overflow and browser errors; checking, above-fold actions, footer, feedback and tutor passed`);
       await context.close();
     }
   } finally {

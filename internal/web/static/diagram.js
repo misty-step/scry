@@ -419,7 +419,7 @@
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     var t = e.target, name = t && t.tagName;
     if (name === "INPUT" || name === "TEXTAREA" || name === "SELECT" || (t && t.isContentEditable)) return;
-    if (t && t.closest && t.closest("dialog, #feedback-sheet, #concept-tutor")) return;
+    if (t && t.closest && t.closest("dialog, #feedback-sheet")) return;
     var d = target(e);
     if (!d) return;
     var inside = d.fig.contains(t);

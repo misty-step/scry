@@ -72,10 +72,11 @@ func TestStory_Newcomer_SeesAJudgedCardAtAGlanceAndCanAddScryToTheHomeScreen(t *
 	}
 	has(t, rows, "AI grader", "word for word", "Thirty starter sets", "Markdown", "scripts or tools")
 	hasNot(t, rows, "agents")
-	// Public pages end with a quiet hairline footer naming Misty Step and the
-	// privacy commitment.
+	// The public signature goes directly to Misty Step.
 	for _, path := range []string{"/", "/signin", "/signup"} {
-		has(t, b.mustGet(path), `foot-public`, "Made by Misty Step", "Your library and history are yours alone")
+		footer := between(t, b.mustGet(path), `<footer class="foot frame foot-public">`, "</footer>")
+		has(t, footer, `data-public-foot href="https://mistystep.io/">Misty Step`)
+		hasNot(t, footer, "Your library and history", "nobody else")
 	}
 
 	// Home screen: a manifest that launches into Study, with the dark-ground

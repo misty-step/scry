@@ -38,12 +38,15 @@ func (s *Server) conceptTutor(w http.ResponseWriter, r *http.Request, c *rc) err
 			return nil
 		}
 	}
-	back := "/library"
-	origin, err := c.us.StudioReturn(r.Context(), id, cardID, positiveID(query.Get("session")), reviewID)
-	if err == nil && query.Get("from") == "study" {
-		back = studioReviewPath(origin)
-	} else if err != nil && !errors.Is(err, store.ErrNotFound) {
-		return err
+	back, nav := "/library", "library"
+	var origin store.StudioReview
+	if fragmentOnly || query.Get("from") == "study" {
+		origin, err = c.us.StudioReturn(r.Context(), id, cardID, positiveID(query.Get("session")), reviewID)
+		if err == nil {
+			back, nav = studioReviewPath(origin), "study"
+		} else if !errors.Is(err, store.ErrNotFound) {
+			return err
+		}
 	}
 	sources, err := sourcesFor(r.Context(), c, id, tutor.Resources)
 	if err != nil {
@@ -74,7 +77,7 @@ func (s *Server) conceptTutor(w http.ResponseWriter, r *http.Request, c *rc) err
 	}
 	d, source := s.App.ConceptDiagram(r.Context(), c.us, id)
 	return s.render(w, r, c, http.StatusOK, "tutor.html", map[string]any{
-		"Title": tutor.Title, "Nav": "library", "Tutor": view, "Diagram": newDiagramView(d, source),
+		"Title": tutor.Title, "Nav": nav, "Tutor": view, "Diagram": newDiagramView(d, source),
 		"TutorBack": back, "TutorOrigin": origin, "PracticeURL": studioPath(id) + "/practice",
 		"TutorUnavailable": query.Get("unavailable") == "1",
 	})

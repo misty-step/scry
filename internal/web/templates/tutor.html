@@ -1,34 +1,39 @@
 {{define "head"}}<script src="{{asset "tutor.js"}}" defer></script>{{end}}
 {{define "main"}}
 <article class="tutor-page" data-tutor-page aria-labelledby="tutor-title">
-  <a class="link tutor-return" href="{{.TutorBack}}">← {{if .TutorOrigin.Session}}Review{{else}}Library{{end}}</a>
-  {{template "tutor-head" .Tutor}}
+  <a class="link tutor-return" href="{{.TutorBack}}">← {{if .TutorOrigin.Session}}Review{{else}}Topics{{end}}</a>
+  {{template "tutor-lesson" .Tutor}}
   {{with .Diagram}}{{template "step-diagram" .}}{{end}}
-  {{template "tutor-body" .Tutor}}
-  {{if .TutorUnavailable}}<p role="status">This concept has no cards yet.</p>{{end}}
-  <form method="post" action="{{.PracticeURL}}">
+  {{if .Tutor.Retry.Review}}
+  {{template "tutor-retry" .Tutor}}
+  {{else if .TutorUnavailable}}<p role="status">This concept has no cards yet.</p>
+  {{else}}
+  <form class="tutor-action" method="post" action="{{.PracticeURL}}">
     <input type="hidden" name="csrf" value="{{.CSRF}}">
     {{with .TutorOrigin}}
     <input type="hidden" name="card" value="{{.Card}}">
     <input type="hidden" name="session" value="{{.Session}}">
     <input type="hidden" name="review" value="{{.Review}}">
     {{end}}
-    <button class="btn" type="submit">Practice concept</button>
+    <button class="btn btn-accent" type="submit">Practice concept {{icon "arrow"}}</button>
   </form>
+  {{end}}
+  {{template "tutor-more" .Tutor}}
 </article>
 {{end}}
-{{define "tutor-content"}}{{template "tutor-head" .}}{{template "tutor-body" .}}{{end}}
-{{define "tutor-head"}}
-<h1 class="title" id="tutor-title">{{.Title}}</h1>
-{{with .Lesson.Why}}<p class="tutor-why">{{.}}</p>{{end}}
+{{define "tutor-content"}}
+{{template "tutor-lesson" .}}
+{{if .Retry.Review}}{{template "tutor-retry" .}}{{end}}
+{{with .Lesson.Why}}<p>{{.}}</p>{{end}}
+{{if .Sources.Links}}<h2>Keep learning</h2>{{end}}
+{{template "lesson-sources" .Sources}}
 {{end}}
-{{define "tutor-body"}}
-<section aria-label="Explanation">
-  <p>{{.Lesson.Explanation}}</p>
-</section>
+{{define "tutor-lesson"}}
+<h1 id="tutor-title">{{.Title}}</h1>
+<p class="tutor-explanation">{{.Lesson.Explanation}}</p>
 {{if .Lesson.Steps}}
 <section aria-labelledby="tutor-example">
-  <h2 class="title" id="tutor-example">Example</h2>
+  <h2 id="tutor-example">Example</h2>
   <ol class="tutor-example">
     {{range .Lesson.Steps}}
     <li class="tutor-step"><h3>{{.Label}}</h3><p>{{.Body}}</p></li>
@@ -36,22 +41,26 @@
   </ol>
 </section>
 {{end}}
-{{if .Retry.Review}}
-<form method="post" action="/study/learn/move">
+{{end}}
+{{define "tutor-retry"}}
+<form class="tutor-action" method="post" action="/study/learn/move">
   <input type="hidden" name="csrf" value="{{.CSRF}}">
   <input type="hidden" name="study_id" value="{{.Retry.Session}}">
   <input type="hidden" name="review_id" value="{{.Retry.Review}}">
   <input type="hidden" name="item_id" value="{{.Retry.Card}}">
-  <button class="btn btn-accent" name="to" value="retry">Try again</button>
-  <p class="meta">Practice without changing your schedule.</p>
+  <button class="btn btn-accent" name="to" value="retry">Try again {{icon "arrow"}}</button>
+  <p class="meta">Your review schedule stays the same.</p>
 </form>
 {{end}}
-{{if .Sources.Links}}
-<section aria-labelledby="tutor-resources">
-  <h2 class="title" id="tutor-resources">Keep learning</h2>
-  {{template "lesson-sources" .Sources}}
-</section>
-{{else}}
-{{template "lesson-sources" .Sources}}
+{{define "tutor-more"}}
+{{with .Lesson.Why}}
+<details class="tutor-more">
+  <summary>Why it matters {{icon "chevron"}}</summary>
+  <p>{{.}}</p>
+</details>
 {{end}}
+<details class="tutor-more" data-lesson-sources>
+  <summary>Sources {{icon "chevron"}}</summary>
+  {{template "lesson-sources" .Sources}}
+</details>
 {{end}}

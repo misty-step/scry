@@ -84,17 +84,11 @@
 </footer>
 {{else if not .Resolving}}
 <footer class="foot frame foot-public">
-  <p class="meta" data-public-foot>Made by Misty Step · Your library and history are yours alone: nobody else can see them.</p>
+  <a data-public-foot href="https://mistystep.io/">Misty Step <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12 12 4M4 4h8v8"/></svg></a>
   {{if .TestMode}}<p class="meta">test mode · no real charges or model · speech is simulated</p>{{end}}
 </footer>
 {{end}}
 {{if .User}}
-{{if .Session}}
-<dialog id="concept-tutor" class="tutor-drawer" aria-label="Concept tutor">
-  <div class="tutor-drawer-head"><button type="button" class="link quiet" data-tutor-close autofocus>Close</button></div>
-  <div data-tutor-content></div>
-</dialog>
-{{end}}
 <dialog id="feedback-sheet" class="feedback-sheet" aria-labelledby="feedback-title">
   <header class="feedback-head">
     <h2 class="title" id="feedback-title" tabindex="-1" autofocus>Feedback</h2>

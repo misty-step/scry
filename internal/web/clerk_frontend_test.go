@@ -14,19 +14,21 @@ func TestClerkFrontendStandIn(t *testing.T) {
 const vm = require("node:vm"), fs = require("node:fs"), assert = require("node:assert/strict");
 const source = fs.readFileSync("static/clerk.js", "utf8");
 async function run({signup = false, user = null, status = "active", target = true, hash = ""} = {}) {
-  let load, submit, hashchange, calls = [];
+  let load, submit, hashchange, onSession, observe, calls = [], listeners = {};
   // As the server renders: Sign up has #auth-lede, Sign in has none.
-  const heading = {}, lede = signup ? {} : null;
+  const heading = {setAttribute() {}}, lede = signup ? {} : null;
   const location = {hash, replace(url) { calls.push(["redirect", url]); }};
   const document = {
     getElementById(id) { return id === "auth-heading" ? heading : id === "auth-lede" ? lede : target ? el : null; },
     createElement() { return {}; },
     querySelector() { return {addEventListener(event, callback) { submit = callback; }}; }
   };
-  const el = {dataset: {signup: String(signup)}, appendChild() {}};
+  const el = {dataset: {signup: String(signup)}, appendChild() {}, addEventListener(type, fn) { listeners[type] = fn; },
+    querySelector() { return el.error; }};
   const clerk = {
     user, session: {status},
     async load() { calls.push("load"); },
+    addListener(fn) { onSession = fn; },
     mountSignUp(node, options) { calls.push(["signup", options]); },
     // Clerk's SignIn component owns its Forgot password flow.
     mountSignIn(node, options) { calls.push(["signin", options]); },
@@ -38,10 +40,12 @@ async function run({signup = false, user = null, status = "active", target = tru
       if (event === "load") load = callback;
       if (event === "hashchange") hashchange = callback;
     }},
+    setTimeout() {}, clearTimeout() {},
+    MutationObserver: class { constructor(fn) { observe = fn; } observe() {} },
     document, location
   });
   await load();
-  return {calls, submit, el, heading, lede, document, navigate(hash) { location.hash = hash; hashchange(); }};
+  return {calls, submit, listeners, observe, onSession, el, heading, lede, document, navigate(hash) { location.hash = hash; hashchange(); }};
 }
 (async () => {
   for (const signup of [true, false]) {
@@ -58,6 +62,23 @@ async function run({signup = false, user = null, status = "active", target = tru
     assert.equal(r.calls[1][1].signUpUrl, "/signup");
     assert.equal(r.calls[1][1].forceRedirectUrl, "/study");
   }
+  const signIn = await run();
+  const look = signIn.calls[1][1].appearance.elements;
+  assert.equal(look.card.margin, "0");
+  assert.equal(look.cardBox.overflow, "visible");
+  signIn.listeners.submit({target: {querySelector() {return null;}}});
+  assert.equal(signIn.heading.textContent, "Checking…");
+  signIn.navigate("#/factor-one");
+  assert.equal(signIn.heading.textContent, "Sign in");
+  signIn.listeners.submit({target: {querySelector() {return {getClientRects: () => [1]};}}});
+  assert.equal(signIn.heading.textContent, "Signing in…");
+  assert.equal(signIn.el.dataset.pending, "true");
+  signIn.el.error = {getClientRects: () => [1]};
+  signIn.observe();
+  assert.equal(signIn.heading.textContent, "Sign in");
+  assert.equal(signIn.el.dataset.pending, undefined);
+  signIn.onSession({session: {status: "active"}});
+  assert.equal(signIn.heading.textContent, "Signing in…");
   for (const [verification, status] of [["unverified", "active"], ["verified", "pending"]]) {
     for (const [signup, hash, title] of [
     [true, "#/verify-email-address", "Verify your email"],

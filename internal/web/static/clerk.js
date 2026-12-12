@@ -52,7 +52,14 @@ function appearance(signin) {
  look.elements.formFieldInput.borderRadius = "10px";
  look.elements.formButtonPrimary.minHeight = "48px";
  look.elements.socialButtonsBlockButton.borderRadius = "999px";
- look.elements.cardBox.border = "0"; look.elements.card.padding = "0"; look.elements.headerTitle = {display: "none"}; look.elements.headerSubtitle = {display: "none"}; }
+ // Clerk normally overlaps a bordered cardBox by 1px. Our paper has
+ // neither border nor inset, so that overlap clips inputs and buttons.
+ Object.assign(look.elements.cardBox, {border: "0", overflow: "visible", minWidth: "0"});
+ Object.assign(look.elements.card, {margin: "0", padding: "0", minWidth: "0"});
+ look.elements.headerTitle = {display: "none"};
+ look.elements.headerSubtitle = {display: "none"};
+ look.elements.footer.borderTop = "0";
+ }
  return look;
 }
 
@@ -62,6 +69,19 @@ window.addEventListener("load", async function () {
  // Clerk owns the hash-routed steps; update only Scry's surrounding copy.
  var target = document.getElementById("clerk-auth");
  var verifying = false;
+ var pending = "", recovery;
+ var heading = document.getElementById("auth-heading");
+ function progress(message) {
+   clearTimeout(recovery);
+   pending = message;
+   if (message) {
+     target.dataset.pending = "true";
+     recovery = setTimeout(function () { progress(""); }, 15000);
+   } else {
+     delete target.dataset.pending;
+   }
+   authCopy();
+ }
  function authCopy() {
  if (!target) return;
  var signup = target.dataset.signup === "true";
@@ -75,13 +95,31 @@ window.addEventListener("load", async function () {
  } else if (!signup && (step === "#/forgot-password" || step === "#/reset-password")) {
  title = "Reset your password";
  }
- var heading = document.getElementById("auth-heading"), ledeEl = document.getElementById("auth-lede");
+ if (pending) title = pending;
+ var ledeEl = document.getElementById("auth-lede");
  if (heading) heading.textContent = title;
  if (ledeEl && lede) ledeEl.textContent = lede;
  document.title = title + " · scry";
  }
  authCopy();
- window.addEventListener("hashchange", authCopy);
+ // Keep status outside the provider's tree. It survives the gap
+ // between the last form unmounting and the destination painting.
+ if (target && target.dataset.signup !== "true") {
+   heading.setAttribute("aria-live", "polite");
+   target.addEventListener("submit", function (event) {
+     if (verifying || /forgot-password|reset-password/.test(location.hash)) return;
+     var password = event.target.querySelector('input[autocomplete="current-password"],input[type="password"]');
+     progress(password && password.getClientRects().length ? "Signing in…" : "Checking…");
+   }, true);
+   target.addEventListener("input", function () { if (pending) progress(""); });
+   new MutationObserver(function () {
+     if (!pending) return;
+     var error = target.querySelector('[aria-invalid="true"],.cl-formFieldErrorText,.cl-alertText,[role="alert"]:not(:empty)');
+     if (error && error.getClientRects().length) progress("");
+   }).observe(target, {subtree: true, childList: true, attributes: true, attributeFilter: ["aria-invalid"]});
+   window.addEventListener("pageshow", function (event) { if (event.persisted) progress(""); });
+ }
+ window.addEventListener("hashchange", function () { if (target) progress(""); });
  if (!window.Clerk) return;
  await window.Clerk.load();
  if (target) {
@@ -91,6 +129,7 @@ window.addEventListener("load", async function () {
  if (window.Clerk.user) {
  var email = window.Clerk.user.primaryEmailAddress;
  if (email && email.verification.status === "verified" && window.Clerk.session && window.Clerk.session.status === "active") {
+ if (target.dataset.signup !== "true") progress("Signing in…");
  location.replace(returnTo); return;
  }
  verifying = true; authCopy();
@@ -101,7 +140,12 @@ window.addEventListener("load", async function () {
  }
  var options = {signInUrl:"/signin", signUpUrl:"/signup", forceRedirectUrl:returnTo, appearance:appearance(target.dataset.signup !== "true")};
  if (target.dataset.signup === "true") window.Clerk.mountSignUp(target,options);
- else window.Clerk.mountSignIn(target,options);
+ else {
+   window.Clerk.addListener(function (state) {
+     if (state.session && state.session.status === "active") progress("Signing in…");
+   });
+   window.Clerk.mountSignIn(target,options);
+ }
  }
  var form=document.querySelector('form[action="/signout"]');
  if(form) form.addEventListener("submit",function(e){e.preventDefault();window.Clerk.signOut({redirectUrl:"/"});});

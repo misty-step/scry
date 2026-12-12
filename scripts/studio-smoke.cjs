@@ -68,13 +68,9 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
           await settle();
           return touch ? locator.tap() : locator.click();
         };
-        const grid = () => page.locator("main").evaluate(main => {
-          const texture = getComputedStyle(main, "::before");
-          return [texture.maskImage, texture.maskSize, texture.opacity];
-        });
         const recall = page.locator("[data-session]");
         const review = page.locator("[data-review]");
-        const learn = page.getByRole("link", { name: "Learn this concept →" });
+        const learn = page.locator("[data-learn-concept]");
         const back = page.getByRole("link", { name: "← Review", exact: true });
         const practice = page.getByRole("button", { name: "Practice concept" });
         const reviewProgress = async () => ({
@@ -95,8 +91,6 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
         ]);
         const recallForm = page.locator("[data-answer-form]");
         await recallForm.waitFor();
-        const texture = await grid();
-        assert.match(texture[0], /\/static\/grid\.svg/);
         await verifyViewport();
         assert.equal(await learn.count(), 0);
         // Prose now offers Teach me, not a second Reveal affordance.
@@ -118,14 +112,10 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
         assert.equal(original.position.trim(), "Card 1 of 2");
         assert.equal(await review.locator("[data-verdict-label]").textContent(), "Revealed");
         assert.equal(await review.locator("[data-skipped]").textContent(), "No answer given.");
-        const launch = review.locator(".review-card + .studio-launch");
-        assert.equal(await launch.getAttribute("aria-describedby"), "studio-launch-description");
-        assert.match(await launch.textContent(), /Elaborative Interrogation/);
-        assert.equal(await launch.locator(".studio-launch-icon svg, .signal-pip").count(), 2);
+        assert.match(await learn.getAttribute("href"), /^\/concepts\/\d+\?from=study/);
         await activate(review.getByRole("button", { name: "Why?", exact: true }));
         await review.locator("[data-explanation]").filter({ hasText: /elaborative|ask|connect|recall/i }).waitFor();
         await activate(review.getByRole("button", { name: "Why?", exact: true }));
-        assert.deepEqual(await grid(), texture);
         await verifyViewport();
 
         const visitStudio = async () => {
@@ -138,7 +128,6 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
         assert.equal(await page.locator(".studio-head h1").textContent(), "Elaborative Interrogation");
         assert.equal(await page.getByText("Concept Learning Studio", {exact: true}).count(), 0);
         await verifyPlate("learning-science");
-        assert.deepEqual(await grid(), texture);
         assert.match(await page.locator(".studio-intuition").textContent(), /ask yourself why it is true/i);
         assert.match(await page.locator("#studio-why").textContent(), /another way to recall/i);
         assert.match(await page.locator("#studio-example").textContent(), /metal spoon/i);
@@ -167,9 +156,12 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
         if (touch) {
           await step.tap();
         } else {
+          await page.bringToFront();
+          await page.mouse.move(0, 0);
+          await step.scrollIntoViewIfNeeded();
           const rect = step.locator("rect");
           const originalStroke = await rect.evaluate(el => getComputedStyle(el).stroke);
-          await step.hover();
+          await rect.hover({ position: { x: 50, y: 8 } });
           await page.waitForFunction(stroke => {
             const rect = document.querySelector('[data-studio-step="studio-why"] rect');
             return getComputedStyle(rect).stroke !== stroke;

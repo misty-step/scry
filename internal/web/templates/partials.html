@@ -277,5 +277,8 @@
     </li>{{end}}
   </ul>
   {{end}}
-  <a class="link quiet" href="/library/ideas/{{.IdeaID}}#study-materials" target="_blank" rel="noopener noreferrer">{{if .Count}}View all materials in Topics{{else}}Add a source in Topics{{end}} {{icon "arrow"}}</a>
+  <div class="source-actions">
+    <a class="link" href="/library/ideas/{{.IdeaID}}#material-title" target="_blank" rel="noopener noreferrer">{{icon "plus"}} Add a source in Topics</a>
+    {{if .Count}}<a class="link quiet" href="/library/ideas/{{.IdeaID}}#study-materials" target="_blank" rel="noopener noreferrer">All materials {{icon "arrow"}}</a>{{end}}
+  </div>
 {{end}}

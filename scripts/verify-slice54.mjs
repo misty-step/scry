@@ -191,7 +191,7 @@ async function setup(browser, c) {
   check(c.name + " landing: Study Specimen shows a verdict in words, a reason and the schedule", /Correct|Almost Correct|Incorrect/.test(land.verdict || "") && !!land.why && land.schedule, land);
   check(c.name + " landing: specimen sits on the 22px dot grid", /grid\.svg/.test(land.grid) && /22px/.test(land.grid), land.grid);
   check(c.name + " landing: '$5/month after' unbroken ([S135-1])", /^nowrap \$5\/month after$/.test(land.price), land.price);
-  check(c.name + " landing: public footer names Misty Step and privacy", /Misty Step/.test(land.foot) && /yours alone/.test(land.foot), land.foot);
+  check(c.name + " landing: simple Misty Step signature", land.foot === "Misty Step", land.foot);
   if (c.mobile) check("phone landing: signed-out header is one 56px row with Sign in", Math.round(land.topH) === 56 && land.oneRow, { h: land.topH, oneRow: land.oneRow });
   await common(page, c, "landing");
   if (!c.mobile) await shot(page, "desktop-landing.png");

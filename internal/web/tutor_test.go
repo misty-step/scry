@@ -129,17 +129,21 @@ func seedEricsson(t *testing.T, w *world, email string) (*browser, store.Item) {
 	return b, s139Item(t, w.lib(email), ericssonPrompt)
 }
 
-func TestTutorEricssonDrawerDoesNotLeakJevRubric(t *testing.T) {
+func TestTutorEricssonLessonDoesNotLeakJevRubric(t *testing.T) {
 	w := newWorld(t)
 	b, card := seedEricsson(t, w, "ericsson@example.com")
 	w.model.script = []ai.Judgment{{Verdict: srs.Missed, Reason: tutorRubric}}
 	b.mustGet("/study")
 	review := b.answer(card, "idk")
 	has(t, review, tutorRubric, "idk", "Learn this concept")
+	hasNot(t, review, "concept-tutor", "tutor-drawer")
 	session, err := w.lib("ericsson@example.com").ActiveSession(ctx)
 	if err != nil || session == nil {
 		t.Fatalf("review session: %+v, %v", session, err)
 	}
+	lesson := b.mustGet(fmt.Sprintf("/concepts/%d?from=study&card=%d&session=%d&review=%d", card.IdeaID, card.ID, session.ID, session.PendingReviewID))
+	has(t, lesson, "data-tutor-page", "← Review</a>", "Why it matters", "data-lesson-sources", "#material-title", "Try again")
+	hasNot(t, lesson, "Practice concept", "concept-tutor", "tutor-drawer", tutorRubric)
 	path := fmt.Sprintf("/concepts/%d/tutor?card=%d&review=%d", card.IdeaID, card.ID, session.PendingReviewID)
 	req, err := http.NewRequest(http.MethodGet, w.srv.URL+path, nil)
 	if err != nil {
@@ -160,9 +164,10 @@ func TestFB1StickyViewportAndSTUDIO1TutorBrowser(t *testing.T) {
 		t.Skip("set SCRY_BROWSER_SMOKE=1 with Chrome and npm ci --prefix scripts")
 	}
 	w := newWorld(t)
-	for _, device := range []string{"desktop", "mobile"} {
+	for _, device := range []string{"desktop-light", "desktop-dark", "mobile-light", "mobile-dark"} {
 		email := "tutor-" + device + "@example.com"
 		seedEricsson(t, w, email)
+		w.model.script = append(w.model.script, ai.Judgment{Verdict: srs.Missed, Reason: tutorRubric})
 		us := w.lib(email)
 		for i := 1; i <= 30; i++ {
 			_, err := us.CreateIdea(ctx, 0, fmt.Sprintf("Browser scroll fixture %02d", i), "", "test", w.now())
@@ -172,7 +177,6 @@ func TestFB1StickyViewportAndSTUDIO1TutorBrowser(t *testing.T) {
 		}
 
 	}
-	w.model.script = []ai.Judgment{{Verdict: srs.Missed, Reason: tutorRubric}, {Verdict: srs.Missed, Reason: tutorRubric}}
 	cmd := exec.CommandContext(t.Context(), "node", "../../scripts/tutor-smoke.cjs", w.srv.URL)
 	output, err := cmd.CombinedOutput()
 	t.Log(string(output))
