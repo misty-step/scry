@@ -405,7 +405,7 @@ func TestSlice41_Icons_OneFamilyOfInlineLineIcons(t *testing.T) {
 			t.Errorf("starter icon %q is not drawn", name)
 		}
 	}
-	for _, name := range []string{"cards", "library", "create", "billing", "settings", "plus", "check", "arrow", "chevron", "pencil",
+	for _, name := range []string{"cards", "library", "create", "billing", "settings", "plus", "check", "chevron", "pencil",
 		"calendar", "spinner", "verdict-right", "verdict-close", "verdict-missed"} {
 		if _, ok := iconPaths[name]; !ok {
 			t.Errorf("interface icon %q is not drawn", name)
@@ -428,6 +428,9 @@ func TestSlice41_Icons_TemplatesUseOnlyDrawnIconsAndNoEmoji(t *testing.T) {
 	used := map[string]bool{}
 	for _, name := range names {
 		raw, _ := templateFS.ReadFile(name)
+		if strings.Contains(string(raw), `{{icon "arrow"}}`) || regexp.MustCompile(`(?s)<(?:a |button[ >])[^<]*[→←↗]`).Match(raw) {
+			t.Errorf("%s uses a directional arrow on an action", name)
+		}
 		for _, m := range call.FindAllStringSubmatch(string(raw), -1) {
 			used[m[1]] = true
 			if _, ok := iconPaths[m[1]]; !ok {
@@ -441,7 +444,7 @@ func TestSlice41_Icons_TemplatesUseOnlyDrawnIconsAndNoEmoji(t *testing.T) {
 			}
 		}
 	}
-	for _, name := range []string{"cards", "library", "create", "billing", "settings", "plus", "check", "arrow", "chevron", "pencil", "calendar", "spinner"} {
+	for _, name := range []string{"cards", "library", "create", "billing", "settings", "plus", "check", "chevron", "pencil", "calendar", "spinner"} {
 		if !used[name] {
 			t.Errorf("no template uses the icon %q", name)
 		}

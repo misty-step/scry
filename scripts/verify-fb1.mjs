@@ -177,7 +177,7 @@ async function verify(mobile, colorScheme) {
       // REV-1: Why keeps its label; the drawer says "explaining" while the
       // control is aria-disabled, then shows the explanation.
       await press(why);
-      await page.waitForFunction(() => document.querySelector("[data-explain-note]")?.textContent === "explaining");
+      await page.waitForFunction(() => document.querySelector("[data-explain-note]")?.textContent === "Explaining");
       assert.equal(await whyWord.innerText(), "Why");
       assert.equal(await why.getAttribute("aria-disabled"), "true");
       // SCRY_TEST_EXPLAIN=slow passes the deadline: the retryable fallback.

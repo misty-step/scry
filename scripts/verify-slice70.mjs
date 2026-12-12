@@ -84,7 +84,7 @@ const CONFIGS = [
 ].filter(c => !opt.only || opt.only.split(",").includes(c.name));
 
 const RUBRIC = /grader|contradictory|accepted answer|cannot reliably be classified|materially imprecise|irrelevant/i;
-const PLAIN = ["Same meaning as the correct answer.", "Close — part of it is missing or imprecise.", "Not quite — compare it with the correct answer above."];
+const PLAIN = ["Same meaning as the correct answer.", "Part is missing or unclear.", "The key idea differs."];
 const SKIP = "Skipped — read the correct answer.";
 const LONG = "Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey Xray Yankee Zulu, which is the whole alphabet rather than one letter";
 

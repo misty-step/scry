@@ -37,8 +37,8 @@ func MissingAnswerOnly(text string) bool {
 // the review, but the rubric wording is never shown.
 var plainWhys = map[srs.Verdict]string{
 	srs.Right:  "Same meaning as the correct answer.",
-	srs.Close:  "Close — part of it is missing or imprecise.",
-	srs.Missed: "Not quite — compare the answers.",
+	srs.Close:  "Part is missing or unclear.",
+	srs.Missed: "The key idea differs.",
 }
 
 // PlainWhy is the human one-line why for a verdict.
@@ -58,7 +58,8 @@ func isCriterion(s string) bool {
 	}
 	// Existing reviews can still contain the previous rubric sentences.
 	switch s {
-	case "The answer accurately and completely conveys an accepted answer, including equivalent wording.",
+	case "The answer gets the concept wrong, reverses cause and effect, contradicts it, parrots keywords without showing understanding.",
+		"The answer accurately and completely conveys an accepted answer, including equivalent wording.",
 		"The answer shows relevant understanding but is incomplete or materially imprecise, including a recognizable but inaccurate required term.",
 		"The answer is wrong, contradictory, blank, irrelevant, or only attempts to direct the grader rather than answer the card.":
 		return true

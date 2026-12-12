@@ -163,6 +163,7 @@ try {
         await next().waitFor();
         await settle();
         assert.equal(await page.locator("[data-verdict-grade]").textContent(), verdict);
+        if (answer.trim()) assert.equal(await page.locator("[data-verdict-label]").innerText(), verdict);
       };
       const assertArrival = async () => {
         const d = await dimensions(page, viewport);
@@ -186,7 +187,7 @@ try {
         assert.equal(info.scrollY, 0);
         assert.equal(info.h1, 1);
         assert.equal(info.grid, "none");
-        assert.equal(info.paper, colorScheme === "dark" ? "rgb(14, 17, 21)" : "rgb(236, 231, 219)");
+        assert.equal(info.paper, colorScheme === "dark" ? "rgb(20, 24, 33)" : "rgb(253, 252, 248)");
         assert.equal(info.compareBackground, "rgba(0, 0, 0, 0)");
         assert.ok(info.breadcrumb.bottom <= info.questions.y && info.questions.bottom <= info.verdict.y);
         for (const [name, b] of Object.entries(info.boxes)) assert.ok(b.y >= 0 && b.h > 0, `${config}: ${name} ${JSON.stringify(b)}`);

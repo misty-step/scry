@@ -26,7 +26,6 @@ var iconPaths = map[string]string{
 	"search":   `<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>`,
 	"plus":     `<path d="M12 5v14M5 12h14"/>`,
 	"check":    `<path d="M5 12.5l4.5 4.5L19 7.5"/>`,
-	"arrow":    `<path d="M5 12h14M13 6l6 6-6 6"/>`,
 	"copy":     `<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>`,
 	"feedback": `<path d="M4 5.5h16v10H10l-4 3.5v-3.5H4z"/><path d="M8 9.5h8M8 12h5"/>`,
 	"keyboard": `<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M10.3 10h.01M13.7 10h.01M17 10h.01M7 14h.01M10 14h4M17 14h.01"/>`,

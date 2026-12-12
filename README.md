@@ -93,11 +93,13 @@ For the four Chrome walks, run `make build`, install the script dependencies wit
 
 ## Comparing interfaces
 
-Run `node scripts/design-studio.mjs /tmp/scry-studio-preview` and open `/tmp/scry-studio-preview/index.html`. Switch between sign-in, review, lesson and recall in three designs. The previews use local fonts and sample content. They take no credentials, make no grading requests and change no schedules. For another screen add three matching HTML files in `design/studio` and register their prefix and control in the index.
+Run `node scripts/design-studio.mjs /tmp/scry-studio-preview` and open `/tmp/scry-studio-preview/index.html`. Compare sign-in, review, lesson and recall in three designs. Sign-in simulates the handoff to a sample question. The previews use local fonts, take no credentials, make no grading requests and change no schedules. To compare another screen, add a matching `data-view` in each prototype in `design/studio` and a screen selector in the index. Run `node scripts/design-studio-smoke.mjs` to exercise all three flows.
 
 ## Concept tutor
 
-Choose **Learn this concept →** after an answer or Reveal. The lesson has its own URL. Use Review, Escape or browser Back to return to the pending card. Try again leaves the recorded grade and schedule intact. Links from Topics open a standalone lesson with a **Practice concept** action for scoped recall. The previous Studio remains on the /studio subroute for bookmarked explorer and diagram views.
+Choose **Learn this concept** after an answer or Reveal. The lesson has its own URL. Choose **Simpler** for a shorter explanation when available. The tutor requests it with the lesson, so opening it needs no second call. Use **Back to review**, Escape or browser Back to return to the pending card. **Try again** leaves the recorded grade and schedule intact. Links from Topics open a standalone lesson with a **Practice concept** action for scoped recall. The previous Studio remains on the /studio subroute for bookmarked explorer and diagram views.
+
+Review separates your answer from the correct answer. **Why?** explains the difference on demand. Where available, an example, a diagram and study materials open directly on the review. Scry matches editorial links to the graded question locally. These suggestions add no model calls to grading.
 
 The private GET /concepts/{id}/tutor endpoint takes optional card and review IDs. It serves JSON to the signed-in learner and retains an HTML fragment for clients that request it. The shared lesson uses the concept summary and up to three sample cards. A smaller model request adapts it to the originating question and graded answer, recent misses or reveals, and mastered neighbors. The model sees these bounded excerpts. Exa, when configured with EXA_API_KEY, receives only the concept and parent titles. Scry screens Exa results for retrieved highlights and topic relevance. Editorial links and a retrieval-practice guide cover provider failures and local test mode. Test mode makes no external tutor calls. BRAVE_API_KEY continues to configure the older Studio. [Exa Search API](https://exa.ai/docs/reference/search)
 
@@ -1033,7 +1035,8 @@ and setup (including synthetic credentials) is never recorded.
 | Promise | Automated check |
 | --- | --- |
 | Icon-only navigation, tooltips, the session gauge and stable prompts | `TestS106_4_NavHasFourPrimaryDestinations`, `TestStory_STUDY1_StudyShowsOnlyTheCurrentCard`, `TestWalkthroughBrowserSmoke` |
-| Two-column review, complete answers and contextual bridge drafting | `TestStudyCraft_ReviewUsesTheSameComparisonForAllAnswerShapes`, `TestUX_F8_AlmostShowsTheCorrectAnswerTextInline`, `TestSlice75_Web_PostAnswerCueAndPreview` |
+| Labeled answer comparison and contextual bridge drafting | `TestStudyCraft_ReviewUsesTheSameComparisonForAllAnswerShapes`, `TestUX_F8_AlmostShowsTheCorrectAnswerTextInline`, `TestSlice75_Web_PostAnswerCueAndPreview` |
+| [STUDIO-1] Example, replayable diagram, simpler explanation and study materials | `TestSTUDIO1SpacingLessonConnectsTheExampleDiagramAndSimplerExplanation` |
 | Semantic grading and exact-text word comparison | `TestSemanticConceptGradingUI`, `TestNoSelfGradingControls` |
 | Grid ripple and reduced motion, Billing in Settings, and a prefetched Next card | `TestStudyCraft_CheckingIndicatorRespectsReducedMotion`, `TestStudyCraft_SettingsContainsBillingAtTheExistingRoute`, `TestWalkthrough_PrefetchIsReadOnlyAndNextRejectsStaleReviews`, `TestWalkthroughBrowserSmoke` |
 | Why after Reveal, the Studio launch strip, return to review and scoped practice, concept explorer, materials and bridges | `TestWalkthrough_WhyAfterRevealAndBlankTeachesTheConcept`, `TestConceptStudioRoundTripPreservesReviewQueueAndSchedule`, `TestConceptStudioExplorerMaterialsAndDirectedBridges`, `TestConceptStudioBrowserSmoke` |

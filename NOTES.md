@@ -1,5 +1,13 @@
 # NOTES
 
+## Quiet Focus
+
+- Apply the chosen paper, type and button treatment to sign-in, Study and the full-page lesson. Keep the public homepage and library layouts. Use plain action names. Reserve chevrons for disclosures.
+- Anchor the question across grading. Show Correct, Almost or Incorrect with an icon and a short reason. Keep the correct answer above the attempt in one reading column. Why? expands beside the verdict. Blank and revealed cards retain their own copy.
+- Show supported examples, diagrams and materials after grading. Match editorial links to the question before the wider topic. The spacing example uses the same three tests in both rows so the learner can see what changes when the dates move.
+- Ask for an alternate explanation with the lesson. Leave out Simpler when neither the tutor nor the local material supplies a distinct version. This changes the lesson cache key and requires no schema migration. Review and practice keep their existing scheduling rules.
+- In the comparison studio, sign-in uses a sample identity and opens recall. It never asks for a real password. The production form still uses Clerk.
+
 ## Phone sign-in, review and lessons
 
 - The production design uses cobalt on warm paper. The comparison studio is a local, reusable design tool. Its three visual directions remain independent of the production interface.

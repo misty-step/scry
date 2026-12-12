@@ -52,14 +52,14 @@
           <button class="pin-action" id="pin-{{.ID}}" name="pinned" value="{{if .Pinned}}0{{else}}1{{end}}" aria-pressed="{{.Pinned}}" title="{{if .Pinned}}Unpin from Study{{else}}Pin for your next Study session{{end}}">{{icon "pin"}}<span class="sr">{{if .Pinned}}Unpin{{else}}Pin{{end}} {{.Title}} in Study</span></button>
         </form>
         {{if .Paused}}<a class="row-action" href="/library/ideas/{{.PausedID}}" title="Manage">{{else if or .ReviewsDue .New}}<a class="row-action" href="/study/idea/{{.ID}}" title="{{if .ReviewsDue}}Review{{else if eq .Mastery.State "Queued"}}Start{{else}}Continue{{end}}">{{else}}<a class="row-action" href="/concepts/{{.ID}}" title="Explore">{{end}}
-          <span class="row-word">{{if .Paused}}Manage{{else if .ReviewsDue}}Review{{else if not .New}}Explore{{else if eq .Mastery.State "Queued"}}Start{{else}}Continue{{end}}</span><span class="sr"> {{.Title}}</span>{{icon "arrow"}}
+          <span class="row-word">{{if .Paused}}Manage{{else if .ReviewsDue}}Review{{else if not .New}}Explore{{else if eq .Mastery.State "Queued"}}Start{{else}}Continue{{end}}</span><span class="sr"> {{.Title}}</span>
         </a>
       </li>
       {{end}}
     </ul>
     {{else}}
     <section class="index-empty">
-      {{if .Search}}<h3>No matching concepts</h3><p>Try a shorter name or <a class="link" href="/library?q={{urlquery .Search}}">search inside cards</a>.</p><p><a class="link" href="/learn?q={{urlquery .Search}}">Create cards about this →</a></p>
+      {{if .Search}}<h3>No matching concepts</h3><p>Try a shorter name or <a class="link" href="/library?q={{urlquery .Search}}">search inside cards</a>.</p><p><a class="link" href="/learn?q={{urlquery .Search}}">Create cards about this</a></p>
       {{else if .Pinned}}<h3>No pinned concepts here.</h3><p>Choose the pin beside a concept to give it priority in Study.</p>
       {{else if eq .State "learning"}}<h3>Start with a question.</h3><p>Open a lesson or answer a card to move a concept here.</p>
       {{else if eq .State "mastering"}}<h3>Let time test your memory.</h3><p>A concept moves here when every card has at least 21 days of memory stability and its last review was successful.</p>
@@ -70,9 +70,9 @@
     <nav class="index-pages" aria-label="Concept pages">
       <a class="link quiet" href="/shelf">Starter shelf</a>
       <a class="link quiet" href="/learn#import">Create or import cards</a>
-      {{with .Previous}}<a class="link" rel="prev" href="{{.}}">← Previous</a>{{end}}
+      {{with .Previous}}<a class="link" rel="prev" href="{{.}}">Previous</a>{{end}}
       {{if gt .Index.Pages 1}}<span class="meta">{{count .Index.Page}} / {{count .Index.Pages}}</span>{{end}}
-      {{with .Next}}<a class="link" rel="next" href="{{.}}">Next →</a>{{end}}
+      {{with .Next}}<a class="link" rel="next" href="{{.}}">Next</a>{{end}}
     </nav>
   </section>
 </div>

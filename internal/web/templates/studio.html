@@ -18,7 +18,7 @@
       <input type="hidden" name="review" value="{{.Review}}">
       <input type="hidden" name="card" value="{{.Card}}">
       {{end}}
-      <button class="btn btn-ink">Practice concept {{icon "arrow"}}</button>
+      <button class="btn btn-ink">Practice concept</button>
     </form></div>
     {{if .Unavailable}}<p class="meta" role="status">{{if .Studio.Cards}}No cards for this concept are ready to practice right now.{{else}}This concept has no cards yet.{{end}}</p>{{end}}
   </header>
@@ -36,8 +36,8 @@
     <div class="studio-screen">
       <div class="studio-readout">{{with $.Glyph}}<span class="studio-glyph" aria-hidden="true">{{.}}</span>{{end}}<div><p class="studio-question">{{.Prompt}}</p>
       <p class="studio-answer" data-answer>{{.Answer}}</p></div></div>
-      {{with $.CardResources}}<details class="card-notes"><summary>Card notes</summary>{{range .}}{{if .Body}}<p>{{.Body}}</p>{{end}}{{if .URL}}<a href="{{.URL}}" target="_blank" rel="noopener noreferrer">{{.Title}} ↗</a>{{end}}{{end}}</details>{{end}}
-      <div class="screen-actions"><a href="/library/items/{{.ID}}">Open card ↗</a><button type="button" data-listen hidden>Listen back</button></div>
+      {{with $.CardResources}}<details class="card-notes"><summary>Card notes</summary>{{range .}}{{if .Body}}<p>{{.Body}}</p>{{end}}{{if .URL}}<a href="{{.URL}}" target="_blank" rel="noopener noreferrer">{{.Title}}</a>{{end}}{{end}}</details>{{end}}
+      <div class="screen-actions"><a href="/library/items/{{.ID}}">Open card</a><button type="button" data-listen hidden>Listen back</button></div>
     </div>
     <nav class="studio-keys" aria-label="Choose a card">{{range $.Keys}}<a href="{{.URL}}" aria-label="{{.Prompt}}" title="{{.Prompt}}"{{if .Active}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}</nav>
   {{with $.Variants}}<nav aria-label="Same concept"><h3>Same concept</h3><ul>{{range .}}<li><a class="link" href="/concepts/{{$.Studio.Idea.ID}}/studio?inspect={{.ID}}#explorer">{{.Prompt}}</a> <small class="meta">{{if .Reviews}}{{printf "%.1f" .Stability}} days stability{{else}}Unreviewed{{end}}</small></li>{{end}}</ul></nav>{{end}}
@@ -109,7 +109,7 @@
 {{define "studio-resource"}}
 {{if .URL}}<a class="studio-source" href="{{or (videoEmbed .URL) .URL}}" target="_blank" rel="noopener noreferrer">
 {{with videoEmbed .URL}}<span class="studio-video" aria-hidden="true">▶</span>{{end}}
-<span class="source-heading">{{.Title}} <span aria-hidden="true">↗</span></span><span class="meta">{{.Source}}</span></a>
+<span class="source-heading">{{.Title}}</span><span class="meta">{{.Source}}</span></a>
 {{else}}<strong class="source-heading">{{.Title}}</strong>{{end}}
 {{with .Summary}}<p>{{.}}</p>{{end}}
 {{end}}

@@ -166,7 +166,7 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
       assert.deepEqual(afterPrompt, beforePrompt, "grading keeps the prompt in the same box");
       assert.equal(await overflow(), 0);
       await gauge(1, 4);
-      assert.equal(await page.locator("[data-verdict-label]").textContent(), "Understood");
+      assert.equal(await page.locator("[data-verdict-label]").textContent(), "Correct");
       if (touch) assert(await page.locator("[data-review-path]").evaluate(path =>
         path.scrollWidth > path.clientWidth && getComputedStyle(path).textOverflow === "ellipsis"));
       assert.equal(await page.locator("[data-submitted]").textContent(), submission);

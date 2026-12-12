@@ -478,5 +478,5 @@ func TestStory_S113_2_ThinkingWaveform(t *testing.T) {
 	has(t, css, "@keyframes think-wave", ".think-wave i { animation: none;", "font-variant-numeric: tabular-nums;")
 	js, _ := staticAsset(t, w, "/static/app.js")
 	has(t, funcBody(t, js, "thinking"), `wave.setAttribute("aria-hidden", "true");`,
-		`label.className = "sr"`, `label.textContent = "Thinking"`, `line.append(wave, label)`)
+		`label.className = "sr"`, `label.textContent = message || "Thinking"`, `line.append(wave, label)`)
 }

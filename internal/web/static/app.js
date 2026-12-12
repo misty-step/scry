@@ -182,15 +182,15 @@ if ("serviceWorker" in navigator) {
     restart(el, "is-in");
   }
 
-  // The text is announced once; the dither and elapsed seconds are visual.
-  function thinking(status) {
+  // Only the dither is visible. Announce the wait once.
+  function thinking(status, message) {
     var wave = doc.createElement("span");
     wave.className = "think-wave";
     wave.setAttribute("aria-hidden", "true");
     for (var i = 0; i < 12; i++) wave.append(doc.createElement("i"));
     var label = doc.createElement("span");
     label.className = "sr";
-    label.textContent = "Thinking";
+    label.textContent = message || "Thinking";
     var words = doc.createElement("span"), line = doc.createElement("span");
     words.className = "wait-words";
     line.className = "wait-word thinking";
@@ -707,7 +707,9 @@ if ("serviceWorker" in navigator) {
         toggle.setAttribute("aria-expanded", String(open));
       }
       toggle.addEventListener("click", function () {
-        expand(toggle.getAttribute("aria-expanded") !== "true");
+        var open = toggle.getAttribute("aria-expanded") !== "true";
+        expand(open);
+        answer.classList.toggle("is-expanded", open);
       });
       label.appendChild(toggle);
       expand(false);
@@ -823,14 +825,16 @@ if ("serviceWorker" in navigator) {
       if (waiting) return;
       if (e.submitter !== retry && !block.hidden) { open(false); return; }
       open(true);
-      if (out.textContent.trim()) return;
+      if (out.textContent.trim() && e.submitter !== retry) return;
       waiting = true;
       button.setAttribute("aria-disabled", "true");
       retry.setAttribute("aria-disabled", "true");
-      note.textContent = "explaining";
+      button.setAttribute("aria-busy", "true");
+      thinking(note, "Explaining");
       function settled() {
         waiting = false;
         button.removeAttribute("aria-disabled");
+        button.removeAttribute("aria-busy");
         retry.removeAttribute("aria-disabled");
       }
       function fail() {
@@ -990,6 +994,8 @@ if ("serviceWorker" in navigator) {
       $$("[data-extended-prompt]").forEach(function (el) { el.innerHTML = j.prompt_html; });
       var prompt = $("[data-core-prompt]");
       prompt.innerHTML = j.core_prompt ? j.core_prompt_html : j.prompt_html;
+      $("[data-review]").toggleAttribute("data-brief", Array.from(j.prompt).length <= 60);
+      $("[data-core-answer]").parentNode.toggleAttribute("data-brief", Array.from(j.answer).length <= 80);
       $("[data-full-prompt]").hidden = !j.core_prompt || !j.extended_prompt;
       enableCodeCopy();
       fitComparison();
@@ -1205,6 +1211,9 @@ if ("serviceWorker" in navigator) {
       prepared.setAttribute("data-unconfirmed-card", "");
       swap(cached);
       pending = $("[data-unconfirmed-card]");
+      // A buffered card is ready synchronously. Animate its contents without
+      // delaying input or transforming the keyboard's fixed action bar.
+      if (!still.matches) $(".current", pending)?.classList.add("prefetched");
       enablePending = setAside($$(studyActions, pending));
     } else if (snooze) {
       from.setAttribute("data-snooze-pending", "");

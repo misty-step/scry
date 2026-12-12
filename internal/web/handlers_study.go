@@ -16,6 +16,7 @@ import (
 	"scry/internal/ai"
 	"scry/internal/app"
 	"scry/internal/exact"
+	"scry/internal/references"
 	"scry/internal/speech"
 	"scry/internal/srs"
 	"scry/internal/starter"
@@ -121,7 +122,6 @@ type judgedView struct {
 	Kind           string
 	Verdict        srs.Verdict
 	Grade          string
-	Mark           string
 	MarkIcon       string
 	Why            string
 	Answer         string
@@ -493,13 +493,8 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 			Reveal:   pendingReview.Reveal,
 			Expected: shown.Item.Answer, ReviewID: pendingReview.ID, Practice: pendingReview.Practice}
 		j.Grade, j.MarkIcon = verdictBadge(pendingReview.Verdict)
-		switch {
-		case j.Skipped:
-			j.Mark, j.MarkIcon = "Revealed", "books"
-		case j.Verdict == srs.Right:
-			j.Mark = "Understood"
-		default:
-			j.Mark = "Missed"
+		if j.Skipped {
+			j.MarkIcon = "books"
 		}
 		switch {
 		case shown.Item.Exact:
@@ -549,9 +544,22 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 				data["RelatedBridges"] = relatedBridges(ctx, c, it, bv)
 			}
 		}
-		// [S139-2]: study materials are shown only after grading.
-		if v := s.cardConnected(ctx, c, shown.Item); v != nil {
-			data["Connected"] = v
+		// Keep teaching anchored to the graded snapshot, even after an edit.
+		// The comparison needs no model calls or network lookups.
+		it := shown.Item
+		sources := lessonSources{IdeaID: it.IdeaID, CSRF: c.sess.CSRF, Materials: s.cardConnected(ctx, c, it)}
+		if !it.Exact {
+			question, expected := it.Prompt, it.Answer
+			if pendingReview.GradedPrompt != "" {
+				question, expected = pendingReview.GradedPrompt, pendingReview.GradedExpected
+			}
+			topic := references.TutorCardTopic(question, expected, it.IdeaTitle)
+			data["ReviewExample"] = app.ReviewExample(question, expected, it.IdeaTitle)
+			data["SpacingPractice"] = topic.Title == references.SpacingEffect
+			sources.suggest(topic)
+		}
+		if sources.Count() > 0 {
+			data["ReviewSources"] = sources
 		}
 		data["Last"] = remaining == 0
 		data["EditPrompt"], data["EditAnswer"], data["EditIdea"] = shown.Item.Prompt, shown.Item.Answer, shown.Item.IdeaTitle

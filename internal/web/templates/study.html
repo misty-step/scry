@@ -32,14 +32,14 @@
 
 {{define "explain"}}{{if .Judged.Explainable}}
         <section class="review-drawer explanation" id="explanation" aria-labelledby="why-title" data-explanation-block{{if not .ExplainOpen}} hidden{{end}}>
-          <h2 class="meta" id="why-title">Why</h2>
+          <h2 class="sr" id="why-title">Why</h2>
           <p data-explanation role="status">{{.Judged.Explanation}}</p>
-          <p class="meta" data-explain-provenance{{if or (not .Judged.Explanation) .ExplainFallback}} hidden{{end}}>Based on the question and answer at grading.</p>
+          <p class="sr" data-explain-provenance{{if or (not .Judged.Explanation) .ExplainFallback}} hidden{{end}}>Based on the question and answer at grading.</p>
           <form method="post" action="/study/explain" id="review-explain" data-explain-form>
             <input type="hidden" name="csrf" value="{{.CSRF}}">
             <input type="hidden" name="review_id" value="{{.Judged.ReviewID}}">
             <p class="meta" data-explain-note role="status">{{if .ExplainFallback}}Couldn't explain that just now. Try again.{{end}}</p>
-            <button type="submit" class="link quiet" data-explain-retry{{if not .ExplainFallback}} hidden{{end}}>Retry explanation</button>
+            <button type="submit" class="btn" data-explain-retry{{if not .ExplainFallback}} hidden{{end}}>Retry explanation</button>
           </form>
         </section>
 {{end}}{{end}}
@@ -119,10 +119,24 @@
 {{end}}
 
 {{define "review-details"}}
-        {{with .Connected}}
+        {{with .ReviewExample}}
+          <details class="review-drawer" data-review-example>
+            <summary class="recall-bridges-toggle"><span>{{icon "bulb"}} Example</span>{{icon "chevron"}}</summary>
+            <ol class="tutor-example">
+              {{range .}}<li class="tutor-step"><h3>{{.Label}}</h3><p>{{.Body}}</p></li>{{end}}
+            </ol>
+          </details>
+        {{end}}
+        {{if and .SpacingPractice (not .StudyDiagram) (not .SupplementalVisual)}}
+          <details class="review-drawer" data-review-visual>
+            <summary class="recall-bridges-toggle"><span>{{icon "calendar"}} Diagram</span>{{icon "chevron"}}</summary>
+            {{template "spacing-practice" .}}
+          </details>
+        {{end}}
+        {{with .ReviewSources}}
           <details class="review-drawer" id="review-materials" data-review-materials>
             <summary class="recall-bridges-toggle"><span>{{icon "books"}} Study materials</span>{{icon "chevron"}}</summary>
-            <div aria-label="Study materials">{{template "material-list" .}}</div>
+            <div aria-label="Study materials">{{template "lesson-sources" .}}</div>
           </details>
         {{end}}
         {{with .RelatedBridges}}
@@ -138,7 +152,7 @@
                 <p class="meta recall-relation">{{.Relation}}</p>
                 {{if .Excerpt}}<p class="recall-bridge-excerpt">{{.Excerpt}}</p>{{end}}
               </div>
-              <a class="link quiet recall-inspect" href="{{.URL}}" target="_blank" rel="noopener" aria-label="Inspect {{.Title}} (opens in a new tab)">{{icon "arrow"}}</a>
+              <a class="link quiet recall-inspect" href="{{.URL}}" target="_blank" rel="noopener" aria-label="Inspect {{.Title}} (opens in a new tab)">{{icon "book"}}</a>
             </li>
             {{end}}
           </ul>
@@ -150,7 +164,6 @@
         <div class="review-tools" role="group" aria-label="Learn and manage this card">
           {{template "review-next" .}}
           <p class="meta status-line manage-status next-status" role="status" data-next-status></p>
-            {{if .Judged.Explainable}}<button class="btn dock-secondary" type="submit" form="review-explain" data-explain aria-expanded="{{if .ExplainOpen}}true{{else}}false{{end}}" aria-controls="explanation"><span data-explain-label>Why?</span>{{icon "chevron"}}</button>{{end}}
         <div class="review-foot card-utilities" data-card-utilities>
         <div class="utility-main">
         <details class="edit-card" data-edit{{if .EditOpen}} open{{end}}>
@@ -194,7 +207,7 @@
         <div class="review-dock" role="group" aria-label="Review actions">
           {{if .LearnConcept}}
           <a class="studio-launch" data-learn-concept href="{{.LearnConcept}}">
-            {{icon "book"}} Learn this concept →
+            {{icon "book"}} Learn this concept
           </a>
           {{end}}
           <form method="post" action="/study/next" class="judged-actions" id="review-next" data-next-form>
@@ -220,7 +233,7 @@
     {{if .Learn}}
     {{template "learn-stage" .}}
     {{else if .Judged}}
-    <div class="current judged judged-{{.Judged.Kind}}" data-judged data-review data-kind="{{.Judged.Kind}}"{{if .Cloze}} data-cloze-revealed{{end}}>
+    <div class="current judged judged-{{.Judged.Kind}}" data-judged data-review data-kind="{{.Judged.Kind}}"{{if le (runes .Item.Prompt) 60}} data-brief{{end}}{{if .Cloze}} data-cloze-revealed{{end}}>
       <article class="review-card study-paper">
         {{template "study-context" .}}
         <h1 class="prompt display" data-prompt><span data-core-prompt>{{if .Judged.CorePrompt}}{{reviewContent .Judged.CorePrompt .Item.Exact}}{{else}}{{reviewContent .Item.Prompt .Item.Exact}}{{end}}</span></h1>
@@ -230,10 +243,13 @@
         </details>
         <div class="review-reading">
           <p class="verdict">
-            <strong class="review-mark" data-verdict="{{.Judged.Verdict}}">{{icon .Judged.MarkIcon}}<span data-verdict-label>{{.Judged.Mark}}</span> <span class="sr" data-verdict-grade>{{.Judged.Grade}}</span></strong>
-            <span class="why">{{.Judged.Why}}{{with .Judged.ExactCount}} {{.}}{{end}}</span></p>
+            <strong class="review-mark" data-verdict="{{.Judged.Verdict}}">{{icon .Judged.MarkIcon}}{{if .Judged.Skipped}}<span data-verdict-label>Revealed</span><span class="sr" data-verdict-grade>{{.Judged.Grade}}</span>{{else}}<span data-verdict-label data-verdict-grade>{{.Judged.Grade}}</span>{{end}}</strong>
+            <span class="why">{{.Judged.Why}}{{with .Judged.ExactCount}} {{.}}{{end}}</span>
+            {{if .Judged.Explainable}}<button class="btn dock-secondary" type="submit" form="review-explain" data-explain aria-expanded="{{if .ExplainOpen}}true{{else}}false{{end}}" aria-controls="explanation"><span data-explain-label>Why?</span>{{icon "chevron"}}</button>{{end}}
+          </p>
+          {{template "explain" .}}
           <dl class="compare review-compare">
-            <div class="compare-cell">
+            <div class="compare-cell"{{if le (runes .Judged.Expected) 80}} data-brief{{end}}>
               <dt class="meta">Correct answer</dt>
               <dd class="compare-answer" data-core-answer><span data-canonical>{{reviewContent .Judged.Expected .Item.Exact}}</span></dd>
               {{with .QuizReveal}}<dd>{{template "visual-aid" .}}</dd>{{end}}
@@ -253,17 +269,16 @@
           {{end}}
         </div>
         {{template "review-tools" .}}
-        {{template "explain" .}}
         {{template "review-schedule" .}}
         {{with .StudyDiagram}}<div class="review-diagram" data-review-diagram>{{template "step-diagram" .}}</div>{{end}}
       </article>
       {{with .Bridge}}{{template "struggle" .}}{{end}}
       {{template "review-details" .}}
-      {{if .BackToReview}}<a class="link quiet studio-text-action" href="{{.BackToReview}}">← Back to review</a>{{end}}
+      {{if .BackToReview}}<a class="link quiet studio-text-action" href="{{.BackToReview}}">Back to review</a>{{end}}
       {{template "studynote" .}}
     </div>
     {{else if .Item}}
-    <div class="current asking study-paper" data-asking>
+    <div class="current asking study-paper" data-asking{{if le (runes .Prompt) 60}} data-brief{{end}}>
       {{template "study-context" .}}
       <h1 class="prompt display" id="prompt">{{reviewContent .Prompt .Item.Exact}}</h1>
       {{with .QuizFront}}{{template "visual-aid" .}}{{end}}
@@ -290,7 +305,7 @@
       </form>
       {{template "utilities-waiting" .}}
       {{template "studynote" .}}
-      {{if .BackToReview}}<a class="link quiet studio-text-action" href="{{.BackToReview}}">← Back to review</a>{{end}}
+      {{if .BackToReview}}<a class="link quiet studio-text-action" href="{{.BackToReview}}">Back to review</a>{{end}}
     </div>
     {{end}}
 

@@ -335,8 +335,12 @@ func TestStory_S140_1_OneApplyingThemeColorForTheRenderedMode(t *testing.T) {
 		for _, p := range []string{"/study", "/library", "/settings"} {
 			_, body := b.get(p)
 			got := metaRE.FindAllString(body, -1)
-			if strings.Join(got, "\n") != strings.Join(want, "\n") {
-				t.Fatalf("Settings %s, %s: theme-color tags\n%s\nwant\n%s", theme, p, strings.Join(got, "\n"), strings.Join(want, "\n"))
+			expected := strings.Join(want, "\n")
+			if p == "/study" && strings.Contains(body, "data-session ") {
+				expected = strings.NewReplacer("#ECE7DB", "#FDFCF8", "#0E1115", "#141821").Replace(expected)
+			}
+			if strings.Join(got, "\n") != expected {
+				t.Fatalf("Settings %s, %s: theme-color tags\n%s\nwant\n%s", theme, p, strings.Join(got, "\n"), expected)
 			}
 			if strings.Contains(body, "black-translucent") {
 				t.Fatalf("%s carries black-translucent", p)
@@ -364,7 +368,11 @@ func TestStory_S140_1_ThemeFromTheFirstPaint(t *testing.T) {
 	for _, path := range []string{"/", "/signup", "/signin", "/not-here"} {
 		for _, mode := range []string{"system", "light", "dark", "unused"} {
 			page := open(t, w, path, map[string]string{"scry_guest_theme": mode}).body
-			has(t, page, `data-light="#ECE7DB" data-dark="#0E1115"`, "data-theme-button", "icon-light-theme", "icon-dark-theme", "icon-system-theme")
+			palette := `data-light="#ECE7DB" data-dark="#0E1115"`
+			if path == "/signin" {
+				palette = `data-light="#FDFCF8" data-dark="#141821"`
+			}
+			has(t, page, palette, "data-theme-button", "icon-light-theme", "icon-dark-theme", "icon-system-theme")
 			hasNot(t, page, `action="/settings/theme"`)
 			if mode == "system" || mode == "unused" {
 				has(t, page, `<html lang="en">`, `name="color-scheme" content="light dark"`)

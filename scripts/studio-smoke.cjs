@@ -71,7 +71,7 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
         const recall = page.locator("[data-session]");
         const review = page.locator("[data-review]");
         const learn = page.locator("[data-learn-concept]");
-        const back = page.getByRole("link", { name: "← Review", exact: true });
+        const back = page.getByRole("link", { name: "Review", exact: true });
         const practice = page.getByRole("button", { name: "Practice concept" });
         const reviewProgress = async () => ({
           session: await recall.getAttribute("data-study-id"),
@@ -217,7 +217,7 @@ const headed = process.env.SCRY_CHROME_HEADED === "1";
         assert.notEqual(await recall.getAttribute("data-study-id"), original.session);
         assert.equal((await page.locator("[data-session-count]").textContent()).trim(), "Card 1 of 1");
         await verifyViewport();
-        await activate(page.getByRole("link", {name: "← Back to review"}));
+        await activate(page.getByRole("link", {name: "Back to review"}));
         await review.waitFor();
         assert.deepEqual(await reviewProgress(), original);
         assert.equal(await page.locator("[data-next]").innerText(), "Next card");

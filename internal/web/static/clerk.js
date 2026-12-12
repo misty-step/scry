@@ -50,7 +50,12 @@ function appearance(signin) {
  look.elements.formFieldInput.background = raised;
  look.elements.formFieldInput.minHeight = "48px";
  look.elements.formFieldInput.borderRadius = "10px";
- look.elements.formButtonPrimary.minHeight = "48px";
+ look.variables.colorPrimary = token("accent", "#143FCC");
+ Object.assign(look.elements.formButtonPrimary, {
+   minHeight: "48px", borderRadius: "10px", background: look.variables.colorPrimary,
+   transition: "transform 150ms cubic-bezier(.23,1,.32,1)"
+ });
+ look.elements.buttonArrowIcon = {display: "none"};
  look.elements.socialButtonsBlockButton.borderRadius = "999px";
  // Clerk normally overlaps a bordered cardBox by 1px. Our paper has
  // neither border nor inset, so that overlap clips inputs and buttons.

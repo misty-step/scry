@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"scry/internal/ai"
 	"scry/internal/references"
@@ -43,6 +44,7 @@ var funcs = template.FuncMap{
 	"add":           func(a, b int) int { return a + b },
 	"sub":           func(a, b int) int { return a - b },
 	"lower":         strings.ToLower,
+	"runes":         utf8.RuneCountInString,
 	"yPct":          func(i, n int) string { return fmt.Sprintf("%.2f%%", (float64(i)+0.5)/float64(n)*100) },
 	"truncate":      truncate,
 	"icon":          icon,
