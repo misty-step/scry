@@ -138,7 +138,7 @@ func (a *App) teachTutor(ctx context.Context, uid, id int64, cardScoped bool, in
 			modelName = cheap
 		}
 	}
-	lesson := tutorCached(ctx, a, uid, id, "lesson-v6", []any{in, modelName}, studio.Tutorial{}, ai.ExplainTimeout,
+	lesson := tutorCached(ctx, a, uid, id, "lesson-v7", []any{in, modelName}, studio.Tutorial{}, ai.ExplainTimeout,
 		func(work context.Context) (studio.Tutorial, bool) {
 			return a.generateTutor(work, model, modelName, in, 550)
 		})
@@ -147,6 +147,8 @@ func (a *App) teachTutor(ctx context.Context, uid, id int64, cardScoped bool, in
 		if !ai.SafeTutorLesson(lesson) {
 			lesson = studio.Tutorial{Explanation: "Open the card to revisit the core idea."}
 		}
+	} else if lesson.Simpler == "" && fallback.Simpler != lesson.Explanation {
+		lesson.Simpler = fallback.Simpler
 	}
 	title := in.Title
 	if (!cardScoped || title == "") && lesson.Title != "" {
@@ -172,6 +174,19 @@ func (a *App) teachTutor(ctx context.Context, uid, id int64, cardScoped bool, in
 	return result, ctx.Err()
 }
 
+// ReviewExample returns the same reviewed example as the lesson without
+// requesting a model, reading a learner's history, or changing their session.
+func ReviewExample(prompt, answer, concept string) []studio.TutorialStep {
+	topic := references.TutorCardTopic(prompt, answer, concept)
+	lesson := fallbackTutorial(ai.TutorInput{
+		Title: topic.Title, Origin: ai.StudioCard{Prompt: prompt, Answer: answer},
+	})
+	if !ai.SafeTutorLesson(lesson) {
+		return nil
+	}
+	return lesson.Steps
+}
+
 // Reuse the same worked example in the short lesson and the review tutor.
 // Match a specific card before consulting its broader library grouping.
 func cardExample(title, prompt, answer string) (string, []studio.TutorialStep) {
@@ -181,13 +196,10 @@ func cardExample(title, prompt, answer string) (string, []studio.TutorialStep) {
 			{Label: "Use feedback and repeat", Body: "The player listens for a clean landing, adjusts finger placement, and repeats the shift before returning to the phrase."},
 		}
 	}
-	question, explanation := strings.ToLower(prompt), strings.ToLower(answer)
-	if (strings.Contains(question, "spacing effect") || strings.Contains(question, "distributed practice")) &&
-		(strings.Contains(question, "cramming") || strings.Contains(question, "massed practice")) &&
-		strings.Contains(explanation, "forget") && strings.Contains(explanation, "retriev") {
+	if title == references.SpacingEffect {
 		return "An easy practice round can hide what you’ll struggle to recall later.", []studio.TutorialStep{
-			{Label: "Cram in one sitting", Body: "Learn manzana (apple), then quiz yourself three times in one sitting. The word comes back easily while it’s fresh."},
-			{Label: "Spread the same practice", Body: "Quiz yourself on Monday, Wednesday and Friday instead. By Friday, manzana takes effort to recall. Bringing it back helps you remember it next week."},
+			{Label: "Cram", Body: "Learn manzana (apple). Test yourself three times in one sitting. The word is still fresh."},
+			{Label: "Space it out", Body: "Test yourself on Monday, Wednesday and Friday. Finding manzana again takes effort. That helps it stick until next week."},
 		}
 	}
 	if letter, ok := strings.CutPrefix(prompt, "NATO alphabet: "); ok && len(letter) == 1 {
@@ -206,10 +218,21 @@ func fallbackTutorial(in ai.TutorInput) studio.Tutorial {
 			answer = "Open the card to read its expected answer."
 		}
 		lesson := studio.Tutorial{Explanation: answer}
+		switch in.Title {
+		case references.SpacingEffect:
+			lesson.Simpler = "Wait until the word starts to slip away. Finding it again is the part that helps you remember."
+		case references.DeliberatePractice:
+			lesson.Simpler = "Pick one thing you keep getting wrong. Have someone show you how to fix it. Try that part again."
+		case "NATO phonetic alphabet":
+			lesson.Simpler = "A single letter is easy to mishear. Say a whole word that starts with it."
+		}
 		if why, steps := cardExample(in.Title, in.Origin.Prompt, answer); len(steps) > 0 {
 			lesson.Why, lesson.Steps = why, steps
 		} else if copy, ok := studio.CuratedLearn(in.Title, ""); ok {
 			lesson.Why = copy.Why
+			if copy.Plate != nil {
+				lesson.Simpler = copy.Plate.Caption
+			}
 			lesson.Steps = []studio.TutorialStep{
 				{Label: "Picture the situation", Body: copy.Like},
 				{Label: "Apply the idea", Body: copy.Example},
@@ -288,7 +311,7 @@ func groundedTutorLesson(in ai.TutorInput, lesson studio.Tutorial) bool {
 		return false
 	}
 	var text strings.Builder
-	text.WriteString(lesson.Title + " " + lesson.Why + " " + lesson.Explanation)
+	text.WriteString(lesson.Title + " " + lesson.Why + " " + lesson.Explanation + " " + lesson.Simpler)
 	for _, step := range lesson.Steps {
 		text.WriteString(" " + step.Label + " " + step.Body)
 	}

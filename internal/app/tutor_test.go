@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"scry/internal/ai"
+	"scry/internal/app"
 	"scry/internal/references"
 	"scry/internal/srs"
 	"scry/internal/store"
@@ -120,6 +121,14 @@ func TestTutorSpacingReviewUsesAConcreteWorkedExample(t *testing.T) {
 	if got.Lesson.Explanation != expected || len(got.Lesson.Steps) != 2 {
 		t.Fatalf("expected the saved review answer and one worked example: %+v", got.Lesson)
 	}
+	if got.Title != references.SpacingEffect || !strings.Contains(got.Lesson.Simpler, "Finding it again") ||
+		len(got.Resources) != 2 || got.Resources[0].Format() != "Video" || got.Resources[1].Format() != "Article" {
+		t.Fatalf("missing alternate explanation or sources: %+v", got)
+	}
+	if steps := app.ReviewExample(question, expected, "Learning Science"); len(steps) != 2 ||
+		steps[0] != got.Lesson.Steps[0] || steps[1] != got.Lesson.Steps[1] {
+		t.Fatalf("review example differs from lesson: %+v", steps)
+	}
 	massed, spaced := got.Lesson.Steps[0].Body, got.Lesson.Steps[1].Body
 	if !strings.Contains(massed, "manzana") || !strings.Contains(massed, "one sitting") ||
 		!strings.Contains(spaced, "Monday, Wednesday and Friday") || !strings.Contains(spaced, "next week") {
@@ -177,7 +186,7 @@ func TestTutorOutputGuardRejectsGradingCopyInEveryLessonField(t *testing.T) {
 		if !ai.SafeTutorLesson(safe) {
 			t.Fatal("safe lesson was rejected")
 		}
-		for _, field := range []*string{&safe.Title, &safe.Why, &safe.Explanation, &safe.Steps[0].Label, &safe.Steps[0].Body} {
+		for _, field := range []*string{&safe.Title, &safe.Why, &safe.Explanation, &safe.Simpler, &safe.Steps[0].Label, &safe.Steps[0].Body} {
 			original := *field
 			*field = unsafe
 			if ai.SafeTutorLesson(safe) {

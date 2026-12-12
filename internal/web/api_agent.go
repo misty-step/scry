@@ -255,7 +255,7 @@ var agentSubmittedReviewSchema = object{
 var agentTutorSchema = schema(object{
 	"title": stringSchema,
 	"lesson": schema(object{
-		"why": stringSchema, "explanation": stringSchema,
+		"why": stringSchema, "explanation": stringSchema, "simpler": stringSchema,
 		"steps": array(schema(object{"label": stringSchema, "body": stringSchema}, "label", "body")),
 	}, "explanation", "steps"),
 	"resources": array(schema(object{"title": stringSchema, "url": stringSchema, "source": stringSchema, "summary": stringSchema}, "title", "url")),

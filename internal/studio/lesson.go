@@ -136,6 +136,7 @@ type Tutorial struct {
 	Title       string         `json:"title,omitempty"`
 	Why         string         `json:"why,omitempty"`
 	Explanation string         `json:"explanation"`
+	Simpler     string         `json:"simpler,omitempty"`
 	Steps       []TutorialStep `json:"steps"`
 }
 

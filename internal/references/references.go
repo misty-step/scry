@@ -259,25 +259,39 @@ func (Fixture) Find(_ context.Context, topic studio.Topic) ([]Reference, error) 
 	return Select(topic, Editorial(topic)), nil
 }
 
-const DeliberatePractice = "Anders Ericsson’s deliberate practice"
+const (
+	DeliberatePractice = "Anders Ericsson’s deliberate practice"
+	SpacingEffect      = "The spacing effect"
+)
 
 // TutorCardTopic keeps the reviewed card independent of its library grouping.
 func TutorCardTopic(prompt, answer, concept string) studio.Topic {
 	topic := studio.Topic{Prompt: prompt, Answer: answer}
 	front := strings.ToLower(prompt)
+	back := strings.ToLower(answer)
 	switch {
 	case strings.HasPrefix(front, "nato alphabet:"):
 		topic.Title = "NATO phonetic alphabet"
+	case (strings.Contains(front, "spacing effect") || strings.Contains(front, "distributed practice")) &&
+		(strings.Contains(front, "cramming") || strings.Contains(front, "massed practice")) &&
+		strings.Contains(back, "forget") && strings.Contains(back, "retriev"):
+		topic.Title = SpacingEffect
 	case strings.Contains(front, "deliberate practice"),
-		strings.Contains(strings.ToLower(answer), "deliberate practice"):
+		strings.Contains(back, "deliberate practice"):
 		topic.Title = DeliberatePractice
-	case concept != "" && (strings.Contains(front, strings.ToLower(concept)) || strings.Contains(strings.ToLower(answer), strings.ToLower(concept))):
+	case concept != "" && (strings.Contains(front, strings.ToLower(concept)) || strings.Contains(back, strings.ToLower(concept))):
 		topic.Title = concept
 	}
 	return topic
 }
 
 func TutorEditorial(topic studio.Topic) []Reference {
+	if topic.Title == SpacingEffect {
+		return []Reference{
+			{"Study Strategies: Spaced Practice", "https://www.youtube.com/watch?v=3WJYp98eys8", "The Learning Scientists", "See how to spread a week of study across shorter sessions."},
+			{"Optimizing Distributed Practice", "https://pubmed.ncbi.nlm.nih.gov/19439395/", "Cepeda and colleagues", "How long should the gap be? Two experiments compare different schedules."},
+		}
+	}
 	if topic.Title == DeliberatePractice {
 		return []Reference{
 			{"The Role of Deliberate Practice in the Acquisition of Expert Performance", "https://doi.org/10.1037/0033-295X.100.3.363", "Ericsson, Krampe and Tesch-Römer", "The original study describes deliberate practice in the training of musicians."},
@@ -298,6 +312,9 @@ func SelectTutor(topic studio.Topic, input []Reference) []Reference {
 	cardTerms := tutorTerms(topic.Prompt + " " + topic.Answer)
 	var selected []Reference
 	for _, ref := range cleanDistinct(input, 0) {
+		if mediumOf(ref) == "" {
+			continue
+		}
 		title := strings.ToLower(ref.Title)
 		switch {
 		case editorial[ref.URL]:

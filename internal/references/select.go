@@ -22,8 +22,27 @@ func Editorial(t studio.Topic) []Reference {
 var noise = regexp.MustCompile(`(?i)\b(wwe|tna|wrestling|sports?|football|basketball|entertainment|diacritic(?:al|s)?|caron|list of former)\b`)
 var videoID = regexp.MustCompile(`^[A-Za-z0-9_-]{11}$`)
 
+// Format is a learner-facing label for a validated source.
+func (r Reference) Format() string {
+	switch mediumOf(r) {
+	case "video":
+		return "Video"
+	case "visual":
+		return "Visual"
+	case "wiki":
+		return "Reference"
+	}
+	if u, err := url.Parse(r.URL); err == nil && strings.HasSuffix(strings.ToLower(u.Path), ".pdf") {
+		return "PDF"
+	}
+	return "Article"
+}
+
 func mediumOf(r Reference) string {
-	u, _ := url.Parse(r.URL)
+	u, err := url.Parse(r.URL)
+	if err != nil {
+		return ""
+	}
 	host := strings.TrimPrefix(strings.ToLower(u.Hostname()), "www.")
 	switch host {
 	case "youtube.com", "m.youtube.com", "youtu.be":
