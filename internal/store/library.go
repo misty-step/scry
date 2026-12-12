@@ -98,9 +98,9 @@ func (u *UserStore) Outline(ctx context.Context) ([]Idea, error) {
 
 func (u *UserStore) outline(ctx context.Context, q querier) ([]Idea, error) {
 	rows, err := q.QueryContext(ctx, `
-		SELECT i.id, COALESCE(i.parent_id, 0), i.title, i.summary, i.origin,
-		       (SELECT COUNT(*) FROM items t WHERE t.idea_id = i.id AND t.user_id = i.user_id AND t.deleted_at = 0)
-		FROM ideas i WHERE i.user_id = ? AND i.deleted_at = 0
+		SELECT i.id, COALESCE(i.parent_id, 0), i.title, i.summary, i.origin, COALESCE(c.cards, 0)
+		FROM ideas i LEFT JOIN concept_counts c ON c.user_id=i.user_id AND c.idea_id=i.id
+		WHERE i.user_id = ? AND i.deleted_at = 0
 		ORDER BY i.position, i.id`, u.uid)
 	if err != nil {
 		return nil, err

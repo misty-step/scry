@@ -270,7 +270,7 @@ func (a *App) scheduledPlan(ctx context.Context, u store.User, scope int64, mode
 	left := facts.room(mode)
 	var needsLearn func(store.Item) bool
 	if a.Cfg.LearnFirst && len(fresh) > 0 {
-		runs, err := us.LearnLevels(ctx)
+		runs, err := us.CandidateLearnLevels(ctx, fresh)
 		if err != nil {
 			return p, err
 		}

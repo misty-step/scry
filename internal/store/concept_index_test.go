@@ -84,14 +84,25 @@ func TestConceptIndexQueryPlan(t *testing.T) {
 	q := perfQuery{"concepts", conceptIndexSQL, []any{1, time.Now().Unix(), 2, "", 24, 0}}
 	plan := strings.Join(explainStudy(t, s.db, q), "\n")
 	t.Log(plan)
-	for _, want := range []string{"items_reviews_ready", "items_concept_ready", "SEARCH c USING PRIMARY KEY"} {
+	for _, want := range []string{"items_concept_ready", "SEARCH c USING PRIMARY KEY"} {
 		if !strings.Contains(plan, want) {
 			t.Errorf("expected indexed lookup via %s", want)
 		}
 	}
-	for _, forbidden := range []string{"SCAN items", "SCAN t ", "reviews_study", "learn_runs"} {
+	for _, forbidden := range []string{"SCAN items", "SCAN t ", "items_reviews_ready", "reviews_study", "learn_runs"} {
 		if strings.Contains(plan, forbidden) {
 			t.Errorf("unexpected card or history scan: %s", forbidden)
 		}
+	}
+	outline := perfQuery{"outline standings", outlineCountsSQL, []any{1}}
+	plan = strings.Join(explainStudy(t, s.db, outline), "\n")
+	if !strings.Contains(plan, "SEARCH c USING PRIMARY KEY") || strings.Contains(plan, "items") ||
+		strings.Contains(plan, "reviews") || strings.Contains(plan, "learn_runs") {
+		t.Errorf("outline standings must read only the learner's concept counts and ideas: %s", plan)
+	}
+	candidates := perfQuery{"candidate tutor runs", candidateLearnSQL, []any{1, "[2,3]"}}
+	plan = strings.Join(explainStudy(t, s.db, candidates), "\n")
+	if !strings.Contains(plan, "(user_id=? AND item_id=?)") {
+		t.Errorf("expected lookup by learner and card: %s", plan)
 	}
 }

@@ -14,7 +14,7 @@ type ConceptQuery struct {
 }
 
 type ConceptRow struct {
-	ID, ParentID           int64
+	ID, ParentID, PausedID int64
 	Title, Topic, Summary  string
 	Cards, New, ReviewsDue int
 	Paused                 bool
@@ -22,9 +22,9 @@ type ConceptRow struct {
 }
 
 type ConceptPage struct {
-	Rows                                                             []ConceptRow
-	Topics, Concepts, Cards, Queued, Learning, Mastering, ReviewsDue int
-	Matches, Page, Pages                                             int
+	Rows                                                 []ConceptRow
+	Topics, Concepts, Cards, Queued, Learning, Mastering int
+	Matches, Page, Pages                                 int
 }
 
 // Concepts counts each owned card once, under its immediate concept. A
@@ -50,7 +50,7 @@ func (a *App) Concepts(ctx context.Context, u store.User, q ConceptQuery) (Conce
 		return ConceptPage{}, err
 	}
 	p := ConceptPage{
-		Topics: result.Topics, Concepts: result.Concepts, Cards: result.Cards, ReviewsDue: result.ReviewsDue,
+		Topics: result.Topics, Concepts: result.Concepts, Cards: result.Cards,
 		Queued: result.Queued, Mastering: result.Mastering, Learning: result.Concepts - result.Queued - result.Mastering,
 		Matches: result.Matches, Page: result.Page, Pages: result.Pages,
 	}
@@ -58,7 +58,7 @@ func (a *App) Concepts(ctx context.Context, u store.User, q ConceptQuery) (Conce
 		m := conceptStanding(r.Level, r.State)
 		p.Rows = append(p.Rows, ConceptRow{
 			ID: r.ID, ParentID: r.ParentID, Title: r.Title, Topic: r.Topic, Summary: r.Summary,
-			Cards: r.Cards, New: r.New, ReviewsDue: r.ReviewsDue, Paused: r.Paused, Mastery: m,
+			Cards: r.Cards, New: r.New, ReviewsDue: r.ReviewsDue, Paused: r.Paused, PausedID: r.PausedID, Mastery: m,
 		})
 	}
 	return p, nil

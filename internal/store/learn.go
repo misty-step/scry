@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"time"
 )
@@ -105,7 +106,29 @@ func (u *UserStore) SaveLearnRun(ctx context.Context, item int64, level int, bod
 // LearnLevels returns the stored tutor level and learned moment of every
 // card that has a run, keyed by card.
 func (u *UserStore) LearnLevels(ctx context.Context) (map[int64]LearnRun, error) {
-	rows, err := u.s.db.QueryContext(ctx, `SELECT item_id, level, learned_at FROM learn_runs WHERE user_id = ?`, u.uid)
+	return u.learnLevels(ctx, `SELECT item_id, level, learned_at FROM learn_runs WHERE user_id = ?`, u.uid)
+}
+
+const candidateLearnSQL = `SELECT r.item_id, r.level, r.learned_at
+	FROM json_each(?2) c CROSS JOIN learn_runs r
+	WHERE r.user_id=?1 AND r.item_id=c.value`
+
+// CandidateLearnLevels uses one indexed lookup per new candidate, even when
+// the learner has years of completed lessons outside this session.
+func (u *UserStore) CandidateLearnLevels(ctx context.Context, fresh []StudyCandidate) (map[int64]LearnRun, error) {
+	ids := make([]int64, len(fresh))
+	for i, c := range fresh {
+		ids[i] = c.ID
+	}
+	raw, err := json.Marshal(ids)
+	if err != nil {
+		return nil, err
+	}
+	return u.learnLevels(ctx, candidateLearnSQL, u.uid, string(raw))
+}
+
+func (u *UserStore) learnLevels(ctx context.Context, query string, args ...any) (map[int64]LearnRun, error) {
+	rows, err := u.s.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, err
 	}

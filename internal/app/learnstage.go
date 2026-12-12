@@ -84,9 +84,6 @@ func MasteryOf(s srs.State, last srs.Verdict, run store.LearnRun) Mastery {
 // studied, Mastering when every card is mastered, Learning otherwise.
 // Its level is the cards' mean, rounded down.
 func ConceptMastery(cards []Mastery) Mastery {
-	if len(cards) == 0 {
-		return Mastery{0, Queued}
-	}
 	sum, queued, mastered := 0, 0, 0
 	for _, c := range cards {
 		sum += c.Level
@@ -97,14 +94,17 @@ func ConceptMastery(cards []Mastery) Mastery {
 			mastered++
 		}
 	}
-	level := sum / len(cards)
-	switch {
-	case queued == len(cards):
+	return masteryFromCounts(len(cards), sum, mastered, queued == len(cards))
+}
+
+func masteryFromCounts(cards, levels, mastered int, allQueued bool) Mastery {
+	if cards == 0 || allQueued {
 		return Mastery{0, Queued}
-	case mastered == len(cards):
-		return Mastery{level, Mastering}
 	}
-	return Mastery{level, Learning}
+	if mastered == cards {
+		return Mastery{levels / cards, Mastering}
+	}
+	return Mastery{levels / cards, Learning}
 }
 
 // Preview is a read-only choice. Only teaching and checks need lesson content.
@@ -465,15 +465,11 @@ type Standing struct {
 	Paused                      map[int64]bool
 }
 
-// Standing places every concept (an idea with cards) on the ladder. A
-// topic's own entry rolls up the cards of the ideas inside it.
+// Standing places each concept by its own cards. A folder without direct
+// cards rolls up its descendants and does not count as another concept.
 func (a *App) Standing(ctx context.Context, u store.User, outline []store.Idea) (Standing, error) {
 	us := a.Store.For(u.ID)
-	cards, err := us.CardStandings(ctx)
-	if err != nil {
-		return Standing{}, err
-	}
-	runs, err := us.LearnLevels(ctx)
+	own, err := us.OutlineCounts(ctx)
 	if err != nil {
 		return Standing{}, err
 	}
@@ -481,31 +477,36 @@ func (a *App) Standing(ctx context.Context, u store.User, outline []store.Idea) 
 	if err != nil {
 		return Standing{}, err
 	}
-	parent := map[int64]int64{}
+	parent := make(map[int64]int64, len(outline))
 	for _, idea := range outline {
 		parent[idea.ID] = idea.ParentID
 	}
-	own := map[int64][]Mastery{}
-	rolled := map[int64][]Mastery{}
-	for _, c := range cards {
-		m := MasteryOf(srs.State{Reps: c.Reps, Stability: c.Stability, Last: c.LastReview}, srs.Verdict(c.LastVerdict), runs[c.ItemID])
-		own[c.IdeaID] = append(own[c.IdeaID], m)
-		for id, depth := c.IdeaID, 0; id != 0 && depth < 8; id, depth = parent[id], depth+1 {
-			rolled[id] = append(rolled[id], m)
+	st := Standing{ByIdea: make(map[int64]Mastery, len(outline)), Paused: paused}
+	rolled := map[int64]store.ConceptCounts{}
+	for idea, c := range own {
+		st.Cards += c.Cards
+		for id, depth := parent[idea], 1; id != 0 && depth < 8; id, depth = parent[id], depth+1 {
+			total := rolled[id]
+			total.Cards += c.Cards
+			total.Levels += c.Levels
+			total.Mastered += c.Mastered
+			rolled[id] = total
 		}
 	}
-	st := Standing{Cards: len(cards), ByIdea: map[int64]Mastery{}, Paused: paused}
 	for _, idea := range outline {
 		if idea.ParentID == 0 {
 			st.Topics++
 		}
-		if len(own[idea.ID]) == 0 {
-			st.ByIdea[idea.ID] = ConceptMastery(rolled[idea.ID])
+		c, direct := own[idea.ID]
+		if !direct {
+			c = rolled[idea.ID]
+		}
+		m := masteryFromCounts(c.Cards, c.Levels, c.Mastered, c.Levels == 0)
+		st.ByIdea[idea.ID] = m
+		if !direct {
 			continue
 		}
 		st.Concepts++
-		m := ConceptMastery(own[idea.ID])
-		st.ByIdea[idea.ID] = m
 		switch m.State {
 		case Queued:
 			st.Queued++

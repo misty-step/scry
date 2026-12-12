@@ -2,8 +2,6 @@ package store
 
 import (
 	"context"
-	"database/sql"
-	"errors"
 	"fmt"
 	"time"
 )
@@ -15,7 +13,7 @@ type ConceptFilter struct {
 }
 
 type ConceptFact struct {
-	ID, ParentID           int64
+	ID, ParentID, PausedID int64
 	Title, Topic, Summary  string
 	Cards, New, ReviewsDue int
 	Level, State           int
@@ -23,9 +21,9 @@ type ConceptFact struct {
 }
 
 type ConceptResult struct {
-	Rows                                                   []ConceptFact
-	Topics, Concepts, Cards, Queued, Mastering, ReviewsDue int
-	Matches, Page, Pages                                   int
+	Rows                                       []ConceptFact
+	Topics, Concepts, Cards, Queued, Mastering int
+	Matches, Page, Pages                       int
 }
 
 // The projection contains numeric aggregates only. State, today's due date
@@ -46,8 +44,6 @@ CREATE VIEW concept_standing AS
 
 CREATE INDEX items_concept_ready ON items(user_id,idea_id,due_at,reps)
     WHERE deleted_at=0 AND topology_held=0;
-CREATE INDEX items_reviews_ready ON items(user_id,due_at,idea_id)
-    WHERE deleted_at=0 AND topology_held=0 AND reps>0;
 
 CREATE VIEW concept_levels AS
     SELECT id,user_id,idea_id,reps,
@@ -137,10 +133,7 @@ const conceptIndexSQL = `WITH concepts AS (
 ), totals AS (
     SELECT (SELECT count(*) FROM ideas WHERE user_id=?1 AND parent_id IS NULL AND deleted_at=0) AS topics,
         count(*) AS concepts,coalesce(sum(cards),0) AS cards,count(*) FILTER(WHERE state=1) AS queued,
-        count(*) FILTER(WHERE state=3) AS mastering,
-        (SELECT count(*) FROM items t INDEXED BY items_reviews_ready JOIN ideas i
-          ON i.id=t.idea_id AND i.user_id=t.user_id AND i.deleted_at=0
-          WHERE t.user_id=?1 AND t.deleted_at=0 AND t.reps>0 AND t.topology_held=0 AND t.due_at<?2) AS due
+        count(*) FILTER(WHERE state=3) AS mastering
     FROM concepts
 ), matching AS (
     SELECT c.* FROM concepts c
@@ -163,10 +156,12 @@ SELECT result.*,coalesce(i.id,0),coalesce(i.parent_id,0),coalesce(i.title,''),co
     (SELECT count(*) FROM items WHERE user_id=?1 AND idea_id=i.id AND deleted_at=0 AND topology_held=0 AND reps=0 AND due_at<?2),
     (SELECT count(*) FROM items WHERE user_id=?1 AND idea_id=i.id AND deleted_at=0 AND topology_held=0 AND reps>0 AND due_at<?2),
     coalesce(b.levels/b.cards,0),coalesce(b.state,0),
-    EXISTS (SELECT 1 FROM paused_topics h WHERE h.user_id=?1 AND h.idea_id IN (i.id,i.parent_id))
+    coalesce(parent_pause.idea_id, own_pause.idea_id,0)
 FROM result LEFT JOIN page b ON 1
 LEFT JOIN ideas i ON i.id=b.idea_id AND i.user_id=?1
 LEFT JOIN ideas p ON p.id=i.parent_id AND p.user_id=?1 AND p.deleted_at=0
+LEFT JOIN paused_topics parent_pause ON parent_pause.user_id=?1 AND parent_pause.idea_id=p.id
+LEFT JOIN paused_topics own_pause ON own_pause.user_id=?1 AND own_pause.idea_id=i.id
 ORDER BY b.idea_id`
 
 func (u *UserStore) Concepts(ctx context.Context, f ConceptFilter) (ConceptResult, error) {
@@ -180,12 +175,13 @@ func (u *UserStore) Concepts(ctx context.Context, f ConceptFilter) (ConceptResul
 	for rows.Next() {
 		var r ConceptFact
 		if err := rows.Scan(
-			&out.Topics, &out.Concepts, &out.Cards, &out.Queued, &out.Mastering, &out.ReviewsDue, &out.Matches,
-			&r.ID, &r.ParentID, &r.Title, &r.Topic, &r.Summary, &r.Cards, &r.New, &r.ReviewsDue, &r.Level, &r.State, &r.Paused,
+			&out.Topics, &out.Concepts, &out.Cards, &out.Queued, &out.Mastering, &out.Matches,
+			&r.ID, &r.ParentID, &r.Title, &r.Topic, &r.Summary, &r.Cards, &r.New, &r.ReviewsDue, &r.Level, &r.State, &r.PausedID,
 		); err != nil {
 			return ConceptResult{}, err
 		}
 		if r.ID != 0 {
+			r.Paused = r.PausedID != 0
 			out.Rows = append(out.Rows, r)
 		}
 	}
@@ -196,8 +192,32 @@ func (u *UserStore) Concepts(ctx context.Context, f ConceptFilter) (ConceptResul
 
 func (u *UserStore) ConceptStanding(ctx context.Context, ideaID int64) (level, state int, err error) {
 	err = u.s.db.QueryRowContext(ctx, `SELECT levels/cards,state FROM concept_standing WHERE user_id=? AND idea_id=?`, u.uid, ideaID).Scan(&level, &state)
-	if errors.Is(err, sql.ErrNoRows) {
-		err = ErrNotFound
+	return level, state, notFound(err)
+}
+
+// ConceptCounts keeps the unrounded level sum for weighted folder averages.
+type ConceptCounts struct {
+	Cards, Levels, Mastered int
+}
+
+const outlineCountsSQL = `SELECT idea_id,cards,levels,mastered FROM concept_standing WHERE user_id=?`
+
+// OutlineCounts reads one row per live concept, independent of the number of
+// cards, reviews and lessons belonging to it.
+func (u *UserStore) OutlineCounts(ctx context.Context) (map[int64]ConceptCounts, error) {
+	rows, err := u.s.db.QueryContext(ctx, outlineCountsSQL, u.uid)
+	if err != nil {
+		return nil, err
 	}
-	return
+	defer rows.Close()
+	counts := map[int64]ConceptCounts{}
+	for rows.Next() {
+		var id int64
+		var c ConceptCounts
+		if err := rows.Scan(&id, &c.Cards, &c.Levels, &c.Mastered); err != nil {
+			return nil, err
+		}
+		counts[id] = c
+	}
+	return counts, rows.Err()
 }

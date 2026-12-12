@@ -79,4 +79,22 @@ func TestLearnRunsAndPausedTopicsArePrivate(t *testing.T) {
 	if levels[item].Level != 3 {
 		t.Fatalf("levels: %+v", levels)
 	}
+	other, err := alice.AddItem(ctx, NewItem{IdeaID: idea, Prompt: "Cups in a pint?", Answer: "2"}, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := alice.SaveLearnRun(ctx, other, 2, nil, false, now); err != nil {
+		t.Fatal(err)
+	}
+	candidates := []StudyCandidate{{Item: Item{ID: item}}}
+	got, err := alice.CandidateLearnLevels(ctx, candidates)
+	if err != nil || len(got) != 1 || got[item].Level != 3 || !got[item].LearnedAt.Equal(run.LearnedAt) {
+		t.Fatalf("candidate levels: %+v %v", got, err)
+	}
+	if got, err := alice.CandidateLearnLevels(ctx, nil); err != nil || len(got) != 0 {
+		t.Fatalf("empty candidates: %+v %v", got, err)
+	}
+	if got, err := bob.CandidateLearnLevels(ctx, candidates); err != nil || len(got) != 0 {
+		t.Fatalf("foreign candidates: %+v %v", got, err)
+	}
 }
