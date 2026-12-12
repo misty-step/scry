@@ -1,0 +1,171 @@
+/* Shared only by the local, credential-free previews. */
+:root {
+  --motion: 220ms cubic-bezier(0.18, 0.78, 0.23, 1);
+}
+[hidden] {
+  display: none !important;
+}
+[data-view="signin"] {
+  width: min(100% - 44px, 1040px);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  margin: auto;
+}
+[data-design="a"] [data-view="signin"] {
+  width: 100%;
+}
+.demo-head,
+.demo-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: clamp(68px, 10vh, 92px);
+  font-size: 14px;
+  font-weight: 500;
+}
+.demo-head {
+  border-bottom: 1px solid var(--line);
+}
+.demo-footer {
+  border-top: 1px solid var(--line);
+}
+.demo-footer a {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  min-height: 44px;
+  text-decoration: none;
+}
+main.demo-form {
+  display: grid;
+  align-items: center;
+  gap: 36px;
+  margin: auto;
+  width: 100%;
+  max-width: 460px;
+  padding: 44px 0;
+}
+.demo-form h1 {
+  font-size: clamp(52px, 5vw, 74px);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.demo-art {
+  display: none;
+}
+.demo-form p {
+  margin: 0 0 24px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.demo-form button {
+  width: 100%;
+  min-height: 54px;
+}
+[data-design="b"] .demo-form h1 {
+  font-weight: 600;
+  letter-spacing: -0.06em;
+}
+[data-design="b"] .demo-form em {
+  color: var(--signal);
+  font-style: normal;
+}
+[data-design="b"] .demo-panel {
+  padding-top: 20px;
+  border-top: 4px solid var(--signal);
+}
+[data-design="c"] .demo-form h1 {
+  font-family: Instrument, serif;
+  font-weight: 400;
+}
+[data-design="c"] .demo-art {
+  display: block;
+  stroke: none;
+  background: var(--field);
+  border-radius: 6px;
+  width: 100%;
+  margin-bottom: 24px;
+}
+@media (min-width: 760px) {
+  :root:not([data-design="a"]) .demo-form {
+    grid-template-columns: 1fr 1fr;
+    gap: 12%;
+    max-width: none;
+  }
+}
+button,
+.sources a {
+  touch-action: manipulation;
+  transition: transform var(--motion);
+}
+:is(button:enabled, .sources a):active {
+  transform: scale(0.96);
+  transition-duration: 90ms;
+}
+button:disabled {
+  cursor: default;
+}
+button:disabled:not([aria-busy]) {
+  opacity: 0.5;
+}
+button[aria-busy="true"] {
+  cursor: progress;
+}
+button[aria-busy="true"] span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+button[aria-busy="true"] span::before {
+  content: "";
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: turning 0.7s linear infinite;
+}
+[data-view],
+#example,
+[aria-live] > :not([hidden]) {
+  animation: arrive var(--motion);
+}
+#example {
+  padding: 20px 0 0;
+  line-height: 1.5;
+}
+#example p {
+  margin: 6px 0 0;
+  max-width: 48ch;
+}
+h1:focus {
+  outline: none;
+}
+@keyframes turning {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes arrive {
+  from {
+    transform: translateY(7px);
+    opacity: 0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  :is(button:enabled, .sources a):active {
+    transform: none;
+    opacity: 0.8;
+  }
+  button[aria-busy="true"] span::before {
+    display: none;
+  }
+}
