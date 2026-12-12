@@ -9,6 +9,7 @@ import (
 type ConceptFilter struct {
 	State, Page, Limit int
 	Search             string
+	Pinned             bool
 	Before             time.Time
 }
 
@@ -17,7 +18,7 @@ type ConceptFact struct {
 	Title, Topic, Summary  string
 	Cards, New, ReviewsDue int
 	Level, State           int
-	Paused                 bool
+	Paused, Pinned         bool
 }
 
 type ConceptResult struct {
@@ -47,21 +48,23 @@ CREATE VIEW concept_standing AS
 CREATE INDEX items_concept_ready ON items(user_id,idea_id,due_at,reps)
     WHERE deleted_at=0 AND topology_held=0;
 
-CREATE VIEW concept_levels AS
+`
+
+const levelSchema = `CREATE VIEW concept_levels AS
     SELECT id,user_id,idea_id,reps,
         CASE WHEN t.reps=0 THEN coalesce(
           (SELECT min(3,max(level,learned_at<>0)) FROM learn_runs
              WHERE user_id=t.user_id AND item_id=t.id),0)
-        WHEN t.stability<2 THEN 1
-        WHEN t.stability<7 THEN 2
+        WHEN ` + earnedStability + `<2 THEN 1
+        WHEN ` + earnedStability + `<7 THEN 2
         WHEN ` + latestGraded + `='missed' THEN 2
-        WHEN t.stability<21 THEN 3 WHEN t.stability<60 THEN 4 ELSE 5 END AS level
+        WHEN ` + earnedStability + `<21 THEN 3 WHEN ` + earnedStability + `<60 THEN 4 ELSE 5 END AS level
     FROM items t WHERE t.deleted_at=0;
 
 INSERT INTO concept_counts
     SELECT user_id,idea_id,count(*),sum(level),sum(level>=4)
     FROM concept_levels GROUP BY user_id,idea_id;
-PRAGMA user_version=4;`
+PRAGMA user_version=5;`
 
 func (s *Store) migrateConceptIndex() error {
 	tx, err := s.db.Begin()
@@ -70,17 +73,26 @@ func (s *Store) migrateConceptIndex() error {
 	}
 	defer tx.Rollback()
 	var version int
-	if err = tx.QueryRow("PRAGMA user_version").Scan(&version); err != nil || version >= 4 {
+	if err = tx.QueryRow("PRAGMA user_version").Scan(&version); err != nil || version >= 5 {
 		return err
 	}
-	if _, err = tx.Exec(conceptSchema); err != nil {
+	// Version 4 counted implicit credit toward mastery. Rebuild only the
+	// derived ladder and replace its two item-update triggers atomically.
+	schema := conceptSchema
+	if version == 4 {
+		schema = `DROP TRIGGER concept_items_subtract;
+    DROP TRIGGER concept_items_replace;
+    DROP VIEW concept_levels;
+    DELETE FROM concept_counts;`
+	}
+	if _, err = tx.Exec(schema + levelSchema); err != nil {
 		return err
 	}
 	// Remove the old contribution before changing a card and add the new
 	// one afterwards. Each trigger reads just the affected card, even for
 	// a concept with a million members. Practice reviews have no effect.
 	for _, t := range []struct{ name, id, changes, filter string }{
-		{"items", "id", "idea_id, deleted_at, reps, stability", ""},
+		{"items", "id", "idea_id, deleted_at, reps, stability, direct_stability, verification_deadline", ""},
 		{"learn_runs", "item_id", "level, learned_at", " AND reps=0"},
 		{"reviews", "item_id", "at, verdict, practice", " AND reps>0"},
 	} {
@@ -101,6 +113,9 @@ func (s *Store) migrateConceptIndex() error {
 			changes = append(changes, change{"before_add", "BEFORE INSERT", "NEW", -1}, change{"after_remove", "AFTER DELETE", "OLD", 1})
 		}
 		for _, event := range changes {
+			if version == 4 && (t.name != "items" || (event.suffix != "subtract" && event.suffix != "replace")) {
+				continue
+			}
 			guard := ""
 			if t.name == "reviews" {
 				guard = " WHEN " + event.ref + ".practice=0"
@@ -111,17 +126,19 @@ func (s *Store) migrateConceptIndex() error {
 			cards := 0
 			if t.name == "items" {
 				cards = event.delta
-				// A review can grant credit to many related cards. Avoid
-				// re-reading history and rewriting aggregates when their
-				// stability stays within the same level in concept_levels.
+				// An indirect credit never changes earned stability. When
+				// the card itself is answered next, refresh even if the
+				// scheduler's stability remains in the same band.
 				if event.suffix == "subtract" || event.suffix == "replace" {
 					guard = ` WHEN OLD.idea_id <> NEW.idea_id
 						OR (OLD.deleted_at=0) <> (NEW.deleted_at=0)
 						OR (OLD.reps=0) <> (NEW.reps=0)
-						OR (OLD.stability<2) <> (NEW.stability<2)
+						OR (NEW.verification_deadline>0 AND OLD.direct_stability<>NEW.direct_stability)
+      OR (NEW.verification_deadline=0 AND (OLD.verification_deadline>0
+      OR (OLD.stability<2) <> (NEW.stability<2)
 						OR (OLD.stability<7) <> (NEW.stability<7)
 						OR (OLD.stability<21) <> (NEW.stability<21)
-						OR (OLD.stability<60) <> (NEW.stability<60)`
+						OR (OLD.stability<60) <> (NEW.stability<60)))`
 				}
 			}
 			body := fmt.Sprintf(`CREATE TRIGGER concept_%s_%s %s ON %s%s BEGIN
@@ -162,8 +179,8 @@ const conceptIndexSQL = `WITH matching AS (
 
 const conceptSearchSQL = `WITH matching AS MATERIALIZED (
     SELECT c.*,` + conceptStateSQL + ` AS state` + liveConceptsSQL + `
-    AND (?3=0 OR state=?3)
-    AND (instr(lower(i.title),lower(?4))>0
+    AND (?3=0 OR state=?3) AND (?7=0 OR i.pinned=1)
+    AND (?4='' OR instr(lower(i.title),lower(?4))>0
       OR (i.summary<>'' AND instr(lower(i.summary),lower(?4))>0)
       OR (i.parent_id IS NOT NULL AND EXISTS (
           SELECT 1 FROM ideas p WHERE p.id=i.parent_id AND p.user_id=?1 AND p.deleted_at=0
@@ -174,7 +191,7 @@ const conceptSearchSQL = `WITH matching AS MATERIALIZED (
 // selected concepts need their summary, pause or local-day card counts.
 const conceptPageSQL = `, totals AS (` + conceptTotalsSQL + `), result AS MATERIALIZED (
     SELECT totals.*,CASE
-        WHEN ?4<>'' THEN (SELECT count(*) FROM matching)
+        WHEN ?4<>'' OR ?7=1 THEN (SELECT count(*) FROM matching)
         WHEN ?3=1 THEN queued WHEN ?3=2 THEN concepts-queued-mastering WHEN ?3=3 THEN mastering
         ELSE concepts END AS n FROM totals
 ), page AS (
@@ -186,7 +203,7 @@ SELECT result.*,coalesce(i.id,0),coalesce(i.parent_id,0),coalesce(i.title,''),co
     (SELECT count(*) FROM items WHERE user_id=?1 AND idea_id=i.id AND deleted_at=0 AND topology_held=0 AND reps=0 AND due_at<?2),
     (SELECT count(*) FROM items WHERE user_id=?1 AND idea_id=i.id AND deleted_at=0 AND topology_held=0 AND reps>0 AND due_at<?2),
     coalesce(b.levels/b.cards,0),coalesce(b.state,0),
-    coalesce(parent_pause.idea_id, own_pause.idea_id,0)
+    coalesce(parent_pause.idea_id, own_pause.idea_id,0), coalesce(i.pinned,0)
 FROM result LEFT JOIN page b ON 1
 LEFT JOIN ideas i ON i.id=b.idea_id AND i.user_id=?1
 LEFT JOIN ideas p ON p.id=i.parent_id AND p.user_id=?1 AND p.deleted_at=0
@@ -197,10 +214,10 @@ ORDER BY b.idea_id`
 func (u *UserStore) Concepts(ctx context.Context, f ConceptFilter) (ConceptResult, error) {
 	f.Limit = min(max(1, f.Limit), 100)
 	query := conceptIndexSQL
-	if f.Search != "" {
+	if f.Search != "" || f.Pinned {
 		query = conceptSearchSQL
 	}
-	rows, err := u.s.db.QueryContext(ctx, query, u.uid, ts(f.Before), f.State, f.Search, f.Limit, max(1, f.Page)-1)
+	rows, err := u.s.db.QueryContext(ctx, query, u.uid, ts(f.Before), f.State, f.Search, f.Limit, max(1, f.Page)-1, f.Pinned)
 	if err != nil {
 		return ConceptResult{}, err
 	}
@@ -210,7 +227,7 @@ func (u *UserStore) Concepts(ctx context.Context, f ConceptFilter) (ConceptResul
 		var r ConceptFact
 		if err := rows.Scan(
 			&out.Topics, &out.Concepts, &out.Cards, &out.Queued, &out.Mastering, &out.Matches,
-			&r.ID, &r.ParentID, &r.Title, &r.Topic, &r.Summary, &r.Cards, &r.New, &r.ReviewsDue, &r.Level, &r.State, &r.PausedID,
+			&r.ID, &r.ParentID, &r.Title, &r.Topic, &r.Summary, &r.Cards, &r.New, &r.ReviewsDue, &r.Level, &r.State, &r.PausedID, &r.Pinned,
 		); err != nil {
 			return ConceptResult{}, err
 		}

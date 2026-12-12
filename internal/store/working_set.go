@@ -55,11 +55,11 @@ func (u *UserStore) activeItem(ctx context.Context, tx *sql.Tx, id, scope int64)
 	return ok, err
 }
 
-// ActivePractice orders by unrounded stability, then most recently missed
+// ActivePractice favors pins, then unrounded stability and most recently missed
 // (the last scored Incorrect, not an Again or other practice attempt).
 func (u *UserStore) ActivePractice(ctx context.Context, scope int64) ([]Item, error) {
 	return scanItems(u.s.db.QueryContext(ctx, `SELECT `+itemCols+itemWithMaterialFrom+latestScoreJoin+liveStudy+activeScore+`
-		ORDER BY t.stability, (
+		ORDER BY i.pinned DESC, t.stability, (
 			SELECT at FROM reviews WHERE item_id = t.id AND user_id = t.user_id AND practice = 0 AND verdict = 'missed'
 			ORDER BY at DESC, id DESC LIMIT 1
 		) DESC, t.id`, u.uid, nil, scope))

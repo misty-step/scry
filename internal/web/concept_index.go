@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"scry/internal/app"
+	"scry/internal/store"
 )
 
 type phaseLink struct {
@@ -16,8 +17,11 @@ type phaseLink struct {
 
 // State links start at page one, keeping the search. A copied URL opens
 // the same view with or without JavaScript.
-func conceptURL(state, search string, page int) string {
+func conceptURL(state, search string, page int, pinned bool) string {
 	q := url.Values{}
+	if pinned {
+		q.Set("pinned", "1")
+	}
 	if state != "" {
 		q.Set("state", state)
 	}
@@ -42,7 +46,8 @@ func (s *Server) conceptIndex(w http.ResponseWriter, r *http.Request, c *rc) err
 		state = ""
 	}
 	page, _ := strconv.Atoi(q.Get("page"))
-	index, err := s.App.Concepts(r.Context(), c.user, app.ConceptQuery{State: state, Search: search, Page: page})
+	pinned := q.Get("pinned") == "1"
+	index, err := s.App.Concepts(r.Context(), c.user, app.ConceptQuery{State: state, Search: search, Page: page, Pinned: pinned})
 	if err != nil {
 		return err
 	}
@@ -58,21 +63,54 @@ func (s *Server) conceptIndex(w http.ResponseWriter, r *http.Request, c *rc) err
 	for i, p := range phases {
 		slug := strings.ToLower(p.Name)
 		phases[i].Slug = slug
-		phases[i].URL = conceptURL(slug, search, 1)
+		phases[i].URL = conceptURL(slug, search, 1, pinned)
 		if slug == state {
 			heading = p.Name
 		}
 	}
+	if pinned && state == "" {
+		heading = "Pinned"
+	}
 	data := map[string]any{
 		"Title": "Topics", "Nav": "library", "Flash": libraryFlash[q.Get("ok")],
 		"Index": index, "Phases": phases, "State": state, "Search": search, "Heading": heading,
-		"All": conceptURL("", search, 1), "Clear": conceptURL(state, "", 1),
+		"All": conceptURL("", search, 1, false), "Clear": conceptURL(state, "", 1, pinned),
+		"Pinned": pinned, "TogglePins": conceptURL(state, search, 1, !pinned),
+		"Current": conceptURL(state, search, index.Page, pinned),
 	}
 	if index.Page > 1 {
-		data["Previous"] = conceptURL(state, search, index.Page-1)
+		data["Previous"] = conceptURL(state, search, index.Page-1, pinned)
 	}
 	if index.Page < index.Pages {
-		data["Next"] = conceptURL(state, search, index.Page+1)
+		data["Next"] = conceptURL(state, search, index.Page+1, pinned)
 	}
 	return s.render(w, r, c, http.StatusOK, "concepts.html", data)
+}
+
+func (s *Server) ideaPin(w http.ResponseWriter, r *http.Request, c *rc) error {
+	id, err := pathID(r)
+	if err != nil {
+		return err
+	}
+	value := r.PostFormValue("pinned")
+	if value != "1" && value != "0" {
+		http.Error(w, "Choose Pin or Unpin.", http.StatusBadRequest)
+		return nil
+	}
+	pinned := value == "1"
+	if err := c.us.ChangeIdeaConnections(r.Context(), id, store.IdeaConnections{Pinned: &pinned}, s.App.Now()); err != nil {
+		return err
+	}
+	key := strconv.FormatInt(id, 10)
+	if from, err := url.Parse(r.PostFormValue("index")); err == nil && from.Path == "/library" {
+		q := from.Query()
+		page, _ := strconv.Atoi(q.Get("page"))
+		filtered := q.Get("pinned") == "1"
+		target := "#pin-" + key
+		if filtered && !pinned {
+			target = "#concept-results"
+		}
+		return back(w, r, conceptURL(q.Get("state"), q.Get("find"), page, filtered)+target)
+	}
+	return back(w, r, "/library/ideas/"+key+"#pin-"+key)
 }

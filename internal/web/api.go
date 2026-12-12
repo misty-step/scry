@@ -320,12 +320,13 @@ type apiIdea struct {
 	Number   string `json:"number"`
 	Title    string `json:"title"`
 	Items    int    `json:"items"`
+	Pinned   bool   `json:"pinned"`
 	Summary  string `json:"summary,omitempty"`
 	ParentID int64  `json:"parent_id,omitempty"`
 }
 
 func ideaView(i store.Idea) apiIdea {
-	return apiIdea{ID: i.ID, Number: i.Number, Title: i.Title, Items: i.Items, Summary: i.Summary, ParentID: i.ParentID}
+	return apiIdea{ID: i.ID, Number: i.Number, Title: i.Title, Items: i.Items, Summary: i.Summary, ParentID: i.ParentID, Pinned: i.Pinned}
 }
 
 // holdsWords reports whether text holds every word, whatever its case.

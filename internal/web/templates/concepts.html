@@ -1,3 +1,4 @@
+{{define "head"}}<link rel="stylesheet" href="{{asset "focus.css"}}">{{end}}
 {{define "main"}}
 {{template "flash" .}}
 <div class="concept-index">
@@ -20,21 +21,25 @@
     </a>
     {{end}}
   </nav>
-  <section class="index-results" aria-label="Concepts">
+  <section class="index-results" id="concept-results" aria-label="Concepts">
     <div class="index-tools">
       <div class="index-scope">
-        <h2>{{.Heading}}{{if or .Search .State}} <span class="meta">{{count .Index.Matches}}</span>{{end}}</h2>
-        {{if .State}}<a class="link quiet" href="{{.All}}">All concepts</a>{{end}}
+        <h2>{{.Heading}}{{if or .Search .State .Pinned}} <span class="meta">{{count .Index.Matches}}</span>{{end}}</h2>
+        {{if or .State .Pinned}}<a class="link quiet" href="{{.All}}">All concepts</a>{{end}}
+        {{if not .Pinned}}<a class="link quiet" href="{{.TogglePins}}">Pinned</a>{{else if .State}}<a class="link" href="{{.TogglePins}}" aria-label="Remove Pinned filter">Pinned ×</a>{{end}}
       </div>
       <form method="get" action="/library" class="search" role="search">
         {{if .State}}<input type="hidden" name="state" value="{{.State}}">{{end}}
+        {{if .Pinned}}<input type="hidden" name="pinned" value="1">{{end}}
         <label class="sr" for="find">Search concepts and topics</label>
         <input class="input" id="find" name="find" type="search" value="{{.Search}}" placeholder="Search concepts" data-search aria-keyshortcuts="/">
         <button type="submit" aria-label="Search">→</button>
       </form>
       <a class="link quiet" data-browse-topics href="/library?view=topics">Browse topics</a>
     </div>
-    {{if and .State .Index.Rows (not .Search)}}
+    {{if .Pinned}}
+    <p class="phase-note">In your next session, pinned concepts come first among the reviews Scry selects, then among new cards. Pins also guide practice. Paused concepts stay paused.</p>
+    {{else if and .State .Index.Rows (not .Search)}}
     <p class="phase-note">{{if eq .State "queued"}}Start with a lesson or try a question from memory.{{else if eq .State "learning"}}You’ve started these concepts. A missed review can bring one back here.{{else}}Every card has reached at least 21 days of memory stability. Scry will bring each one back when it’s due.{{end}}</p>
     {{end}}
     {{if .Search}}<p class="index-query">Matching “{{.Search}}” · <a class="link" href="{{.Clear}}">Clear search</a></p>{{end}}
@@ -42,7 +47,14 @@
     <ul class="concept-rows" aria-label="{{.Heading}}">
       {{range .Index.Rows}}
       <li data-concept-row>
-        <a class="concept-name" href="/library/ideas/{{.ID}}">{{if .Topic}}<span class="concept-parent">{{.Topic}}</span>{{end}}<span>{{.Title}}</span></a>
+        <div class="concept-identity">
+          <a class="concept-name" href="/library/ideas/{{.ID}}">{{if .Topic}}<span class="concept-parent">{{.Topic}}</span>{{end}}<span>{{.Title}}</span></a>
+          <form method="post" action="/library/ideas/{{.ID}}/pin">
+            <input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <input type="hidden" name="index" value="{{$.Current}}">
+            <button class="link pin-action{{if not .Pinned}} quiet{{end}}" id="pin-{{.ID}}" name="pinned" value="{{if .Pinned}}0{{else}}1{{end}}" title="{{if .Pinned}}Remove priority{{else}}Prioritize in your next Study session{{end}}">{{if .Pinned}}Unpin{{else}}Pin{{end}}<span class="sr"> {{.Title}} in Study</span></button>
+          </form>
+        </div>
         <span class="concept-progress"><span class="concept-phase">{{.Mastery.State}}</span>{{template "outline-level" (dict "M" .Mastery "Paused" .Paused)}}</span>
         <span class="concept-cards">{{countLabel .Cards "card" "cards"}}{{if .ReviewsDue}} <span class="nowrap">· {{count .ReviewsDue}} due</span>{{end}}</span>
         {{if .Paused}}<a class="row-action" href="/library/ideas/{{.PausedID}}">Manage<span class="sr"> {{.Title}}</span> <span aria-hidden="true">→</span></a>
@@ -54,10 +66,11 @@
     {{else}}
     <section class="index-empty">
       {{if .Search}}<h3>No matching concepts</h3><p>Try a shorter name or <a class="link" href="/library?q={{urlquery .Search}}">search inside cards</a>.</p><p><a class="link" href="/learn?q={{urlquery .Search}}">Create cards about this →</a></p>
+      {{else if .Pinned}}<h3>No pinned concepts here.</h3><p>Choose Pin beside a concept to give it priority in Study.</p>
       {{else if eq .State "learning"}}<h3>Start with a question.</h3><p>Open a lesson or answer a card to move a concept here.</p>
       {{else if eq .State "mastering"}}<h3>Let time test your memory.</h3><p>A concept moves here when every card has at least 21 days of memory stability and its last review was successful.</p>
       {{else}}<h3>What would you like to know next?</h3><p><a class="link" href="/learn">Create cards</a> or choose a topic from the <a class="link" href="/shelf">starter shelf</a>.</p>{{end}}
-      {{if .State}}<a class="link" href="/library">See all concepts</a>{{end}}
+      {{if or .State .Pinned}}<a class="link" href="/library">See all concepts</a>{{end}}
     </section>
     {{end}}
     <nav class="index-pages" aria-label="Concept pages">

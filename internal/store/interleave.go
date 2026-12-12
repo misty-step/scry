@@ -27,33 +27,49 @@ const firstPresentationsSchema = `CREATE TABLE IF NOT EXISTS first_presentations
 // deck (top-level idea) it belongs to.
 type StudyCandidate struct {
 	Item
-	Deck int64
+	Deck   int64
+	Pinned bool
 }
 
-// candidateScan scans an item row followed by its deck.
+// candidateScan scans an item row followed by its deck and concept priority.
 type candidateScan struct {
-	rows *sql.Rows
-	deck *int64
+	rows      *sql.Rows
+	candidate *StudyCandidate
 }
 
-func (c candidateScan) Scan(dest ...any) error { return c.rows.Scan(append(dest, c.deck)...) }
+func (c candidateScan) Scan(dest ...any) error {
+	return c.rows.Scan(append(dest, &c.candidate.Deck, &c.candidate.Pinned)...)
+}
 
-const studyCandidateCols = `SELECT ` + itemCols + `, COALESCE(i.parent_id, i.id)`
+const studyCandidateCols = `SELECT ` + itemCols + `, COALESCE(i.parent_id, i.id), i.pinned`
 const studyCandidateFilter = materialJoin + liveStudy + ` AND t.due_at < ?2`
 const studyDueReviewsSQL = studyCandidateCols + agentReviewFrom + studyCandidateFilter +
 	` AND t.reps != 0 AND t.reps > 0 ORDER BY t.due_at, t.id LIMIT ?4`
 const studyDueFreshSQL = studyCandidateCols + ` FROM items t INDEXED BY items_study_new_created` + studyIdeaJoin + studyCandidateFilter +
-	` AND t.reps = 0 ORDER BY t.created_at, t.id LIMIT ?4`
+	` AND t.reps = 0 AND i.pinned = 0 ORDER BY t.created_at, t.id LIMIT ?4`
+
+// Start at the pins, so a recent addition can beat an arbitrarily large
+// backlog without sorting every unreviewed card in the library.
+const studyPinnedFreshSQL = studyCandidateCols + `
+	FROM ideas i INDEXED BY ideas_study_pinned CROSS JOIN items t INDEXED BY items_concept_ready
+	ON t.user_id=i.user_id AND t.idea_id=i.id` + studyCandidateFilter +
+	` AND i.pinned=1 AND t.reps=0 AND t.topology_held=0 ORDER BY t.created_at, t.id LIMIT ?4`
 
 // StudyCandidates lists what a session may hold: due reviews (reviewed
 // at least once, due before the given moment), earliest due first, at
 // most reviewLimit of them; and new cards (never reviewed) whose time has
-// come, oldest first, at most newLimit. A card held by bridges, removed,
+// come, pinned first then oldest, at most newLimit. A card held by bridges, removed,
 // or snoozed past the moment is left out. scope, when not zero, keeps only
 // the items of that idea and of the ideas inside it (a focused session).
 func (u *UserStore) StudyCandidates(ctx context.Context, before time.Time, scope int64, reviewLimit, newLimit int) (reviews, fresh []StudyCandidate, err error) {
+	// A concurrent pin change cannot duplicate or drop cards between pages.
+	tx, err := u.s.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		return nil, nil, err
+	}
+	defer tx.Rollback()
 	query := func(statement string, limit int) ([]StudyCandidate, error) {
-		rows, err := u.s.db.QueryContext(ctx, statement,
+		rows, err := tx.QueryContext(ctx, statement,
 			u.uid, ts(before), scope, limit)
 		if err != nil {
 			return nil, err
@@ -62,7 +78,7 @@ func (u *UserStore) StudyCandidates(ctx context.Context, before time.Time, scope
 		var out []StudyCandidate
 		for rows.Next() {
 			var c StudyCandidate
-			it, err := scanItem(candidateScan{rows, &c.Deck})
+			it, err := scanItem(candidateScan{rows, &c})
 			if err != nil {
 				return nil, err
 			}
@@ -74,8 +90,15 @@ func (u *UserStore) StudyCandidates(ctx context.Context, before time.Time, scope
 	if reviews, err = query(studyDueReviewsSQL, reviewLimit); err != nil {
 		return nil, nil, err
 	}
-	if fresh, err = query(studyDueFreshSQL, newLimit); err != nil {
+	if fresh, err = query(studyPinnedFreshSQL, newLimit); err != nil {
 		return nil, nil, err
+	}
+	if len(fresh) < newLimit {
+		ordinary, err := query(studyDueFreshSQL, newLimit-len(fresh))
+		if err != nil {
+			return nil, nil, err
+		}
+		fresh = append(fresh, ordinary...)
 	}
 	return reviews, fresh, nil
 }

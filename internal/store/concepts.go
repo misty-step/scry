@@ -19,6 +19,7 @@ type Foundation struct {
 }
 
 type IdeaConnections struct {
+	Pinned        *bool
 	Prerequisites []Foundation
 	VariantGroups [][]int64
 	MergeSections []int64
@@ -55,6 +56,12 @@ func (u *UserStore) ChangeIdeaConnections(ctx context.Context, id int64, changes
 }
 
 func (u *UserStore) changeIdeaConnections(ctx context.Context, tx *sql.Tx, id int64, changes IdeaConnections, now time.Time) error {
+	if changes.Pinned != nil {
+		if err := one(tx.ExecContext(ctx, `UPDATE ideas SET pinned=? WHERE user_id=? AND id=? AND deleted_at=0`,
+			*changes.Pinned, u.uid, id)); err != nil {
+			return err
+		}
+	}
 	for _, p := range changes.Prerequisites {
 		if err := u.setConceptEdge(ctx, tx, p.ConceptID, id, Prerequisite, p.Confidence); err != nil {
 			return err

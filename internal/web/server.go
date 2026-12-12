@@ -198,6 +198,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 	mux.Handle("POST /library/ideas/{id}/materials", s.member(s.ideaMaterialAdd))
 	mux.Handle("POST /library/ideas/{id}/remove", s.member(s.ideaRemove))
 	mux.Handle("POST /library/ideas/{id}/pause", s.member(s.ideaPause))
+	mux.Handle("POST /library/ideas/{id}/pin", s.member(s.ideaPin))
 	mux.Handle("GET /library/items/{id}", s.member(s.itemPage))
 	mux.Handle("POST /library/items/{id}", s.member(s.itemSave))
 	mux.Handle("POST /library/items/{id}/remove", s.member(s.itemRemove))
@@ -259,7 +260,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 			"/study/learn/answer", "/study/learn/move", "/study/learn/ask", "/study/learn/done", "/study/learn/plate"},
 		"/shelf":                {"/shelf/add"},
 		"/concepts/{id}/studio": {"/concepts/{id}/practice"},
-		"/library/ideas/{id}":   {"/library/ideas/{id}/materials", "/library/ideas/{id}/remove", "/library/ideas/{id}/pause", "/library/ideas/{id}/items"},
+		"/library/ideas/{id}":   {"/library/ideas/{id}/materials", "/library/ideas/{id}/remove", "/library/ideas/{id}/pause", "/library/ideas/{id}/pin", "/library/ideas/{id}/items"},
 		"/library/items/{id}":   {"/library/items/{id}/remove", "/library/items/{id}/bridges/draft", "/library/items/{id}/bridges/preview", "/library/items/{id}/bridges", "/library/items/{id}/bridges/release"},
 		"/library":              {"/suggestions/{id}/approve", "/suggestions/{id}/dismiss", "/learn/import"},
 		"/learn/{id}":           {"/learn/{id}/approve-all"},

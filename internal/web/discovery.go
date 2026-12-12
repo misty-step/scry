@@ -63,7 +63,7 @@ func (s *Server) discoveryRoutes() []discoveryRoute {
 		{"GET /api/v1/ideas", "List ideas (topics) in outline order", nil, s.apiIdeas, activePlanAPI, []int{200}, []object{search}, nil},
 		{"GET /api/v1/ideas/map", "Get the Knowledge Map's concepts, card counts, mastery and typed connections", nil, s.apiKnowledgeMap, activePlanAPI, []int{200}, nil, nil},
 		{"POST /api/v1/ideas", "Start an idea with study materials before adding cards", nil, s.apiConceptCreate, activePlanAPI, []int{201, 400, 404, 422}, nil, conceptCreateSchema},
-		{"PATCH /api/v1/ideas/{id}", "Attach or update ideaResources; link or unlink existing ideas by ID", nil, s.apiConceptPatch, activePlanAPI, []int{200, 400, 404, 422}, nil, conceptPatchSchema},
+		{"PATCH /api/v1/ideas/{id}", "Pin a concept for Study, update ideaResources or link and unlink existing ideas by ID", nil, s.apiConceptPatch, activePlanAPI, []int{200, 400, 404, 422}, nil, conceptPatchSchema},
 		{"GET /api/v1/ideas/{id}", "Get an idea, its cards, resources and related ideas", nil, s.apiIdea, activePlanAPI, []int{200, 404}, nil, nil},
 		{"DELETE /api/v1/ideas/{id}", "Remove an idea and its descendants and cards; restorable for 30 days", nil, s.apiIdeaRemove, activePlanAPI, []int{200, 404}, nil, nil},
 		{"POST /api/v1/ideas/{id}/restore", "Restore a recently removed idea", nil, s.apiIdeaRestore, bearerAPI, []int{200, 404}, nil, nil},

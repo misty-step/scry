@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"scry/internal/srs"
 )
 
 func TestConceptIndexMigratesAndTracksChanges(t *testing.T) {
@@ -92,7 +94,7 @@ func TestConceptIndexQueryPlan(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	q := perfQuery{"concepts", conceptIndexSQL, []any{1, time.Now().Unix(), 2, "", 24, 0}}
+	q := perfQuery{"concepts", conceptIndexSQL, []any{1, time.Now().Unix(), 2, "", 24, 0, false}}
 	plan := strings.Join(explainStudy(t, s.db, q), "\n")
 	t.Log(plan)
 	for _, want := range []string{"items_concept_ready", "SEARCH c USING PRIMARY KEY"} {
@@ -148,9 +150,40 @@ func TestConceptSearchPageKeepsPrivateTotalsAndOnlyLiveMatches(t *testing.T) {
 			t.Fatalf("filter %+v: %+v %v", tc, got, err)
 		}
 	}
-	plan := strings.Join(explainStudy(t, s.db, perfQuery{"search", conceptSearchSQL, []any{1, 2, 0, "ocean", 24, 0}}), "\n")
+	plan := strings.Join(explainStudy(t, s.db, perfQuery{"search", conceptSearchSQL, []any{1, 2, 0, "ocean", 24, 0, false}}), "\n")
 	t.Log(plan)
 	if strings.Count(plan, "MATERIALIZE matching") != 1 || !strings.Contains(plan, "SEARCH i USING INTEGER PRIMARY KEY") || strings.Contains(plan, "SCAN ideas") {
 		t.Errorf("expected one filtered result and direct idea lookups: %s", plan)
 	}
+}
+
+func TestLearn2CreditChangesTimingWithoutPromotion(t *testing.T) {
+	w := topologyFixture(t)
+	base := w.idea("Prerequisite")
+	target := w.card(base, 20)
+	w.edge(base, w.concept, 1)
+	w.review(Review{ItemID: w.source, Verdict: srs.Right}, 15)
+	if w.number("SELECT count(*) FROM items WHERE id=? AND stability>=21 AND direct_stability=20 AND verification_deadline>0", target) != 1 {
+		t.Fatal("fixture did not cross the mastery threshold")
+	}
+	check := func(level, state int) {
+		t.Helper()
+		l, st, err := w.ConceptStanding(w.ctx, base)
+		if l != level || st != state || err != nil {
+			t.Fatalf("concept level/state = %d/%d, want %d/%d, err %v", l, st, level, state, err)
+		}
+	}
+	check(3, 2)
+	stability, verdict, err := w.LastGradedEvidence(w.ctx, target)
+	if err != nil || stability != 20 || verdict != "right" {
+		t.Fatal(stability, verdict, err)
+	}
+	// Simulate the old aggregate, including a database that already
+	// counted this card as Mastering, and verify the upgrade repairs it.
+	_, err = w.db.Exec("UPDATE concept_counts SET levels=4,mastered=1 WHERE idea_id=?; PRAGMA user_version=4", base)
+	w.check(err)
+	w.check(w.s.migrateConceptIndex())
+	check(3, 2)
+	w.review(Review{ItemID: target, Verdict: srs.Right}, 23)
+	check(4, 3)
 }

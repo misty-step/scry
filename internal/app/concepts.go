@@ -11,13 +11,14 @@ import (
 type ConceptQuery struct {
 	State, Search string
 	Page, Limit   int
+	Pinned        bool
 }
 
 type ConceptRow struct {
 	ID, ParentID, PausedID int64
 	Title, Topic, Summary  string
 	Cards, New, ReviewsDue int
-	Paused                 bool
+	Paused, Pinned         bool
 	Mastery                Mastery
 }
 
@@ -44,7 +45,7 @@ func (a *App) Concepts(ctx context.Context, u store.User, q ConceptQuery) (Conce
 	}
 	result, err := a.Store.For(u.ID).Concepts(ctx, store.ConceptFilter{
 		State: state, Search: strings.TrimSpace(q.Search), Before: EndOfDay(u, a.now()),
-		Page: max(q.Page, 1), Limit: min(q.Limit, 100),
+		Page: max(q.Page, 1), Limit: min(q.Limit, 100), Pinned: q.Pinned,
 	})
 	if err != nil {
 		return ConceptPage{}, err
@@ -58,7 +59,7 @@ func (a *App) Concepts(ctx context.Context, u store.User, q ConceptQuery) (Conce
 		m := conceptStanding(r.Level, r.State)
 		p.Rows = append(p.Rows, ConceptRow{
 			ID: r.ID, ParentID: r.ParentID, Title: r.Title, Topic: r.Topic, Summary: r.Summary,
-			Cards: r.Cards, New: r.New, ReviewsDue: r.ReviewsDue, Paused: r.Paused, PausedID: r.PausedID, Mastery: m,
+			Cards: r.Cards, New: r.New, ReviewsDue: r.ReviewsDue, Paused: r.Paused, PausedID: r.PausedID, Pinned: r.Pinned, Mastery: m,
 		})
 	}
 	return p, nil

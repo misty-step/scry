@@ -1,0 +1,20 @@
+.concept-identity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s2);
+}
+.pin-action {
+  min-width: 48px;
+  justify-content: center;
+  scroll-margin-block-start: 12rem;
+  font-size: 14px;
+}
+.pin-action.quiet { text-decoration: none; }
+.pin-action:is(:hover, :focus-visible) { color: var(--accent); text-decoration: underline; }
+.concept-steer .btn { min-height: var(--touch); }
+.concept-steer .inline-form { margin: 0; }
+@media (max-width: 760px) {
+  .concept-identity { grid-column: 1 / -1; }
+  .concept-identity .concept-name { grid-column: 1; }
+}

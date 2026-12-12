@@ -1,3 +1,4 @@
+{{define "head"}}<link rel="stylesheet" href="{{asset "focus.css"}}">{{end}}
 {{define "outline"}}<ol class="outline">
       {{range .Outline}}
       <li><a class="outline-row{{if .Depth}} is-sub{{end}}" href="/library/ideas/{{.ID}}"{{if and $.Idea (eq $.Idea.ID .ID)}} aria-current="true"{{end}}><span class="outline-num">{{.Number}}</span><span class="outline-title">{{.Title}}</span>{{template "outline-level" (dict "M" (index $.Standing.ByIdea .ID) "Paused" (index $.Standing.Paused .ID))}}</a></li>
@@ -71,12 +72,19 @@
       {{with $.Standing}}{{$m := index .ByIdea $.Idea.ID}}{{$p := index .Paused $.Idea.ID}}
       <div class="concept-steer" data-concept-steer>
         <div class="mastery" role="img" aria-label="Mastery level {{$m.Level}} of 5, {{$m.State}}"><span class="mastery-bars" aria-hidden="true">{{range (bars $m.Level)}}<i{{if .}} class="is-on"{{end}}></i>{{end}}</span><span class="mastery-state" aria-hidden="true">{{$m.State}}</span></div>
+        {{if or $.Idea.Items $.Idea.Pinned}}
+        <form method="post" action="/library/ideas/{{$.Idea.ID}}/pin" class="inline-form">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          <button class="btn btn-small" id="pin-{{$.Idea.ID}}" name="pinned" value="{{if $.Idea.Pinned}}0{{else}}1{{end}}">{{if $.Idea.Pinned}}Unpin from Study{{else}}Pin for Study{{end}}</button>
+        </form>
+        {{end}}
         <form method="post" action="/library/ideas/{{$.Idea.ID}}/pause" class="inline-form">
           <input type="hidden" name="csrf" value="{{$.CSRF}}">
           <input type="hidden" name="paused" value="{{if $p}}0{{else}}1{{end}}">
           <button class="btn btn-small" data-pause-topic aria-pressed="{{if $p}}true{{else}}false{{end}}">{{if $p}}{{icon "release"}}Resume in Study{{else}}{{icon "hold"}}Pause in Study{{end}}</button>
         </form>
-        {{if $p}}<p class="meta">Paused: its cards stay out of Study until you resume it. Study this idea still works.</p>{{end}}
+        {{if $p}}<p class="meta">Paused: its cards stay out of Study until you resume it. Study this idea still works.</p>
+        {{else if $.Idea.Pinned}}<p class="meta">Pinned for your next session. <a class="link" href="/library?pinned=1">See pinned concepts</a></p>{{end}}
       </div>{{end}}
       {{if .Idea.Summary}}<p class="idea-summary">{{.Idea.Summary}}</p>{{end}}
       {{template "idea-materials" .}}

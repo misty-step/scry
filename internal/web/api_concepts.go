@@ -16,6 +16,7 @@ type materialInput struct {
 }
 
 type conceptPatch struct {
+	Pinned        *bool              `json:"pinned"`
 	Prerequisites []store.Foundation `json:"prerequisites"`
 	VariantGroups [][]int64          `json:"variantGroups"`
 	MergeSections []int64            `json:"mergeSections"`
@@ -32,7 +33,7 @@ type conceptCreate struct {
 }
 
 func materialChanges(in conceptPatch, self int64) (store.IdeaConnections, error) {
-	out := store.IdeaConnections{Prerequisites: in.Prerequisites, VariantGroups: in.VariantGroups, MergeSections: in.MergeSections}
+	out := store.IdeaConnections{Pinned: in.Pinned, Prerequisites: in.Prerequisites, VariantGroups: in.VariantGroups, MergeSections: in.MergeSections}
 	for _, p := range in.Prerequisites {
 		if p.ConceptID <= 0 || p.ConceptID == self || p.Confidence < 0 || p.Confidence > 1 {
 			return out, &app.FieldError{Field: "prerequisites", Msg: "Choose another concept and a confidence between zero and one."}
@@ -131,8 +132,8 @@ func (s *Server) apiConceptPatch(w http.ResponseWriter, r *http.Request, a *apiC
 	if !apiDecode(w, r, &in, `{"ideaResources":[{"title":"…","kind":"article","url":"https://…"}],"linkIdeas":[42]}`) {
 		return nil
 	}
-	if len(in.Materials)+len(in.Link)+len(in.Unlink)+len(in.Prerequisites)+len(in.VariantGroups)+len(in.MergeSections) == 0 {
-		apiError(w, http.StatusUnprocessableEntity, "Send at least one material or idea link change.")
+	if in.Pinned == nil && len(in.Materials)+len(in.Link)+len(in.Unlink)+len(in.Prerequisites)+len(in.VariantGroups)+len(in.MergeSections) == 0 {
+		apiError(w, http.StatusUnprocessableEntity, "Send at least one concept change.")
 		return nil
 	}
 	changes, err := materialChanges(in, id)
@@ -171,6 +172,7 @@ var (
 		"linkIdeas":     conceptLinkSchema("Live idea IDs to link to."),
 	}, "title", "ideaResources")
 	conceptPatchSchema = schema(object{
+		"pinned":        object{"type": "boolean", "description": "Prioritize this concept’s own cards when planning Study sessions."},
 		"prerequisites": array(schema(object{"conceptId": idSchema, "confidence": object{"type": "number", "minimum": 0, "maximum": 1}}, "conceptId", "confidence")),
 		"variantGroups": array(object{"type": "array", "minItems": 2, "uniqueItems": true, "items": idSchema}),
 		"mergeSections": object{"type": "array", "uniqueItems": true, "items": idSchema, "description": "Move every card in these direct child sections into this concept."},

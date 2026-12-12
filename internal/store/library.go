@@ -23,6 +23,7 @@ type Idea struct {
 	Number   string // "2" or "2.3", its place in the outline
 	Depth    int
 	Items    int // items directly under this idea
+	Pinned   bool
 	Removed  time.Time
 }
 
@@ -98,7 +99,7 @@ func (u *UserStore) Outline(ctx context.Context) ([]Idea, error) {
 
 func (u *UserStore) outline(ctx context.Context, q querier) ([]Idea, error) {
 	rows, err := q.QueryContext(ctx, `
-		SELECT i.id, COALESCE(i.parent_id, 0), i.title, i.summary, i.origin, COALESCE(c.cards, 0)
+		SELECT i.id, COALESCE(i.parent_id, 0), i.title, i.summary, i.origin, COALESCE(c.cards, 0), i.pinned
 		FROM ideas i LEFT JOIN concept_counts c ON c.user_id=i.user_id AND c.idea_id=i.id
 		WHERE i.user_id = ? AND i.deleted_at = 0
 		ORDER BY i.position, i.id`, u.uid)
@@ -110,7 +111,7 @@ func (u *UserStore) outline(ctx context.Context, q querier) ([]Idea, error) {
 	kids := map[int64][]Idea{}
 	for rows.Next() {
 		var i Idea
-		if err := rows.Scan(&i.ID, &i.ParentID, &i.Title, &i.Summary, &i.Origin, &i.Items); err != nil {
+		if err := rows.Scan(&i.ID, &i.ParentID, &i.Title, &i.Summary, &i.Origin, &i.Items, &i.Pinned); err != nil {
 			return nil, err
 		}
 		if i.ParentID == 0 {
@@ -142,9 +143,9 @@ func (u *UserStore) Idea(ctx context.Context, id int64) (Idea, error) {
 func (u *UserStore) idea(ctx context.Context, q querier, id int64) (Idea, error) {
 	var i Idea
 	err := q.QueryRowContext(ctx, `
-		SELECT id, COALESCE(parent_id, 0), title, summary, origin FROM ideas
+		SELECT id, COALESCE(parent_id, 0), title, summary, origin, pinned FROM ideas
 		WHERE id = ? AND user_id = ? AND deleted_at = 0`, id, u.uid).
-		Scan(&i.ID, &i.ParentID, &i.Title, &i.Summary, &i.Origin)
+		Scan(&i.ID, &i.ParentID, &i.Title, &i.Summary, &i.Origin, &i.Pinned)
 	return i, notFound(err)
 }
 

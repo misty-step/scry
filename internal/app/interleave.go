@@ -19,7 +19,7 @@ import (
 //     FSRS retrievability, then earliest due, from at most
 //     ReviewCandidates of them.
 //  2. Only the room left takes new cards (never reviewed, their time
-//     come), oldest first, while the day's DailyNewCards first
+//     come), pins first and then oldest, while the day's DailyNewCards first
 //     presentations, counted across every session in the learner's time
 //     zone, allow.
 //  3. Alternate decks within each priority class; exhaust due reviews
@@ -128,16 +128,19 @@ func planSession(reviews, fresh []store.StudyCandidate, now time.Time, budget fl
 	return interleave(revs, news)
 }
 
-// interleave orders the chosen cards: due reviews by urgency and new cards
-// oldest first, alternating decks whenever another deck has a card left,
-// due reviews before new cards. A line of an exact text is always the
-// earliest line of that text still to come.
+// Pins change the order of the selected reviews, never which urgent reviews
+// fit. New cards already arrive pinned first. Alternate decks within each
+// priority group, maintaining exact-text line order.
 func interleave(revs, news []planned) []planned {
+	sort.SliceStable(revs, func(i, j int) bool { return revs[i].Pinned && !revs[j].Pinned })
 	out := make([]planned, 0, len(revs)+len(news))
 	var last int64
 	first := true
 	pick := func(pool []planned, sameDeck bool) int {
 		for i, c := range pool {
+			if c.Pinned != pool[0].Pinned {
+				break
+			}
 			if first || (c.Deck == last) == sameDeck {
 				return i
 			}

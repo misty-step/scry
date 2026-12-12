@@ -106,7 +106,7 @@ func (a *App) startPractice(ctx context.Context, u store.User, scope int64) (*st
 
 func (a *App) practicePlan(active []store.Item) (items []int64) {
 	budget := a.Cfg.SessionBudget.Seconds()
-	// Each row is already ordered by stability and most recent miss.
+	// Each row is already ordered by pin, stability and most recent miss.
 	// An exact text takes its highest priority line's slot, but works
 	// through its eligible lines in sequence before moving to later lines.
 	for len(active) > 0 && len(items) < 15 {
