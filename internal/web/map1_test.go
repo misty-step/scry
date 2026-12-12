@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"scry/internal/store"
 )
@@ -129,6 +130,41 @@ func TestStory_MAP1_MaterialsBeforeRecallAndLearnerIsolation(t *testing.T) {
 	has(t, alice.mustGet(page), "Worked example", "The next best alternative", "Derived from")
 }
 
+func TestStory_MAP1_StarterCardsStayNewUntilGraded(t *testing.T) {
+	b := newWorld(t).browser()
+	b.signUp("new-topic@example.com")
+	b.addSet("nato-alphabet")
+	card, ok := b.current(b.mustGet("/study"))
+	if !ok {
+		t.Fatal("expected a starter card")
+	}
+	// First presentation spends introduction capacity. Only a scored answer
+	// gives the card a review schedule.
+	has(t, b.mustGet("/library"), "26 cards · 26 new · 0 reviews due today")
+	b.answerNext(card, card.Answer)
+	has(t, b.mustGet("/library"), "26 cards · 25 new · 0 reviews due today")
+}
+
+func TestStory_MAP1_TopicsSeparateNewCardsFromScheduledReviews(t *testing.T) {
+	w, b, token := agentWorld(t, "topic-counts@example.com")
+	ids := w.addCards(token, "Recall", "Fresh?", "A", "Overdue?", "B", "Snoozed?", "C", "Later?", "D")
+	setBatchSchedule(t, w, ids[1], w.now().Add(-time.Hour))
+	setBatchSchedule(t, w, ids[3], w.now().Add(48*time.Hour))
+	if status, body := w.api("POST", fmt.Sprintf("/api/v1/items/%d/snooze", ids[2]), token, ""); status != http.StatusOK {
+		t.Fatalf("snooze: %d %v", status, body)
+	}
+
+	// Only the overdue card has a scheduled review today. The fresh card
+	// can be introduced as capacity allows. The other two keep their dates.
+	page := b.mustGet("/library")
+	has(t, page, "4 cards · 1 new · 1 review due today")
+	for prompt, label := range map[string]string{
+		"Fresh?": "new", "Overdue?": "due today", "Snoozed?": "due tomorrow", "Later?": "in 2 days",
+	} {
+		has(t, between(t, page, prompt, "</li>"), ">"+label+"</span>")
+	}
+}
+
 func TestStory_MAP1_ConnectedMapHTMLAndJSONShareLivePrivateTopology(t *testing.T) {
 	w := newWorld(t)
 	alice, token := s139Learner(t, w, "map-graph@example.com")
@@ -166,13 +202,14 @@ func TestStory_MAP1_ConnectedMapHTMLAndJSONShareLivePrivateTopology(t *testing.T
 	// The browser map page is retired (owner ruling 2026-12-08); the agent
 	// topology JSON below is unchanged. A concept page shows one hop.
 	page := alice.mustGet("/library?view=map")
-	has(t, page, "2 cards · 1 due today", "2 in sub-concepts")
+	has(t, page, "2 cards · 1 new · 0 reviews due today", "2 in sub-concepts")
 	hasNot(t, page, "data-map-graph", "private canonical answer", "private bridge answer")
 	concept := alice.mustGet(fmt.Sprintf("/library/ideas/%d", foundation))
-	has(t, concept, "1 card · 1 due today")
+	has(t, concept, "1 card · 1 new · 0 reviews due today", ">new</span>")
 	hasNot(t, concept, "in sub-concepts")
 	held := alice.mustGet(fmt.Sprintf("/library/ideas/%d", advanced))
-	has(t, held, "1 card · 0 due today")
+	has(t, held, "1 card · 0 new · 0 reviews due today", ">held</span>")
+	hasNot(t, held, ">new</span>")
 	has(t, between(t, concept, `aria-label="How this idea connects"`, "</section>"), fmt.Sprintf(`href="/library/ideas/%d"`, advanced))
 	hasNot(t, concept, "private canonical answer")
 

@@ -50,7 +50,7 @@
       {{else}}<p class="lede">Nothing in your library matches that.</p>{{end}}
       <p class="meta"><a class="link quiet" href="/library">Clear search</a></p>
     {{else}}
-      <p class="meta" data-topic-count>{{plural (len .Items) "card" "cards"}} · {{.DueToday}} due today{{if .SubCards}}<span class="sr">, {{.SubCards}} in sub-concepts</span>{{end}}</p>
+      {{with .Items}}<p class="meta" data-topic-count>{{plural (len .Rows) "card" "cards"}} · {{.New}} new · {{plural .ReviewsDue "review" "reviews"}} due today{{if .SubCards}}<span class="sr">, {{.SubCards}} in sub-concepts</span>{{end}}</p>{{end}}
       <div class="idea-head">
         <h2 class="title idea-title">{{.Idea.Title}}</h2>
         {{/* S111-1: a quiet focused session; the navigation's Study opens every deck. */}}
@@ -81,9 +81,9 @@
       {{end}}
 
       <h3 class="section-label meta">Items</h3>
-      {{if .Items}}
+      {{if .Items.Rows}}
       <ul class="rows">
-        {{range .Items}}
+        {{range .Items.Rows}}
         <li class="row item-row"><a class="row-main" href="/library/items/{{.Item.ID}}"><span class="item-q">{{.Item.Prompt}}</span>{{template "rowcue" .Struggle}}</a>{{if .Item.Exact}}<span class="meta item-idea">exact</span>{{end}}<span class="meta due{{if eq .Due "due today"}} is-due{{end}}{{if eq .Due "held"}} is-held{{end}}">{{.Due}}</span>{{template "material-ref" .Item.Material}}{{template "card-meta" .Item}}</li>
         {{end}}
       </ul>

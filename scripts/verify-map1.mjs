@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Headed test: go build -o bin/scry ./cmd/scry && npm ci --prefix scripts
+// Chrome test (set HEADLESS=1 without a display): go build -o bin/scry ./cmd/scry && npm ci --prefix scripts
 // (cd scripts && npx playwright-core install ffmpeg)
 // DISPLAY=:0 node scripts/verify-map1.mjs [binary] [media directory] [port]
 import assert from "node:assert/strict";
@@ -107,14 +107,14 @@ async function fixtures(api, otherAPI) {
     { idea: tags.idea.title, question: "What does an ETag identify?", answer: "A representation." }
   ] }, 201);
   await api("POST", `/api/v1/items/${add.ids[2]}/snooze`, undefined, 200);
-  return { idea: freshness.idea.id, card: add.ids[0], source: sourceMaterialId };
+  return { idea: freshness.idea.id, empty: requests.idea.id, snoozed: tags.idea.id, card: add.ids[0], source: sourceMaterialId };
 }
 
 async function walkthrough(browser, layout, colorScheme) {
   const name = layout.name + "-" + colorScheme;
   const { api, session } = await setupLearner(browser, name);
   const { api: otherAPI } = await setupLearner(browser, name + "-isolated");
-  const { idea, card, source } = await fixtures(api, otherAPI);
+  const { idea, empty, snoozed, card, source } = await fixtures(api, otherAPI);
   const ctx = await browser.newContext({
     viewport: layout.viewport, isMobile: layout.name === "mobile", hasTouch: layout.name === "mobile",
     deviceScaleFactor: layout.name === "mobile" ? 3 : 1, colorScheme, storageState: session,
@@ -135,7 +135,7 @@ async function walkthrough(browser, layout, colorScheme) {
     const metrics = await page.evaluate(() => ({
       width: innerWidth, height: innerHeight,
       overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth),
-      clipped: Array.from(document.querySelectorAll(".map-node, .connected-row, .material-form, .item-row")).filter(el => {
+      clipped: Array.from(document.querySelectorAll(".outline-row, [data-topic-count], .connected-row, .material-form, .item-row")).filter(el => {
         const box = el.getBoundingClientRect();
         return box.width && (box.left < -0.5 || box.right > innerWidth + 0.5);
       }).length,
@@ -151,29 +151,27 @@ async function walkthrough(browser, layout, colorScheme) {
   };
   const click = locator => layout.name === "mobile" ? locator.tap() : locator.click();
   try {
-    await page.goto(base + "/library");
-    await click(page.getByRole("link", { name: "Knowledge Map", exact: true }));
-    await page.waitForURL("**/library?view=map");
-    await page.waitForFunction(() => Array.from(document.querySelectorAll(".map-edges path")).every(p => p.getAttribute("d")));
-    assert.equal(await page.locator(".map-edges path").count(), 6);
-    assert.equal(await page.locator(".map-node").count(), 6);
-    const node = page.locator(`[data-map-node="${idea}"]`);
-    assert.equal(await node.getAttribute("data-due"), "1");
-    assert.match(await page.locator("[data-map-node]").filter({ hasText: "Conditional requests" }).textContent(), /No cards yet/);
-    await screenshot("knowledge-map");
-    if (layout.name === "desktop") {
-      await page.getByRole("button", { name: "Outline", exact: true }).focus();
-      await page.keyboard.press("Tab");
-      assert.equal(await node.evaluate(el => el === document.activeElement && el.matches(":focus-visible")), true);
-      assert.equal(await page.locator(".map-edges .is-linked").count(), 3);
-      await wait(500);
-      await page.keyboard.press("Enter");
-    } else {
-      await click(node);
+    await page.goto(base + "/library?view=map");
+    assert.equal(page.url(), base + "/library");
+    assert.ok(await page.getByRole("heading", { name: "Topics", exact: true }).isVisible());
+    await screenshot("topics");
+    for (const [id, count, labels] of [
+      [empty, "0 cards · 0 new · 0 reviews due today", []],
+      [snoozed, "1 card · 0 new · 0 reviews due today", ["due tomorrow"]],
+      [idea, "1 card · 1 new · 0 reviews due today", ["new"]],
+    ]) {
+      if (layout.name === "mobile") await click(page.locator("[data-idea-picker] summary"));
+      const row = page.locator(`.outline-row[href="/library/ideas/${id}"]:visible`);
+      if (layout.name === "mobile") await click(row);
+      else await row.press("Enter");
+      await page.waitForURL(base + "/library/ideas/" + id);
+      assert.equal(await page.locator("[data-topic-count]").innerText(), count);
+      assert.deepEqual(await page.locator(".item-row .due").allTextContents(), labels);
+      await healthy();
     }
-    await click(page.locator("[data-map-inspector]").getByRole("link", { name: "Study materials", exact: true }));
-    await page.waitForURL(`**/library/ideas/${idea}#study-materials`);
+    assert.equal(await page.locator('[aria-label="How this idea connects"] a').count(), 3);
     const materials = page.getByRole("heading", { name: "Study materials" });
+    await page.locator("#study-materials").evaluate(el => el.scrollIntoView({ block: "start", behavior: "instant" }));
     assert.equal(await materials.isVisible(), true);
     assert.equal(await page.locator("#study-materials").evaluate(node => Boolean(node.compareDocumentPosition(
       Array.from(document.querySelectorAll("h3")).find(h => h.textContent === "Items")
@@ -208,7 +206,7 @@ async function walkthrough(browser, layout, colorScheme) {
     assert.equal(await page.locator(`#material-${source}:target`).count(), 1);
     await healthy();
     await wait(1200);
-    console.log(`${name}: headed ${layout.viewport.width}x${layout.viewport.height}, map → material form → card → source; 0 console/page/CSP errors and 0px horizontal overflow`);
+    console.log(`${name}: ${layout.viewport.width}x${layout.viewport.height}, Topics → material form → card → source; 0 console/page/CSP errors and 0px horizontal overflow`);
   } finally {
     await ctx.close();
   }
@@ -220,8 +218,8 @@ try {
   const health = await ready();
   console.log(`Scry /healthz: ${health.status}, build ${health.build_sha}, mode ${health.mode}`);
   browser = await chromium.launch({
-    executablePath: process.env.CHROME_BIN || "/usr/bin/google-chrome",
-    headless: false, args: ["--window-size=1460,960", "--window-position=0,0"]
+    channel: "chrome", executablePath: process.env.CHROME_BIN,
+    headless: process.env.HEADLESS === "1", args: ["--window-size=1460,960", "--window-position=0,0"]
   });
   for (const layout of [
     { name: "desktop", viewport: { width: 1440, height: 900 } },

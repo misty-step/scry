@@ -21,23 +21,41 @@ type itemRow struct {
 	Struggle app.Struggle // the Strugglometer's cue, hold or bridge note
 }
 
-func (s *Server) itemRows(ctx context.Context, c *rc, items []store.Item, words []string) []itemRow {
+type itemList struct {
+	Rows                      []itemRow
+	New, ReviewsDue, SubCards int
+}
+
+func (s *Server) itemRows(ctx context.Context, c *rc, items []store.Item, ideaID int64, words []string) itemList {
 	// A deck list without its cues is still a deck list: a failure to read
 	// them is logged and the rows are shown plain.
 	st, err := s.App.Struggles(ctx, c.user, items)
 	if err != nil {
 		s.Log.ErrorContext(ctx, "struggle cues unavailable", "err", err, "user", c.user.ID)
 	}
-	rows := make([]itemRow, 0, len(items))
+	list := itemList{Rows: make([]itemRow, 0, len(items))}
+	now := s.App.Now()
+	tomorrow := app.EndOfDay(c.user, now)
 	for _, it := range items {
-		row := itemRow{Item: it, Due: dueLabel(c.user, it, s.App.Now()),
+		row := itemRow{Item: it, Due: dueLabel(c.user, it, now),
 			Prompt: markParts(it.Prompt, words), Answer: markParts(it.Answer, words), Struggle: st[it.ID]}
-		if row.Struggle.HeldBy > 0 {
+		switch {
+		case row.Struggle.HeldBy > 0:
 			row.Due = "held"
+		case it.Sched.Due.Before(tomorrow):
+			if it.Sched.New() {
+				row.Due = "new"
+				list.New++
+			} else {
+				list.ReviewsDue++
+			}
 		}
-		rows = append(rows, row)
+		if ideaID != 0 && it.IdeaID != ideaID {
+			list.SubCards++
+		}
+		list.Rows = append(list.Rows, row)
 	}
-	return rows
+	return list
 }
 
 var libraryFlash = map[string]string{
@@ -87,7 +105,7 @@ func (s *Server) libraryPage(w http.ResponseWriter, r *http.Request, c *rc, form
 		if err != nil {
 			return err
 		}
-		data["Query"], data["Results"] = q, s.itemRows(ctx, c, items, strings.Fields(q))
+		data["Query"], data["Results"] = q, s.itemRows(ctx, c, items, 0, strings.Fields(q)).Rows
 		data["Title"] = "Search: " + q
 		return s.render(w, r, c, http.StatusOK, "library.html", data)
 	}
@@ -119,19 +137,8 @@ func (s *Server) libraryPage(w http.ResponseWriter, r *http.Request, c *rc, form
 	if err != nil {
 		return err
 	}
-	rows := s.itemRows(ctx, c, items, nil)
-	due, nested := 0, 0
-	tomorrow := app.EndOfDay(c.user, s.App.Now())
-	for _, row := range rows {
-		if row.Struggle.HeldBy == 0 && row.Item.Sched.Due.Before(tomorrow) {
-			due++
-		}
-		if row.Item.IdeaID != id {
-			nested++
-		}
-	}
-	data["Title"], data["Idea"], data["Related"], data["Items"] = idea.Title, idea, related, rows
-	data["DueToday"], data["SubCards"] = due, nested
+	data["Title"], data["Idea"], data["Related"] = idea.Title, idea, related
+	data["Items"] = s.itemRows(ctx, c, items, id, nil)
 	data["OpenParent"] = idea.ParentID
 	materials, err := c.us.IdeaResources(ctx, id)
 	if err != nil {

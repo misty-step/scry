@@ -1,9 +1,10 @@
-// verify-ux-review.mjs: live headed-Chrome proof of the 2026-12-03 UX review fixes
+// verify-ux-review.mjs: live Chrome proof of the 2026-12-03 UX review fixes
 // on the real Scry binary (SCRY_MODE=test, seeded demo data, driven over 127.0.0.1).
 //
 //   make build && DISPLAY=:0 node scripts/verify-ux-review.mjs [bin/scry] [out-dir] [configs]
 //
-// RECORD=0 skips video. Screens go to <out-dir>/screens, videos to <out-dir>/raw.
+// HEADLESS=1 runs without a display. RECORD=0 skips video.
+// Screens go to <out-dir>/screens, videos to <out-dir>/raw.
 //
 // Each config (desktop-light, desktop-dark, phone-light, phone-dark) runs its
 // own fresh server + SQLite file. Exit 0 only when every check passes.
@@ -26,7 +27,7 @@ const seed = fs.readFileSync(new URL("../internal/app/seed.go", import.meta.url)
 const demoEmail = seed.match(/DemoEmail\s*=\s*"([^"]+)"/)[1], demoPass = seed.match(/DemoPassword\s*=\s*"([^"]+)"/)[1];
 
 const named = {
-  "desktop-light": { "study": "study-desktop.png", "diff": "review-diff-light.png", "map": "knowledge-map.png", "library": "library-desktop.png", "done": "done-desktop.png", "signin": "signin-desktop.png" },
+  "desktop-light": { "study": "study-desktop.png", "diff": "review-diff-light.png", "library": "library-desktop.png", "done": "done-desktop.png", "signin": "signin-desktop.png" },
   "desktop-dark": { "diff": "review-diff-dark.png" },
   "phone-light": { "study": "study-mobile.png" },
 };
@@ -63,7 +64,7 @@ for (const [i, config] of cases.entries()) {
     const health = await healthy(base);
     check("healthz ok in test mode", health.status === "ok" && health.mode === "test", { status: health.status, mode: health.mode, build: health.build_sha });
     check("seed log never prints the demo email or password (F14)", !log.includes(demoEmail) && !log.includes(demoPass));
-    browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome", headless: false,
+    browser = await chromium.launch({ channel: "chrome", executablePath: process.env.CHROME_BIN, headless: process.env.HEADLESS === "1",
       args: ["--no-sandbox", `--window-size=${viewport.width},${viewport.height + 140}`] });
     const ctx = await browser.newContext({ ...options, ...(record ? { recordVideo: { dir: vids, size: viewport } } : {}) });
     await ctx.addInitScript(() => {
@@ -146,19 +147,17 @@ for (const [i, config] of cases.entries()) {
     const waiting = await page.evaluate(() => {
       const box = s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, bottom: r.bottom }; };
       const nav = [...document.querySelectorAll("body > header, header.site, .site-header, nav")].map(e => e.getBoundingClientRect().bottom).filter(b => b > 0 && b < 300);
-      const copy = document.querySelector("[data-session] [data-copy-id]"), ccs = copy && getComputedStyle(copy);
       const fb = document.querySelector(".feedback-trigger"), fcs = fb && getComputedStyle(fb);
       const fi = fb?.querySelector("svg")?.getBoundingClientRect(), fl = fb?.querySelector("[data-feedback-label]")?.getBoundingClientRect();
-      const navLink = document.querySelector("nav a:not([aria-current])") || document.querySelector("nav a");
       return {
         prompt: box("#prompt"), subject: box(".waiting-subject"), headerBottom: Math.max(...nav), check: box("[data-check]"),
         scrollY, footerTop: document.querySelector(".foot-app").getBoundingClientRect().top,
         navLabels: [...document.querySelectorAll("header.top nav a")].map(link => link.getAttribute("aria-label")),
         visibleRef: /scry#\d+/.test(document.querySelector("main").innerText),
         chips: document.querySelectorAll("main .chip, main .ref-chip, main .item-ref, main [class*=chip]:not(.trial-chip)").length,
-        copy: copy && { border: ccs.borderTopWidth, bg: ccs.backgroundColor, deco: ccs.textDecorationLine, label: copy.innerText.trim() },
-        feedback: fb && { visible: fb.getBoundingClientRect().width > 1 && !fb.hidden, deco: fcs.textDecorationLine, border: fcs.borderTopWidth, bg: fcs.backgroundColor,
-          font: fcs.fontFamily, color: fcs.color, navColor: navLink && getComputedStyle(navLink).color, icon: fi && `${fi.width}x${fi.height}`, gap: fi && fl && +(fl.left - fi.right).toFixed(2) },
+        copy: !!document.querySelector("[data-session] [data-copy-id]"),
+        feedback: fb && { position: fcs.position, height: fb.getBoundingClientRect().height, deco: fcs.textDecorationLine,
+          font: fcs.fontFamily, icon: fi && `${fi.width}x${fi.height}`, gap: fi && fl && +(fl.left - fi.right).toFixed(2) },
       };
     });
     check("Study waiting: prompt and Check visible in the first viewport", waiting.prompt && waiting.check && waiting.check.bottom <= viewport.height && waiting.scrollY === 0, { prompt: waiting.prompt, check: waiting.check });
@@ -167,15 +166,12 @@ for (const [i, config] of cases.entries()) {
       check("F2 phone Study: the subject starts inside the review-aligned inset", empty <= 34,
         { emptyBandPx: +empty.toFixed(1), gridRows: +(empty / 16).toFixed(2) });
     }
-    check("F5 Study: quiet Copy ID (no border, no fill, no underline), no boxed or printed scry#N",
-      waiting.copy && waiting.copy.border === "0px" && /rgba\(0, 0, 0, 0\)|transparent/.test(waiting.copy.bg) && waiting.copy.deco === "none" && !waiting.visibleRef && waiting.chips === 0, { copy: waiting.copy, chips: waiting.chips });
+    check("F5 Study has no Copy ID or printed scry#N", !waiting.copy && !waiting.visibleRef && waiting.chips === 0);
     const fb = waiting.feedback;
-    check("Only Study, Library, Create and Settings occupy the top navigation",
-      waiting.navLabels.join(",") === "Study,Library,Create,Settings", waiting.navLabels);
-    check("Feedback is a quiet item in the footer below the viewport",
-      waiting.footerTop >= viewport.height && await page.locator("footer [data-feedback-open]").count() === 1, waiting.footerTop);
-    check("Feedback: no underline/box, 16px icon, 6px gap, mono",
-      fb && fb.visible && fb.deco === "none" && fb.border === "0px" && /rgba\(0, 0, 0, 0\)|transparent/.test(fb.bg) && fb.icon === "16x16" && Math.abs(fb.gap - 6) <= 0.5 && /mono/i.test(fb.font), fb);
+    check("Study and Topics occupy the top navigation", waiting.navLabels.join(",") === "Study,Topics", waiting.navLabels);
+    check("The footer begins below the first viewport", waiting.footerTop >= viewport.height, waiting.footerTop);
+    check("Feedback is fixed and touch-sized with a 16px icon and mono label",
+      fb && fb.position === "fixed" && fb.height >= 44 && fb.deco === "none" && fb.icon === "16x16" && Math.abs(fb.gap - 6) <= 0.5 && /mono/i.test(fb.font), fb);
     const waitTools = await toolSig("[data-session] [data-card-utilities] .utility");
     check("F6 waiting: Snooze/Delete are identical unbordered icon+label tools",
       waitTools.length === 2 && new Set(waitTools.map(t => t.sig)).size === 1 && waitTools[0].sig.startsWith("0px|0px|"), waitTools);
@@ -225,14 +221,14 @@ for (const [i, config] of cases.entries()) {
       revTools.length === 3 && revTools.every(t => t.sig === waitTools[0].sig), revTools);
     check("F5 review: no printed scry#N", !review.visibleRef);
     const align = await page.evaluate(() => {
-      const col = document.querySelector("[data-session]").getBoundingClientRect();
-      const tool = document.querySelector("[data-review] [data-card-utilities] .utility svg").getBoundingClientRect();
-      const copy = document.querySelector("[data-review] [data-copy-id]").getBoundingClientRect();
+      const col = document.querySelector("[data-review] .review-tools").getBoundingClientRect();
+      const tool = document.querySelector("[data-review] [data-learn-concept]").getBoundingClientRect();
+      const copy = document.querySelector("[data-review] [data-copy-id]");
       const keys = document.querySelector("[data-review] .shortcuts-trigger").getBoundingClientRect();
-      return { colLeft: col.left, colRight: col.right, toolIcon: tool.left, copyRight: copy.right, keysLeft: keys.left, keysRight: keys.right };
+      return { colLeft: col.left, colRight: col.right, learnLeft: tool.left, hasCopy: !!copy, keysRight: keys.right };
     });
-    check("Review tools: Edit card aligns with the column and the shortcuts control follows Copy ID",
-      Math.abs(align.toolIcon - align.colLeft) < 0.5 && align.copyRight <= align.keysLeft && Math.abs(align.keysRight - align.colRight) < 0.5, align);
+    check("Review tools: Learn this concept aligns with the column and shortcuts take the right edge without Copy ID",
+      Math.abs(align.learnLeft - align.colLeft) < 0.5 && !align.hasCopy && Math.abs(align.keysRight - align.colRight) < 0.5, align);
     await shot("review-almost");
     await pause(900);
 
@@ -291,9 +287,25 @@ for (const [i, config] of cases.entries()) {
     await shot("done");
     await pause(800);
 
-    // ---- Library, card page, map, Create, Settings, Billing ---------------
-    await go("/library", "Library");
-    await title("Library");
+    // ---- Topics, card page, Create, Settings, Billing --------------------
+    await go("/library?view=map", "Topics");
+    await title("Topics");
+    check("F10 old map bookmarks open Topics", page.url() === base + "/library" && titles.Topics?.text === "Topics");
+    const parents = await page.locator(".pane-outline li:has(+ li .is-sub) > .outline-row:not(.is-sub)").evaluateAll(rows => rows.map(row => row.pathname));
+    check("F10 seeded Topics includes parent folders", parents.length >= 3, parents);
+    for (const href of parents) {
+      if (phone) await tap(page.locator("[data-idea-picker] summary"));
+      await tap(page.locator(`.outline-row[href="${href}"]:visible`));
+      await page.waitForURL(base + href);
+      const count = await page.locator("[data-topic-count]").textContent();
+      const rows = await page.locator(".pane-idea .item-row").count();
+      const fresh = await page.locator(".pane-idea .item-row .due").filter({ hasText: /^new$/ }).count();
+      const due = await page.locator(".pane-idea .item-row .is-due").count();
+      const reviews = due === 1 ? "review" : "reviews";
+      check("F10 parent counts match descendant cards, new cards and scheduled reviews",
+        rows > 0 && count === `${rows} cards · ${fresh} new · ${due} ${reviews} due today, ${rows} in sub-concepts`, { href, count, rows, fresh, due });
+      await page.getByRole("heading", { name: "Study materials" }).scrollIntoViewIfNeeded();
+    }
     const lib = await page.evaluate(() => {
       const copies = [...document.querySelectorAll("main [data-copy-id]")].map(c => { const cs = getComputedStyle(c); return `${cs.borderTopWidth}|${cs.backgroundColor}|${cs.textDecorationLine}`; });
       return { copies: [...new Set(copies)], n: copies.length, chips: document.querySelectorAll("main .chip, main .ref-chip, main [class*=chip]").length,
@@ -310,21 +322,6 @@ for (const [i, config] of cases.entries()) {
       check("F5 card page: quiet Copy ID, no chip", cp.copy && /^0px\|(rgba\(0, 0, 0, 0\)|transparent)\|none$/.test(cp.copy) && cp.chips === 0, cp);
       await shot("card-page");
     }
-    await go("/library?view=map", "Knowledge Map");
-    await page.waitForTimeout(400);
-    const map = await page.evaluate(() => {
-      const nodes = [...document.querySelectorAll("[data-map-node]")].map(a => ({ num: a.dataset.outlineNumber, name: a.querySelector(".map-name").textContent.trim(),
-        cards: Number(a.dataset.cards), due: Number(a.dataset.due), desc: document.getElementById(a.getAttribute("aria-describedby"))?.textContent.trim() }));
-      return nodes;
-    });
-    const parents = map.filter(n => map.some(c => c.num.startsWith(n.num + ".")));
-    const sumDue = p => map.filter(c => c.num.startsWith(p.num + ".")).reduce((s, c) => s + c.due, 0);
-    const bad = parents.filter(p => !p.cards || !/\d+ cards?, \d+ in sub-concepts/.test(p.desc) || p.due < sumDue(p));
-    check("F10 Knowledge Map: every parent folder rolls up its descendants (no 'No cards yet', due >= children's)",
-      parents.length >= 3 && bad.length === 0, { parents: parents.map(p => `${p.num} ${p.name}: ${p.due} due · ${p.desc.split(".")[0]}`), bad });
-    await title("Map");
-    await shot("map", { fullPage: false });
-    await pause(600);
     for (const [url, at] of [["/learn", "Create"], ["/settings", "Settings"], ["/billing", "Billing"]]) {
       await go(url, at);
       await title(at);
@@ -336,11 +333,11 @@ for (const [i, config] of cases.entries()) {
     check("Billing renders inside Settings at /billing",
       titles.Billing.text === "Settings" && await page.locator(".settings-nav [aria-current]").innerText() === "Billing" &&
       await page.getByRole("heading", { name: "Billing", exact: true }).count() === 1);
-    check("F9 Library/Create/Settings/Done/Map share one Display title (font, icon, top)",
-      tvals.length === 6 && fonts.size === 1 && icons.size === 1 && tops.size === 1, titles);
+    check("F9 Topics/Create/Settings/Billing/Done share one Display title (font, icon, top)",
+      tvals.length === 5 && fonts.size === 1 && icons.size === 1 && tops.size === 1, titles);
 
-    // ---- Feedback from the footer --------------------------------------
-    await go("/library", "Library (again)");
+    // ---- Feedback from Topics ------------------------------------------
+    await go("/library", "Topics (again)");
     await tap(page.locator("[data-feedback-open]"));
     await page.getByRole("dialog", { name: "Feedback" }).getByRole("img", { name: /Preview/ }).waitFor();
     await page.keyboard.press("Escape");

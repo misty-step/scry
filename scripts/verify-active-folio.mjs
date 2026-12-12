@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Build bin/scry, then run with DISPLAY (or xvfb-run -a), Playwright's ffmpeg,
+// Build bin/scry, then run with a display (or HEADLESS=1), Playwright's ffmpeg,
 // and system Chrome. The only direct fixture write ages two synthetic cards.
 import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
@@ -123,7 +123,7 @@ try {
       assert.equal(health.environment, "test");
       assert.equal(health.release, health.build_sha);
       if (process.env.SCRY_VERIFY_SHA) assert.equal(health.release, process.env.SCRY_VERIFY_SHA);
-      browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || "/usr/bin/google-chrome", headless: false,
+      browser = await chromium.launch({ channel: "chrome", executablePath: process.env.CHROME_BIN, headless: process.env.HEADLESS === "1",
         args: ["--no-sandbox", `--window-size=${viewport.width},${viewport.height + 120}`] });
       const data = await fixture(browser, base, db, options);
       const ctx = await browser.newContext({ ...options, storageState: data.state, permissions: ["clipboard-read", "clipboard-write"],
@@ -153,7 +153,11 @@ try {
       const why = page.getByRole("button", { name: "Why?", exact: true });
       const materials = page.getByRole("button", { name: "Study materials", exact: true });
       const submit = async (answer, verdict) => {
-        await page.locator("#answer").fill(answer);
+        await page.locator("[data-learn], [data-answer-form]").first().waitFor();
+        if (await page.locator("[data-learn]").isVisible()) {
+          await activate(page.locator("[data-learn-done]"), "Enter");
+        }
+        await page.locator("[data-session]:not([data-unconfirmed-card]) #answer").fill(answer);
         if (phone) await activate(page.getByRole("button", { name: "Check", exact: true }));
         else await page.locator("#answer").press("Enter");
         await next().waitFor();
@@ -197,22 +201,28 @@ try {
         return { ...d, ...info };
       };
 
-      // MAP-1: the map opens the actual concept page at the materials.
-      await page.goto(base + "/library");
-      await settle();
-      await activate(page.getByRole("link", { name: "Knowledge Map", exact: true }));
-      await page.waitForURL("**/library?view=map");
-      await settle();
-      await activate(page.locator(`[data-map-node="${data.idea}"]`), "Enter");
-      await activate(page.locator("[data-map-inspector]").getByRole("link", { name: "Study materials", exact: true }), "Enter");
-      await page.waitForURL(`**/library/ideas/${data.idea}#study-materials`);
-      assert.ok(await page.getByRole("heading", { name: "Study materials" }).isVisible());
+      // MAP-1: old bookmarks open Topics. Materials live on the selected concept.
+      await page.goto(base + "/library?view=map");
+      assert.equal(page.url(), base + "/library");
+      assert.ok(await page.getByRole("heading", { name: "Topics", exact: true }).isVisible());
+      if (phone) await activate(page.locator("[data-idea-picker] summary"));
+      await activate(page.locator(`.outline-row[href="/library/ideas/${data.idea}"]:visible`), "Enter");
+      await page.waitForURL(base + "/library/ideas/" + data.idea);
+      // Only the aged card has a scheduled review. Introductions use spare capacity.
+      assert.equal(await page.locator("[data-topic-count]").innerText(), "5 cards · 4 new · 1 review due today");
+      assert.equal(await page.locator(`.item-row:has([href="/library/items/${data.id}"]) .due`).innerText(), "due today");
+      await page.getByRole("heading", { name: "Study materials" }).scrollIntoViewIfNeeded();
+      assert.ok(await page.locator("#study-materials").getByText("One test, two groups", { exact: true }).isVisible());
+      const chip = page.getByRole("button", { name: `Copy ID scry#${data.id}` });
+      await activate(chip, "Enter");
+      await page.getByRole("status").filter({ hasText: new RegExp(`^Copied scry#${data.id}$`) }).waitFor();
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), `scry#${data.id}`);
       await settle();
       await activate(page.getByRole("link", { name: "Study this idea" }));
       assert.equal(await page.locator("#prompt").textContent(), reviewQuestion);
-      assert.equal(await page.locator("main [data-review-materials]").count(), 0);
+      assert.equal(await page.locator("main [data-review-materials], [data-copy-id]").count(), 0);
       assert.equal(await page.locator(".waiting-deck .icon").count(), 1);
-      journey.push("Map opens at concept materials; waiting card is spoiler-safe; overdue review comes first.");
+      journey.push("Topics shows counts and concept materials. The overdue review comes first without spoilers.");
 
       await submit(longMiss, "Incorrect");
       assert.equal(await page.locator("[data-review-path]").textContent(), "Decision making");
@@ -225,9 +235,9 @@ try {
       await shot("review");
       await activate(schedule, "Space");
       assert.ok(await page.locator(".schedule-list").isVisible());
-      assert.equal(await schedule.locator(".schedule-facts svg").count(), 2);
+      assert.equal(await schedule.locator(".schedule-facts svg").count(), 1);
       assert.equal(await schedule.locator(".schedule-label svg").count(), 1);
-      const reviewID = await page.locator("input[name=review_id]").inputValue();
+      const reviewID = await page.locator("[data-next-form] input[name=review_id]").inputValue();
       const judged = await data.api("GET", `reviews/${reviewID}`);
       assert.equal(await page.locator(".verdict .why").textContent(), judged.review.reason);
       assert.equal(Date.parse(await page.locator(".schedule-list time").getAttribute("datetime")), Date.parse(judged.schedule.due_at));
@@ -257,11 +267,7 @@ try {
       await activate(why, "Enter");
       assert.equal(await explanation.textContent(), cached.text);
       assert.equal(repeatedWhy, 0);
-      // STUDY-1: the review's reference is the quiet Copy ID utility.
-      const chip = page.getByRole("button", { name: `Copy ID scry#${data.id}` });
-      await activate(chip, "Enter");
-      await page.getByRole("status").filter({ hasText: new RegExp(`^Copied scry#${data.id}$`) }).waitFor();
-      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), `scry#${data.id}`);
+      assert.equal(await page.locator("[data-copy-id]").count(), 0);
       assert.equal(await page.getByRole("link", { name: "Full answer", exact: true }).count(), 0);
       assert.equal(await page.locator("#full-question .long-text").textContent(), reviewQuestion);
       assert.equal(await page.locator("[data-core-answer]").textContent(), reviewAnswer);
@@ -314,8 +320,8 @@ try {
       await activate(schedule, "Space");
       assert.equal(await page.locator(".practice-note").textContent(), practiceNote);
       assert.ok(await page.locator(".schedule-list").isVisible());
-      assert.equal(await schedule.getAttribute("aria-expanded"), "true");
-      assert.ok(await schedule.evaluate(el => el.nextElementSibling.matches(".practice-note")));
+      assert.ok(await page.locator(".schedule-breakdown[open]").isVisible());
+      assert.ok(await schedule.evaluate(el => el.closest("details").nextElementSibling.matches(".practice-note")));
       assert.deepEqual((await data.api("GET", `items/${askingID}`)).item.schedule, before.schedule);
       await shot("practice");
       await activate(next(), "Enter");
@@ -325,7 +331,8 @@ try {
       await video.saveAs(path.join(media, config + "-walkthrough.webm"));
       await data.ctx.close();
       report[config] = { chromium: browser.version(), release: health.release, review, journey, problems };
-      fs.writeFileSync(path.join(media, "headed-checks.json"), JSON.stringify(report, null, 2) + "\n");
+      const checks = process.env.HEADLESS === "1" ? "headless-checks.json" : "headed-checks.json";
+      fs.writeFileSync(path.join(media, checks), JSON.stringify(report, null, 2) + "\n");
       console.log(config + " PASS: " + journey.join(" "));
     } finally {
       if (browser) await browser.close();
