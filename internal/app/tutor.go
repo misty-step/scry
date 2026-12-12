@@ -15,6 +15,7 @@ import (
 )
 
 type ConceptTutor struct {
+	Question  string                 `json:"-"` // Saved card context for the lesson page only.
 	Title     string                 `json:"title"`
 	Lesson    studio.Tutorial        `json:"lesson"`
 	Resources []references.Reference `json:"resources"`
@@ -89,7 +90,7 @@ func (a *App) Tutor(ctx context.Context, user store.User, id, cardID, reviewID i
 		return ConceptTutor{}, err
 	}
 
-	return a.teachTutor(ctx, user.ID, id, cardID != 0, in, topic)
+	return a.teachTutor(ctx, user.ID, id, cardID != 0, in, topic, fallbackTutorial(in))
 }
 
 // CardTutor teaches the current card using only its question, expected answer
@@ -103,10 +104,31 @@ func (a *App) CardTutor(ctx context.Context, user store.User, cardID int64, answ
 	in := ai.TutorInput{
 		Title: topic.Title, Origin: ai.StudioCard{Prompt: card.Prompt, Answer: card.Answer}, Attempt: &answer,
 	}
-	return a.teachTutor(ctx, user.ID, card.IdeaID, true, in, topic)
+	fallback := fallbackTutorial(in)
+	// The agent tutor returns explicit recall steps even when there is
+	// no worked example to show in a browser lesson.
+	if len(fallback.Steps) == 0 {
+		prompt := card.Prompt
+		if !ai.SafeTutorText(prompt) {
+			prompt = "Recall what the card asks you to explain."
+		}
+		fallback.Why = "Use the core idea to answer this card in your own words."
+		fallback.Steps = []studio.TutorialStep{
+			{Label: "Start with the question", Body: prompt},
+			{Label: "Connect it to the core idea", Body: fallback.Explanation},
+		}
+	}
+	if in.Title != references.DeliberatePractice {
+		if tutorAttemptSkipped(answer) {
+			fallback.Explanation = "You skipped this one. Here’s the core idea. " + fallback.Explanation
+		} else {
+			fallback.Explanation = "Compare your answer with the core idea. " + fallback.Explanation
+		}
+	}
+	return a.teachTutor(ctx, user.ID, card.IdeaID, true, in, topic, fallback)
 }
 
-func (a *App) teachTutor(ctx context.Context, uid, id int64, cardScoped bool, in ai.TutorInput, topic studio.Topic) (ConceptTutor, error) {
+func (a *App) teachTutor(ctx context.Context, uid, id int64, cardScoped bool, in ai.TutorInput, topic studio.Topic, fallback studio.Tutorial) (ConceptTutor, error) {
 	model, _ := a.Explainer.(ai.TutorTeacher)
 	modelName := ""
 	if model != nil && !a.Cfg.TestMode {
@@ -116,16 +138,15 @@ func (a *App) teachTutor(ctx context.Context, uid, id int64, cardScoped bool, in
 			modelName = cheap
 		}
 	}
-	fallback := fallbackTutorial(in)
-	if !ai.SafeTutorLesson(fallback) {
-		fallback = studio.Tutorial{Explanation: "Open the card to revisit the core idea."}
-	}
-	lesson := tutorCached(ctx, a, uid, id, "lesson-v5", []any{in, modelName}, fallback, ai.ExplainTimeout,
+	lesson := tutorCached(ctx, a, uid, id, "lesson-v6", []any{in, modelName}, studio.Tutorial{}, ai.ExplainTimeout,
 		func(work context.Context) (studio.Tutorial, bool) {
 			return a.generateTutor(work, model, modelName, in, 550)
 		})
 	if !groundedTutorLesson(in, lesson) {
 		lesson = fallback
+		if !ai.SafeTutorLesson(lesson) {
+			lesson = studio.Tutorial{Explanation: "Open the card to revisit the core idea."}
+		}
 	}
 	title := in.Title
 	if (!cardScoped || title == "") && lesson.Title != "" {
@@ -144,7 +165,11 @@ func (a *App) teachTutor(ctx context.Context, uid, id int64, cardScoped bool, in
 			resources = append(resources, ref)
 		}
 	}
-	return ConceptTutor{Title: title, Lesson: lesson, Resources: resources}, ctx.Err()
+	result := ConceptTutor{Title: title, Lesson: lesson, Resources: resources}
+	if question := ai.PlainLine(in.Origin.Prompt); question != title && ai.SafeTutorText(question) {
+		result.Question = question
+	}
+	return result, ctx.Err()
 }
 
 // Reuse the same worked example in the short lesson and the review tutor.
@@ -154,6 +179,15 @@ func cardExample(title, prompt, answer string) (string, []studio.TutorialStep) {
 		return "A specific target and feedback make each repetition a chance to improve.", []studio.TutorialStep{
 			{Label: "Isolate the hard part", Body: "A violin teacher notices an uneven shift and assigns a two-note drill at a slower tempo."},
 			{Label: "Use feedback and repeat", Body: "The player listens for a clean landing, adjusts finger placement, and repeats the shift before returning to the phrase."},
+		}
+	}
+	question, explanation := strings.ToLower(prompt), strings.ToLower(answer)
+	if (strings.Contains(question, "spacing effect") || strings.Contains(question, "distributed practice")) &&
+		(strings.Contains(question, "cramming") || strings.Contains(question, "massed practice")) &&
+		strings.Contains(explanation, "forget") && strings.Contains(explanation, "retriev") {
+		return "An easy practice round can hide what you’ll struggle to recall later.", []studio.TutorialStep{
+			{Label: "Cram in one sitting", Body: "Learn manzana (apple), then quiz yourself three times in one sitting. The word comes back easily while it’s fresh."},
+			{Label: "Spread the same practice", Body: "Quiz yourself on Monday, Wednesday and Friday instead. By Friday, manzana takes effort to recall. Bringing it back helps you remember it next week."},
 		}
 	}
 	if letter, ok := strings.CutPrefix(prompt, "NATO alphabet: "); ok && len(letter) == 1 {
@@ -171,37 +205,21 @@ func fallbackTutorial(in ai.TutorInput) studio.Tutorial {
 		if !ai.SafeTutorText(answer) {
 			answer = "Open the card to read its expected answer."
 		}
-		lesson := studio.Tutorial{
-			Why:         "Use the core idea to answer this card in your own words.",
-			Explanation: answer,
-			Steps: []studio.TutorialStep{
-				{Label: "Start with the question", Body: in.Origin.Prompt},
-				{Label: "Connect it to the core idea", Body: answer},
-			},
-		}
-		if !ai.SafeTutorText(lesson.Steps[0].Body) {
-			lesson.Steps[0].Body = "Recall what the card asks you to explain."
-		}
-		if copy, ok := studio.CuratedLearn(in.Title, ""); ok {
+		lesson := studio.Tutorial{Explanation: answer}
+		if why, steps := cardExample(in.Title, in.Origin.Prompt, answer); len(steps) > 0 {
+			lesson.Why, lesson.Steps = why, steps
+		} else if copy, ok := studio.CuratedLearn(in.Title, ""); ok {
 			lesson.Why = copy.Why
 			lesson.Steps = []studio.TutorialStep{
 				{Label: "Picture the situation", Body: copy.Like},
 				{Label: "Apply the idea", Body: copy.Example},
 			}
 		}
-		if why, steps := cardExample(in.Title, in.Origin.Prompt, answer); len(steps) > 0 {
-			lesson.Why, lesson.Steps = why, steps
-		}
-		if in.Attempt != nil {
-			attempt := strings.TrimSpace(*in.Attempt)
-			switch strings.Trim(strings.ToLower(attempt), ".!?") {
-			case "", "idk", "i don't know", "i don’t know":
+		if in.Attempt != nil && in.Title == references.DeliberatePractice {
+			if tutorAttemptSkipped(*in.Attempt) {
 				lesson.Explanation = "You skipped this one. Here’s the core idea. " + answer
-			default:
-				lesson.Explanation = "Compare your answer with the core idea. " + answer
-				if in.Title == references.DeliberatePractice {
-					lesson.Explanation = "Repeating a task gives you more attempts. In deliberate practice, feedback tells you what to change on the next attempt. " + answer
-				}
+			} else {
+				lesson.Explanation = "Repeating a task gives you more attempts. In deliberate practice, feedback tells you what to change on the next attempt. " + answer
 			}
 		}
 		return lesson
@@ -227,6 +245,14 @@ func fallbackTutorial(in ai.TutorInput) studio.Tutorial {
 		{Label: "Find a case", Body: "Pick one instance of " + in.Title + " and name the detail that makes it an example."},
 		{Label: "Change one detail", Body: "Change that detail and decide whether the example still fits."},
 	}}
+}
+
+func tutorAttemptSkipped(attempt string) bool {
+	switch strings.Trim(strings.ToLower(strings.TrimSpace(attempt)), ".!?") {
+	case "", "idk", "i don't know", "i don’t know":
+		return true
+	}
+	return false
 }
 
 func recallSteps(card ai.StudioCard) []studio.TutorialStep {

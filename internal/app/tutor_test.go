@@ -90,6 +90,82 @@ func TestTutorRejectsRubricFromStoredReviewAndModel(t *testing.T) {
 	}
 }
 
+func TestTutorSpacingReviewUsesAConcreteWorkedExample(t *testing.T) {
+	w := newStudyWorld(t, filepath.Join(t.TempDir(), "spacing.sqlite"))
+	t.Cleanup(func() { w.st.Close() })
+	const question = "Why does the spacing effect (distributed practice) beat massed cramming for long-term retention?"
+	const expected = "Spreading study across time allows partial forgetting between sessions, so each retrieval takes more effort and builds a more durable memory than back-to-back repetition."
+	idea, err := w.us.CreateIdea(w.ctx, 0, "Learning Science", "", "test", w.now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	card, err := w.us.AddItem(w.ctx, store.NewItem{IdeaID: idea, Prompt: question, Answer: expected}, w.now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	review, err := w.us.RecordReview(w.ctx, store.Review{
+		ItemID: card, At: w.now(), Verdict: srs.Missed,
+		Answer: "It gives your brain time to rest.", GradedPrompt: question, GradedExpected: expected,
+	}, srs.State{}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.us.EditItemIdea(w.ctx, card, question, "An unrelated edited answer.", "Learning Science", w.now()); err != nil {
+		t.Fatal(err)
+	}
+	got, err := w.app.Tutor(w.ctx, w.user, idea, card, review)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Lesson.Explanation != expected || len(got.Lesson.Steps) != 2 {
+		t.Fatalf("expected the saved review answer and one worked example: %+v", got.Lesson)
+	}
+	massed, spaced := got.Lesson.Steps[0].Body, got.Lesson.Steps[1].Body
+	if !strings.Contains(massed, "manzana") || !strings.Contains(massed, "one sitting") ||
+		!strings.Contains(spaced, "Monday, Wednesday and Friday") || !strings.Contains(spaced, "next week") {
+		t.Fatalf("expected a worked comparison of cramming and spacing: %+v", got.Lesson.Steps)
+	}
+	live, err := w.app.Tutor(w.ctx, w.user, idea, card, 0)
+	if err != nil || len(live.Lesson.Steps) != 0 {
+		t.Fatalf("the edited answer should not get the snapshot's curated example: %+v, %v", live, err)
+	}
+}
+
+func TestTutorGenericBrowserFallbackShowsTheAnswerOnce(t *testing.T) {
+	w := newStudyWorld(t, filepath.Join(t.TempDir(), "generic.sqlite"))
+	t.Cleanup(func() { w.st.Close() })
+	const question, expected = "What did the sign beside the trail say?", "Stay on the marked path."
+	idea, err := w.us.CreateIdea(w.ctx, 0, "Walk notes", "", "test", w.now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	card, err := w.us.AddItem(w.ctx, store.NewItem{IdeaID: idea, Prompt: question, Answer: expected}, w.now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	review, err := w.us.RecordReview(w.ctx, store.Review{
+		ItemID: card, At: w.now(), Verdict: srs.Missed,
+		Answer: "The path was closed.", GradedPrompt: question, GradedExpected: expected,
+	}, srs.State{}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	browser, err := w.app.Tutor(w.ctx, w.user, idea, card, review)
+	if err != nil || browser.Lesson.Explanation != expected || browser.Lesson.Why != "" || len(browser.Lesson.Steps) != 0 {
+		t.Fatalf("browser fallback should stick to the answer: %+v, %v", browser, err)
+	}
+	for _, tc := range []struct{ answer, intro string }{
+		{"The path was closed.", "Compare your answer with the core idea. "},
+		{"?", "You skipped this one. Here’s the core idea. "},
+	} {
+		agent, err := w.app.CardTutor(w.ctx, w.user, card, tc.answer)
+		if err != nil || agent.Lesson.Explanation != tc.intro+expected || len(agent.Lesson.Steps) != 2 ||
+			agent.Lesson.Steps[0].Body != question || agent.Lesson.Steps[1].Body != expected {
+			t.Fatalf("agent fallback should keep its response to %q: %+v, %v", tc.answer, agent, err)
+		}
+	}
+}
+
 func TestTutorOutputGuardRejectsGradingCopyInEveryLessonField(t *testing.T) {
 	for _, unsafe := range []string{
 		"The answer gets the concept wrong, reverses cause and effect",

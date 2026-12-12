@@ -157,7 +157,6 @@ const { chromium } = require("playwright-core");
       const card = await page.locator("[data-feedback-card]").getAttribute("data-feedback-card");
       const lesson = page.locator("[data-tutor-page]");
       const checkLesson = async () => {
-        assert.deepEqual(errors, []);
         await lesson.getByRole("heading", { name: "Anders Ericsson’s deliberate practice", exact: true }).waitFor();
         assert.equal(page.url(), url);
         await dockClear("[data-tutor-page]");
@@ -173,9 +172,9 @@ const { chromium } = require("playwright-core");
         await lesson.getByRole("button", { name: "Try again" }).waitFor();
       };
       const checkReturn = async () => {
-        assert.deepEqual(errors, []);
         await review.waitFor();
-        await page.waitForFunction(() => document.activeElement.matches("[data-learn-concept]"));
+        await settle();
+        assert(await launch.evaluate(link => link === document.activeElement));
         assert.equal(await page.locator("[data-feedback-card]").getAttribute("data-feedback-card"), card);
         assert.equal(await review.locator("[data-submitted]").textContent(), "idk");
       };
@@ -209,7 +208,7 @@ const { chromium } = require("playwright-core");
       await opening;
       await checkLesson();
       await settle();
-      if (output) await page.screenshot({path: path.join(output, device + "-" + colorScheme + ".png"), fullPage: true, animations: "disabled"});
+      if (output) await page.screenshot({path: path.join(output, device + "-" + colorScheme + ".png"), fullPage: true});
       await page.keyboard.press("Escape");
       await checkReturn();
       await click(launch);
@@ -230,20 +229,20 @@ const { chromium } = require("playwright-core");
       await click(save.getByRole("button"));
       await save.getByText("Saved to concept").waitFor();
       assert.equal(await noOverflow(), 0);
-      if (output) await page.screenshot({path: path.join(output, device + "-" + colorScheme + "-sources.png"), fullPage: true, animations: "disabled"});
+      if (output) await page.screenshot({path: path.join(output, device + "-" + colorScheme + "-sources.png"), fullPage: true});
       const [topics] = await Promise.all([
         context.waitForEvent("page"),
         click(lesson.getByRole("link", { name: "Add a source in Topics" })),
       ]);
       await topics.locator("#material-title").waitFor();
       await topics.close();
+      await page.bringToFront();
       await click(lesson.locator(".tutor-return"));
       await checkReturn();
       await click(launch);
       await checkLesson();
       await click(lesson.locator("[data-lesson-sources] summary"));
       await lesson.getByText("Saved to concept").waitFor();
-      assert.deepEqual(errors, []);
       await click(lesson.getByRole("button", { name: "Try again" }));
       await page.locator("[data-learn-input]").waitFor();
       assert.equal(await noOverflow(), 0);

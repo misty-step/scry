@@ -18,6 +18,12 @@
     <button class="btn btn-accent" type="submit">Practice concept {{icon "arrow"}}</button>
   </form>
   {{end}}
+  {{with .Tutor.Question}}
+  <details class="tutor-more">
+    <summary>Question {{icon "chevron"}}</summary>
+    <p>{{.}}</p>
+  </details>
+  {{end}}
   {{template "tutor-more" .Tutor}}
 </article>
 {{end}}
