@@ -166,8 +166,13 @@ func TestStory_MAP1_ConnectedMapHTMLAndJSONShareLivePrivateTopology(t *testing.T
 	// The browser map page is retired (owner ruling 2026-12-08); the agent
 	// topology JSON below is unchanged. A concept page shows one hop.
 	page := alice.mustGet("/library?view=map")
+	has(t, page, "2 cards · 1 due today", "2 in sub-concepts")
 	hasNot(t, page, "data-map-graph", "private canonical answer", "private bridge answer")
 	concept := alice.mustGet(fmt.Sprintf("/library/ideas/%d", foundation))
+	has(t, concept, "1 card · 1 due today")
+	hasNot(t, concept, "in sub-concepts")
+	held := alice.mustGet(fmt.Sprintf("/library/ideas/%d", advanced))
+	has(t, held, "1 card · 0 due today")
 	has(t, between(t, concept, `aria-label="How this idea connects"`, "</section>"), fmt.Sprintf(`href="/library/ideas/%d"`, advanced))
 	hasNot(t, concept, "private canonical answer")
 

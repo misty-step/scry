@@ -43,20 +43,20 @@ func TestUX_F10_KnowledgeMapRollsUpDescendantCounts(t *testing.T) {
 	}
 	for id, want := range map[int64]struct {
 		status string
-		due    bool
+		due    int
 		cards  int
 	}{
-		1: {"6 due today", true, 16},
-		2: {"4 due today", true, 9},
-		3: {"4 due today", true, 9},
-		4: {"2 due today", true, 7},
-		5: {"No cards yet", false, 0},
-		6: {"2 held", false, 2},
-		8: {"Up to date", false, 3},
+		1: {"6 due today", 6, 16},
+		2: {"4 due today", 4, 9},
+		3: {"4 due today", 4, 9},
+		4: {"2 due today", 2, 7},
+		5: {"No cards yet", 0, 0},
+		6: {"2 held", 0, 2},
+		8: {"Up to date", 0, 3},
 	} {
 		n := byID[id]
-		if n.Status != want.status || n.Due != want.due || n.Cards != want.cards {
-			t.Errorf("%s: status %q due %v cards %d, want %q %v %d", n.Title, n.Status, n.Due, n.Cards, want.status, want.due, want.cards)
+		if n.Status != want.status || n.DueCount != want.due || n.Cards != want.cards {
+			t.Errorf("%s: status %q due %v cards %d, want %q %v %d", n.Title, n.Status, n.DueCount, n.Cards, want.status, want.due, want.cards)
 		}
 	}
 	for _, n := range view.Nodes {

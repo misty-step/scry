@@ -130,13 +130,6 @@
 </details>
 {{end}}{{end}}
 
-{{define "library-views"}}
-<nav class="library-views" aria-label="Library views">
-  <a href="/library"{{if not .}} aria-current="page"{{end}}>Concepts</a>
-  <a href="/library?view=map"{{if .}} aria-current="page"{{end}}>Knowledge Map</a>
-</nav>
-{{end}}
-
 {{define "idea-materials"}}
 <section class="idea-materials" id="study-materials" tabindex="-1" aria-labelledby="materials-title">
   <div class="materials-heading">

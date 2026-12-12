@@ -119,7 +119,19 @@ func (s *Server) libraryPage(w http.ResponseWriter, r *http.Request, c *rc, form
 	if err != nil {
 		return err
 	}
-	data["Title"], data["Idea"], data["Related"], data["Items"] = idea.Title, idea, related, s.itemRows(ctx, c, items, nil)
+	rows := s.itemRows(ctx, c, items, nil)
+	due, nested := 0, 0
+	tomorrow := app.EndOfDay(c.user, s.App.Now())
+	for _, row := range rows {
+		if row.Struggle.HeldBy == 0 && row.Item.Sched.Due.Before(tomorrow) {
+			due++
+		}
+		if row.Item.IdeaID != id {
+			nested++
+		}
+	}
+	data["Title"], data["Idea"], data["Related"], data["Items"] = idea.Title, idea, related, rows
+	data["DueToday"], data["SubCards"] = due, nested
 	data["OpenParent"] = idea.ParentID
 	materials, err := c.us.IdeaResources(ctx, id)
 	if err != nil {

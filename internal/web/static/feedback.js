@@ -70,10 +70,10 @@
     const range = document.createRange();
     let remaining = 16000;
 
-    function text(node, style, zoom) {
+    function text(node, style) {
       const value = node.data;
       if (!value.trim() || remaining <= 0) return;
-      ctx.font = `${style.fontStyle} ${style.fontWeight} ${parseFloat(style.fontSize) * zoom}px ${style.fontFamily}`;
+      ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
       ctx.fillStyle = style.color;
       ctx.textBaseline = "middle";
       // Range geometry follows real wrapping, including long unbroken words.
@@ -99,44 +99,7 @@
       }
     }
 
-    function clip(r) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(r.left, r.top, r.width, r.height);
-      ctx.clip();
-    }
-
-    function paintGraph(svg, depth) {
-      const matrix = svg.querySelector("[data-map-camera]").getScreenCTM();
-      if (!matrix) return;
-      const zoom = Math.hypot(matrix.a, matrix.b);
-      ctx.save();
-      ctx.transform(matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f);
-      for (const path of svg.querySelectorAll("[data-edge]:not([hidden])")) {
-        const style = getComputedStyle(path);
-        ctx.globalAlpha = Number(style.opacity);
-        ctx.strokeStyle = style.stroke;
-        ctx.lineWidth = parseFloat(style.strokeWidth) / zoom;
-        ctx.setLineDash(style.strokeDasharray === "none" ? [] : style.strokeDasharray.split(",").map(value => parseFloat(value) / zoom));
-        ctx.stroke(new Path2D(path.getAttribute("d")));
-        if (style.markerEnd !== "none") {
-          const end = path.getTotalLength();
-          const tip = path.getPointAtLength(end), back = path.getPointAtLength(Math.max(0, end - 5));
-          const angle = Math.atan2(tip.y - back.y, tip.x - back.x);
-          ctx.setLineDash([]);
-          ctx.beginPath();
-          ctx.moveTo(tip.x - 6 * Math.cos(angle - .52), tip.y - 6 * Math.sin(angle - .52));
-          ctx.lineTo(tip.x, tip.y);
-          ctx.lineTo(tip.x - 6 * Math.cos(angle + .52), tip.y - 6 * Math.sin(angle + .52));
-          ctx.stroke();
-        }
-      }
-      ctx.restore();
-      for (const node of svg.querySelectorAll(".map-tile:not([hidden]) > [data-map-node]")) paint(node, depth + 1, zoom);
-    }
-
-    function paint(el, depth, zoom = 1) {
-      if (el.matches("[data-map-graph]")) { paintGraph(el, depth); return; }
+    function paint(el, depth) {
       if (depth > 36 || (el === trigger && depth > 0) || el.matches("script, style, svg, [hidden], .sr, [data-capture-private], dialog, select, option")) return;
       const style = getComputedStyle(el);
       if (style.visibility !== "visible" || style.display === "none" || Number(style.opacity) === 0) return;
@@ -156,18 +119,15 @@
         }
       }
       if (el.matches("input, textarea")) return;
-      const clipped = el.matches("[data-map-board], [data-map-inspector], [data-map-node] .map-name");
-      if (clipped) clip(r);
       const closed = el.matches("details:not([open])");
       for (const node of el.childNodes) {
         if (closed && !(node.nodeType === Node.ELEMENT_NODE && node.matches("summary"))) continue;
-        if (node.nodeType === Node.ELEMENT_NODE) paint(node, depth + 1, zoom);
+        if (node.nodeType === Node.ELEMENT_NODE) paint(node, depth + 1);
         else if (node.nodeType === Node.TEXT_NODE) {
           ctx.globalAlpha = Number(style.opacity);
-          text(node, style, zoom);
+          text(node, style);
         }
       }
-      if (clipped) ctx.restore();
     }
 
     for (const el of document.querySelectorAll("body > header, body > main, body > footer, body > footer .feedback-trigger, .app-viewport > header, .app-viewport > main")) paint(el, 0);

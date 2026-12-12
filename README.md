@@ -46,8 +46,10 @@ Sign up with email and a password of at least eight characters. For the card ste
 use only test card 4242 4242 4242 4242, a future expiry, and CVC 123.
 4000 0000 0000 0002 demonstrates a decline. No payment occurs.
 
-**Test-mode limitations:** non-exact answers receive a labelled scripted “right”
-fixture, not a correctness assessment. Tests inject close/missed results;
+**Test-mode limitations**
+
+By default the fake grader returns a labelled miss for an empty submission
+and a labelled success for any other text. It cannot assess meaning.
 SCRY_TEST_JUDGMENTS=close,missed,right hands out that verdict sequence in turn
 (answer-independent) so the running app can show close/missed and “Why?”.
 Every non-exact answer still walks the real grading chain ([S113-1]) over
@@ -69,7 +71,7 @@ SCRY_TEST_SPEECH supplies a reproducible phrase for voice demos.
 
 ## Concept tutor
 
-Choose **Learn this concept →** after an answer or Reveal. Close the drawer with Escape, its Close button, or the backdrop to resume the same review. Library and Knowledge Map links open a standalone lesson with a **Practice concept** action for scoped recall. The previous Studio remains on the /studio subroute for bookmarked explorer and diagram views.
+Choose **Learn this concept →** after an answer or Reveal. Close the drawer with Escape, its Close button, or the backdrop to resume the same review. Links from Topics open a standalone lesson with a **Practice concept** action for scoped recall. The previous Studio remains on the /studio subroute for bookmarked explorer and diagram views.
 
 The private GET /concepts/{id}/tutor endpoint takes optional card and review IDs. It serves JSON to the signed-in learner and an HTML fragment to the drawer. The shared lesson uses the concept summary and up to three sample cards. A smaller model request adapts it to the originating question and graded answer, recent misses or reveals, and mastered neighbors. The model sees these bounded excerpts. Exa, when configured with EXA_API_KEY, receives only the concept and parent titles. Scry screens Exa results for retrieved highlights and topic relevance. Editorial links and a retrieval-practice guide cover provider failures and local test mode. Test mode makes no external tutor calls. BRAVE_API_KEY continues to configure the older Studio. [Exa Search API](https://exa.ai/docs/reference/search)
 
@@ -747,8 +749,8 @@ its idea's page. Resources and tags are in the JSON export. Body example:
 
     {"source":"Reading notes","items":[{"question":"What is inversion?","answer":"Reason backward from failure","idea":"Mental models"}]}
 
-**Exposure → Atomic Recall ([MAP-1]).** In Library, open Knowledge Map or use
-the outline, then attach a source in the concept's Study materials section.
+**Exposure → Atomic Recall ([MAP-1]).** Select a concept in Topics,
+then attach a source in the concept's Study materials section.
 Agents can start a concept without a dummy card via `POST /api/v1/ideas`, or
 attach and edit its `ideaResources` via `PATCH /api/v1/ideas/{id}`. Link or
 unlink existing concepts by ID with `linkIdeas` and `unlinkIdeas` (PATCH).
@@ -756,13 +758,10 @@ Pass an attached material's ID as `sourceMaterialId` when adding a derived
 card; the card links back to the material. See `/llms.txt`, `/openapi.json`
 and `/skill.md`.
 
-The map uses arrows for bridge prerequisites, source-material dependencies
-and outline nesting. It keeps related ideas undirected. Select a concept to
-see its learning paths and preview up to three questions, or open a focused
-Study session. Use arrow keys to navigate nodes, Enter for details and Escape
-to close. The map has search, a mastery filter, zoom and an outline view.
-The bearer-authenticated `GET /api/v1/ideas/map` exposes the same concepts,
-mastery, rolled-up schedule facts and typed relationships.
+Topics counts cards in sub-concepts and shows how many are due today.
+Follow a related concept directly from its page. Old map bookmarks open Topics.
+Agents can read the full set of relationships, previews and schedule counts
+with an authenticated `GET /api/v1/ideas/map`.
 
 To repeat the headed verification: `go build -o bin/scry ./cmd/scry`,
 `npm ci --prefix scripts`, `(cd scripts && npx playwright-core install ffmpeg)`,
@@ -818,7 +817,7 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | UX review F7: the Full comparison is never louder than the main comparison | TestUX_F7_FullComparisonIsNotLouderThanTheMainComparison |
 | UX review F8: after Almost, the canonical correct answer is shown inline | TestUX_F8_AlmostShowsTheCorrectAnswerTextInline |
 | UX review F9: Library, Create, Billing, Settings and Done share one page-title scale and rhythm | TestUX_F9_PageTitlesShareOneScaleAndRhythm |
-| UX review F10: Knowledge Map folders roll up descendant cards and due counts | TestUX_F10_KnowledgeMapRollsUpDescendantCounts; TestUX_F10_KnowledgeMapFolderCountsItsDescendants |
+| UX review F10: Topics includes descendant cards and due counts | TestUX_F10_KnowledgeMapRollsUpDescendantCounts, TestStory_MAP1_ConnectedMapHTMLAndJSONShareLivePrivateTopology |
 | [MAP-1] Connected graph, FSRS mastery, bridge and source direction, spoiler-safe previews and private HTML/JSON | `TestStory_MAP1_ConnectedMap*`, `TestStory_MAP1_Mastery*` |
 | UX review F12: Done says "Next review", not "Next FSRS review" | TestUX_F12_DoneSaysNextReviewWithoutAlgorithmJargon |
 | UX review F13: the Why icon keeps an 8 px gap from its word | TestUX_F13_WhyIconNeverTouchesItsWord |
@@ -983,7 +982,7 @@ records a walkthrough per config and an icon board (needs
 For SCHED-2, build with `make build BUILD_SHA=$(git rev-parse HEAD)`, install the browser script dependencies with `npm --prefix scripts ci` and `(cd scripts && npx playwright-core install ffmpeg)`, then run `node scripts/verify-sched2.mjs ~/chief-evidence/media` with a desktop DISPLAY (or `xvfb-run -a`). The script starts disposable test-mode Scry servers and visits both scopes at both viewport sizes in light and dark.
 
 For the Calm Typographic Sheet, run the headed Active Folio journey.
-It opens a concept at Study materials from the map, grades long, short,
+It opens Study materials from Topics, grades long, short,
 blank and exact answers, reads the clipboard reference, checks cached Why
 against the API, finishes and continues due-first into active-set practice. It records screenshots, videos and viewport checks
 at 1440×900 and 390×844, light and dark. It uses isolated test-mode databases,
