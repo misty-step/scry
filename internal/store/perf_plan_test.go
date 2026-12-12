@@ -128,3 +128,32 @@ func checkStudyPlan(t *testing.T, name string, plan []string) {
 		}
 	}
 }
+
+// An indexed search of a learner's *entire* due index also looks like SEARCH
+// in EXPLAIN. Check the key used for every access to the card table.
+func TestStudyEntrySeeksOnlyRelevantCards(t *testing.T) {
+	s, err := Open(filepath.Join(t.TempDir(), "entry.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	groups := relatedCardQueries()
+	for _, q := range []perfQuery{
+		{"active", countActiveStudy, []any{1, nil, 0}},
+		{"pending", countPendingStudy, []any{1, nil, 0}},
+		{"header", ideaItemsSQL, []any{1, 2}},
+		{"siblings", groups[0], []any{1, 2, 3}},
+		{"tags", groups[1], []any{1, 2, 3}},
+		{"linked", groups[2], []any{1, 2, 3}},
+	} {
+		t.Run(q.name, func(t *testing.T) {
+			plan := explainStudy(t, s.db, q)
+			for _, step := range plan {
+				if strings.HasPrefix(step, "SEARCH t USING INTEGER PRIMARY KEY (rowid=?)") || strings.HasPrefix(step, "SEARCH t USING INDEX items_idea (idea_id=?)") {
+					return
+				}
+			}
+			t.Errorf("expected card or idea lookup, got %v", plan)
+		})
+	}
+}

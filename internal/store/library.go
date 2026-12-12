@@ -221,11 +221,18 @@ func scanItems(rows *sql.Rows, err error) ([]Item, error) {
 	return out, rows.Err()
 }
 
+// Seek each idea by ID before fetching its cards. Filtering a library-wide
+// join by (id = ? OR parent_id = ?) can read every card for one Study header.
+const ideaItemsSQL = `SELECT ` + itemCols + `
+	FROM ideas i NOT INDEXED CROSS JOIN items t INDEXED BY items_idea
+	ON t.idea_id = i.id AND t.user_id = i.user_id` + materialJoin + `
+	WHERE i.user_id = ?1 AND t.deleted_at = 0 AND i.deleted_at = 0
+	AND i.id IN (SELECT ?2 UNION ALL SELECT id FROM ideas WHERE user_id = ?1 AND parent_id = ?2)
+	ORDER BY (i.id = ?2) DESC, i.position, i.id, t.id`
+
 // Items lists the items of an idea, including those of the ideas inside it.
 func (u *UserStore) Items(ctx context.Context, ideaID int64) ([]Item, error) {
-	return scanItems(u.s.db.QueryContext(ctx, `SELECT `+itemCols+itemWithMaterialFrom+`
-		WHERE t.user_id = ?1 AND t.deleted_at = 0 AND i.deleted_at = 0 AND (i.id = ?2 OR i.parent_id = ?2)
-		ORDER BY (i.id = ?2) DESC, i.position, i.id, t.id`, u.uid, ideaID))
+	return scanItems(u.s.db.QueryContext(ctx, ideaItemsSQL, u.uid, ideaID))
 }
 
 // Item loads one item.

@@ -24,19 +24,14 @@ const latestScoreJoin = ` JOIN reviews r ON r.id = (
 const stableScore = `t.stability >= 7 AND r.verdict = 'right'`
 const activeScore = ` AND NOT (` + stableScore + `)`
 
-// Read the latest verdict from the covering index. A card with no scored
-// review gives NULL and is excluded, as in latestScoreJoin.
-const countActiveStudy = `SELECT COUNT(*) FROM items t
-	WHERE t.user_id = ?1 AND t.deleted_at = 0 AND (
-		SELECT NOT (` + stableScore + `) FROM reviews r INDEXED BY reviews_study_latest
-		WHERE r.item_id = t.id AND r.user_id = t.user_id AND r.practice = 0
-		ORDER BY r.at DESC, r.id DESC LIMIT 1
-	) AND ` + notHeld + ` AND EXISTS (
-		SELECT 1 FROM ideas i WHERE i.id = t.idea_id AND i.user_id = t.user_id AND i.deleted_at = 0
-		` + studyScope + `
-	)`
-const countPendingStudy = `SELECT COUNT(*)` + itemFrom + liveStudy + ` AND t.reps = 0 AND EXISTS (SELECT 1 FROM first_presentations fp
-	WHERE fp.user_id = t.user_id AND fp.item_id = t.id AND fp.shown = 1)`
+// Only cards with a score or presentation can occupy a slot. IN deduplicates
+// repeated events. NOT INDEXED keeps SQLite on integer primary key lookups
+// instead of walking the learner's due index for every card in the library.
+const countStudyItems = `SELECT COUNT(*) FROM items t NOT INDEXED` + studyIdeaJoin
+const countActiveStudy = countStudyItems + latestScoreJoin + liveStudy + activeScore + `
+	AND t.id IN (SELECT item_id FROM reviews WHERE user_id = ?1 AND practice = 0)`
+const countPendingStudy = countStudyItems + liveStudy + ` AND t.reps = 0
+	AND t.id IN (SELECT item_id FROM first_presentations WHERE user_id = ?1 AND shown = 1)`
 
 func (u *UserStore) WorkingSet(ctx context.Context, scope int64) (active, pending int, err error) {
 	return u.workingSet(ctx, u.s.db, scope)

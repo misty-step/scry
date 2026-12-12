@@ -324,6 +324,23 @@ func (u *UserStore) RelatedIDs(ctx context.Context, itemID int64) (map[int64]boo
 	return ids, nil
 }
 
+func relatedCardQueries() [3]string {
+	const cols = `SELECT t.id, t.prompt, i.title, t.due_at FROM items t `
+	const filter = studyIdeaJoin + `
+		WHERE t.user_id = ?1 AND t.deleted_at = 0 AND i.deleted_at = 0 AND NOT (t.exact = 1 AND t.line_no > 0) AND t.id != ?2 AND `
+	// Each group is keyed by idea or by item ID, never by date. Avoid the
+	// library-wide due index when preparing a Study card's related answers.
+	const byIdea = cols + `INDEXED BY items_idea` + filter
+	const byID = cols + `NOT INDEXED` + filter
+	return [3]string{
+		byIdea + `t.idea_id = ?3 ORDER BY t.id`,
+		byID + `t.id IN (SELECT o.item_id FROM item_tags o JOIN item_tags m ON m.tag = o.tag AND m.user_id = o.user_id
+			WHERE o.user_id = ?1 AND m.item_id = ?2) ORDER BY i.position, i.id, t.id`,
+		byIdea + `t.idea_id IN (SELECT b_id FROM idea_links WHERE user_id = ?1 AND a_id = ?3
+			UNION SELECT a_id FROM idea_links WHERE user_id = ?1 AND b_id = ?3) ORDER BY i.position, i.id, t.id`,
+	}
+}
+
 // related lists the related cards in RelatedCards' order, at most limit
 // of them (no limit when limit <= 0). It stops reading as soon as it has
 // limit cards.
@@ -334,19 +351,10 @@ func (u *UserStore) related(ctx context.Context, itemID int64, limit int) ([]Rel
 	if err != nil {
 		return nil, notFound(err)
 	}
-	const base = `SELECT t.id, t.prompt, i.title, t.due_at FROM items t JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id
-		WHERE t.user_id = ?1 AND t.deleted_at = 0 AND i.deleted_at = 0 AND NOT (t.exact = 1 AND t.line_no > 0) AND t.id != ?2 AND `
-	groups := []string{
-		base + `t.idea_id = ?3 ORDER BY t.id`,
-		base + `t.id IN (SELECT o.item_id FROM item_tags o JOIN item_tags m ON m.tag = o.tag AND m.user_id = o.user_id
-			WHERE o.user_id = ?1 AND m.item_id = ?2) ORDER BY i.position, i.id, t.id`,
-		base + `t.idea_id IN (SELECT b_id FROM idea_links WHERE user_id = ?1 AND a_id = ?3
-			UNION SELECT a_id FROM idea_links WHERE user_id = ?1 AND b_id = ?3) ORDER BY i.position, i.id, t.id`,
-	}
 	full := func(out []RelatedCard) bool { return limit > 0 && len(out) >= limit }
 	seen := map[int64]bool{}
 	var out []RelatedCard
-	for _, q := range groups {
+	for _, q := range relatedCardQueries() {
 		if full(out) {
 			break
 		}
