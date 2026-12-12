@@ -1559,7 +1559,10 @@ html.gutter-stable { scrollbar-gutter: stable; }
   white-space: nowrap; font-variant-numeric: tabular-nums;
 }
 .session-gauge summary::-webkit-details-marker { display: none; }
-.session-gauge[open] summary, .session-gauge summary:hover, .focus-line a:hover { color: var(--accent); }
+.session-gauge[open] summary { color: var(--accent); }
+@media (hover: hover) {
+  .session-gauge summary:hover, .focus-line a:hover { color: var(--accent); }
+}
 .session-mix {
   position: absolute; z-index: 3; inset-block-start: 100%; inset-inline-end: 0;
   width: max-content; max-width: calc(100vw - 96px); padding: 8px 12px;
