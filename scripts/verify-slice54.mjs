@@ -309,7 +309,7 @@ async function run(browser, c, state) {
       const p = document.querySelector("[data-idea-picker]"), t = document.querySelector(".idea-title");
       return { open: p.open, title: t.textContent.trim(), titleTop: t.getBoundingClientRect().top, scrollY, current: document.querySelector(".picker-current").textContent.replace(/\s+/g, " ").trim() };
     });
-    check("phone library: tapping an idea lands on it, title in view, picker collapsed above", landed.title === title && !landed.open && landed.titleTop > 0 && landed.titleTop < 400 && landed.current.includes(title), { title, landed });
+    check("phone library: tapping an idea lands on it, title in view, picker collapsed above", landed.title === title && !landed.open && landed.titleTop > 0 && landed.titleTop < 400 && landed.current === "Browse topics", { title, landed });
     // "/" with nothing focused: the outline (and its search) is hidden on a
     // phone, so the picker opens and its own search takes focus.
     await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());

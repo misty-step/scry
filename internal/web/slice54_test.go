@@ -280,8 +280,8 @@ func TestStory_Library_OnPhonesTheIdeaComesFirstWithACollapsibleOutline(t *testi
 		t.Fatal("the idea picker is missing or below the idea")
 	}
 	body := page[picker : strings.Index(page[picker:], "</details>")+picker]
-	// Closed by default (compact), naming the open idea; the outline is inside.
-	has(t, body, `<span class="picker-current"><span class="outline-num">1.1</span>`, `<ol class="outline">`, `aria-current="true"`)
+	// The compact action opens a numbered outline with the current idea marked.
+	has(t, body, `<span class="picker-current">Browse topics</span>`, `<ol class="outline">`, `aria-current="true"><span class="outline-num">1.1</span>`)
 	css, _ := staticAsset(t, w, "/static/app.css")
 	phone := css[strings.Index(css, "@media (max-width: 760px)"):]
 	has(t, css, ".idea-picker { display: none; }", "font-variant-numeric: tabular-nums; color: var(--ink-muted); }")

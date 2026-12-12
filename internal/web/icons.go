@@ -22,6 +22,8 @@ var iconPaths = map[string]string{
 	"settings": `<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>`,
 
 	// Actions and states
+	"pin":      `<path d="M8 3h8m-7 0v6l-3 4v1h12v-1l-3-4V3M12 14v7"/>`,
+	"search":   `<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>`,
 	"plus":     `<path d="M12 5v14M5 12h14"/>`,
 	"check":    `<path d="M5 12.5l4.5 4.5L19 7.5"/>`,
 	"arrow":    `<path d="M5 12h14M13 6l6 6-6 6"/>`,

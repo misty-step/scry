@@ -156,7 +156,7 @@ for (const [i, config] of cases.entries()) {
         visibleRef: /scry#\d+/.test(document.querySelector("main").innerText),
         chips: document.querySelectorAll("main .chip, main .ref-chip, main .item-ref, main [class*=chip]:not(.trial-chip)").length,
         copy: !!document.querySelector("[data-session] [data-copy-id]"),
-        feedback: fb && { position: fcs.position, height: fb.getBoundingClientRect().height, deco: fcs.textDecorationLine,
+        feedback: fb && { bottom: fb.getBoundingClientRect().bottom, headerBottom: document.querySelector(".top").getBoundingClientRect().bottom, position: fcs.position, height: fb.getBoundingClientRect().height, deco: fcs.textDecorationLine,
           font: fcs.fontFamily, icon: fi && `${fi.width}x${fi.height}`, gap: fi && fl && +(fl.left - fi.right).toFixed(2) },
       };
     });
@@ -170,8 +170,10 @@ for (const [i, config] of cases.entries()) {
     const fb = waiting.feedback;
     check("Study and Topics occupy the top navigation", waiting.navLabels.join(",") === "Study,Topics", waiting.navLabels);
     check("The footer begins below the first viewport", waiting.footerTop >= viewport.height, waiting.footerTop);
-    check("Feedback is fixed and touch-sized with a 16px icon and mono label",
-      fb && fb.position === "fixed" && fb.height >= 44 && fb.deco === "none" && fb.icon === "16x16" && Math.abs(fb.gap - 6) <= 0.5 && /mono/i.test(fb.font), fb);
+    check("Feedback is touch-sized, in the mobile masthead or fixed with a desktop label",
+      fb && fb.height >= 44 && fb.deco === "none" && fb.icon === "16x16" &&
+      (viewport.width <= 760 ? fb.position === "absolute" && fb.bottom <= fb.headerBottom :
+        fb.position === "fixed" && Math.abs(fb.gap - 6) <= 0.5 && /mono/i.test(fb.font)), fb);
     const waitTools = await toolSig("[data-session] [data-card-utilities] .utility");
     check("F6 waiting: Snooze/Delete are identical unbordered icon+label tools",
       waitTools.length === 2 && new Set(waitTools.map(t => t.sig)).size === 1 && waitTools[0].sig.startsWith("0px|0px|"), waitTools);

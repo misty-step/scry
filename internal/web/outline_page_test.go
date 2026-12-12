@@ -76,7 +76,8 @@ func TestStory_CONCEPTS1_SingleLargeConceptPagesCardsAndBoundsSearch(t *testing.
 	}
 	path := fmt.Sprintf("/library/ideas/%d", topic)
 	first := b.mustGet(path)
-	has(t, first, "1,001 cards · On this page", ">1,001 cards<", "City 0001", "City 0048", path+"?cards=2")
+	has(t, b.mustGet("/library"), ">1,001 cards<")
+	has(t, first, "1,001 cards · On this page", "City 0001", "City 0048", path+"?cards=2")
 	hasNot(t, first, "City 0049", "City 1001")
 	last := b.mustGet(path + "?cards=21")
 	has(t, last, "City 0961", "City 1001", path+"?cards=20")

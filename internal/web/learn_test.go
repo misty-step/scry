@@ -299,7 +299,7 @@ func TestStory_LEARN4_PausedTopicLeavesInterleavedStudy(t *testing.T) {
 	has(t, page, "Resume in Study", `aria-pressed="true"`)
 	index := b.mustGet("/library")
 	has(t, index, "outline-paused")
-	if strings.Count(index, `class="row-action" href="/library/ideas/`+learnID(nato)+`">Manage`) != 3 {
+	if strings.Count(index, `class="row-action" href="/library/ideas/`+learnID(nato)+`" title="Manage">`) != 3 {
 		t.Fatal("each paused section should lead to its parent’s Resume control")
 	}
 	seen := 0
@@ -427,7 +427,7 @@ func TestStory_LEARN4_TwoTabNavAndHonestTopicTotals(t *testing.T) {
 	if strings.Count(nav, "<a ") != 2 || !strings.Contains(nav, `aria-label="Study"`) || !strings.Contains(nav, `aria-label="Topics"`) {
 		t.Fatalf("nav: %s", nav)
 	}
-	has(t, page, "Topics</h1>", ">1 topic<", ">4 concepts<", ">22 cards<", "Queued 4", `href="/learn"`, "outline-level", "Queued, level 0 of 5")
+	has(t, page, "Topics</h1>", ">1 topic<", ">4 concepts<", ">22 cards<", "Queued 4", `href="/learn"`, `role="img" title="Queued, level 0 of 5" aria-label="Queued, level 0 of 5"`)
 }
 
 // [LEARN-1] Teach me is one cohesive control: the bulb and its word, with

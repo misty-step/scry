@@ -135,10 +135,9 @@
 <section class="idea-materials" id="study-materials" tabindex="-1" aria-labelledby="materials-title">
   <div class="materials-heading">
     <h3 class="title" id="materials-title">{{icon "books"}} Study materials</h3>
-    <span class="meta">{{with .Connected}}{{.Count}}{{end}}</span>
+    <span class="meta">{{with .Connected}}{{len .Resources}}{{end}}</span>
   </div>
-  <p class="purpose">Read, watch, or revisit your notes before practicing.</p>
-  {{if .Connected}}{{template "idea-material-list" .Connected}}{{else}}<p class="meta materials-empty">No study materials attached yet.</p>{{end}}
+  {{if .Connected}}{{template "idea-material-list" .Connected}}{{else}}<p class="sr">No study materials attached yet.</p>{{end}}
   <details class="material-add"{{if .MaterialForm.Error}} open{{end}}>
     <summary class="link">{{icon "plus"}} Add study material</summary>
     <form method="post" action="/library/ideas/{{.Idea.ID}}/materials#study-materials" class="material-form">

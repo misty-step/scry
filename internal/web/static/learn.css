@@ -4,8 +4,8 @@
   border: 0;
 }
 .learn-example {
-  border-inline-start: 2px solid var(--signal);
-  padding-inline-start: var(--s3);
+  border-top: 1px solid var(--line);
+  padding-top: var(--s3);
   overflow-wrap: anywhere;
 }
 .learn-example .learn-line {
