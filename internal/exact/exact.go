@@ -4,8 +4,11 @@
 package exact
 
 import (
+	"strconv"
 	"strings"
 	"unicode"
+
+	"golang.org/x/text/unicode/norm"
 )
 
 // Kind says what happened to one word.
@@ -34,30 +37,57 @@ type Result struct {
 	Words   int  `json:"words"` // words in the text
 }
 
-// norm folds a word for comparison: case and surrounding punctuation are
-// not words, so they do not count as differences.
-func norm(s string) string {
-	return strings.Map(func(r rune) rune {
-		if unicode.IsPunct(r) {
-			return -1
-		}
-		return unicode.ToLower(r)
-	}, s)
+type word struct {
+	raw, key string
 }
 
-func words(s string) []string {
-	var out []string
-	for _, f := range strings.Fields(s) {
-		if norm(f) != "" {
-			out = append(out, f)
+// Ignore prose punctuation but preserve the signs and separators in
+// numbers. For example, the final period in "-3.14." is prose.
+func comparisonKey(raw string) string {
+	rs := []rune(norm.NFC.String(raw))
+	var key strings.Builder
+	for i, r := range rs {
+		if unicode.IsPunct(r) {
+			left := i > 0 && unicode.IsDigit(rs[i-1])
+			right := i+1 < len(rs) && unicode.IsDigit(rs[i+1])
+			separates := right && (left || r == '.' || r == ',')
+			decimal := i+2 < len(rs) && (rs[i+1] == '.' || rs[i+1] == ',') && unicode.IsDigit(rs[i+2])
+			sign := r == '-' && (right || decimal)
+			suffix := left && r == '%'
+			if !separates && !sign && !suffix {
+				continue
+			}
+		}
+		key.WriteRune(unicode.ToLower(r))
+	}
+	return key.String()
+}
+
+func words(s string) []word {
+	var out []word
+	for _, raw := range strings.Fields(s) {
+		if key := comparisonKey(raw); key != "" {
+			out = append(out, word{raw, key})
 		}
 	}
 	return out
 }
 
+// A target made entirely of punctuation is itself the thing to recite.
+func literal(s string) []word {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return nil
+	}
+	return []word{{s, s}}
+}
+
 // Diff compares the learner's answer with the text, word by word.
 func Diff(text, answer string) Result {
 	e, a := words(text), words(answer)
+	if len(e) == 0 {
+		e, a = literal(text), literal(answer)
+	}
 	n, m := len(e), len(a)
 	// Longest common subsequence over normalized words.
 	lcs := make([][]int, n+1)
@@ -66,7 +96,7 @@ func Diff(text, answer string) Result {
 	}
 	for i := n - 1; i >= 0; i-- {
 		for j := m - 1; j >= 0; j-- {
-			if norm(e[i]) == norm(a[j]) {
+			if e[i].key == a[j].key {
 				lcs[i][j] = lcs[i+1][j+1] + 1
 			} else {
 				lcs[i][j] = max(lcs[i+1][j], lcs[i][j+1])
@@ -74,42 +104,38 @@ func Diff(text, answer string) Result {
 		}
 	}
 	res := Result{Words: n}
-	var eRun, aRun []string
-	flush := func() {
+	flush := func(eRun, aRun []word) {
 		k := min(len(eRun), len(aRun))
 		for x := 0; x < k; x++ {
-			res.Ops = append(res.Ops, Op{Kind: Wrong, Word: aRun[x], Fix: eRun[x]})
+			res.Ops = append(res.Ops, Op{Kind: Wrong, Word: aRun[x].raw, Fix: eRun[x].raw})
 			res.Swapped++
 		}
 		for _, wd := range eRun[k:] {
-			res.Ops = append(res.Ops, Op{Kind: Missing, Word: wd})
+			res.Ops = append(res.Ops, Op{Kind: Missing, Word: wd.raw})
 			res.Missing++
 		}
 		for _, wd := range aRun[k:] {
-			res.Ops = append(res.Ops, Op{Kind: Extra, Word: wd})
+			res.Ops = append(res.Ops, Op{Kind: Extra, Word: wd.raw})
 			res.Extra++
 		}
-		eRun, aRun = nil, nil
 	}
 	i, j := 0, 0
+	startE, startA := 0, 0
 	for i < n && j < m {
 		switch {
-		case norm(e[i]) == norm(a[j]):
-			flush()
-			res.Ops = append(res.Ops, Op{Kind: Same, Word: e[i]})
+		case e[i].key == a[j].key:
+			flush(e[startE:i], a[startA:j])
+			res.Ops = append(res.Ops, Op{Kind: Same, Word: e[i].raw})
 			i++
 			j++
+			startE, startA = i, j
 		case lcs[i+1][j] >= lcs[i][j+1]:
-			eRun = append(eRun, e[i])
 			i++
 		default:
-			aRun = append(aRun, a[j])
 			j++
 		}
 	}
-	eRun = append(eRun, e[i:]...)
-	aRun = append(aRun, a[j:]...)
-	flush()
+	flush(e[startE:], a[startA:])
 	return res
 }
 
@@ -121,13 +147,10 @@ func (r Result) Perfect() bool { return r.Differences() == 0 }
 
 // Verdict is right only when word for word; any difference is missed.
 func (r Result) Verdict() string {
-	d := r.Differences()
-	switch {
-	case d == 0:
+	if r.Perfect() {
 		return "right"
-	default:
-		return "missed"
 	}
+	return "missed"
 }
 
 var numerals = []string{"no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"}
@@ -137,24 +160,12 @@ func count(n int, one, many string) string {
 	if n < len(numerals) {
 		num = numerals[n]
 	} else {
-		num = itoa(n)
+		num = strconv.Itoa(n)
 	}
 	if n == 1 {
 		return num + " " + one
 	}
 	return num + " " + many
-}
-
-func itoa(n int) string {
-	if n == 0 {
-		return "0"
-	}
-	var b []byte
-	for n > 0 {
-		b = append([]byte{byte('0' + n%10)}, b...)
-		n /= 10
-	}
-	return string(b)
 }
 
 // Why counts the differences in words, as one line.

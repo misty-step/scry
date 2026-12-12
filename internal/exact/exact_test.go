@@ -78,3 +78,35 @@ func TestAcceptedFolding(t *testing.T) {
 		t.Fatal(r)
 	}
 }
+
+func TestExact_KeepNumericSignsAndSeparators(t *testing.T) {
+	for _, pair := range [][2]string{
+		{"3.14", "314"}, {"-3", "3"}, {"Take 1/4 cup", "Take 14 cup"},
+		{"Meet at 12:30.", "Meet at 1230."}, {"(.5)", "5"}, {"-.5", ".5"}, {"5%", "5"},
+	} {
+		if r := Diff(pair[0], pair[1]); r.Verdict() != "missed" || r.Swapped != 1 {
+			t.Errorf("%q accepted as %q or wrong diff: %+v", pair[1], pair[0], r)
+		}
+	}
+	if r := Diff("“It’s -3.14,” she said.", "its -3.14 she said"); !r.Perfect() {
+		t.Errorf("prose punctuation should still fold: %+v", r)
+	}
+}
+
+func TestExact_UnicodeEquivalenceKeepsOriginalSpelling(t *testing.T) {
+	if r := Diff("E\u0301cole!", "école"); !r.Perfect() || r.Ops[0].Word != "E\u0301cole!" {
+		t.Fatalf("equivalent accent or original text lost: %+v", r)
+	}
+	if r := Diff("école", "ecole"); r.Perfect() {
+		t.Fatal("dropping an accent changes the word")
+	}
+}
+
+func TestExact_PunctuationOnlyTargetRequiresLiteralAnswer(t *testing.T) {
+	if r := Diff("...", ""); r.Missing != 1 || r.Verdict() != "missed" || r.Ops[0].Word != "..." {
+		t.Errorf("blank reply: %+v", r)
+	}
+	if Diff("...", "…").Perfect() || !Diff("...", "...").Perfect() {
+		t.Fatal("a punctuation-only target must match literally")
+	}
+}
