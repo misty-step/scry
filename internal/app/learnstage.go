@@ -233,16 +233,8 @@ func (a *App) lastVerdict(ctx context.Context, us *store.UserStore, it store.Ite
 	if it.Sched.Reps == 0 {
 		return ""
 	}
-	history, err := us.History(ctx, it.ID)
-	if err != nil {
-		return ""
-	}
-	for _, r := range history { // newest first
-		if !r.Practice && r.Verdict.Valid() {
-			return r.Verdict
-		}
-	}
-	return ""
+	verdict, _ := us.LastGradedVerdict(ctx, it.ID)
+	return srs.Verdict(verdict)
 }
 
 // NeedsLearn reports whether Study should open this card in its Learn

@@ -258,6 +258,9 @@ func (s *Store) migrateAdded() error {
 	if err := s.migrateCreditMetadata(); err != nil {
 		return err
 	}
+	if err := s.migrateConceptIndex(); err != nil {
+		return err
+	}
 	s.retireInbox()
 	return nil
 }

@@ -172,12 +172,23 @@ type CardStanding struct {
 	LastVerdict    string // latest scored verdict, "" when none
 }
 
+// A long sequence of ungraded practice attempts must never hide a scored
+// miss. This indexed lookup is shared by Study, Topics and the concept index.
+const latestGraded = `COALESCE((SELECT r.verdict FROM reviews r INDEXED BY reviews_study_latest
+	WHERE r.item_id=t.id AND r.user_id=t.user_id AND r.practice=0 AND r.verdict IN ('right','close','missed')
+	ORDER BY r.at DESC,r.id DESC LIMIT 1),'')`
+
+func (u *UserStore) LastGradedVerdict(ctx context.Context, itemID int64) (string, error) {
+	var verdict string
+	err := u.s.db.QueryRowContext(ctx, `SELECT `+latestGraded+` FROM items t WHERE t.user_id=? AND t.id=? AND t.deleted_at=0`, u.uid, itemID).Scan(&verdict)
+	return verdict, err
+}
+
 // CardStandings lists every live card of the learner with its FSRS
 // standing and latest scored verdict, for concept mastery and totals.
 func (u *UserStore) CardStandings(ctx context.Context) ([]CardStanding, error) {
 	rows, err := u.s.db.QueryContext(ctx, `SELECT t.id, t.idea_id, t.reps, t.stability, t.last_review,
-		COALESCE((SELECT r.verdict FROM reviews r WHERE r.item_id = t.id AND r.user_id = t.user_id AND r.practice = 0
-			ORDER BY r.at DESC, r.id DESC LIMIT 1), '')
+		`+latestGraded+`
 		FROM items t JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id
 		WHERE t.user_id = ? AND t.deleted_at = 0 AND i.deleted_at = 0`, u.uid)
 	if err != nil {
