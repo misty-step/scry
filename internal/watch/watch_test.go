@@ -100,15 +100,16 @@ func TestStory_ContinuousMonitoringFaultDrillRestartRecovery(t *testing.T) {
 	}
 	receiver := httptest.NewServer(w)
 	defer receiver.Close()
-	start := func() *exec.Cmd {
-		c := exec.Command(binary)
-		c.Env = append(os.Environ(), "SCRY_MODE=test", "PORT="+port, "SCRY_DB="+filepath.Join(dir, "app.db"), "SCRY_FAULT_DRILL=1", "SCRY_FAULT_DRILL_TOKEN=standin", "SCRY_WATCH_WEBHOOK_URL="+receiver.URL, "SCRY_WATCH_WEBHOOK_SECRET=standin")
-		if e := c.Start(); e != nil {
-			t.Fatal(e)
-		}
-		return c
+	// Both processes get only this drill's settings, even on a configured host.
+	proc := exec.Command(binary)
+	proc.Env = []string{
+		"SCRY_MODE=test", "PORT=" + port, "SCRY_DB=" + filepath.Join(dir, "app.db"),
+		"SCRY_FAULT_DRILL=1", "SCRY_FAULT_DRILL_TOKEN=standin",
+		"SCRY_WATCH_WEBHOOK_URL=" + receiver.URL, "SCRY_WATCH_WEBHOOK_SECRET=standin",
 	}
-	proc := start()
+	if e := proc.Start(); e != nil {
+		t.Fatal(e)
+	}
 	defer func() { proc.Process.Kill(); proc.Wait() }()
 	ready := func() {
 		t.Helper()
@@ -145,15 +146,16 @@ func TestStory_ContinuousMonitoringFaultDrillRestartRecovery(t *testing.T) {
 	w.mu.Unlock()
 	proc.Process.Kill()
 	proc.Wait()
-	// Configured restart command launches a replacement real process.
-	marker := filepath.Join(dir, "restart")
-	w.RestartCmd = "touch " + marker + "; nohup setsid env"
-	for _, v := range proc.Env {
-		w.RestartCmd += " '" + strings.ReplaceAll(v, "'", "'\"'\"'") + "'"
+	// nohup keeps the replacement alive after the restart shell exits.
+	quote := func(s string) string { return "'" + strings.ReplaceAll(s, "'", "'\"'\"'") + "'" }
+	pidFile := filepath.Join(dir, "pid")
+	w.RestartCmd = "nohup env -i"
+	for _, arg := range append(proc.Env, binary) {
+		w.RestartCmd += " " + quote(arg)
 	}
-	w.RestartCmd += " " + binary + " >/dev/null 2>&1 </dev/null & echo $! > " + filepath.Join(dir, "pid")
+	w.RestartCmd += " >/dev/null 2>&1 </dev/null & echo $! > " + quote(pidFile)
 	defer func() {
-		b, _ := os.ReadFile(filepath.Join(dir, "pid"))
+		b, _ := os.ReadFile(pidFile)
 		pid, _ := strconv.Atoi(strings.TrimSpace(string(b)))
 		if pid > 0 {
 			syscall.Kill(pid, syscall.SIGKILL)
@@ -162,7 +164,7 @@ func TestStory_ContinuousMonitoringFaultDrillRestartRecovery(t *testing.T) {
 	if e = w.Tick(context.Background(), time.Now()); e != nil {
 		t.Fatal(e)
 	}
-	if _, e = os.Stat(marker); e != nil {
+	if _, e = os.Stat(pidFile); e != nil {
 		t.Fatal(e)
 	}
 	ready()
