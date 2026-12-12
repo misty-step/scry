@@ -81,8 +81,8 @@
   --ink-faint: rgb(var(--ink-rgb) / 40%);
   --ink-ghost: rgb(var(--ink-rgb) / 50%);
   --line: #1B1A1626;
-  --vermilion: #D23F1E;
-  --accent: #A83118;
+  --cobalt: #2851BB;
+  --accent: #21479F;
   --on-accent: #F3EFE5;
   --right: #23653F;
   --signal: var(--accent);
@@ -160,8 +160,8 @@
     --ink-rgb: 236 232 222;
     --ink-muted: #9AA2AB;
     --line: #ECE8DE1F;
-    --vermilion: #E85B3A;
-    --accent: #7EA2FF;
+    --cobalt: #8AAFFF;
+    --accent: #96B7FF;
     --on-accent: #0E1115;
     --right: #80D7A2;
     --close-fill: rgb(238 241 124 / 30%);
@@ -184,8 +184,8 @@
   --ink-rgb: 236 232 222;
   --ink-muted: #9AA2AB;
   --line: #ECE8DE1F;
-  --vermilion: #E85B3A;
-  --accent: #7EA2FF;
+  --cobalt: #8AAFFF;
+  --accent: #96B7FF;
   --on-accent: #0E1115;
   --right: #80D7A2;
   --close-fill: rgb(238 241 124 / 30%);
@@ -479,7 +479,7 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
   pointer-events: none; image-rendering: pixelated;
 }
 .hero-copy, .specimen { position: relative; }
-.hero .display { font: italic 400 clamp(68px, 7.4vw, 100px)/.94 var(--serif); letter-spacing: -.035em; color: var(--vermilion); }
+.hero .display { font: italic 400 clamp(68px, 7.4vw, 100px)/.94 var(--serif); letter-spacing: -.035em; color: var(--cobalt); }
 .hero .display::first-line { font-style: normal; color: var(--ink); }
 .hero .lede { max-width: 44ch; text-wrap: pretty; }
 .hero-copy { display: grid; gap: var(--s4); align-content: center; }
@@ -2584,12 +2584,12 @@ html:has(.tutor-drawer[open]) { overflow: hidden; }
 .phase-link:first-child { padding-top: 0; }
 .phase-link::after {
   content: ""; position: absolute; inset: auto 0 -1px; height: 3px;
-  background: var(--vermilion); opacity: 0; transition: opacity var(--motion-status) var(--ease);
+  background: var(--cobalt); opacity: 0; transition: opacity var(--motion-status) var(--ease);
 }
 .phase-link[aria-current]::after { opacity: 1; }
 .phase-link[aria-current] .phase-name { color: var(--accent); }
 .phase-plate, .card-phase::before {
-  --lit: var(--vermilion);
+  --lit: var(--cobalt);
   border-radius: 50%; overflow: hidden; position: relative; flex: none;
   width: 52px; aspect-ratio: 1;
   background: radial-gradient(circle, var(--ink) .95px, transparent 1.17px) 50% 50% / 3.2px 3.2px;

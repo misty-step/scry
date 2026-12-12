@@ -55,7 +55,7 @@
     const style = getComputedStyle(canvas);
     const page = style.getPropertyValue("--page");
     ink = style.getPropertyValue("--ink");
-    accent = style.getPropertyValue("--vermilion");
+    accent = style.getPropertyValue("--cobalt");
     if (!box.width || !box.height || !page || !ink || !accent) return;
     const cell = Math.max(box.width < 640 ? 2.5 : 3, box.width / 760, box.height / 420);
     const w = Math.min(760, Math.ceil(box.width / cell));

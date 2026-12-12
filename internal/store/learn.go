@@ -201,16 +201,21 @@ const latestGraded = `COALESCE((SELECT r.verdict FROM reviews r INDEXED BY revie
 	WHERE r.item_id=t.id AND r.user_id=t.user_id AND r.practice=0 AND r.verdict IN ('right','close','missed')
 	ORDER BY r.at DESC,r.id DESC LIMIT 1),'')`
 
-func (u *UserStore) LastGradedVerdict(ctx context.Context, itemID int64) (string, error) {
+// A positive verification deadline marks an active indirect credit. Keep
+// evidence for the ladder separate from the scheduler's current prediction.
+const earnedStability = `CASE WHEN t.verification_deadline>0 THEN t.direct_stability ELSE t.stability END`
+
+func (u *UserStore) LastGradedEvidence(ctx context.Context, itemID int64) (float64, string, error) {
+	var stability float64
 	var verdict string
-	err := u.s.db.QueryRowContext(ctx, `SELECT `+latestGraded+` FROM items t WHERE t.user_id=? AND t.id=? AND t.deleted_at=0`, u.uid, itemID).Scan(&verdict)
-	return verdict, err
+	err := u.s.db.QueryRowContext(ctx, `SELECT `+earnedStability+`,`+latestGraded+` FROM items t WHERE t.user_id=? AND t.id=? AND t.deleted_at=0`, u.uid, itemID).Scan(&stability, &verdict)
+	return stability, verdict, err
 }
 
 // CardStandings lists every live card of the learner with its FSRS
 // standing and latest scored verdict, for concept mastery and totals.
 func (u *UserStore) CardStandings(ctx context.Context) ([]CardStanding, error) {
-	rows, err := u.s.db.QueryContext(ctx, `SELECT t.id, t.idea_id, t.reps, t.stability, t.last_review,
+	rows, err := u.s.db.QueryContext(ctx, `SELECT t.id, t.idea_id, t.reps, `+earnedStability+`, t.last_review,
 		`+latestGraded+`
 		FROM items t JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id
 		WHERE t.user_id = ? AND t.deleted_at = 0 AND i.deleted_at = 0`, u.uid)

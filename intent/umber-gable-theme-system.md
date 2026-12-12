@@ -6,8 +6,8 @@ Bring Scry (`https://scry.mistystep.io`) into the Misty Step Umber Gable aesthet
 
 ### 1. Harmonized Umber Gable Aesthetic (with Study-Native Poise)
 - Update `DESIGN.md` and Scry's stylesheets/templates to harmonize with Misty Step's Umber Gable family:
-  - **Light theme:** warm archival paper (`#ECE7DB` canvas, `#F3EFE5` elevated study card surface, `#1B1A16` ink, `#5E5A4F` muted ink, `#1B1A1626` 1px hairlines, vermilion-terracotta `#D23F1E` editorial emphasis for streaks, key accents, and active cues, high-contrast `#1B1A16` ink-pill primary actions with `#F3EFE5` text).
-  - **Dark theme:** deep editorial slate (`#0E1115` canvas, `#13171C` elevated study card surface, `#ECE8DE` warm off-white ink, `#9AA2AB` muted ink, `#ECE8DE1F` 1px hairlines, warm vermilion `#E85B3A` / calm slate-blue `#7EA2FF` accents, high-contrast `#ECE8DE` warm-paper primary actions with `#0E1115` text).
+  - **Light theme:** warm archival paper (`#ECE7DB` canvas, `#F3EFE5` elevated study card surface, `#1B1A16` ink, `#5E5A4F` muted ink, `#1B1A1626` 1px hairlines, cobalt `#2851BB` for editorial emphasis and phase marks, deep blue `#21479F` for controls and focus, high-contrast `#1B1A16` ink-pill primary actions with `#F3EFE5` text).
+  - **Dark theme:** deep editorial slate (`#0E1115` canvas, `#13171C` elevated study card surface, `#ECE8DE` warm off-white ink, `#9AA2AB` muted ink, `#ECE8DE1F` 1px hairlines, cornflower `#8AAFFF` editorial accents and `#96B7FF` interactive cues, high-contrast `#ECE8DE` warm-paper primary actions with `#0E1115` text).
   - **Typography:** self-hosted `Instrument Serif` for editorial headings and deck titles (at most one subtle italic accent per page hero), `IBM Plex Sans` for cards, answers, explanations, and controls, `IBM Plex Mono` for schedules, intervals, FSRS stats, and keyboard shortcuts (`tabular-nums`). Zero external font network dependencies.
   - **Study-native variation:** Do NOT copy `mistystep.io`'s marketing dot-field onto study sessions — keep review sessions distraction-free, ultra-legible, keyboard-first, and calm while feeling unmistakably designed by the same studio.
 

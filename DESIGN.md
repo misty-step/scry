@@ -1,8 +1,8 @@
 # Scry: design
 
-Scry helps a reader turn curiosity into understanding and keep it through recall. Follow the [Misty Step and Manaburn design contract](intent/umber-gable-theme-system.md). Use the editorial scale and halftone print of Umber Gable on the public page. Keep Study quiet and legible. These material, type, motion and navigation rules supersede earlier Quiet Focus treatments. The fanned deck mark, keyboard behavior and answer comparisons stay familiar.
+Scry helps a reader turn curiosity into understanding and keep it through recall. Follow the [Misty Step and Manaburn design contract](intent/umber-gable-theme-system.md). Use the editorial scale and halftone print of Umber Gable on the public page. Use Scry’s cobalt ink for the printed phases, headline, focus and active choices. Keep the reading surface and primary actions nearly monochrome. Reserve warm red for feedback and danger. These material, type, motion and navigation rules supersede earlier Quiet Focus treatments. The fanned deck mark, keyboard behavior and answer comparisons stay familiar.
 
-**Owner ruling 2026-12-08 · One Thing at a Time.** Two nouns: a **Topic** holds **Concepts**, and Concepts hold cards. Every card and concept sits on a 0–5 mastery ladder with three one-word states: **Queued** (level 0; never asked cold), **Learning** (levels 1–3; the Socratic tutor and visual plates are active) and **Mastering** (levels 4–5; FSRS keeps it). Missing a review pulls a card back to Learning. Signed-in navigation is two tabs, **Study** and **Topics**. The whole-library Knowledge Map and Copy ID on Study cards are retired. See Learn stage, Topics, and Page headers below. Where older text in this file disagrees, this ruling wins.
+**Owner ruling 2026-12-08 · One Thing at a Time.** Two nouns: a **Topic** holds **Concepts**, and Concepts hold cards. Every card and concept sits on a 0–5 mastery ladder with three one-word states: **Queued** (level 0; never asked cold), **Learning** (levels 1–3; the Socratic tutor and visual plates are active) and **Mastering** (levels 4–5; FSRS keeps it). Use stability at the last direct graded answer for the ladder. Related recall can change timing without promoting a card. Missing a review pulls a card back to Learning. Signed-in navigation is two tabs, **Study** and **Topics**. The whole-library Knowledge Map and Copy ID on Study cards are retired. See Learn stage, Topics, and Page headers below. Where older text in this file disagrees, this ruling wins.
 
 ## Concepts in Topics
 
@@ -72,8 +72,8 @@ One family of inline SVG line icons, drawn on a 24 px grid: `stroke="currentColo
 | Ink | `#1B1A16` | `#ECE8DE` |
 | Muted | `#5E5A4F` | `#9AA2AB` |
 | Hairline | `#1B1A1626` | `#ECE8DE1F` |
-| Vermilion | `#D23F1E` | `#E85B3A` |
-| Link and focus | `#A83118` | `#7EA2FF` |
+| Cobalt | `#2851BB` | `#8AAFFF` |
+| Link and focus | `#21479F` | `#96B7FF` |
 | Correct | `#23653F` | `#80D7A2` |
 | Incorrect | `#A02C1D` | `#FF917E` |
 

@@ -53,7 +53,7 @@ func TestStory_S138_1_TheLandingPageSaysRememberEverything(t *testing.T) {
 }
 
 // DESIGN.md, Landing [S138-1]: keep the two-word headline on two lines.
-// Only "everything." receives the italic, vermilion accent.
+// Only "everything." receives the italic, cobalt accent.
 func TestDesign_S138_1_HeadlineKeepsDisplayAndItsMeasure(t *testing.T) {
 	css, err := os.ReadFile("static/app.css")
 	if err != nil {
@@ -71,6 +71,6 @@ func TestDesign_S138_1_HeadlineKeepsDisplayAndItsMeasure(t *testing.T) {
 	sheet := string(css)
 	has(t, sheet, `--serif: "Instrument Serif",`)
 	has(t, cssRule(t, sheet, ".display"), "font: 400 var(--display)/", "var(--serif);")
-	has(t, cssRule(t, sheet, ".hero .display"), "font: italic 400", "var(--serif);", "color: var(--vermilion);")
+	has(t, cssRule(t, sheet, ".hero .display"), "font: italic 400", "var(--serif);", "color: var(--cobalt);")
 	has(t, cssRule(t, sheet, ".hero .display::first-line"), "font-style: normal;", "color: var(--ink);")
 }
