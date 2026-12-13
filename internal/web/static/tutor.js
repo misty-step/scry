@@ -60,7 +60,6 @@
       event.preventDefault();
       back.click();
     });
-    return;
   }
 
   // Keep navigation native, including middle-click, Back and no-script visits.
@@ -101,8 +100,9 @@
   });
   addEventListener("pageshow", () => {
     clearLoading();
-    const link = document.querySelector("a[data-learn-concept]");
-    if (link && (history.state?.tutor === link.href || document.referrer === link.href)) {
+    const link = [...document.querySelectorAll("a[data-learn-concept]")].find(
+      a => history.state?.tutor === a.href || document.referrer === a.href);
+    if (link) {
       link.focus({ preventScroll: true });
       link.scrollIntoView({ block: "nearest" });
     }

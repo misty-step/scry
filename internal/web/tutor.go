@@ -3,6 +3,7 @@ package web
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 
@@ -17,6 +18,22 @@ type tutorView struct {
 	Sources lessonSources
 	Retry   store.StudioReview
 	CSRF    string
+}
+
+// A foundation may lead back to its parent's pending review. The
+// parent's answer never becomes evidence about the foundation itself.
+func lessonOrigin(r *http.Request, c *rc, idea, card, session, review int64) (store.StudioReview, error) {
+	if parentReview := positiveID(r.URL.Query().Get("return_review")); parentReview != 0 {
+		link, err := c.us.BridgeState(r.Context(), card)
+		if err != nil {
+			return store.StudioReview{}, err
+		}
+		if link.BridgeFor == 0 || review != 0 || session == 0 {
+			return store.StudioReview{}, store.ErrNotFound
+		}
+		card, review = link.BridgeFor, parentReview
+	}
+	return c.us.StudioReturn(r.Context(), idea, card, session, review)
 }
 
 func (s *Server) conceptTutor(w http.ResponseWriter, r *http.Request, c *rc) error {
@@ -42,7 +59,7 @@ func (s *Server) conceptTutor(w http.ResponseWriter, r *http.Request, c *rc) err
 	back, nav := "/library", "library"
 	var origin store.StudioReview
 	if fragmentOnly || query.Get("from") == "study" {
-		origin, err = c.us.StudioReturn(r.Context(), id, cardID, positiveID(query.Get("session")), reviewID)
+		origin, err = lessonOrigin(r, c, id, cardID, positiveID(query.Get("session")), reviewID)
 		if err == nil {
 			back, nav = studioReviewPath(origin), "study"
 		} else if !errors.Is(err, store.ErrNotFound) {
@@ -54,17 +71,34 @@ func (s *Server) conceptTutor(w http.ResponseWriter, r *http.Request, c *rc) err
 		return err
 	}
 	view := tutorView{ConceptTutor: tutor, Sources: sources, CSRF: c.sess.CSRF}
-	if reviewID != 0 && origin.Review == reviewID {
-		rv, err := c.us.Review(r.Context(), reviewID)
-		if err != nil {
-			return err
-		}
+	fromProgress := query.Get("from") == "progress"
+	checkURL := ""
+	var step *store.FitStep
+	if cardID != 0 && (origin.Session != 0 || fromProgress) {
 		it, err := c.us.Item(r.Context(), cardID)
 		if err != nil {
 			return err
 		}
-		if (rv.Reveal || rv.Verdict != srs.Right) && !it.Exact && !isReviewCloze(it) && s.cardVisuals(r.Context(), c.us, cardID, true).Front.ID == 0 {
-			view.Retry = origin
+		if !it.Exact && !isReviewCloze(it) && s.cardVisuals(r.Context(), c.us, cardID, true).Front.ID == 0 {
+			checkURL = fmt.Sprintf("%s/check?card=%d&session=%d&review=%d", studioPath(id), cardID, origin.Session, reviewID)
+			if origin.Session != 0 && origin.Card != cardID {
+				checkURL += fmt.Sprintf("&return_review=%d", origin.Review)
+			}
+			if reviewID != 0 && origin.Review == reviewID {
+				rv, err := c.us.Review(r.Context(), reviewID)
+				if err != nil {
+					return err
+				}
+				if rv.Reveal || rv.Verdict != srs.Right {
+					view.Retry = origin
+				}
+			}
+		}
+		if !fragmentOnly && origin.Card == cardID {
+			step, err = c.us.ReviewStep(r.Context(), id, cardID, app.EndOfDay(c.user, s.App.Now()))
+			if err != nil {
+				return err
+			}
 		}
 	}
 	if fragmentOnly {
@@ -76,6 +110,9 @@ func (s *Server) conceptTutor(w http.ResponseWriter, r *http.Request, c *rc) err
 		_, err = fragment.WriteTo(w)
 		return err
 	}
+	if fromProgress {
+		back = studioPath(id) + "/progress"
+	}
 	d, source := s.App.ConceptDiagram(r.Context(), c.us, id)
 	if cardID != 0 {
 		materials, err := c.us.LessonMaterials(r.Context(), cardID, lessonSourceLimit)
@@ -86,6 +123,7 @@ func (s *Server) conceptTutor(w http.ResponseWriter, r *http.Request, c *rc) err
 	}
 	return s.render(w, r, c, http.StatusOK, "tutor.html", map[string]any{
 		"Title": tutor.Title, "Nav": nav, "Tutor": view, "Diagram": newDiagramView(d, source),
+		"CheckURL": checkURL, "FromProgress": fromProgress, "Foundation": step, "IdeaID": id,
 		"TutorBack": back, "TutorOrigin": origin, "PracticeURL": studioPath(id) + "/practice",
 		"TutorUnavailable": query.Get("unavailable") == "1",
 		"SpacingExample":   cardID != 0 && tutor.Title == references.SpacingEffect,

@@ -72,7 +72,8 @@
       {{with .Items}}<p class="meta" data-topic-count>{{if or $.ItemPrevious $.ItemNext}}{{count $.ItemTotal}} cards · On this page{{else}}{{plural (len .Rows) "card" "cards"}}{{end}} · {{.New}} new · {{plural .ReviewsDue "review" "reviews"}} due today{{if .SubCards}}<span class="sr">, {{.SubCards}} in sub-concepts</span>{{end}}</p>{{end}}
       <div class="idea-head">
         <a class="btn btn-ink study-idea" href="/study/idea/{{.Idea.ID}}" data-study-idea>{{icon "cards"}}Study this idea</a>
-        <a class="link studio-text-action" href="/concepts/{{.Idea.ID}}">Learn this concept</a>
+        {{if .Idea.Items}}<a class="btn" href="/concepts/{{.Idea.ID}}/progress">Check progress</a>{{end}}
+        <a class="btn" href="/concepts/{{.Idea.ID}}">Learn this concept</a>
       </div>
       {{with $.Standing}}{{$m := index .ByIdea $.Idea.ID}}{{$p := index .Paused $.Idea.ID}}
       <div class="concept-steer" data-concept-steer>

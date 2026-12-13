@@ -94,11 +94,31 @@ const fitTextCard = ` AND t.idea_id=?4 AND t.snoozed_until<?2 AND t.exact=0 AND 
 const fitBridgeSQL = `
 	WITH step AS (
 		SELECT t.id, t.prompt, p.id parent` + studyBridgeFrom + liveStudy + studyBridgeFilter + fitTextCard + `
-		AND t.due_at<?2
+		AND t.due_at<?2 AND (?5=0 OR p.id=?5)
 		ORDER BY b.created_at, b.id LIMIT 1
 	)
 	SELECT s.id, s.prompt, t.id, t.prompt, (SELECT count(*)` + activeBridges + `)
 	FROM step s JOIN items t ON t.id=s.parent AND t.user_id=?1`
+
+// ReviewStep restricts the suggestion to the card being reviewed. A
+// different hold in the same concept must not send the lesson off topic.
+func (u *UserStore) ReviewStep(ctx context.Context, idea, parent int64, before time.Time) (*FitStep, error) {
+	return u.fitBridge(ctx, u.s.db, idea, parent, before)
+}
+
+func (u *UserStore) fitBridge(ctx context.Context, q querier, idea, parent int64, before time.Time) (*FitStep, error) {
+	var step FitStep
+	err := q.QueryRowContext(ctx, fitBridgeSQL, u.uid, ts(before), 0, idea, parent).
+		Scan(&step.CardID, &step.Question, &step.ParentID, &step.ParentQuestion, &step.Remaining)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	step.Kind = "bridge"
+	return &step, nil
+}
 
 // Select the last two written reviews *before* checking the verdict and
 // version. This prevents cherry-picking old mistakes past a later success or
@@ -137,19 +157,20 @@ func (u *UserStore) StudyFit(ctx context.Context, ideaID int64, before time.Time
 	}
 	f.Unseen = f.Cards - f.Answered - f.SeenOnly
 	if f.Cards > 0 {
-		step := FitStep{Kind: "bridge"}
-		err := tx.QueryRowContext(ctx, fitBridgeSQL, u.uid, ts(before), 0, ideaID).
-			Scan(&step.CardID, &step.Question, &step.ParentID, &step.ParentQuestion, &step.Remaining)
-		if errors.Is(err, sql.ErrNoRows) && f.Written >= 2 {
-			step.Kind = "difficulty"
-			err = tx.QueryRowContext(ctx, fitDifficultySQL, u.uid, ts(before), 0, ideaID, ts(before.AddDate(0, 0, -30))).
-				Scan(&step.CardID, &step.Question, &step.ReviewID, &step.Close)
-			step.Missed = 2 - step.Close
-		}
-		if err == nil {
-			f.Next = &step
-		} else if !errors.Is(err, sql.ErrNoRows) {
+		f.Next, err = u.fitBridge(ctx, tx, ideaID, 0, before)
+		if err != nil {
 			return StudyFit{}, err
+		}
+		if f.Next == nil && f.Written >= 2 {
+			step := FitStep{Kind: "difficulty"}
+			err := tx.QueryRowContext(ctx, fitDifficultySQL, u.uid, ts(before), 0, ideaID, ts(before.AddDate(0, 0, -30))).
+				Scan(&step.CardID, &step.Question, &step.ReviewID, &step.Close)
+			if err == nil {
+				step.Missed = 2 - step.Close
+				f.Next = &step
+			} else if !errors.Is(err, sql.ErrNoRows) {
+				return StudyFit{}, err
+			}
 		}
 	}
 	rows, err := tx.QueryContext(ctx, fitPrerequisitesSQL, u.uid, ideaID)

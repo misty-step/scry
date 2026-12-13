@@ -2,7 +2,13 @@ package web
 
 const speechBodyHelp = "Send raw audio/wav bytes (16-bit PCM, mono or stereo, 8–96 kHz, up to 6 MiB and 120 seconds)."
 
-const agentStudyGuide = `## Low-latency voice and agent study
+const agentStudyGuide = `## Choosing a lesson
+
+GET /api/v1/ideas/{id}/study-fit returns card exposure and one optional next step without starting Study. A bridge is an existing prerequisite. A difficulty means two recent written attempts on the same version were almost correct or incorrect. Neither is proof of a missing skill.
+
+POST /api/v1/items/{id}/check with {} or a review_id for one optional exercise. Show the claim and question, then send check_id and answer with the same optional review_id. The result includes a reason and reference. Never count this assisted answer as a review.
+
+## Low-latency voice and agent study
 
 POST ` + studySpeechPath + ` transcribes one spoken draft. ` + speechBodyHelp + ` The response contains text and caught. If caught is false, keep the draft and try again or type. Let the learner edit and confirm the words before submitting a review. Transcription uses the learner's allowance and the monthly speech budget. It never grades or changes a schedule.
 

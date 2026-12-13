@@ -165,10 +165,22 @@ func TestS131_1_HeaderGuardsShortNumericAnswerOfHeldSibling(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := lib.AcceptBridges(ctx, held, "unit-conversion", []store.BridgeCard{{Prompt: "What does tsp stand for?", Answer: "Teaspoon"}}, w.now()); err != nil {
+	steps, err := lib.AcceptBridges(ctx, held, "unit-conversion", []store.BridgeCard{{Prompt: "What does tsp stand for?", Answer: "Teaspoon"}}, w.now())
+	if err != nil {
 		t.Fatal(err)
 	}
 	page := b.mustGet("/study")
+	// [FIT-1] The accepted step comes first. A miss keeps the sibling
+	// held while we check the header on the original waiting card too.
+	step, ok := b.current(page)
+	if !ok || step.ID != steps.Bridges[0] || studyHeader(t, page) != "Kitchen measurements" {
+		t.Fatalf("expected the bridge first with a spoiler-safe header, got %d", step.ID)
+	}
+	w.model.script = []ai.Judgment{{Verdict: srs.Missed, Reason: "That is a different unit."}}
+	page = b.answerNext(step, "Tablespoon")
+	if state, err := lib.BridgeState(ctx, held); err != nil || state.HeldBy != 1 {
+		t.Fatalf("sibling no longer held: %+v %v", state, err)
+	}
 	if current, ok := b.current(page); !ok || current.ID != waiting {
 		t.Fatalf("waiting card = %d, want %d", current.ID, waiting)
 	}

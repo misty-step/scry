@@ -56,16 +56,16 @@ type TutorAttempt struct {
 }
 
 // TutorAttempts bounds both index walks before reading text. A busy learner's
-// other topics cannot crowd out the focal card. Keep the historical question
+// other topics cannot crowd out the current card. Keep the historical question
 // even after an edit, and never attribute an answer to an unknown question.
 func (u *UserStore) TutorAttempts(ctx context.Context, concept, card, exclude int64, since time.Time) ([]TutorAttempt, error) {
 	rows, err := u.s.db.QueryContext(ctx, `WITH recent AS (
 		SELECT id FROM reviews INDEXED BY reviews_user
 		WHERE user_id=?1 AND at>=?2 ORDER BY at DESC, id DESC LIMIT 256
-	), focal AS (
+	), current_card AS (
 		SELECT id FROM reviews INDEXED BY reviews_study_latest
 		WHERE user_id=?1 AND item_id=?4 AND practice=0 AND at>=?2 ORDER BY at DESC, id DESC LIMIT 16
-	), sample AS (SELECT id FROM recent UNION SELECT id FROM focal)
+	), sample AS (SELECT id FROM recent UNION SELECT id FROM current_card)
 	SELECT r.item_id, r.at, r.graded_prompt, r.answer, r.verdict,
 		r.graded_prompt<>t.prompt OR r.graded_expected<>t.answer
 	FROM sample s CROSS JOIN reviews r ON r.id=s.id CROSS JOIN items t ON t.id=r.item_id

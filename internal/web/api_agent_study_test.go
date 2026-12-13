@@ -480,8 +480,14 @@ func TestAgentBatch_ScopedBridgeAndInteractiveQueue(t *testing.T) {
 		t.Fatalf("held parent appeared: %d %v", status, out)
 	}
 	status, out = w.api(http.MethodGet, "/api/v1/due"+scope, token, "")
-	if status != 200 || num(obj(t, out["current"])["id"]) != ids[1] {
+	// [FIT-1] One accepted step precedes ordinary new cards in interactive
+	// Study. The second stays in its usual place behind the older salt card.
+	if status != 200 || num(obj(t, out["current"])["id"]) != bridge.Bridges[0] {
 		t.Fatalf("interactive queue: %d %v", status, out)
+	}
+	queue := list(t, out["queue"])
+	if len(queue) != 3 || num(obj(t, queue[1])["id"]) != ids[1] || num(obj(t, queue[2])["id"]) != bridge.Bridges[1] {
+		t.Fatalf("expected one promoted bridge and no held parent: %v", queue)
 	}
 	body := fmt.Sprintf(`[{"card_id":%d,"rating":3},{"card_id":%d,"rating":3}]`, bridge.Bridges[0], bridge.Bridges[1])
 	status, out = w.api(http.MethodPost, batchReviewPath+scope+"&prefetch=1", token, body)

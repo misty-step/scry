@@ -211,7 +211,7 @@
     if (active && event.key === "Escape") { event.preventDefault(); cancel(); }
   }, true);
   document.addEventListener("submit", event => {
-    if (active && event.target.closest("[data-session]")) {
+    if (active && event.target.closest("[data-session], [data-fit-form]")) {
       event.preventDefault();
       event.stopImmediatePropagation();
     }

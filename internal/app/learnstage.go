@@ -215,7 +215,7 @@ func (a *App) learnPack(ctx context.Context, uid int64, it store.Item, in ai.Lea
 		}
 		return fallback, nil
 	}
-	pack := tutorCached(ctx, a, uid, it.IdeaID, "learn-pack-v3", []any{in, model}, fallback, ai.ExplainTimeout,
+	pack := tutorCached(ctx, a, uid, it.IdeaID, "learn-pack-v4", []any{in, model}, fallback, ai.ExplainTimeout,
 		func(work context.Context) (ai.LearnPack, bool) {
 			reservation, err := a.reserve(work, uid, a.ExplainBudget())
 			if err != nil {

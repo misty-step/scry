@@ -321,8 +321,8 @@ func TestSlice75_Web_BridgeReviewNamesTheCardItLeadsTo(t *testing.T) {
 		}
 		alice.answerNext(it, "x")
 	}
-	if cur.ID == 0 {
-		t.Fatal("no bridge came up")
+	if cur.Prompt != "First bridge q" {
+		t.Fatalf("expected the first accepted bridge, got %+v", cur)
 	}
 	hasNot(t, body, "leads up to", `href="/library/items/`+pid+`"`, "data-bridge-note")
 	// Incorrect: the review names the parent, which stays held.
@@ -353,12 +353,21 @@ func TestSlice75_Web_BridgeReviewNamesTheCardItLeadsTo(t *testing.T) {
 	alice.next()
 	body = alice.mustGet("/study")
 	nxt, ok := alice.current(body)
-	for i := 0; ok && nxt.Prompt != "First bridge q" && nxt.Prompt != "Second bridge q" && i < 80; i++ {
+	for i := 0; i < 80; i++ {
+		// [FIT-1] Only the first step was promoted. The working set can
+		// fill before the next plan, so explicitly choose another introduction.
+		if !ok && strings.Contains(body, "Introduce new cards anyway") {
+			body = alice.mustGet("/study?choose=introduce")
+			nxt, ok = alice.current(body)
+		}
+		if !ok || nxt.Prompt == "First bridge q" || nxt.Prompt == "Second bridge q" {
+			break
+		}
 		alice.answerNext(nxt, "x")
 		body = alice.mustGet("/study")
 		nxt, ok = alice.current(body)
 	}
-	if !ok || nxt.ID == cur.ID {
+	if !ok || nxt.ID == cur.ID || nxt.Prompt != "Second bridge q" {
 		t.Fatalf("the other bridge never came up (got %+v)", nxt)
 	}
 	hasNot(t, body, "leads up to", `href="/library/items/`+pid+`"`)

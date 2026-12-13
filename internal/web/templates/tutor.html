@@ -1,18 +1,27 @@
 {{define "head"}}<script src="{{asset "tutor.js"}}" defer></script>{{end}}
 {{define "main"}}
 <article class="tutor-page" data-tutor-page aria-labelledby="tutor-title">
-  <a class="btn tutor-return" href="{{.TutorBack}}">{{if .TutorOrigin.Session}}Back to review{{else}}Back to Topics{{end}}</a>
+  <a class="btn tutor-return" href="{{.TutorBack}}">{{if .TutorOrigin.Session}}Back to review{{else if .FromProgress}}Back to progress{{else}}Back to Topics{{end}}</a>
+  {{with .Foundation}}
+  <section class="fit-foundation">
+    <p class="fit-label">Before this card returns</p>
+    <p>{{.Question}}</p>
+    <a class="btn" data-learn-concept href="/concepts/{{$.IdeaID}}?from=study&amp;card={{.CardID}}&amp;session={{$.TutorOrigin.Session}}&amp;return_review={{$.TutorOrigin.Review}}">Open lesson</a>
+  </section>
+  {{end}}
   {{template "tutor-lesson" .Tutor}}
   {{if .Diagram}}<div data-learn-diagram>{{template "step-diagram" .Diagram}}</div>
   {{else if .SpacingExample}}{{template "spacing-practice" .}}{{end}}
-  <div class="tutor-options">
+  <div class="tutor-options{{if not .Tutor.Lesson.Simpler}} single-action{{end}}">
   {{with .Tutor.Lesson.Simpler}}
   <details id="simpler">
     <summary class="btn">Simpler {{icon "chevron"}}</summary>
     <p>{{.}}</p>
   </details>
   {{end}}
-  {{if .Tutor.Retry.Review}}
+  {{if .CheckURL}}
+  <a class="tutor-action btn btn-accent" data-learn-concept href="{{.CheckURL}}">Quick check</a>
+  {{else if .Tutor.Retry.Review}}
   {{template "tutor-retry" .Tutor}}
   {{else if .TutorUnavailable}}<p role="status">This concept has no cards yet.</p>
   {{else}}
@@ -31,6 +40,7 @@
   <details class="tutor-more">
     <summary>Question {{icon "chevron"}}</summary>
     <p>{{.}}</p>
+    {{if and $.CheckURL $.Tutor.Retry.Review}}{{template "tutor-retry" $.Tutor}}{{end}}
   </details>
   {{end}}
   {{template "tutor-more" .Tutor}}

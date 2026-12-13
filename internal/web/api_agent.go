@@ -27,6 +27,8 @@ func (s *Server) agentOperations() []agentOperation {
 	edit := schema(object{"question": stringSchema, "answer": stringSchema, "idea": stringSchema, "exact": object{"type": "boolean"}})
 	edit["minProperties"] = 1
 	return []agentOperation{
+		{"study_fit", "GET", "/decks/{id}/study-fit", fitHelp, s.apiStudyFit, true, nil, nil, []int{200, 404}},
+		{"lesson_check", "POST", "/cards/{id}/check", checkHelp, s.apiLessonCheck, true, nil, checkRequest, []int{200, 400, 404, 409, 422, 503}},
 		{"list_decks", "GET", "/decks", "List library ideas (the card groups Scry uses as decks).", s.apiIdeas, true, []object{search}, nil, []int{200}},
 		{"list_cards", "GET", "/cards", "List cards with optional text search and idea scope.", s.apiItems, true, page, nil, []int{200, 400, 404}},
 		{"search_cards", "GET", "/cards", "Search card questions, answers and idea titles.", s.apiItems, true, page, nil, []int{200, 400, 404}},
@@ -221,6 +223,10 @@ func (s *Server) agentCapabilities(w http.ResponseWriter, r *http.Request) {
 			for _, code := range []string{"200", "201"} {
 				responses[code].(object)["content"] = content(jsonType, agentSubmittedReviewSchema)
 			}
+		case "study_fit":
+			responses["200"].(object)["content"] = content(jsonType, fitResponse)
+		case "lesson_check":
+			responses["200"].(object)["content"] = content(jsonType, checkResponse)
 		case "ask_tutor":
 			responses["200"].(object)["content"] = content(jsonType, agentTutorSchema)
 		}

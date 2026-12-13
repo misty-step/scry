@@ -1976,6 +1976,16 @@ if ("serviceWorker" in navigator) {
     initBusy();
     initStudy();
     initLearn();
+    var checkInput = $("[data-fit-form] textarea");
+    if (checkInput) {
+      growAnswer = answerField(checkInput);
+      checkInput.addEventListener("keydown", function (event) {
+        if (!event.isComposing && event.key === "Enter" && !event.shiftKey && !event.altKey) {
+          event.preventDefault();
+          if (!checkInput.readOnly) checkInput.form.requestSubmit();
+        }
+      });
+    }
     initDiagrams();
     initStudyHelp();
     initRows();

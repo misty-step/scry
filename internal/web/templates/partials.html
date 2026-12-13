@@ -1,3 +1,12 @@
+{{define "voice"}}
+          <div class="voice-bar" data-voice hidden>
+            <span class="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="voice-label" role="status" data-voice-label></span>
+            <span data-voice-clock aria-hidden="true"></span>
+            <button type="button" data-voice-cancel hidden>Cancel</button>
+            <button type="button" data-mic aria-label="Speak answer" title="Speak answer">{{icon "mic"}}</button>
+          </div>
+{{end}}
 {{define "outline-level"}}<span class="outline-level" title="{{if .Paused}}Paused · {{end}}{{.M.State}} · level {{.M.Level}} of 5">{{if .Paused}}<span class="meta outline-paused">Paused</span>{{end}}<span class="mastery-bars mini" aria-hidden="true">{{range (bars .M.Level)}}<i{{if .}} class="is-on"{{end}}></i>{{end}}</span><span class="sr">{{.M.State}}, level {{.M.Level}} of 5{{if .Paused}}, paused{{end}}</span></span>{{end}}
 {{define "busy"}}<div class="busy" data-busy hidden>
   <p class="busy-line meta" role="status" aria-live="polite">{{icon "spinner"}}<span data-busy-text>{{.}}</span></p>
@@ -73,6 +82,7 @@
   <p class="struggle-line" data-hold-line>{{icon "hold"}}<span>Held by {{plural .Struggle.HeldBy "bridge" "bridges"}}</span></p>
   <p class="meta struggle-note">Out of your reviews until each bridge is answered Correct or Almost Correct once. Its own schedule does not change.</p>
   {{if .Bridges}}<ol class="bridge-links" aria-label="Bridges holding this card">{{range .Bridges}}<li><a class="link quiet" href="/library/items/{{.ID}}" data-bridge-link>{{.Prompt}}</a></li>{{end}}</ol>{{end}}
+  {{if .Bridges}}{{$step := index .Bridges 0}}<a class="btn" href="/concepts/{{$step.IdeaID}}?from=progress&amp;card={{$step.ID}}">Open first lesson</a>{{end}}
   <form method="post" action="/library/items/{{.ItemID}}/bridges/release" class="struggle-form">
     <input type="hidden" name="csrf" value="{{.CSRF}}">
     <input type="hidden" name="from" value="{{.From}}">

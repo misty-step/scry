@@ -187,6 +187,9 @@ func New(a *app.App, log *slog.Logger) *Server {
 	mux.Handle("POST /study/learn/plate", s.member(s.studyLearnPlate))
 
 	mux.Handle("GET /concepts/{id}", s.member(s.conceptTutor))
+	mux.Handle("GET /concepts/{id}/progress", s.member(s.studyFit))
+	mux.Handle("GET /concepts/{id}/check", s.member(s.lessonCheck))
+	mux.Handle("POST /concepts/{id}/check", s.member(s.lessonCheck))
 	mux.Handle("GET /concepts/{id}/tutor", s.member(s.conceptTutor))
 	mux.Handle("GET /concepts/{id}/studio", s.member(s.studio))
 	mux.Handle("GET /diagrams", s.member(s.diagrams))
@@ -513,7 +516,7 @@ func (s *Server) member(h handler) http.Handler {
 }
 
 func (s *Server) render(w http.ResponseWriter, r *http.Request, c *rc, status int, page string, data map[string]any) error {
-	if page == "study.html" && c.signedIn {
+	if (page == "study.html" || page == "lesson-check.html") && c.signedIn {
 		w.Header().Set("Permissions-Policy", "microphone=(self), camera=(), geolocation=()")
 	}
 	if data == nil {

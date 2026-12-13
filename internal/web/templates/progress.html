@@ -1,0 +1,61 @@
+{{define "head"}}<script src="{{asset "tutor.js"}}" defer></script>{{end}}
+{{define "main"}}
+{{with .Fit}}
+<article class="tutor-page fit-page" aria-labelledby="fit-title">
+  <a class="btn tutor-return" href="/library/ideas/{{.IdeaID}}">Back to concept</a>
+  <h1 id="fit-title">{{.Title}}</h1>
+  {{if .Cards}}
+  <section class="fit-coverage" aria-label="Cards in this concept">
+    <svg aria-hidden="true" viewBox="0 0 {{.Cards}} 1" preserveAspectRatio="none">
+      <rect width="{{.Cards}}" height="1"/>
+      <rect width="{{sub .Cards .Unseen}}" height="1"/>
+      <rect width="{{.Answered}}" height="1"/>
+    </svg>
+    <dl>
+      <div><dt>Answered</dt><dd>{{count .Answered}}</dd></div>
+      <div><dt>Seen only</dt><dd>{{count .SeenOnly}}</dd></div>
+      <div><dt>Unseen</dt><dd>{{count .Unseen}}</dd></div>
+    </dl>
+  </section>
+  {{with .Next}}
+  <section class="fit-step" aria-labelledby="fit-step-title">
+    <p class="fit-label">{{if eq .Kind "bridge"}}Start here{{else}}Try another example{{end}}</p>
+    <h2 id="fit-step-title">{{.Question}}</h2>
+    <p>{{if eq .Kind "bridge"}}{{if eq .Remaining 1}}One step remains before a card returns to Study.{{else}}{{.Remaining}} steps remain before a card returns to Study.{{end}}{{else}}{{if eq .Close 2}}Your last two answers were almost correct.{{else if eq .Missed 2}}Your last two answers were marked incorrect.{{else}}Of your last two answers, one was almost correct and one was incorrect.{{end}}{{end}}</p>
+    <a class="btn btn-accent" data-learn-concept href="/concepts/{{$.Fit.IdeaID}}?from=progress&amp;card={{.CardID}}{{if .ReviewID}}&amp;review={{.ReviewID}}{{end}}">Open lesson</a>
+  </section>
+  <details class="tutor-more">
+    <summary>Why this one? {{icon "chevron"}}</summary>
+    {{if eq .Kind "bridge"}}
+    <p>This step helps you answer a card on hold.</p>
+    <blockquote>{{.ParentQuestion}}</blockquote>
+    <p>Practice here anytime. The hold clears when each step earns Correct or Almost in Study.</p>
+    {{else}}
+    <p>Both answers were to this version of the question in the last 30 days. A different example can help you check whether the idea or the wording got in the way.</p>
+    {{end}}
+  </details>
+  {{else}}
+  <section class="fit-step">
+    {{if .Held}}<h2>No step is ready yet.</h2><p>Check the held cards in this concept for their prerequisites.</p>
+    {{else if .Answered}}<h2>Keep going.</h2><p>No repeated difficulty stands out in your recent answers.</p>
+    {{else}}<h2>Start with a lesson.</h2><p>There are no written answers to compare yet.</p>{{end}}
+    {{if or .Answered .Held}}<a class="btn btn-accent" href="/study/idea/{{.IdeaID}}">Continue studying</a>{{else}}<a class="btn btn-accent" data-learn-concept href="/concepts/{{.IdeaID}}">Open lesson</a>{{end}}
+  </section>
+  {{end}}
+  <details class="tutor-more">
+    <summary>What counts? {{icon "chevron"}}</summary>
+    <p>Answered means you submitted a nonblank answer in a graded review, even on an earlier version. Seen only includes cards you revealed, skipped or saw in Study. Each card counts once.</p>
+    <p>{{plural .Written "answer" "answers"}} · {{plural .Reveals "reveal" "reveals"}} · {{plural .Blank "blank" "blanks"}} · {{plural .Practice "practice review" "practice reviews"}}</p>
+  </details>
+  {{else}}
+  <p class="tutor-explanation">No cards directly in this concept.</p>
+  {{end}}
+  {{if .Prerequisites}}
+  <details class="tutor-more">
+    <summary>Prerequisites {{icon "chevron"}}</summary>
+    {{range .Prerequisites}}<a class="fit-prereq" href="/concepts/{{.IdeaID}}/progress"><span>{{.Title}}</span><span>{{count .Answered}} of {{count .Cards}} answered</span></a>{{end}}
+  </details>
+  {{end}}
+</article>
+{{end}}
+{{end}}

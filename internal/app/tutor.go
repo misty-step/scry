@@ -95,7 +95,7 @@ func (a *App) Tutor(ctx context.Context, user store.User, id, cardID, reviewID i
 }
 
 // [FIT-1] Retrieve by topic words, never grade by them. The immutable verdict
-// supplies the outcome. Prefer the focal card, then related work on other cards.
+// supplies the outcome. Prefer the current card, then related work on other cards.
 func addTutorEvidence(in *ai.TutorInput, attempts []store.TutorAttempt, card int64, loc *time.Location) {
 	type candidate struct {
 		store.TutorAttempt

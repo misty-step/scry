@@ -1,15 +1,5 @@
 {{define "head"}}<link rel="stylesheet" href="{{asset "learn.css"}}">{{end}}
 
-{{define "voice"}}
-          <div class="voice-bar" data-voice hidden>
-            <span class="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-            <span class="voice-label" role="status" data-voice-label></span>
-            <span data-voice-clock aria-hidden="true"></span>
-            <button type="button" data-voice-cancel hidden>Cancel</button>
-            <button type="button" data-mic aria-label="Speak answer" title="Speak answer">{{icon "mic"}}</button>
-          </div>
-{{end}}
-
 {{define "shortcuts"}}
 <details class="shortcuts" name="study-help" data-shortcuts>
   <summary class="shortcuts-trigger" role="button" aria-label="Keyboard shortcuts" aria-expanded="false" aria-controls="study-shortcuts" title="Keyboard shortcuts">{{icon "keyboard"}}</summary>

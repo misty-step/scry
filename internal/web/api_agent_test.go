@@ -31,7 +31,7 @@ func TestAX6_AgentRESTCoreWorkflow(t *testing.T) {
 		call("GET", path, "", "", 401)
 	}
 	spec := call("GET", "/capabilities", token, "", 200)
-	if spec["openapi"] != "3.1.0" || len(spec["x-mcp"].(map[string]any)["tools"].([]any)) != 13 {
+	if spec["openapi"] != "3.1.0" || len(spec["x-mcp"].(map[string]any)["tools"].([]any)) != 15 {
 		t.Fatalf("capabilities: %v", spec)
 	}
 	card := call("POST", "/cards", token, fmt.Sprintf(`{"question":%q,"answer":%q,"idea":"Learning Science"}`, ericssonPrompt, ericssonAnswer), 201)
@@ -131,10 +131,10 @@ func TestAX6_AgentMCPHandshakeToolsAndIsolation(t *testing.T) {
 	}
 	list := send(token, rpc("tools/list", "{}"), 200)
 	spec := list["result"].(map[string]any)["tools"].([]any)
-	if len(spec) != 13 {
+	if len(spec) != 15 {
 		t.Fatalf("wrong MCP tool count: %v", list)
 	}
-	for _, name := range []string{"list_decks", "list_cards", "search_cards", "get_due_cards", "get_next_study_card", "generate_visual_aid", "create_card", "update_card", "snooze_card", "delete_card", "submit_review", "ask_tutor", "get_stats"} {
+	for _, name := range []string{"list_decks", "list_cards", "search_cards", "get_due_cards", "get_next_study_card", "generate_visual_aid", "create_card", "update_card", "snooze_card", "delete_card", "submit_review", "ask_tutor", "get_stats", "study_fit", "lesson_check"} {
 		has(t, fmt.Sprint(spec), "name:"+name, "additionalProperties:false")
 	}
 	for _, malformed := range []struct{ body, code string }{{"{", "-32700"}, {"[]", "-32600"}, {rpc("unknown", "{}"), "-32601"}, {rpc("tools/list", "null"), "-32602"}} {
@@ -172,6 +172,20 @@ func TestAX6_AgentMCPHandshakeToolsAndIsolation(t *testing.T) {
 	if out := tool(token, "delete_card", card); out["result"].(map[string]any)["isError"] == true {
 		t.Fatalf("MCP delete: %v", out)
 	}
+	lessonCard := content(tool(token, "create_card", `{"question":"What does a barometer measure?","answer":"Air pressure.","idea":"Weather"}`))
+	lessonID := int64(lessonCard["id"].(float64))
+	lessonItem, err := w.lib("agent-mcp@example.com").Item(ctx, lessonID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fit := content(tool(token, "study_fit", fmt.Sprintf(`{"id":%d}`, lessonItem.IdeaID)))
+	if num(fit["unseen"]) != 1 || fit["next"] != nil {
+		t.Fatalf("MCP study fit: %v", fit)
+	}
+	ask := content(tool(token, "lesson_check", fmt.Sprintf(`{"id":%d}`, lessonID)))
+	hasNot(t, fmt.Sprint(ask), "Air pressure.")
+	checked := content(tool(token, "lesson_check", fmt.Sprintf(`{"id":%d,"check_id":%q,"answer":"Atmospheric pressure."}`, lessonID, ask["check_id"])))
+	has(t, fmt.Sprint(checked), "Air pressure.", "verdict")
 	leak := send(token, strings.Replace(rpc("ping", "{}"), "request-1", token, 1), 200)
 	hasNot(t, fmt.Sprint(leak), token)
 	hasNot(t, w.logs.String(), token, other)
