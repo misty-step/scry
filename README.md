@@ -68,6 +68,21 @@ the browser can request microphone permission and send validated PCM WAV audio
 to this service once recording stops (no repeated live transcription).
 SCRY_TEST_SPEECH supplies a reproducible phrase for voice demos.
 
+### Dictate an answer
+
+On HTTPS or localhost, tap the microphone in a Study or lesson answer. Speak,
+then tap Stop. Scry adds the transcript to your draft. Edit it or dictate more
+before pressing Check or Answer. Recording stops after two minutes. Cancel
+while listening to discard the audio before upload. Switching tabs also
+stops capture. Once transcription starts, Cancel ignores the result, but
+the request may already count toward usage. You can always type.
+
+Scry keeps recordings in memory only and sends just the audio to the speech
+provider. The transcript follows the usual answer rules when submitted.
+For the browser walkthrough run `make build`, `npm --prefix scripts ci` and
+`node scripts/verify-voice.mjs /tmp/voice-proof` with CHROME_BIN set to Chrome.
+The walkthrough uses a simulated microphone and the test speech adapter.
+
 
 ## Finding a concept
 
@@ -150,6 +165,7 @@ The overview retains the numbered story and business-rule anchors. The catalog c
 | --- | --- |
 | [Verified accounts](intent/stories/start-and-recover-an-account.md) | Clerk adapter suites and `TestStory_Newcomer_`, `TestStory_ForgotPassword_`, `TestStory_S140_2_` |
 | [FSRS recall](intent/stories/pace-recall-with-fsrs.md) | `internal/srs`, `TestSched2_APIAndBrowserShareAdmission`, `scripts/verify-sched2.mjs` |
+| [VOICE-1] Dictate in Study and lessons, share a bounded speech route with agents | `TestVOICE1_OnlyStudyCanUseTheMicrophone`, `TestVOICE1_CaptureIsAnExplicitStudyEnhancement`, `TestVOICE1_AgentSpeechTranscribesWithoutGrading`, `TestVOICE1GeminiTranscribeMetersAudioOnly`, `TestVOICE1GeminiTranscribeProtectsRecordingsAndKeys`, `TestVOICE1SpeechLimitIsGlobalAtomicAndBasedOnAudio`, `TestVOICE1SpeechLimitUpgradeAndRestart`, `TestVOICE1GeminiSpeechConfiguration`, `scripts/verify-voice.mjs` |
 | [Recall modalities](intent/stories/use-recall-modalities.md) | `internal/exact`, `TestReviewClozeRevealKeepsAnswerOutOfWaitingMarkup`, `TestSlice36_TranscribeMetersBothSpeechRoutes` |
 | [Library creation and transfer](intent/stories/create-and-transfer-decks.md) | `TestStory_StarterShelf_`, `TestStory_TurnAFavoriteBookIntoASetOfItsCoreIdeas`, `TestS106_3_` |
 | [Review reminders](intent/stories/receive-review-reminders.md) | `TestS5_ReminderSettingsAndTestRoutesArePrivateAndValidateInput`, `internal/webpush` |
@@ -273,16 +289,18 @@ a restart with an event pending, and a missing secret.
 | SCRY_TEST_CLOCK | Test mode only: start the app clock at an RFC 3339 instant (zone kept) |
 | SCRY_TEST_CHARGE_DELAY | Test mode only: hold each fake top-up charge (e.g. 4s) |
 | SCRY_TEST_CLERK_STANDIN | Test mode only, with both Clerk keys: verify Clerk session tokens offline (`standin-ok.<email>` is a verified session, anything else is rejected) so the [S140-2] resolver can be driven headed with a stand-in `clerk.browser.js`; boot refuses it in live mode |
-| OPENROUTER_API_KEY | Live: the one AI key. When set it carries all four AI capabilities (Jev grading, Claude drafting, the “Why?” explainer, speech) and no ANTHROPIC_API_KEY or OPENAI_API_KEY is needed or read. A JWT-shaped value stops the boot. |
+| OPENROUTER_API_KEY | In live mode this covers grading, drafting, explanations and speech unless a dedicated Gemini key handles speech and no ANTHROPIC_API_KEY or OPENAI_API_KEY is needed or read. A JWT-shaped value stops the boot. |
 | SCRY_IMAGEGEN_ENABLED | Optional. Set to `true` in live mode (or a real-AI preview with `SCRY_AI_MODE=live`) to enable Nano Banana 3 through `OPENROUTER_IMAGE_API_KEY`, falling back to `OPENROUTER_API_KEY`. Otherwise disabled in real-AI modes. Ordinary test mode uses the deterministic PNG adapter. |
 | SCRY_IMAGEGEN_BUDGET_CAP_CENTS | Lifetime image-generation cap in cents for each learner and for the deployment. Defaults to `1172`. A zero cap allows cached and zero-cost images. |
-| TYPESAFE_API_KEY, ANTHROPIC_API_KEY, OPENAI_API_KEY | Live, optional direct fallbacks used only when OPENROUTER_API_KEY is unset: Jev on Typesafe, drafting and explanations on Anthropic, speech on OpenAI. Each missing one is named at boot; a JWT-shaped one stops the boot. |
+| TYPESAFE_API_KEY, ANTHROPIC_API_KEY, OPENAI_API_KEY | Live, optional direct fallbacks used only when OPENROUTER_API_KEY is unset: Jev on Typesafe, drafting and explanations on Anthropic, speech on OpenAI unless Gemini is selected. Each missing one is named at boot; a JWT-shaped one stops the boot. |
 | SCRY_JUDGE_MODEL | Live: the primary decisions model of the grading chain (Jev). Default typesafe/jev-1.14 on OpenRouter (POST /api/alpha/decisions; must be a vendor/model slug there, or the boot stops), jev-latest on Typesafe |
 | SCRY_JUDGE_FALLBACK_MODELS | Live, OpenRouter only ([S113-1]): comma-separated fallback decisions models, asked in order when the one before is unavailable, errors or replies unreadably. Unset: openai/gpt-6-luna-decisions,google/gemini-decision-1. Set but empty: no fallbacks. Each must be a vendor/model slug or the boot stops. Ignored (with a warning) without OPENROUTER_API_KEY |
 | SCRY_JUDGE_ESCALATION_MODEL | Live, OpenRouter only ([S113-1]): the fast LLM asked once (chat completions, strict JSON schema, three-way verdict) when a decisions model is uncertain or none gives a verdict. Default google/gemini-4-hydrogen; must be a vendor/model slug or the boot stops. Without OPENROUTER_API_KEY the escalation is the drafting model (SCRY_DRAFT_MODEL, default claude-opus-5-5) on Anthropic with ANTHROPIC_API_KEY, and this setting is ignored with a warning |
 | SCRY_DRAFT_MODEL | Live: drafting model. Default openai/gpt-6.2-sol on OpenRouter (must be a vendor/model slug there), claude-opus-5-5 on Anthropic |
 | SCRY_EXPLAIN_MODEL | Live: model for on-demand “Why?” explanations. Default openai/gpt-6-luna on OpenRouter (vendor/model slug), claude-opus-5-5 with low effort on Anthropic |
-| SCRY_SPEECH_MODEL | Live: transcription model. Default microsoft/mai-transcribe-2 on OpenRouter (vendor/model slug). Dedicated speech-to-text slugs (`speech.UsesTranscriptionsRoute`: elevenlabs/\* (scribe-v2 ...), deepgram/\*, assemblyai/\*, mistralai/voxtral\*, \*transcribe\*, \*whisper\*, \*scribe\*, \*-stt\*) are uploaded as multipart `file` + `model` to POST /api/v1/audio/transcriptions; any other slug (an audio-input chat model such as google/gemini-3.1-flash-lite) gets the recording as input_audio on /api/v1/chat/completions. gpt-4o-mini-transcribe on OpenAI |
+| SCRY_GEMINI_API_KEY | Optional server secret for live AI. Selects direct `gemini-transcribe-1` for speech only, including when OpenRouter handles the other models. Leave SCRY_SPEECH_MODEL and SCRY_SPEECH_ROUTE unset. Use a dedicated project and a key restricted to the Gemini API. |
+| SCRY_SPEECH_MONTHLY_MINUTES | Whole minutes of audio per UTC calendar month across the deployment, default 600. Zero disables transcription. Admission counts actual recording length before dispatch. Failed calls still count. A separate provider project spend cap can take time to apply. Typing remains available. |
+| SCRY_SPEECH_MODEL | Without a dedicated Gemini key this sets the transcription model. Default microsoft/mai-transcribe-2 on OpenRouter (vendor/model slug). Dedicated speech-to-text slugs (`speech.UsesTranscriptionsRoute`: elevenlabs/\* (scribe-v2 ...), deepgram/\*, assemblyai/\*, mistralai/voxtral\*, \*transcribe\*, \*whisper\*, \*scribe\*, \*-stt\*) are uploaded as multipart `file` + `model` to POST /api/v1/audio/transcriptions; any other slug (an audio-input chat model such as google/gemini-3.1-flash-lite) gets the recording as input_audio on /api/v1/chat/completions. gpt-4o-mini-transcribe on OpenAI |
 | SCRY_SPEECH_ROUTE | Optional. `auto` or unset: the route follows the model name (above). `transcriptions` forces POST /api/v1/audio/transcriptions, `chat` forces input_audio on /api/v1/chat/completions (OpenRouter only). Any other value stops the boot in every mode. /healthz `speech_route` shows the effective route |
 | SCRY_TEST_DURABLE_SQLITE | Read only by `go test` binaries: 1 makes test databases keep production's `synchronous=FULL` (slow on an ordinary disk). It does nothing to a built binary, which is always durable |
 | SCRY_URL, SCRY_API_TOKEN, SCRY_ALLOW_HTTP | Read only by `scry-cli` ([AX-2]): the server, the learner's API token (never printed), and 1 to allow sending the token over plain http to a machine other than this one |
@@ -303,7 +321,8 @@ Clerk (CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY), and the four AI capabilities
 alone: Jev grading (typesafe/jev-1.14 on OpenRouter Decisions), drafting (openai/gpt-6.2-sol) and
 explanations (openai/gpt-6-luna) on OpenRouter chat completions, and speech (microsoft/mai-transcribe-2
 on OpenRouter's /api/v1/audio/transcriptions, or input_audio on chat completions for a chat-audio
-SCRY_SPEECH_MODEL). /healthz reports each surface's configured model under `models`
+SCRY_SPEECH_MODEL). SCRY_GEMINI_API_KEY overrides this speech route with Gemini
+generateContent. /healthz reports each surface's configured model under `models`
 (`grading`, `explainer`, `drafting`, `speech`) and the speech route under `speech_route`, next to
 every key it already had. Only without OPENROUTER_API_KEY do they fall back to direct keys: Jev on
 TYPESAFE_API_KEY, Anthropic drafting and explanations on ANTHROPIC_API_KEY, OpenAI speech on
@@ -656,6 +675,16 @@ Three rules worth knowing before writing a client:
 
 ### Voice and agent study
 
+To transcribe an answer without starting a session, grading or changing a
+schedule, send a bearer-authenticated `POST /api/v1/study/speech` with
+`Content-Type: audio/wav`. Send raw 16-bit PCM WAV, mono or stereo at 8–96 kHz,
+up to 6 MiB and 120 seconds. A successful response looks like
+`{"text":"Alfa","caught":true}`. An empty or silent clip returns empty text
+and `caught=false`. Offer an edit before submitting the answer. This uses the
+same plan allowance (402) and shared monthly limit (429) as Study. Handle
+oversize (413), invalid audio (415) and provider failure (503) by offering
+typing. Avoid retrying an upload automatically.
+
 For Muse and similar clients, start with five due cards from
 `GET /api/v1/study/batch?limit=5`. Read `voice.spoken_prompt` aloud and ask
 the next buffered question while grading and saving the previous answer.
@@ -710,9 +739,8 @@ Retry receipts are private learner data included in SQLite snapshots and
 per-learner restores and are retained with their reviews.
 
 Not exposed: sign-up and sign-in, Billing, token management, the study profile
-and appearance, AI drafting, file import and voice. Next slice, read-only for
-now: bridge cards (draft, accept, release a hold) and linking or unlinking
-ideas after their cards exist.
+and appearance, AI drafting and file import. See the deployed OpenAPI description
+for the current list of operations.
 
 **scry-cli** (`make build` → `bin/scry-cli`, a static binary with no database
 code) is that API from a shell:
@@ -807,8 +835,8 @@ own page (/library/items/{id}) or in Study.
 
 Tab/Enter operate controls. Outside fields: g s study, g l library,
 g n create, g b billing; / focuses search. Draft rows: A approve, D dismiss,
-J/K or arrows move. Study: Enter checks/continues, Space on an empty answer
-starts voice and another Space stops it, A repeats exact text. Settings has
+J/K or arrows move. Study: Enter checks/continues, Enter or Space on the microphone
+starts or stops dictation, Escape cancels and A repeats exact text. Settings has
 system/light/dark modes; reduced motion disables transitions.
 
 ## Contract → automated proof

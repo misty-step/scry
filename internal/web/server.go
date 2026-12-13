@@ -513,6 +513,9 @@ func (s *Server) member(h handler) http.Handler {
 }
 
 func (s *Server) render(w http.ResponseWriter, r *http.Request, c *rc, status int, page string, data map[string]any) error {
+	if page == "study.html" && c.signedIn {
+		w.Header().Set("Permissions-Policy", "microphone=(self), camera=(), geolocation=()")
+	}
 	if data == nil {
 		data = map[string]any{}
 	}

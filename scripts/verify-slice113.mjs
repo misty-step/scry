@@ -638,7 +638,7 @@ async function journey(browser, c, port) {
     }
     await page.fill("#answer", "");
 
-    check(config, "S113-2: the Study composer is text-only", await page.locator("[data-mic]").count() === 0);
+    check(config, "VOICE-1: Study offers an opt-in microphone", await page.locator("[data-mic]").isVisible());
 
     // ---- S111-1: Study this idea, then the navigation's Study ---------------
     await page.goto(base + "/library");

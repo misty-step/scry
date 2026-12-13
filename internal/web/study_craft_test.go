@@ -66,7 +66,7 @@ func TestStudyCraft_CheckingIndicatorRespectsReducedMotion(t *testing.T) {
 	b.addSet("nato-alphabet")
 	page := b.mustGet("/study")
 	has(t, page, `role="status" aria-live="polite" data-status`)
-	hasNot(t, page, "data-mic", "Speak your answer", "Dictate")
+	has(t, page, `data-voice hidden`, `data-mic aria-label="Speak answer"`)
 	css, _ := staticAsset(t, w, "/static/app.css")
 	hasNot(t, css, "dot-ripple", "--motion-ripple")
 	has(t, css, "@keyframes think-wave", "animation: think-wave",

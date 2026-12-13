@@ -1,5 +1,13 @@
 # NOTES
 
+## Dictation and session progress
+
+- A tap or keyboard activation of the microphone starts capture on a waiting card or lesson question. Leave Space in an empty cloze for Reveal. Avoid opening the phone keyboard until the learner taps the field. Preserve typed text, append each transcript and require an explicit grade submission.
+- Use browser audio worklets with a silent output. Resample once to 16 kHz mono PCM. Stop at 120 seconds and send once. Interruptions and leaving the page discard unfinished recordings. Cancellation during transcription discards the result and may still use allowance. Unsupported browsers keep ordinary typing.
+- The direct Gemini adapter receives audio alone. There is no transparent retry through a different provider. Browser and bearer requests share existing learner metering and a service-wide 600-minute monthly limit. Count admitted seconds even on provider failure. Seed this month from earlier speech usage on first upgrade. Keep the aggregate outside per-user restores.
+- Use the same phase symbol on cards and lessons. Reveal its single-word label by touch, pointer or keyboard. Keep the exact position for screen readers, show ticks only on the page and hide shortcut help on phones.
+- Treat curation and prerequisite proposals as research. This release leaves scheduling, pins, concept relationships and grading unchanged.
+
 ## Quiet Focus
 
 - Apply the chosen paper, type and button treatment to sign-in, Study and the full-page lesson. Keep the public homepage and library layouts. Use plain action names. Reserve chevrons for disclosures.

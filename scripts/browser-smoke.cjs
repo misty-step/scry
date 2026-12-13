@@ -197,7 +197,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     }
     await s.setViewportSize({ width: 1280, height: 1000 });
 
-    assert.equal(await s.locator("[data-mic]").count(), 0);
+    assert(await s.locator("[data-mic]").isVisible());
     await s.fill("#answer", "Alfa");
 
     // Slice 41 (2): a correct answer stops on its review; nothing skips ahead.

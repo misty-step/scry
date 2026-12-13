@@ -56,11 +56,19 @@ func TestG7_MissedStrikeFollowsText(t *testing.T) {
 	}
 }
 
-func TestG12_StudyComposerDoesNotCaptureOrUploadSpeech(t *testing.T) {
-	b, _ := staticFS.ReadFile("static/app.js")
-	for _, input := range []string{"getUserMedia", "SpeechRecognition", "/study/speech", "audio/wav"} {
-		if strings.Contains(string(b), input) {
-			t.Errorf("Study composer still contains %q", input)
+func TestVOICE1_CaptureIsAnExplicitStudyEnhancement(t *testing.T) {
+	js, err := staticFS.ReadFile("static/voice.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"getUserMedia", "audio/wav", "/study/speech", "X-CSRF-Token", "pagehide", "visibilitychange"} {
+		if !strings.Contains(string(js), want) {
+			t.Errorf("missing %s", want)
+		}
+	}
+	for _, forbidden := range []string{"SpeechRecognition", "requestSubmit", "/study/answer", "localStorage", "sessionStorage"} {
+		if strings.Contains(string(js), forbidden) {
+			t.Errorf("voice capture must stay separate from %s", forbidden)
 		}
 	}
 }

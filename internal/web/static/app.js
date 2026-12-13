@@ -612,6 +612,10 @@ if ("serviceWorker" in navigator) {
   // (120 ms, [data-grown]; at once under reduced motion). Past max-height
   // (45vh) it scrolls inside itself.
   function answerField(input) {
+    window.scryVoice?.attach(input, setAside);
+    if (input.hasAttribute("data-autofocus") && !phone?.matches && !matchMedia("(pointer: coarse)").matches) {
+      input.focus({ preventScroll: true });
+    }
     var twin = doc.createElement("textarea");
     twin.className = input.className + " answer-measure";
     twin.rows = 1;
@@ -1119,7 +1123,7 @@ if ("serviceWorker" in navigator) {
 
   // The buffer only contains waiting-card markup and lives in this page.
   // Entries are keyed by the session and the card that precedes them.
-  var studyActions = "[data-check], [data-reveal], [data-teach], [data-snooze], [data-delete], [data-restore], [data-next], [data-again], [data-edit-save]";
+  var studyActions = "[data-check], [data-reveal], [data-teach], [data-snooze], [data-delete], [data-restore], [data-next], [data-again], [data-edit-save], [data-mic]";
   var studyBuffer = new Map(), studyPrefetch = null;
   var studyDrafts = new Map(), draftSession;
   function cardKey(session) {
@@ -1963,6 +1967,7 @@ if ("serviceWorker" in navigator) {
   }
 
   function init() {
+    window.scryVoice?.cancel();
     initTZ();
     initExamples();
     initImport();

@@ -81,7 +81,7 @@ func TestStory_S111_2_EnterChecksShiftEnterNewLineSpaceRevealsCloze(t *testing.T
 		`if (e.key === "Enter" && !e.shiftKey && !e.altKey) {`, "form.requestSubmit();",
 		`input.value === "" && form.hasAttribute("data-cloze")`, "pressReveal(reveal);",
 		"if (check.disabled) return;")
-	hasNot(t, js, "getUserMedia", "toggleVoice", "appendSpoken")
+	has(t, js, "scryVoice?.attach(input, setAside)")
 }
 
 func TestStory_S111_2_ReviewShowsTheAnswersLineBreaks(t *testing.T) {
@@ -278,8 +278,8 @@ func TestStory_S113_2_MotionTokensAreEaseOutWithin120To240ms(t *testing.T) {
 			}
 		}
 	}
-	// Only the Study press, shortcut entrance and checking entrance scale.
-	other := strings.NewReplacer("scale(0.98)", "", "scale(0.97)", "", "scale(0.94)", "").Replace(src)
+	// Only presses, entrances and the live microphone level scale.
+	other := strings.NewReplacer("scale(0.98)", "", "scale(0.97)", "", "scale(0.94)", "", "scaleY(var(--level, .25))", "").Replace(src)
 	if regexp.MustCompile(`scale\w*\(`).MatchString(other) {
 		t.Error("app.css contains a scale outside the approved Study motion")
 	}

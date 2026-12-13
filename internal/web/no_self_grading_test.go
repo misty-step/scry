@@ -32,7 +32,7 @@ func TestNoSelfGradingControls(t *testing.T) {
 	for _, verdict := range []string{"Correct", "Almost", "Incorrect"} {
 		noSelfGradingMarkup(t, "Study", waiting)
 		has(t, waiting, `action="/study/answer"`, "data-answer-input", "data-check>Check")
-		hasNot(t, waiting, "Speak your answer", "data-mic")
+		has(t, waiting, `type="button" data-mic aria-label="Speak answer"`)
 		item, ok := b.current(waiting)
 		if !ok {
 			t.Fatal("expected a waiting card")

@@ -2,7 +2,7 @@
 surface: https://scry.mistystep.io/study
 covers: [internal/exact, internal/speech, internal/web, internal/app]
 checks:
-  - test: go test ./internal/exact ./internal/speech ./internal/app ./internal/web -run "Test.*(ReviewCloze|CorrectNATO|VoiceCard|Speech|Transcrib|Exact|S111_2)"
+  - test: go test ./internal/exact ./internal/speech ./internal/app ./internal/web -run "Test.*(ReviewCloze|CorrectNATO|VoiceCard|VOICE1|Speech|Transcrib|Exact|S111_2)"
 ---
 # Recall in the format the card requires
 
