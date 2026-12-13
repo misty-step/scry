@@ -1,12 +1,21 @@
 # NOTES
 
+## Check progress and lesson practice
+
+- Treat each concept’s own live cards as the unit. An answer means nonblank text in a scored review, including a dictated response or an explicit “I don’t know”. The exposure counts include earlier versions. Use current question and answer snapshots for a suggestion about repeated difficulty. A reveal, practice turn, blank or missing snapshot never supplies that evidence.
+- Prefer the oldest eligible accepted step. In interactive Study promote only one new step, with pins first, then acceptance order, before the candidate cutoff. An additive partial index covers open holds. Existing sessions, exact-text order, daily caps and due reviews retain their rules. A step can be studied without admitting a card. No automatic changes to the concept graph.
+- For a second choice, use two recent written grades on the current question and answer within 30 learner days. Use up to three explicit incoming prerequisites for context. These thresholds are product choices. They have no validated diagnostic meaning.
+- The tutor samples the last 256 reviews and up to 16 on the current card in the last 30 days. From the same concept, include up to two relevant successes and two partials or misses. Shared terms help find related examples. Only the recorded judge supplies correctness. The existing agent card tutor still takes just the supplied attempt.
+- The optional check uses the first card-specific exercise, falling back to the original prompt. Exact, cloze and visual quiz cards need their original presentation. Reuse the private tutor cache for a seven-day check and up to 24 hours of feedback keyed by a digest of the normalized reply. A lesson check is assisted practice, excluded from exposure, graded history and Learn runs. Leaving the page skips it. Keep the original retry inside Question for eligible review lessons.
+- No new planning conversation or goal inferred from topic names. Testing whether the intervention improves later unaided recall requires follow-up across multiple sessions.
+
 ## Dictation and session progress
 
 - A tap or keyboard activation of the microphone starts capture on a waiting card or lesson question. Leave Space in an empty cloze for Reveal. Avoid opening the phone keyboard until the learner taps the field. Preserve typed text, append each transcript and require an explicit grade submission.
 - Use browser audio worklets with a silent output. Resample once to 16 kHz mono PCM. Stop at 120 seconds and send once. Interruptions and leaving the page discard unfinished recordings. Cancellation during transcription discards the result and may still use allowance. Unsupported browsers keep ordinary typing.
 - The direct Gemini adapter receives audio alone. There is no transparent retry through a different provider. Browser and bearer requests share existing learner metering and a service-wide 600-minute monthly limit. Count admitted seconds even on provider failure. Seed this month from earlier speech usage on first upgrade. Keep the aggregate outside per-user restores.
 - Use the same phase symbol on cards and lessons. Reveal its single-word label by touch, pointer or keyboard. Keep the exact position for screen readers, show ticks only on the page and hide shortcut help on phones.
-- Treat curation and prerequisite proposals as research. This release leaves scheduling, pins, concept relationships and grading unchanged.
+- Dictation itself leaves scheduling, pins, concept relationships and grading unchanged.
 
 ## Quiet Focus
 

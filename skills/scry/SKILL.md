@@ -40,6 +40,17 @@ revealing it. Submit their attempt using `POST /api/v1/reviews` with numeric
 choose the spacing. Do not submit an answer on the learner's behalf just to
 move their schedule.
 
+## Choosing a lesson
+
+Use `GET /api/v1/ideas/{id}/study-fit` or hosted MCP `study_fit` for one
+concept. Exposure counts alone cannot show a missing skill. Prefer the accepted
+step in `next` over drafting a duplicate. When the learner wants practice,
+send `{}` to `POST /api/v1/items/{id}/check` or use hosted MCP
+`lesson_check`. Include `review_id` when revisiting a specific answer.
+Show the claim and question, wait for a reply, then repeat with `check_id`,
+`answer` and the same optional `review_id`. Explain the difference and return
+to the original review. Never submit this assisted reply as an independent review.
+
 ## Voice study with prefetch
 
 For voice study, start with five cards using `GET /api/v1/study/batch?limit=5`.
