@@ -48,7 +48,7 @@ func TestStory_FIT1_QuickCheckPreservesPendingReview(t *testing.T) {
 	check := concept + "/check?" + params
 	resume := fmt.Sprintf("/study?on=1&resume=%d&review=%d", before.ID, before.PendingReviewID)
 	has(t, review, lesson)
-	has(t, b.mustGet(lesson), "Quick check", check)
+	has(t, b.mustGet(lesson), "Quick check", check, "Right away", "Five minutes later", "Cover glass")
 	asking := b.mustGet(check)
 	has(t, asking, "five minutes", "Back to review", resume, `name="answer"`, "data-voice", "Practice · No grade")
 	hasNot(t, asking, reference, expected, reply, "What is prediction?")

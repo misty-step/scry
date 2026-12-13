@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-{{$quiet := or .Session .Tutor .Fit .Check (eq .Path "/signin")}}
+{{$quiet := or .Session .Tutor .Fit .Check (eq .Nav "study") (eq .Nav "library") (eq .Path "/signin")}}
 {{$light := "#ECE7DB"}}{{$dark := "#0E1115"}}
 {{if $quiet}}{{$light = "#FDFCF8"}}{{$dark = "#141821"}}{{end}}
 <meta name="color-scheme" content="{{if eq .Theme "system"}}light dark{{else}}{{.Theme}}{{end}}" data-light="{{$light}}" data-dark="{{$dark}}"{{if $quiet}} data-quiet{{end}}>

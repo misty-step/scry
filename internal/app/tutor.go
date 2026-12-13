@@ -265,6 +265,12 @@ func ReviewExample(prompt, answer, concept string) []studio.TutorialStep {
 // Reuse the same worked example in the short lesson and the review tutor.
 // Match a specific card before consulting its broader library grouping.
 func cardExample(title, prompt, answer string) (string, []studio.TutorialStep) {
+	if studio.IsDelayedJudgment(prompt, answer) {
+		return "A delayed check helps you decide what to study again.", []studio.TutorialStep{
+			{Label: "Right away", Body: "Study the pair river and glass. Both words still feel familiar, so it’s easy to predict you’ll remember them."},
+			{Label: "Five minutes later", Body: "Cover glass and look only at river. Can you bring back the missing word? That’s closer to what you’ll do tomorrow."},
+		}
+	}
 	if title == references.DeliberatePractice {
 		return "A specific target and feedback make each repetition a chance to improve.", []studio.TutorialStep{
 			{Label: "Isolate the hard part", Body: "A violin teacher notices an uneven shift and assigns a two-note drill at a slower tempo."},

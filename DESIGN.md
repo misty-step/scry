@@ -350,7 +350,7 @@ A concept can carry a hand-drawn step diagram (`diagram_steps_v1`): Rough.js str
 
 ### Check progress ([FIT-1])
 
-From the concept detail, show a single Quiet Focus column. Pair a narrow segmented band with counts for answered, seen only and unseen cards. These describe exposure, never competence. Lead with one concrete step and a short reason. Explain the evidence on request. A held card can point straight to its next foundation. Keep this material off the waiting question.
+Use the same Quiet Focus paper and navigation through Topics, concept detail, Study, its empty and finished states, and the lesson. Keep single actions aligned to the reading edge. From the concept detail, show a single Quiet Focus column. Pair a narrow segmented band with counts for answered, seen only and unseen cards. These describe exposure, never competence. Lead with one concrete step and a short reason. Explain the evidence on request. A held card can point straight to its next foundation. Keep this material off the waiting question.
 
 In the full-page lesson offer a single optional check. Give the check its own page, a brief prompt and the Study answer control. Mark it as practice. After submission show the result, the learner’s words and the key idea. Keep the route back to the exact review or concept visible. No automatic progression.
 

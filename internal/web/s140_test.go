@@ -336,7 +336,7 @@ func TestStory_S140_1_OneApplyingThemeColorForTheRenderedMode(t *testing.T) {
 			_, body := b.get(p)
 			got := metaRE.FindAllString(body, -1)
 			expected := strings.Join(want, "\n")
-			if p == "/study" && strings.Contains(body, "data-session ") {
+			if p == "/study" || p == "/library" {
 				expected = strings.NewReplacer("#ECE7DB", "#FDFCF8", "#0E1115", "#141821").Replace(expected)
 			}
 			if strings.Join(got, "\n") != expected {

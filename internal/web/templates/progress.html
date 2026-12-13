@@ -44,8 +44,8 @@
   {{end}}
   <details class="tutor-more">
     <summary>What counts? {{icon "chevron"}}</summary>
-    <p>Answered means you submitted a nonblank answer in a graded review, even on an earlier version. Seen only includes cards you revealed, skipped or saw in Study. Each card counts once.</p>
-    <p>{{plural .Written "answer" "answers"}} · {{plural .Reveals "reveal" "reveals"}} · {{plural .Blank "blank" "blanks"}} · {{plural .Practice "practice review" "practice reviews"}}</p>
+    <p>Answered means you submitted a nonblank answer in a graded review, even on an earlier version. Seen only includes cards you revealed, skipped or saw in Study. Each card counts once. Quick checks don’t change these totals.</p>
+    <p>{{plural .Written "answer" "answers"}} · {{plural .Reveals "reveal" "reveals"}} · {{plural .Blank "blank" "blanks"}}{{if .Practice}} · {{plural .Practice "practice review" "practice reviews"}}{{end}}</p>
   </details>
   {{else}}
   <p class="tutor-explanation">No cards directly in this concept.</p>

@@ -2905,20 +2905,20 @@ main.frame:has(.tutor-page) { padding-top: clamp(12px, 3vw, 32px); }
   .in-session .top-app:not(:has(.trial-chip)) + main.frame { padding-top: 10px; }
   /* Reserve the last slot of the masthead for feedback on both sides of
      a Study transition. It leaves with the masthead when the page scrolls. */
-  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page)) .top-app:not(:has(.trial-chip)) {
+  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .done, [data-study-empty])) .top-app:not(:has(.trial-chip)) {
     gap: 4px; padding-inline-end: 68px;
   }
-  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page)) .top-app:not(:has(.trial-chip)) .wordmark { padding: 0 9px; }
-  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page)) .top-app:not(:has(.trial-chip)) :is(.wordmark-text, .nav .icon) { display: none; }
-  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page)) .top-app:has(.nav):not(:has(.trial-chip)) .nav a { padding-inline: clamp(6px, 3vw, 14px); }
-  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page)) .feedback-trigger:not([hidden]) {
+  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .done, [data-study-empty])) .top-app:not(:has(.trial-chip)) .wordmark { padding: 0 9px; }
+  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .done, [data-study-empty])) .top-app:not(:has(.trial-chip)) :is(.wordmark-text, .nav .icon) { display: none; }
+  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .done, [data-study-empty])) .top-app:has(.nav):not(:has(.trial-chip)) .nav a { padding-inline: clamp(6px, 3vw, 14px); }
+  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .done, [data-study-empty])) .feedback-trigger:not([hidden]) {
     position: absolute; inset: calc(11px + env(safe-area-inset-top, 0px)) 16px auto auto;
     width: var(--touch); padding: 0; justify-content: center; background: var(--raised); border: 1px solid var(--line); border-radius: 50%;
   }
-  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page)):has(.trial-chip) .feedback-trigger:not([hidden]) {
+  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .done, [data-study-empty])):has(.trial-chip) .feedback-trigger:not([hidden]) {
     top: calc(52px + env(safe-area-inset-top, 0px)); right: 68px;
   }
-  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page)) .feedback-trigger [data-feedback-label] { display: none; }
+  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .done, [data-study-empty])) .feedback-trigger [data-feedback-label] { display: none; }
 }
 @media (max-width: 360px) {
   .top-app:has(.trial-chip) .brand { gap: 4px; }
@@ -2926,7 +2926,7 @@ main.frame:has(.tutor-page) { padding-top: clamp(12px, 3vw, 32px); }
   .index-heading .page-title .icon { display: none; }
   .index-heading .btn { padding-inline: 10px; }
   .index-heading .btn .icon { display: none; }
-  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page)) .top-app:has(.nav):not(:has(.trial-chip)) .nav a { padding-inline: 6px; }
+  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .done, [data-study-empty])) .top-app:has(.nav):not(:has(.trial-chip)) .nav a { padding-inline: 6px; }
   .index-heading .page-title { font-size: 39px; }
 }
 
@@ -3082,8 +3082,6 @@ html { background-color: var(--page); }
 }
 
 /* One concept's Study evidence, then one optional practice question. */
-.pane-idea .idea-head { justify-content: flex-start; gap: 10px; align-items: center; }
-.pane-idea .idea-head .btn { border-radius: 10px; }
 .fit-page { max-width: 38rem; padding-bottom: var(--s6); }
 .fit-coverage { margin: 26px 0 clamp(32px,5vw,52px); }
 .fit-coverage svg { width: 100%; height: 8px; display: block; border-radius: 3px; fill: var(--line); }
