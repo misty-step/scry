@@ -1195,7 +1195,11 @@ func (s *Server) studySpeech(w http.ResponseWriter, r *http.Request, c *rc) erro
 	case errors.Is(err, speech.ErrAudio):
 		// Not a recording Scry's recorder makes; nothing to hear in it.
 		writeJSON(w, http.StatusUnsupportedMediaType, map[string]string{"error": "Scry couldn't read that recording. Type your answer instead."})
-
+	case errors.Is(err, app.ErrSpeechLimit):
+		writeJSON(w, http.StatusTooManyRequests, map[string]string{"error": "Monthly voice limit reached. Type your answer instead."})
+	case errors.Is(err, app.ErrAllowance) && c.sub.UserID == 0:
+		// Bearer requests check access without loading the browser's billing context.
+		apiError(w, http.StatusPaymentRequired, "Not enough study allowance for this recording.")
 	case errors.Is(err, app.ErrAllowance) && c.sub.NoCard():
 		writeJSON(w, http.StatusPaymentRequired, map[string]string{"error": "You've used the trial's allowance, so Scry can't listen right now. Type your answer, or add a card in Billing to keep going."})
 	case errors.Is(err, app.ErrAllowance):

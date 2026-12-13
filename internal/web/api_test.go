@@ -653,6 +653,7 @@ func TestAX1_API_AuthAndPlanGateEveryRoute(t *testing.T) {
 		{"GET", "/api/v1/starter-sets", "", false},
 		{"POST", "/api/v1/starter-sets/nato-alphabet", "", false},
 		{"GET", "/api/v1/due", "", false},
+		{"POST", "/api/v1/study/speech", "", false},
 		{"GET", "/api/v1/study/batch", "", false},
 		{"POST", "/api/v1/study/reviews", `{"card_id": 1, "rating": 3}`, false},
 		{"POST", "/api/v1/study/reviews/batch", `[{"card_id": 1, "rating": 3}]`, false},

@@ -64,6 +64,10 @@ func TestAX4_DiscoveryMatchesRegisteredRoutes(t *testing.T) {
 		Info    struct{ Title, Version string }
 		Servers []struct{ URL string }
 		Paths   map[string]map[string]struct {
+			RequestBody struct {
+				Required bool
+				Content  map[string]struct{ Schema object }
+			}
 			Responses map[string]object
 			Security  []object
 		}
@@ -75,6 +79,17 @@ func TestAX4_DiscoveryMatchesRegisteredRoutes(t *testing.T) {
 	}
 	if media, ok := spec.Paths[indexPath]["get"].Responses["200"]["content"].(map[string]any); !ok || media["text/markdown"] == nil {
 		t.Fatal("OpenAPI does not describe the Markdown response")
+	}
+	speech := spec.Paths["/api/v1/study/speech"]["post"]
+	if !speech.RequestBody.Required || len(speech.RequestBody.Content) != 1 ||
+		speech.RequestBody.Content["audio/wav"].Schema["format"] != "binary" ||
+		!strings.Contains(guide, "16-bit PCM") || !strings.Contains(guide, "caught") {
+		t.Error("speech discovery must document raw WAV input and whether speech was caught")
+	}
+	for _, code := range []string{"200", "401", "402", "413", "415", "429", "503"} {
+		if media, ok := speech.Responses[code]["content"].(object); !ok || media[jsonType] == nil {
+			t.Errorf("speech response %s needs a JSON schema", code)
+		}
 	}
 	for _, route := range server.discoveryRoutes() {
 		method, path, _ := strings.Cut(route.pattern, " ")

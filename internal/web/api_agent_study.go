@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"mime"
 	"net/http"
 	"strconv"
 	"strings"
@@ -17,6 +18,7 @@ import (
 )
 
 const (
+	studySpeechPath  = "/api/v1/study/speech"
 	studyBatchPath   = "/api/v1/study/batch"
 	studyReviewPath  = "/api/v1/study/reviews"
 	studyReviewsPath = "/api/v1/study/reviews/batch"
@@ -25,6 +27,16 @@ const (
 	voiceDefaultSize = 5
 	voiceMaxRefill   = 20
 )
+
+// A spoken draft has no card ID. Only a later review can grade the answer.
+func (s *Server) apiStudySpeech(w http.ResponseWriter, r *http.Request, a *apiCtx) error {
+	media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if err != nil || media != "audio/wav" {
+		apiError(w, http.StatusUnsupportedMediaType, "Send a PCM WAV recording with Content-Type audio/wav.")
+		return nil
+	}
+	return s.studySpeech(w, r, a.rc)
+}
 
 type apiBatchCard struct {
 	apiItem

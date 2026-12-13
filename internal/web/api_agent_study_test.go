@@ -1,6 +1,7 @@
 package web_test
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -11,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"scry/internal/speech"
 	"scry/internal/store"
 )
 
@@ -19,6 +21,72 @@ const (
 	batchReviewPath  = "/api/v1/study/reviews/batch"
 	singleReviewPath = "/api/v1/study/reviews"
 )
+
+// [VOICE-1] A token can transcribe a draft without ever opening Study or
+// recording a judgment. Both entrances draw from the same audio budget.
+func TestVOICE1_AgentSpeechTranscribesWithoutGrading(t *testing.T) {
+	const email = "voice-agent@example.com"
+	w, b, token := agentWorld(t, email)
+	w.app.Cfg.SpeechMonthlyMinutes = 1
+	w.app.Speech = speech.Fake{Phrase: "Direction."}
+	w.addCards(token, "Physics", "What does velocity add to speed?", "Direction")
+	lib := w.lib(email)
+	upload := func(media string, data []byte, want int) map[string]any {
+		t.Helper()
+		req, err := http.NewRequest(http.MethodPost, w.srv.URL+"/api/v1/study/speech", bytes.NewReader(data))
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Header.Set("Content-Type", media)
+		req.Header.Set("Authorization", "Bearer "+token)
+		resp, err := w.srv.Client().Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		var out map[string]any
+		if err := json.NewDecoder(resp.Body).Decode(&out); err != nil || resp.StatusCode != want || resp.Header.Get("Cache-Control") != "no-store" {
+			t.Fatalf("speech got %d %v (%v), want %d and no-store", resp.StatusCode, out, err, want)
+		}
+		if want >= 400 && (out["error"] == nil || out["text"] != nil) {
+			t.Fatalf("unexpected speech failure payload %v", out)
+		}
+		return out
+	}
+	before, err := lib.Subscription(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	clip := wav(16000, true)
+	upload("application/json", clip, 415)
+	upload("audio/wav", []byte("not audio"), 415)
+	upload("audio/wav", wav(16000*121, true), 413)
+	upload("audio/wav", make([]byte, (6<<20)+1), 413)
+	if out := upload("audio/wav", wav(16000, false), 200); out["caught"] != false || out["text"] != "" {
+		t.Fatalf("silence: %v", out)
+	}
+	if uncharged, err := lib.Subscription(ctx); err != nil || uncharged.UsedMicros != before.UsedMicros {
+		t.Fatalf("invalid or silent audio billed: %v", err)
+	}
+	if out := upload("audio/wav", clip, 200); out["caught"] != true || out["text"] != "Direction." || len(out) != 2 {
+		t.Fatalf("transcript: %v", out)
+	}
+	after, err := lib.Subscription(ctx)
+	if err != nil || after.UsedMicros <= before.UsedMicros {
+		t.Fatalf("transcript wasn't metered: %v", err)
+	}
+	if session, err := lib.ActiveSession(ctx); err != nil || session != nil || w.model.judgeCalls() != 0 {
+		t.Fatalf("speech opened a session or graded an answer: %v %v", session, err)
+	}
+	upload("audio/wav", wav(16000*60, true), 429)
+	if code, _ := b.speak(wav(16000*60, true)); code != 429 {
+		t.Fatalf("browser ignored shared audio budget: %d", code)
+	}
+	if _, err := lib.ChangeSubscription(ctx, func(s *store.Subscription) { s.UsedMicros = s.AllowanceMicros }); err != nil {
+		t.Fatal(err)
+	}
+	upload("audio/wav", clip, 402)
+}
 
 func batchIDs(t *testing.T, out map[string]any) []int64 {
 	t.Helper()

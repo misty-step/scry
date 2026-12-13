@@ -1,6 +1,10 @@
 package web
 
+const speechBodyHelp = "Send raw audio/wav bytes (16-bit PCM, mono or stereo, 8–96 kHz, up to 6 MiB and 120 seconds)."
+
 const agentStudyGuide = `## Low-latency voice and agent study
+
+POST ` + studySpeechPath + ` transcribes one spoken draft. ` + speechBodyHelp + ` The response contains text and caught. If caught is false, keep the draft and try again or type. Let the learner edit and confirm the words before submitting a review. Transcription uses the learner's allowance and the monthly speech budget. It never grades or changes a schedule.
 
 For voice agents such as Muse, prefetch five due cards with GET /api/v1/study/batch?limit=5. Read voice.spoken_prompt aloud. Queue model grades locally and ask the next prefetched question while the grades are saving.
 

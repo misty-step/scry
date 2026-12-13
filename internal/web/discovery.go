@@ -44,8 +44,8 @@ const (
 	apiRoot         = "/api/v1"
 	jsonType        = "application/json"
 	bearerHelp      = "Authorization: Bearer <token>. Create a personal API token in Scry Settings → API Tokens."
-	rateHelp        = "No per-token HTTP rate limit is enforced by Scry's API. 429 from an intermediary means slow down; honor Retry-After if present. Study allowance exhaustion is 402, not 429."
-	bodyHelp        = "Send one JSON value (up to 1 MiB), with no unknown fields, nulls or trailing values. Requests use objects except where an array is documented."
+	rateHelp        = "No per-token HTTP rate limit is enforced. Speech returns 429 when the monthly audio budget cannot admit a recording. Honor Retry-After if present. Study allowance exhaustion is 402."
+	bodyHelp        = "For JSON requests send one value (up to 1 MiB), with no unknown fields, nulls or trailing values. Use an object except where an array is documented."
 )
 
 func (s *Server) discoveryRoutes() []discoveryRoute {
@@ -86,6 +86,7 @@ func (s *Server) discoveryRoutes() []discoveryRoute {
 		{"GET /api/v1/starter-sets", "List starter sets", nil, s.apiShelf, activePlanAPI, []int{200}, nil, nil},
 		{"POST /api/v1/starter-sets/{slug}", "Add a starter set by slug; repeated adds change nothing", nil, s.apiShelfAdd, activePlanAPI, []int{200, 201, 404}, nil, nil},
 		{"GET /api/v1/due", "Start or continue Study: get the waiting card (current) and queue, without answers", nil, s.apiDue, activePlanAPI, []int{200, 400, 404}, []object{idea}, nil},
+		{"POST " + studySpeechPath, "Transcribe a spoken draft without grading or scheduling", nil, s.apiStudySpeech, activePlanAPI, []int{200, 413, 415, 429, 503}, nil, nil},
 		{"GET " + studyBatchPath, "Get a due-card page with canonical answers, source metadata and current FSRS state", nil, s.apiStudyBatch, activePlanAPI, []int{200, 400, 404}, []object{studyLimitQuery, idea, studyCursorQuery, studyExcludeQuery}, nil},
 		{"POST " + studyReviewPath, "Save one agent-graded review and optionally prefetch due cards", nil, s.apiAgentReviewAdd, activePlanAPI, []int{200, 201, 400, 404, 409, 422}, []object{prefetchQuery, includeNextQuery, idea}, studyInput},
 		{"POST " + studyReviewsPath, "Atomically save 1–25 agent-graded reviews in input order and optionally prefetch due cards", nil, s.apiAgentReviewsAdd, activePlanAPI, []int{200, 400, 404, 409, 422}, []object{prefetchQuery, includeNextQuery, idea, voiceLimitQuery}, studyReviewsInput},
@@ -171,7 +172,9 @@ var statusDocs = []statusDoc{
 	{200, "OK"}, {201, "Created"}, {302, "See the plain-text API guide"},
 	{400, "Malformed request or query parameter"}, {401, "Missing, invalid or revoked token"},
 	{402, "No active plan or study allowance exhausted"}, {404, "Resource not found in this library or on the starter shelf"},
-	{409, "Study or idempotency conflict; may include the waiting card as current"}, {422, "Validation failed; may include field"},
+	{409, "Study or idempotency conflict; may include the waiting card as current"},
+	{413, "Recording exceeds the duration or byte limit"}, {415, "Expected a valid PCM WAV recording"},
+	{422, "Validation failed; may include field"}, {429, "Recording would exceed the monthly speech budget"},
 	{500, "Unexpected server error"}, {503, "Service unavailable (for grading: nothing recorded; retry the same answer)"},
 }
 
@@ -305,7 +308,9 @@ func (route discoveryRoute) operation(method, path string) object {
 			op["description"] = "Works on any plan state."
 		}
 	}
-	if route.body != nil {
+	if path == studySpeechPath {
+		op["requestBody"] = object{"required": true, "description": speechBodyHelp, "content": content("audio/wav", object{"type": "string", "format": "binary"})}
+	} else if route.body != nil {
 		op["requestBody"] = object{"required": true, "description": bodyHelp, "content": content(jsonType, route.body)}
 	}
 	for _, status := range statusDocs {
@@ -320,6 +325,8 @@ func (route discoveryRoute) operation(method, path string) object {
 		case method == "head": // HEAD has no response body.
 		case code >= 400 && route.access != publicAPI:
 			response["content"] = content(jsonType, object{"$ref": "#/components/schemas/Error"})
+		case path == studySpeechPath:
+			response["content"] = content(jsonType, schema(object{"text": stringSchema, "caught": object{"type": "boolean"}}, "text", "caught"))
 		case path == studyBatchPath:
 			response["content"] = content(jsonType, studyBatchResponse)
 		case path == studyReviewPath:
