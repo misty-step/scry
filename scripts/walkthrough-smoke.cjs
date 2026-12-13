@@ -6,7 +6,6 @@ const { chromium } = require("playwright-core");
 const base = process.argv[2];
 const headed = process.env.SCRY_CHROME_HEADED === "1";
 const output = process.env.SCRY_WALKTHROUGH_SCREENSHOTS;
-const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 (async () => {
   if (output) fs.mkdirSync(output, { recursive: true });
@@ -38,6 +37,17 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
       page.on("console", msg => { if (msg.type() === "error") errors.push(msg.text()); });
       page.on("response", res => { if (res.status() >= 400) errors.push(`${res.status()} ${res.url()}`); });
       const goto = path => page.goto(base + path);
+      // Hold a request until the pending state has been measured, even when
+      // a slow or busy machine needs several frames to finish the checks.
+      const pauseRequest = async endpoint => {
+        let release;
+        const pending = new Promise(resolve => { release = resolve; });
+        await page.route("**/study/" + endpoint, async route => {
+          await pending;
+          await route.continue();
+        });
+        return release;
+      };
       const overflow = () => page.evaluate(() => Math.max(
         0, document.documentElement.scrollWidth - innerWidth, document.body.scrollWidth - document.body.clientWidth,
       ));
@@ -62,13 +72,14 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
         assert.equal(await progress.locator(".session-tick.is-current").count(), 1);
         assert.equal(await progress.locator(".session-tick.is-current")
           .evaluate(tick => [...tick.parentElement.children].indexOf(tick)), position - 1);
-        assert.ok(await progress.locator("[data-session-count]").isVisible());
+        assert.equal(await progress.locator("[data-session-ratio]").count(), 0);
+        assert.equal(await progress.locator(".session-tick:visible").count(), total);
+        const box = await progress.locator("summary").boundingBox();
+        assert(Math.min(box.width, box.height) >= 44);
+        assert.equal(await page.locator(".shortcuts-trigger").isVisible(), !touch);
         assert(await progress.evaluate(el => el.getBoundingClientRect().right <= el.parentElement.getBoundingClientRect().right));
       };
-      const grid = () => page.locator("main").evaluate(main => {
-        const texture = getComputedStyle(main, "::before");
-        return { mask: texture.maskImage, size: texture.maskSize, opacity: texture.opacity, animation: texture.animationName };
-      });
+      const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
       await goto("/signin");
       await page.locator("#email").fill(`walkthrough-${variant}@example.com`);
       await page.locator("#password").fill("correct horse");
@@ -78,15 +89,17 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
       assert.equal(await page.locator('footer a[href="/billing"]').count(), 0);
       assert.equal(await overflow(), 0);
 
-      await page.route("**/study/answer", async route => {
-        await delay(1050);
-        await route.continue();
-      });
+      const grade = await pauseRequest("answer");
       const fetched = page.waitForResponse(res => new URL(res.url()).pathname === "/study/prefetch");
       await goto("/study");
       const previews = await (await fetched).json();
       assert.equal(previews.length, 3);
-      assert.equal(await page.locator('[data-mic], [aria-label="Speak your answer"]').count(), 0);
+      const microphone = page.getByRole("button", { name: "Speak answer", exact: true });
+      await microphone.waitFor();
+      const mic = await microphone.boundingBox();
+      assert(Math.min(mic.width, mic.height) >= 44);
+      assert.equal(await microphone.getAttribute("type"), "button");
+      assert.equal(await page.locator("[data-voice-state]").count(), 0);
       assert.equal(await page.locator("footer a[href='/billing']").count(), 0);
       assert.equal(await page.locator("[data-asking]").count(), 1);
       assert.equal(await overflow(), 0);
@@ -94,43 +107,39 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
       const nav = page.getByRole("navigation", { name: "Main", exact: true });
       const destinations = nav.getByRole("link");
       assert.deepEqual(await destinations.evaluateAll(links => links.map(link => link.getAttribute("aria-label"))),
-        ["Study", "Library", "Create", "Settings"]);
+        ["Study", "Topics"]);
+      const footer = page.getByRole("navigation", { name: "Footer", exact: true });
+      assert.deepEqual(await footer.getByRole("link").allInnerTexts(), ["Create", "Settings"]);
       for (const link of await destinations.all()) {
         assert.equal(await link.locator("svg[aria-hidden=true]").count(), 1);
-        assert.equal(await link.locator(".nav-tooltip").isVisible(), false);
+        assert.equal(await link.locator(".nav-word").innerText(), await link.getAttribute("aria-label"));
         const box = await link.boundingBox();
-        assert.equal(box.width, 40);
-        assert.equal(box.height, 40);
+        assert(Math.min(box.width, box.height) >= 44);
       }
       const mainNavBox = await nav.boundingBox();
-      assert.equal(mainNavBox.x + mainNavBox.width / 2, await page.evaluate(() => document.body.clientWidth / 2));
+      if (!touch) assert(Math.abs(mainNavBox.x + mainNavBox.width / 2 -
+        await page.evaluate(() => document.body.clientWidth / 2)) < 1);
       const active = nav.locator('[aria-current="page"]');
       assert.equal(await active.getAttribute("aria-label"), "Study");
-      assert.deepEqual(await active.evaluate(link => {
-        const dot = getComputedStyle(link, "::after");
-        return [dot.width, dot.height, dot.backgroundColor];
-      }), ["4px", "4px", colorScheme === "dark" ? "rgb(128, 169, 255)" : "rgb(10, 88, 255)"]);
-      const library = nav.getByRole("link", { name: "Library" });
-      if (!touch) {
-        await library.hover();
-        assert(await library.locator(".nav-tooltip").isVisible());
-        await page.mouse.move(0, 200);
-        assert.equal(await library.locator(".nav-tooltip").isVisible(), false);
-      }
-      await library.focus();
-      await page.keyboard.press("Tab");
-      const createTooltip = nav.getByRole("link", { name: "Create" }).locator(".nav-tooltip");
-      assert(await createTooltip.isVisible());
-      assert.equal(await createTooltip.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(34, 34, 32)");
+      assert.equal(await active.evaluate(link => getComputedStyle(link).color),
+        colorScheme === "dark" ? "rgb(146, 177, 255)" : "rgb(20, 63, 204)");
+      const phase = page.locator(".study-phase summary");
+      const label = page.locator("[data-card-state]");
+      if (touch) await phase.tap(); else await phase.hover();
+      await label.waitFor();
+      assert.equal(await label.innerText(), await phase.getAttribute("aria-label"));
+      if (touch) await page.locator("#prompt").tap(); else await page.mouse.move(0, 200);
+      await label.waitFor({ state: "hidden" });
+      await page.locator("[data-session-gauge] summary").focus();
+      await page.keyboard.press("Shift+Tab");
+      await label.waitFor();
+      await page.keyboard.press("Escape");
+      await label.waitFor({ state: "hidden" });
+      assert(await phase.evaluate(el => document.activeElement === el));
       await page.locator("[data-answer-input]").focus();
       await gauge(1, 4);
-      const waiting = await grid();
-      assert(waiting.mask.includes("/static/grid.svg"));
-      assert.equal(waiting.size, "16px 16px");
-      assert.equal(waiting.opacity, "0.1");
-      assert.equal(waiting.animation, "none");
-      assert.equal(await page.locator("body").evaluate(el => getComputedStyle(el).backgroundColor),
-        colorScheme === "dark" ? "rgb(23, 23, 21)" : "rgb(247, 247, 245)");
+      const waiting = await paper();
+      assert.equal(waiting, colorScheme === "dark" ? "rgb(20, 24, 33)" : "rgb(253, 252, 248)");
       if (variant === "desktop-light") await screenshot("s06-desktop-study.png");
       const submission = "The next best option you give up by making a choice.";
       await page.locator("[data-answer-input]").fill(submission);
@@ -138,30 +147,24 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
       // Keep the response in flight past the live label and sample all action
       // bounds from the submit event through the checking status update.
-      const bounds = await page.evaluate(() => {
-        const rects = () => [...document.querySelectorAll(".answer-actions button, [data-snooze], [data-delete]")]
-          .map(button => button.getBoundingClientRect().top);
-        const initial = rects();
-        const samples = [];
-        const status = document.querySelector("[data-status]");
-        window.checkingBounds = new Promise(resolve => {
-          const observer = new MutationObserver(() => {
-            if (!status.querySelector('[data-wait-word="checking"]')) return;
-            observer.disconnect();
-            requestAnimationFrame(() => { samples.push(rects()); resolve(samples); });
-          });
-          observer.observe(status, { childList: true, subtree: true });
-        });
-        document.querySelector("[data-check]").click();
-        return initial;
-      });
-      assert.deepEqual(await page.evaluate(() => window.checkingBounds), [bounds]);
-      const checking = await grid();
-      assert.equal(checking.mask, waiting.mask);
-      assert.equal(checking.animation, reducedMotion === "reduce" ? "none" : "dot-ripple");
+      const actionTops = () => page.locator(".answer-actions button, [data-snooze], [data-delete]")
+        .evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().top));
+      const bounds = await actionTops();
+      await page.locator("[data-check]").evaluate(button => button.click());
+      const wave = page.locator("[data-status] .think-wave");
+      await wave.waitFor({ timeout: 2500 });
+      assert.deepEqual(await actionTops(), bounds);
+      assert.equal(await page.locator("[data-check]").getAttribute("aria-busy"), "true");
+      assert.equal(await wave.locator("i").count(), 12);
+      assert.match(await wave.locator("i").first().evaluate(el => getComputedStyle(el).maskImage), /\/static\/dither\.svg/);
+      assert.equal(await wave.locator("i").first().evaluate(el => getComputedStyle(el).animationName),
+        reducedMotion === "reduce" ? "none" : "think-wave");
+      assert.equal(await paper(), waiting);
+      grade();
       await page.locator("[data-review]").waitFor();
       await settle();
-      assert.deepEqual(await grid(), waiting);
+      assert.equal(await wave.count(), 0);
+      assert.equal(await paper(), waiting);
       const afterPrompt = await promptBox();
       assert.deepEqual(afterPrompt, beforePrompt, "grading keeps the prompt in the same box");
       assert.equal(await overflow(), 0);
@@ -174,37 +177,38 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
       assert.equal(await page.getByText("Full answer", { exact: true }).count(), 0);
       assert.equal(await page.locator("[data-review] [data-again], [data-review] #word-comparison").count(), 0);
       const contrast = await page.locator(".review-card").evaluate(card => {
-        const color = value => value.match(/[\d.]+/g).map(Number);
+        // Ask Chrome to composite color-mix() and translucent ink in sRGB.
+        // Its computed color(srgb ...) channels use 0..1, unlike rgb(...).
+        const swatch = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true });
         const luminance = rgb => rgb.slice(0, 3).map(v => {
           v /= 255;
           return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
         }).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
-        const background = color(getComputedStyle(document.body).backgroundColor);
-        const panel = color(getComputedStyle(card).backgroundColor);
-        const surface = (panel[3] ?? 1);
-        const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-        const paper = luminance(panel.slice(0, 3).map((value, i) => value * surface + background[i] * (1 - surface)));
-        const text = selector => luminance(color(getComputedStyle(card.querySelector(selector)).color));
-        const primary = card.querySelector("[data-next]");
-        return Math.min(...[".review-path", ".review-mark", ".compare-cell dt", ".compare-answer", ".why"].map(selector =>
-          ratio(text(selector), paper)),
-          ratio(text("[data-next]"), luminance(color(getComputedStyle(primary).backgroundColor))));
+        const paint = value => {
+          swatch.fillStyle = value;
+          swatch.fillRect(0, 0, 1, 1);
+          return luminance([...swatch.getImageData(0, 0, 1, 1).data]);
+        };
+        const elements = card.querySelectorAll(".review-path, .review-mark, .compare-cell dt, .compare-answer, .why, [data-next]");
+        return Math.min(...Array.from(elements, el => {
+          paint(getComputedStyle(document.body).backgroundColor);
+          paint(getComputedStyle(card).backgroundColor);
+          const paper = paint(getComputedStyle(el).backgroundColor);
+          const ink = paint(getComputedStyle(el).color);
+          return (Math.max(ink, paper) + 0.05) / (Math.min(ink, paper) + 0.05);
+        }));
       });
       assert(contrast >= 4.5, `review text contrast ${contrast}:1`);
-      const [learner, core] = await page.locator(".review-compare .compare-cell").evaluateAll(cells => cells.map(cell => {
+      const [core, learner] = await page.locator(".review-compare .compare-cell").evaluateAll(cells => cells.map(cell => {
         const box = cell.getBoundingClientRect(), style = getComputedStyle(cell);
         return { x: box.x, y: box.y, width: box.width, divider: [style.borderLeftWidth, style.borderTopWidth] };
       }));
-      if (touch) {
-        assert.equal(core.x, learner.x);
-        assert(core.y > learner.y);
-        assert.deepEqual(core.divider, ["0px", "1px"]);
-      } else {
-        assert.equal(core.y, learner.y);
-        assert(Math.abs(core.width - learner.width) <= 1);
-        assert.deepEqual(core.divider, ["1px", "0px"]);
-      }
-      assert.equal(await page.locator(".review-card + .studio-launch").count(), 1);
+      assert.deepEqual(await page.locator(".review-compare dt").allTextContents(), ["Correct answer", "Your answer"]);
+      assert.equal(core.x, learner.x);
+      assert.equal(core.width, learner.width);
+      assert(learner.y > core.y);
+      assert.deepEqual(learner.divider, ["0px", "1px"]);
+      assert(await page.locator(".review-dock [data-learn-concept]").isVisible());
       const bridge = page.getByRole("button", { name: "Break into smaller steps", exact: true });
       assert.equal(await bridge.count(), 1);
       assert.equal(await bridge.evaluate(button => button.closest(".review-dock") !== null), true);
@@ -223,10 +227,7 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
       await details.locator("summary").click();
       assert.equal(await overflow(), 0);
 
-      await page.route("**/study/edit", async route => {
-        await delay(1050);
-        await route.continue();
-      });
+      const finishSave = await pauseRequest("edit");
       await page.locator("[data-edit-toggle]").click();
       const save = page.locator("[data-edit-save]");
       await save.scrollIntoViewIfNeeded();
@@ -237,17 +238,14 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
       });
       await page.locator('[data-wait-word="saving"]').waitFor();
       assert.equal(await save.evaluate(button => button.getBoundingClientRect().top + scrollY), saveTop);
-      assert.equal((await grid()).animation, reducedMotion === "reduce" ? "none" : "dot-ripple");
+      assert.equal(await save.getAttribute("aria-busy"), "true");
+      assert.equal(await paper(), waiting);
+      finishSave();
       await page.locator("[data-edit-status]").waitFor();
 
       // A prepared card must reach the DOM before the Next request is even
       // allowed to reach the server.
-      let unlock;
-      const gate = new Promise(resolve => { unlock = resolve; });
-      await page.route("**/study/next", async route => {
-        await gate;
-        await route.continue();
-      });
+      const unlock = await pauseRequest("next");
       const timing = await page.evaluate(() => {
         const next = document.querySelector("[data-next]");
         next.focus({ preventScroll: true });
