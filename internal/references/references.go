@@ -309,7 +309,7 @@ func SelectTutor(topic studio.Topic, input []Reference) []Reference {
 	for _, ref := range TutorEditorial(topic) {
 		editorial[ref.URL] = true
 	}
-	cardTerms := tutorTerms(topic.Prompt + " " + topic.Answer)
+	cardTerms := TutorTerms(topic.Prompt + " " + topic.Answer)
 	var selected []Reference
 	for _, ref := range cleanDistinct(input, 0) {
 		if mediumOf(ref) == "" {
@@ -327,7 +327,7 @@ func SelectTutor(topic studio.Topic, input []Reference) []Reference {
 				continue
 			}
 		default:
-			titleTerms := tutorTerms(title)
+			titleTerms := TutorTerms(title)
 			matches := 0
 			for term := range titleTerms {
 				if cardTerms[term] {
@@ -343,7 +343,8 @@ func SelectTutor(topic studio.Topic, input []Reference) []Reference {
 	return cleanDistinct(selected, 3)
 }
 
-func tutorTerms(text string) map[string]bool {
+// TutorTerms supplies search terms for retrieving related readings and attempts.
+func TutorTerms(text string) map[string]bool {
 	terms := map[string]bool{}
 	for _, word := range strings.FieldsFunc(strings.ToLower(text), func(r rune) bool { return !unicode.IsLetter(r) }) {
 		switch word {

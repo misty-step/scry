@@ -5,11 +5,13 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 
 	"scry/internal/ai"
 	"scry/internal/references"
+	"scry/internal/srs"
 	"scry/internal/store"
 	"scry/internal/studio"
 )
@@ -53,10 +55,16 @@ func (a *App) Tutor(ctx context.Context, user store.User, id, cardID, reviewID i
 			if review.ItemID != cardID {
 				return ConceptTutor{}, store.ErrNotFound
 			}
-			if review.GradedPrompt != "" {
+			if review.GradedPrompt != "" && review.GradedExpected != "" {
+				in.EarlierVersion = review.GradedPrompt != card.Prompt || review.GradedExpected != card.Answer
 				in.Origin = ai.StudioCard{Prompt: review.GradedPrompt, Answer: review.GradedExpected}
+				if review.Reveal {
+					review.Answer = ""
+				}
+				if !review.Practice {
+					in.Attempt = &review.Answer
+				}
 			}
-			in.Attempt = &review.Answer
 		}
 		topic = references.TutorCardTopic(in.Origin.Prompt, in.Origin.Answer, idea.Title)
 		in.Title, in.Summary = topic.Title, ""
@@ -73,24 +81,91 @@ func (a *App) Tutor(ctx context.Context, user store.User, id, cardID, reviewID i
 		}
 	}
 
-	misses, err := us.TutorMisses(ctx, id, a.now().AddDate(0, 0, -30))
+	attempts, err := us.TutorAttempts(ctx, id, cardID, reviewID, a.now().AddDate(0, 0, -30))
 	if err != nil {
 		return ConceptTutor{}, err
-	}
-	for _, review := range misses {
-		if review.ID != reviewID {
-			in.Misses = append(in.Misses, ai.TutorMiss{
-				Question: ai.Clip(ai.PlainLine(review.GradedPrompt), 145),
-				Answer:   ai.Clip(ai.PlainLine(review.Answer), 170),
-			})
-		}
 	}
 	in.Mastered, err = us.TutorMastered(ctx, id, EndOfDay(user, a.now()))
 	if err != nil {
 		return ConceptTutor{}, err
 	}
+	addTutorEvidence(&in, attempts, cardID, user.Location())
 
 	return a.teachTutor(ctx, user.ID, id, cardID != 0, in, topic, fallbackTutorial(in))
+}
+
+// [FIT-1] Retrieve by topic words, never grade by them. The immutable verdict
+// supplies the outcome. Prefer the focal card, then related work on other cards.
+func addTutorEvidence(in *ai.TutorInput, attempts []store.TutorAttempt, card int64, loc *time.Location) {
+	type candidate struct {
+		store.TutorAttempt
+		shared int
+	}
+	terms := references.TutorTerms(in.Origin.Prompt + " " + in.Origin.Answer)
+	var candidates []candidate
+	for _, r := range attempts {
+		if tutorAttemptSkipped(r.Answer) {
+			continue
+		}
+		shared := 0
+		if card != 0 && r.ItemID != card {
+			for word := range references.TutorTerms(r.Question + " " + r.Answer) {
+				if terms[word] {
+					shared++
+				}
+			}
+			if shared < 2 {
+				continue
+			}
+		}
+		candidates = append(candidates, candidate{r, shared})
+	}
+	sort.SliceStable(candidates, func(i, j int) bool {
+		a, b := candidates[i], candidates[j]
+		if (a.ItemID == card) != (b.ItemID == card) {
+			return a.ItemID == card
+		}
+		if a.EarlierVersion != b.EarlierVersion {
+			return !a.EarlierVersion
+		}
+		return a.shared > b.shared // newest first on ties
+	})
+	type source struct {
+		card  int64
+		right bool
+	}
+	seen := map[source]bool{}
+	for _, r := range candidates {
+		key := source{r.ItemID, r.Verdict == srs.Right}
+		bucket := &in.Misses
+		if key.right {
+			bucket = &in.Successes
+		}
+		if len(*bucket) >= 2 || seen[key] {
+			continue
+		}
+		excerpt := ai.TutorEvidence{
+			Date: r.At.In(loc).Format(time.DateOnly), SameCard: card == r.ItemID,
+			Question: ai.Clip(ai.PlainLine(r.Question), 145), Answer: ai.Clip(ai.PlainLine(r.Answer), 170),
+			EarlierVersion: r.EarlierVersion, Partial: r.Verdict == srs.Close,
+		}
+		if excerpt.Question == "" || tutorAttemptSkipped(excerpt.Answer) || !ai.SafeTutorText(excerpt.Question+" "+excerpt.Answer) {
+			continue
+		}
+		seen[key] = true
+		*bucket = append(*bucket, excerpt)
+	}
+	// Keep the original question and reply intact even with long UTF-8 text.
+	for len(in.Successes)+len(in.Misses) > 0 {
+		if raw, _ := json.Marshal(in); len(raw) <= ai.ExplainInputChars {
+			break
+		}
+		drop := &in.Misses
+		if len(in.Successes) > len(in.Misses) {
+			drop = &in.Successes
+		}
+		*drop = (*drop)[:len(*drop)-1]
+	}
 }
 
 // CardTutor teaches the current card using only its question, expected answer
@@ -138,7 +213,7 @@ func (a *App) teachTutor(ctx context.Context, uid, id int64, cardScoped bool, in
 			modelName = cheap
 		}
 	}
-	lesson := tutorCached(ctx, a, uid, id, "lesson-v7", []any{in, modelName}, studio.Tutorial{}, ai.ExplainTimeout,
+	lesson := tutorCached(ctx, a, uid, id, "lesson-v8", []any{in, modelName}, studio.Tutorial{}, ai.ExplainTimeout,
 		func(work context.Context) (studio.Tutorial, bool) {
 			return a.generateTutor(work, model, modelName, in, 550)
 		})
@@ -273,7 +348,7 @@ func fallbackTutorial(in ai.TutorInput) studio.Tutorial {
 
 func tutorAttemptSkipped(attempt string) bool {
 	switch strings.Trim(strings.ToLower(strings.TrimSpace(attempt)), ".!?") {
-	case "", "idk", "i don't know", "i don’t know":
+	case "", "idk", "i don't know", "i don’t know", "skip":
 		return true
 	}
 	return false
@@ -303,20 +378,32 @@ func groundedTutorLesson(in ai.TutorInput, lesson studio.Tutorial) bool {
 	if !ai.SafeTutorLesson(lesson) || strings.TrimSpace(lesson.Explanation) == "" || len(lesson.Steps) < 2 {
 		return false
 	}
-	if in.Title != references.DeliberatePractice {
-		return true
-	}
 	card := strings.ToLower(in.Origin.Prompt + " " + in.Origin.Answer)
-	explanation := strings.ToLower(lesson.Explanation)
-	if !strings.Contains(explanation, "deliberate practice") && !strings.Contains(explanation, "ericsson") && !strings.Contains(explanation, "feedback") {
-		return false
-	}
 	var text strings.Builder
 	text.WriteString(lesson.Title + " " + lesson.Why + " " + lesson.Explanation + " " + lesson.Simpler)
 	for _, step := range lesson.Steps {
 		text.WriteString(" " + step.Label + " " + step.Body)
 	}
-	output := strings.ToLower(text.String())
+	output := strings.ToLower(ai.PlainLine(text.String()))
+	// Reject copied history even when a cached lesson bypasses the adapter.
+	// Allow short terms and wording already present in the card itself.
+	for _, group := range [][]ai.TutorEvidence{in.Successes, in.Misses} {
+		for _, attempt := range group {
+			for _, excerpt := range []string{attempt.Question, attempt.Answer} {
+				key := strings.TrimRight(strings.ToLower(excerpt), ".?!…")
+				if len([]rune(key)) >= 12 && strings.Contains(output, key) && !strings.Contains(card, key) {
+					return false
+				}
+			}
+		}
+	}
+	if in.Title != references.DeliberatePractice {
+		return true
+	}
+	explanation := strings.ToLower(lesson.Explanation)
+	if !strings.Contains(explanation, "deliberate practice") && !strings.Contains(explanation, "ericsson") && !strings.Contains(explanation, "feedback") {
+		return false
+	}
 	for _, topic := range []string{"dunlosky", "retrieval practice", "interleaving"} {
 		if strings.Contains(output, topic) && !strings.Contains(card, topic) {
 			return false
@@ -342,9 +429,13 @@ func (a *App) tutorResources(ctx context.Context, uid, id int64, topic studio.To
 		})
 }
 
-func tutorCached[T any](ctx context.Context, a *App, uid, id int64, kind string, input any, fallback T, timeout time.Duration, load func(context.Context) (T, bool)) T {
+func tutorCacheKey(kind string, input any) string {
 	raw, _ := json.Marshal(input)
-	hash := fmt.Sprintf("%x", sha256.Sum256(append([]byte(kind+"\x00"), raw...)))
+	return fmt.Sprintf("%x", sha256.Sum256(append([]byte(kind+"\x00"), raw...)))
+}
+
+func tutorCached[T any](ctx context.Context, a *App, uid, id int64, kind string, input any, fallback T, timeout time.Duration, load func(context.Context) (T, bool)) T {
+	hash := tutorCacheKey(kind, input)
 	us := a.Store.For(uid)
 	read := func(work context.Context) (T, bool) {
 		var result T

@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"errors"
 	"time"
+
+	"scry/internal/srs"
 )
 
 const tutorCacheSchema = `CREATE TABLE IF NOT EXISTS tutor_cache (
@@ -45,25 +47,45 @@ func (u *UserStore) SaveTutorCache(ctx context.Context, concept int64, hash stri
 	return tx.Commit()
 }
 
-func (u *UserStore) TutorMisses(ctx context.Context, concept int64, since time.Time) ([]Review, error) {
-	rows, err := u.s.db.QueryContext(ctx, `SELECT `+reviewCols+` FROM reviews
-		WHERE user_id = ?1 AND at >= ?2 AND (verdict IN ('close', 'missed') OR revealed = 1) AND item_id IN
-		(SELECT id FROM items WHERE user_id = ?1 AND deleted_at = 0 AND idea_id IN (
-		SELECT ?3
-		UNION SELECT to_concept_id FROM concept_edges WHERE user_id = ?1 AND from_concept_id = ?3 AND live = 1
-		UNION SELECT from_concept_id FROM concept_edges WHERE user_id = ?1 AND to_concept_id = ?3 AND live = 1
-	))
-		ORDER BY at DESC, id DESC LIMIT 3`, u.uid, ts(since), concept)
+type TutorAttempt struct {
+	ItemID           int64
+	At               time.Time
+	Question, Answer string
+	Verdict          srs.Verdict
+	EarlierVersion   bool
+}
+
+// TutorAttempts bounds both index walks before reading text. A busy learner's
+// other topics cannot crowd out the focal card. Keep the historical question
+// even after an edit, and never attribute an answer to an unknown question.
+func (u *UserStore) TutorAttempts(ctx context.Context, concept, card, exclude int64, since time.Time) ([]TutorAttempt, error) {
+	rows, err := u.s.db.QueryContext(ctx, `WITH recent AS (
+		SELECT id FROM reviews INDEXED BY reviews_user
+		WHERE user_id=?1 AND at>=?2 ORDER BY at DESC, id DESC LIMIT 256
+	), focal AS (
+		SELECT id FROM reviews INDEXED BY reviews_study_latest
+		WHERE user_id=?1 AND item_id=?4 AND practice=0 AND at>=?2 ORDER BY at DESC, id DESC LIMIT 16
+	), sample AS (SELECT id FROM recent UNION SELECT id FROM focal)
+	SELECT r.item_id, r.at, r.graded_prompt, r.answer, r.verdict,
+		r.graded_prompt<>t.prompt OR r.graded_expected<>t.answer
+	FROM sample s CROSS JOIN reviews r ON r.id=s.id CROSS JOIN items t ON t.id=r.item_id
+	JOIN ideas i ON i.id=t.idea_id AND i.user_id=t.user_id
+	WHERE r.user_id=?1 AND t.user_id=?1 AND t.idea_id=?3 AND t.deleted_at=0 AND i.deleted_at=0
+		AND r.id<>?5 AND r.practice=0 AND r.revealed=0 AND r.answer<>''
+		AND r.graded_prompt<>'' AND r.graded_expected<>''
+	ORDER BY r.at DESC, r.id DESC`, u.uid, ts(since), concept, card, exclude)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var out []Review
+	var out []TutorAttempt
 	for rows.Next() {
-		review, err := scanReview(rows)
-		if err != nil {
+		var review TutorAttempt
+		var at int64
+		if err := rows.Scan(&review.ItemID, &at, &review.Question, &review.Answer, &review.Verdict, &review.EarlierVersion); err != nil {
 			return nil, err
 		}
+		review.At = tm(at)
 		out = append(out, review)
 	}
 	return out, rows.Err()

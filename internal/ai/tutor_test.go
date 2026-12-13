@@ -63,7 +63,11 @@ func TestTutorAdapterRequestsAConciseWorkedExampleAndRejectsRepeatedSteps(t *tes
 			}
 			select {
 			case prompt := <-request:
-				for _, rule := range []string{"one or two short sentences", "concrete worked example", "Do not use a step to repeat the question", "only the exact card question", "this learner still feels stuck"} {
+				for _, rule := range []string{
+					"one or two short sentences", "concrete worked example", "Do not use a step to repeat the question",
+					"only the exact card question", "this learner still feels stuck", "Successes and Misses",
+					"Never infer a present gap from an earlier version", "Never quote history",
+				} {
 					if !strings.Contains(prompt, rule) {
 						t.Errorf("missing model instruction %q", rule)
 					}
