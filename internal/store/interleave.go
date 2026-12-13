@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"slices"
 	"time"
 )
 
@@ -55,10 +56,25 @@ const studyPinnedFreshSQL = studyCandidateCols + `
 	ON t.user_id=i.user_id AND t.idea_id=i.id` + studyCandidateFilter +
 	` AND i.pinned=1 AND t.reps=0 AND t.topology_held=0 ORDER BY t.created_at, t.id LIMIT ?4`
 
+// [FIT-1] Look up only this learner's open holds. Either card can have
+// moved to another idea since acceptance. A trashed parent no longer
+// needs priority, even if its bridge is still available for ordinary Study.
+const studyBridgeFrom = `
+	FROM item_bridges b INDEXED BY item_bridges_active
+	CROSS JOIN items t ON t.id=b.bridge_item_id AND t.user_id=b.user_id
+	CROSS JOIN ideas i ON i.id=t.idea_id AND i.user_id=t.user_id
+	CROSS JOIN items p ON p.id=b.parent_item_id AND p.user_id=b.user_id
+	CROSS JOIN ideas pi ON pi.id=p.idea_id AND pi.user_id=p.user_id`
+const studyBridgeFilter = ` AND b.user_id=?1 AND b.ended_at=0 AND p.deleted_at=0 AND pi.deleted_at=0
+	AND t.exact=0 AND t.topology_held=0`
+const studyBridgeFreshSQL = studyCandidateCols + studyBridgeFrom + studyCandidateFilter + studyBridgeFilter +
+	` AND t.reps=0 ORDER BY i.pinned DESC, b.created_at, b.id LIMIT ?4`
+
 // StudyCandidates lists what a session may hold: due reviews (reviewed
 // at least once, due before the given moment), earliest due first, at
 // most reviewLimit of them; and new cards (never reviewed) whose time has
-// come, pinned first then oldest, at most newLimit. A card held by bridges, removed,
+// come, pinned first then oldest with a single bridge priority within
+// its group, at most newLimit. A card held by bridges, removed,
 // or snoozed past the moment is left out. scope, when not zero, keeps only
 // the items of that idea and of the ideas inside it (a focused session).
 func (u *UserStore) StudyCandidates(ctx context.Context, before time.Time, scope int64, reviewLimit, newLimit int) (reviews, fresh []StudyCandidate, err error) {
@@ -90,15 +106,33 @@ func (u *UserStore) StudyCandidates(ctx context.Context, before time.Time, scope
 	if reviews, err = query(studyDueReviewsSQL, reviewLimit); err != nil {
 		return nil, nil, err
 	}
+	// Find one accepted step before truncating either priority group. The
+	// ordinary pages may already contain it, so count it only once.
+	step, err := query(studyBridgeFreshSQL, 1)
+	if err != nil {
+		return nil, nil, err
+	}
 	if fresh, err = query(studyPinnedFreshSQL, newLimit); err != nil {
 		return nil, nil, err
 	}
-	if len(fresh) < newLimit {
-		ordinary, err := query(studyDueFreshSQL, newLimit-len(fresh))
+	pinned := len(fresh)
+	if pinned < newLimit {
+		ordinary, err := query(studyDueFreshSQL, newLimit-pinned)
 		if err != nil {
 			return nil, nil, err
 		}
 		fresh = append(fresh, ordinary...)
+	}
+	if len(step) != 0 {
+		at := pinned
+		if step[0].Pinned {
+			at = 0
+		}
+		if at < newLimit {
+			fresh = slices.DeleteFunc(fresh, func(c StudyCandidate) bool { return c.ID == step[0].ID })
+			fresh = slices.Insert(fresh, at, step[0])
+			fresh = fresh[:min(len(fresh), newLimit)]
+		}
 	}
 	return reviews, fresh, nil
 }

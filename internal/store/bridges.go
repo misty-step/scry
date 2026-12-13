@@ -39,7 +39,8 @@ const bridgesSchema = `CREATE TABLE IF NOT EXISTS item_bridges (
   UNIQUE (user_id, accept_key, position)
 )`
 
-const bridgesIndex = `CREATE INDEX IF NOT EXISTS item_bridges_parent ON item_bridges(user_id, parent_item_id, ended_at)`
+const bridgesIndex = `CREATE INDEX IF NOT EXISTS item_bridges_parent ON item_bridges(user_id, parent_item_id, ended_at);
+CREATE INDEX IF NOT EXISTS item_bridges_active ON item_bridges(user_id, created_at, id) WHERE ended_at = 0`
 
 // activeBridges is the FROM/WHERE of the active bridges holding the item
 // aliased t: rows not yet ended whose bridge card and its idea are still in

@@ -19,7 +19,8 @@ import (
 //     FSRS retrievability, then earliest due, from at most
 //     ReviewCandidates of them.
 //  2. Only the room left takes new cards (never reviewed, their time
-//     come), pins first and then oldest, while the day's DailyNewCards first
+//     come), pins first, one accepted bridge within its pin class, then
+//     oldest, while the day's DailyNewCards first
 //     presentations, counted across every session in the learner's time
 //     zone, allow.
 //  3. Alternate decks within each priority class; exhaust due reviews
