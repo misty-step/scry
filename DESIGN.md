@@ -348,6 +348,12 @@ A concept can carry a hand-drawn step diagram (`diagram_steps_v1`): Rough.js str
 - **Motion is content.** Inside the plate a stroke that appears on a forward step traces itself by hand (560 ms; 760 ms for emphasized strokes) and a packet may fly its path once (900 ms), on the one ease-out. Play never loops and stops on the last step. Interface motion stays 120–240 ms. Under reduced motion every step snaps to its final state; nothing traces, flies or fades.
 - **Safe by construction.** Specs hold no colors, markup or script: tones name tokens, strings render as text, and the server validates every spec (ids, references, coordinates inside the viewBox, short plain text). Rough.js and the engine are vendored same-origin files under `script-src 'self'`; styles change only through CSSOM. Without script the frame lists the steps instead.
 
+### Check progress ([FIT-1])
+
+From the concept detail, show a single Quiet Focus column. Pair a narrow segmented band with counts for answered, seen only and unseen cards. These describe exposure, never competence. Lead with one concrete step and a short reason. Explain the evidence on request. A held card can point straight to its next foundation. Keep this material off the waiting question.
+
+In the full-page lesson offer a single optional check. Give the check its own page, a brief prompt and the Study answer control. Mark it as practice. After submission show the result, the learner’s words and the key idea. Keep the route back to the exact review or concept visible. No automatic progression.
+
 ### Concept tutor ([STUDIO-1])
 
 Open a dedicated page with a compact return control, a single reading column and a short explanation. Show the example as numbered steps with one idea per step. Keep supporting context and sources in separate disclosures. Use clear actions for adding or saving sources. Keep one main practice or retry decision. Review and Escape return to the pending review and restore the launch link. Preserve browser navigation and a visible loading state. Direct concept visits return to Topics.
