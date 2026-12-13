@@ -71,6 +71,30 @@ try {
       assert.equal(await q(".answer-actions button").count(), 2);
       assert.match(await q("[data-theme-button]").getAttribute("aria-label"), /^Appearance: (System|Light|Dark)/);
 
+      const gauge = q("[data-session-gauge] summary");
+      const phase = q(".study-phase summary");
+      const phaseName = q("[data-card-state]");
+      assert.equal(await q(".session-tick:visible").count(), Number(total));
+      assert.equal(await q("[data-session-ratio]").count(), 0);
+      assert.equal(await q(".shortcuts-trigger").isVisible(), label === "desktop");
+      const disc = await phase.boundingBox(), ticks = await gauge.boundingBox();
+      assert.ok(Math.min(disc.width, disc.height, ticks.width, ticks.height) >= 44);
+      assert.ok(disc.x + disc.width <= ticks.x);
+      if (label === "phone") await phase.tap();
+      else await phase.hover();
+      await phaseName.waitFor();
+      assert.equal(await phaseName.innerText(), await phase.getAttribute("aria-label"));
+      await shot("phase");
+      if (label === "phone") await q("#prompt").tap();
+      else await page.mouse.move(0, 0);
+      await phaseName.waitFor({ state: "hidden" });
+      await gauge.focus();
+      await page.keyboard.press("Shift+Tab");
+      await phaseName.waitFor();
+      await page.keyboard.press("Escape");
+      await phaseName.waitFor({ state: "hidden" });
+      assert.ok(await phase.evaluate(el => document.activeElement === el));
+
       let unblock;
       const gate = new Promise(resolve => { unblock = resolve; });
       await page.route("**/study/snooze", async route => { await gate; await route.abort(); });
@@ -85,6 +109,7 @@ try {
       assert.notEqual(a, b);
       assert.equal(b, String(previews[0].item));
       assert.equal(await count(), `Card ${position} of ${Number(total) - 1}`);
+      assert.equal(await q(".session-tick:visible").count(), Number(total) - 1);
       assert.equal(await input.inputValue(), "");
       assert.ok(await q("[data-check]").isDisabled());
       assert.ok(await q("[data-teach], [data-reveal]").isDisabled());
@@ -120,6 +145,7 @@ try {
       assert.equal(await q(".think-wave > i").count(), 12);
       await shot("thinking");
       await q("[data-review]").waitFor();
+      assert.equal(await q(".shortcuts-trigger").isVisible(), label === "desktop");
       const next = await (await reviewed).json();
       assert.ok(next.length);
       const nextLookahead = waitPrefetch();

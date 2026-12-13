@@ -33,8 +33,8 @@ func TestStory_MIX1_StudyProgressMatchesPreviewAndSnooze(t *testing.T) {
 		mixReviewed(t, us, id, w.now(), w.now())
 	}
 	page := b.mustGet("/study")
-	has(t, page, `<details class="session-gauge"`, "Card 1 of 3", "data-session-ratio>1 / 3", "session-tick is-review", "session-tick is-new", "After this card · 1 review · 1 new")
-	hasNot(t, page, "Pendulum?", "Quartz?", "Crystal")
+	has(t, page, `<details class="session-gauge"`, "Card 1 of 3", "session-tick is-review", "session-tick is-new", "After this card · 1 review · 1 new")
+	hasNot(t, page, "data-session-ratio", "Pendulum?", "Quartz?", "Crystal")
 	sess, err := us.ActiveSession(ctx)
 	if err != nil || sess == nil {
 		t.Fatalf("session: %v", err)
@@ -46,8 +46,8 @@ func TestStory_MIX1_StudyProgressMatchesPreviewAndSnooze(t *testing.T) {
 	}
 	has(t, previews[0].HTML, "After this card · 1 new")
 	_, page = b.post("/study/snooze", "item_id", learnID(ids[0]))
-	has(t, page, "Card 1 of 2", "data-session-ratio>1 / 2", "After this card · 1 new")
-	hasNot(t, page, "session-tick is-review")
+	has(t, page, "Card 1 of 2", "After this card · 1 new")
+	hasNot(t, page, "session-tick is-review", "data-session-ratio")
 	has(t, b.answer(mustItem(t, us, ids[1]), "Swing"), "Card 1 of 2", "After this card · 1 new")
 	last := b.next()
 	has(t, last, "Card 2 of 2")

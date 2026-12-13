@@ -391,7 +391,23 @@ if ("serviceWorker" in navigator) {
 
   // Native details supplies the trigger's keyboard interaction and a no-script
   // disclosure. Sync its explicit ARIA state and add light dismissal.
-  function initShortcuts() {
+  function initStudyHelp() {
+    var phase = $(".study-phase");
+    if (phase) {
+      var disc = $("summary", phase);
+      // Touch and clicks toggle the native disclosure. Only a mouse
+      // previews it on approach, so a tap can't flash it open and shut.
+      phase.addEventListener("pointerenter", function (e) {
+        if (e.pointerType === "mouse") phase.open = true;
+      });
+      phase.addEventListener("pointerleave", function (e) {
+        if (e.pointerType === "mouse" && !disc.matches(":focus-visible")) phase.open = false;
+      });
+      disc.addEventListener("focus", function () {
+        if (disc.matches(":focus-visible")) phase.open = true;
+      });
+      disc.addEventListener("blur", function () { phase.open = false; });
+    }
     var shortcuts = $("[data-shortcuts]");
     if (!shortcuts) return;
     var trigger = $("summary", shortcuts);
@@ -404,15 +420,15 @@ if ("serviceWorker" in navigator) {
   }
 
   doc.addEventListener("pointerdown", function (e) {
-    var shortcuts = $("[data-shortcuts][open], [data-session-gauge][open]");
-    if (shortcuts && !shortcuts.contains(e.target)) shortcuts.open = false;
+    var help = $('details[name="study-help"][open]');
+    if (help && !help.contains(e.target)) help.open = false;
   });
   doc.addEventListener("keydown", function (e) {
-    var shortcuts = e.key === "Escape" && $("[data-shortcuts][open], [data-session-gauge][open]");
-    if (!shortcuts) return;
+    var help = e.key === "Escape" && $('details[name="study-help"][open]');
+    if (!help) return;
     e.preventDefault();
-    shortcuts.open = false;
-    $("summary", shortcuts).focus({ preventScroll: true });
+    if (!help.matches(".study-phase")) $("summary", help).focus({ preventScroll: true });
+    help.open = false;
   }, true);
 
   // ---- Global keys -------------------------------------------------------
@@ -1007,7 +1023,9 @@ if ("serviceWorker" in navigator) {
       var state = $("[data-card-state]");
       if (state) {
         state.textContent = j.concept_state;
-        state.parentNode.title = state.parentNode.dataset.phaseName = j.concept_state;
+        var disc = $("summary", state.parentNode);
+        disc.dataset.phaseName = j.concept_state;
+        disc.setAttribute("aria-label", j.concept_state);
         state.parentNode.hidden = !j.concept_state;
       }
       var learn = $("[data-learn-concept]");
@@ -1181,7 +1199,6 @@ if ("serviceWorker" in navigator) {
     after.dataset.position = position;
     after.dataset.total = total;
     $("[data-session-count]", after).textContent = "Card " + position + " of " + total;
-    $("[data-session-ratio]", after).textContent = position + " / " + total;
     $$(".session-tick", after)[Number(before.dataset.position) - 1]?.remove();
   }
 
@@ -1955,7 +1972,7 @@ if ("serviceWorker" in navigator) {
     initStudy();
     initLearn();
     initDiagrams();
-    initShortcuts();
+    initStudyHelp();
     initRows();
     initDraft();
     initBridges();

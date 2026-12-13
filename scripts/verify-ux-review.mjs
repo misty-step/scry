@@ -181,17 +181,21 @@ for (const [i, config] of cases.entries()) {
     await pause(700);
 
     const shortcuts = page.getByRole("button", { name: "Keyboard shortcuts" });
-    const shortcutPanel = page.locator("#study-shortcuts");
-    await tap(shortcuts);
-    await shortcutPanel.waitFor();
-    await page.waitForFunction(() => document.querySelector(".shortcuts-trigger").getAttribute("aria-expanded") === "true");
-    check("Shortcut popover lists the answer shortcuts", (await shortcutPanel.innerText()).includes("New line"));
-    await page.keyboard.press("Escape");
-    await shortcutPanel.waitFor({ state: "hidden" });
-    check("Escape returns focus to the shortcuts control", await shortcuts.evaluate(el => document.activeElement === el));
-    await tap(shortcuts);
-    await tap(page.locator("#prompt"));
-    await shortcutPanel.waitFor({ state: "hidden" });
+    if (phone) {
+      check("Phone Study omits the keyboard trigger", !await shortcuts.isVisible());
+    } else {
+      const shortcutPanel = page.locator("#study-shortcuts");
+      await tap(shortcuts);
+      await shortcutPanel.waitFor();
+      await page.waitForFunction(() => document.querySelector(".shortcuts-trigger").getAttribute("aria-expanded") === "true");
+      check("Shortcut popover lists the answer shortcuts", (await shortcutPanel.innerText()).includes("New line"));
+      await page.keyboard.press("Escape");
+      await shortcutPanel.waitFor({ state: "hidden" });
+      check("Escape returns focus to the shortcuts control", await shortcuts.evaluate(el => document.activeElement === el));
+      await tap(shortcuts);
+      await tap(page.locator("#prompt"));
+      await shortcutPanel.waitFor({ state: "hidden" });
+    }
 
     // ---- Almost on a model-judged card: F8, F6, F13, STUDY-1 ----------------
     const answer = page.locator("[data-answer-input]");
@@ -229,8 +233,9 @@ for (const [i, config] of cases.entries()) {
       const keys = document.querySelector("[data-review] .shortcuts-trigger").getBoundingClientRect();
       return { colLeft: col.left, colRight: col.right, learnLeft: tool.left, hasCopy: !!copy, keysRight: keys.right };
     });
-    check("Review tools: Learn this concept aligns with the column and shortcuts take the right edge without Copy ID",
-      Math.abs(align.learnLeft - align.colLeft) < 0.5 && !align.hasCopy && Math.abs(align.keysRight - align.colRight) < 0.5, align);
+    check("Review tools align with the column and shortcuts appear only on desktop",
+      Math.abs(align.learnLeft - align.colLeft) < 0.5 && !align.hasCopy &&
+        (phone ? align.keysRight === 0 : Math.abs(align.keysRight - align.colRight) < 0.5), align);
     await shot("review-almost");
     await pause(900);
 

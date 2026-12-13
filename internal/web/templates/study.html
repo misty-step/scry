@@ -1,7 +1,7 @@
 {{define "head"}}<link rel="stylesheet" href="{{asset "learn.css"}}">{{end}}
 
 {{define "shortcuts"}}
-<details class="shortcuts" data-shortcuts>
+<details class="shortcuts" name="study-help" data-shortcuts>
   <summary class="shortcuts-trigger" role="button" aria-label="Keyboard shortcuts" aria-expanded="false" aria-controls="study-shortcuts" title="Keyboard shortcuts">{{icon "keyboard"}}</summary>
   <div class="shortcuts-popover" id="study-shortcuts">
     <h2 class="meta">Keyboard shortcuts</h2>
@@ -45,13 +45,19 @@
 {{end}}{{end}}
 
 {{define "session-gauge"}}
-<details class="session-gauge" data-session-gauge data-position="{{.Position}}" data-total="{{.Total}}">
+<details class="session-gauge" name="study-help" data-session-gauge data-position="{{.Position}}" data-total="{{.Total}}">
   <summary title="Session progress">
     <span class="sr"><span class="session-gauge-label" data-session-count>Card {{.Position}} of {{.Total}}</span></span>
-    <span aria-hidden="true" data-session-ratio>{{.Position}} / {{.Total}}</span>
     <span class="session-ticks" aria-hidden="true">{{range .SessionTicks}}<i class="session-tick is-{{.}}"></i>{{end}}</span>
   </summary>
   {{with .SessionMix}}<p class="session-mix" data-session-mix>After this card · {{.}}</p>{{else}}<p class="session-mix">Last card</p>{{end}}
+</details>
+{{end}}
+
+{{define "study-phase"}}
+<details class="study-phase" name="study-help">
+  <summary class="card-phase" data-phase-name="{{.}}" aria-label="{{.}}"></summary>
+  <span data-card-state>{{.}}</span>
 </details>
 {{end}}
 
@@ -64,7 +70,7 @@
     <p class="waiting-deck" data-waiting-deck title="{{.Header}}">{{if .Header}}{{icon .DeckIcon}}{{end}}<span data-deck-tag data-study-header>{{.Header}}</span></p>
     {{end}}
     {{with .Focused}}<p class="meta focus-line" data-focused><span class="sr">{{.}}</span><a href="/study" data-study-all title="Study all decks">{{icon "remove"}}<span class="sr">Study all decks</span></a></p>{{end}}
-    {{with .ConceptState}}<span class="card-phase" data-phase-name="{{.}}" title="{{.}}"><span data-card-state>{{.}}</span></span>{{end}}
+    {{with .ConceptState}}{{template "study-phase" .}}{{end}}
     {{template "session-gauge" .}}
   </div>
   {{if .Item.Exact}}<p class="meta exact-label"{{if .ExactLabel}} title="{{.ExactLabel}}"{{end}}>{{.ExactLabel}}</p>{{end}}
@@ -369,11 +375,11 @@
       {{else}}
       <header class="learn-head">
         <p class="learn-concept" title="{{.Concept}}">{{icon "layers"}}<span class="learn-concept-name">{{.Concept}}</span>{{with .Topic}}<span class="meta"> · {{.}}</span>{{end}}</p>
-        {{template "session-gauge" $}}
-        <div class="mastery" data-mastery="{{.Level}}" role="img" aria-label="Mastery level {{.Level}} of 5, {{.State}}">
+        <div class="mastery" data-mastery="{{.Level}}" role="group" aria-label="Mastery level {{.Level}} of 5">
           <span class="mastery-bars" aria-hidden="true">{{range .Bars}}<i{{if .}} class="is-on"{{end}}></i>{{end}}</span>
-          <span class="mastery-state card-phase" data-phase-name="{{.State}}" aria-hidden="true">{{.State}}</span>
+          {{with .State}}{{template "study-phase" .}}{{end}}
         </div>
+        {{template "session-gauge" $}}
       </header>
       {{end}}
 

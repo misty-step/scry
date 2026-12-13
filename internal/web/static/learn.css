@@ -35,8 +35,6 @@
   min-height: var(--touch);
 }
 
-.learn-head .mastery-state { font-size: 0; gap: 0; }
-.learn-head .mastery-state::before { width: 15px; }
 .learn-head .session-gauge { margin-left: 0; }
 .learn-thread .learn-asked { white-space: pre-wrap; overflow-wrap: anywhere; }
 
