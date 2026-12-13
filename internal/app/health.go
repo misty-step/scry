@@ -25,7 +25,7 @@ type Readiness struct {
 	Grading         bool   // the real Jev grader judges answers
 	Drafting        bool   // real Claude drafts study material (via OpenRouter or Anthropic)
 	Explainer       bool   // real Claude writes explanations (via OpenRouter or Anthropic)
-	Speech          bool   // a real transcriber hears spoken answers (OpenRouter or OpenAI)
+	Speech          bool   // a real transcriber hears spoken answers
 	BillingMode     string // stripe-live, stripe-test or test
 	AuthMode        string // clerk-live, clerk-test or local
 	ImageGeneration ImageGenerationReadiness
@@ -39,8 +39,7 @@ type Readiness struct {
 	// decisions model, the fallback decisions models in order, and the
 	// escalation LLM with the route it calls.
 	GradingChain ai.ChainInfo
-	// SpeechRoute is where recordings are sent: audio/transcriptions or
-	// chat/completions on OpenRouter, test for the fake, "" when unwired.
+	// SpeechRoute names the speech endpoint, test for the fake, "" when unwired.
 	SpeechRoute string
 	// Warnings are deliberate but unusual wirings an operator must see,
 	// such as live mode charging with Stripe test keys.
@@ -78,8 +77,10 @@ func (a *App) Readiness() Readiness {
 
 	r.Providers["speech"] = label(a.Speech)
 	switch s := a.Speech.(type) {
-	case speech.OpenRouter, speech.OpenAI:
+	case speech.OpenRouter, speech.OpenAI, speech.Gemini:
 		r.Speech = true
+	case *speech.Gemini:
+		r.Speech = s != nil
 	case *speech.OpenRouter:
 		r.Speech = s != nil
 	case *speech.OpenAI:

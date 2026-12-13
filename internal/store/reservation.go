@@ -12,6 +12,41 @@ import (
 // allowance plus top-up credit is less than the amount asked for.
 var ErrBudget = errors.New("insufficient unreserved allowance")
 
+// The service-wide voice budget belongs to the operator, outside userTables.
+// On first open, include this month's speech billed before the cap existed.
+// Subsequent opens leave the counter alone, including uncertain calls.
+const speechMonthsSchema = `CREATE TABLE IF NOT EXISTS speech_months(
+  month_utc INTEGER PRIMARY KEY, used_ns INTEGER NOT NULL CHECK(used_ns>=0));
+INSERT INTO speech_months(month_utc,used_ns)
+SELECT unixepoch('now','start of month'),
+  (SELECT CAST(ROUND(COALESCE(SUM(seconds),0)*1e9) AS INTEGER)
+   FROM usage WHERE kind='speech' AND at>=unixepoch('now','start of month')
+     AND at<unixepoch('now','start of month','+1 month'))
+WHERE NOT EXISTS (SELECT 1 FROM speech_months);`
+
+var ErrSpeechLimit = errors.New("monthly transcription limit reached")
+
+// AdmitSpeech counts the measured duration before contacting a provider.
+// Call in the same billing transaction as the learner's own allowance hold.
+// Provider failures and process restarts never return minutes to this budget.
+func (s *Store) AdmitSpeech(ctx context.Context, now time.Time, clip, limit time.Duration) error {
+	if clip <= 0 || clip > limit {
+		return ErrSpeechLimit
+	}
+	start, _ := MonthBounds(now)
+	res, err := s.billingDB(ctx).ExecContext(ctx, `INSERT INTO speech_months(month_utc,used_ns)
+		VALUES (?1,?2) ON CONFLICT(month_utc) DO UPDATE SET used_ns=used_ns+?2
+		WHERE used_ns<=?3-?2`, start.Unix(), clip.Nanoseconds(), limit.Nanoseconds())
+	if err != nil {
+		return err
+	}
+	n, err := res.RowsAffected()
+	if err == nil && n == 0 {
+		return ErrSpeechLimit
+	}
+	return err
+}
+
 // ErrReservationNoAccess is a reservation refused because the plan gives
 // no access at the moment of the insert: it has ended, it is past_due
 // and its grace has run out, or it is a no-card trial at or past its

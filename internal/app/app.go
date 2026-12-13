@@ -34,8 +34,9 @@ type Config struct {
 	TestMode bool
 	// LearnFirst opens never-studied cards in the Learn stage (Queued,
 	// level 0) instead of asking them cold. cmd/scry turns it on.
-	LearnFirst          bool
-	ImageBudgetCapCents int64
+	LearnFirst           bool
+	ImageBudgetCapCents  int64
+	SpeechMonthlyMinutes int64 // service-wide per UTC calendar month, zero disables transcription
 	// BuildSHA is the commit this binary was built from, for /healthz.
 	BuildSHA string
 
@@ -59,9 +60,10 @@ type Config struct {
 // DefaultConfig is the plan as shipped.
 func DefaultConfig() Config {
 	return Config{
-		PriceCents:          500,
-		ImageBudgetCapCents: 1172,
-		AllowanceMicros:     3_000_000,
+		PriceCents:           500,
+		ImageBudgetCapCents:  1172,
+		SpeechMonthlyMinutes: 600,
+		AllowanceMicros:      3_000_000,
 		// The no-card trial's cap: $0.50 of metered usage, enforced at
 		// admission. A hold is only admitted while what the trial has
 		// spent, plus what its settles wrote off (period overage), plus

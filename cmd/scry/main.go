@@ -147,10 +147,8 @@ func operatorHandler(base slog.Handler, test bool) slog.Handler {
 // with credentials from the environment. Outside test mode a missing
 // credential stops the process; nothing falls back to a test adapter.
 //
-// The four AI capabilities (grading, drafting, explainer, speech) all run
-// on OPENROUTER_API_KEY when it is set; only when it is unset does each
-// fall back to its direct key (TYPESAFE_API_KEY, ANTHROPIC_API_KEY,
-// OPENAI_API_KEY). See realAI.
+// SCRY_GEMINI_API_KEY selects direct Gemini transcription. Other AI
+// capabilities prefer OPENROUTER_API_KEY over their direct keys. See realAI.
 //
 // Explicit, optional overrides exist for a staged cutover, and every
 // combination that could silently stub, silently charge or silently sign
@@ -250,6 +248,13 @@ func build(log *slog.Logger) (*app.App, error) {
 	// Learn first: a never-studied card opens its Learn stage and is never
 	// asked cold. SCRY_LEARN_FIRST=0 restores cold first recalls.
 	cfg.LearnFirst = env("SCRY_LEARN_FIRST", "1") != "0"
+	if raw := env("SCRY_SPEECH_MONTHLY_MINUTES", ""); raw != "" {
+		minutes, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil || minutes < 0 || minutes > (1<<63-1)/int64(time.Minute) {
+			return nil, errors.New("SCRY_SPEECH_MONTHLY_MINUTES must be a non-negative whole number of minutes")
+		}
+		cfg.SpeechMonthlyMinutes = minutes
+	}
 	if raw := env("SCRY_IMAGEGEN_BUDGET_CAP_CENTS", ""); raw != "" {
 		cap, err := strconv.ParseInt(raw, 10, 64)
 		if err != nil || cap < 0 || cap > (1<<63-1)/10000 {
@@ -487,7 +492,7 @@ func build(log *slog.Logger) (*app.App, error) {
 	log.Info("adapters", "mode", mode, "build_sha", rd.BuildSHA, "auth", rd.AuthMode, "billing", rd.BillingMode, "model", a.Model.Name(),
 		"grading", rd.Providers["grading"], "drafting", rd.Providers["drafting"], "explainer", a.Explainer.Name(), "speech", a.Speech.Name(),
 		"grading_model", rd.Models["grading"], "drafting_model", rd.Models["drafting"], "explainer_model", rd.Models["explainer"],
-		"speech_model", rd.Models["speech"], "speech_route", rd.SpeechRoute,
+		"speech_model", rd.Models["speech"], "speech_route", rd.SpeechRoute, "speech_monthly_minutes", cfg.SpeechMonthlyMinutes,
 		"image_generation", rd.ImageGeneration.Provider, "image_model", rd.ImageGeneration.Model, "image_budget_cap_cents", rd.ImageGeneration.BudgetCapCents,
 		"grading_fallbacks", strings.Join(rd.GradingChain.Fallbacks, ","), "grading_escalation", rd.GradingChain.Escalation,
 		"grading_escalation_provider", rd.GradingChain.EscalationProvider)
@@ -495,13 +500,9 @@ func build(log *slog.Logger) (*app.App, error) {
 	return a, nil
 }
 
-// realAI wires the four real AI adapters with one precedence rule, the
-// same as ai.NewJev's: when OPENROUTER_API_KEY is set it carries grading,
-// drafting, explanations and speech, and no direct key is needed or read;
-// only when it is unset does each capability fall back to its direct key
-// (TYPESAFE_API_KEY for Jev, ANTHROPIC_API_KEY for drafting and
-// explanations, OPENAI_API_KEY for speech). It reports every missing key
-// and every invalid one (such as a JWT-shaped key), never a key's value.
+// realAI selects Gemini Transcribe when SCRY_GEMINI_API_KEY is present.
+// All other routes prefer OpenRouter over direct Jev, Anthropic or OpenAI.
+// A configured route never retries recordings with a second provider.
 //
 // Grading is the ordered chain of [S113-1] (judgeChain): Jev first, its
 // fallback decisions models, and the escalation LLM on the drafting
@@ -539,8 +540,14 @@ func realAI(log *slog.Logger) (judge *ai.Chain, claude *ai.Claude, ear speech.Tr
 			invalid = append(invalid, err.Error())
 		}
 	}
-	if router == "" && openai == "" {
-		missing = append(missing, "OPENROUTER_API_KEY or OPENAI_API_KEY")
+	if gemini := env("SCRY_GEMINI_API_KEY", ""); gemini != "" {
+		check("SCRY_GEMINI_API_KEY", gemini)
+		if env("SCRY_SPEECH_MODEL", speech.GeminiModel) != speech.GeminiModel || !strings.EqualFold(env("SCRY_SPEECH_ROUTE", "auto"), "auto") {
+			invalid = append(invalid, "SCRY_GEMINI_API_KEY requires SCRY_SPEECH_MODEL=gemini-transcribe-1 and SCRY_SPEECH_ROUTE=auto (or unset both)")
+		}
+		ear = speech.Gemini{APIKey: gemini}
+	} else if router == "" && openai == "" {
+		missing = append(missing, "OPENROUTER_API_KEY or OPENAI_API_KEY or SCRY_GEMINI_API_KEY")
 	} else if ear, err = speech.NewTranscriberWithRoute(router, openai, env("SCRY_SPEECH_MODEL", ""), env("SCRY_SPEECH_ROUTE", "")); err != nil {
 		if !(router != "" && safeerr.LooksLikeJWT(router)) { // already reported once
 			invalid = append(invalid, err.Error())

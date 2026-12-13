@@ -51,6 +51,8 @@ func adapterEnv(t *testing.T, mode string) {
 		t.Setenv(key, "")
 	}
 	t.Setenv("TYPESAFE_API_KEY", "")
+	t.Setenv("SCRY_GEMINI_API_KEY", "")
+	t.Setenv("SCRY_SPEECH_MONTHLY_MINUTES", "")
 	for _, key := range []string{"SCRY_AI_MODE", "SCRY_AUTH_MODE", "SCRY_JUDGE_MODE", "SCRY_STRIPE_MODE", "SCRY_DRAFT_MODEL", "SCRY_EXPLAIN_MODEL", "SCRY_SPEECH_MODEL"} {
 		t.Setenv(key, "")
 	}

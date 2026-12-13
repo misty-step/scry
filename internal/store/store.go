@@ -119,6 +119,7 @@ func (s *Store) migrate() error {
 func (s *Store) migrateAdded() error {
 	for _, q := range []string{
 		`CREATE TABLE IF NOT EXISTS reservations(id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), amount INTEGER NOT NULL CHECK(amount>0), created_at INTEGER NOT NULL DEFAULT 0)`,
+		speechMonthsSchema,
 		topupSchema,
 		// Slice 36 pass 3: the durable claim on a learner's card step.
 		subscriptionAttemptsSchema,

@@ -102,9 +102,8 @@ func ModelOf(t Transcriber) string {
 	return "unknown"
 }
 
-// RouteOf names the provider route a transcriber sends recordings on:
-// RouteTranscriptions or RouteChat on OpenRouter, "audio/transcriptions"
-// for the direct OpenAI adapter, "test" for the fake, "" when none is wired.
+// RouteOf names the active speech endpoint, "test" for the fake, or ""
+// when no transcriber is wired.
 func RouteOf(t Transcriber) string {
 	if ModelOf(t) == "" {
 		return ""
@@ -116,6 +115,8 @@ func RouteOf(t Transcriber) string {
 		return v.Route()
 	case OpenAI, *OpenAI:
 		return RouteTranscriptions
+	case Gemini, *Gemini:
+		return "generateContent"
 	case Fake, *Fake:
 		return "test"
 	}

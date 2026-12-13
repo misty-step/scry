@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"net/url"
 	"strings"
 	"time"
@@ -440,6 +441,10 @@ func checkAgentItems(source string, items []AgentItem) error {
 // ErrSpeechUnavailable means the speech provider could not be reached.
 var ErrSpeechUnavailable = errors.New("speech is unavailable")
 
+// ErrSpeechLimit is the service's UTC monthly audio cap, independent of
+// any learner's remaining subscription allowance.
+var ErrSpeechLimit = store.ErrSpeechLimit
+
 // Transcribe hears a spoken answer. Empty text means nothing was caught.
 func (a *App) Transcribe(ctx context.Context, u store.User, audio speech.Audio) (string, error) {
 	// Test text fixtures are explicit and never accepted by live adapters.
@@ -462,7 +467,17 @@ func (a *App) Transcribe(ctx context.Context, u store.User, audio speech.Audio) 
 	if err != nil {
 		return "", err
 	}
-	reservation, err := a.reserve(ctx, u.ID, SpeechBudgetMicros(audio.Seconds))
+	var reservation string
+	err = a.Store.BillingTransaction(ctx, func(ctx context.Context) error {
+		clip := time.Duration(math.Ceil(audio.Seconds * float64(time.Second)))
+		limit := time.Duration(a.Cfg.SpeechMonthlyMinutes) * time.Minute
+		if err := a.Store.AdmitSpeech(ctx, a.now(), clip, limit); err != nil {
+			return err
+		}
+		var err error
+		reservation, err = a.reserve(ctx, u.ID, SpeechBudgetMicros(audio.Seconds))
+		return err
+	})
 	if err != nil {
 		return "", err
 	}
@@ -482,8 +497,12 @@ func (a *App) Transcribe(ctx context.Context, u store.User, audio speech.Audio) 
 		text, err = a.Speech.Transcribe(ctx, audio)
 	}
 	if err != nil {
-		a.Log.ErrorContext(ctx, "speech failed", "err", err, "user", u.ID)
-		a.Alert.Notify(ctx, "Spoken answers cannot be heard", err.Error())
+		// A learner leaving the card can cancel an upload. Provider messages
+		// can quote the recording, so never log or forward their contents.
+		if !errors.Is(ctx.Err(), context.Canceled) {
+			a.Log.ErrorContext(ctx, "speech failed", "provider", a.Speech.Name(), "model", use.Model, "user", u.ID)
+			a.Alert.Notify(ctx, "Spoken answers cannot be heard", a.Speech.Name()+" transcription failed")
+		}
 		return "", ErrSpeechUnavailable
 	}
 	return strings.Join(strings.Fields(text), " "), nil
