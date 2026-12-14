@@ -108,7 +108,11 @@ func (s *Server) practiceForm(w http.ResponseWriter, r *http.Request, c *rc, tea
 		}
 		data["Message"] = message
 	}
-	p, err := c.us.PracticeExercise(r.Context(), id, revision, s.App.Now())
+	exercise := c.us.PracticeExercise
+	if teach {
+		exercise = c.us.TeachPractice
+	}
+	p, err := exercise(r.Context(), id, revision, s.App.Now())
 	if errors.Is(err, store.ErrPlanChanged) || errors.Is(err, store.ErrNotFound) {
 		return expired()
 	}

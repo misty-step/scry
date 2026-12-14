@@ -84,7 +84,7 @@ func TestStory_MAP1_MaterialsBeforeRecallAndLearnerIsolation(t *testing.T) {
 	hasNot(t, waiting, "The next best alternative", "Derived from", "source_material_id")
 
 	idea := alice.mustGet(page)
-	materials := between(t, idea, `class="idea-materials"`, `<h3 class="section-label meta">Items`)
+	materials := between(t, idea, `class="idea-materials"`, `<h3 class="section-label meta">Questions`)
 	has(t, materials, "The next best alternative", "Add study material")
 	has(t, idea, fmt.Sprintf(`href="%s#material-%d"`, page, source), "Derived from", "What is forgone?")
 	hasNot(t, materials, "What is forgone?")

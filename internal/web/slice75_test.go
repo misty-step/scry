@@ -68,7 +68,7 @@ func struggling(t *testing.T) (*world, *browser, store.Item, string) {
 // shows an editable preview of the fixture with nothing added yet.
 func TestSlice75_Web_PostAnswerCueAndPreview(t *testing.T) {
 	w, alice, p, review := struggling(t)
-	has(t, review, "data-review", `data-struggle-cue`, "Repeated miss — scaffold prerequisite bridges?", "Break into smaller steps",
+	has(t, review, "data-review", `data-struggle-cue`, "Try a smaller step first.", "Break into smaller steps",
 		`action="/library/items/`+strconv.FormatInt(p.ID, 10)+`/bridges/draft"`, `name="from" value="study"`,
 		`class="icon icon-bridge"`, `stroke="currentColor"`)
 	if got := strings.Count(review, "data-build-bridges"); got != 1 {
@@ -173,12 +173,12 @@ func TestSlice75_Web_DeckListAndCardDetailCue(t *testing.T) {
 	sched := srs.State{Stability: 1.1, Difficulty: 8, Reps: 5, Lapses: 3, Last: at, Due: at.Add(24 * time.Hour)}
 	us.RecordReview(ctx, store.Review{ItemID: p.ID, At: at, Answer: "x", Verdict: srs.Right, Reason: "r"}, sched, false)
 	deck := alice.mustGet("/library/ideas/" + strconv.FormatInt(p.IdeaID, 10))
-	has(t, deck, "data-row-cue", "Repeated miss — scaffold prerequisite bridges?")
+	has(t, deck, "data-row-cue", "Try a smaller step first.")
 	if strings.Count(deck, "data-row-cue") != 1 {
 		t.Fatalf("%d cues in the deck list, want 1", strings.Count(deck, "data-row-cue"))
 	}
 	page := alice.mustGet("/library/items/" + strconv.FormatInt(p.ID, 10))
-	has(t, page, "Repeated miss — scaffold prerequisite bridges?", "Build bridge cards", `name="from" value="item"`)
+	has(t, page, "Try a smaller step first.", "Build bridge cards", `name="from" value="item"`)
 	w.advance(25 * time.Hour)
 	body := alice.mustGet("/study")
 	if cur, ok := alice.current(body); !ok || cur.ID != p.ID {

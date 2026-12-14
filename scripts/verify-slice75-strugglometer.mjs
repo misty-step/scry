@@ -144,7 +144,7 @@ function redact(text) {
   for (const v of [SECRETS.password, ...SECRETS.emails, ...SECRETS.values]) if (v && v.length >= 6) t = t.split(v).join("[redacted]");
   return t;
 }
-const CUE = "Repeated miss — scaffold prerequisite bridges?";
+const CUE = "Try a smaller step first.";
 const GAME = /streak|points|level up|badge|confetti|🎉|🔥|achievement/i;
 
 const results = [];

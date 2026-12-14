@@ -88,11 +88,11 @@ func TestStory_PLAN1_PracticeInsideStudy(t *testing.T) {
 	}
 	for range 2 {
 		result := post(path+"/answer", "revision", "1", "answer", draft)
-		has(t, result, p.Answer, p.Question, p.Lesson, draft, "Compare answers", "Done")
+		has(t, result, p.Answer, p.Question, p.Lesson, draft, "Compare answers", "With help", "Done")
 		hasNot(t, result, "Back to plan", "Plan this next")
 	}
 	after, err = us.PracticePlan(ctx, w.now())
-	if err != nil || after.Reviews != 1 || after.Planned != nil || len(after.Recent) != 1 || after.Recent[0].Result == "" || after.Recent[0].Later != "" || w.model.judgeCalls() != calls+1 {
+	if err != nil || after.Reviews != 1 || after.Planned != nil || len(after.Recent) != 1 || !after.Recent[0].Assisted || after.Recent[0].Result == "" || after.Recent[0].Later != "" || w.model.judgeCalls() != calls+1 {
 		t.Fatalf("practice changed recall %+v %v", after, err)
 	}
 	hasNot(t, b.mustGet("/study"), p.Question)
@@ -127,6 +127,9 @@ func TestStory_PLAN1_DueBeforePractice(t *testing.T) {
 	hasNot(t, html, p.Question)
 	b.answer(mustItem(t, us, ids[1]), "What a buyer pays.")
 	html = b.next()
+	has(t, html, "Done.", "data-done-reviews>1<", "data-done-continue", `href="/study/done?more=1"`)
+	hasNot(t, html, p.Question, "data-practice>", "data-fit-form")
+	html = b.mustGet("/study/done?more=1")
 	has(t, html, p.Question, "Session summary", "data-done-reviews>1<", "data-done-continue")
 	hasNot(t, html, p.Answer)
 	ended, err := us.LastEndedSession(ctx)

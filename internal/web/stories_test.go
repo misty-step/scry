@@ -38,13 +38,13 @@ func TestStory_Newcomer_SignUpStartTrialAndStudyWithinAMinute(t *testing.T) {
 	// Sign up with email and password.
 	has(t, b.mustGet("/signup"), `name="email"`, `name="password"`)
 	pages++
-	_, shelf := b.post("/signup", "email", "newcomer@example.com", "password", "correct horse")
+	_, start := b.post("/signup", "email", "newcomer@example.com", "password", "correct horse")
 	pages++
-	// The 7-day trial starts at once, with no card: straight to the shelf.
-	if b.path != "/shelf" {
-		t.Fatalf("after sign-up the newcomer is at %s, want the starter shelf", b.path)
+	// The 7-day trial starts at once, with no card: straight to Study.
+	if b.path != "/study" {
+		t.Fatalf("after sign-up the newcomer is at %s, want Study", b.path)
 	}
-	has(t, shelf, "Pick a deck and start recalling in seconds.", "Trial · 7 days left", `href="/signup/card"`)
+	has(t, start, "What do you want to know?", `href="/shelf"`, "Trial · 7 days left", `href="/signup/card"`)
 	sub, err := w.lib("newcomer@example.com").Subscription(ctx)
 	if err != nil || !sub.NoCardTrial() || !sub.TrialEnd.Equal(w.now().AddDate(0, 0, 7)) || !sub.PeriodEnd.Equal(sub.TrialEnd) ||
 		sub.AllowanceMicros != w.app.Cfg.TrialMicros || sub.CardLast4 != "" {
@@ -52,8 +52,12 @@ func TestStory_Newcomer_SignUpStartTrialAndStudyWithinAMinute(t *testing.T) {
 	}
 
 	// Pick a set and be studying.
-	b.post("/shelf/add", "slug", "nato-alphabet")
+	has(t, b.mustGet("/shelf"), "Pick a deck and start recalling in seconds.")
 	pages++
+	status, added, _ := b.postJSON("/shelf/add", "slug", "nato-alphabet")
+	if status != 200 || added["study"] != "/study" {
+		t.Fatalf("starter set = %d %v", status, added)
+	}
 	study := b.mustGet("/study")
 	pages++
 	if _, ok := b.current(study); !ok {
@@ -133,7 +137,7 @@ func TestStory_StarterShelf_EmptyLibraryPicksFromAboutThirtySetsAndStarts(t *tes
 	if b.path != "/study" {
 		t.Fatalf("studying with an empty library should stay on /study, got %s", b.path)
 	}
-	has(t, empty, "data-study-empty", "What do you want to know?", "data-ask-input", "Draft cards",
+	has(t, empty, "data-study-empty", "What do you want to know?", "data-ask-input", "Teach me",
 		`href="/shelf" data-cta="starter"`, "Pick a starter set", `data-import-form`, "Import a deck")
 	shelf := b.mustGet("/shelf")
 	tiles := strings.Count(shelf, `<li class="tile`)
@@ -206,7 +210,7 @@ func TestStory_AskForAnyTopic_AndGetItShapedToMe(t *testing.T) {
 
 	// The draft is an outline of ideas with items, and nothing has
 	// entered the library.
-	has(t, page, "Second-order thinking", "The razors", "Approve all", "Nothing enters your library until you approve it.")
+	has(t, page, "Second-order thinking", "The razors", "Approve all", "Keep for practice", "data-draft-outline")
 	if after, _, _ := lib.Counts(ctx, w.now()); after != before {
 		t.Fatalf("a draft changed the library before approval: %d -> %d", before, after)
 	}
@@ -259,7 +263,7 @@ func TestStory_TurnAFavoriteBookIntoASetOfItsCoreIdeas(t *testing.T) {
 	b.post("/learn", "q", "Meditations by Marcus Aurelius")
 	w.app.WaitDrafts()
 	page := b.mustGet(b.path)
-	has(t, page, "book · core ideas", ">Meditations</h1>", "The dichotomy of control", "Memento mori", "8 items in 4 ideas")
+	has(t, page, "book · core ideas", ">Meditations</h2>", "The dichotomy of control", "Memento mori", "8 items in 4 ideas")
 
 	_, page = b.post(b.path + "/approve-all")
 	has(t, page, "All approved. 8 items joined your library.")

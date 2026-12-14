@@ -26,8 +26,8 @@ func TestRule_NoFreeTier_SevenDayNoCardTrialWithACappedAllowance(t *testing.T) {
 	b := w.browser()
 	b.get("/signup")
 	b.post("/signup", "email", "nocard@example.com", "password", "correct horse")
-	if b.path != "/shelf" {
-		t.Fatalf("sign-up landed on %s, want /shelf (no card step)", b.path)
+	if b.path != "/study" {
+		t.Fatalf("sign-up landed on %s, want /study (no card step)", b.path)
 	}
 
 	// No card: every part of the product works at once, with the trial's
@@ -205,7 +205,7 @@ func TestRule_NoFreeTier_AFailedCardPausesThePlan(t *testing.T) {
 	b.post("/signup", "email", "failing@example.com", "password", "correct horse")
 	// This test card attaches, then every charge is declined.
 	b.post("/signup/card", "number", "4000 0000 0000 0341", "expiry", "12/30", "cvc", "123")
-	if b.path != "/shelf" {
+	if b.path != "/study" {
 		t.Fatalf("card step ended at %s", b.path)
 	}
 	lib := w.lib("failing@example.com")
@@ -312,7 +312,7 @@ func TestRule_Prices_SmallBaseCappedAllowanceAndTopUpsBeyondIt(t *testing.T) {
 	b.get("/learn")
 	b.post("/learn", "q", "philosophy")
 	w.app.WaitDrafts()
-	has(t, b.mustGet(b.path), "Not enough allowance left for a draft. Scry can't draft this yet.", `href="/billing"`)
+	has(t, b.mustGet(b.path), "Not enough allowance left for a draft.", `href="/billing"`)
 	if len(w.model.drafts) != 0 {
 		t.Error("a draft was written past the cap")
 	}

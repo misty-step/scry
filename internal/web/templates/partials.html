@@ -70,11 +70,11 @@
 {{define "struggle"}}
 {{if and .Struggle.Offer (eq .From "study")}}
 <div class="review-bridge" data-struggle>
-  <p class="meta" id="review-bridge-cue" data-struggle-cue>Repeated miss — scaffold prerequisite bridges?</p>
+  <p class="meta" id="review-bridge-cue" data-struggle-cue>Try a smaller step first.</p>
 </div>
 {{else if .Struggle.Offer}}
 <div class="struggle" data-struggle>
-  <p class="struggle-line" data-struggle-cue>{{icon "bridge"}}<span>Repeated miss — scaffold prerequisite bridges?</span></p>
+  <p class="struggle-line" data-struggle-cue>{{icon "bridge"}}<span>Try a smaller step first.</span></p>
   {{template "bridge-build" .}}
 </div>
 {{else if .Struggle.HeldBy}}
@@ -101,7 +101,7 @@
 {{define "studynote"}}{{with .Note}}<div class="meta study-note" role="status" data-study-note>{{.Text}}{{if .RestoreID}}<span aria-hidden="true"> · </span><form method="post" action="/study/restore" class="study-note-form" data-manage-form><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="item_id" value="{{.RestoreID}}"><button class="link" data-restore>Restore</button></form>{{end}}</div>{{end}}{{end}}
 
 {{/* A deck row's Strugglometer line: the cue, the hold, or "Bridge card". */}}
-{{define "rowcue"}}{{if .Offer}}<span class="row-cue meta" data-row-cue>{{icon "bridge"}}<span>Repeated miss — scaffold prerequisite bridges?</span></span>{{else if .HeldBy}}<span class="row-cue meta" data-row-hold>{{icon "hold"}}<span>Held by {{plural .HeldBy "bridge" "bridges"}}</span></span>{{else if .BridgeFor}}<span class="row-cue meta" data-row-bridge>{{icon "bridge"}}<span>Bridge card</span></span>{{end}}{{end}}
+{{define "rowcue"}}{{if .Offer}}<span class="row-cue meta" data-row-cue>{{icon "bridge"}}<span>Try a smaller step first.</span></span>{{else if .HeldBy}}<span class="row-cue meta" data-row-hold>{{icon "hold"}}<span>Held by {{plural .HeldBy "bridge" "bridges"}}</span></span>{{else if .BridgeFor}}<span class="row-cue meta" data-row-bridge>{{icon "bridge"}}<span>Bridge card</span></span>{{end}}{{end}}
 
 {{/* S106-4: how a script adds cards. It carries the token only on the
      response that created it; otherwise a placeholder, never a stored one. */}}
@@ -310,10 +310,17 @@
 {{define "composer"}}
   <form method="post" action="/learn" class="ask" data-ask>
     <input type="hidden" name="csrf" value="{{.CSRF}}">
-    <textarea class="ask-input" id="q" name="q" rows="3" placeholder="A topic, a book or your notes" aria-labelledby="ask-title"{{if .Error}} aria-describedby="ask-error"{{end}}{{if not .ImportError}} autofocus{{end}} autocomplete="off" spellcheck="true" maxlength="16000" required data-ask-input>{{.Q}}</textarea>
+    <div class="answer-line" data-answer-line>
+      <textarea class="ask-input" id="q" name="q" rows="3" placeholder="A topic, a book or your notes" aria-labelledby="ask-title"{{if .Error}} aria-describedby="ask-error"{{end}}{{if not .ImportError}} autofocus{{end}} autocomplete="off" spellcheck="true" maxlength="16000" required data-ask-input>{{.Q}}</textarea>
+      {{template "voice"}}
+    </div>
+    <p class="meta" role="status" data-status></p>
     {{with .Error}}<p class="meta field-error" id="ask-error" role="alert">{{.}}</p>{{end}}
     <div class="composer-actions">
-      <button class="btn btn-accent" aria-keyshortcuts="Control+Enter Meta+Enter">Draft cards</button>
+      <button class="btn btn-accent" aria-keyshortcuts="Control+Enter Meta+Enter">Teach me</button>
+      <button class="btn" formaction="/learn/later">Save for later</button>
+    </div>
+    <div class="composer-more">
       {{if .Examples}}
       <details class="composer-examples">
         <summary class="learn-chat-toggle">Examples {{icon "chevron"}}</summary>
@@ -322,7 +329,7 @@
         </ul>
       </details>
       {{else}}
-      <a class="btn" href="/shelf" data-cta="starter">Pick a starter set</a>
+      <a class="learn-chat-toggle" href="/shelf" data-cta="starter">Pick a starter set</a>
       {{end}}
     </div>
   </form>

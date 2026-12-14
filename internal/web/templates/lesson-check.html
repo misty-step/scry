@@ -1,20 +1,26 @@
 {{define "head"}}<script src="{{asset "tutor.js"}}" defer></script>{{end}}
 {{define "main"}}
 <article class="tutor-page fit-page fit-check" data-tutor-page aria-labelledby="check-title">
-  {{if not .Check.Result}}<a class="btn tutor-return" href="{{.Return}}">{{.ReturnLabel}}</a>{{end}}
-  <p class="fit-label">Practice · No grade</p>
+  <div class="check-head">
+    <p class="fit-label">Practice · No grade</p>
+    {{if not .Check.Result}}<a class="btn tutor-return" href="{{.Return}}">{{.ReturnLabel}}</a>{{end}}
+  </div>
   {{with .Check.Claim}}<p class="fit-claim">“{{.}}”</p>{{end}}
   {{if .Check.Question}}<h1 id="check-title">{{.Check.Question}}</h1>{{else}}<h1 id="check-title">Quick check</h1>{{end}}
   {{if .Check.Result}}{{with .Check.Result}}
   <section class="fit-result" aria-labelledby="fit-verdict">
     <h2 id="fit-verdict" class="fit-verdict is-{{.Verdict}}">{{if eq .Verdict "right"}}Correct{{else if eq .Verdict "close"}}Almost{{else}}Not quite{{end}}</h2>
-    <p>{{.Reason}}</p>
-    <dl>
-      <dt>Your answer</dt><dd>{{$.Draft}}</dd>
-      <dt>Key idea</dt><dd>{{.Reference}}</dd>
-      {{with .Lesson}}<dt>Example</dt><dd>{{.}}</dd>{{end}}
-      {{with .Followup}}<dt>Try next</dt><dd>{{.}}</dd>{{end}}
-    </dl>
+    <p class="key-idea"><span class="sr">Key idea </span>{{.Reference}}</p>
+    {{if and (ne .Verdict "right") (ne .Reason .Reference)}}<p>{{.Reason}}</p>{{end}}
+    <details class="check-comparison">
+      <summary>Compare answers {{icon "chevron"}}</summary>
+      <dl>
+        <dt>Your answer</dt><dd>{{$.Draft}}</dd>
+        {{if eq .Verdict "right"}}<dt>Why</dt><dd>{{.Reason}}</dd>{{end}}
+        {{with .Lesson}}<dt>Example</dt><dd>{{.}}</dd>{{end}}
+        {{with .Followup}}<dt>Try next</dt><dd>{{.}}</dd>{{end}}
+      </dl>
+    </details>
     <a class="btn btn-accent tutor-return" href="{{$.Return}}">{{$.ReturnLabel}}</a>
     {{if $.Lesson}}<a class="btn" data-learn-concept href="{{$.Lesson}}">Revisit lesson</a>{{end}}
   </section>

@@ -303,3 +303,19 @@ func (u *UserStore) sourceIdea(ctx context.Context, tx *sql.Tx, materialID int64
 		WHERE r.id = ? AND r.user_id = ? AND i.deleted_at = 0`, materialID, u.uid).Scan(&id, &title)
 	return id, title, notFound(err)
 }
+
+// QueueQuestion saves the learner's words using the same private note that an
+// agent can attach through ideaResources. Repeated submissions are idempotent.
+// Never synthesize an item or change the schedule to make an idea visible.
+func (u *UserStore) QueueQuestion(ctx context.Context, title, question string, now time.Time) (int64, error) {
+	var id int64
+	err := u.tx(ctx, func(tx *sql.Tx) error {
+		var err error
+		id, _, err = u.ensureIdea(ctx, tx, 0, title, "", "question", now)
+		if err != nil {
+			return err
+		}
+		return u.attachMaterial(ctx, tx, id, Resource{Kind: "explainer", Title: "Saved question", Body: question}, now)
+	})
+	return id, err
+}

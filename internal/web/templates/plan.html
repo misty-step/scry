@@ -69,7 +69,7 @@
     <summary>Activity {{icon "chevron"}}</summary>
     {{range .Activity}}
     <div class="plan-row">
-      <div>{{.Title}}<small>{{if .Result}}Practice · {{template "plan-verdict" .Result}}{{if .Later}} · Later study · {{template "plan-verdict" .Later}}{{end}}{{else}}{{.State}}{{end}}</small></div>
+      <div>{{.Title}}<small>{{if .Result}}Practice · {{template "plan-verdict" .Result}}{{if .Assisted}} · With help{{end}}{{if .Later}} · Later study · {{template "plan-verdict" .Later}}{{end}}{{else}}{{.State}}{{end}}</small></div>
       {{if or (eq .State "applied") (eq .State "skipped")}}<form method="post">{{template "plan-token" $}}<input type="hidden" name="proposal" value="{{.ID}}"><button class="btn" name="action" value="undo">Undo</button></form>{{end}}
     </div>
     {{end}}

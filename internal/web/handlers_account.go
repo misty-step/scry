@@ -120,20 +120,6 @@ func (s *Server) signup(w http.ResponseWriter, r *http.Request, c *rc) error {
 	}
 	s.setCookie(w, r, token, app.SessionTTL)
 	// The no-card trial has started: straight into Scry, no card step.
-	return s.land(w, r, &rc{user: u, us: s.App.Store.For(u.ID), signedIn: true})
-}
-
-// land sends a learner who has just started (or added a card to) a plan
-// to where studying begins: the starter shelf while the library is empty,
-// otherwise Study.
-func (s *Server) land(w http.ResponseWriter, r *http.Request, c *rc) error {
-	items, _, err := c.us.Counts(r.Context(), s.App.Now())
-	if err != nil {
-		return err
-	}
-	if items == 0 {
-		return back(w, r, "/shelf")
-	}
 	return back(w, r, "/study")
 }
 
@@ -338,7 +324,7 @@ func (s *Server) cardSubmit(w http.ResponseWriter, r *http.Request, c *rc) error
 	if err != nil {
 		return err
 	}
-	return s.land(w, r, c)
+	return back(w, r, "/study")
 }
 
 // billingView is everything the Billing page says, as sentences.

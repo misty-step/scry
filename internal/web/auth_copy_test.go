@@ -50,8 +50,8 @@ func TestStory_Newcomer_AuthPageHeadingsAndTitles(t *testing.T) {
 			}
 			if mode == "local" {
 				b.post("/signup", "email", "copy@example.com", "password", "correct horse")
-				if b.path != "/shelf" {
-					t.Fatalf("sign-up landed on %s, want /shelf", b.path)
+				if b.path != "/study" {
+					t.Fatalf("sign-up landed on %s, want /study", b.path)
 				}
 				body := b.mustGet("/signup/card")
 				check(body, "Add a card")

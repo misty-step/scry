@@ -316,7 +316,7 @@ var curriculumResponses = func() map[string]object {
 	}, "focus", "goal", "revision", "run", "state", "remaining", "requested", "ceiling_micros")
 	decision := schema(object{
 		"id": proposalIDSchema, "title": stringSchema, "card_id": idSchema, "state": stringSchema, "actor": stringSchema,
-		"at": n, "later_recall": stringSchema, "practice_result": stringSchema,
+		"at": n, "later_recall": stringSchema, "practice_result": stringSchema, "assisted": object{"type": "boolean"},
 	}, "id", "card_id", "state", "actor", "at")
 	plan := schema(object{
 		"card": card, "goal": goal, "ceiling_micros": idSchema, "cards": n, "reviewed": n, "reviews": n, "analyzed": n,
@@ -330,7 +330,7 @@ var curriculumResponses = func() map[string]object {
 	check := schema(object{
 		"check_id": stringSchema, "question": stringSchema, "claim": stringSchema,
 		"result": schema(object{"verdict": enum("right", "close", "missed"), "reason": stringSchema,
-			"reference": stringSchema, "lesson": stringSchema, "followup": stringSchema}, "verdict", "reason", "reference"),
+			"assisted": object{"type": "boolean"}, "reference": stringSchema, "lesson": stringSchema, "followup": stringSchema}, "verdict", "reason", "reference"),
 	}, "check_id", "question")
 	out := map[string]object{}
 	for _, base := range []string{apiRoot, agentRoot} {

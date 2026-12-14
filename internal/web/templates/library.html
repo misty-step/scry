@@ -69,12 +69,15 @@
     {{else}}
       <h1 class="title idea-title">{{.Idea.Title}}</h1>
       {{if .Idea.Summary}}<p class="idea-summary">{{.Idea.Summary}}</p>{{end}}
+      {{if .Items.Rows}}
       {{with .Items}}<p class="meta" data-topic-count>{{if or $.ItemPrevious $.ItemNext}}{{count $.ItemTotal}} cards · On this page{{else}}{{plural (len .Rows) "card" "cards"}}{{end}} · {{.New}} new · {{plural .ReviewsDue "review" "reviews"}} due today{{if .SubCards}}<span class="sr">, {{.SubCards}} in sub-concepts</span>{{end}}</p>{{end}}
       <div class="idea-head">
-        <a class="btn btn-ink study-idea" href="/study/idea/{{.Idea.ID}}" data-study-idea>{{icon "cards"}}Study this idea</a>
-        {{if .Idea.Items}}<a class="btn" href="/concepts/{{.Idea.ID}}/progress">Check progress</a>{{end}}
-        <a class="btn" href="/concepts/{{.Idea.ID}}">Learn this concept</a>
+        {{if or .Items.ReviewsDue .Items.New .ItemNext .ItemPrevious}}<a class="btn study-idea" href="/study/idea/{{.Idea.ID}}" data-study-idea>{{icon "cards"}}Study this idea</a>{{end}}
+        <a class="btn{{if not (or .Items.ReviewsDue .Items.New .ItemNext .ItemPrevious)}} study-idea{{end}}" href="/concepts/{{.Idea.ID}}">Learn this concept</a>
       </div>
+      <details class="topic-options"{{if or .Idea.Pinned (index .Standing.Paused .Idea.ID)}} open{{end}}>
+        <summary>Study options {{icon "chevron"}}</summary>
+        {{if .Idea.Items}}<a class="btn" href="/concepts/{{.Idea.ID}}/progress">Check progress</a>{{end}}
       {{with $.Standing}}{{$m := index .ByIdea $.Idea.ID}}{{$p := index .Paused $.Idea.ID}}
       <div class="concept-steer" data-concept-steer>
         <div class="mastery" role="img" aria-label="Mastery level {{$m.Level}} of 5, {{$m.State}}"><span class="card-phase" data-phase-name="{{$m.State}}" aria-hidden="true">{{$m.State}}</span></div>
@@ -92,7 +95,20 @@
         {{if $p}}<p class="meta">Paused in mixed sessions. You can still study this topic here.</p>
         {{else if $.Idea.Pinned}}<p class="meta">Pinned for your next session.</p>{{end}}
       </div>{{end}}
+      </details>
+      {{else if .SavedQuestion}}
+      <form class="idea-head saved-question" action="/learn" method="post" data-busy-form data-busy-text="Preparing…">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <input type="hidden" name="q" value="{{.SavedQuestion}}">
+        <button class="btn study-idea">Teach me</button>
+        {{template "busy" "Preparing…"}}
+      </form>
+      {{end}}
+      {{if .SavedQuestion}}<details class="topic-options"{{if or .MaterialForm.Error (ne .SavedQuestion .Idea.Title)}} open{{end}}><summary>Details {{icon "chevron"}}</summary>{{end}}
       {{template "idea-materials" .}}
+      {{if .SavedQuestion}}
+        {{template "remove-idea" .}}
+      </details>{{end}}
 
       {{if .Related}}
       <section class="links" aria-label="How this idea connects">
@@ -104,14 +120,14 @@
       </section>
       {{end}}
 
-      <h3 class="section-label meta">Items</h3>
       {{if .Items.Rows}}
+      <h3 class="section-label meta">Questions</h3>
       <ul class="rows">
         {{range .Items.Rows}}
         <li class="row item-row"><a class="row-main" href="/library/items/{{.Item.ID}}"><span class="item-q">{{.Item.Prompt}}</span>{{template "rowcue" .Struggle}}</a>{{if .Item.Exact}}<span class="meta item-idea">exact</span>{{end}}<span class="meta due{{if eq .Due "due today"}} is-due{{end}}{{if eq .Due "held"}} is-held{{end}}">{{.Due}}</span>{{template "material-ref" .Item.Material}}{{template "card-meta" .Item}}</li>
         {{end}}
       </ul>
-      {{else}}<p class="lede">No items here yet.</p>{{end}}
+      {{end}}
       {{if or .ItemPrevious .ItemNext}}
       <nav class="outline-pages" aria-label="Card pages">
         {{with .ItemPrevious}}<a class="link" href="{{.}}">Previous</a>{{end}}
@@ -120,11 +136,15 @@
       </nav>
       {{end}}
 
+      {{if not .SavedQuestion}}{{template "remove-idea" .}}{{end}}
+    {{end}}
+  </article>
+</div>
+{{end}}
+
+{{define "remove-idea"}}
       <form method="post" action="/library/ideas/{{.Idea.ID}}/remove" class="inline-form">
         <input type="hidden" name="csrf" value="{{.CSRF}}">
         <button class="link quiet">Remove this idea</button>
       </form>
-    {{end}}
-  </article>
-</div>
 {{end}}

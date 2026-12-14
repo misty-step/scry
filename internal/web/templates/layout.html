@@ -36,7 +36,7 @@
 <script src="{{asset "transition.js"}}" blocking="render"></script>
 {{if or (eq .Nav "study") (eq .Nav "learn")}}<link rel="stylesheet" href="{{asset "composer.css"}}">{{end}}
 {{if eq .Nav "study"}}<link rel="stylesheet" href="{{asset "practice.css"}}">{{end}}
-{{if or .Session .Check .Exercise}}<script src="{{asset "voice.js"}}" data-recorder="{{asset "recorder.js"}}" defer></script>{{end}}
+{{if or .Session .Check .Exercise (eq .Nav "study") (eq .Nav "learn")}}<script src="{{asset "voice.js"}}" data-recorder="{{asset "recorder.js"}}" defer></script>{{end}}
 <script src="{{asset "app.js"}}" defer></script>
 {{block "head" .}}{{end}}
 {{if .User}}<script src="{{asset "feedback.js"}}" defer></script>{{if .Session}}<script src="{{asset "history.js"}}" defer></script><script src="{{asset "tutor.js"}}" defer></script>{{end}}{{end}}{{if and .User (not .Bare)}}<script src="{{asset "reminders.js"}}" defer></script>{{end}}
@@ -75,7 +75,7 @@
 <footer class="foot-app">
   <div class="frame footer-inner">
     <nav class="footer-grid" aria-label="Footer">
-      <a href="/learn">{{icon "plus"}}Create</a>
+      <a href="/learn">{{icon "plus"}}Learn something new</a>
       <a href="/settings">Settings</a>
       <form method="post" action="/signout">
         <input type="hidden" name="csrf" value="{{.CSRF}}">

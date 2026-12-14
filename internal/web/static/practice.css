@@ -24,7 +24,7 @@
   font: 400 clamp(34px,5.4vw,50px)/1.13 var(--serif);
   text-wrap: pretty;
 }
-.practice-actions { margin-top: 16px; flex-wrap: wrap; flex-direction: row-reverse; justify-content: space-between; }
+.practice-actions { margin-top: 16px; flex-wrap: wrap; justify-content: flex-end; }
 .practice-actions .btn:not(.btn-accent) { color: var(--accent); border-color: transparent; background: var(--sunken); }
 .practice .fit-verdict { font-weight: 600; }
 .practice-response h1 {
@@ -67,3 +67,6 @@
 .done .continue-fold { margin-top: 0; border: 0; }
 .continue-fold .done-line { margin-bottom: 16px; color: var(--ink-body); }
 .done .active-set-actions .btn { text-decoration: none; }
+.queued-reading { display: flex; align-items: center; gap: 16px; padding-block: 18px; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.queued-reading small { display: block; color: var(--ink-muted); margin-bottom: 4px; }
+.queued-reading:is(:hover,:focus-visible) { color: var(--accent); }

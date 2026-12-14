@@ -165,26 +165,41 @@ const liveConceptsSQL = `
     WHERE c.user_id=?1 AND c.cards>0 AND i.id=c.idea_id
       AND i.user_id=c.user_id AND i.deleted_at=0`
 
+// A saved reading is a real intention even before the learner has made a
+// card. Include it once, until the first live card takes over. Look only at
+// this user's idea resources. Empty outline folders have neither projection.
+const readingsSQL = `SELECT r.user_id, r.idea_id, 0 AS cards, 0 AS levels, 0 AS mastered, 1 AS state
+    FROM learning_resources r JOIN ideas i ON i.id=r.idea_id AND i.user_id=r.user_id
+    WHERE r.user_id=?1 AND r.idea_id IS NOT NULL AND i.deleted_at=0
+      AND NOT EXISTS (SELECT 1 FROM concept_counts k
+          WHERE k.user_id=r.user_id AND k.idea_id=r.idea_id AND k.cards>0)
+    GROUP BY r.user_id,r.idea_id`
+
+const conceptsSQL = `SELECT * FROM concept_standing WHERE user_id=?1 UNION ALL ` + readingsSQL
+
 const conceptTotalsSQL = `SELECT
     (SELECT count(*) FROM ideas WHERE user_id=?1 AND parent_id IS NULL AND deleted_at=0) AS topics,
-    count(*) AS concepts,coalesce(sum(cards),0) AS cards,count(*) FILTER(WHERE levels=0) AS queued,
-    count(*) FILTER(WHERE mastered=cards) AS mastering` + liveConceptsSQL
+    count(*) AS concepts,coalesce(sum(cards),0) AS cards,count(*) FILTER(WHERE state=1) AS queued,
+    count(*) FILTER(WHERE state=3) AS mastering FROM (` + conceptsSQL + `)`
 
-// Leave the plain browse path lazy so LIMIT stops it at the requested
-// page. Search needs the match count as well as that page, so retain only
-// the numeric rows that passed the literal title, summary or parent test.
 const conceptIndexSQL = `WITH matching AS (
-    SELECT * FROM concept_standing WHERE user_id=?1 AND (?3=0 OR state=?3)
+    SELECT * FROM (` + conceptsSQL + `) WHERE (?3=0 OR state=?3)
 )` + conceptPageSQL
 
+// Keep the paged search and its counts in one snapshot. Match a concept
+// once regardless of how many sources or cards contain the same text.
 const conceptSearchSQL = `WITH matching AS MATERIALIZED (
-    SELECT c.*,` + conceptStateSQL + ` AS state` + liveConceptsSQL + `
-    AND (?3=0 OR state=?3) AND (?7=0 OR i.pinned=1)
+    SELECT c.* FROM (` + conceptsSQL + `) c CROSS JOIN ideas i NOT INDEXED
+    WHERE i.id=c.idea_id AND i.user_id=?1 AND (?3=0 OR c.state=?3) AND (?7=0 OR i.pinned=1)
     AND (?4='' OR instr(lower(i.title),lower(?4))>0
       OR (i.summary<>'' AND instr(lower(i.summary),lower(?4))>0)
       OR (i.parent_id IS NOT NULL AND EXISTS (
           SELECT 1 FROM ideas p WHERE p.id=i.parent_id AND p.user_id=?1 AND p.deleted_at=0
-          AND instr(lower(p.title),lower(?4))>0)))
+          AND instr(lower(p.title),lower(?4))>0))
+      OR EXISTS (SELECT 1 FROM learning_resources r WHERE r.user_id=?1 AND r.idea_id=i.id
+          AND (instr(lower(r.title),lower(?4))>0 OR (r.title='Saved question' AND instr(lower(r.body),lower(?4))>0)))
+      OR EXISTS (SELECT 1 FROM items t INDEXED BY items_idea WHERE t.user_id=?1 AND t.idea_id=i.id AND t.deleted_at=0
+          AND (instr(lower(t.prompt),lower(?4))>0 OR instr(lower(t.answer),lower(?4))>0)))
 )` + conceptPageSQL
 
 // Count the whole library and the filtered page in one snapshot. Only the
@@ -242,7 +257,7 @@ func (u *UserStore) Concepts(ctx context.Context, f ConceptFilter) (ConceptResul
 }
 
 func (u *UserStore) ConceptStanding(ctx context.Context, ideaID int64) (level, state int, err error) {
-	err = u.s.db.QueryRowContext(ctx, `SELECT levels/cards,state FROM concept_standing WHERE user_id=? AND idea_id=?`, u.uid, ideaID).Scan(&level, &state)
+	err = u.s.db.QueryRowContext(ctx, `SELECT coalesce(levels/cards,0),state FROM (SELECT * FROM concept_standing WHERE user_id=?1 AND idea_id=?2 UNION ALL SELECT * FROM (`+readingsSQL+`) WHERE idea_id=?2) LIMIT 1`, u.uid, ideaID).Scan(&level, &state)
 	return level, state, notFound(err)
 }
 
@@ -251,7 +266,7 @@ type ConceptCounts struct {
 	Cards, Levels, Mastered int
 }
 
-const outlineCountsSQL = `SELECT idea_id,cards,levels,mastered FROM concept_standing WHERE user_id=?`
+const outlineCountsSQL = `SELECT idea_id,cards,levels,mastered FROM (` + conceptsSQL + `)`
 
 // OutlineCounts reads one row per live concept, independent of the number of
 // cards, reviews and lessons belonging to it.

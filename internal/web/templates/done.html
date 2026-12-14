@@ -23,13 +23,13 @@
   {{with .Summary}}
   <dl class="done-summary">
     {{if .Practice}}<div><dt>Practice attempts</dt><dd data-done-practice>{{.Practice}}</dd></div>{{else}}
-    <div><dt>Reviews completed</dt><dd data-done-reviews>{{.Reviews}}</dd></div>
-    <div><dt>New introductions</dt><dd data-done-new>{{.Introductions}}</dd></div>{{end}}
+    <div{{if not .Reviews}} hidden{{end}}><dt>Reviews completed</dt><dd data-done-reviews>{{.Reviews}}</dd></div>
+    <div{{if not .Introductions}} hidden{{end}}><dt>New introductions</dt><dd data-done-new>{{.Introductions}}</dd></div>{{end}}
   </dl>
   <ul class="done-outcomes meta" aria-label="Graded outcomes">
-    <li>{{icon "verdict-right"}}{{.Correct}} correct</li>
-    <li>{{icon "verdict-close"}}{{.Almost}} almost</li>
-    <li>{{icon "verdict-missed"}}{{.Incorrect}} incorrect</li>
+    {{if .Correct}}<li>{{icon "verdict-right"}}{{.Correct}} correct</li>{{end}}
+    {{if .Almost}}<li>{{icon "verdict-close"}}{{.Almost}} almost</li>{{end}}
+    {{if .Incorrect}}<li>{{icon "verdict-missed"}}{{.Incorrect}} incorrect</li>{{end}}
   </ul>
   {{end}}
   {{if .NextISO}}
@@ -39,15 +39,16 @@
       <time datetime="{{.NextISO}}">{{.NextWindow}}</time>
     </details>{{end}}
   {{else if .Summary}}<span class="meta">{{icon "calendar"}}Next review</span><span>No review scheduled yet.</span>{{end}}
-  {{if and .Rest .PracticeChoice}}<details class="practice-fold continue-fold"><summary>More practice {{icon "chevron"}}</summary>{{end}}
+  {{if or .MorePractice (and (or .Rest .Summary) .PracticeChoice)}}<details class="practice-fold continue-fold"><summary>More practice {{icon "chevron"}}</summary>{{end}}
   {{if .Line}}<p class="done-line">{{.Line}}</p>{{end}}
   {{if not .PracticeChoice}}{{template "studynote" .}}{{end}}
   <div class="done-actions{{if .PracticeChoice}} active-set-actions{{end}}">
+    {{if .MorePractice}}<a class="btn btn-ink" href="/study/done?more=1">One more question</a>{{end}}
     {{if .BackToReview}}<a class="link quiet studio-text-action" href="{{.BackToReview}}">Back to review</a>{{end}}
-    <a class="btn{{if not .Exercise}} btn-ink{{end}}" href="{{.ActionHref}}" data-done-continue>{{.Action}}</a>
+    <a class="btn{{if not (or .Exercise .MorePractice)}} btn-ink{{end}}" href="{{.ActionHref}}" data-done-continue>{{.Action}}</a>
     {{if .OverrideHref}}<a class="btn" href="{{.OverrideHref}}">Study new cards</a>{{end}}
   </div>
-  {{if and .Rest .PracticeChoice}}</details>{{end}}
+  {{if or .MorePractice (and (or .Rest .Summary) .PracticeChoice)}}</details>{{end}}
   {{if .PracticeChoice}}{{template "studynote" .}}{{end}}
 {{end}}
 {{define "exercise"}}
@@ -80,7 +81,7 @@
 
 {{define "practice-result"}}{{with .Result}}
 <article class="practice practice-response">
-  <p class="fit-verdict is-{{.Verdict}}">{{if eq .Verdict "right"}}{{icon "verdict-right"}}Correct{{else if eq .Verdict "close"}}{{icon "verdict-close"}}Almost{{else}}{{icon "verdict-missed"}}Not quite{{end}}</p>
+  <p class="fit-verdict is-{{.Verdict}}">{{if eq .Verdict "right"}}{{icon "verdict-right"}}Correct{{else if eq .Verdict "close"}}{{icon "verdict-close"}}Almost{{else}}{{icon "verdict-missed"}}Not quite{{end}}{{if .Assisted}} · With help{{end}}</p>
   <h1 tabindex="-1">{{.Reference}}</h1>
   {{if and (ne .Verdict "right") (ne .Reason .Reference)}}<p>{{.Reason}}</p>{{end}}
   {{if and .Lesson (ne .Lesson .Reference)}}<p class="practice-example">{{.Lesson}}</p>{{end}}

@@ -61,6 +61,7 @@ func (s *Server) itemRows(ctx context.Context, c *rc, items []store.Item, ideaID
 var libraryFlash = map[string]string{
 	"removed":  "Removed. You can restore it in Settings for 30 days.",
 	"saved":    "Saved.",
+	"queued":   "Saved for later.",
 	"material": "Study material added.",
 	"approved": "Approved. It's in your library.",
 	// Slice 75: bridge cards.
@@ -152,6 +153,11 @@ func (s *Server) libraryPage(w http.ResponseWriter, r *http.Request, c *rc, form
 	materials, err := c.us.IdeaResources(ctx, id)
 	if err != nil {
 		return err
+	}
+	// A question can become the lesson with a single deliberate action.
+	// The source remains private and editable on the normal materials path.
+	if idea.Origin == "question" && len(items) == 0 && len(materials) == 1 && materials[0].Title == "Saved question" {
+		data["SavedQuestion"] = materials[0].Body
 	}
 	data["Connected"], data["MaterialForm"] = newConnected(materials), form
 	status := http.StatusOK
@@ -253,7 +259,7 @@ type ideaGroup struct {
 // the library for an old inbox suggestion (there is no Inbox, S106-4).
 func suggestionHome(sg store.Suggestion) string {
 	if sg.DraftID != 0 {
-		return "/learn/" + strconv.FormatInt(sg.DraftID, 10)
+		return "/learn/" + strconv.FormatInt(sg.DraftID, 10) + "?outline=1"
 	}
 	return "/library"
 }
@@ -267,8 +273,16 @@ func (s *Server) suggestionApprove(w http.ResponseWriter, r *http.Request, c *rc
 	if err != nil {
 		return err
 	}
-	if _, err := c.us.Approve(r.Context(), id, s.App.Now()); err != nil && !errors.Is(err, store.ErrNotFound) {
+	card, err := c.us.Approve(r.Context(), id, s.App.Now())
+	if err != nil && !errors.Is(err, store.ErrNotFound) {
 		return err
+	}
+	if card != 0 && sg.DraftID != 0 {
+		dest := "/learn/" + strconv.FormatInt(sg.DraftID, 10) + "?saved=" + strconv.FormatInt(card, 10)
+		if r.PostFormValue("keep") != "1" {
+			dest += "&outline=1"
+		}
+		return back(w, r, dest)
 	}
 	return back(w, r, suggestionHome(sg))
 }
@@ -314,7 +328,7 @@ func (s *Server) learn(w http.ResponseWriter, r *http.Request, c *rc) error {
 			q = d.Query
 		}
 	}
-	return s.render(w, r, c, http.StatusOK, "learn.html", map[string]any{"Title": "Create", "Nav": "learn", "Q": q, "Error": hint, "Examples": learnExamples,
+	return s.render(w, r, c, http.StatusOK, "learn.html", map[string]any{"Title": "Learn", "Nav": "learn", "Q": q, "Error": hint, "Examples": learnExamples,
 		"ImportError": importRefusals[r.URL.Query().Get("import")]})
 }
 
@@ -332,7 +346,7 @@ func (s *Server) learnAsk(w http.ResponseWriter, r *http.Request, c *rc) error {
 	id, err := s.App.Learn(r.Context(), c.user, q)
 	var fe *app.FieldError
 	if errors.As(err, &fe) {
-		return s.render(w, r, c, http.StatusUnprocessableEntity, "learn.html", map[string]any{"Title": "Create", "Nav": "learn", "Q": q, "Error": fe.Msg, "Examples": learnExamples})
+		return s.render(w, r, c, http.StatusUnprocessableEntity, "learn.html", map[string]any{"Title": "Learn", "Nav": "learn", "Q": q, "Error": fe.Msg, "Examples": learnExamples})
 	}
 	if err != nil {
 		return err
@@ -375,8 +389,35 @@ func (s *Server) draft(w http.ResponseWriter, r *http.Request, c *rc) error {
 		// Named before the model answers: never the whole pasted text.
 		d.Title = app.DraftTitle(d.Query)
 	}
+	// A first explanation is useful as soon as a complete idea arrives.
+	// Leave the rest in the background unless the reader asks for it.
+	outline := r.URL.Query().Get("outline") == "1"
+	var lesson *store.Suggestion
+	var saved *store.Item
+	if cardID := positiveID(r.URL.Query().Get("saved")); cardID != 0 {
+		card, err := c.us.Item(r.Context(), cardID)
+		if err == nil {
+			var sg store.Suggestion
+			sg, err = c.us.KeptLesson(r.Context(), id, card)
+			if err == nil {
+				lesson, saved = &sg, &card
+			}
+		}
+		if err != nil && !errors.Is(err, store.ErrNotFound) {
+			return err
+		}
+	}
+	if lesson == nil && len(list) > 0 && (d.Status == "ready" || d.Status == "drafting") {
+		lesson = &list[0]
+	}
+	resume, err := c.us.HasActiveSession(r.Context())
+	if err != nil {
+		return err
+	}
 	return s.render(w, r, c, http.StatusOK, "draft.html", map[string]any{
-		"Title": d.Title, "Nav": "learn", "Draft": d, "Kind": kind, "Groups": groups, "Pending": pending, "Approved": approved,
+		"Lesson": lesson, "Saved": saved, "Resume": resume, "Outline": outline,
+		"Polling": d.Status == "drafting" && (lesson == nil || outline),
+		"Title":   d.Title, "Nav": "learn", "Draft": d, "Kind": kind, "Groups": groups, "Pending": pending, "Approved": approved,
 		"Flash": map[string]string{"import": "Sent to drafting: that Markdown has no card blocks, so Scry's drafting agent is writing its cards. Approve them here."}[r.URL.Query().Get("from")],
 		"Ideas": len(groups), "Reset": c.sub.PeriodEnd.In(c.user.Location()), "NoCard": c.sub.NoCard(),
 		"Retry": "/learn?draft=" + strconv.FormatInt(d.ID, 10),
@@ -391,10 +432,15 @@ func (s *Server) draftApproveAll(w http.ResponseWriter, r *http.Request, c *rc) 
 	if _, err := c.us.Draft(r.Context(), id); err != nil {
 		return err
 	}
-	if _, err := c.us.ApproveAll(r.Context(), id, s.App.Now()); err != nil {
+	cards, err := c.us.ApproveAll(r.Context(), id, s.App.Now())
+	if err != nil {
 		return err
 	}
-	return back(w, r, "/learn/"+strconv.FormatInt(id, 10))
+	dest := "/learn/" + strconv.FormatInt(id, 10)
+	if len(cards) > 0 {
+		dest += "?saved=" + strconv.FormatInt(cards[0], 10)
+	}
+	return back(w, r, dest)
 }
 
 // ideaPause pauses or resumes a topic in Study ("Pause in Study").

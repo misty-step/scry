@@ -1874,15 +1874,14 @@ html.gutter-stable { scrollbar-gutter: stable; }
 .item-row .card-meta { flex: 0 0 100%; }
 
 .done { max-width: 680px; margin-inline: auto; }
-.done-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--line); }
-.done-summary > div { display: grid; gap: var(--s1); padding: var(--s3); }
-.done-summary > div + div { border-left: 1px solid var(--line); }
-.done-summary dd { grid-row: 1; font: 500 32px/1 var(--text); font-variant-numeric: tabular-nums; }
-.done-summary dt { color: var(--ink-muted); }
+.done-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; font-size: 16px; }
+.done-summary > div:not([hidden]) { display: inline-flex; align-items: baseline; gap: 8px; }
+.done-summary dd { order: -1; font: 500 21px/1.2 var(--text); font-variant-numeric: tabular-nums; }
+.done-summary dt { color: var(--ink-body); }
 .done-outcomes, .done-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
 .done-outcomes li, .done-next .meta { display: inline-flex; align-items: center; gap: var(--s1); }
-.done-outcomes li:first-child .icon { color: var(--right); }
-.done-outcomes li:last-child .icon { color: var(--missed); }
+.done-outcomes .icon-verdict-right { color: var(--right); }
+.done-outcomes .icon-verdict-missed { color: var(--missed); }
 .done-next { display: grid; gap: var(--s1); padding-block: var(--s3); border-block: 1px solid var(--line); }
 .done-next .meta { color: var(--ink-muted); }
 .done-actions > .btn { width: fit-content; }
@@ -2897,7 +2896,7 @@ main.frame:has(.tutor-page) { padding-top: clamp(12px, 3vw, 32px); }
   .concept-name { grid-column: 2; display: flex; flex-wrap: wrap; align-items: baseline; font-size: 17px; padding-left: 4px; gap: 4px 0; }
   .concept-title { order: -1; width: 100%; }
   .concept-parent { max-width: 100%; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
-  .concept-parent + .concept-cards::before { content: "·"; color: var(--ink-muted); padding-inline: 6px; }
+  .concept-parent + .concept-cards:not(:empty)::before { content: "·"; color: var(--ink-muted); padding-inline: 6px; }
   .concept-name .concept-parent { font-size: 13px; }
   .concept-rows form { grid-column: 3; grid-row: 1; }
   .concept-cards { font: 400 13px/1.3 var(--text); white-space: nowrap; }
@@ -2913,20 +2912,20 @@ main.frame:has(.tutor-page) { padding-top: clamp(12px, 3vw, 32px); }
   .in-session .top-app:not(:has(.trial-chip)) + main.frame { padding-top: 10px; }
   /* Reserve the last slot of the masthead for feedback on both sides of
      a Study transition. It leaves with the masthead when the page scrolls. */
-  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .practice-plan, .done, [data-study-empty])) .top-app:not(:has(.trial-chip)) {
+  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .practice-plan, .done, .draft, .composer)) .top-app:not(:has(.trial-chip)) {
     gap: 4px; padding-inline-end: 68px;
   }
-  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .practice-plan, .done, [data-study-empty])) .top-app:not(:has(.trial-chip)) .wordmark { padding: 0 9px; }
-  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .practice-plan, .done, [data-study-empty])) .top-app:not(:has(.trial-chip)) :is(.wordmark-text, .nav .icon) { display: none; }
-  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .practice-plan, .done, [data-study-empty])) .top-app:has(.nav):not(:has(.trial-chip)) .nav a { padding-inline: clamp(6px, 3vw, 14px); }
-  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .practice-plan, .done, [data-study-empty])) .feedback-trigger:not([hidden]) {
+  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .practice-plan, .done, .draft, .composer)) .top-app:not(:has(.trial-chip)) .wordmark { padding: 0 9px; }
+  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .practice-plan, .done, .draft, .composer)) .top-app:not(:has(.trial-chip)) :is(.wordmark-text, .nav .icon) { display: none; }
+  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .practice-plan, .done, .draft, .composer)) .top-app:has(.nav):not(:has(.trial-chip)) .nav a { padding-inline: clamp(6px, 3vw, 14px); }
+  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .practice-plan, .done, .draft, .composer)) .feedback-trigger:not([hidden]) {
     position: absolute; inset: calc(11px + env(safe-area-inset-top, 0px)) 16px auto auto;
     width: var(--touch); padding: 0; justify-content: center; background: var(--raised); border: 1px solid var(--line); border-radius: 50%;
   }
-  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .practice-plan, .done, [data-study-empty])):has(.trial-chip) .feedback-trigger:not([hidden]) {
+  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .practice-plan, .done, .draft, .composer)):has(.trial-chip) .feedback-trigger:not([hidden]) {
     top: calc(52px + env(safe-area-inset-top, 0px)); right: 68px;
   }
-  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .practice-plan, .done, [data-study-empty])) .feedback-trigger [data-feedback-label] { display: none; }
+  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .practice-plan, .done, .draft, .composer)) .feedback-trigger [data-feedback-label] { display: none; }
 }
 @media (max-width: 360px) {
   .top-app:has(.trial-chip) .brand { gap: 4px; }
@@ -2934,7 +2933,7 @@ main.frame:has(.tutor-page) { padding-top: clamp(12px, 3vw, 32px); }
   .index-heading .page-title .icon { display: none; }
   .index-heading .btn { padding-inline: 10px; }
   .index-heading .btn .icon { display: none; }
-  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .practice-plan, .done, [data-study-empty])) .top-app:has(.nav):not(:has(.trial-chip)) .nav a { padding-inline: 6px; }
+  :is(.in-session, body:has(.concept-index, .archive-head, .tutor-page, .practice-plan, .done, .draft, .composer)) .top-app:has(.nav):not(:has(.trial-chip)) .nav a { padding-inline: 6px; }
   .index-heading .page-title { font-size: 39px; }
 }
 
@@ -2957,11 +2956,11 @@ html { background-color: var(--page); }
 @media (hover: hover) {
   :root:has(meta[data-quiet]) :is(.theme-button, .feedback-trigger, .wordmark):hover { background: var(--sunken); }
 }
-:is(.session, .signin-card, .tutor-page, .done, .composer) :is(.btn-ink, .btn-accent):not(:disabled, [aria-disabled="true"]) {
+:is(.session, .signin-card, .tutor-page, .done, .composer, .draft) :is(.btn-ink, .btn-accent):not(:disabled, [aria-disabled="true"]) {
   background: var(--accent); border-color: var(--accent); color: var(--on-accent);
   text-decoration: none;
 }
-:is(.review-dock, .answer-actions, .tutor-page, .signin-card, .done, .composer) :is(.btn, .studio-launch),
+:is(.review-dock, .answer-actions, .tutor-page, .signin-card, .done, .composer, .draft) :is(.btn, .studio-launch),
 .session .review-dock .btn-ink, .signin-card .cl-formButtonPrimary {
   min-height: 48px; border-radius: 10px;
   transition: transform var(--motion-status) var(--ease-out), background-color var(--motion-quick) var(--ease), color var(--motion-quick) var(--ease);
@@ -2973,13 +2972,13 @@ html { background-color: var(--page); }
 }
 .studio-text-action { display: inline-flex; align-items: center; min-height: var(--touch); width: fit-content; }
 @media (hover: hover) {
-  :is(.session, .signin-card, .tutor-page, .done, .composer) :is(.btn-ink, .btn-accent):hover:not(:disabled, [aria-disabled="true"]) {
+  :is(.session, .signin-card, .tutor-page, .done, .composer, .draft) :is(.btn-ink, .btn-accent):hover:not(:disabled, [aria-disabled="true"]) {
     background: color-mix(in srgb, var(--accent) 83%, var(--ink));
   }
   .studio-text-action:hover, .row-action:hover { background: color-mix(in srgb, var(--accent) 13%, transparent); text-decoration: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.session, .signin-card, .tutor-page, .done, .composer) :is(.btn, .studio-launch, .cl-formButtonPrimary):active:not(:disabled),
+  :is(.session, .signin-card, .tutor-page, .done, .composer, .draft) :is(.btn, .studio-launch, .cl-formButtonPrimary):active:not(:disabled),
   .row-action:active, .studio-text-action:active { transform: translateY(1px) scale(0.97); transition-duration: var(--motion-quick); }
   .judged .review-compare { animation-delay: 55ms; }
   .judged .review-tools { animation: rise-in var(--motion-arrive) 85ms var(--ease) backwards; }
@@ -3140,3 +3139,20 @@ html { background-color: var(--page); }
 .tutor-options.single-action .tutor-action { grid-area: 1 / 1; justify-self: start; }
 .fit-foundation { border-block: 1px solid var(--line); padding: 18px 0; margin-bottom: 24px; }
 .fit-foundation p + p { font-size: var(--reading); margin: 4px 0 14px; }
+.concept-rows .row-action { grid-column: 4; }
+
+/* Keep the explanation and the next action in the same reading column. */
+.check-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.check-head .fit-label { font-size: 14px; color: var(--ink-muted); }
+.check-head .tutor-return.btn { margin: 0; padding-inline: 10px; background: transparent; border-color: transparent; color: var(--accent); }
+.check-comparison { margin: 14px 0 20px; }
+.check-comparison summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; color: var(--ink-body); }
+.check-comparison summary::-webkit-details-marker { display: none; }
+.check-comparison summary .icon { width: 16px; height: 16px; }
+.check-comparison[open] summary .icon { transform: rotate(180deg); }
+.fit-result .key-idea { font-size: clamp(20px, 3vw, 24px); line-height: 1.4; color: var(--ink); }
+.fit-result .key-idea + p { margin-top: 10px; }
+.recall-reminder { margin: 18px 0 0; padding-block: 16px; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+.recall-reminder h2 { color: var(--accent); font: 500 15px/1.4 var(--text); }
+.recall-reminder p { color: var(--ink-body); margin-top: 6px; font: 400 18px/1.5 var(--text); }
+.review-compare .compare-cell[hidden] { display: none; }

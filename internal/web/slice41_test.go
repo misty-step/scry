@@ -885,7 +885,7 @@ func TestSlice41_EmptyLibrary_StudySaysSoAndOffersTwoWaysForward(t *testing.T) {
 	}
 	page := b.mustGet("/study")
 	has(t, page, "data-study-empty", "What do you want to know?", `action="/learn" class="ask"`,
-		`href="/shelf" data-cta="starter"`, "Pick a starter set", "Draft cards", `action="/learn/import"`,
+		`href="/shelf" data-cta="starter"`, "Pick a starter set", "Teach me", `action="/learn/import"`,
 		`<a href="/study" aria-current="page"`)
 	hasNot(t, page, "data-answer-form", "Nothing due", "Your library is empty.", "Create cards with AI")
 	b.post("/learn", "q", "mental models")
@@ -930,7 +930,7 @@ func TestSlice41_Nav_StudyAndCreateAreUnmistakable(t *testing.T) {
 		hasNot(t, page, "g n learn")
 	}
 	create := b.mustGet("/learn")
-	has(t, create, "<title>Create · scry</title>", "What do you want to know?", "Draft cards")
+	has(t, create, "<title>Learn · scry</title>", "What do you want to know?", "Teach me")
 	hasNot(t, create, "Generate cards with AI")
 	has(t, b.mustGet("/library"), `href="/learn"`) // Create is one tap from Topics
 	study := b.mustGet("/study")
@@ -1046,7 +1046,7 @@ func TestSlice41_Processing_CardAndTopUpFormsCarryTheBusyState(t *testing.T) {
 	d.signUpNoCard("declined@example.com")
 	d.get("/signup/card")
 	status, page := d.post("/signup/card", "number", "4000 0000 0000 0002", "expiry", "12/30", "cvc", "123")
-	if status == 200 && d.path == "/shelf" {
+	if status == 200 {
 		t.Fatal("the declined test card was accepted")
 	}
 	has(t, page, `data-card-form data-busy-form`, `data-busy hidden`, `id="number"`, `role="alert"`)
