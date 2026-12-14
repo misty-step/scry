@@ -130,3 +130,47 @@ func TestStory_PLAN1_ScanAndReprioritize(t *testing.T) {
 		t.Fatalf("stale evidence %+v", p)
 	}
 }
+
+// [PLAN-2] A practice response is evidence about practice. Its later
+// comparison needs a new, independent opportunity on the target wording.
+func TestStory_PLAN2_DelayedEvidence(t *testing.T) {
+	_, u, now, _, id := slice75World(t)
+	ctx := t.Context()
+	card, err := u.PlanCard(ctx, id, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := u.Propose(ctx, id, card.Revision, Insight{Kind: "check", Title: "New example", Question: "A case?", Answer: "A key"}, "Example", now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = u.Decide(ctx, p.ID, "apply", "", "Learner", 0, now); err != nil {
+		t.Fatal(err)
+	}
+	if err = u.FinishPractice(ctx, p, PracticeResult{CheckID: p.ID, Question: p.Question, Reply: "My reply", Verdict: "close"}, "Learner", now); err != nil {
+		t.Fatal(err)
+	}
+	for i, judge := range []string{"model", "agent", "model"} {
+		at := now.Add([]time.Duration{time.Hour, 26 * time.Hour, 48 * time.Hour}[i])
+		_, err = u.RecordReview(ctx, Review{ItemID: id, At: at, Judge: judge, Verdict: srs.Right, Answer: "answer", GradedPrompt: card.Prompt, GradedExpected: card.Reference}, srs.State{Last: at, Due: at.Add(3 * time.Hour)}, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		plan, err := u.PracticePlan(ctx, at)
+		if err != nil || len(plan.Recent) != 1 {
+			t.Fatalf("history %v %v", plan.Recent, err)
+		}
+		last := plan.Recent[0]
+		if last.Result != "close" || i < 2 && last.Later != "" || i == 2 && last.Later != "right" {
+			t.Fatalf("wrong later result %+v", last)
+		}
+	}
+	signals, err := u.CardSignals(ctx, id)
+	if err != nil || signals.Practice != 1 || signals.Events < 5 {
+		t.Fatalf("history %+v %v", signals, err)
+	}
+	latest, err := u.PlanCard(ctx, id, now)
+	if err != nil || latest.Correct != 2 {
+		t.Fatalf("agent result credited %+v %v", latest, err)
+	}
+}

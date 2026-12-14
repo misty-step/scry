@@ -308,3 +308,24 @@ func (u *UserStore) FinishPractice(ctx context.Context, p Proposal, r PracticeRe
 		return err
 	})
 }
+
+// NextPractice is the single elective at a session break. It never runs a
+// library analysis or changes the due queue.
+func (u *UserStore) NextPractice(ctx context.Context, now time.Time) (*Proposal, error) {
+	var id string
+	err := u.s.db.QueryRowContext(ctx, `SELECT stamp FROM plan_decisions WHERE user_id=? AND state='planned'`, u.uid).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	p, err := u.CurrentPractice(ctx, id, now)
+	if errors.Is(err, ErrNotFound) || errors.Is(err, ErrPlanChanged) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &p, nil
+}

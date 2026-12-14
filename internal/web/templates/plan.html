@@ -5,6 +5,13 @@
 <article class="practice-plan">
   <header><a href="/library">Topics</a><span>Practice plan</span></header>
   {{if .Message}}<p role="alert">{{.Message}}</p>{{end}}
+  {{with .Receipt}}
+  <form method="post" class="plan-row" role="status">
+    {{template "plan-token" $}}<input type="hidden" name="proposal" value="{{.ID}}">
+    <span>{{if eq .State "skipped"}}Skipped{{else}}Applied{{end}} · {{.Title}}</span>
+    <button name="action" value="undo" class="btn">Undo</button>
+  </form>
+  {{end}}
   {{with .Plan.Planned}}
   <section class="plan-choice">
     <p class="plan-label">Next practice · {{.Card.Topic}}</p>
@@ -16,7 +23,7 @@
       <a href="/plan/{{.ID}}/check" class="btn btn-accent" data-learn-concept>Try it</a>
       <button name="action" value="undo" class="btn">Undo</button>
     </form>
-    <small>No grade. Reviews stay on schedule.</small>
+    <small>No grade. Uses your study allowance.</small>
   </section>
   {{end}}
   {{if .Pick}}{{with .Pick}}
@@ -67,17 +74,17 @@
       <button class="btn" name="action" value="goal">Save focus</button>
     </form>
   </details>
-  {{if or (gt (len .Plan.Recent) 1) (and .Plan.Recent (ne (index .Plan.Recent 0).State "planned"))}}<details class="plan-fold">
+  {{if .Activity}}<details class="plan-fold">
     <summary>Activity {{icon "chevron"}}</summary>
-    {{range .Plan.Recent}}{{if ne .State "planned"}}
+    {{range .Activity}}
     <div class="plan-row">
       <div>{{.Title}}<small>{{if .Result}}Practice · {{template "plan-verdict" .Result}}{{if .Later}} · Later study · {{template "plan-verdict" .Later}}{{end}}{{else}}{{.State}}{{end}}</small></div>
       {{if or (eq .State "applied") (eq .State "skipped")}}<form method="post">{{template "plan-token" $}}<input type="hidden" name="proposal" value="{{.ID}}"><button class="btn" name="action" value="undo">Undo</button></form>{{end}}
     </div>
-    {{end}}{{end}}
+    {{end}}
   </details>{{end}}
   <details class="plan-fold" {{if and .Plan.Goal.State (ne .Plan.Goal.State "complete")}}open{{end}}>
-    <summary>Library analysis {{icon "chevron"}}</summary>
+    <summary>Library analysis <span>{{if eq .Plan.Goal.State "complete"}}Finished{{end}} {{icon "chevron"}}</span></summary>
     <div class="plan-stats"><p>{{count .Plan.Cards}}<small>Cards</small></p><p>{{count .Plan.Reviewed}}<small>Reviewed</small></p><p>{{count .Plan.Reviews}}<small>Reviews</small></p></div>
     {{if .Plan.Cards}}
     <progress aria-label="Cards analyzed with AI" max="{{.Plan.Cards}}" value="{{.Plan.Analyzed}}"></progress>

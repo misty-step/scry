@@ -45,6 +45,9 @@ func TestStory_PLAN1_PracticeFromTopics(t *testing.T) {
 	has(t, decide("skip"), "skipped", "Undo")
 	has(t, decide("undo"), "One free evening")
 	has(t, decide("apply"), "Try it")
+	if next, err := us.NextPractice(ctx, w.now()); err != nil || next == nil || next.ID != id {
+		t.Fatal("session break lost practice", err)
+	}
 	path := "/plan/" + id + "/check"
 	asking := b.mustGet(path)
 	has(t, asking, "Practice · No grade", "What is the opportunity cost?")

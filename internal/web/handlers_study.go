@@ -991,6 +991,11 @@ func (s *Server) renderDone(w http.ResponseWriter, r *http.Request, c *rc, sess 
 			data["NextWindow"] = "Due now"
 		}
 	}
+	if !choices.Due && scope == 0 {
+		if optional, e := c.us.NextPractice(ctx, now); e == nil && optional != nil {
+			data["Elective"] = optional
+		}
+	}
 	data["Title"], data["Head"], data["Line"] = title, head, line
 	data["Action"], data["ActionHref"] = action, href
 	return s.render(w, r, c, http.StatusOK, "done.html", data)

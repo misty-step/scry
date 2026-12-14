@@ -24,7 +24,7 @@
     {{if .BackToReview}}<a class="link quiet studio-text-action" href="{{.BackToReview}}">Back to review</a>{{end}}
     <a class="btn btn-ink" href="{{.ActionHref}}" data-done-continue>{{.Action}}</a>
     {{if .OverrideHref}}<a class="link quiet active-set-override" href="{{.OverrideHref}}">Introduce new cards anyway</a>{{else if and (not .PracticeChoice) (ne .ActionHref "/library")}}<a class="link quiet" href="/library">Browse study materials</a>{{end}}
-    {{if .Summary}}<a class="btn" href="/plan">Practice plan</a>{{end}}
+    {{if or .Summary .Elective}}<a class="btn" href="/plan">{{with .Elective}}Practice · {{.Title}}{{else}}Practice plan{{end}}</a>{{end}}
   </div>
   {{if .PracticeChoice}}{{template "studynote" .}}{{end}}
 </section>
