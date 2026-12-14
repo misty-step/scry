@@ -99,6 +99,11 @@ async function prepare(page, name) {
   const db = new DatabaseSync(dbPath);
   try {
     const [bridge, parent] = cards.ids.slice(-2);
+    // Exercise scheduled reviews across all five topics. Fresh cards would
+    // start with the first lesson and be limited to the active topics.
+    const due = db.prepare(`UPDATE items SET reps=1, stability=3, difficulty=5,
+      last_review=unixepoch()-4*86400, due_at=unixepoch()-3600 WHERE id=?`);
+    for (const id of cards.ids) assert.equal(due.run(id).changes, 1);
     db.prepare(`INSERT INTO item_bridges (user_id,parent_item_id,bridge_item_id,accept_key,position,created_at)
       SELECT user_id, ?, id, 'review-proof', 1, created_at FROM items WHERE id = ?`).run(parent, bridge);
   } finally {
@@ -216,10 +221,10 @@ async function run(browser, phone, theme) {
         await checkFrame(key + " connections");
         if (key === "bridge") {
           const content = await drawer.innerText();
-          assert.match(content, /Applies in.*When does ranging/s);
+          assert.match(content, /Prerequisite for.*When does ranging/s);
           assert.match(content, /Derived from.*A closed channel still yields/s);
         } else {
-          assert.match(await drawer.innerText(), /Related concept.*Control flow/s);
+          assert.match(await drawer.innerText(), /Control flow.*Builds on.*Loops and control flow in Go/s);
         }
         if (key === "bridge" && name === "desktop-dark") {
           await page.evaluate(() => window.scrollTo(0, 0));
