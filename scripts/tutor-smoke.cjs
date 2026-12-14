@@ -143,15 +143,22 @@ const { chromium } = require("playwright-core");
         releaseGrade();
       }
       const launch = page.locator("[data-learn-concept]");
-      await launch.waitFor();
       const review = page.locator("[data-review]");
+      await review.waitFor();
+      await settle();
       await page.waitForFunction(() => window.scrollY === 0);
-      for (const selector of ["[data-learn-concept]", "[data-card-tools] > summary"]) {
+      assert.equal(await launch.isVisible(), false);
+      assert(await review.locator("[data-verdict-label]").isVisible());
+      for (const selector of ["[data-review-more] > summary", "[data-next]"]) {
         const rect = await review.locator(selector).evaluate(el => el.getBoundingClientRect().toJSON());
         assert(rect.top >= 0 && rect.bottom <= height, `${device} ${selector} ends at ${rect.bottom} (fold ${height})`);
       }
-      await review.locator(".review-dock").scrollIntoViewIfNeeded();
       await dockClear(".review-dock");
+      await click(review.locator("[data-review-more] > summary"));
+      await launch.waitFor();
+      assert(await review.locator("[data-card-tools] > summary").isVisible());
+      await launch.scrollIntoViewIfNeeded();
+      await dockClear("[data-learn-concept]");
       assert.equal(await noOverflow(), 0);
       const url = new URL(await launch.getAttribute("href"), base).href;
       const card = await page.locator("[data-feedback-card]").getAttribute("data-feedback-card");
@@ -174,6 +181,7 @@ const { chromium } = require("playwright-core");
       const checkReturn = async () => {
         await review.waitFor();
         await settle();
+        assert(await review.locator("[data-review-more][open]").isVisible());
         assert(await launch.evaluate(link => link === document.activeElement));
         assert.equal(await page.locator("[data-feedback-card]").getAttribute("data-feedback-card"), card);
         assert.equal(await review.locator("[data-submitted]").textContent(), "idk");

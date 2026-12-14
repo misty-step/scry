@@ -86,7 +86,7 @@ try {
         await page.goto(base + "/signup");
         await page.locator("#email").fill(`recall-${randomBytes(8).toString("hex")}@example.test`);
         await page.locator("#password").fill(randomBytes(24).toString("hex"));
-        await Promise.all([page.waitForURL("**/shelf"), page.locator("main button.btn-accent").click()]);
+        await Promise.all([page.waitForURL("**/study"), page.locator("main button.btn-accent").click()]);
         await page.goto(base + "/settings");
         await page.locator("input[name=name]").fill("Browser fixture");
         await page.getByRole("button", { name: "Create token" }).click();
@@ -132,7 +132,9 @@ try {
               assert.equal(await page.locator("[data-canonical]").textContent(), cards[0].answer);
             }
           }
-          await page.locator("[data-next-review]").waitFor({ state: "attached" });
+          assert.equal(await page.locator("[data-review-more]").getAttribute("open"), null);
+          await page.locator("[data-review-more] > summary").click();
+          await page.locator("[data-next-rel]").waitFor();
           const review = await inspect(page, "main", viewport);
           assert.equal(review.exactTextRetryControls, verdict === "exact word diff" ? 1 : 0);
           const attempt = { verdict, waiting, review, wordDiffElements };

@@ -550,9 +550,14 @@ async function runConfig(c, port) {
       await shot(page, c, "review-second-miss");
       return out;
     }
-    check(`${tag}: post-answer review: cue "${CUE}" and "Build bridge cards"`, f.text.includes(CUE) && (await page.locator("[data-review] [data-build-bridges]").count()) === 1, f.text.slice(0, 400));
+    const build = page.locator("[data-review] [data-build-bridges]");
+    check(`${tag}: review starts with the correction alone`, !f.text.includes(CUE) && !(await build.isVisible()), f.text.slice(0, 400));
+    await press(c, page.locator("[data-review-more] > summary"));
+    await settle(page);
+    f = await facts(page);
+    check(`${tag}: review offers a single bridge action`, !f.text.includes(CUE) && (await build.count()) === 1 && (await build.isVisible()), f.text.slice(0, 400));
     layoutChecks(tag, f, c, "post-answer review");
-    await inView(page, tag, "[data-struggle]", "post-answer review");
+    await inView(page, tag, "[data-build-bridges]", "post-answer review");
     await shot(page, c, "review-second-miss", { fullPage: false });
 
     // 3. Generation, edit, remove, accept.

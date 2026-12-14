@@ -586,6 +586,7 @@ async function journey(browser, c, port) {
     await collectAnims(page, anims);
 
     // ---- S113-2: Edit card waits and failure --------------------------------
+    await page.click("[data-review-more] > summary");
     await page.click("[data-card-tools] > summary");
     await page.click("[data-edit-toggle]");
     await sleep(300);

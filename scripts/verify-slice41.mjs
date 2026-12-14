@@ -340,6 +340,7 @@ async function run(browser, c) {
       }
       if (wanted === "missed") {
         // Inline edit: saved in place, persisted, the grade and schedule stand.
+        await page.click("[data-review-more] > summary");
         await page.click("[data-card-tools] > summary");
         await page.click("[data-edit-toggle]");
         const edited = { prompt: r.prompt + " (code word)", answer: r.canonical + " (as in applause)" };
@@ -515,6 +516,7 @@ async function exactSpoilers(browser, c) {
       check(at + ": once answered, the review shows the real title (rail, label, prompt)", r.header === "Daffodils" && r.label === "Exact text · Daffodils · line 1" && reviewPrompt === "Daffodils: how does it begin?" && (await text(page, "[data-canonical]")) === "Daffodils", { header: r.header, label: r.label, prompt: reviewPrompt });
       if (n === "desktop-light") await shot(page, "14-study-exact-title-revealed.png", true);
       const edited = "Daffodils: what is the first line of Daffodils?";
+      await page.click("[data-review-more] > summary");
       await page.click("[data-card-tools] > summary");
       await page.click("[data-edit-toggle]");
       await page.fill("#edit-prompt", edited);
@@ -626,6 +628,7 @@ async function walkthrough(browser) {
       } else if (verdict === "missed" && !done.missed) {
         done.missed = true;
         await page.click("[data-explain]"); await page.waitForSelector("[data-explanation]:not([hidden])"); await beat(2000);
+        await page.click("[data-review-more] > summary");
         await page.click("[data-card-tools] > summary");
         await page.click("[data-edit-toggle]"); await beat(900);
         await page.fill("#edit-answer", ""); await typeSlow("#edit-answer", "Bravo (as in applause)"); await beat(500);

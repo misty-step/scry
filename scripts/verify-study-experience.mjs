@@ -158,15 +158,25 @@ try {
       assert.equal(await q(".think-wave > i").count(), 12);
       await shot("thinking");
       await q("[data-review]").waitFor();
+      await page.waitForFunction(() => !document.documentElement.matches(":active-view-transition"));
+      assert.ok(await q("[data-verdict-label]").isVisible());
+      assert.ok(await q("[data-next]").isVisible());
+      assert.equal(await q("[data-next-rel]").isVisible(), false);
+      assert.equal(await more.isVisible(), false);
+      assert.equal(await q(".shortcuts-trigger").isVisible(), false);
+      await shot("review");
+      const details = q("[data-review-more] > summary");
+      if (label === "phone") await details.tap(); else await details.press("Enter");
       assert.equal(await q(".shortcuts-trigger").isVisible(), label === "desktop");
       const edit = q("[data-edit-toggle]");
       assert.ok(await q("[data-next-rel]").isVisible());
       assert.equal(await edit.isVisible(), false);
-      await page.waitForFunction(() => !document.documentElement.matches(":active-view-transition"));
-      await shot("review");
       if (label === "desktop") {
+        await details.press("Space");
+        assert.equal(await more.isVisible(), false);
         await page.keyboard.press("e");
         await q("#edit-prompt:focus").waitFor();
+        assert.ok(await q("[data-review-more][open]").isVisible());
         await q("#edit-prompt").fill("An unsaved draft");
         await page.keyboard.press("Escape");
         await page.keyboard.press("Escape");

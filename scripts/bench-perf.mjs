@@ -211,6 +211,8 @@ async function browserStudy(state) {
         // This Review came from an in-place swap. Its keyboard disclosure
         // must regain the same ARIA behavior as the initial server page.
         const shortcut = page.locator("[data-shortcuts] > summary");
+        assert.equal(await shortcut.isVisible(), false);
+        await page.locator("[data-review-more] > summary").press("Enter");
         await shortcut.press("Enter");
         await page.locator('[data-shortcuts][open] > summary[aria-expanded="true"]').waitFor();
         await shortcut.press("Escape");

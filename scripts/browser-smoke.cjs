@@ -312,6 +312,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
 
     // Inline edit: saved in place, kept after a reload, and it moves nothing.
     assert.equal(await s.$eval("[data-edit]", d => d.open), false);
+    await s.click("[data-review-more] > summary");
     await s.click("[data-card-tools] > summary");
     await s.click("[data-edit-toggle]");
     assert.equal(await s.$eval("#edit-prompt", e => e.value), "NATO alphabet: B");
@@ -324,6 +325,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     assert.equal(edits, 1);
     // A fresh review (no refusal on screen) for the edit that is saved.
     await s.reload({ waitUntil: "networkidle" });
+    await s.click("[data-review-more] > summary");
     await s.click("[data-card-tools] > summary");
     await s.click("[data-edit-toggle]");
     await s.fill("#edit-prompt", "NATO alphabet: the letter B");

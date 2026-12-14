@@ -52,7 +52,7 @@ async function fixture(browser, base, db, options) {
     await page.goto(base + "/signup");
     await page.locator("#email").fill("folio@example.test");
     await page.locator("#password").fill(randomBytes(24).toString("hex"));
-    await Promise.all([page.waitForURL("**/shelf"), page.locator("main button.btn-accent").click()]);
+    await Promise.all([page.waitForURL("**/study"), page.locator("main button.btn-accent").click()]);
     await page.goto(base + "/settings");
     await page.locator("input[name=name]").fill("Reading agent");
     await page.getByRole("button", { name: "Create token" }).click();
@@ -167,35 +167,53 @@ try {
       };
       const assertArrival = async () => {
         const d = await dimensions(page, viewport);
+        const details = page.locator("[data-review-more]");
+        const kind = await page.locator("[data-review]").getAttribute("data-kind");
+        assert.equal(await page.evaluate(() => scrollY), 0);
+        assert.equal(await details.evaluate(el => el.open), false);
+        assert.ok(await page.locator(".review-mark").isVisible());
+        assert.ok(await next().isVisible());
+        assert.equal(await schedule.isVisible(), false);
+        assert.equal(await page.locator("[data-submitted]").isVisible(), kind === "exact");
+        assert.equal(await page.locator("[data-core-answer]").isVisible(), kind !== "right");
+        await activate(page.locator("[data-review-more] > summary"), "Enter");
+        await settle();
+        assert.ok(await schedule.isVisible());
+        assert.ok(await page.locator("[data-core-answer]").isVisible());
         const info = await page.evaluate(() => {
           const box = el => { const r = el.getBoundingClientRect(); return { x:r.x, y:r.y, w:r.width, h:r.height, bottom:r.bottom }; };
-          const boxes = Object.fromEntries([...document.querySelectorAll(".review-subject, .review-schedule, .review-dock, .review-compare, .verdict, main h1, .compare-cell, [data-next], .dock-secondary:not([hidden])")]
+          const boxes = Object.fromEntries([...document.querySelectorAll(".review-subject, .review-schedule, .review-dock, .review-compare, .review-mark, main h1, .compare-cell:not([hidden]), [data-next], .dock-secondary:not([hidden])")]
             .map((el, i) => [el.className + "-" + i, box(el)]));
           return {
             boxes, scrollY, h1: document.querySelectorAll("h1").length,
             grid: getComputedStyle(document.querySelector("main"), "::before").content,
             paper: getComputedStyle(document.body).backgroundColor,
             compareBackground: getComputedStyle(document.querySelector(".review-compare")).backgroundColor,
-            cells: [...document.querySelectorAll(".compare-cell")].map(box),
+            cells: [...document.querySelectorAll(".compare-cell:not([hidden])")].map(box),
             questions: box(document.querySelector("main h1")),
             breadcrumb: box(document.querySelector(".review-subject")),
-            verdict: box(document.querySelector(".verdict")),
+            verdict: box(document.querySelector(".review-mark")),
             targetSizes: [...document.querySelectorAll("[data-review] :is(button, a, summary)")]
               .filter(el => el.getClientRects().length).map(el => [el.textContent.trim(), box(el)]),
           };
         });
-        assert.equal(info.scrollY, 0);
         assert.equal(info.h1, 1);
         assert.equal(info.grid, "none");
         assert.equal(info.paper, colorScheme === "dark" ? "rgb(20, 24, 33)" : "rgb(253, 252, 248)");
         assert.equal(info.compareBackground, "rgba(0, 0, 0, 0)");
         assert.ok(info.breadcrumb.bottom <= info.questions.y && info.questions.bottom <= info.verdict.y);
-        for (const [name, b] of Object.entries(info.boxes)) assert.ok(b.y >= 0 && b.h > 0, `${config}: ${name} ${JSON.stringify(b)}`);
+        for (const [name, b] of Object.entries(info.boxes)) assert.ok(b.y + info.scrollY >= 0 && b.h > 0, `${config}: ${name} ${JSON.stringify(b)}`);
         for (const [name, b] of info.targetSizes) assert.ok(b.w >= 44 && b.h >= 44, `undersized ${name} (${b.w}×${b.h})`);
         const [canonical, your] = info.cells;
-        assert.ok(canonical.bottom <= your.y);
-        assert.equal(your.x, canonical.x);
-        assert.equal(your.w, canonical.w);
+        if (your) {
+          assert.ok(canonical.bottom <= your.y);
+          assert.equal(your.x, canonical.x);
+          assert.equal(your.w, canonical.w);
+        } else {
+          assert.equal(kind, "right");
+          assert.equal(await page.locator("[data-same-answer][hidden]").count(), 1);
+          assert.equal(await page.locator("[data-submitted]").textContent(), await page.locator("[data-canonical]").textContent());
+        }
         assert.ok(await page.locator(".compare-cell").first().locator("[data-core-answer]").count());
         return { ...d, ...info };
       };
@@ -232,8 +250,9 @@ try {
       assert.equal(await page.locator("[data-core-answer]").textContent(), reviewAnswer);
       assert.equal(await why.getAttribute("aria-expanded"), "false");
       assert.equal(await materials.evaluate(el => el.parentElement.open), false);
-      const review = await assertArrival();
       await shot("review");
+      const review = await assertArrival();
+      await shot("review-expanded");
       const show = page.locator(".review-compare .answer-length");
       assert.equal(await show.count(), 2);
       for (const toggle of await show.all()) {
@@ -297,7 +316,7 @@ try {
       await activate(next(), "Enter");
       await submit("", "Incorrect");
       assert.equal(await page.locator("[data-skipped]").textContent(), "No answer given.");
-      assert.match(await page.locator(".verdict").textContent(), /Skipped/);
+      assert.equal(await page.locator("[data-verdict-label]").innerText(), "Revealed");
       await assertArrival();
       await activate(next(), "Enter");
       await submit("Measure before you conclude", "Incorrect");
@@ -322,6 +341,7 @@ try {
       assert.equal(await page.locator("#prompt").textContent(), continuation.question);
       await submit(continuation.answer, "Correct");
       await activate(next(), "Enter");
+      await activate(page.locator(".continue-fold > summary"), "Enter");
       await activate(page.getByRole("link", { name: "Keep practicing" }), "Enter");
       const askingID = await page.locator("#answer").evaluate(el => Number(el.closest("[data-session]").dataset.feedbackCard));
       const before = (await data.api("GET", `items/${askingID}`)).item;
@@ -334,7 +354,7 @@ try {
       assert.equal(await page.locator(".practice-note").textContent(), practiceNote);
       assert.ok(await page.locator(".schedule-list").isVisible());
       assert.ok(await page.locator(".schedule-breakdown[open]").isVisible());
-      assert.ok(await schedule.evaluate(el => el.closest("details").nextElementSibling.matches(".practice-note")));
+      assert.ok(await page.locator(".practice-note").evaluate(el => !el.closest("details") && el.getClientRects().length > 0));
       assert.deepEqual((await data.api("GET", `items/${askingID}`)).item.schedule, before.schedule);
       await shot("practice");
       await activate(next(), "Enter");

@@ -76,7 +76,8 @@ const output = process.env.SCRY_WALKTHROUGH_SCREENSHOTS;
         assert.equal(await progress.locator(".session-tick:visible").count(), total);
         const box = await progress.locator("summary").boundingBox();
         assert(Math.min(box.width, box.height) >= 44);
-        assert.equal(await page.locator(".shortcuts-trigger").isVisible(), !touch);
+        const tucked = await page.locator("[data-review-more]:not([open])").count();
+        assert.equal(await page.locator(".shortcuts-trigger").isVisible(), !touch && !tucked);
         assert(await progress.evaluate(el => el.getBoundingClientRect().right <= el.parentElement.getBoundingClientRect().right));
       };
       const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -96,8 +97,13 @@ const output = process.env.SCRY_WALKTHROUGH_SCREENSHOTS;
       assert.equal(previews.length, 3);
       const microphone = page.getByRole("button", { name: "Speak answer", exact: true });
       await microphone.waitFor();
+      await settle();
       const mic = await microphone.boundingBox();
+      const field = await page.locator("[data-answer-input]").boundingBox();
       assert(Math.min(mic.width, mic.height) >= 44);
+      const top = mic.y - field.y, right = field.x + field.width - mic.x - mic.width;
+      assert(Math.abs(top - (field.height - mic.height) / 2) <= 1, "Center the mic on the first line");
+      assert(Math.abs(top - right) <= 1, "Keep the mic inset even");
       assert.equal(await microphone.getAttribute("type"), "button");
       assert.equal(await page.locator("[data-voice-state]").count(), 0);
       assert.equal(await page.locator("footer a[href='/billing']").count(), 0);
@@ -109,7 +115,7 @@ const output = process.env.SCRY_WALKTHROUGH_SCREENSHOTS;
       assert.deepEqual(await destinations.evaluateAll(links => links.map(link => link.getAttribute("aria-label"))),
         ["Study", "Topics"]);
       const footer = page.getByRole("navigation", { name: "Footer", exact: true });
-      assert.deepEqual(await footer.getByRole("link").allInnerTexts(), ["Create", "Settings"]);
+      assert.deepEqual(await footer.getByRole("link").allInnerTexts(), ["Learn something new", "Settings"]);
       for (const link of await destinations.all()) {
         assert.equal(await link.locator("svg[aria-hidden=true]").count(), 1);
         assert.equal(await link.locator(".nav-word").innerText(), await link.getAttribute("aria-label"));
@@ -171,7 +177,26 @@ const output = process.env.SCRY_WALKTHROUGH_SCREENSHOTS;
       await gauge(1, 4);
       assert.equal(await page.locator("[data-verdict-label]").textContent(), "Correct");
       if (touch) assert(await page.locator("[data-review-path]").evaluate(path =>
-        path.scrollWidth > path.clientWidth && getComputedStyle(path).textOverflow === "ellipsis"));
+        path.scrollWidth <= path.clientWidth && path.clientHeight <= 2 * parseFloat(getComputedStyle(path).lineHeight) + 1));
+      const more = page.locator("[data-review-more] > summary");
+      assert(await more.locator("[data-verdict-label]").isVisible());
+      assert.equal(await page.locator("[data-review-more]").evaluate(el => el.open), false);
+      const nextBox = await page.locator("[data-next]").boundingBox();
+      const verdictBox = await more.boundingBox();
+      assert(nextBox && nextBox.y + nextBox.height <= height);
+      assert(verdictBox.width >= 44 && verdictBox.height >= 44);
+      assert(verdictBox.x + verdictBox.width <= nextBox.x);
+      assert(Math.abs(verdictBox.y - nextBox.y) <= 1, "Keep verdict and next action on one row");
+      for (const selector of ["[data-core-answer]", "[data-submitted]", "[data-learn-concept]",
+        "[data-build-bridges]", "[data-next-rel]", "[data-card-tools] > summary"]) {
+        assert.equal(await page.locator(selector).isVisible(), false, selector + " distracted from a correct reply");
+      }
+      assert.doesNotMatch(await page.locator("[data-review]").innerText(), /Try a smaller step first/);
+      await screenshot(variant + "-correct.png");
+      if (touch) await more.tap(); else await more.press("Space");
+      assert.equal(await page.locator("[data-review-more]").evaluate(el => el.open), true);
+      assert.equal(await page.locator(".shortcuts-trigger").isVisible(), !touch);
+      assert(await page.locator("[data-submitted]").isVisible());
       assert.equal(await page.locator("[data-submitted]").textContent(), submission);
       assert.equal(await page.locator("[data-review]").getByText(submission, { exact: true }).count(), 1);
       assert.equal(await page.getByText("Full answer", { exact: true }).count(), 0);

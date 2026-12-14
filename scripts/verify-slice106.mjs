@@ -386,6 +386,7 @@ async function learner(browser, config, opts, phone) {
   await Promise.all([page.waitForSelector("[data-judged]"), page.press("#answer", "Enter")]);
   await pageHealth(page, config, "study review");
   // Edit card: question and a new idea, in place.
+  await page.click("[data-review-more] > summary");
   await page.click("[data-card-tools] > summary");
   await page.click("[data-edit-toggle]");
   const newQ = nextPrompt + " (edited)";
@@ -400,6 +401,7 @@ async function learner(browser, config, opts, phone) {
   // Delete in the review, then Restore from the quiet line.
   await page.reload();
   await page.waitForSelector("[data-judged]");
+  await page.click("[data-review-more] > summary");
   await shot(page, `${config}-study-review-actions`);
   await manage(page, "[data-judged] [data-delete]", "/study/delete", "[data-study-note] [data-restore]");
   check(config, "study: Delete says \"Card removed · Restore\"", /Card removed/.test(await page.textContent("[data-study-note]")) && (await page.$("[data-restore]")) !== null);

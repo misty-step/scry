@@ -47,7 +47,7 @@ async function prepare(page, name) {
   await page.locator("#email").fill(name + "@example.test");
   await page.locator("#password").fill(randomBytes(24).toString("hex"));
   await Promise.all([
-    page.waitForURL("**/shelf"), page.locator("main button.btn-accent").click(),
+    page.waitForURL("**/study"), page.locator("main button.btn-accent").click(),
   ]);
   await page.goto(base + "/settings");
   await page.locator("input[name=name]").fill("Review fixtures");
@@ -146,7 +146,7 @@ async function run(browser, phone, theme) {
       csp: window.reviewCSP,
     }));
     assert.equal(facts.overflow, 0, name + " " + step + " overflow");
-    assert.equal(facts.color, theme === "dark" ? "rgb(18, 16, 26)" : "rgb(255, 255, 255)");
+    assert.equal(facts.color, theme === "dark" ? "rgb(20, 24, 33)" : "rgb(253, 252, 248)");
     assert.deepEqual(facts.csp, [], name + " " + step + " CSP");
   };
   try {
@@ -179,6 +179,10 @@ async function run(browser, phone, theme) {
       }
       await q("[data-review]").waitFor();
       await checkFrame(key + " reviewed");
+      assert.equal(await q("[data-review-more]").getAttribute("open"), null);
+      assert.equal(await q("[data-submitted]").isVisible(), false);
+      await tap(q("[data-review-more] > summary"));
+      await checkFrame(key + " expanded");
 
       if (key === "code") {
         assert.equal(await q("[data-core-answer] .recall-code-body").textContent(), code);
