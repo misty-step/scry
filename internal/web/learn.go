@@ -42,6 +42,8 @@ type learnView struct {
 	LastIcon     string
 	Chat         []app.LearnChat
 	ReviewID     int64
+	Assisted     bool
+	HasDraft     bool
 }
 
 type plateView struct {
@@ -62,7 +64,7 @@ func (s *Server) learnView(ctx context.Context, c *rc, stage app.LearnStage, rev
 		Prompt: stage.Item.Prompt, What: stage.Pack.What, Why: stage.Pack.Why, Like: stage.Pack.Like,
 		Level: stage.Mastery.Level, State: stage.Mastery.State, Bars: masteryBars(stage.Mastery.Level),
 		Question: stage.Question, Step: stage.State.Step + 1, Total: stage.Total, Last: stage.Last,
-		Chat: stage.State.Chat, ReviewID: reviewID}
+		Chat: stage.State.Chat, ReviewID: reviewID, Assisted: stage.State.AssistedSession != 0}
 	if v.Topic == v.Concept {
 		v.Topic = ""
 	}
@@ -128,6 +130,7 @@ func (s *Server) applyLearn(ctx context.Context, r *http.Request, c *rc, data ma
 	var stage app.LearnStage
 	var err error
 	var reviewID int64
+	draft, assisted := data["HelpDraft"].(string)
 	if j, judged := data["Judged"].(judgedView); judged {
 		if !asked || j.Kind == "exact" || (!j.Reveal && j.Verdict == srs.Right) || isReviewCloze(item) || data["QuizReveal"] != nil {
 			return nil
@@ -135,7 +138,7 @@ func (s *Server) applyLearn(ctx context.Context, r *http.Request, c *rc, data ma
 		reviewID = j.ReviewID
 		stage, err = s.App.LearnStage(ctx, c.user, item.ID, reviewID)
 	} else {
-		if !asked && !s.App.NeedsLearn(ctx, c.user, item) {
+		if !assisted && (item.Sched.Reps > 0 || (!asked && !s.App.NeedsLearn(ctx, c.user, item))) {
 			return nil
 		}
 		stage, err = s.App.LearnStage(ctx, c.user, item.ID, 0)
@@ -143,7 +146,24 @@ func (s *Server) applyLearn(ctx context.Context, r *http.Request, c *rc, data ma
 	if err != nil {
 		return err
 	}
+	if !assisted && stage.State.AssistedSession != 0 {
+		return nil // a lesson belonging to an earlier session
+	}
 	view := s.learnView(ctx, c, stage, reviewID)
+	if assisted {
+		if !view.Assisted || stage.State.AssistedSession != data["StudyID"] {
+			return app.ErrLearnClosed
+		}
+		view.HasDraft = draft != ""
+		for _, turn := range stage.State.Turns {
+			if turn.Phase == app.PhaseRetry {
+				view.HasDraft = false
+			}
+		}
+		if view.HasDraft && view.Phase == app.PhaseRetry && data["Draft"] == nil {
+			data["Draft"] = draft
+		}
+	}
 	if stage.State.Phase == app.PhaseRetry {
 		// A reviewed card has a revealed breadcrumb. Derive the retry
 		// subject anew from the saved prompt and answer.
@@ -192,7 +212,8 @@ func (s *Server) isCurrentLesson(r *http.Request, c *rc) (bool, error) {
 		return err == nil && !it.Exact && !isReviewCloze(it) && s.cardVisuals(ctx, c.us, it.ID, true).Front.ID == 0, err
 	}
 	cur := sess.Current()
-	return cur != nil && cur.Item.ID == learnItem(r) && !cur.Item.Exact, nil
+	return cur != nil && cur.Item.ID == learnItem(r) && !cur.Item.Exact &&
+		(cur.Item.Sched.Reps == 0 || cur.HelpDraft != nil), nil
 }
 
 func staleLesson(w http.ResponseWriter, r *http.Request, err error) error {
@@ -208,30 +229,15 @@ func learnBack(w http.ResponseWriter, r *http.Request) error {
 	return back(w, r, studyOn("learn=1"))
 }
 
-// studyTeach is Teach me on a waiting card. A never-reviewed card opens
-// its Learn stage on the micro-intuition with no review recorded. A card with reviews is an
-// honest Reveal first (the same model-judged blank answer as Reveal), so
-// FSRS sees the lapse, and then opens the stage over its review.
+// Teach me keeps the waiting card open. Only the explicit Reveal action
+// on an exact text, cloze or visual quiz submits a blank for grading.
 func (s *Server) studyTeach(w http.ResponseWriter, r *http.Request, c *rc) error {
-	id := learnItem(r)
-	it, err := c.us.Item(r.Context(), id)
+	err := s.App.TeachWaiting(r.Context(), c.user, positiveID(r.FormValue("study_id")), learnItem(r), r.FormValue("answer"))
+	if errors.Is(err, app.ErrStale) {
+		return staleLesson(w, r, nil)
+	}
 	if err != nil {
-		return back(w, r, studyOn(""))
-	}
-	if ok, err := s.isCurrentLesson(r, c); err != nil || !ok {
-		return staleLesson(w, r, err)
-	}
-	if it.Exact {
-		return back(w, r, studyOn(""))
-	}
-	if it.Sched.Reps == 0 {
-		if err := s.App.LearnMove(r.Context(), c.user, id, 0, app.PhaseTeach); err != nil {
-			return s.learnFailed(w, r, c, err)
-		}
-		return learnBack(w, r)
-	}
-	if _, err := s.App.Answer(r.Context(), c.user, id, "", "reveal"); err != nil && !errors.Is(err, app.ErrStale) {
-		return s.studyAnswerFailed(w, r, c, err, "")
+		return s.learnFailed(w, r, c, err)
 	}
 	return learnBack(w, r)
 }
@@ -287,9 +293,8 @@ func (s *Server) studyLearnAsk(w http.ResponseWriter, r *http.Request, c *rc) er
 	return learnBack(w, r)
 }
 
-// studyLearnDone hands the card back to spaced recall. A card opened by
-// Teach me after a reveal moves on like Next card (its lapse is already
-// scheduled); a Queued card is asked from memory next.
+// A queued lesson hands off to first recall. Both kinds of practice
+// (after a review or with help) move on without an additional grade.
 func (s *Server) studyLearnDone(w http.ResponseWriter, r *http.Request, c *rc) error {
 	if ok, err := s.isCurrentLesson(r, c); err != nil || !ok {
 		return staleLesson(w, r, err)
@@ -307,8 +312,26 @@ func (s *Server) studyLearnDone(w http.ResponseWriter, r *http.Request, c *rc) e
 		if err := s.App.NextFrom(r.Context(), c.user, false, from); err != nil {
 			return err
 		}
+		return s.afterStudy(w, r, c)
 	}
-	return s.afterStudy(w, r, c)
+	active, err := c.us.HasActiveSession(r.Context())
+	if err != nil {
+		return err
+	}
+	if active {
+		return back(w, r, studyOn(""))
+	}
+	// Finishing an entirely assisted session leaves zero graded reviews.
+	// The ordinary empty-session redirect would immediately re-open the
+	// same due card, undoing the learner's explicit decision to stop.
+	last, err := c.us.LastEndedSession(r.Context())
+	if err != nil {
+		return err
+	}
+	if last == nil || last.Reviewed() == 0 {
+		return back(w, r, "/study/done?rest=1")
+	}
+	return back(w, r, "/study/done")
 }
 
 // studyLearnPlate draws a supplemental plate for a card with none, on the

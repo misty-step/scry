@@ -29,6 +29,13 @@
   line-height: 1.4;
 }
 .learn-extras .icon-chevron { margin-inline-start: auto; }
+.learn-extras .learn-apply {
+  background: none; border: 0; padding-inline: 0; width: 100%; text-align: start;
+  transition: color .15s var(--ease);
+}
+.learn-apply:is(:hover,:focus-visible,:active) { color: var(--accent); }
+.learn-feedback { overflow-wrap: anywhere; }
+.learn-correction { margin-top: var(--s2); color: var(--ink); font: 400 var(--reading)/1.55 var(--text); }
 .learn-extras [data-save-source] button {
   min-height: var(--touch);
 }
@@ -77,9 +84,10 @@
 }
 @media (max-width:760px) {
   .learn-teach.has-plate { gap: 0; }
-  .learn-teach.has-plate .learn-plate { grid-row: 2; }
-  .learn-teach.has-plate:has(.learn-example) .learn-plate { grid-row: 3; }
-  .learn-practice .learn-actions .btn { font-size: 16px; padding-inline: 20px; min-height: 48px; }
+  .learn-teach.has-plate .learn-plate { grid-row: 3; }
+  .learn-teach.has-plate:has(.learn-example) .learn-plate { grid-row: 4; }
+  .learn-practice .learn-actions .btn { font-size: 16px; padding-inline: 12px; min-height: 48px; }
+  .learn-teach .learn-practice .learn-actions { gap: var(--s2); }
   .learn-stage .learn-actions[data-learn-form="teach"] .btn { flex: 1 1 auto; padding-inline: 12px; }
 }
 @media (prefers-reduced-motion: no-preference) {

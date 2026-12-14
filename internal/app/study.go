@@ -81,7 +81,7 @@ func (a *App) Answer(ctx context.Context, u store.User, itemID int64, answer, vi
 		return store.Review{}, ErrStale
 	}
 	cur := s.Current()
-	if cur == nil || cur.Item.ID != itemID {
+	if cur == nil || cur.Item.ID != itemID || cur.HelpDraft != nil {
 		return store.Review{}, ErrStale
 	}
 	item := cur.Item

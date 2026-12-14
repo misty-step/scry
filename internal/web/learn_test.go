@@ -68,7 +68,7 @@ func TestStory_LEARN1_QueuedCardOpensLearnStageNeverColdQuiz(t *testing.T) {
 	if phase, _ := learnStage(t, page); phase != "teach" {
 		t.Fatalf("Teach me opened %q", phase)
 	}
-	has(t, page, `src="/static/learn-ground-up.svg?v=`, `alt="A finished arch`, "Why it matters", "Start practice", "Try from memory")
+	has(t, page, `src="/static/learn-ground-up.svg?v=`, `alt="A finished arch`, "Why it matters", "data-learn-check", "Apply the idea", "Try from memory")
 	has(t, page, it.Answer)
 	// The devil's-advocate check, then done.
 	_, page = b.post("/study/learn/move", "item_id", learnID(id), "to", "check")
@@ -76,6 +76,9 @@ func TestStory_LEARN1_QueuedCardOpensLearnStageNeverColdQuiz(t *testing.T) {
 	hasNot(t, page, "It keeps verified facts")
 	step := learnStepRE.FindStringSubmatch(page)[1]
 	_, page = b.post("/study/learn/answer", "item_id", learnID(id), "step", step, "answer", "No, it keeps facts and drops conventions")
+	if got := w.model.judged[calls].Question; !strings.Contains(got, "First-principles thinking means ignoring everything other people already know.") {
+		t.Fatalf("the judge did not see the learner’s claim: %q", got)
+	}
 	if phase, _ := learnStage(t, page); phase != "done" {
 		t.Fatalf("after the checks the stage is %q", phase)
 	}
@@ -148,10 +151,8 @@ func TestStory_LEARN1_ResumeAndTryFromMemory(t *testing.T) {
 	}
 }
 
-// [LEARN-1] Teach me sits on the front of every non-exact waiting card,
-// before any reveal, with its ? key. On a card already in review it is an
-// honest Reveal (the model-judged blank answer FSRS sees as a lapse), and
-// the lesson opens over the review.
+// [LEARN-1] [FOCUS-1] Teach me on a waiting card preserves the learner's
+// draft across reloads and never grades a blank or schedules a practice reply.
 func TestStory_LEARN1_TeachMeOnTheCardFront(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
@@ -173,32 +174,45 @@ func TestStory_LEARN1_TeachMeOnTheCardFront(t *testing.T) {
 	_, page = b.post("/study/learn/done", "item_id", learnID(it.ID))
 	b.finish(func(it store.Item) string { return it.Answer })
 
-	// Days later the card is due again: Teach me is an honest reveal.
+	// Days later, help opens an assisted lesson, even across a page reload.
 	w.advance(8 * 24 * time.Hour)
 	page = b.mustGet("/study")
 	due, ok := b.current(page)
 	if !ok {
 		t.Fatal("nothing due after 8 days")
 	}
-	_, page = b.post("/study/teach", "item_id", learnID(due.ID))
+	before, _ := us.History(ctx, due.ID)
+	calls := w.model.judgeCalls()
+	draft := "I think it begins with\nthis letter"
+	_, page = b.post("/study/teach", "item_id", learnID(due.ID), "answer", draft)
 	if phase, id := learnStage(t, page); phase != "teach" || id != due.ID {
 		t.Fatalf("Teach me on a reviewed card opened %q for %d", phase, id)
 	}
-	h, _ := us.History(context.Background(), due.ID)
-	if len(h) < 2 || strings.TrimSpace(h[0].Answer) != "" || !h[0].Reveal { // newest first
-		t.Fatal("Teach me on a reviewed card must record the blank, model-judged reveal")
-	}
-	has(t, page, `src="/static/learn-nato.svg?v=`, "Why it matters", due.Answer)
-	hasNot(t, page, "data-copy-id", "Schedule details", "YOUR THINKING")
-	// Done hands back to the next card like Next card.
-	review := regexp.MustCompile(`name="review_id" value="(\d+)"`).FindStringSubmatch(page)
-	if review == nil || review[1] == "0" {
-		t.Fatal("the stage lost its pending review")
+	has(t, page, `src="/static/learn-nato.svg?v=`, "Why it matters", due.Answer, "Continue answer")
+	hasNot(t, page, "data-copy-id", "Schedule details", "YOUR THINKING", draft)
+	has(t, b.mustGet("/study"), "Continue answer")
+	// A waiting tab from before help must not create a false success.
+	_, page = b.post("/study/answer", "item_id", learnID(due.ID), "answer", due.Answer)
+	has(t, page, "Continue answer")
+	if w.model.judgeCalls() != calls {
+		t.Fatal("help or a stale answer reached the judge")
 	}
 	study := regexp.MustCompile(`name="study_id" value="(\d+)"`).FindStringSubmatch(page)[1]
-	_, page = b.post("/study/learn/done", "item_id", learnID(due.ID), "review_id", review[1], "study_id", study)
-	if next, ok := b.current(page); ok && next.ID == due.ID {
-		t.Fatal("after a revealed lesson the session must move on")
+	_, page = b.post("/study/learn/move", "item_id", learnID(due.ID), "study_id", study, "to", "retry")
+	has(t, page, "Practice only", draft)
+	has(t, b.mustGet("/study"), "Practice only", draft)
+	_, page = b.post("/study/learn/answer", "item_id", learnID(due.ID), "phase", "retry", "step", "0", "answer", due.Answer)
+	has(t, page, "Next card", "Try again")
+	if w.model.judgeCalls() != calls+1 {
+		t.Fatal("the explicit practice reply was not judged once")
+	}
+	_, page = b.post("/study/learn/done", "item_id", learnID(due.ID), "study_id", study)
+	if next, ok := b.current(page); !ok || next.ID == due.ID {
+		t.Fatal("the assisted lesson did not move on")
+	}
+	after, _ := us.History(ctx, due.ID)
+	if card, err := us.Item(ctx, due.ID); err != nil || card.Sched != due.Sched || len(after) != len(before) {
+		t.Fatalf("assisted work changed independent review history or schedule: %+v %v", card.Sched, err)
 	}
 }
 
@@ -549,7 +563,7 @@ func TestStory_LEARN6_TeachGeneratesValidatedAnimatedDiagramOnce(t *testing.T) {
 	hasNot(t, initial, "data-diagram-spec", "Light rays cross at the pinhole.")
 	_, teach := b.post("/study/learn/move", "item_id", learnID(id), "to", "teach")
 	has(t, teach, "data-learn-diagram", "data-diagram-play", "data-diagram-replay", "A ray from the treetop")
-	hasNot(t, teach, "Start practice")
+	hasNot(t, teach, "data-learn-check")
 	checkFigure(t, figureOf(t, teach), "pinhole-camera", 2)
 	again := b.mustGet("/study")
 	checkFigure(t, figureOf(t, again), "pinhole-camera", 2)
@@ -587,4 +601,90 @@ func TestStory_PHONE1_DelayedPredictionLesson(t *testing.T) {
 	_, page = b.post("/study/learn/done", "item_id", id)
 	has(t, page, question, "data-asking")
 	hasNot(t, page, "river → glass", "data-diagram-spec")
+}
+
+// [FOCUS-1] Help without a draft can end a one-card session. The single
+// card is still due for an independent attempt in the next session.
+func TestStory_FOCUS1_TeachAndFinishWithoutAReview(t *testing.T) {
+	w := newWorld(t)
+	const email = "finish-help@example.com"
+	b := w.browser()
+	b.signUp(email)
+	id := w.addCards(w.token(email), "Clocks", "What does the short hand show?", "The hour.")[0]
+	b.finish(func(it store.Item) string { return it.Answer })
+	w.advance(8 * 24 * time.Hour)
+	us := w.lib(email)
+	before, ok := b.current(b.mustGet("/study"))
+	if !ok || before.ID != id || before.Sched.Reps == 0 {
+		t.Fatal("expected one previously reviewed card")
+	}
+	calls := w.model.judgeCalls()
+	_, page := b.post("/study/teach", "item_id", learnID(id))
+	has(t, page, "Try again", "Finish session")
+	hasNot(t, page, "Continue answer", "data-answer-form")
+	sess, err := us.ActiveSession(ctx)
+	if err != nil || sess == nil || sess.Current().HelpDraft == nil {
+		t.Fatal("missing assisted session")
+	}
+	_, page = b.post("/study/learn/done", "item_id", learnID(id), "study_id", learnID(sess.ID))
+	hasNot(t, page, "data-answer-form", "data-learn-form")
+	if active, err := us.HasActiveSession(ctx); active || err != nil {
+		t.Fatalf("assisted session stayed open: %v", err)
+	}
+	after, ok := b.current(b.mustGet("/study?on=1"))
+	if !ok || after.ID != id || after.Sched != before.Sched || w.model.judgeCalls() != calls {
+		t.Fatal("the next session should still have an independent recall waiting")
+	}
+	// Late submission from the previous session cannot retire this attempt.
+	_, page = b.post("/study/teach", "item_id", learnID(id), "study_id", learnID(sess.ID))
+	has(t, page, "data-answer-form")
+}
+
+type contextTeacher struct {
+	ai.FakeExplainer
+	packs int
+	turns []ai.LearnInput
+}
+
+func (c *contextTeacher) LearnPack(_ context.Context, model string, in ai.LearnInput) (ai.LearnPack, ai.Usage, error) {
+	c.packs++
+	return ai.LearnPack{What: in.Expected, Example: "At noon the hour hand points up."}, ai.Usage{Model: model}, nil
+}
+
+func (c *contextTeacher) LearnReply(_ context.Context, model string, in ai.LearnInput, _ string) (string, ai.Usage, error) {
+	c.turns = append(c.turns, in)
+	return "It turns once in twelve hours.", ai.Usage{Model: model}, nil
+}
+
+// [FOCUS-1] The follow-up receives the example and most recent exchange.
+// A draft is private until a learner actually submits it.
+func TestStory_FOCUS1_AskInTheSameLesson(t *testing.T) {
+	w := newWorld(t)
+	teacher := &contextTeacher{}
+	w.app.Explainer = teacher
+	const email = "context-help@example.com"
+	b := w.browser()
+	b.signUp(email)
+	id := w.addCards(w.token(email), "Clocks", "What does the short hand show?", "The hour.")[0]
+	b.mustGet("/study")
+	const draft = "Unsubmitted thought"
+	_, page := b.post("/study/teach", "item_id", learnID(id), "answer", draft)
+	has(t, page, "At noon the hour hand points up.", "Continue answer")
+	_, page = b.post("/study/learn/ask", "item_id", learnID(id), "ask", "How often does it turn?")
+	has(t, page, "It turns once in twelve hours.")
+	_, page = b.post("/study/learn/ask", "item_id", learnID(id), "ask", "What about the other one?")
+	has(t, page, "What about the other one?")
+	if teacher.packs != 1 || len(teacher.turns) != 2 {
+		t.Fatalf("expected one lesson and two replies, got %d and %d", teacher.packs, len(teacher.turns))
+	}
+	in := teacher.turns[1]
+	if in.Example != "At noon the hour hand points up." || in.PreviousAsk != "How often does it turn?" || in.PreviousReply != "It turns once in twelve hours." || in.Attempt != "" {
+		t.Fatalf("unexpected lesson context: %+v", in)
+	}
+	run, _ := w.lib(email).LearnRun(ctx, id)
+	if strings.Contains(string(run.Body), draft) {
+		t.Fatal("draft became part of learning history")
+	}
+	_, page = b.post("/study/learn/move", "item_id", learnID(id), "to", "retry")
+	has(t, page, draft)
 }

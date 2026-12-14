@@ -103,3 +103,27 @@ func TestLearn_DiagramRejectsInvalidOrTextOnlySpecs(t *testing.T) {
 		})
 	}
 }
+
+// [FOCUS-1] A follow-up keeps its context small. Ordinary lesson requests
+// never include a learner's conversation or submitted attempt.
+func TestLearn_OnlyFollowUpsCarryBoundedContext(t *testing.T) {
+	in := LearnInput{Question: "What time?", Expected: "Noon", Example: "The sun is high.",
+		PreviousAsk: "How often?", PreviousReply: "Once a day.", Attempt: "Midnight"}
+	for _, ask := range []string{"", "Why?"} {
+		body, err := learnUser(in, ask)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, key := range []string{"previous_ask", "previous_reply", "attempt"} {
+			if strings.Contains(body, key) != (ask != "") {
+				t.Fatalf("unexpected %s: %s", key, body)
+			}
+		}
+	}
+	in.Summary = strings.Repeat("&", ExplainInputChars)
+	in.PreviousReply = strings.Repeat("ß", 5000)
+	raw, err := learnUser(in, "Why?")
+	if err != nil || len(raw) > ExplainInputChars || !strings.Contains(raw, "Why?") || !strings.Contains(raw, "How often?") {
+		t.Fatalf("bounded context lost the question: %d bytes, %v", len(raw), err)
+	}
+}

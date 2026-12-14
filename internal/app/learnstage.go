@@ -120,13 +120,14 @@ const (
 // LearnTurn is one tutor question and the learner's reply with the
 // model judge's verdict. Skipped marks "I don't know".
 type LearnTurn struct {
-	Phase    string      `json:"phase"`
-	Question string      `json:"question"`
-	Claim    string      `json:"claim,omitempty"`
-	Answer   string      `json:"answer,omitempty"`
-	Verdict  srs.Verdict `json:"verdict,omitempty"`
-	Feedback string      `json:"feedback,omitempty"`
-	Skipped  bool        `json:"skipped,omitempty"`
+	Phase     string      `json:"phase"`
+	Question  string      `json:"question"`
+	Claim     string      `json:"claim,omitempty"`
+	Answer    string      `json:"answer,omitempty"`
+	Verdict   srs.Verdict `json:"verdict,omitempty"`
+	Feedback  string      `json:"feedback,omitempty"`
+	Reference string      `json:"reference,omitempty"`
+	Skipped   bool        `json:"skipped,omitempty"`
 }
 
 type LearnChat struct {
@@ -136,12 +137,13 @@ type LearnChat struct {
 
 // LearnState is the stored tutor run for one card.
 type LearnState struct {
-	Phase    string      `json:"phase"`
-	Step     int         `json:"step"`
-	Level    int         `json:"-"`                   // stored once in learn_runs.level
-	ReviewID int64       `json:"review_id,omitempty"` // bind a lesson to the original pending review
-	Turns    []LearnTurn `json:"turns,omitempty"`
-	Chat     []LearnChat `json:"chat,omitempty"`
+	AssistedSession int64       `json:"assisted_session,omitempty"` // help on a waiting card, with no review
+	Phase           string      `json:"phase"`
+	Step            int         `json:"step"`
+	Level           int         `json:"-"`                   // stored once in learn_runs.level
+	ReviewID        int64       `json:"review_id,omitempty"` // bind a lesson to the original pending review
+	Turns           []LearnTurn `json:"turns,omitempty"`
+	Chat            []LearnChat `json:"chat,omitempty"`
 }
 
 // LearnStage is everything the Study page shows for a card in its Learn
@@ -182,6 +184,12 @@ func (a *App) learnInput(ctx context.Context, us *store.UserStore, it store.Item
 // concept has some, otherwise the model's pack, cached for seven days,
 // with a deterministic card-grounded fallback.
 func (a *App) learnPack(ctx context.Context, uid int64, it store.Item, in ai.LearnInput, place store.IdeaPlace) (ai.LearnPack, *studio.Figure) {
+	return a.lessonContent(ctx, uid, it, in, place, true)
+}
+
+// A follow-up uses the same worked example without ever commissioning a
+// second lesson if the original was a fallback or the cache expired.
+func (a *App) lessonContent(ctx context.Context, uid int64, it store.Item, in ai.LearnInput, place store.IdeaPlace, generate bool) (ai.LearnPack, *studio.Figure) {
 	if studio.IsDelayedJudgment(in.Question, in.Expected) {
 		return ai.LearnPack{
 			Framing: "You study a word pair. Why does waiting, then seeing only the first word, help you predict what you’ll remember tomorrow?",
@@ -215,7 +223,17 @@ func (a *App) learnPack(ctx context.Context, uid int64, it store.Item, in ai.Lea
 		}
 		return fallback, nil
 	}
-	pack := tutorCached(ctx, a, uid, it.IdeaID, "learn-pack-v4", []any{in, model}, fallback, ai.ExplainTimeout,
+	const kind = "learn-pack-v4"
+	key := []any{in, model}
+	if !generate {
+		body, _ := a.Store.For(uid).TutorCache(ctx, it.IdeaID, tutorCacheKey(kind, key), a.now())
+		var pack ai.LearnPack
+		if len(body) > 0 && json.Unmarshal(body, &pack) == nil {
+			return pack, nil
+		}
+		return fallback, nil
+	}
+	pack := tutorCached(ctx, a, uid, it.IdeaID, kind, key, fallback, ai.ExplainTimeout,
 		func(work context.Context) (ai.LearnPack, bool) {
 			reservation, err := a.reserve(work, uid, a.ExplainBudget())
 			if err != nil {
@@ -295,6 +313,37 @@ func (a *App) loadLearn(ctx context.Context, us *store.UserStore, item int64) (s
 func (a *App) saveLearn(ctx context.Context, us *store.UserStore, item int64, st LearnState, learned bool) error {
 	body, _ := json.Marshal(st)
 	return us.SaveLearnRun(ctx, item, st.Level, body, learned, a.now())
+}
+
+// TeachWaiting keeps a learner's effort separate from independent recall.
+// First exposure without a draft still leads into the ordinary first quiz.
+func (a *App) TeachWaiting(ctx context.Context, u store.User, session, item int64, draft string) error {
+	us := a.Store.For(u.ID)
+	s, err := us.ActiveSession(ctx)
+	if err != nil {
+		return err
+	}
+	if s == nil || s.Phase() != store.PhaseAsking || (session != 0 && session != s.ID) {
+		return ErrStale
+	}
+	cur := s.Current()
+	if cur == nil || cur.Item.ID != item || cur.Item.Exact || cur.HelpDraft != nil {
+		return ErrStale
+	}
+	run, err := us.LearnRun(ctx, item)
+	if err != nil {
+		return err
+	}
+	if cur.Item.Sched.Reps == 0 && strings.TrimSpace(draft) == "" && run.LearnedAt.IsZero() {
+		return a.LearnMove(ctx, u, item, 0, PhaseTeach)
+	}
+	st := LearnState{Phase: PhaseTeach, Level: max(run.Level, 1), AssistedSession: s.ID}
+	body, _ := json.Marshal(st)
+	err = us.BeginAssistance(ctx, s.ID, item, s.Mode.IsPractice(), ai.Clip(draft, MaxAnswerLen), st.Level, body, a.now())
+	if errors.Is(err, store.ErrIllegalTransition) {
+		return ErrStale
+	}
+	return err
 }
 
 // LearnStage resumes a lesson. A queued card has no stored state until
@@ -387,7 +436,7 @@ func (a *App) LearnAnswer(ctx context.Context, u store.User, itemID int64, phase
 	answer = NormalizeAnswer(answer)
 	if skip || answer == "" || strings.EqualFold(strings.TrimRight(strings.ReplaceAll(answer, "’", "'"), ".! "), "I don't know") {
 		turn.Skipped = true
-		turn.Feedback = "No answer given. The point: " + reference
+		turn.Reference = reference
 	} else {
 		turn.Answer = answer
 		if _, err := a.Plan(ctx, u.ID); err != nil {
@@ -397,14 +446,18 @@ func (a *App) LearnAnswer(ctx context.Context, u store.User, itemID int64, phase
 		if err != nil {
 			return err
 		}
-		j, _, err := a.judge(ctx, u.ID, itemID, reservation, ai.JudgeInput{Question: turn.Question, Expected: reference, Answer: answer})
+		question := turn.Question
+		if turn.Claim != "" {
+			question = "Someone claims: “" + turn.Claim + "” " + question
+		}
+		j, _, err := a.judge(ctx, u.ID, itemID, reservation, ai.JudgeInput{Question: question, Expected: reference, Answer: answer})
 		if err != nil || !j.Verdict.Valid() || strings.TrimSpace(j.Reason) == "" {
 			return ErrJudgeUnavailable
 		}
 		turn.Verdict = j.Verdict
 		turn.Feedback = ai.Clip(ai.PlainLine(ai.ShownWhy(j.Verdict, j.Reason, answer)), 260)
 		if j.Verdict != srs.Right {
-			turn.Feedback += " The point: " + reference
+			turn.Reference = reference
 		}
 	}
 	st.Turns = append(st.Turns, turn)
@@ -427,6 +480,8 @@ func (a *App) LearnMove(ctx context.Context, u store.User, itemID, reviewID int6
 		return err
 	}
 	switch {
+	case to == PhaseRetry && st.AssistedSession != 0 && reviewID == 0 && (st.Phase == PhaseTeach || st.Phase == PhaseDone):
+		st.Phase = PhaseRetry
 	case to == PhaseRetry && reviewID > 0:
 		// Enter directly from the tutor drawer, or repeat after feedback.
 		if st.ReviewID != reviewID {
@@ -466,7 +521,31 @@ func (a *App) LearnAsk(ctx context.Context, u store.User, itemID int64, ask stri
 	if err != nil {
 		return err
 	}
+	var submitted string
+	if st.ReviewID != 0 {
+		rv, err := us.Review(ctx, st.ReviewID)
+		if err != nil {
+			return err
+		}
+		if rv.ItemID != it.ID {
+			return ErrLearnClosed
+		}
+		if rv.GradedPrompt != "" {
+			it.Prompt, it.Answer = rv.GradedPrompt, rv.GradedExpected
+		}
+		submitted = rv.Answer
+	}
 	in, place := a.learnInput(ctx, us, it)
+	pack, _ := a.lessonContent(ctx, u.ID, it, in, place, false)
+	in.Example = pack.Example
+	if n := len(st.Chat); n > 0 {
+		in.PreviousAsk, in.PreviousReply = st.Chat[n-1].Ask, st.Chat[n-1].Reply
+	}
+	if n := len(st.Turns); n > 0 && st.Turns[n-1].Answer != "" {
+		t := st.Turns[n-1]
+		submitted = strings.TrimSpace(t.Claim+" "+t.Question) + " — " + t.Answer
+	}
+	in.Attempt = ai.Clip(ai.PlainLine(submitted), 600)
 	reply := ""
 	if teacher, model := a.learnTeacher(); teacher != nil {
 		reservation, err := a.reserve(ctx, u.ID, a.ExplainBudget())
@@ -483,7 +562,6 @@ func (a *App) LearnAsk(ctx context.Context, u store.User, itemID int64, ask stri
 			a.Log.WarnContext(ctx, "learn follow-up unavailable", "user", u.ID)
 		}
 	} else {
-		pack, _ := a.learnPack(ctx, u.ID, it, in, place)
 		reply = ai.FakeLearnReply(in, pack, ask)
 	}
 	if reply == "" || !ai.SafeTutorText(reply) {
@@ -505,6 +583,13 @@ func (a *App) LearnFinish(ctx context.Context, u store.User, itemID int64) error
 	if err != nil {
 		return err
 	}
+	if st.AssistedSession != 0 {
+		if err := us.FinishAssistance(ctx, st.AssistedSession, itemID); err != nil {
+			return err
+		}
+		a.endIfDone(ctx, us)
+		return nil
+	}
 	st.Phase, st.Step, st.ReviewID = PhaseDone, 0, 0
 	st.Level = min(max(st.Level, 1), 3)
 	return a.saveLearn(ctx, us, itemID, st, true)
@@ -519,8 +604,8 @@ type Standing struct {
 	Paused                      map[int64]bool
 }
 
-// Standing places each concept by its own cards. A folder without direct
-// cards rolls up its descendants and does not count as another concept.
+// Standing counts source-only concepts as queued. An empty folder rolls
+// up its descendants and does not count as another concept.
 func (a *App) Standing(ctx context.Context, u store.User, outline []store.Idea) (Standing, error) {
 	us := a.Store.For(u.ID)
 	own, err := us.OutlineCounts(ctx)

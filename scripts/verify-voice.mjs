@@ -188,7 +188,6 @@ async function run(browser, phone, colorScheme) {
     await click(q("[data-teach]"));
     await q(".learn-head").waitFor();
     await settle();
-    await click(q("details:has([data-learn-check]) > summary"));
     await click(q("[data-learn-check]"));
     const practice = q("[data-learn-input]");
     await practice.waitFor();
