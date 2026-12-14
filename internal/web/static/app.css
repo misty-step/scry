@@ -1917,7 +1917,7 @@ html.gutter-stable { scrollbar-gutter: stable; }
 @starting-style {
   .shortcuts[open]:not([data-instant]) .shortcuts-popover { opacity: 0; transform: scale(0.97); }
 }
-.shortcuts-popover h2 { color: var(--ink); font-weight: 600; margin-bottom: var(--s2); }
+.shortcuts-popover h2 { color: var(--ink); margin-bottom: var(--s2); }
 .shortcuts-popover dl { color:var(--ink); display: grid; gap: var(--s1); font-size: var(--meta); }
 .shortcuts-popover dl + dl { border-top: 1px solid var(--line); padding-top: var(--s2); margin-top: var(--s2); }
 .shortcuts-popover dl > div { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }

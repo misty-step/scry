@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Run against a fresh test server with SCRY_TEST_WEB_PUSH=1 and
-// SCRY_TEST_EXPLAIN=slow. No outbound push messages are sent.
+// SCRY_TEST_EXPLAIN=slow and SCRY_TEST_JUDGMENTS=close,close,close,close.
+// No outbound push messages are sent.
 // DISPLAY=:0 node scripts/verify-fb1.mjs http://127.0.0.1:18081 ~/chief-evidence/media
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -23,7 +24,7 @@ async function account() {
     await p.goto(origin + "/signup");
     await p.locator("#email").fill(`fb1-${randomUUID()}@example.test`);
     await p.locator("#password").fill(randomUUID());
-    await Promise.all([p.waitForURL("**/shelf"), p.locator("main form button.btn-accent").click()]);
+    await Promise.all([p.waitForURL("**/study"), p.locator("main form button.btn-accent").click()]);
     await p.goto(origin + "/settings");
     await p.locator('input[name="name"]').fill("Feedback verifier");
     await p.getByRole("button", { name: "Create token" }).click();
@@ -105,7 +106,7 @@ async function verify(mobile, colorScheme) {
     page.setDefaultTimeout(15000);
     const video = page.video();
     const problems = [];
-    page.on("console", m => { if (m.type() === "error") problems.push(`console: ${m.text()}`); });
+    page.on("console", m => { if (m.type() === "error") problems.push(`console: ${m.text()} at ${m.location().url.split("?")[0]}`); });
     page.on("pageerror", e => problems.push(`page: ${e.message}`));
     page.on("response", r => { if (r.status() >= 500) problems.push(`HTTP ${r.status()}: ${new URL(r.url()).pathname}`); });
     const press = locator => mobile ? locator.tap() : locator.click();
@@ -115,7 +116,7 @@ async function verify(mobile, colorScheme) {
         overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth,
           document.body.scrollWidth - document.body.clientWidth),
         outside: [...document.querySelectorAll("header.top *, main *")].filter(el => {
-          if (el.classList.contains("sr")) return false;
+          if (el.closest(".sr")) return false;
           const { left, right, width } = el.getBoundingClientRect();
           return width > 1 && (left < -0.5 || right > document.documentElement.clientWidth + 0.5);
         }).length,
@@ -139,7 +140,12 @@ async function verify(mobile, colorScheme) {
     const preview = dialog.getByRole("img", { name: /Preview/ });
 
     await page.goto(origin + "/study");
+    if (await page.locator("[data-learn]").count()) {
+      await press(page.getByRole("button", { name: "Try from memory" }));
+    }
     await page.locator("#answer").waitFor();
+    // Finish the first lesson transition and Study prefetch before disconnecting.
+    await page.waitForLoadState("networkidle");
     await ctx.setOffline(true);
     await open();
     await preview.waitFor();
@@ -175,13 +181,18 @@ async function verify(mobile, colorScheme) {
     await why.waitFor();
     if (!mobile && colorScheme === "light") {
       // REV-1: Why keeps its label; the drawer says "explaining" while the
-      // control is aria-disabled, then shows the explanation.
+      // control remains available to collapse the pending explanation.
       await press(why);
       await page.waitForFunction(() => document.querySelector("[data-explain-note]")?.textContent === "Explaining");
-      assert.equal(await whyWord.innerText(), "Why");
-      assert.equal(await why.getAttribute("aria-disabled"), "true");
+      assert.equal(await whyWord.innerText(), "Why?");
+      assert.equal(await why.getAttribute("aria-busy"), "true");
+      await page.keyboard.press("Escape");
+      assert.equal(await why.getAttribute("aria-expanded"), "false");
+      assert.equal(await why.evaluate(el => document.activeElement === el), true);
+      await press(why);
+      assert.equal(await why.getAttribute("aria-expanded"), "true");
       // SCRY_TEST_EXPLAIN=slow passes the deadline: the retryable fallback.
-      await page.waitForFunction(() => !document.querySelector("[data-explain]").hasAttribute("aria-disabled"), null, { timeout: 60000 });
+      await page.waitForFunction(() => !document.querySelector("[data-explain]").hasAttribute("aria-busy"), null, { timeout: 60000 });
       assert.match(await page.locator("[data-explain-note]").innerText(), /^(|Couldn't explain that just now\. Try again\.)$/);
     }
     await open();
@@ -206,7 +217,7 @@ async function verify(mobile, colorScheme) {
       console.log(`PASS WebKit headless ${name}: offline preview, removal and persisted feedback; 0 console/page/CSP errors, 0 overflow`);
       return;
     }
-    await press(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Settings" }));
+    await press(page.getByRole("navigation", { name: "Footer" }).getByRole("link", { name: "Settings" }));
     await page.waitForURL("**/settings");
     const toggle = page.getByRole("switch", { name: "Review reminders" });
     await toggle.waitFor();
