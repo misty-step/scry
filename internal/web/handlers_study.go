@@ -1283,9 +1283,8 @@ func (s *Server) studySpeech(w http.ResponseWriter, r *http.Request, c *rc) erro
 	case err != nil:
 		return err
 	default:
-		// Empty text means nothing was caught: short, empty or silent
-		// recordings, or a provider that heard no words. The page says
-		// DESIGN's "Didn't catch that. Try again or type it."
+		// The browser filters short and silent recordings locally. Other
+		// clients get the same empty result as unrecognized speech.
 		writeJSON(w, http.StatusOK, map[string]any{"text": text, "caught": text != ""})
 	}
 	return nil

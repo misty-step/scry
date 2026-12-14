@@ -76,12 +76,16 @@ On a waiting card, type a partial answer, open **More card actions** and choose 
 
 ### Dictate a question or answer
 
-On HTTPS or localhost, tap the microphone in the question field, Study or a lesson. Speak,
+On HTTPS or localhost, tap the microphone in the question field, Study or a lesson. Wait for **Listening**, speak,
 then tap Stop. Scry adds the transcript to your draft. Edit it or dictate more
 before pressing Check or Answer. Recording stops after two minutes. Cancel
 while listening to discard the audio before upload. Switching tabs also
 stops capture. Once transcription starts, Cancel ignores the result, but
 the request may already count toward usage. You can always type.
+
+The bars reflect the microphone level. If **No sound** appears, stop recording.
+Choose another microphone if available and tap the mic again. Scry keeps your
+draft and skips the upload for a silent recording.
 
 Scry keeps recordings in memory only and sends just the audio to the speech
 provider. The transcript follows the usual answer rules when submitted.
@@ -873,7 +877,7 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | [S138-1] The landing page says "Remember everything.": the one `h1` reads exactly "Remember everything." in Display type within the hero's 16ch measure (two lines, "Remember" over "everything."); the page `<title>` and `og:title` read "Remember everything · scry"; "Keep what's worth knowing" appears nowhere a visitor can see it; the lede, trial action, trial terms, Specimen, rows and site description are unchanged | TestStory_S138_1_TheLandingPageSaysRememberEverything; TestDesign_S138_1_HeadlineKeepsDisplayAndItsMeasure; TestStory_Newcomer_SeesAJudgedCardAtAGlanceAndCanAddScryToTheHomeScreen |
 | [S131-1] Keep the topic visible through incidental overlap with another explanation while protecting answers | TestS131_1_HeaderRetainsTopicMentionedIncidentallyInAnotherExplanation, TestS131_1_HeaderGuardsShortNumericAnswerOfHeldSibling, TestS131_1_CardHeaderGuardsCurrentAndOtherAnswers |
 | Phone sign-in progress, Clerk controls and public signature | TestClerkFrontendStandIn, TestStory_Newcomer_SeesAJudgedCardAtAGlanceAndCanAddScryToTheHomeScreen |
-| [REV-1] Reference answer first, long answers expand in place, Learn and Next together | TestStory_S139_1_LongAnswerGetsTheWholePage; TestREV1_ReviewLeadNeverStopsAtAbbreviationInitialOrDecimal; TestSlice70_Review_ShowsTheCurrentCardOnly; headed: scripts/verify-active-folio.mjs |
+| [REV-1] Correct opens the comparison on demand, misses show the correction and long answers expand in place | TestStory_S139_1_LongAnswerGetsTheWholePage; TestREV1_ReviewLeadNeverStopsAtAbbreviationInitialOrDecimal; TestSlice70_Review_ShowsTheCurrentCardOnly; headed: scripts/verify-active-folio.mjs |
 | Track C-1 rich review content, keyboard cloze reveal and post-answer bridge inspection | TestReviewCodeBlockHighlightsAndKeepsCopyTextSafe; TestReviewMathFormatsFractionsAndScriptsWithoutTeXDelimiters; TestReviewRichContentKeepsFullCodeWhenCompactLeadWouldSplitFence; TestReviewClozeRevealKeepsAnswerOutOfWaitingMarkup; TestReviewRelatedBridgesShowsOnlyLinkedConceptsAndCitedExcerptsAfterAnswer; headed: scripts/verify-review-modalities.mjs |
 | [REV-2] Why is retryable, shared across web/API, and durably keyed to one graded attempt. Study materials teach the idea and never list sibling quiz cards; they are withheld until grading | TestRev2_WhyCoalescesAndSurvivesSQLiteReopen; TestRev2_WebAndAPIShareSavedWhy; TestStory_S139_2_ReviewShowsStudyMaterialsOnlyAfterGrading; TestStory_S139_2_AskWhyNamesTheGapToRebuild |
 | [AX-5] Copyable references and immutable provenance, private inspection/rewrites, public agent skill; in Study the reference is the quiet Copy ID action and provenance stays on the card's own page | TestAx5_PublicAgentSkillAndPrivateStableRef; TestStory_STUDY1_StudyShowsOnlyTheCurrentCard; headed: scripts/verify-active-folio.mjs |
@@ -1444,7 +1448,7 @@ Keep the SQLite database and its snapshots private. They contain original answer
 
 | Contract | Automated proof |
 | --- | --- |
-| REV-1, direct comparison and specific feedback | TestRev1_ReviewedDistinctionProgressivelyDisclosesTheEvidence, TestRev1_SpecificReasonUsesTheSameVerdict |
+| REV-1, direct comparison and specific feedback | TestRev1_CorrectConceptKeepsJustTheDecision, TestRev1_StudyHeaderAvoidsRepeatingTheTopic, TestRev1_ReviewedDistinctionProgressivelyDisclosesTheEvidence, TestRev1_SpecificReasonUsesTheSameVerdict |
 | REV-2, complete explanations and cache repair | TestRev2_ClippedLegacyWhyIsRepairedOnPageAndAPI, TestRev2_OldExplanationsNeverChargeForRepair, TestRev2_RejectPartialAndTemplatedFeedback |
 | PLAN-1, evidence, priorities, optional spend | TestStory_PLAN1_PracticeInsideStudy, TestStory_PLAN1_DueBeforePractice, TestStory_PLAN1_AnswerLibraryExerciseInStudy, TestStory_PLAN1_StalePlanDoesNotHideFreshExercise, TestStory_PLAN1_ScanAndReprioritize, TestStory_PLAN1_CurriculumBudget, TestStory_PLAN1_CurriculumEvidence, TestStory_PLAN1_CurriculumTransports, TestStory_PLAN1_CurriculumAPIAllowance, TestStory_PLAN1_InterruptedWorkCannotSpendAgain |
 | PLAN-2, deliberate action and subsequent recall | TestStory_PLAN2_AnswerOnlyCurrentExercises, TestStory_PLAN2_ConcurrentPracticeUsesOneJudgment, TestStory_PLAN2_DirectPracticeAPI, TestStory_PLAN2_StaleEditsAndReplacement, TestStory_PLAN2_DelayedEvidence, TestStory_PLAN2_CurriculumAPI, TestStory_PLAN2_PlanCLI |

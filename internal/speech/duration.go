@@ -10,7 +10,7 @@ var ErrAudio = errors.New("Send a PCM WAV recording of at most 120 seconds.")
 
 // ErrNoSpeech is a well-formed recording with nothing in it to hear: no
 // samples (the learner stopped at once), too short to hold a word, or
-// digital silence. It is not a fault; the page says "Didn't catch that".
+// digital silence. Callers can offer a retry without billing for speech.
 var ErrNoSpeech = errors.New("nothing was heard in that recording")
 
 // ErrTooLong is a well-formed recording longer than Scry will send on.

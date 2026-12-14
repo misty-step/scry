@@ -145,6 +145,20 @@
       }
     }
 
+    function listening(rec, track) {
+      clearTimeout(rec.deadline);
+      state("listening", "Listening");
+      rec.started = performance.now();
+      rec.tick = setInterval(() => {
+        const elapsed = performance.now() - rec.started;
+        const s = Math.floor(elapsed/1000);
+        const hint = track.muted || (!rec.signal && elapsed >= 1500) ? "No sound" : "Listening";
+        if (label.textContent !== hint) label.textContent = hint;
+        clock.textContent = Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
+        if (s >= maxSeconds) stop(rec);
+      }, 250);
+    }
+
     async function start() {
       if (active || input.readOnly || !form.isConnected || form.closest("[data-unconfirmed-card]")) return;
       const actions = asking ? form.querySelectorAll(".composer-actions button") : document.querySelectorAll("[data-check], [data-reveal], [data-teach], [data-snooze], [data-delete], [data-learn-form] button:not([type=button])");
@@ -157,19 +171,23 @@
       state("requesting", "Starting mic…");
       rec.deadline = setTimeout(() => finish(rec, permission), 30000);
       try {
-        // Resume within the original user gesture. A late permission grant
-        // must close its own tracks, even if a new card is already visible.
-        const ctx = rec.ctx = new AudioContext();
+        // Warm the graph within the user gesture, before opening a live
+        // stream. Otherwise the first words can pass while the worklet loads.
+        // Request a silent sink on browsers that support capture-only audio.
+        const ctx = rec.ctx = new AudioContext({sinkId: {type: "none"}});
+        await Promise.all([ctx.resume(), ctx.audioWorklet.addModule(moduleURL)]);
+        if (active !== rec) return;
+        if (!form.isConnected || document.hidden) return finish(rec);
         // This is dictation with no remote speaker. Avoid call processing
         // that can gate a quiet voice or a virtual input down to silence.
         const audio = {echoCancellation: false, noiseSuppression: false};
         if (microphone) audio.deviceId = {exact: microphone};
-        const opening = navigator.mediaDevices.getUserMedia({audio}).then(stream => {
-          if (active !== rec) stream.getTracks().forEach(t => t.stop());
-          else rec.stream = stream;
-        });
-        await Promise.all([opening, ctx.resume(), ctx.audioWorklet.addModule(moduleURL)]);
-        if (active !== rec) return;
+        const stream = await navigator.mediaDevices.getUserMedia({audio});
+        if (active !== rec) {
+          stream.getTracks().forEach(t => t.stop());
+          return;
+        }
+        rec.stream = stream;
         if (!form.isConnected || document.hidden || !rec.stream.active) return finish(rec, interrupted);
         const track = rec.stream.getAudioTracks()[0];
         track.onended = () => finish(rec, interrupted);
@@ -178,6 +196,7 @@
         node.port.onmessage = ({data}) => {
           if (active !== rec) return;
           if (data === null) return upload(rec);
+          if (!rec.length) listening(rec, track);
           rec.chunks.push(data);
           rec.length += data.length;
           let peak = 0;
@@ -189,16 +208,7 @@
         rec.source = ctx.createMediaStreamSource(rec.stream);
         rec.source.connect(node).connect(ctx.destination);
         clearTimeout(rec.deadline);
-        state("listening", "Listening");
-        rec.started = performance.now();
-        rec.tick = setInterval(() => {
-          const elapsed = performance.now() - rec.started;
-          const s = Math.floor(elapsed/1000);
-          const hint = track.muted || (!rec.signal && elapsed >= 1500) ? "No sound" : "Listening";
-          if (label.textContent !== hint) label.textContent = hint;
-          clock.textContent = Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
-          if (s >= maxSeconds) stop(rec);
-        }, 250);
+        rec.deadline = setTimeout(() => finish(rec, silent), 4000);
       } catch (err) {
         if (active !== rec) return;
         if (microphone && ["OverconstrainedError", "NotFoundError", "NotReadableError"].includes(err.name)) {

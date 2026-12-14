@@ -72,8 +72,17 @@ async function run(browser, phone, colorScheme) {
     await page.addInitScript(() => {
       // Observe the actual tracks so a hidden recorder can't pass as stopped.
       window.tracks = [];
+      // Observe the real recorder startup. A mic opened while the worklet
+      // is loading can lose the beginning of a short answer.
+      const load = Worklet.prototype.addModule;
+      Worklet.prototype.addModule = async function (...args) {
+        await load.apply(this, args);
+        window.recorderReady = true;
+      };
       const capture = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
       navigator.mediaDevices.getUserMedia = async constraints => {
+        window.startedReady = !!window.recorderReady;
+        window.recorderReady = false;
         const stream = await capture(constraints);
         // A disabled live Chrome track emits digital silence through the
         // real Web Audio graph. Permission is still granted throughout.
@@ -98,6 +107,7 @@ async function run(browser, phone, colorScheme) {
     const start = async () => {
       await click(mic);
       await q('[data-voice-state="listening"]').waitFor();
+      assert.ok(await page.evaluate(() => window.startedReady), "mic opened before the recorder was ready");
       assert.ok(await page.evaluate(() => window.tracks.some(t => t.readyState === "live")));
       assert.ok(await draft.or(q("[data-learn-input]")).evaluate(el => el.readOnly));
     };
@@ -161,7 +171,8 @@ async function run(browser, phone, colorScheme) {
     assert.equal(uploads.length, 1);
     assert.equal(uploads[0].toString("ascii", 0, 4), "RIFF");
     assert.equal(uploads[0].toString("ascii", 8, 12), "WAVE");
-    assert.ok(uploads[0].length > 2000);
+    const seconds = (uploads[0].length - 44) / 32000;
+    assert.ok(seconds >= 1, "lost audio after Listening (" + seconds + "s recorded)");
     assert.ok(await draft.isEditable());
     await snapshot("draft");
     assert.equal(grades.length, 0);

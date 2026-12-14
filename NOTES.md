@@ -1,5 +1,11 @@
 # NOTES
 
+## Study review and the microphone [REV-1, VOICE-1]
+
+- A correct concept answer keeps the original question in place. The verdict itself opens the comparison and supporting tools. Show an identical answer once. For partial answers, misses and reveals, teach the correction before the optional details. Keep exact-text differences and practice status visible. Collapse matching parent and child names in the review heading.
+- Prepare the audio graph before opening the microphone. Start the listening clock with the first sample batch. Warn after 1.5 seconds of silence and recover if no samples arrive in four seconds. Use the server’s digital silence floor on the final WAV. The volume display never decides whether words were understood.
+- Browser processing can suppress a quiet source or cancel opposite stereo channels. Request unprocessed input where available and record a single active channel. Offer another input after a failed capture where device enumeration is supported. Keep the choice in page memory only. An explicit tap starts each new recording.
+
 ## Keeping the learner’s place [FOCUS-1]
 
 - Start ordinary sign-up in Study. The starter shelf stays available from the question field and Topics. A question uses the existing drafting allowance only on an explicit teaching request. Show the first completed prompt, answer and available example immediately. Keeping it accepts one card. Bulk approval and editing stay in the outline.
