@@ -215,6 +215,10 @@ func (s *Store) migrateAdded() error {
 	if _, err := s.db.Exec(`CREATE INDEX IF NOT EXISTS topups_pending ON topups(status, created_at)`); err != nil {
 		return err
 	}
+	// FOCUS-1: unsubmitted words belong only to this attempt.
+	if err := s.addColumn("session_items", "help_draft", "TEXT"); err != nil {
+		return err
+	}
 	// S111-1: the idea a focused session is over (0: every deck).
 	if err := s.addColumn("study_sessions", "scope_idea_id", "INTEGER NOT NULL DEFAULT 0"); err != nil {
 		return err
@@ -229,6 +233,10 @@ func (s *Store) migrateAdded() error {
 		return err
 	}
 	for _, q := range []string{
+		`CREATE TRIGGER IF NOT EXISTS discard_help_drafts AFTER UPDATE OF ended_at ON study_sessions
+		 WHEN NEW.ended_at > 0 AND OLD.ended_at <= 0 BEGIN
+		  UPDATE session_items SET help_draft=NULL WHERE session_id=NEW.id AND user_id=NEW.user_id AND help_draft IS NOT NULL;
+		 END`,
 		agentReviewReceiptsSchema,
 		agentReviewReceiptIndex,
 		`CREATE INDEX IF NOT EXISTS first_presentations_shown_item ON first_presentations(user_id, item_id) WHERE shown = 1`,

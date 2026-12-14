@@ -74,6 +74,38 @@ func (u *UserStore) LearnRun(ctx context.Context, item int64) (LearnRun, error) 
 	return run, nil
 }
 
+const saveLearnRunSQL = `INSERT INTO learn_runs (user_id, item_id, level, body, learned_at, updated_at)
+		SELECT user_id, id, ?, ?, ?, ? FROM items WHERE user_id = ? AND id = ? AND deleted_at = 0
+		ON CONFLICT (user_id, item_id) DO UPDATE SET level = excluded.level, body = excluded.body,
+			learned_at = CASE WHEN learn_runs.learned_at = 0 THEN excluded.learned_at ELSE learn_runs.learned_at END,
+			updated_at = excluded.updated_at`
+
+// BeginAssistance opens a lesson and retires the independent attempt in
+// one transaction. Keep the unpublished text with the waiting session,
+// outside the append-only history of submitted learning turns.
+func (u *UserStore) BeginAssistance(ctx context.Context, session, item int64, practice bool, draft string, level int, body []byte, now time.Time) error {
+	return u.tx(ctx, func(tx *sql.Tx) error {
+		attempt := Review{SessionID: session, ItemID: item, Practice: practice, At: now}
+		if err := u.guardAnswer(ctx, tx, attempt, true); err != nil {
+			return err
+		}
+		if err := one(tx.ExecContext(ctx, `UPDATE session_items SET help_draft=?
+			WHERE user_id=? AND session_id=? AND item_id=? AND review_id=0 AND help_draft IS NULL`, draft, u.uid, session, item)); err != nil {
+			return err
+		}
+		return one(tx.ExecContext(ctx, saveLearnRunSQL, level, string(body), ts(now), ts(now), u.uid, item))
+	})
+}
+
+// FinishAssistance leaves the card due. A completed practice turn is
+// evidence for teaching, never an answer on the review schedule.
+func (u *UserStore) FinishAssistance(ctx context.Context, session, item int64) error {
+	return one(u.activityExec(ctx, `DELETE FROM session_items WHERE user_id=?1 AND session_id=?2
+		AND item_id=?3 AND review_id=0 AND help_draft IS NOT NULL
+		AND EXISTS(SELECT 1 FROM study_sessions WHERE user_id=?1 AND id=?2 AND ended_at=0 AND pending_review_id=0 AND retry_item_id=0)`,
+		u.uid, session, item))
+}
+
 // SaveLearnRun writes a run for one of the learner's own live cards. When
 // learned is set the first time, learned_at records the moment; it is
 // never moved back. Another learner's card is ErrNotFound.
@@ -88,11 +120,7 @@ func (u *UserStore) SaveLearnRun(ctx context.Context, item int64, level int, bod
 	if learned {
 		learnedAt = ts(now)
 	}
-	res, err := u.activityExec(ctx, `INSERT INTO learn_runs (user_id, item_id, level, body, learned_at, updated_at)
-		SELECT user_id, id, ?, ?, ?, ? FROM items WHERE user_id = ? AND id = ? AND deleted_at = 0
-		ON CONFLICT (user_id, item_id) DO UPDATE SET level = excluded.level, body = excluded.body,
-			learned_at = CASE WHEN learn_runs.learned_at = 0 THEN excluded.learned_at ELSE learn_runs.learned_at END,
-			updated_at = excluded.updated_at`,
+	res, err := u.activityExec(ctx, saveLearnRunSQL,
 		level, string(body), learnedAt, ts(now), u.uid, item)
 	if err != nil {
 		return err

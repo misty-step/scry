@@ -46,6 +46,7 @@ var reviewColumns = [][2]string{
 
 // SessionEntry is one item of a study session and, once answered, its review.
 type SessionEntry struct {
+	HelpDraft    *string `json:"-"` // nil until the learner requests help, even with an empty draft
 	VariantGroup int64
 	Position     int
 	Item         Item
@@ -288,7 +289,7 @@ func (u *UserStore) LastEndedSession(ctx context.Context) (*StudySession, error)
 	return u.session(ctx, `ended_at > 0 ORDER BY ended_at DESC, id DESC LIMIT 1`)
 }
 
-const sessionEntriesSQL = `SELECT si.position, si.review_id, COALESCE(t.variant_group_id,0), ` + itemCols + `
+const sessionEntriesSQL = `SELECT si.position, si.review_id, si.help_draft, COALESCE(t.variant_group_id,0), ` + itemCols + `
 		FROM session_items si JOIN items t ON t.id = si.item_id AND t.user_id = si.user_id
 		JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id` + materialJoin + `
 		WHERE si.session_id = ? AND si.user_id = ? AND ((t.deleted_at = 0 AND i.deleted_at = 0 AND` + notHeld + ` AND ` + unburied + ` AND ` + sessionUnpaused + `) OR si.review_id != 0)
@@ -322,7 +323,7 @@ func (u *UserStore) session(ctx context.Context, where string) (*StudySession, e
 		var it Item
 		var exact int
 		var created, due, last int64
-		if err := rows.Scan(&e.Position, &reviewID, &e.VariantGroup, &it.ID, &it.IdeaID, &it.IdeaTitle, &it.Prompt, &it.Answer, &exact, &it.TextTitle,
+		if err := rows.Scan(&e.Position, &reviewID, &e.HelpDraft, &e.VariantGroup, &it.ID, &it.IdeaID, &it.IdeaTitle, &it.Prompt, &it.Answer, &exact, &it.TextTitle,
 			&it.LineNo, &it.Source, &it.CreatedBy, &created, &due, &it.Sched.Stability, &it.Sched.Difficulty, &it.Sched.Reps, &it.Sched.Lapses, &last, &it.Material.ID, &it.Material.IdeaID, &it.Material.Title); err != nil {
 			return nil, err
 		}
@@ -477,17 +478,21 @@ func (u *UserStore) guardAnswer(ctx context.Context, tx *sql.Tx, r Review, hold 
 	// more: an earlier item can come back (its idea restored from Trash)
 	// while the judge is out, and then the answer is stale.
 	var current int64
+	var assisted bool
 	err = tx.QueryRowContext(ctx, `
-		SELECT si.item_id FROM session_items si JOIN items t ON t.id = si.item_id AND t.user_id = si.user_id
+		SELECT si.item_id, si.help_draft IS NOT NULL FROM session_items si JOIN items t ON t.id = si.item_id AND t.user_id = si.user_id
 		JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id
 		WHERE si.session_id = ? AND si.user_id = ? AND si.review_id = 0 AND t.deleted_at = 0 AND i.deleted_at = 0 AND`+notHeld+` AND `+unburied+` AND `+sessionUnpaused+`
 		ORDER BY si.position LIMIT 1`,
-		r.SessionID, u.uid).Scan(&current)
+		r.SessionID, u.uid).Scan(&current, &assisted)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return err
 	}
 	if current != r.ItemID {
 		return refuse("the item is not the current item of this session")
+	}
+	if assisted {
+		return refuse("the learner has seen help for this attempt")
 	}
 	if row.mode.IsPractice() {
 		ok, err := u.practiceItem(ctx, tx, r.ItemID, row.scope, row.mode, r.At)

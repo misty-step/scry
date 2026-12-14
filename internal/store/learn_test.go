@@ -98,3 +98,35 @@ func TestLearnRunsAndPausedTopicsArePrivate(t *testing.T) {
 		t.Fatalf("foreign candidates: %+v %v", got, err)
 	}
 }
+
+// [FOCUS-1] A judge returning after Teach me must not change the schedule.
+// The next session must start clean and the transient draft must be gone.
+func TestLearn_AssistanceBlocksLateJudgmentsAndExpires(t *testing.T) {
+	s, us, _, item, now := historyFixture(t)
+	ctx := t.Context()
+	session, err := us.StartSession(ctx, []int64{item}, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := us.BeginAssistance(ctx, session, item, false, "Only a draft", 1, []byte(`{"phase":"teach"}`), now); err != nil {
+		t.Fatal(err)
+	}
+	before, err := us.Item(ctx, item)
+	if err != nil {
+		t.Fatal(err)
+	}
+	late := Review{SessionID: session, ItemID: item, Answer: before.Answer, At: now}
+	if _, err := us.RecordReview(ctx, late, before.Sched, true); !errors.Is(err, ErrIllegalTransition) {
+		t.Fatalf("recorded a review over an assisted turn: %v", err)
+	}
+	if _, err := us.StartSession(ctx, []int64{item}, now.Add(time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	var drafts int
+	if err := s.db.QueryRowContext(ctx, "SELECT count(*) FROM session_items WHERE help_draft IS NOT NULL").Scan(&drafts); err != nil || drafts != 0 {
+		t.Fatalf("drafts remained after the session closed: %d, %v", drafts, err)
+	}
+	if err := us.FinishAssistance(ctx, session, item); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("stale finish affected the new session: %v", err)
+	}
+}
