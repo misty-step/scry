@@ -134,7 +134,7 @@ func TestStory_PLAN1_DueBeforePractice(t *testing.T) {
 		t.Fatal("missing completed session", err)
 	}
 	session := fmt.Sprint(ended.ID)
-	has(t, html, `name="session" value="`+session+`"`, `rest=1&amp;session=`+session)
+	has(t, html, `name="session" value="`+session+`"`, `rest=1&session=`+session)
 	hasNot(t, b.mustGet("/study/done?rest=1"), p.Question, "data-done-reviews")
 	hasNot(t, b.mustGet("/study/done?rest=1&session=999999"), p.Question, "data-done-reviews")
 	finished := b.mustGet("/study/done?rest=1&session=" + session)
