@@ -1802,10 +1802,10 @@ html.gutter-stable { scrollbar-gutter: stable; }
   .shortcuts[open]:not([data-instant]) .shortcuts-popover { opacity: 0; transform: scale(0.97); }
 }
 .shortcuts-popover h2 { color: var(--ink); font-weight: 600; margin-bottom: var(--s2); }
-.shortcuts-popover dl { display: grid; gap: var(--s1); font-size: var(--meta); }
+.shortcuts-popover dl { color:var(--ink); display: grid; gap: var(--s1); font-size: var(--meta); }
 .shortcuts-popover dl + dl { border-top: 1px solid var(--line); padding-top: var(--s2); margin-top: var(--s2); }
 .shortcuts-popover dl > div { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
-.shortcuts-popover dd { flex: none; color: var(--ink-muted); }
+.shortcuts-popover dd { flex: none; color: var(--ink-body); }
 .shortcuts-popover kbd { border: 1px solid var(--line); border-radius: var(--radius-control); padding-inline: 3px; font: inherit; font-family: var(--mono); }
 
 /* Keep the live wait word out of layout. Only a failure can expand to

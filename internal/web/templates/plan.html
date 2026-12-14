@@ -3,7 +3,7 @@
 {{define "plan-verdict"}}{{if eq . "right"}}Correct{{else if eq . "close"}}Almost{{else}}Incorrect{{end}}{{end}}
 {{define "main"}}
 <article class="practice-plan">
-  <header><a href="/library">Topics</a><span>Practice plan</span></header>
+  <header><a href="/library">Topics</a>{{if .FocusSaved}}<span role="status">Focus saved</span>{{else}}<span>Practice plan</span>{{end}}</header>
   {{if .Message}}<p role="alert">{{.Message}}</p>{{end}}
   {{with .Receipt}}
   <form method="post" class="plan-row" role="status">

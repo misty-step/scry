@@ -1407,3 +1407,33 @@ Review responses include `implicitCredits`. Each entry records the concept ID, t
 | Cross-article edges and atomic cycle rejection | TestReadwiseCrossArticleCycleIsAtomic |
 
 Run the headed browser test on a desktop with Chrome using `npm ci --prefix scripts` and `SCRY_TOPOLOGY_BROWSER=1 go test -count=1 -v ./internal/web -run '^TestHeadedTopologyAndReinforcement$'`.
+
+## Practice plan and private history
+
+Open **Topics → Practice plan** or visit `/plan` after Study. The overview and local suggestions use no models. **Focus** changes ranking. **Why this one?** shows evidence and a competing explanation. **Plan this next** reserves one optional exercise. **Try it** opens a separate check with speech or text. A check can use the study allowance. It never advances Study. **Skip** and applied changes offer Undo immediately and in **Activity**. A completed practice result stays in history.
+
+**Library analysis** is an optional, one-time allowance authorization. The screen quotes the cap before submission. Each batch examines at most six eligible cards and can produce one suggestion. A second model call checks the draft. The same configured explanation provider handles both passes. Test mode uses fixtures. Production shares the goal, selected questions and keys, topic and source excerpts, aggregate counts and up to three recent attempts per card with the provider. Assisted and earlier-version answer text is excluded. There is no automatic renewal. Stop prevents future batches. A dispatched request can still settle. When a lease expires, an error occurs or a review changes the input, check the status before starting a new run. No extra keys or worker deployment are required.
+
+### Programmatic use
+
+Use an existing Scry token. REST paths below are relative to `/api/v1`. The same operations are in the agent API, MCP and `scry-cli`. Write commands read one JSON object from standard input.
+
+| Operation | CLI arguments | Meaning |
+| --- | --- | --- |
+| GET /plan | `plan [--card ID]` | Read coverage, goal, pending practice, recent decisions, ranked proposals and the current per-batch ceiling. Supply a card ID to obtain its revision. |
+| POST /plan/goals | `plan goals` | Send `revision` from the goal, `goal` and `focus`. Focus is balanced, foundations, apply, advance or quality. |
+| POST /plan/runs | `plan runs` | With learner consent, send the goal’s `run` and `revision`, the plan’s `ceiling_micros` and 1–100 `batches`. Send zero batches to stop. |
+| POST /proposals | `proposals` | Submit `card_id` and its string `revision`, `kind` (check, bridge, prerequisite, advance or edit), `title`, `reason`, `counterpoint`, `question`, `answer`, `lesson` and `followup`. Only a draft is created. |
+| POST /proposals/{id}/decisions | `proposals ID decisions` | Send `action` (apply, skip, undo) with numeric goal `revision`. Supply `replace` with the planned ID to exchange exercises. Refresh stale previews on 409. |
+| POST /proposals/{id}/check | `proposals ID check` | Open with an empty object. Return `check_id` and `answer` together to see feedback. |
+| GET /history | `history [--after N] [--item ID] [--limit N]` | Page by `next_after`, up to 200 events. Event order is recording order. Historical observations carry a backfill flag. |
+
+Keep the SQLite database and its snapshots private. They contain original answers, earlier versions, practice and help events. The history API exposes event metadata and references. Normal backup and per-user restore include these records. Restore rebuilds the scan index and interrupts pending analysis. It never restarts paid work.
+
+| Contract | Automated proof |
+| --- | --- |
+| REV-1, direct comparison and specific feedback | TestRev1_ReviewedDistinctionProgressivelyDisclosesTheEvidence, TestRev1_SpecificReasonUsesTheSameVerdict |
+| REV-2, complete explanations and cache repair | TestRev2_ClippedLegacyWhyIsRepairedOnPageAndAPI, TestRev2_OldExplanationsNeverChargeForRepair, TestRev2_RejectPartialAndTemplatedFeedback |
+| PLAN-1, evidence, priorities, optional spend | TestStory_PLAN1_PracticeFromTopics, TestStory_PLAN1_ScanAndReprioritize, TestStory_PLAN1_CurriculumBudget, TestStory_PLAN1_CurriculumEvidence, TestStory_PLAN1_CurriculumTransports, TestStory_PLAN1_CurriculumAPIAllowance, TestStory_PLAN1_InterruptedWorkCannotSpendAgain |
+| PLAN-2, deliberate action and subsequent recall | TestStory_PLAN2_StaleEditsAndReplacement, TestStory_PLAN2_DelayedEvidence, TestStory_PLAN2_CurriculumAPI, TestStory_PLAN2_PlanCLI |
+| HISTORY-1, ownership, event history, backup | TestStory_HISTORY1_AtomicPrivateEvidence, TestLedger_BackfillAndRestoreHistory, TestLedger_HelpChangesAndPracticeStayOutOfScores, TestStory_LEDGER2_AnswerTiming |

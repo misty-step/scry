@@ -38,6 +38,9 @@ func (s *Server) practicePlan(w http.ResponseWriter, r *http.Request, c *rc) err
 			return store.ErrNotFound
 		}
 		if err == nil {
+			if get("action") == "goal" {
+				return back(w, r, "/plan?saved=focus")
+			}
 			if (get("action") == "skip" || get("action") == "apply") && proposalID(get("proposal")) {
 				return back(w, r, "/plan?changed="+get("proposal"))
 			}
@@ -92,7 +95,7 @@ func (s *Server) practicePlan(w http.ResponseWriter, r *http.Request, c *rc) err
 	}
 	return s.render(w, r, c, status, "plan.html", map[string]any{
 		"Title": "Practice plan", "Nav": "library", "Plan": plan, "Pick": pick, "Others": alternatives,
-		"Receipt": receipt, "Activity": activity, "Evidence": evidence, "Focus": focus, "Costs": costs, "Ceiling": ceiling, "Message": message,
+		"FocusSaved": r.URL.Query().Get("saved") == "focus", "Receipt": receipt, "Activity": activity, "Evidence": evidence, "Focus": focus, "Costs": costs, "Ceiling": ceiling, "Message": message,
 	})
 }
 

@@ -1,6 +1,7 @@
 .practice-plan { max-width: 38rem; margin: clamp(16px,5vh,72px) auto 4rem; overflow-wrap: anywhere; color: var(--ink-body); }
 .practice-plan header,.plan-row,.practice-plan summary,.practice-plan summary span { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .practice-plan header,.practice-plan small,.practice-plan summary span { font-size:15px; color:var(--ink-muted); font-weight:400; }
+.practice-plan header a { min-height:44px; display:inline-flex; align-items:center; padding-right:10px; }
 .practice-plan header a,.plan-label,.practice-plan .plan-why summary,.practice-plan .plan-option { color:var(--accent); text-decoration:none; font-weight:500; }
 .plan-choice { padding:clamp(32px,5vh,54px) 0 32px; }
 .plan-choice+.plan-choice,.practice-plan .plan-fold { border-top:1px solid var(--line); }
