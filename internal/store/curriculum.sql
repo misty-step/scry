@@ -9,6 +9,10 @@ CREATE TABLE IF NOT EXISTS study_goals(
  next_at INTEGER NOT NULL DEFAULT 0, actor TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS plan_work ON study_goals(next_at) WHERE remaining>0;
+-- Seeking fresh material for a named goal must not walk a topic's entire
+-- review history. Mature topics should cost an empty index lookup.
+CREATE INDEX IF NOT EXISTS items_goal_new ON items(user_id,idea_id,due_at,id)
+ WHERE deleted_at=0 AND topology_held=0 AND reps=0;
 CREATE TABLE IF NOT EXISTS plan_candidates(
  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
  item_id INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,

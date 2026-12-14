@@ -3,6 +3,7 @@ package app_test
 import (
 	"fmt"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 
@@ -649,5 +650,40 @@ func TestSched1_AnOpenSessionSpendsUnseenIntroductionsOnTheirActualLocalDay(t *t
 	w.finish()
 	if got := w.study(); len(got) != 0 {
 		t.Fatalf("started a session after reaching the local-day limit: %v", got)
+	}
+}
+
+// [FOCUS-1] The ordinary session (also used by the interactive API) has
+// room for one introduction. Steering the next session leaves this one open.
+func TestStory_FOCUS1_OneSpareIntroduction(t *testing.T) {
+	for _, goal := range []string{"Use the NATO phonetic alphabet reliably", "Fix gaps in kitchen numbers"} {
+		t.Run(goal, func(t *testing.T) {
+			w := newDeckWorld(t)
+			w.idea("Older work", "")
+			w.idea("Letters A–I", "NATO phonetic alphabet")
+			w.idea("Spoons and cups", "Kitchen numbers")
+			for range 14 {
+				w.review("Older work", "Older work", 2, 3, time.Hour)
+			}
+			nato := w.fresh("Letters A–I", "NATO phonetic alphabet", false)
+			kitchen := w.fresh("Spoons and cups", "Kitchen numbers", false)
+			want := nato
+			if goal == "Fix gaps in kitchen numbers" {
+				want = kitchen
+			}
+			if e := w.us.SetStudyGoal(w.ctx, store.StudyGoal{Goal: goal, Focus: "balanced"}, "Learner"); e != nil {
+				t.Fatal(e)
+			}
+			session := w.study()
+			if len(session) != 15 || session[14] != want {
+				t.Fatalf("goal %q, expected %d after due work: %v", goal, want, session)
+			}
+			if e := w.us.SetStudyGoal(w.ctx, store.StudyGoal{Revision: 1, Focus: "balanced"}, "Learner"); e != nil {
+				t.Fatal(e)
+			}
+			if resumed := w.study(); !slices.Equal(resumed, session) {
+				t.Fatalf("changed open session: %v to %v", session, resumed)
+			}
+		})
 	}
 }

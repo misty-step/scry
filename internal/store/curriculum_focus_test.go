@@ -2,8 +2,11 @@ package store
 
 import (
 	"errors"
+	"strings"
 	"testing"
 	"time"
+
+	"scry/internal/srs"
 )
 
 // [FOCUS-1] Changing only a goal changes what gets introduced, even when
@@ -49,6 +52,13 @@ func TestStory_FOCUS1_StudySteersWithinEligibility(t *testing.T) {
 		return cards[0]
 	}
 	goal(0, "Use the NATO phonetic alphabet reliably.")
+	_, names := newStudyAim("Use the NATO phonetic alphabet reliably.")
+	plan := strings.Join(explainStudy(t, s.db, perfQuery{"goal", studyNamedFreshSQL, []any{u.uid, now.Unix(), 0, 32, names}}), "\n")
+	for _, index := range []string{"ideas_study_title", "items_goal_new"} {
+		if !strings.Contains(plan, index) {
+			t.Fatalf("named lookup did not use %s: %s", index, plan)
+		}
+	}
 	if c := first(0); c.ID != a || c.GoalPriority == 0 {
 		t.Fatalf("first goal %v", c)
 	}
@@ -130,4 +140,52 @@ func TestStory_FOCUS1_TeachingIsPrivateEvidenceNotAReview(t *testing.T) {
 	if signals, err := u.CardSignals(ctx, id); err != nil || signals.Help != 1 || signals.PracticeRight != 1 || signals.Practice != 1 {
 		t.Fatalf("independent signals %v %+v", err, signals)
 	}
+}
+
+// [FOCUS-1] A saved exercise can inform the next choice without becoming
+// permission to replay a stale prompt, spend model credit or alter a goal.
+func TestStory_FOCUS1_FreshExerciseAfterSavedTargetMiss(t *testing.T) {
+	_, u, now, idea, id := slice75World(t)
+	ctx := t.Context()
+	add := func(id int64, q string) Proposal {
+		t.Helper()
+		card, e := u.PlanCard(ctx, id, now)
+		if e != nil {
+			t.Fatal(e)
+		}
+		p, e := u.Propose(ctx, id, card.Revision, Insight{Kind: "check", Title: "Case", Question: q, Answer: "A key"}, "Draft", now)
+		if e != nil {
+			t.Fatal(e)
+		}
+		return p
+	}
+	original := add(id, "Original case?")
+	if e := u.Decide(ctx, original.ID, "apply", "", "Learner", 0, now); e != nil {
+		t.Fatal(e)
+	}
+	now = now.Add(time.Minute)
+	if _, e := u.RecordReview(ctx, Review{ItemID: id, At: now, Answer: "A direct answer", Verdict: srs.Missed, GradedPrompt: "parent q", GradedExpected: "parent a"}, srs.State{Reps: 5, Last: now, Due: now.AddDate(0, 0, 1)}, false); e != nil {
+		t.Fatal(e)
+	}
+	if _, e := u.CurrentPractice(ctx, original.ID, now); !errors.Is(e, ErrNotFound) {
+		t.Fatalf("stale practice %v", e)
+	}
+	next := add(id, "A different case?")
+	other, e := u.AddItem(ctx, NewItem{IdeaID: idea, Prompt: "Unrelated", Answer: "A"}, now)
+	if e != nil {
+		t.Fatal(e)
+	}
+	last := add(other, "More recent?")
+	first := func(expected string) {
+		t.Helper()
+		p, e := u.PracticeChoices(ctx, now)
+		if e != nil || p.Planned != nil || len(p.Suggestions) != 2 || p.Suggestions[0].ID != expected {
+			t.Fatalf("choice %v %+v", e, p)
+		}
+	}
+	first(next.ID)
+	if e := u.SetStudyGoal(ctx, StudyGoal{Focus: "quality"}, "Learner"); e != nil {
+		t.Fatal(e)
+	}
+	first(last.ID)
 }

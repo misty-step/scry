@@ -13,6 +13,7 @@ type planChange struct {
 	Original           string
 	Snooze, Due, Until int64
 	Prior              string
+	GoalRevision       *int64 `json:"goal_revision,omitempty"`
 }
 
 func (u *UserStore) loadDecisions(ctx context.Context, tx *sql.Tx, plan *PracticePlan) error {
@@ -155,6 +156,7 @@ func (u *UserStore) Decide(ctx context.Context, id, action, replace, actor strin
 				next = "applied"
 			default:
 				next = "planned"
+				change.GoalRevision = &g.Revision
 				err = tx.QueryRowContext(ctx, `SELECT stamp FROM plan_decisions WHERE user_id=? AND state='planned'`, u.uid).Scan(&change.Prior)
 				if err != nil && !errors.Is(err, sql.ErrNoRows) {
 					return err

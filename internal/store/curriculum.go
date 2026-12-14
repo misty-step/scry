@@ -365,13 +365,13 @@ func (u *UserStore) suggestions(ctx context.Context, tx *sql.Tx, now time.Time, 
 				if !step {
 					continue
 				}
-				p = Insight{Kind: "retry", Title: "Try a different example", Question: c.Prompt, Reason: "Two recent answers to this version were almost correct or incorrect.", Counterpoint: "The wording could be getting in the way. Check the idea before adding more material."}
+				p = Insight{Kind: "retry", Title: "Try this question again", Question: c.Prompt, Reason: "Your last two answers missed part of this question.", Counterpoint: "The wording may be getting in the way."}
 			case 2:
 				if c.Correct != c.Attempts || seen[c.Idea] {
 					continue
 				}
 				seen[c.Idea] = true
-				p = Insight{Kind: "extend", Title: "Try applying this idea", Question: c.Prompt, Reason: fmt.Sprintf("You’ve answered this question correctly %d times.", c.Correct), Counterpoint: "A familiar question can feel easier. A new setting can show what carries over."}
+				p = Insight{Kind: "extend", Title: "Recall it again", Question: c.Prompt, Reason: fmt.Sprintf("You’ve answered this question correctly %d times.", c.Correct), Counterpoint: "A familiar question can feel easier."}
 			}
 			all = append(all, proposal(c, "Library", p, 0))
 		}
@@ -396,8 +396,58 @@ func (u *UserStore) suggestions(ctx context.Context, tx *sql.Tx, now time.Time, 
 		all = append(all, proposal(c, "Library", Insight{Kind: "duplicate", Title: "Give one copy a break", Question: c.Prompt, Reason: "Two cards have the same question and answer. This copy has no reviews.", Counterpoint: "Both cards stay in their topics. Leave them separate if the contexts matter."}, first))
 	}
 	sort.SliceStable(all, func(i, j int) bool { return priority(all[i], g) > priority(all[j], g) })
+	if len(drafts) > 0 {
+		if err := u.preferFollowup(ctx, tx, all, g, now); err != nil {
+			return nil, err
+		}
+	}
 	return all, nil
 }
+
+// A new review expires a saved exercise. After a direct miss, keep the
+// learner's intent only when there's a different exercise authored against
+// the new evidence. Never revive the old prompt or silently accept a plan.
+func (u *UserStore) preferFollowup(ctx context.Context, tx *sql.Tx, all []Proposal, goal StudyGoal, now time.Time) error {
+	var id int64
+	var previous string
+	err := tx.QueryRowContext(ctx, `WITH last AS (
+ SELECT item_id,payload,state,at FROM plan_decisions WHERE user_id=?1 ORDER BY at DESC,rowid DESC LIMIT 1
+ ) SELECT t.id,json_extract(d.payload,'$.question') FROM last d
+ JOIN items t ON t.user_id=?1 AND t.id=d.item_id
+ JOIN plan_scans s ON s.user_id=?1 AND s.item_id=t.id
+ JOIN reviews r ON r.user_id=?1 AND r.id=s.latest AND r.item_id=t.id
+ WHERE d.state='expired' AND json_extract(d.payload,'$.goal_revision')=?2
+ AND t.idea_id=json_extract(d.payload,'$.card.idea_id') AND t.prompt=json_extract(d.payload,'$.card.prompt')
+ AND t.answer=json_extract(d.payload,'$.Original') AND r.id>json_extract(d.payload,'$.card.latest_review_id')
+ AND r.at>=d.at AND r.at>=?3 AND r.practice=0 AND r.revealed=0 AND r.judge<>'agent'
+ AND trim(r.answer)<>'' AND r.graded_prompt=t.prompt AND r.graded_expected=t.answer
+ AND r.verdict IN ('missed','close')`, u.uid, goal.Revision, ts(now.AddDate(0, 0, -30))).Scan(&id, &previous)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	for i, p := range all {
+		if p.Card.ID != id || !p.Exercise() || p.From == "Library" || strings.EqualFold(strings.TrimSpace(p.Question), strings.TrimSpace(previous)) || strings.EqualFold(strings.TrimSpace(p.Question), strings.TrimSpace(p.Card.Prompt)) {
+			continue
+		}
+		// Pinned material still has first claim.
+		at := 0
+		if !p.Card.Pinned {
+			for j := 0; j < i; j++ {
+				if all[j].Card.Pinned {
+					at = j + 1
+				}
+			}
+		}
+		copy(all[at+1:i+1], all[at:i])
+		all[at] = p
+		break
+	}
+	return nil
+}
+
 func priority(p Proposal, g StudyGoal) int {
 	score := 0
 	if p.Card.Pinned {

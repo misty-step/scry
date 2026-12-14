@@ -67,7 +67,7 @@ const studyNamedFreshSQL = `WITH named AS MATERIALIZED (
 	SELECT id FROM ideas WHERE user_id=?1 AND parent_id IN named AND deleted_at=0 LIMIT 32
 ) ` + studyCandidateCols + ` FROM targets c
 	CROSS JOIN ideas i ON i.id=c.id AND i.user_id=?1
-	CROSS JOIN items t INDEXED BY items_concept_ready ON t.user_id=i.user_id AND t.idea_id=i.id` + studyCandidateFilter +
+	CROSS JOIN items t INDEXED BY items_goal_new ON t.user_id=i.user_id AND t.idea_id=i.id` + studyCandidateFilter +
 	` AND t.reps=0 AND t.topology_held=0 AND i.pinned=0 LIMIT ?4`
 
 func aimWords(s string) []string {
