@@ -128,8 +128,8 @@ func (u *UserStore) SetStudyGoal(ctx context.Context, g StudyGoal, actor string)
 	})
 }
 
-const planLive = ` FROM plan_scans s JOIN items t ON t.id=s.item_id AND t.user_id=s.user_id
- JOIN ideas i ON i.id=t.idea_id AND i.user_id=t.user_id
+const planLive = ` FROM plan_scans s CROSS JOIN items t ON t.id=s.item_id AND t.user_id=s.user_id
+ CROSS JOIN ideas i ON i.id=t.idea_id AND i.user_id=t.user_id
  WHERE s.user_id=?1 AND t.deleted_at=0 AND i.deleted_at=0`
 const planEligible = planLive + ` AND t.exact=0 AND t.topology_held=0 AND t.snoozed_until<=?2
  AND instr(t.prompt,'[…]')=0 AND length(cast(t.prompt as blob))<=1000 AND length(cast(t.answer as blob))<=2000
@@ -207,7 +207,7 @@ type PlanEvidence struct {
 }
 
 func (u *UserStore) PlanEvidence(ctx context.Context, id int64, loc *time.Location) ([]PlanEvidence, error) {
-	rows, err := u.s.db.QueryContext(ctx, `SELECT r.at,r.verdict,r.answer,(r.practice OR r.revealed OR trim(r.answer)=''),r.graded_prompt<>t.prompt OR r.graded_expected<>t.answer FROM reviews r JOIN items t ON t.id=r.item_id AND t.user_id=r.user_id JOIN ideas i ON i.id=t.idea_id AND i.user_id=t.user_id WHERE r.user_id=? AND t.id=? AND t.deleted_at=0 AND i.deleted_at=0 ORDER BY r.at DESC,r.id DESC LIMIT 6`, u.uid, id)
+	rows, err := u.s.db.QueryContext(ctx, `SELECT r.at,r.verdict,r.answer,(r.judge='agent' OR r.practice OR r.revealed OR trim(r.answer)=''),r.graded_prompt<>t.prompt OR r.graded_expected<>t.answer FROM reviews r JOIN items t ON t.id=r.item_id AND t.user_id=r.user_id JOIN ideas i ON i.id=t.idea_id AND i.user_id=t.user_id WHERE r.user_id=? AND t.id=? AND t.deleted_at=0 AND i.deleted_at=0 ORDER BY r.at DESC,r.id DESC LIMIT 6`, u.uid, id)
 	if err != nil {
 		return nil, err
 	}
@@ -232,7 +232,8 @@ func (u *UserStore) PracticePlan(ctx context.Context, now time.Time) (plan Pract
 		if e != nil {
 			return e
 		}
-		e = tx.QueryRowContext(ctx, `SELECT count(*),count(*) FILTER (WHERE s.events>0),coalesce(sum(s.events),0),count(*) FILTER (WHERE s.analyzed=?2)`+planLive, u.uid, plan.Goal.Revision).Scan(&plan.Cards, &plan.Reviewed, &plan.Reviews, &plan.Analyzed)
+		e = tx.QueryRowContext(ctx, `SELECT (SELECT coalesce(sum(cards),0)`+liveConceptsSQL+`),count(*),coalesce(sum(s.events),0),
+ (SELECT count(*)`+planLive+` AND s.analyzed>=0 AND s.analyzed=?2)`+planLive+` AND s.events>0`, u.uid, plan.Goal.Revision).Scan(&plan.Cards, &plan.Reviewed, &plan.Reviews, &plan.Analyzed)
 		if e != nil {
 			return e
 		}
@@ -298,16 +299,20 @@ func (u *UserStore) suggestions(ctx context.Context, tx *sql.Tx, now time.Time, 
 	}
 	// Restrict expensive evidence reads to people’s actual attempts.
 	sets := []string{
-		` AND EXISTS(SELECT 1 FROM item_bridges b INDEXED BY item_bridges_active WHERE b.user_id=t.user_id AND b.bridge_item_id=t.id AND b.ended_at=0) ORDER BY i.pinned DESC,t.id LIMIT 6`,
-		` AND s.attempts>=2 AND s.reviewed>=?3 AND s.attempts>s.successes ORDER BY s.reviewed DESC,t.id LIMIT 24`,
-		` AND s.successes>=2 ORDER BY s.reviewed DESC,t.id LIMIT 12`,
+		` AND s.item_id IN (SELECT b.bridge_item_id FROM item_bridges b INDEXED BY item_bridges_active WHERE b.user_id=?1 AND b.ended_at=0) ORDER BY i.pinned DESC,t.id LIMIT 6`,
+		` AND s.attempts>=2 AND s.reviewed>=?3 AND s.attempts>s.successes ORDER BY s.reviewed DESC,s.item_id LIMIT 24`,
+		` AND s.successes>=2 ORDER BY s.reviewed DESC,s.item_id LIMIT 12`,
 	}
 	for n, where := range sets {
 		args := []any{u.uid, ts(now)}
 		if n == 1 {
 			args = append(args, ts(now.AddDate(0, 0, -30)))
 		}
-		cards, e := u.planCards(ctx, tx, planFields+planEligible+where, args...)
+		query := planEligible
+		if n == 2 {
+			query = strings.Replace(query, "plan_scans s", "plan_scans s INDEXED BY plan_strong", 1)
+		}
+		cards, e := u.planCards(ctx, tx, planFields+query+where, args...)
 		if e != nil {
 			return nil, e
 		}
@@ -339,7 +344,7 @@ func (u *UserStore) suggestions(ctx context.Context, tx *sql.Tx, now time.Time, 
 			all = append(all, proposal(c, "Library", p, 0))
 		}
 	}
-	copies, e := u.planCards(ctx, tx, planFields+planEligible+` AND s.events=0 AND t.variant_group_id IS NULL AND EXISTS (SELECT 1 FROM items j INDEXED BY plan_repeats JOIN ideas ji ON ji.id=j.idea_id AND ji.user_id=j.user_id WHERE j.user_id=t.user_id AND j.deleted_at=0 AND j.exact=0 AND ji.deleted_at=0 AND substr(j.prompt,1,96)=substr(t.prompt,1,96) AND j.id<t.id AND j.prompt=t.prompt AND j.answer=t.answer) LIMIT 5`, u.uid, ts(now))
+	copies, e := u.planCards(ctx, tx, planFields+strings.Replace(planEligible, "plan_scans s", "plan_scans s INDEXED BY plan_copies", 1)+` AND s.repeated=1 AND s.events=0 AND t.variant_group_id IS NULL AND EXISTS (SELECT 1 FROM items j INDEXED BY plan_repeats JOIN ideas ji ON ji.id=j.idea_id AND ji.user_id=j.user_id WHERE j.user_id=t.user_id AND j.deleted_at=0 AND j.exact=0 AND ji.deleted_at=0 AND substr(j.prompt,1,96)=substr(t.prompt,1,96) AND j.id<t.id AND j.prompt=t.prompt AND j.answer=t.answer) LIMIT 5`, u.uid, ts(now))
 	if e != nil {
 		return nil, e
 	}
@@ -384,6 +389,6 @@ func priority(p Proposal, g StudyGoal) int {
 }
 func (u *UserStore) currentDifficulty(ctx context.Context, q querier, id int64, now time.Time) (bool, error) {
 	var matches int
-	err := q.QueryRowContext(ctx, `SELECT count(*) FROM (SELECT r.verdict,r.graded_prompt,r.graded_expected,t.prompt,t.answer FROM reviews r JOIN items t ON t.id=r.item_id AND t.user_id=r.user_id WHERE r.user_id=? AND r.item_id=? AND r.at>=? AND `+fitWritten+` ORDER BY r.at DESC,r.id DESC LIMIT 2) WHERE verdict<>'right' AND graded_prompt=prompt AND graded_expected=answer`, u.uid, id, ts(now.AddDate(0, 0, -30))).Scan(&matches)
+	err := q.QueryRowContext(ctx, `SELECT count(*) FROM (SELECT r.verdict,r.graded_prompt,r.graded_expected,t.prompt,t.answer FROM reviews r JOIN items t ON t.id=r.item_id AND t.user_id=r.user_id WHERE r.user_id=? AND r.item_id=? AND r.judge<>'agent' AND r.at>=? AND `+fitWritten+` ORDER BY r.at DESC,r.id DESC LIMIT 2) WHERE verdict<>'right' AND graded_prompt=prompt AND graded_expected=answer`, u.uid, id, ts(now.AddDate(0, 0, -30))).Scan(&matches)
 	return matches == 2, err
 }

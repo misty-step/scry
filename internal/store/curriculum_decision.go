@@ -17,7 +17,7 @@ type planChange struct {
 
 func (u *UserStore) loadDecisions(ctx context.Context, tx *sql.Tx, plan *PracticePlan, now time.Time) error {
 	rows, err := tx.QueryContext(ctx, `SELECT d.stamp,d.item_id,d.actor,d.at,d.state,d.payload,coalesce(a.verdict,''),
- coalesce((SELECT r.verdict FROM reviews r WHERE r.user_id=d.user_id AND r.item_id=d.item_id AND r.at>a.at+86400 AND r.practice=0 AND r.revealed=0 AND trim(r.answer)<>'' AND r.graded_prompt=t.prompt AND r.graded_expected=t.answer ORDER BY r.at,r.id LIMIT 1),'')
+ coalesce((SELECT r.verdict FROM reviews r WHERE r.user_id=d.user_id AND r.item_id=d.item_id AND r.at>a.at+86400 AND r.judge<>'agent' AND r.practice=0 AND r.revealed=0 AND trim(r.answer)<>'' AND r.graded_prompt=t.prompt AND r.graded_expected=t.answer ORDER BY r.at,r.id LIMIT 1),'')
  FROM plan_decisions d JOIN items t ON t.user_id=d.user_id AND t.id=d.item_id
  JOIN ideas i ON i.id=t.idea_id AND i.user_id=t.user_id
  LEFT JOIN plan_attempts a ON a.user_id=d.user_id AND a.stamp=d.stamp
