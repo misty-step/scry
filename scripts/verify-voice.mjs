@@ -75,6 +75,10 @@ async function run(browser, phone, colorScheme) {
       const capture = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
       navigator.mediaDevices.getUserMedia = async constraints => {
         const stream = await capture(constraints);
+        // A disabled live Chrome track emits digital silence through the
+        // real Web Audio graph. Permission is still granted throughout.
+        if (window.silentMic) stream.getAudioTracks()[0].enabled = false;
+        window.requestedInput = constraints.audio.deviceId?.exact;
         window.tracks.push(...stream.getAudioTracks());
         return stream;
       };
@@ -116,6 +120,27 @@ async function run(browser, phone, colorScheme) {
     assert.deepEqual(uploads, []);
     assert.equal(await page.evaluate(() => window.tracks.length), 0);
 
+    await draft.fill("Keep this");
+    await page.evaluate(() => { window.silentMic = true; });
+    await start();
+    await q("[data-voice-label]").filter({ hasText: "No sound" }).waitFor();
+    await snapshot("silent");
+    await click(mic);
+    await released();
+    await q("[data-status]").filter({ hasText: /no sound/i }).waitFor();
+    const picker = q("[data-voice-input]");
+    await picker.waitFor();
+    await snapshot("choose-mic");
+    assert.equal(await draft.inputValue(), "Keep this");
+    assert.ok(await draft.isEditable());
+    const chosen = await picker.locator("option").last().getAttribute("value");
+    assert.ok(chosen);
+    await picker.selectOption(chosen);
+    await page.evaluate(() => { window.silentMic = false; });
+    assert.equal(await page.evaluate(() => window.tracks.length), 1, "changing mic must not record");
+    assert.deepEqual(uploads, []);
+    assert.deepEqual(grades, []);
+
     // Delay only the response to make the real pending state observable.
     const delayTranscript = () => page.route("**/study/speech", async route => {
       const response = await route.fetch();
@@ -124,13 +149,15 @@ async function run(browser, phone, colorScheme) {
     }, { times: 1 });
     await delayTranscript();
     await start();
+    assert.equal(await page.evaluate(() => window.requestedInput), chosen);
+    assert.equal(await picker.count(), 0);
     await wait(1100);
     await snapshot("listening");
     await click(mic);
     await q('[data-voice-state="transcribing"]').waitFor();
     await released();
     await snapshot("transcribing");
-    await page.waitForFunction(() => document.querySelector("[data-answer-input]").value === "Alfa");
+    await page.waitForFunction(() => document.querySelector("[data-answer-input]").value === "Keep this Alfa");
     assert.equal(uploads.length, 1);
     assert.equal(uploads[0].toString("ascii", 0, 4), "RIFF");
     assert.equal(uploads[0].toString("ascii", 8, 12), "WAVE");
@@ -207,7 +234,7 @@ async function run(browser, phone, colorScheme) {
     assert.deepEqual(grades, ["/study/answer"]);
     assert.deepEqual(errors, []);
     results.push({ name, uploadBytes: uploads.map(b => b.length), grades });
-    console.log(name, "passed capture, edit, grade, cancellation, denied permission, retry and late lesson response");
+    console.log(name, "passed silent input, microphone switch, capture, edit, grade, cancellation, denied permission, retry and late lesson response");
   } finally {
     await ctx?.close();
     await video?.saveAs(path.join(out, name + ".webm"));

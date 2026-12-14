@@ -7,9 +7,12 @@
       !window.AudioWorkletNode || !window.AudioContext || !window.OfflineAudioContext) return;
 
   const maxSeconds = 120;
-  const unheard = "Didn't catch that. Try again or type it.";
+  const silencePeak = 16; // 16-bit PCM, same floor as speech.Inspect
+  const silent = "No sound. Check your microphone or choose another.";
+  const unheard = "No words recognized. Try speaking closer to the mic.";
   const interrupted = "Recording stopped. Tap the mic to try again.";
   let active;
+  let microphone = ""; // This page only. Never send the device ID to Scry.
 
   // Resample once, after releasing the mic. A two-minute mono recording
   // fits under the server limit even on devices capturing at 96 kHz.
@@ -38,10 +41,13 @@
     data.setUint16(34, 16, true);
     label(36, "data");
     data.setUint32(40, data.byteLength - 44, true);
+    let peak = 0;
     for (let i = 0; i < pcm.length; i++) {
-      data.setInt16(44 + 2*i, Math.round(Math.max(-1, Math.min(1, pcm[i])) * 32767), true);
+      const sample = Math.round(Math.max(-1, Math.min(1, pcm[i])) * 32767);
+      peak = Math.max(peak, Math.abs(sample));
+      data.setInt16(44 + 2*i, sample, true);
     }
-    return data.buffer;
+    return peak > silencePeak ? data.buffer : null;
   }
 
   function attach(input, setAside) {
@@ -60,6 +66,39 @@
     mic.setAttribute("aria-label", speak);
     bar.hidden = false;
 
+    // Only look up input labels to recover from a failed attempt. Choosing
+    // one never records. A subsequent press opens just that microphone.
+    let picker;
+    async function offerInputs() {
+      const select = picker = document.createElement("select");
+      select.className = "voice-input";
+      select.setAttribute("data-voice-input", "");
+      select.setAttribute("aria-label", "Microphone");
+      let devices;
+      try {
+        devices = await navigator.mediaDevices.enumerateDevices();
+      } catch { return; } // Some browsers expose only the system choice.
+      if (picker !== select || !line.isConnected || active) return;
+      const inputs = devices.filter(d => d.kind === "audioinput" && d.deviceId);
+      if (!inputs.length) return;
+      if (!inputs.some(d => d.deviceId === "default")) select.add(new Option("System default", ""));
+      for (const d of inputs) {
+        const id = d.deviceId === "default" ? "" : d.deviceId;
+        select.add(new Option(d.label || "Microphone " + (select.length + 1), id, false, id === microphone));
+      }
+      select.onchange = () => {
+        microphone = select.value;
+        status.textContent = "Tap the mic to try again.";
+        status.removeAttribute("data-failed");
+      };
+      line.after(select);
+    }
+
+    function clearPicker() {
+      picker?.remove();
+      picker = null;
+    }
+
     function state(phase, text) {
       line.dataset.voiceState = phase;
       label.textContent = text;
@@ -70,7 +109,8 @@
       mic.title = "Stop recording";
       mic.setAttribute("aria-label", mic.title);
       clock.textContent = listening ? "0:00" : "";
-      if (phase !== "listening") bar.style.removeProperty("--level");
+      if (listening) bar.style.setProperty("--level", 0);
+      else bar.style.removeProperty("--level");
       (listening ? mic : cancel).focus({preventScroll: true});
     }
 
@@ -99,6 +139,7 @@
       status.textContent = message;
       status.toggleAttribute("data-failed", !!message);
       status.toggleAttribute("data-voice-error", !!message);
+      if (message === silent || message === unheard || message === interrupted) offerInputs();
       if (bar.contains(document.activeElement) || document.activeElement === document.body) {
         mic.focus({preventScroll: true});
       }
@@ -109,6 +150,7 @@
       const actions = asking ? form.querySelectorAll(".composer-actions button") : document.querySelectorAll("[data-check], [data-reveal], [data-teach], [data-snooze], [data-delete], [data-learn-form] button:not([type=button])");
       const rec = active = {abort: new AbortController(), enable: setAside([...actions]), chunks: [], length: 0};
       rec.cancel = () => finish(rec);
+      clearPicker();
       status.textContent = "";
       status.removeAttribute("data-voice-error");
       input.readOnly = true;
@@ -118,15 +160,20 @@
         // Resume within the original user gesture. A late permission grant
         // must close its own tracks, even if a new card is already visible.
         const ctx = rec.ctx = new AudioContext();
-        const opening = navigator.mediaDevices.getUserMedia({ audio: {channelCount: 1} }).then(stream => {
+        // This is dictation with no remote speaker. Avoid call processing
+        // that can gate a quiet voice or a virtual input down to silence.
+        const audio = {echoCancellation: false, noiseSuppression: false};
+        if (microphone) audio.deviceId = {exact: microphone};
+        const opening = navigator.mediaDevices.getUserMedia({audio}).then(stream => {
           if (active !== rec) stream.getTracks().forEach(t => t.stop());
           else rec.stream = stream;
         });
         await Promise.all([opening, ctx.resume(), ctx.audioWorklet.addModule(moduleURL)]);
         if (active !== rec) return;
         if (!form.isConnected || document.hidden || !rec.stream.active) return finish(rec, interrupted);
-        rec.stream.getAudioTracks()[0].onended = () => finish(rec, interrupted);
-        const node = rec.node = new AudioWorkletNode(ctx, "answer-recorder", {channelCount: 1, channelCountMode: "explicit"});
+        const track = rec.stream.getAudioTracks()[0];
+        track.onended = () => finish(rec, interrupted);
+        const node = rec.node = new AudioWorkletNode(ctx, "answer-recorder", {channelInterpretation: "discrete"});
         node.onprocessorerror = () => finish(rec, interrupted);
         node.port.onmessage = ({data}) => {
           if (active !== rec) return;
@@ -134,27 +181,37 @@
           rec.chunks.push(data);
           rec.length += data.length;
           let peak = 0;
-          for (let i = 0; i < data.length; i += 4) peak = Math.max(peak, Math.abs(data[i]));
-          bar.style.setProperty("--level", Math.min(1, .18 + Math.sqrt(peak)*1.7));
+          for (const sample of data) peak = Math.max(peak, Math.abs(sample));
+          if (peak * 32767 > silencePeak) rec.signal = true;
+          bar.style.setProperty("--level", Math.min(1, Math.sqrt(peak)*2));
           if (rec.length >= ctx.sampleRate * maxSeconds) stop(rec);
         };
         rec.source = ctx.createMediaStreamSource(rec.stream);
         rec.source.connect(node).connect(ctx.destination);
         clearTimeout(rec.deadline);
         state("listening", "Listening");
-        const started = performance.now();
+        rec.started = performance.now();
         rec.tick = setInterval(() => {
-          const s = Math.floor((performance.now()-started)/1000);
+          const elapsed = performance.now() - rec.started;
+          const s = Math.floor(elapsed/1000);
+          const hint = track.muted || (!rec.signal && elapsed >= 1500) ? "No sound" : "Listening";
+          if (label.textContent !== hint) label.textContent = hint;
           clock.textContent = Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
           if (s >= maxSeconds) stop(rec);
         }, 250);
       } catch (err) {
+        if (active !== rec) return;
+        if (microphone && ["OverconstrainedError", "NotFoundError", "NotReadableError"].includes(err.name)) {
+          microphone = "";
+          return finish(rec, interrupted);
+        }
         finish(rec, err.name === "NotAllowedError" ? permission : "Mic unavailable. Try again or type instead.");
       }
     }
 
     function stop(rec) {
       if (active !== rec || line.dataset.voiceState !== "listening") return;
+      rec.elapsed = performance.now() - rec.started;
       state("transcribing", "Transcribing…");
       clearInterval(rec.tick);
       rec.stream.getTracks().forEach(t => t.stop());
@@ -165,7 +222,7 @@
     async function upload(rec) {
       release(rec);
       const rate = rec.ctx.sampleRate;
-      if (rec.length < rate/4) return finish(rec, unheard);
+      if (rec.length < rate/4) return finish(rec, rec.elapsed >= 500 ? silent : "Recording too short. Say a word before stopping.");
       rec.deadline = setTimeout(() => finish(rec, "Transcription timed out. Try again."), 25000);
       try {
         const samples = new Float32Array(rec.length);
@@ -174,6 +231,7 @@
         rec.chunks = [];
         const body = await wav(samples, rate);
         if (active !== rec || !input.isConnected) return finish(rec);
+        if (!body) return finish(rec, silent);
         const response = await fetch("/study/speech", {
           method: "POST", body, signal: rec.abort.signal, redirect: "error", cache: "no-store",
           headers: {"Content-Type": "audio/wav", "X-CSRF-Token": form.elements.csrf.value}
@@ -202,6 +260,7 @@
     mic.addEventListener("click", () => active ? stop(active) : start());
     cancel.addEventListener("click", () => active?.cancel());
     input.addEventListener("input", () => {
+      clearPicker();
       if (status.hasAttribute("data-voice-error")) {
         status.textContent = "";
         status.removeAttribute("data-failed");
