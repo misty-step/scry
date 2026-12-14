@@ -405,15 +405,15 @@ func TestSlice41_Icons_OneFamilyOfInlineLineIcons(t *testing.T) {
 			t.Errorf("starter icon %q is not drawn", name)
 		}
 	}
-	for _, name := range []string{"cards", "library", "create", "billing", "settings", "plus", "check", "chevron", "pencil",
+	for _, name := range []string{"cards", "library", "billing", "settings", "plus", "check", "chevron", "pencil",
 		"calendar", "spinner", "verdict-right", "verdict-close", "verdict-missed"} {
 		if _, ok := iconPaths[name]; !ok {
 			t.Errorf("interface icon %q is not drawn", name)
 		}
 	}
-	// Study and Create do not share a glyph.
-	if iconPaths["cards"] == iconPaths["create"] {
-		t.Error("Study and Create use the same icon")
+	// Study and Learn do not share a glyph.
+	if iconPaths["cards"] == iconPaths["plus"] {
+		t.Error("Study and Learn use the same icon")
 	}
 }
 
@@ -444,7 +444,7 @@ func TestSlice41_Icons_TemplatesUseOnlyDrawnIconsAndNoEmoji(t *testing.T) {
 			}
 		}
 	}
-	for _, name := range []string{"cards", "library", "create", "billing", "settings", "plus", "check", "chevron", "pencil", "calendar", "spinner"} {
+	for _, name := range []string{"cards", "library", "billing", "settings", "plus", "check", "chevron", "pencil", "calendar", "spinner"} {
 		if !used[name] {
 			t.Errorf("no template uses the icon %q", name)
 		}
