@@ -534,7 +534,9 @@ func (s *Store) RestoreUser(ctx context.Context, snapshot, email string) (int64,
 		return 0, err
 	}
 	// Restoring data never resumes paid work on an old authorization.
-	if _, err := tx.ExecContext(ctx, "UPDATE study_goals SET remaining=0 WHERE user_id=?", uid); err != nil {
+	if _, err := tx.ExecContext(ctx, `UPDATE study_goals SET remaining=0,
+  state=CASE WHEN remaining>0 OR state='working' THEN 'interrupted' ELSE state END
+  WHERE user_id=?`, uid); err != nil {
 		return 0, err
 	}
 	if !hasHistory {

@@ -91,6 +91,9 @@ func (a *App) Tutor(ctx context.Context, user store.User, id, cardID, reviewID i
 	}
 	addTutorEvidence(&in, attempts, cardID, user.Location())
 
+	if err := us.RequestTutor(ctx, id, cardID, reviewID, a.now()); err != nil {
+		return ConceptTutor{}, err
+	}
 	return a.teachTutor(ctx, user.ID, id, cardID != 0, in, topic, fallbackTutorial(in))
 }
 
@@ -199,6 +202,9 @@ func (a *App) CardTutor(ctx context.Context, user store.User, cardID int64, answ
 		} else {
 			fallback.Explanation = "Compare your answer with the core idea. " + fallback.Explanation
 		}
+	}
+	if err := a.Store.For(user.ID).RequestTutor(ctx, card.IdeaID, card.ID, 0, a.now()); err != nil {
+		return ConceptTutor{}, err
 	}
 	return a.teachTutor(ctx, user.ID, card.IdeaID, true, in, topic, fallback)
 }

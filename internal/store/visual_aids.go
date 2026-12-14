@@ -239,11 +239,16 @@ func (u *UserStore) VisualAidImage(ctx context.Context, id int64) ([]byte, error
 // AttachVisualAids publishes all parts of a quiz together. Attachments are
 // immutable so editing by ID always uses the same source, including on retry.
 func (u *UserStore) AttachVisualAids(ctx context.Context, card int64, aids []VisualAid, now time.Time) ([]VisualAid, error) {
-	tx, err := u.s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return nil, err
-	}
-	defer tx.Rollback()
+	var out []VisualAid
+	err := u.tx(ctx, func(tx *sql.Tx) error {
+		var err error
+		out, err = u.attachVisualAids(ctx, tx, card, aids, now)
+		return err
+	})
+	return out, err
+}
+
+func (u *UserStore) attachVisualAids(ctx context.Context, tx *sql.Tx, card int64, aids []VisualAid, now time.Time) ([]VisualAid, error) {
 	var exists bool
 	if err := tx.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM items t
 		JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id AND i.deleted_at = 0
@@ -271,5 +276,5 @@ func (u *UserStore) AttachVisualAids(ctx context.Context, card int64, aids []Vis
 		a.CardID = card
 		out = append(out, a)
 	}
-	return out, tx.Commit()
+	return out, nil
 }

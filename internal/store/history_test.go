@@ -164,6 +164,10 @@ func TestLedger_BackfillAndRestoreHistory(t *testing.T) {
 		}
 		var events, attempts, successes, remaining, meta int
 		err := s.DB().QueryRow(`SELECT events,attempts,successes,remaining,(SELECT count(*) FROM interaction_context) FROM plan_scans JOIN study_goals USING(user_id) WHERE item_id=?`, item).Scan(&events, &attempts, &successes, &remaining, &meta)
+		var state string
+		if e := s.DB().QueryRow("SELECT state FROM study_goals WHERE user_id=?", u.uid).Scan(&state); e != nil || state != "interrupted" {
+			t.Fatalf("restored run state %q: %v", state, e)
+		}
 		if err != nil || events != 5 || attempts != 1 || successes != 1 || remaining != 0 || meta != 0 {
 			t.Fatalf("restore state %d/%d/%d, remaining=%d context=%d: %v", events, attempts, successes, remaining, meta, err)
 		}
@@ -206,4 +210,48 @@ func TestLedger_BackfillAndRestoreHistory(t *testing.T) {
 	}
 	restore(legacy)
 	check()
+}
+
+func TestLedger_HelpChangesAndPracticeStayOutOfScores(t *testing.T) {
+	s, u, idea, item, now := historyFixture(t)
+	ctx := context.Background()
+	agent := WithAgentActor(ctx, AgentToken{ID: 1, UserID: u.uid, Name: "mentor"})
+	if err := u.RequestTutor(agent, idea, item, 0, now); err != nil {
+		t.Fatal(err)
+	}
+	if err := u.RequestTutor(agent, idea, item, 99, now); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("orphan tutor request: %v", err)
+	}
+	if _, err := s.DB().Exec("INSERT INTO plan_attempts(user_id,item_id,stamp,at,verdict,reason,reply,actor) VALUES(?,?,'a',?,'close','{}','private','agent:mentor')", u.uid, item, ts(now)); err != nil {
+		t.Fatal(err)
+	}
+	events := historyRows(t, u, item)
+	if len(events) != 3 || events[1].Kind != "tutor" || events[1].Actor != "agent:mentor" || events[2].Kind != "plan_attempt" || events[2].Effect != "close" || events[2].Actor != "agent:mentor" {
+		t.Fatalf("assisted events: %+v", events)
+	}
+	var scores int
+	if err := s.DB().QueryRow("SELECT events FROM plan_scans WHERE user_id=? AND item_id=?", u.uid, item).Scan(&scores); err != nil || scores != 0 {
+		t.Fatalf("unexpected direct evidence: %d %v", scores, err)
+	}
+	if err := u.SetIdeaDiagram(agent, idea, []byte("one"), now); err != nil {
+		t.Fatal(err)
+	}
+	if err := u.SetIdeaDiagram(agent, idea, []byte("two"), now); err != nil {
+		t.Fatal(err)
+	}
+	if err := u.RemoveIdeaDiagram(agent, idea); err != nil {
+		t.Fatal(err)
+	}
+	if err := u.SetTopicPaused(agent, idea, true, now); err != nil {
+		t.Fatal(err)
+	}
+	all := historyRows(t, u, 0)
+	for i, kind := range []string{"diagram", "diagram_edited", "diagram_removed", "topic_pause"} {
+		if got := all[len(all)-4+i]; got.Kind != kind || got.Actor != "agent:mentor" {
+			t.Fatalf("event %s: %+v", kind, got)
+		}
+	}
+	if _, err := s.DB().Exec("DELETE FROM users WHERE id=?", u.uid); err != nil {
+		t.Fatal(err)
+	}
 }

@@ -125,6 +125,7 @@ type observation struct {
 }
 
 const (
+	liveOldIdea = "EXISTS(SELECT 1 FROM ideas i JOIN users u ON u.id=i.user_id WHERE i.user_id=OLD.user_id AND i.id=OLD.idea_id)"
 	cardIdea    = `(SELECT idea_id FROM items WHERE id=NEW.item_id AND user_id=NEW.user_id)`
 	cardCols    = "item_id,idea_id"
 	learnCols   = cardCols + ",effect"
@@ -136,7 +137,7 @@ var observations = []observation{
 	{"topic_edited", "UPDATE OF title,summary,parent_id ON ideas", "NEW.title<>OLD.title OR NEW.summary<>OLD.summary OR NEW.parent_id IS NOT OLD.parent_id", "idea_id,previous_version", `NEW.id,json_object('title',OLD.title,'summary',OLD.summary,'parent_id',OLD.parent_id)`},
 	{"topic_pin", "UPDATE OF pinned ON ideas", "NEW.pinned<>OLD.pinned", "idea_id,effect", "NEW.id,CASE WHEN NEW.pinned THEN 'pinned' ELSE 'unpinned' END"},
 	{"topic_pause", "INSERT ON paused_topics", "", "idea_id", "NEW.idea_id"},
-	{"topic_resume", "DELETE ON paused_topics", "EXISTS(SELECT 1 FROM ideas WHERE user_id=OLD.user_id AND id=OLD.idea_id)", "idea_id", "OLD.idea_id"},
+	{"topic_resume", "DELETE ON paused_topics", liveOldIdea, "idea_id", "OLD.idea_id"},
 	{"topic_status", "UPDATE OF deleted_at ON ideas", "NEW.deleted_at<>OLD.deleted_at", "idea_id,effect", "NEW.id,CASE WHEN NEW.deleted_at=0 THEN 'restored' ELSE 'removed' END"},
 	{"card_created", "INSERT ON items", "", cardCols, "NEW.id,NEW.idea_id"},
 	{"card_edited", "UPDATE OF idea_id,prompt,answer,exact ON items", "NEW.idea_id<>OLD.idea_id OR NEW.prompt<>OLD.prompt OR NEW.answer<>OLD.answer OR NEW.exact<>OLD.exact",
@@ -157,14 +158,21 @@ var observations = []observation{
 	{"bridge", "INSERT ON item_bridges", "", cardCols + ",effect", "NEW.parent_item_id,(SELECT idea_id FROM items WHERE id=NEW.parent_item_id AND user_id=NEW.user_id),'accepted'"},
 	{"bridge_end", "UPDATE OF ended_at ON item_bridges", "OLD.ended_at=0 AND NEW.ended_at>0", cardCols + ",effect", "NEW.parent_item_id,(SELECT idea_id FROM items WHERE id=NEW.parent_item_id AND user_id=NEW.user_id),NEW.end_reason"},
 	{"resource", "INSERT ON learning_resources", "", cardCols + ",effect", "NEW.item_id,COALESCE(NEW.idea_id," + cardIdea + "),NEW.kind"},
+	{"resource_edited", "UPDATE OF title,url,kind,body ON learning_resources", "NEW.title<>OLD.title OR NEW.url<>OLD.url OR NEW.kind<>OLD.kind OR NEW.body<>OLD.body",
+		cardCols + ",effect,previous_version", "NEW.item_id,COALESCE(NEW.idea_id," + cardIdea + "),NEW.kind,json_object('id',OLD.id,'kind',OLD.kind,'title',OLD.title,'url',OLD.url,'body',OLD.body)"},
 	{"visual", "INSERT ON card_visual_aids", "", cardCols + ",effect", "NEW.card_id,(SELECT idea_id FROM items WHERE id=NEW.card_id AND user_id=NEW.user_id),NEW.role"},
 	{"diagram", "INSERT ON idea_diagrams", "", "idea_id", "NEW.idea_id"},
+	{"diagram_edited", "UPDATE OF body ON idea_diagrams", "NEW.body<>OLD.body", "idea_id,previous_version", "NEW.idea_id,OLD.body"},
+	{"diagram_removed", "DELETE ON idea_diagrams", liveOldIdea, "idea_id", "OLD.idea_id"},
 	{"link", "INSERT ON idea_links", "", "idea_id,effect", "NEW.a_id,NEW.b_id"},
+	{"unlink", "DELETE ON idea_links", "(SELECT count(*) FROM ideas i JOIN users u ON u.id=i.user_id WHERE i.user_id=OLD.user_id AND i.id IN(OLD.a_id,OLD.b_id))=2", "idea_id,effect", "OLD.a_id,OLD.b_id"},
 	{"goal", "INSERT ON study_goals", "NEW.goal<>'' OR NEW.focus<>'balanced'", "effect", "NEW.focus"},
 	{"goal_changed", "UPDATE OF goal,focus ON study_goals", "NEW.goal<>OLD.goal OR NEW.focus<>OLD.focus", "effect,previous_version", "NEW.focus,json_object('goal',OLD.goal,'focus',OLD.focus)"},
+	{"analysis", "UPDATE OF run ON study_goals", "NEW.run<>OLD.run", "effect", "NEW.state"},
 	{"plan", "INSERT ON plan_decisions", "", cardCols + ",effect", "NEW.item_id," + cardIdea + ",NEW.state"},
 	{"plan_undo", "UPDATE OF undo_at ON plan_decisions", "NEW.undo_at>0 AND OLD.undo_at=0", cardCols + ",effect", "NEW.item_id," + cardIdea + ",NEW.state"},
 	{"plan_attempt", "INSERT ON plan_attempts", "", cardCols + ",effect", "NEW.item_id," + cardIdea + ",NEW.verdict"},
+	{"relation_edited", "UPDATE OF confidence,live ON concept_edges", "NEW.confidence<>OLD.confidence OR NEW.live<>OLD.live", "idea_id,effect,previous_version", "NEW.to_concept_id,NEW.relation,json_object('from',OLD.from_concept_id,'live',OLD.live,'confidence',OLD.confidence)"},
 	{"relation", "INSERT ON concept_edges", "", "idea_id,effect", "NEW.to_concept_id,NEW.relation"},
 }
 
@@ -199,7 +207,11 @@ func (o observation) ddl() string {
 		at, actor = "NEW.at", "COALESCE(NULLIF(NEW.actor,''),'learner')"
 	case "plan_undo":
 		at, actor = "NEW.undo_at", "COALESCE(NULLIF(NEW.undo_by,''),'learner')"
-	case "topic_resume":
+	case "diagram", "diagram_edited":
+		at = "NEW.updated_at"
+	case "analysis", "goal", "goal_changed":
+		actor = "COALESCE(NULLIF(NEW.actor,''),'learner')"
+	case "topic_resume", "diagram_removed", "unlink":
 		owner = "OLD.user_id"
 	}
 	return fmt.Sprintf(`CREATE TRIGGER IF NOT EXISTS history_%s AFTER %s%s BEGIN
@@ -255,6 +267,8 @@ func backfillHistory(tx *sql.Tx, uid int64) error {
  UNION ALL SELECT user_id,at,CASE WHEN judge='agent' THEN 'agent' ELSE 'unknown' END,`+reviewKind+`,`+cardIdea+`,item_id,id,session_id,verdict,duration_ms,1 FROM reviews AS NEW WHERE ?1=0 OR user_id=?1
  UNION ALL SELECT user_id,updated_at,'unknown','learn_snapshot',`+cardIdea+`,item_id,NULL,NULL,level,NULL,1 FROM learn_runs AS NEW WHERE ?1=0 OR user_id=?1
  UNION ALL SELECT user_id,paused_at,'unknown','topic_pause',idea_id,NULL,NULL,NULL,'',NULL,1 FROM paused_topics WHERE ?1=0 OR user_id=?1
+ UNION ALL SELECT user_id,created_at,'unknown','visual',(SELECT idea_id FROM items WHERE id=a.card_id AND user_id=a.user_id),card_id,NULL,NULL,role,NULL,1 FROM card_visual_aids a WHERE ?1=0 OR user_id=?1
+ UNION ALL SELECT user_id,updated_at,'unknown','diagram_snapshot',idea_id,NULL,NULL,NULL,'',NULL,1 FROM idea_diagrams WHERE ?1=0 OR user_id=?1
  UNION ALL SELECT user_id,created_at,'unknown','resource',COALESCE(idea_id,`+cardIdea+`),item_id,NULL,NULL,kind,NULL,1 FROM learning_resources AS NEW WHERE ?1=0 OR user_id=?1
  UNION ALL SELECT user_id,created_at,'unknown','bridge',(SELECT idea_id FROM items WHERE id=b.parent_item_id),parent_item_id,NULL,NULL,'accepted',NULL,1 FROM item_bridges b WHERE ?1=0 OR user_id=?1
  UNION ALL SELECT user_id,ended_at,'unknown','bridge_end',(SELECT idea_id FROM items WHERE id=b.parent_item_id),parent_item_id,NULL,NULL,end_reason,NULL,1 FROM item_bridges b WHERE ended_at>0 AND (?1=0 OR user_id=?1)

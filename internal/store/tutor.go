@@ -144,3 +144,15 @@ func (u *UserStore) TutorMastered(ctx context.Context, concept int64, dueBefore 
 	}
 	return titles, rows.Err()
 }
+
+// RequestTutor marks a request for help even on cache hits. Keep the event
+// separate from evidence of recall and never join a foreign card or review.
+func (u *UserStore) RequestTutor(ctx context.Context, idea, card, review int64, now time.Time) error {
+	return one(u.activityExec(ctx, `INSERT INTO interactions(user_id,at,actor,kind,idea_id,item_id,review_id)
+ SELECT i.user_id,?5,COALESCE(c.actor,'learner'),'tutor',i.id,NULLIF(?3,0),NULLIF(?4,0)
+ FROM ideas i LEFT JOIN interaction_context c ON c.owner=i.user_id
+ WHERE i.user_id=?1 AND i.id=?2 AND i.deleted_at=0
+ AND (?3=0 OR EXISTS(SELECT 1 FROM items WHERE id=?3 AND user_id=?1 AND idea_id=?2 AND deleted_at=0))
+ AND (?4=0 OR EXISTS(SELECT 1 FROM reviews WHERE id=?4 AND item_id=?3 AND user_id=?1))`,
+		u.uid, idea, card, review, ts(now)))
+}
