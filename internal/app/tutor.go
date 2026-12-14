@@ -249,6 +249,52 @@ func (a *App) teachTutor(ctx context.Context, uid, id int64, cardScoped bool, in
 	return result, ctx.Err()
 }
 
+// ReviewContrast is a short, edited answer for questions asking learners
+// to distinguish two ideas. Only select it for the specific question and key.
+// Neither the learner's words nor their grade influence this presentation.
+type ReviewContrast struct {
+	Takeaway string
+	Terms    []studio.TutorialStep
+	Example  []studio.TutorialStep
+}
+
+func ReviewDistinction(prompt, expected string) *ReviewContrast {
+	q, a := strings.ToLower(prompt), strings.ToLower(expected)
+	if !strings.Contains(q, "differ") && !strings.Contains(q, "distinguish") && !strings.Contains(q, "contrast") && !strings.Contains(q, "compare") {
+		return nil
+	}
+	pair := func(first, second string) bool {
+		return strings.Contains(q, first) && strings.Contains(q, second) && strings.Contains(a, first) && strings.Contains(a, second)
+	}
+	switch {
+	case pair("storage strength", "retrieval strength") && (strings.Contains(q, "disuse") || strings.Contains(q+a, "memory")):
+		return &ReviewContrast{
+			Takeaway: "You can draw a blank on something you know well.",
+			Terms: []studio.TutorialStep{
+				{Label: "Storage", Body: "How well you’ve learned it."},
+				{Label: "Retrieval", Body: "How easily you can recall it now."},
+			},
+			Example: []studio.TutorialStep{
+				{Label: "Without a cue", Body: "You know an old song by heart, but you can’t think of the first line."},
+				{Label: "With a cue", Body: "A friend hums the opening notes and you sing the whole verse. The cue made the words easier to retrieve."},
+			},
+		}
+	case pair("speed", "velocity") && strings.Contains(a, "direction"):
+		return &ReviewContrast{
+			Takeaway: "You can change velocity without speeding up.",
+			Terms: []studio.TutorialStep{
+				{Label: "Speed", Body: "How fast you move."},
+				{Label: "Velocity", Body: "How fast you move and in which direction."},
+			},
+			Example: []studio.TutorialStep{
+				{Label: "Before a turn", Body: "You’re cycling north at 12 km/h."},
+				{Label: "After the turn", Body: "You’re cycling east at 12 km/h. Your speed stayed the same, but your velocity changed."},
+			},
+		}
+	}
+	return nil
+}
+
 // ReviewExample returns the same reviewed example as the lesson without
 // requesting a model, reading a learner's history, or changing their session.
 func ReviewExample(prompt, answer, concept string) []studio.TutorialStep {
@@ -265,6 +311,9 @@ func ReviewExample(prompt, answer, concept string) []studio.TutorialStep {
 // Reuse the same worked example in the short lesson and the review tutor.
 // Match a specific card before consulting its broader library grouping.
 func cardExample(title, prompt, answer string) (string, []studio.TutorialStep) {
+	if contrast := ReviewDistinction(prompt, answer); contrast != nil {
+		return contrast.Takeaway, contrast.Example
+	}
 	if studio.IsDelayedJudgment(prompt, answer) {
 		return "A delayed check helps you decide what to study again.", []studio.TutorialStep{
 			{Label: "Right away", Body: "Study the pair river and glass. Both words still feel familiar, so it’s easy to predict you’ll remember them."},

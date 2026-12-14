@@ -606,7 +606,7 @@ func TestExplain_OnDemandAfterTheVerdictNeverChangesIt(t *testing.T) {
 			Fallback bool
 		}
 		_ = json.Unmarshal([]byte(body), &out)
-		if status != 200 || out.Fallback || !strings.HasPrefix(out.Text, "What differed: you answered “something else”") || len([]rune(out.Text)) > ai.ExplainMaxChars {
+		if status != 200 || out.Fallback || !strings.HasPrefix(out.Text, "You wrote “something else”") || len([]rune(out.Text)) > ai.ExplainMaxChars {
 			t.Fatalf("%s: %d %s", v, status, body)
 		}
 		if ex.Calls() != 1 {
@@ -629,7 +629,7 @@ func TestExplain_OnDemandAfterTheVerdictNeverChangesIt(t *testing.T) {
 		if status != 200 {
 			t.Fatal(status)
 		}
-		has(t, page, "What differed: you answered “something else”", ai.PlainWhy(v))
+		has(t, page, "You wrote “something else”", ai.PlainWhy(v))
 		hasNot(t, page, "data-explain aria-controls")
 	}
 }
@@ -674,7 +674,7 @@ func TestExplain_GuardsAuthOwnershipCSRFAndKind(t *testing.T) {
 	hist, _ := lib.History(ctx, it.ID)
 	before := mustItem(t, lib, it.ID).Sched
 	status, out := b.explain(hist[0].ID, true)
-	if status != http.StatusOK || !strings.Contains(out, "Why it holds:") || ex.Calls() != 1 {
+	if status != http.StatusOK || !strings.Contains(out, it.Answer) || ex.Calls() != 1 {
 		t.Fatalf("right answer: %d %s (%d explainer calls)", status, out, ex.Calls())
 	}
 	after, _ := lib.History(ctx, it.ID)

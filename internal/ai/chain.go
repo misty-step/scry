@@ -89,8 +89,8 @@ func DefaultJudgeFallbackModels() []string {
 }
 
 // GradingStep is one model the chain may ask: a decisions model or the
-// escalation LLM. Judge returns a verdict with its fixed criterion
-// sentence, or an error classed ErrDecisionUncertain or (anything else)
+// escalation LLM. Judge returns a verdict with a one-line
+// reason, or an error classed ErrDecisionUncertain or (anything else)
 // unavailable. Usage.Model is empty when the outcome is unknown (a request
 // was sent and nothing came back that says what it cost).
 type GradingStep interface {

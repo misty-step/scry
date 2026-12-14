@@ -747,6 +747,10 @@ if ("serviceWorker" in navigator) {
     var nextForm = $("[data-next-form]");
     if (nextForm) {
       initNext(nextForm);
+      var comparison = $("[data-review-comparison]");
+      if (comparison) comparison.addEventListener("toggle", function () {
+        if (comparison.open) fitComparison();
+      });
       fitComparison();
     }
     if (!$("[data-unconfirmed-card]")) prefetchStudy($("[data-session]"));
@@ -1010,6 +1014,12 @@ if ("serviceWorker" in navigator) {
       tell(failed, "");
       // An edited lead can wrap differently: keep the form in place.
       var before = save.getBoundingClientRect().top;
+      var comparison = $("[data-review-comparison]");
+      if (comparison) {
+        $("[data-review-teaching]").remove();
+        comparison.replaceWith($(".review-compare", comparison));
+      }
+      $("[data-explain-provenance]")?.classList.replace("sr", "meta");
       $$("[data-canonical]").forEach(function (el) { el.innerHTML = j.answer_html; });
       $$("[data-extended-prompt]").forEach(function (el) { el.innerHTML = j.prompt_html; });
       var prompt = $("[data-core-prompt]");

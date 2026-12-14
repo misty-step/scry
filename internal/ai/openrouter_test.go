@@ -247,7 +247,8 @@ func TestSlice20_OpenRouterExplainClampsAndFails(t *testing.T) {
 		status     int
 		want       string // "" means success
 	}{
-		{"clamped", `{"choices":[{"message":{"content":"` + long + `"},"finish_reason":"stop"}],"usage":{"prompt_tokens":1,"completion_tokens":2}}`, 200, ""},
+		{"oversized", `{"choices":[{"message":{"content":"` + long + `"},"finish_reason":"stop"}],"usage":{"prompt_tokens":1,"completion_tokens":2}}`, 200, "explanation was empty"},
+		{"length", `{"choices":[{"message":{"content":"One sentence."},"finish_reason":"length"}]}`, 200, "provider stopped early"},
 		{"refusal", `{"choices":[{"message":{"content":""},"finish_reason":"content_filter"}],"usage":{"prompt_tokens":1,"completion_tokens":0}}`, 200, "explanation provider declined"},
 		{"http error echoing key", `{"error":{"code":401,"message":"invalid key ` + routerKey + `"}}`, 401, "explanation provider status 401"},
 		{"error object on 200", `{"error":{"code":502,"message":"upstream"}}`, 200, "explanation provider status 200"},
@@ -260,13 +261,7 @@ func TestSlice20_OpenRouterExplainClampsAndFails(t *testing.T) {
 				w.WriteHeader(tc.status)
 				fmt.Fprint(w, tc.body)
 			})
-			text, use, err := c.Explain(context.Background(), ExplainInput{Question: "q", Expected: "e", Answer: "a", Verdict: srs.Missed})
-			if tc.want == "" {
-				if err != nil || len([]rune(text)) > ExplainMaxChars || !strings.HasSuffix(text, "…") || use.CostMicros != nil {
-					t.Fatalf("%q %+v %v", text, use, err)
-				}
-				return
-			}
+			_, _, err := c.Explain(context.Background(), ExplainInput{Question: "q", Expected: "e", Answer: "a", Verdict: srs.Missed})
 			if err == nil || !strings.Contains(err.Error(), tc.want) || strings.Contains(err.Error(), routerKey) {
 				t.Fatalf("err %v, want %q", err, tc.want)
 			}

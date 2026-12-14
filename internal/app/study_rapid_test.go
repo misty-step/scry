@@ -83,7 +83,7 @@ type echoExplainer struct{}
 func (echoExplainer) Name() string { return "echo" }
 
 func explanationOf(question, expected, answer string, v srs.Verdict) string {
-	return fmt.Sprintf("why %s: q=%s e=%s a=%s", v, question, expected, answer)
+	return fmt.Sprintf("why %s: q=%s e=%s a=%s.", v, question, expected, answer)
 }
 
 func (echoExplainer) Explain(_ context.Context, in ai.ExplainInput) (string, ai.Usage, error) {

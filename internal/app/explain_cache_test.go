@@ -155,3 +155,39 @@ func TestPR540_LeaderDisconnectDoesNotAbortSharedExplanationAndRestoreKeepsIt(t 
 		t.Fatalf("missing explanation in export: %v", err)
 	}
 }
+
+func TestRev2_OldExplanationsNeverChargeForRepair(t *testing.T) {
+	w := newStudyWorld(t, filepath.Join(t.TempDir(), "old.db"))
+	defer w.st.Close()
+	id := w.addItems(t, false)[0]
+	if _, err := w.app.Study(w.ctx, w.user); err != nil {
+		t.Fatal(err)
+	}
+	r, err := w.app.Answer(w.ctx, w.user, id, "the first", "typed")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ex := &ai.FakeExplainer{}
+	w.app.Explainer = ex
+	before, err := w.us.Subscription(w.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ body, want string }{
+		{"Only the direction was missing. Rebuild: Velocity also has…", "Only the direction was missing."},
+		{"The important distinction is…", r.GradedExpected},
+		{"What differed: the answers differ. Rebuild: The key.", r.GradedExpected},
+	} {
+		if _, err := w.st.DB().Exec(`INSERT OR REPLACE INTO review_explanations(user_id,review_id,body,prompt_version) VALUES(?,?,?,1)`, w.user.ID, r.ID, tc.body); err != nil {
+			t.Fatal(err)
+		}
+		got, err := w.app.Explain(w.ctx, w.user, r.ID)
+		if err != nil || got.Text != tc.want || got.Fallback {
+			t.Fatalf("repair: %+v %v", got, err)
+		}
+	}
+	after, err := w.us.Subscription(w.ctx)
+	if err != nil || ex.Calls() != 0 || before.UsedMicros != after.UsedMicros {
+		t.Fatalf("legacy cache charged twice: %v, %d calls", err, ex.Calls())
+	}
+}

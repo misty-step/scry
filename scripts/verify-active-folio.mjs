@@ -264,7 +264,9 @@ try {
       await activate(why, "Enter");
       assert.equal((await explained).status(), 200);
       const explanation = page.locator("[data-explanation]");
-      await page.waitForFunction(() => document.querySelector("[data-explanation]").textContent.includes("Rebuild:"));
+      await page.waitForFunction(() => document.querySelector("[data-explanation]").textContent.trim().length > 0);
+      assert.doesNotMatch(await explanation.textContent(), /Rebuild:|…/);
+      assert.equal(await page.locator(".verdict .why").isVisible(), false);
       if (!phone) assert.equal(await why.evaluate(el => document.activeElement === el), true);
       const cached = await data.api("POST", `reviews/${reviewID}/explain`);
       assert.equal(cached.text, await explanation.textContent());

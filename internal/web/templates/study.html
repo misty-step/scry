@@ -34,7 +34,7 @@
         <section class="review-drawer explanation" id="explanation" aria-labelledby="why-title" data-explanation-block{{if not .ExplainOpen}} hidden{{end}}>
           <h2 class="sr" id="why-title">Why</h2>
           <p data-explanation role="status">{{.Judged.Explanation}}</p>
-          <p class="sr" data-explain-provenance{{if or (not .Judged.Explanation) .ExplainFallback}} hidden{{end}}>Based on the question and answer at grading.</p>
+          <p class="{{if .Judged.Edited}}meta{{else}}sr{{end}}" data-explain-provenance{{if or (not .Judged.Explanation) .ExplainFallback}} hidden{{end}}>Based on the question and answer at grading.</p>
           <form method="post" action="/study/explain" id="review-explain" data-explain-form>
             <input type="hidden" name="csrf" value="{{.CSRF}}">
             <input type="hidden" name="review_id" value="{{.Judged.ReviewID}}">
@@ -124,7 +124,7 @@
         </section>
 {{end}}
 
-{{define "review-details"}}
+{{define "review-example"}}
         {{with .ReviewExample}}
           <details class="review-drawer" data-review-example>
             <summary class="recall-bridges-toggle"><span>{{icon "bulb"}} Example</span>{{icon "chevron"}}</summary>
@@ -133,6 +133,9 @@
             </ol>
           </details>
         {{end}}
+{{end}}
+
+{{define "review-details"}}
         {{if and .SpacingPractice (not .StudyDiagram) (not .SupplementalVisual)}}
           <details class="review-drawer" data-review-visual>
             <summary class="recall-bridges-toggle"><span>{{icon "calendar"}} Diagram</span>{{icon "chevron"}}</summary>
@@ -248,30 +251,29 @@
           <div class="long-text" data-extended-prompt>{{if .Judged.ExtendedPrompt}}{{reviewContent .Item.Prompt .Item.Exact}}{{end}}</div>
         </details>
         <div class="review-reading">
-          <p class="verdict">
+          <p class="verdict"{{if .Judged.GeneralWhy}} data-general-reason{{end}}>
             <strong class="review-mark" data-verdict="{{.Judged.Verdict}}">{{icon .Judged.MarkIcon}}{{if .Judged.Skipped}}<span data-verdict-label>Revealed</span><span class="sr" data-verdict-grade>{{.Judged.Grade}}</span>{{else}}<span data-verdict-label data-verdict-grade>{{.Judged.Grade}}</span>{{end}}</strong>
             <span class="why">{{.Judged.Why}}{{with .Judged.ExactCount}} {{.}}{{end}}</span>
             {{if .Judged.Explainable}}<button class="btn dock-secondary" type="submit" form="review-explain" data-explain aria-expanded="{{if .ExplainOpen}}true{{else}}false{{end}}" aria-controls="explanation"><span data-explain-label>Why?</span>{{icon "chevron"}}</button>{{end}}
           </p>
           {{template "explain" .}}
-          <dl class="compare review-compare">
-            <div class="compare-cell"{{if le (runes .Judged.Expected) 80}} data-brief{{end}}>
-              <dt class="meta">Correct answer</dt>
-              <dd class="compare-answer" data-core-answer><span data-canonical>{{reviewContent .Judged.Expected .Item.Exact}}</span></dd>
-              {{with .QuizReveal}}<dd>{{template "visual-aid" .}}</dd>{{end}}
-            </div>
-            <div class="compare-cell">
-              <dt class="meta">Your answer</dt>
-              {{if .Judged.Skipped}}<dd class="compare-answer compare-empty" data-submitted data-skipped>No answer given.</dd>
-              {{else}}<dd class="compare-answer" data-submitted>{{reviewContent .Judged.Answer .Item.Exact}}</dd>{{end}}
-            </div>
-          </dl>
-          {{with .SupplementalVisual}}{{template "visual-aid" .}}{{end}}
-          {{if eq .Judged.Kind "exact"}}
-          <details id="word-comparison" class="exact-comparison" open>
-            <summary class="link quiet">Word comparison</summary>
-            <p class="exact-line long-text">{{range .Judged.Ops}}{{if eq .Kind "same"}}<span class="x-same">{{.Word}}</span> {{else if eq .Kind "missing"}}<ins class="x-missing"><span class="sr">missing: </span>{{.Word}}</ins> {{else if eq .Kind "wrong"}}<del class="x-wrong"><span class="sr">you wrote: </span>{{.Word}}</del> <ins class="x-missing"><span class="sr">the text has: </span>{{.Fix}}</ins> {{else}}<del class="x-wrong"><span class="sr">not in the text: </span>{{.Word}}</del> {{end}}{{end}}</p>
-          </details>
+          {{if and .Contrast (not .QuizReveal) (not .SupplementalVisual)}}
+          <div data-review-teaching>
+            <h2 class="review-takeaway">{{.Contrast.Takeaway}}</h2>
+            <dl class="review-terms">
+              {{range .Contrast.Terms}}<div><dt>{{.Label}}</dt><dd>{{.Body}}</dd></div>{{end}}
+            </dl>
+          </div>
+          <div data-review-complements>
+            {{template "review-example" .}}
+            <details class="review-drawer" data-review-comparison>
+              <summary class="recall-bridges-toggle"><span>{{icon "cards"}} Compare answers</span>{{icon "chevron"}}</summary>
+              {{template "review-comparison" .}}
+            </details>
+          </div>
+          {{else}}
+            {{template "review-comparison" .}}
+            {{template "review-example" .}}
           {{end}}
         </div>
         {{template "review-tools" .}}
@@ -289,6 +291,7 @@
       <h1 class="prompt display" id="prompt">{{reviewContent .Prompt .Item.Exact}}</h1>
       {{with .QuizFront}}{{template "visual-aid" .}}{{end}}
       <form method="post" action="/study/answer" class="answer" data-answer-form{{if .Cloze}} data-cloze{{end}} autocomplete="off">
+        <input type="hidden" name="issued_ms" value="{{.Now.UnixMilli}}">
         <input type="hidden" name="csrf" value="{{.CSRF}}">
         <input type="hidden" name="item_id" value="{{.Item.ID}}">
         {{/* S111-2: one auto-expanding multiline field. rows="3" without
@@ -494,3 +497,25 @@
       {{end}}
     </div>
 {{end}}{{end}}
+
+{{define "review-comparison"}}
+          <dl class="compare review-compare">
+            <div class="compare-cell"{{if le (runes .Judged.Expected) 80}} data-brief{{end}}>
+              <dt class="meta">Correct answer</dt>
+              <dd class="compare-answer" data-core-answer><span data-canonical>{{reviewContent .Judged.Expected .Item.Exact}}</span></dd>
+              {{with .QuizReveal}}<dd>{{template "visual-aid" .}}</dd>{{end}}
+            </div>
+            <div class="compare-cell">
+              <dt class="meta">Your answer</dt>
+              {{if .Judged.Skipped}}<dd class="compare-answer compare-empty" data-submitted data-skipped>No answer given.</dd>
+              {{else}}<dd class="compare-answer" data-submitted>{{reviewContent .Judged.Answer .Item.Exact}}</dd>{{end}}
+            </div>
+          </dl>
+          {{with .SupplementalVisual}}{{template "visual-aid" .}}{{end}}
+          {{if eq .Judged.Kind "exact"}}
+          <details id="word-comparison" class="exact-comparison" open>
+            <summary class="link quiet">Word comparison</summary>
+            <p class="exact-line long-text">{{range .Judged.Ops}}{{if eq .Kind "same"}}<span class="x-same">{{.Word}}</span> {{else if eq .Kind "missing"}}<ins class="x-missing"><span class="sr">missing: </span>{{.Word}}</ins> {{else if eq .Kind "wrong"}}<del class="x-wrong"><span class="sr">you wrote: </span>{{.Word}}</del> <ins class="x-missing"><span class="sr">the text has: </span>{{.Fix}}</ins> {{else}}<del class="x-wrong"><span class="sr">not in the text: </span>{{.Word}}</del> {{end}}{{end}}</p>
+          </details>
+          {{end}}
+{{end}}

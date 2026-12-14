@@ -54,14 +54,18 @@ func TestExplain_ClaudeRequestIsBoundedAndParsed(t *testing.T) {
 	}
 	reply = `{"stop_reason":"end_turn","content":[{"type":"text","text":"` + strings.Repeat("word ", 200) + `"}]}`
 	text, _, err = c.Explain(context.Background(), ExplainInput{Verdict: srs.Close})
-	if err != nil || utf8.RuneCountInString(text) > ExplainMaxChars || !strings.HasSuffix(text, "…") {
+	if err == nil || text != "" {
 		t.Fatalf("unbounded output: %d %v", utf8.RuneCountInString(text), err)
 	}
 	if _, _, err := c.Explain(context.Background(), ExplainInput{Answer: strings.Repeat("x", ExplainInputChars)}); err == nil {
 		t.Fatal("oversized input must not be sent")
 	}
-	if calls != 3 {
-		t.Fatalf("%d provider calls, want 3 (no retries, oversized input never sent)", calls)
+	reply = `{"stop_reason":"max_tokens","content":[{"type":"text","text":"This seems complete."}]}`
+	if _, _, err := c.Explain(context.Background(), ExplainInput{Verdict: srs.Close}); err == nil {
+		t.Fatal("must reject token-limited responses even at sentence boundaries")
+	}
+	if calls != 4 {
+		t.Fatalf("%d provider calls, want 4 (no retries, oversized input never sent)", calls)
 	}
 }
 
@@ -80,45 +84,39 @@ func TestExplain_CriterionSentencesAreTheJudgeCriteria(t *testing.T) {
 	}
 }
 
-// [S139-2] An Almost that gives the first sentence of a two-sentence answer:
-// the test explainer's Rebuild sentence names the sentence the learner left
-// out ("Velocity also includes direction"), never the learner's own phrase
-// set against itself.
+// [S139-2] Credit what the learner said. Only contrast the missing point.
 func TestFakeExplanation_AlmostNamesTheMissingSentence(t *testing.T) {
 	const expected = "Both describe how fast something moves. Velocity also includes direction."
-	for _, c := range []struct {
-		v      srs.Verdict
-		answer string
-		want   string
-	}{
-		{srs.Close, "Both describe how fast something moves.",
-			"Rebuild: the card's point is “Velocity also includes direction”, not “Both describe how fast something moves.”."},
-		{srs.Close, "both DESCRIBE how fast something moves", // case and stops do not matter
-			"Rebuild: the card's point is “Velocity also includes direction”, not “both DESCRIBE how fast something moves”."},
-		{srs.Missed, "Both describe how fast something moves.",
-			"Rebuild: the card's point is “Velocity also includes direction”, not “Both describe how fast something moves.”."},
-		{srs.Missed, "the price", // nothing covered: the first sentence, as before
-			"Rebuild: the card's point is “Both describe how fast something moves”, not “the price”."},
-		{srs.Close, "Velocity has direction", // the second sentence is not fully covered either; the first one is named
-			"Rebuild: the card's point is “Both describe how fast something moves”, not “Velocity has direction”."},
-		{srs.Close, "Both describe how fast something moves.\nVelocity also includes direction.", // everything covered: no self-contrast
-			"Rebuild: the card's point is “Both describe how fast something moves. Velocity also includes direction”."},
-	} {
-		text := FakeExplanation(ExplainInput{Question: "How is velocity different from speed?", Expected: expected, Answer: c.answer, Verdict: c.v})
-		_, last, ok := strings.Cut(text, ". Rebuild:")
-		last = "Rebuild:" + last
-		if !ok || last != c.want || strings.Count(text, "Rebuild:") != 1 || utf8.RuneCountInString(text) > ExplainMaxChars || !strings.HasPrefix(text, "What differed:") {
-			t.Errorf("%s %q:\n got %q\nwant %q", c.v, c.answer, text, c.want)
-		}
-		// Never the same phrase on both sides of ", not".
-		if point, learner, two := strings.Cut(strings.TrimPrefix(last, "Rebuild: the card's point is "), ", not "); two && normalized(point) == normalized(learner) {
-			t.Errorf("%s %q: contrasts a phrase with itself: %q", c.v, c.answer, last)
+	for _, answer := range []string{"Both describe how fast something moves.", "both DESCRIBE how fast something moves"} {
+		text := FakeExplanation(ExplainInput{Expected: expected, Answer: answer, Verdict: srs.Close})
+		if !strings.Contains(text, "Velocity also includes direction") || strings.Count(strings.ToLower(text), "how fast") != 1 || ClampExplanation(text) != text {
+			t.Fatalf("Almost: %q", text)
 		}
 	}
-	// The exact Cold Critic repro: it names "direction".
-	text := FakeExplanation(ExplainInput{Question: "How is velocity different from speed?", Expected: expected, Answer: "Both describe how fast something moves.", Verdict: srs.Close})
-	if !strings.Contains(text, "direction") || strings.Contains(text, "point is “Both describe how fast something moves”, not “Both describe how fast something moves.”") {
-		t.Fatalf("Almost repro: %q", text)
+}
+
+func TestRev2_RejectPartialAndTemplatedFeedback(t *testing.T) {
+	for _, text := range []string{"Storage is how…", "Incomplete", "One. Another. And another.", "Rebuild: part two.", strings.Repeat("a", 280) + "."} {
+		if got := ClampExplanation(text); got != "" {
+			t.Errorf("accepted unusable explanation %q", got)
+		}
+	}
+	const two = "You got the speed. Direction matters too."
+	if got := ClampExplanation(two); got != two {
+		t.Errorf("lost contrast: %q", got)
+	}
+}
+
+func TestRev1_SpecificReasonUsesTheSameVerdict(t *testing.T) {
+	for _, reason := range []string{"Velocity also has a direction.", "Unfinished…", ""} {
+		got, err := parseEscalation(`{"verdict":"almost correct","reason":"` + reason + `"}`)
+		want := CriterionSentence(srs.Close)
+		if strings.HasSuffix(reason, ".") {
+			want = reason
+		}
+		if err != nil || got.Verdict != srs.Close || got.Reason != want {
+			t.Errorf("%+v %v", got, err)
+		}
 	}
 }
 
@@ -131,9 +129,7 @@ func TestFakeExplanation_AlmostKeepsTheGapWhenQuotesAreShortened(t *testing.T) {
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			text := FakeExplanation(ExplainInput{Expected: c.expected, Answer: c.answer, Verdict: srs.Close})
-			_, rebuild, _ := strings.Cut(text, "Rebuild:")
-			point, learner, two := strings.Cut(strings.TrimPrefix(rebuild, " the card's point is "), ", not ")
-			if !strings.Contains(rebuild, "includes direction") || (two && normalized(point) == normalized(learner)) || utf8.RuneCountInString(text) > ExplainMaxChars {
+			if !strings.Contains(text, "includes direction") || ClampExplanation(text) != text {
 				t.Fatalf("explanation lost the gap: %q", text)
 			}
 		})
@@ -150,8 +146,8 @@ func TestExplain_RevealTeachesTheConcept(t *testing.T) {
 			t.Fatalf("reveal explanation = %q", got)
 		}
 	}
-	if !strings.Contains(explainSystem, "explain the core concept and why the expected answer works") ||
-		!strings.Contains(explainSystem, "For a nonempty learner_answer") {
+	if !strings.Contains(explainSystem, "teach why the expected answer works") ||
+		!strings.Contains(explainSystem, "If learner_answer is empty") {
 		t.Fatal("provider prompt must distinguish a reveal from a submitted answer")
 	}
 }

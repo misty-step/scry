@@ -124,6 +124,8 @@ type judgedView struct {
 	Grade          string
 	MarkIcon       string
 	Why            string
+	GeneralWhy     bool
+	Edited         bool
 	Answer         string
 	Expected       string
 	Ops            []exact.Op
@@ -493,6 +495,8 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 			Reveal:   pendingReview.Reveal,
 			Expected: shown.Item.Answer, ReviewID: pendingReview.ID, Practice: pendingReview.Practice}
 		j.Grade, j.MarkIcon = verdictBadge(pendingReview.Verdict)
+		j.GeneralWhy = j.Why == ai.PlainWhy(j.Verdict)
+		j.Edited = pendingReview.GradedPrompt != "" && (pendingReview.GradedPrompt != shown.Item.Prompt || pendingReview.GradedExpected != shown.Item.Answer)
 		if j.Skipped {
 			j.MarkIcon = "books"
 		}
@@ -512,7 +516,7 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 		j.CorePrompt, j.ExtendedPrompt = reviewPromptContent(shown.Item.Prompt, shown.Item.Exact)
 		j.Explainable = j.Kind != "exact" && (j.Skipped || j.Verdict != srs.Right) && pendingReview.Explainable()
 		if j.Explainable {
-			if cached, err := c.us.Explanation(ctx, pendingReview.ID); err == nil {
+			if cached, err := app.CachedExplanation(ctx, c.us, *pendingReview); err == nil {
 				j.Explanation = cached
 			}
 		}
@@ -554,7 +558,12 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 				question, expected = pendingReview.GradedPrompt, pendingReview.GradedExpected
 			}
 			topic := references.TutorCardTopic(question, expected, it.IdeaTitle)
-			data["ReviewExample"] = app.ReviewExample(question, expected, it.IdeaTitle)
+			if contrast := app.ReviewDistinction(question, expected); contrast != nil && !j.Edited && !isReviewCloze(it) {
+				data["Contrast"] = contrast
+				data["ReviewExample"] = contrast.Example
+			} else {
+				data["ReviewExample"] = app.ReviewExample(question, expected, it.IdeaTitle)
+			}
 			data["SpacingPractice"] = topic.Title == references.SpacingEffect
 			sources.suggest(topic)
 		}

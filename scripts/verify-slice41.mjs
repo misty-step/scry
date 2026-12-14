@@ -326,7 +326,7 @@ async function run(browser, c) {
       await page.waitForFunction(() => { const e = document.querySelector("[data-explanation]"); return e && !e.hidden && e.textContent.length > 0; });
       const explained = await text(page, "[data-explanation]");
       const afterWhy = await readReview(page);
-      check(at + ": Ask Why? explains in place and changes nothing", explained.startsWith(wanted === "right" ? "Why it holds:" : "What differed:") && afterWhy.label === r.label && afterWhy.reviews === r.reviews && afterWhy.nextReview === r.nextReview, explained);
+      check(at + ": Ask Why? explains in place and changes nothing", explained.length > 0 && !/Rebuild:|…/.test(explained) && afterWhy.label === r.label && afterWhy.reviews === r.reviews && afterWhy.nextReview === r.nextReview, explained);
       await audit(page, c, wanted + " review");
       if (wanted === "right") {
         if (n === "desktop-light") await shot(page, "05-study-review-correct.png", true);

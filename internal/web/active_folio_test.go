@@ -77,7 +77,8 @@ func TestRev2_WebAndAPIShareSavedWhy(t *testing.T) {
 		t.Fatalf("generate: %d %v, %d calls", status, saved, ex.Calls())
 	}
 	page := b.mustGet("/study")
-	has(t, page, "Rebuild:", "Based on the question and answer at grading.")
+	has(t, page, "You wrote “something else”", "Based on the question and answer at grading.")
+	hasNot(t, page, "Rebuild:")
 	has(t, page, `data-explain aria-expanded="false" aria-controls="explanation"`, `data-explanation-block hidden`, "data-explain-label>Why?<")
 	if status, _ := b.explain(rv.ID, true); status != http.StatusOK || ex.Calls() != 1 {
 		t.Fatalf("web re-request: %d, %d calls", status, ex.Calls())
@@ -104,4 +105,46 @@ func TestSched1_DoneOffersPacedIntroductionsWhenEligible(t *testing.T) {
 	done := b.next()
 	has(t, done, `data-done-reviews>0<`, `data-done-new>1<`, "1 correct", "Study new cards", "Next review", "<time datetime=")
 	hasNot(t, done, "Continue due reviews", "Create new cards")
+}
+
+func TestRev1_ReviewedDistinctionProgressivelyDisclosesTheEvidence(t *testing.T) {
+	w := newWorld(t)
+	b, token := s139Learner(t, w, "distinction@example.com")
+	const prompt = "How does speed differ from velocity?"
+	const expected = "Speed is how fast you move. Velocity also includes direction."
+	const attempt = "Both tell me how fast I go."
+	const reason = "You named how fast, but left out the direction."
+	w.addCards(token, "Motion", prompt, expected)
+	w.model.script = []ai.Judgment{{Verdict: srs.Close, Reason: reason}}
+	front := b.mustGet("/study")
+	it, _ := b.current(front)
+	hasNot(t, front, "data-review-teaching", "data-review-comparison", "You can change velocity")
+	page := b.answer(it, attempt)
+	has(t, page, reason, `<h2 class="review-takeaway">`, "You can change velocity without speeding up.", "data-review-example>", "data-review-comparison>", "Compare answers", "data-explanation-block hidden")
+	hasNot(t, page, "data-general-reason", "data-review-comparison open", "Rebuild:")
+	comparison := between(t, page, "data-review-comparison>", "</details>")
+	for _, text := range []string{expected, attempt} {
+		if n := strings.Count(comparison, text); n != 1 {
+			t.Errorf("%q appeared %d times", text, n)
+		}
+	}
+	if calls := w.model.judgeCalls(); calls != 1 {
+		t.Fatalf("judge called %d times", calls)
+	}
+}
+
+func TestRev2_ClippedLegacyWhyIsRepairedOnPageAndAPI(t *testing.T) {
+	w, b, rv, ex := explainWorld(t, "repair@example.com", srs.Missed)
+	const lead = "You named a letter. "
+	if _, err := w.store.DB().Exec(`INSERT INTO review_explanations(user_id,review_id,body,prompt_version) VALUES (?,?,?,1)`,
+		w.user("repair@example.com").ID, rv.ID, lead+"Rebuild: what the card asks for is…"); err != nil {
+		t.Fatal(err)
+	}
+	page := b.mustGet("/study")
+	has(t, page, `data-explanation role="status">You named a letter.</p>`)
+	hasNot(t, page, "Rebuild:", "what the card asks for is")
+	status, reply := w.api("POST", fmt.Sprintf("/api/v1/reviews/%d/explain", rv.ID), w.token("repair@example.com"), "")
+	if status != http.StatusOK || reply["text"] != strings.TrimSpace(lead) || ex.Calls() != 0 {
+		t.Fatalf("legacy repair: %d %#v, calls=%d", status, reply, ex.Calls())
+	}
 }

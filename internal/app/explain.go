@@ -29,6 +29,21 @@ type explanationFlight struct {
 	err    error
 }
 
+// CachedExplanation is shared by the page and API. A paid legacy result
+// still occupies its cache slot. Salvage the complete correction before an
+// old rubric suffix, or fall back to the original key without a new charge.
+func CachedExplanation(ctx context.Context, us *store.UserStore, r store.Review) (string, error) {
+	body, err := us.Explanation(ctx, r.ID)
+	if err != nil || body == "" {
+		return "", err
+	}
+	before, _, _ := strings.Cut(body, "Rebuild:")
+	if text := ai.ClampExplanation(before); text != "" && (r.Answer != "" || !ai.MissingAnswerOnly(text)) {
+		return text, nil
+	}
+	return ai.ConceptWhy(r.GradedExpected), nil
+}
+
 // Explain writes the on-demand explanation of one of the learner's own
 // model-judged answers: what differed for a close or missed answer, why it
 // holds for a right one. It runs strictly after the verdict and only
@@ -54,7 +69,7 @@ func (a *App) Explain(ctx context.Context, u store.User, reviewID int64) (Explan
 	if strings.TrimSpace(r.Answer) == "" {
 		fallback.Text = ai.ConceptWhy(r.GradedExpected)
 	}
-	if text, err := us.Explanation(ctx, r.ID); err != nil || text != "" {
+	if text, err := CachedExplanation(ctx, us, r); err != nil || text != "" {
 		return Explanation{Text: text}, err
 	}
 	key := explanationKey{u.ID, reviewID}
@@ -82,7 +97,7 @@ func (a *App) Explain(ctx context.Context, u store.User, reviewID int64) (Explan
 			work, cancel := context.WithTimeout(context.WithoutCancel(ctx), timeout+5*time.Second)
 			defer cancel()
 			// Another leader may have written between our first read and claim.
-			if text, err := us.Explanation(work, r.ID); err != nil || text != "" {
+			if text, err := CachedExplanation(work, us, r); err != nil || text != "" {
 				f.result, f.err = Explanation{Text: text}, err
 				return
 			}

@@ -1573,7 +1573,7 @@ html.gutter-stable { scrollbar-gutter: stable; }
 .resolving-line { color: var(--ink-body); font: 400 var(--body)/1.55 var(--text); }
 .resolving-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
 
-/* Study and review reserve identical context and prompt boxes. */
+/* Keep the same reading column when the question recedes after grading. */
 .study-paper { padding-inline: var(--study-inset); }
 .session { --study-inset: 24px; }
 .judged > .review-drawer { margin-inline: var(--study-inset); }
@@ -1584,6 +1584,25 @@ html.gutter-stable { scrollbar-gutter: stable; }
 [data-brief] > .study-paper .prompt, .study-paper[data-brief] .prompt {
   font-size: clamp(38px, 11.6vw, 60px); line-height: 1.04;
 }
+.judged > .review-card .prompt {
+  font: 500 clamp(19px, 2vw, 23px)/1.38 var(--text);
+  text-wrap: pretty; letter-spacing: -.012em;
+}
+.review-takeaway {
+  color: var(--ink); text-wrap: balance; max-width: 31ch;
+  font: 400 clamp(34px, 5vw, 45px)/1.07 var(--serif); letter-spacing: -.016em;
+}
+.review-terms { display: grid; gap: 10px; margin-top: 20px; }
+.review-terms div {
+  display: grid; grid-template-columns: 5em minmax(0,1fr); gap: 12px;
+  font: 400 var(--reading)/1.45 var(--text);
+}
+.review-terms dt { font-weight: 600; color: var(--ink); }
+.review-terms dd { color: var(--ink-body); margin: 0; }
+.review-card [data-general-reason] .why { display: none; }
+.review-card .verdict [data-explain] { grid-column: 3; grid-row: 1; }
+.review-card .verdict:has([data-explain]) .why { grid-column: 1 / -1; grid-row: 2; }
+[data-review-comparison] .review-compare { padding-bottom: 20px; }
 .study-paper .study-context {
   border-bottom: 1px solid var(--ink); padding-bottom: 4px; margin-bottom: 6px;
 }

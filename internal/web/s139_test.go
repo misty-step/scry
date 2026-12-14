@@ -437,48 +437,22 @@ func TestStory_S139_2_ReviewShowsStudyMaterialsOnlyAfterGrading(t *testing.T) {
 	has(t, empty, "No study materials attached yet.", "Add study material")
 }
 
-// [S139-2] The Ask Why? fixture for Almost and Incorrect ends in one
-// "Rebuild:" sentence within 280 characters that names the concrete gap:
-// the card's core point set against the learner's answer (for "the price"
-// against opportunity cost, the best alternative given up, not the price).
-// A Correct one has none; exact texts still have no `data-explain-label>Why?<`.
+// [REV-2] Preserve the concrete distinction without labels or clipped text.
 func TestStory_S139_2_AskWhyNamesTheGapToRebuild(t *testing.T) {
-	long := strings.Repeat("A long correct answer that goes on and on. ", 12)
-	opportunity := "Opportunity cost is the value of the best alternative you give up when you choose one option over another. It is not the price you pay, but what that same money, time or attention could have done for you elsewhere."
 	for _, c := range []struct {
-		v        srs.Verdict
-		answer   string
-		expected string
-		rebuild  string // the whole last sentence, when it is known
+		v                      srs.Verdict
+		answer, expected, want string
 	}{
-		{srs.Missed, "the price", opportunity,
-			"Rebuild: the card's point is “Opportunity cost is the value of the best alternative you give up when you choose one option over another”, not “the price”."},
-		{srs.Missed, "something else", "Lima", "Rebuild: the card's point is “Lima”, not “something else”."},
-		{srs.Close, "nearly", "Lima", "Rebuild: the card's point is “Lima”, not “nearly”."},
-		{srs.Missed, "the sum\nof two", "Ninety\nand more", "Rebuild: the card's point is “Ninety”, not “the sum of two”."},
-		{srs.Missed, long, long, ""},
+		{srs.Missed, "the price", "Opportunity cost is the value of the best alternative you give up.", "best alternative"},
+		{srs.Close, "nearly", "Lima", "Lima"},
+		{srs.Missed, "the sum\nof two", "Ninety\nand more", "Ninety"},
+		{srs.Right, "Lima", "Lima", "Lima"},
+		{srs.Close, strings.Repeat("many words ", 50), "The route matters.", "route"},
 	} {
 		text := ai.FakeExplanation(ai.ExplainInput{Question: "Q", Expected: c.expected, Answer: c.answer, Verdict: c.v})
-		_, last, ok := strings.Cut(text, ". Rebuild:")
-		last = "Rebuild:" + last
-		if !ok || utf8.RuneCountInString(text) > ai.ExplainMaxChars || strings.Count(text, "Rebuild:") != 1 ||
-			!strings.HasPrefix(text, "What differed:") || ai.ClampExplanation(text) != text || !strings.HasSuffix(text, ".") {
-			t.Errorf("%s: %q (%d chars)", c.v, text, utf8.RuneCountInString(text))
+		if utf8.RuneCountInString(text) > ai.ExplainMaxChars || ai.ClampExplanation(text) != text || !strings.Contains(text, c.want) || strings.Contains(text, "Rebuild:") {
+			t.Errorf("%s: %q", c.v, text)
 		}
-		if c.rebuild != "" && last != c.rebuild {
-			t.Errorf("%s %q: last sentence %q, want %q", c.v, c.answer, last, c.rebuild)
-		}
-		// The gap is concrete: it quotes the card's point and, when there
-		// is one, the learner's answer it differs from; an answer that is
-		// the card's own text is never set against itself.
-		same := strings.Join(strings.Fields(c.answer), " ") == strings.Join(strings.Fields(c.expected), " ")
-		if !strings.Contains(last, "the card's point is “") || (c.answer != "" && strings.Contains(last, ", not “") == same) {
-			t.Errorf("%s %q: the Rebuild sentence names no concrete gap: %q", c.v, c.answer, last)
-		}
-	}
-	right := ai.FakeExplanation(ai.ExplainInput{Question: "Q", Expected: "Lima", Answer: "Lima", Verdict: srs.Right})
-	if strings.Contains(right, "Rebuild") || !strings.HasPrefix(right, "Why it holds:") {
-		t.Errorf("right: %q", right)
 	}
 	// Through the running app, on an Incorrect answer ("something else"
 	// to a NATO letter): the gap names the card's own answer and the
@@ -490,7 +464,7 @@ func TestStory_S139_2_AskWhyNamesTheGapToRebuild(t *testing.T) {
 		Fallback bool
 	}
 	_ = json.Unmarshal([]byte(body), &out)
-	want := "Rebuild: the card's point is “" + rv.GradedExpected + "”, not “something else”."
+	want := "You wrote “something else”. The answer calls for “" + rv.GradedExpected + "”."
 	if status != 200 || out.Fallback || !strings.HasSuffix(out.Text, want) {
 		t.Fatalf("%d %s, want it to end %q", status, body, want)
 	}

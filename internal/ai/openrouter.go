@@ -239,6 +239,8 @@ func (c *Claude) explainOpenRouter(ctx context.Context, model, system, user stri
 		return "", use, errors.New("explanation was empty")
 	}
 	switch out.Choices[0].FinishReason {
+	case "length":
+		return "", use, errors.New("explanation provider stopped early")
 	case "content_filter":
 		return "", use, errors.New("explanation provider declined")
 	case "error":

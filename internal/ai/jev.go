@@ -29,7 +29,7 @@ var judgeOptions = [...]struct {
 	{"none_of_these", "", "The answer cannot reliably be classified using the other criteria."},
 }
 
-const conceptGrading = "Grade demonstrated understanding of the concept the card asks for. Ignore superficial spelling, case, and punctuation. Keyword overlap alone earns no credit."
+const conceptGrading = "Grade demonstrated understanding of the concept the card asks for. Ignore superficial spelling, case, and punctuation. Keyword overlap alone earns no credit. Accept accurate paraphrases. Require only what the question asks, even if the reference adds detail. Distinguish a missing qualifier from a reversed relationship."
 
 // gradingRubric lists the verdict IDs and their meanings for both model paths.
 func gradingRubric(includeAbstention bool) string {

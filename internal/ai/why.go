@@ -16,7 +16,12 @@ const NoAnswer = "No answer given."
 
 // ConceptWhy is the deterministic explanation fallback for a revealed card.
 func ConceptWhy(expected string) string {
-	return ClampExplanation(expected)
+	// A saved key may be a single word, formula or proper noun.
+	expected = oneLine(expected)
+	if expected != "" && len([]rune(expected)) <= ExplainMaxChars && !strings.Contains(expected, "…") && !strings.Contains(expected, "...") {
+		return expected
+	}
+	return "Compare your answer with the full reference below."
 }
 
 // MissingAnswerOnly reports a provider response that only acknowledges a
@@ -31,8 +36,8 @@ func MissingAnswerOnly(text string) bool {
 	return false
 }
 
-// plainWhys are the one-line whys a learner reads, one per verdict
-// (DESIGN.md, Post-answer review). The grader's criteria (judgeOptions)
+// plainWhys keep the compact API and history wording for judges that
+// supply only a verdict. The grader's criteria (judgeOptions)
 // stay internal: they are the rubric it decides by and what is stored with
 // the review, but the rubric wording is never shown.
 var plainWhys = map[srs.Verdict]string{
