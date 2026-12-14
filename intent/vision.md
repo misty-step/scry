@@ -17,6 +17,14 @@ This file is the present-tense home for Scry's ultimate vision. It restores the 
 
 **Thesis.** I tell Scry what I want to know. Scry gets it into my head and keeps it there, for the fewest minutes a day. It measures the gap between what I want to know and what I know now, and spends my next few minutes where they close the most of it. The unit of intent is the concept, not the card: cards are probes that Scry and my agents add, retire and reword.
 
+## The learner’s work
+
+**If a motivated learner must understand how Scry works to get a good result, Scry has failed.** The learner names a purpose, engages with the material, and steers when necessary. Scry carries that purpose across interruptions. It selects the sequence, checks the material, teaches the smallest missing distinction, returns to the original problem, and looks for independent use later. People and their agents can curate. Everyone gets a capable teacher without having to become a curator.
+
+Keep the effort of remembering, predicting, explaining, applying and correcting an idea. Remove the work of picking a format, filing cards, interpreting a plan or deciding which teaching tool to open. Every visible step must teach, elicit evidence that changes what happens next, or protect meaningful control. Make consequential choices legible, especially help, stopping, money, privacy, recording and durable edits. The system can do its own bookkeeping.
+
+Judge each change by replaying a real request during an unfinished session. Count administrative decisions before useful teaching, check the return path and inspect what the record claims. The long-term test is independent performance on a relevant new task after a delay, at equal learner time including navigation. For exact material the test is faithful reproduction. A fluent assisted repeat is weak evidence of durable learning.
+
 ## What never changes
 
 - I never grade myself, and a prediction is never a verdict ([no-self-grading], [semantic-concept-grading]).
