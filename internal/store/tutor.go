@@ -30,11 +30,33 @@ func (u *UserStore) TutorCache(ctx context.Context, concept int64, hash string, 
 }
 
 func (u *UserStore) SaveTutorCache(ctx context.Context, concept int64, hash string, body []byte, now, expires time.Time) error {
-	tx, err := u.s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
+	return u.tx(ctx, func(tx *sql.Tx) error { return u.saveTutorCache(ctx, tx, concept, hash, body, now, expires) })
+}
+
+// LessonAttempt is assisted practice. It is never a review and does not
+// advance a schedule. The reply belongs in the private export only.
+type LessonAttempt struct {
+	ItemID           int64
+	Question, Answer string
+	Verdict          srs.Verdict
+}
+
+// SaveLessonCheck commits the answer together with its idempotent cache
+// entry. A repeated request can return the feedback without another event.
+func (u *UserStore) SaveLessonCheck(ctx context.Context, concept int64, hash string, body []byte, now, expires time.Time, a LessonAttempt) error {
+	return u.tx(ctx, func(tx *sql.Tx) error {
+		if err := u.saveTutorCache(ctx, tx, concept, hash, body, now, expires); err != nil {
+			return err
+		}
+		return one(tx.ExecContext(ctx, `INSERT INTO interactions(user_id,at,actor,kind,idea_id,item_id,effect,attempt)
+ SELECT i.user_id,?,COALESCE(c.actor,'learner'),'lesson_check',i.idea_id,i.id,?,
+ json_object('question',?,'answer',?,'feedback',json(?))
+ FROM items i LEFT JOIN interaction_context c ON c.owner=i.user_id
+ WHERE i.id=? AND i.user_id=? AND i.idea_id=? AND i.deleted_at=0`, ts(now), a.Verdict, a.Question, a.Answer, string(body), a.ItemID, u.uid, concept))
+	})
+}
+
+func (u *UserStore) saveTutorCache(ctx context.Context, tx *sql.Tx, concept int64, hash string, body []byte, now, expires time.Time) error {
 	if _, err := tx.ExecContext(ctx, `INSERT INTO tutor_cache (user_id, concept_id, content_hash, body, expires_at)
 		SELECT user_id, id, ?, ?, ? FROM ideas WHERE user_id = ? AND id = ? AND deleted_at = 0
 		ON CONFLICT (concept_id, content_hash) DO UPDATE SET body=excluded.body, expires_at=excluded.expires_at`,
@@ -44,7 +66,7 @@ func (u *UserStore) SaveTutorCache(ctx context.Context, concept int64, hash stri
 	if _, err := tx.ExecContext(ctx, `DELETE FROM tutor_cache WHERE concept_id = ? AND expires_at <= ? AND user_id = ?`, concept, ts(now), u.uid); err != nil {
 		return err
 	}
-	return tx.Commit()
+	return nil
 }
 
 type TutorAttempt struct {

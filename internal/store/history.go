@@ -235,7 +235,10 @@ func (s *Store) migrateHistory() error {
 			return fmt.Errorf("install interaction %s: %w", o.name, err)
 		}
 	}
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	return s.addColumn("interactions", "attempt", "TEXT")
 }
 
 // A legacy review is an attempt, a retained Learn run is a snapshot.
