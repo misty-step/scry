@@ -334,7 +334,7 @@ func (a *App) TeachWaiting(ctx context.Context, u store.User, session, item int6
 	if err != nil {
 		return err
 	}
-	if cur.Item.Sched.Reps == 0 && strings.TrimSpace(draft) == "" && run.LearnedAt.IsZero() {
+	if cur.Item.Sched.Reps == 0 && cur.AnswerDraft == "" && strings.TrimSpace(draft) == "" && run.LearnedAt.IsZero() {
 		return a.LearnMove(ctx, u, item, 0, PhaseTeach)
 	}
 	st := LearnState{Phase: PhaseTeach, Level: max(run.Level, 1), AssistedSession: s.ID}

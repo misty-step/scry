@@ -486,7 +486,7 @@ func (u *UserStore) PromoteVerification(ctx context.Context, session, item, grou
  AND NOT EXISTS(SELECT 1 FROM session_items si WHERE si.session_id=?4 AND si.item_id=t.id AND si.review_id<>0)
  AND NOT EXISTS(SELECT 1 FROM session_variant_burials b WHERE b.user_id=?1 AND b.session_id=?4 AND b.variant_group_id=?2)
  AND EXISTS(SELECT 1 FROM items c JOIN session_items si ON si.item_id=c.id AND si.user_id=c.user_id
- JOIN study_sessions ss ON ss.id=si.session_id WHERE c.id=?5 AND c.user_id=?1 AND c.variant_group_id=?2 AND si.review_id=0 AND si.help_draft IS NULL
+ JOIN study_sessions ss ON ss.id=si.session_id WHERE c.id=?5 AND c.user_id=?1 AND c.variant_group_id=?2 AND si.review_id=0 AND si.help_draft IS NULL AND si.answer_draft=''
  AND ss.id=?4 AND ss.ended_at=0 AND ss.pending_review_id=0 AND ss.retry_item_id=0)
  ORDER BY t.verification_deadline,t.id LIMIT 1`, u.uid, group, ts(now), session, item).Scan(&target)
 		if errors.Is(err, sql.ErrNoRows) {

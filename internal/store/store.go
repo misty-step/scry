@@ -219,6 +219,9 @@ func (s *Store) migrateAdded() error {
 	if err := s.addColumn("session_items", "help_draft", "TEXT"); err != nil {
 		return err
 	}
+	if err := s.addColumn("session_items", "answer_draft", "TEXT NOT NULL DEFAULT ''"); err != nil {
+		return err
+	}
 	// S111-1: the idea a focused session is over (0: every deck).
 	if err := s.addColumn("study_sessions", "scope_idea_id", "INTEGER NOT NULL DEFAULT 0"); err != nil {
 		return err
@@ -236,6 +239,10 @@ func (s *Store) migrateAdded() error {
 		`CREATE TRIGGER IF NOT EXISTS discard_help_drafts AFTER UPDATE OF ended_at ON study_sessions
 		 WHEN NEW.ended_at > 0 AND OLD.ended_at <= 0 BEGIN
 		  UPDATE session_items SET help_draft=NULL WHERE session_id=NEW.id AND user_id=NEW.user_id AND help_draft IS NOT NULL;
+		 END`,
+		`CREATE TRIGGER IF NOT EXISTS discard_answer_drafts AFTER UPDATE OF ended_at ON study_sessions
+		 WHEN NEW.ended_at > 0 AND OLD.ended_at <= 0 BEGIN
+		  UPDATE session_items SET answer_draft='' WHERE session_id=NEW.id AND user_id=NEW.user_id AND answer_draft<>'';
 		 END`,
 		agentReviewReceiptsSchema,
 		agentReviewReceiptIndex,

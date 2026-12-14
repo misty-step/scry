@@ -89,7 +89,7 @@ func (u *UserStore) BeginAssistance(ctx context.Context, session, item int64, pr
 		if err := u.guardAnswer(ctx, tx, attempt, true); err != nil {
 			return err
 		}
-		if err := one(tx.ExecContext(ctx, `UPDATE session_items SET help_draft=?
+		if err := one(tx.ExecContext(ctx, `UPDATE session_items SET help_draft=?, answer_draft=''
 			WHERE user_id=? AND session_id=? AND item_id=? AND review_id=0 AND help_draft IS NULL`, draft, u.uid, session, item)); err != nil {
 			return err
 		}
