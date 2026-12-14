@@ -97,3 +97,8 @@ END;
 CREATE TRIGGER IF NOT EXISTS plan_answered AFTER INSERT ON plan_attempts BEGIN
  UPDATE plan_scans SET analyzed=-1 WHERE item_id=new.item_id AND user_id=new.user_id;
 END;
+
+-- One recent direct attempt per explicitly linked foundation, even for
+-- concepts with a very large unreviewed backlog.
+CREATE INDEX IF NOT EXISTS foundation_recent ON items(user_id,idea_id,direct_reviewed_at DESC,id DESC)
+ WHERE deleted_at=0 AND reps>0;
