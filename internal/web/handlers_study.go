@@ -487,6 +487,7 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 		cur = sess.Current()
 	}
 	judged := pendingReview != nil && shown != nil
+	var shouldRemind bool
 	if judged {
 		d := app.ParseDetail(*pendingReview)
 		j := judgedView{Verdict: pendingReview.Verdict, Answer: pendingReview.Answer,
@@ -564,6 +565,7 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 			} else {
 				data["ReviewExample"] = app.ReviewExample(question, expected, it.IdeaTitle)
 			}
+			shouldRemind = j.Verdict != srs.Right && !j.Edited && !j.Skipped && !j.Practice && !isReviewCloze(it)
 			data["SpacingPractice"] = topic.Title == references.SpacingEffect
 			sources.suggest(topic)
 		}
@@ -591,6 +593,11 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 		// [STUDY-1], [AX-5]: no creator line or creation date on the Study
 		// screen (they stay on the card's own page); only Copy ID.
 		data["Item"] = cur.Item
+		if !judged && cur.HelpDraft != nil {
+			data["HelpDraft"], data["Last"] = *cur.HelpDraft, remaining == 1
+		} else if !judged && cur.Review == nil {
+			data["CanPause"], data["Draft"] = true, cur.AnswerDraft
+		}
 		if m, err := s.App.ConceptMastery(ctx, c.user, cur.Item.IdeaID); err == nil {
 			data["ConceptState"] = m.State
 		} else {
@@ -617,6 +624,15 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 		}
 		visuals := s.cardVisuals(ctx, c.us, cur.Item.ID, judged)
 		if judged {
+			// A reminder is useful only after the answer is in. Fall back
+			// to the normal explanation when the evidence is inconclusive.
+			if shouldRemind && visuals.Reveal.ID == 0 && visuals.Front.ID == 0 {
+				if foundation, err := c.us.ReviewFoundation(ctx, cur.Item.IdeaID, s.App.Now()); err != nil {
+					s.Log.WarnContext(ctx, "could not read prerequisite", "err", err)
+				} else if foundation != nil {
+					data["Reminder"] = foundation
+				}
+			}
 			if visuals.Reveal.ID != 0 {
 				data["QuizReveal"] = visualView(visuals.Reveal)
 			}
@@ -743,9 +759,16 @@ func (s *Server) study(w http.ResponseWriter, r *http.Request, c *rc) error {
 			return err
 		}
 		if items == 0 {
-			// An empty library is said on Study itself, with the two ways
-			// forward; never a silent redirect to another page.
-			return s.render(w, r, c, http.StatusOK, "study_empty.html", map[string]any{"Title": "Study", "Nav": "study", "Purpose": studyPurpose,
+			// A saved question or source can exist before the first card.
+			index, err := s.App.Concepts(r.Context(), c.user, app.ConceptQuery{State: "queued", Limit: 1})
+			if err != nil {
+				return err
+			}
+			var reading *app.ConceptRow
+			if len(index.Rows) > 0 {
+				reading = &index.Rows[0]
+			}
+			return s.render(w, r, c, http.StatusOK, "study_empty.html", map[string]any{"Title": "Study", "Nav": "study", "Purpose": studyPurpose, "Reading": reading,
 				"Note": s.studyNote(r, c)})
 		}
 		return s.renderDone(w, r, c, nil, 0)
@@ -857,7 +880,7 @@ type studyNote struct {
 func noteQuery(r *http.Request) string {
 	q := r.URL.Query()
 	switch q.Get("note") {
-	case "snoozed", "restored":
+	case "snoozed", "restored", "queued":
 		return "note=" + q.Get("note")
 	case "removed":
 		if id, err := strconv.ParseInt(q.Get("card"), 10, 64); err == nil && id > 0 {
@@ -870,6 +893,8 @@ func noteQuery(r *http.Request) string {
 func (s *Server) studyNote(r *http.Request, c *rc) *studyNote {
 	q := r.URL.Query()
 	switch q.Get("note") {
+	case "queued":
+		return &studyNote{Text: "Saved for later."}
 	case "snoozed":
 		return &studyNote{Text: "Snoozed until tomorrow."}
 	case "restored":
@@ -1001,9 +1026,15 @@ func (s *Server) renderDone(w http.ResponseWriter, r *http.Request, c *rc, sess 
 		// never block completion or change the choices the learner earned.
 		if plan, e := c.us.PracticeChoices(ctx, now); e == nil {
 			if p := nextExercise(plan, ""); p != nil {
-				showExercise(data, p, plan.Goal.Revision)
 				w.Header().Set("Cache-Control", "private, no-store")
-				title = "Practice"
+				if sess == nil || r.URL.Query().Get("more") == "1" {
+					showExercise(data, p, plan.Goal.Revision)
+					title = "Practice"
+				} else {
+					// Finish means stop. No prompt, reply field or charge until
+					// the learner explicitly asks for another turn.
+					data["MorePractice"] = true
+				}
 			}
 		} else {
 			s.Log.WarnContext(ctx, "could not load optional practice")

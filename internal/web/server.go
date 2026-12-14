@@ -166,6 +166,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 
 	mux.Handle("GET /study", s.member(s.study))
 	mux.Handle("POST /study/answer", s.member(s.studyAnswer))
+	mux.Handle("POST /study/pause", s.member(s.studyPause))
 	mux.Handle("GET /study/prefetch", s.member(s.studyPrefetch))
 	mux.Handle("POST /study/next", s.member(s.studyNext))
 	mux.Handle("GET /study/done", s.member(s.studyDone))
@@ -235,6 +236,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 	mux.Handle("POST /suggestions/{id}/dismiss", s.member(s.suggestionDismiss))
 
 	mux.Handle("GET /learn", s.member(s.learn))
+	mux.Handle("POST /learn/later", s.member(s.queueQuestion))
 	mux.Handle("POST /learn", s.member(s.learnAsk))
 	mux.Handle("POST /learn/import", importGuard(s.member(s.learnImport)))
 	mux.Handle("GET /learn/{id}", s.member(s.draft))
@@ -268,13 +270,14 @@ func New(a *app.App, log *slog.Logger) *Server {
 	for page, actions := range map[string][]string{
 		"/": {"/signout"},
 		"/study": {"/study/answer", "/study/next", "/study/speech", "/study/explain", "/study/edit",
-			"/study/snooze", "/study/delete", "/study/restore", "/study/teach",
+			"/study/snooze", "/study/delete", "/study/restore", "/study/teach", "/study/pause",
 			"/study/learn/answer", "/study/learn/move", "/study/learn/ask", "/study/learn/done", "/study/learn/plate"},
 		"/shelf":                {"/shelf/add"},
 		"/concepts/{id}/studio": {"/concepts/{id}/practice"},
 		"/library/ideas/{id}":   {"/library/ideas/{id}/materials", "/library/ideas/{id}/remove", "/library/ideas/{id}/pause", "/library/ideas/{id}/pin", "/library/ideas/{id}/items"},
 		"/library/items/{id}":   {"/library/items/{id}/remove", "/library/items/{id}/bridges/draft", "/library/items/{id}/bridges/preview", "/library/items/{id}/bridges", "/library/items/{id}/bridges/release"},
 		"/library":              {"/suggestions/{id}/approve", "/suggestions/{id}/dismiss", "/learn/import"},
+		"/learn":                {"/learn/later"},
 		"/learn/{id}":           {"/learn/{id}/approve-all"},
 		"/billing":              {"/billing/topup", "/billing/cancel", "/billing/resume"},
 		"/settings": {"/settings/feedback", "/settings/reminders", "/settings/reminders/schedule", "/settings/reminders/device",
@@ -525,7 +528,7 @@ func (s *Server) member(h handler) http.Handler {
 }
 
 func (s *Server) render(w http.ResponseWriter, r *http.Request, c *rc, status int, page string, data map[string]any) error {
-	if (page == "study.html" || page == "lesson-check.html" || data["Exercise"] != nil) && c.signedIn {
+	if (page == "study.html" || page == "study_empty.html" || page == "learn.html" || page == "lesson-check.html" || data["Exercise"] != nil) && c.signedIn {
 		w.Header().Set("Permissions-Policy", "microphone=(self), camera=(), geolocation=()")
 	}
 	if data == nil {

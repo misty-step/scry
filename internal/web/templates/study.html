@@ -22,7 +22,7 @@
     <dl aria-label="Navigation">
       <div><dt>Study</dt><dd><kbd>G</kbd> then <kbd>S</kbd></dd></div>
       <div><dt>Topics</dt><dd><kbd>G</kbd> then <kbd>L</kbd></dd></div>
-      <div><dt>Create</dt><dd><kbd>G</kbd> then <kbd>N</kbd></dd></div>
+      <div><dt>Learn something new</dt><dd><kbd>G</kbd> then <kbd>N</kbd></dd></div>
       <div><dt>Billing</dt><dd><kbd>G</kbd> then <kbd>B</kbd></dd></div>
       <div><dt>Search topics</dt><dd><kbd>/</kbd></dd></div>
     </dl>
@@ -99,6 +99,7 @@
         <details class="card-tools" data-card-tools{{if .EditOpen}} open{{end}}>
           <summary class="card-more" aria-label="More card actions" title="More card actions">{{icon "more"}}</summary>
           <div class="utility-main">
+            {{if .CanPause}}<button type="submit" class="utility" form="study-answer" formaction="/study/pause" formnovalidate data-study-pause>{{icon "plus"}}Learn something new</button>{{end}}
             {{if .Judged}}{{template "edit-card" .}}{{end}}
             {{template "manage" .}}
           </div>
@@ -278,6 +279,11 @@
             {{template "review-example" .}}
           {{end}}
         </div>
+        {{with .Reminder}}
+        <aside class="recall-reminder" data-reminder>
+          <h2>{{.Title}}</h2><p>{{.Body}}</p>
+        </aside>
+        {{end}}
         {{template "review-tools" .}}
         {{with .StudyDiagram}}<div class="review-diagram" data-review-diagram>{{template "step-diagram" .}}</div>{{end}}
       </article>
@@ -291,8 +297,9 @@
       {{template "study-context" .}}
       <h1 class="prompt display" id="prompt">{{reviewContent .Prompt .Item.Exact}}</h1>
       {{with .QuizFront}}{{template "visual-aid" .}}{{end}}
-      <form method="post" action="/study/answer" class="answer" data-answer-form{{if .Cloze}} data-cloze{{end}} autocomplete="off">
+      <form method="post" action="/study/answer" class="answer" data-answer-form{{if .Cloze}} data-cloze{{end}} autocomplete="off" id="study-answer">
         <input type="hidden" name="issued_ms" value="{{.Now.UnixMilli}}">
+        <input type="hidden" name="study_id" value="{{.StudyID}}">
         <input type="hidden" name="csrf" value="{{.CSRF}}">
         <input type="hidden" name="item_id" value="{{.Item.ID}}">
         {{/* S111-2: one auto-expanding multiline field. rows="3" without
@@ -332,7 +339,14 @@
 
 {{define "learn-hidden"}}<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="item_id" value="{{.Learn.ItemID}}">{{end}}
 
-{{define "learn-feedback"}}{{with .Learn.Last}}<p class="learn-feedback" data-learn-feedback data-verdict="{{.Verdict}}">{{icon $.Learn.LastIcon}}<span><strong>{{$.Learn.LastMark}}.</strong> {{.Feedback}}</span></p>{{end}}{{end}}
+{{define "learn-feedback"}}{{with .Learn.Last}}
+        <div class="learn-feedback" data-learn-feedback data-verdict="{{.Verdict}}">
+          {{icon $.Learn.LastIcon}}
+          <div><p><strong>{{$.Learn.LastMark}}.</strong>{{with .Feedback}} {{.}}{{end}}</p>
+            {{with .Reference}}<p class="learn-correction">{{.}}</p>{{end}}
+          </div>
+        </div>
+{{end}}{{end}}
 
 {{define "learn-chat"}}
         <details class="learn-chat" data-learn-chat{{if .Learn.Chat}} open{{end}}>
@@ -351,12 +365,12 @@
 
 {{define "learn-position"}}<input type="hidden" name="study_id" value="{{.StudyID}}"><input type="hidden" name="review_id" value="{{.Learn.ReviewID}}">{{end}}
 
-{{define "learn-next"}}{{if .Learn.ReviewID}}{{if .Last}}Finish session{{else}}Next card{{end}}{{else}}Try from memory{{end}}{{end}}
+{{define "learn-next"}}{{if or .Learn.ReviewID .Learn.Assisted}}{{if .Last}}Finish session{{else}}Next card{{end}}{{else}}Try from memory{{end}}{{end}}
 
-{{define "learn-retry"}}{{if .Learn.ReviewID}}
+{{define "learn-retry"}}{{if or .Learn.ReviewID .Learn.Assisted}}
   <form method="post" action="/study/learn/move" data-learn-form="retry">
     {{template "learn-hidden" .}}{{template "learn-position" .}}
-    <button class="btn" name="to" value="retry">Try again</button>
+    <button class="btn" name="to" value="retry">{{if .Learn.HasDraft}}Continue answer{{else}}Try again{{end}}</button>
   </form>
 {{end}}{{end}}
 
@@ -393,7 +407,7 @@
         {{template "learn-feedback" $}}
         {{with .Question.Claim}}<p class="learn-claim">Someone claims: “{{.}}”</p>{{end}}
         <h1 class="learn-question" id="learn-question" data-prompt>{{.Question.Question}}</h1>
-        {{if eq .Phase "retry"}}<p class="learn-reply">Your original review and schedule stay the same.</p>{{end}}
+        {{if eq .Phase "retry"}}<p class="learn-reply">{{if .Assisted}}This card stays due for review.{{else}}Your original review and schedule stay the same.{{end}}</p>{{end}}
         <form method="post" action="/study/learn/answer" class="learn-form" data-learn-form="answer" autocomplete="off">
           {{template "learn-hidden" $}}
           {{template "learn-position" $}}
@@ -451,15 +465,15 @@
           {{with .Example}}<details open class="lesson-part learn-example"><summary>Example{{icon "chevron"}}</summary><p class="learn-line">{{.}}</p></details>{{end}}
           <div class="learn-practice">
             <div class="learn-actions">
-              {{if .ReviewID}}
+              {{if or .ReviewID .Assisted}}
               <form method="post" action="/study/learn/move" data-learn-form="retry">
                 {{template "learn-hidden" $}}{{template "learn-position" $}}
-                <button class="btn btn-accent" name="to" value="retry">Try again</button>
+                <button class="btn btn-accent" name="to" value="retry">{{if .HasDraft}}Continue answer{{else}}Try again{{end}}</button>
               </form>
               {{end}}
               <form method="post" action="/study/learn/done" data-learn-form="done">
                 {{template "learn-hidden" $}}{{template "learn-position" $}}
-                <button class="{{if .ReviewID}}btn{{else}}btn btn-accent{{end}}" data-learn-done>{{template "learn-next" $}}</button>
+                <button class="{{if or .ReviewID .Assisted}}btn{{else}}btn btn-accent{{end}}" data-learn-done>{{template "learn-next" $}}</button>
               </form>
             </div>
             <p class="meta status-line learn-wait" role="status" data-learn-status></p>
@@ -469,18 +483,15 @@
               <summary class="learn-chat-toggle">{{icon "bulb"}}<span>Why it matters</span>{{icon "chevron"}}</summary>
               {{with .Why}}<p class="learn-line">{{.}}</p>{{end}}{{with .Like}}<p class="learn-line">{{.}}</p>{{end}}
             </details>{{end}}
-            {{if .Total}}<details class="learn-chat">
-              <summary class="learn-chat-toggle">{{icon "book"}}<span>Apply the idea</span>{{icon "chevron"}}</summary>
-              <p class="learn-line">Try a new situation. Your schedule stays the same.</p>
-              <form method="post" action="/study/learn/move" data-learn-form="check">
-                {{template "learn-hidden" $}}{{template "learn-position" $}}
-                <button class="link quiet" name="to" value="check" data-learn-check>Start practice</button>
-              </form></details>{{end}}
+            {{if .Total}}<form method="post" action="/study/learn/move" class="learn-chat" data-learn-form="check">
+              {{template "learn-hidden" $}}{{template "learn-position" $}}
+              <button class="learn-chat-toggle learn-apply" name="to" value="check" data-learn-check>{{icon "book"}}Apply the idea</button>
+            </form>{{end}}
             {{template "learn-chat" $}}
-            <details class="learn-chat" data-lesson-sources>
+            {{if or .Sources.Count .Sources.Materials}}<details class="learn-chat" data-lesson-sources>
               <summary class="learn-chat-toggle">{{icon "books"}}<span>{{if .Sources.Materials}}Notes and sources{{else}}Further reading{{end}}{{with .Sources.Count}} · {{.}}{{end}}</span>{{icon "chevron"}}</summary>
               {{template "lesson-sources" .Sources}}
-            </details>
+            </details>{{end}}
           </div>
         </div>
       </section>
@@ -508,7 +519,7 @@
               <dd class="compare-answer" data-core-answer><span data-canonical>{{reviewContent .Judged.Expected .Item.Exact}}</span></dd>
               {{with .QuizReveal}}<dd>{{template "visual-aid" .}}</dd>{{end}}
             </div>
-            <div class="compare-cell">
+            <div class="compare-cell"{{if and (eq .Judged.Verdict "right") (eq .Judged.Answer .Judged.Expected) (not .Item.Exact) (not .Judged.Edited)}} data-same-answer hidden{{end}}>
               <dt class="meta">Your answer</dt>
               {{if .Judged.Skipped}}<dd class="compare-answer compare-empty" data-submitted data-skipped>No answer given.</dd>
               {{else}}<dd class="compare-answer" data-submitted>{{reviewContent .Judged.Answer .Item.Exact}}</dd>{{end}}

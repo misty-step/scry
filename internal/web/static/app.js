@@ -444,6 +444,16 @@ if ("serviceWorker" in navigator) {
   // ---- Global keys -------------------------------------------------------
 
   var go = { s: "/study", l: "/library", n: "/learn", b: "/billing" };
+  function pauseForQuestion() {
+    var pause = $("[data-study-pause]");
+    if (!pause || !pause.form) return false;
+    if (!pause.disabled) pause.form.requestSubmit(pause);
+    return true;
+  }
+  doc.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.button !== 0) return;
+    if (e.target.closest(".footer-grid a[href='/learn']") && pauseForQuestion()) e.preventDefault();
+  });
   var pendingG = 0;
   doc.addEventListener("keydown", function (e) {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.target.closest("#feedback-sheet")) return;
@@ -480,6 +490,7 @@ if ("serviceWorker" in navigator) {
     if (pendingG && Date.now() - pendingG < 1200 && go[e.key]) {
       pendingG = 0;
       e.preventDefault();
+      if (e.key === "n" && pauseForQuestion()) return;
       location.href = go[e.key];
       return;
     }
@@ -807,6 +818,10 @@ if ("serviceWorker" in navigator) {
     // the field nudges once and keeps the answer exactly as written, and
     // Enter retries.
     form.addEventListener("submit", function (e) {
+      if (e.submitter?.hasAttribute("data-study-pause")) {
+        if (check.disabled || input.readOnly) e.preventDefault();
+        return; // ordinary form post to /study/pause, never a grade
+      }
       e.preventDefault();
       if (check.disabled) return;
       if (e.submitter && e.submitter.hasAttribute("data-teach")) { teachMe(form, e.submitter, status); return; }
@@ -1033,6 +1048,8 @@ if ("serviceWorker" in navigator) {
       }
       $("[data-explain-provenance]")?.classList.replace("sr", "meta");
       $$("[data-canonical]").forEach(function (el) { el.innerHTML = j.answer_html; });
+      $$("[data-same-answer]").forEach(function (el) { el.hidden = false; });
+      $("[data-reminder]")?.remove();
       $$("[data-extended-prompt]").forEach(function (el) { el.innerHTML = j.prompt_html; });
       var prompt = $("[data-core-prompt]");
       prompt.innerHTML = j.core_prompt ? j.core_prompt_html : j.prompt_html;
@@ -1148,7 +1165,7 @@ if ("serviceWorker" in navigator) {
 
   // The buffer only contains waiting-card markup and lives in this page.
   // Entries are keyed by the session and the card that precedes them.
-  var studyActions = "[data-check], [data-reveal], [data-teach], [data-snooze], [data-delete], [data-restore], [data-next], [data-again], [data-edit-save], [data-mic]";
+  var studyActions = "[data-check], [data-reveal], [data-teach], [data-study-pause], [data-snooze], [data-delete], [data-restore], [data-next], [data-again], [data-edit-save], [data-mic]";
   var studyBuffer = new Map(), studyPrefetch = null;
   var studyDrafts = new Map(), draftSession;
   function cardKey(session) {
@@ -1383,7 +1400,24 @@ if ("serviceWorker" in navigator) {
   function initExamples() {
     var input = $("[data-ask-input]");
     if (!input) return;
+    window.scryVoice?.attach(input, setAside);
+    input.form.addEventListener("submit", function (e) {
+      if (e.defaultPrevented) return;
+      if (input.readOnly || $("[data-waiting]", input.form)) { e.preventDefault(); return; }
+      if (!input.value.trim()) {
+        e.preventDefault();
+        input.setCustomValidity("What would you like to learn?");
+        input.reportValidity();
+        return;
+      }
+      var trigger = e.submitter || $(".composer-actions button", input.form);
+      var restore = setAside($$("button", input.form).filter(function (b) { return b !== trigger; }));
+      // Preserve the browser's submitted action (including Save for later).
+      hold(trigger, trigger.hasAttribute("formaction") ? "Saving…" : "Preparing…");
+      setTimeout(function () { release(trigger); restore(); }, 30000);
+    });
     var grow = function () {
+      input.setCustomValidity("");
       input.style.height = "auto";
       var max = parseFloat(getComputedStyle(input).maxHeight) || Infinity;
       var h = input.scrollHeight + (input.offsetHeight - input.clientHeight);
@@ -1394,12 +1428,13 @@ if ("serviceWorker" in navigator) {
     input.addEventListener("keydown", function (e) {
       if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey) {
         e.preventDefault();
-        if (input.form.reportValidity()) input.form.requestSubmit();
+        if (!e.isComposing && !input.readOnly && input.form.reportValidity()) input.form.requestSubmit();
       }
     });
     $$("[data-example]").forEach(function (a) {
       a.addEventListener("click", function (e) {
         e.preventDefault();
+        if (input.readOnly) return;
         input.value = a.getAttribute("data-example");
         grow();
         input.focus();
@@ -1760,6 +1795,8 @@ if ("serviceWorker" in navigator) {
   // motion). The server renders every step whole, so cached content
   // appears with no loading flash; "Thinking…" shows only after 400 ms.
   function teachMe(form, button, status) {
+    var input = $("[data-answer-input]", form);
+    input.readOnly = true;
     hold(button);
     var giveBack = setAside($$(studyActions).filter(function (b) { return b !== button; }));
     var slow = thinkAfter(status);
@@ -1767,6 +1804,7 @@ if ("serviceWorker" in navigator) {
       clearTimeout(slow);
       release(button);
       giveBack();
+      input.readOnly = false;
       tell(status, nodes || "Couldn't open the lesson just now. Try again.");
       status.setAttribute("data-failed", "");
     };
@@ -1784,6 +1822,7 @@ if ("serviceWorker" in navigator) {
     var input = $("[data-learn-input]", stage);
     if (input) {
       growAnswer = answerField(input);
+      if (input.value) input.setSelectionRange(input.value.length, input.value.length);
       input.addEventListener("keydown", function (e) {
         if (e.isComposing || e.keyCode === 229) return;
         if (e.key === "Enter" && !e.shiftKey && !e.altKey) {

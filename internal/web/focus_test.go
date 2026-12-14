@@ -2,6 +2,9 @@ package web_test
 
 import (
 	"fmt"
+	"scry/internal/ai"
+	"scry/internal/srs"
+	"scry/internal/store"
 	"strings"
 	"testing"
 )
@@ -78,4 +81,54 @@ func TestStory_FOCUS1_ReadingBeforeRecall(t *testing.T) {
 		}
 	}
 	has(t, b.mustGet(detail), "After rain", "Study this idea", "Which molecule")
+}
+
+// A past difficulty is a reason to offer one useful reminder, never a
+// reason to leak it on the waiting card or to turn it into another task.
+func TestStory_FOCUS1_RemindOnlyAfterAMiss(t *testing.T) {
+	for _, verdict := range []srs.Verdict{srs.Close, srs.Missed, srs.Right} {
+		t.Run(string(verdict), func(t *testing.T) {
+			const email = "reminder@example.com"
+			w, b, token := agentWorld(t, email)
+			us := w.lib(email)
+			source, err := us.Item(ctx, w.addCards(token, "Recall", "What changes when I get a cue?", "Ease of retrieval.")[0])
+			if err != nil {
+				t.Fatal(err)
+			}
+			target, err := us.Item(ctx, w.addCards(token, "Practice", "Why test myself before looking?", "To practice finding the answer.")[0])
+			if err != nil {
+				t.Fatal(err)
+			}
+			now := w.now()
+			_, err = us.RecordReview(ctx, store.Review{ItemID: source.ID, At: now, Answer: "My memory", GradedPrompt: source.Prompt, GradedExpected: source.Answer, Verdict: srs.Close, Judge: "model"}, srs.State{Reps: 1, Last: now, Due: now.AddDate(0, 0, 3), Stability: 2}, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err = us.SetConceptEdge(ctx, source.IdeaID, target.IdeaID, store.Prerequisite, 1); err != nil {
+				t.Fatal(err)
+			}
+			page := b.mustGet("/study")
+			has(t, page, target.Prompt)
+			hasNot(t, page, source.Answer, "data-reminder")
+			w.model.script = []ai.Judgment{{Verdict: verdict, Reason: ai.CriterionSentence(verdict)}}
+			reply := "So it lasts."
+			if verdict == srs.Right {
+				reply = target.Answer
+			}
+			review := b.answer(target, reply)
+			has(t, review, "data-next", target.Answer)
+			if verdict == srs.Right {
+				hasNot(t, review, "data-reminder", source.Answer)
+				has(t, review, "data-same-answer hidden")
+			} else {
+				has(t, review, "data-reminder", source.Prompt, source.Answer)
+			}
+			if w.model.judgeCalls() != 1 {
+				t.Fatal("a reminder spent a second judgment")
+			}
+			if history, err := us.History(ctx, source.ID); err != nil || len(history) != 1 {
+				t.Fatalf("affected prerequisite history: %v %v", history, err)
+			}
+		})
+	}
 }
