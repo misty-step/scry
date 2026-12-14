@@ -174,3 +174,26 @@ func TestStory_PLAN2_DelayedEvidence(t *testing.T) {
 		t.Fatalf("agent result credited %+v %v", latest, err)
 	}
 }
+
+func TestStory_PLAN1_InterruptedWorkCannotSpendAgain(t *testing.T) {
+	s, u, now, _, _ := slice75World(t)
+	ctx := t.Context()
+	if err := u.ScheduleAnalysis(ctx, 0, 0, 10, 3, "Learner", now); err != nil {
+		t.Fatal(err)
+	}
+	job, err := s.ClaimAnalysis(ctx, now)
+	if err != nil || len(job.Cards) != 1 || job.Remaining != 2 {
+		t.Fatalf("first job %+v %v", job, err)
+	}
+	again, err := s.ClaimAnalysis(ctx, now.Add(5*time.Minute))
+	if err != nil || again.UID != 0 {
+		t.Fatalf("retried unknown result %+v %v", again, err)
+	}
+	if err = u.FinishAnalysis(ctx, job, job.Cards[0].ID, Insight{Kind: "check"}, false, now); err != nil {
+		t.Fatal(err)
+	}
+	plan, err := u.PracticePlan(ctx, now)
+	if err != nil || plan.Goal.State != "interrupted" || plan.Goal.Remaining != 0 || plan.Analyzed != 0 || len(plan.Suggestions) != 0 {
+		t.Fatalf("late result %+v %v", plan, err)
+	}
+}

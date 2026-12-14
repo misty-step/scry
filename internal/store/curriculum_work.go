@@ -58,14 +58,14 @@ func (s *Store) ClaimAnalysis(ctx context.Context, now time.Time) (job AnalysisJ
 	if err != nil {
 		return job, err
 	}
-	if job.Remaining > 0 {
+	if job.Remaining > 0 && job.State == "queued" {
 		job.Cards, err = u.planCards(ctx, tx, planFields+planEligible+` AND s.analyzed<>?3 ORDER BY s.reviewed DESC,s.item_id LIMIT 48`, job.UID, ts(now), job.Revision)
 		if err != nil {
 			return job, err
 		}
 	}
 	// Keep the decision path out of Study. Inspect a bounded window in
-	// evidence order and group related tasks for the comparison pass.
+	// evidence order, then use pins and the goal to rank the batch.
 	rank := func(c PlanCard) int {
 		p := Proposal{Card: c, Insight: Insight{Question: c.Prompt}}
 		switch {
