@@ -64,20 +64,19 @@ func struggling(t *testing.T) (*world, *browser, store.Item, string) {
 }
 
 // Slice 75: after a second Incorrect in a row, the post-answer review
-// offers bridges with the cue and a 16 px line icon. "Break into smaller steps"
+// offers bridges once inside the details. "Break into smaller steps"
 // shows an editable preview of the fixture with nothing added yet.
 func TestSlice75_Web_PostAnswerCueAndPreview(t *testing.T) {
 	w, alice, p, review := struggling(t)
-	has(t, review, "data-review", `data-struggle-cue`, "Try a smaller step first.", "Break into smaller steps",
+	has(t, review, "data-review", "Break into smaller steps",
 		`action="/library/items/`+strconv.FormatInt(p.ID, 10)+`/bridges/draft"`, `name="from" value="study"`,
 		`class="icon icon-bridge"`, `stroke="currentColor"`)
 	if got := strings.Count(review, "data-build-bridges"); got != 1 {
 		t.Fatalf("review has %d bridge actions, want one", got)
 	}
-	action := between(t, review, `<div class="review-dock"`, "</article>")
-	has(t, action, "data-bridge-build", `aria-describedby="review-bridge-cue"`)
-	has(t, between(t, review, `<div class="review-bridge"`, "</div>"), "data-struggle-cue")
-	hasNot(t, review, `class="struggle" data-struggle`)
+	action := between(t, review, `data-review-more>`, "</article>")
+	has(t, action, "data-bridge-build")
+	hasNot(t, review, `data-struggle-cue`, "Try a smaller step first.", `aria-describedby="review-bridge-cue"`)
 	before, _, _ := w.lib("alice@example.com").Counts(context.Background(), w.now())
 	status, preview := alice.post("/library/items/"+strconv.FormatInt(p.ID, 10)+"/bridges/draft", "from", "study")
 	if status != http.StatusOK {

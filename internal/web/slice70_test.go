@@ -163,7 +163,7 @@ func TestSlice70_Design_InkNextCardKeyboardRingCompactNav(t *testing.T) {
 	b.addSet("nato-alphabet")
 	it, _ := b.current(b.mustGet("/study"))
 	review := b.answer(it, "x")
-	has(t, review, `<button class="btn btn-ink" data-autofocus-no-scroll data-next>`)
+	has(t, review, `<button class="btn btn-ink" aria-describedby="study-verdict" data-autofocus-no-scroll data-next>`)
 	hasNot(t, review, `btn-accent" data-autofocus-no-scroll`, "autofocus data-next")
 	if n := strings.Count(review, "btn-accent"); n != 0 {
 		t.Errorf("the review has %d accent-filled controls, want 0 (Next card is ink)", n)

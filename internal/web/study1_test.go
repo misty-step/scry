@@ -102,7 +102,7 @@ func TestStory_STUDY1_StudyShowsOnlyTheCurrentCard(t *testing.T) {
 }
 
 // Keep management behind More on both sides of a card. Shortcuts follow
-// the menu. In review the date stays visible even with the menu closed.
+// the menu. The review disclosure includes the date above the card menu.
 func TestStory_STUDY1_CardUtilitiesOrderAndShape(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()

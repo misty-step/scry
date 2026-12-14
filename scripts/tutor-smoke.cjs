@@ -176,7 +176,7 @@ const { chromium } = require("playwright-core");
         assert(await lesson.getByText(/You skipped this one/).isVisible());
         assert.equal(await lesson.locator("details[open]").count(), 0);
         assert.equal(await lesson.locator(".tutor-action button").count(), 1);
-        await lesson.getByRole("button", { name: "Try again" }).waitFor();
+        await lesson.getByRole("link", { name: "Quick check" }).waitFor();
       };
       const checkReturn = async () => {
         await review.waitFor();
@@ -262,6 +262,7 @@ const { chromium } = require("playwright-core");
       await checkLesson();
       await click(lesson.locator("[data-lesson-sources] summary"));
       await lesson.getByText("Saved to concept").waitFor();
+      await click(lesson.getByText("Question", { exact: true }));
       await click(lesson.getByRole("button", { name: "Try again" }));
       await page.locator("[data-learn-input]").waitFor();
       assert.equal(await noOverflow(), 0);

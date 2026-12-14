@@ -68,11 +68,7 @@
      struggling card, "Held by N bridges" and "Release hold" on a held one,
      and a note on a bridge card. Given a bridgeView. */}}
 {{define "struggle"}}
-{{if and .Struggle.Offer (eq .From "study")}}
-<div class="review-bridge" data-struggle>
-  <p class="meta" id="review-bridge-cue" data-struggle-cue>Try a smaller step first.</p>
-</div>
-{{else if .Struggle.Offer}}
+{{if and .Struggle.Offer (ne .From "study")}}
 <div class="struggle" data-struggle>
   <p class="struggle-line" data-struggle-cue>{{icon "bridge"}}<span>Try a smaller step first.</span></p>
   {{template "bridge-build" .}}
@@ -227,7 +223,7 @@
 <form method="post" action="/library/items/{{.ItemID}}/bridges/draft" class="struggle-form" data-bridge-build>
   <input type="hidden" name="csrf" value="{{.CSRF}}">
   <input type="hidden" name="from" value="{{.From}}">
-  <button class="btn struggle-btn" data-build-bridges{{if eq .From "study"}} aria-describedby="review-bridge-cue"{{end}}>{{icon "bridge"}}<span data-build-label>{{if eq .From "study"}}Break into smaller steps{{else}}Build bridge cards{{end}}</span></button>
+  <button class="btn struggle-btn" data-build-bridges>{{icon "bridge"}}<span data-build-label>{{if eq .From "study"}}Break into smaller steps{{else}}Build bridge cards{{end}}</span></button>
 </form>
 {{end}}
 

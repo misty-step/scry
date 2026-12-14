@@ -491,8 +491,10 @@ func TestStory_S139_1_LongAnswerGetsTheWholePage(t *testing.T) {
 		if it.Prompt != s139Long {
 			continue
 		}
-		comparison := between(t, review, `class="compare review-compare"`, "</dl>")
-		has(t, comparison, "Your answer", "Correct answer", `data-submitted>`+answer+`<`, `data-canonical>`+it.Answer+`<`)
+		correction := between(t, review, `class="review-reading"`, "data-review-more>")
+		has(t, correction, "Correct answer", `data-canonical>`+it.Answer+`<`)
+		hasNot(t, correction, "Your answer", answer)
+		has(t, between(t, review, "data-review-more>", "</dl>"), "Your answer", `data-submitted>`+answer+`<`)
 		hasNot(t, review, "Full answer", "Full correct answer", "judgment-struck", "judgment-right")
 		if strings.Count(review, answer) != 1 {
 			t.Fatal("review must render the learner's response once")

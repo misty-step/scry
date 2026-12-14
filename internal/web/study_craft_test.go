@@ -51,7 +51,7 @@ func TestStudyCraft_ReviewUsesTheSameComparisonForAllAnswerShapes(t *testing.T) 
 				t.Fatal("no waiting card")
 			}
 			review := b.answer(item, tc.submitted)
-			comparison := between(t, review, `class="compare review-compare"`, "</dl>")
+			comparison := between(t, review, `class="compare review-compare"`, "data-card-utilities")
 			has(t, comparison, "Your answer", "Correct answer", "data-submitted>"+tc.submitted, "data-canonical>"+canonical)
 			hasNot(t, comparison, "Full answer", "Full correct answer")
 			has(t, between(t, review, `data-shortcuts>`, "</details>"), "Keyboard shortcuts", "<kbd>Space</kbd>")

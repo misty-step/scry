@@ -400,7 +400,7 @@ func studySubjectIcon(place store.IdeaPlace, label string) (string, string) {
 }
 
 func reviewPath(place store.IdeaPlace) string {
-	if place.Nested && place.Topic != "" {
+	if place.Nested && place.Topic != "" && !strings.EqualFold(strings.TrimSpace(place.Topic), strings.TrimSpace(place.Title)) {
 		return place.Topic + " / " + place.Title
 	}
 	return place.Title

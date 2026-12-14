@@ -416,6 +416,7 @@ if ("serviceWorker" in navigator) {
     });
     shortcuts.addEventListener("toggle", function () {
       trigger.setAttribute("aria-expanded", String(shortcuts.open));
+      if (shortcuts.open) $(".shortcuts-popover", shortcuts).scrollIntoView({block: "nearest"});
     });
   }
 
@@ -426,7 +427,7 @@ if ("serviceWorker" in navigator) {
   doc.addEventListener("keydown", function (e) {
     var help = e.key === "Escape" && $('details[name="study-help"][open]');
     if (!help && e.key === "Escape" && !typing(e.target) && !e.target.closest("#feedback-sheet")) {
-      help = $("[data-card-tools][open]");
+      help = $("[data-card-tools][open]") || $("[data-review-more][open]");
     }
     if (!help) return;
     e.preventDefault();
@@ -770,7 +771,7 @@ if ("serviceWorker" in navigator) {
     var nextForm = $("[data-next-form]");
     if (nextForm) {
       initNext(nextForm);
-      var comparison = $("[data-review-comparison]");
+      var comparison = $("[data-review-more]");
       if (comparison) comparison.addEventListener("toggle", function () {
         if (comparison.open) fitComparison();
       });
@@ -1041,10 +1042,15 @@ if ("serviceWorker" in navigator) {
       tell(failed, "");
       // An edited lead can wrap differently: keep the form in place.
       var before = save.getBoundingClientRect().top;
-      var comparison = $("[data-review-comparison]");
-      if (comparison) {
-        $("[data-review-teaching]").remove();
-        comparison.replaceWith($(".review-compare", comparison));
+      // An edited reference replaces the old contrast in the reading column.
+      var teaching = $("[data-review-teaching]");
+      if (teaching) {
+        var reference = $("[data-core-answer]").parentElement;
+        var lead = doc.createElement("dl");
+        lead.className = "compare review-compare";
+        lead.appendChild(reference);
+        teaching.replaceWith(lead);
+        $("[data-review-more] .review-compare").classList.add("attempt");
       }
       $("[data-explain-provenance]")?.classList.replace("sr", "meta");
       $$("[data-canonical]").forEach(function (el) { el.innerHTML = j.answer_html; });
@@ -1105,7 +1111,7 @@ if ("serviceWorker" in navigator) {
         var button = $("button", form);
         if (!button || button.disabled) return;
         var kind = button.hasAttribute("data-snooze") ? "snooze" : button.hasAttribute("data-delete") ? "delete" : "restore";
-        var line = $("[data-manage-status]") || manageLine(form);
+        var line = $("[data-next-status]") || $("[data-manage-status]") || manageLine(form);
         if (kind === "snooze" && form.closest("[data-session]")) {
           advanceStudy(form, button, line, null, true);
           return;
@@ -1149,6 +1155,7 @@ if ("serviceWorker" in navigator) {
       var edit = $("[data-edit]");
       if (!edit) return;
       e.preventDefault();
+      edit.closest("[data-review-more]").open = true;
       edit.closest("[data-card-tools]").open = true;
       // Skip the drawer transition so the field accepts the very next key.
       edit.setAttribute("data-instant", "");

@@ -158,7 +158,6 @@
             </dl>
           </details>{{else}}<p class="meta">Schedule unavailable.</p>{{end}}
           {{with .ImplicitCredits}}<p class="meta credit-feedback">Reinforced {{plural (len .) "connected concept" "connected concepts"}}: {{range $i,$c := .}}{{if $i}}, {{end}}<a href="/concepts/{{.ConceptID}}">{{.Title}}</a>{{end}}.</p>{{end}}
-          {{if .ActivePractice}}<p class="meta practice-note">Practice only. Your review schedule hasn't changed.</p>{{else if .Judged.Practice}}<p class="meta practice-note">Practice attempt: the schedule did not move.</p>{{end}}
         </section>
 {{end}}
 
@@ -207,32 +206,46 @@
         {{end}}
 {{end}}
 
+{{define "review-mark"}}<strong id="study-verdict" class="review-mark" data-verdict="{{.Judged.Verdict}}">{{icon .Judged.MarkIcon}}{{if .Judged.Skipped}}<span data-verdict-label>Revealed</span><span class="sr" data-verdict-grade>{{.Judged.Grade}}</span>{{else}}<span data-verdict-label data-verdict-grade>{{.Judged.Grade}}</span>{{end}}</strong>{{end}}
+
 {{define "review-tools"}}
         <div class="review-tools" role="group" aria-label="Learn and manage this card">
-          {{template "review-next" .}}
-          <p class="meta status-line manage-status next-status" role="status" data-next-status></p>
-          {{template "card-utilities" .}}
-        </div>
-{{end}}
-
-{{define "review-next"}}
-        <div class="review-dock" role="group" aria-label="Review actions">
-          {{if .LearnConcept}}
-          <a class="studio-launch" data-learn-concept href="{{.LearnConcept}}">
-            {{icon "book"}} Learn this concept
-          </a>
-          {{end}}
-          <form method="post" action="/study/next" class="judged-actions" id="review-next" data-next-form>
-            <input type="hidden" name="csrf" value="{{.CSRF}}">
-            <input type="hidden" name="study_id" value="{{.StudyID}}">
-            <input type="hidden" name="review_id" value="{{.Judged.ReviewID}}">
-            <button class="btn btn-ink" data-autofocus-no-scroll data-next{{if .Last}} data-last{{end}}>{{if .Last}}Finish session{{else}}Next card{{end}}</button>
-          </form>
-          <div class="review-secondary">
-            {{if eq .Judged.Kind "exact"}}<button class="btn dock-secondary" type="submit" form="review-next" name="again" value="1" data-again>Again</button>{{end}}
-            {{with .Bridge}}{{if .Struggle.Offer}}{{template "bridge-build" .}}{{end}}{{end}}
+          <div class="review-dock" role="group" aria-label="Review actions">
+            <form method="post" action="/study/next" class="judged-actions" id="review-next" data-next-form>
+              <input type="hidden" name="csrf" value="{{.CSRF}}">
+              <input type="hidden" name="study_id" value="{{.StudyID}}">
+              <input type="hidden" name="review_id" value="{{.Judged.ReviewID}}">
+              <button class="btn btn-ink" aria-describedby="study-verdict" data-autofocus-no-scroll data-next{{if .Last}} data-last{{end}}>{{if .Last}}Finish session{{else}}Next card{{end}}</button>
+              {{if eq .Judged.Kind "exact"}}<button class="btn dock-secondary" type="submit" form="review-next" name="again" value="1" data-again>Again</button>{{end}}
+            </form>
+            <p class="meta status-line manage-status next-status" role="status" data-next-status></p>
+            <details class="review-more" data-review-more{{if .EditOpen}} open{{end}}>
+              <summary title="Answer and study details">
+                {{if eq .Judged.Kind "right"}}{{template "review-mark" .}}<span class="sr"> · Answer and study details</span>{{else}}Details{{end}}
+                {{icon "chevron"}}
+              </summary>
+              <div class="review-body">
+                {{if eq .Judged.Kind "right"}}
+                  <p class="verdict"{{if .Judged.GeneralWhy}} data-general-reason{{end}}><span class="why">{{.Judged.Why}}</span></p>
+                  {{template "review-comparison" .}}
+                {{else if and .Contrast (not .QuizReveal) (not .SupplementalVisual)}}
+                  {{template "review-comparison" .}}
+                {{else if ne .Judged.Kind "exact"}}
+                  <dl class="compare review-compare attempt">{{template "review-attempt" .}}</dl>
+                {{end}}
+                <div class="review-support">
+                  {{if .LearnConcept}}<a class="studio-launch" data-learn-concept href="{{.LearnConcept}}">{{icon "book"}} Learn this concept</a>{{end}}
+                  {{with .Bridge}}{{if .Struggle.Offer}}{{template "bridge-build" .}}{{end}}{{end}}
+                </div>
+                {{template "review-example" .}}
+                {{with .StudyDiagram}}<div class="review-diagram" data-review-diagram>{{template "step-diagram" .}}</div>{{end}}
+                {{template "review-details" .}}
+                {{template "card-utilities" .}}
+              </div>
+            </details>
           </div>
         </div>
+          {{if .ActivePractice}}<p class="meta practice-note">Practice only. Your review schedule hasn't changed.</p>{{else if .Judged.Practice}}<p class="meta practice-note">Practice attempt: the schedule did not move.</p>{{end}}
 {{end}}
 
 {{define "main"}}
@@ -253,30 +266,26 @@
           <summary class="extended-link">Full question {{icon "chevron"}}</summary>
           <div class="long-text" data-extended-prompt>{{if .Judged.ExtendedPrompt}}{{reviewContent .Item.Prompt .Item.Exact}}{{end}}</div>
         </details>
+        {{if ne .Judged.Kind "right"}}
         <div class="review-reading">
           <p class="verdict"{{if .Judged.GeneralWhy}} data-general-reason{{end}}>
-            <strong class="review-mark" data-verdict="{{.Judged.Verdict}}">{{icon .Judged.MarkIcon}}{{if .Judged.Skipped}}<span data-verdict-label>Revealed</span><span class="sr" data-verdict-grade>{{.Judged.Grade}}</span>{{else}}<span data-verdict-label data-verdict-grade>{{.Judged.Grade}}</span>{{end}}</strong>
+            {{template "review-mark" .}}
             <span class="why">{{.Judged.Why}}{{with .Judged.ExactCount}} {{.}}{{end}}</span>
             {{if .Judged.Explainable}}<button class="btn dock-secondary" type="submit" form="review-explain" data-explain aria-expanded="{{if .ExplainOpen}}true{{else}}false{{end}}" aria-controls="explanation"><span data-explain-label>Why?</span>{{icon "chevron"}}</button>{{end}}
           </p>
           {{template "explain" .}}
-          {{if and .Contrast (not .QuizReveal) (not .SupplementalVisual)}}
+          {{if eq .Judged.Kind "exact"}}
+            {{template "review-comparison" .}}
+          {{else if and .Contrast (not .QuizReveal) (not .SupplementalVisual)}}
           <div data-review-teaching>
             <h2 class="review-takeaway">{{.Contrast.Takeaway}}</h2>
             <dl class="review-terms">
               {{range .Contrast.Terms}}<div><dt>{{.Label}}</dt><dd>{{.Body}}</dd></div>{{end}}
             </dl>
           </div>
-          <div data-review-complements>
-            {{template "review-example" .}}
-            <details class="review-drawer" data-review-comparison>
-              <summary class="recall-bridges-toggle"><span>{{icon "cards"}} Compare answers</span>{{icon "chevron"}}</summary>
-              {{template "review-comparison" .}}
-            </details>
-          </div>
           {{else}}
-            {{template "review-comparison" .}}
-            {{template "review-example" .}}
+            <dl class="compare review-compare">{{template "review-reference" .}}</dl>
+            {{with .SupplementalVisual}}{{template "visual-aid" .}}{{end}}
           {{end}}
         </div>
         {{with .Reminder}}
@@ -284,11 +293,10 @@
           <h2>{{.Title}}</h2><p>{{.Body}}</p>
         </aside>
         {{end}}
+        {{end}}
         {{template "review-tools" .}}
-        {{with .StudyDiagram}}<div class="review-diagram" data-review-diagram>{{template "step-diagram" .}}</div>{{end}}
       </article>
       {{with .Bridge}}{{template "struggle" .}}{{end}}
-      {{template "review-details" .}}
       {{if .BackToReview}}<a class="link quiet studio-text-action" href="{{.BackToReview}}">Back to review</a>{{end}}
       {{template "studynote" .}}
     </div>
@@ -512,18 +520,26 @@
     </div>
 {{end}}{{end}}
 
-{{define "review-comparison"}}
-          <dl class="compare review-compare">
+{{define "review-reference"}}
             <div class="compare-cell"{{if le (runes .Judged.Expected) 80}} data-brief{{end}}>
               <dt class="meta">Correct answer</dt>
               <dd class="compare-answer" data-core-answer><span data-canonical>{{reviewContent .Judged.Expected .Item.Exact}}</span></dd>
               {{with .QuizReveal}}<dd>{{template "visual-aid" .}}</dd>{{end}}
             </div>
+{{end}}
+
+{{define "review-attempt"}}
             <div class="compare-cell"{{if and (eq .Judged.Verdict "right") (eq .Judged.Answer .Judged.Expected) (not .Item.Exact) (not .Judged.Edited)}} data-same-answer hidden{{end}}>
               <dt class="meta">Your answer</dt>
               {{if .Judged.Skipped}}<dd class="compare-answer compare-empty" data-submitted data-skipped>No answer given.</dd>
               {{else}}<dd class="compare-answer" data-submitted>{{reviewContent .Judged.Answer .Item.Exact}}</dd>{{end}}
             </div>
+{{end}}
+
+{{define "review-comparison"}}
+          <dl class="compare review-compare">
+            {{template "review-reference" .}}
+            {{template "review-attempt" .}}
           </dl>
           {{with .SupplementalVisual}}{{template "visual-aid" .}}{{end}}
           {{if eq .Judged.Kind "exact"}}

@@ -103,6 +103,8 @@
     const link = [...document.querySelectorAll("a[data-learn-concept]")].find(
       a => history.state?.tutor === a.href || document.referrer === a.href);
     if (link) {
+      const more = link.closest("[data-review-more]");
+      if (more) more.open = true;
       link.focus({ preventScroll: true });
       link.scrollIntoView({ block: "nearest" });
     }

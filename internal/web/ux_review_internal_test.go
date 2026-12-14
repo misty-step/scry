@@ -77,3 +77,14 @@ func TestUX_F10_KnowledgeMapRollsUpDescendantCounts(t *testing.T) {
 		t.Errorf("cycle rollup = %+v", got)
 	}
 }
+
+func TestRev1_StudyHeaderAvoidsRepeatingTheTopic(t *testing.T) {
+	place := store.IdeaPlace{Title: "Learning Science", Topic: "learning science ", Nested: true}
+	if got := reviewPath(place); got != place.Title {
+		t.Errorf("repeated topic in %q", got)
+	}
+	place.Topic = "Memory"
+	if got := reviewPath(place); got != "Memory / Learning Science" {
+		t.Errorf("lost parent in %q", got)
+	}
+}

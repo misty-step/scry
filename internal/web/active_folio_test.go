@@ -118,11 +118,11 @@ func TestRev1_ReviewedDistinctionProgressivelyDisclosesTheEvidence(t *testing.T)
 	w.model.script = []ai.Judgment{{Verdict: srs.Close, Reason: reason}}
 	front := b.mustGet("/study")
 	it, _ := b.current(front)
-	hasNot(t, front, "data-review-teaching", "data-review-comparison", "You can change velocity")
+	hasNot(t, front, "data-review-teaching", "data-review-more", "You can change velocity")
 	page := b.answer(it, attempt)
-	has(t, page, reason, `<h2 class="review-takeaway">`, "You can change velocity without speeding up.", "data-review-example>", "data-review-comparison>", "Compare answers", "data-explanation-block hidden")
-	hasNot(t, page, "data-general-reason", "data-review-comparison open", "Rebuild:")
-	comparison := between(t, page, "data-review-comparison>", "</details>")
+	has(t, page, reason, `<h2 class="review-takeaway">`, "You can change velocity without speeding up.", "data-review-example>", "data-review-more>", "data-explanation-block hidden")
+	hasNot(t, page, "data-general-reason", "data-review-more open", "Rebuild:")
+	comparison := between(t, page, "data-review-more>", "</dl>")
 	for _, text := range []string{expected, attempt} {
 		if n := strings.Count(comparison, text); n != 1 {
 			t.Errorf("%q appeared %d times", text, n)
@@ -147,4 +147,23 @@ func TestRev2_ClippedLegacyWhyIsRepairedOnPageAndAPI(t *testing.T) {
 	if status != http.StatusOK || reply["text"] != strings.TrimSpace(lead) || ex.Calls() != 0 {
 		t.Fatalf("legacy repair: %d %#v, calls=%d", status, reply, ex.Calls())
 	}
+}
+
+func TestRev1_CorrectConceptKeepsJustTheDecision(t *testing.T) {
+	w := newWorld(t)
+	b, token := s139Learner(t, w, "calm@example.com")
+	const prompt = "How does elaborative interrogation help retention?"
+	const reference = "You explain why a new fact fits what you already know."
+	const attempt = "It connects facts to my prior knowledge."
+	w.addCards(token, "Learning Science", prompt, reference)
+	w.model.script = []ai.Judgment{{Verdict: srs.Right, Reason: "You connected the new fact to prior knowledge."}}
+	it, _ := b.current(b.mustGet("/study"))
+	page := b.answer(it, attempt)
+	front := between(t, page, "data-review data-kind=", "data-review-more>")
+	has(t, front, prompt, "data-next-form")
+	hasNot(t, front, reference, attempt, "data-learn-concept", "data-card-tools", "data-next-rel", "data-review-example", "data-bridge-build")
+	has(t, between(t, page, "data-review-more>", "</summary>"), "data-verdict-label data-verdict-grade>Correct<")
+	body := between(t, page, `class="review-body"`, "</article>")
+	has(t, body, "data-canonical>"+reference, "data-submitted>"+attempt, "data-learn-concept", "data-card-tools", "data-next-rel")
+	hasNot(t, page, "data-review-more open", "Try a smaller step first.")
 }
