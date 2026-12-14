@@ -1,13 +1,11 @@
-.practice-plan { max-width: 38rem; margin: clamp(0px,calc(5vh - 30px),32px) auto 4rem; overflow-wrap: anywhere; color: var(--ink-body); }
-.practice-plan header,.plan-row,.practice-plan summary,.practice-plan summary span { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.practice-plan header,.practice-plan small,.practice-plan summary span { font-size:15px; color:var(--ink-muted); font-weight:400; }
-.practice-plan header a { min-height:44px; display:inline-flex; align-items:center; padding-right:10px; }
-.practice-plan header a,.plan-label,.practice-plan .plan-why summary,.practice-plan .plan-option { color:var(--accent); text-decoration:none; font-weight:500; }
+.practice-plan { overflow-wrap: anywhere; color: var(--ink-body); }
+.plan-row,.practice-plan summary,.practice-plan summary span { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.practice-plan small,.practice-plan summary span { font-size:15px; color:var(--ink-muted); font-weight:400; }
+.plan-label,.practice-plan .plan-why summary,.practice-plan .plan-option { color:var(--accent); text-decoration:none; font-weight:500; }
 .plan-choice { padding:clamp(32px,5vh,54px) 0 32px; }
-.plan-choice+.plan-choice,.practice-plan .plan-fold { border-top:1px solid var(--line); }
-.practice-plan h1,.practice-plan h2 { color:var(--ink); font:400 clamp(36px,5vw,50px)/1.08 var(--serif); margin:12px 0 20px; text-wrap:balance; }
+.practice-plan .plan-fold { border-bottom:1px solid var(--line); }
+.practice-plan h2 { color:var(--ink); font:400 clamp(36px,5vw,50px)/1.08 var(--serif); margin:12px 0 20px; text-wrap:balance; }
 .practice-plan p { margin:0; line-height:1.55; }
-.plan-choice>p+.btn { margin-top:24px; }
 .plan-choice>p:not(.plan-label),.plan-example { font-size:clamp(17px,2.6vw,20px); }
 .plan-example { margin-top:24px; padding:18px 20px; border:1px solid var(--line); border-radius:12px; }
 .plan-example.proposed { background:color-mix(in srgb, var(--accent) 7%, var(--page)); border-color:transparent; color:var(--ink); }
@@ -29,7 +27,6 @@
 .practice-plan label,.practice-plan select,.practice-plan input { width:100%; min-width:0; font:inherit; }
 .practice-plan select,.practice-plan input { display:block; margin-top:6px; border:1px solid var(--line); border-radius:10px; background:var(--page); padding:12px; color:var(--ink); font-size:16px; }
 .plan-option { padding:16px 0; display:block; }
-.plan-option span { font-weight:400; color:var(--ink-body); font-size:16px; }
 .plan-option+.plan-option { border-top:1px solid var(--line); }
 .plan-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; font-size:clamp(20px,4vw,27px); font-variant-numeric:tabular-nums; color:var(--ink); }
 .practice-plan progress { display:block; width:100%; height:8px; margin:22px 0 10px; accent-color:var(--accent); }

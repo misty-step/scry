@@ -187,7 +187,12 @@ func New(a *app.App, log *slog.Logger) *Server {
 	mux.Handle("POST /study/learn/plate", s.member(s.studyLearnPlate))
 
 	mux.Handle("GET /concepts/{id}", s.member(s.conceptTutor))
-	mux.Handle("GET /plan", s.member(s.practicePlan))
+	mux.Handle("GET /settings/practice", s.member(s.practicePlan))
+	mux.Handle("POST /settings/practice", s.member(s.practicePlan))
+	mux.Handle("GET /plan", s.member(s.practice))
+	mux.Handle("POST /plan/{proposal}/answer", s.member(s.answerPractice))
+	mux.Handle("POST /plan/{proposal}/teach", s.member(s.teachPractice))
+	mux.Handle("GET /plan/{proposal}/result", s.member(s.practiceResult))
 	mux.Handle("POST /plan", s.member(s.practicePlan))
 	mux.Handle("GET /plan/{proposal}/check", s.member(s.practiceCheck))
 	mux.Handle("POST /plan/{proposal}/check", s.member(s.practiceCheck))
@@ -520,7 +525,7 @@ func (s *Server) member(h handler) http.Handler {
 }
 
 func (s *Server) render(w http.ResponseWriter, r *http.Request, c *rc, status int, page string, data map[string]any) error {
-	if (page == "study.html" || page == "lesson-check.html") && c.signedIn {
+	if (page == "study.html" || page == "lesson-check.html" || data["Exercise"] != nil) && c.signedIn {
 		w.Header().Set("Permissions-Policy", "microphone=(self), camera=(), geolocation=()")
 	}
 	if data == nil {

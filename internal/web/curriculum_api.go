@@ -38,8 +38,8 @@ func (s *Server) curriculumOperations() []agentOperation {
 		{"propose_change", "POST", "/proposals", "Suggest one reversible edit or exercise with card.revision from get_plan. Explain the evidence and a counterpoint. Keep solutions in answer, lesson and followup.", s.apiPlanPropose, true, nil, proposal, []int{201, 400, 404, 409, 422}},
 		{"decide_proposal", "POST", "/proposals/{id}/decisions", "Apply, skip or undo a suggestion with goal.revision. To replace an exercise explicitly supply its planned.id as replace.", s.apiPlanDecide, true, nil,
 			schema(object{"action": enum("apply", "skip", "undo"), "revision": count, "replace": proposalIDSchema}, "action", "revision"), []int{200, 400, 404, 409, 422}},
-		{"check_proposal", "POST", "/proposals/{id}/check", "Practice an applied exercise. Send {} to open or check_id and answer to submit. May use allowance. Does not change the review schedule.", s.apiPlanCheck, true, nil,
-			schema(object{"check_id": stringSchema, "answer": stringSchema}), []int{200, 400, 404, 409, 422, 503}},
+		{"check_proposal", "POST", "/proposals/{id}/check", "Answer a suggested question directly with revision (from goal) and answer. For a reserved exercise send {} to open or check_id and answer to submit. May use allowance. Does not change the review schedule.", s.apiPlanCheck, true, nil,
+			schema(object{"check_id": stringSchema, "answer": stringSchema, "revision": count}), []int{200, 400, 404, 409, 422, 503}},
 	}
 }
 
@@ -264,11 +264,23 @@ func (s *Server) apiPlanCheck(w http.ResponseWriter, r *http.Request, a *apiCtx)
 		return store.ErrNotFound
 	}
 	var req struct {
-		CheckID *string `json:"check_id"`
-		Answer  *string `json:"answer"`
+		Revision *int64  `json:"revision"`
+		CheckID  *string `json:"check_id"`
+		Answer   *string `json:"answer"`
 	}
-	if !apiDecode(w, r, &req, `{} or {"check_id":"…","answer":"…"}`) {
+	if !apiDecode(w, r, &req, `{"revision":0,"answer":"…"}, {} or {"check_id":"…","answer":"…"}`) {
 		return nil
+	}
+	if req.Revision != nil {
+		if *req.Revision < 0 || req.CheckID != nil || req.Answer == nil {
+			apiError(w, 422, "Send revision with answer only.")
+			return nil
+		}
+		check, err := s.App.AnswerPractice(r.Context(), a.user, id, *req.Revision, *req.Answer, planActor(a))
+		if err != nil {
+			return planAPIError(w, err)
+		}
+		return writePrivatePlan(w, r, 200, check)
 	}
 	var token, answer string
 	if req.CheckID != nil || req.Answer != nil {

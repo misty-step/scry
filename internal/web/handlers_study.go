@@ -928,7 +928,7 @@ func (s *Server) studyRestore(w http.ResponseWriter, r *http.Request, c *rc) err
 	return back(w, r, studyOn("note=restored"))
 }
 
-const activeSetPause = "New cards are paused. Your active set is full."
+const activeSetPause = "New cards are paused."
 
 func scopedStudy(scope int64) string {
 	if scope != 0 {
@@ -948,8 +948,9 @@ func (s *Server) renderDone(w http.ResponseWriter, r *http.Request, c *rc, sess 
 	if err != nil {
 		return err
 	}
-	head, title, line := "Nothing due.", "Nothing due", "You're caught up for today."
-	data := map[string]any{"Nav": "study", "Note": s.studyNote(r, c)}
+	head, title, line := "Nothing due.", "Nothing due", ""
+	note := s.studyNote(r, c)
+	data := map[string]any{"Nav": "study", "Note": note}
 	if sess != nil {
 		if sess.StudioParentID != 0 {
 			if origin, err := c.us.SuspendedStudioReview(ctx, sess.StudioParentID); err == nil {
@@ -958,13 +959,14 @@ func (s *Server) renderDone(w http.ResponseWriter, r *http.Request, c *rc, sess 
 		}
 		head, title, line = "Done.", "Done", ""
 		data["Summary"] = s.App.Summarize(sess)
+		data["CompletedSession"] = sess.ID
 	}
 	action, href := "Browse study materials", "/library"
 	switch {
 	case choices.Due:
-		action, href, line = "Continue due reviews", scopedStudy(scope), "More reviews are due today."
+		action, href, line = "Continue due reviews", scopedStudy(scope), ""
 	case choices.Practice:
-		action, href, line = "Practice active set", scopedStudy(scope)+"?choose=practice", ""
+		action, href, line = "Keep practicing", scopedStudy(scope)+"?choose=practice", ""
 		data["PracticeChoice"] = true
 		if choices.Paused {
 			if sess == nil {
@@ -980,20 +982,31 @@ func (s *Server) renderDone(w http.ResponseWriter, r *http.Request, c *rc, sess 
 			data["OverrideHref"] = scopedStudy(scope) + "?choose=introduce"
 		}
 	case choices.New:
-		action, href, line = "Study new cards", scopedStudy(scope), "New cards are ready at today's pace."
+		action, href, line = "Study new cards", scopedStudy(scope), ""
 	case choices.Unseen:
 		line = "That's today's " + strconv.Itoa(app.DailyNewCards) + " new cards. More come tomorrow."
 	}
 	if !next.IsZero() {
-		data["NextISO"] = apiTime(next)
+		data["NextISO"], data["NextRelative"] = apiTime(next), untilLabel(next, now)
 		data["NextWindow"] = next.In(c.user.Location()).Format("Mon, Jan 2, 2006 · 3:04 PM MST")
-		if !next.After(now) {
-			data["NextWindow"] = "Due now"
-		}
 	}
-	if !choices.Due && scope == 0 {
-		if optional, e := c.us.NextPractice(ctx, now); e == nil && optional != nil {
-			data["Elective"] = optional
+	if r.URL.Query().Get("rest") == "1" {
+		if sess == nil {
+			head, title = "Done.", "Done"
+			data["HeadHidden"] = false
+		}
+		data["Rest"] = true
+	} else if !choices.Due && scope == 0 && note == nil && data["BackToReview"] == nil {
+		// The scheduled session is already over. A failed optional lookup must
+		// never block completion or change the choices the learner earned.
+		if plan, e := c.us.PracticeChoices(ctx, now); e == nil {
+			if p := nextExercise(plan, ""); p != nil {
+				showExercise(data, p, plan.Goal.Revision)
+				w.Header().Set("Cache-Control", "private, no-store")
+				title = "Practice"
+			}
+		} else {
+			s.Log.WarnContext(ctx, "could not load optional practice")
 		}
 	}
 	data["Title"], data["Head"], data["Line"] = title, head, line
@@ -1131,9 +1144,24 @@ func (s *Server) studyNext(w http.ResponseWriter, r *http.Request, c *rc) error 
 }
 
 func (s *Server) studyDone(w http.ResponseWriter, r *http.Request, c *rc) error {
+	if r.URL.Query().Get("rest") == "1" {
+		active, err := c.us.HasActiveSession(r.Context())
+		if err != nil {
+			return err
+		}
+		if active {
+			return back(w, r, studyOn(""))
+		}
+		if positiveID(r.URL.Query().Get("session")) == 0 {
+			return s.renderDone(w, r, c, nil, 0)
+		}
+	}
 	sess, err := c.us.LastEndedSession(r.Context())
 	if err != nil {
 		return err
+	}
+	if r.URL.Query().Get("rest") == "1" && (sess == nil || sess.ID != positiveID(r.URL.Query().Get("session")) || sess.Scope != 0 || sess.StudioParentID != 0) {
+		return s.renderDone(w, r, c, nil, 0)
 	}
 	if sess == nil || sess.Reviewed() == 0 {
 		// A session that Snooze or Delete emptied before any answer: Study

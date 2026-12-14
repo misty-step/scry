@@ -296,8 +296,8 @@ func TestS111_1_Web_TenNewCardsADay_ReopeningStudySaysSo(t *testing.T) {
 		t.Fatalf("%d new cards presented in one day, want %d", len(seen), app.DailyNewCards)
 	}
 	line := b.mustGet("/study")
-	has(t, line, "Practice active set")
-	hasNot(t, line, "Introduce new cards anyway")
+	has(t, line, "Keep practicing")
+	hasNot(t, line, "Study new cards")
 	b.addSet("kitchen-numbers")
 	outline, err := w.lib("ten@example.com").Outline(ctx)
 	if err != nil {

@@ -212,7 +212,8 @@
 
 {{define "settings-nav"}}
 <nav class="settings-nav" aria-label="Settings sections">
-  <a href="/settings"{{if not .BillingSection}} aria-current="page"{{end}}>General</a>
+  <a href="/settings"{{if not (or .BillingSection .StudySection)}} aria-current="page"{{end}}>General</a>
+  <a href="/settings/practice"{{if .StudySection}} aria-current="page"{{end}}>Study</a>
   <a href="/billing"{{if .BillingSection}} aria-current="page"{{end}}>Billing</a>
 </nav>
 {{end}}

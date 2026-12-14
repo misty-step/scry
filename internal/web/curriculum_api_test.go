@@ -11,6 +11,48 @@ import (
 	"scry/internal/cli"
 )
 
+// [PLAN-2] A suggested exercise can be answered with the goal revision alone.
+func TestStory_PLAN2_DirectPracticeAPI(t *testing.T) {
+	const email = "direct-api@example.com"
+	w, b, token := agentWorld(t, email)
+	id := w.addCards(token, "Economics", "What is opportunity cost?", "The best alternative given up.")[0]
+	us := w.lib(email)
+	if err := us.ScheduleAnalysis(ctx, 0, 0, w.app.CurriculumBudget(), 1, "Learner", w.now()); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.app.WorkCurriculum(ctx); err != nil {
+		t.Fatal(err)
+	}
+	plan, err := us.PracticeChoices(ctx, w.now())
+	if err != nil || len(plan.Suggestions) != 1 || plan.Suggestions[0].Card.ID != id {
+		t.Fatal(err, plan)
+	}
+	p := plan.Suggestions[0]
+	path := "/api/v1/proposals/" + p.ID + "/check"
+	for _, request := range []struct {
+		body string
+		want int
+	}{
+		{`{"revision":0}`, 422},
+		{`{"revision":0,"answer":"cost","check_id":"a"}`, 422},
+		{`{"revision":1,"answer":"cost"}`, 409},
+		{`{"revision":0,"answer":"cost"}`, 200},
+	} {
+		status, out := w.api("POST", path, token, request.body)
+		if status != request.want {
+			t.Fatalf("%s got %d: %v", request.body, status, out)
+		}
+		if status == 200 {
+			has(t, fmt.Sprint(out), p.Answer, p.Question)
+		}
+	}
+	has(t, b.mustGet("/plan/"+p.ID+"/result"), p.Answer)
+	other, _ := s139Learner(t, w, "other-direct@example.com")
+	if status, _ := other.get("/plan/" + p.ID + "/result"); status != 404 {
+		t.Fatalf("result crossed accounts: %d", status)
+	}
+}
+
 func TestStory_PLAN2_CurriculumAPI(t *testing.T) {
 	w := newWorld(t)
 	_, token := s139Learner(t, w, "planner-api@example.com")

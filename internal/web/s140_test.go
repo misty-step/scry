@@ -332,13 +332,11 @@ func TestStory_S140_1_OneApplyingThemeColorForTheRenderedMode(t *testing.T) {
 		if _, err := w.lib("signal@example.com").SetUserTheme(t.Context(), theme, "", 0); err != nil {
 			t.Fatal(err)
 		}
-		for _, p := range []string{"/study", "/library", "/settings"} {
+		for _, p := range []string{"/study", "/library", "/learn", "/settings", "/settings/practice", "/billing", "/shelf"} {
 			_, body := b.get(p)
 			got := metaRE.FindAllString(body, -1)
 			expected := strings.Join(want, "\n")
-			if p == "/study" || p == "/library" {
-				expected = strings.NewReplacer("#ECE7DB", "#FDFCF8", "#0E1115", "#141821").Replace(expected)
-			}
+			expected = strings.NewReplacer("#ECE7DB", "#FDFCF8", "#0E1115", "#141821").Replace(expected)
 			if strings.Join(got, "\n") != expected {
 				t.Fatalf("Settings %s, %s: theme-color tags\n%s\nwant\n%s", theme, p, strings.Join(got, "\n"), expected)
 			}

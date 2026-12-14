@@ -17,7 +17,7 @@ const matrix = process.argv[3]?.split(",") || ["desktop-light", "desktop-dark", 
 const scopes = process.argv[4]?.split(",") || ["all", "focus"];
 const bin = path.resolve(process.env.SCRY_BIN || "bin/scry");
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "scry-sched2-"));
-const pause = "New cards are paused. Your active set is full.";
+const pause = "New cards are paused.";
 const note = "Practice only. Your review schedule hasn't changed.";
 const report = {};
 fs.mkdirSync(output, { recursive: true });
@@ -215,7 +215,16 @@ try {
       page.on("response", r => { if (r.status() >= 400) errors.push(`HTTP ${r.status()} ${new URL(r.url()).pathname}`); });
       page.on("requestfailed", r => { if (r.failure()?.errorText !== "net::ERR_ABORTED") errors.push("resource " + new URL(r.url()).pathname); });
       const act = l => phone ? l.tap() : l.click();
-      const answerID = () => page.locator('form[action="/study/answer"] input[name="item_id"]').inputValue().then(Number);
+      const answerID = async () => {
+        // Wait for the server to confirm an optimistic card before submitting.
+        // Newly admitted cards start with an introduction.
+        const ready = page.locator("[data-session]:not([data-unconfirmed-card])");
+        await ready.locator("#answer, [data-learn-done]").first().waitFor();
+        if (await ready.locator("[data-learn-done]").first().isVisible()) {
+          await act(ready.locator("[data-learn-done]").first());
+        }
+        return ready.locator('form[action="/study/answer"] input[name="item_id"]').inputValue().then(Number);
+      };
       const snapshot = name => page.screenshot({ path: path.join(output, run + "-" + name + ".png") });
       const checkVisual = () => visual(page, viewport, images);
       const checkAnswer = async text => {
@@ -225,8 +234,8 @@ try {
         await page.locator("[data-review]").waitFor();
       };
       const next = () => act(page.locator("[data-next]"));
-      const practice = page.getByRole("link", { name: "Practice active set", exact: true });
-      const override = page.getByRole("link", { name: "Introduce new cards anyway", exact: true });
+      const practice = page.getByRole("link", { name: "Keep practicing", exact: true });
+      const override = page.getByRole("link", { name: "Study new cards", exact: true });
       const status = page.getByText(pause, { exact: true });
       const assertPaused = async (done, canOverride) => {
         await status.waitFor();
@@ -240,7 +249,7 @@ try {
         if (canOverride) {
           const second = await override.boundingBox();
           assert.ok(second.y >= box.y + box.height && second.height >= 44);
-          assert.equal(await override.evaluate(el => getComputedStyle(el).textDecorationLine), "underline");
+          assert.equal(await override.evaluate(el => getComputedStyle(el).textDecorationLine), "none");
         }
         if (done) assert.ok((await status.boundingBox()).y > (await page.locator(".done-next").boundingBox()).y);
         else assert.ok((await status.boundingBox()).y > (await page.locator("main h1").boundingBox()).y);

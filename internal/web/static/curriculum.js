@@ -10,13 +10,13 @@
   async function poll() {
     if (document.hidden) return setTimeout(poll, 5000);
     try {
-      const res = await fetch('/plan', {cache:'no-store',redirect:'error'});
+      const res = await fetch('/settings/practice', {cache:'no-store',redirect:'error'});
       if (!res.ok) return;
       const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
       const next = doc.querySelector('[data-plan-running]');
       if (!next) {
         if (!touched) location.reload();
-        else status.textContent = 'Analysis ended. Refresh to see your plan.';
+        else status.textContent = 'Analysis ended. Refresh to see suggestions.';
         return;
       }
       if (next.textContent !== status.textContent) status.textContent = next.textContent;

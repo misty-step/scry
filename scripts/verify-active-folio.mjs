@@ -322,7 +322,7 @@ try {
       assert.equal(await page.locator("#prompt").textContent(), continuation.question);
       await submit(continuation.answer, "Correct");
       await activate(next(), "Enter");
-      await activate(page.getByRole("link", { name: "Practice active set" }), "Enter");
+      await activate(page.getByRole("link", { name: "Keep practicing" }), "Enter");
       const askingID = await page.locator("#answer").evaluate(el => Number(el.closest("[data-session]").dataset.feedbackCard));
       const before = (await data.api("GET", `items/${askingID}`)).item;
       await submit(before.answer, "Correct");

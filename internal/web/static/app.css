@@ -664,8 +664,6 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 .shelf-bar .meta { color: var(--ink); }
 
 /* Study with an empty library: its own screen with the two ways forward. */
-.empty-state { display: grid; gap: var(--s3); align-content: center; justify-items: start; min-height: 50vh; animation: arrive var(--motion-arrive) var(--ease) both; }
-.empty-state .actions { margin-top: var(--s3); gap: var(--s3); }
 /* STUDY-1: Empty Study's "Study · Recall what's due today" kicker is not
    repeated under the navigation that already marks Study, at any width.
    It stays for screen readers (visually hidden, as .sr), and the page
@@ -830,7 +828,7 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 }
 @media (prefers-reduced-motion: no-preference) {
   .card-tools[open] .utility-main { animation: rise-in var(--motion-arrive) var(--ease) both; }
-  .card-more:active .icon { transform: scale(.85); }
+  .card-more:active .icon { transform: scale(0.97); }
 }
 .utility-main { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s3); min-width: 0; margin-inline-start: calc(-1 * var(--s2)); }
 .utility {
@@ -1126,8 +1124,6 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 }
 .example:active { transform: translateY(1px); }
 /* S106-3: Import a deck, after a 1 px rule under the prompt. */
-.import { display: grid; gap: var(--s2); margin-top: var(--s6); padding-top: var(--s5); border-top: 1px solid var(--line); }
-.import .meta { max-width: none; }
 .import-form { display: grid; gap: var(--s3); margin-top: var(--s2); max-width: 560px; }
 .import-file { padding: 10px var(--s3); font: 400 var(--meta)/1.4 var(--mono); color: var(--ink-body); cursor: pointer; }
 .import-file::file-selector-button {
@@ -1281,7 +1277,6 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
 
   .shelf-bar { padding: var(--s3) var(--s3) calc(var(--s3) + env(safe-area-inset-bottom, 0px)); }
   .shelf-bar .btn { flex: 1; }
-  .empty-state .actions .btn { flex: 1 1 100%; }
   :where(input:not([type="hidden"]), select, textarea) { font-size: max(16px, 1em); }
   .answer-input { padding: 12px; font-size: max(16px, var(--answer)); max-height: var(--answer-limit, 45vh); }
   .asking :is(:focus, [id]) { scroll-margin-block-end: calc(var(--answer-dock-space) + var(--s2)); }
@@ -2962,11 +2957,11 @@ html { background-color: var(--page); }
 @media (hover: hover) {
   :root:has(meta[data-quiet]) :is(.theme-button, .feedback-trigger, .wordmark):hover { background: var(--sunken); }
 }
-:is(.session, .signin-card, .tutor-page) :is(.btn-ink, .btn-accent):not(:disabled, [aria-disabled="true"]) {
+:is(.session, .signin-card, .tutor-page, .done, .composer) :is(.btn-ink, .btn-accent):not(:disabled, [aria-disabled="true"]) {
   background: var(--accent); border-color: var(--accent); color: var(--on-accent);
   text-decoration: none;
 }
-:is(.review-dock, .answer-actions, .tutor-page, .signin-card) :is(.btn, .studio-launch),
+:is(.review-dock, .answer-actions, .tutor-page, .signin-card, .done, .composer) :is(.btn, .studio-launch),
 .session .review-dock .btn-ink, .signin-card .cl-formButtonPrimary {
   min-height: 48px; border-radius: 10px;
   transition: transform var(--motion-status) var(--ease-out), background-color var(--motion-quick) var(--ease), color var(--motion-quick) var(--ease);
@@ -2978,13 +2973,13 @@ html { background-color: var(--page); }
 }
 .studio-text-action { display: inline-flex; align-items: center; min-height: var(--touch); width: fit-content; }
 @media (hover: hover) {
-  :is(.session, .signin-card, .tutor-page) :is(.btn-ink, .btn-accent):hover:not(:disabled, [aria-disabled="true"]) {
+  :is(.session, .signin-card, .tutor-page, .done, .composer) :is(.btn-ink, .btn-accent):hover:not(:disabled, [aria-disabled="true"]) {
     background: color-mix(in srgb, var(--accent) 83%, var(--ink));
   }
   .studio-text-action:hover, .row-action:hover { background: color-mix(in srgb, var(--accent) 13%, transparent); text-decoration: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.session, .signin-card, .tutor-page) :is(.btn, .studio-launch, .cl-formButtonPrimary):active:not(:disabled),
+  :is(.session, .signin-card, .tutor-page, .done, .composer) :is(.btn, .studio-launch, .cl-formButtonPrimary):active:not(:disabled),
   .row-action:active, .studio-text-action:active { transform: translateY(1px) scale(0.97); transition-duration: var(--motion-quick); }
   .judged .review-compare { animation-delay: 55ms; }
   .judged .review-tools { animation: rise-in var(--motion-arrive) 85ms var(--ease) backwards; }

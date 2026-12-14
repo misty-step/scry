@@ -14,16 +14,6 @@
   background: var(--raised);
   border-radius: 12px;
 }
-.composer .btn { min-height: 48px; border-radius: 10px; }
-.composer .btn-accent {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-  text-decoration: none;
-}
-@media (hover: hover) {
-  .composer .btn-accent:hover { background: color-mix(in srgb, var(--accent) 83%, var(--ink)); }
-}
 @media (prefers-reduced-motion: no-preference) {
   .composer details[open] :is(.examples, #import) { animation: rise-in var(--motion-arrive) var(--ease) both; }
 }
@@ -36,6 +26,7 @@
 .composer-actions .btn { justify-self: start; }
 .composer-examples { display: contents; }
 .composer-examples summary { justify-self: start; min-height: 48px; padding-inline: var(--s2); }
+.composer-examples::details-content { grid-column: 1 / -1; }
 .composer-examples .examples { grid-column: 1 / -1; }
 .composer details[open] > summary .icon-chevron { transform: rotate(180deg); }
 .composer-import { border-block-start: 1px solid var(--line); padding-block-start: var(--s2); }

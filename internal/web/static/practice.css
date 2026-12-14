@@ -1,0 +1,70 @@
+.done:has(.practice) {
+  max-width: 38rem;
+  align-content: start;
+  margin-top: clamp(8px, 6vh, 64px);
+  gap: 0;
+  overflow-wrap: anywhere;
+}
+.practice header, .practice header p, .practice-actions, .practice .fit-verdict, .practice-fold summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.practice header, .practice-fold summary { justify-content: space-between; }
+.practice header, .practice header span, .practice-fold summary, .practice dt {
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+.practice header { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.practice header p { color: var(--ink-body); font-weight: 500; flex-wrap: wrap; }
+.practice .btn { min-height: 46px; border-radius: 10px; }
+.practice header .btn { margin-right: -8px; padding-inline: 12px; background: transparent; border-color: transparent; color: var(--ink-body); }
+.practice h1 {
+  margin: clamp(22px,4vh,38px) 0 0;
+  font: 400 clamp(34px,5.4vw,50px)/1.13 var(--serif);
+  text-wrap: pretty;
+}
+.practice-actions { margin-top: 16px; flex-wrap: wrap; flex-direction: row-reverse; justify-content: space-between; }
+.practice-actions .btn:not(.btn-accent) { color: var(--accent); border-color: transparent; background: var(--sunken); }
+.practice .fit-verdict { font-weight: 600; }
+.practice-response h1 {
+  font: 500 clamp(21px,3vw,26px)/1.42 var(--text);
+  margin-top: 16px;
+}
+.practice-response p:not(.fit-verdict), .practice dd, .practice-example {
+  color: var(--ink-body);
+  font-size: clamp(17px, 2.7vw, 19px);
+  line-height: 1.55;
+  margin-top: 12px;
+}
+.practice .practice-example { margin-top: 20px; text-wrap: pretty; }
+.practice-response .practice-actions { margin-top: 28px; }
+.practice-fold { margin-top: 24px; border-top: 1px solid var(--line); }
+.practice-fold summary { min-height: 54px; cursor: pointer; }
+.practice-fold summary::-webkit-details-marker { display: none; }
+.practice-fold summary svg { width: 16px; height: 16px; transition: transform var(--motion-arrive) var(--ease); }
+.practice-fold[open] summary svg { transform: rotate(180deg); }
+.practice dt { margin-top: 16px; }
+.practice dd { margin-top: 4px; }
+.practice-options { display: grid; gap: var(--s3); }
+@media (hover: hover) {
+  .practice header .btn:hover, .practice-actions .btn:not(.btn-accent):hover { background: var(--sunken); color: var(--ink); }
+  .practice-fold summary:hover { color: var(--ink); }
+}
+@media (max-width: 600px) {
+  .done:has(.practice) { margin-top: 8px; }
+  .practice-actions .btn { flex: 1 1 auto; padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .practice-example, .practice-fold[open] > :not(summary) { animation: arrive var(--motion-arrive) var(--ease) both; }
+}
+.done .done-next { padding-block: 0; }
+.done-next summary { display: flex; align-items: center; gap: 8px; min-height: 54px; cursor: pointer; }
+.done-next summary::-webkit-details-marker { display: none; }
+.done-next summary .icon-chevron { width: 16px; height: 16px; margin-left: auto; color: var(--ink-muted); }
+.done-next[open] .icon-chevron { transform: rotate(180deg); }
+.done-next time { display: block; padding-bottom: 16px; color: var(--ink-body); }
+.done .continue-fold { margin-top: 0; border: 0; }
+.continue-fold .done-line { margin-bottom: 16px; color: var(--ink-body); }
+.done .active-set-actions .btn { text-decoration: none; }
+

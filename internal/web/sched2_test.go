@@ -66,7 +66,7 @@ func TestSched2_APIAndBrowserShareAdmission(t *testing.T) {
 	}
 	b.mustGet(browserRoute)
 	page := b.answer(it, "not quite")
-	hasNot(t, page, "Introduce new cards anyway")
+	hasNot(t, page, "Study new cards")
 	// The default model fixture returns Right, so the review frees headroom.
 	stats(query, cap-1, cap, 0)
 	if body := due(); len(body["queue"].([]any)) != 1 {
@@ -75,7 +75,7 @@ func TestSched2_APIAndBrowserShareAdmission(t *testing.T) {
 	// Refill before Next: the still-unseen entry must not spend allowance.
 	seed(ids[cap+11], srs.Close, future)
 	page = b.next()
-	has(t, page, "Done.", "New cards are paused. Your active set is full.", "Practice active set", "Introduce new cards anyway")
+	has(t, page, "Done.", "New cards are paused.", "Keep practicing", "Study new cards")
 	stats(query, cap, cap, 0)
 	if body := due(); body["session"] != nil || len(body["queue"].([]any)) != 0 {
 		t.Fatalf("ordinary API Study bypassed the gate: %v", body)
@@ -83,7 +83,7 @@ func TestSched2_APIAndBrowserShareAdmission(t *testing.T) {
 	// [STUDY-1]: on Study itself the pause status opens the centered column
 	// under the visually hidden Study heading; no visible "Study." heading.
 	study := b.mustGet(browserRoute)
-	has(t, study, `<header class="sr" data-study-heading><h1 tabindex="-1">Study</h1><p>Recall what`, "New cards are paused. Your active set is full.", "Practice active set")
+	has(t, study, `<header class="sr" data-study-heading><h1 tabindex="-1">Study</h1><p>Recall what`, "New cards are paused.", "Keep practicing")
 	hasNot(t, study, `<h1 class="display" tabindex="-1">Study.</h1>`, `class="session-margin`)
 	page = b.mustGet(browserRoute + "?choose=practice")
 	card, ok := b.current(page)

@@ -245,7 +245,7 @@ func TestSlice75_Web_BridgeReviewSaysWhenTheParentReturns(t *testing.T) {
 	for i, days := 0, 0; i < 80; i++ {
 		body := alice.mustGet("/study")
 		it, ok := alice.current(body)
-		if !ok && strings.Contains(body, "Introduce new cards anyway") {
+		if !ok && strings.Contains(body, "Study new cards") {
 			body = alice.mustGet("/study?choose=introduce")
 			it, ok = alice.current(body)
 		}
@@ -301,7 +301,7 @@ func TestSlice75_Web_BridgeReviewNamesTheCardItLeadsTo(t *testing.T) {
 	for i, days := 0, 0; i < 80; i++ {
 		body = alice.mustGet("/study")
 		it, ok := alice.current(body)
-		if !ok && strings.Contains(body, "Introduce new cards anyway") {
+		if !ok && strings.Contains(body, "Study new cards") {
 			body = alice.mustGet("/study?choose=introduce")
 			it, ok = alice.current(body)
 		}
@@ -356,7 +356,7 @@ func TestSlice75_Web_BridgeReviewNamesTheCardItLeadsTo(t *testing.T) {
 	for i := 0; i < 80; i++ {
 		// [FIT-1] Only the first step was promoted. The working set can
 		// fill before the next plan, so explicitly choose another introduction.
-		if !ok && strings.Contains(body, "Introduce new cards anyway") {
+		if !ok && strings.Contains(body, "Study new cards") {
 			body = alice.mustGet("/study?choose=introduce")
 			nxt, ok = alice.current(body)
 		}

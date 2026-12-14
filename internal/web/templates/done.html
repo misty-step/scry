@@ -1,7 +1,25 @@
 {{define "main"}}
 <section class="done" data-session-done>
+  {{if .Exercise}}
+    {{template "exercise" .}}
+    {{if .ActionHref}}<details class="practice-fold">
+      <summary>{{if .Summary}}Session summary{{else if .NextRelative}}Next review {{.NextRelative}}{{else}}More practice{{end}}{{icon "chevron"}}</summary>
+      <div class="practice-options">{{template "finish" .}}</div>
+    </details>{{end}}
+  {{else if .Result}}
+    {{template "practice-result" .}}
+  {{else if .Expired}}
+    <h1 class="display page-title" tabindex="-1">This question has changed.</h1>
+    {{if .Draft}}<p class="meta">Your answer</p><p>{{.Draft}}</p>{{end}}
+    <a class="btn" href="/study">Back to study</a>
+  {{else}}
   {{if .HeadHidden}}<header class="sr" data-study-heading><h1 tabindex="-1">{{.Head}}</h1><p>{{.Purpose}}</p></header>
   {{else}}<header class="page-head"><h1 class="display page-title" tabindex="-1">{{icon "cards"}}{{.Head}}</h1></header>{{end}}
+  {{template "finish" .}}
+  {{end}}
+</section>
+{{end}}
+{{define "finish"}}
   {{with .Summary}}
   <dl class="done-summary">
     {{if .Practice}}<div><dt>Practice attempts</dt><dd data-done-practice>{{.Practice}}</dd></div>{{else}}
@@ -14,18 +32,66 @@
     <li>{{icon "verdict-missed"}}{{.Incorrect}} incorrect</li>
   </ul>
   {{end}}
-  {{if or .Summary (not .PracticeChoice)}}<div class="done-next">
-    <span class="meta">{{icon "calendar"}}Next review</span>
-    {{if .NextISO}}<time datetime="{{.NextISO}}">{{.NextWindow}}</time>{{else}}<span>No review scheduled yet.</span>{{end}}
-  </div>{{end}}
+  {{if .NextISO}}
+    {{if and .Exercise (not .Summary)}}<time datetime="{{.NextISO}}">{{.NextWindow}}</time>
+    {{else}}<details class="done-next">
+      <summary><span class="meta">{{icon "calendar"}}Next review</span> {{.NextRelative}}{{icon "chevron"}}</summary>
+      <time datetime="{{.NextISO}}">{{.NextWindow}}</time>
+    </details>{{end}}
+  {{else if .Summary}}<span class="meta">{{icon "calendar"}}Next review</span><span>No review scheduled yet.</span>{{end}}
+  {{if and .Rest .PracticeChoice}}<details class="practice-fold continue-fold"><summary>More practice {{icon "chevron"}}</summary>{{end}}
   {{if .Line}}<p class="done-line">{{.Line}}</p>{{end}}
   {{if not .PracticeChoice}}{{template "studynote" .}}{{end}}
   <div class="done-actions{{if .PracticeChoice}} active-set-actions{{end}}">
     {{if .BackToReview}}<a class="link quiet studio-text-action" href="{{.BackToReview}}">Back to review</a>{{end}}
-    <a class="btn btn-ink" href="{{.ActionHref}}" data-done-continue>{{.Action}}</a>
-    {{if .OverrideHref}}<a class="link quiet active-set-override" href="{{.OverrideHref}}">Introduce new cards anyway</a>{{else if and (not .PracticeChoice) (ne .ActionHref "/library")}}<a class="link quiet" href="/library">Browse study materials</a>{{end}}
-    {{if or .Summary .Elective}}<a class="btn" href="/plan">{{with .Elective}}Practice · {{.Title}}{{else}}Practice plan{{end}}</a>{{end}}
+    <a class="btn{{if not .Exercise}} btn-ink{{end}}" href="{{.ActionHref}}" data-done-continue>{{.Action}}</a>
+    {{if .OverrideHref}}<a class="btn" href="{{.OverrideHref}}">Study new cards</a>{{end}}
   </div>
+  {{if and .Rest .PracticeChoice}}</details>{{end}}
   {{if .PracticeChoice}}{{template "studynote" .}}{{end}}
-</section>
 {{end}}
+{{define "exercise"}}
+<article class="practice" data-practice>
+  <header>
+    <p>{{with .Subject}}{{icon "cards"}}{{.}}<span aria-hidden="true">·</span>{{end}}<span>Practice<span class="sr">, ungraded</span></span></p>
+    <a class="btn" href="/study/done?rest=1{{if $.CompletedSession}}&amp;session={{$.CompletedSession}}{{end}}">Done</a>
+  </header>
+  <h1 tabindex="-1">{{.Exercise.Question}}</h1>
+  {{with .Teaching}}<p class="practice-example">{{.}}</p>{{end}}
+  <form method="post" action="/plan/{{.Exercise.ID}}/answer" class="fit-form" data-fit-form data-busy-form autocomplete="off">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    {{if .CompletedSession}}<input type="hidden" name="session" value="{{.CompletedSession}}">{{end}}
+    <input type="hidden" name="revision" value="{{.Revision}}">
+    <div class="answer-line" data-answer-line>
+      <label class="sr" for="check-answer">Your answer</label>
+      <textarea class="answer-input" id="check-answer" name="answer" required rows="2" data-autofocus placeholder="In your own words" aria-describedby="check-status" enterkeyhint="send">{{.Draft}}</textarea>
+      {{template "voice"}}
+    </div>
+    <p class="meta" id="check-status" data-status role="status">{{.Message}}</p>
+    <div class="practice-actions">
+      <button class="btn btn-accent" data-check>Check answer</button>
+      {{if not .Teaching}}<button class="btn" data-teach formaction="/plan/{{.Exercise.ID}}/teach" formnovalidate>{{icon "book"}}Teach me</button>{{end}}
+    </div>
+    {{template "busy" "Checking…"}}
+  </form>
+</article>
+{{end}}
+
+{{define "practice-result"}}{{with .Result}}
+<article class="practice practice-response">
+  <p class="fit-verdict is-{{.Verdict}}">{{if eq .Verdict "right"}}{{icon "verdict-right"}}Correct{{else if eq .Verdict "close"}}{{icon "verdict-close"}}Almost{{else}}{{icon "verdict-missed"}}Not quite{{end}}</p>
+  <h1 tabindex="-1">{{.Reference}}</h1>
+  {{if and (ne .Verdict "right") (ne .Reason .Reference)}}<p>{{.Reason}}</p>{{end}}
+  {{if and .Lesson (ne .Lesson .Reference)}}<p class="practice-example">{{.Lesson}}</p>{{end}}
+  <div class="practice-actions"><a class="btn btn-accent" href="/study/done?rest=1{{if $.CompletedSession}}&amp;session={{$.CompletedSession}}{{end}}">Done</a></div>
+  <details class="practice-fold">
+    <summary>Compare answers {{icon "chevron"}}</summary>
+    <p>{{.Question}}</p>
+    <dl>
+      <dt>Your answer</dt><dd>{{.Reply}}</dd>
+      {{if eq .Verdict "right"}}<dt>Why</dt><dd>{{.Reason}}</dd>{{end}}
+      {{with .Followup}}<dt>Try next</dt><dd>{{.}}</dd>{{end}}
+    </dl>
+  </details>
+</article>
+{{end}}{{end}}

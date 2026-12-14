@@ -2,8 +2,13 @@
 {{define "plan-token"}}<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="revision" value="{{.Plan.Goal.Revision}}">{{end}}
 {{define "plan-verdict"}}{{if eq . "right"}}Correct{{else if eq . "close"}}Almost{{else}}Incorrect{{end}}{{end}}
 {{define "main"}}
-<article class="practice-plan">
-  <header><a href="/library">Topics</a>{{if .FocusSaved}}<span role="status">Focus saved</span>{{else}}<span>Practice plan</span>{{end}}</header>
+<section class="reading settings">
+  <header class="page-head">
+    <h1 class="display page-title">{{icon "settings"}}Settings</h1>
+  </header>
+  {{template "settings-nav" .}}
+  <article class="practice-plan">
+  {{if .FocusSaved}}<span role="status">Focus saved</span>{{end}}
   {{if .Message}}<p role="alert">{{.Message}}</p>{{end}}
   {{with .Receipt}}
   <form method="post" class="plan-row" role="status">
@@ -12,34 +17,35 @@
     <button name="action" value="undo" class="btn">Undo</button>
   </form>
   {{end}}
-  {{with .Plan.Planned}}
-  <section class="plan-choice">
-    <p class="plan-label">Next practice · {{.Card.Topic}}</p>
-    <h1>{{.Title}}</h1>
-    <p>{{.Question}}</p>
+  <details class="plan-fold">
+    <summary>Focus <span>{{range .Focus}}{{if eq .Value $.Plan.Goal.Focus}}{{.Label}}{{end}}{{end}} {{icon "chevron"}}</span></summary>
     <form method="post">
-      {{template "plan-token" $}}
-      <input type="hidden" name="proposal" value="{{.ID}}">
-      <a href="/plan/{{.ID}}/check" class="btn btn-accent" data-learn-concept>Try it</a>
-      <button name="action" value="undo" class="btn">Undo</button>
+      {{template "plan-token" .}}
+      <label>What do you want to know?<input type="text" name="goal" value="{{.Plan.Goal.Goal}}" maxlength="230" placeholder="Explain a new idea to my students"></label>
+      <label>Prioritize<select name="focus">{{range .Focus}}<option value="{{.Value}}" {{if eq .Value $.Plan.Goal.Focus}}selected{{end}}>{{.Label}}</option>{{end}}</select></label>
+      {{if .Plan.Goal.Remaining}}<p>Changing focus stops the current analysis.</p>{{end}}
+      <button class="btn" name="action" value="goal">Save focus</button>
     </form>
-    <small>No grade. Uses your study allowance.</small>
-  </section>
+  </details>
+  {{with .Plan.Planned}}
+  <form method="post" class="plan-row">
+    {{template "plan-token" $}}
+    <input type="hidden" name="proposal" value="{{.ID}}">
+    <div><small>Up next</small><a class="plan-option" href="/plan?pick={{.ID}}">{{.Question}}</a></div>
+    <button name="action" value="undo" class="btn">Undo</button>
+  </form>
   {{end}}
-  {{if .Pick}}{{with .Pick}}
+  {{with .Pick}}
   <section class="plan-choice">
-    <p class="plan-label">{{.Card.Topic}} · {{if eq .Kind "edit"}}Suggested edit{{else if eq .Kind "duplicate"}}Duplicate{{else if or (eq .Kind "foundation") (eq .Kind "prerequisite")}}Prerequisite{{else if eq .Kind "bridge"}}Stepping stone{{else if or (eq .Kind "extend") (eq .Kind "advance")}}Challenge{{else}}Quick check{{end}}</p>
-    {{if $.Plan.Planned}}<h2>{{.Title}}</h2>{{else}}<h1>{{.Title}}</h1>{{end}}
-    <p>{{.Reason}}</p>
+    <p class="plan-label">{{.Card.Topic}}</p>
+    <h2>{{if .Exercise}}{{.Question}}{{else}}{{.Title}}{{end}}</h2>
     {{if eq .Kind "edit"}}
     <div class="plan-example"><small>Current</small><p>{{.Card.Prompt}}</p><p>{{.Card.Reference}}</p></div>
     <div class="plan-example proposed"><small>Proposed</small><p>{{.Question}}</p><p>{{.Answer}}</p></div>
-    {{else}}
-    <div class="plan-example proposed">{{if and (eq .From "Library") (ne .Kind "duplicate")}}<small>Original question</small>{{end}}<p>{{.Question}}</p></div>
-    {{end}}
+    {{else if eq .Kind "duplicate"}}<p>{{.Question}}</p>{{end}}
     <details class="plan-why">
-      <summary>Why this one? {{icon "chevron"}}</summary>
-      <p>{{.Counterpoint}}</p>
+      <summary>Why this? {{icon "chevron"}}</summary>
+      <p>{{.Reason}}</p><p>{{.Counterpoint}}</p>
       {{if ne .Card.Prompt .Question}}<p>{{.Card.Prompt}}</p>{{end}}
       {{range $.Evidence}}<div class="plan-row"><time>{{.Day}}</time><span>{{if .Previous}}Earlier wording · {{end}}{{if .Assisted}}Assisted or skipped{{else}}{{template "plan-verdict" .Verdict}}{{end}}</span></div>{{else}}<p>No reviews yet.</p>{{end}}
       <small>Suggested by {{.From}} · Card {{.Card.ID}}{{if .Peer}} and {{.Peer}}{{end}}</small>
@@ -48,32 +54,17 @@
       {{template "plan-token" $}}
       <input type="hidden" name="proposal" value="{{.ID}}">
       {{with $.Plan.Planned}}<input type="hidden" name="replace" value="{{.ID}}">{{end}}
-      <button class="btn {{if not $.Plan.Planned}}btn-accent{{end}}" name="action" value="apply">{{if eq .Kind "edit"}}Apply edit{{else if eq .Kind "duplicate"}}Snooze for 30 days{{else if $.Plan.Planned}}Replace practice{{else}}Plan this next{{end}}</button>
+      {{if .Exercise}}<a class="btn btn-accent" href="/plan?pick={{.ID}}">Practice</a>{{end}}
+      <button class="btn {{if not .Exercise}}btn-accent{{end}}" name="action" value="apply">{{if eq .Kind "edit"}}Apply edit{{else if eq .Kind "duplicate"}}Snooze for 30 days{{else if $.Plan.Planned}}Replace practice{{else}}Save for later{{end}}</button>
       <button class="btn" name="action" value="skip">Skip</button>
     </form>
-    {{if eq .Kind "edit"}}<small>Earlier answers and grades stay as recorded.</small>{{else if ne .Kind "duplicate"}}<small>Optional practice. No grade.</small>{{end}}
-  </section>
-  {{end}}{{else if not .Plan.Planned}}
-  <section class="plan-choice">
-    <h1>{{if .Plan.Cards}}No suggestions yet{{else}}Start with a question{{end}}</h1>
-    {{if .Plan.Cards}}<p>As you study, Scry looks for questions worth trying another way.</p><a class="btn btn-accent" href="/study">Study</a>
-    {{else}}<a class="btn btn-accent" href="/learn">Create cards</a>{{end}}
+    {{if eq .Kind "edit"}}<small>Earlier answers and grades stay as recorded.</small>{{else if ne .Kind "duplicate"}}<small>Practice uses your study allowance.</small>{{end}}
   </section>
   {{end}}
   {{if .Others}}<details class="plan-fold">
-    <summary>More suggestions <span>{{len .Others}} {{icon "chevron"}}</span></summary>
-    {{range .Others}}<a class="plan-option" href="/plan?pick={{.ID}}"><small>{{.Card.Topic}}</small>{{.Title}}{{if eq .From "Library"}}<span>{{.Card.Prompt}}</span>{{end}}</a>{{end}}
+    <summary>Suggestions <span>{{len .Others}} {{icon "chevron"}}</span></summary>
+    {{range .Others}}<a class="plan-option" href="/settings/practice?pick={{.ID}}"><small>{{.Card.Topic}}</small>{{if .Exercise}}{{.Question}}{{else}}{{.Title}}{{end}}</a>{{end}}
   </details>{{end}}
-  <details class="plan-fold">
-    <summary>Focus <span>{{range .Focus}}{{if eq .Value $.Plan.Goal.Focus}}{{.Label}}{{end}}{{end}} {{icon "chevron"}}</span></summary>
-    <form method="post">
-      {{template "plan-token" .}}
-      <label>What do you want to do?<input type="text" name="goal" value="{{.Plan.Goal.Goal}}" maxlength="230" placeholder="Explain a new idea to my students"></label>
-      <label>Prioritize<select name="focus">{{range .Focus}}<option value="{{.Value}}" {{if eq .Value $.Plan.Goal.Focus}}selected{{end}}>{{.Label}}</option>{{end}}</select></label>
-      {{if .Plan.Goal.Remaining}}<p>Changing focus stops the current analysis.</p>{{end}}
-      <button class="btn" name="action" value="goal">Save focus</button>
-    </form>
-  </details>
   {{if .Activity}}<details class="plan-fold">
     <summary>Activity {{icon "chevron"}}</summary>
     {{range .Activity}}
@@ -88,7 +79,7 @@
     <div class="plan-stats"><p>{{count .Plan.Cards}}<small>Cards</small></p><p>{{count .Plan.Reviewed}}<small>Reviewed</small></p><p>{{count .Plan.Reviews}}<small>Reviews</small></p></div>
     {{if .Plan.Cards}}
     <progress aria-label="Cards analyzed with AI" max="{{.Plan.Cards}}" value="{{.Plan.Analyzed}}"></progress>
-    <small>Current AI analysis · {{count .Plan.Analyzed}} of {{count .Plan.Cards}} cards for this focus</small>
+    <small>{{count .Plan.Analyzed}} of {{count .Plan.Cards}} cards analyzed</small>
     <form method="post">
       {{template "plan-token" .}}
       <input type="hidden" name="ceiling" value="{{.Ceiling}}">
@@ -97,10 +88,10 @@
       {{if or (eq .State "working") (eq .State "queued")}}
       <p role="status" data-plan-running>Analyzing… {{.Remaining}} of {{.Requested}} batches waiting.</p>
       <input type="hidden" name="batches" value="0">
-      <a class="btn" href="/plan">Refresh</a><button name="action" class="btn" value="run">Stop</button>
+      <a class="btn" href="/settings/practice">Refresh</a><button name="action" class="btn" value="run">Stop</button>
       {{else}}
       {{if eq .State "complete"}}<p role="status">Analysis finished.</p>{{else if .State}}<p role="status">Analysis stopped{{if eq .State "changed"}} because a card changed{{else if eq .State "failed"}}. Check your allowance or try again later{{end}}.</p>{{end}}
-      <p>Get suggestions from your goal, cards, sources, activity counts and recent answers. This shares them with the AI provider and uses your monthly allowance. No automatic edits.</p>
+      <p>This shares your goal, cards, sources, activity counts and recent answers with the AI provider. It uses your monthly allowance. Only you can approve edits.</p>
       <label>One-time limit<select name="batches">{{range $.Costs}}<option value="{{.Value}}">{{.Label}}</option>{{end}}</select></label>
       <button name="action" class="btn" value="run">Analyze cards</button>
       {{end}}
@@ -109,5 +100,6 @@
     <small>Only eligible cards are sent. Exact texts, picture questions and cards on hold stay out.</small>
     {{end}}
   </details>
-</article>
+  </article>
+</section>
 {{end}}
