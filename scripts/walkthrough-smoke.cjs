@@ -147,7 +147,7 @@ const output = process.env.SCRY_WALKTHROUGH_SCREENSHOTS;
 
       // Keep the response in flight past the live label and sample all action
       // bounds from the submit event through the checking status update.
-      const actionTops = () => page.locator(".answer-actions button, [data-snooze], [data-delete]")
+      const actionTops = () => page.locator(".answer-actions button, [data-card-tools] > summary")
         .evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().top));
       const bounds = await actionTops();
       await page.locator("[data-check]").evaluate(button => button.click());
@@ -228,6 +228,7 @@ const output = process.env.SCRY_WALKTHROUGH_SCREENSHOTS;
       assert.equal(await overflow(), 0);
 
       const finishSave = await pauseRequest("edit");
+      await page.locator("[data-card-tools] > summary").click();
       await page.locator("[data-edit-toggle]").click();
       const save = page.locator("[data-edit-save]");
       await save.scrollIntoViewIfNeeded();

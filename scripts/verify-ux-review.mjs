@@ -174,9 +174,12 @@ for (const [i, config] of cases.entries()) {
       fb && fb.height >= 44 && fb.deco === "none" && fb.icon === "16x16" &&
       (viewport.width <= 760 ? fb.position === "absolute" && fb.bottom <= fb.headerBottom :
         fb.position === "fixed" && Math.abs(fb.gap - 6) <= 0.5 && /mono/i.test(fb.font)), fb);
+    const more = page.locator("[data-card-tools] > summary");
+    await tap(more);
     const waitTools = await toolSig("[data-session] [data-card-utilities] .utility");
     check("F6 waiting: Snooze/Delete are identical unbordered icon+label tools",
       waitTools.length === 2 && new Set(waitTools.map(t => t.sig)).size === 1 && waitTools[0].sig.startsWith("0px|0px|"), waitTools);
+    await tap(more);
     await shot("study");
     await pause(700);
 
@@ -222,6 +225,7 @@ for (const [i, config] of cases.entries()) {
     check("[STUDY-1] answering shifts the prompt 0px sideways (same left edge and width)",
       Math.abs(review.prompt.x - waiting.prompt.x) < 0.5 && Math.abs(review.prompt.w - waiting.prompt.w) < 0.5, { waiting: waiting.prompt, review: review.prompt });
     check("F13 Why?: word-to-chevron gap >= 6px", review.whyGap !== null && review.whyGap >= 6, review.whyGap);
+    await tap(more);
     const revTools = await toolSig("[data-review] [data-card-utilities] .utility");
     check("F6 review: Edit card/Snooze/Delete share the waiting tools' exact treatment",
       revTools.length === 3 && revTools.every(t => t.sig === waitTools[0].sig), revTools);
@@ -236,6 +240,7 @@ for (const [i, config] of cases.entries()) {
     check("Review tools align with the column and shortcuts appear only on desktop",
       Math.abs(align.learnLeft - align.colLeft) < 0.5 && !align.hasCopy &&
         (phone ? align.keysRight === 0 : Math.abs(align.keysRight - align.colRight) < 0.5), align);
+    await tap(more);
     await shot("review-almost");
     await pause(900);
 

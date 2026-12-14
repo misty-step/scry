@@ -146,7 +146,7 @@ const { chromium } = require("playwright-core");
       await launch.waitFor();
       const review = page.locator("[data-review]");
       await page.waitForFunction(() => window.scrollY === 0);
-      for (const selector of ["[data-learn-concept]", "[data-edit-toggle]", "[data-snooze]", "[data-delete]"]) {
+      for (const selector of ["[data-learn-concept]", "[data-card-tools] > summary"]) {
         const rect = await review.locator(selector).evaluate(el => el.getBoundingClientRect().toJSON());
         assert(rect.top >= 0 && rect.bottom <= height, `${device} ${selector} ends at ${rect.bottom} (fold ${height})`);
       }

@@ -566,7 +566,7 @@ func TestStory_PHONE1_LessonSectionsAndMultilineFollowUp(t *testing.T) {
 	b.addSet("mental-models")
 	_, id := learnStage(t, b.mustGet("/study"))
 	_, page := b.post("/study/learn/move", "item_id", learnID(id), "to", "teach")
-	has(t, page, `<summary>Question`, `<summary>Answer`, `<summary>Example`, `<summary>Diagram`, `<textarea rows="3" class="input" id="learn-ask"`, "Apply the idea")
+	has(t, page, `<details open class="lesson-part lesson-answer">`, `<summary><h1 class="learn-title"`, `data-learn-what`, `<summary>Example`, `<summary>Diagram`, `<textarea rows="3" class="input" id="learn-ask"`, "Apply the idea")
 	hasNot(t, page, "Quick check")
 }
 

@@ -206,7 +206,7 @@ if ("serviceWorker" in navigator) {
   // labelNode is the control's own word: its last text node with letters
   // (an icon may sit before or after it), or the text in a dedicated label.
   function labelNode(control) {
-    control = control.querySelector("[data-explain-label], .utility-tip") || control;
+    control = control.querySelector("[data-explain-label]") || control;
     for (var n = control.lastChild; n; n = n.previousSibling) {
       if (n.nodeType === 3 && n.nodeValue.trim()) return n;
     }
@@ -331,7 +331,7 @@ if ("serviceWorker" in navigator) {
       // the top too; the longer review's scroll offset never carries over.
       if (done || $("[data-asking]") || (opts && opts.top && $("[data-review], [data-learn]"))) window.scrollTo(0, 0);
       if (frameReview()) return;
-      if (done) $("h1", done).focus({ preventScroll: true });
+      if (done && !done.contains(doc.activeElement)) $("h1", done).focus({ preventScroll: true });
       var focus = $("main [autofocus]");
       if (focus) focus.focus();
     };
@@ -425,11 +425,21 @@ if ("serviceWorker" in navigator) {
   });
   doc.addEventListener("keydown", function (e) {
     var help = e.key === "Escape" && $('details[name="study-help"][open]');
+    if (!help && e.key === "Escape" && !typing(e.target) && !e.target.closest("#feedback-sheet")) {
+      help = $("[data-card-tools][open]");
+    }
     if (!help) return;
     e.preventDefault();
     if (!help.matches(".study-phase")) $("summary", help).focus({ preventScroll: true });
     help.open = false;
   }, true);
+
+  // Let the click land before closing the inline tools. Keep an editor
+  // open across outside clicks, including interactions with the idea list.
+  doc.addEventListener("click", function (e) {
+    var tools = $("[data-card-tools][open]");
+    if (tools && !tools.contains(e.target) && !$("[data-edit][open]", tools)) tools.open = false;
+  });
 
   // ---- Global keys -------------------------------------------------------
 
@@ -1120,9 +1130,12 @@ if ("serviceWorker" in navigator) {
       var edit = $("[data-edit]");
       if (!edit) return;
       e.preventDefault();
+      edit.closest("[data-card-tools]").open = true;
+      // Skip the drawer transition so the field accepts the very next key.
+      edit.setAttribute("data-instant", "");
       edit.open = true;
-      var field = $("#edit-prompt", edit);
-      if (field) field.focus();
+      $("#edit-prompt", edit).focus();
+      edit.removeAttribute("data-instant");
       return;
     }
     if (key === "s") {

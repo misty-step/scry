@@ -50,12 +50,13 @@ try {
       page.on("pageerror", e => errors.push(e.message));
       await page.exposeFunction("recordCSP", e => errors.push(e));
       await page.addInitScript(() => document.addEventListener("securitypolicyviolation", e => window.recordCSP(e.violatedDirective)));
-      const shot = name => page.screenshot({ path: path.join(out, label + "-" + name + ".png") });
+      const shot = name => page.screenshot({ path: path.join(out, label + "-" + name + ".png"), animations: "disabled" });
       const session = q("[data-session]");
       const card = () => session.getAttribute("data-feedback-card");
       const count = () => q("[data-session-count]").innerText();
       const input = q("[data-answer-input]");
       const snooze = q("[data-snooze]");
+      const more = q("[data-card-tools] > summary");
       const waitPrefetch = () => page.waitForResponse(r => r.url().includes("/study/prefetch") && r.ok());
       const login = await context.request.post(base + "/signin", {
         form: { email: "phaedrus@example.com", password: "know-thyself" }
@@ -99,6 +100,17 @@ try {
       const gate = new Promise(resolve => { unblock = resolve; });
       await page.route("**/study/snooze", async route => { await gate; await route.abort(); });
       await input.fill(label + " · original draft");
+      assert.equal(await snooze.isVisible(), false);
+      const checkBefore = await q("[data-check]").boundingBox();
+      await more.click();
+      assert.ok(await snooze.isVisible());
+      assert.deepEqual(await q("[data-check]").boundingBox(), checkBefore);
+      assert.equal(await input.inputValue(), label + " · original draft");
+      await shot("more");
+      await page.keyboard.press("Escape");
+      assert.equal(await snooze.isVisible(), false);
+      assert.ok(await more.evaluate(el => document.activeElement === el));
+      await more.click();
       const elapsed = await snooze.evaluate(el => {
         const start = performance.now();
         el.click();
@@ -128,6 +140,7 @@ try {
       await (await refetched).finished();
 
       const snoozeLookahead = waitPrefetch();
+      if (!await snooze.isVisible()) await more.click();
       await snooze.click();
       await q("[data-snooze-toast], [data-study-note]").getByText("Snoozed until tomorrow.").waitFor();
       await q("[data-unconfirmed-card]").waitFor({ state: "detached" });
@@ -146,6 +159,28 @@ try {
       await shot("thinking");
       await q("[data-review]").waitFor();
       assert.equal(await q(".shortcuts-trigger").isVisible(), label === "desktop");
+      const edit = q("[data-edit-toggle]");
+      assert.ok(await q("[data-next-rel]").isVisible());
+      assert.equal(await edit.isVisible(), false);
+      await page.waitForFunction(() => !document.documentElement.matches(":active-view-transition"));
+      await shot("review");
+      if (label === "desktop") {
+        await page.keyboard.press("e");
+        await q("#edit-prompt:focus").waitFor();
+        await q("#edit-prompt").fill("An unsaved draft");
+        await page.keyboard.press("Escape");
+        await page.keyboard.press("Escape");
+        assert.equal(await edit.isVisible(), false);
+        await more.click();
+        assert.equal(await q("#edit-prompt").inputValue(), "An unsaved draft");
+        await edit.click();
+      } else {
+        await more.tap();
+      }
+      assert.ok(await edit.isVisible());
+      await shot("review-more");
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await more.click();
       const next = await (await reviewed).json();
       assert.ok(next.length);
       const nextLookahead = waitPrefetch();
@@ -168,7 +203,8 @@ try {
         await session.getAttribute("data-study-id") + "&item=" + await card()).then(r => r.json());
       assert.ok(prefetched.length >= 2);
       await page.route("**/study/snooze", async route => { await holdSnooze; await route.continue(); }, { times: 1 });
-      await snooze.evaluate(el => el.click());
+      await input.press("Escape");
+      await page.keyboard.press("s");
       await q("[data-unconfirmed-card]").waitFor();
       assert.equal(await card(), String(prefetched[0].item));
       await input.fill("Only for the predicted card");
@@ -196,6 +232,14 @@ try {
       }
       const diagram = q("[data-learn] [data-diagram-live]");
       await diagram.waitFor();
+      await q("[data-learn-what]").waitFor();
+      await shot("lesson");
+      const question = q(".lesson-answer summary");
+      await question.click();
+      await q("[data-learn-what]").waitFor({ state: "hidden" });
+      await question.click();
+      await q("[data-learn-what]").waitFor();
+      await page.evaluate(() => window.scrollTo(0, 0));
       assert.equal(await diagram.getAttribute("data-step"), "1");
       assert.ok(await q(".dither-shade").count());
       assert.ok((await q("[data-diagram-caption]").boundingBox()).height <= 1);

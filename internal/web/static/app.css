@@ -797,7 +797,6 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 .trail-missed { color: var(--missed); }
 .practice-note { color: var(--ink-muted); }
 /* Editing and card management stay together below the review core. */
-.review-foot { align-items: flex-start; }
 .edit-card { max-width: 560px; }
 .edit-card[open] { flex: 1 1 100%; }
 .edit-card summary { list-style: none; width: fit-content; }
@@ -806,16 +805,32 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
 .edit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
 .edit-status { display: inline-flex; align-items: center; gap: 6px; color: var(--right); }
 .edit-status .icon { width: 16px; height: 16px; }
-/* STUDY-1, S106-5, AX-5: Card utilities. One quiet row: Snooze then
-   Delete (after Edit card in the review) from the column's left edge, and
-   Copy ID at the row's right end. Icon beside word, 8 px apart, at least
-   16 px between actions; unbordered at rest, visibly lighter than Check
-   and Next card. When Copy ID wraps on a narrow screen it starts the next
-   line at the left (space-between with one item on a line). */
+/* The utility row follows the main action. In review the date, More and
+   the keyboard shortcut share one line. An open editor uses the full width. */
 .manage-form { display: contents; }
 .card-utilities {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 0 var(--s3); max-width: none; min-width: 0;
+  --keyboard-width: var(--touch);
+  position: relative; min-width: 0; min-height: var(--touch); width: 100%;
+}
+.card-utilities .utility-end { position: absolute; inset: 0 0 auto auto; }
+.card-more {
+  width: var(--touch); height: var(--touch); display: grid; place-items: center;
+  list-style: none; cursor: pointer; color: var(--ink-muted); border-radius: var(--radius-control);
+  transition: background-color var(--motion-quick) var(--ease), color var(--motion-quick) var(--ease);
+}
+.card-more::-webkit-details-marker { display: none; }
+.card-more .icon { width: 20px; height: 20px; }
+.card-tools[open] > .card-more, .card-more:focus-visible { background: var(--sunken); color: var(--ink); }
+@media (hover: hover) {
+  .card-more:hover { background: var(--sunken); color: var(--ink); }
+}
+.review-foot .card-more { position: absolute; inset: 0 var(--keyboard-width) auto auto; }
+.review-foot .review-schedule {
+  min-height: var(--touch); padding-inline-end: calc(var(--keyboard-width) + var(--touch) + var(--s2));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card-tools[open] .utility-main { animation: rise-in var(--motion-arrive) var(--ease) both; }
+  .card-more:active .icon { transform: scale(.85); }
 }
 .utility-main { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s3); min-width: 0; margin-inline-start: calc(-1 * var(--s2)); }
 .utility {
@@ -860,9 +875,9 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
   .copy-id-glyph > *, .copy-id-words > * { transition: none; }
   .copy-id.is-failed [data-copy-word="fail"] { animation: none; }
 }
-/* S113-2: "Couldn't snooze that just now." sits on its own reserved line
-   under the actions, never pushing the page. */
-.card-utilities .manage-status { flex: 1 1 100%; min-height: 1.4em; color: var(--ink); }
+/* Keep keyboard errors visible even while More is closed. */
+.card-utilities .manage-status { color: var(--ink); }
+.card-utilities .manage-status:empty { display: none; }
 .judged > .manage-status { min-height: 1.4em; color: var(--ink); max-width: none; }
 .edit-fail { color: var(--ink); }
 .download-status { min-height: 1.4em; color: var(--ink); }
@@ -874,7 +889,7 @@ mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-bre
    Snooze and Delete stay together under the form. */
 .review-foot .edit-card[open] { max-width: none; }
 .review-foot .edit-card[open] .edit-form { max-width: 560px; }
-.review-foot .utility-main:has(> .edit-card[open]) { flex: 1 1 100%; }
+.review-foot .utility-main:has(> .edit-card[open]) { margin-inline-start: 0; }
 /* Settings → Recently removed: an idea's title or a card's question, then
    what it is and when it was removed; on phones the title has its own line. */
 .removed-row { flex-wrap: wrap; column-gap: var(--s3); }
@@ -1406,6 +1421,7 @@ html[data-vt="leave"]::view-transition-old(card) { animation: card-leave var(--m
   transition: block-size var(--motion-arrive) var(--ease), opacity var(--motion-arrive) var(--ease), content-visibility var(--motion-arrive) allow-discrete;
 }
 .edit-card[open]::details-content { block-size: auto; opacity: 1; }
+.edit-card[data-instant]::details-content { transition: none; }
 
 /* ---- Reduced motion: everything appears in its final state -------------
    Nothing translates, scales, nudges, pulses, draws or loops: the strike
@@ -1772,7 +1788,7 @@ html.gutter-stable { scrollbar-gutter: stable; }
 .session [aria-busy="true"]:is(.utility, .btn) { cursor: progress; }
 .session .review-dock .btn-ink { padding-inline: var(--s4); }
 .session .copy-id { margin: 0; color: var(--ink-body); }
-.session :is(.utility, .copy-id, .review-dock .btn, .review-bridge .btn, .shortcuts-trigger) .icon { width: 16px; height: 16px; }
+.session :is(.copy-id, .review-dock .btn, .review-bridge .btn, .shortcuts-trigger) .icon { width: 16px; height: 16px; }
 .settings-nav { display: flex; gap: var(--s4); margin-bottom: var(--s5); border-bottom: 1px solid var(--line); }
 .settings-nav a {
   display: inline-flex; align-items: center; min-height: var(--touch); padding-inline: var(--s1);
@@ -1783,6 +1799,7 @@ html.gutter-stable { scrollbar-gutter: stable; }
 
 .shortcuts { position: relative; }
 @media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .card-utilities { --keyboard-width: 0px; }
   .session .utility-end { display: none; }
 }
 .shortcuts-trigger {
@@ -1984,13 +2001,6 @@ html.gutter-stable { scrollbar-gutter: stable; }
 
 /* SCHED-2: a quiet, stacked choice in the after-study column. */
 .active-set-actions { flex-direction: column; align-items: flex-start; }
-.active-set-override {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--ink-muted);
-  text-decoration: underline;
-}
 
 /* Review modalities share the stage's reading measure and local fonts. */
 .recall-code {
@@ -2128,22 +2138,8 @@ html.gutter-stable { scrollbar-gutter: stable; }
 @media (hover: hover) {
   .studio-launch:hover { background: var(--accent); color: var(--on-accent); }
 }
-.review-tools .review-foot { width: 100%; gap: 0; justify-content: space-between; }
-.review-tools .review-foot:has(.edit-card[open]), .review-tools .manage-status { flex-basis: 100%; }
-.review-tools .utility-main { margin-inline-start: 0; column-gap: 0; }
-.review-tools .utility {
-  position: relative; justify-content: center; width: var(--touch);
-}
-.utility-tip {
-  position: absolute; bottom: 100%; z-index: 2;
-  padding: var(--s1) var(--s2); border-radius: var(--radius-control);
-  color: var(--page); background: var(--ink); font: 500 14px/1.4 var(--text);
-  pointer-events: none; opacity: 0;
-}
-.utility:focus-visible .utility-tip, .utility-tip:has([data-wait-word]) { opacity: 1; }
-@media (hover: hover) {
-  .utility:hover .utility-tip { opacity: 1; }
-}
+.review-tools .manage-status { flex-basis: 100%; }
+.review-foot .utility-main { column-gap: var(--s1); }
 @media (max-width: 760px) {
   .session :is(.review-card,.asking.study-paper,.learn-stage[data-phase="preview"]) {
     padding: 0 6px; border: 0; background: transparent;
@@ -2153,8 +2149,6 @@ html.gutter-stable { scrollbar-gutter: stable; }
   .review-dock .studio-launch { padding-inline: 12px; }
   .review-dock .struggle { margin: 0; }
   .review-card .verdict { column-gap: 9px; }
-  .review-tools .utility-main { margin-inline-start: -9px; }
-  .review-tools .edit-toggle .utility-tip { left: 0; }
   .review-reading .review-compare { gap: 14px; padding-top: 14px; }
   .review-compare .compare-cell + .compare-cell { padding-top: 14px; }
   .session-review .judged > .review-drawer { margin-inline: 6px; }

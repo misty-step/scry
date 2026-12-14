@@ -586,6 +586,7 @@ async function journey(browser, c, port) {
     await collectAnims(page, anims);
 
     // ---- S113-2: Edit card waits and failure --------------------------------
+    await page.click("[data-card-tools] > summary");
     await page.click("[data-edit-toggle]");
     await sleep(300);
     const q0 = await page.inputValue("#edit-prompt");
@@ -614,6 +615,7 @@ async function journey(browser, c, port) {
     forced.push("/study/snooze", "/study/delete");
     for (const [sel, route_, word, msg] of [["[data-snooze]", "/study/snooze", "snoozing", "Couldn't snooze that just now."], ["[data-delete]", "/study/delete", "removing", "Couldn't remove that just now."]]) {
       await page.route("**" + route_, (r) => r.abort("connectionreset"));
+      if (!await page.locator(sel).isVisible()) await page.click("[data-card-tools] > summary");
       await page.click(`[data-asking] ${sel}`);
       await page.waitForSelector("[data-asking] [data-manage-status]:has-text('Couldn')", { timeout: 8000 });
       const st = await page.evaluate(() => ({ msg: document.querySelector("[data-asking] [data-manage-status]").textContent.trim(), v: document.querySelector("#answer").value }));
@@ -622,6 +624,7 @@ async function journey(browser, c, port) {
       await page.unroute("**" + route_);
       await page.route("**" + route_, async (r) => { await sleep(900); await r.continue(); });
       const prompt0 = (await page.textContent("#prompt")).trim();
+      if (!await page.locator(sel).isVisible()) await page.click("[data-card-tools] > summary");
       await page.click(`[data-asking] ${sel}`);
       await sleep(550);
       const w = await page.evaluate((s) => {

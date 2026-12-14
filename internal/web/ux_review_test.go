@@ -177,7 +177,7 @@ func TestUX_F6_CardToolsLookTheSameWaitingAndInReview(t *testing.T) {
 	// The open Edit card form's own Save button is not a card tool.
 	review = regexp.MustCompile(`(?s)<form method="post" action="/study/edit".*?</form>`).ReplaceAllString(review, "")
 	has(t, waiting, `Snooze</button>`, `Delete</button>`)
-	has(t, review, `class="utility-tip">Snooze</span>`, `class="utility-tip">Delete</span>`, `class="utility-tip">Edit card</span>`)
+	has(t, review, `Snooze</button>`, `Delete</button>`, `Edit card</summary>`)
 	for name, row := range map[string]string{"waiting": waiting, "review": review} {
 		has(t, row, `<button class="utility" data-snooze aria-keyshortcuts="S"><svg class="icon icon-snooze"`,
 			`<button class="utility" data-delete><svg class="icon icon-bin"`)

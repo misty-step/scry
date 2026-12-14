@@ -398,7 +398,7 @@ func TestS106_5_EditCardMovesToNewOrExistingIdea(t *testing.T) {
 	if status != 200 || b.path != "/study" {
 		t.Fatalf("edit by form post: %d at %s", status, b.path)
 	}
-	has(t, page, "data-edit open", "Saved", `data-review-path>NATO phonetic alphabet / Letters A–I<`, "This grade and its schedule stay as they are.")
+	has(t, page, "data-card-tools open", "data-edit open", "Saved", `data-review-path>NATO phonetic alphabet / Letters A–I<`, "This grade and its schedule stay as they are.")
 	if got := mustItem(t, lib, item.ID); got.IdeaTitle != "Letters A–I" || got.Prompt != "NATO alphabet: A" {
 		t.Fatalf("stored card = %+v", got)
 	}
@@ -446,10 +446,10 @@ func TestS106_5_KeysAndIcons(t *testing.T) {
 	review := b.answer(item, "apple")
 	foot := between(t, review, `class="review-foot`, `data-manage-status`)
 	between(t, review, `data-next-form`, `class="review-foot`)
-	// The quiet icons keep their names on hover and keyboard focus.
-	has(t, foot, `aria-keyshortcuts="E">`, "icon-pencil", `class="utility-tip">Edit card</span>`,
-		`class="utility" data-snooze aria-keyshortcuts="S">`, "icon-snooze", `class="utility-tip">Snooze</span>`,
-		`class="utility" data-delete>`, "icon-bin", `class="utility-tip">Delete</span>`)
+	// The open menu shows each action’s name on every device.
+	has(t, foot, `aria-keyshortcuts="E">`, "icon-pencil", `Edit card</summary>`,
+		`class="utility" data-snooze aria-keyshortcuts="S">`, "icon-snooze", `Snooze</button>`,
+		`class="utility" data-delete>`, "icon-bin", `Delete</button>`)
 	hasNot(t, foot, "manage-btn", `class="btn edit-toggle"`)
 	has(t, review, "<dt>Next card</dt><dd><kbd>Enter</kbd> / <kbd>Space</kbd>")
 
@@ -459,7 +459,7 @@ func TestS106_5_KeysAndIcons(t *testing.T) {
 	src := string(js)
 	keys := between(t, src, "// Keys: in the review E opens Edit card", "function initNext")
 	// Never while typing, never with a modifier, never a key another binding took.
-	has(t, keys, "e.defaultPrevented", "e.metaKey", "e.ctrlKey", "e.altKey", "typing(e.target)",
+	has(t, keys, `edit.closest("[data-card-tools]").open = true`, "e.defaultPrevented", "e.metaKey", "e.ctrlKey", "e.altKey", "typing(e.target)",
 		`key === "e" && $("[data-review]")`, `edit.open = true`, `key === "s"`, `snooze.click()`)
 	// Enter and Space for Next card are untouched.
 	has(t, src, `if (e.key === " " && !nativeControl && next)`)
@@ -508,5 +508,5 @@ func TestS106_5_SessionEndAfterSnoozeOrDelete(t *testing.T) {
 	b.post("/study/delete", "item_id", strconv.FormatInt(one, 10))
 	b.mustGet("/study")
 	_, page = b.post("/study/delete", "item_id", strconv.FormatInt(two, 10))
-	has(t, page, "No cards to study yet.", "Card removed", fmt.Sprintf(`name="item_id" value="%d"`, two))
+	has(t, page, "What do you want to know?", "Card removed", fmt.Sprintf(`name="item_id" value="%d"`, two))
 }

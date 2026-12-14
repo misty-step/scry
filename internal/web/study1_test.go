@@ -101,9 +101,8 @@ func TestStory_STUDY1_StudyShowsOnlyTheCurrentCard(t *testing.T) {
 	}
 }
 
-// Waiting: Snooze, Delete (Copy ID retired from Study, 2026-12-08), after Check in keyboard order, in
-// one row under the answer controls, then the key hints. Review: Edit card,
-// Snooze, Delete, Copy ID in the card-management row, not in the dock.
+// Keep management behind More on both sides of a card. Shortcuts follow
+// the menu. In review the date stays visible even with the menu closed.
 func TestStory_STUDY1_CardUtilitiesOrderAndShape(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
@@ -111,7 +110,7 @@ func TestStory_STUDY1_CardUtilitiesOrderAndShape(t *testing.T) {
 	b.addSet("nato-alphabet")
 	page := b.mustGet("/study")
 	item, _ := b.current(page)
-	order := []string{`data-answer-line`, `data-check>Check</button>`, `data-card-utilities`, `data-snooze`, `data-delete`, `data-shortcuts`, `data-manage-status`}
+	order := []string{`data-answer-line`, `data-check>Check</button>`, `data-card-utilities`, `data-card-tools>`, `aria-label="More card actions"`, `data-snooze`, `data-delete`, `data-shortcuts`, `data-manage-status`}
 	last := -1
 	for _, mark := range order {
 		i := strings.Index(page, mark)
@@ -132,7 +131,7 @@ func TestStory_STUDY1_CardUtilitiesOrderAndShape(t *testing.T) {
 	last = -1
 	hasNot(t, page, "data-copy-id")
 	hasNot(t, foot, "data-copy-id")
-	for _, mark := range []string{`data-edit-toggle`, `data-snooze`, `data-delete`} {
+	for _, mark := range []string{`data-next-rel`, `data-card-tools>`, `aria-label="More card actions"`, `data-edit-toggle`, `data-snooze`, `data-delete`, `data-shortcuts`} {
 		i := strings.Index(foot, mark)
 		if i < 0 || i < last {
 			t.Fatalf("review: %q is missing or out of order", mark)
@@ -200,7 +199,7 @@ func TestStory_STUDY1_OneCenteredColumnNoRail(t *testing.T) {
 	empty := w.browser()
 	empty.signUp("empty-study1@example.com")
 	page := empty.mustGet("/study")
-	has(t, page, `<p class="meta page-kicker study-kicker" data-study-kicker>`, `data-study-empty-heading>No cards to study yet.</h1>`)
+	has(t, page, `<p class="meta page-kicker study-kicker" data-study-kicker>`, `data-study-empty-heading>What do you want to know?</h1>`)
 	hasNot(t, page, `class="session-margin`)
 
 	// The Copy ID script: "Copied" for about 2 s, the polite announcement

@@ -142,6 +142,7 @@ async function run(name, port) {
     });
     ok("teach_one_icon_no_kbd", t.svgs === 1 && t.kbds === 0 && t.text === "Teach me", t);
     ok("teach_balanced_padding", Math.abs(t.left - t.right) <= 1.5 && Math.abs(t.iconMid - t.labelMid) <= 1.5, t);
+    await page.locator("[data-card-tools] > summary").click();
     const snooze = await page.locator("[data-snooze] svg").evaluate(s => s.innerHTML);
     ok("snooze_alarm_clock", /r="7.5"/.test(snooze) && /M9.75 10.5h4.5l-4.5 5h4.5/.test(snooze), { snooze });
     ok("study_overflow_0", (await overflow(page)) === 0);

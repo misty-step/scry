@@ -231,6 +231,7 @@ async function landing(browser, config, opts) {
 // Snooze, Delete and Restore post with fetch and swap the page in place;
 // wait for the POST and the page it swaps in.
 async function manage(page, selector, route, after) {
+  if (route !== "/study/restore") await page.click("[data-card-tools] > summary");
   await Promise.all([
     page.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === route),
     page.click(selector),
@@ -382,6 +383,7 @@ async function learner(browser, config, opts, phone) {
   await Promise.all([page.waitForSelector("[data-judged]"), page.press("#answer", "Enter")]);
   await pageHealth(page, config, "study review");
   // Edit card: question and a new idea, in place.
+  await page.click("[data-card-tools] > summary");
   await page.click("[data-edit-toggle]");
   const newQ = nextPrompt + " (edited)";
   await page.fill("#edit-prompt", newQ);
