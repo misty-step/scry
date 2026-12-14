@@ -68,13 +68,38 @@ func (s *Server) lessonCheck(w http.ResponseWriter, r *http.Request, c *rc) erro
 	if it.IdeaID != id {
 		return store.ErrNotFound
 	}
+	// Resolve the return path before checking an answer. Even an expired
+	// check should take the learner back to the explanation they just read.
 	back, label, nav := studioPath(id)+"/progress", "Back to progress", "library"
-	if session != 0 {
+	lesson := fmt.Sprintf("%s?from=progress&card=%d&review=%d", studioPath(id), card, review)
+	switch {
+	case q.Has("draft"):
+		source := positiveID(q.Get("draft"))
+		if source == 0 || session != 0 || review != 0 {
+			return store.ErrNotFound
+		}
+		if _, err := c.us.KeptLesson(r.Context(), source, it); err != nil {
+			return err
+		}
+		resume, err := c.us.HasActiveSession(r.Context())
+		if err != nil {
+			return err
+		}
+		lesson = fmt.Sprintf("/learn/%d?saved=%d", source, card)
+		back, label, nav = "/learn", "Ask another", "learn"
+		if resume {
+			back, label = "/study?on=1", "Resume study"
+		}
+	case session != 0:
 		origin, err := lessonOrigin(r, c, id, card, session, review)
 		if err != nil {
 			return err
 		}
 		back, label, nav = studioReviewPath(origin), "Back to review", "study"
+		lesson = studyStudioPath(id, store.StudioReview{Card: card, Session: session, Review: review})
+		if parent := positiveID(q.Get("return_review")); parent != 0 {
+			lesson = fmt.Sprintf("%s?from=study&card=%d&session=%d&return_review=%d", studioPath(id), card, session, parent)
+		}
 	}
 	var token, draft string
 	if r.Method == http.MethodPost {
@@ -89,13 +114,6 @@ func (s *Server) lessonCheck(w http.ResponseWriter, r *http.Request, c *rc) erro
 		status, message = checkFailure(err)
 		if status == 0 {
 			return err
-		}
-	}
-	lesson := fmt.Sprintf("%s?from=progress&card=%d&review=%d", studioPath(id), card, review)
-	if session != 0 {
-		lesson = studyStudioPath(id, store.StudioReview{Card: card, Session: session, Review: review})
-		if parent := positiveID(q.Get("return_review")); parent != 0 {
-			lesson = fmt.Sprintf("%s?from=study&card=%d&session=%d&return_review=%d", studioPath(id), card, session, parent)
 		}
 	}
 	return s.render(w, r, c, status, "lesson-check.html", map[string]any{

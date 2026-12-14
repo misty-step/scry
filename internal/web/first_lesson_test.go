@@ -66,12 +66,49 @@ func TestFOCUS1_FirstLessonThenOptionalPractice(t *testing.T) {
 			has(t, saved, "Saved for practice.", questions[0].Prompt, "Try it", "More questions")
 			hasNot(t, saved, "Keep for practice")
 			card := s139Item(t, lib, questions[0].Prompt)
-			check := fmt.Sprintf("/concepts/%d/check?card=%d", card.IdeaID, card.ID)
+			plain := fmt.Sprintf("/concepts/%d/check?card=%d", card.IdeaID, card.ID)
+			check := fmt.Sprintf("%s&draft=%d", plain, id)
 			has(t, saved, `href="`+check+`"`)
 			if len(w.model.drafts) != 1 || w.model.judgeCalls() != 0 {
 				t.Fatal("viewing or keeping a lesson should not spend another model call")
 			}
-			b.mustGet(check)
+			revisit := fmt.Sprintf("%s?saved=%d", draft, card.ID)
+			back := `href="/learn">Ask another`
+			if returning {
+				back = `href="/study?on=1">Resume study`
+			}
+			checkLinks := func(page string) {
+				t.Helper()
+				has(t, page, back, `href="`+revisit+`"`, "Revisit lesson")
+				hasNot(t, page, "Back to progress")
+			}
+			asking := b.mustGet(check)
+			checkLinks(asking)
+			token := regexp.MustCompile(`name="check_id" value="([^"]+)"`).FindStringSubmatch(asking)
+			if token == nil {
+				t.Fatal("missing check ID")
+			}
+			for _, tc := range []struct {
+				token, answer string
+				status        int
+			}{
+				{"expired", "A cue", http.StatusConflict},
+				{token[1], "", http.StatusUnprocessableEntity},
+				{token[1], "A cue", http.StatusOK},
+			} {
+				status, response := b.post(check, "check_id", tc.token, "answer", tc.answer)
+				if status != tc.status {
+					t.Fatalf("check returned %d, want %d", status, tc.status)
+				}
+				checkLinks(response)
+			}
+			has(t, b.mustGet(revisit), "Saved for practice.", questions[0].Prompt, `href="`+check+`"`)
+			for _, source := range []string{"0", strconv.FormatInt(id+1, 10), fmt.Sprintf("%d&review=1", id)} {
+				if status, _ := b.get(plain + "&draft=" + source); status != http.StatusNotFound {
+					t.Errorf("invalid check origin %q returned %d", source, status)
+				}
+			}
+			has(t, b.mustGet(plain), "Back to progress")
 			if remaining, err := lib.Suggestions(ctx, id); err != nil || len(remaining) != len(questions)-1 {
 				t.Fatalf("lost the remaining outline: %v, %v", remaining, err)
 			}

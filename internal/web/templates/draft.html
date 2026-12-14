@@ -14,7 +14,7 @@
       {{end}}
       <div class="composer-actions">
         {{if .Saved}}
-          <a class="btn btn-accent" href="/concepts/{{.Saved.IdeaID}}/check?card={{.Saved.ID}}">Try it</a>
+          <a class="btn btn-accent" href="/concepts/{{.Saved.IdeaID}}/check?card={{.Saved.ID}}&amp;draft={{.Draft.ID}}">Try it</a>
         {{else}}
           <form method="post" action="/suggestions/{{.Lesson.ID}}/approve">
             <input type="hidden" name="csrf" value="{{.CSRF}}">
