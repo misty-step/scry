@@ -128,10 +128,13 @@ func (u *UserStore) SetStudyGoal(ctx context.Context, g StudyGoal, actor string)
 	})
 }
 
-const planLive = ` FROM plan_scans s CROSS JOIN items t ON t.id=s.item_id AND t.user_id=s.user_id
+const planJoin = ` CROSS JOIN items t ON t.id=s.item_id AND t.user_id=s.user_id
  CROSS JOIN ideas i ON i.id=t.idea_id AND i.user_id=t.user_id
  WHERE s.user_id=?1 AND t.deleted_at=0 AND i.deleted_at=0`
-const planEligible = planLive + ` AND t.exact=0 AND t.topology_held=0 AND t.snoozed_until<=?2
+const planFrom = ` FROM plan_scans s`
+const planLive = planFrom + planJoin
+const planEligible = planLive + planFilters
+const planFilters = ` AND t.exact=0 AND t.topology_held=0 AND t.snoozed_until<=?2
  AND instr(t.prompt,'[…]')=0 AND length(cast(t.prompt as blob))<=1000 AND length(cast(t.answer as blob))<=2000
  AND NOT EXISTS(SELECT 1 FROM paused_topics pt WHERE pt.user_id=t.user_id AND (pt.idea_id=i.id OR pt.idea_id=i.parent_id))
  AND NOT EXISTS(SELECT 1 FROM card_visual_aids v WHERE v.user_id=t.user_id AND v.card_id=t.id AND v.active=1 AND v.role='quiz_front')
@@ -143,7 +146,7 @@ type planScanner interface{ Scan(...any) error }
 
 func (u *UserStore) scanPlanCard(row planScanner) (c PlanCard, err error) {
 	err = row.Scan(&c.ID, &c.Idea, &c.Topic, &c.Prompt, &c.Reference, &c.Source, &c.Pinned, &c.Attempts, &c.Correct, &c.Latest, &c.Snooze, &c.Due, &c.Foundation)
-	c.Revision = planKey(u.uid, c, c.Reference, c.Snooze, c.Due)
+	c.Revision = planKey(u.uid, c, c.Reference, c.Source, c.Snooze, c.Due)
 	return
 }
 func (u *UserStore) planCard(ctx context.Context, q querier, id int64, now time.Time) (PlanCard, error) {
@@ -299,20 +302,16 @@ func (u *UserStore) suggestions(ctx context.Context, tx *sql.Tx, now time.Time, 
 	}
 	// Restrict expensive evidence reads to people’s actual attempts.
 	sets := []string{
-		` AND s.item_id IN (SELECT b.bridge_item_id FROM item_bridges b INDEXED BY item_bridges_active WHERE b.user_id=?1 AND b.ended_at=0) ORDER BY i.pinned DESC,t.id LIMIT 6`,
-		` AND s.attempts>=2 AND s.reviewed>=?3 AND s.attempts>s.successes ORDER BY s.reviewed DESC,s.item_id LIMIT 24`,
-		` AND s.successes>=2 ORDER BY s.reviewed DESC,s.item_id LIMIT 12`,
+		` FROM item_bridges live INDEXED BY item_bridges_active CROSS JOIN plan_scans s ON s.item_id=live.bridge_item_id AND s.user_id=live.user_id` + planJoin + planFilters + ` AND live.user_id=?1 AND live.ended_at=0 ORDER BY i.pinned DESC,t.id LIMIT 6`,
+		planEligible + ` AND s.attempts>=2 AND s.reviewed>=?3 AND s.attempts>s.successes ORDER BY s.reviewed DESC,s.item_id LIMIT 24`,
+		planFrom + ` INDEXED BY plan_strong` + planJoin + planFilters + ` AND s.successes>=2 ORDER BY s.reviewed DESC,s.item_id LIMIT 12`,
 	}
 	for n, where := range sets {
 		args := []any{u.uid, ts(now)}
 		if n == 1 {
 			args = append(args, ts(now.AddDate(0, 0, -30)))
 		}
-		query := planEligible
-		if n == 2 {
-			query = strings.Replace(query, "plan_scans s", "plan_scans s INDEXED BY plan_strong", 1)
-		}
-		cards, e := u.planCards(ctx, tx, planFields+query+where, args...)
+		cards, e := u.planCards(ctx, tx, planFields+where, args...)
 		if e != nil {
 			return nil, e
 		}
@@ -344,7 +343,7 @@ func (u *UserStore) suggestions(ctx context.Context, tx *sql.Tx, now time.Time, 
 			all = append(all, proposal(c, "Library", p, 0))
 		}
 	}
-	copies, e := u.planCards(ctx, tx, planFields+strings.Replace(planEligible, "plan_scans s", "plan_scans s INDEXED BY plan_copies", 1)+` AND s.repeated=1 AND s.events=0 AND t.variant_group_id IS NULL AND EXISTS (SELECT 1 FROM items j INDEXED BY plan_repeats JOIN ideas ji ON ji.id=j.idea_id AND ji.user_id=j.user_id WHERE j.user_id=t.user_id AND j.deleted_at=0 AND j.exact=0 AND ji.deleted_at=0 AND substr(j.prompt,1,96)=substr(t.prompt,1,96) AND j.id<t.id AND j.prompt=t.prompt AND j.answer=t.answer) LIMIT 5`, u.uid, ts(now))
+	copies, e := u.planCards(ctx, tx, planFields+planFrom+` INDEXED BY plan_copies`+planJoin+planFilters+` AND s.repeated=1 AND s.events=0 AND t.variant_group_id IS NULL AND EXISTS (SELECT 1 FROM items j INDEXED BY plan_repeats JOIN ideas ji ON ji.id=j.idea_id AND ji.user_id=j.user_id WHERE j.user_id=t.user_id AND j.deleted_at=0 AND j.exact=0 AND ji.deleted_at=0 AND substr(j.prompt,1,96)=substr(t.prompt,1,96) AND j.id<t.id AND j.prompt=t.prompt AND j.answer=t.answer) LIMIT 5`, u.uid, ts(now))
 	if e != nil {
 		return nil, e
 	}
@@ -353,7 +352,8 @@ func (u *UserStore) suggestions(ctx context.Context, tx *sql.Tx, now time.Time, 
 			continue
 		}
 		var first int64
-		e = tx.QueryRowContext(ctx, `SELECT t.id`+planEligible+` AND substr(t.prompt,1,96)=substr(?3,1,96) AND t.prompt=?3 AND t.answer=?4 AND t.id<?5 ORDER BY t.id LIMIT 1`, u.uid, ts(now), c.Prompt, c.Reference, c.ID).Scan(&first)
+		e = tx.QueryRowContext(ctx, `SELECT t.id FROM items t INDEXED BY plan_repeats CROSS JOIN ideas i ON i.id=t.idea_id AND i.user_id=t.user_id
+  WHERE t.user_id=?1 AND t.deleted_at=0 AND i.deleted_at=0`+planFilters+` AND substr(t.prompt,1,96)=substr(?3,1,96) AND t.prompt=?3 AND t.answer=?4 AND t.id<?5 ORDER BY t.id LIMIT 1`, u.uid, ts(now), c.Prompt, c.Reference, c.ID).Scan(&first)
 		if errors.Is(e, sql.ErrNoRows) {
 			continue
 		}

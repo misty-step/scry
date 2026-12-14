@@ -63,7 +63,12 @@ func (a *App) analyzeJob(ctx context.Context, job *store.AnalysisJob) (ai.Curric
 		if e != nil {
 			return none, e
 		}
-		card := ai.CurriculumCard{ID: c.ID, Topic: c.Topic, Question: c.Prompt, Answer: c.Reference, Source: c.Source}
+		signals, e := us.CardSignals(ctx, c.ID)
+		if e != nil {
+			return none, e
+		}
+		totals := &ai.CurriculumHistory{Events: signals.Events, Answers: c.Attempts, Correct: c.Correct, Help: signals.Help, Revisions: signals.Revisions, Practice: signals.Practice, PracticeRight: signals.PracticeRight}
+		card := ai.CurriculumCard{History: totals, ID: c.ID, Topic: c.Topic, Question: c.Prompt, Answer: c.Reference, Source: c.Source}
 		for _, v := range evidence[:min(3, len(evidence))] {
 			card.Attempts = append(card.Attempts, ai.CurriculumAttempt{Day: v.Day, Verdict: v.Verdict, Answer: v.Answer, Assisted: v.Assisted, Previous: v.Previous})
 		}

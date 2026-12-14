@@ -7,8 +7,8 @@
 .practice-plan h1,.practice-plan h2 { color:var(--ink); font:400 clamp(36px,5vw,50px)/1.08 var(--serif); margin:12px 0 20px; text-wrap:balance; }
 .practice-plan p { margin:0; line-height:1.55; }
 .plan-choice>p:not(.plan-label),.plan-example { font-size:clamp(17px,2.6vw,20px); }
-.plan-example { margin-top:24px; padding:4px 0 4px 20px; border-left:3px solid var(--line); }
-.plan-example.proposed { border-color:var(--accent); color:var(--ink); }
+.plan-example { margin-top:24px; padding:18px 20px; border:1px solid var(--line); border-radius:12px; }
+.plan-example.proposed { background:color-mix(in srgb, var(--accent) 7%, var(--page)); border-color:transparent; color:var(--ink); }
 .plan-example p+p,.plan-example small+p { margin-top:10px; }
 .practice-plan small,.plan-option span { display:block; line-height:1.5; }
 .practice-plan form { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:16px 0; }

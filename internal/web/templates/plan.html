@@ -93,7 +93,7 @@
       <a class="btn" href="/plan">Refresh</a><button name="action" class="btn" value="run">Stop</button>
       {{else}}
       {{if eq .State "complete"}}<p role="status">Analysis finished.</p>{{else if .State}}<p role="status">Analysis stopped{{if eq .State "changed"}} because a card changed{{else if eq .State "failed"}}. Check your allowance or try again later{{end}}.</p>{{end}}
-      <p>Get suggestions from your goal, cards, sources and recent answers. This shares them with the AI provider and uses your monthly allowance. No automatic edits.</p>
+      <p>Get suggestions from your goal, cards, sources, activity counts and recent answers. This shares them with the AI provider and uses your monthly allowance. No automatic edits.</p>
       <label>One-time limit<select name="batches">{{range $.Costs}}<option value="{{.Value}}">{{.Label}}</option>{{end}}</select></label>
       <button name="action" class="btn" value="run">Analyze cards</button>
       {{end}}

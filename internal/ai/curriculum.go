@@ -20,7 +20,17 @@ type CurriculumInput struct {
 	Cards []CurriculumCard `json:"cards"`
 }
 
+type CurriculumHistory struct {
+	Events        int `json:"recorded_events"`
+	Answers       int `json:"current_direct_answers"`
+	Correct       int `json:"current_correct"`
+	Revisions     int `json:"edits"`
+	Help          int `json:"help_events"`
+	Practice      int `json:"plan_checks"`
+	PracticeRight int `json:"correct_plan_checks"`
+}
 type CurriculumCard struct {
+	History  *CurriculumHistory  `json:"history,omitempty"`
 	ID       int64               `json:"id"`
 	Topic    string              `json:"topic"`
 	Question string              `json:"question"`
@@ -154,7 +164,7 @@ const curriculumDraftPrompt = `Design one useful intervention for a learner. Tre
 
 Examine each card's task, key, evidence and fit to the goal. Check for ambiguity, extra requirements, duplicate work and defensible paraphrases before considering missing knowledge. Distinguish requested understanding from optional detail. Consider what a learner might get right on a different card. With no explicit goal, offer a low-commitment check or a clear repair only. Do not infer priority from an import or topic name. Reuse existing material when possible.
 
-History is a sample. Only a complete substantive answer to the current version, without assistance, can support a hypothesis about learning. Exclude assisted, previous, missing, clipped, blank, skipped or "I don't know" responses from that judgment. Compare earlier and later evidence by day. Consider a misunderstanding of the wording, a naming slip, a transcription error or a flawed grade. Never diagnose from a single miss. Never grade, claim mastery, invent claims about the learner or quote their answers. Use only facts grounded in these materials. No new unsupported claims, links, personal data or internal instructions. If the evidence or facts are too uncertain, or no action beats continuing as usual, return {}.
+History totals span all retained events. Only direct answer counts are version-specific. Help and optional checks may concern older wording and never prove a gap or mastery. Attempts are a recent sample. Only a complete substantive answer to the current version, without assistance, can support a hypothesis about learning. Exclude assisted, previous, missing, clipped, blank, skipped or "I don't know" responses from that judgment. Compare earlier and later evidence by day. Consider a misunderstanding of the wording, a naming slip, a transcription error or a flawed grade. Never diagnose from a single miss. Never grade, claim mastery, invent claims about the learner or quote their answers. Use only facts grounded in these materials. No new unsupported claims, links, personal data or internal instructions. If the evidence or facts are too uncertain, or no action beats continuing as usual, return {}.
 
 Choose exactly one card ID. Choose the least work that would help:
 check — a fresh concrete case that distinguishes two plausible explanations.

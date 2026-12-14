@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"sort"
 	"time"
 )
 
@@ -58,10 +59,28 @@ func (s *Store) ClaimAnalysis(ctx context.Context, now time.Time) (job AnalysisJ
 		return job, err
 	}
 	if job.Remaining > 0 {
-		job.Cards, err = u.planCards(ctx, tx, planFields+planEligible+` AND s.analyzed<>?3 ORDER BY i.pinned DESC, s.reviewed DESC, t.id LIMIT 6`, job.UID, ts(now), job.Revision)
+		job.Cards, err = u.planCards(ctx, tx, planFields+planEligible+` AND s.analyzed<>?3 ORDER BY s.reviewed DESC,s.item_id LIMIT 48`, job.UID, ts(now), job.Revision)
 		if err != nil {
 			return job, err
 		}
+	}
+	// Keep the decision path out of Study. Inspect a bounded window in
+	// evidence order and group related tasks for the comparison pass.
+	rank := func(c PlanCard) int {
+		p := Proposal{Card: c, Insight: Insight{Question: c.Prompt}}
+		switch {
+		case c.Foundation != 0:
+			p.Kind = "foundation"
+		case c.Attempts >= 2 && c.Correct == c.Attempts:
+			p.Kind = "extend"
+		case c.Correct < c.Attempts:
+			p.Kind = "retry"
+		}
+		return priority(p, job.StudyGoal)
+	}
+	sort.SliceStable(job.Cards, func(i, j int) bool { return rank(job.Cards[i]) > rank(job.Cards[j]) })
+	if len(job.Cards) > 6 {
+		job.Cards = job.Cards[:6]
 	}
 	if len(job.Cards) == 0 {
 		state := "complete"
@@ -125,4 +144,20 @@ func (u *UserStore) FinishAnalysis(ctx context.Context, j AnalysisJob, target in
 		_, err = tx.ExecContext(ctx, `UPDATE study_goals SET remaining=?,state=?,next_at=? WHERE user_id=?`, g.Remaining, next, ts(now.Add(3*time.Second)), u.uid)
 		return err
 	})
+}
+
+// CardSignals spans the complete retained event stream for an eligible
+// card. A request for help and a practice result are context only.
+type CardSignals struct {
+	Events, Help, Revisions, Practice, PracticeRight int
+}
+
+func (u *UserStore) CardSignals(ctx context.Context, id int64) (v CardSignals, err error) {
+	err = u.s.db.QueryRowContext(ctx, `SELECT count(*),
+ count(*) FILTER (WHERE kind IN ('reveal','tutor','explanation','learn','learn_step')),
+ count(*) FILTER (WHERE kind='card_edited'),
+ count(*) FILTER (WHERE kind='plan_attempt'),
+ count(*) FILTER (WHERE kind='plan_attempt' AND effect='right')
+ FROM interactions h WHERE user_id=? AND item_id=?`, u.uid, id).Scan(&v.Events, &v.Help, &v.Revisions, &v.Practice, &v.PracticeRight)
+	return
 }
