@@ -34,7 +34,7 @@ func (u *UserStore) IdeaDiagram(ctx context.Context, idea int64) ([]byte, error)
 // ideas. The caller validates body first. Another learner's idea is
 // ErrNotFound.
 func (u *UserStore) SetIdeaDiagram(ctx context.Context, idea int64, body []byte, now time.Time) error {
-	res, err := u.s.db.ExecContext(ctx, `INSERT INTO idea_diagrams (user_id, idea_id, body, updated_at)
+	res, err := u.activityExec(ctx, `INSERT INTO idea_diagrams (user_id, idea_id, body, updated_at)
 		SELECT user_id, id, ?, ? FROM ideas WHERE user_id = ? AND id = ? AND deleted_at = 0
 		ON CONFLICT (user_id, idea_id) DO UPDATE SET body = excluded.body, updated_at = excluded.updated_at`,
 		string(body), ts(now), u.uid, idea)
@@ -50,7 +50,7 @@ func (u *UserStore) SetIdeaDiagram(ctx context.Context, idea int64, body []byte,
 // RemoveIdeaDiagram deletes the spec stored on one of the learner's ideas.
 // It reports ErrNotFound when there was none.
 func (u *UserStore) RemoveIdeaDiagram(ctx context.Context, idea int64) error {
-	res, err := u.s.db.ExecContext(ctx, `DELETE FROM idea_diagrams WHERE user_id = ? AND idea_id = ?`, u.uid, idea)
+	res, err := u.activityExec(ctx, `DELETE FROM idea_diagrams WHERE user_id = ? AND idea_id = ?`, u.uid, idea)
 	if err != nil {
 		return err
 	}

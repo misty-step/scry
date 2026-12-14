@@ -88,7 +88,7 @@ func (u *UserStore) SaveLearnRun(ctx context.Context, item int64, level int, bod
 	if learned {
 		learnedAt = ts(now)
 	}
-	res, err := u.s.db.ExecContext(ctx, `INSERT INTO learn_runs (user_id, item_id, level, body, learned_at, updated_at)
+	res, err := u.activityExec(ctx, `INSERT INTO learn_runs (user_id, item_id, level, body, learned_at, updated_at)
 		SELECT user_id, id, ?, ?, ?, ? FROM items WHERE user_id = ? AND id = ? AND deleted_at = 0
 		ON CONFLICT (user_id, item_id) DO UPDATE SET level = excluded.level, body = excluded.body,
 			learned_at = CASE WHEN learn_runs.learned_at = 0 THEN excluded.learned_at ELSE learn_runs.learned_at END,
@@ -151,10 +151,10 @@ func (u *UserStore) learnLevels(ctx context.Context, query string, args ...any) 
 // SetTopicPaused pauses or resumes one of the learner's live ideas.
 func (u *UserStore) SetTopicPaused(ctx context.Context, idea int64, paused bool, now time.Time) error {
 	if !paused {
-		_, err := u.s.db.ExecContext(ctx, `DELETE FROM paused_topics WHERE user_id = ? AND idea_id = ?`, u.uid, idea)
+		_, err := u.activityExec(ctx, `DELETE FROM paused_topics WHERE user_id = ? AND idea_id = ?`, u.uid, idea)
 		return err
 	}
-	res, err := u.s.db.ExecContext(ctx, `INSERT OR IGNORE INTO paused_topics (user_id, idea_id, paused_at)
+	res, err := u.activityExec(ctx, `INSERT OR IGNORE INTO paused_topics (user_id, idea_id, paused_at)
 		SELECT user_id, id, ? FROM ideas WHERE user_id = ? AND id = ? AND deleted_at = 0`, ts(now), u.uid, idea)
 	if err != nil {
 		return err

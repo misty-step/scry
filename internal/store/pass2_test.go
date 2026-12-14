@@ -41,6 +41,8 @@ func TestRule_Durability_Pass2ColumnsMigrateAndOldSnapshotsRestore(t *testing.T)
 		for _, q := range []string{
 			`DROP INDEX IF EXISTS topups_charge`,
 			`ALTER TABLE topups DROP COLUMN customer_ref`, `ALTER TABLE topups DROP COLUMN payment_ref`,
+			`DROP TRIGGER IF EXISTS plan_scored`, `DROP TRIGGER IF EXISTS plan_revised`,
+			`DROP VIEW IF EXISTS plan_rollup`,
 			`ALTER TABLE reviews DROP COLUMN graded_prompt`, `ALTER TABLE reviews DROP COLUMN graded_expected`,
 		} {
 			if _, err := db.Exec(q); err != nil {

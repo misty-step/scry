@@ -699,7 +699,7 @@ func (u *UserStore) Advance(ctx context.Context, from SessionObserved, retryItem
 // EndSession closes a session. Ending a session that is already ended
 // (or is not the learner's) is a *TransitionError.
 func (u *UserStore) EndSession(ctx context.Context, id int64, now time.Time) error {
-	res, err := u.s.db.ExecContext(ctx, `
+	res, err := u.activityExec(ctx, `
 		UPDATE study_sessions SET ended_at = ?, pending_review_id = 0, retry_item_id = 0 WHERE id = ? AND user_id = ? AND ended_at = 0`,
 		ts(now), id, u.uid)
 	if err != nil {

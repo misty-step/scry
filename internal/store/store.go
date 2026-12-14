@@ -269,7 +269,10 @@ func (s *Store) migrateAdded() error {
 		return err
 	}
 	s.retireInbox()
-	return nil
+	if _, err := s.db.Exec(curriculumSchema); err != nil {
+		return fmt.Errorf("curriculum: %w", err)
+	}
+	return s.migrateHistory()
 }
 
 // retireInbox moves old inbox suggestions into their learners' libraries
@@ -436,6 +439,7 @@ var userTables = []string{
 	"subscriptions", "subscription_attempts", "reservations", "topups", "ledger", "usage", "ideas", "concept_edges", "idea_links", "variant_groups", "items", "item_bridges",
 	"study_sessions", "session_items", "first_presentations", "reviews", "review_commits", "direct_transitions", "implicit_credits", "session_variant_burials", "agent_review_receipts", "review_explanations", "drafts", "suggestions", "agent_tokens",
 	"learning_resources", "studio_cache", "tutor_cache", "item_tags", "idea_pending_links", "feedback", "push_subscriptions", "reminder_settings", "visual_image_jobs", "card_visual_aids", "learn_runs", "paused_topics", "idea_diagrams",
+	"study_goals", "plan_candidates", "plan_decisions", "plan_attempts", "plan_scans", "interactions",
 }
 
 // UserTables returns the names of the tables that hold learner-owned rows.
@@ -487,6 +491,10 @@ func (s *Store) RestoreUser(ctx context.Context, snapshot, email string) (int64,
 	if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO users SELECT * FROM snap.users WHERE id = ?`, uid); err != nil {
 		return 0, err
 	}
+	if _, err := tx.ExecContext(ctx, "INSERT INTO interaction_context(owner,restoring) VALUES (?,1)", uid); err != nil {
+		return 0, err
+	}
+	var hasHistory bool
 	for i := len(userTables) - 1; i >= 0; i-- {
 		if _, err := tx.ExecContext(ctx, `DELETE FROM `+userTables[i]+` WHERE user_id = ?`, uid); err != nil {
 			return 0, err
@@ -495,8 +503,8 @@ func (s *Store) RestoreUser(ctx context.Context, snapshot, email string) (int64,
 	var total int64
 	for _, t := range userTables {
 		// A snapshot cannot prove current device permission or opt-in.
-		// Restore content but require renewed consent for push.
-		if t == "push_subscriptions" {
+		// The scan index is rebuilt by triggers on items and reviews.
+		if t == "push_subscriptions" || t == "plan_scans" {
 			continue
 		}
 		var present int
@@ -505,6 +513,9 @@ func (s *Store) RestoreUser(ctx context.Context, snapshot, email string) (int64,
 		}
 		if present == 0 {
 			continue // the snapshot predates this table
+		}
+		if t == "interactions" {
+			hasHistory = true
 		}
 		// By column name: a snapshot taken before a column was added
 		// restores into the current shape, the new column taking its default.
@@ -520,6 +531,18 @@ func (s *Store) RestoreUser(ctx context.Context, snapshot, email string) (int64,
 		total += n
 	}
 	if _, err := tx.ExecContext(ctx, baselineBackfill+" AND user_id=?", uid); err != nil {
+		return 0, err
+	}
+	// Restoring data never resumes paid work on an old authorization.
+	if _, err := tx.ExecContext(ctx, "UPDATE study_goals SET remaining=0 WHERE user_id=?", uid); err != nil {
+		return 0, err
+	}
+	if !hasHistory {
+		if err := backfillHistory(tx, uid); err != nil {
+			return 0, err
+		}
+	}
+	if _, err := tx.ExecContext(ctx, "DELETE FROM interaction_context WHERE owner=?", uid); err != nil {
 		return 0, err
 	}
 	return total, tx.Commit()

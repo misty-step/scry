@@ -85,7 +85,7 @@ func (u *UserStore) tx(ctx context.Context, fn func(tx *sql.Tx) error) error {
 		return err
 	}
 	defer tx.Rollback()
-	if err := fn(tx); err != nil {
+	if err := u.withActivity(ctx, tx, fn); err != nil {
 		return err
 	}
 	return tx.Commit()
@@ -509,7 +509,12 @@ func (u *UserStore) link(ctx context.Context, q querier, a, b int64) error {
 }
 
 // Link connects two of the learner's ideas.
-func (u *UserStore) Link(ctx context.Context, a, b int64) error { return u.link(ctx, u.s.db, a, b) }
+func (u *UserStore) Link(ctx context.Context, a, b int64) error {
+	if ctx.Value(historyActorKey{}) == nil {
+		return u.link(ctx, u.s.db, a, b)
+	}
+	return u.tx(ctx, func(tx *sql.Tx) error { return u.link(ctx, tx, a, b) })
+}
 
 func (u *UserStore) addItem(ctx context.Context, q querier, n NewItem, now time.Time) (int64, error) {
 	if strings.TrimSpace(n.Prompt) == "" || strings.TrimSpace(n.Answer) == "" {
@@ -534,7 +539,16 @@ func (u *UserStore) addItem(ctx context.Context, q querier, n NewItem, now time.
 
 // AddItem adds an item to one of the learner's ideas.
 func (u *UserStore) AddItem(ctx context.Context, n NewItem, now time.Time) (int64, error) {
-	return u.addItem(ctx, u.s.db, n, now)
+	if ctx.Value(historyActorKey{}) == nil {
+		return u.addItem(ctx, u.s.db, n, now)
+	}
+	var id int64
+	err := u.tx(ctx, func(tx *sql.Tx) error {
+		var e error
+		id, e = u.addItem(ctx, tx, n, now)
+		return e
+	})
+	return id, err
 }
 
 func (u *UserStore) addExact(ctx context.Context, tx *sql.Tx, ideaID int64, title string, lines []string, source string, now time.Time) error {
@@ -577,7 +591,7 @@ func (u *UserStore) UpdateItem(ctx context.Context, id int64, prompt, answer str
 	if strings.TrimSpace(prompt) == "" || strings.TrimSpace(answer) == "" {
 		return errors.New("an item needs a question and an answer")
 	}
-	return one(u.s.db.ExecContext(ctx, `
+	return one(u.activityExec(ctx, `
 		UPDATE items SET prompt = ?, answer = ?, exact = ? WHERE id = ? AND user_id = ? AND deleted_at = 0`,
 		strings.TrimSpace(prompt), strings.TrimSpace(answer), b2i(exact), id, u.uid))
 }

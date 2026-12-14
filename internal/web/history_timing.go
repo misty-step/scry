@@ -27,7 +27,7 @@ func timedAnswer(r *http.Request, received time.Time) context.Context {
 		}
 		*v = value
 	}
-	if m.Visible+m.Hidden > elapsed+50 || m.Typing > m.Visible {
+	if elapsed < 0 || elapsed > 86_400_000 || m.Visible+m.Hidden > elapsed+50 || m.Typing > m.Visible {
 		return ctx
 	}
 	m.Elapsed = elapsed
