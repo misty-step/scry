@@ -37,7 +37,7 @@
 {{if or .Session .Check}}<script src="{{asset "voice.js"}}" data-recorder="{{asset "recorder.js"}}" defer></script>{{end}}
 <script src="{{asset "app.js"}}" defer></script>
 {{block "head" .}}{{end}}
-{{if .User}}<script src="{{asset "feedback.js"}}" defer></script>{{if .Session}}<script src="{{asset "tutor.js"}}" defer></script>{{end}}{{end}}{{if and .User (not .Bare)}}<script src="{{asset "reminders.js"}}" defer></script>{{end}}
+{{if .User}}<script src="{{asset "feedback.js"}}" defer></script>{{if .Session}}<script src="{{asset "history.js"}}" defer></script><script src="{{asset "tutor.js"}}" defer></script>{{end}}{{end}}{{if and .User (not .Bare)}}<script src="{{asset "reminders.js"}}" defer></script>{{end}}
 {{if .Resolving}}<script src="/static/resolve.js" defer></script>{{end}}
 {{if .ClerkKey}}<script defer crossorigin="anonymous" data-clerk-publishable-key="{{.ClerkKey}}" src="{{.ClerkScript}}"></script><script defer src="{{asset "clerk.js"}}"></script>{{end}}
 </head>

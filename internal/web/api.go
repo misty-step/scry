@@ -84,6 +84,9 @@ func (s *Server) api(member bool, h apiHandler) http.HandlerFunc {
 }
 
 func (s *Server) serveAPI(w http.ResponseWriter, r *http.Request, a *apiCtx, h apiHandler) {
+	if a.token.ID > 0 {
+		r = r.WithContext(store.WithAgentActor(r.Context(), a.token))
+	}
 	err := h(w, r, a)
 	var fe *app.FieldError
 	switch {

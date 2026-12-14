@@ -1005,7 +1005,8 @@ func (s *Server) studyAnswer(w http.ResponseWriter, r *http.Request, c *rc) erro
 	if r.FormValue("reveal") == "1" {
 		answer, via = "", "reveal"
 	}
-	_, err := s.App.Answer(r.Context(), c.user, itemID, answer, via)
+	ctx := timedAnswer(r, s.App.Now())
+	_, err := s.App.Answer(ctx, c.user, itemID, answer, via)
 	if err == nil || errors.Is(err, app.ErrStale) {
 		return s.afterStudy(w, r, c)
 	}
