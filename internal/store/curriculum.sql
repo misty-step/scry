@@ -1,1 +1,81 @@
--- Per-learner planning and optional practice.
+-- Proposals are private drafts. Only an explicit, revision-checked
+-- decision can change content. Expensive analysis is leased in batches.
+CREATE TABLE IF NOT EXISTS study_goals(
+ user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+ focus TEXT NOT NULL DEFAULT 'balanced', goal TEXT NOT NULL DEFAULT '',
+ revision INTEGER NOT NULL DEFAULT 0, remaining INTEGER NOT NULL DEFAULT 0,
+ requested INTEGER NOT NULL DEFAULT 0, run INTEGER NOT NULL DEFAULT 0,
+ ceiling INTEGER NOT NULL DEFAULT 0, state TEXT NOT NULL DEFAULT '',
+ next_at INTEGER NOT NULL DEFAULT 0, actor TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS plan_work ON study_goals(next_at) WHERE remaining>0;
+CREATE TABLE IF NOT EXISTS plan_candidates(
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ item_id INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+ stamp TEXT NOT NULL, source TEXT NOT NULL, body TEXT NOT NULL, created INTEGER NOT NULL,
+ PRIMARY KEY(user_id,stamp)
+);
+CREATE INDEX IF NOT EXISTS plan_sources ON plan_candidates(user_id,item_id);
+CREATE INDEX IF NOT EXISTS plan_created ON plan_candidates(user_id,created DESC);
+CREATE TABLE IF NOT EXISTS plan_decisions(
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ item_id INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+ stamp TEXT NOT NULL, state TEXT NOT NULL, payload TEXT NOT NULL,
+ actor TEXT NOT NULL, at INTEGER NOT NULL, undo_at INTEGER NOT NULL DEFAULT 0, undo_by TEXT NOT NULL DEFAULT '',
+ PRIMARY KEY(user_id,stamp)
+);
+CREATE INDEX IF NOT EXISTS plan_recent ON plan_decisions(user_id,at DESC);
+CREATE INDEX IF NOT EXISTS plan_actions_item ON plan_decisions(item_id);
+CREATE UNIQUE INDEX IF NOT EXISTS plan_single ON plan_decisions(user_id) WHERE state='planned';
+CREATE TABLE IF NOT EXISTS plan_attempts(
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ item_id INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+ stamp TEXT NOT NULL, at INTEGER NOT NULL, verdict TEXT NOT NULL, reason TEXT NOT NULL,
+ reply TEXT NOT NULL, actor TEXT NOT NULL,
+ PRIMARY KEY(user_id,stamp)
+);
+CREATE INDEX IF NOT EXISTS plan_attempt_item ON plan_attempts(item_id);
+
+-- One compact record per item. The historical totals survive wording
+-- changes. Only direct evidence on this version can motivate a diagnostic.
+CREATE TABLE IF NOT EXISTS plan_scans(
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ item_id INTEGER PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE,
+ events INTEGER NOT NULL DEFAULT 0, attempts INTEGER NOT NULL DEFAULT 0,
+ successes INTEGER NOT NULL DEFAULT 0, latest INTEGER NOT NULL DEFAULT 0,
+ reviewed INTEGER NOT NULL DEFAULT 0, analyzed INTEGER NOT NULL DEFAULT -1
+);
+CREATE INDEX IF NOT EXISTS plan_evidence ON plan_scans(user_id, reviewed DESC,item_id);
+CREATE INDEX IF NOT EXISTS plan_coverage ON plan_scans(user_id,events);
+CREATE INDEX IF NOT EXISTS plan_repeats ON items(user_id,substr(prompt,1,96),id) WHERE deleted_at=0 AND exact=0;
+
+CREATE VIEW IF NOT EXISTS plan_rollup AS
+ SELECT t.user_id, t.id item_id,count(r.id) events,
+ count(*) FILTER (WHERE r.practice=0 AND r.revealed=0 AND trim(r.answer,char(9,10,11,12,13,32))<>''
+  AND r.graded_prompt=t.prompt AND r.graded_expected=t.answer) attempts,
+ count(*) FILTER (WHERE r.practice=0 AND r.revealed=0 AND trim(r.answer,char(9,10,11,12,13,32))<>''
+  AND r.graded_prompt=t.prompt AND r.graded_expected=t.answer AND r.verdict='right') successes,
+ coalesce(max(r.id),0) latest,coalesce(max(r.at),0) reviewed
+ FROM items t LEFT JOIN reviews r INDEXED BY reviews_study_history ON r.item_id=t.id AND r.user_id=t.user_id GROUP BY t.id;
+INSERT OR IGNORE INTO plan_scans(user_id,item_id,events,attempts,successes,latest,reviewed)
+ SELECT * FROM plan_rollup WHERE NOT EXISTS(SELECT 1 FROM plan_scans LIMIT 1);
+CREATE TRIGGER IF NOT EXISTS plan_add AFTER INSERT ON items BEGIN
+ INSERT INTO plan_scans(user_id,item_id) VALUES(new.user_id,new.id);
+END;
+CREATE TRIGGER IF NOT EXISTS plan_scored AFTER INSERT ON reviews BEGIN
+ UPDATE plan_scans SET (events,attempts,successes,latest,reviewed)=
+ (SELECT events,attempts,successes,latest,reviewed FROM plan_rollup WHERE item_id=new.item_id),analyzed=-1
+ WHERE item_id=new.item_id AND user_id=new.user_id;
+ DELETE FROM plan_candidates WHERE user_id=new.user_id AND item_id=new.item_id;
+ UPDATE plan_decisions SET state='expired' WHERE user_id=new.user_id AND item_id=new.item_id AND state='planned';
+END;
+CREATE TRIGGER IF NOT EXISTS plan_revised AFTER UPDATE OF prompt,answer,idea_id,exact,deleted_at ON items
+WHEN old.prompt<>new.prompt OR old.answer<>new.answer OR old.idea_id<>new.idea_id OR old.exact<>new.exact OR old.deleted_at<>new.deleted_at BEGIN
+ UPDATE plan_scans SET (events,attempts,successes,latest,reviewed)=
+ (SELECT events,attempts,successes,latest,reviewed FROM plan_rollup WHERE item_id=new.id),analyzed=-1 WHERE item_id=new.id;
+ DELETE FROM plan_candidates WHERE user_id=new.user_id AND item_id=new.id;
+ UPDATE plan_decisions SET state='expired' WHERE user_id=new.user_id AND item_id=new.id AND state='planned';
+END;
+CREATE TRIGGER IF NOT EXISTS plan_answered AFTER INSERT ON plan_attempts BEGIN
+ UPDATE plan_scans SET analyzed=-1 WHERE item_id=new.item_id AND user_id=new.user_id;
+END;
