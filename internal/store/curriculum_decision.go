@@ -15,7 +15,7 @@ type planChange struct {
 	Prior              string
 }
 
-func (u *UserStore) loadDecisions(ctx context.Context, tx *sql.Tx, plan *PracticePlan, now time.Time) error {
+func (u *UserStore) loadDecisions(ctx context.Context, tx *sql.Tx, plan *PracticePlan) error {
 	rows, err := tx.QueryContext(ctx, `SELECT d.stamp,d.item_id,d.actor,d.at,d.state,d.payload,coalesce(a.verdict,''),
  coalesce((SELECT r.verdict FROM reviews r WHERE r.user_id=d.user_id AND r.item_id=d.item_id AND r.at>=a.at+86400 AND r.judge<>'agent' AND r.practice=0 AND r.revealed=0 AND trim(r.answer)<>'' AND r.graded_prompt=json_extract(d.payload,'$.card.prompt') AND r.graded_expected=json_extract(d.payload,'$.Original') ORDER BY r.at,r.id LIMIT 1),'')
  FROM plan_decisions d JOIN items t ON t.user_id=d.user_id AND t.id=d.item_id
@@ -26,7 +26,7 @@ func (u *UserStore) loadDecisions(ctx context.Context, tx *sql.Tx, plan *Practic
 	if err != nil {
 		return err
 	}
-	var planned *Proposal
+	plan.Recent = []PlanDecision{}
 	for rows.Next() {
 		var d PlanDecision
 		var raw string
@@ -40,43 +40,36 @@ func (u *UserStore) loadDecisions(ctx context.Context, tx *sql.Tx, plan *Practic
 			return err
 		}
 		d.Title = p.Title
-		if d.State == "planned" {
-			planned = &p.Proposal
-		}
 		plan.Recent = append(plan.Recent, d)
 	}
-	if err = rows.Close(); err != nil {
-		return err
-	}
-	if planned != nil {
-		c, err := u.planCard(ctx, tx, planned.Card.ID, now)
-		if err == nil && c.Revision == planned.Card.Revision {
-			planned.Card = c
-			plan.Planned = planned
-		} else if err != nil && !errors.Is(err, ErrNotFound) {
-			return err
-		}
-	}
-	return nil
+	return rows.Close()
 }
 
 func (u *UserStore) CurrentPractice(ctx context.Context, id string, now time.Time) (Proposal, error) {
+	if id == "" {
+		return Proposal{}, ErrNotFound
+	}
+	return u.plannedPractice(ctx, u.s.db, id, now)
+}
+
+func (u *UserStore) plannedPractice(ctx context.Context, q querier, id string, now time.Time) (Proposal, error) {
 	var p Proposal
 	var raw string
-	err := u.s.db.QueryRowContext(ctx, `SELECT payload FROM plan_decisions WHERE user_id=? AND stamp=? AND state='planned'`, u.uid, id).Scan(&raw)
+	err := q.QueryRowContext(ctx, `SELECT payload FROM plan_decisions WHERE user_id=?1 AND state='planned' AND (?2='' OR stamp=?2)`, u.uid, id).Scan(&raw)
 	if err != nil {
 		return p, notFound(err)
 	}
 	if err = json.Unmarshal([]byte(raw), &p); err != nil {
 		return p, err
 	}
-	c, err := u.PlanCard(ctx, p.Card.ID, now)
+	c, err := u.planCard(ctx, q, p.Card.ID, now)
 	if err != nil {
 		return p, err
 	}
 	if c.Revision != p.Card.Revision {
 		return p, ErrPlanChanged
 	}
+	p.Card = c
 	return p, nil
 }
 
@@ -195,14 +188,24 @@ func (u *UserStore) Decide(ctx context.Context, id, action, replace, actor strin
 				}
 			}
 		}
-		data, err := json.Marshal(change)
-		if err != nil {
-			return err
-		}
-		_, err = tx.ExecContext(ctx, `INSERT INTO plan_decisions(user_id,item_id,stamp,state,payload,actor,at) VALUES(?,?,?,?,?,?,?)
- ON CONFLICT(user_id,stamp) DO UPDATE SET state=excluded.state,payload=excluded.payload,at=excluded.at,actor=excluded.actor,undo_at=0,undo_by='' WHERE state='undone'`, u.uid, c.ID, id, next, string(data), actor, ts(now))
-		return err
+		return u.recordDecision(ctx, tx, change, next, actor, now)
 	})
+}
+
+func (u *UserStore) recordDecision(ctx context.Context, tx *sql.Tx, change planChange, next, actor string, now time.Time) error {
+	data, err := json.Marshal(change)
+	if err != nil {
+		return err
+	}
+	res, err := tx.ExecContext(ctx, `INSERT INTO plan_decisions(user_id,item_id,stamp,state,payload,actor,at) VALUES(?,?,?,?,?,?,?)
+ ON CONFLICT(user_id,stamp) DO UPDATE SET state=excluded.state,payload=excluded.payload,at=excluded.at,actor=excluded.actor,undo_at=0,undo_by='' WHERE state='undone'`, u.uid, change.Card.ID, change.ID, next, string(data), actor, ts(now))
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n != 1 {
+		return ErrPlanChanged
+	}
+	return nil
 }
 
 func (u *UserStore) undoChange(ctx context.Context, tx *sql.Tx, state, raw, actor string, now time.Time) error {
@@ -284,12 +287,60 @@ func (u *UserStore) PracticeResult(ctx context.Context, id string) (PracticeResu
 	err = json.Unmarshal([]byte(data), &out)
 	return out, err
 }
-func (u *UserStore) FinishPractice(ctx context.Context, p Proposal, r PracticeResult, actor string, now time.Time) error {
-	data, err := json.Marshal(r)
+
+// PracticeExercise reads the exact proposal shown in Study. It never accepts
+// a plan or creates practice history just to display a question.
+func (u *UserStore) PracticeExercise(ctx context.Context, id string, revision int64, now time.Time) (Proposal, error) {
+	plan, err := u.PracticeChoices(ctx, now)
 	if err != nil {
-		return err
+		return Proposal{}, err
 	}
+	p, _, err := plan.exercise(id, revision)
+	return p, err
+}
+
+func (plan *PracticePlan) exercise(id string, revision int64) (Proposal, bool, error) {
+	if plan.Goal.Revision != revision {
+		return Proposal{}, false, ErrPlanChanged
+	}
+	if p := plan.Planned; p != nil && p.ID == id && p.Exercise() {
+		return *p, true, nil
+	}
+	for _, p := range plan.Suggestions {
+		if p.ID == id && p.Exercise() {
+			return p, false, nil
+		}
+	}
+	return Proposal{}, false, ErrPlanChanged
+}
+
+// FinishExercise rechecks the offer after the model returns. An unplanned
+// answer goes straight to practiced without displacing a saved exercise.
+func (u *UserStore) FinishExercise(ctx context.Context, revision int64, r PracticeResult, actor string, now time.Time) error {
 	return u.tx(ctx, func(tx *sql.Tx) error {
+		if _, err := tx.ExecContext(ctx, `UPDATE study_goals SET focus=focus WHERE user_id=?`, u.uid); err != nil {
+			return err
+		}
+		var plan PracticePlan
+		if err := u.loadChoices(ctx, tx, &plan, now); err != nil {
+			return err
+		}
+		p, planned, err := plan.exercise(r.CheckID, revision)
+		if err != nil {
+			return err
+		}
+		return u.recordPractice(ctx, tx, p, planned, r, actor, now)
+	})
+}
+
+func (u *UserStore) FinishPractice(ctx context.Context, p Proposal, r PracticeResult, actor string, now time.Time) error {
+	return u.tx(ctx, func(tx *sql.Tx) error {
+		return u.recordPractice(ctx, tx, p, true, r, actor, now)
+	})
+}
+
+func (u *UserStore) recordPractice(ctx context.Context, tx *sql.Tx, p Proposal, planned bool, r PracticeResult, actor string, now time.Time) error {
+	if planned {
 		res, err := tx.ExecContext(ctx, `UPDATE plan_decisions SET state='practiced' WHERE user_id=? AND stamp=? AND state='planned' AND item_id=?`, u.uid, p.ID, p.Card.ID)
 		if err != nil {
 			return err
@@ -304,28 +355,16 @@ func (u *UserStore) FinishPractice(ctx context.Context, p Proposal, r PracticeRe
 		if c.Revision != p.Card.Revision {
 			return ErrPlanChanged
 		}
-		_, err = tx.ExecContext(ctx, `INSERT INTO plan_attempts(user_id,item_id,stamp,at,verdict,reason,reply,actor) VALUES(?,?,?,?,?,?,?,?)`, u.uid, c.ID, p.ID, ts(now), r.Verdict, string(data), r.Reply, actor)
+	} else {
+		change := planChange{Proposal: p, Original: p.Card.Reference, Snooze: p.Card.Snooze, Due: p.Card.Due}
+		if err := u.recordDecision(ctx, tx, change, "practiced", actor, now); err != nil {
+			return err
+		}
+	}
+	data, err := json.Marshal(r)
+	if err != nil {
 		return err
-	})
-}
-
-// NextPractice is the single elective at a session break. It never runs a
-// library analysis or changes the due queue.
-func (u *UserStore) NextPractice(ctx context.Context, now time.Time) (*Proposal, error) {
-	var id string
-	err := u.s.db.QueryRowContext(ctx, `SELECT stamp FROM plan_decisions WHERE user_id=? AND state='planned'`, u.uid).Scan(&id)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil, nil
 	}
-	if err != nil {
-		return nil, err
-	}
-	p, err := u.CurrentPractice(ctx, id, now)
-	if errors.Is(err, ErrNotFound) || errors.Is(err, ErrPlanChanged) {
-		return nil, nil
-	}
-	if err != nil {
-		return nil, err
-	}
-	return &p, nil
+	_, err = tx.ExecContext(ctx, `INSERT INTO plan_attempts(user_id,item_id,stamp,at,verdict,reason,reply,actor) VALUES(?,?,?,?,?,?,?,?)`, u.uid, p.Card.ID, p.ID, ts(now), r.Verdict, string(data), r.Reply, actor)
+	return err
 }

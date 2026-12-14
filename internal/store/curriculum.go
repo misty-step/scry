@@ -62,6 +62,16 @@ type Proposal struct {
 	Insight
 	Peer int64 `json:"other_card_id,omitempty"`
 }
+
+// Exercise excludes library changes, even if an edit has a question and key.
+func (p Proposal) Exercise() bool {
+	switch p.Kind {
+	case "check", "bridge", "prerequisite", "advance", "foundation", "retry", "extend":
+		return true
+	}
+	return false
+}
+
 type PlanDecision struct {
 	ID     string `json:"id"`
 	Title  string `json:"title"`
@@ -230,40 +240,59 @@ func (u *UserStore) PlanEvidence(ctx context.Context, id int64, loc *time.Locati
 
 func (u *UserStore) PracticePlan(ctx context.Context, now time.Time) (plan PracticePlan, err error) {
 	err = u.tx(ctx, func(tx *sql.Tx) error {
-		var e error
-		plan.Goal, e = u.goal(ctx, tx)
-		if e != nil {
+		if e := u.loadChoices(ctx, tx, &plan, now); e != nil {
 			return e
 		}
-		e = tx.QueryRowContext(ctx, `SELECT (SELECT coalesce(sum(cards),0)`+liveConceptsSQL+`),count(*),coalesce(sum(s.events),0),
+		if e := u.loadDecisions(ctx, tx, &plan); e != nil {
+			return e
+		}
+		return tx.QueryRowContext(ctx, `SELECT (SELECT coalesce(sum(cards),0)`+liveConceptsSQL+`),count(*),coalesce(sum(s.events),0),
  (SELECT count(*)`+planLive+` AND s.analyzed>=0 AND s.analyzed=?2)`+planLive+` AND s.events>0`, u.uid, plan.Goal.Revision).Scan(&plan.Cards, &plan.Reviewed, &plan.Reviews, &plan.Analyzed)
-		if e != nil {
-			return e
-		}
-		plan.Recent = []PlanDecision{}
-		plan.Suggestions = []Proposal{}
-		if e = u.loadDecisions(ctx, tx, &plan, now); e != nil {
-			return e
-		}
-		candidates, e := u.suggestions(ctx, tx, now, plan.Goal)
-		if e != nil {
-			return e
-		}
-		for _, p := range candidates {
-			var hide bool
-			if e = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM plan_decisions WHERE user_id=?1 AND (stamp=?2 AND state<>'undone' OR item_id=?3 AND state='planned'))`, u.uid, p.ID, p.Card.ID).Scan(&hide); e != nil {
-				return e
-			}
-			if !hide {
-				plan.Suggestions = append(plan.Suggestions, p)
-			}
-			if len(plan.Suggestions) == 12 {
-				break
-			}
-		}
-		return nil
 	})
 	return
+}
+
+// PracticeChoices returns just the goal, saved exercise and current offers.
+// Study doesn't need the full coverage counts or decision history.
+func (u *UserStore) PracticeChoices(ctx context.Context, now time.Time) (plan PracticePlan, err error) {
+	err = u.tx(ctx, func(tx *sql.Tx) error {
+		return u.loadChoices(ctx, tx, &plan, now)
+	})
+	return
+}
+
+// loadChoices is shared by display and submission. Avoid scanning whole-library
+// coverage while revalidating an exercise under the SQLite write lock.
+func (u *UserStore) loadChoices(ctx context.Context, tx *sql.Tx, plan *PracticePlan, now time.Time) error {
+	var err error
+	plan.Goal, err = u.goal(ctx, tx)
+	if err != nil {
+		return err
+	}
+	p, err := u.plannedPractice(ctx, tx, "", now)
+	if err == nil {
+		plan.Planned = &p
+	} else if !errors.Is(err, ErrPlanChanged) && !errors.Is(err, ErrNotFound) {
+		return err
+	}
+	plan.Suggestions = []Proposal{}
+	candidates, err := u.suggestions(ctx, tx, now, plan.Goal)
+	if err != nil {
+		return err
+	}
+	for _, p := range candidates {
+		var hide bool
+		if err = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM plan_decisions WHERE user_id=?1 AND (stamp=?2 AND state<>'undone' OR item_id=?3 AND state='planned'))`, u.uid, p.ID, p.Card.ID).Scan(&hide); err != nil {
+			return err
+		}
+		if !hide {
+			plan.Suggestions = append(plan.Suggestions, p)
+		}
+		if len(plan.Suggestions) == 12 {
+			break
+		}
+	}
+	return nil
 }
 
 func (u *UserStore) suggestions(ctx context.Context, tx *sql.Tx, now time.Time, g StudyGoal) ([]Proposal, error) {

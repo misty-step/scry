@@ -88,6 +88,19 @@ func (a *App) analyzeJob(ctx context.Context, job *store.AnalysisJob) (ai.Curric
 // PlanCheck never creates a Study review. The only state transition is
 // planned -> practiced. A lost response replays without a second charge.
 func (a *App) PlanCheck(ctx context.Context, u store.User, id, checkID, answer, actor string) (LessonCheck, error) {
+	return a.practiceCheck(ctx, u, id, checkID, answer, actor, nil)
+}
+
+// AnswerPractice judges the question already shown in Study. In particular,
+// Library offers use the card itself without generating a new lesson check.
+func (a *App) AnswerPractice(ctx context.Context, u store.User, id string, revision int64, answer, actor string) (LessonCheck, error) {
+	if id == "" {
+		return LessonCheck{}, ErrCheckExpired
+	}
+	return a.practiceCheck(ctx, u, id, id, answer, actor, &revision)
+}
+
+func (a *App) practiceCheck(ctx context.Context, u store.User, id, checkID, answer, actor string, revision *int64) (LessonCheck, error) {
 	us := a.Store.For(u.ID)
 	var out LessonCheck
 	if checkID != "" {
@@ -98,7 +111,7 @@ func (a *App) PlanCheck(ctx context.Context, u store.User, id, checkID, answer, 
 	} else if answer != "" {
 		return out, ErrCheckExpired
 	}
-	v, err, _ := a.studioLoads.Do(tutorCacheKey("plan-check", []any{u.ID, id, checkID, answer}), func() (any, error) {
+	v, err, _ := a.studioLoads.Do(tutorCacheKey("plan-check", []any{u.ID, id, checkID, answer, revision}), func() (any, error) {
 		if checkID != "" {
 			result, e := us.PracticeResult(ctx, id)
 			if e == nil {
@@ -111,11 +124,17 @@ func (a *App) PlanCheck(ctx context.Context, u store.User, id, checkID, answer, 
 				return nil, e
 			}
 		}
-		p, e := us.CurrentPractice(ctx, id, a.now())
+		var p store.Proposal
+		var e error
+		if revision != nil {
+			p, e = us.PracticeExercise(ctx, id, *revision, a.now())
+		} else {
+			p, e = us.CurrentPractice(ctx, id, a.now())
+		}
 		if e != nil {
 			return nil, e
 		}
-		if p.From == "Library" {
+		if p.From == "Library" && revision == nil {
 			c, e := a.CheckLesson(ctx, u, p.Card.ID, 0, checkID, answer)
 			if e != nil {
 				return nil, e
@@ -128,6 +147,9 @@ func (a *App) PlanCheck(ctx context.Context, u store.User, id, checkID, answer, 
 				return nil, e
 			}
 			return c, nil
+		}
+		if p.From == "Library" {
+			p.Question, p.Answer = p.Card.Prompt, p.Card.Reference
 		}
 		if checkID == "" {
 			return LessonCheck{ID: id, Question: p.Question}, nil
@@ -147,7 +169,12 @@ func (a *App) PlanCheck(ctx context.Context, u store.User, id, checkID, answer, 
 			return nil, ErrJudgeUnavailable
 		}
 		r := store.PracticeResult{Question: p.Question, CheckID: id, Verdict: string(j.Verdict), Reply: answer, Reason: ai.ShownWhy(j.Verdict, j.Reason, answer), Reference: p.Answer, Lesson: p.Lesson, Followup: p.Followup}
-		if e = us.FinishPractice(ctx, p, r, actor, a.now()); e != nil {
+		if revision != nil {
+			e = us.FinishExercise(ctx, *revision, r, actor, a.now())
+		} else {
+			e = us.FinishPractice(ctx, p, r, actor, a.now())
+		}
+		if e != nil {
 			return nil, e
 		}
 		return practiceOutput(r), nil
