@@ -117,9 +117,10 @@ type App struct {
 	topupsInFlight sync.Map
 	// subInFlight holds the learners whose card step this process has with
 	// the processor right now.
-	subInFlight sync.Map
-	explaining  sync.Map   // explanationKey → *explanationFlight
-	Push        PushSender // optional Web Push delivery adapter
+	subInFlight      sync.Map
+	practiceInFlight sync.Map   // practiceKey → chan struct{}
+	explaining       sync.Map   // explanationKey → *explanationFlight
+	Push             PushSender // optional Web Push delivery adapter
 	// FeedbackHook delivers [FB-1] feedback.created events; nil means none
 	// are queued or sent.
 	FeedbackHook *FeedbackHook

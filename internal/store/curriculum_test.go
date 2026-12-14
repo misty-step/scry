@@ -197,3 +197,42 @@ func TestStory_PLAN1_InterruptedWorkCannotSpendAgain(t *testing.T) {
 		t.Fatalf("late result %+v %v", plan, err)
 	}
 }
+
+func TestStory_PLAN1_StalePlanDoesNotHideFreshExercise(t *testing.T) {
+	_, u, now, idea, id := slice75World(t)
+	ctx := t.Context()
+	offer := func() Proposal {
+		t.Helper()
+		c, err := u.PlanCard(ctx, id, now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p, err := u.Propose(ctx, id, c.Revision, Insight{Kind: "check", Question: "A case?", Answer: "Key"}, "Draft", now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	for _, change := range []string{"pin", "snooze"} {
+		old := offer()
+		if err := u.Decide(ctx, old.ID, "apply", "", "Learner", 0, now); err != nil {
+			t.Fatal(err)
+		}
+		if change == "pin" {
+			pin := true
+			if err := u.ChangeIdeaConnections(ctx, idea, IdeaConnections{Pinned: &pin}, now); err != nil {
+				t.Fatal(err)
+			}
+		} else {
+			now = now.Add(24 * time.Hour)
+			if err := u.SnoozeItem(ctx, id, now); err != nil {
+				t.Fatal(err)
+			}
+		}
+		fresh := offer()
+		plan, err := u.PracticeChoices(ctx, now)
+		if err != nil || plan.Planned != nil || len(plan.Suggestions) != 1 || plan.Suggestions[0].ID != fresh.ID {
+			t.Fatalf("%s left a stale reservation: %+v, %v", change, plan, err)
+		}
+	}
+}

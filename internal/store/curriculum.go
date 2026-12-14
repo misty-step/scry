@@ -281,8 +281,11 @@ func (u *UserStore) loadChoices(ctx context.Context, tx *sql.Tx, plan *PracticeP
 		return err
 	}
 	for _, p := range candidates {
+		if plan.Planned != nil && plan.Planned.Card.ID == p.Card.ID {
+			continue
+		}
 		var hide bool
-		if err = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM plan_decisions WHERE user_id=?1 AND (stamp=?2 AND state<>'undone' OR item_id=?3 AND state='planned'))`, u.uid, p.ID, p.Card.ID).Scan(&hide); err != nil {
+		if err = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM plan_decisions WHERE user_id=? AND stamp=? AND state<>'undone')`, u.uid, p.ID).Scan(&hide); err != nil {
 			return err
 		}
 		if !hide {

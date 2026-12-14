@@ -100,6 +100,28 @@ func (a *App) AnswerPractice(ctx context.Context, u store.User, id string, revis
 	return a.practiceCheck(ctx, u, id, id, answer, actor, &revision)
 }
 
+type practiceKey struct {
+	userID   int64
+	proposal string
+}
+
+// Different answers and entry points must each validate their own request.
+// Serialize them before reading the receipt so only one can pay for a grade.
+func (a *App) claimPractice(ctx context.Context, key practiceKey) (func(), error) {
+	done := make(chan struct{})
+	for {
+		held, busy := a.practiceInFlight.LoadOrStore(key, done)
+		if !busy {
+			return func() { a.practiceInFlight.Delete(key); close(done) }, nil
+		}
+		select {
+		case <-held.(chan struct{}):
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+	}
+}
+
 func (a *App) practiceCheck(ctx context.Context, u store.User, id, checkID, answer, actor string, revision *int64) (LessonCheck, error) {
 	us := a.Store.For(u.ID)
 	var out LessonCheck
@@ -112,6 +134,11 @@ func (a *App) practiceCheck(ctx context.Context, u store.User, id, checkID, answ
 		return out, ErrCheckExpired
 	}
 	v, err, _ := a.studioLoads.Do(tutorCacheKey("plan-check", []any{u.ID, id, checkID, answer, revision}), func() (any, error) {
+		release, err := a.claimPractice(ctx, practiceKey{u.ID, id})
+		if err != nil {
+			return nil, err
+		}
+		defer release()
 		if checkID != "" {
 			result, e := us.PracticeResult(ctx, id)
 			if e == nil {

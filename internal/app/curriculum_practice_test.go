@@ -144,3 +144,49 @@ func TestStory_PLAN2_AnswerOnlyCurrentExercises(t *testing.T) {
 		t.Fatalf("stale practice committed %+v, %v", plan, err)
 	}
 }
+
+func TestStory_PLAN2_ConcurrentPracticeUsesOneJudgment(t *testing.T) {
+	w := newStudyWorld(t, filepath.Join(t.TempDir(), "overlap.db"))
+	defer w.st.Close()
+	card, err := w.us.PlanCard(w.ctx, w.addItems(t, false)[0], w.now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := w.us.Propose(w.ctx, card.ID, card.Revision, store.Insight{Kind: "check", Question: "Case?", Answer: "Key"}, "Draft", w.now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = w.us.Decide(w.ctx, p.ID, "apply", "", "Learner", 0, w.now()); err != nil {
+		t.Fatal(err)
+	}
+	gate, arrived := make(chan struct{}), make(chan struct{}, 4)
+	w.model.gate, w.model.arrived = gate, arrived
+	first := make(chan error, 1)
+	go func() {
+		_, err := w.app.AnswerPractice(w.ctx, w.user, p.ID, 0, "Same", "Learner")
+		first <- err
+	}()
+	select {
+	case <-arrived:
+	case err := <-first:
+		t.Fatalf("first submission never reached the judge: %v", err)
+	}
+	// A canceled legacy request must leave the first judgment in flight.
+	ctx, cancel := context.WithTimeout(w.ctx, 100*time.Millisecond)
+	_, canceled := w.app.PlanCheck(ctx, w.user, p.ID, p.ID, "Retry", "Agent")
+	cancel()
+	replay, conflict := make(chan error, 1), make(chan error, 1)
+	go func() {
+		_, err := w.app.PlanCheck(w.ctx, w.user, p.ID, p.ID, "Same", "Agent")
+		replay <- err
+	}()
+	go func() {
+		_, err := w.app.AnswerPractice(w.ctx, w.user, p.ID, 0, "Different", "Learner")
+		conflict <- err
+	}()
+	close(gate)
+	firstErr, replayErr, conflictErr := <-first, <-replay, <-conflict
+	if !errors.Is(canceled, context.DeadlineExceeded) || firstErr != nil || replayErr != nil || !errors.Is(conflictErr, app.ErrCheckExpired) || w.model.calls != 1 {
+		t.Fatalf("cancel=%v first=%v replay=%v conflict=%v calls=%d", canceled, firstErr, replayErr, conflictErr, w.model.calls)
+	}
+}
