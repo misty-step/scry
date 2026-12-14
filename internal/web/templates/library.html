@@ -24,7 +24,7 @@
   <h1 class="display page-title">{{icon "library"}}Topics</h1>
   <div class="sr"><p class="purpose">Every concept you are learning, by topic.</p></div>
   {{with .Standing}}<p class="topic-totals" data-totals><span>{{countLabel .Topics "topic" "topics"}}</span> · <span>{{countLabel .Concepts "concept" "concepts"}}</span> · <span>{{countLabel .Cards "card" "cards"}}</span></p>
-  <p class="meta topic-states" data-states><a href="/library?state=queued">Queued {{count .Queued}}</a> · <a href="/library?state=learning">Learning {{count .Learning}}</a> · <a href="/library?state=mastering">Mastering {{count .Mastering}}</a> <a class="link quiet topic-create" href="/learn">{{icon "create"}}Create cards</a></p>{{end}}
+  <p class="meta topic-states" data-states><a href="/library?state=queued">Queued {{count .Queued}}</a> · <a href="/library?state=learning">Learning {{count .Learning}}</a> · <a href="/library?state=mastering">Mastering {{count .Mastering}}</a> <a class="link quiet topic-create" href="/learn">{{icon "plus"}}Learn</a></p>{{end}}
 </header>{{end}}
 {{/* On phones the idea comes first: a compact, collapsible idea picker
    stands in for the full outline above it, so tapping an idea lands straight
@@ -37,7 +37,7 @@
       <input class="input mono" id="q-picker" name="q" type="search" value="{{.Query}}" placeholder="Search" data-picker-search>
     </form>
     {{template "outline" .}}
-    <p class="pane-links meta" data-outline-end><a class="link quiet" href="/shelf">Starter shelf</a> · <a class="link quiet" href="/learn#import">Create or import cards</a></p>
+    <p class="pane-links meta" data-outline-end><a class="link quiet" href="/shelf">Starter shelf</a> · <a class="link quiet" href="/learn#import">Import a deck</a></p>
   </div>
 </details>
 <div class="library">
@@ -48,7 +48,7 @@
       <span class="micro search-key" aria-hidden="true">/</span>
     </form>
     {{template "outline" .}}
-    <p class="pane-links meta" data-outline-end><a class="link quiet" href="/shelf">Starter shelf</a> · <a class="link quiet" href="/learn#import">Create or import cards</a></p>
+    <p class="pane-links meta" data-outline-end><a class="link quiet" href="/shelf">Starter shelf</a> · <a class="link quiet" href="/learn#import">Import a deck</a></p>
   </nav>
 
   <article class="pane pane-idea">
@@ -97,12 +97,7 @@
       </div>{{end}}
       </details>
       {{else if .SavedQuestion}}
-      <form class="idea-head saved-question" action="/learn" method="post" data-busy-form data-busy-text="Preparing…">
-        <input type="hidden" name="csrf" value="{{.CSRF}}">
-        <input type="hidden" name="q" value="{{.SavedQuestion}}">
-        <button class="btn study-idea">Teach me</button>
-        {{template "busy" "Preparing…"}}
-      </form>
+      {{template "ask-saved" .}}
       {{end}}
       {{if .SavedQuestion}}<details class="topic-options"{{if or .MaterialForm.Error (ne .SavedQuestion .Idea.Title)}} open{{end}}><summary>Details {{icon "chevron"}}</summary>{{end}}
       {{template "idea-materials" .}}
@@ -146,5 +141,14 @@
       <form method="post" action="/library/ideas/{{.Idea.ID}}/remove" class="inline-form">
         <input type="hidden" name="csrf" value="{{.CSRF}}">
         <button class="link quiet">Remove this idea</button>
+      </form>
+{{end}}
+
+{{define "ask-saved"}}
+      <form class="idea-head saved-question" action="/learn" method="post" data-busy-form data-busy-text="Preparing…">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <input type="hidden" name="q" value="{{.SavedQuestion}}">
+        <button class="btn study-idea">Teach me</button>
+        {{template "busy" "Preparing…"}}
       </form>
 {{end}}

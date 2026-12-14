@@ -155,8 +155,8 @@ func (s *Server) libraryPage(w http.ResponseWriter, r *http.Request, c *rc, form
 		return err
 	}
 	// A question can become the lesson with a single deliberate action.
-	// The source remains private and editable on the normal materials path.
-	if idea.Origin == "question" && len(items) == 0 && len(materials) == 1 && materials[0].Title == "Saved question" {
+	// Keep the original wording, even when the outline title is shorter.
+	if len(items) == 0 && len(materials) == 1 && materials[0].Kind == "explainer" && materials[0].Title == "Saved question" && materials[0].URL == "" {
 		data["SavedQuestion"] = materials[0].Body
 	}
 	data["Connected"], data["MaterialForm"] = newConnected(materials), form

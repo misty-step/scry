@@ -345,7 +345,7 @@ The masthead pairs the mark with labeled **Study** and **Topics** links in one s
 
 On the selected topic, use the Meta line above its title for total cards, new cards available and reviews due today. Include sub-concepts and name their count for screen readers. Held cards count only toward the total. Label ungraded cards available now as **new** in the list.
 
-States: empty library (the starter shelf), an idea with no links (the diagram is omitted, not drawn empty), search results (same rows, matched words highlighted cleanly). No hand-written card forms ("Add an item", "Add an exact text"); an existing card is edited on its own page or in Study. The outline ends with "Starter shelf · Create or import cards" (`/shelf`, `/learn`).
+States: empty library (the starter shelf), an idea with no links (the diagram is omitted, not drawn empty), search results (same rows, matched words highlighted cleanly). No hand-written card forms ("Add an item", "Add an exact text"); an existing card is edited on its own page or in Study. The outline ends with "Starter shelf · Import a deck" (`/shelf`, `/learn`).
 
 ### Step diagrams ([DIAGRAM-1], owner ruling 2026-12-09)
 

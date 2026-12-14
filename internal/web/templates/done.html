@@ -22,11 +22,11 @@
 {{define "finish"}}
   {{with .Summary}}
   <dl class="done-summary">
-    {{if .Practice}}<div><dt>Practice attempts</dt><dd data-done-practice>{{.Practice}}</dd></div>{{else}}
-    <div{{if not .Reviews}} hidden{{end}}><dt>Reviews completed</dt><dd data-done-reviews>{{.Reviews}}</dd></div>
-    <div{{if not .Introductions}} hidden{{end}}><dt>New introductions</dt><dd data-done-new>{{.Introductions}}</dd></div>{{end}}
+    {{if .Practice}}<div><dt>{{if eq .Practice 1}}practice attempt{{else}}practice attempts{{end}}</dt><dd data-done-practice>{{.Practice}}</dd></div>{{else}}
+    <div{{if not .Reviews}} hidden{{end}}><dt>{{if eq .Reviews 1}}review{{else}}reviews{{end}} completed</dt><dd data-done-reviews>{{.Reviews}}</dd></div>
+    <div{{if not .Introductions}} hidden{{end}}><dt>{{if eq .Introductions 1}}new card{{else}}new cards{{end}}</dt><dd data-done-new>{{.Introductions}}</dd></div>{{end}}
   </dl>
-  <ul class="done-outcomes meta" aria-label="Graded outcomes">
+  <ul class="done-outcomes meta" aria-label="{{if .Practice}}Practice outcomes{{else}}Graded outcomes{{end}}">
     {{if .Correct}}<li>{{icon "verdict-right"}}{{.Correct}} correct</li>{{end}}
     {{if .Almost}}<li>{{icon "verdict-close"}}{{.Almost}} almost</li>{{end}}
     {{if .Incorrect}}<li>{{icon "verdict-missed"}}{{.Incorrect}} incorrect</li>{{end}}

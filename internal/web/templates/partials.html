@@ -147,7 +147,7 @@
     <h3 class="title" id="materials-title">{{icon "books"}} Study materials</h3>
     <span class="meta">{{with .Connected}}{{len .Resources}}{{end}}</span>
   </div>
-  {{if .Connected}}{{template "idea-material-list" .Connected}}{{else}}<p class="sr">No study materials attached yet.</p>{{end}}
+  {{if .Connected}}{{template "idea-material-list" .}}{{else}}<p class="sr">No study materials attached yet.</p>{{end}}
   <details class="material-add"{{if .MaterialForm.Error}} open{{end}}>
     <summary class="link">{{icon "plus"}} Add study material</summary>
     <form method="post" action="/library/ideas/{{.Idea.ID}}/materials#study-materials" class="material-form">
@@ -190,7 +190,12 @@
 
 {{define "idea-material-list"}}
   <ul class="connected-list" data-connected-list>
-    {{range .Resources}}<li class="connected-row" id="material-{{.ID}}" tabindex="-1" data-connected-row="resource">{{template "material-row" .}}</li>{{end}}
+    {{range .Connected.Resources}}<li class="connected-row" id="material-{{.ID}}" tabindex="-1" data-connected-row="resource">
+      {{template "material-row" .}}
+      {{if and (not $.SavedQuestion) (eq .Kind "EXPLAINER") (eq .Title "Saved question") (not .URL) .Body}}
+        {{template "ask-saved" (dict "CSRF" $.CSRF "SavedQuestion" .Body)}}
+      {{end}}
+    </li>{{end}}
   </ul>
 {{end}}
 

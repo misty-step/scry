@@ -2,11 +2,12 @@ package web_test
 
 import (
 	"fmt"
+	"strings"
+	"testing"
+
 	"scry/internal/ai"
 	"scry/internal/srs"
 	"scry/internal/store"
-	"strings"
-	"testing"
 )
 
 // [FOCUS-1] Save an intention at zero cost, find it before recall exists,
@@ -131,4 +132,40 @@ func TestStory_FOCUS1_RemindOnlyAfterAMiss(t *testing.T) {
 			}
 		})
 	}
+}
+
+// A shared, shortened title cannot strand either question.
+func TestStory_FOCUS1_DistinctQuestionsWithTheSameTitle(t *testing.T) {
+	w := newWorld(t)
+	b := w.browser()
+	b.signUpNoCard("shared-title@example.com")
+	const start = "When a test in my second language asks about words that I studied this morning, what happens if I "
+	first, second := start+"try to recall them?", start+"see them on a list?"
+	b.post("/learn/later", "q", first)
+	status, page := b.post("/learn/later", "q", second)
+	if status != 200 {
+		t.Fatal(status)
+	}
+	has(t, page, `value="`+first+`"`, `value="`+second+`"`)
+	if strings.Count(page, `class="idea-head saved-question"`) != 2 {
+		t.Fatal("both saved questions need a direct route to their own explanation")
+	}
+}
+
+func TestStory_FOCUS1_SaveAndReturn(t *testing.T) {
+	w := newWorld(t)
+	b := w.browser()
+	b.signUpNoCard("resume@example.com")
+	b.addSet("nato-alphabet")
+	card, ok := b.current(b.mustGet("/study"))
+	if !ok {
+		t.Fatal("no card waiting")
+	}
+	status, page := b.post("/learn/later", "q", "What makes a sound carry?")
+	got, ok := b.current(page)
+	if status != 200 || !ok || got.ID != card.ID || len(w.model.drafts) > 0 {
+		t.Fatalf("save displaced the waiting card, status=%d", status)
+	}
+	has(t, page, "Saved for later.")
+	has(t, b.mustGet("/library?find=sound"), "What makes a sound carry?")
 }

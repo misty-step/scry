@@ -389,7 +389,7 @@
       {{else if eq .Phase "retry"}}
       <header class="learn-head">
         {{with .Topic}}<p class="learn-concept">{{icon "cards"}}<span class="learn-concept-name" data-study-header>{{.}}</span></p>{{end}}
-        <p class="meta">Practice only</p>{{template "session-gauge" $}}
+        {{if not .Assisted}}<p class="sr">Practice only</p>{{end}}{{template "session-gauge" $}}
       </header>
       {{else}}
       <header class="learn-head">
@@ -407,7 +407,7 @@
         {{template "learn-feedback" $}}
         {{with .Question.Claim}}<p class="learn-claim">Someone claims: “{{.}}”</p>{{end}}
         <h1 class="learn-question" id="learn-question" data-prompt>{{.Question.Question}}</h1>
-        {{if eq .Phase "retry"}}<p class="learn-reply">{{if .Assisted}}This card stays due for review.{{else}}Your original review and schedule stay the same.{{end}}</p>{{end}}
+        {{if eq .Phase "retry"}}<p class="learn-reply">{{if .Assisted}}Practice only. This card stays due.{{else}}Your original review and schedule stay the same.{{end}}</p>{{end}}
         <form method="post" action="/study/learn/answer" class="learn-form" data-learn-form="answer" autocomplete="off">
           {{template "learn-hidden" $}}
           {{template "learn-position" $}}

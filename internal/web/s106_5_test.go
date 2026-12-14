@@ -487,7 +487,7 @@ func TestS106_5_SessionEndAfterSnoozeOrDelete(t *testing.T) {
 	if b.path != "/study/done" {
 		t.Fatalf("after deleting the last card the learner is at %s", b.path)
 	}
-	has(t, page, "Done.", "Reviews completed", `data-done-new>1<`, "Card removed", fmt.Sprintf(`name="item_id" value="%d"`, two))
+	has(t, page, "Done.", "reviews completed", "new card", `data-done-new>1<`, "Card removed", fmt.Sprintf(`name="item_id" value="%d"`, two))
 
 	// Restored, then snoozed with nothing reviewed: Study says nothing is
 	// due, with the line; no loop.

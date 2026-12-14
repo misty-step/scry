@@ -74,6 +74,8 @@
   .learn-ask .learn-actions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
   .learn-ask .learn-actions .btn { padding-inline: 4px; white-space: normal; }
   .learn-ask .learn-actions .learn-return { background: var(--sunken); font-size: 15px; }
+  .learn-ask .learn-actions .learn-return:only-of-type,
+  .learn-ask .learn-actions .learn-return:nth-child(3):last-child { grid-column: 1 / -1; }
 }
 
 .learn-plate { display: block; }

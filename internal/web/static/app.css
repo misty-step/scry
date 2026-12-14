@@ -1625,8 +1625,10 @@ html.gutter-stable { scrollbar-gutter: stable; }
 .waiting-deck, .review-path { flex: 1; min-width: 0; }
 .waiting-deck, .review-path { display: flex; align-items: center; gap: var(--s2); font-size: 16px; font-weight: 500; view-transition-name: study-deck; }
 .study-subject .icon { width: 16px; height: 16px; flex: none; }
-.study-context :is([data-deck-tag], [data-review-path], .exact-label) {
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+.study-context .exact-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.study-context :is([data-deck-tag], [data-review-path]) {
+  display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  line-height: 1.25; overflow-wrap: anywhere; text-wrap: balance;
 }
 .study-context .exact-label { min-height: 1.4em; }
 .study-context .focus-line { order: 1; flex: none; margin-inline-end: -10px; }
@@ -1882,6 +1884,7 @@ html.gutter-stable { scrollbar-gutter: stable; }
 .done-outcomes li, .done-next .meta { display: inline-flex; align-items: center; gap: var(--s1); }
 .done-outcomes .icon-verdict-right { color: var(--right); }
 .done-outcomes .icon-verdict-missed { color: var(--missed); }
+.done-outcomes .icon-verdict-close { color: var(--almost); }
 .done-next { display: grid; gap: var(--s1); padding-block: var(--s3); border-block: 1px solid var(--line); }
 .done-next .meta { color: var(--ink-muted); }
 .done-actions > .btn { width: fit-content; }

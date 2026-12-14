@@ -287,7 +287,7 @@ async function learner(browser, config, opts, phone) {
   check(config, "/inbox redirects to Library", new URL(page.url()).pathname.startsWith("/library") && r.status() === 200, page.url());
   const libBody = await page.textContent("main");
   check(config, "library: no hand-written card forms, no Inbox", !/Add an item|Add an exact text|inbox/i.test(libBody));
-  check(config, "library: outline ends Starter shelf · Create or import cards", /Starter shelf · Create or import cards/.test(libBody));
+  check(config, "library: outline ends Starter shelf · Import a deck", /Starter shelf · Import a deck/.test(libBody));
 
   // S106-2: Create from pasted Markdown, to approval.
   await page.goto(BASE + "/learn");

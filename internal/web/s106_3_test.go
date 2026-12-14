@@ -50,7 +50,7 @@ func TestS106_3_ImportSectionAndDownloadsAreLinked(t *testing.T) {
 	importer := between(t, create, `<details class="composer-import">`, "</details>")
 	has(t, importer, `id="import"`, "Import a deck", "Anki .apkg, CSV or Markdown · up to 20 MiB",
 		`enctype="multipart/form-data"`, `type="file"`, "Idea title", ">Import</button>")
-	has(t, b.mustGet("/library"), `href="/learn#import">Create or import cards`)
+	has(t, b.mustGet("/library"), `href="/learn#import">Import a deck`)
 	has(t, b.mustGet("/settings"), "Download Markdown", "Download CSV", "Download JSON",
 		`href="/settings/export?format=md"`, `href="/settings/export?format=csv"`, `href="/settings/export?format=json"`,
 		`href="/learn#import">Import a deck`)
