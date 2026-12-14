@@ -101,6 +101,15 @@ Study:
   explain REVIEW_ID           Ask Why? about a judged answer
   explain --item ID           ... about a card's latest review
 
+Plan:
+  plan [--card ID]            suggestions and optional card revision
+  history [--after N] [--item ID] [--limit N]
+  plan goals | plan runs      save a goal or request a capped analysis
+  proposals                   propose a change
+  proposals ID decisions      respond to a proposal
+  proposals ID check          answer a practice question
+                              Write commands read one JSON object from stdin.
+
 Flags:
   --json       print the API's JSON on stdout (errors: JSON on stderr)
   --url URL    the server, instead of SCRY_URL
@@ -114,22 +123,26 @@ Exit codes:
 
 // commandHelp is the one-screen help for each command.
 var commandHelp = map[string]string{
-	"health":  "scry-cli health\n  GET /healthz. Exit 0 when the server answers healthy, 7 otherwise. Needs no token.\n",
-	"stats":   "scry-cli stats\n  GET /api/v1/stats: the learner, the library in counts, what is due, reviews, the plan.\n",
-	"ideas":   "scry-cli ideas [--q WORDS]\nscry-cli ideas get ID | delete ID | restore ID\n  The outline of ideas; one idea with its cards; remove one (restorable for 30 days).\n",
-	"items":   "scry-cli items list [--idea ID] [--due] [--limit N] [--offset N]\nscry-cli items search WORDS...\nscry-cli items get ID\nscry-cli items add --question Q --answer A --idea IDEA [--summary S] [--exact] [--source S] [--tag T]... [--related-idea TITLE]...\nscry-cli items add --file cards.json|-\nscry-cli items edit ID [--question Q] [--answer A] [--idea IDEA] [--exact=true|false]\nscry-cli items delete ID | restore ID | snooze ID\n",
-	"removed": "scry-cli removed\n  GET /api/v1/removed: cards and ideas removed in the last 30 days.\n",
-	"shelf":   "scry-cli shelf\nscry-cli shelf add SLUG\n  The starter sets, and adding one to the library.\n",
-	"due":     "scry-cli due [--idea ID]\n  Press Study: goes on with the open session or plans one (--idea: only that idea).\n  Prints the card waiting for an answer and the queue behind it. Never an answer.\n",
-	"review":  "scry-cli review ID --answer TEXT\nscry-cli review ID --answer-file FILE|-\n  Answer the waiting card (ID from \"due\"). Prints the verdict (correct, almost,\n  incorrect), the one-line reason, the correct answer, the new schedule and the next\n  card. Exit 5 if ID is not the waiting card; 7 if the answer could not be judged\n  (nothing is recorded: send it again). Repeating an answer the session already\n  has (a retry after a lost response) prints the judgment made then, exit 0, with\n  \"already_reviewed\": true under --json; nothing is judged or charged twice.\n",
-	"again":   "scry-cli again ID --answer TEXT\nscry-cli again ID --answer-file FILE|-\n  \"Again\" on an exact text (a card judged word for word), as the Study screen\n  offers it: right after \"review ID\", while that judgment is still up, put the card\n  back up and try it once more. The attempt is practice: it is judged word for word\n  and kept in the card's history, and the schedule does not move. It can be repeated.\n  Exit 5 if Again is not on offer for ID (not an exact text, not just answered, or\n  Study has moved on).\n",
-	"explain": "scry-cli explain REVIEW_ID\nscry-cli explain --item ID\n  Ask Why? about a model-judged answer. Never changes the grade or the schedule.\n",
-	"export":  "scry-cli export [--format json|md|csv]\n  Everything in the library, as Settings → Your data downloads it.\n",
+	"plan":      "scry-cli plan [--card ID]\nscry-cli plan goals < goal.json\nscry-cli plan runs < run.json\n  Read suggestions, set a goal, or request a capped analysis. Runs can use your allowance.\n",
+	"history":   "scry-cli history [--after N] [--item ID] [--limit N]\n  Read a page of history, optionally for one card.\n",
+	"proposals": "scry-cli proposals < proposal.json\nscry-cli proposals ID decisions < decision.json\nscry-cli proposals ID check < answer.json\n  Read one API request object from stdin. Use the proposal ID from plan.\n",
+	"health":    "scry-cli health\n  GET /healthz. Exit 0 when the server answers healthy, 7 otherwise. Needs no token.\n",
+	"stats":     "scry-cli stats\n  GET /api/v1/stats: the learner, the library in counts, what is due, reviews, the plan.\n",
+	"ideas":     "scry-cli ideas [--q WORDS]\nscry-cli ideas get ID | delete ID | restore ID\n  The outline of ideas; one idea with its cards; remove one (restorable for 30 days).\n",
+	"items":     "scry-cli items list [--idea ID] [--due] [--limit N] [--offset N]\nscry-cli items search WORDS...\nscry-cli items get ID\nscry-cli items add --question Q --answer A --idea IDEA [--summary S] [--exact] [--source S] [--tag T]... [--related-idea TITLE]...\nscry-cli items add --file cards.json|-\nscry-cli items edit ID [--question Q] [--answer A] [--idea IDEA] [--exact=true|false]\nscry-cli items delete ID | restore ID | snooze ID\n",
+	"removed":   "scry-cli removed\n  GET /api/v1/removed: cards and ideas removed in the last 30 days.\n",
+	"shelf":     "scry-cli shelf\nscry-cli shelf add SLUG\n  The starter sets, and adding one to the library.\n",
+	"due":       "scry-cli due [--idea ID]\n  Press Study: goes on with the open session or plans one (--idea: only that idea).\n  Prints the card waiting for an answer and the queue behind it. Never an answer.\n",
+	"review":    "scry-cli review ID --answer TEXT\nscry-cli review ID --answer-file FILE|-\n  Answer the waiting card (ID from \"due\"). Prints the verdict (correct, almost,\n  incorrect), the one-line reason, the correct answer, the new schedule and the next\n  card. Exit 5 if ID is not the waiting card; 7 if the answer could not be judged\n  (nothing is recorded: send it again). Repeating an answer the session already\n  has (a retry after a lost response) prints the judgment made then, exit 0, with\n  \"already_reviewed\": true under --json; nothing is judged or charged twice.\n",
+	"again":     "scry-cli again ID --answer TEXT\nscry-cli again ID --answer-file FILE|-\n  \"Again\" on an exact text (a card judged word for word), as the Study screen\n  offers it: right after \"review ID\", while that judgment is still up, put the card\n  back up and try it once more. The attempt is practice: it is judged word for word\n  and kept in the card's history, and the schedule does not move. It can be repeated.\n  Exit 5 if Again is not on offer for ID (not an exact text, not just answered, or\n  Study has moved on).\n",
+	"explain":   "scry-cli explain REVIEW_ID\nscry-cli explain --item ID\n  Ask Why? about a model-judged answer. Never changes the grade or the schedule.\n",
+	"export":    "scry-cli export [--format json|md|csv]\n  Everything in the library, as Settings → Your data downloads it.\n",
 }
 
 // takesValue names the command flags that take a value as the next
 // argument; that value is never read as a global flag.
 var takesValue = map[string]bool{
+	"card": true, "after": true,
 	"answer": true, "answer-file": true, "question": true, "idea": true, "summary": true, "source": true, "tag": true,
 	"related-idea": true, "file": true, "q": true, "limit": true, "offset": true, "format": true, "item": true,
 }
@@ -278,6 +291,7 @@ func (r *run) main() error {
 		return nil
 	}
 	commands := map[string]func([]string) error{
+		"plan": r.plan, "history": r.history, "proposals": r.proposals,
 		"health": r.health, "stats": r.stats, "ideas": r.ideas, "items": r.items, "removed": r.removed,
 		"shelf": r.shelf, "due": r.due, "review": r.review, "again": r.again, "explain": r.explain, "export": r.export,
 	}
