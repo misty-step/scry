@@ -187,6 +187,10 @@ func New(a *app.App, log *slog.Logger) *Server {
 	mux.Handle("POST /study/learn/plate", s.member(s.studyLearnPlate))
 
 	mux.Handle("GET /concepts/{id}", s.member(s.conceptTutor))
+	mux.Handle("GET /plan", s.member(s.practicePlan))
+	mux.Handle("POST /plan", s.member(s.practicePlan))
+	mux.Handle("GET /plan/{proposal}/check", s.member(s.practiceCheck))
+	mux.Handle("POST /plan/{proposal}/check", s.member(s.practiceCheck))
 	mux.Handle("GET /concepts/{id}/progress", s.member(s.studyFit))
 	mux.Handle("GET /concepts/{id}/check", s.member(s.lessonCheck))
 	mux.Handle("POST /concepts/{id}/check", s.member(s.lessonCheck))

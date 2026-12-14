@@ -12,9 +12,11 @@
     <dl>
       <dt>Your answer</dt><dd>{{$.Draft}}</dd>
       <dt>Key idea</dt><dd>{{.Reference}}</dd>
+      {{with .Lesson}}<dt>Example</dt><dd>{{.}}</dd>{{end}}
+      {{with .Followup}}<dt>Try next</dt><dd>{{.}}</dd>{{end}}
     </dl>
     <a class="btn btn-accent tutor-return" href="{{$.Return}}">{{$.ReturnLabel}}</a>
-    <a class="btn" data-learn-concept href="{{$.Lesson}}">Revisit lesson</a>
+    {{if $.Lesson}}<a class="btn" data-learn-concept href="{{$.Lesson}}">Revisit lesson</a>{{end}}
   </section>
   {{end}}{{else if .Check.ID}}
   <form method="post" class="fit-form" data-fit-form data-busy-form autocomplete="off">
@@ -28,13 +30,13 @@
     <p class="meta" id="check-status" data-status role="status">{{.Message}}</p>
     <div class="fit-actions">
       <button class="btn btn-accent" data-check>Check answer</button>
-      <a class="btn" data-learn-concept href="{{.Lesson}}">Revisit lesson</a>
+      {{if $.Lesson}}<a class="btn" data-learn-concept href="{{.Lesson}}">Revisit lesson</a>{{end}}
     </div>
     {{template "busy" "Checking…"}}
   </form>
   {{else}}
   <p class="tutor-explanation" role="alert">{{.Message}}</p>
-  <a class="btn" href="{{.Lesson}}">Revisit lesson</a>
+  {{if $.Lesson}}<a class="btn" href="{{.Lesson}}">Revisit lesson</a>{{end}}
   {{end}}
 </article>
 {{end}}

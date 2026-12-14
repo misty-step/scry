@@ -1,0 +1,38 @@
+.practice-plan { max-width: 38rem; margin: clamp(16px,5vh,72px) auto 4rem; overflow-wrap: anywhere; color: var(--ink-body); }
+.practice-plan header,.plan-row,.practice-plan summary,.practice-plan summary span { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.practice-plan header,.practice-plan small,.practice-plan summary span { font-size:15px; color:var(--ink-muted); font-weight:400; }
+.practice-plan header a,.plan-label,.practice-plan .plan-why summary,.practice-plan .plan-option { color:var(--accent); text-decoration:none; font-weight:500; }
+.plan-choice { padding:clamp(32px,5vh,54px) 0 32px; }
+.plan-choice+.plan-choice,.practice-plan .plan-fold { border-top:1px solid var(--line); }
+.practice-plan h1,.practice-plan h2 { color:var(--ink); font:400 clamp(36px,5vw,50px)/1.08 var(--serif); margin:12px 0 20px; text-wrap:balance; }
+.practice-plan p { margin:0; line-height:1.55; }
+.plan-choice>p:not(.plan-label),.plan-example { font-size:clamp(17px,2.6vw,20px); }
+.plan-example { margin-top:24px; padding:4px 0 4px 20px; border-left:3px solid var(--line); }
+.plan-example.proposed { border-color:var(--accent); color:var(--ink); }
+.plan-example p+p,.plan-example small+p { margin-top:10px; }
+.practice-plan small,.plan-option span { display:block; line-height:1.5; }
+.practice-plan form { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:16px 0; }
+.practice-plan .btn { min-height:48px; border-radius:10px; }
+.practice-plan summary { padding:16px 0; cursor:pointer; min-height:56px; color:var(--ink); font-weight:500; }
+.practice-plan summary::-webkit-details-marker { display:none; }
+.practice-plan summary svg { width:16px; height:16px; }
+.practice-plan details[open]>summary svg { transform:rotate(180deg); }
+.practice-plan details[open] { padding-bottom:20px; }
+.practice-plan .plan-why { margin-top:10px; }
+.practice-plan .plan-why summary { justify-content:flex-start; }
+.practice-plan .plan-why p { margin-bottom:12px; }
+.practice-plan .plan-row { border-top:1px solid var(--line); padding:12px 0; }
+.practice-plan .plan-row form { margin:0; }
+.plan-row time { flex:none; font-variant-numeric:tabular-nums; }
+.practice-plan label,.practice-plan select,.practice-plan input { width:100%; min-width:0; font:inherit; }
+.practice-plan select,.practice-plan input { display:block; margin-top:6px; border:1px solid var(--line); border-radius:10px; background:var(--page); padding:12px; color:var(--ink); font-size:16px; }
+.plan-option { padding:16px 0; display:block; }
+.plan-option span { font-weight:400; color:var(--ink-body); font-size:16px; }
+.plan-option+.plan-option { border-top:1px solid var(--line); }
+.plan-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; font-size:clamp(20px,4vw,27px); font-variant-numeric:tabular-nums; color:var(--ink); }
+.practice-plan progress { display:block; width:100%; height:8px; margin:22px 0 10px; accent-color:var(--accent); }
+@media (prefers-reduced-motion:no-preference) {
+ .plan-choice,.practice-plan details[open]>:not(summary) { animation:plan-enter .2s ease-out; }
+ .practice-plan summary svg { transition:transform .18s; }
+ @keyframes plan-enter { from { opacity:0; transform:translateY(4px); } }
+}
