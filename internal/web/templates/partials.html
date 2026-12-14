@@ -303,3 +303,48 @@
     {{if .Count}}<a class="btn" href="/library/ideas/{{.IdeaID}}#study-materials" target="_blank" rel="noopener noreferrer">All materials</a>{{end}}
   </div>
 {{end}}
+
+{{/* Ask directly from an empty Study or Create. A fragment link to the
+     import contents opens its enclosing disclosure even without script. */}}
+{{define "composer"}}
+  <form method="post" action="/learn" class="ask" data-ask>
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <textarea class="ask-input" id="q" name="q" rows="3" placeholder="A topic, a book or your notes" aria-labelledby="ask-title"{{if .Error}} aria-describedby="ask-error"{{end}}{{if not .ImportError}} autofocus{{end}} autocomplete="off" spellcheck="true" maxlength="16000" required data-ask-input>{{.Q}}</textarea>
+    {{with .Error}}<p class="meta field-error" id="ask-error" role="alert">{{.}}</p>{{end}}
+    <div class="composer-actions">
+      <button class="btn btn-accent" aria-keyshortcuts="Control+Enter Meta+Enter">Draft cards</button>
+      {{if .Examples}}
+      <details class="composer-examples">
+        <summary class="learn-chat-toggle">Examples {{icon "chevron"}}</summary>
+        <ul class="examples" aria-label="Examples to start from" data-examples>
+          {{range .Examples}}<li><a class="example" href="/learn?q={{.}}" data-example="{{.}}">{{.}}</a></li>{{end}}
+        </ul>
+      </details>
+      {{else}}
+      <a class="btn" href="/shelf" data-cta="starter">Pick a starter set</a>
+      {{end}}
+    </div>
+  </form>
+  <details class="composer-import"{{if .ImportError}} open{{end}}>
+    <summary class="learn-chat-toggle">{{icon "library"}} Import a deck {{icon "chevron"}}</summary>
+    <div id="import">
+      <p class="meta" id="import-formats">Anki .apkg, CSV or Markdown · up to 20 MiB</p>
+      <form method="post" action="/learn/import" enctype="multipart/form-data" class="form import-form" data-import-form>
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <div class="field{{if .ImportError}} has-error{{end}}">
+          <label class="label" for="import-file">File</label>
+          <input class="input import-file" id="import-file" name="file" type="file" accept=".apkg,.csv,.tsv,.tab,.md,.markdown,.txt" required aria-describedby="import-formats import-status"{{if .ImportError}} autofocus{{end}}>
+        </div>
+        <div class="field">
+          <label class="label" for="import-idea">Idea title <span class="hint">· optional</span></label>
+          <input class="input" id="import-idea" name="idea" value="{{.ImportIdea}}" maxlength="120" autocomplete="off" placeholder="Defaults to the file name">
+        </div>
+        <div class="import-actions">
+          <button class="btn" data-import-submit>Import</button>
+          <p class="meta import-status" id="import-status" role="status" aria-live="polite" data-import-status{{if .ImportError}} data-refused{{end}}>{{if .ImportError}}<span class="field-error">{{.ImportError}}</span>{{else}}Markdown without cards uses your drafting allowance.{{end}}</p>
+        </div>
+        <div class="busy-track import-progress" aria-hidden="true" data-import-progress hidden><span class="busy-bar"></span></div>
+      </form>
+    </div>
+  </details>
+{{end}}

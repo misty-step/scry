@@ -232,8 +232,8 @@ func TestUX_F8_AlmostShowsTheCorrectAnswerTextInline(t *testing.T) {
 	hasNot(t, review, "Full correct answer")
 }
 
-// F9: Library, Create, Billing, Settings and Done share one page title:
-// Display type with the destination's icon, and one header rhythm.
+// F9: Create leads with the learner’s question in the same Display type
+// used for Library, Billing, Settings and Done.
 func TestUX_F9_PageTitlesShareOneScaleAndRhythm(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
@@ -242,7 +242,6 @@ func TestUX_F9_PageTitlesShareOneScaleAndRhythm(t *testing.T) {
 	for path, want := range map[string]string{
 		"/library":          `<h1 class="display page-title"><svg class="icon icon-library"`,
 		"/library?view=map": `<h1 class="display page-title"><svg class="icon icon-library"`,
-		"/learn":            `<h1 class="display page-title"><svg class="icon icon-create"`,
 		"/billing":          `<h1 class="display page-title"><svg class="icon icon-settings"`,
 		"/settings":         `<h1 class="display page-title"><svg class="icon icon-settings"`,
 	} {
@@ -255,6 +254,9 @@ func TestUX_F9_PageTitlesShareOneScaleAndRhythm(t *testing.T) {
 		has(t, head, `<p class="purpose">`)
 		hasNot(t, page, `<h1 class="title`)
 	}
+	create := b.mustGet("/learn")
+	has(t, create, `<h1 class="display" id="ask-title">What do you want to know?</h1>`, `aria-labelledby="ask-title"`)
+	hasNot(t, create, `<p class="purpose">`)
 	done := b.finish(func(it store.Item) string { return it.Answer })
 	has(t, done, `<header class="page-head"><h1 class="display page-title" tabindex="-1"><svg class="icon icon-cards"`)
 	css, _ := staticAsset(t, w, "/static/app.css")

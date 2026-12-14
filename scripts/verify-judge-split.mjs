@@ -237,7 +237,7 @@ async function runScenario(sc, base, logPath) {
     await Promise.all([page.waitForURL(u => new URL(u).pathname !== "/signup"), press(page.locator("main form button.btn-accent").first())]);
 
     // Create -> Import a deck: one CSV card with Phaedrus's question.
-    await page.goto(base + "/learn", { waitUntil: "load" });
+    await page.goto(base + "/learn#import", { waitUntil: "load" });
     await overflow("learn");
     await page.setInputFiles("#import-file", { name: "testing-effect.csv", mimeType: "text/csv", buffer: Buffer.from(CSV) });
     await page.fill("#import-idea", "Learning science");

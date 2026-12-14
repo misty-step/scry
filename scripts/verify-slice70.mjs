@@ -37,9 +37,7 @@
 //      request writes the time zone (no POST /settings/tz, no POST at all),
 //      and the Chicago context's pending review keeps the same due instant
 //      and position.
-// Before adding the set it also opens the empty Study page: on the phone the
-// "Study · Recall what's due today" kicker is not shown under the nav (it
-// stays for screen readers) and the h1 "No cards to study yet." is visible.
+// Empty Study keeps a screen-reader label and opens on the learner’s question.
 // It leaves the last review pending and saves the learner's storage state,
 // so --stale can reopen that review after the server's clock has moved on
 // and check that the event and the interval still agree.
@@ -280,9 +278,8 @@ async function runConfig(c) {
       });
       out.empty = e;
       await shot(page, c, "0-study-empty");
-      check(`${tag}: empty Study keeps one visible h1 "No cards to study yet."`, e.empty && e.h1 === "No cards to study yet." && e.h1Shown && e.h1Count === 1, e);
-      if (c.mobile) check(`${tag}: phone empty Study does not show "Study · Recall what's due today" under the nav (kept for screen readers)`, !e.kickerShown && /Study · Recall what's due today/.test(e.kickerText || "") && e.current === "Study", e);
-      else check(`${tag}: desktop empty Study keeps its kicker`, e.kickerShown, e);
+      check(`${tag}: empty Study asks one question`, e.empty && e.h1 === "What do you want to know?" && e.h1Shown && e.h1Count === 1, e);
+      check(`${tag}: empty Study keeps the empty state label for screen readers`, !e.kickerShown && /Study · No cards yet/.test(e.kickerText || "") && e.current === "Study", e);
     });
     await page.goto(base + "/study", { waitUntil: "load" });
     await settle(page);

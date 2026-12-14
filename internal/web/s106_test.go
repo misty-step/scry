@@ -305,23 +305,18 @@ func TestS106_2_CreateTextareaUpTo16000Chars(t *testing.T) {
 	b := w.browser()
 	b.signUp("create@example.com")
 	page := b.mustGet("/learn")
-	has(t, page, `<textarea class="ask-input" id="q" name="q" rows="6" placeholder="What do you want to know?"`, `maxlength="16000"`,
-		"A topic, a question, a book's title, or pasted Markdown or notes", `data-example="Meditations by Marcus Aurelius"`,
-		`<button class="btn btn-accent">Draft cards</button>`, "⌘/ctrl + enter to draft")
-	hasNot(t, page, `<input class="ask-input`, `maxlength="300"`, "Draft it", "enter to draft</p>\n</section>\n<p")
-	// The examples come before the one accent action.
-	if strings.Index(page, "data-examples") > strings.Index(page, "Draft cards") {
-		t.Error("the example prompts should sit between the field and Draft cards")
-	}
+	has(t, page, `<textarea class="ask-input" id="q" name="q" rows="3"`, `maxlength="16000"`,
+		`aria-labelledby="ask-title"`, `<details class="composer-examples">`, `data-example="Meditations by Marcus Aurelius"`,
+		`aria-keyshortcuts="Control+Enter Meta+Enter">Draft cards</button>`)
+	hasNot(t, page, `<input class="ask-input`, `maxlength="300"`, "Draft it", "⌘/ctrl + enter to draft")
 	js, _ := os.ReadFile("static/app.js")
 	for _, want := range []string{`e.key === "Enter" && (e.metaKey || e.ctrlKey)`, "requestSubmit()", "scrollHeight"} {
 		if !strings.Contains(string(js), want) {
 			t.Errorf("app.js lacks %q (Cmd/Ctrl+Enter and auto-grow)", want)
 		}
 	}
-	css, _ := os.ReadFile("static/app.css")
-	if !strings.Contains(string(css), "font: 400 var(--body)/1.55 var(--text)") || !strings.Contains(string(css), "min-height: calc(6 * 1.55em") {
-		t.Error("the Create field is not about six lines of Body type")
+	if strings.Count(page, "What do you want to know?") != 1 {
+		t.Error("Create should ask the question once")
 	}
 
 	// Over 16,000 characters is refused in words, and keeps what was typed.

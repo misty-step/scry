@@ -870,6 +870,9 @@ func TestSlice41_Edit_SavesInPlacePersistsAndIsGuarded(t *testing.T) {
 func TestSlice41_EmptyLibrary_StudySaysSoAndOffersTwoWaysForward(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
+	// The named test-mode provider fits a no-card trial. The generic spy
+	// reserves the worst-case draft cost for an unknown provider.
+	w.app.Model = &ai.Fake{}
 	b.signUpNoCard("empty@example.com")
 	client := &http.Client{Jar: b.c.Jar, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	resp, err := client.Get(w.srv.URL + "/study")
@@ -881,10 +884,17 @@ func TestSlice41_EmptyLibrary_StudySaysSoAndOffersTwoWaysForward(t *testing.T) {
 		t.Fatalf("GET /study with an empty library = %d %s, want the page itself", resp.StatusCode, resp.Header.Get("Location"))
 	}
 	page := b.mustGet("/study")
-	has(t, page, "data-study-empty", "No cards to study yet.", "Your library is empty.", "Recall what's due today",
-		`href="/shelf" data-cta="starter"`, "Pick a starter set", `href="/learn" data-cta="create"`, "Create cards with AI",
+	has(t, page, "data-study-empty", "What do you want to know?", `action="/learn" class="ask"`,
+		`href="/shelf" data-cta="starter"`, "Pick a starter set", "Draft cards", `action="/learn/import"`,
 		`<a href="/study" aria-current="page"`)
-	hasNot(t, page, "data-answer-form", "Nothing due")
+	hasNot(t, page, "data-answer-form", "Nothing due", "Your library is empty.", "Create cards with AI")
+	b.post("/learn", "q", "mental models")
+	w.app.WaitDrafts()
+	if !strings.HasPrefix(b.path, "/learn/") {
+		t.Fatalf("draft from empty Study landed on %s", b.path)
+	}
+	has(t, b.mustGet(b.path), "Approve all")
+	has(t, b.mustGet("/study"), "data-study-empty") // a draft still needs approval
 	// With cards, Study is the session again.
 	b.addSet("kitchen-numbers")
 	has(t, b.mustGet("/study"), "data-answer-form")
@@ -920,11 +930,9 @@ func TestSlice41_Nav_StudyAndCreateAreUnmistakable(t *testing.T) {
 		hasNot(t, page, "g n learn")
 	}
 	create := b.mustGet("/learn")
-	has(t, create, "<title>Create · scry</title>", "Generate cards with AI", "What do you want to know?")
+	has(t, create, "<title>Create · scry</title>", "What do you want to know?", "Draft cards")
+	hasNot(t, create, "Generate cards with AI")
 	has(t, b.mustGet("/library"), `href="/learn"`) // Create is one tap from Topics
-	if n := len(strings.Fields("Generate cards with AI")); n != 4 {
-		t.Fatalf("the Create purpose line has %d words", n)
-	}
 	study := b.mustGet("/study")
 	has(t, study, "Recall what's due today", `<a href="/study" aria-current="page"`)
 	hasNot(t, study, "Generate cards with AI")
@@ -1078,7 +1086,7 @@ func TestSlice41_PlainCopy_SettingsAndPagePurposes(t *testing.T) {
 	for path, purpose := range map[string]string{
 		"/study":    "Recall what's due today",
 		"/library":  "Every concept you are learning, by topic.",
-		"/learn":    "Generate cards with AI",
+		"/learn":    "What do you want to know?",
 		"/billing":  "Your plan, what you have used and what you have been charged.",
 		"/settings": "Appearance, your study profile, API tokens and your data.",
 	} {

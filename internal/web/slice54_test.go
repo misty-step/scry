@@ -212,7 +212,7 @@ func TestStory_Create_TapAStarterExampleUnderTheField(t *testing.T) {
 	b := w.browser()
 	b.signUp("create@example.com")
 	page := b.mustGet("/learn")
-	field := strings.Index(page, `id="ask-hint"`)
+	field := strings.Index(page, `data-ask-input`)
 	ex := strings.Index(page, `<ul class="examples"`)
 	if field < 0 || ex < field {
 		t.Fatal("the examples are not right under the field")

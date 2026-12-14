@@ -241,14 +241,19 @@ async function run(browser, c) {
     await signUp(page, n);
     // 3. Empty library: pressing Study.
     await Promise.all([page.waitForNavigation({ waitUntil: "load" }), page.click(".nav a[href='/study']")]);
-    const empty = await page.evaluate(() => ({ path: location.pathname, head: document.querySelector("[data-study-empty] h1")?.textContent || "", line: document.querySelector("[data-study-empty] .lede")?.textContent || "",
-      ctas: [...document.querySelectorAll("[data-study-empty] .actions a")].map(a => [a.textContent.trim(), a.getAttribute("href")]) }));
-    check(n + " (3) Study with an empty library stays on /study and says so", empty.path === "/study" && empty.head === "No cards to study yet." && empty.line.includes("Your library is empty"), empty);
-    check(n + " (3) empty Study offers a starter set and Create", JSON.stringify(empty.ctas) === JSON.stringify([["Pick a starter set", "/shelf"], ["Create cards with AI", "/learn"]]), empty.ctas);
+    const empty = await page.evaluate(() => ({
+      path: location.pathname,
+      head: document.querySelector("[data-study-empty] h1")?.textContent,
+      starter: document.querySelector("[data-cta=starter]")?.getAttribute("href"),
+      draft: !!document.querySelector("form[action='/learn'] [data-ask-input]"),
+      deck: !!document.querySelector("details:not([open]) [data-import-form]"),
+    }));
+    check(n + " (3) Study with an empty library stays on /study", empty.path === "/study" && empty.head === "What do you want to know?", empty);
+    check(n + " (3) empty Study offers a starter set, drafting and import", empty.starter === "/shelf" && empty.draft && empty.deck, empty);
     // 4. Study and Create.
     const nav = await page.$$eval(".nav a", as => as.map(a => ({ label: a.querySelector("span")?.textContent || "", href: a.getAttribute("href"), icon: a.querySelector("svg[aria-hidden=true]")?.getAttribute("class") || "", sw: a.querySelector("svg")?.getAttribute("stroke-width"), stroke: a.querySelector("svg")?.getAttribute("stroke") })));
-    check(n + " (4) navigation reads Study, Library, Inbox, Create, Billing, Settings", nav.map(x => x.label).join(",") === "Study,Library,Inbox,Create,Billing,Settings" && nav[3].href === "/learn", nav.map(x => x.label));
-    check(n + " (4, 9) every destination has a line icon (currentColor, 1.75) and Study's differs from Create's", nav.every(x => x.icon.includes("icon-") && x.sw === "1.75" && x.stroke === "currentColor") && nav[0].icon !== nav[3].icon, nav);
+    check(n + " (4) navigation reads Study and Topics", nav.map(x => x.label).join(",") === "Study,Topics", nav.map(x => x.label));
+    check(n + " (4, 9) every destination has a distinct icon", nav.every(x => x.icon.includes("icon-") && x.sw === "1.75" && x.stroke === "currentColor") && nav[0].icon !== nav[1].icon, nav);
     await audit(page, c, "empty Study");
     if (n === "desktop-light") await shot(page, "03-study-empty-desktop.png");
 
@@ -373,7 +378,7 @@ async function run(browser, c) {
 
     // 4, 8. Create, Inbox, Library, Settings.
     await page.goto(base + "/learn", { waitUntil: "load" });
-    check(n + " (4) Create: its name, icon and a four-word purpose", (await text(page, ".page-title")) === "Create" && !!(await page.$(".page-title svg.icon-create")) && (await text(page, ".page-head .purpose")) === "Generate cards with AI" && (await page.title()) === "Create · scry");
+    check(n + " (4) Create opens on the learner's question", (await text(page, "#ask-title")) === "What do you want to know?" && !!(await page.$("[data-ask-input]")) && (await page.title()) === "Create · scry");
     await audit(page, c, "Create");
     if (n === "desktop-light") await shot(page, "07-create-desktop.png");
     await page.goto(base + "/inbox", { waitUntil: "load" });
@@ -629,7 +634,7 @@ async function walkthrough(browser) {
       await page.$eval("[data-next]", b => b.scrollIntoView({ block: "center", behavior: "smooth" })); await beat(800);
       await page.click("[data-next]"); await beat(1500);                                                         // Next card
     }
-    await Promise.all([page.waitForNavigation(), page.click(".nav a[href='/learn']")]); await beat(2200);        // Create
+    await Promise.all([page.waitForNavigation(), page.click("footer a[href='/learn']")]); await beat(2200);        // Create
     await Promise.all([page.waitForNavigation(), page.click(".nav a[href='/settings']")]); await beat(900);
     await page.$eval("#api-tokens", e => e.scrollIntoView({ block: "start", behavior: "smooth" })); await beat(2600); // API Tokens
   } catch (err) {

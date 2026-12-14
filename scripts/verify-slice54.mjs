@@ -328,6 +328,7 @@ async function run(browser, c, state) {
 
   // ---- Create ----------------------------------------------------------
   await page.goto(base + "/learn", { waitUntil: "load" });
+  await press(page, c, ".composer-examples summary");
   const ex = await page.$$eval("[data-example]", as => as.map(a => ({ text: a.textContent.trim(), cls: a.className, border: getComputedStyle(a).borderTopWidth })));
   check(c.name + " create: three bordered example prompts under the field", ex.length === 3 && ex.every(e => e.border === "1px"), ex);
   const field = await page.$eval("#q", e => ({ fits: e.scrollWidth <= e.clientWidth + 1, size: getComputedStyle(e).fontSize }));

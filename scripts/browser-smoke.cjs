@@ -85,16 +85,15 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     // by pressing Study, never a silent redirect back to the library.
     await submit(".nav a[href='/study']");
     assert.equal(new URL(page.url()).pathname, "/study", "empty library: Study stays on /study");
-    assert.equal(await text("[data-study-empty] h1"), "No cards to study yet.");
-    assert.deepEqual(await page.$$eval("[data-study-empty] .actions a", as => as.map(a => [a.textContent.trim(), a.getAttribute("href")])),
-      [["Pick a starter set", "/shelf"], ["Create cards with AI", "/learn"]]);
-    // Slice 41 (4): Study and Create are told apart: label, icon, purpose.
+    assert.equal(await text("[data-study-empty] h1"), "What do you want to know?");
+    assert(await page.$('[data-study-empty] form[action="/learn"] [data-ask-input]'));
+    assert(await page.$('[data-study-empty] a[href="/shelf"]'));
+    assert(await page.$('[data-study-empty] details:not([open]) [data-import-form]'));
     const nav = await page.$$eval(".nav a", as => as.map(a => ({ label: a.querySelector("span").textContent, href: a.getAttribute("href"), icon: (a.querySelector("svg[aria-hidden=true]") || {}).className?.baseVal || "" })));
-    assert.deepEqual(nav.map(n => n.label), ["Study", "Library", "Create", "Billing", "Settings"]);
+    assert.deepEqual(nav.map(n => n.label), ["Study", "Topics"]);
     assert(nav.every(n => n.icon.includes("icon-")), "every destination has an icon: " + JSON.stringify(nav));
-    assert.notEqual(nav[0].icon, nav[2].icon, "Study and Create have different icons");
-    assert.equal(nav[2].href, "/learn");
-    assert((await text("[data-keys]")).includes("g n create"));
+    assert.notEqual(nav[0].icon, nav[1].icon);
+    assert(await page.$('footer a[href="/learn"]'));
     await page.screenshot({ path: out + "/study-empty.png" });
 
     // Slice 41 (7): the card step shows it is working the moment it is
@@ -400,8 +399,8 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       await Promise.all([s.waitForNavigation({ waitUntil: "networkidle" }), (async () => { await s.keyboard.press("g"); await s.keyboard.press(key); })()]);
       assert.equal(new URL(s.url()).pathname, path);
       if (path === "/learn") {
-        assert.equal(await text(".page-title", s), "Create"); assert.equal(await text(".page-head .purpose", s), "Generate cards with AI");
-        assert(await s.$(".page-title svg.icon-create"), "Create has its own icon");
+        assert.equal(await text("#ask-title", s), "What do you want to know?");
+        assert(await s.$("form[action='/learn'] [data-ask-input]"));
       }
     }
 

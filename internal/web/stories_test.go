@@ -128,14 +128,13 @@ func TestStory_StarterShelf_EmptyLibraryPicksFromAboutThirtySetsAndStarts(t *tes
 	if b.path != "/shelf" {
 		t.Fatalf("an empty library should show the shelf, got %s", b.path)
 	}
-	// Study with an empty library says so on Study itself, with the two
-	// ways forward; it never bounces to another page without a word.
+	// An empty Study can draft, import or start from a set without a redirect.
 	_, empty := b.get("/study")
 	if b.path != "/study" {
 		t.Fatalf("studying with an empty library should stay on /study, got %s", b.path)
 	}
-	has(t, empty, "data-study-empty", "No cards to study yet.", "Your library is empty.",
-		`href="/shelf" data-cta="starter"`, "Pick a starter set", `href="/learn" data-cta="create"`, "Create cards with AI")
+	has(t, empty, "data-study-empty", "What do you want to know?", "data-ask-input", "Draft cards",
+		`href="/shelf" data-cta="starter"`, "Pick a starter set", `data-import-form`, "Import a deck")
 	shelf := b.mustGet("/shelf")
 	tiles := strings.Count(shelf, `<li class="tile`)
 	if tiles < 28 || tiles > 32 {
@@ -187,7 +186,7 @@ func TestStory_AskForAnyTopic_AndGetItShapedToMe(t *testing.T) {
 	b.post("/settings/about", "about", "I am a nurse learning to cook for a family of five.")
 
 	ask := b.mustGet("/learn")
-	has(t, ask, `placeholder="What do you want to know?"`, "A topic, a question, a book's title, or pasted Markdown or notes")
+	has(t, ask, "What do you want to know?", `placeholder="A topic, a book or your notes"`)
 	b.post("/learn", "q", "mental models")
 	w.app.WaitDrafts()
 	draftPath := b.path
@@ -345,7 +344,7 @@ func TestStory_OpenScry_GetWhatsDue_AnswerByTypingOrSpeaking_DoneInAboutFiveMinu
 	if b.path != "/study/done" {
 		t.Fatalf("after the last answer the learner is at %s", b.path)
 	}
-	has(t, end, "Done.", fmt.Sprintf(`data-done-new>%d<`, total), "2 incorrect", "Next review", "Practice active set")
+	has(t, end, "Done.", fmt.Sprintf(`data-done-new>%d<`, total), "2 incorrect", "Next review", "Keep practicing")
 
 	// What was missed comes back tomorrow; what was right does not.
 	_, dueTomorrow, _ := lib.Counts(ctx, app.EndOfDay(w.user("learner@example.com"), w.now().Add(24*time.Hour)))

@@ -324,14 +324,16 @@ async function emptyStudy(ctx, base, opt, mode) {
       path: location.pathname,
       empty: !!document.querySelector("[data-study-empty]"),
       head: (document.querySelector("[data-study-empty] h1") || {}).textContent || "",
-      ctas: [...document.querySelectorAll("[data-study-empty] .actions a")].map(a => a.getAttribute("href")),
+      starter: !!document.querySelector("[data-study-empty] a[href='/shelf']"),
+      draft: !!document.querySelector("[data-study-empty] form[action='/learn'] [data-ask-input]"),
+      deck: !!document.querySelector("[data-study-empty] details:not([open]) [data-import-form]"),
       nav: [...document.querySelectorAll(".nav a")].map(a => ({ label: (a.querySelector("span") || {}).textContent || "", icon: !!a.querySelector("svg[aria-hidden=true]") })),
     }));
     check(mode + ": GET /study with an empty library answers 200 on /study (no redirect)", res.status() === 200 && seen.path === "/study", { status: res.status(), path: seen.path });
-    check(mode + ": empty Study says so and offers a starter set and Create", seen.empty && seen.head.trim() === "No cards to study yet." &&
-      seen.ctas.join(",") === "/shelf,/learn", { head: seen.head.trim(), ctas: seen.ctas });
-    check(mode + ": navigation reads Study, Library, Create, Settings, each with an icon",
-      seen.nav.map(n => n.label).join(",") === "Study,Library,Create,Settings" && seen.nav.every(n => n.icon), seen.nav);
+    check(mode + ": empty Study offers a starter set, drafting and import", seen.empty && seen.head.trim() === "What do you want to know?" &&
+      seen.starter && seen.draft && seen.deck, seen);
+    check(mode + ": navigation reads Study and Topics, each with an icon",
+      seen.nav.map(n => n.label).join(",") === "Study,Topics" && seen.nav.every(n => n.icon), seen.nav);
   } catch (err) {
     check(mode + ": empty Study", false, String(err.message || err).split("\n")[0]);
   } finally {

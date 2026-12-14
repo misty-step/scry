@@ -1,0 +1,52 @@
+/* Shared by Create and the first visit to Study. */
+.composer {
+  max-width: 680px;
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
+}
+.composer .display { text-wrap: balance; }
+.composer .ask { grid-template-columns: minmax(0, 1fr); }
+.composer .ask-input {
+  min-height: calc(3 * 1.55em + 2 * var(--s4) + 2px);
+  padding: var(--s4);
+  font-size: 18px;
+  background: var(--raised);
+  border-radius: 12px;
+}
+.composer .btn { min-height: 48px; border-radius: 10px; }
+.composer .btn-accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .composer .btn-accent:hover { background: color-mix(in srgb, var(--accent) 83%, var(--ink)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .composer details[open] :is(.examples, #import) { animation: rise-in var(--motion-arrive) var(--ease) both; }
+}
+.composer-actions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s3);
+}
+.composer-actions .btn { justify-self: start; }
+.composer-examples { display: contents; }
+.composer-examples summary { justify-self: start; min-height: 48px; padding-inline: var(--s2); }
+.composer-examples .examples { grid-column: 1 / -1; }
+.composer details[open] > summary .icon-chevron { transform: rotate(180deg); }
+.composer-import { border-block-start: 1px solid var(--line); padding-block-start: var(--s2); }
+.composer-import summary { color: var(--ink-muted); }
+.composer #import { scroll-margin-top: 72px; }
+.composer .import-form, .composer .field { grid-template-columns: minmax(0, 1fr); }
+.composer .import-file { min-width: 0; }
+@media (pointer: coarse) {
+  .composer .ask-input { resize: none; }
+}
+@media (max-width: 400px) {
+  .composer-actions:has([data-cta="starter"]) { grid-template-columns: 1fr; }
+  .composer-actions:has([data-cta="starter"]) .btn { justify-self: stretch; }
+}

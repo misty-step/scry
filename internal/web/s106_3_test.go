@@ -39,14 +39,16 @@ func fixture(t *testing.T, name string) []byte {
 	return data
 }
 
-// S106-3: Create shows "Import a deck" after a rule, linked from Library
+// S106-3: Create has a closed "Import a deck" disclosure, linked from Library
 // and from Settings → Your data, which offers Markdown, CSV and JSON.
 func TestS106_3_ImportSectionAndDownloadsAreLinked(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
 	b.signUp("imp@example.com")
 	b.addSet("nato-alphabet")
-	has(t, b.mustGet("/learn"), `id="import"`, "Import a deck", "Anki .apkg, CSV or Markdown · up to 20 MiB",
+	create := b.mustGet("/learn")
+	importer := between(t, create, `<details class="composer-import">`, "</details>")
+	has(t, importer, `id="import"`, "Import a deck", "Anki .apkg, CSV or Markdown · up to 20 MiB",
 		`enctype="multipart/form-data"`, `type="file"`, "Idea title", ">Import</button>")
 	has(t, b.mustGet("/library"), `href="/learn#import">Create or import cards`)
 	has(t, b.mustGet("/settings"), "Download Markdown", "Download CSV", "Download JSON",
@@ -143,7 +145,7 @@ func TestS106_3_ImportRefusedInWords(t *testing.T) {
 	if status != http.StatusOK {
 		t.Fatalf("bad apkg: %d", status)
 	}
-	has(t, body, "Import a deck", `class="field-error"`)
+	has(t, body, `<details class="composer-import" open>`, "Import a deck", `class="field-error"`, `data-refused`)
 	status, body = b.upload("deck.pdf", []byte("%PDF"), "")
 	if status != http.StatusOK || !strings.Contains(body, "field-error") {
 		t.Fatalf("pdf: %d", status)
@@ -158,7 +160,7 @@ func TestS106_3_ImportRefusedInWords(t *testing.T) {
 	if status != http.StatusOK || b.path != "/learn" {
 		t.Fatalf("big file: %d at %s", status, b.path)
 	}
-	has(t, body, "larger than 20 MiB")
+	has(t, body, "larger than 20 MiB", `<details class="composer-import" open>`)
 	if cards, _ := w.lib("imp@example.com").DeckCards(ctx); len(cards) != 0 {
 		t.Fatalf("a refused import added %d cards", len(cards))
 	}

@@ -79,6 +79,8 @@ for (const [i, config] of cases.entries()) {
 
     // Create: a starter example lands in the field.
     await page.goto(base + "/learn");
+    const examples = page.locator(".composer-examples summary");
+    if (phone) await examples.tap(); else await examples.click();
     const example = page.locator("[data-example]").first();
     const exampleText = (await example.getAttribute("data-example")).trim();
     if (phone) await example.tap(); else await example.click();
