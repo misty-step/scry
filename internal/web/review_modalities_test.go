@@ -9,6 +9,7 @@ import (
 	"golang.org/x/net/html"
 	"scry/internal/ai"
 	"scry/internal/srs"
+	"scry/internal/store"
 )
 
 func TestReviewClozeRevealKeepsAnswerOutOfWaitingMarkup(t *testing.T) {
@@ -41,11 +42,11 @@ func TestReviewRelatedBridgesShowsOnlyLinkedConceptsAndCitedExcerptsAfterAnswer(
 		}
 		return result
 	}
-	linked := addIdea(`{"title":"Validators","summary":"A prerequisite for conditional requests.","ideaResources":[{"kind":"explainer","title":"Validator notes","body":"Validators distinguish versions."}]}`)
+	linked := addIdea(`{"title":"Validators","summary":"Validators identify a cached response.","ideaResources":[{"kind":"explainer","title":"Validator notes","body":"Validators distinguish versions."}]}`)
 	ideaID := int64(linked["idea"].(map[string]any)["id"].(float64))
 	source := addIdea(fmt.Sprintf(`{"title":"Conditional requests","linkIdeas":[%d],"ideaResources":[{"kind":"explainer","title":"Revalidation","body":"Revalidation saves a transfer when a cached copy is current."}]}`, ideaID))
 	sourceID := int64(source["resources"].([]any)[0].(map[string]any)["id"].(float64))
-	status, _ := w.api("POST", "/api/v1/items", token, fmt.Sprintf(`{"items":[{"idea":"Conditional requests","question":"What does a 304 mean?","answer":"The representation did not change.","sourceMaterialId":%d}]}`, sourceID))
+	status, _ := w.api("POST", "/api/v1/items", token, fmt.Sprintf(`{"items":[{"idea":"Conditional requests","question":"What does a 304 mean?","answer":"The representation did not change.","sourceMaterialId":%d,"resources":[{"kind":"explainer","title":"Notes","body":"Check the response headers."}]}]}`, sourceID))
 	if status != http.StatusCreated {
 		t.Fatalf("create card returned %d", status)
 	}
@@ -54,12 +55,62 @@ func TestReviewRelatedBridgesShowsOnlyLinkedConceptsAndCitedExcerptsAfterAnswer(
 	if !ok {
 		t.Fatal("no waiting card")
 	}
-	hasNot(t, waiting, "data-related-bridges", "Revalidation saves", "A prerequisite for")
+	hasNot(t, waiting, "data-related-bridges", "Revalidation saves", "Validators identify")
 	review := b.answer(item, "The representation did not change.")
 	drawer := between(t, review, "data-related-bridges", "</details>")
-	has(t, drawer, "Prerequisites", "Builds on", "Derived from", "Revalidation saves",
-		"A prerequisite for", "Inspect", `target="_blank" rel="noopener"`)
-	hasNot(t, drawer, "The representation did not change.")
+	has(t, drawer, "Related concepts", "Validators identify", "Inspect Validators, Related",
+		"Inspect", `target="_blank" rel="noopener"`, fmt.Sprintf(`href="/library/ideas/%d"`, ideaID))
+	hasNot(t, drawer, "recall-relation", "Builds on", "Prerequisite", "Derived from", "Revalidation saves", "The representation did not change.")
+	checkMaterials := func(page string) {
+		t.Helper()
+		materials := between(t, page, "data-review-materials", "</ul>")
+		has(t, materials, "Revalidation saves", "Check the response headers.")
+		if strings.Count(page, "Revalidation saves") != 1 {
+			t.Fatal("the cited reading must appear once, under Study materials")
+		}
+	}
+	checkMaterials(review)
+
+	// Only a directed edge can make the linked idea a prerequisite. It
+	// still has just one entry, even with both kinds of link.
+	lib := w.lib("related-bridges@example.com")
+	if err := lib.SetConceptEdge(ctx, ideaID, item.IdeaID, store.Prerequisite, .9); err != nil {
+		t.Fatal(err)
+	}
+	drawer = between(t, b.mustGet("/study"), "data-related-bridges", "</details>")
+	has(t, drawer, "Prerequisites", "Inspect Validators, Prerequisite", "Validators identify")
+	hasNot(t, drawer, "recall-relation", "Builds on this")
+	if strings.Count(drawer, "Validators identify") != 1 {
+		t.Fatal("duplicate idea in prerequisites")
+	}
+	next, err := lib.CreateIdea(ctx, 0, "Cache invalidation", "", "", w.now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := lib.SetConceptEdge(ctx, item.IdeaID, next, store.Prerequisite, .8); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := lib.CreateIdea(ctx, item.IdeaID, "Proxy caches", "", "", w.now()); err != nil {
+		t.Fatal(err)
+	}
+	drawer = between(t, b.mustGet("/study"), "data-related-bridges", "</details>")
+	has(t, drawer, "Connections")
+	for title, relation := range map[string]string{
+		"Validators": "Prerequisite", "Cache invalidation": "Builds on this", "Proxy caches": "Related",
+	} {
+		row := between(t, drawer, "Inspect "+title+", "+relation, "</a>")
+		_, afterTitle, found := strings.Cut(row, `class="recall-bridge-title">`+title+`</span>`)
+		if !found || !strings.Contains(afterTitle, `class="recall-relation">`+relation+`</span>`) {
+			t.Errorf("expected %s before %s in %s", title, relation, row)
+		}
+	}
+
+	if _, err := lib.EditItemIdea(ctx, item.ID, item.Prompt, item.Answer, "HTTP responses", w.now()); err != nil {
+		t.Fatal(err)
+	}
+	moved := b.mustGet("/study")
+	hasNot(t, moved, "data-related-bridges")
+	checkMaterials(moved)
 }
 
 func TestCorrectNATOReviewDOMShowsOneScheduleAndNoSiblingChunk(t *testing.T) {

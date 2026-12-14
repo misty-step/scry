@@ -336,7 +336,6 @@ func TestStory_S140_1_OneApplyingThemeColorForTheRenderedMode(t *testing.T) {
 			_, body := b.get(p)
 			got := metaRE.FindAllString(body, -1)
 			expected := strings.Join(want, "\n")
-			expected = strings.NewReplacer("#ECE7DB", "#FDFCF8", "#0E1115", "#141821").Replace(expected)
 			if strings.Join(got, "\n") != expected {
 				t.Fatalf("Settings %s, %s: theme-color tags\n%s\nwant\n%s", theme, p, strings.Join(got, "\n"), expected)
 			}
@@ -367,9 +366,6 @@ func TestStory_S140_1_ThemeFromTheFirstPaint(t *testing.T) {
 		for _, mode := range []string{"system", "light", "dark", "unused"} {
 			page := open(t, w, path, map[string]string{"scry_guest_theme": mode}).body
 			palette := `data-light="#ECE7DB" data-dark="#0E1115"`
-			if path == "/signin" {
-				palette = `data-light="#FDFCF8" data-dark="#141821"`
-			}
 			has(t, page, palette, "data-theme-button", "icon-light-theme", "icon-dark-theme", "icon-system-theme")
 			hasNot(t, page, `action="/settings/theme"`)
 			if mode == "system" || mode == "unused" {
@@ -408,6 +404,7 @@ func TestStory_S140_1_ThemeFromTheFirstPaint(t *testing.T) {
 func TestStory_S140_1_TheHeaderIsASolidStillGroundOnAPhone(t *testing.T) {
 	css := readStatic(t, "app.css")
 	for _, want := range []string{
+		"background: var(--raised); border-block-end: var(--mb-hairline);",
 		".wordmark, .top-app .nav, .theme-button, .top:not(.top-app) .nav a {\n  background: var(--raised);",
 		".top.frame { padding-top: env(safe-area-inset-top, 0px); }",
 		".top a:active, .top button:active { transform: none; }",
@@ -433,6 +430,16 @@ func TestStory_S140_1_TheHeaderIsASolidStillGroundOnAPhone(t *testing.T) {
 	if strings.Contains(js, ":has(") || !strings.Contains(js, `.nav .icon, .top:not(.top-app) .nav > a";`) {
 		t.Error("app.js must pick the bare Sign in link with a direct selector, not :has()")
 	}
+}
+
+func TestDesign_ManaburnFooter(t *testing.T) {
+	w := newWorld(t)
+	b := w.browser()
+	b.signUp("footer@example.com")
+	page := b.mustGet("/library")
+	footer := between(t, page, `<footer class="foot-app">`, "</footer>")
+	has(t, footer, `class="frame mb-footer"`, `class="mb-credit">By <a href="https://mistystep.io/">Misty Step`, `href="/learn"`, `href="/settings"`, `action="/signout"`)
+	hasNot(t, footer, "footer-phases", "footer-wordmark")
 }
 
 func readStatic(t *testing.T, name string) string {

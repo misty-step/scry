@@ -12,7 +12,7 @@
 .plan-example p+p,.plan-example small+p { margin-top:10px; }
 .practice-plan small,.plan-option span { display:block; line-height:1.5; }
 .practice-plan form { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:16px 0; }
-.practice-plan .btn { min-height:48px; border-radius:10px; }
+.practice-plan .btn { min-height:48px; }
 .practice-plan summary { padding:16px 0; cursor:pointer; min-height:56px; color:var(--ink); font-weight:500; }
 .practice-plan summary::-webkit-details-marker { display:none; }
 .practice-plan summary svg { width:16px; height:16px; }

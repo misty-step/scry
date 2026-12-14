@@ -17,7 +17,7 @@
 }
 .practice header { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .practice header p { color: var(--ink-body); font-weight: 500; flex-wrap: wrap; }
-.practice .btn { min-height: 46px; border-radius: 10px; }
+.practice .btn { min-height: 46px; }
 .practice header .btn { margin-right: -8px; padding-inline: 12px; background: transparent; border-color: transparent; color: var(--ink-body); }
 .practice h1 {
   margin: clamp(22px,4vh,38px) 0 0;

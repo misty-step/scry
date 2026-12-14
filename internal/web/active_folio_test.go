@@ -122,6 +122,10 @@ func TestRev1_ReviewedDistinctionProgressivelyDisclosesTheEvidence(t *testing.T)
 	page := b.answer(it, attempt)
 	has(t, page, reason, `<h2 class="review-takeaway">`, "You can change velocity without speeding up.", "data-review-example>", "data-review-more>", "data-explanation-block hidden")
 	hasNot(t, page, "data-general-reason", "data-review-more open", "Rebuild:")
+	note := between(t, page, `<div class="verdict"`, "</section>")
+	has(t, note, "study-verdict", "data-explain-label>Why?", "data-explanation-block hidden", "data-explain-retry")
+	hasNot(t, note, "data-core-answer", "data-review-teaching", "data-submitted")
+	has(t, page, `class="review-index mb-accordion"`, `name="review-help" data-review-example`, `class="schedule-breakdown" name="review-help"`)
 	comparison := between(t, page, "data-review-more>", "</dl>")
 	for _, text := range []string{expected, attempt} {
 		if n := strings.Count(comparison, text); n != 1 {

@@ -3,10 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-{{$quiet := or .Session .Tutor .Fit .Check (eq .Nav "study") (eq .Nav "library") (eq .Nav "learn") (eq .Nav "settings") (eq .Path "/signin")}}
 {{$light := "#ECE7DB"}}{{$dark := "#0E1115"}}
-{{if $quiet}}{{$light = "#FDFCF8"}}{{$dark = "#141821"}}{{end}}
-<meta name="color-scheme" content="{{if eq .Theme "system"}}light dark{{else}}{{.Theme}}{{end}}" data-light="{{$light}}" data-dark="{{$dark}}"{{if $quiet}} data-quiet{{end}}>
+<meta name="color-scheme" content="{{if eq .Theme "system"}}light dark{{else}}{{.Theme}}{{end}}" data-light="{{$light}}" data-dark="{{$dark}}">
 <meta name="description" content="Scry gets what's worth knowing into your head and keeps it there, for the fewest minutes a day.">
 <title>{{if .Title}}{{.Title}} · {{end}}scry</title>
 {{if eq .Theme "light"}}<meta name="theme-color" content="{{$light}}" data-theme-color>
@@ -73,7 +71,7 @@
 {{if .User}}
 </div>
 <footer class="foot-app">
-  <div class="frame footer-inner">
+  <div class="frame mb-footer">
     <nav class="footer-grid" aria-label="Footer">
       <a href="/learn">{{icon "plus"}}Learn something new</a>
       <a href="/settings">Settings</a>
@@ -82,14 +80,14 @@
         <button type="submit">Sign out</button>
       </form>
     </nav>
-    <a class="footer-wordmark" href="/" aria-label="Scry home">scry<span class="footer-phases" aria-hidden="true"><span class="phase-plate" data-phase-name="Queued"></span><span class="phase-plate" data-phase-name="Learning"></span><span class="phase-plate" data-phase-name="Mastering"></span></span></a>
+    <span class="mb-credit">By <a href="https://mistystep.io/">Misty Step</a></span>
     {{if .TestMode}}<p class="meta foot-mode">test mode · no real charges or model · speech is simulated</p>{{end}}
   </div>
   <button type="button" class="feedback-trigger" data-feedback-open aria-label="Feedback" aria-haspopup="dialog" aria-controls="feedback-sheet" hidden>{{icon "feedback"}}<span data-feedback-label>Feedback</span></button><span class="sr" role="status" data-feedback-sent></span>
 </footer>
 {{else if not .Resolving}}
 <footer class="foot frame foot-public">
-  <a data-public-foot href="https://mistystep.io/">Misty Step</a>
+  <span class="mb-credit">By <a data-public-foot href="https://mistystep.io/">Misty Step</a></span>
   {{if .TestMode}}<p class="meta">test mode · no real charges or model · speech is simulated</p>{{end}}
 </footer>
 {{end}}

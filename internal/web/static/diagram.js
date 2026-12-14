@@ -380,9 +380,11 @@
         if (!reduce.matches && !doc.hidden && !fig.contains(doc.activeElement)) api.replay();
       }, { threshold: 0.65 });
       observer.observe(fig);
-      var panel = fig.closest("details");
-      if (panel) panel.addEventListener("toggle", function () {
-        if (!panel.open) api.pause(true);
+    }
+    // Both the diagram and its enclosing review can be collapsed.
+    for (var panel = fig.closest("details"); panel; panel = panel.parentElement.closest("details")) {
+      panel.addEventListener("toggle", function () {
+        if (!this.open && api.playing) api.pause();
       });
     }
     return api;

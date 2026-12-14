@@ -151,7 +151,7 @@ async function run(browser, phone, theme) {
       csp: window.reviewCSP,
     }));
     assert.equal(facts.overflow, 0, name + " " + step + " overflow");
-    assert.equal(facts.color, theme === "dark" ? "rgb(20, 24, 33)" : "rgb(253, 252, 248)");
+    assert.equal(facts.color, theme === "dark" ? "rgb(14, 17, 21)" : "rgb(236, 231, 219)");
     assert.deepEqual(facts.csp, [], name + " " + step + " CSP");
   };
   try {
@@ -159,7 +159,8 @@ async function run(browser, phone, theme) {
     await page.goto(base + "/study");
     const seen = new Set();
     while (seen.size < 5) {
-      await q("#prompt").waitFor();
+      // A prefetched prompt can paint before the previous review commits.
+      await q("[data-session]:not([data-unconfirmed-card]) #prompt").waitFor();
       const prompt = await q("#prompt").innerText();
       const key = Object.keys(questions).find(key => questions[key] === prompt);
       assert.ok(key && key !== "parent" && !seen.has(key), "Unexpected prompt: " + prompt);
@@ -219,12 +220,16 @@ async function run(browser, phone, theme) {
         const summary = drawer.locator("summary");
         await tap(summary);
         await checkFrame(key + " connections");
+        const content = await drawer.innerText();
+        assert.equal(await drawer.locator(".recall-relation").count(), 0, "the heading already names the relation");
         if (key === "bridge") {
-          const content = await drawer.innerText();
-          assert.match(content, /Prerequisite for.*When does ranging/s);
-          assert.match(content, /Derived from.*A closed channel still yields/s);
+          assert.match(content, /Builds on this.*When does ranging/s);
+          assert.equal(await drawer.getByRole("link", { name: /Inspect Channel lifecycle, Builds on this/ }).count(), 1);
+          assert.doesNotMatch(content, /Derived from|A closed channel still yields/);
         } else {
-          assert.match(await drawer.innerText(), /Control flow.*Builds on.*Loops and control flow in Go/s);
+          assert.match(content, /Related concepts.*Control flow.*Loops and control flow in Go/s);
+          assert.doesNotMatch(content, /Builds on|Prerequisite/);
+          assert.equal(await drawer.getByRole("link", { name: /Inspect Control flow, Related/ }).count(), 1);
         }
         if (key === "bridge" && name === "desktop-dark") {
           await page.evaluate(() => window.scrollTo(0, 0));
@@ -240,7 +245,17 @@ async function run(browser, phone, theme) {
         assert.ok(popup.url().startsWith(base + "/library/"));
         await popup.close();
         assert.equal(await q("[data-review]").count(), 1, "inspection keeps the review open");
-        await tap(summary);
+        if (key === "bridge") {
+          const materials = q("[data-review-materials]");
+          await tap(materials.locator(":scope > summary"));
+          assert.equal(await drawer.getAttribute("open"), null, "help sections are exclusive");
+          const note = materials.locator("details[name='review-source-note']").filter({ hasText: "Closing a channel" });
+          await tap(note.locator("summary"));
+          assert.match(await note.innerText(), /A closed channel still yields/);
+          await checkFrame("bridge reading");
+        } else {
+          await tap(summary);
+        }
       }
       await tap(q("[data-next]"));
       await q("[data-review]").waitFor({ state: "detached" });

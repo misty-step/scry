@@ -31,7 +31,7 @@
 {{end}}
 
 {{define "explain"}}{{if .Judged.Explainable}}
-        <section class="review-drawer explanation" id="explanation" aria-labelledby="why-title" data-explanation-block{{if not .ExplainOpen}} hidden{{end}}>
+        <section class="explanation" id="explanation" aria-labelledby="why-title" data-explanation-block{{if not .ExplainOpen}} hidden{{end}}>
           <h2 class="sr" id="why-title">Why</h2>
           <p data-explanation role="status">{{.Judged.Explanation}}</p>
           <p class="{{if .Judged.Edited}}meta{{else}}sr{{end}}" data-explain-provenance{{if or (not .Judged.Explanation) .ExplainFallback}} hidden{{end}}>Based on the question and answer at grading.</p>
@@ -143,12 +143,12 @@
 
 {{define "review-schedule"}}
         <section class="review-schedule" aria-label="This card's schedule"{{if .Telemetry}} data-telemetry{{end}}>
-          {{with .Telemetry}}<details class="schedule-breakdown">
+          {{with .Telemetry}}<details class="schedule-breakdown" name="review-help">
             <summary class="schedule-strip">
               <span class="schedule-facts">
                 <span>{{icon "calendar"}}<span data-next-rel aria-label="{{.NextRel}}">{{.NextShort}}</span></span>
               </span>
-              <span class="schedule-label">Schedule details {{icon "chevron"}}</span>
+              <span class="schedule-label"><span>Schedule details</span>{{icon "chevron"}}</span>
             </summary>
             <dl class="schedule-list" id="review-schedule-details">
               {{if .NextDate}}<div><dt>Next review</dt><dd data-next-review><time datetime="{{.NextISO}}">{{.NextDate}}</time></dd></div>{{end}}
@@ -161,49 +161,48 @@
         </section>
 {{end}}
 
-{{define "review-example"}}
-        {{with .ReviewExample}}
-          <details class="review-drawer" data-review-example>
-            <summary class="recall-bridges-toggle"><span>{{icon "bulb"}} Example</span>{{icon "chevron"}}</summary>
+{{define "review-details"}}
+        <div class="review-index mb-accordion">
+          {{with .ReviewExample}}
+          <details class="review-drawer" name="review-help" data-review-example>
+            <summary><span>{{icon "bulb"}} Example</span></summary>
             <ol class="tutor-example">
               {{range .}}<li class="tutor-step"><h3>{{.Label}}</h3><p>{{.Body}}</p></li>{{end}}
             </ol>
           </details>
-        {{end}}
-{{end}}
-
-{{define "review-details"}}
-        {{if and .SpacingPractice (not .StudyDiagram) (not .SupplementalVisual)}}
-          <details class="review-drawer" data-review-visual>
-            <summary class="recall-bridges-toggle"><span>{{icon "calendar"}} Diagram</span>{{icon "chevron"}}</summary>
-            {{template "spacing-practice" .}}
+          {{end}}
+          {{if or .StudyDiagram (and .SpacingPractice (not .SupplementalVisual))}}
+          <details class="review-drawer" name="review-help" data-review-visual>
+            <summary><span>{{icon "calendar"}} Diagram</span></summary>
+            {{with .StudyDiagram}}<div class="review-diagram" data-review-diagram>{{template "step-diagram" .}}</div>
+            {{else}}{{template "spacing-practice" .}}{{end}}
           </details>
-        {{end}}
-        {{with .ReviewSources}}
-          <details class="review-drawer" id="review-materials" data-review-materials>
-            <summary class="recall-bridges-toggle"><span>{{icon "books"}} Study materials</span>{{icon "chevron"}}</summary>
-            <div aria-label="Study materials">{{template "lesson-sources" .}}</div>
+          {{end}}
+          {{with .ReviewSources}}
+          <details class="review-drawer" name="review-help" id="review-materials" data-review-materials>
+            <summary><span>{{icon "books"}} Study materials <span class="review-count">{{.Count}}</span></span></summary>
+            {{template "review-sources" .}}
           </details>
-        {{end}}
-        {{with .RelatedBridges}}
-        <details class="review-drawer recall-bridges" data-related-bridges>
-          <summary class="recall-bridges-toggle">
-            <span>{{icon "bridge"}} Prerequisites</span>{{icon "chevron"}}
-          </summary>
-          <ul class="recall-bridge-list">
-            {{range .}}
-            <li class="recall-bridge-row">
-              <div>
-                <p class="recall-bridge-title">{{.Title}}</p>
-                <p class="meta recall-relation">{{.Relation}}</p>
-                {{if .Excerpt}}<p class="recall-bridge-excerpt">{{.Excerpt}}</p>{{end}}
-              </div>
-              <a class="link quiet recall-inspect" href="{{.URL}}" target="_blank" rel="noopener" aria-label="Inspect {{.Title}} (opens in a new tab)">{{icon "book"}}</a>
-            </li>
-            {{end}}
-          </ul>
-        </details>
-        {{end}}
+          {{end}}
+          {{with .RelatedBridges}}
+          <details class="review-drawer" name="review-help" data-related-bridges>
+            <summary><span>{{icon "bridge"}} {{.Heading}} <span class="review-count">{{len .}}</span></span></summary>
+            <ul class="recall-bridge-list" data-capture-private>
+              {{$mixed := .Mixed}}
+              {{range $i, $row := .}}
+              <li>
+                <a class="recall-bridge-row" href="{{.URL}}" target="_blank" rel="noopener"
+                   aria-label="Inspect {{.Title}}, {{.Relation}} (opens in a new tab)"{{if .Excerpt}} aria-describedby="review-connection-{{$i}}"{{end}}>
+                  <span class="recall-bridge-title">{{.Title}}</span>
+                  {{if $mixed}}<span class="recall-relation">{{.Relation}}</span>{{end}}
+                  {{with .Excerpt}}<span class="recall-bridge-excerpt" id="review-connection-{{$i}}">{{.}}</span>{{end}}
+                </a>
+              </li>
+              {{end}}
+            </ul>
+          </details>
+          {{end}}
+        </div>
 {{end}}
 
 {{define "review-mark"}}<strong id="study-verdict" class="review-mark" data-verdict="{{.Judged.Verdict}}">{{icon .Judged.MarkIcon}}{{if .Judged.Skipped}}<span data-verdict-label>Revealed</span><span class="sr" data-verdict-grade>{{.Judged.Grade}}</span>{{else}}<span data-verdict-label data-verdict-grade>{{.Judged.Grade}}</span>{{end}}</strong>{{end}}
@@ -233,12 +232,12 @@
                 {{else if ne .Judged.Kind "exact"}}
                   <dl class="compare review-compare attempt">{{template "review-attempt" .}}</dl>
                 {{end}}
+                {{if or .LearnConcept (and .Bridge .Bridge.Struggle.Offer)}}
                 <div class="review-support">
                   {{if .LearnConcept}}<a class="studio-launch" data-learn-concept href="{{.LearnConcept}}">{{icon "book"}} Learn this concept</a>{{end}}
                   {{with .Bridge}}{{if .Struggle.Offer}}{{template "bridge-build" .}}{{end}}{{end}}
                 </div>
-                {{template "review-example" .}}
-                {{with .StudyDiagram}}<div class="review-diagram" data-review-diagram>{{template "step-diagram" .}}</div>{{end}}
+                {{end}}
                 {{template "review-details" .}}
                 {{template "card-utilities" .}}
               </div>
@@ -268,12 +267,12 @@
         </details>
         {{if ne .Judged.Kind "right"}}
         <div class="review-reading">
-          <p class="verdict"{{if .Judged.GeneralWhy}} data-general-reason{{end}}>
+          <div class="verdict"{{if .Judged.GeneralWhy}} data-general-reason{{end}}>
             {{template "review-mark" .}}
+            {{if .Judged.Explainable}}<button class="dock-secondary" type="submit" form="review-explain" data-explain aria-expanded="{{if .ExplainOpen}}true{{else}}false{{end}}" aria-controls="explanation"><span data-explain-label>Why?</span>{{icon "chevron"}}</button>{{end}}
             <span class="why">{{.Judged.Why}}{{with .Judged.ExactCount}} {{.}}{{end}}</span>
-            {{if .Judged.Explainable}}<button class="btn dock-secondary" type="submit" form="review-explain" data-explain aria-expanded="{{if .ExplainOpen}}true{{else}}false{{end}}" aria-controls="explanation"><span data-explain-label>Why?</span>{{icon "chevron"}}</button>{{end}}
-          </p>
-          {{template "explain" .}}
+            {{template "explain" .}}
+          </div>
           {{if eq .Judged.Kind "exact"}}
             {{template "review-comparison" .}}
           {{else if and .Contrast (not .QuizReveal) (not .SupplementalVisual)}}

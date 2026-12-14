@@ -1,5 +1,12 @@
 # NOTES
 
+## Reading a review [REV-1, REV-2]
+
+- The grade, Why? and its response share a single note. Keep the correction in place. Opening Details closes the note and vice versa. Keep the explanation on the attempt, even when the learner closes it while waiting. A switch of view never requests another grade.
+- Use one open section for examples, diagrams, readings, connections or the schedule. A source title opens the original when available. The adjacent disclosure opens its note. Keep source management in the lesson and Topics.
+- A prerequisite must have a directed edge or an explicit bridge. Group other links by their actual relationship to the current concept. For a mixed group, put each relationship under its title. Show the cited reading once in Study materials, including when the card moves.
+- Adapt Manaburn’s masthead, buttons, accordion and footer from bcbc7e395e with its MIT notice. Both themes use the same paper and ink roles across routes. Retain Scry’s mark, verdict colors, phase icons and progress ticks. On very narrow phones, keep the schedule label accessible and use the date and chevron as the visible control.
+
 ## Study review and the microphone [REV-1, VOICE-1]
 
 - A correct concept answer keeps the original question in place. The verdict itself opens the comparison and supporting tools. Show an identical answer once. For partial answers, misses and reveals, teach the correction before the optional details. Keep exact-text differences and practice status visible. Collapse matching parent and child names in the review heading.

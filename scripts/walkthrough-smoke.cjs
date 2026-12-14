@@ -116,6 +116,7 @@ const output = process.env.SCRY_WALKTHROUGH_SCREENSHOTS;
         ["Study", "Topics"]);
       const footer = page.getByRole("navigation", { name: "Footer", exact: true });
       assert.deepEqual(await footer.getByRole("link").allInnerTexts(), ["Learn something new", "Settings"]);
+      assert.equal(await page.locator(".foot-app .mb-credit a").getAttribute("href"), "https://mistystep.io/");
       for (const link of await destinations.all()) {
         assert.equal(await link.locator("svg[aria-hidden=true]").count(), 1);
         assert.equal(await link.locator(".nav-word").innerText(), await link.getAttribute("aria-label"));
@@ -127,8 +128,18 @@ const output = process.env.SCRY_WALKTHROUGH_SCREENSHOTS;
         await page.evaluate(() => document.body.clientWidth / 2)) < 1);
       const active = nav.locator('[aria-current="page"]');
       assert.equal(await active.getAttribute("aria-label"), "Study");
-      assert.equal(await active.evaluate(link => getComputedStyle(link).color),
-        colorScheme === "dark" ? "rgb(146, 177, 255)" : "rgb(20, 63, 204)");
+      const expectInkPill = async control => {
+        const [fg, bg, radius] = await control.evaluate(el => {
+          const style = getComputedStyle(el);
+          return [style.color, style.backgroundColor, parseFloat(style.borderTopLeftRadius)];
+        });
+        const dark = colorScheme === "dark";
+        assert.equal(fg, dark ? "rgb(14, 17, 21)" : "rgb(243, 239, 229)");
+        assert.equal(bg, dark ? "rgb(236, 232, 222)" : "rgb(27, 26, 22)");
+        assert(radius >= 22);
+      };
+      await expectInkPill(active);
+      await expectInkPill(page.locator("[data-check]"));
       const phase = page.locator(".study-phase summary");
       const label = page.locator("[data-card-state]");
       if (touch) await phase.tap(); else await phase.hover();
@@ -145,7 +156,7 @@ const output = process.env.SCRY_WALKTHROUGH_SCREENSHOTS;
       await page.locator("[data-answer-input]").focus();
       await gauge(1, 4);
       const waiting = await paper();
-      assert.equal(waiting, colorScheme === "dark" ? "rgb(20, 24, 33)" : "rgb(253, 252, 248)");
+      assert.equal(waiting, colorScheme === "dark" ? "rgb(14, 17, 21)" : "rgb(236, 231, 219)");
       if (variant === "desktop-light") await screenshot("s06-desktop-study.png");
       const submission = "The next best option you give up by making a choice.";
       await page.locator("[data-answer-input]").fill(submission);
@@ -182,6 +193,7 @@ const output = process.env.SCRY_WALKTHROUGH_SCREENSHOTS;
       assert(await more.locator("[data-verdict-label]").isVisible());
       assert.equal(await page.locator("[data-review-more]").evaluate(el => el.open), false);
       const nextBox = await page.locator("[data-next]").boundingBox();
+      await expectInkPill(page.locator("[data-next]"));
       const verdictBox = await more.boundingBox();
       assert(nextBox && nextBox.y + nextBox.height <= height);
       assert(verdictBox.width >= 44 && verdictBox.height >= 44);

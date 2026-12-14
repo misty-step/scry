@@ -151,7 +151,7 @@ try {
       const schedule = page.locator(".schedule-strip");
       const next = () => page.locator("[data-next]");
       const why = page.getByRole("button", { name: "Why?", exact: true });
-      const materials = page.locator("#review-materials summary");
+      const materials = page.locator("#review-materials > summary");
       const submit = async (answer, verdict) => {
         await page.locator("[data-learn], [data-answer-form]").first().waitFor();
         if (await page.locator("[data-learn]").isVisible()) {
@@ -199,7 +199,7 @@ try {
         });
         assert.equal(info.h1, 1);
         assert.equal(info.grid, "none");
-        assert.equal(info.paper, colorScheme === "dark" ? "rgb(20, 24, 33)" : "rgb(253, 252, 248)");
+        assert.equal(info.paper, colorScheme === "dark" ? "rgb(14, 17, 21)" : "rgb(236, 231, 219)");
         assert.equal(info.compareBackground, "rgba(0, 0, 0, 0)");
         assert.ok(info.breadcrumb.bottom <= info.questions.y && info.questions.bottom <= info.verdict.y);
         for (const [name, b] of Object.entries(info.boxes)) assert.ok(b.y + info.scrollY >= 0 && b.h > 0, `${config}: ${name} ${JSON.stringify(b)}`);
@@ -276,9 +276,15 @@ try {
       await activate(materials, "Enter");
       assert.equal(await materials.evaluate(el => el.parentElement.open), true);
       assert.ok(await page.getByRole("link", { name: "Test design handbook" }).isVisible());
+      assert.equal(await page.locator("#review-materials [data-save-source], #review-materials .source-actions").count(), 0);
+      assert.doesNotMatch(await page.locator("#review-materials").innerText(), /Save[d]? to concept|Add source|All materials/);
+      assert.equal(await page.locator(".schedule-breakdown[open]").count(), 0);
+      await shot("reading");
       assert.equal(await page.locator("#review-materials a[href^='/library/items/']").count(), 0);
       if (!phone) assert.equal(await materials.evaluate(el => document.activeElement === el), true);
-      await activate(materials, "Space");
+      await activate(schedule, "Enter");
+      assert.equal(await materials.evaluate(el => el.parentElement.open), false);
+      assert.ok(await page.locator(".schedule-list").isVisible());
       const explained = page.waitForResponse(r => r.url().endsWith("/study/explain"));
       await activate(why, "Enter");
       assert.equal((await explained).status(), 200);
@@ -287,6 +293,13 @@ try {
       assert.doesNotMatch(await explanation.textContent(), /Rebuild:|…/);
       assert.equal(await page.locator(".verdict .why").isVisible(), false);
       if (!phone) assert.equal(await why.evaluate(el => document.activeElement === el), true);
+      assert.equal(await page.locator("[data-review-more]").evaluate(el => el.open), false);
+      assert.equal(await why.getAttribute("aria-expanded"), "true");
+      assert.equal(await page.locator(".verdict [data-explanation]:visible").count(), 1);
+      const anchor = await why.boundingBox(), result = await explanation.boundingBox();
+      assert.ok(result.y >= anchor.y + anchor.height - 1 && result.y - anchor.y - anchor.height < 20);
+      assert.ok(anchor.x >= result.x && anchor.x + anchor.width <= result.x + result.width);
+      await shot("why");
       const cached = await data.api("POST", `reviews/${reviewID}/explain`);
       assert.equal(cached.text, await explanation.textContent());
       let repeatedWhy = 0;
@@ -299,6 +312,10 @@ try {
       await activate(why, "Enter");
       assert.equal(await explanation.textContent(), cached.text);
       assert.equal(repeatedWhy, 0);
+      await activate(page.locator("[data-review-more] > summary"), "Enter");
+      await page.locator("[data-explanation-block]").waitFor({ state: "hidden" });
+      assert.equal(await why.getAttribute("aria-expanded"), "false");
+      assert.equal(await page.locator("[data-explanation]").textContent(), cached.text);
       assert.equal(await page.locator("[data-copy-id]").count(), 0);
       assert.equal(await page.getByRole("link", { name: "Full answer", exact: true }).count(), 0);
       assert.equal(await page.locator("#full-question .long-text").textContent(), reviewQuestion);

@@ -401,17 +401,22 @@ func TestStory_S139_2_ReviewShowsStudyMaterialsOnlyAfterGrading(t *testing.T) {
 	}
 	w.model.script = []ai.Judgment{{Verdict: srs.Missed, Reason: ai.CriterionSentence(srs.Missed)}}
 	review := b.answer(long, "the price")
-	d := regexp.MustCompile(`(?s)<details[^>]*data-review-materials.*?</details>`).FindString(review)
+	// A note has its own disclosure, so the first </details> can precede
+	// the end of the reading list.
+	d := regexp.MustCompile(`(?s)<details[^>]*data-review-materials.*?</ul>`).FindString(review)
 	if d == "" {
 		t.Fatal("no Study materials after grading")
 	}
 	if strings.Contains(d[:strings.Index(d, ">")], " open") {
 		t.Error("the disclosure opens open")
 	}
-	has(t, d, "Study materials", "ARTICLE", "EXPLAINER", "DIAGRAM",
+	has(t, d, "Study materials", "ARTICLE", "EXPLAINER", "DIAGRAM", "data-capture-private",
 		`href="https://en.wikipedia.org/wiki/Opportunity_cost" target="_blank" rel="noopener noreferrer nofollow"`, "en.wikipedia.org",
 		"Picture two roads.\nThe one you take")
 	hasNot(t, d, `href="/library/items/`, "RELATED", s139Same, s139Tagged, s139Exact, s139Linked)
+	if strings.Count(d, `<details name="review-source-note">`) != 2 {
+		t.Error("only the two resources with excerpts should have closed note disclosures")
+	}
 	order := []string{"Opportunity cost on Wikipedia", "The road not taken", "A map of one choice"}
 	at := -1
 	for _, title := range order {
@@ -435,6 +440,38 @@ func TestStory_S139_2_ReviewShowsStudyMaterialsOnlyAfterGrading(t *testing.T) {
 	empty := b.mustGet("/library/ideas/" + strconv.FormatInt(sunk.IdeaID, 10))
 	hasNot(t, empty, "data-connected")
 	has(t, empty, "No study materials attached yet.", "Add study material")
+}
+
+// [REV-2] A saved link and an editorial suggestion share a reading list.
+func TestRev2_ReviewSourcesAreForReading(t *testing.T) {
+	w := newWorld(t)
+	b, token := s139Learner(t, w, "review-reading@example.com")
+	const source = "https://www.youtube.com/watch?v=3WJYp98eys8"
+	st, _ := w.api("POST", "/api/v1/items", token, `{"items":[{
+		"question":"How does the spacing effect compare with cramming?",
+		"answer":"A delay allows forgetting and makes retrieval more effortful.",
+		"idea":"Learning science",
+		"ideaResources":[{"kind":"video","title":"My study guide","url":"`+source+`","body":"Try a break between tests."}]
+	}]}`)
+	if st != http.StatusCreated {
+		t.Fatal(st)
+	}
+	front := b.mustGet("/study")
+	hasNot(t, front, source, "My study guide", "Optimizing Distributed Practice")
+	item, ok := b.current(front)
+	if !ok {
+		t.Fatal("no waiting card")
+	}
+	review := b.answer(item, "I remember more.")
+	list := between(t, review, "data-review-materials", "</ul>")
+	has(t, list, "data-capture-private", "My study guide", "www.youtube.com",
+		"Optimizing Distributed Practice", "Cepeda and colleagues")
+	if strings.Count(list, `href="`+source+`"`) != 1 {
+		t.Error("the saved source must replace the matching suggested link")
+	}
+	note := between(t, list, `<details name="review-source-note">`, "</details>")
+	has(t, note, `aria-label="About My study guide"`, "Try a break between tests.")
+	hasNot(t, review, "data-save-source", "Save to concept", "Saved to concept", "Add source", "All materials", "#material-title")
 }
 
 // [REV-2] Preserve the concrete distinction without labels or clipped text.

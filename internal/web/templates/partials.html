@@ -274,6 +274,39 @@
 </figure>
 {{end}}
 
+{{/* Review is for reading. The lesson and Topics own saving and editing. */}}
+{{define "review-sources"}}
+  <ul class="review-sources" data-capture-private>
+    {{with .Materials}}{{range .Resources}}{{template "review-source" .}}{{end}}{{end}}
+    {{range .Links}}
+      {{template "review-source" (dict "Title" .Title "Kind" .Format "Host" .Source "URL" .URL "Body" .Summary)}}
+    {{end}}
+  </ul>
+{{end}}
+
+{{define "review-source-label"}}
+  <span class="source-label">
+    <span class="source-title">{{.Title}}</span>
+    <span class="source-credit">{{if eq .Kind "PDF"}}PDF{{else}}<span>{{.Kind}}</span>{{end}}{{with .Host}} · {{.}}{{end}}</span>
+  </span>
+{{end}}
+
+{{define "review-source"}}
+  <li>
+    {{if .URL}}
+      <a href="{{.URL}}" target="_blank" rel="noopener noreferrer nofollow" data-resource-link
+         aria-label="{{.Title}}" aria-description="{{.Kind}}{{with .Host}} · {{.}}{{end}}. Opens in a new tab.">{{template "review-source-label" .}}</a>
+    {{end}}
+    {{if .Body}}
+      <details name="review-source-note">
+        {{if .URL}}<summary aria-label="About {{.Title}}" title="About this source">{{icon "chevron"}}</summary>
+        {{else}}<summary>{{template "review-source-label" .}}{{icon "chevron"}}</summary>{{end}}
+        <p>{{.Body}}</p>
+      </details>
+    {{end}}
+  </li>
+{{end}}
+
 {{define "lesson-sources"}}
   {{with .Materials}}
   <div data-capture-private>{{template "material-list" .}}</div>

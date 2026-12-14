@@ -8,8 +8,7 @@
 .concept-steer [aria-pressed="true"] { color: var(--accent); }
 .concept-steer .meta { margin-top: 4px; }
 .pane-idea .idea-head { justify-content: start; align-items: center; gap: 10px; }
-.pane-idea .idea-head .btn { border-radius: 10px; }
-.pane-idea .idea-head .study-idea { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.pane-idea .idea-head .study-idea { background: var(--ink); border-color: var(--ink); color: var(--on-accent); }
 .pane-idea .study-idea { font: 500 15px/1 var(--text); }
 .pane-idea .idea-title { overflow-wrap: anywhere; margin: 0; }
 .pane-idea .idea-summary { max-width: 62ch; font-size: 17px; line-height: 1.5; color: var(--ink-body); }
