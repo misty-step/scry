@@ -1,7 +1,8 @@
-/* Shared by Create and the first visit to Study. */
-.composer {
+/* Ask in place and start with a single explanation. */
+.composer, .draft {
   max-width: 680px;
   margin-inline: auto;
+  display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s4);
 }
@@ -14,30 +15,48 @@
   background: var(--raised);
   border-radius: 12px;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .composer details[open] :is(.examples, #import) { animation: rise-in var(--motion-arrive) var(--ease) both; }
+.composer .answer-line:has(.voice-bar:not([hidden])) .ask-input { padding-inline-end: 54px; }
+.composer [data-voice-state] .ask-input { border-color: var(--accent); }
+.composer [data-voice-state] .ask-input:not(:placeholder-shown) + .voice-bar {
+  position: relative; inset: auto; margin-top: 6px; background: transparent;
 }
-.composer-actions {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: var(--s3);
-}
-.composer-actions .btn { justify-self: start; }
-.composer-examples { display: contents; }
-.composer-examples summary { justify-self: start; min-height: 48px; padding-inline: var(--s2); }
-.composer-examples::details-content { grid-column: 1 / -1; }
-.composer-examples .examples { grid-column: 1 / -1; }
-.composer details[open] > summary .icon-chevron { transform: rotate(180deg); }
+.composer [data-status]:empty { display: none; }
+.composer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.composer-more { justify-self: start; }
+.composer-more .learn-chat-toggle { min-height: 44px; }
+.composer details[open] > summary .icon-chevron,
+.draft-outline[open] > summary .icon-chevron { transform: rotate(180deg); }
 .composer-import { border-block-start: 1px solid var(--line); padding-block-start: var(--s2); }
 .composer-import summary { color: var(--ink-muted); }
 .composer #import { scroll-margin-top: 72px; }
 .composer .import-form, .composer .field { grid-template-columns: minmax(0, 1fr); }
 .composer .import-file { min-width: 0; }
+.first-lesson {
+  display: grid;
+  gap: var(--s5);
+  overflow-wrap: anywhere;
+}
+.first-lesson .display { font-size: clamp(34px, 5vw, 48px); text-wrap: pretty; line-height: 1.12; }
+.lesson-response { font-size: clamp(19px, 3vw, 23px); line-height: 1.5; }
+.lesson-case {
+  color: var(--ink-muted);
+  font-size: var(--body);
+  line-height: 1.55;
+}
+.draft-more, .draft-outline > summary { min-height: 44px; }
+.draft-outline .list-head { margin-block: var(--s4); }
+.draft-outline .sug-text .meta { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .first-lesson, .composer details[open] :is(.examples, #import), .draft-outline[open] > .list-head {
+    animation: rise-in var(--motion-arrive) var(--ease) both;
+  }
+}
+@media (max-width: 640px), (pointer: coarse) {
+  .draft-outline .hints { display: none; }
+}
 @media (pointer: coarse) {
   .composer .ask-input { resize: none; }
 }
 @media (max-width: 400px) {
-  .composer-actions:has([data-cta="starter"]) { grid-template-columns: 1fr; }
-  .composer-actions:has([data-cta="starter"]) .btn { justify-self: stretch; }
+  .composer-actions .btn { padding-inline: 12px; }
 }

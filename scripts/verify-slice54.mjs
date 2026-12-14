@@ -342,7 +342,9 @@ async function run(browser, c, state) {
   check(c.name + " create: tapping an example fills the field", filled === ex[1].text, { filled, want: ex[1].text });
   if (!c.mobile) await shot(page, "desktop-create-example-filled.png");
   await Promise.all([page.waitForURL(/\/learn\/\d+/), press(page, c, ".ask button.btn-accent")]);
-  await page.waitForFunction(() => !document.querySelector("[data-drafting]") && document.querySelector(".draft-idea .sug"), null, { timeout: 30000 });
+  await page.waitForSelector("[data-first-lesson]", { timeout: 30000 });
+  await press(page, c, ".draft-more, [data-draft-outline] > summary");
+  await page.waitForSelector("[data-draft-outline][open] .draft-idea .sug", { timeout: 30000 });
   await settle(page);
   const draft = await page.evaluate(() => ({ ideas: document.querySelectorAll(".draft-idea").length, rows: document.querySelectorAll(".draft-idea .sug").length, perRowIdea: document.querySelectorAll(".draft-idea .sug .sug-idea").length }));
   check(c.name + " create: draft outline rows do not repeat the idea heading", draft.ideas > 0 && draft.rows > 0 && draft.perRowIdea === 0, draft);

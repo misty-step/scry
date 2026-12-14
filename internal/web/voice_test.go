@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-func TestVOICE1_OnlyStudyCanUseTheMicrophone(t *testing.T) {
+func TestVOICE1_OnlyAskingAndPracticeCanUseTheMicrophone(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
 	check := func(path, microphone string) {
@@ -22,6 +22,11 @@ func TestVOICE1_OnlyStudyCanUseTheMicrophone(t *testing.T) {
 	}
 	check("/signin", "()")
 	b.signUp("voice-test@example.com")
+	check("/study", "(self)")
+	check("/learn", "(self)")
+	for _, path := range []string{"/study", "/learn"} {
+		has(t, b.mustGet(path), "data-ask-input", "data-voice", "/static/voice.js", "/static/recorder.js")
+	}
 	b.addSet("nato-alphabet")
 	check("/library", "()")
 	check("/study", "(self)")

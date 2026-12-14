@@ -53,6 +53,11 @@
     const label = bar.querySelector("[data-voice-label]");
     const clock = bar.querySelector("[data-voice-clock]");
     const status = form.querySelector("[data-status], [data-learn-status]");
+    const asking = form.hasAttribute("data-ask");
+    const speak = asking ? "Speak your question" : mic.title;
+    const permission = asking ? "Allow microphone access or type your question." : "Allow microphone access or type your answer.";
+    mic.title = speak;
+    mic.setAttribute("aria-label", speak);
     bar.hidden = false;
 
     function state(phase, text) {
@@ -87,7 +92,7 @@
       input.readOnly = false;
       delete line.dataset.voiceState;
       mic.hidden = false;
-      mic.title = "Speak answer";
+      mic.title = speak;
       mic.setAttribute("aria-label", mic.title);
       cancel.hidden = true;
       clock.textContent = label.textContent = "";
@@ -101,14 +106,14 @@
 
     async function start() {
       if (active || input.readOnly || !form.isConnected || form.closest("[data-unconfirmed-card]")) return;
-      const actions = document.querySelectorAll("[data-check], [data-reveal], [data-teach], [data-snooze], [data-delete], [data-learn-form] button:not([type=button])");
+      const actions = asking ? form.querySelectorAll(".composer-actions button") : document.querySelectorAll("[data-check], [data-reveal], [data-teach], [data-snooze], [data-delete], [data-learn-form] button:not([type=button])");
       const rec = active = {abort: new AbortController(), enable: setAside([...actions]), chunks: [], length: 0};
       rec.cancel = () => finish(rec);
       status.textContent = "";
       status.removeAttribute("data-voice-error");
       input.readOnly = true;
       state("requesting", "Starting mic…");
-      rec.deadline = setTimeout(() => finish(rec, "Allow microphone access or type your answer."), 30000);
+      rec.deadline = setTimeout(() => finish(rec, permission), 30000);
       try {
         // Resume within the original user gesture. A late permission grant
         // must close its own tracks, even if a new card is already visible.
@@ -144,8 +149,7 @@
           if (s >= maxSeconds) stop(rec);
         }, 250);
       } catch (err) {
-        finish(rec, err.name === "NotAllowedError" ? "Allow microphone access or type your answer." :
-          "Mic unavailable. Try again or type your answer.");
+        finish(rec, err.name === "NotAllowedError" ? permission : "Mic unavailable. Try again or type instead.");
       }
     }
 
@@ -179,7 +183,9 @@
         if (!response.ok) return finish(rec, result.error || "Couldn't transcribe. Try again.");
         const text = result.text?.trim();
         if (!result.caught || !text) return finish(rec, unheard);
-        input.value += (input.value && !/\s$/.test(input.value) ? " " : "") + text;
+        const next = input.value + (input.value && !/\s$/.test(input.value) ? " " : "") + text;
+        if (asking && next.length > input.maxLength) return finish(rec, "Too long to add. Shorten the question first.");
+        input.value = next;
         finish(rec);
         input.dispatchEvent(new Event("input", {bubbles: true}));
         if (document.activeElement === mic && matchMedia("(hover: hover) and (pointer: fine)").matches) {
@@ -187,9 +193,9 @@
           input.setSelectionRange(input.value.length, input.value.length);
         }
         input.scrollTop = input.scrollHeight;
-        label.textContent = "Transcript added. Review your answer.";
+        label.textContent = asking ? "Transcript added. Review your question." : "Transcript added. Review your answer.";
       } catch {
-        finish(rec, "Couldn't transcribe. Try again or type your answer.");
+        finish(rec, "Couldn't transcribe. Try again or type instead.");
       }
     }
 
@@ -211,7 +217,7 @@
     if (active && event.key === "Escape") { event.preventDefault(); cancel(); }
   }, true);
   document.addEventListener("submit", event => {
-    if (active && event.target.closest("[data-session], [data-fit-form]")) {
+    if (active && event.target.closest("[data-session], [data-fit-form], [data-ask]")) {
       event.preventDefault();
       event.stopImmediatePropagation();
     }

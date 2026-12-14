@@ -228,7 +228,7 @@ var books = []struct {
 	ideas []DraftIdea
 }{
 	{[]string{"meditations", "marcus aurelius"}, "Meditations", []DraftIdea{
-		{"The dichotomy of control", "Some things are up to us and some are not; peace comes from caring only about the first.", []string{"The view from above"}, []DraftItem{
+		{"The dichotomy of control", "When a train runs late, you can choose how to spend the wait. You cannot choose when the train arrives.", []string{"The view from above"}, []DraftItem{
 			{"In Meditations, what does Marcus Aurelius say is always within our power?", "Our own judgments and actions"},
 			{"According to Meditations, what disturbs people: events, or something else?", "Their judgments about events, not the events themselves"}}},
 		{"The view from above", "Seen from far enough away, most troubles are small and brief.", []string{"Memento mori"}, []DraftItem{
@@ -313,6 +313,42 @@ func (f *Fake) Draft(ctx context.Context, in DraftInput, sink DraftSink) (DraftR
 			}
 		}
 	}
+	// A few fixed teaching examples in test mode. Never use these to
+	// judge a response or to override the learner's pasted material.
+	if ideas == nil {
+		switch {
+		case strings.Contains(q, "recogni") && (strings.Contains(q, "recall") || strings.Contains(q, "retriev")):
+			head.Title = "Learning science"
+			ideas = []DraftIdea{{
+				Title:   "Recognition and recall",
+				Summary: "You spot “gato” on a list and know it means cat. Now hide the list and try to say “cat” in Spanish.",
+				Items: []DraftItem{
+					{"Why can you recognize a word but struggle to recall it?", "Recognition gives you the word as a cue. Recall asks you to produce it yourself."},
+					{"How would you practice recalling a new word?", "Try to produce it from its meaning before looking at the word."},
+				},
+			}}
+		case q == "second-order thinking":
+			head.Title = "Second-order thinking"
+			ideas = []DraftIdea{{
+				Title:   head.Title,
+				Summary: "A wider road shortens the drive. More people start driving, and the road fills up again.",
+				Items: []DraftItem{
+					{"What is second-order thinking?", "Ask what happens next because of the first effect of a decision."},
+					{"A store cuts prices. Which subsequent change in behavior could erase its short-term gain?", "Customers might wait for sales instead of buying at full price."},
+				},
+			}}
+		case q == "how https keeps a connection private":
+			head.Title = "HTTPS"
+			ideas = []DraftIdea{{
+				Title:   "Encrypted connections",
+				Summary: "Someone sharing your Wi-Fi may see which server you contact, but the text of your message stays private.",
+				Items: []DraftItem{
+					{"How does HTTPS keep a message private in transit?", "Your browser and the server use shared session keys to encrypt messages as they travel between them."},
+					{"What authenticates a website’s identity to your browser when using HTTPS?", "A valid certificate for the site's domain and proof that the server holds its private key."},
+				},
+			}}
+		}
+	}
 	if ideas == nil {
 		// A topic the starter shelf covers is drafted from it.
 		for _, s := range starter.All() {
@@ -360,8 +396,9 @@ func (f *Fake) Draft(ctx context.Context, in DraftInput, sink DraftSink) (DraftR
 	res := DraftResult{}
 	skipped := 0
 	for _, idea := range ideas {
-		// Shaped to the learner: ideas already in their library are left out.
-		if knows[strings.ToLower(idea.Title)] {
+		// Skip duplicate coverage in a broad outline. A direct question
+		// about an existing concept still deserves a reply.
+		if knows[strings.ToLower(idea.Title)] && !(len(ideas) == 1 && !material) {
 			skipped++
 			continue
 		}

@@ -298,6 +298,9 @@ async function learner(browser, config, opts, phone) {
   await pageHealth(page, config, "create");
   await shot(page, `${config}-create-markdown`);
   await Promise.all([page.waitForURL(/\/learn\/\d+/), page.press("[data-ask-input]", "Control+Enter")]);
+  await page.waitForSelector("[data-first-lesson]", { timeout: 15000 });
+  check(config, "create: the first lesson precedes approval", !await page.isVisible("text=Approve all"));
+  await page.click(".draft-more, [data-draft-outline] > summary");
   await page.waitForSelector("text=Approve all", { timeout: 15000 });
   const draftIdeas = await page.$$eval(".draft-idea", (d) => d.length);
   check(config, "create: Ctrl+Enter drafts an outline grouped by idea", draftIdeas >= 2, `${draftIdeas} ideas`);

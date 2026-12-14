@@ -297,7 +297,7 @@ func TestS106_4_ItemsBatchLimits1To50(t *testing.T) {
 }
 
 // S106-2: Create is one multi-line field in Body type that takes up to
-// 16,000 characters, with the hint, the example prompts, "Draft cards" and
+// 16,000 characters, with the hint, the example prompts, "Teach me" and
 // Cmd/Ctrl+Enter; over-long text is refused in words, and pasted material
 // keeps its line breaks.
 func TestS106_2_CreateTextareaUpTo16000Chars(t *testing.T) {
@@ -307,7 +307,7 @@ func TestS106_2_CreateTextareaUpTo16000Chars(t *testing.T) {
 	page := b.mustGet("/learn")
 	has(t, page, `<textarea class="ask-input" id="q" name="q" rows="3"`, `maxlength="16000"`,
 		`aria-labelledby="ask-title"`, `<details class="composer-examples">`, `data-example="Meditations by Marcus Aurelius"`,
-		`aria-keyshortcuts="Control+Enter Meta+Enter">Draft cards</button>`)
+		`aria-keyshortcuts="Control+Enter Meta+Enter">Teach me</button>`)
 	hasNot(t, page, `<input class="ask-input`, `maxlength="300"`, "Draft it", "⌘/ctrl + enter to draft")
 	js, _ := os.ReadFile("static/app.js")
 	for _, want := range []string{`e.key === "Enter" && (e.metaKey || e.ctrlKey)`, "requestSubmit()", "scrollHeight"} {
@@ -347,7 +347,7 @@ func TestS106_2_CreateTextareaUpTo16000Chars(t *testing.T) {
 		t.Errorf("the material lost its line breaks: %q", got[:120])
 	}
 	draft := b.mustGet(b.path)
-	title := regexp.MustCompile(`<h1 class="display">([^<]*)</h1>`).FindStringSubmatch(draft)
+	title := regexp.MustCompile(`<h2 class="title">([^<]*)</h2>`).FindStringSubmatch(draft)
 	if title == nil || title[1] != "Field notes" {
 		t.Errorf("draft title = %v, want the first heading", title)
 	}
@@ -399,12 +399,12 @@ func TestS106_2_MarkdownDraftsFromFixtureToApproval(t *testing.T) {
 	b.get("/learn")
 	b.post("/learn", "q", pastedNote)
 	if !strings.HasPrefix(b.path, "/learn/") {
-		t.Fatalf("Draft cards ended at %s", b.path)
+		t.Fatalf("Teach me ended at %s", b.path)
 	}
 	w.app.WaitDrafts()
 	draftPath := b.path
 	page := b.mustGet(draftPath)
-	has(t, page, `<h1 class="display">Caching in web services</h1>`, "from your notes", "Approve all",
+	has(t, page, `<h2 class="title">Caching in web services</h2>`, "from your notes", "Approve all",
 		"Cache-aside", "Write-through", "Eviction", "Thundering herd",
 		"In your notes on “Cache-aside”, what is Cache-aside?",
 		"the application, not the cache, loads missing entries")

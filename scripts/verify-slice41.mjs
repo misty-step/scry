@@ -378,7 +378,7 @@ async function run(browser, c) {
 
     // 4, 8. Create, Inbox, Library, Settings.
     await page.goto(base + "/learn", { waitUntil: "load" });
-    check(n + " (4) Create opens on the learner's question", (await text(page, "#ask-title")) === "What do you want to know?" && !!(await page.$("[data-ask-input]")) && (await page.title()) === "Create · scry");
+    check(n + " (4) Create opens on the learner's question", (await text(page, "#ask-title")) === "What do you want to know?" && !!(await page.$("[data-ask-input]")) && (await page.title()) === "Learn · scry");
     await audit(page, c, "Create");
     if (n === "desktop-light") await shot(page, "07-create-desktop.png");
     await page.goto(base + "/inbox", { waitUntil: "load" });

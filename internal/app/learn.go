@@ -36,6 +36,11 @@ func NormalizeLearn(query string) string {
 	return query
 }
 
+// QuestionTitle is the compact label used to find saved questions.
+func QuestionTitle(query string) string {
+	return ai.Clip(strings.Join(strings.Fields(query), " "), maxDraftTitle)
+}
+
 // DraftTitle names a draft before the model does: a short request names
 // itself; pasted material (several lines, or longer than a topic) is
 // named by its first Markdown heading, or else its first line, cut to at
@@ -115,12 +120,9 @@ func (a *App) WaitDrafts() { a.drafts.Wait() }
 // material is shaped to them.
 func (a *App) Profile(ctx context.Context, u store.User) (ai.Learner, error) {
 	us := a.Store.For(u.ID)
-	titles, err := us.IdeaTitles(ctx)
+	titles, err := us.DraftTitles(ctx)
 	if err != nil {
 		return ai.Learner{}, err
-	}
-	if len(titles) > 400 {
-		titles = titles[:400]
 	}
 	l := ai.Learner{About: u.About, Knows: titles}
 	right, total, err := us.RecentVerdicts(ctx, a.now().AddDate(0, 0, -30))
@@ -175,6 +177,14 @@ func (a *App) runDraft(ctx context.Context, u store.User, id int64, query string
 		fail(err)
 		return
 	}
+	question := QuestionTitle(query)
+	queued, err := us.FromQuestion(ctx, id, question)
+	if err != nil {
+		settle(ai.Usage{})
+		fail(err)
+		return
+	}
+	first := true
 	sink := ai.DraftSink{
 		Head: func(h ai.DraftHead) error {
 			if t := ai.Clip(ai.PlainLine(h.Title), maxDraftTitle); t != "" {
@@ -187,8 +197,18 @@ func (a *App) runDraft(ctx context.Context, u store.User, id int64, query string
 		},
 		Idea: func(idea ai.DraftIdea) error {
 			for _, it := range idea.Items {
+				parent, title := d.Title, idea.Title
+				if queued {
+					parent = question
+					if first {
+						// The first reply belongs on the original concept.
+						// Any additional outline stays grouped beneath it.
+						parent, title = "", question
+					}
+				}
+				first = false
 				_, err := us.AddSuggestion(ctx, store.Suggestion{
-					DraftID: id, Source: d.Title, ParentTitle: d.Title, IdeaTitle: idea.Title, IdeaSummary: idea.Summary,
+					DraftID: id, Source: d.Title, ParentTitle: parent, IdeaTitle: title, IdeaSummary: idea.Summary,
 					Links: idea.Links, Prompt: it.Question, Answer: it.Answer,
 				}, a.now())
 				if err != nil {

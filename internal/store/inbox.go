@@ -119,6 +119,59 @@ func (u *UserStore) Suggestion(ctx context.Context, id int64) (Suggestion, error
 	return scanSuggestion(u.s.db.QueryRowContext(ctx, `SELECT `+sugCols+` FROM suggestions g WHERE g.id = ? AND g.user_id = ?`, id, u.uid))
 }
 
+// DraftTitles bounds the profile at the database, without mistaking an
+// unanswered saved question for something the learner has already studied.
+func (u *UserStore) DraftTitles(ctx context.Context) ([]string, error) {
+	rows, err := u.s.db.QueryContext(ctx, `SELECT title FROM ideas i
+		WHERE i.user_id = ? AND i.deleted_at = 0 AND i.origin != 'question'
+		ORDER BY i.id DESC LIMIT 400`, u.uid)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var t string
+		if err := rows.Scan(&t); err != nil {
+			return nil, err
+		}
+		out = append(out, t)
+	}
+	return out, rows.Err()
+}
+
+// A queued title can be shortened to fit the outline. Only an exact match
+// on the original words can attach a draft to the corresponding question.
+func (u *UserStore) draftSource(ctx context.Context, q querier, id int64, title string) (int64, error) {
+	var source int64
+	err := q.QueryRowContext(ctx, `SELECT r.id FROM drafts d
+		JOIN ideas i ON i.user_id = d.user_id AND i.deleted_at = 0
+		JOIN learning_resources r ON r.user_id = i.user_id AND r.idea_id = i.id
+		WHERE d.user_id = ? AND d.id = ? AND i.title = ? COLLATE NOCASE AND i.parent_id IS NULL
+		AND r.kind = 'explainer' AND r.title = 'Saved question' AND r.url = '' AND r.body = d.query
+		ORDER BY i.id LIMIT 1`, u.uid, id, title).Scan(&source)
+	return source, notFound(err)
+}
+
+// FromQuestion identifies an existing destination for the first lesson.
+func (u *UserStore) FromQuestion(ctx context.Context, id int64, title string) (bool, error) {
+	_, err := u.draftSource(ctx, u.s.db, id, title)
+	if errors.Is(err, ErrNotFound) {
+		return false, nil
+	}
+	return err == nil, err
+}
+
+// KeptLesson recovers the example from a draft after approval. Both the
+// approval and the live card must belong to this learner. A changed card
+// can't be used to continue a lesson with its old answer.
+func (u *UserStore) KeptLesson(ctx context.Context, draftID int64, card Item) (Suggestion, error) {
+	return scanSuggestion(u.s.db.QueryRowContext(ctx, `SELECT `+sugCols+` FROM suggestions g
+		WHERE g.user_id = ? AND g.draft_id = ? AND g.status = 'approved'
+		  AND g.prompt = ? AND g.answer = ? AND g.source = ? AND g.idea_title = ? COLLATE NOCASE
+		ORDER BY g.id LIMIT 1`, u.uid, draftID, card.Prompt, card.Answer, card.Source, card.IdeaTitle))
+}
+
 // SuggestionCounts reports how a draft's suggestions stand.
 func (u *UserStore) SuggestionCounts(ctx context.Context, draftID int64) (pending, approved, dismissed int, err error) {
 	err = u.s.db.QueryRowContext(ctx, `
@@ -132,6 +185,15 @@ func (u *UserStore) approve(ctx context.Context, tx *sql.Tx, s Suggestion, now t
 	if s.DraftID != 0 {
 		origin = "learn"
 		s.Agent = "Scry"
+		// A direct reply has no parent. Recheck the saved question in the
+		// approval transaction so removing it cannot resurrect a topic.
+		if s.ParentTitle == "" {
+			id, err := u.draftSource(ctx, tx, s.DraftID, s.IdeaTitle)
+			if err != nil {
+				return 0, err
+			}
+			s.SourceMaterialID = id
+		}
 	}
 	var ideaID, parentID int64
 	var err error
@@ -216,11 +278,12 @@ func (u *UserStore) Approve(ctx context.Context, id int64, now time.Time) (int64
 }
 
 // ApproveAll approves everything waiting in one draft (or, for draftID 0,
-// any old inbox suggestion still pending) and returns how many items were
-// added.
-func (u *UserStore) ApproveAll(ctx context.Context, draftID int64, now time.Time) (int, error) {
-	n := 0
+// any old inbox suggestion still pending) and returns the new card IDs
+// in draft order so the learner can continue on the first one.
+func (u *UserStore) ApproveAll(ctx context.Context, draftID int64, now time.Time) ([]int64, error) {
+	var ids []int64
 	err := u.tx(ctx, func(tx *sql.Tx) error {
+		ids = ids[:0]
 		rows, err := tx.QueryContext(ctx, `SELECT `+sugCols+` FROM suggestions g
 			WHERE g.user_id = ? AND g.draft_id = ? AND g.status = 'pending' ORDER BY g.id`, u.uid, draftID)
 		if err != nil {
@@ -240,14 +303,18 @@ func (u *UserStore) ApproveAll(ctx context.Context, draftID int64, now time.Time
 			return err
 		}
 		for _, s := range all {
-			if _, err := u.approve(ctx, tx, s, now); err != nil {
+			id, err := u.approve(ctx, tx, s, now)
+			if err != nil {
 				return err
 			}
-			n++
+			ids = append(ids, id)
 		}
 		return nil
 	})
-	return n, err
+	if err != nil {
+		return nil, err
+	}
+	return ids, nil
 }
 
 // AddFromAgent puts items an API token sent straight into the library, in
@@ -330,12 +397,12 @@ func (s *Store) MoveInboxToLibrary(ctx context.Context, now time.Time) ([]InboxM
 	var moves []InboxMove
 	var errs []error
 	for _, uid := range users {
-		n, err := s.For(uid).ApproveAll(ctx, 0, now)
+		ids, err := s.For(uid).ApproveAll(ctx, 0, now)
 		if err != nil {
 			errs = append(errs, fmt.Errorf("user %d: %w", uid, err))
 			continue
 		}
-		moves = append(moves, InboxMove{UserID: uid, Moved: n})
+		moves = append(moves, InboxMove{UserID: uid, Moved: len(ids)})
 	}
 	return moves, errors.Join(errs...)
 }
