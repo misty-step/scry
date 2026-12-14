@@ -26,7 +26,7 @@ func TestStory_PLAN1_PracticeInsideStudy(t *testing.T) {
 	}
 	hasNot(t, b.mustGet("/library"), `href="/plan"`, "Practice plan")
 	has(t, b.mustGet("/settings"), `href="/settings/practice"`)
-	has(t, b.mustGet(settings), "Focus", "Library analysis")
+	has(t, b.mustGet(settings), `href="/settings/practice" aria-current="page">Study`, "Focus", "Library analysis")
 	hasNot(t, b.mustGet("/plan"), "No suggestions yet", "Practice plan", "data-practice>")
 	if b.path != "/study" {
 		t.Fatalf("empty plan went to %s", b.path)
@@ -129,5 +129,15 @@ func TestStory_PLAN1_DueBeforePractice(t *testing.T) {
 	html = b.next()
 	has(t, html, p.Question, "Session summary", "data-done-reviews>1<", "data-done-continue")
 	hasNot(t, html, p.Answer)
-	hasNot(t, b.mustGet("/study/done?rest=1"), p.Question)
+	ended, err := us.LastEndedSession(ctx)
+	if err != nil || ended == nil {
+		t.Fatal("missing completed session", err)
+	}
+	session := fmt.Sprint(ended.ID)
+	has(t, html, `name="session" value="`+session+`"`, `rest=1&amp;session=`+session)
+	hasNot(t, b.mustGet("/study/done?rest=1"), p.Question, "data-done-reviews")
+	hasNot(t, b.mustGet("/study/done?rest=1&session=999999"), p.Question, "data-done-reviews")
+	finished := b.mustGet("/study/done?rest=1&session=" + session)
+	has(t, finished, "Done.", "data-done-reviews>1<")
+	hasNot(t, finished, p.Question)
 }

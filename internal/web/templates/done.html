@@ -64,7 +64,8 @@
     <input type="hidden" name="revision" value="{{.Revision}}">
     <div class="answer-line" data-answer-line>
       <label class="sr" for="check-answer">Your answer</label>
-      <textarea class="answer-input" id="check-answer" name="answer" required rows="2" data-autofocus placeholder="In your own words" aria-describedby="check-status" enterkeyhint="send">{{.Draft}}</textarea>
+      <textarea class="answer-input" id="check-answer" name="answer" required rows="2" data-autofocus placeholder="In your own words" aria-describedby="check-status" enterkeyhint="send">
+{{.Draft}}</textarea>
       {{template "voice"}}
     </div>
     <p class="meta" id="check-status" data-status role="status">{{.Message}}</p>

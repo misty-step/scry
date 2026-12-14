@@ -125,6 +125,11 @@ score(ids[cap+12], 1, 'right')
 uid=d.execute("select user_id from items where id=?",(ids[0],)).fetchone()[0]
 d.execute("insert into item_bridges (user_id,parent_item_id,bridge_item_id,accept_key,position,created_at) values (?,?,?,'proof',1,?)",
           (uid,ids[cap+12],ids[cap+13],now))
+# An automatic introduction can legitimately pick the first prerequisite.
+# Keep the parent held throughout this test of active-set accounting.
+d.execute("insert into item_bridges (user_id,parent_item_id,bridge_item_id,accept_key,position,created_at) values (?,?,?,'proof',2,?)",
+          (uid,ids[cap+12],ids[cap+14],now))
+d.execute("update items set due_at=?,snoozed_until=? where id=?",(now+86400,now+86400,ids[cap+14]))
 for card in ids[cap+2:cap+9]:
     score(card, 15, 'right')
     d.execute("insert into first_presentations (user_id,item_id,day,at,shown) values (?,?,?,?,1)",(uid,card,args['day'],now-60))

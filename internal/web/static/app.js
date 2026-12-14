@@ -602,6 +602,8 @@ if ("serviceWorker" in navigator) {
       form.addEventListener("submit", function (e) {
         if (e.defaultPrevented) return;
         if (form.classList.contains("is-busy")) { e.preventDefault(); return; }
+        // The optional lesson reuses the draft, but does not grade it.
+        if (form.hasAttribute("data-fit-form")) form.dataset.busyText = e.submitter?.hasAttribute("data-teach") ? "Opening…" : "Checking…";
         busyStart(form);
       });
     });

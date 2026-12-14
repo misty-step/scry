@@ -85,6 +85,10 @@ func (s *Server) practiceForm(w http.ResponseWriter, r *http.Request, c *rc, tea
 	session := positiveID(r.PostFormValue("session"))
 	data := map[string]any{"Nav": "study", "Title": "Practice", "Draft": draft, "CompletedSession": session}
 	status := http.StatusOK
+	expired := func() error {
+		data["Expired"] = true
+		return s.render(w, r, c, http.StatusConflict, "done.html", data)
+	}
 	if !teach {
 		_, err = s.App.AnswerPractice(r.Context(), c.user, id, revision, draft, "Learner")
 		if err == nil {
@@ -94,22 +98,22 @@ func (s *Server) practiceForm(w http.ResponseWriter, r *http.Request, c *rc, tea
 			}
 			return back(w, r, path)
 		}
-		if !errors.Is(err, store.ErrPlanChanged) && !errors.Is(err, store.ErrNotFound) && !errors.Is(err, app.ErrCheckExpired) {
-			var message string
-			status, message = checkFailure(err)
-			if status == 0 {
-				return err
-			}
-			data["Message"] = message
+		if errors.Is(err, store.ErrPlanChanged) || errors.Is(err, store.ErrNotFound) || errors.Is(err, app.ErrCheckExpired) {
+			return expired()
 		}
+		var message string
+		status, message = checkFailure(err)
+		if status == 0 {
+			return err
+		}
+		data["Message"] = message
 	}
-	p, lookupErr := c.us.PracticeExercise(r.Context(), id, revision, s.App.Now())
-	if lookupErr != nil && !errors.Is(lookupErr, store.ErrPlanChanged) && !errors.Is(lookupErr, store.ErrNotFound) {
-		return lookupErr
+	p, err := c.us.PracticeExercise(r.Context(), id, revision, s.App.Now())
+	if errors.Is(err, store.ErrPlanChanged) || errors.Is(err, store.ErrNotFound) {
+		return expired()
 	}
-	if lookupErr != nil || errors.Is(err, app.ErrCheckExpired) || errors.Is(err, store.ErrPlanChanged) || errors.Is(err, store.ErrNotFound) {
-		data["Expired"] = true
-		return s.render(w, r, c, http.StatusConflict, "done.html", data)
+	if err != nil {
+		return err
 	}
 	showExercise(data, &p, revision)
 	if teach {
