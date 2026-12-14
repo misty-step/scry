@@ -214,6 +214,9 @@ func (op agentOperation) mcpRequest(r *http.Request, args map[string]json.RawMes
 		}
 		switch {
 		case key == "id":
+			if strings.HasPrefix(op.path, "/proposals/") && !proposalID(value) {
+				return nil, "Invalid proposal ID."
+			}
 			sub.SetPathValue("id", value)
 			sub.URL.Path = strings.ReplaceAll(sub.URL.Path, "{id}", value)
 		case op.body != nil:

@@ -51,7 +51,7 @@ const (
 func (s *Server) discoveryRoutes() []discoveryRoute {
 	idea := query("idea", "Idea ID (0 for all ideas).", object{"type": "integer", "minimum": 0})
 	search := query("q", "Match all search words.", stringSchema)
-	return []discoveryRoute{
+	routes := []discoveryRoute{
 		{"GET " + healthPath, "Readiness, build and adapter status", s.healthz, nil, publicAPI, []int{200, 503}, nil, nil},
 		{"GET " + healthAlias, "Alias for " + healthPath, s.healthz, nil, publicAPI, []int{200, 503}, nil, nil},
 		{"GET " + indexPath, "Markdown edition of the Scry home page", s.markdownIndex, nil, publicAPI, []int{200}, nil, nil},
@@ -100,6 +100,10 @@ func (s *Server) discoveryRoutes() []discoveryRoute {
 		{"GET /api/v1/stats", "Get library counts, scoped working set, learner-wide new card allowance and plan", nil, s.apiStats, bearerAPI, []int{200, 400, 404}, []object{idea}, nil},
 		{"GET /api/v1/export", "Download the learner's data or cards", nil, s.apiExport, bearerAPI, []int{200}, []object{query("format", "Export format (default json).", enum("json", "md", "markdown", "csv"))}, nil},
 	}
+	for _, op := range s.curriculumOperations() {
+		routes = append(routes, discoveryRoute{op.method + " " + apiRoot + op.path, op.description, nil, op.handler, activePlanAPI, op.codes, op.params, op.body})
+	}
+	return routes
 }
 
 func (s *Server) registerDiscovery(mux *http.ServeMux) {
@@ -282,6 +286,9 @@ func content(media string, schema object) object { return object{media: object{"
 func (route discoveryRoute) operation(method, path string) object {
 	parameters := append([]object(nil), route.query...)
 	pathIDSchema := idSchema
+	if strings.Contains(path, "/proposals/{id}/") {
+		pathIDSchema = proposalIDSchema
+	}
 	if strings.HasPrefix(path, "/api/v1/items/{id}") {
 		pathIDSchema = object{"oneOf": []object{idSchema, {"type": "string", "pattern": "^scry#[1-9][0-9]*$", "description": "URL-encode # as %23."}}}
 	}
@@ -327,6 +334,8 @@ func (route discoveryRoute) operation(method, path string) object {
 		case method == "head": // HEAD has no response body.
 		case code >= 400 && route.access != publicAPI:
 			response["content"] = content(jsonType, object{"$ref": "#/components/schemas/Error"})
+		case curriculumResponses[path] != nil:
+			response["content"] = content(jsonType, curriculumResponses[path])
 		case path == studySpeechPath:
 			response["content"] = content(jsonType, schema(object{"text": stringSchema, "caught": object{"type": "boolean"}}, "text", "caught"))
 		case path == studyBatchPath:

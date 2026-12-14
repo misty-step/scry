@@ -26,7 +26,7 @@ func (s *Server) agentOperations() []agentOperation {
 		query("offset", "Page offset.", object{"type": "integer", "minimum": 0})}
 	edit := schema(object{"question": stringSchema, "answer": stringSchema, "idea": stringSchema, "exact": object{"type": "boolean"}})
 	edit["minProperties"] = 1
-	return []agentOperation{
+	ops := []agentOperation{
 		{"study_fit", "GET", "/decks/{id}/study-fit", fitHelp, s.apiStudyFit, true, nil, nil, []int{200, 404}},
 		{"lesson_check", "POST", "/cards/{id}/check", checkHelp, s.apiLessonCheck, true, nil, checkRequest, []int{200, 400, 404, 409, 422, 503}},
 		{"list_decks", "GET", "/decks", "List library ideas (the card groups Scry uses as decks).", s.apiIdeas, true, []object{search}, nil, []int{200}},
@@ -47,6 +47,7 @@ func (s *Server) agentOperations() []agentOperation {
 			schema(object{"card_id": idSchema, "answer": stringSchema}, "card_id", "answer"), []int{200, 400, 404, 422}},
 		{"get_stats", "GET", "/stats", "Get library, study and plan statistics.", s.apiStats, false, []object{scope}, nil, []int{200, 400, 404}},
 	}
+	return append(ops, s.curriculumOperations()...)
 }
 
 func (op agentOperation) tool() object {
@@ -58,6 +59,9 @@ func (op agentOperation) tool() object {
 	}
 	if strings.Contains(op.path, "{id}") {
 		fields["id"] = idSchema
+		if strings.HasPrefix(op.path, "/proposals/") {
+			fields["id"] = proposalIDSchema
+		}
 		required = append(required, "id")
 	}
 	if op.body != nil {
