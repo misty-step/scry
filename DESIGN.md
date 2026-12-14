@@ -244,7 +244,7 @@ The center of Scry. **One card, one centered column ([STUDY-1], owner ruling 202
 
 States: typing; checking (after 400 ms the dither waveform appears under the field in the reserved status line, until grading finishes through the whole chain of [S113-1]: decisions models in order, then one fast LLM escalation when none is certain. The learner never sees which model judged; a second Enter does nothing while it checks, and the field keeps its text and height. A valid answer still resolves to Correct, Almost or Incorrect, and one submission counts as at most one judgment against the allowance); post-answer review (see below); couldn't check (only when grading cannot complete because no model in the chain or the escalation returns a usable verdict, or the request is interrupted before a review is recorded: the status line under the field says "Couldn't check that just now. Your answer is still here; press Enter to try again.", the field nudges once (see Motion), and the same card keeps the answer exactly as written, line breaks included, at its grown height with focus back in the field, even if the browser receives no response; Enter retries; if the review was already recorded but the response was lost, retrying opens that review without another charge or schedule update; it is never a bare error page); session end; empty library.
 
-**Empty library.** Study with no cards is its own screen, never a silent redirect: "No cards to study yet." at Display size, one line ("Your library is empty. Add a starter set or create your own cards, then come back here to recall them."), and two actions: "Pick a starter set" (accent) and "Create cards with AI" (bordered).
+**Empty library.** Study opens on "What do you want to know?" and the same composer as Create. Let me start here, choose a starter set or import a deck.
 
 ### Learn stage ([LEARN-1], owner ruling 2026-12-08)
 
@@ -315,7 +315,7 @@ Every top-level destination opens with its name and one plain line saying what i
 | --- | --- |
 | Study | Recall what's due today (screen readers only: the Study heading and this line are visually hidden on every Study screen, because the navigation already marks Study; see Study session) |
 | Topics | Every concept you are learning, by topic. The purpose is spoken, with totals and three phase questions visible. |
-| Create | Generate cards with AI |
+| Create | What do you want to know? |
 | Billing | Your plan, what you have used and what you have been charged. |
 | Settings | Appearance, your study profile, API tokens and your data. |
 
@@ -368,9 +368,9 @@ Use a short reason, one worked example and a local SVG with three labelled stops
 
 ### Create, and a book's core ideas
 
-Header "Create" with its sparkle icon and the purpose line "Generate cards with AI". Then one multi-line `<textarea>` in Body type, about six lines and growing, up to 16,000 characters, never clipping its placeholder at 390 px: "What do you want to know?" with a mono hint ("A topic, a question, a book's title, or pasted Markdown or notes"), then a compact row of quiet bordered example prompts (e.g. a book title, a mental model, a technical topic) that fill the field on tap, then the one accent action "Draft cards" (Cmd/Ctrl+Enter also sends). The result arrives as a draft outline: ideas with their items, laid out cleanly without repeating the idea heading on every row, each approvable on its own or all at once. Nothing enters the library until approved. States: writing (a mono "drafting" line with the ideas appearing as they are ready), draft ready, nothing useful found (said plainly, with a suggestion to narrow the topic), allowance reached (says so and links to Billing).
+Lead with "What do you want to know?" above one growing field for a topic, question, book or notes (up to 16,000 characters). Offer examples on request and one accent action "Draft cards" (Cmd/Ctrl+Enter also sends). Keep keyboard hints off phones. The result arrives as a draft outline: ideas with their items, laid out cleanly without repeating the idea heading on every row, each approvable on its own or all at once. Nothing enters the library until approved. States: writing (a mono "drafting" line with the ideas appearing as they are ready), draft ready, nothing useful found (said plainly, with a suggestion to narrow the topic), allowance reached (says so and links to Billing).
 
-**Import a deck**, after a 1 px rule: a mono line ("Anki .apkg, CSV or Markdown · up to 20 MiB"), a file field, an optional "Idea title" and a bordered "Import". States: importing, imported (Library opens on the idea: "Imported 42 cards."), sent to drafting (unstructured Markdown), refused in words.
+**Import a deck**, in a disclosure that opens for a direct link or an error: a mono line ("Anki .apkg, CSV or Markdown · up to 20 MiB"), a file field, an optional "Idea title" and a bordered "Import". States: importing, imported (Library opens on the idea: "Imported 42 cards."), sent to drafting (unstructured Markdown), refused in words.
 
 ### Billing and allowance
 
