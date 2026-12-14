@@ -12,6 +12,7 @@ import (
 // that goes wrong is alerted, so an outage is noticed without anyone
 // being asked.
 func (a *App) Run(ctx context.Context) {
+	go a.curriculumLoop(ctx)
 	if a.Push != nil {
 		go a.reminderLoop(ctx)
 	}

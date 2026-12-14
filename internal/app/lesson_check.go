@@ -22,6 +22,8 @@ type LessonCheck struct {
 }
 
 type CheckFeedback struct {
+	Lesson    string      `json:"lesson,omitempty"`
+	Followup  string      `json:"followup,omitempty"`
 	Verdict   srs.Verdict `json:"verdict"`
 	Reason    string      `json:"reason"`
 	Reference string      `json:"reference"`
@@ -128,10 +130,12 @@ func (a *App) CheckLesson(ctx context.Context, u store.User, cardID, reviewID in
 		if err != nil || !j.Verdict.Valid() || strings.TrimSpace(j.Reason) == "" {
 			return nil, ErrJudgeUnavailable
 		}
-		feedback := &CheckFeedback{j.Verdict, ai.Clip(ai.PlainLine(ai.ShownWhy(j.Verdict, j.Reason, answer)), 260), probe.Answer}
+		feedback := &CheckFeedback{Verdict: j.Verdict, Reason: ai.Clip(ai.PlainLine(ai.ShownWhy(j.Verdict, j.Reason, answer)), 260), Reference: probe.Answer}
 		raw, _ = json.Marshal(feedback)
 		now := a.now()
-		if err := us.SaveTutorCache(ctx, card.IdeaID, key, raw, now, now.Add(24*time.Hour)); err != nil {
+		if err := us.SaveLessonCheck(ctx, card.IdeaID, key, raw, now, now.Add(24*time.Hour), store.LessonAttempt{
+			ItemID: card.ID, Question: prompt, Answer: answer, Verdict: j.Verdict,
+		}); err != nil {
 			a.Log.WarnContext(ctx, "lesson check feedback cache unavailable")
 		}
 		return feedback, nil

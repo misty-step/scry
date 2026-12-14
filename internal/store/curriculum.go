@@ -1,6 +1,389 @@
 package store
 
-import _ "embed"
+import (
+	"context"
+	"crypto/sha256"
+	"database/sql"
+	_ "embed"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"sort"
+	"strings"
+	"time"
+)
 
 //go:embed curriculum.sql
 var curriculumSchema string
+
+var ErrPlanChanged = errors.New("practice plan changed")
+
+type StudyGoal struct {
+	Focus     string `json:"focus"`
+	Goal      string `json:"goal"`
+	Revision  int64  `json:"revision"`
+	Remaining int    `json:"remaining"`
+	Requested int    `json:"requested"`
+	Run       int64  `json:"run"`
+	State     string `json:"state"`
+	Ceiling   int64  `json:"ceiling_micros"`
+}
+type PlanCard struct {
+	ID         int64  `json:"card_id"`
+	Idea       int64  `json:"idea_id"`
+	Topic      string `json:"topic"`
+	Prompt     string `json:"prompt"`
+	Reference  string `json:"-"`
+	Source     string `json:"-"`
+	Pinned     bool   `json:"pinned"`
+	Attempts   int    `json:"attempts"`
+	Correct    int    `json:"correct"`
+	Latest     int64  `json:"latest_review_id"`
+	Revision   string `json:"revision"`
+	Snooze     int64  `json:"-"`
+	Due        int64  `json:"-"`
+	Foundation int64  `json:"foundation_for,omitempty"`
+}
+type Insight struct {
+	Kind         string `json:"kind"`
+	Title        string `json:"title"`
+	Reason       string `json:"reason"`
+	Counterpoint string `json:"counterpoint"`
+	Question     string `json:"question"`
+	Answer       string `json:"answer,omitempty"`
+	Lesson       string `json:"lesson,omitempty"`
+	Followup     string `json:"followup,omitempty"`
+}
+type Proposal struct {
+	ID   string   `json:"id"`
+	From string   `json:"from"`
+	Card PlanCard `json:"card"`
+	Insight
+	Peer int64 `json:"other_card_id,omitempty"`
+}
+type PlanDecision struct {
+	ID     string `json:"id"`
+	Title  string `json:"title"`
+	CardID int64  `json:"card_id"`
+	State  string `json:"state"`
+	Actor  string `json:"actor"`
+	At     int64  `json:"at"`
+	Later  string `json:"later_recall,omitempty"`
+	Result string `json:"practice_result,omitempty"`
+}
+type PracticePlan struct {
+	Goal        StudyGoal      `json:"goal"`
+	Cards       int            `json:"cards"`
+	Reviewed    int            `json:"reviewed"`
+	Reviews     int            `json:"reviews"`
+	Analyzed    int            `json:"analyzed"`
+	Suggestions []Proposal     `json:"suggestions"`
+	Planned     *Proposal      `json:"planned,omitempty"`
+	Recent      []PlanDecision `json:"recent"`
+}
+
+func planKey(values ...any) string {
+	b, _ := json.Marshal(values)
+	h := sha256.Sum256(b)
+	return hex.EncodeToString(h[:16])
+}
+func (u *UserStore) goal(ctx context.Context, q querier) (StudyGoal, error) {
+	g := StudyGoal{Focus: "balanced"}
+	err := q.QueryRowContext(ctx, `SELECT focus,goal,revision,remaining,requested,run,state,ceiling FROM study_goals WHERE user_id=?`, u.uid).Scan(&g.Focus, &g.Goal, &g.Revision, &g.Remaining, &g.Requested, &g.Run, &g.State, &g.Ceiling)
+	if errors.Is(err, sql.ErrNoRows) {
+		err = nil
+	}
+	return g, err
+}
+func (u *UserStore) SetStudyGoal(ctx context.Context, g StudyGoal, actor string) error {
+	if len(g.Goal) > 920 || g.Revision < 0 {
+		return ErrPlanChanged
+	}
+	switch g.Focus {
+	case "balanced", "foundations", "apply", "advance", "quality":
+	default:
+		return ErrPlanChanged
+	}
+	return u.tx(ctx, func(tx *sql.Tx) error {
+		if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO study_goals(user_id) VALUES(?)`, u.uid); err != nil {
+			return err
+		}
+		cur, err := u.goal(ctx, tx)
+		if err != nil {
+			return err
+		}
+		if cur.Focus == g.Focus && cur.Goal == g.Goal {
+			return nil
+		}
+		if cur.Revision != g.Revision {
+			return ErrPlanChanged
+		}
+		_, err = tx.ExecContext(ctx, `UPDATE study_goals SET goal=?,focus=?,revision=revision+1,remaining=0,state='',actor=? WHERE user_id=?`, g.Goal, g.Focus, actor, u.uid)
+		if err != nil {
+			return err
+		}
+		_, err = tx.ExecContext(ctx, `DELETE FROM plan_candidates WHERE user_id=? AND source='Scry'`, u.uid)
+		return err
+	})
+}
+
+const planLive = ` FROM plan_scans s JOIN items t ON t.id=s.item_id AND t.user_id=s.user_id
+ JOIN ideas i ON i.id=t.idea_id AND i.user_id=t.user_id
+ WHERE s.user_id=?1 AND t.deleted_at=0 AND i.deleted_at=0`
+const planEligible = planLive + ` AND t.exact=0 AND t.topology_held=0 AND t.snoozed_until<=?2
+ AND instr(t.prompt,'[…]')=0 AND length(cast(t.prompt as blob))<=1000 AND length(cast(t.answer as blob))<=2000
+ AND NOT EXISTS(SELECT 1 FROM paused_topics pt WHERE pt.user_id=t.user_id AND (pt.idea_id=i.id OR pt.idea_id=i.parent_id))
+ AND NOT EXISTS(SELECT 1 FROM card_visual_aids v WHERE v.user_id=t.user_id AND v.card_id=t.id AND v.active=1 AND v.role='quiz_front')
+ AND ` + notHeld
+const planFields = `SELECT t.id,t.idea_id,i.title,t.prompt,t.answer,t.source,i.pinned,s.attempts,s.successes,s.latest,t.snoozed_until,t.due_at,
+ COALESCE((SELECT b.parent_item_id FROM item_bridges b JOIN items parent ON parent.id=b.parent_item_id AND parent.user_id=b.user_id JOIN ideas pi ON pi.id=parent.idea_id AND pi.user_id=parent.user_id WHERE b.user_id=t.user_id AND b.bridge_item_id=t.id AND b.ended_at=0 AND parent.deleted_at=0 AND pi.deleted_at=0 LIMIT 1),0)`
+
+type planScanner interface{ Scan(...any) error }
+
+func (u *UserStore) scanPlanCard(row planScanner) (c PlanCard, err error) {
+	err = row.Scan(&c.ID, &c.Idea, &c.Topic, &c.Prompt, &c.Reference, &c.Source, &c.Pinned, &c.Attempts, &c.Correct, &c.Latest, &c.Snooze, &c.Due, &c.Foundation)
+	c.Revision = planKey(u.uid, c, c.Reference, c.Snooze, c.Due)
+	return
+}
+func (u *UserStore) planCard(ctx context.Context, q querier, id int64, now time.Time) (PlanCard, error) {
+	c, err := u.scanPlanCard(q.QueryRowContext(ctx, planFields+planEligible+` AND t.id=?3`, u.uid, ts(now), id))
+	return c, notFound(err)
+}
+func (u *UserStore) PlanCard(ctx context.Context, id int64, now time.Time) (PlanCard, error) {
+	return u.planCard(ctx, u.s.db, id, now)
+}
+func (u *UserStore) planCards(ctx context.Context, q querier, sqlText string, args ...any) ([]PlanCard, error) {
+	rows, err := q.QueryContext(ctx, sqlText, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var cards []PlanCard
+	for rows.Next() {
+		c, err := u.scanPlanCard(rows)
+		if err != nil {
+			return nil, err
+		}
+		cards = append(cards, c)
+	}
+	return cards, rows.Err()
+}
+func proposal(c PlanCard, source string, p Insight, peer int64) Proposal {
+	return Proposal{ID: planKey(c.Revision, source, p, peer), From: source, Card: c, Insight: p, Peer: peer}
+}
+func (u *UserStore) Propose(ctx context.Context, id int64, revision string, p Insight, actor string, now time.Time) (Proposal, error) {
+	var out Proposal
+	err := u.tx(ctx, func(tx *sql.Tx) error {
+		c, err := u.planCard(ctx, tx, id, now)
+		if err != nil {
+			return err
+		}
+		if revision != c.Revision {
+			return ErrPlanChanged
+		}
+		out = proposal(c, actor, p, 0)
+		return u.saveProposal(ctx, tx, out, now)
+	})
+	return out, err
+}
+func (u *UserStore) saveProposal(ctx context.Context, q querier, p Proposal, now time.Time) error {
+	raw, err := json.Marshal(p)
+	if err != nil {
+		return err
+	}
+	_, err = q.ExecContext(ctx, `INSERT OR IGNORE INTO plan_candidates(user_id,item_id,stamp,source,body,created) VALUES(?,?,?,?,?,?)`, u.uid, p.Card.ID, p.ID, p.From, string(raw), ts(now))
+	return err
+}
+
+// A stored grade is evidence about this prompt version. It is never used
+// to label a misconception. Include successes alongside failed attempts.
+type PlanEvidence struct {
+	Day      string `json:"day"`
+	Verdict  string `json:"verdict"`
+	Answer   string `json:"-"`
+	Assisted bool   `json:"assisted"`
+	Previous bool   `json:"previous"`
+}
+
+func (u *UserStore) PlanEvidence(ctx context.Context, id int64, loc *time.Location) ([]PlanEvidence, error) {
+	rows, err := u.s.db.QueryContext(ctx, `SELECT r.at,r.verdict,r.answer,(r.practice OR r.revealed OR trim(r.answer)=''),r.graded_prompt<>t.prompt OR r.graded_expected<>t.answer FROM reviews r JOIN items t ON t.id=r.item_id AND t.user_id=r.user_id JOIN ideas i ON i.id=t.idea_id AND i.user_id=t.user_id WHERE r.user_id=? AND t.id=? AND t.deleted_at=0 AND i.deleted_at=0 ORDER BY r.at DESC,r.id DESC LIMIT 6`, u.uid, id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []PlanEvidence
+	for rows.Next() {
+		var e PlanEvidence
+		var at int64
+		if err = rows.Scan(&at, &e.Verdict, &e.Answer, &e.Assisted, &e.Previous); err != nil {
+			return nil, err
+		}
+		e.Day = tm(at).In(loc).Format("2006-01-02")
+		out = append(out, e)
+	}
+	return out, rows.Err()
+}
+
+func (u *UserStore) PracticePlan(ctx context.Context, now time.Time) (plan PracticePlan, err error) {
+	err = u.tx(ctx, func(tx *sql.Tx) error {
+		var e error
+		plan.Goal, e = u.goal(ctx, tx)
+		if e != nil {
+			return e
+		}
+		e = tx.QueryRowContext(ctx, `SELECT count(*),count(*) FILTER (WHERE s.events>0),coalesce(sum(s.events),0),count(*) FILTER (WHERE s.analyzed=?2)`+planLive, u.uid, plan.Goal.Revision).Scan(&plan.Cards, &plan.Reviewed, &plan.Reviews, &plan.Analyzed)
+		if e != nil {
+			return e
+		}
+		plan.Recent = []PlanDecision{}
+		plan.Suggestions = []Proposal{}
+		if e = u.loadDecisions(ctx, tx, &plan, now); e != nil {
+			return e
+		}
+		candidates, e := u.suggestions(ctx, tx, now, plan.Goal)
+		if e != nil {
+			return e
+		}
+		for _, p := range candidates {
+			var hide bool
+			if e = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM plan_decisions WHERE user_id=?1 AND (stamp=?2 AND state<>'undone' OR item_id=?3 AND state='planned'))`, u.uid, p.ID, p.Card.ID).Scan(&hide); e != nil {
+				return e
+			}
+			if !hide {
+				plan.Suggestions = append(plan.Suggestions, p)
+			}
+			if len(plan.Suggestions) == 12 {
+				break
+			}
+		}
+		return nil
+	})
+	return
+}
+
+func (u *UserStore) suggestions(ctx context.Context, tx *sql.Tx, now time.Time, g StudyGoal) ([]Proposal, error) {
+	var all []Proposal
+	rows, err := tx.QueryContext(ctx, `SELECT body FROM plan_candidates c WHERE user_id=? AND NOT EXISTS (SELECT 1 FROM plan_decisions d WHERE d.user_id=c.user_id AND d.stamp=c.stamp AND d.state<>'undone') ORDER BY created DESC,rowid DESC LIMIT 32`, u.uid)
+	if err != nil {
+		return nil, err
+	}
+	var drafts []Proposal
+	for rows.Next() {
+		var p Proposal
+		var raw string
+		if err = rows.Scan(&raw); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		if json.Unmarshal([]byte(raw), &p) == nil {
+			drafts = append(drafts, p)
+		}
+	}
+	if err = rows.Close(); err != nil {
+		return nil, err
+	}
+	for _, p := range drafts {
+		c, e := u.planCard(ctx, tx, p.Card.ID, now)
+		if errors.Is(e, ErrNotFound) {
+			continue
+		}
+		if e != nil {
+			return nil, e
+		}
+		if c.Revision == p.Card.Revision {
+			p.Card = c
+			all = append(all, p)
+		}
+	}
+	// Restrict expensive evidence reads to people’s actual attempts.
+	sets := []string{
+		` AND EXISTS(SELECT 1 FROM item_bridges b INDEXED BY item_bridges_active WHERE b.user_id=t.user_id AND b.bridge_item_id=t.id AND b.ended_at=0) ORDER BY i.pinned DESC,t.id LIMIT 6`,
+		` AND s.attempts>=2 AND s.reviewed>=?3 AND s.attempts>s.successes ORDER BY s.reviewed DESC,t.id LIMIT 24`,
+		` AND s.successes>=2 ORDER BY s.reviewed DESC,t.id LIMIT 12`,
+	}
+	for n, where := range sets {
+		args := []any{u.uid, ts(now)}
+		if n == 1 {
+			args = append(args, ts(now.AddDate(0, 0, -30)))
+		}
+		cards, e := u.planCards(ctx, tx, planFields+planEligible+where, args...)
+		if e != nil {
+			return nil, e
+		}
+		seen := map[int64]bool{}
+		for _, c := range cards {
+			var p Insight
+			switch n {
+			case 0:
+				if c.Foundation == 0 {
+					continue
+				}
+				p = Insight{Kind: "foundation", Title: "Start with this step", Question: c.Prompt, Reason: "This lesson supports a question on hold.", Counterpoint: "You may already know it. An optional check won’t change the hold."}
+			case 1:
+				step, e := u.currentDifficulty(ctx, tx, c.ID, now)
+				if e != nil {
+					return nil, e
+				}
+				if !step {
+					continue
+				}
+				p = Insight{Kind: "retry", Title: "Try a different example", Question: c.Prompt, Reason: "Two recent answers to this version were almost correct or incorrect.", Counterpoint: "The wording could be getting in the way. Check the idea before adding more material."}
+			case 2:
+				if c.Correct != c.Attempts || seen[c.Idea] {
+					continue
+				}
+				seen[c.Idea] = true
+				p = Insight{Kind: "extend", Title: "Try applying this idea", Question: c.Prompt, Reason: fmt.Sprintf("You’ve answered this question correctly %d times.", c.Correct), Counterpoint: "A familiar question can feel easier. A new setting can show what carries over."}
+			}
+			all = append(all, proposal(c, "Library", p, 0))
+		}
+	}
+	copies, e := u.planCards(ctx, tx, planFields+planEligible+` AND s.events=0 AND t.variant_group_id IS NULL AND EXISTS (SELECT 1 FROM items j INDEXED BY plan_repeats JOIN ideas ji ON ji.id=j.idea_id AND ji.user_id=j.user_id WHERE j.user_id=t.user_id AND j.deleted_at=0 AND j.exact=0 AND ji.deleted_at=0 AND substr(j.prompt,1,96)=substr(t.prompt,1,96) AND j.id<t.id AND j.prompt=t.prompt AND j.answer=t.answer) LIMIT 5`, u.uid, ts(now))
+	if e != nil {
+		return nil, e
+	}
+	for _, c := range copies {
+		if c.Foundation != 0 {
+			continue
+		}
+		var first int64
+		e = tx.QueryRowContext(ctx, `SELECT t.id`+planEligible+` AND substr(t.prompt,1,96)=substr(?3,1,96) AND t.prompt=?3 AND t.answer=?4 AND t.id<?5 ORDER BY t.id LIMIT 1`, u.uid, ts(now), c.Prompt, c.Reference, c.ID).Scan(&first)
+		if errors.Is(e, sql.ErrNoRows) {
+			continue
+		}
+		if e != nil {
+			return nil, e
+		}
+		all = append(all, proposal(c, "Library", Insight{Kind: "duplicate", Title: "Give one copy a break", Question: c.Prompt, Reason: "Two cards have the same question and answer. This copy has no reviews.", Counterpoint: "Both cards stay in their topics. Leave them separate if the contexts matter."}, first))
+	}
+	sort.SliceStable(all, func(i, j int) bool { return priority(all[i], g) > priority(all[j], g) })
+	return all, nil
+}
+func priority(p Proposal, g StudyGoal) int {
+	score := 0
+	if p.Card.Pinned {
+		score += 20
+	}
+	if p.From != "Library" {
+		score += 10
+	}
+	if p.Kind == "foundation" {
+		score += 3
+	}
+	group := map[string]string{"foundation": "foundations", "prerequisite": "foundations", "bridge": "foundations", "advance": "advance", "extend": "advance", "check": "apply", "retry": "apply", "edit": "quality", "duplicate": "quality"}[p.Kind]
+	if g.Focus == group {
+		score += 50
+	}
+	for _, w := range strings.Fields(strings.ToLower(g.Goal)) {
+		if len(w) > 3 && strings.Contains(strings.ToLower(p.Card.Topic+" "+p.Question+" "+p.Title), w) {
+			score += 5
+		}
+	}
+	return score
+}
+func (u *UserStore) currentDifficulty(ctx context.Context, q querier, id int64, now time.Time) (bool, error) {
+	var matches int
+	err := q.QueryRowContext(ctx, `SELECT count(*) FROM (SELECT r.verdict,r.graded_prompt,r.graded_expected,t.prompt,t.answer FROM reviews r JOIN items t ON t.id=r.item_id AND t.user_id=r.user_id WHERE r.user_id=? AND r.item_id=? AND r.at>=? AND `+fitWritten+` ORDER BY r.at DESC,r.id DESC LIMIT 2) WHERE verdict<>'right' AND graded_prompt=prompt AND graded_expected=answer`, u.uid, id, ts(now.AddDate(0, 0, -30))).Scan(&matches)
+	return matches == 2, err
+}
