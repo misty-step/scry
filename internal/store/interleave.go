@@ -1,11 +1,15 @@
 package store
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"slices"
+	"strings"
 	"time"
+	"unicode"
 )
 
 // [S111-1] One interleaved session across every deck.
@@ -28,8 +32,10 @@ const firstPresentationsSchema = `CREATE TABLE IF NOT EXISTS first_presentations
 // deck (top-level idea) it belongs to.
 type StudyCandidate struct {
 	Item
-	Deck   int64
-	Pinned bool
+	Deck         int64
+	Pinned       bool
+	GoalPriority int
+	deckTitle    string
 }
 
 // candidateScan scans an item row followed by its deck and concept priority.
@@ -39,15 +45,78 @@ type candidateScan struct {
 }
 
 func (c candidateScan) Scan(dest ...any) error {
-	return c.rows.Scan(append(dest, &c.candidate.Deck, &c.candidate.Pinned)...)
+	return c.rows.Scan(append(dest, &c.candidate.Deck, &c.candidate.Pinned, &c.candidate.deckTitle)...)
 }
 
-const studyCandidateCols = `SELECT ` + itemCols + `, COALESCE(i.parent_id, i.id), i.pinned`
+const studyCandidateCols = `SELECT ` + itemCols + `, COALESCE(i.parent_id, i.id), i.pinned,
+ COALESCE((SELECT title FROM ideas root WHERE root.id=i.parent_id AND root.user_id=i.user_id AND root.deleted_at=0),'')`
 const studyCandidateFilter = materialJoin + liveStudy + ` AND t.due_at < ?2`
 const studyDueReviewsSQL = studyCandidateCols + agentReviewFrom + studyCandidateFilter +
 	` AND t.reps != 0 AND t.reps > 0 ORDER BY t.due_at, t.id LIMIT ?4`
 const studyDueFreshSQL = studyCandidateCols + ` FROM items t INDEXED BY items_study_new_created` + studyIdeaJoin + studyCandidateFilter +
 	` AND t.reps = 0 AND i.pinned = 0 ORDER BY t.created_at, t.id LIMIT ?4`
+
+// [FOCUS-1] Look up a named topic even beyond the ordinary candidate page.
+// Limit both the concept fan-out and the extra cards. Every eligibility
+// condition from ordinary study still applies, including explicit scope.
+const studyNamedFreshSQL = `WITH named AS MATERIALIZED (
+	SELECT id FROM ideas INDEXED BY ideas_study_title WHERE user_id=?1 AND deleted_at=0
+	AND title COLLATE NOCASE IN (SELECT value FROM json_each(?5)) LIMIT 8
+), targets AS MATERIALIZED (
+	SELECT id FROM named UNION ALL
+	SELECT id FROM ideas WHERE user_id=?1 AND parent_id IN named AND deleted_at=0 LIMIT 32
+) ` + studyCandidateCols + ` FROM targets c
+	CROSS JOIN ideas i ON i.id=c.id AND i.user_id=?1
+	CROSS JOIN items t INDEXED BY items_concept_ready ON t.user_id=i.user_id AND t.idea_id=i.id` + studyCandidateFilter +
+	` AND t.reps=0 AND t.topology_held=0 AND i.pinned=0 LIMIT ?4`
+
+func aimWords(s string) []string {
+	return strings.FieldsFunc(strings.ToLower(s), func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsNumber(r) })
+}
+
+// Only rank content. The aim never changes a grade, a due time or a hold.
+type studyAim map[string]bool
+
+func newStudyAim(goal string) (studyAim, string) {
+	words := aimWords(goal)
+	terms := studyAim{}
+	var titles []string
+	for i, w := range words {
+		switch w {
+		case "a", "an", "the", "and", "in", "of", "to", "for", "my", "i", "want", "learn", "understand", "practice", "how", "can", "use", "with", "on":
+			continue
+		}
+		terms[w] = true
+		for n := 1; n <= min(6, len(words)-i) && len(titles) < 128; n++ {
+			titles = append(titles, strings.Join(words[i:i+n], " "))
+		}
+	}
+	data, _ := json.Marshal(titles)
+	return terms, string(data)
+}
+
+func (aim studyAim) rank(cards []StudyCandidate) {
+	if len(aim) == 0 {
+		return
+	}
+	for i, c := range cards {
+		score := 0
+		for _, w := range aimWords(c.deckTitle + " " + c.IdeaTitle + " " + c.TextTitle) {
+			if aim[w] {
+				score += 2
+			}
+		}
+		if !c.Exact {
+			for _, w := range aimWords(c.Prompt) {
+				if aim[w] {
+					score++
+					break
+				}
+			}
+		}
+		cards[i].GoalPriority = score
+	}
+}
 
 // Start at the pins, so a recent addition can beat an arbitrarily large
 // backlog without sorting every unreviewed card in the library.
@@ -73,7 +142,7 @@ const studyBridgeFreshSQL = studyCandidateCols + studyBridgeFrom + studyCandidat
 // StudyCandidates lists what a session may hold: due reviews (reviewed
 // at least once, due before the given moment), earliest due first, at
 // most reviewLimit of them; and new cards (never reviewed) whose time has
-// come, pinned first then oldest with a single bridge priority within
+// come, pinned first then goal matches then oldest with a single bridge priority within
 // its group, at most newLimit. A card held by bridges, removed,
 // or snoozed past the moment is left out. scope, when not zero, keeps only
 // the items of that idea and of the ideas inside it (a focused session).
@@ -84,9 +153,8 @@ func (u *UserStore) StudyCandidates(ctx context.Context, before time.Time, scope
 		return nil, nil, err
 	}
 	defer tx.Rollback()
-	query := func(statement string, limit int) ([]StudyCandidate, error) {
-		rows, err := tx.QueryContext(ctx, statement,
-			u.uid, ts(before), scope, limit)
+	query := func(statement string, limit int, extra ...any) ([]StudyCandidate, error) {
+		rows, err := tx.QueryContext(ctx, statement, append([]any{u.uid, ts(before), scope, limit}, extra...)...)
 		if err != nil {
 			return nil, err
 		}
@@ -106,6 +174,12 @@ func (u *UserStore) StudyCandidates(ctx context.Context, before time.Time, scope
 	if reviews, err = query(studyDueReviewsSQL, reviewLimit); err != nil {
 		return nil, nil, err
 	}
+	goal, err := u.goal(ctx, tx)
+	if err != nil {
+		return nil, nil, err
+	}
+	aim, titles := newStudyAim(goal.Goal)
+	aim.rank(reviews) // selection still happens in urgency order
 	// Find one accepted step before truncating either priority group. The
 	// ordinary pages may already contain it, so count it only once.
 	step, err := query(studyBridgeFreshSQL, 1)
@@ -122,6 +196,29 @@ func (u *UserStore) StudyCandidates(ctx context.Context, before time.Time, scope
 			return nil, nil, err
 		}
 		fresh = append(fresh, ordinary...)
+		if len(aim) > 0 {
+			named, err := query(studyNamedFreshSQL, min(newLimit, 32), titles)
+			if err != nil {
+				return nil, nil, err
+			}
+			seen := make(map[int64]bool, len(fresh))
+			for _, c := range fresh {
+				seen[c.ID] = true
+			}
+			for _, c := range named {
+				if !seen[c.ID] {
+					fresh = append(fresh, c)
+					seen[c.ID] = true
+				}
+			}
+		}
+	}
+	if len(aim) > 0 {
+		aim.rank(fresh)
+		for _, group := range [][]StudyCandidate{fresh[:pinned], fresh[pinned:]} {
+			slices.SortStableFunc(group, func(a, b StudyCandidate) int { return cmp.Compare(b.GoalPriority, a.GoalPriority) })
+		}
+		fresh = fresh[:min(len(fresh), newLimit)]
 	}
 	if len(step) != 0 {
 		at := pinned
@@ -389,7 +486,7 @@ func (u *UserStore) PromoteVerification(ctx context.Context, session, item, grou
  AND NOT EXISTS(SELECT 1 FROM session_items si WHERE si.session_id=?4 AND si.item_id=t.id AND si.review_id<>0)
  AND NOT EXISTS(SELECT 1 FROM session_variant_burials b WHERE b.user_id=?1 AND b.session_id=?4 AND b.variant_group_id=?2)
  AND EXISTS(SELECT 1 FROM items c JOIN session_items si ON si.item_id=c.id AND si.user_id=c.user_id
- JOIN study_sessions ss ON ss.id=si.session_id WHERE c.id=?5 AND c.user_id=?1 AND c.variant_group_id=?2 AND si.review_id=0
+ JOIN study_sessions ss ON ss.id=si.session_id WHERE c.id=?5 AND c.user_id=?1 AND c.variant_group_id=?2 AND si.review_id=0 AND si.help_draft IS NULL
  AND ss.id=?4 AND ss.ended_at=0 AND ss.pending_review_id=0 AND ss.retry_item_id=0)
  ORDER BY t.verification_deadline,t.id LIMIT 1`, u.uid, group, ts(now), session, item).Scan(&target)
 		if errors.Is(err, sql.ErrNoRows) {

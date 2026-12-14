@@ -22,6 +22,7 @@ type LessonCheck struct {
 }
 
 type CheckFeedback struct {
+	Assisted  bool        `json:"assisted,omitempty"`
 	Lesson    string      `json:"lesson,omitempty"`
 	Followup  string      `json:"followup,omitempty"`
 	Verdict   srs.Verdict `json:"verdict"`

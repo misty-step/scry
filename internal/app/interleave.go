@@ -20,7 +20,7 @@ import (
 //     ReviewCandidates of them.
 //  2. Only the room left takes new cards (never reviewed, their time
 //     come), pins first, one accepted bridge within its pin class, then
-//     oldest, while the day's DailyNewCards first
+//     goal matches and oldest, while the day's DailyNewCards first
 //     presentations, counted across every session in the learner's time
 //     zone, allow.
 //  3. Alternate decks within each priority class; exhaust due reviews
@@ -129,11 +129,16 @@ func planSession(reviews, fresh []store.StudyCandidate, now time.Time, budget fl
 	return interleave(revs, news)
 }
 
-// Pins change the order of the selected reviews, never which urgent reviews
+// Pins and goals change the order of the selected reviews, never which urgent reviews
 // fit. New cards already arrive pinned first. Alternate decks within each
 // priority group, maintaining exact-text line order.
 func interleave(revs, news []planned) []planned {
-	sort.SliceStable(revs, func(i, j int) bool { return revs[i].Pinned && !revs[j].Pinned })
+	sort.SliceStable(revs, func(i, j int) bool {
+		if revs[i].Pinned != revs[j].Pinned {
+			return revs[i].Pinned
+		}
+		return revs[i].GoalPriority > revs[j].GoalPriority
+	})
 	out := make([]planned, 0, len(revs)+len(news))
 	var last int64
 	first := true

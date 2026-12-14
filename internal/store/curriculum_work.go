@@ -153,11 +153,14 @@ type CardSignals struct {
 }
 
 func (u *UserStore) CardSignals(ctx context.Context, id int64) (v CardSignals, err error) {
-	err = u.s.db.QueryRowContext(ctx, `SELECT count(*),
- count(*) FILTER (WHERE kind IN ('reveal','tutor','explanation','learn','learn_step')),
+	// Keep help in the history. Exclude it from both sides of the practice
+	// comparison, so a correct assisted response cannot imply a failure.
+	err = u.s.db.QueryRowContext(ctx, `WITH independent AS MATERIALIZED (
+ SELECT verdict FROM plan_attempts WHERE user_id=?1 AND item_id=?2 AND json_extract(reason,'$.assisted')=0
+ ) SELECT count(*),
+ count(*) FILTER (WHERE kind IN ('reveal','tutor','explanation','learn','learn_step','plan_help')),
  count(*) FILTER (WHERE kind='card_edited'),
- count(*) FILTER (WHERE kind='plan_attempt'),
- count(*) FILTER (WHERE kind='plan_attempt' AND effect='right')
- FROM interactions h WHERE user_id=? AND item_id=?`, u.uid, id).Scan(&v.Events, &v.Help, &v.Revisions, &v.Practice, &v.PracticeRight)
+ (SELECT count(*) FROM independent), (SELECT count(*) FROM independent WHERE verdict='right')
+ FROM interactions h WHERE user_id=?1 AND item_id=?2`, u.uid, id).Scan(&v.Events, &v.Help, &v.Revisions, &v.Practice, &v.PracticeRight)
 	return
 }

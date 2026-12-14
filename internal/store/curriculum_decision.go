@@ -17,6 +17,7 @@ type planChange struct {
 
 func (u *UserStore) loadDecisions(ctx context.Context, tx *sql.Tx, plan *PracticePlan) error {
 	rows, err := tx.QueryContext(ctx, `SELECT d.stamp,d.item_id,d.actor,d.at,d.state,d.payload,coalesce(a.verdict,''),
+ coalesce(json_extract(a.reason,'$.assisted'),0),
  coalesce((SELECT r.verdict FROM reviews r WHERE r.user_id=d.user_id AND r.item_id=d.item_id AND r.at>=a.at+86400 AND r.judge<>'agent' AND r.practice=0 AND r.revealed=0 AND trim(r.answer)<>'' AND r.graded_prompt=json_extract(d.payload,'$.card.prompt') AND r.graded_expected=json_extract(d.payload,'$.Original') ORDER BY r.at,r.id LIMIT 1),'')
  FROM plan_decisions d JOIN items t ON t.user_id=d.user_id AND t.id=d.item_id
  JOIN ideas i ON i.id=t.idea_id AND i.user_id=t.user_id
@@ -30,7 +31,7 @@ func (u *UserStore) loadDecisions(ctx context.Context, tx *sql.Tx, plan *Practic
 	for rows.Next() {
 		var d PlanDecision
 		var raw string
-		if err = rows.Scan(&d.ID, &d.CardID, &d.Actor, &d.At, &d.State, &raw, &d.Result, &d.Later); err != nil {
+		if err = rows.Scan(&d.ID, &d.CardID, &d.Actor, &d.At, &d.State, &raw, &d.Result, &d.Assisted, &d.Later); err != nil {
 			rows.Close()
 			return err
 		}
@@ -266,6 +267,7 @@ func (u *UserStore) undoChange(ctx context.Context, tx *sql.Tx, state, raw, acto
 }
 
 type PracticeResult struct {
+	Assisted  bool   `json:"assisted"`
 	Question  string `json:"question"`
 	Claim     string `json:"claim,omitempty"`
 	CheckID   string `json:"check_id"`
@@ -299,6 +301,27 @@ func (u *UserStore) PracticeExercise(ctx context.Context, id string, revision in
 	return p, err
 }
 
+// A lesson can be opened in a different tab from the eventual answer.
+// Record exposure once per offer in the private history, with no draft text,
+// review, reservation or grade. A stale form cannot mark another exercise.
+const practiceHelp = `EXISTS(SELECT 1 FROM interactions
+ WHERE user_id=?1 AND item_id=?2 AND kind='plan_help' AND effect=?3)`
+
+func (u *UserStore) TeachPractice(ctx context.Context, id string, revision int64, now time.Time) (p Proposal, err error) {
+	err = u.tx(ctx, func(tx *sql.Tx) error {
+		pick, _, e := u.offeredExercise(ctx, tx, id, revision, now)
+		if e != nil {
+			return e
+		}
+		p = pick
+		_, e = tx.ExecContext(ctx, `INSERT INTO interactions(user_id,at,actor,kind,idea_id,item_id,effect)
+ SELECT ?1,?4,COALESCE((SELECT actor FROM interaction_context WHERE owner=?1),'learner'),'plan_help',?5,?2,?3
+ WHERE NOT `+practiceHelp, u.uid, p.Card.ID, p.ID, ts(now), p.Card.Idea)
+		return e
+	})
+	return p, err
+}
+
 func (plan *PracticePlan) exercise(id string, revision int64) (Proposal, bool, error) {
 	if plan.Goal.Revision != revision {
 		return Proposal{}, false, ErrPlanChanged
@@ -314,18 +337,23 @@ func (plan *PracticePlan) exercise(id string, revision int64) (Proposal, bool, e
 	return Proposal{}, false, ErrPlanChanged
 }
 
+func (u *UserStore) offeredExercise(ctx context.Context, tx *sql.Tx, id string, revision int64, now time.Time) (Proposal, bool, error) {
+	// Serialize help and answer submissions before checking the current offer.
+	if _, err := tx.ExecContext(ctx, `UPDATE study_goals SET focus=focus WHERE user_id=?`, u.uid); err != nil {
+		return Proposal{}, false, err
+	}
+	var plan PracticePlan
+	if err := u.loadChoices(ctx, tx, &plan, now); err != nil {
+		return Proposal{}, false, err
+	}
+	return plan.exercise(id, revision)
+}
+
 // FinishExercise rechecks the offer after the model returns. An unplanned
 // answer goes straight to practiced without displacing a saved exercise.
 func (u *UserStore) FinishExercise(ctx context.Context, revision int64, r PracticeResult, actor string, now time.Time) error {
 	return u.tx(ctx, func(tx *sql.Tx) error {
-		if _, err := tx.ExecContext(ctx, `UPDATE study_goals SET focus=focus WHERE user_id=?`, u.uid); err != nil {
-			return err
-		}
-		var plan PracticePlan
-		if err := u.loadChoices(ctx, tx, &plan, now); err != nil {
-			return err
-		}
-		p, planned, err := plan.exercise(r.CheckID, revision)
+		p, planned, err := u.offeredExercise(ctx, tx, r.CheckID, revision, now)
 		if err != nil {
 			return err
 		}
@@ -360,6 +388,9 @@ func (u *UserStore) recordPractice(ctx context.Context, tx *sql.Tx, p Proposal, 
 		if err := u.recordDecision(ctx, tx, change, "practiced", actor, now); err != nil {
 			return err
 		}
+	}
+	if err := tx.QueryRowContext(ctx, `SELECT `+practiceHelp, u.uid, p.Card.ID, p.ID).Scan(&r.Assisted); err != nil {
+		return err
 	}
 	data, err := json.Marshal(r)
 	if err != nil {

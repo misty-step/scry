@@ -173,7 +173,7 @@ func (a *App) practiceCheck(ctx context.Context, u store.User, id, checkID, answ
 			if e = us.FinishPractice(ctx, p, r, actor, a.now()); e != nil {
 				return nil, e
 			}
-			return c, nil
+			return loadedPracticeOutput(ctx, us, id)
 		}
 		if p.From == "Library" {
 			p.Question, p.Answer = p.Card.Prompt, p.Card.Reference
@@ -204,13 +204,21 @@ func (a *App) practiceCheck(ctx context.Context, u store.User, id, checkID, answ
 		if e != nil {
 			return nil, e
 		}
-		return practiceOutput(r), nil
+		return loadedPracticeOutput(ctx, us, id)
 	})
 	if err != nil {
 		return out, err
 	}
 	return v.(LessonCheck), nil
 }
+func loadedPracticeOutput(ctx context.Context, us *store.UserStore, id string) (LessonCheck, error) {
+	r, err := us.PracticeResult(ctx, id)
+	if err != nil {
+		return LessonCheck{}, err
+	}
+	return practiceOutput(r), nil
+}
+
 func practiceOutput(r store.PracticeResult) LessonCheck {
-	return LessonCheck{ID: r.CheckID, Question: r.Question, Claim: r.Claim, Result: &CheckFeedback{Verdict: srs.Verdict(r.Verdict), Reason: r.Reason, Reference: r.Reference, Lesson: r.Lesson, Followup: r.Followup}}
+	return LessonCheck{ID: r.CheckID, Question: r.Question, Claim: r.Claim, Result: &CheckFeedback{Verdict: srs.Verdict(r.Verdict), Reason: r.Reason, Reference: r.Reference, Lesson: r.Lesson, Followup: r.Followup, Assisted: r.Assisted}}
 }

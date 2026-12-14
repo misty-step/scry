@@ -73,14 +73,15 @@ func (p Proposal) Exercise() bool {
 }
 
 type PlanDecision struct {
-	ID     string `json:"id"`
-	Title  string `json:"title"`
-	CardID int64  `json:"card_id"`
-	State  string `json:"state"`
-	Actor  string `json:"actor"`
-	At     int64  `json:"at"`
-	Later  string `json:"later_recall,omitempty"`
-	Result string `json:"practice_result,omitempty"`
+	ID       string `json:"id"`
+	Title    string `json:"title"`
+	CardID   int64  `json:"card_id"`
+	State    string `json:"state"`
+	Actor    string `json:"actor"`
+	At       int64  `json:"at"`
+	Later    string `json:"later_recall,omitempty"`
+	Result   string `json:"practice_result,omitempty"`
+	Assisted bool   `json:"assisted,omitempty"`
 }
 type PracticePlan struct {
 	Goal        StudyGoal      `json:"goal"`

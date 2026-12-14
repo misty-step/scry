@@ -102,3 +102,23 @@ func TestLearnMastery_PlanCapsQueuedConceptsWithoutCappingKnownCards(t *testing.
 		}
 	}
 }
+
+// [FOCUS-1] A goal can lead the chosen reviews. It cannot displace a riskier
+// card, break a pin, or increase the session budget.
+func TestStory_FOCUS1_AimOrdersOnlySelectedReviews(t *testing.T) {
+	now := time.Date(2026, 12, 14, 12, 0, 0, 0, time.UTC)
+	review := func(id int64, days, priority int) store.StudyCandidate {
+		return store.StudyCandidate{Deck: id, GoalPriority: priority, Item: store.Item{ID: id, Sched: srs.State{Reps: 1, Stability: 3, Difficulty: 5, Last: now.AddDate(0, 0, -days), Due: now}}}
+	}
+	reviews := []store.StudyCandidate{review(1, 1, 5), review(2, 4, 0), review(3, 3, 2)}
+	check := func(first, second int64) {
+		t.Helper()
+		p := planSession(reviews, nil, now, 40, 10, nil, nil)
+		if len(p) != 2 || p[0].ID != first || p[1].ID != second {
+			t.Fatalf("plan %v", p)
+		}
+	}
+	check(3, 2)
+	reviews[1].Pinned = true
+	check(2, 3)
+}
