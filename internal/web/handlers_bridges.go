@@ -230,36 +230,70 @@ type relatedBridge struct {
 	Relation, Title, Excerpt, URL string
 }
 
-func relatedBridges(ctx context.Context, c *rc, item store.Item, bridge bridgeView) []relatedBridge {
-	var rows []relatedBridge
+type reviewConnections []relatedBridge
+
+const (
+	prerequisiteRelation = "Prerequisite"
+	dependentRelation    = "Builds on this"
+	relatedRelation      = "Related"
+)
+
+func (rows reviewConnections) Mixed() bool {
+	for _, row := range rows {
+		if row.Relation != rows[0].Relation {
+			return true
+		}
+	}
+	return false
+}
+
+func (rows reviewConnections) Heading() string {
+	if len(rows) == 0 {
+		return ""
+	}
+	if rows.Mixed() {
+		return "Connections"
+	}
+	switch rows[0].Relation {
+	case prerequisiteRelation:
+		return "Prerequisites"
+	case dependentRelation:
+		return dependentRelation
+	default:
+		return "Related concepts"
+	}
+}
+
+func relatedBridges(ctx context.Context, c *rc, item store.Item, bridge bridgeView) (reviewConnections, error) {
+	const maxConnections = 5
+	var rows reviewConnections
 	if parent := bridge.Parent; parent != nil {
-		rows = append(rows, relatedBridge{"Prerequisite for", parent.IdeaTitle, parent.Prompt, itemPath(parent.ID)})
+		rows = append(rows, relatedBridge{dependentRelation, parent.IdeaTitle, parent.Prompt, itemPath(parent.ID)})
 	}
 	if bridge.Struggle.HeldBy > 0 {
-		children, _ := c.us.Bridges(ctx, item.ID)
+		children, err := c.us.Bridges(ctx, item.ID)
+		if err != nil {
+			return rows, err
+		}
 		for _, child := range children {
-			rows = append(rows, relatedBridge{"Builds on", child.IdeaTitle, child.Prompt, itemPath(child.ID)})
+			rows = append(rows, relatedBridge{prerequisiteRelation, child.IdeaTitle, child.Prompt, itemPath(child.ID)})
 		}
 	}
-	if source := item.Material; source.ID != 0 {
-		resources, _ := c.us.IdeaResources(ctx, source.IdeaID)
-		for _, resource := range resources {
-			if resource.ID == source.ID {
-				rows = append(rows, relatedBridge{"Derived from", source.Title, resource.Body, "/library/ideas/" +
-					strconv.FormatInt(source.IdeaID, 10) + "#material-" + strconv.FormatInt(source.ID, 10)})
-				break
-			}
-		}
+	ideas, err := c.us.ReviewNeighbors(ctx, item.IdeaID, maxConnections-len(rows))
+	if err != nil {
+		return rows, err
 	}
-	ideas, _ := c.us.Related(ctx, item.IdeaID)
 	for _, idea := range ideas {
-		if studio.IsOutlineChunk(idea.Title) && studio.IsOutlineChunk(item.IdeaTitle) {
+		relation := relatedRelation
+		switch {
+		case idea.Prerequisite:
+			relation = prerequisiteRelation
+		case idea.Dependent:
+			relation = dependentRelation
+		case studio.IsOutlineChunk(idea.Title) && studio.IsOutlineChunk(item.IdeaTitle):
 			continue
 		}
-		if len(rows) >= 5 {
-			break
-		}
-		rows = append(rows, relatedBridge{"Builds on", idea.Title, idea.Summary, "/library/ideas/" + strconv.FormatInt(idea.ID, 10)})
+		rows = append(rows, relatedBridge{relation, idea.Title, idea.Summary, "/library/ideas/" + strconv.FormatInt(idea.ID, 10)})
 	}
-	return rows
+	return rows, nil
 }

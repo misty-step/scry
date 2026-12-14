@@ -546,13 +546,30 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 				bv := bridgeViewFor(ctx, c, it, app.StruggleOf(it, history, bs), "study")
 				bv.Cleared = clearedLine(ctx, c, *pendingReview)
 				data["Bridge"] = bv
-				data["RelatedBridges"] = relatedBridges(ctx, c, it, bv)
+				connections, err := relatedBridges(ctx, c, it, bv)
+				if err != nil {
+					s.Log.ErrorContext(ctx, "reading review connections", "err", err, "item", it.ID)
+				}
+				data["RelatedBridges"] = connections
 			}
 		}
 		// Keep teaching anchored to the graded snapshot, even after an edit.
 		// The comparison needs no model calls or network lookups.
 		it := shown.Item
-		sources := lessonSources{IdeaID: it.IdeaID, CSRF: c.sess.CSRF, Materials: s.cardConnected(ctx, c, it)}
+		sources := lessonSources{IdeaID: it.IdeaID, CSRF: c.sess.CSRF}
+		if it.Material.ID == 0 {
+			sources.Materials = s.cardConnected(ctx, c, it)
+		} else {
+			// Keep the cited reading even after a move, without dropping any
+			// attachments or listing the source a second time as a connection.
+			materials, err := c.us.LessonMaterials(ctx, it.ID, -1)
+			if err != nil {
+				s.Log.ErrorContext(ctx, "reading review materials", "err", err, "item", it.ID)
+				sources.Materials = s.cardConnected(ctx, c, it)
+			} else {
+				sources.Materials = newConnected(materials)
+			}
+		}
 		if !it.Exact {
 			question, expected := it.Prompt, it.Answer
 			if pendingReview.GradedPrompt != "" {
