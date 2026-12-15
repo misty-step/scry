@@ -31,96 +31,87 @@ try {
       errors.push(`${req.method()} ${req.url()}`);
       return route.abort();
     });
-    async function check(screen) {
-      await q(`html[data-screen="${screen}"] ${screen === "footer" ? "#footer" : "#page:not(:empty)"}`).waitFor();
-      const overflow = await page.evaluate(async () => {
-        await document.fonts.ready;
-        return document.documentElement.scrollWidth - window.innerWidth;
+    const plates = ["sappho", "delphi", "globe", "gate", "atlas", "owl"];
+    async function check(letter) {
+      const key = letter.toLowerCase();
+      const name = plates["abcdef".indexOf(key)];
+      await q(`body[data-edition="${key}"] .hero-art canvas[data-plate="${name}"].printed`).waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      const metrics = await page.evaluate(() => {
+        const rect = selector => document.querySelector(selector).getBoundingClientRect();
+        const button = rect(".hero-act a");
+        const terms = rect("[data-trial-terms]");
+        return {
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+          tall: rect("footer").top + window.scrollY >= window.innerHeight - 1,
+          visible: button.left >= 0 && button.right <= innerWidth && button.bottom <= terms.top &&
+            terms.bottom <= rect("footer").top && button.height >= 44,
+          tools: rect("#hide").right <= innerWidth && rect("#tools").left >= 0,
+        };
       });
-      assert.ok(overflow <= 0, `${page.url()} overflows by ${overflow}px`);
+      assert.ok(metrics.overflow <= 0 && metrics.visible && metrics.tall && metrics.tools,
+        `${page.url()} ${JSON.stringify(metrics)}`);
+      assert.equal(await q("#tools [aria-current=page]").textContent(), letter);
+      assert.equal(await q(".hero a").getAttribute("href"), "/signup");
+      assert.equal(await q(".top .nav a").getAttribute("href"), "/signin");
       assert.deepEqual(errors, []);
     }
-    async function open(screen) {
-      await q("#screen").selectOption(screen);
-      await check(screen);
-    }
 
-    assert.ok((await page.goto(url.href)).ok());
-    for (const key of ["A", "B", "C"]) {
+    await page.goto(url.href);
+    await check("C");
+    for (const key of "ABCDEF") {
       await design(key);
-      assert.equal(await q("html").getAttribute("data-edition"), key.toLowerCase());
-      await open("cover");
-      await q('#page canvas[width]:not([data-plate="moon"])').first().waitFor();
-      await open("footer");
-      await q("#footer canvas[data-plate][width]").waitFor();
-      await open("phases");
-      await press('.phase-list [data-phase="0"]');
-      for (const i of [1, 2, 3]) await press(`.phase-copy [data-phase="${i}"]`);
-      await q(".phase-copy [data-start]").waitFor();
-      await open("marks");
-      assert.equal(await q("[data-logo]").count(), 3);
+      await check(key);
+      if (key === "A") assert.ok(await q(".hero-art [data-fixed]").count());
+      await press("#jump");
+      await q(".ending .printed").waitFor();
+      assert.match(page.url(), /\/footer/);
+      await press("#jump");
+      assert.match(page.url(), /\/cover/);
     }
-    await press('[data-logo="b"]');
-    assert.equal(await q("#mark").inputValue(), "b");
-    await open("cover");
-    await press(".copy [data-start]");
-    await check("study");
-    await press('[data-ps-action="choose"][data-index="0"]');
-    await check("answer");
-    await q('[data-grade="Almost"]').waitFor();
-    const response = await q(".ps-response").innerText();
-    await design("A");
-    assert.equal(await q(".ps-response").innerText(), response);
-    await press('[data-ps-action="example"]');
-    await check("lesson");
-    await press('[data-ps-action="hide"]');
-    await design("B");
-    await q(".ps-blank").waitFor();
-    await page.goBack();
-    await check("answer");
-    assert.equal(await q(".ps-response").innerText(), response);
-    await press('[data-ps-action="next"]');
-    await press('[data-ps-action="choose"][data-index="2"]');
-    await page.reload();
-    await q('[data-grade="Correct"]').waitFor();
-    assert.match(await q(".ps-prompt").innerText(), /bosco/i);
-    await press('[data-ps-action="next"]');
-    await check("finish");
-    await open("topics");
-    for (const i of [0, 2, 1]) {
-      await press(`[data-ps-action="phase"][data-index="${i}"]`);
-      await check("topics");
-      assert.equal(await q('.ps-filters [aria-pressed="true"]').getAttribute("data-index"), String(i));
-    }
-    await press('[data-ps-action="topic"][data-index="0"]');
-    await check("study");
-    await press("#switch");
-    assert.equal(await q("html").getAttribute("data-mb-theme"), mobile ? "light" : "dark");
+    await q('[aria-label="Design E"]').focus();
+    await page.keyboard.press("4");
+    await page.keyboard.press("Enter");
+    await check("D");
+    await page.keyboard.press("3");
+    await check("C");
     await press("#tune");
-    await q("#foot").selectOption("c");
-    await q("#print").selectOption("coarse");
-    await q("#still").check();
-    await q("#note").fill("Private selection");
-    await press("#favorite");
+    await q("[name=art]").selectOption("gate");
+    await q("[name=foot]").selectOption("b");
+    await q("[name=print]").selectOption("coarse");
+    await q("[name=motion]").selectOption("still");
+    await press("#save");
     const saved = page.url();
-    assert.match(saved, /still=1/);
-    assert.ok(!saved.includes("Private"));
-    await press("#share");
+    assert.match(saved, /art=gate&foot=b&print=coarse&motion=still/);
+    await press("#copy");
     assert.equal(await page.evaluate(() => window.copied), saved);
-    await open("cover");
-    await page.reload();
     await press("#tune");
-    assert.equal(await q("#note").inputValue(), "Private selection");
-    await press("#defaults");
-    await press("#recall");
-    await check("study");
-    assert.equal(page.url(), saved);
-    await press("#tune");
-    await press("#preview");
-    assert.ok(await q("#tools").isHidden());
+    await press("#settings [type=reset]");
+    await check("C");
     await press("#restore");
-    await open("footer");
-    await q('html[data-still][data-print="coarse"] #footer.end-c canvas[width]').waitFor();
+    assert.equal(page.url(), saved);
+    await page.reload();
+    await q("html[data-still][data-print=coarse] .hero-art [data-plate=gate].printed").waitFor();
+    await press("#jump");
+    await q(".ending [data-plate=frieze].printed").waitFor();
+    await design("E");
+    assert.match(page.url(), /#e\/footer/);
+    await page.reload();
+    await q(".ending [data-plate=frieze].printed").waitFor();
+    await press(".return");
+    assert.match(page.url(), /#e\/cover/);
+    await press("#hide");
+    assert.ok(await q("#tools").isHidden());
+    await page.keyboard.press("Escape");
+    await q("#tools").waitFor();
+    await page.setViewportSize({width: 320, height: 568});
+    await press("#tune");
+    await press("#settings [type=reset]");
+    await press("#tune");
+    for (const key of "ABCDEF") {
+      await design(key);
+      await check(key);
+    }
     assert.deepEqual(errors, []);
     console.log(`PRINT-1 passed at ${viewport.width}×${viewport.height}`);
     await context.close();

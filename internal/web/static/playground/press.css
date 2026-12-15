@@ -78,8 +78,9 @@ html:has(.public-print) { scrollbar-gutter: auto }
   background: url("grain.svg") repeat;
   opacity: .18;
 }
+.public-print .top::after { inset-inline: calc(50% - 50vw) }
 [data-edition=c] .hero {
-  background: radial-gradient(ellipse 58% 68% at 24% 53%, light-dark(#3964ff99, #2049be99), transparent 99%), var(--sheet);
+  background: radial-gradient(ellipse 57% 56% at 24% 56%, light-dark(#3964ff99, #2049be99), transparent 99%), var(--sheet);
 }
 [data-edition=c] .hero::before {
   content: "";
@@ -284,4 +285,10 @@ html:has(.public-print) { scrollbar-gutter: auto }
   .imprint .mb-credit { font-size: 14px }
   .questions summary { font-size: clamp(24px, 6.7vw, 31px) }
   .questions summary::after { flex-basis: 15px; height: 15px }
+}
+@media (max-width: 760px) and (max-height: 715px) {
+  [data-edition=c] .hero { padding-block: 8px 18px }
+  [data-edition=c] .hero-art { width: min(76vw, max(130px, 35svh - var(--tools))) }
+  [data-edition=c] .lede, [data-edition=c] .hero-act { margin-top: 15px }
+  .hero-act .trial-terms-line { margin-top: 9px }
 }

@@ -117,7 +117,9 @@
       if (tools.hidden) hide(false)
       else if (!settings.hidden) { panel(false); byId('tune').focus() }
     } else if (event.key.toLowerCase() === 'h') hide(!tools.hidden)
-    else if (/^[1-6]$/.test(event.key)) segment.select(Number(event.key) - 1, { keyboard:true })
+    else if (/^[1-6]$/.test(event.key)) segment.select(Number(event.key) - 1, {
+      focus: event.target.matches('.mb-segment button'), keyboard: true
+    })
   })
   document.querySelector('.return').onclick = event => {
     event.preventDefault()

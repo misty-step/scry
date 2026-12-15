@@ -134,8 +134,8 @@
 [data-edition=d] .display span { margin-left: 6%; font-style: italic }
 [data-edition=d] .lede { margin: 0 }
 [data-edition=d] .hero-act { margin: 0; padding-top: 22px; border-top: 1px solid var(--hair); max-width: 90% }
-[data-edition=d] .hero-act .btn { border-radius: 0; padding-inline: 0; background: none; color: var(--type); font: 400 32px/1 var(--serif); box-shadow: none; border-bottom: 1px solid transparent }
-[data-edition=d] .hero-act .btn:hover { border-bottom-color: currentColor }
+[data-edition=d] .hero-act .btn { border-radius: 0; padding-inline: 22px; background: none; color: var(--type); font: 400 28px/1 var(--serif); box-shadow: none; border-color: var(--hair); transition: background-color .2s, color .2s }
+[data-edition=d] .hero-act .btn:hover { background-color: var(--type); color: var(--sheet) }
 [data-edition=d] .mark { --mark-top: #87adff }
 
 /* E · a celestial chart on a ruled sheet with orbital divisions. */

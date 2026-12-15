@@ -1,6 +1,13 @@
 # NOTES
 
-## Design playground [PRINT-1]
+## Public cover and print comparison [PRINT-1, S106-1, S135-1, S138-1]
+
+- The second pass replaces the previous public demonstration. I used C’s engraved globe with A’s valley and kept Scry’s canonical three-card deck drawing for the A mark. The public masthead reverses the ink and enlarges the deck. Hover underlines the wordmark while the cards stay fixed.
+- The owner preferred C and asked for a wider exploration. I made C the default and kept the other five layouts in the playground. Every cover shares the same live trial offer, question-led footer and sign-in path. The chosen illustration and footer can change independently. Old sample-session fragments open a cover. The previous local note stays in its original browser storage and is never copied to a link.
+- Sappho, the stone arch and the armillary sphere are new Nano Banana 3 illustrations. The portrait is an imagined engraving and stays still. The globe, valley, frieze and owl carry over. A grayscale original appears without script. A local canvas prints the image, changing only small areas of ink within the screen. Motion follows the system preference and stops offscreen. No art generation runs during a visit.
+- The public height includes the masthead. In the playground it includes the comparison bar too. A short window can scroll to keep type readable. Three native disclosures cover learning, practice and the trial. No change to signed-in study, accounts, billing or stored learning history.
+
+## Original design playground [PRINT-1, superseded]
 
 - Published a separate comparison at `/playground`. The public site, sign-in, real grading, scheduling and learner records keep their existing behavior. The designs share the same two staged questions and examples. A direct Answer link starts with an Almost example. No text entered here goes to a model.
 - A pairs a dissolving portrait with a single reading column. B places the title in an engraved valley and groups feedback around the center. C uses a reversed print on cobalt with an asymmetric study layout. The footer, logo and study layout can be chosen independently. The Moon connects the three learning phases to one worked question.
