@@ -151,8 +151,12 @@ try {
       const schedule = page.locator(".schedule-strip");
       const next = () => page.locator("[data-next]");
       const why = page.getByRole("button", { name: "Why?", exact: true });
+      const explanation = page.locator("[data-explanation]");
+      const quickCheck = page.locator("[data-explanation-block] [data-review-check]");
       const materials = page.locator("#review-materials > summary");
-      const submit = async (answer, verdict) => {
+      let whyRequests = 0;
+      page.on("request", r => { if (r.url().endsWith("/study/explain")) whyRequests++; });
+      const submit = async (answer, verdict, { autoWhy = false } = {}) => {
         await page.locator("[data-learn], [data-answer-form]").first().waitFor();
         if (await page.locator("[data-learn]").isVisible()) {
           await activate(page.locator("[data-learn-done]"), "Enter");
@@ -164,6 +168,19 @@ try {
         await settle();
         assert.equal(await page.locator("[data-verdict-grade]").textContent(), verdict);
         if (answer.trim()) assert.equal(await page.locator("[data-verdict-label]").innerText(), verdict);
+        // REV-2: only a fresh, nonblank conceptual miss with a generic
+        // grading reason should request an explanation without a click.
+        if (autoWhy) {
+          assert.equal(await why.getAttribute("aria-expanded"), "true");
+          await page.locator("[data-explanation]:not(:empty)").waitFor();
+          assert.equal(await page.locator(".verdict .why").isVisible(), false);
+          assert.ok(await quickCheck.isVisible());
+          const box = await quickCheck.boundingBox();
+          assert.ok(box.width >= 44 && box.height >= 44);
+        } else {
+          assert.equal(await explanation.isVisible(), false);
+          assert.equal(await quickCheck.isVisible(), false);
+        }
       };
       const assertArrival = async () => {
         const d = await dimensions(page, viewport);
@@ -243,12 +260,12 @@ try {
       assert.equal(await page.locator(".waiting-deck .icon").count(), 1);
       journey.push("Topics shows counts and concept materials. The overdue review comes first without spoilers.");
 
-      await submit(longMiss, "Incorrect");
+      await submit(longMiss, "Incorrect", { autoWhy: true });
+      assert.equal(whyRequests, 1);
       assert.equal(await page.locator("[data-review-path]").textContent(), "Decision making");
       assert.equal(await page.locator("h1").innerText(), questionLead);
       assert.equal(await page.locator("[data-submitted]").textContent(), longMiss);
       assert.equal(await page.locator("[data-core-answer]").textContent(), reviewAnswer);
-      assert.equal(await why.getAttribute("aria-expanded"), "false");
       assert.equal(await materials.evaluate(el => el.parentElement.open), false);
       await shot("review");
       const review = await assertArrival();
@@ -285,11 +302,8 @@ try {
       await activate(schedule, "Enter");
       assert.equal(await materials.evaluate(el => el.parentElement.open), false);
       assert.ok(await page.locator(".schedule-list").isVisible());
-      const explained = page.waitForResponse(r => r.url().endsWith("/study/explain"));
       await activate(why, "Enter");
-      assert.equal((await explained).status(), 200);
-      const explanation = page.locator("[data-explanation]");
-      await page.waitForFunction(() => document.querySelector("[data-explanation]").textContent.trim().length > 0);
+      assert.equal(whyRequests, 1);
       assert.doesNotMatch(await explanation.textContent(), /Rebuild:|…/);
       assert.equal(await page.locator(".verdict .why").isVisible(), false);
       if (!phone) assert.equal(await why.evaluate(el => document.activeElement === el), true);
@@ -302,8 +316,6 @@ try {
       await shot("why");
       const cached = await data.api("POST", `reviews/${reviewID}/explain`);
       assert.equal(cached.text, await explanation.textContent());
-      let repeatedWhy = 0;
-      page.on("request", r => { if (r.url().endsWith("/study/explain")) repeatedWhy++; });
       await activate(why, "Space");
       await activate(why, "Enter");
       assert.equal(await explanation.textContent(), cached.text);
@@ -311,7 +323,7 @@ try {
       assert.equal(await why.getAttribute("aria-expanded"), "false");
       await activate(why, "Enter");
       assert.equal(await explanation.textContent(), cached.text);
-      assert.equal(repeatedWhy, 0);
+      assert.equal(whyRequests, 1);
       await activate(page.locator("[data-review-more] > summary"), "Enter");
       await page.locator("[data-explanation-block]").waitFor({ state: "hidden" });
       assert.equal(await why.getAttribute("aria-expanded"), "false");
@@ -327,13 +339,27 @@ try {
       await activate(next(), "Space");
       await submit(shapes[1].answer, "Correct");
       await assertArrival();
+      assert.equal(whyRequests, 1);
       await activate(next(), "Enter");
-      await submit("Some variation.", "Almost");
+      await submit("Some variation.", "Almost", { autoWhy: true });
+      assert.equal(whyRequests, 2);
+      const pending = page.locator("[data-next-form] input[name=review_id]");
+      const almostID = await pending.inputValue(), almostWhy = await explanation.textContent();
+      await activate(quickCheck, "Enter");
+      await page.locator("[data-fit-form]").waitFor();
+      await activate(page.getByRole("link", { name: "Back to review", exact: true }), "Enter");
+      await next().waitFor();
+      await settle();
+      assert.equal(await pending.inputValue(), almostID);
+      assert.equal(await explanation.textContent(), almostWhy);
+      assert.equal(whyRequests, 2);
+      journey.push("Incorrect and Almost explain the gap on arrival. Quick check returns to the same review.");
       await assertArrival();
       await activate(next(), "Enter");
       await submit("", "Incorrect");
       assert.equal(await page.locator("[data-skipped]").textContent(), "No answer given.");
       assert.equal(await page.locator("[data-verdict-label]").innerText(), "Revealed");
+      assert.equal(await why.getAttribute("aria-expanded"), "false");
       await assertArrival();
       await activate(next(), "Enter");
       await submit("Measure before you conclude", "Incorrect");
@@ -346,6 +372,7 @@ try {
       const exact = await data.api("GET", `items/${exactID}`);
       await activate(page.getByRole("button", { name: "Again", exact: true }), "Enter");
       await submit(shapes[4].answer, "Correct");
+      assert.equal(whyRequests, 2);
       assert.match(await page.locator(".practice-note").textContent(), /schedule did not move/);
       assert.deepEqual((await data.api("GET", `items/${exactID}`)).item.schedule, exact.item.schedule);
       journey.push("Correct, Almost, blank and exact text; exact Again preserves its schedule.");

@@ -174,18 +174,22 @@ async function verify(mobile, colorScheme) {
       press(dialog.getByRole("button", { name: "Send feedback" }))
     ]);
 
-    await page.locator("#answer").fill("A cost you cannot recover.");
+    let whyRequests = 0;
+    page.on("request", r => { if (r.url().endsWith("/study/explain")) whyRequests++; });
+    await page.locator("#answer").fill("A cost paid in the past.");
     await press(page.getByRole("button", { name: "Check", exact: true }));
     const why = page.locator("[data-explain]");
     const whyWord = why.locator("[data-explain-label]");
     await why.waitFor();
     if (!mobile && colorScheme === "light") {
-      // REV-1: Why keeps its label; the drawer says "explaining" while the
-      // control remains available to collapse the pending explanation.
-      await press(why);
+      // REV-2: the pending explanation opens by itself. The learner can
+      // continue or close it and reopen it without starting a second call.
       await page.waitForFunction(() => document.querySelector("[data-explain-note]")?.textContent === "Explaining");
       assert.equal(await whyWord.innerText(), "Why?");
       assert.equal(await why.getAttribute("aria-busy"), "true");
+      assert.equal(await why.getAttribute("aria-expanded"), "true");
+      assert.ok(await page.locator("[data-next]").isEnabled());
+      await why.focus();
       await page.keyboard.press("Escape");
       assert.equal(await why.getAttribute("aria-expanded"), "false");
       assert.equal(await why.evaluate(el => document.activeElement === el), true);
@@ -193,7 +197,10 @@ async function verify(mobile, colorScheme) {
       assert.equal(await why.getAttribute("aria-expanded"), "true");
       // SCRY_TEST_EXPLAIN=slow passes the deadline: the retryable fallback.
       await page.waitForFunction(() => !document.querySelector("[data-explain]").hasAttribute("aria-busy"), null, { timeout: 60000 });
-      assert.match(await page.locator("[data-explain-note]").innerText(), /^(|Couldn't explain that just now\. Try again\.)$/);
+      assert.equal(whyRequests, 1);
+      assert.ok(await page.locator("[data-explain-retry]").isVisible());
+      assert.ok(await page.locator("[data-core-answer]").isVisible());
+      assert.ok(await page.locator("[data-next]").isEnabled());
     }
     await open();
     await preview.waitFor();
