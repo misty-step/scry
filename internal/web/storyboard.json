@@ -1,0 +1,1283 @@
+[
+  {
+    "title": "First visit",
+    "frames": [
+      {
+        "id": "account-cover",
+        "title": "The cover",
+        "action": "Visit Scry signed out",
+        "components": [
+          "Masthead",
+          "Print",
+          "Trial button",
+          "Footer"
+        ],
+        "path": "/",
+        "print": false
+      },
+      {
+        "id": "account-faq",
+        "title": "About Scry",
+        "action": "Open a question in the footer",
+        "components": [
+          "Accordion",
+          "Footer",
+          "Print"
+        ],
+        "path": "/",
+        "print": false
+      },
+      {
+        "id": "account-signup",
+        "title": "Create an account",
+        "action": "Start the trial",
+        "components": [
+          "Trial terms",
+          "Email",
+          "Password"
+        ],
+        "path": "/signup",
+        "print": true
+      },
+      {
+        "id": "account-weak",
+        "title": "Short password",
+        "action": "Submit a password under eight characters",
+        "components": [
+          "Password",
+          "Validation"
+        ],
+        "path": "/signup",
+        "print": true
+      },
+      {
+        "id": "account-new",
+        "title": "First question",
+        "action": "Complete signup",
+        "components": [
+          "Topic field",
+          "Starter sets",
+          "Trial status"
+        ],
+        "path": "/study",
+        "print": true
+      }
+    ]
+  },
+  {
+    "title": "Return and recover",
+    "frames": [
+      {
+        "id": "account-signin",
+        "title": "Sign in",
+        "action": "Return to Scry",
+        "components": [
+          "Email",
+          "Password"
+        ],
+        "path": "/signin",
+        "print": true
+      },
+      {
+        "id": "account-retry",
+        "title": "Try again",
+        "action": "Submit incorrect credentials",
+        "components": [
+          "Email",
+          "Validation"
+        ],
+        "path": "/signin",
+        "print": true
+      },
+      {
+        "id": "account-missing",
+        "title": "Missing page",
+        "action": "Open an unavailable address",
+        "components": [
+          "Recovery link",
+          "Error message"
+        ],
+        "path": "/missing-page",
+        "print": false
+      },
+      {
+        "id": "account-offline",
+        "title": "Offline",
+        "action": "Lose the connection",
+        "components": [
+          "Recovery link",
+          "Error message"
+        ],
+        "path": "/offline",
+        "print": false
+      }
+    ]
+  },
+  {
+    "title": "Start a library",
+    "frames": [
+      {
+        "id": "library-shelf",
+        "title": "Starter sets",
+        "action": "Open Topics with an empty library",
+        "components": [
+          "Deck grid",
+          "Deck tile",
+          "Add button"
+        ],
+        "path": "/shelf",
+        "print": false
+      },
+      {
+        "id": "library-added",
+        "title": "Set added",
+        "action": "Choose a starter set",
+        "components": [
+          "Added state",
+          "Study bar"
+        ],
+        "path": "/shelf",
+        "print": false
+      }
+    ]
+  },
+  {
+    "title": "Ask a question",
+    "frames": [
+      {
+        "id": "library-examples",
+        "title": "Example questions",
+        "action": "Open examples",
+        "components": [
+          "Question composer",
+          "Examples",
+          "Voice input"
+        ],
+        "path": "/learn",
+        "print": false
+      },
+      {
+        "id": "library-question",
+        "title": "New question",
+        "action": "Write a question",
+        "components": [
+          "Question composer",
+          "Save for later"
+        ],
+        "path": "/learn",
+        "print": false
+      },
+      {
+        "id": "library-saved",
+        "title": "Queued question",
+        "action": "Save the question for later",
+        "components": [
+          "Saved question",
+          "Topic details"
+        ],
+        "path": "/library/ideas/:id",
+        "print": false
+      },
+      {
+        "id": "more-queued",
+        "title": "Waiting in Study",
+        "action": "Return to Study after saving the first question",
+        "components": [
+          "Question composer",
+          "Queued question",
+          "Starter sets"
+        ],
+        "path": "/study",
+        "print": false
+      },
+      {
+        "id": "library-lesson",
+        "title": "First explanation",
+        "action": "Choose Teach me",
+        "components": [
+          "First lesson",
+          "Keep for practice"
+        ],
+        "path": "/learn/:id",
+        "print": false
+      },
+      {
+        "id": "library-kept",
+        "title": "Ready for practice",
+        "action": "Keep the first question",
+        "components": [
+          "Save confirmation",
+          "Try it"
+        ],
+        "path": "/learn/:id",
+        "print": false
+      },
+      {
+        "id": "library-outline",
+        "title": "More questions",
+        "action": "Review the rest of the draft",
+        "components": [
+          "Draft outline",
+          "Proposed card",
+          "Approval controls"
+        ],
+        "path": "/learn/:id",
+        "print": false
+      }
+    ]
+  },
+  {
+    "title": "Answer a question",
+    "frames": [
+      {
+        "id": "study-question",
+        "title": "Question",
+        "action": "Start a focused session",
+        "components": [
+          "Topic header",
+          "Session progress",
+          "Answer field",
+          "Microphone"
+        ],
+        "path": "/study",
+        "print": true
+      },
+      {
+        "id": "study-progress",
+        "title": "Session progress",
+        "action": "Open the session progress marks",
+        "components": [
+          "Session progress",
+          "Remaining cards"
+        ],
+        "path": "/study",
+        "print": false
+      },
+      {
+        "id": "study-controls",
+        "title": "Study controls",
+        "action": "Open keyboard shortcuts or phone card actions",
+        "components": [
+          "Keyboard shortcuts",
+          "Card actions"
+        ],
+        "path": "/study",
+        "print": false
+      },
+      {
+        "id": "study-typing",
+        "title": "Draft answer",
+        "action": "Type a partial explanation",
+        "components": [
+          "Answer field",
+          "Microphone",
+          "Check button",
+          "Teach me"
+        ],
+        "path": "/study",
+        "print": true
+      },
+      {
+        "id": "study-pending",
+        "title": "Checking",
+        "action": "Submit the answer",
+        "components": [
+          "Progress indicator",
+          "Answer field"
+        ],
+        "path": "/study",
+        "print": false
+      },
+      {
+        "id": "study-retry",
+        "title": "Connection interrupted",
+        "action": "Lose the connection while checking",
+        "components": [
+          "Error message",
+          "Preserved answer",
+          "Check button"
+        ],
+        "path": "/study",
+        "print": false
+      }
+    ]
+  },
+  {
+    "title": "Understand a mistake",
+    "frames": [
+      {
+        "id": "study-almost",
+        "title": "Almost",
+        "action": "Retry the same answer",
+        "components": [
+          "Verdict",
+          "Explanation",
+          "Key distinction",
+          "Quick check"
+        ],
+        "path": "/study",
+        "print": true
+      },
+      {
+        "id": "study-compact",
+        "title": "Short correction",
+        "action": "Close Why?",
+        "components": [
+          "Verdict",
+          "Key distinction",
+          "Review actions"
+        ],
+        "path": "/study",
+        "print": true
+      },
+      {
+        "id": "study-reply",
+        "title": "Follow-up",
+        "action": "Ask about the missing distinction",
+        "components": [
+          "Explanation",
+          "Tutor reply",
+          "Follow-up field"
+        ],
+        "path": "/study",
+        "print": true
+      }
+    ]
+  },
+  {
+    "title": "Inspect a review",
+    "frames": [
+      {
+        "id": "study-details",
+        "title": "Answer details",
+        "action": "Close Why and open Details",
+        "components": [
+          "Answer comparison",
+          "Review actions",
+          "Study materials"
+        ],
+        "path": "/study",
+        "print": true
+      },
+      {
+        "id": "study-example",
+        "title": "Worked example",
+        "action": "Open Example",
+        "components": [
+          "Example steps",
+          "Answer comparison"
+        ],
+        "path": "/study",
+        "print": false
+      },
+      {
+        "id": "study-diagram",
+        "title": "Illustrated example",
+        "action": "Expand Diagram",
+        "components": [
+          "Diagram",
+          "Playback controls",
+          "Review actions"
+        ],
+        "path": "/study",
+        "print": false
+      },
+      {
+        "id": "study-materials",
+        "title": "Study materials",
+        "action": "Open Study materials",
+        "components": [
+          "Notes",
+          "Study materials"
+        ],
+        "path": "/study",
+        "print": false
+      },
+      {
+        "id": "study-schedule",
+        "title": "Review schedule",
+        "action": "Inspect the next review date",
+        "components": [
+          "Review history",
+          "Review date",
+          "Memory stability"
+        ],
+        "path": "/study",
+        "print": false
+      },
+      {
+        "id": "study-edit",
+        "title": "Edit card",
+        "action": "Choose Edit card from More",
+        "components": [
+          "Question editor",
+          "Answer editor",
+          "Idea field",
+          "Save button"
+        ],
+        "path": "/study",
+        "print": false
+      }
+    ]
+  },
+  {
+    "title": "Check understanding",
+    "frames": [
+      {
+        "id": "study-tutor",
+        "title": "Concept lesson",
+        "action": "Open Learn this concept",
+        "components": [
+          "Concept explanation",
+          "Worked example",
+          "Quick check"
+        ],
+        "path": "/concepts/:id",
+        "print": false
+      },
+      {
+        "id": "study-simpler",
+        "title": "Simpler explanation",
+        "action": "Request a simpler explanation",
+        "components": [
+          "Simpler explanation",
+          "Worked example"
+        ],
+        "path": "/concepts/:id",
+        "print": false
+      },
+      {
+        "id": "study-check",
+        "title": "Quick check",
+        "action": "Try another question without a grade",
+        "components": [
+          "Practice label",
+          "Question",
+          "Answer field"
+        ],
+        "path": "/concepts/:id/check",
+        "print": false
+      },
+      {
+        "id": "study-result",
+        "title": "Practice result",
+        "action": "Check the practice answer",
+        "components": [
+          "Verdict",
+          "Key idea",
+          "Return to review"
+        ],
+        "path": "/concepts/:id/check",
+        "print": false
+      },
+      {
+        "id": "study-compare",
+        "title": "Compare answers",
+        "action": "Expand the comparison",
+        "components": [
+          "Answer comparison",
+          "Example",
+          "Practice result"
+        ],
+        "path": "/concepts/:id/check",
+        "print": false
+      }
+    ]
+  },
+  {
+    "title": "Finish a session",
+    "frames": [
+      {
+        "id": "study-correct",
+        "title": "Correct",
+        "action": "Answer the next card correctly",
+        "components": [
+          "Verdict",
+          "Next card"
+        ],
+        "path": "/study",
+        "print": true
+      },
+      {
+        "id": "study-correct-open",
+        "title": "Correct answer details",
+        "action": "Expand Correct",
+        "components": [
+          "Answer comparison",
+          "Review actions"
+        ],
+        "path": "/study",
+        "print": false
+      },
+      {
+        "id": "study-incorrect",
+        "title": "Incorrect",
+        "action": "Check an incorrect answer",
+        "components": [
+          "Verdict",
+          "Explanation",
+          "Finish session"
+        ],
+        "path": "/study",
+        "print": true
+      },
+      {
+        "id": "study-done",
+        "title": "Session complete",
+        "action": "Finish the session",
+        "components": [
+          "Next review",
+          "Session summary",
+          "More practice"
+        ],
+        "path": "/study/done",
+        "print": false
+      }
+    ]
+  },
+  {
+    "title": "Keep practicing",
+    "frames": [
+      {
+        "id": "more-nothing-due",
+        "title": "Nothing due",
+        "action": "Revisit a finished topic and check the next review time",
+        "components": [
+          "Next review",
+          "Practice action"
+        ],
+        "path": "/study/idea/:id",
+        "print": false
+      },
+      {
+        "id": "more-extra",
+        "title": "Extra practice",
+        "action": "Practice the card again before it is due",
+        "components": [
+          "Practice result",
+          "Feedback",
+          "Finish session"
+        ],
+        "path": "/study",
+        "print": false
+      },
+      {
+        "id": "more-practice-done",
+        "title": "Practice complete",
+        "action": "Finish the extra review and expand More practice",
+        "components": [
+          "Practice count",
+          "Outcome",
+          "More practice"
+        ],
+        "path": "/study/done",
+        "print": false
+      }
+    ]
+  },
+  {
+    "title": "Recall exact words",
+    "frames": [
+      {
+        "id": "study-exact",
+        "title": "Exact text",
+        "action": "Start a word-for-word card",
+        "components": [
+          "Exact text label",
+          "Answer field",
+          "Reveal"
+        ],
+        "path": "/study",
+        "print": false
+      },
+      {
+        "id": "study-diff",
+        "title": "Word comparison",
+        "action": "Check an incomplete line",
+        "components": [
+          "Word comparison",
+          "Missing words",
+          "Again button"
+        ],
+        "path": "/study",
+        "print": false
+      },
+      {
+        "id": "study-revealed",
+        "title": "Answer revealed",
+        "action": "Choose Again, then Reveal",
+        "components": [
+          "Reveal",
+          "Correct answer",
+          "Practice notice"
+        ],
+        "path": "/study",
+        "print": false
+      }
+    ]
+  },
+  {
+    "title": "Learn with a diagram",
+    "frames": [
+      {
+        "id": "study-lesson",
+        "title": "Teach me",
+        "action": "Ask for a lesson before answering",
+        "components": [
+          "Diagram",
+          "Concept explanation",
+          "Lesson controls"
+        ],
+        "path": "/study",
+        "print": false
+      },
+      {
+        "id": "study-lesson-step",
+        "title": "Next step",
+        "action": "Advance the diagram one step",
+        "components": [
+          "Diagram",
+          "Playback controls"
+        ],
+        "path": "/study",
+        "print": false
+      },
+      {
+        "id": "study-lesson-ask",
+        "title": "Ask the tutor",
+        "action": "Send a question about the diagram",
+        "components": [
+          "Tutor reply",
+          "Follow-up field",
+          "Diagram"
+        ],
+        "path": "/study",
+        "print": false
+      },
+      {
+        "id": "study-lesson-why",
+        "title": "Why it matters",
+        "action": "Connect the example to the key idea",
+        "components": [
+          "Explanation",
+          "Tutor reply"
+        ],
+        "path": "/study",
+        "print": false
+      }
+    ]
+  },
+  {
+    "title": "Explore a concept",
+    "frames": [
+      {
+        "id": "study-studio",
+        "title": "Concept studio",
+        "action": "Open the concept studio",
+        "components": [
+          "Card explorer",
+          "Practice concept",
+          "Further study"
+        ],
+        "path": "/concepts/:id/studio",
+        "print": false
+      },
+      {
+        "id": "study-explorer",
+        "title": "Card explorer",
+        "action": "Inspect another card",
+        "components": [
+          "Card explorer",
+          "Card selector",
+          "Open card"
+        ],
+        "path": "/concepts/:id/studio",
+        "print": false
+      },
+      {
+        "id": "study-diagrams",
+        "title": "Diagram gallery",
+        "action": "Open the diagram gallery",
+        "components": [
+          "Diagram switcher",
+          "Diagram",
+          "Playback controls"
+        ],
+        "path": "/diagrams",
+        "print": false
+      },
+      {
+        "id": "more-diagram",
+        "title": "A second diagram",
+        "action": "Switch diagrams and advance one step",
+        "components": [
+          "Diagram switcher",
+          "Step diagram",
+          "Playback controls"
+        ],
+        "path": "/diagrams/delayed-judgment",
+        "print": false
+      }
+    ]
+  },
+  {
+    "title": "Find a topic",
+    "frames": [
+      {
+        "id": "library-all",
+        "title": "All concepts",
+        "action": "Open Topics in a populated library",
+        "components": [
+          "Stage filters",
+          "Concept row",
+          "Pin control"
+        ],
+        "path": "/library",
+        "print": true
+      },
+      {
+        "id": "library-browse",
+        "title": "Topic outline",
+        "action": "Browse topics in order",
+        "components": [
+          "Topic hierarchy",
+          "Search",
+          "Mastery marks"
+        ],
+        "path": "/library",
+        "print": false
+      },
+      {
+        "id": "library-queued",
+        "title": "Queued",
+        "action": "Filter by Queued",
+        "components": [
+          "Stage filters",
+          "Selected stage",
+          "Concept row"
+        ],
+        "path": "/library",
+        "print": true
+      },
+      {
+        "id": "library-learning",
+        "title": "Learning",
+        "action": "Filter by Learning",
+        "components": [
+          "Stage filters",
+          "Selected stage",
+          "Concept row"
+        ],
+        "path": "/library",
+        "print": true
+      },
+      {
+        "id": "library-mastering",
+        "title": "Mastering",
+        "action": "Filter by Mastering",
+        "components": [
+          "Stage filters",
+          "Selected stage",
+          "Concept row"
+        ],
+        "path": "/library",
+        "print": true
+      }
+    ]
+  },
+  {
+    "title": "Manage a concept",
+    "frames": [
+      {
+        "id": "library-topic",
+        "title": "Concept overview",
+        "action": "Open The razors",
+        "components": [
+          "Topic navigation",
+          "Study controls",
+          "Card list"
+        ],
+        "path": "/library/ideas/:id",
+        "print": true
+      },
+      {
+        "id": "library-pinned",
+        "title": "Prioritized",
+        "action": "Open Study options and pin the concept",
+        "components": [
+          "Study options",
+          "Pin confirmation",
+          "Progress link"
+        ],
+        "path": "/library/ideas/:id",
+        "print": true
+      },
+      {
+        "id": "library-paused",
+        "title": "Paused",
+        "action": "Pause the concept in mixed sessions",
+        "components": [
+          "Paused state",
+          "Resume control"
+        ],
+        "path": "/library/ideas/:id",
+        "print": false
+      },
+      {
+        "id": "library-progress",
+        "title": "Progress",
+        "action": "Check progress and open What counts?",
+        "components": [
+          "Coverage bar",
+          "Next step",
+          "Review totals"
+        ],
+        "path": "/concepts/:id/progress",
+        "print": false
+      },
+      {
+        "id": "library-card",
+        "title": "Card history",
+        "action": "Open a reviewed card",
+        "components": [
+          "Card editor",
+          "Exact grading",
+          "Review history"
+        ],
+        "path": "/library/items/:id",
+        "print": false
+      }
+    ]
+  },
+  {
+    "title": "Restore a card",
+    "frames": [
+      {
+        "id": "more-card-search",
+        "title": "Search by card",
+        "action": "Search the topic outline for hydration",
+        "components": [
+          "Topic search",
+          "Card result",
+          "Answer preview"
+        ],
+        "path": "/library",
+        "print": false
+      },
+      {
+        "id": "more-removed",
+        "title": "Card removed",
+        "action": "Remove the card from its editor",
+        "components": [
+          "Removal notice",
+          "Topic header",
+          "Remaining cards"
+        ],
+        "path": "/library/ideas/:id",
+        "print": false
+      },
+      {
+        "id": "more-recover",
+        "title": "Recently removed",
+        "action": "Find the removed card in Settings",
+        "components": [
+          "Removed cards",
+          "Recovery period",
+          "Restore button"
+        ],
+        "path": "/settings",
+        "print": false
+      },
+      {
+        "id": "more-restored",
+        "title": "Back in the library",
+        "action": "Restore the card",
+        "components": [
+          "Restoration notice",
+          "Settings navigation"
+        ],
+        "path": "/settings",
+        "print": false
+      }
+    ]
+  },
+  {
+    "title": "Add study material",
+    "frames": [
+      {
+        "id": "library-missing",
+        "title": "No matches",
+        "action": "Search for bread scoring",
+        "components": [
+          "Search field",
+          "Empty results",
+          "Learn action"
+        ],
+        "path": "/library",
+        "print": true
+      },
+      {
+        "id": "library-matching",
+        "title": "Matching concepts",
+        "action": "Search for sourdough",
+        "components": [
+          "Search field",
+          "Matching concepts",
+          "Clear search"
+        ],
+        "path": "/library",
+        "print": true
+      },
+      {
+        "id": "library-note",
+        "title": "New note",
+        "action": "Add a note to Ratios worth knowing",
+        "components": [
+          "Material type",
+          "Source URL",
+          "Note editor"
+        ],
+        "path": "/library/ideas/:id",
+        "print": false
+      },
+      {
+        "id": "library-attached",
+        "title": "Attached note",
+        "action": "Attach the note to the concept",
+        "components": [
+          "Study materials",
+          "Saved note",
+          "Card list"
+        ],
+        "path": "/library/ideas/:id",
+        "print": false
+      }
+    ]
+  },
+  {
+    "title": "Build prerequisites",
+    "frames": [
+      {
+        "id": "library-struggle",
+        "title": "Repeated misses",
+        "action": "Open the hydration card after two misses",
+        "components": [
+          "Struggle cue",
+          "Bridge action",
+          "Card editor"
+        ],
+        "path": "/library/items/:id",
+        "print": false
+      },
+      {
+        "id": "library-bridges",
+        "title": "Review smaller steps",
+        "action": "Build bridge cards and edit two questions",
+        "components": [
+          "Parent question",
+          "Bridge editor",
+          "Hold action"
+        ],
+        "path": "/library/items/:id/bridges/draft",
+        "print": false
+      },
+      {
+        "id": "library-hold",
+        "title": "Original card on hold",
+        "action": "Add both steps and hold the original card",
+        "components": [
+          "Hold status",
+          "Prerequisite links",
+          "Release hold"
+        ],
+        "path": "/library/items/:id",
+        "print": false
+      },
+      {
+        "id": "library-prerequisite",
+        "title": "Bridge card",
+        "action": "Open the first prerequisite",
+        "components": [
+          "Parent link",
+          "Card editor"
+        ],
+        "path": "/library/items/:id",
+        "print": false
+      }
+    ]
+  },
+  {
+    "title": "Plan practice",
+    "frames": [
+      {
+        "id": "library-import",
+        "title": "Import a deck",
+        "action": "Choose a CSV and name the topic",
+        "components": [
+          "File picker",
+          "Topic title",
+          "Import button"
+        ],
+        "path": "/learn",
+        "print": false
+      },
+      {
+        "id": "library-imported",
+        "title": "New deck",
+        "action": "Import the cards",
+        "components": [
+          "Import confirmation",
+          "Topic header",
+          "Card row"
+        ],
+        "path": "/library/ideas/:id",
+        "print": false
+      },
+      {
+        "id": "library-focus",
+        "title": "Practice focus",
+        "action": "Set a learning goal in Study settings",
+        "components": [
+          "Goal field",
+          "Priority selector"
+        ],
+        "path": "/settings/practice",
+        "print": false
+      },
+      {
+        "id": "library-analysis",
+        "title": "Library analysis",
+        "action": "Inspect coverage and choose a limit",
+        "components": [
+          "Review counts",
+          "Analysis progress",
+          "Batch limit"
+        ],
+        "path": "/settings/practice",
+        "print": false
+      },
+      {
+        "id": "library-suggestions",
+        "title": "Suggestions",
+        "action": "Analyze the cards and open Suggestions",
+        "components": [
+          "Analysis status",
+          "Suggestions list"
+        ],
+        "path": "/settings/practice",
+        "print": false
+      },
+      {
+        "id": "library-reason",
+        "title": "Why this exercise?",
+        "action": "Choose a suggestion and open Why this?",
+        "components": [
+          "Practice proposal",
+          "Evidence",
+          "Practice actions"
+        ],
+        "path": "/settings/practice",
+        "print": false
+      },
+      {
+        "id": "library-exercise",
+        "title": "Apply the idea",
+        "action": "Practice the suggested question",
+        "components": [
+          "Practice question",
+          "Answer field",
+          "Teach me"
+        ],
+        "path": "/plan",
+        "print": false
+      },
+      {
+        "id": "library-hint",
+        "title": "Worked example",
+        "action": "Ask for help during practice",
+        "components": [
+          "Question",
+          "Inline explanation",
+          "Answer field"
+        ],
+        "path": "/plan/:id/teach",
+        "print": false
+      },
+      {
+        "id": "library-comparison",
+        "title": "Compare answers",
+        "action": "Check an answer and compare it with the reference",
+        "components": [
+          "Assisted result",
+          "Example",
+          "Answer comparison"
+        ],
+        "path": "/plan/:id/result",
+        "print": false
+      }
+    ]
+  },
+  {
+    "title": "Preferences",
+    "frames": [
+      {
+        "id": "account-settings",
+        "title": "Settings",
+        "action": "Open Settings",
+        "components": [
+          "Appearance",
+          "Reminders",
+          "Profile",
+          "API tokens",
+          "Export",
+          "Account"
+        ],
+        "path": "/settings",
+        "print": false
+      },
+      {
+        "id": "account-dark",
+        "title": "Dark mode",
+        "action": "Switch appearance to Dark",
+        "components": [
+          "Appearance",
+          "Reminders",
+          "Profile",
+          "Export"
+        ],
+        "path": "/settings",
+        "print": false
+      },
+      {
+        "id": "account-reminder",
+        "title": "A morning reminder",
+        "action": "Set the time and minimum due",
+        "components": [
+          "Reminders",
+          "Time zone"
+        ],
+        "path": "/settings",
+        "print": false
+      },
+      {
+        "id": "account-profile",
+        "title": "Learning goals",
+        "action": "Describe the learner’s background",
+        "components": [
+          "Profile",
+          "API tokens"
+        ],
+        "path": "/settings",
+        "print": false
+      },
+      {
+        "id": "account-export",
+        "title": "Take your data",
+        "action": "Scroll to the export options",
+        "components": [
+          "Export",
+          "Account",
+          "Footer"
+        ],
+        "path": "/settings",
+        "print": false
+      },
+      {
+        "id": "account-feedback",
+        "title": "Send feedback",
+        "action": "Open Feedback from the footer",
+        "components": [
+          "Feedback sheet",
+          "Attachment"
+        ],
+        "path": "/settings",
+        "print": false
+      }
+    ]
+  },
+  {
+    "title": "Trial and billing",
+    "frames": [
+      {
+        "id": "account-trial",
+        "title": "Trial usage",
+        "action": "Open Billing",
+        "components": [
+          "Billing",
+          "Usage meter",
+          "Trial status"
+        ],
+        "path": "/billing",
+        "print": false
+      },
+      {
+        "id": "more-upgrade",
+        "title": "Upgrade from Study",
+        "action": "Open the trial indicator in the header",
+        "components": [
+          "Trial terms",
+          "Card form",
+          "Return to Study"
+        ],
+        "path": "/signup/card",
+        "print": false
+      },
+      {
+        "id": "account-card",
+        "title": "Add a card",
+        "action": "Choose Add a card",
+        "components": [
+          "Card form",
+          "Trial terms"
+        ],
+        "path": "/billing/card",
+        "print": false
+      },
+      {
+        "id": "account-decline",
+        "title": "Payment declined",
+        "action": "Submit a declined test card",
+        "components": [
+          "Card form",
+          "Validation"
+        ],
+        "path": "/billing/card",
+        "print": false
+      },
+      {
+        "id": "account-added",
+        "title": "Card on file",
+        "action": "Save the test card and return to Billing",
+        "components": [
+          "Billing",
+          "Usage meter",
+          "Plan controls"
+        ],
+        "path": "/billing",
+        "print": false
+      },
+      {
+        "id": "account-cancel",
+        "title": "Confirm cancellation",
+        "action": "Expand Cancel plan",
+        "components": [
+          "Plan controls",
+          "Confirmation"
+        ],
+        "path": "/billing",
+        "print": false
+      },
+      {
+        "id": "account-change",
+        "title": "Change a card",
+        "action": "Open the saved payment method",
+        "components": [
+          "Card form",
+          "Billing"
+        ],
+        "path": "/billing/card",
+        "print": false
+      }
+    ]
+  }
+]

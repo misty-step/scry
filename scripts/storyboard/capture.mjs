@@ -1,5 +1,5 @@
 // Run on the isolated QA worker. Never navigate an operator session or a live origin.
-// node scripts/storyboard/capture.mjs study|library|account [desk|phone] [output] [print]
+// node scripts/storyboard/capture.mjs study|library|account|more [desk|phone] [output] [print]
 import { chromium } from 'playwright-core'
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { spawn, execFileSync } from 'node:child_process'
@@ -10,7 +10,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:net'
 
 const [recipe, size, target = 'bin/storyboard', edition] = process.argv.slice(2)
-assert(['study','library','account'].includes(recipe))
+assert(['study','library','account','more'].includes(recipe))
 const {default: walk} = await import('./' + recipe + '.mjs')
 const browser = await chromium.launch({headless:true, executablePath:process.env.CHROME_BIN || '/usr/bin/google-chrome'})
 try {
@@ -23,7 +23,7 @@ try {
 async function run(mode) {
   const phone = mode === 'phone'
   const dir = mkdtempSync(join(tmpdir(), 'scry-board-'))
-  assert(!edition || edition === 'print')
+  assert(!edition || (edition === 'print' && recipe !== 'more'))
   const out = resolve(target, edition || '', recipe + '-' + mode)
   mkdirSync(out, {recursive:true})
   const portProbe = createServer()
@@ -43,11 +43,13 @@ async function run(mode) {
   if (edition) {
     // Only the capture context sees proposed styles. No app preference or public style sheet.
     const sheet = {study:'print',library:'topics',account:'entry'}[recipe]
-    await page.addInitScript(css => {
+    await page.addInitScript(({css, sheet}) => {
+      if (sheet === 'topics' && !location.pathname.startsWith('/library')) return
+      if (sheet === 'entry' && !['/signup','/signin','/study'].includes(location.pathname)) return
       const style = new CSSStyleSheet()
       style.replaceSync(css)
       document.adoptedStyleSheets = [...document.adoptedStyleSheets, style]
-    }, readFileSync(new URL('./' + sheet + '.css', import.meta.url),'utf8'))
+    }, {sheet, css: readFileSync(new URL('./' + sheet + '.css', import.meta.url),'utf8')})
   }
   page.setDefaultTimeout(7000)
   const frames = []

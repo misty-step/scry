@@ -1,0 +1,124 @@
+{{- define "devices" -}}
+<div class="switch devices" role="group" aria-label="Screen size"><button data-size="desk" aria-pressed="true">Desktop</button><button data-size="phone" aria-pressed="false">Phone</button></div>
+{{- end -}}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Storyboard · Scry</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="{{asset "storyboard/board.css"}}">
+  <script defer src="{{asset "storyboard/board.js"}}"></script>
+</head>
+<body>
+<header class="mast">
+  <h1>{{mark}}Scry <span>Storyboard</span></h1>
+  <a href="/playground">Covers</a>
+  <button class="primary js" id="notes">Notes <span>0</span></button>
+</header>
+<div class="layout">
+  <nav class="index js" aria-label="Storyboard index">
+    <input id="search" type="search" aria-label="Find a screen, page or component" placeholder="Find a screen or component">
+    <div class="filters">
+      <button id="all">All screens <span></span></button>
+      <button id="studies">Print studies <span></span></button>
+    </div>
+    <div class="switch" id="index-mode" role="group" aria-label="Browse by">
+      <button aria-pressed="true">Journeys</button><button aria-pressed="false">Pages</button><button aria-pressed="false">Parts</button>
+    </div>
+    <div id="choices"></div>
+    <select id="compact" aria-label="Select journey, page or component"></select>
+  </nav>
+  <main>
+    <div class="overview js">
+      <h2 id="selection">All screens</h2>
+      <span class="count" role="status" id="count"></span>
+      {{template "devices"}}
+    </div>
+    <details class="scope"><summary>Test library · What’s included?</summary>
+      <p>These are stills from Scry on desktop and phone. Each caption names the action that led to the screen. Some steps show just the open control or the part of a long page in view.</p>
+      <p>Accounts, payments, model replies and speech use test data. Live providers, operator tools, motion and every possible content or error combination are outside this set. Print studies are proposed layouts.</p>
+      <p>Open a screen and select a point to leave a note. Use the left and right keys to step through the selection. Your notes stay in this browser until you export them.</p>
+    </details>
+    <noscript>Open a screen to see it full size. Enable JavaScript to compare versions and annotate.</noscript>
+    <p id="empty" hidden>No matches. <button class="link" id="reset">Show all screens</button></p>
+    {{range $i, $journey := .}}
+    <section class="sequence" data-journey="{{.Title}}">
+      <h3><span>{{printf "%02d" (add $i 1)}}</span> {{.Title}}</h3>
+      <ol>
+        {{range .Frames}}
+        <li>
+          <a class="tile" data-id="{{.ID}}" data-path="{{.Path}}" href="{{asset (printf "storyboard/desk/%s.webp" .ID)}}"
+             data-phone="{{asset (printf "storyboard/phone/%s.webp" .ID)}}"
+             {{if .Print}}data-print-desk="{{asset (printf "storyboard/print-desk/%s.webp" .ID)}}" data-print-phone="{{asset (printf "storyboard/print-phone/%s.webp" .ID)}}"{{end}}>
+            <div class="photo"><img loading="lazy" decoding="async" alt="" src="{{asset (printf "storyboard/desk/%s.webp" .ID)}}"></div>
+            <div class="caption"><strong>{{.Title}}</strong>{{if .Print}}<small class="study-label js">Print</small>{{end}}</div>
+            <span class="action">{{.Action}}</span>
+            <span class="parts" hidden>{{range .Components}}<span>{{.}}</span>{{end}}</span>
+          </a>
+        </li>
+        {{end}}
+      </ol>
+    </section>
+    {{end}}
+  </main>
+</div>
+
+<dialog id="viewer" aria-labelledby="title">
+  <header class="bar">
+    <button class="dismiss" id="close" autofocus aria-label="Close screen">×</button>
+    <span class="count" id="position"></span>
+    {{template "devices"}}
+    <div class="switch" role="group" aria-label="Layout" id="versions">
+      <button data-print="false">Current</button><button data-print="true">Print</button>
+    </div>
+    <button id="zoom" aria-pressed="false">Zoom</button>
+    <button id="copy">Copy link</button>
+  </header>
+  <div id="stage" tabindex="0" role="region" aria-label="Screen preview">
+    <div id="sheet"><img id="image" draggable="false" alt=""><div id="pins"></div></div>
+  </div>
+  <aside id="rail">
+    <div aria-live="polite">
+      <div id="journey"></div>
+      <h2 id="title"></h2>
+      <p id="action"></p>
+      <code id="path"></code>
+    </div>
+    <div id="components" aria-label="Find screens with this component"></div>
+    <form id="comment" method="dialog">
+      <div class="row">
+        <label for="message">Review</label>
+        <button type="button" id="unpin" class="link" hidden>Unpin</button>
+      </div>
+      <p id="hint">Select a point on the screen or comment on the whole view.</p>
+      <textarea id="message" required maxlength="4000" placeholder="Write a note" rows="3"></textarea>
+      <div class="row">
+        <select id="kind" aria-label="Recommendation">
+          <option>Change</option><option>Keep</option><option>Remove</option><option>Explore</option>
+        </select>
+        <button type="button" id="cancel" hidden>Cancel</button>
+        <button class="primary" id="save">Save note</button>
+      </div>
+    </form>
+    <p id="storage" role="status"></p>
+    <ol id="comments"></ol>
+  </aside>
+  <footer>
+    <button id="prev">Previous</button>
+    <button id="annotate" class="link">Review</button>
+    <button id="next" class="primary">Next</button>
+  </footer>
+</dialog>
+<dialog id="review" aria-labelledby="review-heading">
+  <header class="bar">
+    <h2 id="review-heading">Notes</h2>
+    <button class="primary" id="export">Export Markdown</button>
+    <button class="dismiss" aria-label="Close notes">×</button>
+  </header>
+  <p>Saved in this browser only. Export to share your review.</p>
+  <ol id="entries"></ol>
+</dialog>
+</body>
+</html>

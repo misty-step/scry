@@ -53,7 +53,7 @@
 
 {{define "compare"}}
 <aside id="tools" aria-label="Design playground" hidden>
-  <span class="tools-name">Design playground</span>
+  <a class="tools-name" href="/storyboard">Storyboard</a>
   <div class="mb-segment" role="group" aria-label="Composition">
     <button aria-label="Design A" title="Sappho">A</button>
     <button aria-label="Design B" title="Valley">B</button>
@@ -69,6 +69,7 @@
     <button id="hide" aria-label="Hide tools" title="Hide tools (H)">×</button>
   </div>
   <form id="settings" hidden>
+    <a class="small-board" href="/storyboard">Storyboard</a>
     <label>Illustration<select name="art">
       <option value="">Original</option><option value="sappho">Sappho</option><option value="globe">Globe</option><option value="gate">Arch</option><option value="atlas">Armillary</option><option value="owl">Owl</option><option value="delphi">Valley</option>
     </select></label>

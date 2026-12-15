@@ -20,6 +20,9 @@
   gap: 12px;
   padding-inline: 22px;
 }
+#tools a { width: fit-content; color: inherit; padding-block: 14px; text-decoration: none }
+#tools a:hover { color: #afc7ff }
+.small-board { display: none }
 .tools-name { display: flex; align-items: center; gap: 12px }
 .tools-name::before {
   content: ""; width: 17px; height: 16px; transform: skew(-18deg);
@@ -67,6 +70,7 @@
 
 @media(max-width: 970px) {
   .tools-name { display: none }
+  .small-board { display: block }
   #tools { display: flex; justify-content: space-between; padding-inline: 12px }
 }
 @media(max-width: 550px) {
