@@ -164,14 +164,30 @@ async function checkDisclosure(page, config, reduced) {
   const summary = first.locator("summary");
   await summary.scrollIntoViewIfNeeded();
   await summary.focus();
+  // Chrome can omit ::details-content from getAnimations({subtree:true}).
+  // Observe transition events and the actual intermediate ink on the page.
+  await first.evaluate(details => {
+    details.runs = [];
+    details.addEventListener("transitionrun", e => details.runs.push(e.propertyName));
+  });
   const read = () => first.evaluate(async details => {
     const marker = () => getComputedStyle(details.querySelector("summary"), "::after").rotate;
     const content = () => getComputedStyle(details, "::details-content");
-    const transitions = details.getAnimations({ subtree: true });
-    const properties = transitions.map(a => a.transitionProperty);
-    await Promise.allSettled(transitions.map(a => a.finished));
+    const radius = () => parseFloat(content().getPropertyValue("--mb-reveal-dot"));
+    let printing = false, growing = false;
+    const extent = () => details.getBoundingClientRect().height;
+    const firstHeight = extent();
+    const start = performance.now();
+    do {
+      await new Promise(requestAnimationFrame);
+      const r = radius();
+      if (r > 0 && r < 3.1) printing = true;
+      if (extent() > firstHeight + 1) growing = true;
+      if (content().maskImage === "none" || (details.open ? r >= 3.1 : r === 0)) break;
+    } while (performance.now() - start < 1500);
+    const properties = details.runs.splice(0);
     return {
-      open: details.open, rotate: marker(), properties,
+      open: details.open, rotate: marker(), properties, printing, growing,
       dots: parseFloat(content().getPropertyValue("--mb-reveal-dot")),
       masked: content().maskImage.includes("radial-gradient"),
     };
@@ -189,8 +205,8 @@ async function checkDisclosure(page, config, reduced) {
       !open.masked && !open.properties.length && !again.properties.length, open);
   } else {
     check(config, "opening the answer animates the marker, layout and dither screen",
-      open.masked && open.dots >= 3 && open.properties.includes("--mb-reveal-dot") &&
-      open.properties.includes("rotate") && open.properties.some(p => p === "height" || p === "block-size"), open);
+      open.masked && open.printing && open.dots >= 3 && open.growing &&
+      open.properties.includes("rotate"), open);
   }
 }
 
