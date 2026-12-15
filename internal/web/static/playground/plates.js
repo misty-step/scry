@@ -1,6 +1,7 @@
 // Print the same grayscale image the page uses without script, in one ink.
 (() => {
   const root = document.documentElement;
+  root.dataset.print ||= 'fine';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const dark = matchMedia('(prefers-color-scheme: dark)');
   const active = new Map();

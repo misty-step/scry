@@ -16,11 +16,9 @@ html:has(.public-print) { scrollbar-gutter: auto }
 .public-print::before { background: var(--sheet) }
 .public-print .top.frame {
   max-width: none;
-  margin: 0 var(--gutter);
-  width: auto;
-  padding-inline: 0;
+  padding-inline: var(--gutter);
   min-height: var(--mast);
-  border-bottom: 1px solid var(--hair);
+  border-bottom: 1px solid color-mix(in srgb, var(--type) 26%, var(--sheet));
 }
 .public-print .wordmark {
   padding: 0;
@@ -78,7 +76,6 @@ html:has(.public-print) { scrollbar-gutter: auto }
   background: url("grain.svg") repeat;
   opacity: .18;
 }
-.public-print .top::after { inset-inline: calc(50% - 50vw) }
 [data-edition=c] .hero {
   background: radial-gradient(ellipse 57% 56% at 24% 56%, light-dark(#3964ff99, #2049be99), transparent 99%), var(--sheet);
 }
@@ -123,7 +120,7 @@ html:has(.public-print) { scrollbar-gutter: auto }
   gap: 20px;
   transition: box-shadow .2s, background-color .2s;
 }
-.hero-act svg, .return svg { transition: translate .2s var(--ease) }
+.hero-act svg { transition: translate .2s var(--ease) }
 .hero-act .trial-terms-line {
   margin: 14px 0 0;
   font: 400 clamp(13px, 1.05vw, 15px)/1.5 var(--text);
@@ -176,15 +173,11 @@ html:has(.public-print) { scrollbar-gutter: auto }
 }
 .imprint { display: grid; justify-items: start; gap: 18px }
 .return {
-  display: flex;
-  align-items: start;
-  gap: .16em;
   color: var(--plate);
   text-decoration: none;
   font: 400 clamp(110px, 13vw, 234px)/.83 var(--serif);
   letter-spacing: -.05em;
 }
-.return svg { margin-top: .06em; width: .24em; height: .24em }
 .imprint .mb-credit {
   display: inline-flex;
   align-items: center;
@@ -192,15 +185,18 @@ html:has(.public-print) { scrollbar-gutter: auto }
   font: 400 16px/1.4 var(--text);
   color: var(--ink);
 }
-.imprint .mb-credit a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px }
-.imprint .mb-credit a::after { content: "↗"; margin-left: 5px }
+.imprint .mb-credit a {
+  text-decoration: underline 1px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 5px;
+}
 .questions { border-top: 1px solid currentColor }
 .questions details { border-bottom: 1px solid var(--line) }
 .questions summary {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 18px;
+  column-gap: 18px;
   list-style: none;
   font: 400 clamp(28px, 2.8vw, 48px)/1.1 var(--serif);
   letter-spacing: -.02em;
@@ -210,20 +206,60 @@ html:has(.public-print) { scrollbar-gutter: auto }
   transition: color .2s;
 }
 .questions summary::-webkit-details-marker { display: none }
-.questions summary::after {
+.questions summary::before, .questions summary::after {
   content: "";
-  flex: 0 0 19px;
-  height: 19px;
-  background: linear-gradient(currentColor 0 0) center/100% 1.5px no-repeat, linear-gradient(currentColor 0 0) center/1.5px 100% no-repeat;
+  grid-area: 1 / 2;
+  width: 18px;
+  border-top: 2px solid;
   color: var(--plate);
 }
-.questions details[open] summary::after { background-size: 100% 1.5px, 0 0 }
+.questions summary::after { rotate: 90deg }
+.questions details[open] summary::after { rotate: 0deg }
 .questions details[open] summary { color: var(--plate) }
 .questions details p {
   max-width: 54ch;
   font-size: clamp(17px, 1.3vw, 20px);
   padding: 0 24px 24px 0;
   color: var(--ink-body);
+}
+
+/* Manaburn 7dbd91b feedback.css · ../Manaburn-LICENSE.txt.
+   The native disclosure controls focus and mutual exclusion. The two dot
+   screens resolve into solid ink just after the page finishes opening. */
+@property --mb-reveal-dot {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-still]) .questions summary::after { transition: rotate 220ms ease-out }
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    html:not([data-still]) .questions details::details-content {
+      display: flow-root;
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition: block-size 220ms ease-out, opacity 160ms,
+        content-visibility 220ms allow-discrete,
+        --mb-reveal-dot var(--settle, 220ms) cubic-bezier(.2,.28,.72,.84);
+    }
+    html:not([data-still]) .questions details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+      --settle: 420ms;
+      --mb-reveal-dot: 3.1px;
+    }
+    @media (forced-colors: none) {
+      html:not([data-still]) .questions details::details-content {
+        mask-image:
+          radial-gradient(circle, black var(--mb-reveal-dot), transparent calc(var(--mb-reveal-dot) + .55px)),
+          radial-gradient(circle, black calc(var(--mb-reveal-dot) * .7), transparent calc(var(--mb-reveal-dot) * .7 + .6px));
+        mask-size: 4px 4px, 7px 9px;
+        mask-position: 0 0, 2px 1px;
+      }
+    }
+  }
 }
 .public-print .foot > .meta { text-align: center; padding: 12px }
 .ending {
@@ -239,16 +275,15 @@ html:has(.public-print) { scrollbar-gutter: auto }
 [data-ending=c] .ending > * { object-fit: contain; object-position: center }
 
 .public-print :is(.hero,.top) :focus-visible { outline-color: var(--type) }
-.public-print .wordmark-text, .imprint a { transition: color .2s ease-out, text-decoration-color .2s ease-out }
-.public-print .wordmark-text { text-decoration: underline 1px transparent; text-underline-offset: .12em }
+.public-print .wordmark-text { transition: opacity .16s ease-out }
+.return { transition: color .2s ease-out }
 @media (hover: hover) {
-  .public-print .wordmark:hover .wordmark-text { text-decoration-color: currentColor }
+  .public-print .wordmark:hover .wordmark-text { opacity: .8 }
   .public-print .top .nav a:hover, .public-print .theme-button:hover { background: var(--type); color: var(--foil) }
   .hero-act .btn:hover { box-shadow: 0 0 0 3px var(--sheet), 0 0 0 4px var(--type) }
   .hero-act .btn:hover svg { translate: 4px 0 }
   .questions summary:hover, .imprint .mb-credit a:hover { color: var(--plate) }
   .return:hover { color: var(--ink) }
-  .return:hover svg { translate: 0 -5px }
 }
 @media (prefers-reduced-motion: reduce) {
   .public-print *, .public-print *::before { transition: none !important; translate: none !important }
@@ -284,7 +319,7 @@ html:has(.public-print) { scrollbar-gutter: auto }
   .return { font-size: 80px }
   .imprint .mb-credit { font-size: 14px }
   .questions summary { font-size: clamp(24px, 6.7vw, 31px) }
-  .questions summary::after { flex-basis: 15px; height: 15px }
+  .questions summary::before, .questions summary::after { width: 16px }
 }
 @media (max-width: 760px) and (max-height: 715px) {
   [data-edition=c] .hero { padding-block: 8px 18px }

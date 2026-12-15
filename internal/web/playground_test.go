@@ -34,6 +34,7 @@ func TestStory_PRINT_1_DesignPlayground(t *testing.T) {
 		return string(b)
 	}
 	html := get("/playground", "text/html")
+	has(t, html, `name="print"><option value="fine">Fine</option>`, `value="regular">Regular`, `value="coarse">Coarse`)
 	for _, want := range []string{"Design A", "Design B", "Design C", "Design D", "Design E", "Design F", "Footer", "Copy link", "Customize", "Halftone", "Motion", "Illustration"} {
 		if !strings.Contains(html, want) {
 			t.Errorf("missing %s", want)
@@ -44,6 +45,9 @@ func TestStory_PRINT_1_DesignPlayground(t *testing.T) {
 	for _, page := range []string{home, html} {
 		has(t, page, `data-edition="c" data-ending="a"`, `data-plate="globe"`, `data-plate="delphi"`, `href="/signup"`, `href="/signin"`)
 		hasNot(t, page, "data-specimen", "Try a session", "Sample lesson", "study.js")
+		footer := between(t, page, "<footer", "</footer>")
+		has(t, footer, `href="#top"`, `href="https://mistystep.io/"`, `<details name="about"><summary>`)
+		hasNot(t, footer, "<svg", "↗", "↑")
 	}
 	for _, name := range []string{"compare.css", "press.css", "plates.js", "segment.js", "press.js"} {
 		path := "/static/playground/" + name

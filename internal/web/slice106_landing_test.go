@@ -51,7 +51,10 @@ func TestDesign_IllustratedLandingIsDecorativeAndScoped(t *testing.T) {
 	has(t, footer, `data-plate="delphi"`, "/static/playground/delphi.jpg?v=")
 	hasNot(t, home, "Design playground", "/static/playground/press.js", "/static/playground/compare.css")
 	plates, _ := staticAsset(t, w, "/static/playground/plates.js")
-	has(t, plates, "(prefers-reduced-motion: reduce)", "reduce.matches")
+	has(t, plates, "root.dataset.print ||= 'fine'", "(prefers-reduced-motion: reduce)", "reduce.matches")
+	press, _ := staticAsset(t, w, "/static/playground/press.css")
+	has(t, press, "(prefers-reduced-motion: no-preference)", "details[open]::details-content", "--mb-reveal-dot", "transition: rotate")
+	hasNot(t, press, "↗", ".return svg")
 	for _, path := range []string{"/signin", "/signup"} {
 		hasNot(t, b.mustGet(path), "data-plate", "/static/playground/")
 	}
