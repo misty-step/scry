@@ -41,6 +41,25 @@
             <p class="meta" data-explain-note role="status">{{if .ExplainFallback}}Couldn't explain that just now. Try again.{{end}}</p>
             <button type="submit" class="btn" data-explain-retry{{if not .ExplainFallback}} hidden{{end}}>Retry explanation</button>
           </form>
+          {{if .ReviewCheck}}
+          <div class="review-thread" data-review-thread aria-live="polite">
+            {{with .Questions}}<details>
+              <summary class="learn-chat-toggle">Earlier questions {{icon "chevron"}}</summary>
+              <ol class="learn-thread">{{range .}}<li><p class="learn-asked">{{.Ask}}</p><p class="learn-reply">{{.Reply}}</p></li>{{end}}</ol>
+            </details>{{end}}
+            {{with .Latest}}<div data-last-reply><p class="learn-asked">{{.Ask}}</p><p class="learn-reply">{{.Reply}}</p></div>{{end}}
+          </div>
+          <form method="post" action="/study/ask" class="review-ask" data-review-ask>
+            <input type="hidden" name="csrf" value="{{.CSRF}}">
+            <input type="hidden" name="study_id" value="{{.StudyID}}">
+            <input type="hidden" name="item_id" value="{{.Item.ID}}">
+            <input type="hidden" name="review_id" value="{{.Judged.ReviewID}}">
+            <label class="sr" for="review-question">Ask a follow-up</label>
+            <input id="review-question" name="ask" placeholder="Ask a follow-up…" maxlength="300" required autocomplete="off" enterkeyhint="send" value="{{.AskDraft}}" aria-describedby="ask-status">
+            <button type="submit">Ask</button>
+          </form>
+          <p class="meta" id="ask-status" role="status">{{.AskError}}</p>
+          {{end}}
         </section>
 {{end}}{{end}}
 
@@ -270,6 +289,7 @@
           <div class="verdict"{{if .Judged.GeneralWhy}} data-general-reason{{end}}>
             {{template "review-mark" .}}
             {{if .Judged.Explainable}}<button class="dock-secondary" type="submit" form="review-explain" data-explain aria-expanded="{{if .ExplainOpen}}true{{else}}false{{end}}" aria-controls="explanation"><span data-explain-label>Why?</span>{{icon "chevron"}}</button>{{end}}
+            {{with .ReviewCheck}}<a class="review-check" data-review-check href="{{.}}">Quick check</a>{{end}}
             <span class="why">{{.Judged.Why}}{{with .Judged.ExactCount}} {{.}}{{end}}</span>
             {{template "explain" .}}
           </div>

@@ -1,5 +1,13 @@
 # NOTES
 
+## Understanding a mistake [REV-1, REV-2]
+
+- A learner should be able to point to the part of their answer that needs work. Credit the part that stands up, isolate the missing link and show when the difference matters. When the answer already makes sense, acknowledge that. An explanation can disagree with a grade without modifying history.
+- This supersedes the earlier on-demand-only choice. Keep the grader fast. A fresh interactive nonblank conceptual miss with a generic reason starts one normal metered Why request after the grade commits. Other routes preserve explicit requests. Previously saved explanations remain tied to their original attempt. A practice check with a generic miss uses the same bounded teacher before caching its own feedback. If unavailable, show the practice reference once.
+- Use a card-specific teaching contrast when available. On the delayed judgment card, hold the delay constant and vary what is visible. A learner-attached diagram still takes priority. The adapter receives only the graded snapshot and an optional short illustration that fits its existing input limit. No learner-word matching determines a grade.
+- Quick check and follow-up questions share the same space as Why on eligible study cards. Keep general review management out of that space. The review chat keeps up to six turns in the existing private seven-day tutor cache. Only the pending review can use it. A new concept ID starts a separate conversation. Pass the most recent exchange, or the cached explanation on the first turn, plus the submitted attempt within existing tutor bounds. No new lesson, review or schedule change is needed.
+- No schema migration. The four theme and viewport checks use scripted grades and synthetic submissions. Test-mode examples exercise the controls. The production model can phrase an explanation differently.
+
 ## Reading a review [REV-1, REV-2]
 
 - The grade, Why? and its response share a single note. Keep the correction in place. Opening Details closes the note and vice versa. Keep the explanation on the attempt, even when the learner closes it while waiting. A switch of view never requests another grade.

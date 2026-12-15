@@ -1728,18 +1728,47 @@ html.gutter-stable { scrollbar-gutter: stable; }
   border: 1px solid color-mix(in srgb, var(--note-ink) 32%, transparent);
 }
 .verdict [data-explain][aria-expanded="true"] { color: var(--note-ink); }
+.verdict .review-check {
+  display: none; justify-self: end; align-items: center; min-height: var(--touch);
+  padding-inline: 10px; margin-inline-end: -10px; border-radius: 999px;
+  color: var(--accent); font: 500 15px/1.35 var(--text); text-decoration: none;
+}
+.verdict [data-explain][aria-expanded="true"] + .review-check { display: inline-flex; }
+@media (max-width: 360px) {
+  .verdict .review-check { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-inline: -10px 0; }
+}
 .verdict .explanation {
   grid-column: 1 / -1; min-width: 0; overflow-wrap: anywhere;
   color: var(--ink); font: 400 var(--reading)/1.5 var(--text);
 }
 .explanation [data-explain-provenance].meta, .explanation [data-explain-retry] { margin-top: var(--s2); }
+.review-ask {
+  display: flex; align-items: center; margin: 10px 0 -9px; border-top: 1px solid var(--line);
+}
+.review-ask input {
+  flex: 1; min-width: 0; min-height: var(--touch); padding: 0;
+  background: transparent; color: var(--ink); border: 0; font: 400 16px/1.4 var(--text);
+}
+.review-ask input::placeholder { color: var(--ink-muted); }
+.review-ask button {
+  background: transparent; color: var(--accent); cursor: pointer;
+  border: 0; min-height: var(--touch); min-width: var(--touch);
+  padding-inline: 10px; margin-inline-end: -10px; border-radius: 999px; font: 500 15px/1.35 var(--text);
+}
+.review-ask input:placeholder-shown + button:not(:focus) { visibility: hidden; }
+.review-thread:has([data-last-reply]) { margin-top: 12px; border-top: 1px solid var(--line); }
+.review-thread [data-last-reply] { padding-top: 10px; }
+.review-thread details[open] .icon-chevron { transform: rotate(180deg); }
+.review-ask + [role=status]:not(:empty) { margin-top: var(--s2); }
 @media (hover: hover) {
   .verdict [data-explain]:hover { background: color-mix(in srgb, var(--note-ink) 9%, transparent); }
+  .verdict .review-check:hover, .review-ask button:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .verdict [data-explain] { transition: background-color var(--motion-status) var(--ease), transform var(--motion-quick) var(--ease); }
   .verdict [data-explain]:active { transform: scale(0.97); }
   .verdict .explanation:not([hidden]) { animation: rise-in var(--motion-arrive) var(--ease) both; }
+  .review-thread [data-last-reply], .explanation [data-explanation]:not(:empty) { animation: rise-in var(--motion-arrive) var(--ease) both; }
 }
 .review-compare {
   grid-template-columns: minmax(0, 1fr); gap: 20px;

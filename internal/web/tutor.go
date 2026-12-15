@@ -36,6 +36,10 @@ func lessonOrigin(r *http.Request, c *rc, idea, card, session, review int64) (st
 	return c.us.StudioReturn(r.Context(), idea, card, session, review)
 }
 
+func lessonCheckPath(idea, card, session, review int64) string {
+	return fmt.Sprintf("%s/check?card=%d&session=%d&review=%d", studioPath(idea), card, session, review)
+}
+
 func (s *Server) conceptTutor(w http.ResponseWriter, r *http.Request, c *rc) error {
 	id, err := pathID(r)
 	if err != nil {
@@ -80,7 +84,7 @@ func (s *Server) conceptTutor(w http.ResponseWriter, r *http.Request, c *rc) err
 			return err
 		}
 		if !it.Exact && !isReviewCloze(it) && s.cardVisuals(r.Context(), c.us, cardID, true).Front.ID == 0 {
-			checkURL = fmt.Sprintf("%s/check?card=%d&session=%d&review=%d", studioPath(id), cardID, origin.Session, reviewID)
+			checkURL = lessonCheckPath(id, cardID, origin.Session, reviewID)
 			if origin.Session != 0 && origin.Card != cardID {
 				checkURL += fmt.Sprintf("&return_review=%d", origin.Review)
 			}

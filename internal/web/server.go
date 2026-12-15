@@ -174,6 +174,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 	mux.Handle("GET /study/idea/{id}", s.member(s.studyIdea))
 	mux.Handle("POST /study/speech", s.member(s.studySpeech))
 	mux.Handle("POST /study/explain", s.member(s.studyExplain))
+	mux.Handle("POST /study/ask", s.member(s.studyAsk))
 	mux.Handle("GET /study/ideas", s.member(s.studyIdeaSuggestions))
 	mux.Handle("POST /study/edit", s.member(s.studyEdit))
 	// S106-5: Snooze and Delete in Study, and Restore from its quiet line.

@@ -21,6 +21,7 @@ import (
 	"scry/internal/srs"
 	"scry/internal/starter"
 	"scry/internal/store"
+	"scry/internal/studio"
 )
 
 func readLimited(r *http.Request, limit int64) ([]byte, error) {
@@ -655,7 +656,23 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 			}
 			// [DIAGRAM-STUDY-1]: the concept's animated step diagram takes
 			// the supplemental slot; a static image shows only without one.
-			if d, source := s.App.ConceptDiagram(ctx, c.us, cur.Item.IdeaID); d != nil {
+			j := data["Judged"].(judgedView)
+			if j.Explainable && !j.Skipped && !j.Edited && !isReviewCloze(cur.Item) && visuals.Front.ID == 0 {
+				data["ReviewCheck"] = lessonCheckPath(cur.Item.IdeaID, cur.Item.ID, sess.ID, j.ReviewID)
+				chat := s.App.ReviewChat(ctx, c.us, cur.Item.ID, j.ReviewID)
+				if n := len(chat); n > 0 {
+					data["Questions"], data["Latest"] = chat[:n-1], chat[n-1]
+				}
+			}
+			d, source := s.App.ConceptDiagram(ctx, c.us, cur.Item.IdeaID)
+			// An explicit attachment takes precedence. A curated card example
+			// is more specific than a diagram matched to the whole topic.
+			if source != app.DiagramFromIdea && !j.Edited && !cur.Item.Exact && studio.IsDelayedJudgment(cur.Item.Prompt, cur.Item.Answer) {
+				if plate, ok := studio.CuratedDiagramByID("delayed-judgment"); ok {
+					d, source = plate, app.DiagramFromCurated
+				}
+			}
+			if d != nil {
 				data["StudyDiagram"] = newDiagramView(d, source)
 			} else if visuals.Supplemental.ID != 0 {
 				data["SupplementalVisual"] = visualView(visuals.Supplemental)
@@ -1081,7 +1098,14 @@ func (s *Server) studyAnswer(w http.ResponseWriter, r *http.Request, c *rc) erro
 		answer, via = "", "reveal"
 	}
 	ctx := timedAnswer(r, s.App.Now())
-	_, err := s.App.Answer(ctx, c.user, itemID, answer, via)
+	review, err := s.App.Answer(ctx, c.user, itemID, answer, via)
+	// Only a committed answer can request automatic feedback. A stale tab
+	// also redirects to the current review, which may be a different card.
+	if err == nil && r.Header.Get("X-Requested-With") == "fetch" && review.Explainable() &&
+		review.Verdict != srs.Right && !review.Reveal && strings.TrimSpace(review.Answer) != "" &&
+		ai.ShownWhy(review.Verdict, review.Reason, review.Answer) == ai.PlainWhy(review.Verdict) {
+		return back(w, r, studyOn("feedback="+strconv.FormatInt(review.ID, 10)))
+	}
 	if err == nil || errors.Is(err, app.ErrStale) {
 		return s.afterStudy(w, r, c)
 	}

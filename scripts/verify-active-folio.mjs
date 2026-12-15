@@ -152,7 +152,7 @@ try {
       const next = () => page.locator("[data-next]");
       const why = page.getByRole("button", { name: "Why?", exact: true });
       const explanation = page.locator("[data-explanation]");
-      const quickCheck = page.locator("[data-explanation-block] [data-review-check]");
+      const quickCheck = page.locator(".verdict [data-review-check]");
       const materials = page.locator("#review-materials > summary");
       let whyRequests = 0;
       page.on("request", r => { if (r.url().endsWith("/study/explain")) whyRequests++; });
@@ -345,6 +345,18 @@ try {
       assert.equal(whyRequests, 2);
       const pending = page.locator("[data-next-form] input[name=review_id]");
       const almostID = await pending.inputValue(), almostWhy = await explanation.textContent();
+      const ask = page.getByRole("textbox", { name: "Ask a follow-up" });
+      for (const question of ["Can you give an example?", "Why does that matter?"]) {
+        await ask.fill(question);
+        if (phone) await page.locator("[data-review-ask] button").tap();
+        else await ask.press("Enter");
+        await page.locator("[data-last-reply]").getByText(question, { exact: true }).waitFor();
+        assert.ok((await page.locator("[data-last-reply] .learn-reply").innerText()).length);
+        assert.equal(await ask.inputValue(), "");
+        assert.equal(await pending.inputValue(), almostID);
+      }
+      assert.ok(await page.getByText("Earlier questions", { exact: true }).isVisible());
+      await shot("follow-up");
       await activate(quickCheck, "Enter");
       await page.locator("[data-fit-form]").waitFor();
       await activate(page.getByRole("link", { name: "Back to review", exact: true }), "Enter");
@@ -352,6 +364,8 @@ try {
       await settle();
       assert.equal(await pending.inputValue(), almostID);
       assert.equal(await explanation.textContent(), almostWhy);
+      await activate(why, "Enter");
+      assert.equal(await page.locator("[data-last-reply] .learn-asked").innerText(), "Why does that matter?");
       assert.equal(whyRequests, 2);
       journey.push("Incorrect and Almost explain the gap on arrival. Quick check returns to the same review.");
       await assertArrival();

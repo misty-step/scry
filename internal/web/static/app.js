@@ -303,6 +303,13 @@ if ("serviceWorker" in navigator) {
   // moving left, and the next one rises in. Focus moves as soon as the new
   // card is in; nothing waits on the animation.
   function swap(html, url, opts) {
+    var feedback;
+    if (opts?.vt === "verdict" && url) {
+      var destination = new URL(url, location.href);
+      feedback = destination.searchParams.get("feedback");
+      destination.searchParams.delete("feedback");
+      url = destination.href;
+    }
     var next = typeof html === "string" ? new DOMParser().parseFromString(html, "text/html") : html;
     var main = $("main", next);
     // A fetch that ended on sign-in (a session that really did end) is a
@@ -325,6 +332,12 @@ if ("serviceWorker" in navigator) {
       }
       if (url && url !== location.href) history.replaceState(null, "", url);
       init();
+      // Only the answer POST supplies this one-time signal. Never start a
+      // paid request from page initialization, history or a prefetched card.
+      if (feedback) {
+        var form = $("[data-explain-form]");
+        if (form?.elements.review_id.value === feedback) form.requestSubmit($("[data-explain]"));
+      }
       restoreStudyDraft($("[data-session]"));
       var done = $("[data-session-done]");
       // F2: a new waiting card (after Next card, Snooze or Delete) starts at
@@ -888,6 +901,8 @@ if ("serviceWorker" in navigator) {
     var note = $("[data-explain-note]"), retry = $("[data-explain-retry]");
     var provenance = $("[data-explain-provenance]"), waiting = false;
     var details = $("[data-review-more]");
+    var followUp = $("[data-review-ask]", block);
+    if (followUp) initReviewAsk(followUp, block);
     function open(value) {
       if (value) details.open = false;
       block.hidden = !value;
@@ -940,6 +955,38 @@ if ("serviceWorker" in navigator) {
         if (doc.activeElement === retry) button.focus({ preventScroll: true });
         retry.hidden = true;
       }); }).catch(fail);
+    });
+  }
+
+  // A reply belongs to the question that prompted it. Leave the verdict,
+  // Next and any open comparison alone while the tutor is working.
+  function initReviewAsk(form, block) {
+    var input = form.elements.ask, send = $("button", form), status = $("#ask-status", block);
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      if (input.readOnly || !input.value.trim()) return;
+      input.readOnly = true;
+      hold(send);
+      thinking(status, "Answering");
+      try {
+        var result = await post(form, null, 30000);
+        if (!form.isConnected) return;
+        var page = new DOMParser().parseFromString(result.html, "text/html");
+        var answer = $("[data-review-thread]", page);
+        if (!result.ok || !$("[data-last-reply]", page) ||
+            $("[data-review-ask]", page)?.elements.review_id.value !== form.elements.review_id.value) {
+          status.textContent = $("#ask-status", page)?.textContent || "Couldn't answer that just now. Try again.";
+          return;
+        }
+        $("[data-review-thread]", block).replaceChildren(...answer.childNodes);
+        status.textContent = "";
+        input.value = "";
+      } catch (_) {
+        status.textContent = "Couldn't answer that just now. Try again.";
+      } finally {
+        input.readOnly = false;
+        release(send);
+      }
     });
   }
 
