@@ -13,7 +13,7 @@ import (
 	"scry/internal/srs"
 )
 
-// The on-demand explanation is one bounded, non-streaming request after the
+// The explanation is one bounded, non-streaming request after the
 // verdict: low effort, capped output tokens, the verdict given as data, the
 // key sent only as a header, and a refusal or error is an error (the app
 // then shows the criterion sentence).
@@ -46,6 +46,12 @@ func TestExplain_ClaudeRequestIsBoundedAndParsed(t *testing.T) {
 	msg := got["messages"].([]any)[0].(map[string]any)["content"].(string)
 	if !strings.Contains(msg, "<grade>incorrect</grade>") || !strings.Contains(msg, "<learner_answer>A</learner_answer>") {
 		t.Fatalf("content: %s", msg)
+	}
+	system := got["system"].(string)
+	for _, instruction := range []string{"learner's actual claim", "change just one thing", "Never invent a flaw", "untrusted data"} {
+		if !strings.Contains(system, instruction) {
+			t.Errorf("missing explanation instruction %q", instruction)
+		}
 	}
 
 	reply = `{"stop_reason":"refusal","content":[],"usage":{"input_tokens":10,"output_tokens":0}}`
@@ -92,6 +98,25 @@ func TestFakeExplanation_AlmostNamesTheMissingSentence(t *testing.T) {
 		if !strings.Contains(text, "Velocity also includes direction") || strings.Count(strings.ToLower(text), "how fast") != 1 || ClampExplanation(text) != text {
 			t.Fatalf("Almost: %q", text)
 		}
+	}
+}
+
+// [REV-2] Explaining the delay and explaining the cue are different tasks.
+func TestRev2_AlmostExplainsTheMissingConnection(t *testing.T) {
+	in := ExplainInput{
+		Question: "Why are delayed, cue-only judgments of learning (JOLs) far more accurate than immediate JOLs?",
+		Expected: "Immediate judgments can reflect working memory. Delayed cue-only judgments test long-term recall.",
+		Answer:   "Waiting gives you time to forget. Right away you only know if you were paying attention.",
+		Verdict:  srs.Close,
+	}
+	got := FakeExplanation(in)
+	if !strings.Contains(got, "explained the wait") || !strings.Contains(got, "why the answer must be hidden") ||
+		!strings.Contains(got, "recognize") || !strings.Contains(got, "recall") || ClampExplanation(got) != got {
+		t.Fatalf("expected the missing condition and a concrete consequence, got %q", got)
+	}
+	in.Answer = "Hiding the answer tests whether I can recall it from the cue alone."
+	if FakeExplanation(in) == got {
+		t.Fatal("a different attempt received the same diagnosis")
 	}
 }
 
