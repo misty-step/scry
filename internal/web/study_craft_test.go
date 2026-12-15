@@ -72,7 +72,7 @@ func TestStudyCraft_CheckingIndicatorRespectsReducedMotion(t *testing.T) {
 	has(t, css, "@keyframes think-wave", "animation: think-wave",
 		"@media (prefers-reduced-motion: reduce) {\n  .think-wave i { animation: none;",
 		".answer-status .wait-words { position: absolute;")
-	hasNot(t, page, "data-memory-field")
+	hasNot(t, page, "data-memory-field", "data-plate")
 	js, _ := staticAsset(t, w, "/static/app.js")
 	has(t, funcBody(t, js, "initStudy"), "hold(trigger);", "input.readOnly = true;", "release(trigger);",
 		`slow = thinkAfter(status);`)

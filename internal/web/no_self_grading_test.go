@@ -16,9 +16,7 @@ import (
 
 func TestNoSelfGradingControls(t *testing.T) {
 	w := newWorld(t)
-	specimen := specimenHTML(t, w.browser().mustGet("/"))
-	noSelfGradingMarkup(t, "Specimen", specimen)
-	has(t, specimen, "specimen-typed", "Return to check", ">Correct</span>", "specimen-schedule")
+	noSelfGradingMarkup(t, "Landing", w.browser().mustGet("/"))
 
 	b, token := s139Learner(t, w, "no-self-grading@example.com")
 	w.addCards(token, "Recall", "What is alpha?", "The first letter.",

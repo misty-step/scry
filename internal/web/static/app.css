@@ -147,13 +147,12 @@
 
   /* Motion ([S113-2], DESIGN.md Motion): one crisp ease-out with no
      overshoot, every transition 120-240 ms, moving at most 8 px and never
-     scaling. Only the checking pulse, the processing marks and the landing
-     Specimen repeat. */
+     scaling. Only the checking pulse and the processing marks repeat. */
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --motion-quick: 120ms;  /* hover, press, focus ring, the answer field's height, fading out */
   --motion-status: 160ms; /* status lines, "checking", destination switch, "Saved" */
   --motion-leave: 180ms;  /* Snooze or Delete leaving, the error nudge */
-  --motion-arrive: 200ms; /* verdict, the next card, Edit card drawer, Specimen stages */
+  --motion-arrive: 200ms; /* verdict, the next card, Edit card drawer */
   --motion-draw: 240ms;   /* an idea's link lines */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --rise: 4px;            /* status lines and the verdict rise this far */
@@ -533,122 +532,15 @@ mark, .x-missing { background: var(--close-fill); color: var(--ink); text-decora
 /* Matched words in search: the highlighter mark, kept to the word. */
 mark { border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
-/* ---- Columns: landing, sign-up, card ----------------------------------- */
+/* ---- Columns: sign-up and card ----------------------------------------- */
 
 .column { max-width: 400px; margin: var(--s5) auto 0; display: grid; gap: var(--s3); }
 .column .form { margin-top: var(--s2); max-width: none; }
 .trial-terms { color: var(--ink); }
 
-/* The field is confined to the public opening spread. Its pattern is
-   computed from the copy bounds, leaving the reading area clear. */
-.hero {
-  position: relative;
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); align-items: center;
-  gap: clamp(32px, 5vw, 80px); margin-bottom: var(--section);
-  padding-block: clamp(24px, 5vw, 76px) clamp(72px, 10vw, 144px);
-}
-[data-memory-field] {
-  position: absolute; top: calc(-76px - var(--section)); left: calc(50% - 50vw);
-  width: 100vw; height: calc(100% + 76px + var(--section));
-  pointer-events: none; image-rendering: pixelated;
-}
-.hero-copy, .specimen { position: relative; }
-.hero .display { font: italic 400 clamp(68px, 7.4vw, 100px)/.94 var(--serif); letter-spacing: -.035em; color: var(--cobalt); }
-.hero .display::first-line { font-style: normal; color: var(--ink); }
-.hero .lede { max-width: 44ch; text-wrap: pretty; }
-.hero-copy { display: grid; gap: var(--s4); align-content: center; }
-.hero .display { max-width: 16ch; }
-/* S138-1: "Remember everything." sets as "Remember" over "everything." on
-   every width. Since [S135-1] the phone column is the full 16ch (345 px at
-   32 px), wide enough for both words on one line, so the headline is only
-   as wide as its longest word, still inside the 16ch measure: it can break
-   only between words, never inside one. */
-.hero .display { width: min-content; }
 .nowrap { white-space: nowrap; }
-/* S135-1: the one hero action over the trial terms. Each phrase of the
-   terms stays whole (its separator glued to it), and the line breaks only
-   after a " · ", balanced, so no word is ever alone on a line. */
-.hero-act { display: grid; gap: var(--s4); justify-items: start; }
-.hero-act .actions { max-width: none; }
 .trial-terms-line { max-width: none; text-wrap: balance; }
-/* The Study Specimen: one card stepped from its prompt to its judgment, in
-   type, hairlines and line icons on a raised panel. The three stages share
-   one grid cell, so the panel keeps the tallest stage's height and nothing
-   below it moves; the hidden ones are invisible to everyone. */
-.specimen {
-  margin: 0; min-width: 0; display: grid; gap: var(--s3);
-  padding: var(--s4) 28px 28px; background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius-surface);
-}
-.specimen-steps { display: flex; gap: var(--s4); border-bottom: 1px solid var(--line); }
-.specimen-step {
-  min-height: var(--touch); padding: 0; margin: 0; border: 0; background: none; cursor: pointer;
-  font: 400 var(--meta)/1.4 var(--mono); color: var(--ink-muted); white-space: nowrap;
-  transition: color var(--motion-quick) var(--ease);
-}
-.specimen-step[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
-.specimen-step:disabled { cursor: default; }
-/* S131-1: the Specimen's subject header, as on a Study card: the deck's
-   16 px icon 8 px before its name (Text, 17 px, 500, ink), the section in
-   Meta mono ink-muted, and the count at the right on the name's first
-   line. No "Study ·" prefix, no fill, badge or border. */
-.specimen-place {
-  display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s3);
-  min-height: var(--s4); max-width: none; font: 500 var(--reading)/1.4 var(--text); color: var(--ink);
-}
-.specimen-deck { display: flex; align-items: flex-start; gap: var(--s2); min-width: 0; }
-.specimen-deck .icon { width: 16px; height: 16px; margin-top: calc((1.4em - 16px) / 2); color: var(--ink); }
-.specimen-deck-text { min-width: 0; overflow-wrap: anywhere; }
-.specimen-section { font: 400 var(--meta)/1 var(--mono); color: var(--ink-muted); white-space: nowrap; }
-.specimen-count {
-  flex: none; font: 400 var(--meta)/calc(var(--reading) * 1.4) var(--mono); color: var(--ink);
-  font-variant-numeric: tabular-nums; white-space: nowrap;
-}
-.specimen-stages { display: grid; min-width: 0; }
-.specimen-stage {
-  grid-area: 1 / 1; display: flex; flex-direction: column; gap: var(--s3); min-width: 0;
-  visibility: hidden; opacity: 0;
-  transition: opacity 200ms var(--ease), visibility 0s linear 200ms;
-}
-.specimen-stage.is-shown { visibility: visible; opacity: 1; transition: opacity 200ms var(--ease), visibility 0s; }
-.specimen-prompt { font: 500 32px/1.15 var(--text); letter-spacing: -0.02em; color: var(--ink); overflow-wrap: anywhere; }
-.specimen-line {
-  display: flex; align-items: flex-end; min-height: 56px; max-width: none; padding: var(--s2) 0;
-  border-bottom: 1px solid var(--ink-ghost); font: 400 20px/1.35 var(--text); color: var(--ink);
-}
-.specimen-caret { display: block; width: 0.5em; height: 1.15em; background: var(--ink); }
-.specimen-typed { display: block; overflow-wrap: anywhere; }
-.specimen-stage.is-shown .specimen-typed { animation: settle var(--motion-arrive) var(--ease) both; }
-@keyframes settle { from { opacity: 0; transform: translateY(calc(-1 * var(--rise))); } to { opacity: 1; transform: none; } }
-.specimen-hint { margin-top: auto; max-width: none; }
-.specimen .compare-answer { font-size: var(--reading); line-height: 1.35; }
-/* S135-1: the phone's picture of Study inside Prompt and Answer; above
-   760 px the desktop Specimen keeps its answer line and hint. */
-.specimen-study { display: none; }
-.specimen .why { font-size: var(--body); }
-/* The Specimen's schedule: a flush 2x2 grid of cells sharing 1 px rules at
-   every width. Each label stays on one line beside its icon, over its value;
-   the post-answer review keeps its own .telemetry table. */
-.specimen-schedule {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0;
-  border-top: 1px solid var(--line); border-left: 1px solid var(--line);
-  font: 400 var(--meta)/1.4 var(--mono);
-}
-.specimen-fact {
-  display: grid; gap: var(--s1); align-content: start; min-width: 0;
-  padding: 14px var(--s3); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
-}
-.specimen-fact dt { display: flex; align-items: center; gap: 6px; color: var(--ink-muted); white-space: nowrap; }
-.specimen-fact dt .icon { width: 14px; height: 14px; }
-.specimen-fact dd { color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4); }
-.plain-list { border-top: 1px solid var(--line); }
-.plain-row {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--s3) var(--s6);
-  padding: var(--s5) 0; border-bottom: 1px solid var(--line);
-}
-.plain-row p { font-size: var(--reading); }
-.plain-title { display: flex; align-items: flex-start; gap: 12px; }
-.plain-title .icon { width: 20px; height: 20px; margin-top: 0.125em; color: var(--ink-muted); }
 
 /* ---- Starter shelf ----------------------------------------------------- */
 
@@ -1224,67 +1116,9 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
   .brand { min-height: 55px; flex-wrap: nowrap; gap: var(--s3); }
   .nav { gap: 0 var(--s3); }
   .top-app .brand { min-height: 48px; }
-  /* S135-1, Landing on phones: one clean column with one frame. The band
-     runs to both screen edges (cancelling the page's 16 px padding) with
-     only top and bottom rules and no ruler ticks; its content sits 16 px
-     from the edges, aligned with the header and the rows below. */
-  .hero {
-    grid-template-columns: minmax(0, 1fr); gap: var(--s5);
-    margin-inline: calc(-1 * var(--s3)); padding: var(--s4) var(--s3) var(--s5);
-    border-inline: 0;
-  }
-  .hero .display { font-size: clamp(53px, 16vw, 78px); }
-  .hero-act { gap: var(--s3); justify-items: stretch; }
-  .hero-act .actions .btn { flex: 1 1 100%; min-height: var(--s6); }
-  /* The Specimen: 16 px inside (4 px above the 44 px steps), parts 12 px
-     apart, the subject header 12 px above the prompt. */
-  .specimen { padding: var(--s1) var(--s3) var(--s3); gap: 12px; }
-  .specimen-place { font-size: var(--body); }
-  .specimen-count { line-height: calc(var(--body) * 1.4); }
-  .specimen-stage { gap: 12px; }
-  .specimen-prompt { font-size: 28px; }
-  .specimen-desk { display: none; }
-  /* Prompt and Answer: the phone's own Study screen. The field takes the
-     height the stage has left (at least four rows), so its frame, not
-     blank card, fills the space Judged needs. */
-  .specimen-study { display: flex; flex: 1 1 auto; flex-direction: column; gap: 12px; min-height: 0; }
-  .specimen-field {
-    flex: 1 1 auto; min-height: 134px; padding: 12px var(--s3);
-    background: var(--page); border: 1px solid var(--line); border-radius: var(--radius-control);
-    font: 400 18px/1.5 var(--text); color: var(--ink); overflow-wrap: anywhere;
-  }
-  .specimen-field-caret { display: inline-block; width: 2px; height: 1.2em; margin-right: 1px; vertical-align: -0.2em; background: var(--accent); }
-  .specimen-placeholder { color: var(--ink-muted); }
-  .specimen-controls { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
-  .specimen-return { max-width: none; }
-  .specimen-buttons { display: flex; align-items: center; gap: var(--s3); }
-  .specimen-mic {
-    display: inline-flex; align-items: center; justify-content: center; width: var(--touch); height: var(--touch);
-    border: 1px solid var(--ink-ghost); border-radius: 50%; color: var(--ink);
-  }
-  .specimen-check {
-    display: inline-flex; align-items: center; justify-content: center; min-height: var(--touch); padding: 0 var(--s4);
-    border: 1px solid var(--ink-ghost); border-radius: var(--radius-control); color: var(--ink); font: 500 var(--body)/1 var(--text);
-  }
-  .specimen-next {
-    max-width: none; padding-top: 12px; border-top: 1px solid var(--line);
-    font: 400 var(--meta)/1.4 var(--mono); color: var(--ink-muted);
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  /* Judged: the question recedes to Title size as in the real review; the
-     answers stack 8 px apart at Body size inside 12 px between the rules;
-     the badge sits 6 px over the one-line why. */
-  .specimen [data-specimen-stage="judged"] .specimen-prompt { font: 500 var(--title)/1.25 var(--text); color: var(--ink-body); }
-  .specimen .compare { gap: var(--s2); padding: 12px 0; }
-  .specimen .compare-answer { font-size: var(--body); line-height: 1.35; }
-  .specimen .verdict { flex-direction: column; align-items: flex-start; gap: 6px; }
-  .specimen .verdict-badge { align-self: flex-start; }
-  .specimen .why { font-size: 15px; line-height: 1.35; }
-  .specimen-fact { padding: 12px; }
   .setting .form > .btn { justify-self: stretch; }
   .idea-picker { display: block; margin-bottom: var(--s4); }
   .pane-outline { display: none; }
-  .plain-row { grid-template-columns: 1fr; }
   .field-row { grid-template-columns: 1fr 1fr; }
 
   /* F2: the card starts at the top of the sheet. No reserved height and
@@ -1349,8 +1183,6 @@ form.is-busy > .field, form.is-busy > .field-row, form.is-busy > .hint { opacity
   }
   .trial-chip:hover .trial-act { text-decoration: underline; text-underline-offset: 3px; }
   .nav a:hover { color: var(--ink); }
-  .specimen-step:not(:disabled):hover { color: var(--ink); }
-  .hero .btn:not(.btn-accent):hover { background: var(--raised); }
   .btn:hover { background: var(--sunken); border-color: var(--ink); }
   .btn-accent:hover, .btn-ink:hover { background: color-mix(in srgb, var(--ink) 88%, var(--page)); border-color: var(--ink); }
   .link:hover { color: var(--ink); }
@@ -1447,9 +1279,8 @@ html[data-vt="leave"]::view-transition-old(card) { animation: card-leave var(--m
 
 /* ---- Reduced motion: everything appears in its final state -------------
    Nothing translates, scales, nudges, pulses, draws or loops: the strike
-   shows drawn, "checking" sits still, the Specimen rests on Judged, the
-   spinner and progress line are still. Every state still says itself in
-   words. */
+   shows drawn, "checking" sits still, the spinner and progress line are
+   still. Every state still says itself in words. */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -3069,10 +2900,6 @@ main.frame:has(.tutor-page) { padding-top: clamp(12px, 3vw, 32px); }
   .index-pages { gap: 8px; }
   .review-card .schedule-label { font: 400 13px/1.4 var(--text); }
   .trial-terms-line { font-size: 12px; }
-  .specimen-steps { justify-content: space-between; gap: 4px; }
-  .specimen-step { font-size: clamp(11px, 3.3vw, 13px); }
-  .specimen-place { font-size: clamp(13px, 4vw, 16px); }
-  .specimen-count { font-size: 12px; }
   .in-session .top-app:not(:has(.trial-chip)) + main.frame { padding-top: 10px; }
   /* Reserve the last slot of the masthead for feedback on both sides of
      a Study transition. It leaves with the masthead when the page scrolls. */

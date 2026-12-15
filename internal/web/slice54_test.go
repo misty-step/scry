@@ -11,67 +11,17 @@ import (
 	"strings"
 	"testing"
 
-	"scry/internal/ai"
 	"scry/internal/auth"
-	"scry/internal/srs"
-	"scry/internal/starter"
 )
 
-// Slice 54 (Active Folio 8bf4475e): Scry's brand mark, the landing page's
-// Study Specimen, and the craft pass over Study, Review, Create, Library,
-// Inbox, Settings and phones.
-
-// intent/overview.md: "As a newcomer, I can understand at a glance that Scry is an
-// AI-judged active-recall instrument, see one real example of a card being
-// judged on the landing page, sign up ... I can also add Scry to my phone's
-// home screen to launch directly into daily recall."
-func TestStory_Newcomer_SeesAJudgedCardAtAGlanceAndCanAddScryToTheHomeScreen(t *testing.T) {
+// The pitch leads to real signup. Installed Scry launches into Study.
+func TestStory_Newcomer_CanSignUpAndAddScryToTheHomeScreen(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
 	home := b.mustGet("/")
+	has(t, home, `href="/signup"`, "Start the 7-day trial")
+	has(t, b.mustGet("/signup"), `<h1 class="display">Sign up</h1>`, "7-day trial · no card needed")
 
-	// At a glance: the headline, a lede naming active recall and spaced
-	// repetition, one filled accent action (Sign in lives once, in the
-	// header: [S135-1]), and the trial terms with each phrase kept whole.
-	has(t, home, `<h1 class="display">Remember everything.</h1>`, "active recall", "spaced repetition",
-		`<a class="btn btn-accent" href="/signup">Start the 7-day trial</a>`, `<a href="/signin">Sign in</a>`,
-		`<span class="nowrap">7 days free</span><span class="nowrap"> ·</span> <span class="nowrap">no card needed</span><span class="nowrap"> ·</span> <span class="nowrap">$5/month after</span>`)
-	hasNot(t, home, `<a class="btn" href="/signin">`)
-	if n := strings.Count(home, "btn-accent"); n != 1 {
-		t.Errorf("the landing page has %d filled accent controls, want 1", n)
-	}
-
-	// The Study Specimen: one real review moment, a real starter card judged
-	// with the plain sentence for the grader's criterion (Slice 70: never
-	// the rubric wording) and its schedule.
-	spec := home[strings.Index(home, `<figure class="specimen"`):]
-	spec = spec[:strings.Index(spec, "</figure>")]
-	// Slice 106 (S106-1): the card is asked the other way round, the razor
-	// as its prompt and what it says as the correct answer.
-	expected := "Never attribute to malice what is adequately explained by carelessness or stupidity"
-	has(t, spec, "Hanlon's razor", "Your answer", "don't assume malice when carelessness or stupidity explains it", "Correct answer", expected,
-		`verdict-badge verdict-right`, ">Correct</span>", ai.PlainWhy(srs.Right), "Next review", "Interval", "Stability", "Difficulty")
-	real := false
-	for _, set := range starter.All() {
-		for _, idea := range set.Ideas {
-			for _, it := range idea.Items {
-				if strings.Contains(it.Q, strings.TrimPrefix(expected, "Never ")) && it.A == "Hanlon's razor" && idea.Title == "The razors" {
-					real = true
-				}
-			}
-		}
-	}
-	if !real {
-		t.Error("the specimen's card is not a real starter card")
-	}
-
-	// Four ruled rows; private ownership names scripts or tools, not agents.
-	rows := home[strings.Index(home, `<section class="plain-list"`):]
-	if n := strings.Count(rows, `class="plain-row"`); n != 4 {
-		t.Errorf("%d ruled rows below the hero, want 4", n)
-	}
-	has(t, rows, "AI grader", "word for word", "Thirty starter sets", "Markdown", "scripts or tools")
-	hasNot(t, rows, "agents")
 	// The public signature goes directly to Misty Step.
 	for _, path := range []string{"/", "/signin", "/signup"} {
 		footer := between(t, b.mustGet(path), `<footer class="foot frame foot-public">`, "</footer>")
@@ -350,7 +300,7 @@ func TestDesign_Slice54_CraftRulesHoldInTheStyleSheet(t *testing.T) {
 	// wraps and never scrolls sideways).
 	has(t, cssRule(t, css, ".answer-input"), "overflow-wrap: anywhere;", "overflow-x: hidden;")
 	has(t, cssRule(t, css, `.top-app .nav a[aria-current="page"]`), "background: var(--ink);", "color: var(--on-accent);")
-	has(t, cssRule(t, css, "[data-memory-field]"), "position: absolute;", "image-rendering: pixelated;", "pointer-events: none;")
+	has(t, cssRule(t, css, ".telemetry"), "grid-template-columns: repeat(4, minmax(0, 1fr));")
 	has(t, css,
 		"border: 1px solid var(--line); border-radius: var(--radius-control);",
 		".input:focus { border-color: var(--ink);",

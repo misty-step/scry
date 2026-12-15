@@ -2,23 +2,10 @@ package web_test
 
 import (
 	"html"
-	"os"
-	"regexp"
 	"strings"
 	"testing"
 )
 
-// Slice 138 (Active Folio b8876196): the landing headline "Remember
-// everything."
-
-// intent/overview.md [S138-1]: "As a newcomer opening https://scry.mistystep.io, the
-// first thing I read is the headline "Remember everything." (sentence case,
-// ending in a full stop), and the browser tab and link previews read
-// "Remember everything · scry". That is the only wording that changes: "Keep
-// what's worth knowing." no longer appears anywhere a visitor can see it ...
-// while the lede, the "Start the 7-day trial" action, the trial terms line,
-// the Study Specimen, the four rows below and the site's description ...
-// stay as they are."
 func TestStory_S138_1_TheLandingPageSaysRememberEverything(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
@@ -28,7 +15,11 @@ func TestStory_S138_1_TheLandingPageSaysRememberEverything(t *testing.T) {
 	if n := strings.Count(home, "<h1"); n != 1 {
 		t.Errorf("the landing page has %d h1 elements, want exactly 1", n)
 	}
-	has(t, home, `<h1 class="display">Remember everything.</h1>`)
+	hero := between(t, home, `<section class="hero`, "</section>")
+	headline := between(t, hero, `<h1 class="display"`, "</h1>")
+	if got := strings.Join(strings.Fields(tagless(headline)), " "); got != "Remember everything." {
+		t.Errorf("hero headline = %q, want Remember everything.", got)
+	}
 
 	// The browser tab and link previews.
 	has(t, home, "<title>Remember everything · scry</title>",
@@ -43,34 +34,14 @@ func TestStory_S138_1_TheLandingPageSaysRememberEverything(t *testing.T) {
 		t.Error("the landing page still contains \"Keep what's worth knowing\"")
 	}
 
-	// Everything else in the hero and the head stays.
 	has(t, home,
-		"Scry is active recall with spaced repetition",
-		`<a class="btn btn-accent" href="/signup">Start the 7-day trial</a>`,
-		`<figure class="specimen"`,
 		`<meta name="description" content="Scry gets what's worth knowing into your head and keeps it there, for the fewest minutes a day.">`,
 		`<meta property="og:description" content="Scry gets what's worth knowing into your head and keeps it there, for the fewest minutes a day.">`)
 }
 
-// DESIGN.md, Landing [S138-1]: keep the two-word headline on two lines.
-// Only "everything." receives the italic, cobalt accent.
-func TestDesign_S138_1_HeadlineKeepsDisplayAndItsMeasure(t *testing.T) {
-	css, err := os.ReadFile("static/app.css")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !regexp.MustCompile(`\.hero \.display \{ max-width: 16ch; \}`).Match(css) {
-		t.Error("the hero headline lost its 16ch measure")
-	}
-	// Since [S135-1] the phone column is the whole 16ch, which holds both
-	// words on one line; the headline is as wide as its longest word so it
-	// always sets as "Remember" over "everything.".
-	if !regexp.MustCompile(`\.hero \.display \{ width: min-content; \}`).Match(css) {
-		t.Error("the hero headline is not min-content wide, so it can set on one line on phones")
-	}
-	sheet := string(css)
+func TestDesign_S138_1_HeadlineKeepsDisplay(t *testing.T) {
+	w := newWorld(t)
+	sheet, _ := staticAsset(t, w, "/static/app.css")
 	has(t, sheet, `--serif: "Instrument Serif",`)
 	has(t, cssRule(t, sheet, ".display"), "font: 400 var(--display)/", "var(--serif);")
-	has(t, cssRule(t, sheet, ".hero .display"), "font: italic 400", "var(--serif);", "color: var(--cobalt);")
-	has(t, cssRule(t, sheet, ".hero .display::first-line"), "font-style: normal;", "color: var(--ink);")
 }
