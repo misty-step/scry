@@ -4,6 +4,10 @@ Scry helps a reader turn curiosity into understanding and keep it through recall
 
 **Owner ruling 2026-12-08 · One Thing at a Time.** Two nouns: a **Topic** holds **Concepts**, and Concepts hold cards. Every card and concept sits on a 0–5 mastery ladder with three one-word states: **Queued** (level 0; never asked cold), **Learning** (levels 1–3; the Socratic tutor and visual plates are active) and **Mastering** (levels 4–5; FSRS keeps it). Use stability at the last direct graded answer for the ladder. Related recall can change timing without promoting a card. Missing a review pulls a card back to Learning. Signed-in navigation is two tabs, **Study** and **Topics**. The whole-library Knowledge Map and Copy ID on Study cards are retired. See Learn stage, Topics, and Page headers below. Where older text in this file disagrees, this ruling wins.
 
+## Print exploration
+
+The isolated playground compares three full-size interpretations of Manaburn in cobalt. Compare the same moment under A, B and C, with independent marks, illustrated endings, compositions and study treatments. Use Instrument Serif, Plex, paper and slate from the kit. Let the engraving carry the public page and recede during recall. Show the specific missing idea with the learner’s answer. Keep controls for comparison outside the specimen. Honor reduced motion and offer a still print. These are experiments. The established public and signed-in designs remain in force until a direction is selected.
+
 ## Focus
 
 Measure the distance from “I want to know” to the first useful example. One subject, one useful thought, one primary action. Preserve the reading position, drafts, touch targets and keyboard rhythm across transitions. A learner can always leave. Show detail when it helps someone judge the answer, change direction, or make an informed choice. Hide the machinery of scheduling and generation. Keep optional authoring, provenance, costs, privacy and recovery available.

@@ -15,6 +15,8 @@ This overview preserves Scry’s complete product and business contract, includi
 
 [FOCUS-1] **Keep the question.** I can ask for something specific and see teaching about it before I have to manage cards. I can keep the useful part, or leave and resume my previous work. Scry respects my stated aim when it has a choice, lets me find what I saved even before a card exists, preserves partial work when I ask for help and stops when I finish. See [the learner’s work](vision.md#the-learners-work). Evaluate this as a journey across screens.
 
+**[PRINT-1] Design playground.** A reviewer can compare three working Scry designs at the same point in a sample session, preview each illustrated footer, change appearance and share a direct link. Use only staged examples. A visit must never submit an answer, write to a library or require an account.
+
 ## Learning model
 
 [MAP-1] Learning starts with exposure: a concept-driven knowledge map connects ideas, prerequisites and cited, retrieved or generated study materials. Atomic recall checks one concept at a time and FSRS keeps it retrievable. Higher-order work then combines those concepts to reason, solve problems and apply knowledge in new contexts. Decks group practice; the map gives it meaning.
