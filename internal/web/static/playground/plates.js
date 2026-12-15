@@ -79,19 +79,23 @@
       clearTimeout(timer);
       if (!ctx || !visible || document.hidden || !canvas.isConnected) return;
       const width = canvas.clientWidth;
-      if (!width || !image.complete || !image.naturalWidth) return;
+      if (!width || !image.complete || !image.naturalWidth || !image.naturalHeight) return;
 
       // Resolve light-dark(), inherited inks and custom properties in CSS.
       const color = getComputedStyle(canvas).color;
       const texture = root.dataset.print;
       const ratio = image.naturalHeight / image.naturalWidth;
       const size = Math.round(Math.min(2400, Math.sqrt(2400000 / ratio), width * Math.min(devicePixelRatio, 2)));
+      // Image or display metrics can collapse during a navigation. Keep the
+      // last good print until a load, visibility or resize supplies a real area.
+      const height = Math.round(size * ratio);
+      if (!(size > 0 && height > 0)) return;
       const fixed = canvas.hasAttribute('data-fixed');
-      const next = [canvas.dataset.plate, image.currentSrc, size, width, color, texture, fixed].join('/');
+      const next = [canvas.dataset.plate, image.currentSrc, size, height, width, color, texture, fixed].join('/');
       if (key !== next) {
         canvas.width = size;
-        canvas.height = Math.round(size * ratio);
-        paint = engrave(ctx, image, size, canvas.height, size / width, color, texture, !fixed);
+        canvas.height = height;
+        paint = engrave(ctx, image, size, height, size / width, color, texture, !fixed);
         key = next;
         canvas.classList.add('printed');
       }

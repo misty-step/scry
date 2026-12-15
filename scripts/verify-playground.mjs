@@ -62,6 +62,26 @@ try {
     assert.equal(await q("html").getAttribute("data-print"), "fine");
     assert.equal(await q("[name=print]").inputValue(), "fine");
     assert.equal(await q(".ending canvas").getAttribute("data-plate"), "delphi");
+    // A temporarily missing image height must not blank the previous print
+    // or send a zero-sized buffer to getImageData. Then force a fresh print.
+    const restored = await page.evaluate(() => {
+      const image = document.querySelector(".hero-art img");
+      const canvas = document.querySelector(".hero-art canvas");
+      const sample = () => [canvas.width, canvas.height].join("x");
+      const initial = sample();
+      Object.defineProperty(image, "naturalHeight", { configurable:true, value:0 });
+      document.documentElement.dataset.print = "coarse";
+      window.printPlates();
+      const pending = sample();
+      delete image.naturalHeight;
+      window.printPlates();
+      const recovered = sample();
+      document.documentElement.dataset.print = "fine";
+      window.printPlates();
+      return [initial, pending, recovered, sample()];
+    });
+    assert.match(restored[0], /^[1-9]\d*x[1-9]\d*$/);
+    assert.equal(new Set(restored).size,1);
     for (const key of "ABCDEF") {
       await design(key);
       await check(key);
