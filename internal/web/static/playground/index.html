@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-edition="a">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Scry · Design playground</title>
+  <link rel="icon" href="/static/app-icon.svg">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/static/fonts/instrument-serif-latin-400-normal.woff2">
+  <link rel="stylesheet" href="/static/playground/manaburn.css">
+  <link rel="stylesheet" href="/static/playground/press.css">
+  <link rel="stylesheet" href="/static/playground/study.css">
+  <script src="/static/playground/segment.js" defer></script>
+  <script src="/static/playground/plates.js" defer></script>
+  <script src="/static/playground/study.js" defer></script>
+  <script src="/static/playground/press.js" defer></script>
+</head>
+<body>
+  <aside id="tools" aria-label="Design playground">
+    <span class="studio"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M3.5 26 9.5 6h4.8l-6 20zM11.3 26l6-20h4.8l-6 20z"/><path fill="#7ea2ff" d="M19.1 26l6-20h4.4l-6 20z"/></svg>Design playground</span>
+    <div class="controls">
+      <div class="mb-segment" role="group" aria-label="Design">
+        <button aria-label="Design A" aria-current="page" title="Design A (1)">A</button>
+        <button aria-label="Design B" title="Design B (2)">B</button>
+        <button aria-label="Design C" title="Design C (3)">C</button>
+      </div>
+      <label class="picker">
+        <select id="screen" aria-label="Preview screen">
+          <option value="cover">Home</option>
+          <option value="study">Study</option>
+          <option value="answer">Answer</option>
+          <option value="lesson">Lesson</option>
+          <option value="topics">Topics</option>
+          <option value="finish">Finish</option>
+          <option value="footer">Footer</option>
+          <option value="marks">Logos</option>
+        </select>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+      </label>
+    </div>
+    <div class="tool-actions">
+      <button id="switch" title="Toggle appearance" aria-label="Toggle appearance">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path fill="currentColor" d="M12 3.2a8.8 8.8 0 1 0 0 17.6z"/></svg>
+      </button>
+      <button id="share" title="Copy link" aria-label="Copy link">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.8a4.5 4.5 0 0 1 0-6.3l3.5-3.5a4.5 4.5 0 1 1 6.4 6.4l-2.4 2.4M14 10.2a4.5 4.5 0 0 1 0 6.3L10.5 20a4.5 4.5 0 1 1-6.4-6.4l2.4-2.4"/></svg>
+      </button>
+      <button id="tune" title="Customize and save" aria-label="Customize and save" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>
+      </button>
+    </div>
+  </aside>
+  <button id="restore" aria-label="Show playground controls" title="Show controls (Esc)" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"/></svg>
+  </button>
+  <div id="proof">
+    <header id="mast"></header>
+    <main id="page" tabindex="-1">
+      <noscript><h1>Remember everything.</h1><p>Enable JavaScript to compare designs or <a href="/">open Scry</a>.</p></noscript>
+    </main>
+    <div id="ending"></div>
+  </div>
+  <dialog id="settings" aria-labelledby="set-title">
+    <div class="panel-title"><h2 id="set-title">Customize</h2><button id="dismiss" class="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <label>Logo<select id="mark"><option value="">Default</option><option value="a">A · Fan</option><option value="b">B · Crescent</option><option value="c">C · Pages</option></select></label>
+    <label>Footer<select id="foot"><option value="">Default</option><option value="a">A · The valley</option><option value="b">B · The frieze</option><option value="c">C · The owl</option></select></label>
+    <label>Ink dots<select id="print"><option value="">Regular</option><option value="fine">Fine</option><option value="coarse">Coarse</option></select></label>
+    <label>Paper<select id="theme"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    <label>Still artwork<input id="still" type="checkbox"></label>
+    <div class="panel-actions"><button class="quiet" id="defaults">Reset</button><button class="quiet" id="preview">Hide controls</button></div>
+    <div class="decision">
+      <label for="note">What would you keep?</label>
+      <textarea id="note" rows="2" maxlength="500" placeholder="Optional note"></textarea>
+      <p id="saved">Saved on this device only.</p>
+      <div class="panel-actions"><button id="favorite" class="primary">Save favorite</button><button class="quiet" id="recall" hidden>Open saved</button></div>
+    </div>
+  </dialog>
+  <output id="notice" role="status"></output>
+</body>
+</html>

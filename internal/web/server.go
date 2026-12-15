@@ -95,6 +95,11 @@ func New(a *app.App, log *slog.Logger) *Server {
 	mux.HandleFunc("GET /static/", func(w http.ResponseWriter, r *http.Request) {
 		serveAsset(w, r, assets)
 	})
+	// This specimen only reads embedded assets, even for a signed-in visitor.
+	mux.HandleFunc("GET /playground", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+		http.ServeFileFS(w, r, staticFS, "static/playground/index.html")
+	})
 	s.registerDiscovery(mux)
 	s.registerAgentAPI(mux)
 	mux.HandleFunc("GET "+visualImagesPath+"{id}/image", s.visualImage)
