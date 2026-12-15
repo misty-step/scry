@@ -1,0 +1,151 @@
+/* Print. A full-page engraving faces the form. With one column it becomes
+   a small illustration next to the title, keeping the fields in reach. */
+body:has(.column form:is([action="/signin"], [action="/signup"]), [data-study-empty]) {
+  --page: #faf6e9;
+  --raised: #faf6e9;
+  --accent: #1639b3;
+  --signal: var(--accent);
+  --line: #25201a33;
+  background: var(--page);
+}
+body:has(.column [action="/signup"]) {
+  --engraving: url('/static/playground/gate.jpg');
+  --plate-ratio: 895 / 1120;
+}
+body:has(.signin-card) {
+  --engraving: url('/static/playground/atlas.jpg');
+  --plate-ratio: 1;
+}
+body:has([data-study-empty]) { --engraving: url('/static/playground/owl.jpg'); }
+body:has(.column form:is([action="/signin"], [action="/signup"])) .top.frame {
+  margin-block-start: 0;
+  border-bottom: 1px solid var(--line);
+}
+body:has(.column [action="/signup"]) .top .wordmark {
+  background: none;
+  border: 0;
+  padding-left: 0;
+  font: 400 30px/1 var(--serif);
+  text-transform: capitalize;
+}
+body:has(.column [action="/signup"]) .top .nav a {
+  color: var(--accent);
+  border-color: var(--line);
+  background: transparent;
+}
+body:has([data-study-empty]) .top-app .nav a[aria-current] { background: var(--accent); }
+main:has(.column form:is([action="/signin"],[action="/signup"])) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  justify-items: center;
+  gap: clamp(40px, 6vw, 88px);
+  padding-block: 48px;
+}
+
+main:has(.column form:is([action="/signin"],[action="/signup"]))::before,
+.composer[data-study-empty]::before {
+  content: "";
+  pointer-events: none;
+  width: min(100%, calc(61svh * var(--plate-ratio)), 480px);
+  aspect-ratio: var(--plate-ratio);
+  background:
+    radial-gradient(white .4px, transparent .9px) center / 3px 3px,
+    var(--engraving) center / 100% 100% no-repeat,
+    var(--accent);
+  background-blend-mode: screen;
+  mix-blend-mode: multiply;
+  filter: contrast(1.2);
+}
+.column:has(form:is([action="/signin"],[action="/signup"])) {
+  width: min(100%, 390px);
+  margin: 0;
+  padding: 0;
+  gap: 18px;
+}
+.column.signin-card .phase-plate, .column:has([action="/signup"]) .lede { display: none; }
+.column:has([action="/signup"]) > .meta:first-child {
+  color: var(--accent);
+  margin-bottom: -8px;
+}
+.column:has(form:is([action="/signin"],[action="/signup"])) .display {
+  font: 400 clamp(58px, 6vw, 82px)/1 var(--serif);
+  letter-spacing: -.04em;
+  margin: 0 0 6px;
+}
+.column .form:is([action="/signin"],[action="/signup"]) .input {
+  background: #fffdf6;
+  min-height: 48px;
+  border-radius: 5px;
+}
+.column .form:is([action="/signin"],[action="/signup"]) .label { font: 500 15px/1.3 var(--text); color: var(--ink); }
+.column:has([action="/signup"]) > .meta:last-child,
+.signin-card > .meta { font: 400 14px/1.55 var(--text); text-align: left; }
+.column:has([action="/signup"]) > .meta:last-child .link { display: block; width: fit-content; }
+.column .form .field-error { color: var(--missed); }
+.column .form .input[aria-invalid] { border-color: var(--missed); }
+.column .form .input:focus, [data-study-empty] .ask-input:focus {
+  border-color: var(--accent);
+  outline-color: var(--accent);
+}
+.column .form .btn-accent, [data-study-empty] .btn-accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--page);
+  min-height: 48px;
+  padding-inline: 24px;
+  font-size: 15px;
+}
+.column .form .btn-accent { margin-top: 8px; }
+
+/* Keep the first question and its actions on one quiet sheet. */
+main.frame:has([data-study-empty]) { padding-block: clamp(24px, 5svh, 72px); }
+.composer[data-study-empty] {
+  background: var(--page);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+[data-study-empty] .ask { display: contents; }
+.composer[data-study-empty]::before, [data-study-empty] :is(.display, .answer-line, [role="status"], [role="alert"], .composer-actions, .composer-import[open]) {
+  grid-column: 1 / -1;
+}
+.composer[data-study-empty]::before {
+  --plate-ratio: 3 / 2;
+  width: clamp(160px, 28svh, 258px);
+  justify-self: center;
+}
+[data-study-empty] .display {
+  text-align: center;
+  font-size: clamp(48px, 5.6vw, 74px);
+  letter-spacing: -.035em;
+}
+[data-study-empty] .ask-input { background: #fffdf6; border-radius: 8px; }
+[data-study-empty] .composer-actions { justify-content: center; }
+[data-study-empty] .composer-actions .btn:not(.btn-accent) { background: transparent; border-color: var(--line); }
+[data-study-empty] .composer-more { justify-self: end; }
+[data-study-empty] .composer-more > a { font-size: 14px; color: var(--ink-muted); }
+[data-study-empty] .composer-import { border: 0; padding: 0; }
+[data-study-empty] .composer-import summary { font-size: 14px; }
+[data-study-empty]:has(.composer-import[open]) .composer-more { justify-self: center; grid-column: 1 / -1; }
+@media (max-width: 760px) {
+  main.frame:has(.column form:is([action="/signin"],[action="/signup"])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 0;
+    padding-block: 36px;
+  }
+  main:has(.column form:is([action="/signin"],[action="/signup"]))::before {
+    grid-area: 1 / 1;
+    align-self: start;
+    justify-self: end;
+    width: min(28%, calc(96px * var(--plate-ratio)));
+    margin-inline-end: max(0px, 50% - 195px);
+  }
+  .column:has(form:is([action="/signin"],[action="/signup"])) { grid-area: 1 / 1; }
+  main.frame:has(.signin-card)::before { margin-top: -16px; }
+  .column .form[action="/signin"] { margin-top: 28px; }
+  .column:has([action="/signup"]) > .meta:first-child { font-size: 12px; max-width: 68%; }
+  .composer[data-study-empty]::before { width: 168px; }
+  [data-study-empty] .display { font-size: clamp(42px, 13vw, 58px); }
+}
