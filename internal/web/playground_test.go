@@ -34,19 +34,25 @@ func TestStory_PRINT_1_DesignPlayground(t *testing.T) {
 		return string(b)
 	}
 	html := get("/playground", "text/html")
-	for _, want := range []string{"Design A", "Design B", "Design C", "Phases", "Study", "Answer", "Lesson", "Topics", "Finish", "Footer", "Logos", "Copy link"} {
+	for _, want := range []string{"Design A", "Design B", "Design C", "Design D", "Design E", "Design F", "Footer", "Copy link", "Customize", "Halftone", "Motion", "Illustration"} {
 		if !strings.Contains(html, want) {
 			t.Errorf("missing %s", want)
 		}
 	}
-	for _, name := range []string{"manaburn.css", "study.css", "press.css", "plates.js", "study.js", "segment.js", "press.js"} {
+	home := get("/", "text/html")
+	hasNot(t, home, "Design playground", "compare.css", "press.js", "segment.js", "art-sappho")
+	for _, page := range []string{home, html} {
+		has(t, page, `data-edition="c" data-ending="a"`, `data-plate="globe"`, `data-plate="delphi"`, `href="/signup"`, `href="/signin"`)
+		hasNot(t, page, "data-specimen", "Try a session", "Sample lesson", "study.js")
+	}
+	for _, name := range []string{"compare.css", "press.css", "plates.js", "segment.js", "press.js"} {
 		path := "/static/playground/" + name
 		if !strings.Contains(html, path) {
 			t.Errorf("missing %s", name)
 		}
 		get(path, "")
 	}
-	for _, name := range []string{"memory", "delphi", "globe", "frieze", "owl", "moon"} {
+	for _, name := range []string{"sappho", "delphi", "globe", "frieze", "owl", "gate", "atlas"} {
 		get("/static/playground/"+name+".jpg", "image/jpeg")
 	}
 }

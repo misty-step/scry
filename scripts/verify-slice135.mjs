@@ -179,6 +179,7 @@ async function journey(c, port) {
     // ---- landing, signed out --------------------------------------------
     await page.goto(base + "/");
     await page.evaluate(() => document.fonts.ready);
+    await page.locator(GLOBE).waitFor();
     const m = await page.evaluate(heroMetrics);
     const [width, height] = m.viewport;
     await page.screenshot({ path: path.join(MEDIA, `s135-${config}-landing.png`) });
@@ -295,6 +296,7 @@ async function edges(port) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     const page = await ctx.newPage();
     await page.goto(srv.base + "/");
+    await page.screenshot({ path: path.join(MEDIA, "s135-no-script.png") });
     const fallback = await page.locator(".hero img").evaluate(img =>
       img.complete && img.naturalWidth > 0 && img.getBoundingClientRect().width > 0 &&
       getComputedStyle(img).visibility === "visible" && Number(getComputedStyle(img).opacity) > 0);

@@ -1,0 +1,223 @@
+/* Only /playground loads the other compositions and the comparison strip. */
+[data-edition=c] .hero-art:not(:has([data-plate=globe])) { transform: translateY(-50%); mask: none }
+[data-edition=d] .hero-art:not(:has(.printed)) { mix-blend-mode: normal }
+[data-edition=d] .hero-art img { mix-blend-mode: multiply }
+.public-print:has(#tools:not([hidden])) { --tools: 56px }
+#tools, #settings, #show, #notice {
+  color-scheme: dark;
+  color: #faf8ef;
+  background: #17191e;
+  font: 500 14px/1 var(--text);
+  z-index: 10;
+}
+#tools {
+  position: sticky;
+  top: 0;
+  min-height: var(--tools);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding-inline: 22px;
+}
+.tools-name { display: flex; align-items: center; gap: 12px }
+.tools-name::before {
+  content: ""; width: 17px; height: 16px; transform: skew(-18deg);
+  background: linear-gradient(90deg, #fff 0 20%, transparent 20% 40%, #fff 40% 60%, transparent 60% 80%, #92aaff 80%);
+}
+.tools-actions, .mb-segment, .mb-segment-ink { display: flex; align-items: center }
+.tools-actions { justify-self: end }
+#tools button, #show {
+  display: grid; place-items: center;
+  min-width: 40px; min-height: 42px;
+  border-radius: 30px;
+  padding: 0 10px;
+  border: 0;
+  color: #e4e6ee;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color .16s;
+}
+#tools :is(button:hover,button[aria-expanded=true]), #show:hover { background-color: #383c47; color: #fff }
+#tools :focus-visible, #show:focus-visible { outline-color: #a7c4ff }
+#tools .icon, #show .icon { width: 18px; height: 18px }
+#tools #hide { font-size: 23px; font-weight: 400 }
+#tools #jump { min-width: 66px }
+.mb-segment { position: relative; padding-inline: 3px; background: #30333b; border-radius: 32px }
+.mb-segment button, .mb-segment-ink span { width: 50px; text-align: center }
+.mb-segment-ink { position: absolute; inset: 4px 3px; pointer-events: none; border-radius: 32px; color: #14161a; background: #fbf8ee }
+#settings, #notice, #show { box-shadow: 0 8px 32px #0e132828; border-radius: 17px }
+#settings {
+  position: absolute;
+  right: 12px;
+  top: calc(100% + 8px);
+  display: grid;
+  width: min(308px, 95vw);
+  max-height: calc(100svh - var(--tools) - 16px);
+  overflow-y: auto;
+  padding: 16px;
+  gap: 9px;
+}
+#settings label { display: grid; align-items: center; grid-template-columns: 1fr 1.35fr }
+#settings select { background: #30333b; border-radius: 8px; border: 1px solid #ffffff40; padding: 10px; cursor: pointer }
+#settings .tools-actions { width: 100%; justify-content: space-around; border-top: 1px solid #ffffff30; padding-top: 8px }
+#show { position: fixed; z-index: 11; right: 12px; bottom: 14px; background: #191c24; opacity: .85 }
+#notice { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); padding: 14px 20px; pointer-events: none }
+#notice:empty { display: none }
+
+@media(max-width: 970px) {
+  .tools-name { display: none }
+  #tools { display: flex; justify-content: space-between; padding-inline: 12px }
+}
+@media(max-width: 550px) {
+  #tools { padding-inline: 5px; gap: 0; font-size: 13px }
+  .mb-segment button, .mb-segment-ink span { width: clamp(29px, 8.6vw, 44px) }
+  #tools button { min-width: 0; padding-inline: 8px }
+  #tools #jump { min-width: 51px; padding-inline: 4px }
+}
+@media(max-width: 365px) {
+  #tools #hide { padding-inline: 5px }
+  #tools button { padding-inline: 5px }
+  .mb-segment button, .mb-segment-ink span { width: 8.2vw }
+}
+
+/* A · a portrait plate on warm paper with a dedication in italic. */
+[data-edition=a], [data-edition=b], [data-edition=f] {
+  --sheet: var(--page);
+  --type: var(--ink);
+  --foil: var(--page);
+  --plate: light-dark(#183db3, #98afff);
+}
+:where(.public-print:not([data-edition=c])) .hero-copy { grid-area: 1 / 1; padding: 0 }
+:where(.public-print:not([data-edition=c])) .hero-art { grid-area: 1 / 2; width: 100%; aspect-ratio: 1 }
+[data-edition=a] .display span { color: var(--plate); font-style: italic }
+[data-edition=a] .hero .hero-art { width: 121%; margin: -11% 0 -11% -14% }
+[data-edition=a] .hero { padding-block: 8svh }
+[data-edition=a] .hero-act .btn { border-radius: 4px; background: var(--plate) }
+
+/* B · a continuous landscape, with the invitation set into the sky. */
+[data-edition=b] { --sheet: light-dark(#e2ebfa, #101932); --type: light-dark(#10295c, #e2ebfa) }
+[data-edition=b] .hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: max(40px, 7svh) clamp(240px, 22vw, 550px);
+  text-align: center;
+}
+[data-edition=b] .hero .hero-art {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: clamp(315px, 33vw, 750px);
+  aspect-ratio: auto;
+  mask-image: linear-gradient(transparent 12%, black 52%);
+}
+[data-edition=b] .hero-art:has([data-plate=delphi]) > * { object-fit: cover; object-position: 76% 76% }
+:is([data-edition=b],[data-edition=e]) .display { font-size: min(11.85vw, 196px) }
+:is([data-edition=b],[data-edition=e]) .display span { display: inline; font-style: italic }
+:is([data-edition=b],[data-edition=f]) .lede { margin-inline: auto; max-width: 47ch; text-wrap: balance }
+:is([data-edition=b],[data-edition=f]) .actions { justify-content: center }
+
+/* D · a dark binding and cream inset, with the arch lit from within. */
+[data-edition=d] { --sheet: #101c3f; --plate: #14295b; --type: #fff1d8; --foil: #142046 }
+[data-edition=d] .hero { grid-template-columns: 56% 44%; padding-block: clamp(32px, 6vh, 96px); align-items: stretch }
+[data-edition=d] .hero .hero-copy { display: flex; flex-direction: column; justify-content: center; gap: 36px; padding: 3vw 3vw 3vw 0 }
+[data-edition=d] .hero-art {
+  align-self: stretch;
+  aspect-ratio: auto;
+  min-height: min(40vw, 67svh);
+  background: #f6eddb url("grain.svg");
+  background-blend-mode: soft-light;
+  outline: 1px solid #f6eddb88; outline-offset: 7px;
+}
+[data-edition=d] .display { font-size: min(10.5vw, 178px) }
+[data-edition=d] .display span { margin-left: 6%; font-style: italic }
+[data-edition=d] .lede { margin: 0 }
+[data-edition=d] .hero-act { margin: 0; padding-top: 22px; border-top: 1px solid var(--hair); max-width: 90% }
+[data-edition=d] .hero-act .btn { border-radius: 0; padding-inline: 0; background: none; color: var(--type); font: 400 32px/1 var(--serif); box-shadow: none; border-bottom: 1px solid transparent }
+[data-edition=d] .hero-act .btn:hover { border-bottom-color: currentColor }
+[data-edition=d] .mark { --mark-top: #87adff }
+
+/* E · a celestial chart on a ruled sheet with orbital divisions. */
+[data-edition=e] {
+  --sheet: light-dark(#dae6f5, #0e1b39);
+  --plate: light-dark(#1644a7, #adc4ff);
+  --type: light-dark(#123d9b, #d0dffe);
+  --foil: var(--sheet);
+}
+[data-edition=e] .hero {
+  display: grid;
+  grid-template: auto auto / 56% 44%;
+  align-content: center;
+  row-gap: max(4svh, 32px);
+  background-image: linear-gradient(to right, #578fe522 1px, transparent 1px), linear-gradient(to bottom, #578fe522 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center top;
+}
+[data-edition=e] .hero .hero-copy { display: contents }
+[data-edition=e] .display { grid-area: 1 / 1 / auto / -1; text-align: center }
+[data-edition=e] .hero .hero-art {
+  grid-area: 2 / 1 / 4;
+  justify-self: center;
+  width: min(100%, max(400px, 51svh));
+  border-radius: 50%;
+  border: 1px solid var(--hair);
+  outline: 1px dashed var(--hair);
+  outline-offset: 9px;
+  background: radial-gradient(closest-side, transparent 83%, var(--hair) 83.2%, transparent 83.8%);
+}
+[data-edition=e] .hero-art > * { inset: 8%; width: 84%; height: 84% }
+[data-edition=e] .lede { align-self: end; margin-top: 0; font-size: clamp(21px, 2vw, 32px); max-width: 27ch }
+[data-edition=e] .hero-act { margin: 0; align-self: start }
+[data-edition=e] .hero-act .btn { border-radius: 5px }
+
+/* F · a winged broadside with the lines of type separated by the bird. */
+[data-edition=f] { --sheet: light-dark(#f6f2e6, #111520); --type: light-dark(#173ba3, #cad5ff) }
+[data-edition=f] .hero {
+  --line-size: min(11.9vw, 12.6svh);
+  grid-template: var(--line-size) min(23vw, 27svh) var(--line-size) / 100%;
+  align-content: center;
+  justify-items: center;
+  padding-block: 3svh 4svh;
+  text-align: center;
+}
+[data-edition=f] .hero .hero-copy { display: contents }
+[data-edition=f] .hero .hero-art { grid-area: 2 / 1; height: 110%; width: 84%; z-index: -1 }
+[data-edition=f] .display { grid-area: 1 / 1 / 4; display: flex; flex-direction: column; justify-content: space-between; align-self: stretch; font-size: var(--line-size); line-height: .92 }
+[data-edition=f] .display span { font-style: italic }
+[data-edition=f] .lede { margin-top: 3svh; font-size: clamp(17px, 1.35vw, 22px) }
+[data-edition=f] .hero-act { margin-top: 2.5svh }
+
+@media(prefers-color-scheme: dark) {
+  :root:not([data-theme]) [data-edition]:not([data-edition=d]) .plate:not(:has(.printed)) { mix-blend-mode: screen }
+  :root:not([data-theme]) [data-edition]:not([data-edition=d]) .plate img { filter: contrast(1.15) invert(1); mix-blend-mode: screen }
+}
+:root[data-theme=dark] [data-edition]:not([data-edition=d]) .plate:not(:has(.printed)) { mix-blend-mode: screen }
+:root[data-theme=dark] [data-edition]:not([data-edition=d]) .plate img { filter: contrast(1.15) invert(1); mix-blend-mode: screen }
+
+@media(max-width:760px) {
+  [data-edition=c] .hero-art:not(:has([data-plate=globe])) { transform: none }
+  :where(.public-print:not([data-edition=c])) .hero-art { width: min(75vw, 34svh); margin: 0 auto 14px }
+  [data-edition=a] .hero .hero-art { width: min(84vw, 34svh); margin: 0 auto 8px }
+  [data-edition=a] .hero { text-align: left; padding-block: 18px 40px }
+  [data-edition=a] .lede { margin-inline: 0 }
+  [data-edition=b] .hero-art:has([data-plate=delphi]) > * { object-position: 92% 76% }
+  [data-edition=b] .hero .hero-art { width: 100%; margin: 0; height: clamp(220px, 36svh, 440px) }
+  [data-edition=b] .hero { padding: 40px 6% max(210px, 30svh) }
+  :is([data-edition=b],[data-edition=e]) .display { font-size: min(21vw, 11svh) }
+  :is([data-edition=b],[data-edition=e]) .display span { display: block }
+  [data-edition=d] .hero { display:flex; padding-block: 26px; align-items: center }
+  [data-edition=d] .hero .hero-art { width: min(55vw, 25svh); aspect-ratio: 4/5; margin-bottom: 22px }
+  [data-edition=d] .hero .hero-copy { gap: 22px; align-items: center; padding: 0 }
+  [data-edition=d] .display { font-size: min(21vw, 10svh) }
+  [data-edition=d] .display span { margin: 0 }
+  [data-edition=d] .hero-act { padding-top: 8px; width: 100%; max-width: none }
+  [data-edition=e] .hero { display: flex; row-gap: 22px; align-items: center }
+  [data-edition=e] .hero .hero-art { order: 1; width: min(58vw, 26svh); margin: 10px 0 }
+  [data-edition=e] .lede { font-size: 17px; order: 2; align-self: center }
+  [data-edition=e] .hero-act { order: 3; width: 100%; align-self: center }
+  [data-edition=f] .hero { display: grid; --line-size: min(23vw, 10svh); grid-template: var(--line-size) 24svh var(--line-size) / 100% }
+  [data-edition=f] .display { font-size: min(23vw, 10svh) }
+  [data-edition=f] .hero .hero-art { margin: 0; width: 110%; height: 27svh }
+  [data-edition=f] .hero-act { width: 100% }
+}

@@ -18,7 +18,7 @@
 
     // A diagonal screen with a whole-pixel repeat keeps the print stable
     // at 1x. Continuous tone preserves the finest engraved lines.
-    const pitch = Math.max(3, Math.round(scale * (texture === 'fine' ? 3 : texture === 'coarse' ? 8 : 5)));
+    const pitch = Math.max(3, Math.round(scale * (texture === 'fine' ? 3 : texture === 'coarse' ? 8 : 4)));
     const wave = Float32Array.from({length: pitch}, (_, i) => Math.cos(i * tau / pitch));
     const groups = Array.from({length: 64}, () => []);
     for (let y = 0; y < h; y++) {

@@ -41,8 +41,9 @@
 {{if .Resolving}}<script src="/static/resolve.js" defer></script>{{end}}
 {{if .ClerkKey}}<script defer crossorigin="anonymous" data-clerk-publishable-key="{{.ClerkKey}}" src="{{.ClerkScript}}"></script><script defer src="{{asset "clerk.js"}}"></script>{{end}}
 </head>
-<body{{if .Session}} class="in-session{{if .Judged}} in-review{{end}}{{if .Learn}} in-learn{{end}}"{{else if .Studio}} class="in-studio"{{end}}>
+<body{{if .Session}} class="in-session{{if .Judged}} in-review{{end}}{{if .Learn}} in-learn{{end}}"{{else if .Studio}} class="in-studio"{{else if .Landing}} class="public-print" data-edition="c" data-ending="a"{{end}}>
 <a class="skip" href="#main">Skip to content</a>
+{{if .Playground}}{{block "compare" .}}{{end}}{{end}}
 {{if .User}}<div class="app-viewport">{{end}}
 <header class="top frame{{if and .User (not .Bare)}} top-app{{end}}{{if .Resolving}}{{if not .BareHeader}} top-app{{end}} top-resolving{{end}}">
   <span class="brand"><a class="wordmark" href="/" aria-label="scry, home">{{mark}}<span class="wordmark-text">scry</span></a>{{if and .Trial (not .Bare) (not .Studio)}}<a class="trial-chip" href="/signup/card" data-trial>{{.Trial.Label}} · <span class="trial-act">{{.Trial.Action}}</span></a>{{end}}</span>
@@ -85,6 +86,7 @@
   </div>
   <button type="button" class="feedback-trigger" data-feedback-open aria-label="Feedback" aria-haspopup="dialog" aria-controls="feedback-sheet" hidden>{{icon "feedback"}}<span data-feedback-label>Feedback</span></button><span class="sr" role="status" data-feedback-sent></span>
 </footer>
+{{else if .Landing}}{{block "print-footer" .}}{{end}}
 {{else if not .Resolving}}
 <footer class="foot frame foot-public">
   <span class="mb-credit">By <a data-public-foot href="https://mistystep.io/">Misty Step</a></span>

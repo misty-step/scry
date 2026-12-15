@@ -11,11 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"scry/internal/ai"
 	"scry/internal/app"
 	"scry/internal/auth"
 	"scry/internal/billing"
-	"scry/internal/srs"
 	"scry/internal/store"
 )
 
@@ -26,38 +24,15 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request, c *rc) error {
 	if c.marker && isNavigation(r) {
 		return s.resolving(w, r, c) // [S140-2]
 	}
-	return s.render(w, r, c, http.StatusOK, "landing.html", map[string]any{
-		"Title": "Remember everything", "Price": s.App.Cfg.PriceCents, "TrialDays": s.App.Cfg.TrialDays, "Bare": true,
-		"Specimen": landingSpecimen(),
-	})
+	return s.landing(w, r, c, false)
 }
 
-// landingSpecimen is the landing page's Study Specimen (DESIGN.md, Landing):
-// one real card stepped from its prompt to a typed answer to its judgment.
-// The card is the starter set's Hanlon's razor card asked the other way
-// round (the razor, answered with what it says), the typed answer says the
-// same thing in other words, and the one-line why is the grader's own plain
-// sentence for the verdict. Its subject header ([S131-1]) is the one a
-// study session shows for the card while it waits: the starter set's layers
-// icon and name, the spoiler-safe "Set 1" and the count, never a "Study ·"
-// prefix. Next is the one card coming up on the phone's picture of Study
-// ([S135-1]).
-func landingSpecimen() map[string]string {
-	return map[string]string{
-		"DeckIcon":    "layers",
-		"Deck":        "Mental models",
-		"Section":     "Set 1",
-		"Count":       "4 / 11",
-		"CountSpoken": "Card 4 of 11",
-		"Next":        "NATO alphabet: K",
-		"Prompt":      "Hanlon's razor",
-		"Answer":      "don't assume malice when carelessness or stupidity explains it",
-		"Expected":    "Never attribute to malice what is adequately explained by carelessness or stupidity",
-		"Verdict":     string(srs.Right),
-		"Icon":        "verdict-right",
-		"Badge":       "Correct",
-		"Why":         ai.PlainWhy(srs.Right),
-	}
+// Compare the real public page with alternate layouts, without reading a library.
+func (s *Server) landing(w http.ResponseWriter, r *http.Request, c *rc, playground bool) error {
+	return s.render(w, r, c, http.StatusOK, "landing.html", map[string]any{
+		"Title": "Remember everything", "Price": s.App.Cfg.PriceCents, "TrialDays": s.App.Cfg.TrialDays,
+		"Bare": true, "Landing": true, "Playground": playground,
+	})
 }
 
 // clerkForm keeps the server-rendered copy aligned with the mounted component.

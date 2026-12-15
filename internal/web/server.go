@@ -95,10 +95,13 @@ func New(a *app.App, log *slog.Logger) *Server {
 	mux.HandleFunc("GET /static/", func(w http.ResponseWriter, r *http.Request) {
 		serveAsset(w, r, assets)
 	})
-	// This specimen only reads embedded assets, even for a signed-in visitor.
+	// Skip account resolution for the design playground, even for a signed-in visitor.
 	mux.HandleFunc("GET /playground", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Robots-Tag", "noindex, nofollow")
-		http.ServeFileFS(w, r, staticFS, "static/playground/index.html")
+		if err := s.landing(w, r, nil, true); err != nil {
+			s.Log.Error("render playground", "error", err)
+			http.Error(w, "Could not load the playground.", http.StatusInternalServerError)
+		}
 	})
 	s.registerDiscovery(mux)
 	s.registerAgentAPI(mux)
@@ -546,7 +549,7 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, c *rc, status in
 		w.Header().Set("Content-Security-Policy", s.policy(true, true))
 	}
 	if page == "landing.html" {
-		// The public study specimen needs only Scry's assets. A returning
+		// The public page needs only Scry's assets. A returning
 		// Clerk session renders the resolver, which retains provider access.
 		w.Header().Set("Content-Security-Policy", s.policy(false, true))
 	} else if provider, ok := s.App.Auth.(*auth.Clerk); ok && provider.Configured() {
