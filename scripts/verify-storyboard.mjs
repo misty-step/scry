@@ -10,8 +10,9 @@ const media = process.argv[3];
 if (media) await mkdir(media, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", headless: true });
 try {
-  for (const mobile of [false, true]) {
-    const viewport = mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 };
+  for (const [width,height] of [[700,570],[320,568],[1440,900],[390,844]]) {
+    const viewport = {width,height};
+    const mobile = width <= 650;
     const context = await browser.newContext({
       viewport, isMobile: mobile, hasTouch: mobile, serviceWorkers: "block",
       reducedMotion: mobile ? "reduce" : "no-preference",
@@ -50,6 +51,10 @@ async function walk(context, mobile) {
 
   async function check(name) {
     await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(async () => {
+      const visible = [...document.querySelectorAll(".tile img")].filter(img => img.offsetWidth && img.getBoundingClientRect().top < innerHeight);
+      if (!document.querySelector("dialog[open]")) await Promise.all(visible.map(img => img.decode()));
+    });
     const overflow = await page.evaluate(() =>
       [document.documentElement, ...document.querySelectorAll("dialog[open], dialog[open] .bar, dialog[open] #rail")]
         .filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.id || el.tagName));
@@ -63,19 +68,33 @@ async function walk(context, mobile) {
   async function screen(id, variant) {
     await q("#viewer[open]").waitFor();
     assert.equal(new URL(page.url()).hash, "#" + id);
-    const src = await q(`.tile[data-id="${id}"]`).getAttribute(variant);
+    const src = variant === "href" ? current : await q(`.tile[data-id="${id}"]`).getAttribute(variant);
     assert.ok(src);
     await q("#image").evaluate(img => img.decode());
     assert.equal(await q("#image").evaluate(img => img.currentSrc), new URL(src, base).href);
   }
 
   await page.goto(new URL("/playground", base).href);
-  if (mobile) await press("#tune");
+  if (page.viewportSize().width <= 970) await press("#tune");
   await press('#tools a[href="/storyboard"]:visible');
   await q("#all").waitFor();
   assert.equal(await q(".mast a").getAttribute("href"), "/playground");
   assert.equal(await tiles.count(), 100);
   await check("overview");
+  assert.equal(await q('.overview [aria-pressed="true"]').getAttribute("data-size"), mobile ? "phone" : "desk");
+  await press("#motion");
+  assert.equal(await tiles.count(), 4);
+  await press('.tile[data-id="account-faq"]');
+  await press("#play");
+  await page.waitForFunction(() => document.querySelector("#player video").currentTime > 0.15);
+  await check("motion");
+  await press("#player .dismiss");
+  await page.goBack();
+  await q("#viewer").waitFor({ state: "hidden" });
+  assert.equal(await tiles.count(), 4);
+  await press("#all");
+  await press('.overview [data-size="desk"]');
+  const current = await q('.tile[data-id="study-almost"]').getAttribute("href");
   await press("#studies");
   assert.equal(await tiles.count(), 21);
   await press('.tile[data-id="study-almost"]');
@@ -119,6 +138,7 @@ async function walk(context, mobile) {
   assert.equal(await q("#pins button").count(), 1);
   assert.ok((await q("#comments li").innerText()).includes(note));
   await check("pin");
+  assert.match(await q("#position").innerText(), /\/ 21$/);
   await press('#versions [data-print="false"]');
   await screen("study-almost", "data-phone");
   assert.equal(await q("#pins button").count(), 0);
@@ -131,6 +151,12 @@ async function walk(context, mobile) {
   assert.match(download.suggestedFilename(), /\.md$/);
   const markdown = await readFile(await download.path(), "utf8");
   assert.ok(markdown.includes(note) && markdown.includes(link.href), markdown);
+  const marked = markdown.match(/\]\((https?:[^)]+)\)/)[1];
+  const inspection = await context.newPage();
+  await inspection.goto(marked);
+  await inspection.locator("#pins .pending").waitFor({timeout:5000});
+  assert.equal(await inspection.locator("#message").inputValue(), "");
+  await inspection.close();
   await press("#entries a");
   await screen("study-almost", "data-print-phone");
   page.once("dialog", dialog => dialog.accept());

@@ -19,7 +19,7 @@ var boardData []byte
 type boardFrame struct {
 	ID, Title, Action, Path string
 	Components              []string
-	Print                   bool
+	Print, Motion           bool
 }
 
 type boardJourney struct {

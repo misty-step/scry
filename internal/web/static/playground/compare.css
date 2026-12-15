@@ -1,4 +1,6 @@
 /* Only /playground loads the other compositions and the comparison strip. */
+/* The review tools and the cover do not share transition elements. */
+@view-transition { navigation: none }
 [data-edition=c] .hero-art:not(:has([data-plate=globe])) { transform: translateY(-50%); mask: none }
 [data-edition=d] .hero-art:not(:has(.printed)) { mix-blend-mode: normal }
 [data-edition=d] .hero-art img { mix-blend-mode: multiply }

@@ -7,7 +7,7 @@
     journey: tile.closest('section').dataset.journey,
     path: tile.dataset.path, action: tile.querySelector('.action').textContent,
     parts: Array.from(tile.querySelectorAll('.parts span'), p => p.textContent),
-    desk: tile.href, phone: tile.dataset.phone,
+    desk: tile.href, phone: tile.dataset.phone, clip: tile.dataset.clip,
     'print-desk': tile.dataset.printDesk, 'print-phone': tile.dataset.printPhone
   }))
   const byID = new Map(frames.map(f => [f.id, f]))
@@ -64,9 +64,10 @@
       return show
     })
     for (const section of all('.sequence')) section.hidden = !section.querySelector('li:not([hidden])')
-    for (const b of all('#choices button')) b.toggleAttribute('aria-current', b.dataset.key === selected)
-    $('#studies').toggleAttribute('aria-current',studies)
-    $('#all').toggleAttribute('aria-current',!selected && !studies)
+    for (const b of all('#choices button')) b.setAttribute('aria-current', String(b.dataset.key === selected))
+    $('#studies').setAttribute('aria-current',String(studies))
+    $('#motion').setAttribute('aria-current',String(selected === 'Motion'))
+    $('#all').setAttribute('aria-current',String(!selected && !studies))
     $('#selection').textContent = selected || (studies ? 'Print studies' : 'All screens')
     $('#count').textContent = String(visible.length)
     $('#empty').hidden = !!visible.length
@@ -86,13 +87,21 @@
     document.body.classList.toggle('phone', size === 'phone')
     for (const f of visible) {
       const src = f[(studies ? 'print-' : '') + size]
-      f.tile.querySelector('img').src = src
-      f.tile.href = src
+      const thumb = f.tile.querySelector('img')
+      const absolute = new URL(src,location.origin).href
+      if (thumb.src !== absolute) thumb.src = src
+      if (f.tile.href !== absolute) f.tile.href = src
     }
   }
   $('#all span').textContent = frames.length
   $('#studies span').textContent = frames.filter(f => f['print-desk']).length
   $('#all').onclick = $('#reset').onclick = () => select()
+  $('#motion span').textContent = frames.filter(f => f.clip).length
+  $('#motion').onclick = () => {
+    mode = 'Parts'
+    buildIndex()
+    select('Motion')
+  }
   $('#studies').onclick = () => select('',true)
   compact.onchange = () => select(compact.value)
   search.oninput = () => { filter(); window.scrollTo(0,0) }
@@ -103,29 +112,51 @@
   }
 
   // A link describes the visible artifact only. Drafts, notes and searches stay local.
-  function address(id, device, proposal) {
+  function address(id, device, proposal, selection = {studies,mode,selected}) {
     const url = new URL(location.pathname,location.origin)
-    if (device === 'phone') url.searchParams.set('view','phone')
+    url.searchParams.set('view',device)
     if (proposal) url.searchParams.set('edition','print')
+    if (selection.studies) url.searchParams.set('studies','print')
+    if (selection.selected) url.searchParams.set(selection.mode,selection.selected)
     if (id) url.hash = id
-    else if (studies) url.searchParams.set('studies','print')
     return url.href
   }
   function updateAddress() {
-    history.replaceState(null,'',address(current?.id,size,!!current && print))
+    const url = address(current?.id,size,!!current && print)
+    if (current && !location.hash) history.pushState({preview:true},'',url)
+    else history.replaceState(current ? history.state : null,'',url)
   }
   function readAddress() {
     const params = new URLSearchParams(location.search)
-    size = params.get('view') === 'phone' ? 'phone' : 'desk'
-    studies = params.get('studies') === 'print'
-    const frame = byID.get(location.hash.slice(1))
-    if (frame) studies = false
-    selected = search.value = ''
+    const view = params.get('view')
+    size = view === 'phone' || (!view && matchMedia('(max-width:650px)').matches) ? 'phone' : 'desk'
+    mode = Object.keys(groups).find(name => params.has(name)) || 'Journeys'
+    buildIndex()
+    compact.value = params.get(mode) || ''
+    selected = compact.value
+    studies = !selected && params.get('studies') === 'print'
+    const [id,x,y] = location.hash.slice(1).split(',')
+    const frame = byID.get(id)
     filter()
-    if (frame) open(frame, params.get('edition') === 'print')
-    else if (viewer.open) viewer.close()
+    if (frame && !visible.includes(frame)) select()
+    if (frame) {
+      open(frame, params.get('edition') === 'print')
+      if ([x,y].every(coord => coord && +coord >= 0 && +coord <= 100)) {
+        point = {x:+x,y:+y}
+        $('#unpin').hidden = false
+        $('#hint').textContent = 'This point came from an exported review.'
+        pins()
+        const reveal = () => $('.pin.pending')?.scrollIntoView({block:'center'})
+        if (image.complete) reveal()
+        else image.addEventListener('load',reveal,{once:true})
+      }
+    }
   }
-  window.addEventListener('hashchange',readAddress)
+  let partAfterClose
+  window.addEventListener('popstate', () => {
+    if (!location.hash && current) finishClose()
+    else readAddress()
+  })
 
   const drafts = new Map()
   let point, editing
@@ -148,8 +179,12 @@
       'Select a point on the screen or comment on the whole view.'
     pins()
   }
-  function open(f, proposal) {
+  function open(f, proposal, device = size) {
     stash()
+    if (size !== device) {
+      size = device
+      displaySize()
+    }
     current = f
     print = !!proposal && !!f['print-desk']
     const index = visible.indexOf(f)
@@ -162,13 +197,11 @@
     $('#journey').textContent = f.journey
     $('#action').textContent = f.action
     $('#path').textContent = f.path
-    $('#components').replaceChildren(...f.parts.map(part => {
+    $('#play').hidden = !f.clip
+    $('#components').replaceChildren(...f.parts.filter(p => p !== 'Motion').map(part => {
       const el = button(part, () => {
+        partAfterClose = part
         close()
-        mode = 'Parts'
-        buildIndex()
-        select(part)
-        $('#choices [aria-current]')?.scrollIntoView({block:'nearest'})
       })
       el.title = 'See all screens with ' + part
       return el
@@ -182,9 +215,14 @@
     comments()
     if (!viewer.open) viewer.showModal()
     for (const el of [viewer,stage,$('#rail')]) el.scrollTo(0,0)
+    if (stage.classList.contains('zoom')) zoom(true)
     updateAddress()
   }
   function close() {
+    if (history.state?.preview) history.back()
+    else finishClose()
+  }
+  function finishClose() {
     if (!current) return
     stash()
     const tile = current.tile
@@ -194,6 +232,13 @@
     updateAddress()
     tile.focus({preventScroll:true})
     tile.scrollIntoView({block:'nearest'})
+    if (partAfterClose) {
+      mode = 'Parts'
+      buildIndex()
+      select(partAfterClose)
+      partAfterClose = null
+      $('#choices [aria-current=true]')?.scrollIntoView({block:'nearest'})
+    }
   }
   $('#close').onclick = close
   viewer.oncancel = e => { e.preventDefault(); close() }
@@ -203,14 +248,12 @@
     open(f,studies)
   }
   for (const b of all('[data-size]')) b.onclick = () => {
-    stash()
-    size = b.dataset.size
-    displaySize()
-    if (current) {
-      const f = current
-      current = null
-      open(f,print)
-    } else updateAddress()
+    if (current) open(current,print,b.dataset.size)
+    else {
+      size = b.dataset.size
+      displaySize()
+      updateAddress()
+    }
   }
   for (const b of all('[data-print]')) b.onclick = () => open(current,b.dataset.print === 'true')
   function step(offset) {
@@ -238,6 +281,21 @@
       await navigator.clipboard.writeText(location.href)
       $('#copy').textContent = 'Copied'
     } catch { window.prompt('Copy this screen link',location.href) }
+  }
+
+  const player = $('#player'), video = $('#player video')
+  $('#play').onclick = () => {
+    $('#clip-heading').textContent = current.title + ' · Current desktop'
+    video.src = current.clip
+    video.setAttribute('aria-label',current.action)
+    player.showModal()
+    video.play().catch(() => {}) // Native controls remain available if playback is blocked.
+  }
+  $('#player .dismiss').onclick = () => player.close()
+  player.onclose = () => {
+    video.pause()
+    video.removeAttribute('src')
+    video.load()
   }
 
   const store = 'scry.storyboard.notes.v1'
@@ -303,7 +361,7 @@
       return
     }
     const note = {id:current.id, size, print, point, kind:kind.value, text,
-      key:editing || crypto.randomUUID()}
+      selection:{studies,mode,selected}, key:editing || crypto.randomUUID()}
     const index = notes.findIndex(n => n.key === note.key)
     if (index >= 0) notes[index] = note
     else notes.push(note)
@@ -311,8 +369,7 @@
     drafts.delete(viewKey())
     edit()
     comments()
-    $('#comments').children[index >= 0 ? index : notes.length-1]?.scrollIntoView({block:'nearest'})
-    if (index < 0) $('#comments').lastElementChild.scrollIntoView({block:'nearest'})
+    $('#comments').children[screenNotes().indexOf(note)].scrollIntoView({block:'nearest'})
   }
 
   function caption(n) {
@@ -329,9 +386,7 @@
         e.preventDefault()
         review.close()
         if (!visible.includes(byID.get(n.id))) select()
-        size = n.size
-        displaySize()
-        open(byID.get(n.id),n.print)
+        open(byID.get(n.id),n.print,n.size)
         const at = screenNotes().indexOf(n)
         $('#comments').children[at].scrollIntoView({block:'nearest'})
         if (n.point) {
@@ -374,8 +429,9 @@
     for (const n of notes) {
       const f = byID.get(n.id)
       const where = n.point ? ' · '+n.point.x+'% from left, '+n.point.y+'% from top' : ''
+      const marker = n.point ? ','+n.point.x+','+n.point.y : ''
       lines.push('## '+n.kind+' · '+caption(n),'',
-        '['+f.action+']('+address(n.id,n.size,n.print)+')'+where,
+        '['+f.action+']('+address(n.id,n.size,n.print,n.selection)+marker+')'+where,
         '', f.path + ' · ' + f.parts.join(', '), '', n.text, '')
     }
     const link = document.createElement('a')
@@ -384,7 +440,6 @@
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href),10000)
   }
-  buildIndex()
   countNotes()
   document.documentElement.classList.add('ready')
   readAddress()

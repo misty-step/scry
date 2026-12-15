@@ -13,6 +13,28 @@ Open [the playground](https://scry.mistystep.io/playground#c/cover) or visit `/p
 
 On a Boat worker with Chrome and the scripts dependencies installed, run `node scripts/verify-playground.mjs http://localhost:8080` against the running service.
 
+### Review Scry
+
+[Storyboard](https://scry.mistystep.io/storyboard) opens from the playground, under **Customize** on small screens. Browse 100 screens in 21 journeys by page or part. Pick **Print studies** to compare 21 proposed layouts against Current. **Motion** shows four desktop transitions. Use left and right to step through the selection and Escape to return.
+
+Select a spot on an image or write a note about the whole screen. **Notes** holds saved feedback in this browser profile. **Copy link** shares the view without any review text. **Export Markdown** includes notes, links, actions, components and pin positions.
+
+The public board uses bundled examples from a disposable test database. To refresh on an isolated worker with Chrome, Playwright Core and its video encoder, ImageMagick, ffmpeg and ffprobe, run from the repository root.
+
+```sh
+go build -o bin/scry ./cmd/scry
+for recipe in study library account more; do
+  node scripts/storyboard/capture.mjs "$recipe"
+done
+for recipe in study library account; do
+  node scripts/storyboard/capture.mjs "$recipe" both bin/storyboard print
+done
+node scripts/storyboard/motion.mjs
+node scripts/storyboard/assemble.mjs
+```
+
+Inspect the captures before committing. The build embeds them. Run `node scripts/verify-storyboard.mjs http://localhost:8080` against the rebuilt service.
+
 ## Run and test
 
 Use Go 1.27.4 (go.mod supports automatic toolchain installation).
@@ -880,6 +902,7 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 
 | Contract | Test |
 | --- | --- |
+| BOARD-1 · Review captured pages, journeys and components with local, exportable notes | `TestStory_BOARD_1_ProductStoryboard`, `scripts/verify-storyboard.mjs` |
 | PRINT-1 · Six public designs with swappable artwork and shareable settings | `TestStory_PRINT_1_DesignPlayground`, `scripts/verify-playground.mjs` |
 | Operator story: continuous monitoring, incident triage, fix proposal and fault drill | `TestStory_ContinuousMonitoringFaultDrillRestartRecovery`, `TestMonitoringDedupTriageFixQuietDurability` (internal/watch) |
 | Story: signup, trial and study within a minute; understand Scry at a glance, add Scry to the home screen | TestStory_Newcomer_SignUpStartTrialAndStudyWithinAMinute; TestStory_Newcomer_CanSignUpAndAddScryToTheHomeScreen; TestDesign_BrandMarkBesideTheWordmark |

@@ -22,10 +22,12 @@
         "components": [
           "Accordion",
           "Footer",
-          "Print"
+          "Print",
+          "Motion"
         ],
         "path": "/",
-        "print": false
+        "print": false,
+        "motion": true
       },
       {
         "id": "account-signup",
@@ -313,10 +315,12 @@
           "Verdict",
           "Explanation",
           "Key distinction",
-          "Quick check"
+          "Quick check",
+          "Motion"
         ],
         "path": "/study",
-        "print": true
+        "print": true,
+        "motion": true
       },
       {
         "id": "study-compact",
@@ -354,10 +358,12 @@
         "components": [
           "Answer comparison",
           "Review actions",
-          "Study materials"
+          "Study materials",
+          "Motion"
         ],
         "path": "/study",
-        "print": true
+        "print": true,
+        "motion": true
       },
       {
         "id": "study-example",
@@ -766,10 +772,12 @@
         "components": [
           "Stage filters",
           "Selected stage",
-          "Concept row"
+          "Concept row",
+          "Motion"
         ],
         "path": "/library",
-        "print": true
+        "print": true,
+        "motion": true
       },
       {
         "id": "library-mastering",

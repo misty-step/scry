@@ -19,6 +19,7 @@ const studies = new Set([
   'library-all','library-queued','library-learning','library-mastering',
   'library-topic','library-pinned','library-missing','library-matching',
 ])
+const clips = new Set(['account-faq','study-almost','study-details','library-learning'])
 const files = new Map()
 const seen = new Set()
 
@@ -45,13 +46,19 @@ for (const recipe of ['account','study','library','more']) {
         files.set((edition ? 'print-' : '') + device + '/' + id + '.webp',data)
       }
     }
+    const motion = clips.delete(id)
+    if (motion) {
+      info.components.push('Motion')
+      files.set('motion/'+id+'.mp4',readFileSync(join(source,'motions',id+'.mp4')))
+    }
     const frames = journeys.find(j => j.title === group).frames
     const before = {'more-upgrade':'account-card','more-queued':'library-lesson'}[id]
     const index = before ? frames.findIndex(f => f.id === before) : frames.length
     assert(index >= 0, id)
-    frames.splice(index,0,{id,...info,print})
+    frames.splice(index,0,{id,...info,print,...(motion ? {motion} : {})})
   }
 }
+assert.equal(clips.size,0)
 assert.equal(studies.size,0,[...studies].join(', '))
 assert(journeys.every(group => group.frames.length))
 for (const device of ['desk','phone','print-desk','print-phone']) {
@@ -61,6 +68,7 @@ for (const device of ['desk','phone','print-desk','print-phone']) {
     if (item.endsWith('.webp') && !files.has(device+'/'+item)) unlinkSync(join(out,item))
   }
 }
+mkdirSync(join(web,'static/storyboard/motion'),{recursive:true})
 for (const [name,bytes] of files) writeFileSync(join(web,'static/storyboard',name),bytes)
 writeFileSync(join(web,'storyboard.json'), JSON.stringify(journeys,null,2)+'\n')
-console.log(seen.size,'screens in',journeys.length,'journeys,',files.size,'images')
+console.log(seen.size,'screens in',journeys.length,'journeys,',files.size,'assets')

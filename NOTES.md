@@ -1,11 +1,18 @@
 # NOTES
 
+## Design review [BOARD-1]
+
+- I treated a journey as a sequence of rendered states. It can include recovery or a different outcome of the same action. The index covers learner pages and selected component states, including the offline page. It excludes operator tools, download endpoints, private data and provider-hosted UI.
+- Desktop and phone use the same 100 screen IDs. The 21 Print studies change only the capture browser’s styles. Four silent desktop recordings show the current timing of the FAQ, answer check, details and stage changes. The remaining transitions use action captions and stills. Test adapters and seeded outcomes make this useful for reviewing layout and flow. The responses do not measure live model quality.
+- Pin positions are percentages of each capture. Save stores notes in this browser profile across reloads and sign-ins. Drafts last for the current page. Exported Markdown links can reopen a point without transmitting the note. Anyone using the same browser profile can see saved notes. No account sync.
+- The phone captures preserve existing issues, including the Feedback control covering part of the card editor at some scroll positions. These views are for critique. Only the public cover and design tools change in this pass.
+
 ## Public cover and print comparison [PRINT-1, S106-1, S135-1, S138-1]
 
-- The second pass replaces the previous public demonstration. I used C’s engraved globe with A’s valley and kept Scry’s canonical three-card deck drawing for the A mark. The public masthead reverses the ink and enlarges the deck. Hover underlines the wordmark while the cards stay fixed.
-- The owner preferred C and asked for a wider exploration. I made C the default and kept the other five layouts in the playground. Every cover shares the same live trial offer, question-led footer and sign-in path. The chosen illustration and footer can change independently. Old sample-session fragments open a cover. The previous local note stays in its original browser storage and is never copied to a link.
+- The second pass replaces the previous public demonstration. I used C’s engraved globe with A’s valley and kept Scry’s canonical three-card deck drawing for the A mark. The public masthead reverses the ink and enlarges the deck. The wordmark stays fixed without an underline. I kept the horizontal arrow on the trial button and removed the arrows from the footer. The rule spans the full width and the Misty Step credit has a continuous underline.
+- The owner preferred C and asked for a wider exploration. I locked in C with the fine halftone and kept the other five layouts in the playground. Every cover shares the same live trial offer, question-led footer and sign-in path. The chosen illustration and footer can change independently. Old sample-session fragments open a cover. The previous local note stays in its original browser storage and is never copied to a link.
 - Sappho, the stone arch and the armillary sphere are new Nano Banana 3 illustrations. The portrait is an imagined engraving and stays still. The globe, valley, frieze and owl carry over. A grayscale original appears without script. A local canvas prints the image, changing only small areas of ink within the screen. Motion follows the system preference and stops offscreen. No art generation runs during a visit.
-- The public height includes the masthead. In the playground it includes the comparison bar too. A short window can scroll to keep type readable. Three native disclosures cover learning, practice and the trial. No change to signed-in study, accounts, billing or stored learning history.
+- The public height includes the masthead. In the playground it includes the comparison bar too. A short window can scroll to keep type readable. Three native disclosures cover learning, practice and the trial. Supporting browsers animate the plus and minus and reveal the answer with Manaburn’s dither. Reduced motion and Still show it immediately. No change to signed-in study, accounts, billing or stored learning history.
 
 ## Original design playground [PRINT-1, superseded]
 
