@@ -27,6 +27,7 @@
       <label class="picker">
         <select id="screen" aria-label="Preview screen">
           <option value="cover">Home</option>
+          <option value="phases">Phases</option>
           <option value="study">Study</option>
           <option value="answer">Answer</option>
           <option value="lesson">Lesson</option>
@@ -46,7 +47,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.8a4.5 4.5 0 0 1 0-6.3l3.5-3.5a4.5 4.5 0 1 1 6.4 6.4l-2.4 2.4M14 10.2a4.5 4.5 0 0 1 0 6.3L10.5 20a4.5 4.5 0 1 1-6.4-6.4l2.4-2.4"/></svg>
       </button>
       <button id="tune" title="Customize and save" aria-label="Customize and save" aria-haspopup="dialog">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg><span>Customize</span>
       </button>
     </div>
   </aside>
@@ -63,6 +64,7 @@
   <dialog id="settings" aria-labelledby="set-title">
     <div class="panel-title"><h2 id="set-title">Customize</h2><button id="dismiss" class="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
     <label>Logo<select id="mark"><option value="">Default</option><option value="a">A · Fan</option><option value="b">B · Crescent</option><option value="c">C · Pages</option></select></label>
+    <label>Study layout<select id="layout"><option value="">Default</option><option value="a">A · Column</option><option value="b">B · Centered</option><option value="c">C · Side rail</option></select></label>
     <label>Footer<select id="foot"><option value="">Default</option><option value="a">A · The valley</option><option value="b">B · The frieze</option><option value="c">C · The owl</option></select></label>
     <label>Ink dots<select id="print"><option value="">Regular</option><option value="fine">Fine</option><option value="coarse">Coarse</option></select></label>
     <label>Paper<select id="theme"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>

@@ -5,6 +5,12 @@ Server-rendered HTML, self-hosted Instrument Serif and IBM Plex, SQLite, no fron
 
 [The learner’s work](intent/vision.md#the-learners-work) guides the product. The learner brings a purpose and does the thinking. Scry keeps their place, picks the next useful step and separates practice with help from independent recall. [Product stories](intent/overview.md) and [design](DESIGN.md) define what that means on screen.
 
+## Design playground
+
+Open [the playground](https://scry.mistystep.io/playground) or visit `/playground` on the running service. Press 1, 2 or 3 to change design at the current step. Use the screen menu to jump to Phases, Answer, Footer or Logos. H hides the controls and Escape restores them. Customize mixes a logo, study layout, footer, ink texture and appearance. Save keeps one favorite and an optional note in this browser. Copy link includes the selected example and design settings. Notes stay private.
+
+The sample session uses staged answers and feedback. It makes no model or library calls. Sign in opens the regular Scry site. On a Boat worker with Chrome and the scripts dependencies installed, run `node scripts/verify-playground.mjs http://localhost:8080` against the running service.
+
 ## Run and test
 
 Use Go 1.27.4 (go.mod supports automatic toolchain installation).
@@ -872,6 +878,7 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 
 | Contract | Test |
 | --- | --- |
+| PRINT-1 · Isolated design playground and sample session | `TestStory_PRINT_1_DesignPlayground`, `scripts/verify-playground.mjs` |
 | Operator story: continuous monitoring, incident triage, fix proposal and fault drill | `TestStory_ContinuousMonitoringFaultDrillRestartRecovery`, `TestMonitoringDedupTriageFixQuietDurability` (internal/watch) |
 | Story: signup, trial and study within a minute; understand Scry at a glance, see one judged card on the landing page, add Scry to the home screen | TestStory_Newcomer_SignUpStartTrialAndStudyWithinAMinute; TestStory_Newcomer_SeesAJudgedCardAtAGlanceAndCanAddScryToTheHomeScreen; TestDesign_BrandMarkBesideTheWordmark |
 | [S113-3] [S125-1] One mark everywhere, the exact L3-S3 fanned deck (DESIGN.md's canonical SVG, verbatim): the 24 px header mark beside `scry` on every page in the active mode's fixed fills, the adaptive 32-grid SVG favicon and hinted 16/32 px PNGs (`/favicon.ico`), the 64 px squircle app icon light and dark, the dark 180/192/512 home-screen, maskable (inside the 80% safe zone) and social preview icons; neither the lens nor the interim flat outline deck left anywhere; the Study icon stays a line glyph; the mark never animates | TestStory_S113_3_S125_1_OneL3S3MarkEverywhere; TestDesign_S125_1_CanonicalSVGIsDesignVerbatim; TestDesign_S125_1_MarkFillsFollowTheModeAndNeverAnimate; TestDesign_S125_1_FaviconsAreHintedAndKeepTheMark; TestDesign_S125_1_AppIconsSquircleAndMaskable; TestDesign_S125_1_NoLensOrInterimDeckRemains; TestDesign_S113_3_StudyIconStaysALineGlyph; TestDesign_BrandMarkBesideTheWordmark; scripts/render-brand.py redraws every asset; scripts/verify-slice125.mjs checks every surface headed |

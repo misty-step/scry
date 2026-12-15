@@ -65,6 +65,8 @@ canvas[data-plate="owl"] { aspect-ratio:3/2 }
 #tools svg:not(.studio svg), .close svg, #restore svg { width:20px; display:block; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round; stroke-linecap:round; pointer-events:none }
 .picker svg { position:absolute; right:4px; color:#c7c9d3 }
 .tool-actions { justify-self:end }
+#tune { display:flex; align-items:center; gap:8px; padding-inline:12px; border-radius:30px }
+@media(max-width:980px) { #tune span { display:none } }
 .tool-actions button,.close,#restore { display:grid; place-items:center; min-width:44px; border-radius:50% }
 .tool-actions button { color:#d9dbe3 }
 #restore { position:fixed; right:10px; bottom:10px; color:var(--paper); background:var(--ink); z-index:3 }
@@ -131,27 +133,83 @@ canvas[data-plate="owl"] { aspect-ratio:3/2 }
 .portrait figcaption i { width:26px; height:1px; background:currentColor }
 .panorama {
   position:relative; isolation:isolate; text-align:center; overflow:hidden;
-  min-height:max(620px,100svh - var(--mast) - var(--bar),51vw)
+  min-height:max(640px,100svh - var(--mast) - var(--bar),53vw)
 }
 .panorama figure { position:absolute; width:100%; bottom:0; z-index:-1; mask-image:linear-gradient(transparent,#000 35%) }
-.panorama .copy { margin:clamp(4rem,9vh,9rem) auto 0; padding-inline:20px; pointer-events:none }
+.panorama .copy { margin:clamp(2.2rem,7vh,9rem) auto 0; padding-inline:20px; pointer-events:none }
 .panorama h1 { font-size:clamp(72px,8.4vw,172px) }
 .panorama p { margin-inline:auto; max-width:23em }
 .panorama .primary { pointer-events:auto }
-[data-edition=c]:is([data-screen=cover],[data-screen=footer]) #mast,.blockprint {
+[data-edition=c]:is([data-screen=cover],[data-screen=phases]) #mast,.blockprint {
   background:light-dark(#153bbd,#112273); color:#f3efe5;
   --paper:#f3efe5; --ink:#f3efe5; --blue:#f3efe5
 }
-[data-edition=c] #mast .glyph .mid { opacity:.55 }
+[data-edition=c]:not([data-session]) #mast .glyph .mid { opacity:.55 }
+[data-edition=c]:not([data-session]) #mast .glyph .cut { fill:#153bbd }
 [data-edition=c] #mast nav .quiet:hover { color:#153bbd }
-.blockprint .wrap { border-top:1px solid #ffffff57; grid-template-columns:1fr 1fr }
-.blockprint h1 { font-size:clamp(82px,10.1vw,175px) }
+.blockprint .wrap { border-top:1px solid #ffffff57; grid-template-columns:51% 49% }
+@media(min-width:781px) {
+  .blockprint { overflow:hidden }
+  .blockprint .wrap { position:relative }
+  .blockprint .copy { grid-column:2; margin-left:9% }
+  .blockprint .wrap figure { position:absolute; left:-7%; width:min(61%,max(620px,100svh - var(--bar) - var(--mast))); top:50%; margin:0; transform:translateY(-50%) scaleX(-1) }
+}
+.blockprint h1 { font-size:clamp(82px,9.8vw,164px) }
 .blockprint em { font-style:normal; display:block }
 .blockprint .primary { color:#112273 }
 .blockprint .primary:hover { background:#fff }
-.blockprint figure { width:111%; margin-left:-9% }
+.blockprint figure { width:111%; margin-left:-9%; position:relative }
+.blockprint figure::after { content:''; position:absolute; pointer-events:none; inset:11.4% 28.7% 45.5% 28.4%; border-radius:50%; background:linear-gradient(112deg,transparent 40%,#fff8 48%,#fffb 49%,transparent 51%,#fff6 52%,transparent 58%) 100% 0 / 315% 100%; opacity:0 }
+@media(prefers-reduced-motion:no-preference) {
+  html:not([data-still]) .blockprint figure::after { animation:glint 10s ease-in-out infinite }
+}
+@keyframes glint { 0%, 7% {opacity:0; background-position:100% 0} 12%,19% {opacity:.82} 29%,100% {opacity:0; background-position:0 0} }
 .blockprint canvas { mask-image:linear-gradient(135deg,black 70%,transparent 93%) }
 
+/* One question shown at each of Scry's three phases. */
+.cycle { border-top:var(--rule); background:var(--surface) }
+.cycle .wrap { display:grid; grid-template-columns:44% 1fr; gap:6%; align-items:center; min-height:clamp(580px,100svh - var(--bar),980px); scroll-margin-top:var(--bar); padding-block:66px }
+.cycle figure { width:min(100%,580px); aspect-ratio:1; position:relative; justify-self:center }
+.cycle figure::after { content:""; position:absolute; inset:10.1%; background:var(--blue); border-radius:50%; opacity:.06; pointer-events:none }
+.cycle canvas { clip-path:inset(0) }
+.cycle [data-phase-view="0"] canvas { mask-image:radial-gradient(ellipse 40% 41% at 36% 50%,transparent 99%,black 100%) }
+.cycle [data-phase-view="1"] canvas { clip-path:inset(0 0 0 50%) }
+.phase-list { display:flex; align-items:center; gap:clamp(12px,2vw,36px) }
+.phase-list button { display:flex; align-items:center; gap:8px; font-size:15px; color:var(--muted); border-bottom:2px solid transparent }
+.phase-list [aria-pressed=true] { border-color:var(--blue); color:var(--blue); font-weight:500 }
+.phase-list .ps-moon { --disc:18px }
+.phase-copy { min-height:300px; margin-top:32px; max-width:520px }
+.phase-copy h2 { font:400 clamp(44px,4.5vw,77px)/1 var(--serif); letter-spacing:-.02em; text-wrap:balance }
+.phase-copy h2 em { color:var(--blue) }
+.phase-copy p { margin:20px 0 26px; font-size:clamp(17px,1.28vw,21px); max-width:42ch; text-wrap:pretty }
+@media(prefers-reduced-motion:no-preference) {
+  html:not([data-still]) .phase-copy > * { animation:develop .28s var(--mb-ease-out) }
+  html:not([data-still]) .cycle canvas { transition:clip-path .5s var(--mb-ease-out) }
+}
+@keyframes develop { from {opacity:0;transform:translateY(4px)} }
+@media(max-width:840px) {
+  .cycle .wrap { grid-template-columns:1fr; text-align:center; padding-block:24px 42px; align-content:center; gap:12px }
+  .cycle figure { width:min(86%,320px) }
+  .phase-list { justify-content:space-between; max-width:400px; margin-inline:auto; gap:4px }
+  .phase-list button { gap:6px; font-size:14px }
+  .phase-copy { margin:28px auto 0; min-height:260px }
+  .phase-copy p { margin-inline:auto }
+}
+@media(max-width:370px) {
+  .phase-list button { flex-direction:column; padding-block:8px }
+}
+
+[data-screen=footer] #page { display:none }
+[data-screen=footer] #ending #footer { min-height:calc(100svh - var(--bar)); justify-content:center }
+[data-screen=footer] #footer:not(.end-c) .mb-footer-art { margin-top:auto }
+[data-screen=footer] #footer.end-b .mb-footer-art { flex:none; border-bottom:var(--rule) }
+[data-screen=footer] #footer.end-b header { margin-top:auto }
+[data-screen=footer] #footer.end-a .mb-footer-art { height:min(42.8cqi,60svh) }
+@media(max-width:780px) {
+  [data-screen=footer] #footer.end-a .mb-footer-art { height:52svh }
+  [data-screen=footer] #footer.end-b .mb-footer-art { height:60cqi; margin-bottom:auto; margin-top:32px }
+  [data-screen=footer] #footer.end-b canvas { width:270%; left:-88%; top:-44cqi }
+}
 #footer { border-top:var(--rule); display:flex; flex-direction:column; --mb-canvas:var(--paper) }
 #footer nav,.mb-footer { font-size:15px }
 #footer nav :is(a,button) { display:inline-flex; align-items:center; min-height:44px }
@@ -162,8 +220,18 @@ canvas[data-plate="owl"] { aspect-ratio:3/2 }
 .end-a canvas { position:absolute; bottom:0; left:0 }
 .end-b .mb-footer-art { height:22cqi; mask-image:none!important; margin-top:2.8cqi }
 .end-b canvas { position:absolute; top:-16.3cqi; left:0 }
-#footer.end-c { --ink:#f3efe5; --blue:#f3efe5; --muted:#e5ebff; --paper:light-dark(#143495,#0e1744); --line:#ffffff59; position:relative; min-height:clamp(450px,48vw,860px); justify-content:center; border-top-color:#ffffff59 }
+#footer.end-c { color:#f3efe5; --ink:#f3efe5; --blue:#f3efe5; --muted:#e5ebff; --paper:light-dark(#143495,#0e1744); --line:#ffffff59; position:relative; min-height:clamp(450px,48vw,860px); justify-content:center; border-top-color:#ffffff59 }
 .end-c .mid { opacity:.6 }
+.panorama .flight { position:absolute; top:37%; left:15%; width:clamp(95px,11vw,210px); fill:var(--blue); opacity:.78; pointer-events:none }
+@media(max-width:780px) { .panorama .flight { left:9%; top:65% } }
+@media(prefers-reduced-motion:no-preference) {
+  html:not([data-still]) .flight { animation:glide 22s ease-in-out infinite alternate }
+  html:not([data-still]) .flight path { transform-box:fill-box; transform-origin:bottom; animation:wingbeat 3.7s ease-in-out infinite }
+  html:not([data-still]) .flight path:nth-child(2) { animation-delay:-2.4s }
+  html:not([data-still]) .flight path:nth-child(3) { animation-delay:-1.5s }
+}
+@keyframes glide { to { translate:5vw -1.7vw } }
+@keyframes wingbeat { 0%,65%,90%,100% { scale:1 1 } 76% { scale:1 .24 } }
 #footer.end-c header { flex-direction:column; align-items:start; gap:36px; padding-top:0 }
 #footer.end-c .brand { font-size:clamp(85px,11vw,205px) }
 #footer.end-c .mb-footer-art { position:absolute; width:53%; height:auto; right:1%; mask-image:none }
@@ -184,7 +252,7 @@ canvas[data-plate="owl"] { aspect-ratio:3/2 }
   .portrait figure { margin-left:0; width:104% }
   .copy h1 { font-size:10.4vw }
   .panorama h1 { font-size:9vw }
-  .panorama .copy { margin-top:9vh }
+  .panorama .copy { margin-top:7vh }
   .panorama figure { width:max(100%,1020px); left:50%; transform:translateX(-50%) }
 }
 @media(max-width:780px) {
@@ -200,7 +268,7 @@ canvas[data-plate="owl"] { aspect-ratio:3/2 }
   .panorama .copy { margin-top:6svh }
   .panorama { min-height:max(660px,100svh - var(--mast) - var(--bar)) }
   .panorama figure { width:100%; transform:none; left:0; height:47% }
-  .panorama canvas,.end-a canvas { position:absolute; height:100%; width:auto; bottom:0; left:72%; transform:translateX(-72%) }
+  .panorama canvas,.end-a canvas { position:absolute; height:100%; width:auto; bottom:0; left:85%; transform:translateX(-85%) }
   #footer header { align-items:start; flex-direction:column }
   #footer nav { font-size:14px; column-gap:16px }
   #footer.end-c { padding-top:42px }
@@ -216,7 +284,7 @@ canvas[data-plate="owl"] { aspect-ratio:3/2 }
   .logos [data-logo]>span { position:static }
 }
 @media(max-width:540px) {
-  :root { --edge:20px; --mast:70px }
+  :root { --edge:18px; --mast:70px }
   .controls { gap:5px }
   .mb-segment button,.mb-segment-ink span { width:44px }
   .picker select { width:84px; padding-inline:6px 18px }

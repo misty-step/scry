@@ -106,7 +106,7 @@
       <div class="ps-samples" role="group" aria-label="Choose a sample answer">
         <p class="ps-caption">Choose a sample answer</p>
         ${examples.map(({said}, i) => `<button class="ps-choice" data-ps-action="choose" data-index="${i}">
-          <span aria-hidden="true">${String.fromCharCode(65 + i)}</span>${said}
+          ${said}
         </button>`).join('')}
       </div>`
   }

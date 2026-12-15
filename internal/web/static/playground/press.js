@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id)
   const root = document.documentElement
   const designs = ['a', 'b', 'c']
-  const fields = ['mark', 'foot', 'print', 'theme']
+  const fields = ['mark', 'layout', 'foot', 'print', 'theme']
   const shelfKey = 'scry.prints.favorite.v1'
   let edition, screen, controller
   const art = name => `<canvas data-plate="${name}" aria-hidden="true"></canvas>`
@@ -28,7 +28,7 @@
   function cover() {
     const heading = `<h1>Remember <em>everything.</em></h1>`
     const start = `<button class="primary" data-start>Try a session</button>`
-    const copy = `<p>Tell Scry what you want to learn. A few minutes of practice each day keeps it with you.</p>`
+    const copy = `<p>Tell Scry what you want to learn. Keep it fresh with a few minutes of practice a day.</p>`
     const covers = {
       a: `<section class="portrait wrap">
           <div class="copy">${heading}${copy}${start}</div>
@@ -36,6 +36,12 @@
         </section>`,
       b: `<section class="panorama">
           <figure>${art('delphi')}</figure>
+          <svg class="flight" viewBox="0 0 150 60" aria-hidden="true">
+            <path d="M8 32q6 0 10 5 4-6 15-7-9 3-15 10Q13 34 8 32"/>
+            <path d="M46 17q6-1 9 2 4-5 11-6-6 3-11 8-5-3-9-4"/>
+            <path d="M72 42q6 0 9 3 4-5 11-5-6 2-11 7-3-3-9-5"/>
+            <path d="M98 23q3-1 7 1 3-4 8-4-5 2-8 6-4-3-7-3"/>
+          </svg>
           <div class="copy">${heading}${copy}${start}</div>
         </section>`,
       c: `<section class="blockprint">
@@ -46,6 +52,55 @@
         </section>`
     }
     return covers[edition]
+  }
+
+
+  // Follow the same question from saving it to recalling an answer.
+  let step = 0
+  const names = ['Queued','Learning','Mastering']
+  function phaseCopy() {
+    return [
+      `<h2>Why does the Moon <em>change shape?</em></h2>
+        <p>Start with something you want to understand.</p>
+        <button class="primary" data-phase="1">Teach me</button>`,
+      `<h2>The Sun lights <em>half the Moon.</em></h2>
+        <p>As the Moon orbits Earth, we see more or less of its sunlit side. That’s what changes its shape in our sky.</p>
+        <button class="primary" data-phase="2">Try recalling it</button>`,
+      `<h2>What makes a <em>full moon?</em></h2>
+        <p>Picture the Sun, Earth and Moon. Say your answer, then check it.</p>
+        <button class="primary" data-phase="3">Show answer</button>`,
+      `<h2>We see the whole <em>sunlit side.</em></h2>
+        <p>When the Moon is opposite the Sun in our sky, the side facing us is lit from edge to edge.</p>
+        <button class="primary" data-start>Try a session</button>`
+    ][step]
+  }
+
+  function phases() {
+    return `<section class="cycle" aria-label="From curiosity to recall">
+      <div class="wrap" data-phase-view="${Math.min(step,2)}">
+        <figure>${art('moon')}</figure>
+        <div class="cycle-text">
+          <div class="phase-list" role="group" aria-label="Learning stage">
+            ${names.map((n,i) => `<button aria-pressed="${i === Math.min(step,2)}" data-phase="${i}"><span aria-hidden="true" class="ps-moon ps-moon-${i}"></span>${n}</button>`).join('')}
+          </div>
+          <div class="phase-copy" aria-live="polite">${phaseCopy()}</div>
+        </div>
+      </div></section>`
+  }
+
+  function changePhase(button) {
+    step = Number(button.dataset.phase)
+    const node = document.querySelector('.cycle .wrap')
+    node.dataset.phaseView = Math.min(step, 2)
+    node.querySelectorAll('.phase-list button').forEach((b,i) => b.setAttribute('aria-pressed', i === Math.min(step,2)))
+    const copy = node.querySelector('.phase-copy')
+    copy.innerHTML = phaseCopy()
+    if (!button.isConnected) copy.querySelector('button').focus({preventScroll:true})
+    if (screen === 'cover') {
+      screen = $('screen').value = root.dataset.screen = 'phases'
+      document.title = `Scry · ${edition.toUpperCase()} · Phases`
+    }
+    history.replaceState(null, '', address())
   }
 
   function ending() {
@@ -76,6 +131,7 @@
   function address() {
     const opts = new URLSearchParams()
     for (const key of fields) if ($(key).value) opts.set(key, $(key).value)
+    if (screen === 'phases' && step) opts.set('step', step)
     if ($('still').checked) opts.set('still', '1')
     const position = root.hasAttribute('data-session') && window.studyPosition()
     const extra = position && position !== '001000' ? '/' + position : ''
@@ -94,6 +150,7 @@
       if ($(id).selectedIndex < 0) $(id).selectedIndex = 0
     }
     $('still').checked = opts.get('still') === '1'
+    step = /^[0-3]$/.test(opts.get('step')) ? Number(opts.get('step')) : 0
     window.restoreStudy(position)
     controller.select(designs.indexOf(edition), { snap: true, silent: true })
     render()
@@ -108,21 +165,23 @@
   function render({ preserve = false, push = false, focus = false } = {}) {
     const anchor = $('footer')
     const atEnd = preserve && anchor && anchor.getBoundingClientRect().top < innerHeight * .45 && scrollY > 10
-    const home = screen === 'cover' || screen === 'footer'
+    const home = ['cover','phases','footer'].includes(screen)
     const isStudy = !home && screen !== 'marks'
     root.dataset.edition = edition
+    root.dataset.layout = $('layout').value || edition
     root.dataset.screen = screen
     root.toggleAttribute('data-session', isStudy)
     appearance()
     $('screen').value = screen
-    $('mast').innerHTML = screen === 'marks' ? '' : masthead(home)
-    $('page').innerHTML = home ? cover() : isStudy ? window.studyView(screen, edition) : logos()
+    $('mast').innerHTML = ['marks','footer'].includes(screen) ? '' : masthead(home)
+    $('page').innerHTML = screen === 'footer' ? '' : home ? cover() + phases() : isStudy ? window.studyView(screen, edition) : logos()
     $('ending').innerHTML = home ? ending() : isStudy ? `<footer class="wrap app-foot"><button data-go="cover">End preview</button>${studio}</footer>` : ''
     $('favorite').textContent = 'Save ' + edition.toUpperCase()
     document.title = `Scry · ${edition.toUpperCase()} · ${$('screen').selectedOptions[0].text}`
     if (location.hash !== address()) history[push ? 'pushState' : 'replaceState'](null, '', address())
     window.printPlates()
-    if (atEnd || screen === 'footer') scrollTo(0, document.body.scrollHeight)
+    if (atEnd) scrollTo(0, document.body.scrollHeight)
+    else if (screen === 'phases') document.querySelector('.cycle').scrollIntoView({block:'center'})
     else if (!preserve) scrollTo(0, 0)
     if (focus) (screen === 'footer' ? $('footer') : $('page')).focus({preventScroll:true})
     if (!preserve) {
@@ -154,6 +213,7 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('button')
     if (!b) return
+    if (b.dataset.phase) return changePhase(b)
     if (b.dataset.go) window.go(b.dataset.go)
     if (b.hasAttribute('data-start')) {
       window.resetStudy()
@@ -188,7 +248,7 @@
   function hideTools(hidden) {
     $('tools').hidden = hidden
     $('restore').hidden = !hidden
-    if (screen === 'footer') scrollTo(0, document.body.scrollHeight)
+    if (screen === 'phases') document.querySelector('.cycle').scrollIntoView({block:'center'})
   }
   $('restore').onclick = () => hideTools(false)
   $('preview').onclick = () => { $('settings').close(); hideTools(true) }

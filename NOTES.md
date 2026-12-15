@@ -1,5 +1,13 @@
 # NOTES
 
+## Design playground [PRINT-1]
+
+- Published a separate comparison at `/playground`. The public site, sign-in, real grading, scheduling and learner records keep their existing behavior. The designs share the same two staged questions and examples. A direct Answer link starts with an Almost example. No text entered here goes to a model.
+- A pairs a dissolving portrait with a single reading column. B places the title in an engraved valley and groups feedback around the center. C uses a reversed print on cobalt with an asymmetric study layout. The footer, logo and study layout can be chosen independently. The Moon connects the three learning phases to one worked question.
+- Manaburn source de9711c3 supplies the type, theme roles, springs, segmented selection and illustrated footer, with Scry’s existing shared fonts and MIT notice. The Slopcannon reference in Supercortex informed the full-width ending with navigation on solid paper. The three candidate marks stay in this comparison.
+- Six original Nano Banana 3 plates ship as compact grayscale JPEGs. The browser prints them in one ink at the current display density. Still artwork and reduced motion keep imagery available without ambient motion. No runtime generation or remote fonts.
+- The shared URL fragment carries only the sample position and visual choices. Save replaces one local favorite, including its private note. No account is required. A future choice of design is a separate decision.
+
 ## Understanding a mistake [REV-1, REV-2]
 
 - A learner should be able to point to the part of their answer that needs work. Credit the part that stands up, isolate the missing link and show when the difference matters. When the answer already makes sense, acknowledge that. An explanation can disagree with a grade without modifying history.
