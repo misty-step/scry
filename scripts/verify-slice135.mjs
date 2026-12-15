@@ -268,7 +268,7 @@ async function edges(port) {
   try {
     await waitHealthy(srv.base);
     for (const mode of ["light", "dark"]) {
-      const ctx = await browser.newContext({ viewport: { width: 320, height: 700 }, colorScheme: mode, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+      const ctx = await browser.newContext({ viewport: { width: 320, height: 568 }, colorScheme: mode, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
       await ctx.addInitScript(initScript);
       const page = await ctx.newPage();
       const problems = [];
@@ -278,8 +278,8 @@ async function edges(port) {
       const m = await page.evaluate(heroMetrics);
       check(`narrow-320-${mode}`, "terms keep their phrases together",
         m.termsText === TERMS && TERMS.split(" · ").every(phrase => m.lines.some(line => line.includes(phrase))), m.lines);
-      check(`narrow-320-${mode}`, "short screen can grow without clipping the trial",
-        m.trial.height >= 48 && m.terms.bottom <= m.footer.top && m.trial.bottom <= m.footer.top, m.trial);
+      check(`narrow-320-${mode}`, "the trial and its price fit at 320×568",
+        m.trial.height >= 48 && m.terms.bottom <= 568 && m.trial.bottom <= m.terms.top, m.terms);
       await page.locator(".hero-act").screenshot({ path: path.join(MEDIA, `s135-narrow-320-${mode}-terms.png`) });
       await pageHealth(page, `narrow-320-${mode}`, "landing");
       check(`narrow-320-${mode}`, "0 console errors, page errors, failed requests or responses >= 400", problems.length === 0, problems.join(" | "));
