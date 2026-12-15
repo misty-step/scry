@@ -195,7 +195,7 @@ async function pageHealth(page, config, label) {
     };
   });
   check(config, `${label}: 0 px sideways scroll`, h.overflow <= 0, `${h.overflow}px`);
-  check(config, `${label}: styles loaded`, h.sheets > 0 && /Geist/.test(h.font), h.font.slice(0, 30));
+  check(config, `${label}: styles loaded`, h.sheets > 0 && /IBM Plex Sans/.test(h.font), h.font.slice(0, 30));
   check(config, `${label}: visible images decoded`, h.undecoded.length === 0, h.undecoded.join(" "));
   check(config, `${label}: 0 CSP violations`, h.csp.length === 0, h.csp.join(" "));
 }

@@ -228,7 +228,7 @@ async function pageHealth(page, config, label) {
     };
   });
   check(config, `${label}: 0 px sideways scroll`, h.overflow <= 0, `${h.overflow}px`);
-  check(config, `${label}: styles loaded`, h.sheets > 0 && /Geist/.test(h.font), h.font.slice(0, 30));
+  check(config, `${label}: styles loaded`, h.sheets > 0 && /IBM Plex Sans/.test(h.font), h.font.slice(0, 30));
   check(config, `${label}: visible images decoded`, h.undecoded.length === 0, h.undecoded.join(" "));
   check(config, `${label}: 0 CSP violations`, h.csp.length === 0, h.csp.join("; "));
 }
@@ -290,7 +290,7 @@ async function reviewShot(page, config, name) {
 
 // ---- motion rules -------------------------------------------------------
 
-const LOOPS = /^(dot-ripple|think-wave|spin|slide|specimen)/; // the Study grid and processing marks
+const LOOPS = /^(dot-ripple|think-wave|spin|slide)/; // the Study grid and processing marks
 function bezier(e) {
   const m = /cubic-bezier\(([^)]+)\)/.exec(e || "");
   return m ? m[1].split(",").map(Number) : null;
@@ -499,8 +499,14 @@ async function journey(browser, c, port) {
     check(config, "S113-3: head links the L3-S3 favicon, apple-touch icon, manifest and social preview", mark.icons.some((i) => i.includes("favicon.svg")) && mark.icons.some((i) => i.includes("icon-180")) && mark.icons.some((i) => i.includes("manifest")), mark.icons.join(" "));
     await shot(page, `${config}-landing-header-mark`, { clip: { x: 0, y: 0, width: c.viewport.width, height: 72 } });
     await pageHealth(page, config, "landing");
-    // Landing Specimen: let it step once (its 200 ms cross-fade is sampled).
-    await sleep(4700);
+    // The deck stays in place while the link takes hover.
+    const markPose = () => page.locator("header .wordmark").evaluate((link) =>
+      [link, link.querySelector(".mark")].map((node) => getComputedStyle(node).transform));
+    const restingPose = await markPose();
+    await page.locator("header .wordmark").hover();
+    await sleep(350);
+    const hoverPose = await markPose();
+    check(config, "S113-3: no hover tilt on the wordmark or deck", hoverPose.every((v, i) => v === restingPose[i]), hoverPose.join(", "));
     await collectAnims(page, anims);
 
     // ---- S111-1: one interleaved session ----------------------------------
@@ -718,9 +724,14 @@ async function journey(browser, c, port) {
     instrument(rp, rproblems, []);
     const ranims = new Map();
     await rp.goto(base + "/");
-    await sleep(4700);
-    const rest = await rp.$eval("[data-specimen]", (f) => [...f.querySelectorAll("[data-specimen-stage]")].filter((x) => getComputedStyle(x).visibility !== "hidden").map((x) => x.dataset.specimenStage).join(","));
-    check(config, "reduced motion: the landing Specimen rests on Judged", rest === "judged", rest);
+    const globe = rp.locator('.hero canvas[data-plate="globe"].printed');
+    await globe.waitFor();
+    const still = await globe.evaluate(async (canvas) => {
+      const before = canvas.toDataURL();
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      return canvas.toDataURL() === before;
+    });
+    check(config, "reduced motion: the engraved globe stays still", still);
     await collectAnims(rp, ranims);
     await signIn(rp, base);
     await rp.goto(base + "/study");

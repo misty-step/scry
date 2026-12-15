@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // verify-slice54.mjs: check the Slice #54 Folio (brand mark, landing
-// specimen, craft polish) on a running test-mode Scry, in a real headless
+// illustration, craft polish) on a running test-mode Scry, in a real headless
 // Chromium (system Chrome), the way a learner meets it.
 //
 //   SCRY_MODE=test SCRY_SEED_DEMO=1 SCRY_TEST_JUDGMENTS=missed,close,right PORT=18095 ./bin/scry &
@@ -8,8 +8,8 @@
 //
 // It signs in as the seeded demo learner and, at desktop 1440x900 and phone
 // 390x844 (touch), asserts: the brand mark beside the wordmark, favicon,
-// apple-touch icon and manifest; the two-column landing with its Study
-// Specimen on the 22 px dot grid and the public footer; Study's 196 px
+// apple-touch icon and manifest, the illustrated landing page and the
+// public footer. It also checks Study's 196 px
 // top-aligned margin, a waiting screen with no vertical scroll, a review
 // framed at the question with Next card focused (preventScroll) and the
 // Ask Why explanation's 2 px rule; Create's three example prompts that fill
@@ -166,39 +166,33 @@ async function setup(browser, c) {
   await settle(page);
   const land = await page.evaluate(() => {
     const q = s => document.querySelector(s), r = el => el && el.getBoundingClientRect();
-    const mark = q(".wordmark svg"), text = q(".wordmark-text"), copy = q(".hero-copy"), spec = q(".specimen"), frame = q(".specimen-frame");
-    const before = frame && getComputedStyle(frame, "::before");
+    const mark = q("header .wordmark svg"), text = q("header .wordmark-text");
+    const globe = q('.hero canvas[data-plate="globe"]');
     const top = q("header.top"), signin = [...document.querySelectorAll("header.top a")].find(a => /sign in/i.test(a.textContent));
     return {
       mark: !!mark, markW: r(mark)?.width, markH: r(mark)?.height, gap: mark && text ? Math.round(r(text).left - r(mark).right) : null,
       centred: mark && text ? Math.abs((r(mark).top + r(mark).height / 2) - (r(text).top + r(text).height / 2)) <= 1 : false,
       icon: q('link[rel=icon][type="image/svg+xml"]')?.getAttribute("href"), ico: q('link[rel=icon][sizes="32x32"]')?.getAttribute("href"), apple: q('link[rel=apple-touch-icon]')?.getAttribute("href"), manifest: q('link[rel=manifest]')?.getAttribute("href"),
-      headline: q(".hero h1")?.textContent.trim(), cta: q(".hero .btn-accent")?.textContent.trim(),
-      side: copy && spec ? { copyRight: r(copy).right, specLeft: r(spec).left, copyBottom: r(copy).bottom, specTop: r(spec).top } : null,
-      verdict: q(".specimen .verdict-badge")?.textContent.trim(), why: q(".specimen .why")?.textContent.trim(), schedule: !!q(".specimen-schedule"),
-      grid: before ? (before.maskImage || before.webkitMaskImage || "") + " " + (before.maskSize || before.webkitMaskSize || "") : "",
-      price: q(".trial-terms-line .nowrap:last-child") ? getComputedStyle(q(".trial-terms-line .nowrap:last-child")).whiteSpace + " " + q(".trial-terms-line .nowrap:last-child").textContent : "",
-      foot: q("[data-public-foot]")?.textContent.trim() || "", topH: r(top)?.height,
+      headline: q(".hero h1")?.textContent.trim().replace(/\s+/g, " "),
+      cta: q(".hero-act a[href='/signup']")?.textContent.trim(),
+      actions: document.querySelectorAll(".hero a, .hero button").length,
+      globe: !!globe && r(globe).width > 0 && r(globe).height > 0,
+      demo: !!q("[data-specimen], [data-specimen-step], .plain-row"),
+      price: q("[data-trial-terms]")?.textContent.trim().replace(/\s+/g, " "),
+      foot: q('.foot-public a[href^="https://mistystep.io"]')?.textContent.trim() || "", topH: r(top)?.height,
       oneRow: signin && mark ? Math.abs((r(signin).top + r(signin).height / 2) - (r(mark).top + r(mark).height / 2)) < 12 : false,
     };
   });
   // [S113-3] [S125-1]: the L3-S3 fanned deck, 24 px, centred on the wordmark.
   check(c.name + " landing: brand mark svg beside 'scry', 24px square, 8px gap, centred", land.mark && Math.round(land.markW) === 24 && Math.round(land.markH) === 24 && land.gap === 8 && land.centred, land);
   check(c.name + " landing: favicon, apple-touch icon and manifest linked", land.icon === "/static/favicon.svg" && land.ico === "/favicon.ico" && land.apple === "/static/icon-180.png" && land.manifest === "/static/manifest.webmanifest", land);
-  check(c.name + " landing: headline and one accent action", land.headline === "Remember everything." && /Start the 7-day trial/.test(land.cta || ""), land);
-  if (c.mobile) check("phone landing: hero stacks (specimen below copy)", land.side && land.side.specTop >= land.side.copyBottom - 1, land.side);
-  else check("desktop landing: two columns, specimen right of copy", land.side && land.side.specLeft >= land.side.copyRight - 1 && land.side.specTop < land.side.copyBottom, land.side);
-  check(c.name + " landing: Study Specimen shows a verdict in words, a reason and the schedule", /Correct|Almost Correct|Incorrect/.test(land.verdict || "") && !!land.why && land.schedule, land);
-  check(c.name + " landing: specimen sits on the 22px dot grid", /grid\.svg/.test(land.grid) && /22px/.test(land.grid), land.grid);
-  check(c.name + " landing: '$5/month after' unbroken ([S135-1])", /^nowrap \$5\/month after$/.test(land.price), land.price);
-  check(c.name + " landing: simple Misty Step signature", land.foot === "Misty Step", land.foot);
+  check(c.name + " landing: headline and one trial action", land.headline === "Remember everything." && land.actions === 1 && land.cta === "Start the 7-day trial", land);
+  check(c.name + " landing: illustrated hero without a sample lesson or feature rows", land.globe && !land.demo, land);
+  check(c.name + " landing: terms include the full price ([S135-1])", land.price === "7 days free · no card needed · $5/month after", land.price);
+  check(c.name + " landing: Misty Step footer link", /Misty Step/i.test(land.foot), land.foot);
   if (c.mobile) check("phone landing: signed-out header is one 56px row with Sign in", Math.round(land.topH) === 56 && land.oneRow, { h: land.topH, oneRow: land.oneRow });
   await common(page, c, "landing");
-  if (!c.mobile) await shot(page, "desktop-landing.png");
-  if (c.mobile) {
-    await page.locator(".specimen").scrollIntoViewIfNeeded();
-    await shot(page, "phone-landing-specimen.png");
-  }
+  await shot(page, c.mobile ? "phone-landing.png" : "desktop-landing.png");
   const assets = await page.evaluate(async () => {
     const out = {};
     for (const p of ["/static/favicon.svg", "/favicon.ico", "/static/favicon-16.png", "/static/favicon-32.png", "/static/app-icon.svg", "/static/app-icon-dark.svg", "/static/icon-180.png", "/static/icon-192.png", "/static/icon-512.png", "/static/icon-maskable-192.png", "/static/icon-maskable-512.png", "/static/manifest.webmanifest"]) {

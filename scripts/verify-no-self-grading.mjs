@@ -77,13 +77,10 @@ try {
         });
 
         await page.goto(base + "/");
-        await page.locator("[data-specimen-step=answer]:enabled").click();
-        await page.locator("[data-specimen-stage=answer].is-shown .specimen-typed").first().waitFor({ state: "attached" });
-        await page.locator("[data-specimen-step=judged]").click();
-        await page.locator("[data-specimen-stage=judged].is-shown").getByText("Correct", { exact: true }).waitFor();
+        assert.equal(await page.locator("[data-specimen], [data-specimen-step]").count(), 0);
         const landing = await inspect(page, "main", viewport);
-
-        await page.goto(base + "/signup");
+        await page.locator(".hero-act a[href='/signup']").click();
+        await page.waitForURL(base + "/signup");
         await page.locator("#email").fill(`recall-${randomBytes(8).toString("hex")}@example.test`);
         await page.locator("#password").fill(randomBytes(24).toString("hex"));
         await Promise.all([page.waitForURL("**/study"), page.locator("main button.btn-accent").click()]);

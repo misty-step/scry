@@ -12,11 +12,8 @@
 // the local fakes; nothing leaves the machine). Then, for desktop 1440x900
 // and phone 390x844, each in light and dark, a new learner walks through:
 //
-//   S106-1 landing: the Study Specimen rests on Judged when served, steps on
-//          its own, holds while hovered, a chosen step shows that stage;
-//          the four schedule facts each sit on one line beside an icon, at
-//          least 12 px clear of every rule; the four how-it-works rows have
-//          icons; reduced motion stays on Judged; without script Judged.
+//   S106-1 landing has one trial link, an engraved globe and a linked footer.
+//          Reduced motion and disabled scripts preserve the pitch and signup.
 //   S106-4 four destinations in navigation, no Inbox anywhere; /inbox ends
 //          on Library; an API token from Settings adds cards through
 //          /api/v1/items and /api/v1/suggestions; /api/v1/ideas lists them.
@@ -125,7 +122,7 @@ async function pageHealth(page, config, label) {
     };
   });
   check(config, `${label}: 0 px sideways scroll`, h.overflow <= 0, `${h.overflow}px`);
-  check(config, `${label}: styles loaded`, h.sheets > 0 && /Geist/.test(h.font), h.font.slice(0, 30));
+  check(config, `${label}: styles loaded`, h.sheets > 0 && /IBM Plex Sans/.test(h.font), h.font.slice(0, 30));
   check(config, `${label}: visible images decoded`, h.undecoded.length === 0, h.undecoded.join(" "));
   check(config, `${label}: 0 CSP violations`, h.csp.length === 0, h.csp.join("; "));
 }
@@ -156,74 +153,37 @@ async function landing(browser, config, opts) {
   const problems = [];
   instrument(page, problems);
   await page.goto(BASE + "/");
-  const shown = async () => page.$eval("[data-specimen]", (f) => {
-    const s = [...f.querySelectorAll("[data-specimen-stage]")].filter((x) => getComputedStyle(x).visibility !== "hidden" && Number(getComputedStyle(x).opacity) > 0.5);
-    return s.map((x) => x.dataset.specimenStage).join(",");
-  });
-  check(config, "landing: served resting on Judged", (await shown()) === "judged", await shown());
+  const hero = page.locator("section.hero");
+  await hero.locator('canvas[data-plate="globe"].printed').waitFor();
+  check(config, "landing: direct trial link is the only hero action",
+    await hero.locator("a, button").count() === 1 && await hero.locator(".hero-act a[href='/signup']").isVisible());
+  check(config, "landing: illustrated footer has useful links", await page.locator(".foot-public a[href]").count() > 1);
+  check(config, "landing: no sample lesson or feature list", await page.locator("[data-specimen], [data-specimen-step], .plain-row").count() === 0);
+  check(config, "landing: no Inbox, no approval queue in the copy", !/inbox|until you approve/i.test(await page.textContent("body")));
   await shot(page, `${config}-landing`);
   await pageHealth(page, config, "landing");
-  // Schedule facts: one line, beside an icon, >= 12 px clear of every rule.
-  const facts = await page.$$eval(".specimen-schedule .specimen-fact", (cells) => cells.map((c) => {
-    const cb = c.getBoundingClientRect(), dt = c.querySelector("dt"), dd = c.querySelector("dd");
-    const db = dt.getBoundingClientRect(), vb = dd.getBoundingClientRect();
-    const lh = parseFloat(getComputedStyle(dt).lineHeight) || parseFloat(getComputedStyle(dt).fontSize) * 1.4;
-    return {
-      label: dt.textContent.trim(), icon: !!dt.querySelector("svg"),
-      oneLine: db.height <= lh * 1.3 && getComputedStyle(dt).whiteSpace === "nowrap",
-      clear: Math.min(db.left - cb.left, cb.right - Math.max(db.right, vb.right), db.top - cb.top, cb.bottom - vb.bottom, db.left - cb.left),
-      clipped: dt.scrollWidth > dt.clientWidth + 1 || dd.scrollWidth > dd.clientWidth + 1,
-    };
-  }));
-  check(config, "landing: four schedule facts", facts.length === 4, facts.map((f) => f.label).join(" | "));
-  for (const f of facts) {
-    check(config, `landing: "${f.label}" on one line beside its icon, not clipped`, f.oneLine && f.icon && !f.clipped);
-    check(config, `landing: "${f.label}" ≥ 12 px clear of every rule`, f.clear >= 12 - 0.5, `${f.clear.toFixed(1)}px`);
-  }
-  const rows = await page.$$eval(".plain-list .plain-row", (rs) => rs.map((r) => !!r.querySelector("h2 svg")));
-  check(config, "landing: four how-it-works rows, each with its icon", rows.length === 4 && rows.every(Boolean));
-  const body = await page.textContent("body");
-  check(config, "landing: no Inbox, no approval queue in the copy", !/inbox|until you approve/i.test(body));
-  // Stepping on its own (3.5–4.5 s), height constant.
-  await page.mouse.move(1, 1);
-  const h0 = await page.$eval("[data-specimen]", (f) => f.getBoundingClientRect().height);
-  await page.waitForTimeout(4700);
-  const s1 = await shown();
-  check(config, "landing: the Specimen steps on its own", s1 !== "judged" && s1 !== "", s1);
-  const h1 = await page.$eval("[data-specimen]", (f) => f.getBoundingClientRect().height);
-  check(config, "landing: nothing shifts between stages", Math.abs(h1 - h0) < 0.5, `${h0} -> ${h1}`);
-  // Hover holds it.
-  await page.hover("[data-specimen]");
-  const held = await shown();
-  await page.waitForTimeout(4700);
-  check(config, "landing: holds still while hovered", (await shown()) === held, held);
-  // A chosen step shows that stage and stays.
-  await page.click('[data-specimen-step="prompt"]');
-  await page.mouse.move(1, 1);
-  await page.waitForTimeout(4700);
-  check(config, "landing: a chosen step (1 · Prompt) shows Prompt and stays", (await shown()) === "prompt");
-  const pressed = await page.$eval('[data-specimen-step="prompt"]', (b) => [b.getAttribute("aria-pressed"), getComputedStyle(b).textDecorationLine, b.getBoundingClientRect().height]);
-  check(config, "landing: the chosen step is pressed, underlined, 44 px", pressed[0] === "true" && /underline/.test(pressed[1]) && pressed[2] >= 44, pressed.join(" "));
-  await shot(page, `${config}-landing-prompt-step`);
-  await page.click('[data-specimen-step="answer"]');
-  await page.waitForTimeout(300);
-  check(config, "landing: 2 · Answer shows the typed answer", (await shown()) === "answer");
   await ctx.close();
-  // Reduced motion: rests on Judged.
+
   const rctx = await browser.newContext({ ...opts, reducedMotion: "reduce" });
   const rp = await rctx.newPage();
   await rp.goto(BASE + "/");
-  await rp.mouse.move(1, 1);
-  await rp.waitForTimeout(9000);
-  const rs = await rp.$eval("[data-specimen]", (f) => [...f.querySelectorAll("[data-specimen-stage]")].filter((x) => getComputedStyle(x).visibility !== "hidden").map((x) => x.dataset.specimenStage).join(","));
-  check(config, "landing: under reduced motion it rests on Judged after 9 s", rs === "judged", rs);
+  const plate = rp.locator('.hero canvas[data-plate="globe"].printed');
+  await plate.waitFor();
+  const still = await plate.evaluate(async (canvas) => {
+    const before = canvas.toDataURL();
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    return canvas.toDataURL() === before;
+  });
+  check(config, "landing: reduced motion keeps the engraving still", still);
   await rctx.close();
-  // Without script: Judged, complete and still.
+
   const nctx = await browser.newContext({ ...opts, javaScriptEnabled: false });
   const np = await nctx.newPage();
   await np.goto(BASE + "/");
-  const ns = await np.$eval("[data-specimen]", (f) => [...f.querySelectorAll("[data-specimen-stage]")].filter((x) => getComputedStyle(x).visibility !== "hidden").map((x) => x.dataset.specimenStage).join(","));
-  check(config, "landing: without script Judged is shown", ns === "judged", ns);
+  check(config, "landing: pitch and terms are server-rendered",
+    await np.locator(".hero .lede").isVisible() && await np.locator("[data-trial-terms]").isVisible());
+  await np.locator(".hero-act a[href='/signup']").click();
+  check(config, "landing: trial opens sign-up without script", new URL(np.url()).pathname === "/signup" && await np.locator("#email").isVisible());
   await nctx.close();
   check(config, "landing: 0 console/page/request problems", problems.length === 0, problems.join(" | "));
 }
@@ -240,10 +200,10 @@ async function manage(page, selector, route, after) {
 }
 
 async function signUp(page, email) {
-  await page.goto(BASE + "/signup");
+  if (new URL(page.url()).pathname !== "/signup") await page.goto(BASE + "/signup");
   await page.fill("#email", email);
   await page.fill("#password", "correct horse battery");
-  await Promise.all([page.waitForURL(/\/shelf/), page.click("button.btn-accent")]);
+  await Promise.all([page.waitForURL(/\/study/), page.click("button.btn-accent")]);
 }
 
 async function learner(browser, config, opts, phone) {
@@ -256,12 +216,10 @@ async function learner(browser, config, opts, phone) {
 
   // Landing, then sign up, on camera.
   await page.goto(BASE + "/");
-  await page.mouse.move(1, 1);
-  await page.waitForTimeout(4500);
-  await page.click('[data-specimen-step="judged"]');
-  await page.waitForTimeout(600);
+  await page.locator(".hero-act a[href='/signup']").click();
+  await page.waitForURL(BASE + "/signup");
   await signUp(page, email);
-  await pageHealth(page, config, "shelf");
+  await pageHealth(page, config, "study");
 
   // S106-4: four destinations, all in view; no Inbox.
   const nav = await page.$$eval(".nav a", (as) => as.map((a) => {
