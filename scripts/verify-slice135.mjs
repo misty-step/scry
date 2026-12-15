@@ -157,6 +157,43 @@ async function checkInk(page, config, reduced) {
     reduced ? ink.changed === 0 : ink.changed > 0 && ink.changed < ink.painted, ink);
 }
 
+// The outer disclosure remains native. Inspect actual transitions, including
+// the two pseudo-elements, without timing an arbitrary screenshot delay.
+async function checkDisclosure(page, config, reduced) {
+  const first = page.locator(".questions details").first();
+  const summary = first.locator("summary");
+  await summary.scrollIntoViewIfNeeded();
+  await summary.focus();
+  const read = () => first.evaluate(async details => {
+    const marker = () => getComputedStyle(details.querySelector("summary"), "::after").rotate;
+    const content = () => getComputedStyle(details, "::details-content");
+    const transitions = details.getAnimations({ subtree: true });
+    const properties = transitions.map(a => a.transitionProperty);
+    await Promise.allSettled(transitions.map(a => a.finished));
+    return {
+      open: details.open, rotate: marker(), properties,
+      dots: parseFloat(content().getPropertyValue("--mb-reveal-dot")),
+      masked: content().maskImage.includes("radial-gradient"),
+    };
+  });
+  const closed = await read();
+  await page.keyboard.press("Enter");
+  const open = await read();
+  await page.keyboard.press("Space");
+  const again = await read();
+  check(config, "keyboard opening turns plus to minus and closing restores plus",
+    !closed.open && open.open && !again.open && closed.rotate === "90deg" &&
+    open.rotate === "0deg" && again.rotate === closed.rotate, { closed, open, again });
+  if (reduced) {
+    check(config, "reduced motion skips both the mask and disclosure motion",
+      !open.masked && !open.properties.length && !again.properties.length, open);
+  } else {
+    check(config, "opening the answer animates the marker, layout and dither screen",
+      open.masked && open.dots >= 3 && open.properties.includes("--mb-reveal-dot") &&
+      open.properties.includes("rotate") && open.properties.some(p => p === "height" || p === "block-size"), open);
+  }
+}
+
 // ---- one config ---------------------------------------------------------
 
 async function journey(c, port) {
@@ -184,6 +221,9 @@ async function journey(c, port) {
     const [width, height] = m.viewport;
     await page.screenshot({ path: path.join(MEDIA, `s135-${config}-landing.png`) });
     await pageHealth(page, config, "landing");
+    check(config, "the default print uses the fine halftone", await page.locator("html").getAttribute("data-print") === "fine");
+    const mast = await page.locator("header.top").boundingBox();
+    check(config, "the masthead rule spans the viewport", near(mast.x, 0) && near(mast.width, width), mast);
     check(config, "a full viewport of art and copy before the footer",
       near(m.hero.left, 0) && near(m.hero.right, width) && m.hero.bottom >= height - 1 && m.footer.top >= height - 1, m.hero);
     check(config, "headline and pitch, no staged lesson or feature rows",
@@ -199,6 +239,15 @@ async function journey(c, port) {
         near(m.trial.width, m.copy.width) && m.trial.width >= width - 64 && m.trial.height >= 48, m.trial);
     } else {
       check(config, "desktop action keeps a compact touch target", m.trial.height >= 44 && m.trial.width < 300, m.trial);
+      await page.hover(".wordmark");
+      check(config, "the wordmark stays plain on hover", await page.locator(".wordmark").evaluate(link =>
+        [link, link.querySelector(".wordmark-text")].every(el => getComputedStyle(el).textDecorationLine === "none")));
+      await page.hover(TRIAL);
+      const shift = await page.locator(".hero-act svg").evaluate(async arrow => {
+        await Promise.allSettled(arrow.getAnimations().map(a => a.finished));
+        return getComputedStyle(arrow).translate;
+      });
+      check(config, "the trial arrow nudges horizontally", shift === "4px", shift);
     }
 
     await page.locator(GLOBE).scrollIntoViewIfNeeded();
@@ -211,9 +260,20 @@ async function journey(c, port) {
     check(config, "footer links sit above an edge-to-edge print",
       m.links > 1 && art && near(art.x, 0) && near(art.width, width), art);
     await footer.screenshot({ path: path.join(MEDIA, `s135-${config}-footer.png`) });
+    check(config, "the imprint has no arrows and one continuous credit underline",
+      await footer.locator(".imprint").evaluate(imprint => {
+        const credit = imprint.querySelector(".mb-credit a");
+        const style = getComputedStyle(credit);
+        return !imprint.querySelector("svg") && getComputedStyle(credit, "::after").content === "none" &&
+          style.textDecorationLine === "underline" && style.textDecorationSkipInk === "none";
+      }));
+    await checkDisclosure(page, config, false);
     const questions = footer.locator("details");
     for (const question of await questions.all()) {
       await question.locator("summary").click();
+      await question.evaluate(async el => {
+        await Promise.allSettled(el.getAnimations({ subtree: true }).map(a => a.finished));
+      });
       check(config, "opening a footer answer keeps only that answer in view",
         await question.locator("p").isVisible() && await footer.locator("details[open]").count() === 1);
     }
@@ -291,6 +351,7 @@ async function edges(port) {
       const page = await ctx.newPage();
       await page.goto(srv.base + "/");
       await checkInk(page, name, true);
+      await checkDisclosure(page, name, true);
       await ctx.close();
     }
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
@@ -301,6 +362,9 @@ async function edges(port) {
       img.complete && img.naturalWidth > 0 && img.getBoundingClientRect().width > 0 &&
       getComputedStyle(img).visibility === "visible" && Number(getComputedStyle(img).opacity) > 0);
     check("no-script-phone", "the original illustration remains visible without script", fallback);
+    await page.locator(".questions summary").first().tap();
+    await page.locator(".questions details[open] p").waitFor();
+    check("no-script-phone", "the native FAQ still opens", await page.locator(".questions details[open]").count() === 1);
     await Promise.all([page.waitForURL("**/signup"), page.tap(TRIAL)]);
     check("no-script-phone", "trial opens sign-up", new URL(page.url()).pathname === "/signup");
     await page.goBack();

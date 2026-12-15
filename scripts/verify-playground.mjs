@@ -59,6 +59,9 @@ try {
 
     await page.goto(url.href);
     await check("C");
+    assert.equal(await q("html").getAttribute("data-print"), "fine");
+    assert.equal(await q("[name=print]").inputValue(), "fine");
+    assert.equal(await q(".ending canvas").getAttribute("data-plate"), "delphi");
     for (const key of "ABCDEF") {
       await design(key);
       await check(key);
@@ -78,6 +81,9 @@ try {
     await press("#tune");
     await q("[name=art]").selectOption("gate");
     await q("[name=foot]").selectOption("b");
+    await q("[name=print]").selectOption("regular");
+    assert.match(page.url(), /print=regular/);
+    assert.equal(await q("html").getAttribute("data-print"), "regular");
     await q("[name=print]").selectOption("coarse");
     await q("[name=motion]").selectOption("still");
     await press("#save");
@@ -88,6 +94,7 @@ try {
     await press("#tune");
     await press("#settings [type=reset]");
     await check("C");
+    assert.equal(await q("html").getAttribute("data-print"), "fine");
     await press("#restore");
     assert.equal(page.url(), saved);
     await page.reload();

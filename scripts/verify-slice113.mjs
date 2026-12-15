@@ -507,7 +507,8 @@ async function journey(browser, c, port) {
       const markPose = () => page.locator("header .wordmark").evaluate(link => {
         const type = getComputedStyle(link.querySelector(".wordmark-text"));
         return {
-          underlined: type.textDecorationLine.includes("underline") && type.textDecorationColor === type.color,
+          underlined: [type, getComputedStyle(link)].some(css => css.textDecorationLine.includes("underline")),
+          opacity: Number(type.opacity),
           pose: [link, link.querySelector(".mark")].flatMap(node => {
             const css = getComputedStyle(node);
             return [css.transform, css.rotate, css.translate];
@@ -518,8 +519,9 @@ async function journey(browser, c, port) {
       await page.locator("header .wordmark").hover();
       await sleep(350);
       const after = await markPose();
-      check(config, "S113-3: hover underlines the wordmark without tilting the deck",
-        !before.underlined && after.underlined && before.pose.every((v, i) => v === after.pose[i]), { before, after });
+      check(config, "S113-3: hover changes the ink without underlining the wordmark or tilting the deck",
+        !before.underlined && !after.underlined && before.opacity > after.opacity &&
+        before.pose.every((v, i) => v === after.pose[i]), { before, after });
     }
     await collectAnims(page, anims);
 
