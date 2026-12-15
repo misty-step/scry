@@ -194,7 +194,7 @@ func TestStory_REV1_REV2_DelayedJudgmentContrast(t *testing.T) {
 	if c == nil || len(c.Terms) != 2 || len(c.Example) != 2 || !strings.Contains(c.Takeaway, "five minutes") {
 		t.Fatalf("missing shared delay: %+v", c)
 	}
-	if c.Terms[0].Label != "Both words" || !strings.Contains(c.Terms[0].Body, "familiar") ||
+	if c.Terms[0].Label != "The pair" || !strings.Contains(c.Terms[0].Body, "familiar") ||
 		c.Terms[1].Label != "Cue only" || !strings.Contains(c.Terms[1].Body, "bring back") {
 		t.Fatalf("missing recognition vs recall contrast: %+v", c.Terms)
 	}

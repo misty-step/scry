@@ -132,6 +132,18 @@ func (a *App) CheckLesson(ctx context.Context, u store.User, cardID, reviewID in
 			return nil, ErrJudgeUnavailable
 		}
 		feedback := &CheckFeedback{Verdict: j.Verdict, Reason: ai.Clip(ai.PlainLine(ai.ShownWhy(j.Verdict, j.Reason, answer)), 260), Reference: probe.Answer}
+		if j.Verdict != srs.Right && feedback.Reason == ai.PlainWhy(j.Verdict) {
+			// This probe has its own question and attempt. Never explain
+			// the earlier study answer or charge twice on a replay.
+			detail := a.explainGap(ctx, u, ai.ExplainInput{
+				Question: prompt, Expected: probe.Answer, Answer: answer, Verdict: j.Verdict,
+			})
+			if detail != "" {
+				feedback.Reason = detail
+			} else {
+				feedback.Reason = probe.Answer
+			}
+		}
 		raw, _ = json.Marshal(feedback)
 		now := a.now()
 		if err := us.SaveLessonCheck(ctx, card.IdeaID, key, raw, now, now.Add(24*time.Hour), store.LessonAttempt{

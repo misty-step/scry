@@ -57,9 +57,8 @@ func JevCriteria() map[string]string {
 	return criteria
 }
 
-// Phaedrus's ruling: the hot path's one-line why is the fixed criterion
-// sentence (no extra call); a tailored explanation is on demand only, after
-// the verdict (see explain.go).
+// Grading returns the criterion immediately. The study screen requests
+// tailored feedback separately after a miss (see explain.go).
 
 // Acceptance gates only abstain; they never grade or match the answer text.
 const minJevConfidence = 0.5

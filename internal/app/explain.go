@@ -44,10 +44,10 @@ func CachedExplanation(ctx context.Context, us *store.UserStore, r store.Review)
 	return ai.ConceptWhy(r.GradedExpected), nil
 }
 
-// Explain writes the on-demand explanation of one of the learner's own
+// Explain writes the explanation of one of the learner's own
 // model-judged answers: what differed for a close or missed answer, why it
-// holds for a right one. It runs strictly after the verdict and only
-// when asked: it reads the review and never writes it or its item, so the
+// holds for a right one. It runs strictly after the verdict on a separate
+// request. It reads the review and never writes it or its item, so the
 // recorded grade, review row and scheduling cannot change. It explains the
 // question and expected answer snapshotted on the review when it was
 // graded, never the item's current text, which may have been edited since. It is
@@ -113,37 +113,13 @@ func (a *App) Explain(ctx context.Context, u store.User, reviewID int64) (Explan
 }
 
 func (a *App) generateExplanation(ctx context.Context, u store.User, us *store.UserStore, r store.Review, fallback Explanation) (Explanation, error) {
-	if a.Explainer == nil {
-		return fallback, nil
-	}
 	if r.GradedPrompt == "" && r.GradedExpected == "" {
 		// Recorded before graded inputs were kept: the item may have been
 		// edited since, so only the verdict's own sentence is certain.
 		return fallback, nil
 	}
-	reservation, err := a.reserve(ctx, u.ID, a.ExplainBudget())
-	if err != nil {
-		if !errors.Is(err, ErrAllowance) && !errors.Is(err, ErrPlanEnded) {
-			a.Log.ErrorContext(ctx, "explanation reservation failed", "err", err, "user", u.ID)
-		}
-		return fallback, nil
-	}
-	timeout := a.Cfg.ExplainTimeout
-	if timeout <= 0 {
-		timeout = ai.ExplainTimeout
-	}
-	ectx, cancel := context.WithTimeout(ctx, timeout)
-	text, use, err := a.Explainer.Explain(ectx, ai.ExplainInput{Question: r.GradedPrompt, Expected: r.GradedExpected, Answer: r.Answer, Verdict: r.Verdict})
-	cancel()
-	// Metered with judging, which it belongs to; an unused reservation is
-	// released. Unlike drafting and judging (G2), a failed explanation with
-	// no usage reported (use.Model empty, see the adapters) releases its
-	// small, bounded reservation rather than holding it: the learner sees
-	// the fallback and TestExplain_FallsBackToTheCriterionSentence pins it.
-	a.settle(u.ID, reservation, "judge", use, 0)
-	text = ai.ClampExplanation(text)
-	if err != nil || text == "" || (strings.TrimSpace(r.Answer) == "" && ai.MissingAnswerOnly(text)) {
-		a.Log.WarnContext(ctx, "explanation unavailable; using fallback", "err", err, "user", u.ID, "review", r.ID)
+	text := a.explainGap(ctx, u, ai.ExplainInput{Question: r.GradedPrompt, Expected: r.GradedExpected, Answer: r.Answer, Verdict: r.Verdict})
+	if text == "" {
 		return fallback, nil
 	}
 	// Keep a successful result even if the original client disconnected.
@@ -153,4 +129,43 @@ func (a *App) generateExplanation(ctx context.Context, u store.User, us *store.U
 		return Explanation{}, err
 	}
 	return Explanation{Text: text}, nil
+}
+
+// explainGap is shared by scheduled reviews and voluntary lesson checks.
+// Each caller owns its cache and fallback. Never rejudge the attempt.
+func (a *App) explainGap(ctx context.Context, u store.User, in ai.ExplainInput) string {
+	if a.Explainer == nil {
+		return ""
+	}
+	reservation, err := a.reserve(ctx, u.ID, a.ExplainBudget())
+	if err != nil {
+		if !errors.Is(err, ErrAllowance) && !errors.Is(err, ErrPlanEnded) {
+			a.Log.ErrorContext(ctx, "explanation reservation failed", "err", err, "user", u.ID)
+		}
+		return ""
+	}
+	timeout := a.Cfg.ExplainTimeout
+	if timeout <= 0 {
+		timeout = ai.ExplainTimeout
+	}
+	ectx, cancel := context.WithTimeout(ctx, timeout)
+	if contrast := ReviewDistinction(in.Question, in.Expected); contrast != nil {
+		for _, term := range contrast.Terms {
+			in.Illustration += term.Label + " — " + term.Body + "\n"
+		}
+	}
+	text, use, err := a.Explainer.Explain(ectx, in)
+	cancel()
+	// Metered with judging, which it belongs to; an unused reservation is
+	// released. Unlike drafting and judging (G2), a failed explanation with
+	// no usage reported (use.Model empty, see the adapters) releases its
+	// small, bounded reservation rather than holding it: the learner sees
+	// the fallback and TestExplain_FallsBackToTheCriterionSentence pins it.
+	a.settle(u.ID, reservation, "judge", use, 0)
+	text = ai.ClampExplanation(text)
+	if err != nil || text == "" || (strings.TrimSpace(in.Answer) == "" && ai.MissingAnswerOnly(text)) {
+		a.Log.WarnContext(ctx, "explanation unavailable; using fallback", "err", err, "user", u.ID)
+		return ""
+	}
+	return text
 }

@@ -33,7 +33,7 @@ func TestExplain_ClaudeRequestIsBoundedAndParsed(t *testing.T) {
 	defer srv.Close()
 	c := NewClaude("stand-in", "")
 	c.BaseURL = srv.URL
-	text, use, err := c.Explain(context.Background(), ExplainInput{Question: "NATO word for A?", Expected: "Alfa", Answer: "A", Verdict: srs.Missed})
+	text, use, err := c.Explain(context.Background(), ExplainInput{Question: "NATO word for A?", Expected: "Alfa", Answer: "A", Verdict: srs.Missed, Illustration: "A < B"})
 	if err != nil || text != "You named the letter, but the card asks for its NATO word." || use.Model != DefaultExplainModel || use.OutputTokens != 30 {
 		t.Fatalf("%q %+v %v", text, use, err)
 	}
@@ -44,7 +44,7 @@ func TestExplain_ClaudeRequestIsBoundedAndParsed(t *testing.T) {
 		t.Fatalf("effort: %v", got["output_config"])
 	}
 	msg := got["messages"].([]any)[0].(map[string]any)["content"].(string)
-	if !strings.Contains(msg, "<grade>incorrect</grade>") || !strings.Contains(msg, "<learner_answer>A</learner_answer>") {
+	if !strings.Contains(msg, "<illustration>A &lt; B</illustration>") || !strings.Contains(msg, "<grade>incorrect</grade>") || !strings.Contains(msg, "<learner_answer>A</learner_answer>") {
 		t.Fatalf("content: %s", msg)
 	}
 	system := got["system"].(string)

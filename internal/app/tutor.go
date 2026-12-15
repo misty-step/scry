@@ -269,7 +269,7 @@ func ReviewDistinction(prompt, expected string) *ReviewContrast {
 		return &ReviewContrast{
 			Takeaway: "Even after five minutes, familiarity can fool you.",
 			Terms: []studio.TutorialStep{
-				{Label: "Both words", Body: "“river” and “glass” look familiar together."},
+				{Label: "The pair", Body: "“river” and “glass” look familiar together."},
 				{Label: "Cue only", Body: "Can “river” bring back “glass”?"},
 			},
 			Example: []studio.TutorialStep{
