@@ -13,18 +13,16 @@
 // directory and a minimal environment (no provider keys; nothing leaves the
 // machine), records a video, and walks a real visitor's path:
 //
-//   landing (signed out, 56 px header) -> Sign in -> Study -> Library ->
+//   landing (signed out, illustrated header) -> Sign in -> Study -> Library ->
 //   Create -> Billing -> Settings, where choosing the other mode switches
 //   the mark's fills at once, and back.
 //
-// On every page: the header mark is DESIGN.md's canonical SVG, verbatim
-// (read from DESIGN.md itself, not copied here), 24 px square, 8 px before
-// `scry` and centred on it, exactly once; its computed fills are the
-// active mode's fixed pair; nothing in it is clipped; a screenshot of it,
-// decoded here, shows three solid layered slabs, a cobalt top card tilted
-// clockwise and its lighter prompt bar. Every page is checked for sideways
-// scroll, loaded styles, decoded images and CSP violations; console errors,
-// page errors, failed requests and responses >= 400 must be 0.
+// Every header uses the same geometry from DESIGN.md. The landing page
+// uses a larger, reversed deck beside the serif wordmark. Other pages use
+// the standard 24 px mark and theme colors. Check dimensions, placement,
+// clipping, the four fills and the rendered pixels on every page.
+// Also check sideways scroll, loaded styles, decoded images and CSP
+// violations, console errors, page errors, failed requests and HTTP errors.
 //
 // The icons are decoded in the page and read back pixel by pixel: the
 // adaptive SVG favicon in this mode's fills, the hinted 16/32 px PNGs, the
@@ -66,6 +64,7 @@ const CANON = { light: parseMark(blocks[0]), dark: parseMark(blocks[1]) };
 const LAYERS = ["back", "middle", "top", "bar"];
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const rgb = (h) => `rgb(${hex(h).join(", ")})`;
+const PRINT = { back: "#9cbdff", middle: "#08194e", top: "#fff9eb", bar: "#133ab5" };
 const FILLS = Object.fromEntries(Object.entries(CANON).map(([m, c]) => [m, Object.fromEntries(LAYERS.map((l, i) => [l, c.rects[i].fill]))]));
 
 fs.mkdirSync(MEDIA, { recursive: true });
@@ -108,9 +107,9 @@ function readPNG(buf) {
 }
 
 // Read the brand mark back from pixels: how many pixels are each layer's
-// fill (within a small tolerance), how many are the lighter prompt bar on
-// the cobalt card, and whether the cobalt card's left edge leans (a
-// clockwise tilt moves it right towards the top).
+// fill, how many are the prompt bar and whether the top card's left
+// edge leans clockwise. The public masthead has textured paper and
+// a middle card close to the dark ground, so count its solid inks.
 function analyseMark({ w, h, px }, fills, page) {
   const near = (i, c, tol = 10) => Math.abs(px[i] - c[0]) <= tol && Math.abs(px[i + 1] - c[1]) <= tol && Math.abs(px[i + 2] - c[2]) <= tol;
   const count = Object.fromEntries(LAYERS.map((l) => [l, 0]));
@@ -121,10 +120,18 @@ function analyseMark({ w, h, px }, fills, page) {
     let left = -1;
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4;
-      for (const l of ["back", "middle", "top"]) if (near(i, hex(fills[l]))) count[l]++;
+      let ink = false;
+      for (const l of ["back", "middle", "top"]) {
+        if (near(i, hex(fills[l]), fills === PRINT ? 2 : 10)) {
+          count[l]++;
+          ink = true;
+        }
+      }
       if (near(i, barMix, 24)) count.bar++;
       if (left < 0 && near(i, top)) left = x;
-      if ((x === 0 || y === 0 || x === w - 1 || y === h - 1) && !near(i, hex(page), 3)) edge++;
+      if (x === 0 || y === 0 || x === w - 1 || y === h - 1) {
+        if (fills === PRINT ? ink : !near(i, hex(page), 3)) edge++;
+      }
     }
     leftTop.push(left);
   }
@@ -229,21 +236,25 @@ async function headerMark(page, config, label, mode, opts = {}) {
   check(config, `${label}: header mark is DESIGN.md's canonical SVG (32 grid, 3 portrait 16x19 cards rx 2.5, top card + bar in rotate(10 19 14), bar opacity 0.85)`, geometry,
     m.rects.map((r) => `${r.cls}:${r.x},${r.y},${r.width}x${r.height}${r.inRotated ? " " + r.inRotated : ""}`).join(" "));
   check(config, `${label}: exactly one mark, in the header beside scry`, m.count === 1 && m.inHeader, `count=${m.count}`);
-  check(config, `${label}: 24 px square, 8 px before scry, centred on it`, m.w === 24 && m.h === 24 && Math.abs(m.gap - 8) < 0.6 && Math.abs(m.dy) <= 1, { w: m.w, h: m.h, gap: m.gap, dy: m.dy });
+  const size = opts.printSize || 24, gap = opts.printSize ? 6 : 8;
+  check(config, `${label}: ${size} px square, ${gap} px before Scry, centred on it`,
+    m.w === size && m.h === size && Math.abs(m.gap - gap) < 0.6 && Math.abs(m.dy) <= 1,
+    { w: m.w, h: m.h, gap: m.gap, dy: m.dy });
   if (opts.rowH) check(config, `${label}: ${opts.rowH} px ${opts.rowLabel}`, Math.round(opts.rowLabel === "signed-out header" ? m.headerH : m.brandH) === opts.rowH, { header: m.headerH, brand: m.brandH });
-  const want = FILLS[mode];
+  const want = opts.printSize ? PRINT : FILLS[mode];
   const fills = m.rects.map((r) => r.fill), wantFills = LAYERS.map((l) => rgb(want[l]));
-  check(config, `${label}: ${mode} fills by the active mode (${LAYERS.map((l) => want[l]).join(" ")}), solid, never stroked`,
+  check(config, `${label}: ${opts.printSize ? "reversed print" : mode} fills (${LAYERS.map((l) => want[l]).join(" ")}), solid, never stroked`,
     fills.every((f, i) => f === wantFills[i]) && m.rects.every((r) => r.stroke === "none"), fills.join(" "));
-  const inside = m.rects.every((r) => r.box[0] >= -0.01 && r.box[1] >= -0.01 && r.box[2] <= 24.01 && r.box[3] <= 24.01);
-  check(config, `${label}: nothing in the mark is clipped (every layer inside its 24 px box)`, inside, m.rects.map((r) => r.box.map((v) => v.toFixed(1)).join(",")).join(" | "));
+  const inside = m.rects.every((r) => r.box[0] >= -0.01 && r.box[1] >= -0.01 && r.box[2] <= size + 0.01 && r.box[3] <= size + 0.01);
+  check(config, `${label}: nothing in the mark is clipped (every layer inside its ${size} px box)`, inside, m.rects.map((r) => r.box.map((v) => v.toFixed(1)).join(",")).join(" | "));
   check(config, `${label}: the mark does not animate`, m.anim === 0, m.anim);
   // Pixels: a screenshot of the mark itself.
   const shot = await page.locator("header .wordmark > svg.mark").screenshot();
   const pageHex = "#" + m.page.match(/\d+/g).slice(0, 3).map((v) => (+v).toString(16).padStart(2, "0")).join("");
   const a = analyseMark(readPNG(shot), want, pageHex);
+  // Pixel-count thresholds below are normalized to the original 24 px mark.
   const scale = a.size[0] / 24;
-  check(config, `${label}: pixels show three solid layered slabs, the cobalt top card tilted clockwise and its lighter prompt bar`,
+  check(config, `${label}: pixels show three solid layered slabs, the fixed clockwise tilt and a contrasting prompt bar`,
     a.count.top >= 90 * scale * scale && a.count.middle >= 12 * scale * scale && a.count.back >= 3 * scale * scale && a.count.bar >= 1 && a.lean >= 0.5 * scale && a.edge === 0,
     a);
   return a;
@@ -350,7 +361,17 @@ async function journey(c, port) {
     await page.goto(base + "/");
     await page.mouse.move(1, 1).catch(() => {});
     await sleep(600);
-    await headerMark(page, config, "landing", mode, c.phone ? { rowH: 56, rowLabel: "signed-out header" } : {});
+    await headerMark(page, config, "landing", mode, {
+      printSize: c.phone ? 30 : 36, rowH: c.phone ? 66 : 90, rowLabel: "signed-out header",
+    });
+    if (!c.phone) {
+      const deck = page.locator("header .wordmark > svg.mark");
+      const before = await deck.screenshot();
+      await page.hover("header .wordmark");
+      await sleep(300);
+      check(config, "landing: hovering the wordmark leaves the printed deck unchanged", before.equals(await deck.screenshot()));
+      await page.mouse.move(1, 1);
+    }
     await icons(page, config, mode);
     await page.screenshot({ path: path.join(MEDIA, `s125-${config}-landing.png`) });
     await page.locator("header.top").screenshot({ path: path.join(MEDIA, `s125-${config}-header.png`) });

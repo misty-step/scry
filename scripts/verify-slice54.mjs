@@ -183,14 +183,16 @@ async function setup(browser, c) {
       oneRow: signin && mark ? Math.abs((r(signin).top + r(signin).height / 2) - (r(mark).top + r(mark).height / 2)) < 12 : false,
     };
   });
-  // [S113-3] [S125-1]: the L3-S3 fanned deck, 24 px, centred on the wordmark.
-  check(c.name + " landing: brand mark svg beside 'scry', 24px square, 8px gap, centred", land.mark && Math.round(land.markW) === 24 && Math.round(land.markH) === 24 && land.gap === 8 && land.centred, land);
+  // [S113-3] [S125-1] The public deck scales with its serif wordmark.
+  const markSize = c.mobile ? 30 : 36;
+  check(c.name + " landing: deck centred beside Scry with a 6 px gap",
+    land.mark && land.markW === markSize && land.markH === markSize && land.gap === 6 && land.centred, land);
   check(c.name + " landing: favicon, apple-touch icon and manifest linked", land.icon === "/static/favicon.svg" && land.ico === "/favicon.ico" && land.apple === "/static/icon-180.png" && land.manifest === "/static/manifest.webmanifest", land);
   check(c.name + " landing: headline and one trial action", land.headline === "Remember everything." && land.actions === 1 && land.cta === "Start the 7-day trial", land);
   check(c.name + " landing: illustrated hero without a sample lesson or feature rows", land.globe && !land.demo, land);
   check(c.name + " landing: terms include the full price ([S135-1])", land.price === "7 days free · no card needed · $5/month after", land.price);
   check(c.name + " landing: Misty Step footer link", /Misty Step/i.test(land.foot), land.foot);
-  if (c.mobile) check("phone landing: signed-out header is one 56px row with Sign in", Math.round(land.topH) === 56 && land.oneRow, { h: land.topH, oneRow: land.oneRow });
+  if (c.mobile) check("phone landing: signed-out header is one 66px row with Sign in", Math.round(land.topH) === 66 && land.oneRow, { h: land.topH, oneRow: land.oneRow });
   await common(page, c, "landing");
   await shot(page, c.mobile ? "phone-landing.png" : "desktop-landing.png");
   const assets = await page.evaluate(async () => {

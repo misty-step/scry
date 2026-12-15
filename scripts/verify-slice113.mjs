@@ -18,7 +18,7 @@
 // and the verdicts are scripted (SCRY_TEST_JUDGMENTS). The server's own
 // "judge chain" log lines prove which models each submission reached.
 //
-//   S113-3 the L3-S3 mark ([S125-1]): 24 px in the header, 8 px before `scry`, centred;
+//   S113-3 the reversed L3-S3 mark on the public masthead, steady on hover,
 //          favicon SVG + 16/32 px PNGs and the 64 px app icon decode.
 //   S111-1 /study opens straight on a card across every deck; decks
 //          alternate; "Study this idea" focuses; the navigation's Study
@@ -290,7 +290,7 @@ async function reviewShot(page, config, name) {
 
 // ---- motion rules -------------------------------------------------------
 
-const LOOPS = /^(dot-ripple|think-wave|spin|slide)/; // the Study grid and processing marks
+const LOOPS = /^(ink-depth|dot-ripple|think-wave|spin|slide)/; // landing texture and Study progress
 function bezier(e) {
   const m = /cubic-bezier\(([^)]+)\)/.exec(e || "");
   return m ? m[1].split(",").map(Number) : null;
@@ -476,13 +476,17 @@ async function journey(browser, c, port) {
       const mb = m.getBoundingClientRect(), wb = w.getBoundingClientRect(), hb = document.querySelector("header").getBoundingClientRect();
       const icons = [...document.querySelectorAll("link[rel~=icon], link[rel=apple-touch-icon], link[rel=manifest], meta[property='og:image']")].map((l) => (l.getAttribute("href") || l.getAttribute("content")) + (l.sizes && l.sizes.value ? "@" + l.sizes.value : ""));
       return { w: mb.width, h: mb.height, gap: wb.left - mb.right, dy: (mb.top + mb.height / 2) - (wb.top + wb.height / 2), header: hb.height, icons,
-        top: getComputedStyle(m.querySelector(".mark-top")).fill,
+        fills: [...m.querySelectorAll("rect")].map(r => getComputedStyle(r).fill),
+        wordmark: getComputedStyle(w).fontFamily, typeSize: getComputedStyle(w).fontSize,
         rects: m.querySelectorAll("rect").length, retired: new RegExp(["le" + "ns", "fo" + "cal"].join("|"), "i").test(document.documentElement.outerHTML) };
     });
-    // [S125-1]: the top card's own fixed fill (#0562EF light, #3B82F6 dark), not the theme accent.
-    const accent = c.colorScheme === "dark" ? "rgb(59, 130, 246)" : "rgb(5, 98, 239)";
-    check(config, "S113-3: header mark is 24 px, 8 px before scry, centred on the wordmark", mark.w === 24 && mark.h === 24 && Math.abs(mark.gap - 8) < 0.6 && Math.abs(mark.dy) <= 1, JSON.stringify({ w: mark.w, gap: mark.gap, dy: mark.dy, header: mark.header }));
-    check(config, "S113-3: top card in the mark's cobalt for this mode, four layers", mark.top === accent && mark.rects === 4, mark.top);
+    const size = c.phone ? 30 : 36;
+    const inks = ["rgb(156, 189, 255)", "rgb(8, 25, 78)", "rgb(255, 249, 235)", "rgb(19, 58, 181)"];
+    check(config, "S113-3: public deck centred 6 px before the serif wordmark",
+      mark.w === size && mark.h === size && Math.abs(mark.gap - 6) < 0.6 && Math.abs(mark.dy) <= 1 &&
+      /Instrument Serif/.test(mark.wordmark) && mark.typeSize === (c.phone ? "32px" : "39px"), mark);
+    check(config, "S113-3: four reversed inks on cobalt in both themes",
+      mark.rects === 4 && inks.every((ink, i) => mark.fills[i] === ink), mark.fills);
     check(config, "S113-3: no retired scrying mark left in the page", !mark.retired);
     const assets = await page.evaluate(async (urls) => {
       const out = {};
@@ -497,16 +501,26 @@ async function journey(browser, c, port) {
       assets["/static/favicon-16.png"]?.[0] === 16 && assets["/static/favicon-32.png"]?.[0] === 32 && assets["/static/app-icon-64.png"]?.[0] === 64 && assets["/static/icon-512.png"]?.[0] === 512 && Array.isArray(assets["/static/favicon.svg"]),
       JSON.stringify(assets));
     check(config, "S113-3: head links the L3-S3 favicon, apple-touch icon, manifest and social preview", mark.icons.some((i) => i.includes("favicon.svg")) && mark.icons.some((i) => i.includes("icon-180")) && mark.icons.some((i) => i.includes("manifest")), mark.icons.join(" "));
-    await shot(page, `${config}-landing-header-mark`, { clip: { x: 0, y: 0, width: c.viewport.width, height: 72 } });
+    await shot(page, `${config}-landing-header-mark`, { clip: { x: 0, y: 0, width: c.viewport.width, height: Math.ceil(mark.header) } });
     await pageHealth(page, config, "landing");
-    // The deck stays in place while the link takes hover.
-    const markPose = () => page.locator("header .wordmark").evaluate((link) =>
-      [link, link.querySelector(".mark")].map((node) => getComputedStyle(node).transform));
-    const restingPose = await markPose();
-    await page.locator("header .wordmark").hover();
-    await sleep(350);
-    const hoverPose = await markPose();
-    check(config, "S113-3: no hover tilt on the wordmark or deck", hoverPose.every((v, i) => v === restingPose[i]), hoverPose.join(", "));
+    if (!c.phone) {
+      const markPose = () => page.locator("header .wordmark").evaluate(link => {
+        const type = getComputedStyle(link.querySelector(".wordmark-text"));
+        return {
+          underlined: type.textDecorationLine.includes("underline") && type.textDecorationColor === type.color,
+          pose: [link, link.querySelector(".mark")].flatMap(node => {
+            const css = getComputedStyle(node);
+            return [css.transform, css.rotate, css.translate];
+          }),
+        };
+      });
+      const before = await markPose();
+      await page.locator("header .wordmark").hover();
+      await sleep(350);
+      const after = await markPose();
+      check(config, "S113-3: hover underlines the wordmark without tilting the deck",
+        !before.underlined && after.underlined && before.pose.every((v, i) => v === after.pose[i]), { before, after });
+    }
     await collectAnims(page, anims);
 
     // ---- S111-1: one interleaved session ----------------------------------
