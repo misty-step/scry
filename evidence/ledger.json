@@ -24,14 +24,14 @@
  "entries": [
   {
    "requirementId": "PRODUCT.newcomer-glance-specimen-homescreen",
-   "source": "PRODUCT.md :: User stories (newcomer)",
-   "intent": "Understand at a glance that Scry is an AI-judged active-recall instrument, see one real judged card on the landing page, add Scry to the home screen to launch into daily recall.",
+   "source": "intent/overview.md :: User stories (newcomer)",
+   "intent": "A visitor can understand the practice loop, sign up and add Scry to the home screen for daily recall.",
    "verifiedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
    "verifiedAt": "2026-12-03T01:23:00Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": false,
    "tests": [
-    "TestStory_Newcomer_SeesAJudgedCardAtAGlanceAndCanAddScryToTheHomeScreen",
+    "TestStory_Newcomer_CanSignUpAndAddScryToTheHomeScreen",
     "TestStory_Newcomer_SignUpStartTrialAndStudyWithinAMinute",
     "TestStory_S138_1_TheLandingPageSaysRememberEverything"
    ],
@@ -81,7 +81,8 @@
    ],
    "note": "Partial: home-screen installation needs a real device; everything else re-verified headed at verifiedSha.",
    "lastCheckedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
-   "lastCheckedAt": "2026-12-03T01:23:00Z"
+   "lastCheckedAt": "2026-12-03T01:23:00Z",
+   "coverage": "Test names follow the current contract. Browser checks and media describe the earlier design at verifiedSha."
   },
   {
    "requirementId": "PRODUCT.forgot-password-by-email",
@@ -413,19 +414,19 @@
   {
    "requirementId": "DESIGN.landing",
    "source": "DESIGN.md :: Landing",
-   "intent": "Two-column desktop hero (minmax(0,1fr) minmax(0,1.08fr)) on the drafting band, the one h1 \"Remember everything.\" in Display within the 16ch measure ([S138-1]), lede naming active recall and spaced repetition, one accent action \"Start the 7-day trial\" with no hero Sign in ([S135-1]), the trial terms \"7 days free · no card needed · $5/month after\", the Study Specimen with its [S131-1] subject header, four ruled rows, quiet public footer; at 760 px and below the clean phone hero of [S135-1].",
+   "intent": "A full viewport of textured cobalt pairs “Remember everything.” with the engraved globe, one trial action and its terms. Sign in stays in the header. Short answers and the Misty Step credit sit above the valley print.",
    "verifiedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
    "verifiedAt": "2026-12-03T01:23:00Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
-    "TestDesign_S131_1_SpecimenSubjectHeader",
+    "TestDesign_IllustratedLandingIsDecorativeAndScoped",
     "TestDesign_S135_1_LandingOnPhones",
     "TestSlice36_PublicCopySaysNoCardUpFront",
-    "TestStory_Newcomer_SeesAJudgedCardAtAGlanceAndCanAddScryToTheHomeScreen",
+    "TestStory_Newcomer_CanSignUpAndAddScryToTheHomeScreen",
     "TestStory_S135_1_TheLandingPageIsCleanOnAPhone",
     "TestStory_S138_1_TheLandingPageSaysRememberEverything",
-    "TestDesign_S138_1_HeadlineKeepsDisplayAndItsMeasure"
+    "TestDesign_S138_1_HeadlineKeepsDisplay"
    ],
    "walkthroughChecks": [
     "verify-slice135 223/223 and verify-slice138 138/138 at verifiedSha; the Specimen keeps its Specimen-only next-card cue (DESIGN now says the real Study screen shows none).",
@@ -473,7 +474,8 @@
    ],
    "note": "Historical verification notes (not claims about the current revision): Re-verified 2026-11-28 for the da8c8072..757a970f push (Slice 140): every walkthroughCheck re-passed by name in the regression result JSONs (verify-slice106/113/125/135/138/139, all exit 0) run on the 82678297 build, and verify-slice140 774/774 covers the changed header and sign-in path; go test ./... green at 82678297.",
    "lastCheckedSha": "0c7d499e6adf8b3870d84da52641854c0c4e585b",
-   "lastCheckedAt": "2026-12-03T01:23:00Z"
+   "lastCheckedAt": "2026-12-03T01:23:00Z",
+   "coverage": "Test names follow the current contract. Browser checks and media describe the earlier design at verifiedSha."
   },
   {
    "requirementId": "DESIGN.controls-inputs-hover",
@@ -904,16 +906,15 @@
   },
   {
    "requirementId": "S106-1",
-   "source": "PRODUCT.md :: [S106-1]; DESIGN.md :: Landing, Icons (How Scry works), Shape (texture), Motion",
-   "intent": "Landing Study Specimen steps Prompt/Answer/Judged on its own or by step, holds on hover/focus, rests on Judged without script and under reduced motion; four schedule facts on one line beside icons, ≥12 px clear; four how-it-works rows with icons.",
+   "source": "intent/overview.md :: [S106-1], DESIGN.md :: Landing",
+   "intent": "Explain how Scry helps the learner and lead directly to signup. Keep the public page free of simulated practice. Preserve the illustrations with scripting off and respect reduced motion.",
    "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
    "verifiedAt": "2026-11-28T11:42:46Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
-    "TestS106_1_LandingSpecimenStepsAndRestsOnJudged",
-    "TestS106_1_SpecimenScheduleGridCSS",
-    "TestS106_1_HowScryWorksRowsHaveIcons"
+    "TestS106_1_LandingInvitesSignupWithoutSimulatedPractice",
+    "TestDesign_IllustratedLandingIsDecorativeAndScoped"
    ],
    "walkthroughChecks": [
     "[desktop-light] landing: served resting on Judged",
@@ -979,7 +980,8 @@
      "mediaType": "video/mp4"
     }
    ],
-   "note": "Re-verified 2026-11-26 at e9d2cdd8 after [S135-1]: every walkthroughCheck re-passed in verify-slice106-results.json / verify-slice113-results.json / s125-results.json / s135-results.json."
+   "note": "Re-verified 2026-11-26 at e9d2cdd8 after [S135-1]: every walkthroughCheck re-passed in verify-slice106-results.json / verify-slice113-results.json / s125-results.json / s135-results.json.",
+   "coverage": "Test names follow the current contract. Browser checks and media describe the earlier design at verifiedSha."
   },
   {
    "requirementId": "S106-2",
@@ -1686,8 +1688,8 @@
   },
   {
    "requirementId": "S135-1",
-   "source": "PRODUCT.md :: [S135-1]; DESIGN.md :: Landing, Landing on phones ([S135-1]), Shape and texture, Sign-up and trial, Phones",
-   "intent": "Landing clean on a phone: at 760 px and below the drafting band runs edge to edge with only top/bottom rules and no ruler ticks, content and the Specimen border 16 px from the screen edges; one full-width >= 48 px \"Start the 7-day trial\" and no hero Sign in on any width (Sign in once, in the header); terms \"7 days free · no card needed · $5/month after\" on one line, breaking only between phrases; Prompt and Answer drawn as the phone Study screen so no stage leaves a blank run > 24 px and the Specimen keeps one height; desktop unchanged apart from the single action and the terms.",
+   "source": "intent/overview.md :: [S135-1], DESIGN.md :: Landing, Sign-up and trial, Phones",
+   "intent": "On phones the hero fills at least one viewport, grows on short screens and keeps the trial terms readable. Show one signup action, one Sign in link in the header and no horizontal scroll.",
    "verifiedSha": "1652cb81ac8facece8f9a0c8c5b261b02bbc7385",
    "verifiedAt": "2026-12-03T00:20:57Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
@@ -1695,7 +1697,7 @@
    "tests": [
     "TestStory_S135_1_TheLandingPageIsCleanOnAPhone",
     "TestDesign_S135_1_LandingOnPhones",
-    "TestS106_1_LandingSpecimenStepsAndRestsOnJudged",
+    "TestS106_1_LandingInvitesSignupWithoutSimulatedPractice",
     "TestSlice36_PublicCopySaysNoCardUpFront",
     "scripts/verify-slice135.mjs"
    ],
@@ -1709,20 +1711,23 @@
      "mediaType": "application/json"
     }
    ],
-   "note": "Historical verification notes (not claims about the current revision): Negative control: verify-slice135.mjs against the master binary (574828c2) fails 55 of 136 checks. A 320 px phone breaks the terms into \"7 days free · no card needed ·\" / \"$5/month after\" (text-wrap: balance has little room, since the only break points are after the separators)."
+   "note": "Historical verification notes (not claims about the current revision): Negative control: verify-slice135.mjs against the master binary (574828c2) fails 55 of 136 checks. A 320 px phone breaks the terms into \"7 days free · no card needed ·\" / \"$5/month after\" (text-wrap: balance has little room, since the only break points are after the separators).",
+   "coverage": "Test names follow the current contract. Browser checks and media describe the earlier design at verifiedSha."
   },
   {
    "requirementId": "S131-1",
-   "source": "PRODUCT.md :: [S131-1]; DESIGN.md :: Study session: Subject header; Landing (Specimen)",
-   "intent": "Every Study card names its deck in a subject header (deck icon + name + spoiler-safe section, count at the right), and the landing Specimen shows the same header (\"Mental models · Set 1\" with layers icon, \"4 / 11\").",
-   "coverage": "partial: landing Specimen only",
+   "source": "intent/overview.md :: [S131-1], DESIGN.md :: Study session, Subject header",
+   "intent": "Each waiting Study card shows its deck icon and name when safe, with the session gauge on the right. The review shows its concept path.",
+   "coverage": "Test names follow the current contract. Browser checks and media describe the earlier design at verifiedSha.",
    "verifiedSha": "1652cb81ac8facece8f9a0c8c5b261b02bbc7385",
    "verifiedAt": "2026-12-03T00:20:57Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
-    "TestDesign_S131_1_SpecimenSubjectHeader",
-    "TestS106_1_LandingSpecimenStepsAndRestsOnJudged"
+    "TestStory_STUDY1_StudyShowsOnlyTheCurrentCard",
+    "TestS131_1_CardHeaderGuardsCurrentAndOtherAnswers",
+    "TestS131_1_HeaderRetainsTopicMentionedIncidentallyInAnotherExplanation",
+    "TestS131_1_HeaderGuardsShortNumericAnswerOfHeldSibling"
    ],
    "walkthroughChecks": [
     "verify-study1: every waiting card shows the subject header with the count ('4 / 10') at its right; verify-slice135 re-checked the Specimen header.",
@@ -1760,16 +1765,16 @@
   },
   {
    "requirementId": "S138-1",
-   "source": "PRODUCT.md :: [S138-1] (and [S106-6]); DESIGN.md :: Landing, Left ([S138-1])",
-   "intent": "The landing page's one h1 reads exactly \"Remember everything.\" (Display, sentence case, full stop) in the hero's existing 16ch measure, set as \"Remember\" over \"everything.\" at 1440x900 and 390x844 with no word broken; document.title and og:title read \"Remember everything · scry\"; \"Keep what's worth knowing\" appears nowhere a visitor can see; lede, trial action, trial terms, Specimen, rows and site description unchanged.",
+   "source": "intent/overview.md :: [S138-1], DESIGN.md :: Landing",
+   "intent": "The single hero heading reads “Remember everything.” The browser tab and link preview read “Remember everything · scry”.",
    "verifiedSha": "abc18415c0c50852032a00471f59ee7095ce5a8b",
    "verifiedAt": "2026-11-28T11:42:46Z",
    "criticVerdict": "PENDING_COLD_CRITIC",
    "realPathVerified": true,
    "tests": [
     "TestStory_S138_1_TheLandingPageSaysRememberEverything",
-    "TestDesign_S138_1_HeadlineKeepsDisplayAndItsMeasure",
-    "TestStory_Newcomer_SeesAJudgedCardAtAGlanceAndCanAddScryToTheHomeScreen"
+    "TestDesign_S138_1_HeadlineKeepsDisplay",
+    "TestStory_Newcomer_CanSignUpAndAddScryToTheHomeScreen"
    ],
    "walkthroughChecks": [
     "[desktop-light] [S138-1] the landing page has exactly one h1",
@@ -1899,7 +1904,8 @@
      "mediaType": "text/html"
     }
    ],
-   "note": "Rebased onto origin/master e701ff4d ([S135-1] and the landing part of [S131-1], PR #524). After the rebase the [S135-1] phone column is the full 16ch (345 px at 32 px), which held \"Remember everything.\" on one line at 390x844; .hero .display { width: min-content; } (inside the unchanged 16ch max-width) restores \"Remember\" over \"everything.\" on every width. Negative control: verify-slice138.mjs against the e701ff4d build fails 28 [S138-1] checks. verify-slice135.mjs passes 223/223 on the same binary, so no [S135-1] regression."
+   "note": "Rebased onto origin/master e701ff4d ([S135-1] and the landing part of [S131-1], PR #524). After the rebase the [S135-1] phone column is the full 16ch (345 px at 32 px), which held \"Remember everything.\" on one line at 390x844; .hero .display { width: min-content; } (inside the unchanged 16ch max-width) restores \"Remember\" over \"everything.\" on every width. Negative control: verify-slice138.mjs against the e701ff4d build fails 28 [S138-1] checks. verify-slice135.mjs passes 223/223 on the same binary, so no [S135-1] regression.",
+   "coverage": "Test names follow the current contract. Browser checks and media describe the earlier design at verifiedSha."
   },
   {
    "requirementId": "S139-1",

@@ -1,6 +1,6 @@
 # Scry: design
 
-Scry helps a reader turn curiosity into understanding and keep it through recall. Follow the [Misty Step and Manaburn design contract](intent/umber-gable-theme-system.md). Follow the Landing section for the public page. Use Scry’s cobalt ink for the printed phases, headline, focus and active choices. Keep the reading surface and primary actions nearly monochrome. Reserve warm red for feedback and danger. Sign-in, Study and its full-page lesson use the selected Quiet Focus prototype. Keep the fanned mark and halftone phases, with archival paper, serif prompts, ink actions and plain button labels. The fanned deck mark, keyboard behavior and answer comparisons stay familiar.
+Scry helps a reader turn curiosity into understanding and keep it through recall. Follow the [Misty Step and Manaburn design contract](intent/umber-gable-theme-system.md). Follow the Landing section for the public page. Use Scry’s cobalt ink for printed phases, focus and active choices. On the public page, set the headline in paper against cobalt. Keep the reading surface and primary actions nearly monochrome. Reserve warm red for feedback and danger. Sign-in, Study and its full-page lesson use the selected Quiet Focus prototype. Keep the fanned mark and halftone phases, with archival paper, serif prompts, ink actions and plain button labels. The fanned deck mark, keyboard behavior and answer comparisons stay familiar.
 
 **Owner ruling 2026-12-08 · One Thing at a Time.** Two nouns: a **Topic** holds **Concepts**, and Concepts hold cards. Every card and concept sits on a 0–5 mastery ladder with three one-word states: **Queued** (level 0; never asked cold), **Learning** (levels 1–3; the Socratic tutor and visual plates are active) and **Mastering** (levels 4–5; FSRS keeps it). Use stability at the last direct graded answer for the ladder. Related recall can change timing without promoting a card. Missing a review pulls a card back to Learning. Signed-in navigation is two tabs, **Study** and **Topics**. The whole-library Knowledge Map and Copy ID on Study cards are retired. See Learn stage, Topics, and Page headers below. Where older text in this file disagrees, this ruling wins.
 
@@ -56,7 +56,7 @@ The fonts are self-hosted under the SIL Open Font License.
 
 | Step | Size / line height | Weight | Use |
 | --- | --- | --- | --- |
-| Judgment | 96–160 px / 1.0 (fluid; 72 px on phones) | 600 | The struck answer and the right answer on a miss in the landing Specimen |
+| Hero | Fluid, up to 171 px / 0.88 (up to 102 px / 0.91 on phones) | 400 | The two-line public headline |
 | Display | 46–64 px / 1.02 (44 px on phones) | 400 | Page titles |
 | Question | 27–38 px / 1.18 | 500 | Study prompt before and after an answer |
 | Title | 24 px / 1.25 | 500 | Idea titles, set titles |
@@ -78,7 +78,7 @@ One family of inline SVG line icons, drawn on a 24 px grid: `stroke="currentColo
 - **Actions and verdicts:** Add (plus), Added (check), Why? (chevron), Edit card (pencil), Snooze (an alarm clock with a z on its face), Delete (a bin), Enlarge (two corners drawn outward), Copy ID (copy: two offset rounded squares; a check while it reads "Copied"); Correct (check in a circle), Almost (a tilde in a circle), Incorrect (a cross in a circle).
 - **Bridge cards:** Repeated miss, Break into smaller steps and Build bridge cards (a bridge: a deck on two piers over an arch), Held by N bridges (a pause mark in a circle), Release hold (a play mark in a circle), Remove a drafted bridge (a cross). 16 px beside their words, in the words' color.
 - **Schedule facts:** Next review (calendar), Interval (a span between two stops; stopwatch in the review strip), Stability (an anchor), Difficulty (a gauge), Reviews (a clock with a turning arrow). Outside the review strip, render these at 14 px in ink-muted beside their mono label; in the strip only the calendar and stopwatch appear.
-- **How Scry works:** the landing page's four rows each have a 20 px icon beside the Title: a clock (the five-minute daily loop), a check in a circle (judged on understanding, and exact texts), layered books (starter sets, Markdown capture, imports), a lock (private, exports, API tokens).
+- **Public page.** A right arrow accompanies the trial action. An up arrow beside Scry in the footer leads back to the top. Keep both labels readable without their icons.
 
 ## Color
 
@@ -98,11 +98,11 @@ Primary actions have ink backgrounds with paper lettering. The highlighter on an
 
 ## Shape, space and texture
 
-Use fine rules and open space between rows. Cards have 12–16 px corners. Primary buttons are pills. Reading measure is at most 68 characters. The page frame is 1120 px. Reserve the tactile halftone field for the landing hero. Study has a solid ground with no repeating pattern, even during a wait. Use the in-place progress indicator.
+Use fine rules and open space between rows. Cards have 12–16 px corners. Primary buttons are pills. Reading measure is at most 68 characters. The page frame is 1120 px. Use the engraved halftones in the public hero and footer. Study has a solid ground with no repeating pattern, even during a wait. Use the in-place progress indicator.
 
 ## Motion ([S113-2])
 
-Every action and every state change moves, subtly. Each is one deliberate transition of 120–240 ms on a crisp ease-out (`cubic-bezier(0.2, 0, 0, 1)`), moving at most 8 px. Quiet Focus presses settle to 97% for 120 ms, and the verdict glyph arrives from 94%. Underlines and strikes draw by clip. No springs, bounces, overshoot, parallax, staggered cascades or decorative loops. Motion backs up what the words already say: nothing waits on an animation (keys, input and focus act at once), and a new transition takes over from wherever the last one is. Only opacity, transform, color, border and a drawn stroke animate, plus the answer field's height, the Edit card drawer and the Study materials disclosure ([S139-2]).
+Every action and every state change moves, subtly. Each is one deliberate transition of 120–240 ms on a crisp ease-out (`cubic-bezier(0.2, 0, 0, 1)`), moving at most 8 px. Quiet Focus presses settle to 97% for 120 ms, and the verdict glyph arrives from 94%. Underlines and strikes draw by clip. Avoid springs, bounces, overshoot, parallax and staggered cascades. Reserve repeating decorative motion for the public artwork. Motion backs up what the words already say: nothing waits on an animation (keys, input and focus act at once), and a new transition takes over from wherever the last one is. Only opacity, transform, color, border and a drawn stroke animate, plus the answer field's height, the Edit card drawer and the Study materials disclosure ([S139-2]).
 
 | Moment | Motion |
 | --- | --- |
@@ -111,7 +111,7 @@ Every action and every state change moves, subtly. Each is one deliberate transi
 | Keyboard focus | The 2 px accent ring fades in, 120 ms |
 | Answer field grows | Height eases to the new row, 120 ms, measured without collapsing the visible field, so it never flickers, shrinks mid-word or moves the prompt above |
 | Checking | After 400 ms a 12-column dither waveform appears in the reserved status line. The action row does not move. Reduced motion holds the waveform still and the accessible label announces Thinking once |
-| Verdict | The inline verdict, reason and comparison fade in with a 4 px rise (200 ms); the highlight, when present, draws once. The landing Specimen retains its drawn mark |
+| Verdict | The inline verdict, reason and comparison fade in with a 4 px rise (200 ms). The highlight, when present, draws once. |
 | Card advance | A prepared next card appears at once and takes focus while the server confirms the queue position. If the buffer is empty, the normal review fade (120 ms) and card rise (200 ms, 8 px) apply after the response. The subject header does not rise with it: it holds its place and only its content changes (next row) |
 | Subject header ([S131-1]) | When the next card comes from a different deck, the header's icon and name cross-fade in place: the old ones fade out (120 ms) and the new ones fade in (160 ms), opacity only, ease-out, no rise, slide or scale. From the same deck they stay still. The count changes at once. Under reduced motion the new header simply appears |
 | Destination switch | Same-origin navigation cross-fades content over 160 ms. The current destination has a filled ink background. |
@@ -129,7 +129,7 @@ Busy indicators animate while work is pending. The reading surface stays still. 
 
 ## Brand mark and wordmark ([S113-3], restored exactly in [S125-1])
 
-Scry's mark is **L3-S3, the Fanned Scry Reveal · Cobalt Tilt**, exactly as Phaedrus approved it in Visual Lab 1: three solid portrait playing cards fanned up and to the right, the top one in Signal Cobalt tilted 10° clockwise to reveal its prompt bar, a quiet nod to scrying, turning up the top card of a deck. It pairs with the lowercase IBM Plex Mono wordmark (`scry`, ink). It replaces both the earlier scrying-lens mark and the interim flat-outline deck of PR #515 on every surface; neither may ship anywhere.
+Scry's mark is **L3-S3, the Fanned Scry Reveal · Cobalt Tilt**, exactly as Phaedrus approved it in Visual Lab 1: three solid portrait playing cards fanned up and to the right, the top one in Signal Cobalt tilted 10° clockwise to reveal its prompt bar, a quiet nod to scrying, turning up the top card of a deck. The public masthead pairs it with Scry in Instrument Serif. It replaces both the earlier scrying-lens mark and the interim flat-outline deck of PR #515 on every surface; neither may ship anywhere.
 
 **Canonical SVG (binding, verbatim).** This geometry is the mark. Every surface draws it from these numbers on a 32 × 32 grid, with no reinterpretation, redrawing, re-proportioning or rounding: three solid **portrait** cards, each `width="16" height="19" rx="2.5"` (taller than wide), stacked back to front, the top card rotated **10° clockwise** around (19, 14). Only the fills change between light and dark.
 
@@ -166,13 +166,14 @@ Dark (`page` `#12101A`):
 | Top card | `<rect x="11" y="3.5" width="16" height="19" rx="2.5"/>` inside `<g transform="rotate(10 19 14)">` | `#0562EF` | `#3B82F6` |
 | Prompt bar | `<rect x="14.5" y="7" width="9" height="2" rx="1" opacity="0.85"/>` inside the same rotated group | `#FFFFFF` | `#DBEAFE` |
 
-- **What must survive at every size.** Portrait cards (16 wide by 19 tall, never landscape), solid layered slabs (filled, never outlined or stroked), the back and middle cards upright and the cobalt top card tilted 10° clockwise with its prompt bar riding the tilt. The whole mark sits inside the 32 × 32 grid with nothing clipped. These fills are the mark's own fixed brand colors: they do not follow the theme tokens (the dark top card is `#3B82F6`, not the `accent` `#4D8DFF`), and only the light/dark pair switches.
+- **What must survive at every size.** Portrait cards (16 wide by 19 tall, never landscape), solid layered slabs (filled, never outlined or stroked), the back and middle cards upright and the top card tilted 10° clockwise with its prompt bar riding the tilt. The whole mark sits inside the 32 × 32 grid with nothing clipped. Use the fixed light and dark brand fills above in the app and icons. The public cobalt masthead uses the reversed palette below.
 - **Surfaces.** Each one uses the canonical SVG above, scaled whole:
-  - **Header:** 24 px square in the top bar, 8 px before the `scry` wordmark and centred on it (in the 56 px signed-out header and the 48 px phone brand row alike), light or dark fills by the active mode.
+  - **App and account headers.** Center the 24 px square mark 8 px before the wordmark. Use the light or dark fills for the active mode.
+  - **Public masthead.** Place the 36 px deck 6 px before the serif wordmark, reducing the deck to 30 px at widths up to 760 px. Against the cobalt ground, use `#9CBDFF` for the back, `#08194E` for the middle, `#FFF9EB` for the top card and `#133AB5` for the prompt bar.
   - **SVG favicon:** one `viewBox="0 0 32 32"` SVG carrying both fill sets, switched by `prefers-color-scheme`.
   - **PNG favicons, 16 px and 32 px:** rasterised from the canonical SVG and hinted for crispness: the upright cards' edges land on whole pixels, and the portrait proportion, the three solid layered slabs and the tilted cobalt top card with its lighter prompt bar all stay readable. Hinting may snap edges but never turns the cards landscape, outlines them, drops a card or straightens the tilt.
   - **App icons, 64, 180, 192 and 512 px:** the mark centred in a continuous-corner squircle with a safe-zone margin (the mark at 62.5% of the icon, 40 px on the 64 px icon, so it stays inside the maskable safe zone), on `#FFFFFF` with a 1 px `line` edge using the light fills, or on `#12101A` using the dark fills. The dark icon is the home-screen (`apple-touch-icon` at 180 px), manifest and maskable icon (192 and 512 px) and the social preview icon.
-- **Rules.** The mark is a brand shape, not an interface icon: the rule against filled or colored icon tiles governs icons, and the Study icon (a stack of cards) stays a monochrome line glyph in its text color, so the two are never confused. The mark never animates, never sits on the accent and never appears without `scry` in the header. The squircle is the one rounded surface Scry ships, and only as the app icon.
+- **Rules.** The mark is a brand shape, not an interface icon: the rule against filled or colored icon tiles governs icons, and the Study icon (a stack of cards) stays a monochrome line glyph in its text color, so the two are never confused. Keep the deck still, including on hover. Give its home link an accessible name even when the wordmark is hidden. The squircle is the one rounded surface Scry ships, and only as the app icon.
 
 ## Key screens and states
 
@@ -182,7 +183,7 @@ Browsers requesting HTML at `/api/v1` use the native plain-text `/llms.txt` view
 
 ### Landing
 
-The owner’s second print pass supersedes earlier landing guidance. Use C’s engraved hand and miniature world, A’s deck and valley, a full viewport of textured cobalt and the sentence “Remember everything.” Use the next two lines to explain how a topic becomes lasting recall. Sign in sits in the header. One clear signup link leads to the real trial, with its duration, card policy and price visible alongside it. The footer sets useful links on paper above an edge-to-edge print. Omit demos and feature lists.
+Open with the fanned deck, an engraved hand holding a miniature world, a full viewport of textured cobalt and the sentence “Remember everything.” Use the next two lines to explain how a topic becomes lasting recall. Sign in sits in the header. One clear signup link leads to the real trial, with its duration, card policy and price visible alongside it. Above the edge-to-edge valley print, set the Misty Step credit and a return link on paper. Let visitors open one short answer at a time about topics, practice or the end of the trial. Omit demos and feature lists.
 
 The ink can vary subtly in place. Preserve the contours, keep type still, respect reduced motion and provide a still version without scripting. No scattered particles, zoom, gloss or tilting marks. Highlight interactive elements through ink, rules, contrast and precise focus states. Let the hero grow on short screens so the pitch and action remain readable.
 
@@ -226,7 +227,7 @@ The center of Scry. **One card, one centered column ([STUDY-1], owner ruling 202
 
 **Interleaved and focused sessions ([S111-1], [SCHED-1]).** Both use the review-first scheduler in intent/overview.md. Every card has a deck subject header. Focused study adds a named exit icon for **Study all decks** alongside the subject. Expose the spoiler-safe focus name to screen readers.
 
-**Subject header ([S131-1]).** While it waits, every Study card opens with one subject header row directly above the prompt, so a short prompt ("A", "72", "O(log n)") never leaves the learner guessing which deck it is from in an interleaved session. It is the card's own context, not an eyebrow label over a heading (see Principles), and it appears only on Study cards and the landing Specimen.
+**Subject header ([S131-1]).** While it waits, every Study card opens with one subject header row directly above the prompt, so a short prompt ("A", "72", "O(log n)") never leaves the learner guessing which deck it is from in an interleaved session. After grading, replace it with the concept path.
 
 - **Left: icon and name.** The deck's 16 px subject icon (see Icons), 8 px before the deck's name: the starter set's or top-level idea's own title as written ("NATO phonetic alphabet", "Mental models", "Kitchen numbers"), in Text at Body size (17 px; 16 px on phones), weight 500, in ink, and the icon in ink with it, so both meet 4.5:1 in light and dark. After the name, on the same line and only when the place has one, the section in Meta mono ink-muted after a middle dot: the neutral "· Set 1" while the card waits, the real section ("· Letters A–I") once the answer is in. For example: `[radio mast] NATO phonetic alphabet · Set 1`.
 - **Right: session gauge.** Show ticks at every width. Announce “Card 4 of 11” without duplicating the count on screen. Completed ticks and the taller current needle are signal blue. Upcoming ticks are neutral. The ticks are decorative and the count is readable by assistive technology. Snoozing an unanswered card removes its entry from both the number and the tick row; snoozing after review keeps the recorded entry.
@@ -408,8 +409,8 @@ Top up, cancel, + Add, item rows, Settings and similar actions use Tab and Enter
 **Top bar on phones ([S140-1]).** The top of the screen is the crispest thing on it. Scry draws the header; the phone draws its own status bar and browser bar.
 - **Solid controls.** Place the mark, navigation and appearance control on opaque surfaces. Keep the area behind them clear of the field, shadows and filtering effects.
 - **Still on press:** nothing in the header moves when pressed. The Motion table's 1 px press nudge does not apply here, so press feedback in the header is color only.
-- **Whole pixels:** the mark (inline SVG at exactly 24×24), the wordmark, the trial line and each navigation icon sit on whole CSS pixels.
-- **Safe area:** the header adds `padding-top: env(safe-area-inset-top)` to the 48 px brand row and the 56 px signed-out row, never taking it out of them. A fixed, solid `page` strip the height of that inset sits above the page. Scrolled text and the dot grid pass under it with a hard edge. Where the inset is 0, nothing changes.
+- **Whole pixels.** The inline deck (30 px on the public page, 24 px in the app), the wordmark, the trial line and each navigation icon sit on whole CSS pixels.
+- **Safe area.** Add `env(safe-area-inset-top)` above the 48 px app brand row, 56 px account row or 66 px public masthead. Match the solid inset strip to the header ground so scrolled content stays clear of the status bar.
 - **OS chrome signals:** Scry signals the status bar and the browser or home-screen bar but does not paint them.
   - The one applying `theme-color` is the rendered mode's `page` color, including the Quiet Focus surface palette. It follows Settings at once.
   - `apple-mobile-web-app-status-bar-style` is absent or `default`, never `black-translucent`.
@@ -428,7 +429,7 @@ Use a solid paper inset at the status bar. Sign in has one centered reading colu
 
 ### Comparing designs
 
-Use the same question, attempt and outcome to compare compositions across recall, review and lesson at phone and desktop widths in both themes. The sign-in demo enters a sample recall without credentials or network calls. Keep interactive experiments independent of learner data and production routes. Preserve browser navigation, keyboard support and reduced motion when adopting a direction.
+On `/playground`, keep the hero or footer in view while switching compositions. Let the viewer change the illustration, footer, halftone and motion, hide the tools, and share a link to the result. Check both themes at phone and desktop widths. Preserve keyboard access, browser navigation and reduced motion. Sign in and the trial action use the same routes as the public page.
 
 
 ### Practice inside Study

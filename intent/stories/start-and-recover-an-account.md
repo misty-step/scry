@@ -8,11 +8,13 @@ checks:
 
 ## Journey
 
-Open the landing specimen, sign up, verify email, start Study, and recover access by email after forgetting the password.
+Open the public page, start the trial, verify your email and begin Study. If you forget your password, recover access by email.
 
 ## Contracts
 
-The landing page opens with “Remember everything.” and one trial action. The specimen demonstrates prompt, answer and judgment, pauses on hover or focus, and shows the judged frame without script or under reduced motion. The installable shell opens daily recall and caches only public offline assets. The seven-day trial starts at signup with no payment card. Verified email gates Study and Billing. Returning learners can reset a password by email. A valid signed-in arrival resolves directly to the intended screen, with explicit recovery on failure.
+The illustrated landing page opens with “Remember everything.” and explains how Scry turns a topic into practice. One trial action leads to `/signup`, with the duration, card policy and monthly price in view. Returning learners can sign in from the header. Both links work without script. Practice starts in Study.
+
+The installable shell opens daily recall and caches only public offline assets. The seven-day trial starts at signup with no payment card. Verified email gates Study and Billing. Returning learners can reset a password by email. A valid signed-in arrival resolves directly to the intended screen, with explicit recovery on failure.
 
 Sign in keeps the form and focus rings inside the screen, shows progress from submission through redirect and recovers on an error or a change of step. The public footer links to Misty Step.
 
