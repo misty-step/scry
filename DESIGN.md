@@ -6,7 +6,11 @@ Scry helps a reader turn curiosity into understanding and keep it through recall
 
 ## Print exploration
 
-Keep the fanned deck mark steady across every design. Compare six compositions at /playground with the same signup, appearance and illustrated footer behavior as the public site. Keep comparison tools separate from the page. The learner sees no simulated practice.
+The selected cover is C with the globe, the valley and fine halftone. Keep the fanned deck mark steady across every design. Compare six compositions at /playground with the same signup, appearance and illustrated footer behavior as the public site. Keep comparison tools separate from the page. The learner sees no simulated practice.
+
+### Product storyboard
+
+Keep design critique in the playground, clear of the learner’s path. Arrange captured pages by journey. Support an overview and a closer look, with the same selection on phone and desktop. Show the action that leads to each state. Let a reviewer pinpoint a component, distinguish what to keep from what to change, and export notes with their context. Make missing or simulated states explicit. Preserve the original screen composition in each capture.
 
 ## Focus
 
@@ -184,6 +188,8 @@ Browsers requesting HTML at `/api/v1` use the native plain-text `/llms.txt` view
 ### Landing
 
 Open with the fanned deck, an engraved hand holding a miniature world, a full viewport of textured cobalt and the sentence “Remember everything.” Use the next two lines to explain how a topic becomes lasting recall. Sign in sits in the header. One clear signup link leads to the real trial, with its duration, card policy and price visible alongside it. Above the edge-to-edge valley print, set the Misty Step credit and a return link on paper. Let visitors open one short answer at a time about topics, practice or the end of the trial. Omit demos and feature lists.
+
+The masthead rule has a uniform stroke and ends cleanly. Keep the wordmark free of hover underlining. The trial button keeps its horizontal arrow. Omit directional arrows from the footer and give the Misty Step link a continuous rule. Let the plus become a minus as each answer opens with Manaburn’s dither reveal. Keep native keyboard behavior, immediate reduced-motion states and the script-free disclosure.
 
 The ink can vary subtly in place. Preserve the contours, keep type still, respect reduced motion and provide a still version without scripting. No scattered particles, zoom, gloss or tilting marks. Highlight interactive elements through ink, rules, contrast and precise focus states. Let the hero grow on short screens so the pitch and action remain readable.
 
