@@ -1,0 +1,152 @@
+/* Print. Applied only in the storyboard browser on /library routes. */
+body:has(.concept-index, .concept-back) {
+  --page: #faf6e9;
+  --raised: #faf6e9;
+  --sunken: #eee9d9;
+  --accent: #1639b3;
+  --cobalt: #1639b3;
+  --line: #27210d2b;
+  background-color: var(--page);
+}
+body:has(.concept-index, .concept-back) .top-app .nav a[aria-current] {
+  background: var(--accent);
+}
+main.frame:has(.concept-index) { padding-block: clamp(24px, 4vw, 48px); }
+.concept-index { display: block; }
+.index-heading .page-title {
+  font: 400 clamp(64px, 7vw, 96px)/.97 var(--serif);
+  letter-spacing: -.04em;
+}
+.index-heading .page-title .icon { display: none; }
+.index-heading .btn, .library .pane-idea .idea-head .study-idea {
+  background: var(--accent);
+  color: var(--page);
+  border-color: var(--accent);
+  padding-inline: 24px;
+}
+@media (min-width: 761px) {
+  .index-heading > div { display: flex; gap: 28px; align-items: baseline; }
+}
+
+/* A continuous band of ink with the selected stage knocked out in paper. */
+.concept-index .phase-index {
+  position: static;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0;
+  border: 1px solid var(--accent);
+  background: var(--accent) url('/static/playground/grain.svg');
+  background-blend-mode: soft-light;
+  margin-block: 30px;
+}
+.phase-index .phase-link {
+  color: var(--page);
+  padding: 28px clamp(14px, 1.8vw, 24px);
+  border: 0;
+  gap: clamp(12px, 1.4vw, 20px);
+}
+.phase-index .phase-link + .phase-link { border-left: 1px solid #faf6e95c; }
+.phase-index .phase-link[aria-current] { background: var(--page); color: var(--accent); }
+.phase-index .phase-link::after { content: none; }
+.phase-index .phase-link .phase-name, .phase-link .phase-count, .phase-link .phase-question { color: inherit; }
+.phase-index .phase-name { font-size: clamp(28px, 3vw, 40px); }
+.phase-index .phase-count { font: 400 16px/1.5 var(--mono); }
+.phase-index .phase-question { font-size: 13px; opacity: .9; }
+.phase-index:has([aria-current]) .phase-question { display: none; }
+.phase-index .phase-link .phase-plate {
+  width: clamp(44px, 5vw, 68px);
+  transform: none;
+  background: radial-gradient(currentColor .7px, transparent 1px) center / 3.5px 3.5px;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.phase-index .phase-link .phase-plate::after {
+  background: currentColor;
+  mask-image: none;
+}
+.phase-link .phase-plate[data-phase-name="Queued"]::after {
+  mask-image: radial-gradient(ellipse 48% 55% at 30% 50%, transparent 99%, #000);
+}
+.phase-index .phase-link .phase-plate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(var(--accent) 1px, transparent 1.35px) center / 3.5px 3.5px;
+  mask-image: linear-gradient(140deg, transparent 39%, #000);
+}
+.phase-index .phase-link[aria-current] .phase-plate::before {
+  background-image: radial-gradient(var(--page) 1px, transparent 1.35px);
+}
+
+/* One scan line per concept. Keep the due count aligned across topics. */
+.index-tools { gap: 24px; padding-block: 8px 18px; border-bottom: 1px solid var(--ink); }
+.index-tools .input { background: transparent; border-color: var(--line); }
+.index-tools a { color: var(--ink); }
+.index-results .index-selection { margin-block: 25px; }
+.index-selection p { font-size: clamp(27px, 3vw, 40px); color: var(--accent); }
+.index-selection a { color: var(--accent); }
+.index-results .index-query { margin-block: 20px; }
+.index-results .concept-rows li { padding-block: 12px; }
+.concept-name .concept-title { font: 400 30px/1.12 var(--serif); letter-spacing: -.012em; }
+.concept-rows .row-action {
+  padding-inline: 0;
+  justify-content: end;
+  color: var(--accent);
+  font-weight: 500;
+  background: none;
+}
+@media (min-width: 761px) {
+  .phase-index .phase-text { align-self: stretch; grid-template-rows: auto 1fr; align-content: start; }
+  .phase-index .phase-question { align-self: start; }
+  .phase-index:has([aria-current]) .phase-text { align-self: center; }
+}
+@media (min-width: 900px) {
+  .index-tools .search { max-width: 52%; margin-right: auto; }
+  .index-results .concept-rows li { grid-template-columns: 16px minmax(0, 1fr) 44px 88px; gap: 24px; }
+  .concept-rows .concept-name { grid-template-columns: minmax(0, 1fr) 32% 80px; align-items: center; }
+  .concept-rows .concept-parent { grid-area: 1 / 2; font-size: 15px; }
+  .concept-rows .concept-cards { grid-area: 1 / 3; text-align: right; }
+}
+
+/* A selected topic reads like a chapter with its place in the index marked. */
+.library .pane-idea .idea-title {
+  font: 400 clamp(56px, 6vw, 88px)/1 var(--serif);
+  letter-spacing: -.035em;
+}
+.library .pane-idea .idea-summary { font-size: 19px; max-width: 50ch; }
+.library .pane-idea .item-q { font-size: 18px; }
+.library .pane-idea .section-label, .library .materials-heading .title {
+  color: var(--ink);
+  font: 400 32px/1.15 var(--serif);
+  letter-spacing: -.02em;
+}
+.library .materials-heading .title .icon { display: none; }
+.library .materials-heading { margin-bottom: 10px; }
+.library .links-self { background: var(--accent); color: var(--page); border-color: var(--accent); }
+.library .links-list { row-gap: 6px; }
+.library .pane-outline { padding-right: 30px; }
+.library .pane-outline .input { border-radius: 24px; background: transparent; }
+.library .outline-row:not(.is-sub) { font-weight: 500; border-top: 1px solid var(--line); }
+.library .outline-row[aria-current] { background: var(--accent); color: var(--page); }
+.library .outline-row[aria-current] .outline-num { color: inherit; }
+.library .outline-row[aria-current] .mastery-bars i.is-on { background: var(--page); }
+@media (hover: hover) {
+  .phase-index .phase-link:not([aria-current]):hover { background-color: #ffffff18; }
+  .concept-rows li:has(.concept-name:hover, .row-action:hover) { background: #1639b309; }
+  .concept-rows .row-action:hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+@media (max-width: 760px) {
+  .index-heading .btn { padding-inline: 16px; }
+  .index-heading .topic-totals { margin-top: 12px; }
+  .concept-index .phase-index { margin-block: 20px; }
+  .phase-index .phase-link { padding: 16px 2px; gap: 10px; }
+  .phase-index .phase-name { font-size: clamp(22px, 6.6vw, 28px); }
+  .phase-index .phase-count { font-size: 13px; }
+  .phase-index .phase-link .phase-plate { width: 36px; }
+  .index-results .index-tools { gap: 4px; padding-block: 8px 12px; }
+  .index-results .index-selection { margin-block: 16px; }
+  .index-results .concept-name .concept-title { font-size: 24px; }
+  .concept-rows .concept-name { row-gap: 6px; }
+  .concept-rows .pin-action { color: var(--ink-muted); }
+  .library .pane-idea .idea-title { margin-top: 18px; }
+  .library .pane-idea .idea-summary { font-size: 17px; }
+}
