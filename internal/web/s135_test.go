@@ -58,5 +58,9 @@ func TestDesign_S135_1_LandingOnPhones(t *testing.T) {
 	has(t, cssRule(t, css, ".nowrap"), "white-space: nowrap;")
 	has(t, cssRule(t, css, ".trial-terms-line"), "text-wrap: balance;")
 	press, _ := staticAsset(t, w, "/static/playground/press.css")
-	has(t, press, "100svh", ".hero-act", "@media")
+	has(t, cssRule(t, press, ".public-print .hero"), "min-height: calc(100svh - var(--mast) - var(--tools))")
+	has(t, cssRule(t, press, ".plate"), "pointer-events: none")
+	phone := between(t, press, "@media (max-width: 760px)", "\n}")
+	has(t, between(t, phone, ".public-print .hero {", "}"), "flex-direction: column")
+	has(t, between(t, phone, ".hero-act .btn {", "}"), "width: 100%", "min-height:")
 }

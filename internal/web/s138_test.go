@@ -44,4 +44,7 @@ func TestDesign_S138_1_HeadlineKeepsDisplay(t *testing.T) {
 	sheet, _ := staticAsset(t, w, "/static/app.css")
 	has(t, sheet, `--serif: "Instrument Serif",`)
 	has(t, cssRule(t, sheet, ".display"), "font: 400 var(--display)/", "var(--serif);")
+	press, _ := staticAsset(t, w, "/static/playground/press.css")
+	has(t, cssRule(t, press, ".public-print .display"), "var(--serif)")
+	has(t, cssRule(t, press, ".public-print .display span"), "display: block")
 }
