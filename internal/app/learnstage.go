@@ -193,9 +193,9 @@ func (a *App) lessonContent(ctx context.Context, uid int64, it store.Item, in ai
 	if studio.IsDelayedJudgment(in.Question, in.Expected) {
 		return ai.LearnPack{
 			Framing: "You study a word pair. Why does waiting, then seeing only the first word, help you predict what you’ll remember tomorrow?",
-			What:    "After a delay, you have to retrieve the second word from memory. Right away, it may still be in mind.",
-			Example: "Study river → glass. Five minutes later, look at river alone. Can you recall glass?",
-			Why:     "A judgment of learning is a prediction of later recall. A fresh memory can make you overconfident.",
+			What:    "Right away, the answer may still be in mind. Waiting lets that freshness fade. Hiding the answer makes you retrieve it from memory.",
+			Example: "Study river → glass. Five minutes later, the pair may still look familiar. If you see only river, can you recall glass?",
+			Why:     "A judgment of learning is a prediction of later recall. Trying to recall the answer from the cue gives you a preview of that test.",
 			Checks:  []ai.LearnProbe{{Question: "You wait five minutes but read both words before predicting recall. What evidence are you missing?", Answer: "Whether the cue alone can bring back the second word."}},
 		}, nil
 	}

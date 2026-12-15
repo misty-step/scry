@@ -186,6 +186,33 @@ func TestTutorRejectsRubricFromStoredReviewAndModel(t *testing.T) {
 	}
 }
 
+// [REV-1] [REV-2] Hold the delay constant and vary only the visible cue.
+func TestStory_REV1_REV2_DelayedJudgmentContrast(t *testing.T) {
+	const question = "Why are delayed, cue-only judgments of learning (JOLs) far more accurate than immediate JOLs?"
+	const expected = "Delayed cue-only predictions draw on long-term memory, while immediate ones may rely on a fresh answer."
+	c := app.ReviewDistinction(question, expected)
+	if c == nil || len(c.Terms) != 2 || len(c.Example) != 2 || !strings.Contains(c.Takeaway, "five minutes") {
+		t.Fatalf("missing shared delay: %+v", c)
+	}
+	if c.Terms[0].Label != "Both words" || !strings.Contains(c.Terms[0].Body, "familiar") ||
+		c.Terms[1].Label != "Cue only" || !strings.Contains(c.Terms[1].Body, "bring back") {
+		t.Fatalf("missing recognition vs recall contrast: %+v", c.Terms)
+	}
+	for _, term := range c.Terms {
+		if !strings.Contains(term.Body, "river") || !strings.Contains(term.Body, "glass") {
+			t.Fatalf("both conditions must use the same word pair: %+v", term)
+		}
+	}
+	if steps := app.ReviewExample(question, expected, "Learning Science"); len(steps) != 2 ||
+		steps[0] != c.Example[0] || steps[1] != c.Example[1] || !strings.Contains(steps[1].Body, "Cover glass") {
+		t.Fatalf("missing worked example: %+v", steps)
+	}
+	if app.ReviewDistinction(question, "An unrelated edited answer.") != nil ||
+		app.ReviewDistinction("What are judgments of learning?", expected) != nil {
+		t.Fatal("unrelated question or answer selected the paired-word lesson")
+	}
+}
+
 func TestTutorSpacingReviewUsesAConcreteWorkedExample(t *testing.T) {
 	w := newStudyWorld(t, filepath.Join(t.TempDir(), "spacing.sqlite"))
 	t.Cleanup(func() { w.st.Close() })

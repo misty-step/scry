@@ -265,6 +265,19 @@ type ReviewContrast struct {
 }
 
 func ReviewDistinction(prompt, expected string) *ReviewContrast {
+	if studio.IsDelayedJudgment(prompt, expected) {
+		return &ReviewContrast{
+			Takeaway: "Even after five minutes, familiarity can fool you.",
+			Terms: []studio.TutorialStep{
+				{Label: "Both words", Body: "“river” and “glass” look familiar together."},
+				{Label: "Cue only", Body: "Can “river” bring back “glass”?"},
+			},
+			Example: []studio.TutorialStep{
+				{Label: "Right away", Body: "Study the pair river and glass. With both words fresh in mind, it’s easy to think you’ll remember them tomorrow."},
+				{Label: "Five minutes later", Body: "Reading the pair again might feel just as easy. Cover glass before you look. If river alone brings it back, you’ve done what tomorrow’s test asks."},
+			},
+		}
+	}
 	q, a := strings.ToLower(prompt), strings.ToLower(expected)
 	if !strings.Contains(q, "differ") && !strings.Contains(q, "distinguish") && !strings.Contains(q, "contrast") && !strings.Contains(q, "compare") {
 		return nil
@@ -320,12 +333,6 @@ func cardExample(title, prompt, answer string) (string, []studio.TutorialStep) {
 	if contrast := ReviewDistinction(prompt, answer); contrast != nil {
 		return contrast.Takeaway, contrast.Example
 	}
-	if studio.IsDelayedJudgment(prompt, answer) {
-		return "A delayed check helps you decide what to study again.", []studio.TutorialStep{
-			{Label: "Right away", Body: "Study the pair river and glass. Both words still feel familiar, so it’s easy to predict you’ll remember them."},
-			{Label: "Five minutes later", Body: "Cover glass and look only at river. Can you bring back the missing word? That’s closer to what you’ll do tomorrow."},
-		}
-	}
 	if title == references.DeliberatePractice {
 		return "A specific target and feedback make each repetition a chance to improve.", []studio.TutorialStep{
 			{Label: "Isolate the hard part", Body: "A violin teacher notices an uneven shift and assigns a two-note drill at a slower tempo."},
@@ -362,6 +369,9 @@ func fallbackTutorial(in ai.TutorInput) studio.Tutorial {
 			lesson.Simpler = "Pick one thing you keep getting wrong. Have someone show you how to fix it. Try that part again."
 		case "NATO phonetic alphabet":
 			lesson.Simpler = "A single letter is easy to mishear. Say a whole word that starts with it."
+		}
+		if studio.IsDelayedJudgment(in.Origin.Prompt, answer) {
+			lesson.Simpler = "Someone’s name looks familiar on their badge. When you see their face later, can you remember the name without the badge?"
 		}
 		if why, steps := cardExample(in.Title, in.Origin.Prompt, answer); len(steps) > 0 {
 			lesson.Why, lesson.Steps = why, steps
