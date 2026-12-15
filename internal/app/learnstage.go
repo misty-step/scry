@@ -6,6 +6,7 @@ import (
 	"errors"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"scry/internal/ai"
 	"scry/internal/references"
@@ -535,22 +536,42 @@ func (a *App) LearnAsk(ctx context.Context, u store.User, itemID int64, ask stri
 		}
 		submitted = rv.Answer
 	}
-	in, place := a.learnInput(ctx, us, it)
-	pack, _ := a.lessonContent(ctx, u.ID, it, in, place, false)
-	in.Example = pack.Example
+	var previous LearnChat
 	if n := len(st.Chat); n > 0 {
-		in.PreviousAsk, in.PreviousReply = st.Chat[n-1].Ask, st.Chat[n-1].Reply
+		previous = st.Chat[n-1]
 	}
 	if n := len(st.Turns); n > 0 && st.Turns[n-1].Answer != "" {
 		t := st.Turns[n-1]
 		submitted = strings.TrimSpace(t.Claim+" "+t.Question) + " — " + t.Answer
 	}
+	reply, err := a.learnReply(ctx, u, it, submitted, previous, ask)
+	if errors.Is(err, ErrJudgeUnavailable) {
+		reply = "Couldn't answer that just now. Try again."
+	} else if err != nil {
+		return err
+	}
+	st.Chat = appendChat(st.Chat, LearnChat{Ask: ask, Reply: reply})
+	return a.saveLearn(ctx, us, itemID, st, false)
+}
+
+func appendChat(chat []LearnChat, turn LearnChat) []LearnChat {
+	chat = append(chat, turn)
+	return chat[max(0, len(chat)-maxLearnChat):]
+}
+
+// Resolve a follow-up against one exchange and the graded attempt. Never
+// request a new lesson or a judgment to answer a question.
+func (a *App) learnReply(ctx context.Context, u store.User, it store.Item, submitted string, previous LearnChat, ask string) (string, error) {
+	in, place := a.learnInput(ctx, a.Store.For(u.ID), it)
+	pack, _ := a.lessonContent(ctx, u.ID, it, in, place, false)
+	in.Example = pack.Example
+	in.PreviousAsk, in.PreviousReply = previous.Ask, previous.Reply
 	in.Attempt = ai.Clip(ai.PlainLine(submitted), 600)
 	reply := ""
 	if teacher, model := a.learnTeacher(); teacher != nil {
 		reservation, err := a.reserve(ctx, u.ID, a.ExplainBudget())
 		if err != nil {
-			return err
+			return "", err
 		}
 		work, cancel := context.WithTimeout(ctx, 20*time.Second)
 		text, use, err := teacher.LearnReply(work, model, in, ask)
@@ -561,17 +582,111 @@ func (a *App) LearnAsk(ctx context.Context, u store.User, itemID int64, ask stri
 		} else {
 			a.Log.WarnContext(ctx, "learn follow-up unavailable", "user", u.ID)
 		}
-	} else {
+	} else if a.Cfg.TestMode {
 		reply = ai.FakeLearnReply(in, pack, ask)
 	}
-	if reply == "" || !ai.SafeTutorText(reply) {
-		reply = "Couldn't answer that just now. Try again."
+	if strings.TrimSpace(reply) == "" || !ai.SafeTutorText(reply) {
+		return "", ErrJudgeUnavailable
 	}
-	st.Chat = append(st.Chat, LearnChat{Ask: ask, Reply: reply})
-	if len(st.Chat) > maxLearnChat {
-		st.Chat = st.Chat[len(st.Chat)-maxLearnChat:]
+	return reply, nil
+}
+
+func reviewChatKey(us *store.UserStore, itemID, reviewID int64) string {
+	return tutorCacheKey("review-chat-v1", [3]int64{us.UserID(), itemID, reviewID})
+}
+
+// Only the pending, submitted conceptual attempt can have this conversation.
+// Resolve both IDs together from the learner's own session. A later edit
+// cannot replace the prompt or key that produced the verdict.
+func (a *App) pendingChat(ctx context.Context, us *store.UserStore, itemID, reviewID int64) (store.SessionEntry, []LearnChat, error) {
+	if itemID <= 0 || reviewID <= 0 {
+		return store.SessionEntry{}, nil, ErrLearnClosed
 	}
-	return a.saveLearn(ctx, us, itemID, st, false)
+	session, err := us.ActiveSession(ctx)
+	if err != nil {
+		return store.SessionEntry{}, nil, err
+	}
+	if session == nil || session.Phase() != store.PhasePendingReview || session.PendingReviewID != reviewID {
+		return store.SessionEntry{}, nil, ErrLearnClosed
+	}
+	for _, entry := range session.Entries {
+		r := entry.Review
+		if r == nil || r.ID != reviewID || r.ItemID != itemID || entry.Item.ID != itemID {
+			continue
+		}
+		if entry.Item.Exact || !r.Explainable() || (r.Verdict != srs.Close && r.Verdict != srs.Missed) ||
+			r.Reveal || strings.TrimSpace(r.Answer) == "" || r.GradedPrompt == "" || r.GradedExpected == "" {
+			break
+		}
+		entry.Item.Prompt, entry.Item.Answer = r.GradedPrompt, r.GradedExpected
+		body, err := us.TutorCache(ctx, entry.Item.IdeaID, reviewChatKey(us, itemID, reviewID), a.now())
+		var chat []LearnChat
+		if err == nil && len(body) > 0 {
+			err = json.Unmarshal(body, &chat)
+		}
+		return entry, chat, err
+	}
+	return store.SessionEntry{}, nil, ErrLearnClosed
+}
+
+// ReviewChat restores the current review's private conversation without
+// starting a lesson, generating an explanation or changing the session.
+func (a *App) ReviewChat(ctx context.Context, us *store.UserStore, itemID, reviewID int64) []LearnChat {
+	_, chat, err := a.pendingChat(ctx, us, itemID, reviewID)
+	if err != nil {
+		return nil
+	}
+	return chat
+}
+
+// AskReview answers a question about a specific attempt. Keep the thread in
+// the private tutor cache, separate from the card's independent Learn run.
+func (a *App) AskReview(ctx context.Context, u store.User, itemID, reviewID int64, ask string) (LearnChat, error) {
+	if utf8.RuneCountInString(ask) > 300 {
+		return LearnChat{}, fieldErr("ask", "Keep your question to 300 characters.")
+	}
+	ask = ai.PlainLine(ask)
+	if ask == "" {
+		return LearnChat{}, fieldErr("ask", "Add a question.")
+	}
+	us := a.Store.For(u.ID)
+	key := reviewChatKey(us, itemID, reviewID)
+	// Serialize tabs before loading the last turn. A retried request gets
+	// the same reply, and a different question can build on that reply.
+	release, err := a.claimPractice(ctx, practiceKey{u.ID, "review/" + key})
+	if err != nil {
+		return LearnChat{}, err
+	}
+	defer release()
+	entry, chat, err := a.pendingChat(ctx, us, itemID, reviewID)
+	if err != nil {
+		return LearnChat{}, err
+	}
+	var previous LearnChat
+	if n := len(chat); n > 0 {
+		previous = chat[n-1]
+		if previous.Ask == ask {
+			return previous, nil
+		}
+	} else if why, err := CachedExplanation(ctx, us, *entry.Review); err != nil {
+		return LearnChat{}, err
+	} else if why != "" {
+		previous = LearnChat{Ask: "What did I miss?", Reply: why}
+	}
+	reply, err := a.learnReply(ctx, u, entry.Item, entry.Review.Answer, previous, ask)
+	if err != nil {
+		return LearnChat{}, err
+	}
+	turn := LearnChat{Ask: ask, Reply: reply}
+	body, err := json.Marshal(appendChat(chat, turn))
+	if err != nil {
+		return LearnChat{}, err
+	}
+	now := a.now()
+	if err := us.SaveTutorCache(ctx, entry.Item.IdeaID, key, body, now, now.Add(7*24*time.Hour)); err != nil {
+		return LearnChat{}, err
+	}
+	return turn, nil
 }
 
 // LearnFinish leaves the Learn stage for spaced recall. The card keeps
