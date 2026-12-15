@@ -237,7 +237,7 @@ func (u *UserStore) propagate(ctx context.Context, tx *sql.Tx, r Review, concept
 	if gain <= 0 {
 		return nil
 	}
-	rows, err := tx.QueryContext(ctx, targetsSQL, u.uid, concept, group, r.ItemID)
+	rows, err := tx.StmtContext(ctx, u.s.creditTargets).QueryContext(ctx, u.uid, concept, group, r.ItemID)
 	if err != nil {
 		return err
 	}
@@ -267,18 +267,35 @@ func (u *UserStore) propagate(ctx context.Context, tx *sql.Tx, r Review, concept
 }
 
 func (u *UserStore) applyCredits(ctx context.Context, tx *sql.Tx, r Review, effects []ImplicitCredit) error {
+	if len(effects) == 0 {
+		return nil
+	}
+	insert := tx.StmtContext(ctx, u.s.insertCredit)
+	stability := tx.StmtContext(ctx, u.s.stabilityOnly)
+	apply := tx.StmtContext(ctx, u.s.applyCredit)
 	for _, e := range effects {
-		if err := one(tx.StmtContext(ctx, u.s.insertCredit).ExecContext(ctx, u.uid, r.ID, e.ItemID, e.Delta, e.Stability, e.DueAt, ts(r.At), e.Deadline, e.ConceptID, e.Title, e.Relation)); err != nil {
+		if err := one(insert.ExecContext(ctx, u.uid, r.ID, e.ItemID, e.Delta, e.Stability, e.DueAt, ts(r.At), e.Deadline, e.ConceptID, e.Title, e.Relation)); err != nil {
 			return err
 		}
-		if _, err := tx.StmtContext(ctx, u.s.applyCredit).ExecContext(ctx, e.Stability, e.DueAt, e.Deadline, e.ItemID, u.uid); err != nil {
+		// Fractional credit often leaves both dates unchanged. Avoid
+		// rewriting every due-date index in that case, including on replay.
+		res, err := stability.ExecContext(ctx, e.Stability, e.DueAt, e.Deadline, e.ItemID, u.uid)
+		if err != nil {
 			return err
+		}
+		if n, err := res.RowsAffected(); err != nil {
+			return err
+		} else if n == 0 {
+			if err := one(apply.ExecContext(ctx, e.Stability, e.DueAt, e.Deadline, e.ItemID, u.uid)); err != nil {
+				return err
+			}
 		}
 	}
 	return nil
 }
 
 const insertCreditSQL = `INSERT INTO implicit_credits SELECT ?1,?2,id,?4,?5,?6,?7,?8,?9,?10,?11 FROM items WHERE user_id=?1 AND id=?3`
+const stabilityOnlySQL = `UPDATE items SET stability=?1 WHERE id=?4 AND user_id=?5 AND due_at=max(?2,snoozed_until) AND verification_deadline=?3`
 const applyCreditSQL = `UPDATE items SET stability=?1,due_at=max(?2,snoozed_until),verification_deadline=?3 WHERE id=?4 AND user_id=?5`
 
 func (u *UserStore) directTransition(ctx context.Context, tx *sql.Tx, r Review, next srs.State, archived *ReviewEvent) error {

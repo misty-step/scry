@@ -33,7 +33,7 @@ var ErrNotFound = errors.New("not found")
 type Store struct {
 	agentDue, agentVoiceDue, agentReviewItem, removeAgentSessionItems *sql.Stmt
 	agentReceipt, insertAgentReceipt                                  *sql.Stmt
-	insertCredit, applyCredit                                         *sql.Stmt
+	creditTargets, insertCredit, applyCredit, stabilityOnly           *sql.Stmt
 	insertReview, updateSchedule, masterBridge                        *sql.Stmt
 	db                                                                *sql.DB
 	path                                                              string
@@ -74,7 +74,9 @@ func Open(path string) (*Store, error) {
 		{&s.removeAgentSessionItems, removeAgentSessionItemsSQL},
 		{&s.agentReceipt, agentReceiptSQL},
 		{&s.insertAgentReceipt, insertAgentReceiptSQL},
+		{&s.creditTargets, targetsSQL},
 		{&s.insertCredit, insertCreditSQL},
+		{&s.stabilityOnly, stabilityOnlySQL},
 		{&s.applyCredit, applyCreditSQL},
 		{&s.insertReview, insertStudyReviewSQL},
 		{&s.updateSchedule, updateStudyScheduleSQL},

@@ -233,6 +233,35 @@ func BenchmarkTopologyPropagation(b *testing.B) {
 	}
 }
 
+func TestTopologyCreditKeepsSnoozeAndJournalsUnchangedDates(t *testing.T) {
+	w := topologyFixture(t)
+	peer := w.card(w.concept, 10)
+	snooze := ts(w.now.AddDate(0, 0, 14))
+	_, err := w.db.Exec("UPDATE items SET snoozed_until=?,due_at=?,verification_deadline=? WHERE id=?", snooze, snooze, snooze+86400, peer)
+	w.check(err)
+	_, err = w.db.Exec(`CREATE TABLE dates_written(item INTEGER);
+CREATE TRIGGER count_dates AFTER UPDATE OF due_at,verification_deadline ON items
+BEGIN INSERT INTO dates_written VALUES(NEW.id); END`)
+	w.check(err)
+	for i, tc := range []struct{ due, deadline, writes int64 }{
+		{snooze - 86400, snooze + 86400, 0},  // credit is earlier than the snooze
+		{snooze - 86400, snooze + 172800, 1}, // only the deadline changes
+		{snooze + 86400, snooze + 172800, 2}, // review moves past the snooze
+	} {
+		id := w.review(Review{ItemID: w.source, Verdict: srs.Right}, float64(i+2))
+		e := ImplicitCredit{ConceptID: w.concept, ItemID: peer, Relation: "same_concept_variant",
+			Delta: 1, Stability: float64(11 + i), DueAt: tc.due, Deadline: tc.deadline}
+		w.check(w.tx(w.ctx, func(tx *sql.Tx) error {
+			return w.applyCredits(w.ctx, tx, Review{ID: id, At: w.now}, []ImplicitCredit{e})
+		}))
+		if w.number("SELECT count(*) FROM dates_written WHERE item=?", peer) != tc.writes ||
+			w.number("SELECT count(*) FROM items WHERE id=? AND stability=? AND due_at=? AND verification_deadline=?", peer, e.Stability, max(tc.due, snooze), tc.deadline) != 1 ||
+			w.number("SELECT count(*) FROM implicit_credits WHERE source_review_id=? AND target_item_id=? AND due_at=? AND verification_deadline=?", id, peer, tc.due, tc.deadline) != 1 {
+			t.Fatalf("wrong applied or journaled dates after step %d", i+1)
+		}
+	}
+}
+
 func TestTopologyScaleIndexedPropagation(t *testing.T) {
 	for _, size := range []int{100_000, 1_000_000} {
 		t.Run(fmt.Sprint(size), func(t *testing.T) {
