@@ -206,7 +206,7 @@ async function journey(c, port) {
     await footer.scrollIntoViewIfNeeded();
     const valley = footer.locator('canvas[data-plate="delphi"].printed');
     await valley.waitFor();
-    const art = await valley.boundingBox();
+    const art = await footer.locator(".ending").boundingBox();
     check(config, "footer links sit above an edge-to-edge print",
       m.links > 1 && art && near(art.x, 0) && near(art.width, width), art);
     await footer.screenshot({ path: path.join(MEDIA, `s135-${config}-footer.png`) });

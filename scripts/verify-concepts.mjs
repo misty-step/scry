@@ -128,7 +128,7 @@ try {
         await q("#answer").press("Enter");
         await q("[data-review]").waitFor();
         await shot("review");
-        assert.equal(await q("[data-memory-field]").count(), 0);
+        assert.equal(await q("[data-memory-field], canvas[data-plate]").count(), 0);
         assert.deepEqual(errors, []);
         const video = page.video();
         await context.close();
