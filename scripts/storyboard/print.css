@@ -1,0 +1,108 @@
+/* Storyboard study. Set the question in cobalt like a facing title page.
+   The answer and response occupy the same writing area throughout. */
+.in-session {
+  --page: #fbf9f1;
+  --raised: #fffef9;
+  --ink: #171b34;
+  --ink-body: #34394f;
+  --signal: #173fc2;
+  --accent: var(--signal);
+  --line: #ccd0dc;
+  background: var(--page);
+}
+.in-session .top-app .nav a[aria-current],
+.in-session .session :is([data-next], [data-check]) {
+  background: var(--signal);
+  color: white;
+  border-color: var(--signal);
+}
+.in-session .session { max-width: 1080px; }
+.in-session .study-paper {
+  padding: 0;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.in-session .study-paper .study-context {
+  margin: 0;
+  border-color: var(--signal);
+}
+.in-session .study-subject :is(.review-path, .waiting-deck) {
+  max-width: none;
+  font: 500 12px/1.4 var(--mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--signal);
+}
+.in-session .session .study-paper .prompt {
+  font: 400 clamp(31px, 7.6vw, 51px)/1.06 var(--serif);
+  letter-spacing: -.02em;
+  color: var(--signal);
+  text-wrap: pretty;
+}
+.in-session .study-paper .answer-input {
+  border-radius: 0;
+  border-width: 0 0 1px;
+  border-color: var(--signal);
+  padding-inline-start: 0;
+  background: transparent;
+  font-size: 19px;
+}
+.in-session .review-reading .verdict:has([aria-expanded="true"]) {
+  margin: 0;
+  padding: 0 0 14px;
+  border-width: 0;
+  border-radius: 0;
+  background: none;
+  border-bottom: 1px solid var(--line);
+}
+.in-session .review-ask { border: 0; }
+.in-session .review-ask input::placeholder { color: var(--signal); }
+.in-session .review-body {
+  margin-inline: 0;
+  padding-inline: 0;
+  border: 0;
+  border-top: 1px solid var(--signal);
+  border-radius: 0;
+  background: none;
+}
+.in-session .review-takeaway,
+.in-session .review-reading > .review-compare [data-core-answer] {
+  font: italic 400 clamp(32px, 3.2vw, 43px)/1.08 var(--serif);
+  text-wrap: pretty;
+}
+.in-session .review-terms dt { color: var(--signal); }
+.in-session .review-terms div { font-size: 16px; }
+@media (min-width: 900px) {
+  .in-session main.frame { padding-top: 10vh; }
+  .in-session .study-paper {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 7%;
+    row-gap: 22px;
+    align-items: start;
+  }
+  .in-session .study-paper > * { grid-column: 2; min-width: 0; }
+  .in-session .study-paper > .study-context { grid-column: 1 / -1; }
+  .in-session .study-paper > .prompt {
+    grid-column: 1;
+    grid-row: 2 / span 3;
+    position: relative;
+  }
+  .in-session .study-paper > .prompt::after {
+    content: "";
+    display: block;
+    height: 20px;
+    margin-top: 28px;
+    background: radial-gradient(circle, var(--signal) 1px, transparent 1.25px) 0 0 / 5px 5px;
+    mask-image: linear-gradient(90deg, black, transparent 55%);
+  }
+}
+@media (max-width: 899px) {
+  .in-session .study-paper { gap: 18px; }
+  .in-session .study-paper .answer-actions {
+    position: static;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .in-session .review-reading > .verdict { border-top: 1px dotted var(--signal); }
+}
