@@ -205,6 +205,10 @@ func (s *Store) migrateAdded() error {
 	if err := s.addColumn("push_subscriptions", "test_at", "INTEGER NOT NULL DEFAULT 0"); err != nil {
 		return err
 	}
+	// Existing subscriptions keep their scheduled hour until explicitly changed.
+	if err := s.addColumn("reminder_settings", "when_due", "INTEGER NOT NULL DEFAULT 0 CHECK(when_due IN (0,1))"); err != nil {
+		return err
+	}
 	for _, c := range topupColumns {
 		if err := s.addColumn("topups", c[0], c[1]); err != nil {
 			return err

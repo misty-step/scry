@@ -91,7 +91,7 @@ func New(public, private, subject string) (*Service, error) {
 	}
 	return &Service{public: public, options: push.Options{
 		Subscriber: subject, VAPIDPublicKey: public, VAPIDPrivateKey: base64.RawURLEncoding.EncodeToString(b),
-		TTL: 900, Urgency: push.UrgencyNormal,
+		Urgency: push.UrgencyNormal,
 		HTTPClient: &http.Client{Timeout: 5 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error {
 			return http.ErrUseLastResponse
 		}},
@@ -100,12 +100,14 @@ func New(public, private, subject string) (*Service, error) {
 
 func (s *Service) PublicKey() string { return s.public }
 
-func (s *Service) Send(ctx context.Context, sub store.PushSubscription, payload []byte) error {
+func (s *Service) Send(ctx context.Context, sub store.PushSubscription, payload []byte, ttl time.Duration) error {
 	if !ValidEndpoint(sub.Endpoint) || !ValidKeys(sub.P256DH, sub.Auth) {
 		return ErrEndpoint
 	}
+	options := s.options
+	options.TTL = int(ttl / time.Second)
 	res, err := push.SendNotificationWithContext(ctx, payload, &push.Subscription{Endpoint: sub.Endpoint,
-		Keys: push.Keys{P256dh: sub.P256DH, Auth: sub.Auth}}, &s.options)
+		Keys: push.Keys{P256dh: sub.P256DH, Auth: sub.Auth}}, &options)
 	if err != nil {
 		// A transport error can include the entire subscription URL.
 		return errors.New("push delivery transport failure")
@@ -124,5 +126,5 @@ func (s *Service) Send(ctx context.Context, sub store.PushSubscription, payload 
 // Fixture exposes a valid application key with no outbound delivery.
 type Fixture struct{ Key string }
 
-func (f Fixture) PublicKey() string                                        { return f.Key }
-func (Fixture) Send(context.Context, store.PushSubscription, []byte) error { return nil }
+func (f Fixture) PublicKey() string                                                       { return f.Key }
+func (Fixture) Send(context.Context, store.PushSubscription, []byte, time.Duration) error { return nil }

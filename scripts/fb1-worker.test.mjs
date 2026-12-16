@@ -30,8 +30,9 @@ test("FB-1 worker uses count-only copy, opens Study and tears down on revocation
   await push(1);
   await push(3);
   assert.equal(shown.length, 2);
-  assert.equal(shown[0][1].body, "1 card due for optimal review");
-  assert.equal(shown[1][1].body, "3 cards due for optimal review");
+  assert.equal(shown[0][0], "Scry · Time to review");
+  assert.equal(shown[0][1].body, "1 card due");
+  assert.equal(shown[1][1].body, "3 cards due");
   assert.deepEqual(Object.keys(shown[1][1]).sort(), ["body", "icon", "tag"]);
   permission = "denied";
   await push(3);

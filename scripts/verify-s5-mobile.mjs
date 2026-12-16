@@ -113,6 +113,22 @@ async function verify(width, height) {
     assert.equal(await page.getByLabel("Daily reminder time").inputValue(), "17:45");
     assert.equal(await page.getByLabel("Time zone", { exact: true }).inputValue(), "America/Los_Angeles");
     assert.equal(await page.getByLabel("Minimum due cards").inputValue(), "2");
+    const timing = page.getByLabel("Timing", { exact: true });
+    await timing.selectOption("due");
+    await page.locator("#reminder-estimate").waitFor();
+    assert.ok(await page.getByLabel("Daily reminder time").isHidden());
+    await fit(page, width);
+    const saveSchedule = () => Promise.all([
+      page.waitForEvent("domcontentloaded"),
+      page.getByRole("button", { name: "Save schedule" }).tap()
+    ]);
+    await saveSchedule();
+    await page.locator("#reminder-estimate").waitFor();
+    assert.equal(await timing.inputValue(), "due");
+    assert.ok(await page.getByRole("switch", { name: "Review reminders" }).isDisabled());
+    await timing.selectOption("daily");
+    assert.equal(await page.getByLabel("Daily reminder time").inputValue(), "17:45");
+    await saveSchedule();
     await page.goto(base + "/study");
     await dock(page, ["[data-check]", "[data-teach], [data-reveal]"], height - 34);
 

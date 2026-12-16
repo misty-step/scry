@@ -9,8 +9,10 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"scry/internal/store"
 )
@@ -36,6 +38,7 @@ func TestFB1_VAPIDAdapterEncryptsAndRecognizesProviderRevocation(t *testing.T) {
 	sub := store.PushSubscription{Endpoint: "https://fcm.googleapis.com/wp/fixture",
 		P256DH: encode(device.PublicKey().Bytes()), Auth: encode(make([]byte, 16))}
 	status := http.StatusGone
+	ttl := 15 * time.Minute
 	s.options.HTTPClient.(*http.Client).Transport = routeFixture(func(r *http.Request) (*http.Response, error) {
 		defer r.Body.Close()
 		body, err := io.ReadAll(r.Body)
@@ -43,7 +46,7 @@ func TestFB1_VAPIDAdapterEncryptsAndRecognizesProviderRevocation(t *testing.T) {
 			t.Fatal(err)
 		}
 		if r.Method != "POST" || r.Header.Get("Content-Encoding") != "aes128gcm" ||
-			!strings.HasPrefix(r.Header.Get("Authorization"), "vapid t=") || r.Header.Get("TTL") != "900" ||
+			!strings.HasPrefix(r.Header.Get("Authorization"), "vapid t=") || r.Header.Get("TTL") != strconv.Itoa(int(ttl.Seconds())) ||
 			bytes.Contains(body, []byte(`{"due":2}`)) || len(body) < 100 {
 			t.Fatal("wrong delivery format")
 		}
@@ -51,7 +54,7 @@ func TestFB1_VAPIDAdapterEncryptsAndRecognizesProviderRevocation(t *testing.T) {
 	})
 	for _, code := range []int{http.StatusGone, http.StatusNotFound, http.StatusCreated, http.StatusServiceUnavailable} {
 		status = code
-		err := s.Send(context.Background(), sub, []byte(`{"due":2}`))
+		err := s.Send(context.Background(), sub, []byte(`{"due":2}`), ttl)
 		switch code {
 		case http.StatusGone, http.StatusNotFound:
 			if !errors.Is(err, ErrGone) {
@@ -65,6 +68,12 @@ func TestFB1_VAPIDAdapterEncryptsAndRecognizesProviderRevocation(t *testing.T) {
 			if err == nil || errors.Is(err, ErrGone) {
 				t.Errorf("provider HTTP %d should preserve the subscription: %v", code, err)
 			}
+		}
+	}
+	status = http.StatusCreated
+	for _, ttl = range []time.Duration{time.Minute, 25 * time.Second, 0, 15 * time.Minute} {
+		if err := s.Send(context.Background(), sub, []byte(`{"due":2}`), ttl); err != nil {
+			t.Fatalf("provider rejected TTL %s: %v", ttl, err)
 		}
 	}
 	for _, endpoint := range []string{

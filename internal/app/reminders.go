@@ -12,8 +12,10 @@ import (
 
 type PushSender interface {
 	PublicKey() string
-	Send(context.Context, store.PushSubscription, []byte) error
+	Send(context.Context, store.PushSubscription, []byte, time.Duration) error
 }
+
+const pushTimeout = 5 * time.Second
 
 func (a *App) EnablePush(ctx context.Context, uid int64, sub store.PushSubscription) error {
 	a.pushChange.Lock()
@@ -46,19 +48,31 @@ type reviewReminder struct {
 	Test bool `json:"test,omitempty"`
 }
 
-func reminderHour(now time.Time, settings store.ReminderSettings) (time.Time, bool) {
+// Return local time and the remaining opportunity to send this batch.
+func reminderHours(now time.Time, settings store.ReminderSettings) (time.Time, time.Duration) {
 	loc, err := time.LoadLocation(settings.Timezone)
 	if err != nil {
+		if settings.WhenDue {
+			return time.Time{}, 0
+		}
 		loc = time.UTC
 	}
 	local := now.In(loc)
+	start, end := settings.Minute, min(settings.Minute+60, 24*60)
+	if settings.WhenDue {
+		// Reviews that came due overnight remain eligible in the morning.
+		start, end = 8*60, 21*60
+	}
 	minute := local.Hour()*60 + local.Minute()
-	return local, minute >= settings.Minute && minute < settings.Minute+60
+	if minute < start || minute >= end {
+		return local, 0
+	}
+	return local, time.Duration((end-minute)*60-local.Second()) * time.Second
 }
 
 func reminderWindow(now time.Time, settings store.ReminderSettings) bool {
-	local, inside := reminderHour(now, settings)
-	if !inside {
+	local, remaining := reminderHours(now, settings)
+	if remaining == 0 {
 		return false
 	}
 	if !settings.AttemptedAt.IsZero() {
@@ -106,8 +120,8 @@ func (a *App) remindAccount(ctx context.Context, subs []store.PushSubscription, 
 	if err != nil || !a.HasAccess(plan) {
 		return err
 	}
-	due, latest, err := us.DueReviewWindow(ctx, now)
-	if err != nil || due < settings.Threshold || !latest.After(settings.SentAt) {
+	ready, err := us.ReminderReady(ctx, now, settings)
+	if err != nil || !ready {
 		return err
 	}
 	claimed, err := us.ClaimReminder(ctx, settings, now)
@@ -116,25 +130,44 @@ func (a *App) remindAccount(ctx context.Context, subs []store.PushSubscription, 
 	}
 	var batchErr error
 	for _, sub := range subs {
-		batchErr = errors.Join(batchErr, a.sendScheduledReminder(ctx, us, sub, settings, due))
+		batchErr = errors.Join(batchErr, a.sendScheduledReminder(ctx, us, sub, settings))
 	}
 	return batchErr
 }
 
-func (a *App) sendScheduledReminder(ctx context.Context, us *store.UserStore, sub store.PushSubscription, settings store.ReminderSettings, due int) error {
+func (a *App) sendScheduledReminder(ctx context.Context, us *store.UserStore, sub store.PushSubscription, settings store.ReminderSettings) error {
 	// Serialize delivery with opt-out. Recheck the device because it might
 	// have been removed or replaced since the sweep enumerated it.
 	a.pushChange.Lock()
 	defer a.pushChange.Unlock()
 	now := a.now()
-	if _, inside := reminderHour(now, settings); !inside {
+	_, remaining := reminderHours(now, settings)
+	if remaining == 0 {
 		return nil
+	}
+	// A learner may have changed the schedule, paused a topic or reviewed
+	// on another device while an earlier delivery was in flight. Compare
+	// against the last successful batch, not a sibling device's send.
+	current, err := us.ReminderSettings(ctx)
+	if err != nil || current.WhenDue != settings.WhenDue || current.Minute != settings.Minute ||
+		current.Timezone != settings.Timezone || current.Threshold != settings.Threshold {
+		return err
+	}
+	due, latest, err := us.DueReviewWindow(ctx, now)
+	if err != nil || due < settings.Threshold || !latest.After(settings.SentAt) {
+		return err
 	}
 	claimed, err := us.ClaimPush(ctx, sub, now)
 	if err != nil || !claimed {
 		return err
 	}
-	switch err := a.deliverReminder(ctx, us, sub, reviewReminder{Due: due}); {
+	// Do not leave an offline device's push queued into quiet hours.
+	// A due-time reminder is fresh for at most one sweep interval.
+	ttl := min(15*time.Minute, max(0, remaining-pushTimeout))
+	if settings.WhenDue {
+		ttl = min(ttl, time.Minute)
+	}
+	switch err := a.deliverReminder(ctx, us, sub, reviewReminder{Due: due}, ttl); {
 	case errors.Is(err, webpush.ErrGone):
 		return nil
 	case errors.Is(err, ErrPushDelivery):
@@ -166,17 +199,17 @@ func (a *App) SendTestReminder(ctx context.Context, uid int64, endpoint, auth st
 	if err != nil {
 		return err
 	}
-	return a.deliverReminder(ctx, us, sub, reviewReminder{Due: due, Test: true})
+	return a.deliverReminder(ctx, us, sub, reviewReminder{Due: due, Test: true}, 15*time.Minute)
 }
 
-func (a *App) deliverReminder(ctx context.Context, us *store.UserStore, sub store.PushSubscription, reminder reviewReminder) error {
+func (a *App) deliverReminder(ctx context.Context, us *store.UserStore, sub store.PushSubscription, reminder reviewReminder, ttl time.Duration) error {
 	payload, err := json.Marshal(reminder)
 	if err != nil {
 		return err
 	}
-	send, cancel := context.WithTimeout(ctx, 5*time.Second)
+	send, cancel := context.WithTimeout(ctx, pushTimeout)
 	defer cancel()
-	switch err := a.Push.Send(send, sub, payload); {
+	switch err := a.Push.Send(send, sub, payload, ttl); {
 	case errors.Is(err, webpush.ErrGone), errors.Is(err, webpush.ErrEndpoint):
 		if err := us.RemovePush(ctx, sub); err != nil {
 			return err

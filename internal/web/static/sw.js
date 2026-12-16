@@ -45,8 +45,8 @@ self.addEventListener("push", event => {
   event.waitUntil((async () => {
     if (typeof Notification !== "undefined" && Notification.permission !== "granted") return;
     if (!await self.registration.pushManager.getSubscription()) return;
-    await self.registration.showNotification(data.test === true ? "Scry · Test reminder" : "Scry · Optimal review window", {
-      body: data.due === 1 ? "1 card due for optimal review" : `${data.due} cards due for optimal review`,
+    await self.registration.showNotification(data.test === true ? "Scry · Test reminder" : "Scry · Time to review", {
+      body: data.due === 1 ? "1 card due" : `${data.due} cards due`,
       tag: data.test === true ? "scry-review-test" : "scry-review", icon: "/static/icon-192.png"
     });
   })());

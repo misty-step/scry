@@ -25,23 +25,35 @@ func (s *Server) pushKey(w http.ResponseWriter, r *http.Request, c *rc) error {
 }
 
 func (s *Server) reminderSchedule(w http.ResponseWriter, r *http.Request, c *rc) error {
+	mode := r.FormValue("mode")
 	clock := r.FormValue("time")
+	if mode == "due" {
+		// Keep the last daily time when its input is disabled.
+		saved, err := c.us.ReminderSettings(r.Context())
+		if err != nil {
+			return err
+		}
+		clock = reminderClock(saved.Minute)
+	}
 	tz := strings.TrimSpace(r.FormValue("timezone"))
 	threshold := r.FormValue("threshold")
 	t, timeErr := time.Parse("15:04", clock)
 	n, countErr := strconv.Atoi(threshold)
 	zone, zoneErr := time.LoadLocation(tz)
-	if timeErr != nil || len(clock) != 5 || zoneErr != nil || len(tz) > 80 || tz == "" || zone == time.Local ||
+	if (mode != "" && mode != "daily" && mode != "due") ||
+		timeErr != nil || len(clock) != 5 || zoneErr != nil || len(tz) > 80 || tz == "" || zone == time.Local ||
 		countErr != nil || n < 1 || n > 9999 {
 		data, err := s.settingsData(r, c)
 		if err != nil {
 			return err
 		}
-		data["ReminderError"] = "Enter a time, an IANA time zone such as America/New_York, and a card count from 1 to 9999."
+		data["ReminderWhenDue"] = mode == "due"
+		data["ReminderError"] = "Choose a valid schedule, time zone and minimum of 1 to 9999 cards."
 		data["ReminderTime"], data["ReminderZone"], data["ReminderThreshold"] = clock, tz, threshold
 		return s.render(w, r, c, http.StatusUnprocessableEntity, "settings.html", data)
 	}
-	if err := c.us.SetReminderSettings(r.Context(), store.ReminderSettings{Minute: t.Hour()*60 + t.Minute(), Timezone: tz, Threshold: n}); err != nil {
+	settings := store.ReminderSettings{WhenDue: mode == "due", Minute: t.Hour()*60 + t.Minute(), Timezone: tz, Threshold: n}
+	if err := c.us.SetReminderSettings(r.Context(), settings); err != nil {
 		return err
 	}
 	return back(w, r, "/settings?ok=reminders#reminders")

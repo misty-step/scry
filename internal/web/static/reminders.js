@@ -6,9 +6,10 @@
   const test = section?.querySelector("[data-reminders-test]");
   const state = section?.querySelector("#reminders-state");
   const csrf = section?.querySelector("[data-reminder-schedule]").elements.csrf.value;
-  const supported = "serviceWorker" in navigator && "Notification" in window && "PushManager" in window;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const needsInstall = ios && !navigator.standalone && !matchMedia("(display-mode: standalone)").matches;
+  const supported = !needsInstall && "serviceWorker" in navigator && "Notification" in window && "PushManager" in window;
   const storageKey = "scry.review-reminder-device";
   let registration, key, busy = false, reconciling = false;
   let starting = supported && section?.dataset.configured === "true";
@@ -85,7 +86,7 @@
     if (message) {
       state.textContent = message;
     } else if (!supported) {
-      state.textContent = (ios
+      state.textContent = (needsInstall
         ? "In Safari, tap Share → Add to Home Screen, then open Scry from its icon to enable notifications."
         : "This browser doesn’t support Web Push.") + (on ? " Reminders are on for your account." : "");
     } else if (blocked) {
@@ -172,6 +173,19 @@
   }
 
   if (section) {
+    const mode = section.querySelector("#reminder-mode");
+    const time = section.querySelector("#reminder-time");
+    function showTiming() {
+      const due = mode.value === "due";
+      mode.setAttribute("aria-describedby", due ? "reminder-estimate" : "reminder-window");
+      time.disabled = due;
+      time.closest(".field").hidden = due;
+      section.querySelector("#reminder-threshold").closest(".field").classList.toggle("reminder-zone", due);
+      section.querySelector("#reminder-window").hidden = due;
+      section.querySelector("#reminder-estimate").hidden = !due;
+    }
+    mode.addEventListener("change", showTiming);
+    showTiming();
     toggle.addEventListener("change", () => toggle.checked
       ? change(enableDevice, "Turning on…")
       : change(disableAccount, "Turning off…"));

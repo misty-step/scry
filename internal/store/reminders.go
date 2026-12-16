@@ -31,6 +31,7 @@ const reminderSettingsSchema = `CREATE TABLE IF NOT EXISTS reminder_settings (
 var ErrPushOwned = errors.New("push endpoint already in use")
 
 type ReminderSettings struct {
+	WhenDue     bool
 	Minute      int
 	Timezone    string
 	Threshold   int
@@ -41,32 +42,33 @@ type ReminderSettings struct {
 func (u *UserStore) ReminderSettings(ctx context.Context) (ReminderSettings, error) {
 	var settings ReminderSettings
 	var attempted, sent int64
-	err := u.s.db.QueryRowContext(ctx, `SELECT COALESCE(r.minute,540), COALESCE(r.timezone,users.tz),
+	err := u.s.db.QueryRowContext(ctx, `SELECT COALESCE(r.when_due,0), COALESCE(r.minute,540), COALESCE(r.timezone,users.tz),
 		COALESCE(r.threshold,1), COALESCE(r.attempted_at,0), MAX(COALESCE(r.sent_at,0),
 		COALESCE((SELECT MAX(p.sent_at) FROM push_subscriptions p WHERE p.user_id=users.id),0))
 		FROM users LEFT JOIN reminder_settings r ON r.user_id=users.id WHERE users.id=?`, u.uid).
-		Scan(&settings.Minute, &settings.Timezone, &settings.Threshold, &attempted, &sent)
+		Scan(&settings.WhenDue, &settings.Minute, &settings.Timezone, &settings.Threshold, &attempted, &sent)
 	settings.AttemptedAt, settings.SentAt = tm(attempted), tm(sent)
 	return settings, err
 }
 
 func (u *UserStore) SetReminderSettings(ctx context.Context, settings ReminderSettings) error {
-	_, err := u.s.db.ExecContext(ctx, `INSERT INTO reminder_settings(user_id,minute,timezone,threshold)
-		VALUES (?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET
-		minute=excluded.minute, timezone=excluded.timezone, threshold=excluded.threshold`,
-		u.uid, settings.Minute, settings.Timezone, settings.Threshold)
+	_, err := u.s.db.ExecContext(ctx, `INSERT INTO reminder_settings(user_id,when_due,minute,timezone,threshold)
+		VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET
+		when_due=excluded.when_due, minute=excluded.minute, timezone=excluded.timezone, threshold=excluded.threshold`,
+		u.uid, settings.WhenDue, settings.Minute, settings.Timezone, settings.Threshold)
 	return err
 }
 
 // ClaimReminder persists the daily batch before any network I/O. It survives
 // subscription teardown and ambiguous delivery failures, including a restart.
 func (u *UserStore) ClaimReminder(ctx context.Context, settings ReminderSettings, now time.Time) (bool, error) {
-	res, err := u.s.db.ExecContext(ctx, `INSERT INTO reminder_settings(user_id,minute,timezone,threshold,attempted_at,sent_at)
-		VALUES (?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET attempted_at=excluded.attempted_at,
+	res, err := u.s.db.ExecContext(ctx, `INSERT INTO reminder_settings(user_id,when_due,minute,timezone,threshold,attempted_at,sent_at)
+		VALUES (?,?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET attempted_at=excluded.attempted_at,
 		sent_at=MAX(reminder_settings.sent_at,excluded.sent_at)
 		WHERE reminder_settings.attempted_at=? AND reminder_settings.minute=excluded.minute
+		AND reminder_settings.when_due=excluded.when_due
 		AND reminder_settings.timezone=excluded.timezone AND reminder_settings.threshold=excluded.threshold`,
-		u.uid, settings.Minute, settings.Timezone, settings.Threshold, ts(now), ts(settings.SentAt), ts(settings.AttemptedAt))
+		u.uid, settings.WhenDue, settings.Minute, settings.Timezone, settings.Threshold, ts(now), ts(settings.SentAt), ts(settings.AttemptedAt))
 	if err != nil {
 		return false, err
 	}
@@ -214,12 +216,27 @@ func (u *UserStore) ClaimTestPush(ctx context.Context, endpoint, auth string, no
 	return sub, false, err
 }
 
-// DueReviewWindow uses the same candidates as Study: scheduled reviews,
-// not introductions, excluding deleted cards/decks and held parents.
+// Use the normal mixed Study scope (0) so a focused session in a paused
+// topic never makes that topic eligible for a reminder. The explicit
+// reps != 0 predicate matches SQLite's partial review index.
+const reminderReviews = agentReviewFrom + liveStudy + `
+	AND t.reps != 0 AND t.reps > 0 AND t.due_at <= ?2 AND t.snoozed_until <= ?2
+	AND NOT EXISTS (SELECT 1 FROM ideas parent WHERE parent.user_id=t.user_id
+		AND parent.id=i.parent_id AND parent.deleted_at != 0)`
+
+// ReminderReady walks the review index backwards only as far as the
+// threshold. Avoid recounting the entire backlog every minute.
+func (u *UserStore) ReminderReady(ctx context.Context, now time.Time, settings ReminderSettings) (bool, error) {
+	var ready bool
+	err := u.s.db.QueryRowContext(ctx, `SELECT COUNT(*) >= ?4 AND COALESCE(MAX(due_at),0) > ?5
+		FROM (SELECT t.due_at`+reminderReviews+` ORDER BY t.due_at DESC LIMIT ?4)`,
+		u.uid, ts(now), 0, settings.Threshold, ts(settings.SentAt)).Scan(&ready)
+	return ready, err
+}
+
 func (u *UserStore) DueReviewWindow(ctx context.Context, now time.Time) (count int, latest time.Time, err error) {
 	var due int64
-	err = u.s.db.QueryRowContext(ctx, `SELECT COUNT(*), COALESCE(MAX(t.due_at),0)`+itemFrom+`
-		WHERE t.user_id=? AND t.deleted_at=0 AND i.deleted_at=0 AND t.reps>0 AND t.due_at<=? AND`+
-		notHeld, u.uid, ts(now)).Scan(&count, &due)
+	err = u.s.db.QueryRowContext(ctx, `SELECT COUNT(*), COALESCE(MAX(t.due_at),0)`+reminderReviews,
+		u.uid, ts(now), 0).Scan(&count, &due)
 	return count, tm(due), err
 }

@@ -23,7 +23,7 @@
 
   <section class="setting reminders" id="reminders" data-reminders data-account="{{.User.ID}}" data-configured="{{.PushConfigured}}">
     <h2 class="title">Reminders</h2>
-    <p id="reminders-help">Get a notification when scheduled reviews are due. It shows only the card count and opens Study.</p>
+    <p id="reminders-help">At most once every 24 hours. Only the card count appears on your lock screen. Tap to open Study.</p>
     <div class="reminders-controls">
       <label class="check">
         <input type="checkbox" role="switch" data-reminders-toggle aria-describedby="reminders-help reminders-state"{{if .Reminders}} checked{{end}} disabled>
@@ -35,6 +35,15 @@
     </div>
     <form method="post" action="/settings/reminders/schedule" class="form" data-reminder-schedule>
       <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <div class="field">
+        <label for="reminder-mode" class="label">Timing</label>
+        <select class="input" id="reminder-mode" name="mode" aria-describedby="{{if .ReminderWhenDue}}reminder-estimate{{else}}reminder-window{{end}}">
+          <option value="daily"{{if not .ReminderWhenDue}} selected{{end}}>At a daily time</option>
+          <option value="due"{{if .ReminderWhenDue}} selected{{end}}>When reviews are due</option>
+        </select>
+        <p class="meta" id="reminder-window"{{if .ReminderWhenDue}} hidden{{end}}>If a review is due, Scry can remind you within an hour of your chosen time, before midnight.</p>
+        <p class="meta" id="reminder-estimate"{{if not .ReminderWhenDue}} hidden{{end}}>Scry estimates when to review from your past answers. Reminders run from 8 am to 9 pm in your time zone. Overnight reviews wait until morning.</p>
+      </div>
       <div class="reminder-fields">
         <div class="field">
           <label for="reminder-time" class="label">Daily reminder time</label>
@@ -50,7 +59,6 @@
           <datalist id="reminder-zones"><option value="UTC"></option></datalist>
         </div>
       </div>
-      <p class="meta" id="reminder-window">Scry can remind you during the hour starting at your chosen time, before midnight in your time zone.</p>
       {{if .ReminderError}}<p class="field-error" role="alert">{{.ReminderError}}</p>{{end}}
       <div class="actions reminder-actions">
         <button class="btn">Save schedule</button>

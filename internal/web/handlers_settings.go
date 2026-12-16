@@ -35,7 +35,7 @@ func (s *Server) settingsData(r *http.Request, c *rc) (map[string]any, error) {
 		scheme = "http"
 	}
 	return map[string]any{
-		"Reminders": reminders, "PushConfigured": s.App.Push != nil,
+		"Reminders": reminders, "PushConfigured": s.App.Push != nil, "ReminderWhenDue": reminder.WhenDue,
 		"ReminderTime": reminderClock(reminder.Minute), "ReminderZone": reminder.Timezone, "ReminderThreshold": reminder.Threshold,
 		"RemindersSaved": r.URL.Query().Get("ok") == "reminders",
 		"Title":          "Settings", "Nav": "settings", "Tokens": tokens, "Removed": removed, "Origin": scheme + "://" + r.Host,
