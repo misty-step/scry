@@ -11,6 +11,7 @@ export default async function more({page, signup, demo, snap, phone}) {
   await frame('upgrade', 'Trial and billing', 'Upgrade from Study', 'Open the trial indicator in the header',
     ['Trial terms', 'Card form', 'Return to Study'])
   await open('main a[href="/study"]')
+  await open('[data-create-own]')
   await at('[data-ask-input]').fill('Why can I recognize a word but struggle to recall it?')
   await open('button[formaction="/learn/later"]')
   await at('.saved-question').waitFor()

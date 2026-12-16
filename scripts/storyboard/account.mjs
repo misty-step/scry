@@ -21,7 +21,8 @@ export default async function account({page, base, signup, snap}) {
   await frame('weak',join,'Short password','Submit a password under eight characters',['Password','Validation'])
   await signup()
   await page.locator('[data-study-empty]').waitFor()
-  await frame('new',join,'First question','Complete signup',['Topic field','Starter sets','Trial status'])
+  await page.locator('.shelf-head .printed').waitFor()
+  await frame('new',join,'Choose a starter set','Create account',['Starter sets','Create your own','Trial status'],{viewport:true})
   const prefs = 'Preferences'
   await go('/settings')
   await frame('settings',prefs,'Settings','Open Settings',['Appearance','Reminders','Profile','API tokens','Export','Account'])
