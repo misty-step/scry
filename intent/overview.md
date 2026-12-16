@@ -11,6 +11,11 @@ This overview preserves Scry’s complete product and business contract, includi
 
 **Conceptual grading.** Jev and LLM escalation give accurate conceptual answers **Correct** even with zero shared words. Conceptual cards never use verbatim matching or show word diffs in review. Only explicit Exact-Text (`exact`) cards show word-for-word diff highlights.
 
+## While studying · 16 December 2026
+
+- [FB-2] On the first look at a card, during a lesson or recall and after checking, I can flag the question where I see it. I can say it tests more than one thing without typing, choose another problem or leave my own note. Tie the report to the card I saw. Keep my answer, grade, queue and place intact. Let me retry a failed send. Keep general app feedback and its optional screenshot separate. I can find my question feedback again when editing that card.
+- [WAIT-1] I can tell which action Scry accepted immediately. While a lesson, answer or next card takes time, show what is happening close to that action. Keep the question and my work steady, prevent competing submissions, and restore control on failure. Respect reduced motion.
+
 ## Daily study · 15 December 2026
 
 These choices supersede earlier descriptions of the first screen, navigation, footer, reminders and examples.

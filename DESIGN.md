@@ -4,6 +4,12 @@ Scry helps a reader turn curiosity into understanding and keep it through recall
 
 **Owner ruling 2026-12-08 · One Thing at a Time.** Two nouns: a **Topic** holds **Concepts**, and Concepts hold cards. Every card and concept sits on a 0–5 mastery ladder with three one-word states: **Queued** (level 0; never asked cold), **Learning** (levels 1–3; the Socratic tutor and visual plates are active) and **Mastering** (levels 4–5; FSRS keeps it). Use stability at the last direct graded answer for the ladder. Related recall can change timing without promoting a card. Missing a review pulls a card back to Learning. Signed-in navigation is two tabs, **Study** and **Topics**. The whole-library Knowledge Map and Copy ID on Study cards are retired. See Learn stage, Topics, and Page headers below. Where older text in this file disagrees, this ruling wins.
 
+## Questions and waits · 16 December 2026
+
+**[FB-2]** A quiet flag and “Flag question” belong with the current card, outside the primary buttons. Open a small sheet with plain-language reasons, an optional note and a single send action. No screenshot or answer travels with this report. Return focus to the card and confirm there. On the card edit page, keep earlier reports behind a disclosure.
+
+**[WAIT-1]** Show the pressed choice immediately. Keep the targets fixed. After 400 ms, pair the cobalt print wave with a short description of the action in progress. Avoid a flash on quick responses. Keep the page usable during transitions and leave the signal still and readable under reduced motion. This updates the earlier rule for a wave alone.
+
 ## Daily use · 15 December 2026
 
 This ruling takes precedence over prior layouts, including the two-tab restriction. Use one steady fanned deck and serif Scry wordmark. Preserve C’s globe and valley. Carry its illustrated colophon, expandable answers and credit across ordinary learner pages below the task. Keep account tools reachable. Hide simulated environment boilerplate. Use quiet cobalt ink and paper, a consistent grain and anchored points of light, stable type, visible keyboard focus and reduced-motion alternatives.
