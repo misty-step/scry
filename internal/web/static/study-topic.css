@@ -37,3 +37,13 @@
   .study-subject:has(.topic-pause) :is(.waiting-deck,.review-path) .icon,
   .learn-head:has(.topic-pause) .learn-concept .icon { display: none; }
 }
+
+.topic-note a span { text-decoration: underline; text-underline-offset: 3px; }
+.topic-note form { margin-inline-start: auto; }
+.topic-note { font-family: var(--text); }
+.session-fraction { color: var(--ink-muted); font: 400 13px/1.4 var(--mono); white-space: nowrap; }
+.session-gauge summary { gap: 10px; }
+@media (max-width: 760px) {
+  .session-gauge .session-ticks { display: none; }
+  .session-gauge .session-fraction { font: 500 14px/1 var(--text); font-variant-numeric: tabular-nums; }
+}

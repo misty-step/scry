@@ -96,7 +96,7 @@
      session's end or Study's rest. */}}
 {{define "topic-note"}}{{with .Note}}{{if .TopicID}}
 <div class="topic-note" role="status" data-topic-note>
-  <a href="/library?paused=1#paused-topics">Topic paused</a>
+  <a href="/library?paused=1#paused-topics">Topic paused · <span>View in Topics</span></a>
   <form method="post" action="/study/topic/resume">
     <input type="hidden" name="csrf" value="{{$.CSRF}}">
     <input type="hidden" name="topic_id" value="{{.TopicID}}">

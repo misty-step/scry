@@ -1279,6 +1279,71 @@ if ("serviceWorker" in navigator) {
     if (growAnswer) growAnswer();
     studyDrafts.delete(key);
   }
+  // A document change (e.g. Topics and back) loses the in-memory map.
+  // Prepare one sealed draft while typing so pagehide is synchronous. It
+  // lives in this tab only, never enters CacheStorage or leaves the device.
+  // A new sign-in, prompt, card or session cannot open an earlier draft.
+  function initTabDraft() {
+    const slot = "scry.pending-answer";
+    const current = () => $("[data-session] [data-asking] [data-answer-input]");
+    let sealed, sequence = 0;
+    function clear() {
+      try { sessionStorage.removeItem(slot); } catch (_) {}
+    }
+    if (!$("form[action='/signout']")) { clear(); return; }
+    let signingOut = false;
+    $("form[action='/signout']").addEventListener("submit", () => { signingOut = true; clear(); });
+    if (!crypto.subtle) return;
+    const utf = new TextEncoder();
+    async function key(input) {
+      const secret = input.form.elements.csrf.value;
+      const bytes = await crypto.subtle.digest("SHA-256", utf.encode("scry/tab-draft/v1/" + secret));
+      return crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["encrypt","decrypt"]);
+    }
+    function params(input, iv) {
+      return { name: "AES-GCM", iv, additionalData: utf.encode(draftKey(input.closest("[data-session]"))) };
+    }
+    document.addEventListener("input", async function (event) {
+      const input = event.target;
+      if (input !== current()) return;
+      const version = ++sequence;
+      sealed = null;
+      const text = input.value;
+      if (!text || text.length > 16000) return;
+      try {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const data = utf.encode(JSON.stringify({text, until: Date.now() + 600000}));
+        const bytes = await crypto.subtle.encrypt(params(input, iv), await key(input), data);
+        if (version === sequence) sealed = {input, text, packet: JSON.stringify([[...iv],[...new Uint8Array(bytes)]])};
+      } catch (_) { /* Keep the field usable when storage or crypto is unavailable. */ }
+    });
+    window.addEventListener("pagehide", function () {
+      const input = current();
+      if (!input) return;
+      clear();
+      if (signingOut || input.readOnly || sealed?.input !== input || sealed.text !== input.value) return;
+      try { sessionStorage.setItem(slot, sealed.packet); } catch (_) {}
+    });
+    async function restore() {
+      const input = current();
+      if (!input) {
+        if ($("[data-session], [data-session-done]")) clear();
+        return;
+      }
+      try {
+        const packet = sessionStorage.getItem(slot);
+        clear();
+        if (!packet || input.value) return;
+        const [iv, data] = JSON.parse(packet);
+        const bytes = await crypto.subtle.decrypt(params(input, Uint8Array.from(iv)), await key(input), Uint8Array.from(data));
+        const draft = JSON.parse(new TextDecoder().decode(bytes));
+        if (Date.now() >= draft.until || current() !== input || input.value || input.readOnly || sequence) return;
+        input.value = draft.text;
+        input.dispatchEvent(new Event("input", {bubbles:true}));
+      } catch (_) { /* An expired session or changed prompt starts empty. */ }
+    }
+    restore();
+  }
   function prefetchStudy(session) {
     if (!session || !session.dataset.feedbackCard || $("[data-next][data-last]")) return;
     var id = session.dataset.studyId, item = session.dataset.feedbackCard;
@@ -1330,6 +1395,7 @@ if ("serviceWorker" in navigator) {
     after.dataset.position = position;
     after.dataset.total = total;
     $("[data-session-count]", after).textContent = "Card " + position + " of " + total;
+    $(".session-fraction", after).textContent = position + " / " + total;
     $$(".session-tick", after)[Number(before.dataset.position) - 1]?.remove();
   }
 
@@ -2145,5 +2211,6 @@ if ("serviceWorker" in navigator) {
   initSnap();
   initTheme();
   init();
+  initTabDraft();
   frameReview();
 })();

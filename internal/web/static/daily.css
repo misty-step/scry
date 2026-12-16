@@ -135,6 +135,7 @@ main.frame:has(.concept-index) { padding-block-start: clamp(24px, 4vw, 48px) }
   font: 400 clamp(48px, 6vw, 80px)/1 var(--serif); letter-spacing: -.035em;
 }
 .concept-index .phase-index {
+  --line: #fff7df66;
   position: static; grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 0; border: 1px solid var(--plate); margin-block: 24px;
   background: light-dark(#183ebf, #132660) url("playground/grain.svg");
@@ -144,7 +145,7 @@ main.frame:has(.concept-index) { padding-block-start: clamp(24px, 4vw, 48px) }
   padding: 22px clamp(10px, 2vw, 28px); border: 0; color: #fff7df;
   transition: background .2s;
 }
-.phase-index .phase-link + .phase-link { border-inline-start: 1px solid #fff7df66 }
+.phase-index .phase-link + .phase-link { border-inline-start: 1px solid var(--line) }
 .phase-index .phase-link[aria-current] { background: var(--page); color: var(--plate) }
 .phase-index .phase-link::after { content: none }
 .phase-index .phase-link :is(.phase-name,.phase-count,.phase-question) { color: inherit }
@@ -182,4 +183,9 @@ main.frame:has(.concept-index) { padding-block-start: clamp(24px, 4vw, 48px) }
   .phase-index .phase-text { text-align: center }
   .concept-index .phase-index { margin-block: 18px }
   body main :is(input.input, select.input, textarea.input, .index-tools .input) { font-size: max(16px, 1rem) }
+}
+
+.done-next .reminder-shortcut {
+  display: inline-flex; align-items: center; min-height: var(--touch);
+  font: 500 15px/1.4 var(--text); color: var(--plate);
 }

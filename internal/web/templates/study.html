@@ -67,6 +67,7 @@
 <details class="session-gauge" name="study-help" data-session-gauge data-position="{{.Position}}" data-total="{{.Total}}">
   <summary title="Session progress">
     <span class="sr"><span class="session-gauge-label" data-session-count>Card {{.Position}} of {{.Total}}</span></span>
+    <span class="session-fraction" aria-hidden="true">{{.Position}} / {{.Total}}</span>
     <span class="session-ticks" aria-hidden="true">{{range .SessionTicks}}<i class="session-tick is-{{.}}"></i>{{end}}</span>
   </summary>
   {{with .SessionMix}}<p class="session-mix" data-session-mix>After this card · {{.}}</p>{{else}}<p class="session-mix">Last card</p>{{end}}
@@ -88,7 +89,7 @@
       <input type="hidden" name="topic_id" value="{{.DeckKey}}">
       {{with .Judged}}<input type="hidden" name="review_id" value="{{.ReviewID}}">{{end}}
       {{with .TopicRetry}}<input type="hidden" name="retry_id" value="{{.}}">{{end}}
-      <button title="Switch subjects. Resume this topic from Topics."{{if and .SuggestPause (not .Learn)}} data-suggest-pause{{end}}>{{icon "pause"}}{{if and .SuggestPause (not .Learn)}}Pause this topic?{{else}}Pause topic{{end}}</button>
+      <button title="Pause every card in this topic. Resume it in Topics."{{if and .SuggestPause (not .Learn)}} data-suggest-pause{{end}}>{{icon "pause"}}{{if and .SuggestPause (not .Learn)}}Pause this topic?{{else}}Pause topic{{end}}</button>
     </form>
 {{end}}{{end}}
 

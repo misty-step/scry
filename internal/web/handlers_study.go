@@ -1063,6 +1063,7 @@ func (s *Server) renderDone(w http.ResponseWriter, r *http.Request, c *rc, sess 
 		line = "That's today's " + strconv.Itoa(app.DailyNewCards) + " new cards. More come tomorrow."
 	}
 	if !next.IsZero() {
+		data["CanRemind"] = s.App.Push != nil
 		data["NextISO"], data["NextRelative"] = apiTime(next), untilLabel(next, now)
 		data["NextWindow"] = next.In(c.user.Location()).Format("Mon, Jan 2, 2006 · 3:04 PM MST")
 	}

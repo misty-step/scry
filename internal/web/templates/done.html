@@ -38,6 +38,7 @@
     {{else}}<details class="done-next">
       <summary><span class="meta">{{icon "calendar"}}Next review</span> {{.NextRelative}}{{icon "chevron"}}</summary>
       <time datetime="{{.NextISO}}">{{.NextWindow}}</time>
+      {{if .CanRemind}}<a href="/settings#reminders" class="link reminder-shortcut">Review reminders</a>{{end}}
     </details>{{end}}
   {{else if .Summary}}<span class="meta">{{icon "calendar"}}Next review</span><span>No review scheduled yet.</span>{{end}}
   {{if or .MorePractice (and (or .Rest .Summary) .PracticeChoice)}}<details class="practice-fold continue-fold"><summary>More practice {{icon "chevron"}}</summary>{{end}}

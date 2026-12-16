@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"scry/internal/store"
+	"scry/internal/webpush"
 )
 
 func TestStory_DAILY_4_SharedImprint(t *testing.T) {
@@ -64,4 +65,15 @@ func TestStory_DAILY_5_QueueAndChangesArePersonalAndOptional(t *testing.T) {
 	if after, e := us.PlanCard(ctx, id, w.now()); e != nil || after.Revision != card.Revision {
 		t.Fatal("reading or skipping changed the card", e)
 	}
+}
+
+func TestStory_DAILY_3_NextReviewLinksToReminderSettings(t *testing.T) {
+	w := newWorld(t)
+	w.app.Push = webpush.Fixture{}
+	b := w.browser()
+	b.signUp("daily3-link@example.com")
+	b.addSet("nato-alphabet")
+	done := b.finish(func(it store.Item) string { return it.Answer })
+	has(t, between(t, done, `class="done-next"`, "</details>"), `href="/settings#reminders"`)
+	hasNot(t, b.mustGet("/settings"), `aria-describedby="reminders-help reminders-state" checked`)
 }
