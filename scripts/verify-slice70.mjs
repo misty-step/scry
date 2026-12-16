@@ -17,7 +17,7 @@
 //
 // Each run signs up a fresh learner (s70-<label>-<config>-<time>@example.com),
 // adds the NATO phonetic alphabet starter set and studies it:
-//   1. the waiting screen: navigation (all six destinations in view, one row,
+//   1. the waiting screen: navigation (all three destinations in view, one row,
 //      reachable by Tab, no sideways scroll) and, on the phone, no Study
 //      title/purpose repeated under the navigation;
 //   2. a skipped (blank) answer: "No answer given.", "Skipped — read the
@@ -278,7 +278,7 @@ async function runConfig(c) {
       });
       out.empty = e;
       await shot(page, c, "0-study-empty");
-      check(`${tag}: empty Study asks one question`, e.empty && e.h1 === "What do you want to know?" && e.h1Shown && e.h1Count === 1, e);
+      check(`${tag}: empty Study opens on starter sets`, e.empty && e.h1 === "Choose a starter set" && e.h1Shown && e.h1Count === 1, e);
       check(`${tag}: empty Study keeps the empty state label for screen readers`, !e.kickerShown && /Study · No cards yet/.test(e.kickerText || "") && e.current === "Study", e);
     });
     await page.goto(base + "/study", { waitUntil: "load" });
@@ -288,7 +288,7 @@ async function runConfig(c) {
     const nav = await navFacts(page);
     out.nav = nav;
     await shot(page, c, "1-study-waiting");
-    check(`${tag}: nav lists the six destinations`, nav.labels.join(",").replace(/ \d+$/, "") .startsWith("Study,Library,Inbox,Create,Billing,Settings"), nav.labels);
+    check(`${tag}: nav lists the three destinations`, nav.labels.join(",") === "Study,Topics,Create", nav.labels);
     check(`${tag}: nav is one row with every destination in view, no sideways scroll`, nav.rows === 1 && nav.allInView && !nav.navScrollable && nav.scrollW <= nav.vw, nav);
     check(`${tag}: nav destinations have >= 44px targets and are tabbable`, nav.minTarget >= 44 && nav.tabbable, nav);
     if (c.mobile) {
@@ -307,9 +307,9 @@ async function runConfig(c) {
       });
       if (r.nav) reached.push(r);
     }
-    check(`${tag}: Tab reaches all six nav links with a visible 2px ring`, reached.length >= 6 && reached.every(r => r.outline.startsWith("solid 2px")), reached.map(r => r.label + ":" + r.outline));
+    check(`${tag}: Tab reaches all three nav links with a visible 2px ring`, reached.length >= 3 && reached.every(r => r.outline.startsWith("solid 2px")), reached.map(r => r.label + ":" + r.outline));
     if (c.mobile) {
-      await page.locator("header nav a[href='/settings']").focus();
+      await page.locator("header nav a[href='/learn']").focus();
       await shot(page, c, "1b-nav-keyboard-focus");
     }
 

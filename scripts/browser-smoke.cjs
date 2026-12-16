@@ -71,7 +71,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     // Sign-up starts the 7-day no-card trial and lands straight on the
     // starter shelf, with the trial chip in the chrome; no card step.
     const onTrialShelf = async (p, label) => {
-      assert.equal(new URL(p.url()).pathname, "/shelf", label + ": sign-up must land on /shelf, not the card step");
+      assert.equal(new URL(p.url()).pathname, "/study", label + ": sign-up must show the starter sets in Study");
       const chip = await p.$eval("[data-trial]", e => ({ text: e.textContent.trim(), href: e.getAttribute("href"), shown: e.getClientRects().length > 0 }));
       assert(chip.shown && chip.text.startsWith("Trial · 7 days left") && chip.href === "/signup/card", label + ": trial chip " + JSON.stringify(chip));
       assert.equal(await p.$("#number"), null, label + ": no card fields on the shelf");
@@ -85,16 +85,24 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     // by pressing Study, never a silent redirect back to the library.
     await submit(".nav a[href='/study']");
     assert.equal(new URL(page.url()).pathname, "/study", "empty library: Study stays on /study");
-    assert.equal(await text("[data-study-empty] h1"), "What do you want to know?");
-    assert(await page.$('[data-study-empty] form[action="/learn"] [data-ask-input]'));
-    assert(await page.$('[data-study-empty] a[href="/shelf"]'));
-    assert(await page.$('[data-study-empty] details:not([open]) [data-import-form]'));
+    assert.equal(await text("[data-study-empty] h1"), "Choose a starter set");
+    assert.equal(await page.locator("[data-tile]").count(), 30);
+    assert(await page.$('[data-study-empty] [data-create-own][href="/learn"]'));
+    assert.equal(await page.$("[data-ask-input]"), null);
     const nav = await page.$$eval(".nav a", as => as.map(a => ({ label: a.querySelector("span").textContent, href: a.getAttribute("href"), icon: (a.querySelector("svg[aria-hidden=true]") || {}).className?.baseVal || "" })));
-    assert.deepEqual(nav.map(n => n.label), ["Study", "Topics"]);
+    assert.deepEqual(nav.map(n => n.label), ["Study", "Topics", "Create"]);
     assert(nav.every(n => n.icon.includes("icon-")), "every destination has an icon: " + JSON.stringify(nav));
     assert.notEqual(nav[0].icon, nav[1].icon);
-    assert(await page.$('footer a[href="/learn"]'));
+    assert(await page.$('footer a[href="/shelf"]'));
     await page.screenshot({ path: out + "/study-empty.png" });
+    await page.fill("[data-search]", "NATO");
+    assert.equal(await page.locator("[data-tile]:visible").count(), 1);
+    await page.fill("[data-search]", "Fibonacci numbers");
+    assert.equal(await page.locator("[data-tile]:visible").count(), 0);
+    await submit(".shelf-empty a");
+    assert.equal(await page.inputValue("[data-ask-input]"), "Fibonacci numbers");
+    assert.equal(await text(".composer-actions .btn-accent"), "Start a lesson");
+    assert(await page.$('details:not([open]) [data-import-form]'));
 
     // Slice 41 (7): the card step shows it is working the moment it is
     // submitted: the button is disabled and busy, with words and a spinner.
@@ -128,11 +136,11 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       { disabled: true, aria: "true", form: "true", shown: true, text: "Confirming your card…", spinner: true, bar: true, status: true, secondSubmitRefused: true, spinning: "spin", dimmed: true },
       "the card step's processing state");
     assert.equal(cardPosts, 1, "one card submission");
-    assert.equal(new URL(page.url()).pathname, "/shelf", "card added: back to the shelf");
+    assert.equal(new URL(page.url()).pathname, "/study", "card added: back to Study");
     assert.equal(await page.$("[data-trial]"), null, "no no-card trial chip once a card is on file");
 
     // Slice 41 (6, 9): the shelf's headline, its first row and its tiles.
-    assert.equal(await text(".shelf-head h1"), "Pick a deck and start recalling in seconds.");
+    assert.equal(await text(".shelf-head h1"), "Choose a starter set");
     const tiles = await page.$$eval("[data-tile]", ts => ts.map(t => ({ id: t.id, top: Math.round(t.getBoundingClientRect().top), icons: t.querySelectorAll("svg[aria-hidden=true]").length, count: t.querySelector(".tile-count .num").textContent })));
     assert.equal(tiles.length, 30);
     const row1 = tiles.filter(t => t.top === tiles[0].top).map(t => t.id);
@@ -150,7 +158,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     await page.waitForSelector("#great-books [data-added]");
     const after = await page.evaluate(() => ({ y: scrollY, same: window.__sameDocument === true, added: document.querySelector("#great-books").classList.contains("is-added"), form: !!document.querySelector("#great-books form"), bar: !document.querySelector("[data-shelf-bar]").hidden, summary: document.querySelector("[data-shelf-summary]").textContent.trim(), check: !!document.querySelector("#great-books [data-added] svg.icon-check") }));
     assert.deepEqual(after, { y: before, same: true, added: true, form: false, bar: true, summary: "1 set added · 24 cards", check: true }, "in-place add");
-    assert.equal(adds, 1); assert.equal(new URL(page.url()).pathname + new URL(page.url()).search, "/shelf");
+    assert.equal(adds, 1); assert.equal(new URL(page.url()).pathname + new URL(page.url()).search, "/study");
     const bar = await page.$eval("[data-shelf-bar] a", a => { const r = a.getBoundingClientRect(); return { text: a.textContent.trim(), href: a.getAttribute("href"), visible: r.top >= 0 && r.bottom <= innerHeight }; });
     assert.deepEqual(bar, { text: "Start studying", href: "/study", visible: true }, "the Start studying bar is on screen without scrolling");
     await page.screenshot({ path: out + "/shelf-added-in-place.png" });
