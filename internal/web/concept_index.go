@@ -78,6 +78,18 @@ func (s *Server) conceptIndex(w http.ResponseWriter, r *http.Request, c *rc) err
 		"Pinned": pinned, "TogglePins": conceptURL(state, search, 1, !pinned),
 		"Current": conceptURL(state, search, index.Page, pinned),
 	}
+	// Keep searches, filters and the learner's place in the list undisturbed.
+	// Both lookups are optional. A failed suggestion cannot block the library.
+	if index.Page == 1 && state == "" && search == "" && !pinned && !q.Has("paused") {
+		if index.Queued > 0 {
+			if idea, err := c.us.QueuedReading(r.Context()); err == nil && idea != nil {
+				data["Unstarted"] = idea
+			}
+		}
+		if plan, err := c.us.PracticeChoices(r.Context(), s.App.Now()); err == nil {
+			data["Improvement"] = nextImprovement(plan.Suggestions)
+		}
+	}
 	const pauseLimit = 8
 	pagePaused, _ := strconv.Atoi(q.Get("paused"))
 	pagePaused = max(1, min(pagePaused, 1+index.Topics+index.Concepts))
@@ -132,4 +144,17 @@ func (s *Server) ideaPin(w http.ResponseWriter, r *http.Request, c *rc) error {
 		return back(w, r, conceptURL(q.Get("state"), q.Get("find"), page, filtered)+target)
 	}
 	return back(w, r, "/library/ideas/"+key+"#pin-"+key)
+}
+
+// Reuse ranked proposals whose evidence, revision, ownership and decision
+// are still current. Never turn a difficult card into an invitation to drill it
+// again here. The learner reviews any proposed change before it takes effect.
+func nextImprovement(offers []store.Proposal) *store.Proposal {
+	for i := range offers {
+		switch offers[i].Kind {
+		case "edit", "duplicate", "bridge", "prerequisite", "foundation":
+			return &offers[i]
+		}
+	}
+	return nil
 }

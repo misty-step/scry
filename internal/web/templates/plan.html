@@ -36,7 +36,7 @@
   </form>
   {{end}}
   {{with .Pick}}
-  <section class="plan-choice">
+  <section class="plan-choice" id="suggestion">
     <p class="plan-label">{{.Card.Topic}}</p>
     <h2>{{if .Exercise}}{{.Question}}{{else}}{{.Title}}{{end}}</h2>
     {{if eq .Kind "edit"}}

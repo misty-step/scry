@@ -8,7 +8,7 @@
         <div class="sr"><p class="purpose">Every concept you are learning, by topic.</p></div>
         {{with .Index}}<p class="topic-totals" data-totals><span>{{countLabel .Topics "topic" "topics"}}</span> · <span>{{countLabel .Concepts "concept" "concepts"}}</span>{{if .Cards}} · <span>{{countLabel .Cards "card" "cards"}}</span>{{end}}</p>{{end}}
       </div>
-      <a class="btn btn-ink" href="/learn">{{icon "plus"}}Learn</a>
+      <a class="btn" href="/shelf">{{icon "cards"}}Starter sets</a>
     </div>
   </header>
   <nav class="phase-index" data-states aria-label="Concept states">
@@ -20,6 +20,19 @@
     </a>
     {{end}}
   </nav>
+  {{if or .Unstarted .Improvement}}
+  <aside class="topic-leads" aria-label="From your library">
+    {{with .Unstarted}}
+    <a href="/library/ideas/{{.ID}}" data-unstarted><small>From your queue</small><span>{{.Title}}</span></a>
+    {{end}}
+    {{with .Improvement}}
+    <a href="/settings/practice?pick={{.ID}}#suggestion" data-improvement>
+      <small>{{if eq .Kind "edit"}}Review an edit{{else if eq .Kind "duplicate"}}Check a duplicate{{else}}Try a smaller step{{end}}</small>
+      <span>{{.Card.Topic}}</span>
+    </a>
+    {{end}}
+  </aside>
+  {{end}}
   {{if .PausedTopics}}
   <details class="paused-topics" id="paused-topics"{{if .ShowPaused}} open{{end}}>
     <summary>{{icon "pause"}}Paused topics{{icon "chevron"}}</summary>
@@ -88,7 +101,6 @@
     </section>
     {{end}}
     <nav class="index-pages" aria-label="Concept pages">
-      <a class="link quiet" href="/shelf">Starter shelf</a>
       <a class="link quiet" href="/learn#import">Import a deck</a>
       {{with .Previous}}<a class="link" rel="prev" href="{{.}}">Previous</a>{{end}}
       {{if gt .Index.Pages 1}}<span class="meta">{{count .Index.Page}} / {{count .Index.Pages}}</span>{{end}}
