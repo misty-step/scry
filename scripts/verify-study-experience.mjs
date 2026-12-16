@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Run from the repository root: npm --prefix scripts ci; make build;
-// DISPLAY=:0 node scripts/verify-study-experience.mjs <artifact-dir>
+// HEADLESS=1 node scripts/verify-study-experience.mjs <artifact-dir>
 // Set SCRY_BIN to use a different local build. The deterministic assertions
 // run against a disposable SQLite DB. Only the failure/delay is intercepted.
 import assert from "node:assert/strict";
@@ -75,8 +75,13 @@ try {
       const gauge = q("[data-session-gauge] summary");
       const phase = q(".study-phase summary");
       const phaseName = q("[data-card-state]");
-      assert.equal(await q(".session-tick:visible").count(), Number(total));
-      assert.equal(await q("[data-session-ratio]").count(), 0);
+      // Phones show the fraction alone. Wide screens also mark each card.
+      async function checkProgress(size) {
+        assert.equal(await count(), `Card ${position} of ${size}`);
+        assert.equal(await gauge.locator(".session-fraction:visible").innerText(), `${position} / ${size}`);
+        assert.equal(await gauge.locator(".session-tick:visible").count(), label === "desktop" ? size : 0);
+      }
+      await checkProgress(Number(total));
       assert.equal(await q(".shortcuts-trigger").isVisible(), label === "desktop");
       const disc = await phase.boundingBox(), ticks = await gauge.boundingBox();
       assert.ok(Math.min(disc.width, disc.height, ticks.width, ticks.height) >= 44);
@@ -120,8 +125,7 @@ try {
       const b = await card();
       assert.notEqual(a, b);
       assert.equal(b, String(previews[0].item));
-      assert.equal(await count(), `Card ${position} of ${Number(total) - 1}`);
-      assert.equal(await q(".session-tick:visible").count(), Number(total) - 1);
+      await checkProgress(Number(total) - 1);
       assert.equal(await input.inputValue(), "");
       assert.ok(await q("[data-check]").isDisabled());
       assert.ok(await q("[data-teach], [data-reveal]").isDisabled());
@@ -131,7 +135,7 @@ try {
       unblock();
       await q("[data-manage-status]").getByText("Couldn't snooze that just now.").waitFor();
       assert.equal(await card(), a);
-      assert.equal(await count(), before);
+      await checkProgress(Number(total));
       assert.equal(await input.inputValue(), label + " · original draft");
       assert.ok(await snooze.isEnabled());
       assert.ok(await q("[data-check]").isEnabled());
@@ -145,7 +149,7 @@ try {
       await q("[data-snooze-toast], [data-study-note]").getByText("Snoozed until tomorrow.").waitFor();
       await q("[data-unconfirmed-card]").waitFor({ state: "detached" });
       assert.equal(await card(), b);
-      assert.equal(await count(), `Card ${position} of ${Number(total) - 1}`);
+      await checkProgress(Number(total) - 1);
       assert.equal(await input.inputValue(), label + " · next card draft");
       await (await snoozeLookahead).finished();
       await input.fill("A test answer");
@@ -154,7 +158,8 @@ try {
       const box = await row.boundingBox();
       await q("[data-check]").evaluate(el => el.click());
       await q(".think-wave").waitFor();
-      assert.deepEqual(await row.boundingBox(), box, "Thinking moved the actions");
+      assert.equal(await q(".session .thinking").innerText(), "Checking answer");
+      assert.deepEqual(await row.boundingBox(), box, "Checking answer moved the actions");
       assert.equal(await q(".think-wave > i").count(), 12);
       await shot("thinking");
       await q("[data-review]").waitFor();
