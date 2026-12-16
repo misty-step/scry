@@ -22,11 +22,10 @@ func TestVOICE1_OnlyAskingAndPracticeCanUseTheMicrophone(t *testing.T) {
 	}
 	check("/signin", "()")
 	b.signUp("voice-test@example.com")
-	check("/study", "(self)")
+	check("/study", "()")
+	hasNot(t, b.mustGet("/study"), "data-voice", "/static/voice.js", "/static/recorder.js")
 	check("/learn", "(self)")
-	for _, path := range []string{"/study", "/learn"} {
-		has(t, b.mustGet(path), "data-ask-input", "data-voice", "/static/voice.js", "/static/recorder.js")
-	}
+	has(t, b.mustGet("/learn"), "data-ask-input", "data-voice", "/static/voice.js", "/static/recorder.js")
 	b.addSet("nato-alphabet")
 	check("/library", "()")
 	check("/study", "(self)")

@@ -328,7 +328,7 @@ func (s *Server) learn(w http.ResponseWriter, r *http.Request, c *rc) error {
 			q = d.Query
 		}
 	}
-	return s.render(w, r, c, http.StatusOK, "learn.html", map[string]any{"Title": "Learn", "Nav": "learn", "Q": q, "Error": hint, "Examples": learnExamples,
+	return s.render(w, r, c, http.StatusOK, "learn.html", map[string]any{"Title": "Create", "Nav": "learn", "Q": q, "Error": hint, "Examples": learnExamples,
 		"ImportError": importRefusals[r.URL.Query().Get("import")]})
 }
 
@@ -346,7 +346,7 @@ func (s *Server) learnAsk(w http.ResponseWriter, r *http.Request, c *rc) error {
 	id, err := s.App.Learn(r.Context(), c.user, q)
 	var fe *app.FieldError
 	if errors.As(err, &fe) {
-		return s.render(w, r, c, http.StatusUnprocessableEntity, "learn.html", map[string]any{"Title": "Learn", "Nav": "learn", "Q": q, "Error": fe.Msg, "Examples": learnExamples})
+		return s.render(w, r, c, http.StatusUnprocessableEntity, "learn.html", map[string]any{"Title": "Create", "Nav": "learn", "Q": q, "Error": fe.Msg, "Examples": learnExamples})
 	}
 	if err != nil {
 		return err

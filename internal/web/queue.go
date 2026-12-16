@@ -17,10 +17,10 @@ func (s *Server) queueQuestion(w http.ResponseWriter, r *http.Request, c *rc) er
 	case q == "":
 		msg = "What would you like to learn later?"
 	case utf8.RuneCountInString(q) > 1000:
-		msg = "Save a question of up to 1,000 characters, or use Teach me for longer notes."
+		msg = "Save a question of up to 1,000 characters, or start a lesson for longer notes."
 	}
 	if msg != "" {
-		return s.render(w, r, c, http.StatusUnprocessableEntity, "learn.html", map[string]any{"Title": "Learn", "Nav": "learn", "Q": raw, "Error": msg, "Examples": learnExamples})
+		return s.render(w, r, c, http.StatusUnprocessableEntity, "learn.html", map[string]any{"Title": "Create", "Nav": "learn", "Q": raw, "Error": msg, "Examples": learnExamples})
 	}
 	resume, err := c.us.HasActiveSession(r.Context())
 	if err != nil {

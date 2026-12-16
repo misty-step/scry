@@ -884,9 +884,9 @@ func TestSlice41_EmptyLibrary_StudySaysSoAndOffersTwoWaysForward(t *testing.T) {
 		t.Fatalf("GET /study with an empty library = %d %s, want the page itself", resp.StatusCode, resp.Header.Get("Location"))
 	}
 	page := b.mustGet("/study")
-	has(t, page, "data-study-empty", "What do you want to know?", `action="/learn" class="ask"`,
-		`href="/shelf" data-cta="starter"`, "Pick a starter set", "Teach me", `action="/learn/import"`,
+	has(t, page, "data-study-empty", "Choose a starter set", "data-shelf", `href="/learn" data-create-own`,
 		`<a href="/study" aria-current="page"`)
+	has(t, b.mustGet("/learn"), `action="/learn" class="ask"`, "Start a lesson", `action="/learn/import"`)
 	hasNot(t, page, "data-answer-form", "Nothing due", "Your library is empty.", "Create cards with AI")
 	b.post("/learn", "q", "mental models")
 	w.app.WaitDrafts()
@@ -921,16 +921,15 @@ func TestSlice41_Nav_StudyAndCreateAreUnmistakable(t *testing.T) {
 		if strings.Contains(nav, "Learn") || strings.Contains(nav, "Inbox") {
 			t.Errorf("%s: the navigation still says Learn or Inbox", path)
 		}
-		// Owner ruling 2026-12-08: two tabs. Create opens from Topics and
-		// Settings from the footer; both keep their g-keys.
-		hasNot(t, nav, `<a href="/learn"`, `<a href="/settings"`)
-		if strings.Count(nav, "<svg") != 2 || strings.Count(nav, `aria-hidden="true"`) != 4 {
+		has(t, nav, `<a href="/learn"`, "icon-plus", `<span class="nav-word" aria-hidden="true">Create</span>`)
+		hasNot(t, nav, `<a href="/settings"`)
+		if strings.Count(nav, "<svg") != 3 || strings.Count(nav, `aria-hidden="true"`) != 6 {
 			t.Errorf("%s: want one hidden icon per destination, got %d", path, strings.Count(nav, "<svg"))
 		}
 		hasNot(t, page, "g n learn")
 	}
 	create := b.mustGet("/learn")
-	has(t, create, "<title>Learn · scry</title>", "What do you want to know?", "Teach me")
+	has(t, create, "<title>Create · scry</title>", "What do you want to know?", "Start a lesson")
 	hasNot(t, create, "Generate cards with AI")
 	has(t, b.mustGet("/library"), `href="/learn"`) // Create is one tap from Topics
 	study := b.mustGet("/study")
@@ -991,7 +990,7 @@ func TestSlice41_Shelf_HeadlineOrderIconsAndCounts(t *testing.T) {
 	b := w.browser()
 	b.signUpNoCard("tiles@example.com")
 	shelf := b.mustGet("/shelf")
-	has(t, shelf, "Pick a deck and start recalling in seconds.", "30 starter sets · add one or more to begin")
+	has(t, shelf, "Choose a starter set", "30 starter sets", "Create your own", "Find a starter set")
 	hasNot(t, shelf, "Start with something worth knowing.")
 	ids := regexp.MustCompile(`<li class="tile[^"]*" id="([a-z0-9-]+)"`).FindAllStringSubmatch(shelf, -1)
 	if len(ids) != 30 {

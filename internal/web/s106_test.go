@@ -307,7 +307,7 @@ func TestS106_2_CreateTextareaUpTo16000Chars(t *testing.T) {
 	page := b.mustGet("/learn")
 	has(t, page, `<textarea class="ask-input" id="q" name="q" rows="3"`, `maxlength="16000"`,
 		`aria-labelledby="ask-title"`, `<details class="composer-examples">`, `data-example="Meditations by Marcus Aurelius"`,
-		`aria-keyshortcuts="Control+Enter Meta+Enter">Teach me</button>`)
+		`aria-keyshortcuts="Control+Enter Meta+Enter">Start a lesson</button>`)
 	hasNot(t, page, `<input class="ask-input`, `maxlength="300"`, "Draft it", "⌘/ctrl + enter to draft")
 	js, _ := os.ReadFile("static/app.js")
 	for _, want := range []string{`e.key === "Enter" && (e.metaKey || e.ctrlKey)`, "requestSubmit()", "scrollHeight"} {
@@ -399,7 +399,7 @@ func TestS106_2_MarkdownDraftsFromFixtureToApproval(t *testing.T) {
 	b.get("/learn")
 	b.post("/learn", "q", pastedNote)
 	if !strings.HasPrefix(b.path, "/learn/") {
-		t.Fatalf("Teach me ended at %s", b.path)
+		t.Fatalf("Start a lesson ended at %s", b.path)
 	}
 	w.app.WaitDrafts()
 	draftPath := b.path

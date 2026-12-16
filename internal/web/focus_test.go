@@ -19,7 +19,8 @@ func TestStory_FOCUS1_KeepTheQuestion(t *testing.T) {
 	b.signUpNoCard(email)
 	us := w.lib(email)
 	start := b.mustGet("/study")
-	has(t, start, "What do you want to know?", "Teach me", "Save for later", "data-mic")
+	has(t, start, "data-shelf", `href="/learn" data-create-own`)
+	has(t, b.mustGet("/learn"), "What do you want to know?", "Start a lesson", "Queue for later", "data-mic")
 	before, _ := us.Subscription(ctx)
 	q := "Why can I recognize a word in another language when I see it but struggle to retrieve it during a conversation?"
 	for range 2 {

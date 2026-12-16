@@ -33,11 +33,10 @@ func TestFOCUS1_FirstLessonThenOptionalPractice(t *testing.T) {
 				t.Fatalf("initial session: %+v, %v", before, err)
 			}
 			count, _, _ := lib.Counts(ctx, w.now())
-			path := "/study"
-			if returning {
-				path = "/learn"
+			if !returning {
+				has(t, b.mustGet("/study"), `href="/learn" data-create-own`)
 			}
-			has(t, b.mustGet(path), "data-ask-input", "Teach me", "Save for later")
+			has(t, b.mustGet("/learn"), "data-ask-input", "Start a lesson", "Queue for later")
 			b.post("/learn", "q", recognitionQuestion)
 			w.app.WaitDrafts()
 			draft := b.path

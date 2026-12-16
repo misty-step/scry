@@ -199,7 +199,7 @@ func TestStory_STUDY1_OneCenteredColumnNoRail(t *testing.T) {
 	empty := w.browser()
 	empty.signUp("empty-study1@example.com")
 	page := empty.mustGet("/study")
-	has(t, page, `<p class="meta page-kicker study-kicker" data-study-kicker>`, `data-study-empty-heading>What do you want to know?</h1>`)
+	has(t, page, `<p class="meta page-kicker study-kicker" data-study-kicker>`, `data-study-empty-heading>Choose a starter set</h1>`)
 	hasNot(t, page, `class="session-margin`)
 
 	// The Copy ID script: "Copied" for about 2 s, the polite announcement

@@ -363,13 +363,13 @@
     <p class="meta" role="status" data-status></p>
     {{with .Error}}<p class="meta field-error" id="ask-error" role="alert">{{.}}</p>{{end}}
     <div class="composer-actions">
-      <button class="btn btn-accent" aria-keyshortcuts="Control+Enter Meta+Enter">Teach me</button>
-      <button class="btn" formaction="/learn/later">Save for later</button>
+      <button class="btn btn-accent" aria-keyshortcuts="Control+Enter Meta+Enter">Start a lesson</button>
+      <button class="btn" formaction="/learn/later">Queue for later</button>
     </div>
     <div class="composer-more">
       {{if .Examples}}
       <details class="composer-examples">
-        <summary class="learn-chat-toggle">Examples {{icon "chevron"}}</summary>
+        <summary class="learn-chat-toggle">{{icon "bulb"}} Examples {{icon "chevron"}}</summary>
         <ul class="examples" aria-label="Examples to start from" data-examples>
           {{range .Examples}}<li><a class="example" href="/learn?q={{.}}" data-example="{{.}}">{{.}}</a></li>{{end}}
         </ul>

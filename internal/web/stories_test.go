@@ -44,16 +44,15 @@ func TestStory_Newcomer_SignUpStartTrialAndStudyWithinAMinute(t *testing.T) {
 	if b.path != "/study" {
 		t.Fatalf("after sign-up the newcomer is at %s, want Study", b.path)
 	}
-	has(t, start, "What do you want to know?", `href="/shelf"`, "Trial · 7 days left", `href="/signup/card"`)
+	has(t, start, "Choose a starter set", `href="/learn" data-create-own`, "Trial · 7 days left", `href="/signup/card"`)
 	sub, err := w.lib("newcomer@example.com").Subscription(ctx)
 	if err != nil || !sub.NoCardTrial() || !sub.TrialEnd.Equal(w.now().AddDate(0, 0, 7)) || !sub.PeriodEnd.Equal(sub.TrialEnd) ||
 		sub.AllowanceMicros != w.app.Cfg.TrialMicros || sub.CardLast4 != "" {
 		t.Fatalf("no-card trial not started: %+v %v", sub, err)
 	}
 
-	// Pick a set and be studying.
-	has(t, b.mustGet("/shelf"), "Pick a deck and start recalling in seconds.")
-	pages++
+	// Pick a set on the signup landing page and start studying.
+	has(t, start, "data-shelf", `id="nato-alphabet"`, `action="/shelf/add"`)
 	status, added, _ := b.postJSON("/shelf/add", "slug", "nato-alphabet")
 	if status != 200 || added["study"] != "/study" {
 		t.Fatalf("starter set = %d %v", status, added)
@@ -65,10 +64,10 @@ func TestStory_Newcomer_SignUpStartTrialAndStudyWithinAMinute(t *testing.T) {
 	}
 	has(t, study, "NATO alphabet: A", `aria-label="Keyboard shortcuts"`)
 
-	// "Within a minute": five pages and three forms, no card, no email to
+	// "Within a minute": four pages and three forms, no card, no email to
 	// confirm, nothing to configure.
-	if pages > 5 {
-		t.Errorf("it took %d pages to reach the first question; want at most 5", pages)
+	if pages > 4 {
+		t.Errorf("it took %d pages to reach the first question; want at most 4", pages)
 	}
 }
 
@@ -132,13 +131,13 @@ func TestStory_StarterShelf_EmptyLibraryPicksFromAboutThirtySetsAndStarts(t *tes
 	if b.path != "/shelf" {
 		t.Fatalf("an empty library should show the shelf, got %s", b.path)
 	}
-	// An empty Study can draft, import or start from a set without a redirect.
+	// Study lets a new learner browse immediately or open Create.
 	_, empty := b.get("/study")
 	if b.path != "/study" {
 		t.Fatalf("studying with an empty library should stay on /study, got %s", b.path)
 	}
-	has(t, empty, "data-study-empty", "What do you want to know?", "data-ask-input", "Teach me",
-		`href="/shelf" data-cta="starter"`, "Pick a starter set", `data-import-form`, "Import a deck")
+	has(t, empty, "data-study-empty", "Choose a starter set", "data-shelf", `href="/learn" data-create-own`)
+	has(t, b.mustGet("/learn"), "data-ask-input", "Start a lesson", "data-import-form", "Import a deck")
 	shelf := b.mustGet("/shelf")
 	tiles := strings.Count(shelf, `<li class="tile`)
 	if tiles < 28 || tiles > 32 {

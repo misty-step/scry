@@ -199,7 +199,7 @@ func TestSlice70_Design_InkNextCardKeyboardRingCompactNav(t *testing.T) {
 	empty := w.browser()
 	empty.signUp("empty70@example.com")
 	has(t, empty.mustGet("/study"), `<p class="meta page-kicker study-kicker" data-study-kicker>`,
-		`<h1 class="display" id="ask-title" data-study-empty-heading>What do you want to know?</h1>`)
+		`<h1 class="display" data-study-empty-heading>Choose a starter set</h1>`)
 }
 
 // The pass-1 blocker: viewing a page in a browser on another clock must

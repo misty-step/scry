@@ -1,14 +1,27 @@
+{{define "head"}}
+<link rel="stylesheet" href="{{asset "starter.css"}}">
+<script src="{{asset "shelf.js"}}" defer></script>
+{{end}}
 {{define "main"}}
-<section class="shelf-head">
-  <h1 class="display">Pick a deck and start recalling in seconds.</h1>
-  <p class="meta">{{len .Tiles}} starter sets{{if not .HasItems}} · add one or more to begin{{end}}</p>
+<section class="shelf-head"{{if eq .Nav "study"}} data-study-empty{{end}}>
+  <figure class="plate shelf-art" aria-hidden="true">{{template "plate" "owl"}}</figure>
+  {{if eq .Nav "study"}}<p class="meta page-kicker study-kicker" data-study-kicker>Study · No cards yet</p>{{end}}
+  <h1 class="display"{{if eq .Nav "study"}} data-study-empty-heading{{end}}>Choose a starter set</h1>
+  <a class="btn" href="/learn" data-create-own>{{icon "plus"}}Create your own</a>
 </section>
+<div class="shelf-tools">
+  <p class="meta" role="status" data-set-count>{{len .Tiles}} starter sets</p>
+  <label class="shelf-search" hidden>{{icon "search"}}
+    <input type="search" aria-label="Find a starter set" placeholder="Search sets" maxlength="120" autocomplete="off" data-search>
+  </label>
+</div>
+<p class="shelf-empty" hidden>No matching sets. <a class="link" href="/learn">Create a lesson</a></p>
 <ul class="shelf" aria-label="Starter sets" data-shelf>
   {{range .Tiles}}
   <li class="tile{{if .Added}} is-added{{end}}" id="{{.Set.Slug}}" data-tile data-cards="{{.Count}}">
     <h2 class="title tile-title">{{icon .Set.Icon}}<span>{{.Set.Title}}</span></h2>
-    <p class="meta tile-count">{{icon "cards"}}<span class="num">{{.Count}}</span> cards</p>
     <p class="tile-desc">{{.Set.Description}}</p>
+    <p class="meta tile-count">{{icon "cards"}}<span class="num">{{.Count}}</span> cards</p>
     {{if .Added}}
       <p class="tile-tag meta" data-added>{{icon "check"}}Added</p>
     {{else}}

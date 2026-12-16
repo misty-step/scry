@@ -1,6 +1,15 @@
+{{define "head"}}
+<link rel="stylesheet" href="{{asset "starter.css"}}">
+{{end}}
 {{define "main"}}
-<section class="learn composer">
-  <h1 class="display" id="ask-title">What do you want to know?</h1>
-  {{template "composer" .}}
+<section class="create">
+  <header class="create-intro">
+    <figure class="plate create-art" aria-hidden="true">{{template "plate" "atlas"}}</figure>
+    <h1 class="display" id="ask-title">What do you want to know?</h1>
+  </header>
+  <div class="composer">
+    {{template "composer" .}}
+    <a class="learn-chat-toggle create-shelf" href="/shelf">{{icon "cards"}}Browse starter sets</a>
+  </div>
 </section>
 {{end}}
