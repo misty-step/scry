@@ -8,9 +8,9 @@
 //
 // It checks, in a real browser: the empty-library Study screen, the card
 // step's processing state, the starter shelf (headline, order, in-place
-// add with no scroll jump), the spoiler-free Study rail, keyboard answers, the
+// add with no scroll jump), the spoiler-free Study context, keyboard answers, the
 // post-answer review for a correct and an incorrect answer (no auto-skip,
-// both answers, verdict, Ask Why?, schedule facts, inline edit, Next card
+// both answers, verdict, Why?, schedule facts, inline edit, Next card
 // by button, Enter and Space), exact texts, the navigation keys and
 // Settings; with no console errors, page errors, failed or external
 // requests, CSP violations or sideways scroll at desktop and phone widths
@@ -32,7 +32,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   let explains = 0, edits = 0, adds = 0;
   // newPage opens a fresh learner's browser that may only talk to the server.
   const newPage = async () => {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 1000 } });
+    const context = await browser.newContext({ viewport: { width: 1280, height: 1000 }, timezoneId: "UTC" });
     await context.addInitScript(() => {
       window.__csp = [];
       document.addEventListener("securitypolicyviolation", e => window.__csp.push(e.violatedDirective + " " + e.blockedURI), true);
@@ -175,12 +175,24 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     assert.equal(new URL(study.url()).pathname, "/study");
     const s = study; // the rest of the study path runs in this browser
 
+    const setTheme = theme => s.evaluate(async theme => {
+      document.documentElement.dataset.theme = theme;
+      // Measure the final palette after any transition out of the previous one.
+      const button = document.querySelector("[data-check], [data-next]");
+      await Promise.allSettled(button.getAnimations().map(a => a.finished));
+    }, theme);
+    const ready = async p => {
+      await p.waitForSelector("[data-learn], [data-asking]");
+      if (await p.isVisible("[data-learn]")) await p.click("[data-learn-done]");
+      await p.waitForSelector("[data-session]:not([data-unconfirmed-card]) #answer");
+    };
+    await ready(s);
     // Slice 41 (1): nothing on the Study screen names an answer.
     const answers = ["Alfa", "Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel", "India", "Juliett", "Romeo", "Sierra", "Zulu"];
     const spoilers = async label => {
-      const seen = await s.evaluate(() => ({ rail: document.querySelector(".session-margin").textContent, header: document.querySelector("[data-study-header]").textContent.trim(), main: document.querySelector("main").innerText, title: document.title, html: document.querySelector("main").innerHTML }));
+      const seen = await s.evaluate(() => ({ context: document.querySelector(".study-context").textContent, header: document.querySelector("[data-study-header]").textContent.trim(), main: document.querySelector("main").innerText, title: document.title, html: document.querySelector("main").innerHTML }));
       for (const a of answers) {
-        assert(!word(seen.rail, a), label + ": the rail shows " + a + ": " + seen.rail);
+        assert(!word(seen.context, a), label + ": the study context shows " + a + ": " + seen.context);
         assert(!word(seen.main, a), label + ": the page shows " + a);
         assert(!word(seen.title, a), label + ": the title shows " + a);
       }
@@ -188,10 +200,10 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       return seen.header;
     };
     assert.equal(await spoilers("first card"), "NATO phonetic alphabet · Set 1");
-    assert.equal(await text(".margin-purpose", s), "Recall what's due today");
+    assert.equal(await text("[data-study-heading] p", s), "Recall what's due today");
     for (const width of [1280, 390]) for (const theme of ["light", "dark"]) {
       await s.setViewportSize({ width, height: 1000 });
-      await s.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+      await setTheme(theme);
       const metrics = await s.$eval("[data-check]", b => {
         const st = getComputedStyle(b);
         const lum = color => { const v = color.match(/[\d.]+/g).slice(0, 3).map(Number).map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
@@ -215,9 +227,9 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
         badgeIcon: !!q("[data-verdict] svg[aria-hidden=true]"), why: t(".verdict .why"), prompt: t("[data-prompt]"),
         submitted: t("[data-submitted]"), canonical: t("[data-canonical]"), askWhy: t("[data-explain-label]"),
         next: t("[data-next]"), nextReview: t("[data-next-review]"), iso: q("[data-next-review] time")?.getAttribute("datetime"),
-        interval: t("[data-interval]"), stability: t("[data-stability]"), difficulty: t("[data-difficulty]"), reviews: t("[data-reviews]"),
-        total: q("[data-reviews]")?.dataset.reviewTotal, edit: t("[data-edit-toggle]"), asking: !!q("[data-answer-form]"),
-        header: t("[data-study-header]"), count: t(".margin-count"),
+        relative: q("[data-next-rel]")?.getAttribute("aria-label"), stability: t("[data-stability]"), difficulty: t("[data-difficulty]"), reviews: [...document.querySelectorAll("[data-trail-verdict]")].map(mark => mark.dataset.trailVerdict),
+        total: q("[data-review-total]")?.dataset.reviewTotal, edit: t("[data-edit-toggle]"), asking: !!q("[data-answer-form]"),
+        header: t("[data-review-path]"), count: t("[data-session-count]"),
       };
     });
     await s.keyboard.press("Enter"); await s.waitForSelector("[data-review]");
@@ -225,29 +237,34 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     assert.equal(r.kind, "right"); assert.equal(r.verdict, "right"); assert.equal(r.label, "Correct"); assert(r.badgeIcon);
     assert.equal(r.why, "Your answer expresses the same idea.");
     assert.equal(r.submitted, "Alfa"); assert.equal(r.canonical, "Alfa"); assert.equal(r.prompt, "NATO alphabet: A");
-    assert.equal(r.askWhy, "Ask Why?"); assert.equal(r.next, "Next card"); assert.equal(r.edit, "Edit card"); assert(!r.asking);
-    // Slice 70: the event ("Sat, Nov 21 · in 4 days") is on the interval's clock.
-    assert(/^[A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}(, \d{4})? · in \d+ days?$/.test(r.nextReview), "next review: " + r.nextReview);
-    // The date, the relative time and the interval say the same thing (the
-    // test server runs on its own clock, so only their agreement is checked).
-    assert(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(Z|[+-]\d\d:\d\d)$/.test(r.iso), "next review instant: " + r.iso);
+    assert.equal(r.askWhy, ""); assert(!await s.isVisible("[data-canonical]")); assert.equal(r.next, "Next card"); assert.equal(r.edit, "Edit card"); assert(!r.asking);
+    // The reader opens a correct answer deliberately, then its schedule.
+    await s.click("[data-review-more] > summary");
+    assert(await s.isVisible("[data-canonical]"));
+    assert(!await s.isVisible("[data-submitted]"), "identical answer is not repeated");
+    await s.click(".schedule-strip");
+    assert(await s.isVisible("[data-next-review]"));
+    assert(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(Z|[+-]\d\d:\d\d)$/.test(r.iso), r.iso);
     const shown = new Date(r.iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
-    assert(r.nextReview.startsWith(shown + " · "), "date " + r.iso + " shown as " + r.nextReview);
-    assert.equal(r.nextReview.split(" · ")[1], "in " + r.interval, "relative time and interval agree");
-    assert(/^\d+ days?$/.test(r.interval), r.interval); assert(/^\d+\.\d days$/.test(r.stability), r.stability);
+    assert(r.nextReview === shown || r.nextReview === shown + ", " + new Date(r.iso).getUTCFullYear(), r.nextReview);
+    assert.equal(r.relative, "in 4 days");
+    assert.equal(await text("[data-next-rel]", s), "Next " + r.relative);
+    assert(/^\d+\.\d days$/.test(r.stability), r.stability);
     assert(/^\d+\.\d \/ 10$/.test(r.difficulty), r.difficulty);
-    assert.equal(r.reviews, "1 · 1 correct · 0 almost · 0 incorrect"); assert.equal(r.total, "1");
-    assert.equal(r.header, "NATO phonetic alphabet · Letters A–I", "the real place shows once answered");
-    assert.equal(r.count, "1 / 15");
+    assert.deepEqual(r.reviews, ["right"]); assert.equal(r.total, "1");
+    assert.equal(r.header, "NATO phonetic alphabet / Letters A–I", "the real place shows once answered");
+    assert.equal(r.count, "Card 1 of 10");
     assert(!/streak|points|confetti|🔥/i.test(await s.$eval("main", m => m.innerText)), "facts only");
     await pause(900);
     assert.equal((await review()).kind, "right", "no auto-advance after a correct answer");
     await s.reload({ waitUntil: "networkidle" });
     assert.equal((await review()).kind, "right", "the review survives a reload");
+    if (await s.isVisible("[data-canonical]")) await s.click("[data-review-more] > summary");
+    await s.evaluate(() => scrollTo(0, 0));
     assert.equal(explains, 0, "no automatic explanation call");
     for (const width of [1280, 390]) for (const theme of ["light", "dark"]) {
       await s.setViewportSize({ width, height: width === 390 ? 844 : 900 });
-      await s.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+      await setTheme(theme);
       await noOverflow(s, "correct review " + width + " " + theme);
       const next = await s.$eval("[data-next]", b => { const x = b.getBoundingClientRect(); return { h: x.height, onScreen: x.bottom <= innerHeight + 1 && x.top >= 0 }; });
       assert(next.h >= 44 && (width !== 390 || next.onScreen), "Next card " + width + JSON.stringify(next));
@@ -256,65 +273,68 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     await s.setViewportSize({ width: 1280, height: 900 });
     // Space moves on when focus is not in a field or on a control.
     await s.evaluate(() => document.activeElement.blur());
-    await s.keyboard.press("Space"); await s.waitForSelector("[data-answer-form]");
-    assert.equal(await s.$$eval(".answered", es => es.length), 1);
-    assert.equal(await s.$(".answered-why"), null, "the scrollback is one line per card");
+    await s.keyboard.press("Space");
+    await ready(s);
+    assert.equal(await text("[data-session-count]", s), "Card 2 of 10");
+    assert.equal(await s.$("[data-review]"), null, "past answers stay out of the way");
     assert.equal(await spoilers("second card"), "NATO phonetic alphabet · Set 1");
 
-    // Slice 41 (2): an incorrect answer: the loud moment, then the same review.
+    // A miss puts the correction first and keeps the original attempt in Details.
     await s.fill("#answer", "This deliberately incorrect answer wraps across several lines on a small phone.");
-    await s.click("[data-check]"); await s.waitForSelector(".struck-text");
+    await s.click("[data-check]"); await s.waitForSelector("[data-review]");
     r = await review();
     assert.equal(r.kind, "missed"); assert.equal(r.label, "Incorrect"); assert(r.badgeIcon);
     assert.equal(r.why, "The expected answer is different."); assert.equal(r.canonical, "Bravo");
     assert(r.submitted.startsWith("This deliberately incorrect answer")); assert.equal(r.next, "Next card");
-    assert.equal(r.reviews, "1 · 0 correct · 0 almost · 1 incorrect"); assert(/· in 1 day$/.test(r.nextReview), r.nextReview);
-    assert.equal(r.interval, "1 day");
+    assert.deepEqual(r.reviews, ["missed"]); assert.equal(r.total, "1");
+    assert.equal(r.relative, "in 1 day");
+    assert(await s.isVisible("[data-canonical]"));
+    assert(!await s.isVisible("[data-submitted]"));
+    await s.click("[data-review-more] > summary");
+    await s.waitForSelector("[data-submitted]");
     for (const width of [1280, 900, 600, 390]) for (const theme of ["light", "dark"]) {
       await s.setViewportSize({ width, height: width === 390 ? 844 : 800 });
-      await s.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+      await setTheme(theme);
       await s.evaluate(() => document.fonts.ready);
       await pause(300);
-      const pair = await s.$eval(".judgment-pair", e => { const [a, b] = [...e.children].map(x => x.getBoundingClientRect()); return { left: a.left, otherLeft: b.left, bottom: a.bottom, top: b.top }; });
-      assert(Math.abs(pair.left - pair.otherLeft) < 1 && pair.top >= pair.bottom + 15, "the pair must stack at " + width + JSON.stringify(pair));
-      assert.equal(await s.$eval(".struck-text", e => getComputedStyle(e).textDecorationLine), "line-through");
+      const reference = await s.locator("[data-canonical]").boundingBox();
+      const attempt = await s.locator("[data-submitted]").boundingBox();
+      assert(reference && attempt && reference.y + reference.height <= attempt.y, "the answer precedes the original attempt");
       await noOverflow(s, "missed " + width + " " + theme);
       await s.screenshot({ path: out + "/missed-" + width + "-" + theme + ".png", fullPage: true });
     }
     await s.setViewportSize({ width: 1280, height: 800 });
-    // Ask Why?: nothing is explained until the learner asks.
+    // The explanation is generated on demand.
     assert.equal(explains, 0, "no automatic explanation call");
     const why = await s.$eval("[data-explain]", b => ({ h: b.getBoundingClientRect().height, w: b.getBoundingClientRect().width, text: b.textContent.trim() }));
-    assert(why.h >= 44 && why.w >= 44 && why.text.startsWith("Ask Why?"), JSON.stringify(why));
-    assert(await s.$eval("[data-explanation]", e => e.hidden));
+    assert(why.h >= 44 && why.w >= 44 && why.text.startsWith("Why?"), JSON.stringify(why));
+    assert(await s.$eval("[data-explanation-block]", e => e.hidden));
     await s.click("[data-explain]");
     await s.waitForFunction(() => { const e = document.querySelector("[data-explanation]"); return e && !e.hidden && e.textContent.length > 0; });
     const explained = await s.$eval("[data-explanation]", e => e.textContent);
-    assert(explained.startsWith("What differed:"), explained);
+    assert(explained.includes("You wrote") && explained.includes("Bravo"), explained);
     assert.equal(explains, 1);
     r = await review();
     assert.equal(r.label, "Incorrect", "verdict unchanged"); assert.equal(r.why, "The expected answer is different.");
-    assert.equal(r.reviews, "1 · 0 correct · 0 almost · 1 incorrect", "asking changed no history");
-    assert(await s.$eval("[data-explain-note]", e => e.hidden), "not a fallback");
+    assert.deepEqual(r.reviews, ["missed"], "asking changed no history");
+    assert.equal(await text("[data-explain-note]", s), "", "not a fallback");
     for (const width of [1280, 390]) for (const theme of ["light", "dark"]) {
       await s.setViewportSize({ width, height: width === 390 ? 844 : 800 });
-      await s.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+      await setTheme(theme);
       const m = await s.$eval("[data-explanation]", e => { const x = e.getBoundingClientRect(); return { right: x.right, vw: innerWidth }; });
       assert(m.right <= m.vw + 1, JSON.stringify(m));
       await noOverflow(s, "explanation " + width + " " + theme);
       await s.screenshot({ path: out + "/explain-" + width + "-" + theme + ".png", fullPage: true });
     }
     await s.setViewportSize({ width: 1280, height: 800 });
-    // A short pair fits beside itself on desktop, but still stacks on phones.
-    await s.$eval(".struck-text", e => { e.textContent = "No"; });
-    await s.$eval(".judgment-right", e => { e.textContent = "Yes"; });
-    for (const width of [1280, 390]) {
-      await s.setViewportSize({ width, height: width === 390 ? 844 : 800 });
-      const rects = await s.$eval(".judgment-pair", e => [...e.children].map(x => { const b = x.getBoundingClientRect(); return { top: b.top, bottom: b.bottom }; }));
-      if (width === 1280) assert(Math.abs(rects[0].top - rects[1].top) < 1, "short pair should fit side by side");
-      else assert(rects[1].top >= rects[0].bottom + 15, "phones always stack");
-    }
-    await s.setViewportSize({ width: 1280, height: 800 });
+    // Why and Details are exclusive. Reopening Why reuses the explanation.
+    assert(!await s.isVisible("[data-submitted]"));
+    await s.click("[data-review-more] > summary");
+    await s.locator("[data-explanation-block]").waitFor({ state: "hidden" });
+    assert(await s.isVisible("[data-submitted]"));
+    await s.click("[data-explain]");
+    await s.waitForSelector("[data-explanation]");
+    assert.equal(explains, 1);
     await s.reload({ waitUntil: "networkidle" });
     assert.equal((await review()).kind, "missed", "still on the review");
 
@@ -355,7 +375,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     r = await review();
     assert.equal(r.canonical, "Bravo (as in applause)"); assert.equal(r.prompt, "NATO alphabet: the letter B");
     assert.equal(r.kind, "missed"); assert.equal(r.label, "Incorrect", "the grade stands");
-    assert.equal(r.reviews, "1 · 0 correct · 0 almost · 1 incorrect"); assert.equal(r.interval, "1 day", "the schedule stands");
+    assert.deepEqual(r.reviews, ["missed"]); assert.equal(r.relative, "in 1 day", "the schedule stands");
     assert(Math.abs(await place() - y) <= 2, "saving moved the learner's place: " + y + " -> " + await place());
     assert.equal(edits, 2);
     await s.screenshot({ path: out + "/review-missed-edited.png", fullPage: true });
@@ -367,9 +387,9 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     // Enter moves on.
     await s.evaluate(() => document.activeElement.blur());
     await s.keyboard.press("Enter");
-    await s.waitForSelector("[data-answer-form]");
-    assert.equal(await s.$$eval(".answered", es => es.length), 2);
-    assert.equal(await text(".margin-count", s), "3 / 15");
+    await ready(s);
+    assert.equal(await text("[data-session-count]", s), "Card 3 of 10");
+    assert.equal(await text("#prompt", s), "NATO alphabet: C");
 
     // Navigation keys, and Settings in plain words (slice 41 (8)).
     for (const path of ["/library", "/billing", "/settings"]) {
@@ -382,8 +402,8 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       if (path === "/library") {
         await s.keyboard.press("/");
         assert(await s.$eval("[data-search]", e => e === document.activeElement));
-        assert.equal(await text(".page-head .purpose", s), "Every card you have, grouped by idea.");
-        assert((await s.$eval(".outline", e => e.textContent)).includes("Letters A–I"));
+        assert.equal(await text(".page-head .purpose", s), "Every concept you are learning, by topic.");
+        assert((await s.$eval(".concept-index", e => e.textContent)).includes("Letters A–I"));
       }
       if (path === "/billing" || path === "/settings") {
         const tooWide = await s.$$eval("main p", es => es.filter(e => e.getBoundingClientRect().width > parseFloat(getComputedStyle(e).maxWidth) + 1).map(e => e.className));
@@ -402,7 +422,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       await noOverflow(s, path); await noCSP(s, path);
     }
     await s.click("input[name=theme][value=light]");
-    await Promise.all([s.waitForNavigation({ waitUntil: "networkidle" }), s.click('form[action="/settings/theme"] button')]);
+    await Promise.all([s.waitForNavigation({ waitUntil: "networkidle" }), s.click('[data-theme-form] button')]);
     assert.equal(await s.evaluate(() => document.documentElement.dataset.theme), "light");
     for (const [key, path] of [["n", "/learn"], ["s", "/study"]]) {
       await s.keyboard.press("Escape");
@@ -431,11 +451,16 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       data: { source: "smoke", items: [{ question: "Key exercise: recite the line", answer: "Remember this line.", idea: "Key exercise", exact: true }] } });
     assert.equal(added.status(), 201, "POST /api/v1/items");
     await exact.goto(base + "/study", { waitUntil: "networkidle" });
+    await ready(exact);
     await exact.fill("#answer", "wrong"); await exact.keyboard.press("Enter"); await exact.waitForSelector("[data-again]");
     assert.equal(await exact.$eval("[data-review]", e => e.dataset.kind), "exact");
     assert.equal(await text("[data-verdict-label]", exact), "Incorrect");
     assert.equal(await text("[data-canonical]", exact), "Remember this line.");
-    assert.equal(await exact.$("[data-explain]"), null, "an exact text has no Ask Why?");
+    assert.match(await text("#word-comparison .x-wrong", exact), /wrong/);
+    assert.match(await text("#word-comparison .x-missing", exact), /Remember/);
+    const gradedDue = await exact.getAttribute("[data-next-review] time", "datetime");
+    assert(gradedDue);
+    assert.equal(await exact.$("[data-explain]"), null, "an exact text has no Why?");
     assert.equal(await text("[data-next]", exact), "Finish session");
     await exact.evaluate(() => document.activeElement.blur()); await exact.keyboard.press("a");
     await exact.waitForSelector("[data-answer-form]");
@@ -443,11 +468,12 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     await exact.fill("#answer", "Remember this line."); await exact.keyboard.press("Enter"); await exact.waitForSelector("[data-next]");
     assert.equal(await text("[data-verdict-label]", exact), "Correct");
     assert((await exact.$eval("main", e => e.innerText)).includes("Practice attempt: the schedule did not move."));
+    assert.equal(await exact.getAttribute("[data-next-review] time", "datetime"), gradedDue, "Practice preserves the due time");
     await exact.evaluate(() => document.activeElement.blur()); await exact.keyboard.press("Enter");
     await exact.waitForSelector(".done");
-    assert.equal(await text(".done a", exact), "Create new cards");
+    assert.equal(await text("[data-done-continue]", exact), "Keep practicing");
     await noCSP(exact, "exact");
     assert.deepEqual(errors, []);
-    console.log("empty Study, card processing state, in-place starter add, spoiler-free rail, typed study, post-answer review (correct, incorrect, exact), Ask Why?, inline edit, Enter/Space, library, billing, settings, create: PASS");
+    console.log("empty Study, card processing state, in-place starter add, spoiler-free context, typed study, post-answer review (correct, incorrect, exact), Why?, inline edit, Enter/Space, library, billing, settings, create: PASS");
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });
