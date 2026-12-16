@@ -105,7 +105,7 @@ func TestStory_BOARD_1_ProductStoryboard(t *testing.T) {
 			t.Errorf("missing learner page %q", path)
 		}
 	}
-	if !routes["/offline"] || !ids["study-almost"] || !ids["library-learning"] || !ids["account-faq"] {
+	if !routes["/offline"] || !ids["study-flag"] || !ids["study-almost"] || !ids["library-learning"] || !ids["account-faq"] {
 		t.Error("missing key storyboard states")
 	}
 }

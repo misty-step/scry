@@ -28,7 +28,7 @@ async function fixture(page, base) {
     {question: 'Recite the opening line of Shakespeare’s Sonnet 18.', answer: 'Shall I compare thee to a summer’s day?', exact: true}
   ])
   const {ideas} = await api('ideas?q=TCP')
-  return {memory, verse, tcp: ideas.find(i => /TCP three-way handshake/.test(i.title)).id}
+  return {memory, verse, tcp: ideas.find(i => /TCP three-way handshake/.test(i.title)).id, topic}
 }
 
 export default async function study({page, base, demo, snap, phone}) {
@@ -56,7 +56,7 @@ export default async function study({page, base, demo, snap, phone}) {
     await q('[data-session]:not([data-unconfirmed-card]) #answer').waitFor()
   }
   await demo()
-  const {memory, verse, tcp} = await fixture(page, base)
+  const {memory, verse, tcp, topic} = await fixture(page, base)
   await study(memory)
   await recall()
   await answer('question', 'Question', 'Start a focused session', ['Topic header', 'Session progress', 'Answer field', 'Microphone'])
@@ -182,4 +182,23 @@ export default async function study({page, base, demo, snap, phone}) {
   await go('/diagrams')
   await q('[data-diagram-live]').waitFor()
   await explore('diagrams', 'Diagram gallery', 'Open the diagram gallery', ['Diagram switcher', 'Diagram', 'Playback controls'])
+
+  const flag = frame('Flag a question')
+  const literature = await topic('Literature', [{
+    question: 'Who wrote Middlemarch, and in which century was it published?',
+    answer: 'George Eliot. The nineteenth century.'
+  }])
+  await study(literature)
+  await q('[data-phase="preview"]').waitFor()
+  const id = await q('[data-session]').getAttribute('data-feedback-card')
+  await flag('compound', 'Two facts in one question', 'Start the literature set', ['First look', 'Flag question'])
+  await click('[data-card-feedback]')
+  await page.getByLabel('Asks more than one thing').check()
+  await flag('flag', 'Flag question', 'Choose what needs fixing', ['Question feedback', 'Optional note'], {viewport:true})
+  await click('[data-flag-form] button[type=submit]')
+  await q('[data-card-feedback][data-sent]').waitFor()
+  await flag('flagged', 'Feedback sent', 'Send and stay on this question', ['Flag question', 'Confirmation'])
+  await go('/library/items/' + id)
+  await click('#question-feedback summary')
+  await flag('flag-history', 'Recent question feedback', 'Open the reports on this card', ['Question feedback', 'Edit card'], {viewport:true})
 }

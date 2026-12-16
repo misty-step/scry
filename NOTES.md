@@ -1,5 +1,11 @@
 # NOTES
 
+## Feedback during study [FB-2, WAIT-1]
+
+- A question report credits the card shown when the sheet opened. One selection or a note is enough. An explicit send prevents accidental reports. The existing feedback route handles ownership, export, recovery and configured event delivery. The first line starts with `Flagged question · ` so the card editor can show the latest five reports without a schema or API change. A manually authored feedback note with the same prefix and card reference will appear there too.
+- The report sends the card reference, path, reason and any note. It leaves out the rendered question, screenshot and draft answer. General app feedback retains its screenshot workflow. Both sheets require JavaScript. The in-session confirmation stays on that card through in-place changes. Reloading starts a fresh view. The report remains saved. Reporting never edits, splits, skips or grades a card.
+- The accepted action changes color immediately. After 400 ms, the existing print wave identifies the wait in words. From the initial question to recall, only the controls need to change. Under reduced motion the wave is static. Showing the reason for a delay takes priority over preserving the previous unlabeled animation.
+
 ## Daily use [DAILY-1 to DAILY-5]
 
 - The first Study visit renders the starter catalog in place. This keeps sign-in, saved links and the installed app on the same route. A learner who already has work keeps that context. A saved question is enough to keep it.
@@ -12,7 +18,7 @@
 ## Design review [BOARD-1]
 
 - I treated a journey as a sequence of rendered states. It can include recovery or a different outcome of the same action. The index covers learner pages and selected component states, including the offline page. It excludes operator tools, download endpoints, private data and provider-hosted UI.
-- Desktop and phone use the same 103 screen IDs. The 21 Print studies change only the capture browser’s styles. Four silent desktop recordings show the current timing of the FAQ, answer check, details and stage changes. The remaining transitions use action captions and stills. Test adapters and seeded outcomes make this useful for reviewing layout and flow. The responses do not measure live model quality.
+- Desktop and phone use the same 107 screen IDs. The 21 Print studies change only the capture browser’s styles. Four silent desktop recordings show the current timing of the FAQ, answer check, details and stage changes. The remaining transitions use action captions and stills. Test adapters and seeded outcomes make this useful for reviewing layout and flow. The responses do not measure live model quality.
 - Pin positions are percentages of each capture. Save stores notes in this browser profile across reloads and sign-ins. Drafts last for the current page. Exported Markdown links can reopen a point without transmitting the note. Anyone using the same browser profile can see saved notes. No account sync.
 - The phone captures preserve existing issues, including the Feedback control covering part of the card editor at some scroll positions. These views are for critique. Only the public cover and design tools change in this pass.
 

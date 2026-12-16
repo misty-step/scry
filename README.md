@@ -13,6 +13,8 @@ On a card, **Pause topic** sets the whole subject aside. Scry keeps your history
 
 Topics can surface one unstarted question or source and one optional change. These use the existing private queue and practice suggestions. Opening Topics does not start paid analysis. **Settings → Study** lets you set a goal and authorize a bounded search for gaps.
 
+Choose **Flag question** on a study card, select an issue such as **Asks more than one thing** or write a note, then **Send feedback**. You can keep typing the same answer. Open the card in Topics and expand **Recent question feedback** to revisit your reports. The separate **Feedback** control in the app still offers an optional screenshot.
+
 ## Design playground
 
 Open [the playground](https://scry.mistystep.io/playground#c/cover) or visit `/playground` on the running service. It uses the public page’s real sign-in and trial links. Press **1–6** to switch between Sappho, the valley, the globe, the arch, the armillary sphere and the owl. Use **Footer** to compare the endings. **H** hides the tools and **Escape** brings them back.
@@ -23,7 +25,7 @@ On a Boat worker with Chrome and the scripts dependencies installed, run `node s
 
 ### Review Scry
 
-[Storyboard](https://scry.mistystep.io/storyboard) opens from the playground, under **Customize** on small screens. Browse 103 screens in 22 journeys by page or part. Pick **Print studies** to compare 21 proposed layouts against Current. **Motion** shows four desktop transitions. Use left and right to step through the selection and Escape to return.
+[Storyboard](https://scry.mistystep.io/storyboard) opens from the playground, under **Customize** on small screens. Browse 107 screens in 23 journeys by page or part. Pick **Print studies** to compare 21 proposed layouts against Current. **Motion** shows four desktop transitions. Use left and right to step through the selection and Escape to return.
 
 Select a spot on an image or write a note about the whole screen. **Notes** holds saved feedback in this browser profile. **Copy link** shares the view without any review text. **Export Markdown** includes notes, links, actions, components and pin positions.
 
@@ -942,6 +944,8 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | [LEARN-1] New cards offer Teach me or Try from memory without generating a lesson or revealing the answer. Optional checks and chat leave scheduling alone. | TestStory_LEARN1_PreviewHidesAnswerInPageTitle; TestStory_LEARN1_ResumeAndTryFromMemory; TestStory_LEARN1_QueuedCardOpensLearnStageNeverColdQuiz; TestStory_LEARN1_TeachMeOnTheCardFront; TestStory_LEARN1_InlineFollowUpChat; TestLearn_ClaudePackIsBoundedParsedAndTrimmed; TestLearn_PackGuardRejectsGraderCopy; TestLearn_FakeRepliesAreCrispAndGrounded; TestLearnRunsAndPausedTopicsArePrivate; TestStory_LEARN1_TeachMeIsOneIconAndItsWord; headed: scripts/verify-mastering-polish.mjs |
 | [LEARN-2] 0–5 mastery ladder: Queued / Learning / Mastering; a missed review pulls a card back to Learning | TestLearnMastery_LadderMapsFSRSAndTutorRuns; TestLearnMastery_MissedReviewPullsMasteringBackToLearning; TestLearnMastery_ConceptRollup; TestLearnMastery_RenamedMasteringNeedsNoMigration, TestLearn2CreditChangesTimingWithoutPromotion |
 | [LEARN-3] Learn plates: curated self-hosted SVG, or Nano Banana 3 on request via the same-origin proxy under the strict CSP, reused; drawn large beside the text (full width on phones) with Enlarge; the 4:3 frame is reserved with a calm generating state so the diagram arrives with zero layout shift | TestStory_LEARN3_LivePlateIsSameOriginAndReused; TestStory_LEARN3_PlateFrameReservesItsSpaceAndEnlarges; headed: scripts/verify-mastering-polish.mjs |
+| [FB-2] Report one question without leaving Study, revisit reports in the card editor | TestStory_FB2_FlagThroughoutStudyWithoutGrading, TestStory_FB2_QuestionFeedbackInCardEditor, scripts/verify-question-feedback.mjs |
+| [WAIT-1] Study actions show progress and recover in place | TestStory_WAIT_1_StudyActionsKeepTheirStatusWithTheQuestion, scripts/verify-waits.mjs |
 | [DAILY-1] Catalog first and a separate Create flow | TestStory_DAILY1_StarterSetsAndCreation |
 | [DAILY-2] Pause a topic without grading, undo, resume and handle concurrent answers | TestStory_DAILY_2_SwitchTopicWithoutGrading, TestStory_DAILY_2_FocusedLessonSwitchAndPrivateUndo, TestStory_DAILY_2_RepeatedMissOffersChangeWithoutDiscardingReview, TestStory_DAILY_2_StalePauseKeepsNewJudgment |
 | [DAILY-3] Opt-in due-time reminders, local hours, account privacy and upgrades | TestStory_DAILY_3_DueReminderUsesLocalHoursAndCatchesUpOnlyForNewReviews, TestStory_DAILY_3_DueReminderTracksOnlyAvailableScheduledCards, TestStory_DAILY_3_ReminderRechecksAvailabilityBeforeEachDevice, TestStory_DAILY_3_ReminderUpgradeKeepsDailyScheduleAndDeliveryHistory, TestStory_DAILY_3_ReminderTimingIsOptInAndPrivate, TestStory_DAILY_3_NextReviewLinksToReminderSettings |

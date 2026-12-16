@@ -306,6 +306,55 @@
     ]
   },
   {
+    "title": "Flag a question",
+    "frames": [
+      {
+        "id": "study-compound",
+        "title": "Two facts in one question",
+        "action": "Start the literature set",
+        "components": [
+          "First look",
+          "Flag question"
+        ],
+        "path": "/study",
+        "print": false
+      },
+      {
+        "id": "study-flag",
+        "title": "Flag question",
+        "action": "Choose what needs fixing",
+        "components": [
+          "Question feedback",
+          "Optional note"
+        ],
+        "path": "/study",
+        "print": false
+      },
+      {
+        "id": "study-flagged",
+        "title": "Feedback sent",
+        "action": "Send and stay on this question",
+        "components": [
+          "Flag question",
+          "Confirmation"
+        ],
+        "path": "/study",
+        "print": false
+      },
+      {
+        "id": "study-flag-history",
+        "title": "Recent question feedback",
+        "action": "Open the reports on this card",
+        "components": [
+          "Question feedback",
+          "Edit card"
+        ],
+        "path": "/library/items/:id",
+        "print": false
+      }
+    ]
+  },
+  {
     "title": "Understand a mistake",
     "frames": [
       {

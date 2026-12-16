@@ -20,7 +20,7 @@ const viewport = {width:1280, height:900}
 const temp = mkdtempSync(join(tmpdir(),'scry-motion-'))
 const app = spawn(resolve(process.env.SCRY_BIN || 'bin/scry'), [], {stdio:'ignore',env:{
   PATH:process.env.PATH, HOME:temp, PORT:port, SCRY_DB:join(temp,'demo.db'),
-  SCRY_MODE:'test', SCRY_SEED_DEMO:'1', SCRY_TEST_JUDGMENTS:'close'
+  SCRY_MODE:'test', SCRY_SEED_DEMO:'1', SCRY_TEST_JUDGMENTS:'close', SCRY_TEST_JUDGE_DELAY:'1300ms'
 }})
 let browser
 

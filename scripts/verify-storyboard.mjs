@@ -79,7 +79,7 @@ async function walk(context, mobile) {
   await press('#tools a[href="/storyboard"]:visible');
   await q("#all").waitFor();
   assert.equal(await q(".mast a").getAttribute("href"), "/playground");
-  assert.equal(await tiles.count(), 103);
+  assert.equal(await tiles.count(), 107);
   await check("overview");
   assert.equal(await q('.overview [aria-pressed="true"]').getAttribute("data-size"), mobile ? "phone" : "desk");
   await press("#motion");
@@ -170,14 +170,14 @@ async function walk(context, mobile) {
   assert.ok(await tiles.evaluateAll(items => items.every(item =>
     [...item.querySelectorAll(".parts span")].some(part => part.textContent === "Verdict"))));
   await press("#all");
-  assert.equal(await tiles.count(), 103);
+  assert.equal(await tiles.count(), 107);
   await q("#search").fill("Almost");
   assert.equal(await tiles.count(), 1);
   assert.equal(await tiles.getAttribute("data-id"), "study-almost");
   await q("#search").fill("no-screen-like-this");
   await q("#empty").waitFor();
   await press("#reset");
-  assert.equal(await tiles.count(), 103);
+  assert.equal(await tiles.count(), 107);
   await page.reload();
   await q("#notes").waitFor();
   assert.equal((await q("#notes span").innerText()).trim(), "0");

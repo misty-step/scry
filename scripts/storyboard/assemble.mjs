@@ -7,7 +7,7 @@ const source = resolve(process.argv[2] || 'bin/storyboard')
 const web = resolve('internal/web')
 const journeys = [
   'First visit', 'Return and recover', 'Start a library', 'Ask a question',
-  'Answer a question', 'Understand a mistake', 'Inspect a review', 'Check understanding',
+  'Answer a question', 'Flag a question', 'Understand a mistake', 'Inspect a review', 'Check understanding',
   'Finish a session', 'Change the subject', 'Keep practicing', 'Recall exact words', 'Learn with a diagram', 'Explore a concept',
   'Find a topic', 'Manage a concept', 'Restore a card', 'Add study material', 'Build prerequisites',
   'Plan practice', 'Preferences', 'Trial and billing'
