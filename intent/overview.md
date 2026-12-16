@@ -11,6 +11,16 @@ This overview preserves Scry’s complete product and business contract, includi
 
 **Conceptual grading.** Jev and LLM escalation give accurate conceptual answers **Correct** even with zero shared words. Conceptual cards never use verbatim matching or show word diffs in review. Only explicit Exact-Text (`exact`) cards show word-for-word diff highlights.
 
+## Daily study · 15 December 2026
+
+These choices supersede earlier descriptions of the first screen, navigation, footer, reminders and examples.
+
+- [DAILY-1] After I join I can start with a curated set straight away or make my own. I can get to Create from the main navigation. One clear creation action leads to teaching. Saving for later and importing remain available. Signup explains the offer once.
+- [DAILY-2] From the card in front of me I can set its subject aside and move on without a grade or losing history. Scry can suggest a change when I repeatedly struggle. I can bring a subject back. Keep focused sessions honest about their scope.
+- [DAILY-3] I can opt into a push when scheduled recall comes due. Respect consent, quiet times and delivery limits. Timing is an estimate. Keep lock screens private and avoid stale, paused or duplicate prompts. Keep existing scheduled reminders available.
+- [DAILY-4] I recognize the same Scry on every regular page. Use the cover’s identity, footer and motion, clear hierarchy and thumb-friendly controls. Omit simulator copy from the learner UI. Preserve provider and billing safeguards and explicit environment diagnostics.
+- [DAILY-5] Scry should surface neglected questions, coverage gaps and weak material in context using real library evidence. Keep changes optional and preserve the learner’s original work.
+
 ## Focus
 
 [FOCUS-1] **Keep the question.** I can ask for something specific and see teaching about it before I have to manage cards. I can keep the useful part, or leave and resume my previous work. Scry respects my stated aim when it has a choice, lets me find what I saved even before a card exists, preserves partial work when I ask for help and stops when I finish. See [the learner’s work](vision.md#the-learners-work). Evaluate this as a journey across screens.

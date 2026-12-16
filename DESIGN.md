@@ -4,6 +4,12 @@ Scry helps a reader turn curiosity into understanding and keep it through recall
 
 **Owner ruling 2026-12-08 · One Thing at a Time.** Two nouns: a **Topic** holds **Concepts**, and Concepts hold cards. Every card and concept sits on a 0–5 mastery ladder with three one-word states: **Queued** (level 0; never asked cold), **Learning** (levels 1–3; the Socratic tutor and visual plates are active) and **Mastering** (levels 4–5; FSRS keeps it). Use stability at the last direct graded answer for the ladder. Related recall can change timing without promoting a card. Missing a review pulls a card back to Learning. Signed-in navigation is two tabs, **Study** and **Topics**. The whole-library Knowledge Map and Copy ID on Study cards are retired. See Learn stage, Topics, and Page headers below. Where older text in this file disagrees, this ruling wins.
 
+## Daily use · 15 December 2026
+
+This ruling takes precedence over prior layouts, including the two-tab restriction. Use one steady fanned deck and serif Scry wordmark. Preserve C’s globe and valley. Carry its illustrated colophon, expandable answers and credit across ordinary learner pages below the task. Keep account tools reachable. Hide simulated environment boilerplate. Use quiet cobalt ink and paper, a consistent grain and anchored points of light, stable type, visible keyboard focus and reduced-motion alternatives.
+
+Study and Topics stay central. Create is a persistent action. Start a new library at the curated sets, with a clear Create choice visible immediately. Show an inviting, browsable catalog. Give creation a distinct composition with one primary action. Let learners move past an unwanted subject without claiming a lapse. Explain whether reminders follow the next estimated due time or a chosen time. Keep suggestions secondary to the task in front of the learner.
+
 ## Print exploration
 
 The selected cover is C with the globe, the valley and fine halftone. Keep the fanned deck mark steady across every design. Compare six compositions at /playground with the same signup, appearance and illustrated footer behavior as the public site. Keep comparison tools separate from the page. The learner sees no simulated practice.
