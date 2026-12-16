@@ -81,6 +81,27 @@ async function dock(page, actions, bottom) {
   }
 }
 
+// Review actions now sit with the verdict. They must be reachable together
+// and clear of the phone insets, including when an exact answer wraps.
+async function reviewActions(page, actions, bottom) {
+  const next = page.locator("[data-next]");
+  await page.waitForFunction(() => !document.activeViewTransition);
+  await next.scrollIntoViewIfNeeded();
+  const initial = await tapTarget(next);
+  if (initial.y < 47 || initial.y + initial.height > bottom) {
+    await next.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  }
+  for (const action of actions) {
+    const target = page.locator(action);
+    const bounds = await tapTarget(target);
+    assert.ok(bounds.height >= 48 && bounds.y >= 47 && bounds.y + bounds.height <= bottom, JSON.stringify(bounds));
+    assert.ok(await target.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+    }), action + " is covered");
+  }
+}
+
 async function verify(width, height) {
   const { context, page } = await phone(width, height, {
     userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1"
@@ -140,7 +161,7 @@ async function verify(width, height) {
     await page.locator("[data-reveal]").tap();
     await page.locator('[data-review][data-kind="exact"]').waitFor();
     await fit(page, width);
-    await dock(page, ["[data-again]", "[data-next]"], height - 34);
+    await reviewActions(page, ["[data-again]", "[data-next]"], height - 34);
     await page.locator("[data-again]").tap();
     await page.locator("[data-answer-input]").waitFor();
 
@@ -247,13 +268,14 @@ async function capture() {
     await page.locator("[data-check]").tap();
     await page.locator("[data-review]").waitFor();
     await fit(page, viewport.width);
-    await dock(page, ["[data-next]"], viewport.height - 34);
+    await reviewActions(page, ["[data-next]"], viewport.height - 34);
     await shot("mobile-study-light");
     await pause(1150);
     await page.locator("[data-next]").tap();
     await page.locator("[data-answer-input]").waitFor();
     await pause(600);
-    if (await page.locator("[data-teach]").count()) {
+    const teaching = await page.locator("[data-teach]").count() > 0;
+    if (teaching) {
       await page.locator("[data-teach]").tap();
       await page.locator("[data-learn][data-phase=teach]").waitFor();
     } else {
@@ -266,11 +288,15 @@ async function capture() {
     await pause(650);
     await page.getByText("Dark", { exact: true }).tap();
     assert.ok((await themeSave).status() < 400);
-    assert.deepEqual(await page.locator('meta[name="theme-color"]').evaluateAll(nodes => nodes.map(node => node.content)), ["#12101A"]);
+    assert.deepEqual(await page.locator('meta[name="theme-color"]').evaluateAll(nodes => nodes.map(node => node.content)), ["#0E1115"]);
     await pause(700);
     await page.locator(".nav").getByRole("link", { name: "Study" }).tap();
-    await page.getByText("No answer given.").waitFor();
-    await dock(page, ["[data-next]"], viewport.height - 34);
+    if (teaching) {
+      await page.locator("[data-learn][data-phase=teach]").waitFor();
+    } else {
+      await page.getByText("No answer given.").waitFor();
+      await reviewActions(page, ["[data-next]"], viewport.height - 34);
+    }
     await fit(page, viewport.width);
     await shot("mobile-study-dark");
     await pause(1000);
@@ -294,7 +320,7 @@ async function capture() {
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", await video.path(), "-vf",
     "fps=30,tpad=stop_mode=clone:stop_duration=14", "-t", "14", "-c:v", "libx264", "-crf", "19",
     "-preset", "fast", "-pix_fmt", "yuv420p", "-movflags", "+faststart", path.join(out, "walkthrough.mp4")]);
-  console.log("PASS 390×844 · Check, Next, Reveal, dark appearance, Web Push enrollment and explicit test send");
+  console.log("PASS 390×844 · Check, Next, resume Study, dark appearance, Web Push enrollment and explicit test send");
 }
 
 try {
@@ -309,6 +335,7 @@ try {
   });
   await verify(390, 844);
   await verify(375, 812);
+  await verify(320, 640);
   await capture();
   assert.deepEqual(problems, []);
   console.log("PASS · 0 console, page, CSP or HTTP errors");
