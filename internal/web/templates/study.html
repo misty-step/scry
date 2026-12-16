@@ -80,6 +80,18 @@
 </details>
 {{end}}
 
+{{define "topic-pause"}}{{if .DeckKey}}
+    <form method="post" action="/study/topic/pause" class="topic-pause" data-study-topic>
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <input type="hidden" name="study_id" value="{{.StudyID}}">
+      <input type="hidden" name="item_id" value="{{.Item.ID}}">
+      <input type="hidden" name="topic_id" value="{{.DeckKey}}">
+      {{with .Judged}}<input type="hidden" name="review_id" value="{{.ReviewID}}">{{end}}
+      {{with .TopicRetry}}<input type="hidden" name="retry_id" value="{{.}}">{{end}}
+      <button title="Switch subjects. Resume this topic from Topics."{{if and .SuggestPause (not .Learn)}} data-suggest-pause{{end}}>{{icon "pause"}}{{if and .SuggestPause (not .Learn)}}Pause this topic?{{else}}Pause topic{{end}}</button>
+    </form>
+{{end}}{{end}}
+
 {{define "study-context"}}
 <div class="study-context">
   <div class="study-subject{{if .Judged}} review-subject{{else}} waiting-subject{{end}}"{{if not .Judged}} data-subject-header{{end}}>
@@ -88,6 +100,7 @@
     {{else}}
     <p class="waiting-deck" data-waiting-deck title="{{.Header}}">{{if .Header}}{{icon .DeckIcon}}{{end}}<span data-deck-tag data-study-header>{{.Header}}</span></p>
     {{end}}
+    {{template "topic-pause" .}}
     {{with .Focused}}<p class="meta focus-line" data-focused><span class="sr">{{.}}</span><a href="/study" data-study-all title="Study all decks">{{icon "remove"}}<span class="sr">Study all decks</span></a></p>{{end}}
     {{with .ConceptState}}{{template "study-phase" .}}{{end}}
     {{template "session-gauge" .}}
@@ -272,6 +285,7 @@
        purpose are for screen readers only: no rail, at any width. */}}
   <header class="sr" data-study-heading><h2>Study</h2><p>{{.Purpose}}</p></header>
 
+  {{template "topic-note" .}}
   <div class="session-flow">
     {{if .Learn}}
     {{template "learn-stage" .}}
@@ -416,7 +430,7 @@
       {{else if eq .Phase "retry"}}
       <header class="learn-head">
         {{with .Topic}}<p class="learn-concept">{{icon "cards"}}<span class="learn-concept-name" data-study-header>{{.}}</span></p>{{end}}
-        {{if not .Assisted}}<p class="sr">Practice only</p>{{end}}{{template "session-gauge" $}}
+        {{if not .Assisted}}<p class="sr">Practice only</p>{{end}}{{template "topic-pause" $}}{{template "session-gauge" $}}
       </header>
       {{else}}
       <header class="learn-head">
@@ -425,7 +439,7 @@
           <span class="mastery-bars" aria-hidden="true">{{range .Bars}}<i{{if .}} class="is-on"{{end}}></i>{{end}}</span>
           {{with .State}}{{template "study-phase" .}}{{end}}
         </div>
-        {{template "session-gauge" $}}
+        {{template "topic-pause" $}}{{template "session-gauge" $}}
       </header>
       {{end}}
 

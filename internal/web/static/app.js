@@ -1145,6 +1145,8 @@ if ("serviceWorker" in navigator) {
       form.elements.answer.value = j.answer;
       var path = $("[data-review-path]");
       if (path) path.textContent = path.title = j.header;
+      var topic = $("[data-study-topic] [name=topic_id]");
+      if (topic) topic.value = j.topic_id;
       var state = $("[data-card-state]");
       if (state) {
         state.textContent = j.concept_state;
@@ -1248,7 +1250,7 @@ if ("serviceWorker" in navigator) {
 
   // The buffer only contains waiting-card markup and lives in this page.
   // Entries are keyed by the session and the card that precedes them.
-  var studyActions = "[data-check], [data-reveal], [data-teach], [data-study-pause], [data-snooze], [data-delete], [data-restore], [data-next], [data-again], [data-edit-save], [data-mic]";
+  var studyActions = "[data-check], [data-reveal], [data-teach], [data-study-pause], [data-study-topic] button, [data-snooze], [data-delete], [data-restore], [data-next], [data-again], [data-edit-save], [data-mic]";
   var studyBuffer = new Map(), studyPrefetch = null;
   var studyDrafts = new Map(), draftSession;
   function cardKey(session) {

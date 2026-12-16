@@ -1,6 +1,7 @@
 {{define "main"}}
 <section class="learn composer empty-state" data-study-empty>
   <p class="meta page-kicker study-kicker" data-study-kicker>Study · No cards yet</p>
+  {{template "topic-note" .}}
   {{template "studynote" .}}
   <h1 class="display" id="ask-title" data-study-empty-heading>What do you want to know?</h1>
   {{template "composer" .}}

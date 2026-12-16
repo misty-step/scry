@@ -1,5 +1,6 @@
 {{define "main"}}
 <section class="done" data-session-done>
+  {{template "topic-note" .}}
   {{if .Exercise}}
     {{template "exercise" .}}
     {{if .ActionHref}}<details class="practice-fold">
@@ -42,6 +43,7 @@
   {{if or .MorePractice (and (or .Rest .Summary) .PracticeChoice)}}<details class="practice-fold continue-fold"><summary>More practice {{icon "chevron"}}</summary>{{end}}
   {{if .Line}}<p class="done-line">{{.Line}}</p>{{end}}
   {{if not .PracticeChoice}}{{template "studynote" .}}{{end}}
+  {{with .Reading}}<a class="queued-reading" href="/library/ideas/{{.ID}}"><span class="card-phase" aria-hidden="true" data-phase-name="Queued"></span><span><small>From your queue</small>{{.Title}}</span></a>{{end}}
   <div class="done-actions{{if .PracticeChoice}} active-set-actions{{end}}">
     {{if .MorePractice}}<a class="btn btn-ink" href="/study/done?more=1">One more question</a>{{end}}
     {{if .BackToReview}}<a class="link quiet studio-text-action" href="{{.BackToReview}}">Back to review</a>{{end}}

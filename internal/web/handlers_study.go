@@ -551,6 +551,7 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 				bv := bridgeViewFor(ctx, c, it, app.StruggleOf(it, history, bs), "study")
 				bv.Cleared = clearedLine(ctx, c, *pendingReview)
 				data["Bridge"] = bv
+				data["SuggestPause"] = bv.Struggle.Struggling && j.Verdict == srs.Missed && !j.Skipped && !j.Practice
 				connections, err := relatedBridges(ctx, c, it, bv)
 				if err != nil {
 					s.Log.ErrorContext(ctx, "reading review connections", "err", err, "item", it.ID)
@@ -712,6 +713,9 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 		}
 		place, _ := c.us.IdeaPlace(ctx, cur.Item.IdeaID)
 		data["DeckKey"] = place.TopicID
+		if waiting == nil {
+			data["TopicRetry"] = sess.RetryItemID
+		}
 		if judged {
 			data["Header"] = reviewPath(place)
 		} else {
@@ -798,15 +802,12 @@ func (s *Server) study(w http.ResponseWriter, r *http.Request, c *rc) error {
 		}
 		if items == 0 {
 			// A saved question or source can exist before the first card.
-			index, err := s.App.Concepts(r.Context(), c.user, app.ConceptQuery{State: "queued", Limit: 1})
+			reading, err := c.us.QueuedReading(r.Context())
 			if err != nil {
 				return err
 			}
 			note := s.studyNote(r, c)
-			var reading *app.ConceptRow
-			if len(index.Rows) > 0 {
-				reading = &index.Rows[0]
-			} else if note == nil {
+			if reading == nil && note == nil {
 				// First visit, including Clerk and installed app launches. Keep
 				// the study URL so the next visit resumes the chosen material.
 				return s.renderShelf(w, r, c, "study", false)
@@ -901,7 +902,7 @@ func (s *Server) studyEdit(w http.ResponseWriter, r *http.Request, c *rc) error 
 			"prompt_html": reviewContent(it.Prompt, it.Exact), "answer_html": reviewContent(it.Answer, it.Exact),
 			"core_prompt_html": reviewContent(corePrompt, it.Exact),
 			"concept_state":    mastery.State,
-			"cloze":            isReviewCloze(it), "concept_path": studioPath(it.IdeaID), "idea": it.IdeaTitle, "header": reviewPath(place)})
+			"cloze":            isReviewCloze(it), "concept_path": studioPath(it.IdeaID), "idea": it.IdeaTitle, "header": reviewPath(place), "topic_id": place.TopicID})
 		return nil
 	}
 	return back(w, r, studyOn("saved=1"))
@@ -915,8 +916,9 @@ func (s *Server) studyEdit(w http.ResponseWriter, r *http.Request, c *rc) error 
 // studyNote is the one quiet line Study shows after Snooze, Delete or a
 // restore, read from the redirect's query.
 type studyNote struct {
-	Text      string
-	RestoreID int64 // offer "Restore" for this removed card
+	Text                string
+	RestoreID           int64 // offer "Restore" for this removed card
+	TopicID, PauseEvent int64
 }
 
 // noteQuery is the part of a Study URL that carries the quiet line on.
@@ -936,6 +938,12 @@ func noteQuery(r *http.Request) string {
 func (s *Server) studyNote(r *http.Request, c *rc) *studyNote {
 	q := r.URL.Query()
 	switch q.Get("note") {
+	case "paused":
+		id, event := positiveID(q.Get("topic")), positiveID(q.Get("event"))
+		if ok, err := c.us.CurrentPause(r.Context(), id, event); err == nil && ok {
+			// A paused topic's title may give away the next answer.
+			return &studyNote{TopicID: id, PauseEvent: event}
+		}
 	case "queued":
 		return &studyNote{Text: "Saved for later."}
 	case "snoozed":
@@ -1081,6 +1089,16 @@ func (s *Server) renderDone(w http.ResponseWriter, r *http.Request, c *rc, sess 
 			}
 		} else {
 			s.Log.WarnContext(ctx, "could not load optional practice")
+		}
+	}
+	if sess == nil && scope == 0 && !choices.Due && !choices.New && data["Exercise"] == nil && data["Rest"] == nil && (note == nil || note.TopicID != 0) {
+		// An unstarted reading can be in the queue without any cards.
+		// Offer it even when today's new-card budget is full.
+		if reading, e := c.us.QueuedReading(ctx); e == nil && reading != nil {
+			data["Reading"] = reading
+		}
+		if note != nil && !choices.Practice {
+			action, href = "Choose a new topic", "/shelf"
 		}
 	}
 	data["Title"], data["Head"], data["Line"] = title, head, line

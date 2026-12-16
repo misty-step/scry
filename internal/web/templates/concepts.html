@@ -20,6 +20,26 @@
     </a>
     {{end}}
   </nav>
+  {{if .PausedTopics}}
+  <details class="paused-topics" id="paused-topics"{{if .ShowPaused}} open{{end}}>
+    <summary>{{icon "pause"}}Paused topics{{icon "chevron"}}</summary>
+    <ul>
+      {{range .PausedTopics}}
+      <li>
+        <a href="/library/ideas/{{.ID}}">{{.Title}}</a>
+        <form method="post" action="/study/topic/resume">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          <input type="hidden" name="topic_id" value="{{.ID}}">
+          <input type="hidden" name="from" value="topics">
+          <button class="link">Resume<span class="sr"> {{.Title}}</span></button>
+        </form>
+      </li>
+      {{end}}
+    </ul>
+    {{with .NewerPauses}}<a class="link" href="/library?paused={{.}}#paused-topics">Newer</a>{{end}}
+    {{with .OlderPauses}}<a class="link" href="/library?paused={{.}}#paused-topics">Older</a>{{end}}
+  </details>
+  {{end}}
   <section class="index-results" id="concept-results" aria-label="Concepts">
     <div class="index-tools">
       <h2 class="sr">{{.Heading}}</h2>

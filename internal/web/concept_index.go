@@ -78,6 +78,25 @@ func (s *Server) conceptIndex(w http.ResponseWriter, r *http.Request, c *rc) err
 		"Pinned": pinned, "TogglePins": conceptURL(state, search, 1, !pinned),
 		"Current": conceptURL(state, search, index.Page, pinned),
 	}
+	const pauseLimit = 8
+	pagePaused, _ := strconv.Atoi(q.Get("paused"))
+	pagePaused = max(1, min(pagePaused, 1+index.Topics+index.Concepts))
+	paused, err := c.us.PausedPage(r.Context(), pagePaused, pauseLimit)
+	if err != nil {
+		return err
+	}
+	if len(paused) == 0 && pagePaused > 1 {
+		return back(w, r, "/library?paused=1")
+	}
+	data["ShowPaused"] = q.Has("paused")
+	if pagePaused > 1 {
+		data["NewerPauses"] = pagePaused - 1
+	}
+	if len(paused) > pauseLimit {
+		data["OlderPauses"] = pagePaused + 1
+		paused = paused[:pauseLimit]
+	}
+	data["PausedTopics"] = paused
 	if index.Page > 1 {
 		data["Previous"] = conceptURL(state, search, index.Page-1, pinned)
 	}

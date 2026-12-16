@@ -176,14 +176,16 @@ func (u *UserStore) learnLevels(ctx context.Context, query string, args ...any) 
 	return out, rows.Err()
 }
 
+const pauseTopicSQL = `INSERT OR IGNORE INTO paused_topics (user_id, idea_id, paused_at)
+		SELECT user_id, id, ? FROM ideas WHERE user_id = ? AND id = ? AND deleted_at = 0`
+
 // SetTopicPaused pauses or resumes one of the learner's live ideas.
 func (u *UserStore) SetTopicPaused(ctx context.Context, idea int64, paused bool, now time.Time) error {
 	if !paused {
 		_, err := u.activityExec(ctx, `DELETE FROM paused_topics WHERE user_id = ? AND idea_id = ?`, u.uid, idea)
 		return err
 	}
-	res, err := u.activityExec(ctx, `INSERT OR IGNORE INTO paused_topics (user_id, idea_id, paused_at)
-		SELECT user_id, id, ? FROM ideas WHERE user_id = ? AND id = ? AND deleted_at = 0`, ts(now), u.uid, idea)
+	res, err := u.activityExec(ctx, pauseTopicSQL, ts(now), u.uid, idea)
 	if err != nil {
 		return err
 	}

@@ -1,0 +1,39 @@
+/* Steering stays with the subject, separate from answering the card. */
+.topic-pause { flex: none; margin-inline-start: 4px; }
+.topic-pause button, .paused-topics > summary, .topic-note {
+  display: inline-flex; align-items: center; gap: 5px; min-height: var(--touch);
+  font: 500 14px/1.35 var(--text); color: var(--ink-muted);
+}
+.topic-pause button {
+  appearance: none; border: 0; background: transparent; padding: 0 8px;
+  border-radius: var(--radius-control); cursor: pointer;
+}
+.topic-pause .icon, .paused-topics .icon { width: 16px; height: 16px; flex: none; }
+.topic-pause button[data-suggest-pause], .topic-pause button:is(:hover, :focus-visible) {
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+.topic-note {
+  display: flex; gap: 16px; padding-inline: 14px; margin-block-end: 8px;
+  background: color-mix(in srgb, var(--accent) 6%, transparent); border-radius: var(--radius-control);
+}
+.session > .topic-note { margin-inline: var(--study-inset); }
+.topic-note a, .paused-topics li a { color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.topic-note button, .paused-topics button, .paused-topics > a { min-height: var(--touch); }
+.paused-topics > summary { cursor: pointer; list-style: none; }
+.paused-topics > summary::-webkit-details-marker { display: none; }
+.paused-topics .icon-chevron { transition: transform var(--motion-status) var(--ease); }
+.paused-topics[open] .icon-chevron { transform: rotate(180deg); }
+.paused-topics li { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-top: 1px solid var(--line); }
+.paused-topics li a { padding-block: 12px; }
+.paused-topics > a { display: inline-flex; align-items: center; margin-inline-end: 20px; }
+.paused-topics > summary:is(:hover,:focus-visible), .topic-note a:is(:hover,:focus-visible),
+.paused-topics li a:is(:hover,:focus-visible) { color: var(--accent); }
+@media (max-width: 550px) {
+  .topic-pause button { padding-inline: 4px; font-size: 13px; }
+  .topic-pause .icon { display: none; }
+  .learn-head:has(.topic-pause) { gap: 4px; }
+}
+@media (max-width: 410px) {
+  .study-subject:has(.topic-pause) :is(.waiting-deck,.review-path) .icon,
+  .learn-head:has(.topic-pause) .learn-concept .icon { display: none; }
+}

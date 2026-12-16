@@ -428,6 +428,13 @@ func answerEvent(r Review, hold bool) SessionEvent {
 	return EventAnswerPassed
 }
 
+// Shared by answer and topic pause, including assisted cards and live library edits.
+const currentSessionItemSQL = `
+		SELECT si.item_id, si.help_draft IS NOT NULL FROM session_items si JOIN items t ON t.id = si.item_id AND t.user_id = si.user_id
+		JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id
+		WHERE si.session_id = ? AND si.user_id = ? AND si.review_id = 0 AND t.deleted_at = 0 AND i.deleted_at = 0 AND` + notHeld + ` AND ` + unburied + ` AND ` + sessionUnpaused + `
+		ORDER BY si.position LIMIT 1`
+
 // guardAnswer checks, under the write lock, that the session can take
 // the review: the table allows the event in the session's phase, and the
 // event's guard holds. A scored answer must be for the session's current
@@ -480,11 +487,7 @@ func (u *UserStore) guardAnswer(ctx context.Context, tx *sql.Tx, r Review, hold 
 	// while the judge is out, and then the answer is stale.
 	var current int64
 	var assisted bool
-	err = tx.QueryRowContext(ctx, `
-		SELECT si.item_id, si.help_draft IS NOT NULL FROM session_items si JOIN items t ON t.id = si.item_id AND t.user_id = si.user_id
-		JOIN ideas i ON i.id = t.idea_id AND i.user_id = t.user_id
-		WHERE si.session_id = ? AND si.user_id = ? AND si.review_id = 0 AND t.deleted_at = 0 AND i.deleted_at = 0 AND`+notHeld+` AND `+unburied+` AND `+sessionUnpaused+`
-		ORDER BY si.position LIMIT 1`,
+	err = tx.QueryRowContext(ctx, currentSessionItemSQL,
 		r.SessionID, u.uid).Scan(&current, &assisted)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return err
