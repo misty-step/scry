@@ -469,7 +469,7 @@ if ("serviceWorker" in navigator) {
   }
   doc.addEventListener("click", function (e) {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.button !== 0) return;
-    if (e.target.closest(".footer-grid a[href='/learn']") && pauseForQuestion()) e.preventDefault();
+    if (e.target.closest(".top .nav a[href='/learn']") && pauseForQuestion()) e.preventDefault();
   });
   var pendingG = 0;
   doc.addEventListener("keydown", function (e) {
@@ -1301,7 +1301,7 @@ if ("serviceWorker" in navigator) {
       return crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["encrypt","decrypt"]);
     }
     function params(input, iv) {
-      return { name: "AES-GCM", iv, additionalData: utf.encode(draftKey(input.closest("[data-session]"))) };
+      return { name: "AES-GCM", iv, additionalData: utf.encode(JSON.stringify([draftKey(input.closest("[data-session]")), input.defaultValue])) };
     }
     document.addEventListener("input", async function (event) {
       const input = event.target;
@@ -1309,7 +1309,7 @@ if ("serviceWorker" in navigator) {
       const version = ++sequence;
       sealed = null;
       const text = input.value;
-      if (!text || text.length > 16000) return;
+      if (text === input.defaultValue || text.length > 16000) return;
       try {
         const iv = crypto.getRandomValues(new Uint8Array(12));
         const data = utf.encode(JSON.stringify({text, until: Date.now() + 600000}));
@@ -1333,11 +1333,11 @@ if ("serviceWorker" in navigator) {
       try {
         const packet = sessionStorage.getItem(slot);
         clear();
-        if (!packet || input.value) return;
+        if (!packet || input.value !== input.defaultValue) return;
         const [iv, data] = JSON.parse(packet);
         const bytes = await crypto.subtle.decrypt(params(input, Uint8Array.from(iv)), await key(input), Uint8Array.from(data));
         const draft = JSON.parse(new TextDecoder().decode(bytes));
-        if (Date.now() >= draft.until || current() !== input || input.value || input.readOnly || sequence) return;
+        if (Date.now() >= draft.until || current() !== input || input.value !== input.defaultValue || input.readOnly || sequence) return;
         input.value = draft.text;
         input.dispatchEvent(new Event("input", {bubbles:true}));
       } catch (_) { /* An expired session or changed prompt starts empty. */ }

@@ -9,7 +9,7 @@ import (
 	"scry/internal/app"
 )
 
-// [FOCUS-1] The no-script submitter, G N and the footer all use the
+// [FOCUS-1] The no-script submitter, G N and Create all use the
 // waiting form's pause action. The next lesson is independent of the draft.
 func TestStory_FOCUS1_PauseToLearnAndResumeTheSameAnswer(t *testing.T) {
 	w := newWorld(t)

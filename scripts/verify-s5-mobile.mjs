@@ -155,6 +155,18 @@ async function verify(width, height) {
 
     // Stepping out to Topics should not cost the answer in progress.
     const answer = page.locator("[data-answer-input]");
+    // Create uses the normal server-backed pause. Subsequent edits in
+    // this tab must take precedence over that original stored draft.
+    if (await page.locator("[data-study-pause]").count()) {
+      await answer.fill("Earlier thought");
+      await Promise.all([
+        page.waitForResponse(r => r.url().endsWith("/study/pause") && r.request().method() === "POST"),
+        page.locator('.top a[href="/learn"]').tap()
+      ]);
+      await page.locator(".create").waitFor();
+      await page.locator('.top a[href="/study"]').tap();
+      assert.equal(await answer.inputValue(), "Earlier thought");
+    }
     const text = "Draft " + width + " · résumé";
     await answer.fill(text);
     await page.locator('.top a[href="/library"]').tap();
