@@ -69,17 +69,21 @@ func shelfTiles(added map[string]bool) ([]shelfTile, shelfSummary) {
 }
 
 func (s *Server) shelf(w http.ResponseWriter, r *http.Request, c *rc) error {
-	added, err := c.us.StarterAdded(r.Context())
+	items, _, err := c.us.Counts(r.Context(), s.App.Now())
 	if err != nil {
 		return err
 	}
-	items, _, err := c.us.Counts(r.Context(), s.App.Now())
+	return s.renderShelf(w, r, c, "library", items > 0)
+}
+
+func (s *Server) renderShelf(w http.ResponseWriter, r *http.Request, c *rc, nav string, hasItems bool) error {
+	added, err := c.us.StarterAdded(r.Context())
 	if err != nil {
 		return err
 	}
 	tiles, sum := shelfTiles(added)
 	return s.render(w, r, c, http.StatusOK, "shelf.html", map[string]any{
-		"Title": "Starter shelf", "Nav": "library", "Tiles": tiles, "HasItems": items > 0, "Summary": sum.String(),
+		"Title": "Starter sets", "Nav": nav, "Tiles": tiles, "HasItems": hasItems, "Summary": sum.String(),
 		"Just": r.URL.Query().Get("added"),
 	})
 }
@@ -798,12 +802,17 @@ func (s *Server) study(w http.ResponseWriter, r *http.Request, c *rc) error {
 			if err != nil {
 				return err
 			}
+			note := s.studyNote(r, c)
 			var reading *app.ConceptRow
 			if len(index.Rows) > 0 {
 				reading = &index.Rows[0]
+			} else if note == nil {
+				// First visit, including Clerk and installed app launches. Keep
+				// the study URL so the next visit resumes the chosen material.
+				return s.renderShelf(w, r, c, "study", false)
 			}
 			return s.render(w, r, c, http.StatusOK, "study_empty.html", map[string]any{"Title": "Study", "Nav": "study", "Purpose": studyPurpose, "Reading": reading,
-				"Note": s.studyNote(r, c)})
+				"Note": note})
 		}
 		return s.renderDone(w, r, c, nil, 0)
 	}
