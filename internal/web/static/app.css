@@ -1421,7 +1421,7 @@ body::before {
 .top .wordmark, .top .wordmark-text, .top .trial-chip, .top .nav a, .top .nav .icon, .top .mark { position: relative; }
 
 /* [S140-2] Opening while signed in: the resolving screen. Only the page
-   ground and the header until "opening" (Meta mono, ink-muted, a polite
+   ground and the header until the wave and "opening" (Meta mono, a polite
    live region) appears after 400 ms; recovery ("Still opening.", a
    bordered Try again, a quiet Sign in) replaces it with a cross-fade. No
    heading, form, spinner, skeleton, error colour or countdown. */
@@ -1433,7 +1433,7 @@ html.gutter-stable { scrollbar-gutter: stable; }
 .resolving-stage > .is-leaving { animation: resolve-out var(--motion-quick) var(--ease) both; }
 @keyframes resolve-in { from { opacity: 0; } }
 @keyframes resolve-out { to { opacity: 0; } }
-.resolving-opening { color: var(--ink-muted); }
+.resolving-opening { display: flex; align-items: center; gap: 10px; color: var(--accent); }
 .resolving-recovery { display: grid; gap: var(--s3); justify-items: start; }
 .resolving-line { color: var(--ink-body); font: 400 var(--body)/1.55 var(--text); }
 .resolving-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }

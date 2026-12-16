@@ -126,7 +126,7 @@ Every action and every state change moves, subtly. Each is one deliberate transi
 | Press | Study review controls press to 0.98 for 120 ms and return in 160 ms. Other controls move down 1 px in 120 ms. The phone header stays still (see Phones) |
 | Keyboard focus | The 2 px accent ring fades in, 120 ms |
 | Answer field grows | Height eases to the new row, 120 ms, measured without collapsing the visible field, so it never flickers, shrinks mid-word or moves the prompt above |
-| Checking | After 400 ms a 12-column dither waveform appears in the reserved status line. The action row does not move. Reduced motion holds the waveform still and the accessible label announces Thinking once |
+| Checking | After 400 ms a 12-column dither waveform appears in the reserved status line. The action row does not move. Reduced motion holds the waveform still and the status line announces the action once |
 | Verdict | The inline verdict, reason and comparison fade in with a 4 px rise (200 ms). The highlight, when present, draws once. |
 | Card advance | A prepared next card appears at once and takes focus while the server confirms the queue position. If the buffer is empty, the normal review fade (120 ms) and card rise (200 ms, 8 px) apply after the response. The subject header does not rise with it: it holds its place and only its content changes (next row) |
 | Subject header ([S131-1]) | When the next card comes from a different deck, the header's icon and name cross-fade in place: the old ones fade out (120 ms) and the new ones fade in (160 ms), opacity only, ease-out, no rise, slide or scale. From the same deck they stay still. The count changes at once. Under reduced motion the new header simply appears |
@@ -212,7 +212,7 @@ One centered column. Email and password, and the 7-day trial starts at once, wit
 During a no-card trial the top bar carries one quiet line after the wordmark, in micro mono text inside a hairline frame, never a banner or a color alarm: "Trial · 6 days left · Upgrade" ("last day" on the final day; "Trial ended · Add a card" after it), where only "Upgrade" (or "Add a card") is accent-colored, and the whole line links to the card step. It is not shown on bare pages (sign-up, sign-in, the card step) or once a card is on file.
 
 **Opening while signed in ([S140-2]).** No automatic sign-in flash. intent/overview.md [S140-2] owns when resolving and recovery appear and where they lead.
-- **Resolving screen:** the page ground in the active mode, with the header's mark and `scry` exactly where they sit on every page. It has no navigation and no Sign in link. After 400 ms, one Meta mono word, "opening" (ink-muted, polite live region), appears under it. Nothing else shows: no heading, lede, form, Clerk panel, spinner or skeleton.
+- **Resolving screen:** the page ground in the active mode, with the header's mark and `scry` exactly where they sit on every page. It has no navigation and no Sign in link. After 400 ms, a cobalt print wave and the word “opening” appear in a polite status line. Keep the wave still under reduced motion.
 - **Arrival:** the destination's main content cross-fades in, as a destination switch does (160 ms; at once under reduced motion). The header does not move.
 - **Recovery state:** One body line reads "Still opening." It replaces "opening" with a cross-fade if that word was visible. Under it sit a bordered secondary "Try again" button (44 px, never the accent) and a quiet "Sign in" text link. No error color, alarm or countdown.
 
@@ -276,7 +276,7 @@ An image produced by the test adapter carries a visible “Test image” caption
 - **Recall.** The last check’s feedback, then **Try from memory** (the same card is asked from memory next) or **Next card** / **Finish session** (after a reveal), and **Review the idea again**.
 - **Subtraction.** While the stage is open there is no verdict sentence, comparison, schedule strip, Edit/Snooze/Delete row, Study materials, prerequisites or Copy ID. The tutor's turns never change the FSRS schedule and never show a reference answer before the learner replies.
 - **Plates.** An attached or curated animated step diagram leads when available; otherwise the card's supplemental visual aid; otherwise a curated, self-hosted SVG plate for its concept; otherwise, when image generation is configured, the stage reserves the plate's exact 4:3 frame from the first paint and draws a calm generating state inside it: the warm paper, a faint hairline schematic of a diagram, one slow light sweep (2.4 s; none under reduced motion) and, at its foot, the three grading dots with "Drawing a diagram…" in Meta mono (`role="status"`, the figure `aria-busy`); after 12 s it reads "Still drawing. The idea stands on its own meanwhile." It asks the Nano Banana 3 pipeline (same-origin proxy, D-187 cap, content-addressed reuse) for one, waits out "Still drawing" (409 with Retry-After) up to eight times, decodes the image first and then swaps it into the same frame with a 200 ms fade, so nothing moves (CLS 0); on failure the plate's column closes and the text takes the width. `img-src 'self' data:` is unchanged.
-- **Motion.** Each step swaps in place with the card fade and 8 px rise (200 ms); feedback lines and chat replies rise 4 px; mastery bars fill in 200 ms. The reserved Thinking waveform appears only after 400 ms, so cached steps show no loading flash. Under reduced motion nothing moves.
+- **Motion.** Each step swaps in place with the card fade and 8 px rise (200 ms); feedback lines and chat replies rise 4 px; mastery bars fill in 200 ms. The reserved waveform and action label appear only after 400 ms, so cached steps show no loading flash. Under reduced motion nothing moves.
 
 ### Post-answer review · Quiet Focus
 
@@ -400,7 +400,7 @@ Nothing leaves an ambiguous pause or a silent failure. The control that started 
 
 | Flow | While it waits | If it fails |
 | --- | --- | --- |
-| Check an answer | Reserved dither waveform with an accessible Thinking label | "Couldn't check that just now. Your answer is still here; press Enter to try again." (see Study session) |
+| Check an answer | Reserved print wave with a visible Checking answer label | "Couldn't check that just now. Your answer is still here; press Enter to try again." (see Study session) |
 | Save a card edit | "Save card" reads "saving" | "Couldn't save that just now. Your edits are still here." under the fields, which keep what was typed |
 | Snooze or Delete | Snooze advances immediately when a card is prepared; “Snoozed until tomorrow.” confirms the server write. An uncached Snooze reads “snoozing”; Delete reads “removing”. | "Couldn't snooze that just now." or "Couldn't remove that just now."; the card and any typed answer stay |
 | Import a deck | "Import" reads "importing", with the 2 px progress line under it | The reason in words; the idea title and, with script, the chosen file stay |

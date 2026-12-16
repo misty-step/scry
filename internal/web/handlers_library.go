@@ -191,6 +191,10 @@ func (s *Server) itemPage(w http.ResponseWriter, r *http.Request, c *rc) error {
 	if err != nil {
 		return err
 	}
+	flags, err := c.us.RecentQuestionFlags(r.Context(), id)
+	if err != nil {
+		return err
+	}
 	bs, err := c.us.BridgeState(r.Context(), id)
 	if err != nil {
 		return err
@@ -209,9 +213,10 @@ func (s *Server) itemPage(w http.ResponseWriter, r *http.Request, c *rc) error {
 	}
 	return s.render(w, r, c, http.StatusOK, "item.html", map[string]any{
 		"Title": "Item", "Nav": "library", "Item": it, "Due": due, "History": history, "VisualAids": images,
-		"Bridge":    bridgeViewFor(r.Context(), c, it, st, "item"),
-		"Connected": s.cardConnected(r.Context(), c, it),
-		"Flash":     libraryFlash[r.URL.Query().Get("ok")], "Error": map[string]string{"needboth": "An item needs both a question and an answer."}[r.URL.Query().Get("err")],
+		"QuestionFlags": flags,
+		"Bridge":        bridgeViewFor(r.Context(), c, it, st, "item"),
+		"Connected":     s.cardConnected(r.Context(), c, it),
+		"Flash":         libraryFlash[r.URL.Query().Get("ok")], "Error": map[string]string{"needboth": "An item needs both a question and an answer."}[r.URL.Query().Get("err")],
 	})
 }
 

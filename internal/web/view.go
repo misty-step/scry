@@ -25,6 +25,7 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 }
 
 var funcs = template.FuncMap{
+	"flagPrefix": func() string { return store.QuestionFlagPrefix },
 	"videoEmbed": references.VideoEmbed,
 	"iso":        apiTime,
 	"date":       func(t time.Time) string { return t.Format("January 2") },

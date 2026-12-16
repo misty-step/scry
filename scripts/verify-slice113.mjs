@@ -94,7 +94,7 @@ function check(config, name, ok, detail = "") {
   console.log(`${ok ? "PASS" : "FAIL"} [${config}] ${name}${detail !== "" ? " — " + detail : ""}`);
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-// The live status stays on one word; only the visual clock advances.
+// The live status stays on one phrase; only the visual clock advances.
 const statusWord = (page) => page.evaluate(() =>
   document.querySelector("#status .thinking")?.textContent.trim() || "").catch(() => "");
 
@@ -411,7 +411,7 @@ async function submit(page, config, srv, k, lines, opts = {}) {
   page.off("request", count);
   const tag = `S113-1/2 submission ${k + 1} (${path_})`;
   check(config, `${tag}: Check disabled and busy at once, field kept read-only`, busy.disabled && busy.aria === "true" && busy.ro, JSON.stringify(busy));
-  check(config, `${tag}: no word before 400 ms, then one waveform with a steady accessible label`, busy.status === "" && w1 === "Thinking" && w2 === "Thinking", `${JSON.stringify(busy.status)} → ${w1} → ${w2}`);
+  check(config, `${tag}: no word before 400 ms, then one waveform with a steady accessible label`, busy.status === "" && w1 === "Checking answer" && w2 === "Checking answer", `${JSON.stringify(busy.status)} → ${w1} → ${w2}`);
   check(config, `${tag}: a second Enter sends nothing`, posts === 1, `${posts} POSTs`);
   const lines_ = chainLines(srv.logPath).slice(before);
   const ch = lines_[0] || {};
@@ -752,7 +752,7 @@ async function journey(browser, c, port) {
     await signIn(rp, base);
     await rp.goto(base + "/study");
     let rw = "";
-    for (let tries = 0; tries < 4 && !rw.startsWith("Thinking"); tries++) {
+    for (let tries = 0; tries < 4 && !rw.startsWith("Checking answer"); tries++) {
       await rp.waitForSelector("[data-asking], [data-judged]");
       if (await rp.$("[data-judged]")) { await rp.click("[data-next]"); await rp.waitForSelector("[data-asking]"); }
       await rp.fill("#answer", "a reduced-motion answer");
@@ -762,7 +762,7 @@ async function journey(browser, c, port) {
       rw = await statusWord(rp);
     }
     await collectAnims(rp, ranims);
-    check(config, "reduced motion: the wait still says itself in words", rw === "Thinking", rw);
+    check(config, "reduced motion: the wait still says itself in words", rw === "Checking answer", rw);
     await rp.waitForSelector("[data-judged]", { timeout: 15000 });
     await sleep(300);
     await collectAnims(rp, ranims);

@@ -119,6 +119,28 @@
 </footer>
 {{end}}
 {{if .User}}
+{{if .Session}}
+<dialog id="question-sheet" class="question-sheet" aria-labelledby="question-title">
+  <header class="feedback-head">
+    <h2 class="title" id="question-title" tabindex="-1" autofocus>Flag question</h2>
+    <button type="button" class="question-close" aria-label="Close" data-flag-close>{{icon "remove"}}</button>
+  </header>
+  <p class="flag-prompt" data-flag-prompt></p>
+  <form data-flag-form data-prefix="{{flagPrefix}}" autocomplete="off">
+    <fieldset>
+      <legend class="sr">What’s wrong with this question?</legend>
+      <label><input type="radio" name="reason" value="Asks more than one thing">Asks more than one thing</label>
+      <label><input type="radio" name="reason" value="Wording is unclear">Wording is unclear</label>
+      <label><input type="radio" name="reason" value="Answer seems wrong">Answer seems wrong</label>
+      <label data-flag-grading hidden><input type="radio" name="reason" value="Grading seems off">Grading seems off</label>
+    </fieldset>
+    <label for="flag-note" class="sr">Add a note or describe another issue</label>
+    <textarea id="flag-note" class="input" name="note" rows="2" maxlength="1900" placeholder="Add a note or describe another issue…"></textarea>
+    <p class="meta" data-flag-status role="status"></p>
+    <button class="btn btn-ink" type="submit">Send feedback</button>
+  </form>
+</dialog>
+{{end}}
 <dialog id="feedback-sheet" class="feedback-sheet" aria-labelledby="feedback-title">
   <header class="feedback-head">
     <h2 class="title" id="feedback-title" tabindex="-1" autofocus>Feedback</h2>

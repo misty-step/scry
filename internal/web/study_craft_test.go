@@ -75,5 +75,5 @@ func TestStudyCraft_CheckingIndicatorRespectsReducedMotion(t *testing.T) {
 	hasNot(t, between(t, page, `<main id="main"`, "</main>"), "data-memory-field", "data-plate")
 	js, _ := staticAsset(t, w, "/static/app.js")
 	has(t, funcBody(t, js, "initStudy"), "hold(trigger);", "input.readOnly = true;", "release(trigger);",
-		`slow = thinkAfter(status);`)
+		`slow = thinkAfter(status, revealing ? "Revealing answer" : "Checking answer");`)
 }

@@ -126,8 +126,15 @@
           </form>
 {{end}}
 
+{{define "flag-question"}}
+  <button type="button" class="flag-question" data-card-feedback aria-haspopup="dialog" aria-controls="question-sheet">
+    {{icon "flag"}}<span>Flag question</span>
+  </button>
+{{end}}
+
 {{define "card-utilities"}}
       <div class="{{if .Judged}}review-foot {{end}}card-utilities" data-card-utilities data-manage>
+        {{if not .Judged}}{{template "flag-question"}}{{end}}
         {{if .Judged}}{{template "review-schedule" .}}{{end}}
         <details class="card-tools" data-card-tools{{if .EditOpen}} open{{end}}>
           <summary class="card-more" aria-label="More card actions" title="More card actions">{{icon "more"}}</summary>
@@ -329,6 +336,7 @@
         {{end}}
         {{end}}
         {{template "review-tools" .}}
+        {{template "flag-question"}}
       </article>
       {{with .Bridge}}{{template "struggle" .}}{{end}}
       {{if .BackToReview}}<a class="link quiet studio-text-action" href="{{.BackToReview}}">Back to review</a>{{end}}
@@ -401,6 +409,7 @@
               <textarea rows="3" class="input" id="learn-ask" name="ask" maxlength="300" autocomplete="off" placeholder="Your question" data-learn-ask></textarea>
               <button class="btn" data-learn-ask-send>Send</button>
             </div>
+            <p class="meta status-line learn-wait" role="status" data-learn-local></p>
           </form>
         </details>
 {{end}}
@@ -417,7 +426,7 @@
 {{end}}{{end}}
 
 {{define "learn-stage"}}{{with .Learn}}
-    <div class="current learn-stage study-paper" data-learn data-phase="{{.Phase}}" data-item="{{.ItemID}}">
+    <div class="current learn-stage study-paper" data-learn data-phase="{{.Phase}}" data-item="{{.ItemID}}"{{if and (eq .Phase "preview") (le (runes $.Prompt) 60)}} data-brief{{end}}>
       {{if eq .Phase "preview"}}
       {{template "study-context" $}}
       <h1 class="prompt display" data-prompt>{{reviewContent $.Prompt false}}</h1>
@@ -427,7 +436,10 @@
         <button class="btn btn-accent" name="to" value="teach" data-learn-stuck aria-keyshortcuts="? T" autofocus>{{icon "bulb"}}Teach me</button>
         <button class="btn" formaction="/study/learn/done" data-learn-done>{{template "learn-next" $}}</button>
       </form>
-      <p class="meta status-line learn-wait" role="status" data-learn-status></p>
+      <div class="preview-tools">
+        <p class="meta status-line learn-wait" role="status" data-learn-status></p>
+        {{template "flag-question"}}
+      </div>
       {{else if eq .Phase "retry"}}
       <header class="learn-head">
         {{with .Topic}}<p class="learn-concept">{{icon "cards"}}<span class="learn-concept-name" data-study-header>{{.}}</span></p>{{end}}
@@ -528,6 +540,7 @@
             {{if .Total}}<form method="post" action="/study/learn/move" class="learn-chat" data-learn-form="check">
               {{template "learn-hidden" $}}{{template "learn-position" $}}
               <button class="learn-chat-toggle learn-apply" name="to" value="check" data-learn-check>{{icon "book"}}Apply the idea</button>
+              <p class="meta status-line learn-wait" role="status" data-learn-local></p>
             </form>{{end}}
             {{template "learn-chat" $}}
             {{if or .Sources.Count .Sources.Materials}}<details class="learn-chat" data-lesson-sources>
@@ -548,9 +561,11 @@
           {{template "learn-retry" $}}
           {{if .ReviewID}}<a class="link quiet" href="/study?on=1">Back to review</a>{{end}}
         </div>
+        <p class="meta status-line learn-wait" role="status" data-learn-status></p>
         {{template "learn-chat" $}}
       </section>
       {{end}}
+      {{if ne .Phase "preview"}}{{template "flag-question"}}{{end}}
     </div>
 {{end}}{{end}}
 

@@ -4,6 +4,24 @@
   <p class="meta"><a class="link quiet" href="/library/ideas/{{.Item.IdeaID}}">{{.Item.IdeaTitle}}</a> · {{.Due}}</p>
   <h1 class="title">{{.Item.Prompt}}</h1>
   {{template "card-meta" .Item}}
+  {{with .QuestionFlags}}
+  <div class="mb-accordion" data-capture-private>
+    <details id="question-feedback">
+      <summary>Recent question feedback</summary>
+      <ul class="rows">
+        {{range .}}
+        <li class="row">
+          <div class="row-main">
+            <time class="meta" datetime="{{iso .CreatedAt}}">{{short (.CreatedAt.In $.User.Location)}}</time>
+            {{if or (ne .Issue "Other") (not .Note)}}<strong class="item-q">{{.Issue}}</strong>{{end}}
+            {{with .Note}}<p class="connected-body">{{.}}</p>{{end}}
+          </div>
+        </li>
+        {{end}}
+      </ul>
+    </details>
+  </div>
+  {{end}}
   {{template "material-ref" .Item.Material}}
   {{template "struggle" .Bridge}}
   <form method="post" action="/library/items/{{.Item.ID}}" class="form" data-feedback-card="{{.Item.ID}}">

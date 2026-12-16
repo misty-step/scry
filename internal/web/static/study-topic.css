@@ -43,6 +43,75 @@
 .topic-note { font-family: var(--text); }
 .session-fraction { color: var(--ink-muted); font: 400 13px/1.4 var(--mono); white-space: nowrap; }
 .session-gauge summary { gap: 10px; }
+
+/* A card issue belongs to its question. Keep it separate from both the
+   topic action and the primary study controls. */
+.flag-question, .question-close {
+  display: none; align-items: center; justify-content: center; min-height: var(--touch);
+  background: transparent; border: 0; border-radius: 999px; cursor: pointer; color: var(--ink-muted);
+  transition: color var(--motion-quick) var(--ease), background-color var(--motion-quick) var(--ease);
+}
+.can-flag .flag-question {
+  display: inline-flex; justify-self: start; gap: 6px; padding-inline: 10px; margin-inline-start: -10px;
+  font: 500 14px/1.35 var(--text);
+}
+.flag-question .icon { width: 16px; height: 16px; }
+.flag-question:disabled { opacity: .5; cursor: default; }
+.flag-question[data-sent] { color: var(--accent); }
+.flag-question[data-sent] .icon { fill: currentColor; }
+.flag-question:is(:hover,:focus-visible):enabled, .question-close:is(:hover,:focus-visible) {
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+.asking .flag-question {
+  position: absolute; top: 0; inset-inline-start: calc(var(--touch) + 12px);
+}
+.preview-tools { display: grid; align-items: center; }
+.preview-tools > * { grid-area: 1 / 1; }
+.preview-tools .learn-wait:not(:empty):not([data-failed]) + .flag-question { visibility: hidden; }
+.preview-tools .learn-wait[data-failed] + .flag-question { grid-row: 2; }
+.preview-tools .learn-wait { pointer-events: none; }
+.preview-tools .learn-wait[data-failed] { pointer-events: auto; }
+
+.question-sheet {
+  position: fixed; inset: 0; margin: auto; width: min(27rem, 100% - 32px); max-width: 100%;
+  max-height: calc(100dvh - 32px); padding: 16px 24px 24px;
+  background: var(--page); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 20px; box-shadow: 0 18px 80px rgb(0 0 0 / .15); overscroll-behavior: contain;
+}
+.question-sheet::backdrop { background: rgb(0 0 0 / .38); }
+.question-sheet .title { font: 400 32px/1.15 var(--serif); }
+.question-close { display: flex; width: var(--touch); margin-inline-end: -10px; }
+.question-close .icon { width: 20px; height: 20px; }
+.flag-prompt {
+  margin-top: var(--s2); overflow-wrap: anywhere; color: var(--ink-muted); font: 400 15px/1.4 var(--text);
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.flag-prompt:empty, .question-sheet [role="status"]:empty { display: none; }
+.question-sheet form { display: grid; gap: var(--s3); margin-top: var(--s3); }
+.question-sheet fieldset { border-block: 1px solid var(--line); }
+.question-sheet fieldset label {
+  display: flex; align-items: center; gap: 12px; min-height: 50px; cursor: pointer;
+  padding-block: 6px; font: 500 16px/1.35 var(--text); transition: color var(--motion-quick) var(--ease);
+}
+.question-sheet fieldset label + label { border-top: 1px solid var(--line); }
+.question-sheet fieldset label:has(:checked) { color: var(--accent); }
+.question-sheet input { margin: 0; width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.question-sheet textarea { min-height: 72px; resize: vertical; font-size: var(--body); }
+.question-sheet [role="status"] { color: var(--missed); }
+.question-sheet .btn { width: 100%; }
+#question-feedback .connected-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 540px) {
+  .question-sheet {
+    inset: auto 0 0; width: 100%; margin: 0; border-radius: 20px 20px 0 0;
+    padding: 12px 20px max(20px, env(safe-area-inset-bottom));
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top)));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .question-sheet[open] { animation: rise-in var(--motion-arrive) var(--ease) both; }
+  .question-sheet[open]::backdrop { animation: flag-shade var(--motion-status) var(--ease) both; }
+  @keyframes flag-shade { from { opacity: 0; } }
+}
 @media (max-width: 760px) {
   .session-gauge .session-ticks { display: none; }
   .session-gauge .session-fraction { font: 500 14px/1 var(--text); font-variant-numeric: tabular-nums; }

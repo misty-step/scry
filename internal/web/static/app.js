@@ -182,15 +182,15 @@ if ("serviceWorker" in navigator) {
     restart(el, "is-in");
   }
 
-  // Only the dither is visible. Announce the wait once.
+  // One short label for both sighted readers and the polite live region.
+  // The print wave is decoration, even when the lettering stays still.
   function thinking(status, message) {
     var wave = doc.createElement("span");
     wave.className = "think-wave";
     wave.setAttribute("aria-hidden", "true");
     for (var i = 0; i < 12; i++) wave.append(doc.createElement("i"));
     var label = doc.createElement("span");
-    label.className = "sr";
-    label.textContent = message || "Thinking";
+    label.textContent = message;
     var words = doc.createElement("span"), line = doc.createElement("span");
     words.className = "wait-words";
     line.className = "wait-word thinking";
@@ -199,8 +199,12 @@ if ("serviceWorker" in navigator) {
     tell(status, [words]);
   }
 
-  function thinkAfter(status) {
-    return setTimeout(function () { if (status.isConnected) thinking(status); }, WAIT_DELAY);
+  var waitPage = 0;
+  function thinkAfter(status, message) {
+    var page = waitPage;
+    return setTimeout(function () {
+      if (page === waitPage && status.isConnected) thinking(status, message);
+    }, WAIT_DELAY);
   }
 
   // labelNode is the control's own word: its last text node with letters
@@ -275,15 +279,17 @@ if ("serviceWorker" in navigator) {
   // control back as it was, and the answer field re-measures.
   window.addEventListener("pageshow", function (e) {
     if (e.persisted) {
+      waitPage++;
       studyBuffer.clear();
       if ($("[data-unconfirmed-card]")) { location.replace("/study?on=1"); return; }
       prefetchStudy($("[data-session]"));
       $$("[data-waiting]").forEach(release);
       $$("[data-set-aside]").forEach(function (b) { b.disabled = false; b.removeAttribute("data-set-aside"); });
       $$("[data-import-progress]").forEach(function (p) { p.hidden = true; });
-      $$("[data-status] .wait-words").forEach(function (w) { w.remove(); });
+      $$(".session .wait-words").forEach(function (w) { w.remove(); });
       $$(".answer-status").forEach(function (row) { row.style.removeProperty("min-block-size"); });
       $$("[data-answer-input]").forEach(function (i) { i.readOnly = false; });
+      resetLesson();
     }
     if (growAnswer) growAnswer();
   });
@@ -354,18 +360,27 @@ if ("serviceWorker" in navigator) {
   // move runs a card swap inside a same-document view transition (styled in
   // app.css by html[data-vt]); without one, or under reduced motion, the
   // swap is immediate and the next card still rises in (.is-arriving).
+  var activeTransition;
   function move(kind, apply) {
     if (!kind || still.matches) { apply(); return; }
     if (!doc.startViewTransition || doc.hidden) {
       apply();
-      var card = kind !== "verdict" && $("main .current, main .done, main .empty-state");
+      var card = kind === "recall" ? $("[data-answer-form]") :
+        kind !== "verdict" && $("main .current, main .done, main .empty-state");
       if (card) card.classList.add("is-arriving");
       return;
     }
     root.setAttribute("data-vt", kind);
-    var clear = function () { root.removeAttribute("data-vt"); };
+    // A fast second action can finish the first transition after the next
+    // one has started. Only the owner can clear its snapshot names.
+    var clear = function () {
+      if (activeTransition !== t) return;
+      activeTransition = null;
+      root.removeAttribute("data-vt");
+    };
     var t;
-    try { t = doc.startViewTransition(apply); } catch (err) { clear(); apply(); return; }
+    try { t = doc.startViewTransition(apply); } catch (err) { root.removeAttribute("data-vt"); apply(); return; }
+    activeTransition = t;
     t.finished.then(clear, clear);
     t.ready.catch(function () {});
     if (t.updateCallbackDone) t.updateCallbackDone.catch(function () {});
@@ -883,7 +898,7 @@ if ("serviceWorker" in navigator) {
         if (growAnswer) growAnswer();
       };
       tell(status, "");
-      slow = thinkAfter(status);
+      slow = thinkAfter(status, revealing ? "Revealing answer" : "Checking answer");
       post(form, revealing ? { reveal: "1" } : null, 90000).then(function (r) {
         if (!r.ok) { fail(statusFrom(r.html)); return; }
         settle();
@@ -927,8 +942,10 @@ if ("serviceWorker" in navigator) {
       waiting = true;
       retry.setAttribute("aria-disabled", "true");
       button.setAttribute("aria-busy", "true");
-      thinking(note, "Explaining");
+      note.textContent = "";
+      var slow = thinkAfter(note, "Explaining");
       function settled() {
+        clearTimeout(slow);
         waiting = false;
         button.removeAttribute("aria-busy");
         retry.removeAttribute("aria-disabled");
@@ -940,6 +957,7 @@ if ("serviceWorker" in navigator) {
       }
       fetch(form.action, {
         method: "POST", body: new URLSearchParams(new FormData(form)), credentials: "same-origin",
+        signal: window.AbortSignal?.timeout?.(30000),
         headers: { "X-Requested-With": "fetch", "Accept": "application/json" }
       }).then(function (res) { return res.json().then(function (j) {
         if (!res.ok || !j.text) { fail(); return; }
@@ -967,7 +985,8 @@ if ("serviceWorker" in navigator) {
       if (input.readOnly || !input.value.trim()) return;
       input.readOnly = true;
       hold(send);
-      thinking(status, "Answering");
+      status.textContent = "";
+      var slow = thinkAfter(status, "Answering");
       try {
         var result = await post(form, null, 30000);
         if (!form.isConnected) return;
@@ -984,6 +1003,7 @@ if ("serviceWorker" in navigator) {
       } catch (_) {
         status.textContent = "Couldn't answer that just now. Try again.";
       } finally {
+        clearTimeout(slow);
         input.readOnly = false;
         release(send);
       }
@@ -1250,7 +1270,7 @@ if ("serviceWorker" in navigator) {
 
   // The buffer only contains waiting-card markup and lives in this page.
   // Entries are keyed by the session and the card that precedes them.
-  var studyActions = "[data-check], [data-reveal], [data-teach], [data-study-pause], [data-study-topic] button, [data-snooze], [data-delete], [data-restore], [data-next], [data-again], [data-edit-save], [data-mic]";
+  var studyActions = "[data-check], [data-reveal], [data-teach], [data-study-pause], [data-study-topic] button, [data-snooze], [data-delete], [data-restore], [data-next], [data-again], [data-edit-save], [data-mic], [data-card-feedback], [data-learn-form] button";
   var studyBuffer = new Map(), studyPrefetch = null;
   var studyDrafts = new Map(), draftSession;
   function cardKey(session) {
@@ -1384,7 +1404,7 @@ if ("serviceWorker" in navigator) {
       e.preventDefault();
       if (next.disabled) return;
       var extra = e.submitter && e.submitter.name === "again" ? { again: "1" } : null;
-      advanceStudy(form, next, $("[data-next-status]"), extra, false);
+      advanceStudy(form, extra ? e.submitter : next, $("[data-next-status]"), extra, false);
     });
   }
 
@@ -1433,7 +1453,13 @@ if ("serviceWorker" in navigator) {
       from.setAttribute("data-snooze-pending", "");
     }
 
+    // On the optimistic path the next card can already be typed into.
+    // Explain its disabled actions there while we wait for confirmation.
+    var line = pending ? $("[data-status]", pending) : status;
+    var slow = snooze && !pending ? 0 : thinkAfter(line, pending ? "Opening card" :
+      extra ? "Opening retry" : button.hasAttribute("data-last") ? "Finishing session" : "Loading next card");
     function fail() {
+      clearTimeout(slow);
       if (!(pending || from).isConnected) return;
       if (pending) {
         parkStudyDraft(pending);
@@ -1455,6 +1481,7 @@ if ("serviceWorker" in navigator) {
       nudge(button);
     }
     endpoint.then(function (r) {
+      clearTimeout(slow);
       if (!r.ok) { fail(); return; }
       if (!(pending || from).isConnected) return;
       var actual = new DOMParser().parseFromString(r.html, "text/html");
@@ -1462,6 +1489,7 @@ if ("serviceWorker" in navigator) {
       var note = snooze && $("[data-study-note]", actual);
       if (pending && note && updated?.contains(note)) note.remove();
       if (pending && updated?.outerHTML === expected) {
+        tell(line, "");
         pending.removeAttribute("data-unconfirmed-card");
         enablePending();
         if (r.url && r.url !== location.href) history.replaceState(null, "", r.url);
@@ -1944,13 +1972,14 @@ if ("serviceWorker" in navigator) {
   // Teach me, and every step of the Learn stage, posts by fetch and swaps
   // the stage in place (a 200 ms fade and rise, nothing under reduced
   // motion). The server renders every step whole, so cached content
-  // appears with no loading flash; "Thinking…" shows only after 400 ms.
+  // appears with no loading flash. Name the action only after 400 ms.
   function teachMe(form, button, status) {
     var input = $("[data-answer-input]", form);
     input.readOnly = true;
     hold(button);
     var giveBack = setAside($$(studyActions).filter(function (b) { return b !== button; }));
-    var slow = thinkAfter(status);
+    tell(status, "");
+    var slow = thinkAfter(status, "Opening lesson");
     var fail = function (nodes) {
       clearTimeout(slow);
       release(button);
@@ -1967,6 +1996,22 @@ if ("serviceWorker" in navigator) {
   }
 
   var learnFocus = null;
+  function resetLesson() {
+    var stage = $("[data-learn][data-busy]");
+    if (!stage) return;
+    stage.removeAttribute("data-busy");
+    $$("[data-learn-input], [data-learn-ask]", stage).forEach(function (input) { input.readOnly = false; });
+  }
+
+  function lessonWait(kind, button) {
+    if (kind === "ask") return "Answering";
+    if (kind === "answer" && button.name !== "skip") return "Checking answer";
+    if (kind === "retry") return "Opening retry";
+    if (kind === "check") return "Opening practice";
+    if (kind !== "done") return "Opening lesson";
+    return button.closest('[data-phase="preview"]') ? "Opening recall" : "Continuing";
+  }
+
   function initLearn() {
     var stage = $("[data-learn]");
     if (!stage) return;
@@ -1990,6 +2035,7 @@ if ("serviceWorker" in navigator) {
         e.preventDefault();
         if (stage.hasAttribute("data-busy")) return;
         var button = e.submitter || $("button", form);
+        if (!button || button.disabled) return;
         var kind = button?.hasAttribute("data-learn-done") ? "done" : form.dataset.learnForm;
         var extra = null;
         if (button && button.name) { extra = {}; extra[button.name] = button.value; }
@@ -1999,28 +2045,37 @@ if ("serviceWorker" in navigator) {
         }
         stage.setAttribute("data-busy", "");
         hold(button);
-        var giveBack = setAside($$("button", stage).filter(function (b) {
-          return b.form?.hasAttribute("data-learn-form") && b !== button;
-        }));
-        var status = $("[data-learn-status]", stage);
+        var giveBack = setAside($$(studyActions, stage.closest("[data-session]")));
+        var status = $("[data-learn-local]", form) || $("[data-learn-status]", stage);
+        var draft = $("[data-learn-ask]", stage);
         if (input) input.readOnly = true;
-        if (status) tell(status, "");
-        var slow = status ? thinkAfter(status) : 0;
+        if (draft) draft.readOnly = true;
+        var attempt = button.scryHold;
+        tell(status, "");
+        var slow = thinkAfter(status, lessonWait(kind, button));
         var failed = function (nodes) {
           clearTimeout(slow);
+          if (!stage.isConnected || button.scryHold !== attempt) return;
           stage.removeAttribute("data-busy");
           release(button);
           giveBack();
           if (input) input.readOnly = false;
-          if (status) { tell(status, Array.isArray(nodes) ? nodes : "Couldn't reach the tutor just now. Your answer is still here; try again."); status.setAttribute("data-failed", ""); }
-          else nudge(button);
+          if (draft) draft.readOnly = false;
+          var message = kind === "ask" ? "Couldn't answer that just now. Try again." :
+            kind === "answer" ? "Couldn't check your answer. Try again." :
+            "Couldn't open that step. Try again.";
+          tell(status, Array.isArray(nodes) ? nodes : message);
+          status.setAttribute("data-failed", "");
+          nudge(button);
         };
         var target = button?.hasAttribute("formaction") ? button.formAction : form.action;
         post(form, extra, 60000, target).then(function (r) {
-          if (!r.ok) { failed(statusFrom(r.html)); return; }
           clearTimeout(slow);
+          if (!stage.isConnected || button.scryHold !== attempt) return;
+          if (!r.ok) { failed(statusFrom(r.html)); return; }
           learnFocus = kind === "ask" ? "ask" : null;
-          swap(r.html, r.url, { top: kind !== "ask", vt: kind === "ask" ? null : "card" });
+          var recall = kind === "done" && stage.dataset.phase === "preview";
+          swap(r.html, r.url, { top: kind !== "ask", vt: kind === "ask" ? null : recall ? "recall" : "card" });
         }, failed);
       });
     });

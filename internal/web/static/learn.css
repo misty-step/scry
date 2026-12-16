@@ -13,9 +13,6 @@
 .learn-practice .learn-actions {
   gap: 0 var(--s3);
 }
-.learn-practice .learn-wait:empty {
-  min-block-size: 0;
-}
 .learn-extras {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -101,3 +98,36 @@
   }
 }
 @media (prefers-reduced-motion: reduce) { .lesson-part > summary .icon { transition: none; } }
+
+/* [WAIT-1] Mark the accepted choice in cobalt, leaving its label and hit
+   area intact. Only the reserved status line moves, after the short wait. */
+.session .current :is(.btn, .review-ask button)[data-waiting][aria-busy=true] {
+  background: var(--accent); border-color: var(--accent); color: var(--on-accent);
+  transform: none; cursor: progress;
+}
+.session :is(.learn-apply, [data-explain])[aria-busy=true] { color: var(--accent); cursor: progress; }
+.session [data-next][aria-busy=true]::after { display: none; }
+.session .wait-word.thinking { color: var(--accent); gap: 10px; }
+.session .wait-word.thinking .think-wave { height: 14px; }
+.session .status-line.is-in .wait-word.thinking { animation: none; }
+.session .next-status:has(.thinking) {
+  grid-area: 1 / 1; justify-self: end; margin-top: 54px;
+}
+.session .review-body { margin-top: 30px; }
+@media (max-width: 360px) {
+  .session .judged-exact .review-more { margin-top: 30px; }
+}
+.session [data-explain][aria-busy=true] ~ .explanation [data-explain-note] {
+  display: block; min-height: 1.4em;
+}
+
+/* From the first look to recall, keep the prompt on the paper and crossfade
+   only the two decisions into the answer field. Avoid a second entrance
+   when the browser already animates the card snapshot. */
+.learn-stage[data-phase="preview"] { gap: var(--s3); }
+html[data-vt="recall"] :is(.current, .waiting-deck) { view-transition-name: none; }
+html[data-vt="recall"] :is(.learn-stage[data-phase="preview"] .learn-actions, .asking .answer) {
+  view-transition-name: card;
+}
+.session .learn-stage:not(.is-arriving) { animation: none; }
+html[data-vt]::view-transition { pointer-events: none; }

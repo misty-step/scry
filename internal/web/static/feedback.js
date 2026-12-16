@@ -17,6 +17,104 @@
   const viewLabel = dialog.querySelector("[data-feedback-view]");
   let report, removed = false, viewportImage = "", pageImage = "";
 
+  async function sendFeedback(body) {
+    const request = new AbortController();
+    const deadline = setTimeout(() => request.abort(), 15000);
+    try {
+      const res = await fetch("/settings/feedback", {
+        method: "POST", credentials: "same-origin", redirect: "error",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": form.elements.csrf.value },
+        body: JSON.stringify(body), signal: request.signal
+      });
+      if (res.status !== 201) throw new Error();
+    } finally {
+      clearTimeout(deadline);
+    }
+  }
+
+  // Study replaces the card in place. Bind a report to the opener the
+  // learner actually tapped. Never borrow the general form's draft or PNG.
+  const sheet = document.querySelector("#question-sheet");
+  if (sheet) {
+    const flag = sheet.querySelector("[data-flag-form]");
+    const action = flag.querySelector("[type=submit]");
+    const message = flag.querySelector("[data-flag-status]");
+    const note = flag.elements.note;
+    const choices = flag.querySelector("fieldset");
+    // Keep the receipt through preview → lesson → recall → review. The
+    // document owns only IDs, never a persisted copy of the report.
+    const flagged = new Set();
+    let opener, target;
+
+    function showReceipt() {
+      const card = document.querySelector("[data-session][data-feedback-card]");
+      if (!card || !flagged.has(card.dataset.feedbackCard)) return;
+      const button = card.querySelector("[data-card-feedback]");
+      if (!button) return;
+      button.querySelector("span").textContent = "Flagged";
+      button.dataset.sent = "";
+      button.title = "Send more feedback on this question";
+    }
+    new MutationObserver(showReceipt).observe(document.querySelector("main"), { childList: true });
+
+    function ready() {
+      action.disabled = choices.disabled || !(flag.elements.reason.value || note.value.trim());
+    }
+    flag.addEventListener("input", ready);
+    sheet.addEventListener("keydown", event => event.stopPropagation());
+    sheet.querySelector("[data-flag-close]").addEventListener("click", () => sheet.close());
+    sheet.addEventListener("close", () => {
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    });
+    document.addEventListener("click", event => {
+      const button = event.target.closest("[data-card-feedback]");
+      const card = button?.closest("[data-session][data-feedback-card]");
+      if (!card || card.hasAttribute("data-unconfirmed-card")) return;
+      if (opener !== button) {
+        opener = button;
+        target = card.dataset.feedbackCard;
+        flag.reset();
+        message.textContent = "";
+        flag.querySelector("[data-flag-grading]").hidden = !card.querySelector("[data-review], .learn-feedback");
+      }
+      sheet.querySelector("[data-flag-prompt]").textContent =
+        card.querySelector("[data-prompt], #prompt")?.innerText.trim() || "";
+      ready();
+      sheet.showModal();
+      sheet.scrollTop = 0;
+    });
+    flag.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (action.disabled || !target) return;
+      const source = opener;
+      const item = target;
+      const issue = flag.elements.reason.value || "Other";
+      const detail = note.value.trim();
+      const text = flag.dataset.prefix + issue + (detail ? "\n" + detail : "");
+      action.disabled = choices.disabled = note.readOnly = true;
+      action.setAttribute("aria-busy", "true");
+      action.textContent = "Sending…";
+      message.textContent = "";
+      try {
+        await sendFeedback({ path: location.pathname, card_ref: "scry#" + item, note: text });
+        flagged.add(item);
+        showReceipt();
+        if (source !== opener) return;
+        flag.reset();
+        sheet.close();
+        if (source.isConnected) sent.textContent = "Question flagged.";
+      } catch (_) {
+        if (source === opener) message.textContent = "Couldn’t send feedback. Your choices are still here. Try again.";
+      } finally {
+        choices.disabled = note.readOnly = false;
+        action.removeAttribute("aria-busy");
+        action.textContent = "Send feedback";
+        ready();
+      }
+    });
+    document.documentElement.classList.add("can-flag");
+  }
+
   // Leave room for controls that share the bottom edge.
   let lift = 0, pending = false;
   function placeTrigger() {
@@ -214,15 +312,8 @@
     remove.disabled = true;
     fullPage.disabled = true;
     status.textContent = "Sending…";
-    const request = new AbortController();
-    const deadline = setTimeout(() => request.abort(), 15000);
     try {
-      const res = await fetch("/settings/feedback", {
-        method: "POST", credentials: "same-origin", redirect: "error",
-        headers: { "Content-Type": "application/json", "X-CSRF-Token": form.elements.csrf.value },
-        body: JSON.stringify({ ...report, note }), signal: request.signal
-      });
-      if (res.status !== 201) throw new Error();
+      await sendFeedback({ ...report, note });
       form.reset();
       report = null;
       removed = false;
@@ -237,7 +328,6 @@
     } catch (_) {
       status.textContent = "Couldn't send feedback. Your note is still here; try again.";
     } finally {
-      clearTimeout(deadline);
       form.elements.note.readOnly = false;
       remove.disabled = false;
       fullPage.disabled = false;
