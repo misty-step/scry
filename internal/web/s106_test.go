@@ -82,11 +82,11 @@ func TestS106_4_InboxRedirects303ToLibrary(t *testing.T) {
 	has(t, page, "Every concept you are learning, by topic.")
 }
 
-// S106-4 and the phone story: the navigation holds four destinations —
-// Study, Library, Create, Settings — with no Inbox in it, in the
+// S106-4 and the phone story: the navigation holds three destinations —
+// Study, Topics, Create — with no Inbox in it, in the
 // headers, the key hints or the keys themselves. Their names are accessible
 // and shown as tooltips.
-func TestS106_4_NavHasFourPrimaryDestinations(t *testing.T) {
+func TestS106_4_NavHasThreePrimaryDestinations(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
 	b.signUp("nav@example.com")
@@ -103,11 +103,11 @@ func TestS106_4_NavHasFourPrimaryDestinations(t *testing.T) {
 		for _, m := range labelRE.FindAllStringSubmatch(nav[1], -1) {
 			labels = append(labels, m[1])
 		}
-		if got := strings.Join(labels, ","); got != "Study,Topics" { // owner ruling 2026-12-08: two tabs
+		if got := strings.Join(labels, ","); got != "Study,Topics,Create" {
 			t.Errorf("%s navigation = %s", path, got)
 		}
-		if strings.Count(nav[1], "<a ") != 2 {
-			t.Errorf("%s navigation has %d links, want 2", path, strings.Count(nav[1], "<a "))
+		if strings.Count(nav[1], "<a ") != 3 {
+			t.Errorf("%s navigation has %d links, want 3", path, strings.Count(nav[1], "<a "))
 		}
 		hasNot(t, page, `href="/inbox"`, "icon-inbox", `class="count"`, "g i inbox")
 		hasNot(t, nav[1], "/billing", "Feedback")
@@ -297,7 +297,7 @@ func TestS106_4_ItemsBatchLimits1To50(t *testing.T) {
 }
 
 // S106-2: Create is one multi-line field in Body type that takes up to
-// 16,000 characters, with the hint, the example prompts, "Teach me" and
+// 16,000 characters, with the hint, the example prompts, "Start a lesson" and
 // Cmd/Ctrl+Enter; over-long text is refused in words, and pasted material
 // keeps its line breaks.
 func TestS106_2_CreateTextareaUpTo16000Chars(t *testing.T) {

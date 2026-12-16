@@ -50,8 +50,8 @@ func TestSlice36_PublicCopySaysNoCardUpFront(t *testing.T) {
 	has(t, home, "Start the 7-day trial", `<span class="nowrap">7 days free</span><span class="nowrap"> ·</span> <span class="nowrap">no card needed</span><span class="nowrap"> ·</span> <span class="nowrap">$5/month after</span>`)
 	hasNot(t, home, "card up front")
 	signup := b.mustGet("/signup")
-	has(t, signup, "7-day trial · no card needed", "No card up front", "Start the 7-day trial")
-	hasNot(t, signup, "Next: a card", "Step 1 of 2")
+	has(t, signup, "7-day trial · no card needed", "Create account")
+	hasNot(t, signup, "No card up front", "Start the 7-day trial", "Next: a card", "Step 1 of 2")
 }
 
 // Slice 36: when the trial's allowance is used up, every surface says so

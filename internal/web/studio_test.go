@@ -246,7 +246,7 @@ func TestConceptStudioReferencesAndLessonsAreImmediateForCuratedConcepts(t *test
 			page := b.mustGet(fmt.Sprintf("/concepts/%d/studio", id))
 			has(t, page, `<figure class="studio-plate">`, `width="960" height="720" loading="eager" decoding="async"`,
 				asset, `id="studio-intuition"`, `id="studio-why"`, `id="studio-example"`)
-			hasNot(t, page, "References are unavailable", "explanation isn’t available", "<details")
+			hasNot(t, between(t, page, `<main id="main"`, "</main>"), "References are unavailable", "explanation isn’t available", "<details")
 			refs := references.Curated(concept.Title)
 			if clean := references.Clean(refs); len(clean) < 3 || len(clean) != len(refs) {
 				t.Fatalf("expected at least three distinct valid references: %+v", refs)

@@ -176,6 +176,8 @@ func New(a *app.App, log *slog.Logger) *Server {
 	mux.Handle("GET /study", s.member(s.study))
 	mux.Handle("POST /study/answer", s.member(s.studyAnswer))
 	mux.Handle("POST /study/pause", s.member(s.studyPause))
+	mux.Handle("POST /study/topic/pause", s.member(s.studyPauseTopic))
+	mux.Handle("POST /study/topic/resume", s.member(s.studyResumeTopic))
 	mux.Handle("GET /study/prefetch", s.member(s.studyPrefetch))
 	mux.Handle("POST /study/next", s.member(s.studyNext))
 	mux.Handle("GET /study/done", s.member(s.studyDone))
@@ -280,7 +282,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 	for page, actions := range map[string][]string{
 		"/": {"/signout"},
 		"/study": {"/study/answer", "/study/next", "/study/speech", "/study/explain", "/study/edit",
-			"/study/snooze", "/study/delete", "/study/restore", "/study/teach", "/study/pause",
+			"/study/snooze", "/study/delete", "/study/restore", "/study/teach", "/study/pause", "/study/topic/pause", "/study/topic/resume",
 			"/study/learn/answer", "/study/learn/move", "/study/learn/ask", "/study/learn/done", "/study/learn/plate"},
 		"/shelf":                {"/shelf/add"},
 		"/concepts/{id}/studio": {"/concepts/{id}/practice"},
@@ -562,7 +564,6 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, c *rc, status in
 	if !ok {
 		return fmt.Errorf("no template %q", page)
 	}
-	data["TestMode"] = s.App.Cfg.TestMode
 	data["Path"] = r.URL.Path
 	data["Now"] = s.App.Now()
 	if _, ok := data["Theme"]; !ok && (c == nil || !c.signedIn) {
@@ -635,7 +636,7 @@ func (s *Server) sessionErrorPage(w http.ResponseWriter, r *http.Request, c *rc,
 	case http.StatusForbidden:
 		head, line = "That didn't go through.", "The form had expired. Go back, reload the page and try again."
 	}
-	data := map[string]any{"Title": head, "Head": head, "Line": line, "TestMode": s.App.Cfg.TestMode, "Theme": guestTheme(r), "Path": r.URL.Path, "Bare": true}
+	data := map[string]any{"Title": head, "Head": head, "Line": line, "Theme": guestTheme(r), "Path": r.URL.Path, "Bare": true}
 	if c != nil && c.signedIn {
 		data["User"] = c.user
 		data["CSRF"] = c.sess.CSRF

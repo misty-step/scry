@@ -1,16 +1,9 @@
 {{define "head"}}
-<link rel="stylesheet" href="{{asset "playground/press.css"}}">
-<script defer src="{{asset "playground/plates.js"}}"></script>
 {{if .Playground}}
 <link rel="stylesheet" href="{{asset "playground/compare.css"}}">
 <script defer src="{{asset "playground/segment.js"}}"></script>
 <script defer src="{{asset "playground/press.js"}}"></script>
 {{end}}
-{{end}}
-
-{{define "plate"}}
-<img src="{{asset (printf "playground/%s.jpg" .)}}" alt="" decoding="async">
-<canvas data-plate="{{.}}"{{if eq . "sappho"}} data-fixed{{end}} aria-hidden="true"></canvas>
 {{end}}
 
 {{define "main"}}
@@ -25,30 +18,6 @@
     </div>
   </div>
 </section>
-{{end}}
-
-{{define "print-footer"}}
-<footer class="foot frame foot-public">
-  <div class="colophon">
-    <div class="imprint">
-      <a class="return" href="#top" aria-label="Scry, back to top">Scry</a>
-      <span class="mb-credit">By <a data-public-foot href="https://mistystep.io/">Misty Step</a></span>
-    </div>
-    <div class="questions">
-      <details name="about"><summary>What can I learn?</summary>
-        <p>Start with a question, paste your notes, or pick a starter set. Scry can help you explain a concept in your own words or learn a passage word for word.</p>
-      </details>
-      <details name="about"><summary>How does practice work?</summary>
-        <p>Read a short lesson, then answer from memory by voice or text. Scry explains what you missed and gives you more time between questions as recall gets easier.</p>
-      </details>
-      <details name="about"><summary>What happens after {{.TrialDays}} days?</summary>
-        <p>Keep studying for {{money .Price}} per month. If you haven’t added a card, your trial ends without a charge.</p>
-      </details>
-    </div>
-  </div>
-  {{if .TestMode}}<p class="meta">test mode · no real charges or model · speech is simulated</p>{{end}}
-  <figure class="plate ending" aria-hidden="true">{{template "plate" "delphi"}}</figure>
-</footer>
 {{end}}
 
 {{define "compare"}}

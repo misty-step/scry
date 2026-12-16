@@ -438,7 +438,7 @@ func TestDesign_ManaburnFooter(t *testing.T) {
 	b.signUp("footer@example.com")
 	page := b.mustGet("/library")
 	footer := between(t, page, `<footer class="foot-app">`, "</footer>")
-	has(t, footer, `class="frame mb-footer"`, `class="mb-credit">By <a href="https://mistystep.io/">Misty Step`, `href="/learn"`, `href="/settings"`, `action="/signout"`)
+	has(t, footer, `class="frame mb-footer"`, `class="mb-credit">By <a href="https://mistystep.io/">Misty Step`, `href="/shelf"`, `href="/settings"`, `action="/signout"`)
 	hasNot(t, footer, "footer-phases", "footer-wordmark")
 }
 

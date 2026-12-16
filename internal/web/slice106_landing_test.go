@@ -56,9 +56,9 @@ func TestDesign_IllustratedLandingIsDecorativeAndScoped(t *testing.T) {
 	has(t, press, "(prefers-reduced-motion: no-preference)", "details[open]::details-content", "--mb-reveal-dot", "transition: rotate")
 	hasNot(t, press, "↗", ".return svg")
 	for _, path := range []string{"/signin", "/signup"} {
-		hasNot(t, b.mustGet(path), "data-plate", "/static/playground/")
+		has(t, b.mustGet(path), `class="plate account-print"`, `data-plate="delphi"`)
 	}
 	b.signUp("landing-illustrations@example.com")
 	b.addSet("kitchen-numbers")
-	hasNot(t, b.mustGet("/study"), "data-plate", "/static/playground/")
+	hasNot(t, between(t, b.mustGet("/study"), `<main id="main"`, "</main>"), "data-plate", "/static/playground/")
 }

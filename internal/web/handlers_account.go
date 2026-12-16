@@ -42,7 +42,7 @@ func (s *Server) clerkForm(w http.ResponseWriter, r *http.Request, c *rc, provid
 	signup := r.URL.Path == "/signup"
 	title, lede := "Sign in", ""
 	if signup {
-		title, lede = "Sign up", "Create your account with email and password. Verify your email before continuing to study or billing."
+		title, lede = "Sign up", "Verify your email before continuing to study or billing."
 	}
 	if !provider.Configured() {
 		title, lede = "Sign-in not configured", "Please try again when the operator has connected Clerk."

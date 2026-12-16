@@ -430,16 +430,16 @@ func TestStory_LEARN4_PauseSteersAnAlreadyOpenSession(t *testing.T) {
 	}
 }
 
-// [LEARN-4] Two tabs: Study and Topics. Topics states honest totals and
+// [LEARN-4] Study and Topics with persistent Create. Topics states honest totals and
 // every concept's mastery up front; Create is one tap away.
-func TestStory_LEARN4_TwoTabNavAndHonestTopicTotals(t *testing.T) {
+func TestStory_LEARN4_NavAndHonestTopicTotals(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
 	b.signUp("topics@example.com")
 	b.addSet("kitchen-numbers")
 	page := b.mustGet("/library")
 	nav := between(t, page, `<nav class="nav" aria-label="Main">`, "</nav>")
-	if strings.Count(nav, "<a ") != 2 || !strings.Contains(nav, `aria-label="Study"`) || !strings.Contains(nav, `aria-label="Topics"`) {
+	if strings.Count(nav, "<a ") != 3 || !strings.Contains(nav, `aria-label="Create"`) || !strings.Contains(nav, `aria-label="Study"`) || !strings.Contains(nav, `aria-label="Topics"`) {
 		t.Fatalf("nav: %s", nav)
 	}
 	has(t, page, "Topics</h1>", ">1 topic<", ">4 concepts<", ">22 cards<", "Queued 4", `href="/learn"`, `role="img" title="Queued, level 0 of 5" aria-label="Queued, level 0 of 5"`)

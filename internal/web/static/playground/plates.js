@@ -55,8 +55,10 @@
 
     return function paint(time) {
       groups.forEach((group, phase) => {
-        const angle = phase * tau / groups.length + time * (.001 + phase % 7 * .00015);
-        const amount = time === null ? 0 : (.5 + .5 * Math.cos(angle)) ** 8;
+        // Stagger slow fades like Cantrip's motes. Each particle is a
+        // point of ink in the illustration, including the valley below.
+        const angle = phase * tau / groups.length + time * (.00072 + phase % 7 * .00012);
+        const amount = time === null ? 0 : (.5 + .5 * Math.cos(angle)) ** 6;
         for (let i = 0; i < group.length; i += 3) {
           data[group[i]] = group[i + 1] - group[i + 2] * amount;
         }

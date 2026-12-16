@@ -27,7 +27,7 @@ func TestDesign_ScrollbackIsOneLineAndMicroIsOnlyForKeys(t *testing.T) {
 		t.Fatal("right-answer reasons must remain visible")
 	}
 	b, _ = templateFS.ReadFile("templates/layout.html")
-	if !strings.Contains(string(b), `class="meta">test mode`) {
+	if strings.Contains(string(b), `class="micro"`) {
 		t.Fatal("non-keyboard text must use meta, not micro")
 	}
 }

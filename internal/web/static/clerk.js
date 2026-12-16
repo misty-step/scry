@@ -91,7 +91,7 @@ window.addEventListener("load", async function () {
  var signup = target.dataset.signup === "true";
  var title = signup ? "Sign up" : "Sign in";
  // Sign in has no lede (#auth-lede is absent there); Sign up keeps one.
- var lede = signup ? "Create your account with email and password. Verify your email before continuing to study or billing." : "";
+ var lede = signup ? "Verify your email before continuing to study or billing." : "";
  var step = (location.hash || "").split("?")[0].replace(/\/$/, "");
  if (verifying || step === "#/verify-email-address") {
  title = "Verify your email";

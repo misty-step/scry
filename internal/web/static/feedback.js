@@ -150,6 +150,18 @@
     setAttachment(url, url ? "Only the preview above will be attached." : removed ? "Screenshot removed." : "No screenshot attached.");
   }
 
+  // The fixed tab fits in the outer margin on wide screens. On narrower
+  // ones, reserve a real place beside Appearance so no action sits under it.
+  const compact = window.matchMedia("(max-width: 1320px)");
+  const appearance = document.querySelector(".top .theme-switch");
+  function placeInHeader() {
+    if (!appearance) return;
+    const anchor = compact.matches ? appearance : sent;
+    if (trigger.nextElementSibling !== anchor) anchor.before(trigger);
+    schedulePlacement();
+  }
+  compact.addEventListener("change", placeInHeader);
+  placeInHeader();
   trigger.hidden = false;
   placeTrigger();
   trigger.addEventListener("click", () => {

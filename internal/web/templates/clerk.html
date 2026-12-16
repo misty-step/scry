@@ -1,5 +1,6 @@
 {{define "main"}}
-<section class="column{{if not .SignUp}} signin-card{{end}}">
+<figure class="plate account-print" aria-hidden="true">{{if .SignUp}}{{template "plate" "gate"}}{{else}}{{template "plate" "atlas"}}{{end}}</figure>
+<section class="column {{if .SignUp}}signup-card{{else}}signin-card{{end}}">
 {{if .SignUp}}<p class="meta">{{.TrialDays}}-day trial · no card needed</p>{{end}}
 {{if not .SignUp}}<span class="phase-plate" data-phase-name="Mastering" aria-hidden="true"></span>
 {{end}}<h1 class="display" id="auth-heading">{{.Title}}</h1>

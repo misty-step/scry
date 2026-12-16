@@ -1,0 +1,127 @@
+/* One imprint throughout the book. The cover reverses paper and ink. */
+body:not(.public-print) {
+  --gutter: max(6vw, (100% - 1480px) / 2);
+  --plate: light-dark(#183ebf, #87a4fc);
+}
+body:not(.public-print) .top.frame {
+  width: 100%; max-width: none; background: var(--page);
+  padding-inline: max(4vw, (100% - 1480px) / 2);
+  border-block-end: var(--mb-hairline);
+  margin-top: 0;
+}
+body:not(.public-print) .top.frame .wordmark {
+  padding: 0; gap: 6px; background: none; border: 0;
+  text-decoration: none; transition: color .16s;
+}
+body:not(.public-print) .top .wordmark-text {
+  font: 400 39px/1 var(--serif); letter-spacing: -.035em; text-transform: capitalize;
+}
+body:not(.public-print) .wordmark .mark { width: 36px; height: 36px }
+body:not(.public-print) .top .theme-button { background: transparent; border-color: transparent }
+body:not(.public-print) .top:not(.top-app) .nav a {
+  background: transparent; color: var(--ink); border-radius: 40px;
+}
+body .top-app .nav a[aria-current="page"] { background: var(--plate); color: var(--page) }
+body .top-app .nav a { padding-inline: 15px }
+body .top-app .nav { background: transparent }
+body .foot-app .mb-footer {
+  max-width: none; padding: 14px var(--gutter); border-block-end: var(--mb-hairline);
+}
+.foot-app .footer-grid { width: 100%; gap: clamp(14px, 3vw, 48px) }
+.footer-grid form { margin-inline-start: auto }
+.foot-app .footer-grid :is(a,button) { text-decoration: none; font-weight: 500 }
+body:not(.public-print) > main.frame { min-height: calc(100svh - 76px) }
+body:not(.public-print) .foot-public { border-block-start: var(--mb-hairline) }
+@media (hover:hover) {
+  body:not(.public-print) .top .wordmark:hover,
+  body:not(.public-print) .top .theme-button:hover { color: var(--plate) }
+  body:not(.public-print) .top:not(.top-app) .nav a:hover { background: var(--ink); color: var(--page) }
+}
+@media (max-width: 1120px) {
+  body .top-app:has(.nav) .nav { position: static; margin-inline: auto; align-items: center }
+  body .top-app:has(.nav) .theme-switch:not([hidden]) { margin: 0; position: static }
+  body .top-app:has(.nav) .brand { flex-basis: auto }
+  body .top-app:has(.nav) .nav a { padding-inline: 12px }
+}
+@media (max-width: 840px) {
+  body .top-app:has(.nav):has(.trial-chip) .brand { flex-basis: 100%; justify-content: space-between }
+  body .top-app:has(.nav):has(.trial-chip) { padding-block: calc(4px + env(safe-area-inset-top)) 7px; row-gap: 2px }
+  body .top-app:has(.nav):has(.trial-chip) .nav { margin-inline: 0 auto }
+  body:not(.public-print) .top .wordmark-text { font-size: 32px }
+  body:not(.public-print) .wordmark .mark { width: 30px; height: 30px }
+}
+@media (max-width: 660px) {
+  body:not(.public-print) .top.frame { min-height: 66px; gap: 4px }
+  body .top.frame.top-app:has(.nav) .nav a { padding-inline: clamp(9px, 3vw, 15px) }
+  body .top-app:has(.nav) .nav .icon { display: none }
+  body .top.frame.top-app:has(.nav):not(:has(.trial-chip)) .wordmark-text { display: none }
+  body .top.frame.top-app:has(.nav):has(.trial-chip) .wordmark-text { display: inline }
+  body .top-app:has(.nav) .wordmark { min-width: 44px; justify-content: center }
+  body .top-app:has(.nav) .nav-word { display: inline }
+}
+@media (max-width: 374px) {
+  body .top.frame.top-app:has(.nav) .nav a { padding-inline: 7px; font-size: 13px }
+  body:not(.public-print) .top.frame { padding-inline: 8px }
+}
+
+/* An engraving faces the fields. On small screens it sits beside the title. */
+main.frame:has(.account-print) {
+  display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px);
+  align-items: center; padding-block: clamp(32px, 6svh, 80px);
+}
+.account-print { width: 100%; height: min(64svh, 540px) }
+.account-print + .column { margin: 0 auto; width: 100%; min-width: 0; max-width: 390px }
+.signup-card .display {
+  font: 400 clamp(52px, 7vw, 72px)/1 var(--serif); letter-spacing: -.035em;
+  text-align: left; margin: 0;
+}
+.signup-card > .meta { color: var(--plate); font: 500 15px/1.4 var(--text) }
+.signup-card > .lede { font: 400 16px/1.45 var(--text); color: var(--ink-muted) }
+.signup-card .input { min-height: 48px; border-radius: 10px; background: var(--raised) }
+.account-print + .column .btn-accent { background: var(--plate); color: var(--page) }
+.account-print + .column .btn-accent:hover { background: var(--ink) }
+@media (max-width: 760px) {
+  main.frame:has(.account-print) {
+    display: block; position: relative; max-width: 420px;
+    padding-block-start: clamp(40px, 9svh, 84px);
+  }
+  .account-print {
+    position: absolute; width: 22%; right: 5%;
+    height: 96px; top: clamp(40px, 9svh, 84px);
+  }
+  main:has(.signin-card) .account-print { height: 60px }
+  .account-print + .signin-card .phase-plate { display: none }
+  .signup-card > .meta { max-width: 72%; font-size: 14px }
+}
+@media (max-width: 360px) {
+  .account-print { height: 74px }
+}
+@media (forced-colors: active) {
+  .top-app .nav a[aria-current] { outline: 2px solid Highlight }
+  .plate { visibility: hidden }
+}
+
+/* In the navigation band every control occupies its own track. */
+@media (max-width: 1320px) {
+  body .top.frame .feedback-trigger:not([hidden]) {
+    position: static; display: inline-flex; justify-content: center; padding: 0;
+    width: var(--touch); height: var(--touch); background: none; border: 0;
+    margin-inline-start: auto; transform: none; flex-shrink: 0;
+  }
+  body .top.frame .feedback-trigger [data-feedback-label] { display: none }
+  body .top.frame .feedback-trigger + .theme-switch:not([hidden]) {
+    position: static; margin: 0;
+  }
+  body .top.frame:has(.nav):not(:has(.trial-chip)) { padding-inline-end: 4vw }
+}
+@media (max-width: 840px) {
+  body .top.frame:has(.nav) .feedback-trigger:not([hidden]) { margin: 0 }
+}
+@media (max-width: 430px) {
+  body .top.frame.top-app:has(.nav):not(:has(.trial-chip)) { padding-inline: 8px }
+  body .top.frame.top-app:has(.nav) .nav a { padding-inline: 8px }
+}
+@media (max-width: 369px) {
+  body .top.frame.top-app:has(.nav):not(:has(.trial-chip)) .nav a { padding-inline: 4px; min-width: 46px; font-size: 12px }
+  body .top.frame.top-app:has(.nav):not(:has(.trial-chip)) { gap: 0; padding-inline: 4px }
+}
