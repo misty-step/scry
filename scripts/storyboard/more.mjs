@@ -83,4 +83,23 @@ export default async function more({page, signup, demo, snap, phone}) {
   await page.waitForURL('**/settings?ok=restored')
   await frame('restored', restore, 'Back in the library', 'Restore the card',
     ['Restoration notice', 'Settings navigation'], {viewport:true})
+
+  // Pause one real subject and inspect the reversible change.
+  await signup()
+  for (const set of ['nato-alphabet','kitchen-numbers']) {
+    await open('#' + set + ' .tile-add')
+    await at('#' + set + ' [data-added]').waitFor()
+  }
+  await open('[data-shelf-bar] a')
+  await open('[data-study-topic] button')
+  await at('[data-topic-note]').waitFor()
+  await frame('switch','Change the subject','A different topic','Pause the current topic',
+    ['Topic header','Pause topic','Undo'],{viewport:true})
+  await open('[data-topic-note] a')
+  await at('#paused-topics[open]').waitFor()
+  await page.evaluate(()=>scrollTo(0,0))
+  await frame('resume','Change the subject','Paused topics','Find a paused topic in Topics',
+    ['Paused topics','Resume','Topic filters'],{viewport:true})
+  await open('#paused-topics button')
+  await at('#paused-topics').waitFor({state:'detached'})
 }

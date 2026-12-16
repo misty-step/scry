@@ -54,11 +54,11 @@
       },
       {
         "id": "account-new",
-        "title": "First question",
-        "action": "Complete signup",
+        "title": "Choose a starter set",
+        "action": "Create account",
         "components": [
-          "Topic field",
           "Starter sets",
+          "Create your own",
           "Trial status"
         ],
         "path": "/study",
@@ -120,10 +120,10 @@
     "frames": [
       {
         "id": "library-shelf",
-        "title": "Starter sets",
-        "action": "Open Topics with an empty library",
+        "title": "Find a subject",
+        "action": "Search the starter sets in Topics",
         "components": [
-          "Deck grid",
+          "Search sets",
           "Deck tile",
           "Add button"
         ],
@@ -164,7 +164,8 @@
         "action": "Write a question",
         "components": [
           "Question composer",
-          "Save for later"
+          "Start a lesson",
+          "Queue for later"
         ],
         "path": "/learn",
         "print": false
@@ -247,7 +248,7 @@
       {
         "id": "study-progress",
         "title": "Session progress",
-        "action": "Open the session progress marks",
+        "action": "Open the card count",
         "components": [
           "Session progress",
           "Remaining cards"
@@ -537,6 +538,35 @@
           "More practice"
         ],
         "path": "/study/done",
+        "print": false
+      }
+    ]
+  },
+  {
+    "title": "Change the subject",
+    "frames": [
+      {
+        "id": "more-switch",
+        "title": "A different topic",
+        "action": "Pause the current topic",
+        "components": [
+          "Topic header",
+          "Pause topic",
+          "Undo"
+        ],
+        "path": "/study",
+        "print": false
+      },
+      {
+        "id": "more-resume",
+        "title": "Paused topics",
+        "action": "Find a paused topic in Topics",
+        "components": [
+          "Paused topics",
+          "Resume",
+          "Topic filters"
+        ],
+        "path": "/library",
         "print": false
       }
     ]
@@ -1168,6 +1198,18 @@
         "print": false
       },
       {
+        "id": "account-due",
+        "title": "As reviews come due",
+        "action": "Choose When reviews are due",
+        "components": [
+          "Reminders",
+          "Time zone",
+          "Quiet hours"
+        ],
+        "path": "/settings",
+        "print": false
+      },
+      {
         "id": "account-profile",
         "title": "Learning goals",
         "action": "Describe the learner’s background",
@@ -1193,7 +1235,7 @@
       {
         "id": "account-feedback",
         "title": "Send feedback",
-        "action": "Open Feedback from the footer",
+        "action": "Open Feedback",
         "components": [
           "Feedback sheet",
           "Attachment"

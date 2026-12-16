@@ -33,7 +33,7 @@ async function run(mode) {
   const base = 'http://127.0.0.1:' + port
   const child = spawn(resolve(process.env.SCRY_BIN || 'bin/scry'), [], {env:{
     PATH: process.env.PATH, HOME: dir, PORT: port, SCRY_MODE:'test', SCRY_DB: join(dir,'demo.db'),
-    SCRY_SEED_DEMO:'1', SCRY_TEST_JUDGMENTS:'close,close,right,missed,close'
+    SCRY_SEED_DEMO:'1', SCRY_TEST_WEB_PUSH:'1', SCRY_TEST_JUDGMENTS:'close,close,right,missed,close'
   },stdio:'ignore'})
   const viewport = phone ? {width:390,height:844} : {width:1366,height:900}
   const context = await browser.newContext({ viewport, isMobile:phone, hasTouch:phone, deviceScaleFactor:phone ? 2 : 1,
@@ -69,7 +69,23 @@ async function run(mode) {
     await page.evaluate(()=>document.fonts.ready)
     await page.waitForTimeout(200)
     const path = new URL(page.url()).pathname.replace(/\/(?:[0-9]+|[0-9a-f]{32})(?=\/|$)/g,'/:id')
-    const png = await page.screenshot({fullPage:!options.viewport,animations:'disabled',caret:'hide'})
+    // Review the shared footer on the cover and account screens. End other
+    // frames at the task so the same valley doesn't swamp every thumbnail.
+    const imprint = ['account-cover','account-signup','account-settings'].includes(id)
+    const footer = page.locator('footer .ending')
+    let clip
+    if (!options.viewport && await footer.count()) {
+      if (imprint) {
+        const y = await page.evaluate(() => scrollY)
+        await footer.scrollIntoViewIfNeeded()
+        await footer.locator('.printed').waitFor()
+        await page.evaluate(y => scrollTo(0,y),y)
+      } else {
+        const end = await footer.evaluate(el => el.closest('footer').getBoundingClientRect().top + scrollY)
+        clip = {x:0,y:0,width:viewport.width,height:Math.max(viewport.height,Math.ceil(end))}
+      }
+    }
+    const png = await page.screenshot({fullPage:!options.viewport,clip,animations:'disabled',caret:'hide'})
     const width = png.readUInt32BE(16), height = png.readUInt32BE(20)
     execFileSync('convert',['png:-','-strip','-quality','89',join(out,id+'.webp')],{input:png})
     frames.push({id,group,title,action,components,path,width,height})

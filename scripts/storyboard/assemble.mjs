@@ -8,7 +8,7 @@ const web = resolve('internal/web')
 const journeys = [
   'First visit', 'Return and recover', 'Start a library', 'Ask a question',
   'Answer a question', 'Understand a mistake', 'Inspect a review', 'Check understanding',
-  'Finish a session', 'Keep practicing', 'Recall exact words', 'Learn with a diagram', 'Explore a concept',
+  'Finish a session', 'Change the subject', 'Keep practicing', 'Recall exact words', 'Learn with a diagram', 'Explore a concept',
   'Find a topic', 'Manage a concept', 'Restore a card', 'Add study material', 'Build prerequisites',
   'Plan practice', 'Preferences', 'Trial and billing'
 ].map(title => ({title, frames:[]}))

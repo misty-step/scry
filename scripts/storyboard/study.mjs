@@ -61,7 +61,7 @@ export default async function study({page, base, demo, snap, phone}) {
   await recall()
   await answer('question', 'Question', 'Start a focused session', ['Topic header', 'Session progress', 'Answer field', 'Microphone'])
   await click('[data-session-gauge] summary')
-  await answer('progress', 'Session progress', 'Open the session progress marks', ['Session progress', 'Remaining cards'])
+  await answer('progress', 'Session progress', 'Open the card count', ['Session progress', 'Remaining cards'])
   await click('[data-session-gauge] summary')
   const control = phone ? '[data-card-tools] > summary' : '[data-shortcuts] > summary'
   await click(control)
