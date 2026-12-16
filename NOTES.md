@@ -1,9 +1,18 @@
 # NOTES
 
+## Daily use [DAILY-1 to DAILY-5]
+
+- The first Study visit renders the starter catalog in place. This keeps sign-in, saved links and the installed app on the same route. A learner who already has work keeps that context. A saved question is enough to keep it.
+- Ordinary pages share the cover artwork, typography, colophon and expandable help. The signed-in footer keeps account actions, and only the cover explains the trial in the FAQ. The offline fallback remains a tiny public notice. The storyboard and provider-hosted steps have their own controls. I kept the fine print and applied a slow fade to individual points of ink. No particles float over type or move the illustration.
+- A pause covers the parent topic. It never assigns a grade. A focused session ends before changing subject. Undo restores eligibility without erasing a submitted answer or reopening a finished session. After repeated misses the action gets a prompt. A single lapse does not establish disinterest.
+- Only an unfinished answer on the same login, session, card and prompt can return from a short detour. The tab holds one encrypted packet, sealed with a key derived from the session’s CSRF token. Restore consumes it and rejects drafts older than ten minutes. This convenience is best effort when browser storage or Web Crypto is unavailable or navigation interrupts encryption.
+- Topics shows at most one queued source and one ranked proposal outside search, filtered lists and paging. The learner confirms changes. Scry never silently rewrites or deletes their work. Suggestions can reflect existing analyses, prerequisite links and exact duplicate evidence. No unrequested model runs begin on navigation.
+- Reminder timing is optional. Existing daily schedules remain the default. I chose one scheduled batch per rolling day across both modes, quiet hours from 21:00 to 08:00 for due-time mode, and count-only notifications. Timing follows scheduled FSRS estimates. It cannot predict the instant of forgetting.
+
 ## Design review [BOARD-1]
 
 - I treated a journey as a sequence of rendered states. It can include recovery or a different outcome of the same action. The index covers learner pages and selected component states, including the offline page. It excludes operator tools, download endpoints, private data and provider-hosted UI.
-- Desktop and phone use the same 100 screen IDs. The 21 Print studies change only the capture browser’s styles. Four silent desktop recordings show the current timing of the FAQ, answer check, details and stage changes. The remaining transitions use action captions and stills. Test adapters and seeded outcomes make this useful for reviewing layout and flow. The responses do not measure live model quality.
+- Desktop and phone use the same 103 screen IDs. The 21 Print studies change only the capture browser’s styles. Four silent desktop recordings show the current timing of the FAQ, answer check, details and stage changes. The remaining transitions use action captions and stills. Test adapters and seeded outcomes make this useful for reviewing layout and flow. The responses do not measure live model quality.
 - Pin positions are percentages of each capture. Save stores notes in this browser profile across reloads and sign-ins. Drafts last for the current page. Exported Markdown links can reopen a point without transmitting the note. Anyone using the same browser profile can see saved notes. No account sync.
 - The phone captures preserve existing issues, including the Feedback control covering part of the card editor at some scroll positions. These views are for critique. Only the public cover and design tools change in this pass.
 

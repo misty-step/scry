@@ -153,11 +153,24 @@ async function verify(width, height) {
     await page.goto(base + "/study");
     await dock(page, ["[data-check]", "[data-teach], [data-reveal]"], height - 34);
 
+    // Stepping out to Topics should not cost the answer in progress.
+    const answer = page.locator("[data-answer-input]");
+    const text = "Draft " + width + " · résumé";
+    await answer.fill(text);
+    await page.locator('.top a[href="/library"]').tap();
+    await page.locator('.concept-index').waitFor();
+    const stored = await page.evaluate(() => sessionStorage.getItem("scry.pending-answer"));
+    assert.ok(stored && !stored.includes("résumé"), "tab draft must be sealed");
+    await page.locator('.top a[href="/study"]').tap();
+    await page.waitForFunction(text => document.querySelector("[data-answer-input]")?.value === text, text);
+    await answer.fill("This belongs only to the current prompt.");
+
     const ideas = await context.request.get(base + "/api/v1/ideas?q=Apostles", {
       headers: { Authorization: "Bearer scry_demo_reading_agent_token" }
     }).then(response => response.json());
     const exactDeck = ideas.ideas.find(idea => idea.title === "Apostles' Creed");
     await page.goto(base + "/study/idea/" + exactDeck.id);
+    assert.equal(await answer.inputValue(), "", "different questions cannot receive the draft");
     await page.locator("[data-reveal]").tap();
     await page.locator('[data-review][data-kind="exact"]').waitFor();
     await fit(page, width);
