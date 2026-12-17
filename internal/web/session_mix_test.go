@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -22,6 +23,22 @@ func mixReviewed(t *testing.T, us *store.UserStore, id int64, now, due time.Time
 	}
 }
 
+// [STUDY-1] The only text in the closed gauge is its accessible count.
+// Check the rendered content so renaming a duplicate cannot hide it.
+func checkStudyProgress(t *testing.T, page string, position, total int) {
+	t.Helper()
+	progress := between(t, page, "data-session-gauge", "</details>")
+	gauge := between(t, progress, "<summary", "</summary>")
+	want := fmt.Sprintf("Card %d of %d", position, total)
+	has(t, gauge, `class="sr"`, `data-session-count>`+want)
+	if got := strings.TrimSpace(tagRE.ReplaceAllString(gauge, "")); got != want {
+		t.Errorf("session progress text = %q, want only %q", got, want)
+	}
+	if ticks := strings.Count(gauge, `class="session-tick `); ticks != total {
+		t.Errorf("got %d ticks for %d cards", ticks, total)
+	}
+}
+
 // [MIX-1] Each prepared card describes only the part of the session that
 // will still follow it, whether the learner answers or snoozes its predecessor.
 func TestStory_MIX1_StudyProgressMatchesPreviewAndSnooze(t *testing.T) {
@@ -33,8 +50,9 @@ func TestStory_MIX1_StudyProgressMatchesPreviewAndSnooze(t *testing.T) {
 		mixReviewed(t, us, id, w.now(), w.now())
 	}
 	page := b.mustGet("/study")
-	has(t, page, `<details class="session-gauge"`, "Card 1 of 3", "session-tick is-review", "session-tick is-new", "After this card · 1 review · 1 new")
-	hasNot(t, page, "data-session-ratio", "Pendulum?", "Quartz?", "Crystal")
+	has(t, page, "session-tick is-review", "session-tick is-new", "After this card · 1 review · 1 new")
+	checkStudyProgress(t, page, 1, 3)
+	hasNot(t, page, "Pendulum?", "Quartz?", "Crystal")
 	sess, err := us.ActiveSession(ctx)
 	if err != nil || sess == nil {
 		t.Fatalf("session: %v", err)
@@ -44,13 +62,17 @@ func TestStory_MIX1_StudyProgressMatchesPreviewAndSnooze(t *testing.T) {
 	if err := json.Unmarshal([]byte(raw), &previews); err != nil || len(previews) < 1 {
 		t.Fatalf("preview: %v", err)
 	}
+	checkStudyProgress(t, previews[0].HTML, 2, 3)
 	has(t, previews[0].HTML, "After this card · 1 new")
 	_, page = b.post("/study/snooze", "item_id", learnID(ids[0]))
-	has(t, page, "Card 1 of 2", "After this card · 1 new")
-	hasNot(t, page, "session-tick is-review", "data-session-ratio")
-	has(t, b.answer(mustItem(t, us, ids[1]), "Swing"), "Card 1 of 2", "After this card · 1 new")
+	has(t, page, "After this card · 1 new")
+	checkStudyProgress(t, page, 1, 2)
+	hasNot(t, page, "session-tick is-review")
+	review := b.answer(mustItem(t, us, ids[1]), "Swing")
+	checkStudyProgress(t, review, 1, 2)
+	has(t, review, "After this card · 1 new")
 	last := b.next()
-	has(t, last, "Card 2 of 2")
+	checkStudyProgress(t, last, 2, 2)
 	hasNot(t, last, "data-session-mix")
 }
 

@@ -1415,7 +1415,6 @@ if ("serviceWorker" in navigator) {
     after.dataset.position = position;
     after.dataset.total = total;
     $("[data-session-count]", after).textContent = "Card " + position + " of " + total;
-    $(".session-fraction", after).textContent = position + " / " + total;
     $$(".session-tick", after)[Number(before.dataset.position) - 1]?.remove();
   }
 

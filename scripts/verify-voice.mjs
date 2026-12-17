@@ -11,6 +11,7 @@ import os from "node:os";
 import path from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { chromium } from "playwright-core";
+import assertStudyProgress from "./study-progress.cjs";
 
 const tmp = await mkdtemp(path.join(os.tmpdir(), "scry-mic-"));
 const out = path.resolve(process.argv[2] || "/tmp/scry-voice-proof");
@@ -117,8 +118,7 @@ async function run(browser, phone, colorScheme) {
     const box = await mic.boundingBox();
     assert.ok(box.width >= 44 && box.height >= 44);
     assert.equal(await q(".shortcuts-trigger").isVisible(), !phone);
-    assert.equal(await q(".session-tick:visible").count(), Number(await q("[data-session-gauge]").getAttribute("data-total")));
-    assert.equal(await q("[data-session-ratio]").count(), 0);
+    await assertStudyProgress(page, 1, Number(await q("[data-session-gauge]").getAttribute("data-total")));
     if (phone) assert.ok(await draft.evaluate(el => document.activeElement !== el));
     const disc = q(".study-phase summary");
     if (phone) await disc.tap(); else await disc.hover();

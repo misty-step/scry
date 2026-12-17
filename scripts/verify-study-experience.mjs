@@ -10,6 +10,7 @@ import os from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { chromium } from "playwright-core";
+import assertStudyProgress from "./study-progress.cjs";
 
 const out = path.resolve(process.argv[2] || "/tmp/scry-study-evidence");
 const tmp = await mkdtemp(path.join(os.tmpdir(), "scry-study-"));
@@ -75,12 +76,7 @@ try {
       const gauge = q("[data-session-gauge] summary");
       const phase = q(".study-phase summary");
       const phaseName = q("[data-card-state]");
-      // Phones show the fraction alone. Wide screens also mark each card.
-      async function checkProgress(size) {
-        assert.equal(await count(), `Card ${position} of ${size}`);
-        assert.equal(await gauge.locator(".session-fraction:visible").innerText(), `${position} / ${size}`);
-        assert.equal(await gauge.locator(".session-tick:visible").count(), label === "desktop" ? size : 0);
-      }
+      const checkProgress = size => assertStudyProgress(page, Number(position), size);
       await checkProgress(Number(total));
       assert.equal(await q(".shortcuts-trigger").isVisible(), label === "desktop");
       const disc = await phase.boundingBox(), ticks = await gauge.boundingBox();
@@ -100,6 +96,15 @@ try {
       await page.keyboard.press("Escape");
       await phaseName.waitFor({ state: "hidden" });
       assert.ok(await phase.evaluate(el => document.activeElement === el));
+
+      const mix = q("[data-session-mix]");
+      const toggleMix = () => label === "phone" ? gauge.tap() : gauge.press("Enter");
+      assert.equal(await mix.isVisible(), false);
+      await toggleMix();
+      await mix.waitFor();
+      assert.match(await mix.innerText(), /^After this card · /);
+      await toggleMix();
+      await mix.waitFor({ state: "hidden" });
 
       let unblock;
       const gate = new Promise(resolve => { unblock = resolve; });
@@ -164,6 +169,7 @@ try {
       await shot("thinking");
       await q("[data-review]").waitFor();
       await page.waitForFunction(() => !document.documentElement.matches(":active-view-transition"));
+      await checkProgress(Number(total) - 1);
       assert.ok(await q("[data-verdict-label]").isVisible());
       assert.ok(await q("[data-next]").isVisible());
       assert.equal(await q("[data-next-rel]").isVisible(), false);
@@ -206,6 +212,7 @@ try {
       assert.equal(nextResult, String(next[0].item), "Next must swap synchronously before the server replies");
       await q("[data-unconfirmed-card]").waitFor({ state: "detached" });
       assert.equal(await input.inputValue(), "");
+      await assertStudyProgress(page, Number(position) + 1, Number(total) - 1);
       await (await nextLookahead).finished();
 
       // A stale preview is replaced by the server's actual next card. Hold

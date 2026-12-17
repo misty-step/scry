@@ -1,6 +1,6 @@
 PORT ?= 8080
 
-.PHONY: run test build vet verify-formal eval docker clean
+.PHONY: run test build vet verify-study verify-formal eval docker clean
 
 # Start Scry on PORT in test mode, with seeded demo data. No keys needed.
 run:
@@ -9,6 +9,11 @@ run:
 test:
 	go vet ./...
 	go test ./...
+
+# Run on an isolated Chrome worker after npm --prefix scripts ci.
+verify-study: build
+	HEADLESS=1 node scripts/verify-study-experience.mjs
+	SCRY_BROWSER_SMOKE=1 go test -count=1 -run '^TestWalkthroughBrowserSmoke$$' ./internal/web
 
 BUILD_SHA ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo dev)
 

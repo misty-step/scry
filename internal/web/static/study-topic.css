@@ -41,8 +41,6 @@
 .topic-note a span { text-decoration: underline; text-underline-offset: 3px; }
 .topic-note form { margin-inline-start: auto; }
 .topic-note { font-family: var(--text); }
-.session-fraction { color: var(--ink-muted); font: 400 13px/1.4 var(--mono); white-space: nowrap; }
-.session-gauge summary { gap: 10px; }
 
 /* A card issue belongs to its question. Keep it separate from both the
    topic action and the primary study controls. */
@@ -111,10 +109,6 @@
   .question-sheet[open] { animation: rise-in var(--motion-arrive) var(--ease) both; }
   .question-sheet[open]::backdrop { animation: flag-shade var(--motion-status) var(--ease) both; }
   @keyframes flag-shade { from { opacity: 0; } }
-}
-@media (max-width: 760px) {
-  .session-gauge .session-ticks { display: none; }
-  .session-gauge .session-fraction { font: 500 14px/1 var(--text); font-variant-numeric: tabular-nums; }
 }
 .split-choice { background: color-mix(in srgb, var(--accent) 5%, var(--page)); border-radius: 10px; padding: 4px 12px 10px; }
 .split-choice .check { min-height: 36px; gap: 12px; }

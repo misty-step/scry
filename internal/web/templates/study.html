@@ -67,7 +67,6 @@
 <details class="session-gauge" name="study-help" data-session-gauge data-position="{{.Position}}" data-total="{{.Total}}">
   <summary title="Session progress">
     <span class="sr"><span class="session-gauge-label" data-session-count>Card {{.Position}} of {{.Total}}</span></span>
-    <span class="session-fraction" aria-hidden="true">{{.Position}} / {{.Total}}</span>
     <span class="session-ticks" aria-hidden="true">{{range .SessionTicks}}<i class="session-tick is-{{.}}"></i>{{end}}</span>
   </summary>
   {{with .SessionMix}}<p class="session-mix" data-session-mix>After this card · {{.}}</p>{{else}}<p class="session-mix">Last card</p>{{end}}

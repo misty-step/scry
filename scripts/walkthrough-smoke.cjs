@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const assertStudyProgress = require("./study-progress.cjs");
 const fs = require("node:fs");
 const path = require("node:path");
 const { chromium } = require("playwright-core");
@@ -66,14 +67,7 @@ const output = process.env.SCRY_WALKTHROUGH_SCREENSHOTS;
       });
       const gauge = async (position, total) => {
         const progress = page.locator("[data-session-gauge]");
-        assert.equal(await progress.locator("[data-session-count]").textContent(), `Card ${position} of ${total}`);
-        assert.equal(await progress.locator(".session-tick").count(), total);
-        assert.equal(await progress.locator(".session-tick.is-complete").count(), position - 1);
-        assert.equal(await progress.locator(".session-tick.is-current").count(), 1);
-        assert.equal(await progress.locator(".session-tick.is-current")
-          .evaluate(tick => [...tick.parentElement.children].indexOf(tick)), position - 1);
-        assert.equal(await progress.locator("[data-session-ratio]").count(), 0);
-        assert.equal(await progress.locator(".session-tick:visible").count(), total);
+        await assertStudyProgress(page, position, total);
         const box = await progress.locator("summary").boundingBox();
         assert(Math.min(box.width, box.height) >= 44);
         const tucked = await page.locator("[data-review-more]:not([open])").count();
@@ -110,12 +104,14 @@ const output = process.env.SCRY_WALKTHROUGH_SCREENSHOTS;
       assert.equal(await page.locator("[data-asking]").count(), 1);
       assert.equal(await overflow(), 0);
       await settle();
+      // [DAILY-1, DAILY-4] The 15 December ruling supersedes the two-tab layout.
       const nav = page.getByRole("navigation", { name: "Main", exact: true });
       const destinations = nav.getByRole("link");
       assert.deepEqual(await destinations.evaluateAll(links => links.map(link => link.getAttribute("aria-label"))),
-        ["Study", "Topics"]);
+        ["Study", "Topics", "Create"]);
+      assert.equal(await destinations.last().getAttribute("href"), "/learn");
       const footer = page.getByRole("navigation", { name: "Footer", exact: true });
-      assert.deepEqual(await footer.getByRole("link").allInnerTexts(), ["Learn something new", "Settings"]);
+      assert.deepEqual(await footer.getByRole("link").allInnerTexts(), ["Starter sets", "Settings"]);
       assert.equal(await page.locator(".foot-app .mb-credit a").getAttribute("href"), "https://mistystep.io/");
       for (const link of await destinations.all()) {
         assert.equal(await link.locator("svg[aria-hidden=true]").count(), 1);
@@ -128,18 +124,23 @@ const output = process.env.SCRY_WALKTHROUGH_SCREENSHOTS;
         await page.evaluate(() => document.body.clientWidth / 2)) < 1);
       const active = nav.locator('[aria-current="page"]');
       assert.equal(await active.getAttribute("aria-label"), "Study");
-      const expectInkPill = async control => {
+      const expectPill = async (control, navigation = false) => {
         const [fg, bg, radius] = await control.evaluate(el => {
           const style = getComputedStyle(el);
           return [style.color, style.backgroundColor, parseFloat(style.borderTopLeftRadius)];
         });
         const dark = colorScheme === "dark";
-        assert.equal(fg, dark ? "rgb(14, 17, 21)" : "rgb(243, 239, 229)");
-        assert.equal(bg, dark ? "rgb(236, 232, 222)" : "rgb(27, 26, 22)");
+        if (navigation) {
+          assert.equal(fg, dark ? "rgb(14, 17, 21)" : "rgb(236, 231, 219)");
+          assert.equal(bg, dark ? "rgb(135, 164, 252)" : "rgb(24, 62, 191)");
+        } else {
+          assert.equal(fg, dark ? "rgb(14, 17, 21)" : "rgb(243, 239, 229)");
+          assert.equal(bg, dark ? "rgb(236, 232, 222)" : "rgb(27, 26, 22)");
+        }
         assert(radius >= 22);
       };
-      await expectInkPill(active);
-      await expectInkPill(page.locator("[data-check]"));
+      await expectPill(active, true);
+      await expectPill(page.locator("[data-check]"));
       const phase = page.locator(".study-phase summary");
       const label = page.locator("[data-card-state]");
       if (touch) await phase.tap(); else await phase.hover();
@@ -193,7 +194,7 @@ const output = process.env.SCRY_WALKTHROUGH_SCREENSHOTS;
       assert(await more.locator("[data-verdict-label]").isVisible());
       assert.equal(await page.locator("[data-review-more]").evaluate(el => el.open), false);
       const nextBox = await page.locator("[data-next]").boundingBox();
-      await expectInkPill(page.locator("[data-next]"));
+      await expectPill(page.locator("[data-next]"));
       const verdictBox = await more.boundingBox();
       assert(nextBox && nextBox.y + nextBox.height <= height);
       assert(verdictBox.width >= 44 && verdictBox.height >= 44);

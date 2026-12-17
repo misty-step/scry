@@ -1,5 +1,11 @@
 # NOTES
 
+## Session progress [STUDY-1, MIX-1]
+
+The [Study story](intent/stories/study-current-card-in-focus.md) and DESIGN.md settle the presentation. Every width shows ticks. The exact count stays available to screen readers. Opening the gauge shows the remaining mix. The separate guided lesson step number describes a different sequence.
+
+The old browser check accepted a visible fraction and zero ticks on phones. The server check only rejected an obsolete attribute. Check the text and tick total in the ordinary Go suite, then check visibility, the accessibility tree and interaction in Chrome. Use the same browser assertion for Study, voice and the walkthrough.
+
 ## Repairing compound questions [SPLIT-1, SPLIT-2]
 
 - A split means two independently gradable answers already supported by the original key. A comparison, mechanism or application can be a single target. Neither punctuation nor repeated misses prove that a question should split.
