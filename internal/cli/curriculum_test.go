@@ -27,6 +27,10 @@ func TestStory_PLAN2_PlanCLI(t *testing.T) {
 	defer srv.Close()
 	env := map[string]string{"SCRY_URL": srv.URL, "SCRY_API_TOKEN": "standin"}
 	for args, expected := range map[string]string{
+		"splits":                                "GET /api/v1/splits",
+		"splits --card scry#7 --before 5":       "GET /api/v1/splits?before=5&card_id=7",
+		"splits propose":                        "POST /api/v1/splits",
+		"splits 3 decisions":                    "POST /api/v1/splits/3/decisions",
 		"plan":                                  "GET /api/v1/plan",
 		"plan --card scry#3":                    "GET /api/v1/plan?card_id=3",
 		"history":                               "GET /api/v1/history",
@@ -42,7 +46,7 @@ func TestStory_PLAN2_PlanCLI(t *testing.T) {
 			t.Errorf("%s got %v, want %s", args, m, expected)
 		}
 	}
-	for _, args := range []string{"plan --card 0", "plan goals --card 5", "history --after -1", "history --item 0", "history --limit -1", "proposals ../foo check", "proposals " + strings.ToUpper(id) + " decisions", "proposals " + id + " other"} {
+	for _, args := range []string{"splits --card 0", "splits --before -1", "splits ../x decisions", "splits apply", "plan --card 0", "plan goals --card 5", "history --after -1", "history --item 0", "history --limit -1", "proposals ../foo check", "proposals " + strings.ToUpper(id) + " decisions", "proposals " + id + " other"} {
 		if got := runCLI(env, payload, strings.Fields(args)...); got.code != cli.ExitUsage {
 			t.Errorf("%s got %+v", args, got)
 		}

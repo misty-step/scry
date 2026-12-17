@@ -3,6 +3,7 @@
 ## Repairing compound questions [SPLIT-1, SPLIT-2]
 
 - A split means two independently gradable answers already supported by the original key. A comparison, mechanism or application can be a single target. Neither punctuation nor repeated misses prove that a question should split.
+- Use a one-time grant for ten eligible flags. A single request never grants future checks. The learner can uncheck individual flags. Automatic application also requires the answer parts in order and the original cue vocabulary. These conservative checks can leave a good split waiting for review. Model review checks the supplied key and cannot establish its factual accuracy.
 - Automatic repairs require express, limited authorization. Restrict them to model proposals independently checked as safe on cards with no scored history. An agent may propose a split without spending model allowance. Let the learner or an authorized agent decide. Keep the original item and its due date as the main target, without attributing past performance to the new question. Keep an undo receipt and refuse conflicting changes. Leave exact text, active sessions and pre-existing feedback alone.
 
 ## Feedback during study [FB-2, WAIT-1]
@@ -23,7 +24,7 @@
 ## Design review [BOARD-1]
 
 - I treated a journey as a sequence of rendered states. It can include recovery or a different outcome of the same action. The index covers learner pages and selected component states, including the offline page. It excludes operator tools, download endpoints, private data and provider-hosted UI.
-- Desktop and phone use the same 107 screen IDs. The 21 Print studies change only the capture browser’s styles. Four silent desktop recordings show the current timing of the FAQ, answer check, details and stage changes. The remaining transitions use action captions and stills. Test adapters and seeded outcomes make this useful for reviewing layout and flow. The responses do not measure live model quality.
+- Desktop and phone use the same 109 screen IDs. The 21 Print studies change only the capture browser’s styles. Four silent desktop recordings show the current timing of the FAQ, answer check, details and stage changes. The remaining transitions use action captions and stills. Test adapters and seeded outcomes make this useful for reviewing layout and flow. The responses do not measure live model quality.
 - Pin positions are percentages of each capture. Save stores notes in this browser profile across reloads and sign-ins. Drafts last for the current page. Exported Markdown links can reopen a point without transmitting the note. Anyone using the same browser profile can see saved notes. No account sync.
 - The phone captures preserve existing issues, including the Feedback control covering part of the card editor at some scroll positions. These views are for critique. Only the public cover and design tools change in this pass.
 

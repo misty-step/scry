@@ -15,6 +15,12 @@ Topics can surface one unstarted question or source and one optional change. The
 
 Choose **Flag question** on a study card, select an issue such as **Asks more than one thing** or write a note, then **Send feedback**. You can keep typing the same answer. Open the card in Topics and expand **Recent question feedback** to revisit your reports. The separate **Feedback** control in the app still offers an optional screenshot.
 
+### Question repairs
+
+Choose **Asks more than one thing** on an eligible conceptual card and tick **Suggest a split** before sending. The check uses the displayed allowance. Reporting alone is free. Continue studying, then open [Settings → Question repairs](/settings/repairs) to review the pair, see the original answer and decide. Finish a session using the card before applying. The first question keeps the original ID, history and schedule. The second starts fresh. Undo is available before further practice or conflicting edits.
+
+**Check future flags** is off by default. You can authorize up to ten checks of questions you flag, opt out on any flag or stop pending checks. With automatic application enabled, the second model pass must agree, the answers must already be present in order, the cues must use the original vocabulary, and the card must have no scored history. The system leaves other valid drafts for review. Checks run in the service, using the configured explainer. A stopped or interrupted call can still incur usage. See the [evaluation](evals/splits.md).
+
 ## Design playground
 
 Open [the playground](https://scry.mistystep.io/playground#c/cover) or visit `/playground` on the running service. It uses the public page’s real sign-in and trial links. Press **1–6** to switch between Sappho, the valley, the globe, the arch, the armillary sphere and the owl. Use **Footer** to compare the endings. **H** hides the tools and **Escape** brings them back.
@@ -25,7 +31,7 @@ On a Boat worker with Chrome and the scripts dependencies installed, run `node s
 
 ### Review Scry
 
-[Storyboard](https://scry.mistystep.io/storyboard) opens from the playground, under **Customize** on small screens. Browse 107 screens in 23 journeys by page or part. Pick **Print studies** to compare 21 proposed layouts against Current. **Motion** shows four desktop transitions. Use left and right to step through the selection and Escape to return.
+[Storyboard](https://scry.mistystep.io/storyboard) opens from the playground, under **Customize** on small screens. Browse 109 screens in 23 journeys by page or part. Pick **Print studies** to compare 21 proposed layouts against Current. **Motion** shows four desktop transitions. Use left and right to step through the selection and Escape to return.
 
 Select a spot on an image or write a note about the whole screen. **Notes** holds saved feedback in this browser profile. **Copy link** shares the view without any review text. **Export Markdown** includes notes, links, actions, components and pin positions.
 
@@ -944,6 +950,8 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | [LEARN-1] New cards offer Teach me or Try from memory without generating a lesson or revealing the answer. Optional checks and chat leave scheduling alone. | TestStory_LEARN1_PreviewHidesAnswerInPageTitle; TestStory_LEARN1_ResumeAndTryFromMemory; TestStory_LEARN1_QueuedCardOpensLearnStageNeverColdQuiz; TestStory_LEARN1_TeachMeOnTheCardFront; TestStory_LEARN1_InlineFollowUpChat; TestLearn_ClaudePackIsBoundedParsedAndTrimmed; TestLearn_PackGuardRejectsGraderCopy; TestLearn_FakeRepliesAreCrispAndGrounded; TestLearnRunsAndPausedTopicsArePrivate; TestStory_LEARN1_TeachMeIsOneIconAndItsWord; headed: scripts/verify-mastering-polish.mjs |
 | [LEARN-2] 0–5 mastery ladder: Queued / Learning / Mastering; a missed review pulls a card back to Learning | TestLearnMastery_LadderMapsFSRSAndTutorRuns; TestLearnMastery_MissedReviewPullsMasteringBackToLearning; TestLearnMastery_ConceptRollup; TestLearnMastery_RenamedMasteringNeedsNoMigration, TestLearn2CreditChangesTimingWithoutPromotion |
 | [LEARN-3] Learn plates: curated self-hosted SVG, or Nano Banana 3 on request via the same-origin proxy under the strict CSP, reused; drawn large beside the text (full width on phones) with Enlarge; the 4:3 frame is reserved with a calm generating state so the diagram arrives with zero layout shift | TestStory_LEARN3_LivePlateIsSameOriginAndReused; TestStory_LEARN3_PlateFrameReservesItsSpaceAndEnlarges; headed: scripts/verify-mastering-polish.mjs |
+| [SPLIT-1] Optional capped checks, stop, interruption and automatic edit limits | TestStory_SPLIT1_FlagCheckAndConsent, TestStory_SPLIT1_LimitedConsent, TestStory_SPLIT1_InterruptedWork, TestStory_SPLIT1_AutomaticEditsPreserveContent |
+| [SPLIT-2] Preview, apply, dismiss and undo without changing old grades | TestStory_SPLIT2_OneTransaction, TestStory_SPLIT2_StaleAndDuplicate, TestStory_SPLIT2_AgentAndBrowserParity, TestStory_PLAN2_PlanCLI |
 | [FB-2] Report one question without leaving Study, revisit reports in the card editor | TestStory_FB2_FlagThroughoutStudyWithoutGrading, TestStory_FB2_QuestionFeedbackInCardEditor, scripts/verify-question-feedback.mjs |
 | [WAIT-1] Study actions show progress and recover in place | TestStory_WAIT_1_StudyActionsKeepTheirStatusWithTheQuestion, scripts/verify-waits.mjs |
 | [DAILY-1] Catalog first and a separate Create flow | TestStory_DAILY1_StarterSetsAndCreation |
@@ -1493,6 +1501,9 @@ Use an existing Scry token. REST paths below are relative to `/api/v1`. The same
 
 | Operation | CLI arguments | Meaning |
 | --- | --- | --- |
+| GET /splits | `splits [--card ID] [--before N]` | Read 20 recent repairs, optionally by card. Continue with nonzero `next_before`. |
+| POST /splits | `splits propose` | Submit `card_id`, string `revision` from plan, `first` and `second` (each with `question` and `answer`) and `reason`. Returns a new suggestion ID. |
+| POST /splits/{id}/decisions | `splits ID decisions` | Send `action` (apply, skip, undo) using the numeric split ID. Reinspect conflicts on 409. |
 | GET /plan | `plan [--card ID]` | Read coverage, goal, pending practice, recent decisions, ranked proposals and the current per-batch ceiling. Supply a card ID to obtain its revision. |
 | POST /plan/goals | `plan goals` | Send `revision` from the goal, `goal` and `focus`. Focus is balanced, foundations, apply, advance or quality. |
 | POST /plan/runs | `plan runs` | With learner consent, send the goal’s `run` and `revision`, the plan’s `ceiling_micros` and 1–100 `batches`. Send zero batches to stop. |

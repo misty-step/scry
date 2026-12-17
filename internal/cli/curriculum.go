@@ -98,3 +98,38 @@ func (r *run) showPlan(m map[string]any) {
 	b, _ := json.MarshalIndent(m, "", "  ")
 	r.printf("%s\n", b)
 }
+
+func (r *run) splits(args []string) error {
+	const path = "/api/v1/splits"
+	if len(args) == 1 && args[0] == "propose" {
+		return r.planWrite(path)
+	}
+	if len(args) == 2 && args[1] == "decisions" {
+		n, err := id("split id", args[0])
+		if err != nil {
+			return err
+		}
+		return r.planWrite(path + "/" + n + "/decisions")
+	}
+	fs := flag.NewFlagSet("splits", flag.ContinueOnError)
+	q := url.Values{}
+	for arg, field := range map[string]string{"card": "card_id", "before": "before"} {
+		fs.Func(arg, field, func(s string) error {
+			n, err := id(field, s)
+			q.Set(field, n)
+			return err
+		})
+	}
+	rest, err := flags(fs, args)
+	if err != nil {
+		return err
+	}
+	if len(rest) != 0 {
+		return usageErr("use splits [--card ID] [--before N], splits propose or splits ID decisions")
+	}
+	endpoint := path
+	if len(q) > 0 {
+		endpoint += "?" + q.Encode()
+	}
+	return r.answer("GET", endpoint, nil, r.showPlan)
+}

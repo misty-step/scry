@@ -40,6 +40,20 @@ revealing it. Submit their attempt using `POST /api/v1/reviews` with numeric
 choose the spacing. Do not submit an answer on the learner's behalf just to
 move their schedule.
 
+## Repair a compound question
+
+Use `get_plan` with `card_id` to read the current revision. Keep a contrast,
+definition or causal explanation together. When two facts are independently
+testable and both are supported by the answer, use `propose_split` with
+`card_id`, `revision`, `first` and `second` (each with `question` and `answer`)
+and a short `reason`. Keep the main target first. It retains its reference and
+schedule. The second starts fresh. Proposals cost no model allowance.
+
+Check `list_splits` before proposing again. Use `decide_split` with the split
+`id` and `action` (apply, skip, undo) only within the learner's authorization.
+On conflict, reread both the card and proposal. Never edit around an active
+session or use a second create request to approximate the split.
+
 ## Choosing a lesson
 
 Use `GET /api/v1/ideas/{id}/study-fit` or hosted MCP `study_fit` for one

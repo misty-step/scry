@@ -105,6 +105,9 @@ Plan:
   plan [--card ID]            suggestions and optional card revision
   history [--after N] [--item ID] [--limit N]
   plan goals | plan runs      save a goal or request a capped analysis
+  splits [--card ID] [--before N]  inspect proposed question splits
+  splits propose              suggest a split
+  splits ID decisions         apply, skip or undo a split
   proposals                   propose a change
   proposals ID decisions      respond to a proposal
   proposals ID check          answer a practice question
@@ -123,6 +126,7 @@ Exit codes:
 
 // commandHelp is the one-screen help for each command.
 var commandHelp = map[string]string{
+	"splits":    "scry-cli splits [--card ID] [--before N]\nscry-cli splits propose < split.json\nscry-cli splits ID decisions < decision.json\n  Use the revision from plan --card. A proposal waits for a decision.\n",
 	"plan":      "scry-cli plan [--card ID]\nscry-cli plan goals < goal.json\nscry-cli plan runs < run.json\n  Read suggestions, set a goal, or request a capped analysis. Runs can use your allowance.\n",
 	"history":   "scry-cli history [--after N] [--item ID] [--limit N]\n  Read a page of history, optionally for one card.\n",
 	"proposals": "scry-cli proposals < proposal.json\nscry-cli proposals ID decisions < decision.json\nscry-cli proposals ID check < answer.json\n  Read one API request object from stdin. Use the proposal ID from plan.\n",
@@ -291,7 +295,7 @@ func (r *run) main() error {
 		return nil
 	}
 	commands := map[string]func([]string) error{
-		"plan": r.plan, "history": r.history, "proposals": r.proposals,
+		"plan": r.plan, "history": r.history, "proposals": r.proposals, "splits": r.splits,
 		"health": r.health, "stats": r.stats, "ideas": r.ideas, "items": r.items, "removed": r.removed,
 		"shelf": r.shelf, "due": r.due, "review": r.review, "again": r.again, "explain": r.explain, "export": r.export,
 	}
