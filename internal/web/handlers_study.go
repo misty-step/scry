@@ -17,6 +17,7 @@ import (
 	"scry/internal/app"
 	"scry/internal/exact"
 	"scry/internal/references"
+	"scry/internal/repair"
 	"scry/internal/speech"
 	"scry/internal/srs"
 	"scry/internal/starter"
@@ -616,6 +617,15 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 		// [STUDY-1], [AX-5]: no creator line or creation date on the Study
 		// screen (they stay on the card's own page); only Copy ID.
 		data["Item"] = cur.Item
+		if card, e := c.us.PlanCard(ctx, cur.Item.ID, s.App.Now()); e == nil && card.Foundation == 0 && card.Prompt == cur.Item.Prompt && card.Reference == cur.Item.Answer {
+			data["SplitRevision"] = repair.Card{Question: cur.Item.Prompt, Answer: cur.Item.Answer}.Revision()
+			ceiling := s.App.SplitBudget()
+			data["SplitCeiling"] = ceiling
+			if settings, err := c.us.SplitSettings(ctx); err == nil && settings.Remaining > 0 && settings.Ceiling == ceiling {
+				data["SplitGrant"] = settings.Generation
+				data["SplitAuto"] = settings.Automatic
+			}
+		}
 		if !judged && cur.HelpDraft != nil {
 			data["HelpDraft"], data["Last"] = *cur.HelpDraft, remaining == 1
 		} else if !judged && cur.Review == nil {

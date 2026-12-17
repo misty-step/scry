@@ -351,6 +351,29 @@
         ],
         "path": "/library/items/:id",
         "print": false
+      },
+      {
+        "id": "study-split",
+        "title": "Two separate questions",
+        "action": "Review the split after study",
+        "components": [
+          "Question repairs",
+          "Review answers",
+          "Apply split"
+        ],
+        "path": "/settings/repairs",
+        "print": false
+      },
+      {
+        "id": "study-split-saved",
+        "title": "Split applied",
+        "action": "Open the second card or undo",
+        "components": [
+          "Question repairs",
+          "Undo split"
+        ],
+        "path": "/settings/repairs",
+        "print": false
       }
     ]
   },

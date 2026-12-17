@@ -288,7 +288,7 @@
 {{end}}
 
 {{define "main"}}
-<section class="session{{if .Judged}} session-review{{end}}" data-session data-study-id="{{.StudyID}}"{{if .Item}} data-feedback-card="{{.Item.ID}}" data-deck-key="{{.DeckKey}}"{{end}}{{if .SnoozeDropsEntry}} data-drops-on-snooze{{end}}{{with .DiagramWarm}} data-diagram-warm data-rough-src="{{.Rough}}" data-engine-src="{{.Engine}}"{{end}}>
+<section class="session{{if .Judged}} session-review{{end}}" data-session data-study-id="{{.StudyID}}"{{if .Item}} data-feedback-card="{{.Item.ID}}"{{if .SplitRevision}} data-split-revision="{{.SplitRevision}}" data-split-ceiling="{{.SplitCeiling}}"{{if .SplitGrant}} data-split-grant="{{.SplitGrant}}"{{end}}{{if .SplitAuto}} data-split-auto{{end}}{{end}} data-deck-key="{{.DeckKey}}"{{end}}{{if .SnoozeDropsEntry}} data-drops-on-snooze{{end}}{{with .DiagramWarm}} data-diagram-warm data-rough-src="{{.Rough}}" data-engine-src="{{.Engine}}"{{end}}>
   {{/* STUDY-1: the navigation already marks Study, so Study's heading and
        purpose are for screen readers only: no rail, at any width. */}}
   <header class="sr" data-study-heading><h2>Study</h2><p>{{.Purpose}}</p></header>

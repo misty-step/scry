@@ -27,6 +27,7 @@
         body: JSON.stringify(body), signal: request.signal
       });
       if (res.status !== 201) throw new Error();
+      return res.headers.get("X-Scry-Repair") === "queued";
     } finally {
       clearTimeout(deadline);
     }
@@ -44,20 +45,24 @@
     // Keep the receipt through preview → lesson → recall → review. The
     // document owns only IDs, never a persisted copy of the report.
     const flagged = new Set();
-    let opener, target;
+    const split = flag.elements.check_split;
+    const option = sheet.querySelector("[data-split-choice]");
+    let opener, target, revision, ceiling, generation;
+    const queued = new Set();
 
     function showReceipt() {
       const card = document.querySelector("[data-session][data-feedback-card]");
       if (!card || !flagged.has(card.dataset.feedbackCard)) return;
       const button = card.querySelector("[data-card-feedback]");
       if (!button) return;
-      button.querySelector("span").textContent = "Flagged";
+      button.querySelector("span").textContent = queued.has(card.dataset.feedbackCard) ? "Split requested" : "Flagged";
       button.dataset.sent = "";
       button.title = "Send more feedback on this question";
     }
     new MutationObserver(showReceipt).observe(document.querySelector("main"), { childList: true });
 
     function ready() {
+      option.hidden = !revision || queued.has(target) || flag.elements.reason.value !== "Asks more than one thing";
       action.disabled = choices.disabled || !(flag.elements.reason.value || note.value.trim());
     }
     flag.addEventListener("input", ready);
@@ -74,6 +79,15 @@
         opener = button;
         target = card.dataset.feedbackCard;
         flag.reset();
+        revision = card.dataset.splitRevision;
+        ceiling = Number(card.dataset.splitCeiling);
+        generation = Number(card.dataset.splitGrant || 0);
+        split.checked = Boolean(generation);
+        const automatic = card.hasAttribute("data-split-auto");
+        sheet.querySelector("[data-split-label]").textContent = automatic ? "Check and split if safe" : "Suggest a split";
+        const price = ceiling < 10000 ? "less than 1¢" : "up to " + Math.ceil(ceiling / 10000) + "¢";
+        sheet.querySelector("[data-split-hint]").textContent =
+          (automatic ? "After study. " : "Review in Settings. ") + "Uses " + price + " of your allowance.";
         message.textContent = "";
         flag.querySelector("[data-flag-grading]").hidden = !card.querySelector("[data-review], .learn-feedback");
       }
@@ -96,13 +110,23 @@
       action.textContent = "Sending…";
       message.textContent = "";
       try {
-        await sendFeedback({ path: location.pathname, card_ref: "scry#" + item, note: text });
+        const requested = !option.hidden && split.checked;
+        const checking = await sendFeedback({
+          path: location.pathname, card_ref: "scry#" + item, note: text,
+          ...(requested ? { split: {revision, ceiling, generation} } : {})
+        });
+        if (checking) queued.add(item);
         flagged.add(item);
         showReceipt();
         if (source !== opener) return;
         flag.reset();
+        split.checked = Boolean(generation);
         sheet.close();
-        if (source.isConnected) sent.textContent = "Question flagged.";
+        if (source.isConnected) {
+          sent.textContent = checking ? "Flagged. Check Question repairs in Settings." :
+            requested ? "Flagged. No new check started." : "Question flagged.";
+          if (checking) source.querySelector("span").textContent = "Split requested";
+        }
       } catch (_) {
         if (source === opener) message.textContent = "Couldn’t send feedback. Your choices are still here. Try again.";
       } finally {

@@ -134,6 +134,10 @@
       <label><input type="radio" name="reason" value="Answer seems wrong">Answer seems wrong</label>
       <label data-flag-grading hidden><input type="radio" name="reason" value="Grading seems off">Grading seems off</label>
     </fieldset>
+    <div class="split-choice" data-split-choice hidden>
+      <label class="check"><input type="checkbox" name="check_split"><span data-split-label>Suggest a split</span></label>
+      <p class="meta" data-split-hint></p>
+    </div>
     <label for="flag-note" class="sr">Add a note or describe another issue</label>
     <textarea id="flag-note" class="input" name="note" rows="2" maxlength="1900" placeholder="Add a note or describe another issue…"></textarea>
     <p class="meta" data-flag-status role="status"></p>

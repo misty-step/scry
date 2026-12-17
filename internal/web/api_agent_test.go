@@ -31,7 +31,7 @@ func TestAX6_AgentRESTCoreWorkflow(t *testing.T) {
 		call("GET", path, "", "", 401)
 	}
 	spec := call("GET", "/capabilities", token, "", 200)
-	if spec["openapi"] != "3.1.0" || len(spec["x-mcp"].(map[string]any)["tools"].([]any)) != 22 {
+	if spec["openapi"] != "3.1.0" || len(spec["x-mcp"].(map[string]any)["tools"].([]any)) != 25 {
 		t.Fatalf("capabilities: %v", spec)
 	}
 	card := call("POST", "/cards", token, fmt.Sprintf(`{"question":%q,"answer":%q,"idea":"Learning Science"}`, ericssonPrompt, ericssonAnswer), 201)
@@ -131,10 +131,10 @@ func TestAX6_AgentMCPHandshakeToolsAndIsolation(t *testing.T) {
 	}
 	list := send(token, rpc("tools/list", "{}"), 200)
 	spec := list["result"].(map[string]any)["tools"].([]any)
-	if len(spec) != 22 {
+	if len(spec) != 25 {
 		t.Fatalf("wrong MCP tool count: %v", list)
 	}
-	for _, name := range []string{"list_decks", "list_cards", "search_cards", "get_due_cards", "get_next_study_card", "generate_visual_aid", "create_card", "update_card", "snooze_card", "delete_card", "submit_review", "ask_tutor", "get_stats", "study_fit", "lesson_check", "get_plan", "get_history", "set_goal", "schedule_analysis", "propose_change", "decide_proposal", "check_proposal"} {
+	for _, name := range []string{"list_decks", "list_cards", "search_cards", "get_due_cards", "get_next_study_card", "generate_visual_aid", "create_card", "update_card", "snooze_card", "delete_card", "submit_review", "ask_tutor", "get_stats", "study_fit", "lesson_check", "get_plan", "get_history", "set_goal", "schedule_analysis", "propose_change", "decide_proposal", "check_proposal", "list_splits", "propose_split", "decide_split"} {
 		has(t, fmt.Sprint(spec), "name:"+name, "additionalProperties:false")
 	}
 	for _, malformed := range []struct{ body, code string }{{"{", "-32700"}, {"[]", "-32600"}, {rpc("unknown", "{}"), "-32601"}, {rpc("tools/list", "null"), "-32602"}} {

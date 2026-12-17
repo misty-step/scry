@@ -268,6 +268,8 @@ func New(a *app.App, log *slog.Logger) *Server {
 	mux.Handle("POST /settings/reminders/device", s.authed(s.pushDeviceStatus))
 	mux.Handle("POST /settings/reminders/test", s.authed(s.testReminder))
 	mux.HandleFunc("POST /settings/reminders/revoke", s.pushRevoke)
+	mux.Handle("GET /settings/repairs", s.authed(s.questionRepairs))
+	mux.Handle("POST /settings/repairs", s.authed(s.questionRepairs))
 	mux.Handle("GET /settings", s.authed(s.settings))
 	mux.Handle("POST /settings/theme", s.authed(s.settingsTheme))
 	mux.Handle("POST /settings/about", s.authed(s.settingsAbout))

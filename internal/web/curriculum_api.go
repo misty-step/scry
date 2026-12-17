@@ -28,7 +28,11 @@ func (s *Server) curriculumOperations() []agentOperation {
 		"title": short(90), "reason": short(340), "counterpoint": short(340), "question": short(500),
 		"answer": short(650), "lesson": short(650), "followup": short(340),
 	}, "revision", "card_id", "kind", "title", "reason", "counterpoint", "question", "answer", "lesson", "followup")
+	part := schema(object{"question": short(500), "answer": short(650)}, "question", "answer")
 	return []agentOperation{
+		{"list_splits", "GET", "/splits", "List question repairs with keys and decisions. Keep these away from recall.", s.apiSplits, true, []object{query("card_id", "One card.", idSchema), query("before", "Older than this split ID.", idSchema)}, nil, []int{200, 400}},
+		{"propose_split", "POST", "/splits", "Suggest two independent questions supported by one original answer. Use card.revision from get_plan. Never applies automatically.", s.apiSplitPropose, true, nil, schema(object{"card_id": idSchema, "revision": proposalIDSchema, "first": part, "second": part, "reason": short(340)}, "card_id", "revision", "first", "second", "reason"), []int{201, 400, 404, 409, 422}},
+		{"decide_split", "POST", "/splits/{id}/decisions", "With learner authorization apply, skip or undo one split. A conflict requires a fresh look.", s.apiSplitDecide, true, nil, schema(object{"action": enum("apply", "skip", "undo")}, "action"), []int{200, 400, 404, 409, 422}},
 		{"get_plan", "GET", "/plan", "Read the practice plan and per-batch ceiling in microdollars. Supply card_id for the current card revision. No model call.", s.apiPracticePlan, true, []object{query("card_id", "Eligible card ID for a proposal.", idSchema)}, nil, []int{200, 400, 404}},
 		{"get_history", "GET", "/history", "Page through private activity in observation order. Pass next_after as after to continue.", s.apiPlanHistory, true, history, nil, []int{200, 400}},
 		{"set_goal", "POST", "/plan/goals", "Set the practice goal (up to 920 bytes) using goal.revision from get_plan. Send an empty goal to clear it.", s.apiPlanGoal, true, nil,
@@ -337,6 +341,10 @@ var curriculumResponses = func() map[string]object {
 		for _, path := range []string{"/plan", "/plan/goals", "/plan/runs", "/proposals/{id}/decisions"} {
 			out[base+path] = plan
 		}
+		part := schema(object{"question": stringSchema, "answer": stringSchema}, "question", "answer")
+		split := schema(object{"id": idSchema, "card_id": idSchema, "original": part, "proposal": schema(object{"first": part, "second": part, "reason": stringSchema}, "first", "second", "reason"), "state": stringSchema, "source": stringSchema, "actor": stringSchema, "child_id": idSchema, "created": n, "changed": n}, "id", "card_id", "original", "proposal", "state", "source", "actor", "created", "changed")
+		out[base+"/splits"] = schema(object{"splits": array(split), "next_before": n}, "splits", "next_before")
+		out[base+"/splits/{id}/decisions"] = schema(object{"id": idSchema}, "id")
 		out[base+"/history"] = schema(object{"events": array(event), "next_after": n}, "events", "next_after")
 		out[base+"/proposals"] = schema(object{"proposal": proposal}, "proposal")
 		out[base+"/proposals/{id}/check"] = check

@@ -36,7 +36,7 @@ var feedbackListResponse = schema(object{
 }, "feedback")
 
 func (s *Server) apiFeedbackAdd(w http.ResponseWriter, r *http.Request, a *apiCtx) error {
-	err := s.saveFeedback(w, r, a.us)
+	err := s.saveFeedback(w, r, a.us, false)
 	if errors.Is(err, store.ErrNotFound) {
 		apiError(w, http.StatusNotFound, "That card isn't in your library.")
 		return nil
@@ -44,8 +44,13 @@ func (s *Server) apiFeedbackAdd(w http.ResponseWriter, r *http.Request, a *apiCt
 	return err
 }
 
-func (s *Server) saveFeedback(w http.ResponseWriter, r *http.Request, us *store.UserStore) error {
+func (s *Server) saveFeedback(w http.ResponseWriter, r *http.Request, us *store.UserStore, browser bool) error {
 	var in struct {
+		Split *struct {
+			Revision   string `json:"revision"`
+			Ceiling    int64  `json:"ceiling"`
+			Generation int64  `json:"generation"`
+		} `json:"split"`
 		Note       string `json:"note"`
 		Path       string `json:"path"`
 		CardRef    string `json:"card_ref"`
@@ -66,10 +71,17 @@ func (s *Server) saveFeedback(w http.ResponseWriter, r *http.Request, us *store.
 	if len(in.Path) > 240 || strings.HasPrefix(in.Path, "//") || !feedbackPath.MatchString(in.Path) {
 		return invalid("path", "Send the Scry page path only.")
 	}
+	var request *store.SplitRequest
+	if in.Split != nil && (!browser || in.CardRef == "" || in.Path != "/study" || len(in.Screenshot) > 0 || strings.SplitN(in.Note, "\n", 2)[0] != store.QuestionFlagPrefix+"Asks more than one thing") {
+		return invalid("split", "Request a split from the question sheet.")
+	}
 	if in.CardRef != "" {
 		id, err := strconv.ParseInt(strings.TrimPrefix(in.CardRef, "scry#"), 10, 64)
 		if err != nil || id < 1 || in.CardRef != "scry#"+strconv.FormatInt(id, 10) {
 			return invalid("card_ref", "Use a card reference like scry#123.")
+		}
+		if in.Split != nil && in.Split.Ceiling == s.App.SplitBudget() {
+			request = &store.SplitRequest{ItemID: id, Revision: in.Split.Revision, Ceiling: in.Split.Ceiling, Generation: in.Split.Generation}
 		}
 		if _, err := us.Item(r.Context(), id); err != nil {
 			return err
@@ -88,7 +100,7 @@ func (s *Server) saveFeedback(w http.ResponseWriter, r *http.Request, us *store.
 		}
 	}
 	queue := s.App.FeedbackEventsEnabled()
-	f, err := us.AddFeedback(r.Context(), store.Feedback{Note: in.Note, Path: in.Path, CardRef: in.CardRef, Screenshot: in.Screenshot}, s.App.Now(), queue)
+	f, err := us.AddFeedback(r.Context(), store.Feedback{Split: request, Note: in.Note, Path: in.Path, CardRef: in.CardRef, Screenshot: in.Screenshot}, s.App.Now(), queue)
 	if err != nil {
 		return err
 	}
@@ -98,6 +110,9 @@ func (s *Server) saveFeedback(w http.ResponseWriter, r *http.Request, us *store.
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
+	if f.Checking {
+		w.Header().Set("X-Scry-Repair", "queued")
+	}
 	w.WriteHeader(http.StatusCreated)
 	_, _ = w.Write(body)
 	if queue {
@@ -110,7 +125,7 @@ func (s *Server) saveFeedback(w http.ResponseWriter, r *http.Request, us *store.
 }
 
 func (s *Server) browserFeedback(w http.ResponseWriter, r *http.Request, c *rc) error {
-	err := s.saveFeedback(w, r, c.us)
+	err := s.saveFeedback(w, r, c.us, true)
 	var field *app.FieldError
 	if errors.As(err, &field) {
 		apiError(w, http.StatusUnprocessableEntity, field.Msg)

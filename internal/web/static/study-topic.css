@@ -116,3 +116,6 @@
   .session-gauge .session-ticks { display: none; }
   .session-gauge .session-fraction { font: 500 14px/1 var(--text); font-variant-numeric: tabular-nums; }
 }
+.split-choice { background: color-mix(in srgb, var(--accent) 5%, var(--page)); border-radius: 10px; padding: 4px 12px 10px; }
+.split-choice .check { min-height: 36px; gap: 12px; }
+.split-choice .meta { margin-inline-start: 30px; }

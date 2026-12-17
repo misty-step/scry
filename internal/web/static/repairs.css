@@ -1,0 +1,19 @@
+.reading.repairs { margin-inline: auto; overflow-wrap: anywhere; gap: var(--s2); }
+.repairs .page-title { margin-block: 0 var(--s3); }
+.repair-grant { padding-inline: var(--s3); background: color-mix(in srgb, var(--accent) 5%, var(--page)); border-radius: 14px; margin-bottom: var(--s2); }
+.repairs .mb-accordion, .repairs .mb-accordion > details { border: none; }
+.repairs summary { color: var(--accent); }
+.repair-grant .form { margin-block: var(--s3); }
+.repair-grant summary span { margin-left: auto; }
+.repair { border-top: 1px solid var(--line); padding-block: var(--s3); }
+.repair-head, .repair-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
+.repair-head { justify-content: space-between; color: var(--accent); }
+.repair h2 { font: 400 1.2rem/1.42 var(--text); margin-block: var(--s3); }
+.repair ol { list-style: decimal-leading-zero; padding-inline-start: 2.4rem; }
+.repair li { margin-block: var(--s4); padding-inline-start: var(--s2); }
+.repair li::marker { font: 500 14px var(--mono); color: var(--accent); }
+.repair li strong { display:block; margin-bottom: 4px; }
+.repair li p, .repair details p { color: var(--ink-muted); }
+.repair details p { margin-block: var(--s2); }
+.repair-actions { margin-block: var(--s4); }
+.repair-actions p { flex-basis: 100%; max-width: none; max-inline-size: none; }

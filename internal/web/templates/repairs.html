@@ -1,0 +1,73 @@
+{{define "head"}}<link rel="stylesheet" href="{{asset "repairs.css"}}">{{end}}
+{{define "main"}}
+<section class="reading repairs" data-capture-private>
+  <a href="/settings" class="meta link quiet">Settings</a>
+  <h1 class="display page-title">Question repairs</h1>
+  {{with .Error}}<p role="alert" class="field-error">{{.}}</p>{{end}}
+  <div class="mb-accordion repair-grant"><details>
+    <summary>Check future flags <span class="meta">{{if .Settings.Remaining}}{{.Settings.Remaining}} left{{else}}Off{{end}}</span></summary>
+    <form method="post" class="form">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <input type="hidden" name="ceiling" value="{{.Ceiling}}">
+      <input type="hidden" name="generation" value="{{.Settings.Generation}}">
+      {{if .Settings.Remaining}}
+      <p>{{if .Settings.Automatic}}Safe splits of unreviewed questions apply after study. You can undo them here.{{else}}You review every suggestion.{{end}} You can turn off a check on any flag.</p>
+      <button name="action" value="stop" class="btn">Stop future checks</button>
+      {{else}}
+      <p>When you flag a question for asking more than one thing, Scry can check whether the answer supports two separate questions.</p>
+      <label class="check"><input type="radio" name="action" value="suggest" checked> Suggest changes only</label>
+      <label class="check"><input type="radio" name="action" value="auto"> Apply safe splits after study</label>
+      <p class="meta">Only unreviewed cards with both answers already in the key can change automatically. You can undo changes here before studying either question.</p>
+      <button class="btn btn-ink">Enable 10 checks</button>
+      <p class="meta">Up to {{.Price}} of your allowance in total. Stops after 10 flags.</p>
+      {{end}}
+    </form>
+  </details></div>
+  {{if .CardFilter}}<a class="link meta" href="/settings/repairs">All question repairs</a>{{end}}
+  {{range .Repairs}}
+  <article class="repair" id="split-{{.ID}}">
+    <div class="repair-head">
+      <span class="meta">{{if eq .State "applied"}}{{if eq .Actor "Learner"}}You split this card{{else}}Split by {{.Actor}}{{end}}{{else if or (eq .State "suggested") (eq .State "waiting")}}Suggested by {{.Source}}{{else if eq .State "undone"}}Undone{{else if eq .State "dismissed"}}Dismissed{{else if eq .State "failed"}}Check unavailable{{else if eq .State "kept"}}Kept together{{else if eq .State "cancelled"}}Cancelled{{else if eq .State "superseded"}}Card changed{{else}}Checking{{end}}</span>
+      <a class="meta link quiet" href="/library/items/{{.ItemID}}">View card</a>
+    </div>
+    <h2>{{.Original.Question}}</h2>
+    {{if or (eq .State "suggested") (eq .State "waiting") (eq .State "applied")}}
+      <ol>
+        <li><strong>{{.Proposal.First.Question}}</strong><p>{{.Proposal.First.Answer}}</p></li>
+        <li><strong>{{.Proposal.Second.Question}}</strong><p>{{.Proposal.Second.Answer}}</p></li>
+      </ol>
+      <div class="mb-accordion"><details>
+        <summary>Why split?</summary>
+        <p>{{.Proposal.Reason}}</p>
+        <p class="meta">Original answer</p><p>{{.Original.Answer}}</p>
+      </details></div>
+      <form method="post" class="repair-actions">
+        <input type="hidden" name="csrf" value="{{$.CSRF}}">
+        <input type="hidden" name="id" value="{{.ID}}">
+        {{if eq .State "applied"}}
+          <p class="meta">You can undo before further practice or edits.</p>
+          <a href="/library/items/{{.Child}}" class="link">Second card</a>
+          <button class="btn" name="action" value="undo">Undo split</button>
+        {{else if eq .State "waiting"}}
+          <span class="meta">Waiting for study to finish</span>
+          <button class="btn" name="action" value="skip">Dismiss</button>
+        {{else}}
+          <p class="meta">The first keeps its schedule. The second starts fresh.</p>
+          <button class="btn btn-ink" name="action" value="apply">Apply split</button>
+          <button class="btn" name="action" value="skip">Dismiss</button>
+        {{end}}
+      </form>
+    {{else if or (eq .State "queued") (eq .State "checking")}}
+      <p class="meta" role="status">Keep studying or <a class="link" href="?card_id={{.ItemID}}">check again</a>.</p>
+    {{else if eq .State "failed"}}
+      <p class="meta">Your card is unchanged. You can request another check from Study.</p>
+    {{else if eq .State "kept"}}
+      <p class="meta">Scry couldn’t verify two separate questions from the answer.</p>
+    {{end}}
+  </article>
+  {{else}}
+  <p class="purpose">In Study, flag a question that asks more than one thing and choose <strong>Suggest a split</strong>. Both questions will appear here if Scry can separate them.</p>
+  {{end}}
+  {{if .Next}}<a href="?before={{.Next}}{{if .CardFilter}}&amp;card_id={{.CardFilter}}{{end}}" class="link">Earlier repairs</a>{{end}}
+</section>
+{{end}}

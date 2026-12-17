@@ -335,6 +335,8 @@ func (route discoveryRoute) operation(method, path string) object {
 		case method == "head": // HEAD has no response body.
 		case code >= 400 && route.access != publicAPI:
 			response["content"] = content(jsonType, object{"$ref": "#/components/schemas/Error"})
+		case code == http.StatusCreated && (path == apiRoot+"/splits" || path == agentRoot+"/splits"):
+			response["content"] = content(jsonType, schema(object{"id": idSchema}, "id"))
 		case curriculumResponses[path] != nil:
 			response["content"] = content(jsonType, curriculumResponses[path])
 		case path == studySpeechPath:
