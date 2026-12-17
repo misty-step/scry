@@ -248,7 +248,7 @@
       {
         "id": "study-progress",
         "title": "Session progress",
-        "action": "Open the card count",
+        "action": "Open the ticks to see what remains",
         "components": [
           "Session progress",
           "Remaining cards"
