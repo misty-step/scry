@@ -33,7 +33,8 @@
       "items": [
         {"q": "What is the statutory number of voting seats in the US House of Representatives, excluding temporary admission-related increases?", "a": "435"},
         {"q": "How many senators does the United States have, and how many come from each state?", "a": "100, two from each state"},
-        {"q": "How long are the terms of a US representative and a US senator?", "a": "Two years for a representative, six years for a senator"},
+        {"q": "How long is a US representative’s term?", "a": "Two years"},
+        {"q": "How long is a US senator’s term?", "a": "Six years"},
         {"q": "Which chamber of Congress confirms presidential appointments and approves treaties?", "a": "The Senate"}
       ]
     },
@@ -53,7 +54,8 @@
       "summary": "The first ten amendments, ratified in 1791, protect individual liberties from the power of government.",
       "links": ["The Constitution", "Later amendments"],
       "items": [
-        {"q": "What name is given to the first ten amendments to the US Constitution, and in what year were they ratified?", "a": "The Bill of Rights, ratified in 1791"},
+        {"q": "Which amendments to the US Constitution make up the Bill of Rights?", "a": "The first ten amendments"},
+        {"q": "In what year were the first ten amendments to the US Constitution ratified?", "a": "1791"},
         {"q": "Which amendment to the US Constitution protects freedom of religion, speech, the press, assembly and petition?", "a": "The First Amendment"},
         {"q": "Which amendment to the US Constitution protects against unreasonable searches and seizures?", "a": "The Fourth Amendment"},
         {"q": "Which amendment to the US Constitution protects a person from being forced to testify against themselves?", "a": "The Fifth Amendment"}
@@ -66,7 +68,8 @@
       "items": [
         {"q": "What did the Thirteenth Amendment to the US Constitution do, in 1865?", "a": "It abolished slavery and involuntary servitude, except as punishment for a crime after due conviction"},
         {"q": "Which amendment to the US Constitution, ratified in 1868, defines citizenship and guarantees equal protection of the laws?", "a": "The Fourteenth Amendment"},
-        {"q": "Which US constitutional amendment prohibited denying voting rights on account of sex, and when was it ratified?", "a": "The Nineteenth Amendment, in 1920"},
+        {"q": "Which US constitutional amendment prohibited denying voting rights on account of sex?", "a": "The Nineteenth Amendment"},
+        {"q": "In what year was the Nineteenth Amendment to the US Constitution ratified?", "a": "1920"},
         {"q": "What fraction of the states must ratify an amendment to the US Constitution?", "a": "Three-fourths (38 of the 50 states)"}
       ]
     }

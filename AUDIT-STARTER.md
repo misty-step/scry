@@ -8,7 +8,9 @@ replace editorial fact-checking.
 
 ## Later additions
 
-The original audit above covers 742 cards. Rhetoric and clear writing now adds 12 applied questions across three sections on ambiguity, delegation and testable claims. These include sentence rewrites and inference checks. The shelf now has 754 cards. No exact passages changed.
+The original audit above covers 742 cards. Rhetoric and clear writing now adds 12 applied questions across three sections on ambiguity, delegation and testable claims. These include sentence rewrites and inference checks. That brought the shelf to 754 cards. No exact passages changed.
+
+The [compound question review](evals/splits.md) separated 13 prompts in eight sets for future imports. The shelf now has 696 conceptual questions and 71 exact lines, or 767 cards. No slugs, topic links, exact passages or existing copies changed. The Bill of Rights section asks which amendments form the set because the title supplies its name.
 
 ## Exact-text editions
 

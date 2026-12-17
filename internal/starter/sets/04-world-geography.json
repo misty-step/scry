@@ -32,7 +32,8 @@
       "summary": "A few great features anchor the physical map: the Himalayas and Andes, the Nile and Amazon, the Sahara.",
       "links": ["Continents and oceans", "world-history:Farming and the first cities"],
       "items": [
-        {"q": "What is the highest mountain on Earth above sea level, and in which range does it stand?", "a": "Mount Everest, in the Himalayas"},
+        {"q": "What is the highest mountain on Earth above sea level?", "a": "Mount Everest"},
+        {"q": "Which mountain range includes Mount Everest?", "a": "The Himalayas"},
         {"q": "Which river carries more water than any other on Earth?", "a": "The Amazon"},
         {"q": "Which river, flowing north through Egypt to the Mediterranean, is the longest in Africa?", "a": "The Nile"},
         {"q": "What is the longest mountain range on land, running down the western edge of South America?", "a": "The Andes"},

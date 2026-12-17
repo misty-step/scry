@@ -43,7 +43,8 @@
       "links": ["Stars", "Galaxies and the expanding universe", "physics:Electromagnetism and light"],
       "items": [
         {"q": "In astronomy, what is a light-year?", "a": "The distance light travels in one year, about 9.5 trillion km"},
-        {"q": "Which star is nearest to the Sun, and about how far away is it?", "a": "Proxima Centauri, about 4.2 light-years away"},
+        {"q": "Which star is nearest to the Sun?", "a": "Proxima Centauri"},
+        {"q": "About how far is Proxima Centauri from the Sun?", "a": "About 4.2 light-years"},
         {"q": "Which technique spreads starlight into its colors to show what a star is made of?", "a": "Spectroscopy"},
         {"q": "In astronomy, what is redshift?", "a": "The stretching of light to longer wavelengths, as when its source is moving away from us"}
       ]
@@ -55,7 +56,8 @@
       "items": [
         {"q": "What is the name of the galaxy that contains the Sun?", "a": "The Milky Way"},
         {"q": "Roughly how many stars does the Milky Way galaxy contain?", "a": "A few hundred billion (estimates run from 100 to 400 billion)"},
-        {"q": "Which is the nearest large galaxy to the Milky Way, and about how far away is it?", "a": "The Andromeda galaxy, about 2.5 million light-years away"},
+        {"q": "Which large galaxy is nearest to the Milky Way?", "a": "The Andromeda galaxy"},
+        {"q": "About how far is the Andromeda galaxy from the Milky Way?", "a": "About 2.5 million light-years"},
         {"q": "What did Edwin Hubble's observations of distant galaxies show in 1929?", "a": "The farther away a galaxy is, the faster it recedes from us, so the universe is expanding"}
       ]
     },

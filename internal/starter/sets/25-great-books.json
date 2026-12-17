@@ -12,7 +12,8 @@
         {"q": "To which poet are the Iliad and the Odyssey traditionally attributed?", "a": "Homer"},
         {"q": "What is the story of Homer's Odyssey?", "a": "Odysseus's ten-year journey home to Ithaca after the Trojan War"},
         {"q": "Which Roman poet wrote the Aeneid, the epic of a Trojan refugee whose descendants found Rome?", "a": "Virgil"},
-        {"q": "Who wrote the Divine Comedy, and what are its three parts?", "a": "Dante; Inferno, Purgatorio and Paradiso"}
+        {"q": "Who wrote the Divine Comedy?", "a": "Dante"},
+        {"q": "What are the three parts of the Divine Comedy?", "a": "Inferno, Purgatorio and Paradiso"}
       ]
     },
     {
@@ -31,7 +32,8 @@
       "summary": "Modern political thought asks how power is really won and kept, and what makes a government legitimate.",
       "links": ["Philosophy and the good life", "american-civics:Three branches", "world-history:Revolution and industry"],
       "items": [
-        {"q": "Who wrote The Prince, and what is its central lesson for rulers?", "a": "Machiavelli; a ruler must do what keeps the state secure, even when it is not conventionally moral"},
+        {"q": "Who wrote The Prince?", "a": "Machiavelli"},
+        {"q": "In The Prince, what should guide a ruler when conventional morality conflicts with the security of the state?", "a": "A ruler must do what keeps the state secure, even when it is not conventionally moral"},
         {"q": "Which 1651 book by Thomas Hobbes argues that people need a strong sovereign to escape a war of all against all?", "a": "Leviathan"},
         {"q": "Which English philosopher's Second Treatise of Government argued that government rests on the consent of the governed?", "a": "John Locke"},
         {"q": "Which 1748 work by Montesquieu argued for separating legislative, executive and judicial power?", "a": "The Spirit of the Laws"}
@@ -66,7 +68,8 @@
       "items": [
         {"q": "Which astronomer's 1543 book On the Revolutions of the Heavenly Spheres argued that the Earth orbits the Sun?", "a": "Nicolaus Copernicus"},
         {"q": "Which 1687 book by Isaac Newton set out the laws of motion and universal gravitation?", "a": "The Principia (Mathematical Principles of Natural Philosophy)"},
-        {"q": "Who wrote On the Origin of Species, and in what year was it published?", "a": "Charles Darwin, in 1859"},
+        {"q": "Who wrote On the Origin of Species?", "a": "Charles Darwin"},
+        {"q": "In what year was On the Origin of Species first published?", "a": "1859"},
         {"q": "What is the central idea of Darwin's On the Origin of Species?", "a": "Species evolve by natural selection: traits that aid survival and reproduction spread"}
       ]
     }

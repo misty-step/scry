@@ -43,7 +43,8 @@
       "summary": "When heritable traits affect survival and reproduction, populations change over the generations.",
       "links": ["Inheritance", "Ecosystems"],
       "items": [
-        {"q": "Who wrote On the Origin of Species, and in what year was it published?", "a": "Charles Darwin, in 1859"},
+        {"q": "Who wrote On the Origin of Species?", "a": "Charles Darwin"},
+        {"q": "In what year was On the Origin of Species first published?", "a": "1859"},
         {"q": "Which naturalist arrived at the idea of natural selection independently of Charles Darwin?", "a": "Alfred Russel Wallace"},
         {"q": "In biology, what is natural selection?", "a": "Heritable traits that help survival and reproduction become more common over generations"},
         {"q": "In evolution, what is the ultimate source of new genetic variation?", "a": "Mutation"}

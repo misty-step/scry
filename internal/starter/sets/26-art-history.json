@@ -32,7 +32,8 @@
       "links": ["Light and shadow", "Modern art and abstraction"],
       "items": [
         {"q": "Which painting by Claude Monet gave Impressionism its name?", "a": "Impression, Sunrise"},
-        {"q": "In which city and year was the first Impressionist exhibition held?", "a": "Paris, in 1874"},
+        {"q": "In which city was the first Impressionist exhibition held?", "a": "Paris"},
+        {"q": "In what year was the first Impressionist exhibition held?", "a": "1874"},
         {"q": "What were the Impressionist painters chiefly trying to capture?", "a": "The momentary effect of light and atmosphere on a scene"},
         {"q": "What does it mean to paint en plein air, as the Impressionists often did?", "a": "To paint outdoors, directly from the scene"},
         {"q": "Which Dutch Post-Impressionist painted The Starry Night in 1889?", "a": "Vincent van Gogh"}

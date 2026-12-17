@@ -31,7 +31,8 @@
       "summary": "Muslims worship one God and follow the Qur'an, which they hold was revealed to the prophet Muhammad.",
       "links": ["Judaism", "Christianity", "Families of faith"],
       "items": [
-        {"q": "What is the holy book of Islam, and to whom do Muslims believe it was revealed?", "a": "The Qur'an, revealed to the prophet Muhammad"},
+        {"q": "What is the holy book of Islam?", "a": "The Qur'an"},
+        {"q": "To whom do Muslims believe the Qur'an was revealed?", "a": "The prophet Muhammad"},
         {"q": "What is the shahada, the first of the Five Pillars of Islam?", "a": "The profession of faith: there is no god but God, and Muhammad is his messenger"},
         {"q": "During which month of the Islamic calendar do Muslims fast from dawn to sunset?", "a": "Ramadan"},
         {"q": "To which city do Muslims make the pilgrimage called the hajj?", "a": "Mecca"},
