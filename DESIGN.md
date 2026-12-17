@@ -4,6 +4,10 @@ Scry helps a reader turn curiosity into understanding and keep it through recall
 
 **Owner ruling 2026-12-08 · One Thing at a Time.** Two nouns: a **Topic** holds **Concepts**, and Concepts hold cards. Every card and concept sits on a 0–5 mastery ladder with three one-word states: **Queued** (level 0; never asked cold), **Learning** (levels 1–3; the Socratic tutor and visual plates are active) and **Mastering** (levels 4–5; FSRS keeps it). Use stability at the last direct graded answer for the ladder. Related recall can change timing without promoting a card. Missing a review pulls a card back to Learning. Signed-in navigation is two tabs, **Study** and **Topics**. The whole-library Knowledge Map and Copy ID on Study cards are retired. See Learn stage, Topics, and Page headers below. Where older text in this file disagrees, this ruling wins.
 
+## Repairing compound questions
+
+**[SPLIT-1, SPLIT-2]** Keep the first look at a question unchanged. Inside Flag question, show one secondary choice only for “Asks more than one thing”. Explain the allowance before use. Keep the answer and repair preview away from recall. Put Question repairs in Settings. Use paper, ink, small cobalt labels, a quiet original and two numbered replacements with readable keys. Put Apply split beside Dismiss. After applying show Undo. Give the card editor a path back to its repairs. No required inbox, interruptions or progress overlays.
+
 ## Questions and waits · 16 December 2026
 
 **[FB-2]** A quiet flag and “Flag question” belong with the current card, outside the primary buttons. Open a small sheet with plain-language reasons, an optional note and a single send action. No screenshot or answer travels with this report. Return focus to the card and confirm there. On the card edit page, keep earlier reports behind a disclosure.

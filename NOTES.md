@@ -1,5 +1,10 @@
 # NOTES
 
+## Repairing compound questions [SPLIT-1, SPLIT-2]
+
+- A split means two independently gradable answers already supported by the original key. A comparison, mechanism or application can be a single target. Neither punctuation nor repeated misses prove that a question should split.
+- Automatic repairs require express, limited authorization. Restrict them to model proposals independently checked as safe on cards with no scored history. An agent may propose a split without spending model allowance. Let the learner or an authorized agent decide. Keep the original item and its due date as the main target, without attributing past performance to the new question. Keep an undo receipt and refuse conflicting changes. Leave exact text, active sessions and pre-existing feedback alone.
+
 ## Feedback during study [FB-2, WAIT-1]
 
 - A question report credits the card shown when the sheet opened. One selection or a note is enough. An explicit send prevents accidental reports. The existing feedback route handles ownership, export, recovery and configured event delivery. The first line starts with `Flagged question · ` so the card editor can show the latest five reports without a schema or API change. A manually authored feedback note with the same prefix and card reference will appear there too.

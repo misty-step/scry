@@ -11,6 +11,11 @@ This overview preserves Scry’s complete product and business contract, includi
 
 **Conceptual grading.** Jev and LLM escalation give accurate conceptual answers **Correct** even with zero shared words. Conceptual cards never use verbatim matching or show word diffs in review. Only explicit Exact-Text (`exact`) cards show word-for-word diff highlights.
 
+## Repairing compound questions
+
+- [SPLIT-1] When I flag a question that tests two independent facts, I can request a bounded check in the background. A report alone never spends money. I can authorize a limited number of future checks, choose whether safe repairs happen automatically, and stop them. I can keep studying. Scry should preserve comparisons, causal explanations and exact text. Require a second check of meaning and coverage before suggesting a generated split. Abstain on insufficient evidence.
+- [SPLIT-2] Preview both proposed questions and keys, apply together, dismiss or undo. Keep the main question’s reference and schedule. Give the other its own history starting at zero. Never regrade prior answers or modify a question under study. Protect against duplicate work, stale edits and another learner’s access. Show who suggested and applied a change. Agents can inspect, propose and decide through the same rules. Agent proposals always start as suggestions.
+
 ## While studying · 16 December 2026
 
 - [FB-2] On the first look at a card, during a lesson or recall and after checking, I can flag the question where I see it. I can say it tests more than one thing without typing, choose another problem or leave my own note. Tie the report to the card I saw. Keep my answer, grade, queue and place intact. Let me retry a failed send. Keep general app feedback and its optional screenshot separate. I can find my question feedback again when editing that card.
