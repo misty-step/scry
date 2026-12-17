@@ -97,6 +97,12 @@ func (u *UserStore) AddFeedback(ctx context.Context, f Feedback, now time.Time, 
 	if f.ID, err = res.LastInsertId(); err != nil {
 		return Feedback{}, err
 	}
+	if f.Split != nil {
+		f.Checking, err = u.queueSplit(ctx, tx, *f.Split, now)
+		if err != nil {
+			return Feedback{}, err
+		}
+	}
 	if queueEvent {
 		ev := FeedbackEventPayload{ID: newEventID(), Type: FeedbackEventType, FeedbackID: f.ID, Path: f.Path,
 			CardRef: f.CardRef, Note: f.Note, HasScreenshot: len(f.Screenshot) > 0, CreatedAt: f.CreatedAt}

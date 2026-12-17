@@ -13,6 +13,7 @@ import (
 // being asked.
 func (a *App) Run(ctx context.Context) {
 	go a.curriculumLoop(ctx)
+	go a.splitLoop(ctx)
 	if a.Push != nil {
 		go a.reminderLoop(ctx)
 	}

@@ -77,6 +77,9 @@ func (u *UserStore) Interactions(ctx context.Context, after, itemID int64, limit
 // mutations share the same trigger without pool state or a global actor.
 func (u *UserStore) withActivity(ctx context.Context, tx *sql.Tx, fn func(*sql.Tx) error) error {
 	var actor, timing any
+	if owner, ok := ctx.Value(automaticRepairKey{}).(int64); ok && owner == u.uid {
+		actor = "Scry"
+	}
 	if token, ok := ctx.Value(historyActorKey{}).(AgentToken); ok && token.UserID == u.uid && token.ID > 0 {
 		actor = "agent:" + token.Name
 	}

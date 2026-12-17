@@ -22,12 +22,14 @@ const feedbackSchema = `CREATE TABLE IF NOT EXISTS feedback (
 const feedbackIndex = `CREATE INDEX IF NOT EXISTS feedback_owner ON feedback(user_id,id DESC)`
 
 type Feedback struct {
-	ID         int64     `json:"id"`
-	Note       string    `json:"note"`
-	Path       string    `json:"path"`
-	CardRef    string    `json:"card_ref,omitempty"`
-	Screenshot []byte    `json:"screenshot_png,omitempty"`
-	CreatedAt  time.Time `json:"created_at"`
+	Split      *SplitRequest `json:"-"`
+	Checking   bool          `json:"-"`
+	ID         int64         `json:"id"`
+	Note       string        `json:"note"`
+	Path       string        `json:"path"`
+	CardRef    string        `json:"card_ref,omitempty"`
+	Screenshot []byte        `json:"screenshot_png,omitempty"`
+	CreatedAt  time.Time     `json:"created_at"`
 }
 
 // Question flags share the feedback log. General feedback can also carry
