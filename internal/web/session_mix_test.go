@@ -27,10 +27,14 @@ func mixReviewed(t *testing.T, us *store.UserStore, id int64, now, due time.Time
 // Check the rendered content so renaming a duplicate cannot hide it.
 func checkStudyProgress(t *testing.T, page string, position, total int) {
 	t.Helper()
-	progress := between(t, page, "data-session-gauge", "</details>")
+	hasNot(t, page, "data-session-ratio")
+	header := between(t, page, `class="study-subject`, "</div>")
+	progress := between(t, header, "data-session-gauge", "</details>")
 	gauge := between(t, progress, "<summary", "</summary>")
 	want := fmt.Sprintf("Card %d of %d", position, total)
 	has(t, gauge, `class="sr"`, `data-session-count>`+want)
+	text := strings.Join(strings.Fields(tagRE.ReplaceAllString(header, "")), "")
+	hasNot(t, text, fmt.Sprintf("%d/%d", position, total))
 	if got := strings.TrimSpace(tagRE.ReplaceAllString(gauge, "")); got != want {
 		t.Errorf("session progress text = %q, want only %q", got, want)
 	}

@@ -73,6 +73,13 @@ try {
       assert.equal(await q(".answer-actions button").count(), 2);
       assert.match(await q("[data-theme-button]").getAttribute("aria-label"), /^Appearance: (System|Light|Dark)/);
 
+      // Playwright visibility alone includes text painted behind the masthead.
+      const readable = locator => locator.evaluate(async el => {
+        await Promise.all(el.getAnimations().map(animation => animation.finished));
+        const box = el.getBoundingClientRect();
+        return [0.1, 0.5, 0.9].every(y =>
+          el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height * y)));
+      });
       const gauge = q("[data-session-gauge] summary");
       const phase = q(".study-phase summary");
       const phaseName = q("[data-card-state]");
@@ -86,6 +93,7 @@ try {
       else await phase.hover();
       await phaseName.waitFor();
       assert.equal(await phaseName.innerText(), await phase.getAttribute("aria-label"));
+      assert.ok(await readable(phaseName), "Phase name is covered");
       await shot("phase");
       if (label === "phone") await q("#prompt").tap();
       else await page.mouse.move(0, 0);
@@ -103,6 +111,8 @@ try {
       await toggleMix();
       await mix.waitFor();
       assert.match(await mix.innerText(), /^After this card · /);
+      assert.ok(await readable(mix), "Remaining mix is covered");
+      await shot("mix");
       await toggleMix();
       await mix.waitFor({ state: "hidden" });
 

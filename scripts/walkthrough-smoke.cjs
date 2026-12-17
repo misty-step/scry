@@ -132,7 +132,16 @@ const output = process.env.SCRY_WALKTHROUGH_SCREENSHOTS;
         const dark = colorScheme === "dark";
         if (navigation) {
           assert.equal(fg, dark ? "rgb(14, 17, 21)" : "rgb(236, 231, 219)");
-          assert.equal(bg, dark ? "rgb(135, 164, 252)" : "rgb(24, 62, 191)");
+          const blues = await control.evaluate(el => {
+            const swatch = el.appendChild(document.createElement("span"));
+            try {
+              return ["--plate", "--cobalt"].map(token => {
+                swatch.style.color = "var(" + token + ")";
+                return getComputedStyle(swatch).color;
+              });
+            } finally { swatch.remove(); }
+          });
+          assert(blues.includes(bg), "The active destination uses the theme’s cobalt ink");
         } else {
           assert.equal(fg, dark ? "rgb(14, 17, 21)" : "rgb(243, 239, 229)");
           assert.equal(bg, dark ? "rgb(236, 232, 222)" : "rgb(27, 26, 22)");
@@ -227,7 +236,8 @@ const output = process.env.SCRY_WALKTHROUGH_SCREENSHOTS;
           swatch.fillRect(0, 0, 1, 1);
           return luminance([...swatch.getImageData(0, 0, 1, 1).data]);
         };
-        const elements = card.querySelectorAll(".review-path, .review-mark, .compare-cell dt, .compare-answer, .why, [data-next]");
+        const elements = [...card.querySelectorAll(".review-path, .review-mark, .compare-cell dt, .compare-answer, .why, [data-next]"),
+          document.querySelector('.top-app .nav [aria-current="page"]')];
         return Math.min(...Array.from(elements, el => {
           paint(getComputedStyle(document.body).backgroundColor);
           paint(getComputedStyle(card).backgroundColor);
@@ -236,7 +246,7 @@ const output = process.env.SCRY_WALKTHROUGH_SCREENSHOTS;
           return (Math.max(ink, paper) + 0.05) / (Math.min(ink, paper) + 0.05);
         }));
       });
-      assert(contrast >= 4.5, `review text contrast ${contrast}:1`);
+      assert(contrast >= 4.5, `review and navigation text contrast ${contrast}:1`);
       const [core, learner] = await page.locator(".review-compare .compare-cell").evaluateAll(cells => cells.map(cell => {
         const box = cell.getBoundingClientRect(), style = getComputedStyle(cell);
         return { x: box.x, y: box.y, width: box.width, divider: [style.borderLeftWidth, style.borderTopWidth] };

@@ -1483,6 +1483,9 @@ html.gutter-stable { scrollbar-gutter: stable; }
 .study-context .focus-line { order: 1; flex: none; margin-inline-end: -10px; }
 .focus-line a { display: grid; place-items: center; width: var(--touch); height: var(--touch); color: var(--ink-muted); }
 .focus-line .icon { width: 18px; height: 18px; }
+/* An open disclosure can extend over the masthead on a phone. Raise its
+   stacking context only while the learner is reading it. */
+.session:has(details[name="study-help"][open]) { z-index: 4; }
 .study-phase, .session-gauge { position: relative; flex: none; }
 .session-gauge { margin-inline-start: auto; view-transition-name: study-count; }
 .study-phase summary, .session-gauge summary {
