@@ -106,8 +106,7 @@ Plan:
   history [--after N] [--item ID] [--limit N]
   plan goals | plan runs      save a goal or request a capped analysis
   splits [--card ID] [--before N]  inspect proposed question splits
-  splits propose              suggest a split
-  splits ID decisions         apply, skip or undo a split
+  splits propose | splits ID decisions
   proposals                   propose a change
   proposals ID decisions      respond to a proposal
   proposals ID check          answer a practice question

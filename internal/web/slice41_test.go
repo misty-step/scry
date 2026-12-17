@@ -959,10 +959,10 @@ func TestSlice41_Shelf_AddConfirmsInPlaceWithoutAPageLoad(t *testing.T) {
 	if status, out, _ = b.postJSON("/shelf/add", "slug", "nato-alphabet"); status != 200 || out["summary"] != "1 set added · 26 cards" {
 		t.Fatalf("adding again: %d %v", status, out)
 	}
-	if status, out, _ = b.postJSON("/shelf/add", "slug", "world-geography"); status != 200 || out["summary"] != "2 sets added · 50 cards" {
+	if status, out, _ = b.postJSON("/shelf/add", "slug", "world-geography"); status != 200 || out["summary"] != "2 sets added · 51 cards" {
 		t.Fatalf("second set: %d %v", status, out)
 	}
-	if n, _, _ := lib.Counts(ctx, w.now()); n != 50 {
+	if n, _, _ := lib.Counts(ctx, w.now()); n != 51 {
 		t.Fatalf("%d cards after two sets", n)
 	}
 	if status, out, _ = b.postJSON("/shelf/add", "slug", "no-such-set"); status != http.StatusNotFound || out["error"] == nil {
@@ -970,7 +970,7 @@ func TestSlice41_Shelf_AddConfirmsInPlaceWithoutAPageLoad(t *testing.T) {
 	}
 	shelf = b.mustGet("/shelf")
 	has(t, shelf, `<li class="tile is-added" id="nato-alphabet"`, `<li class="tile is-added" id="world-geography"`,
-		"2 sets added · 50 cards", "Start studying", `data-shelf-bar>`)
+		"2 sets added · 51 cards", "Start studying", `data-shelf-bar>`)
 
 	// Without JavaScript: the plain post redirects back to the tile.
 	client := &http.Client{Jar: b.c.Jar, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}

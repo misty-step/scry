@@ -115,7 +115,7 @@ func (r *run) splits(args []string) error {
 	q := url.Values{}
 	for arg, field := range map[string]string{"card": "card_id", "before": "before"} {
 		fs.Func(arg, field, func(s string) error {
-			n, err := id(field, s)
+			n, err := id(strings.ReplaceAll(field, "_", " "), s)
 			q.Set(field, n)
 			return err
 		})

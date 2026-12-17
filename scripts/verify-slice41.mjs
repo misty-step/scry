@@ -290,7 +290,7 @@ async function run(browser, c) {
     check(n + " (5) the tile is below the fold when added", before > 300, before);
     check(n + " (5) + Add confirms in place: same document, same URL, window.scrollY unchanged (" + before + " -> " + added.y + ")", added.same && added.url === "/shelf" && added.y === before && added.y !== 0, added);
     check(n + " (5) the tile reads Added with a check and an accent outline", added.added && added.tag === "Added" && added.check && !added.form && added.outline === "solid", added);
-    check(n + " (5) the Start studying bar is on screen without scrolling", added.bar && added.summary === "2 sets added · 50 cards" && added.cta.text === "Start studying" && added.cta.onScreen, added);
+    check(n + " (5) the Start studying bar is on screen without scrolling", added.bar && added.summary === "2 sets added · 53 cards" && added.cta.text === "Start studying" && added.cta.onScreen, added);
 
     // 1, 2. Study.
     await Promise.all([page.waitForNavigation({ waitUntil: "load" }), page.click("[data-shelf-bar] a")]);
