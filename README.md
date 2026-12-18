@@ -115,6 +115,12 @@ the browser can request microphone permission and send validated PCM WAV audio
 to this service once recording stops (no repeated live transcription).
 SCRY_TEST_SPEECH supplies a reproducible phrase for voice demos.
 
+### Organize whole topics
+
+Open **Topics → By topic** (`/library?view=by-topic`). Search by topic or concept name. Choose **Priority**, **Newest** or **A–Z** to sort. The strip under each title shows the topic’s cards across Queued, Learning and Mastering. Expand it for exact counts. Open the title for the topic’s contents.
+
+**Focus** gives the whole subject priority in upcoming mixed sessions. A concept pin still comes first. **Pause** takes that subject out of mixed Study until **Resume**. Neither action changes a grade or due date. A focused topic includes new cards and child concepts automatically. Its preference is stored with the idea and travels with per-user backups.
+
 ### Ask something during Study
 
 A new account starts at **What do you want to know?** Try “Why can I recognize a word but struggle to recall it?” in test mode. **Teach me** opens the explanation as soon as the first complete idea arrives. The full outline stays under **All questions**. **Keep for practice** saves the first question. **Try it** checks it without scheduling a grade.
@@ -942,6 +948,8 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | [STUDIO-1] Private concept tutor, full-page lesson and focus return, exact-card context, inline example, verified references and cache | TestTutorRejectsRubricFromStoredReviewAndModel; TestTutorEricssonLessonDoesNotLeakJevRubric, TestTutorSpacingReviewUsesAConcreteWorkedExample, TestTutorGenericBrowserFallbackShowsTheAnswerOnce, TestTutorAdapterRequestsAConciseWorkedExampleAndRejectsRepeatedSteps; TestSTUDIO1TutorPersonalizesExactReviewAndCaches; TestFB1StickyViewportAndSTUDIO1TutorBrowser; TestConceptStudioRoundTripPreservesReviewQueueAndSchedule |
 | [FIT-1] Exposure, linked prerequisites, order and headroom | TestStory_FIT1_ExposureAndPrivatePrerequisites, TestStory_FIT1_CurrentEvidenceAndOneAcceptedStep, TestStory_FIT1_AcceptedStepSurvivesTheCandidateLimit, TestStory_FIT1_KeepAcceptedStepAfterSameDeckReview, TestStory_FIT1_BridgeUsesOnlySpareFocusedRoom |
 | [FIT-1] Tutor context, optional check, privacy and return | TestFIT1TutorBalancesWrittenEvidenceAndKeepsItPrivate, TestStory_FIT1_QuickCheckPreservesPendingReview, TestStory_FIT1_ProgressOffersAnAcceptedStepAtTheCap, TestStory_FIT1_HeldReviewTeachesItsOwnStep, TestStory_FIT1_ForeignBlankAndStaleChecksNeverReachTheJudge |
+| [TOPICS-1] Search, sort, page and inspect whole topics | TestStory_TOPICS1_MixAcrossChildrenAndPrivateRoots, TestStory_TOPICS1_ManageAcrossPagesWithoutScript, scripts/verify-study-experience.mjs |
+| [TOPICS-2] Whole-topic focus, pause, priority, privacy and recovery | TestStory_TOPICS2_FocusSurvivesRestoreAndReachesPastBacklog, TestStory_TOPICS2_PriorityProtectsUrgencyPinsAndOpenSessions, TestStory_TOPICS1_MixAcrossChildrenAndPrivateRoots |
 | [PIN-1] Personal priorities, protected reviews, practice order and restart | TestStory_PIN1_TopicsAndStudySharePrivatePriorities, TestStory_PIN1_ProtectsUrgentReviewSlotsAndOrdersPractice, TestStory_PIN1_PinsOutliveRestartAndBeatTheCandidateWindow |
 | [MIX-1] Remaining session mix and scheduled review totals | TestStory_MIX1_StudyProgressMatchesPreviewAndSnooze, TestStory_MIX1_PracticeIsDistinctFromScheduledReview, TestStory_MIX1_StatsCountOnlyScheduledReviewsDueBeforeLocalMidnight |
 | [CLEAR-1] Standalone agent cards, exact text exceptions and simple lesson controls | TestStory_CLEAR1_AgentCardQuality, TestStory_PHONE1_LessonSectionsAndMultilineFollowUp |

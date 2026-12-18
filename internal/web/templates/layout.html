@@ -34,6 +34,7 @@
 <script src="{{asset "transition.js"}}" blocking="render"></script>
 {{if or (eq .Nav "study") (eq .Nav "learn")}}<link rel="stylesheet" href="{{asset "composer.css"}}">{{end}}
 {{if eq .Nav "study"}}<link rel="stylesheet" href="{{asset "practice.css"}}">{{end}}
+{{if eq .Nav "library"}}<link rel="stylesheet" href="{{asset "topics.css"}}">{{end}}
 {{if and (not .Tiles) (or .Session .Check .Exercise (eq .Nav "study") (eq .Nav "learn"))}}<script src="{{asset "voice.js"}}" data-recorder="{{asset "recorder.js"}}" defer></script>{{end}}
 <script src="{{asset "app.js"}}" defer></script>
 <link rel="stylesheet" href="{{asset "playground/press.css"}}">

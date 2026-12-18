@@ -74,6 +74,9 @@ var libraryFlash = map[string]string{
 }
 
 func (s *Server) library(w http.ResponseWriter, r *http.Request, c *rc) error {
+	if r.PathValue("id") == "" && r.URL.Query().Get("view") == "by-topic" {
+		return s.topicIndex(w, r, c)
+	}
 	return s.libraryPage(w, r, c, materialForm{})
 }
 

@@ -219,6 +219,8 @@ func New(a *app.App, log *slog.Logger) *Server {
 	mux.Handle("POST /concepts/{id}/practice", s.member(s.studioPractice))
 
 	mux.Handle("GET /library", s.member(s.library))
+	mux.Handle("POST /library/topics/{id}/priority", s.member(s.topicPreference))
+	s.actionGET(mux, "/library/topics/{id}/priority", "/library?view=by-topic")
 	mux.Handle("GET /library/ideas/{id}", s.member(s.library))
 	mux.Handle("POST /library/ideas/{id}/materials", s.member(s.ideaMaterialAdd))
 	mux.Handle("POST /library/ideas/{id}/remove", s.member(s.ideaRemove))

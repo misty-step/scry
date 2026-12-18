@@ -1,5 +1,12 @@
 # NOTES
 
+## Managing whole topics [TOPICS-1, TOPICS-2]
+
+- Keep Topics on the existing concept view by default. **By topic** groups cards under their top-level subject. The numbered outline still owns the hierarchy. The progress strip counts cards using the same mastery levels as Study. A saved reading contributes to the concept index but has no card to count here. Due counts omit held and paused cards.
+- A star gives a topic priority. Individual pins still outrank that choice. Multiple topics can share focus. Priority sort shows active focus first, ordinary topics next, then paused topics. Newest and A–Z change browsing order only. No drag ordering or changing outline membership is implied.
+- Store focus once on the root, with an off default for old libraries. Pause and Resume keep both this preference and child-level controls. The scheduler reserves reviews before reordering, then favors eligible introductions from pins and focused subjects before the ordinary page. Preserve existing limits, eligibility and focused sessions.
+- Each change submits an explicit desired state. The forms work without script. When enhanced, the page restores expanded breakdowns and keeps the neighboring row in view after sorting.
+
 ## Recent concepts [DAILY-5]
 
 Queued shows the latest concepts added to this library first. Use concept insertion order, including for simultaneous imports and saved readings. Edits and new cards on an existing concept leave its position alone. All concepts, Learning and Mastering retain their previous order. Only a deliberate pin or a focused start changes what the learner will study.

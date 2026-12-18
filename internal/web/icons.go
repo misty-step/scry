@@ -22,6 +22,7 @@ var iconPaths = map[string]string{
 
 	// Actions and states
 	"mic":      `<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-3 0h6"/>`,
+	"focus":    `<path d="m12 2.5 2.9 6.1 6.6.9-4.8 4.6 1.1 6.6-5.8-3.2-5.8 3.2 1.1-6.6-4.8-4.6 6.6-.9z"/>`,
 	"pin":      `<path d="M8 3h8m-7 0v6l-3 4v1h12v-1l-3-4V3M12 14v7"/>`,
 	"search":   `<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>`,
 	"plus":     `<path d="M12 5v14M5 12h14"/>`,

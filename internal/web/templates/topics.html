@@ -1,0 +1,109 @@
+{{define "head"}}<script defer src="{{asset "topics.js"}}"></script>{{end}}
+{{define "main"}}
+<div class="topic-board">
+  <header class="page-head">
+    <div class="index-heading">
+      <h1 class="display page-title">{{icon "library"}}Topics</h1>
+      <a class="btn" href="/shelf">{{icon "cards"}}Starter sets</a>
+    </div>
+    {{template "topic-views" true}}
+  </header>
+
+  <aside class="topic-rail">
+    <nav class="topic-groups" aria-label="Filter topics">
+      <a href="{{.All}}"{{if not .Filter.State}} aria-current="page"{{end}}>All <span>{{count .Index.Total}}</span></a>
+      <a href="{{.Focus}}"{{if eq .Filter.State "focus"}} aria-current="page"{{end}}>In focus <span>{{count .Index.Focused}}</span></a>
+      <a href="{{.Paused}}"{{if eq .Filter.State "paused"}} aria-current="page"{{end}}>Paused <span>{{count .Index.Paused}}</span></a>
+    </nav>
+    <details class="focus-guide">
+      <summary>Priority help {{icon "chevron"}}</summary>
+      <p>Due reviews come first. Within reviews and new cards, Study favors pinned concepts, then topics in focus.</p>
+      <p>Focus includes new additions. Pause skips a topic in mixed sessions until you resume it.</p>
+    </details>
+  </aside>
+
+  <section class="topic-results" aria-label="Whole topics">
+    <div class="index-tools topic-tools">
+      <form class="search" action="/library" method="get" role="search">
+        <input type="hidden" name="view" value="by-topic">
+        {{if .Filter.State}}<input type="hidden" name="group" value="{{.Filter.State}}">{{end}}
+        {{if ne .Filter.Sort "priority"}}<input type="hidden" name="sort" value="{{.Filter.Sort}}">{{end}}
+        <label class="sr" for="find">Search topics and concepts</label>
+        <input class="input" id="find" name="find" type="search" placeholder="Search topics" value="{{.Filter.Search}}" data-search aria-keyshortcuts="/">
+        <button type="submit" aria-label="Search">{{icon "search"}}</button>
+      </form>
+      <nav aria-label="Sort topics" class="topic-sort">
+        <a href="{{.Priority}}"{{if eq .Filter.Sort "priority"}} aria-current="page"{{end}}>Priority</a>
+        <a href="{{.Recent}}"{{if eq .Filter.Sort "recent"}} aria-current="page"{{end}}>Newest</a>
+        <a href="{{.Name}}"{{if eq .Filter.Sort "name"}} aria-current="page"{{end}}>A–Z</a>
+      </nav>
+    </div>
+    {{if .Filter.Search}}<p class="index-query">Matching “{{.Filter.Search}}” · <a href="{{.Clear}}" class="link">Clear search</a></p>{{end}}
+    <p role="status" class="topic-notice">{{.Notice}}</p>
+    <div class="topic-page">
+    {{if .Index.Rows}}
+    <div class="mix-key" aria-label="Card progress">
+      <span>Queued</span><span>Learning</span><span>Mastering</span>
+    </div>
+    <svg width="0" height="0" aria-hidden="true" class="mix-inks">
+      <defs>
+        <pattern id="queued-ink" width="4" height="4" patternUnits="userSpaceOnUse">
+          <rect width="4" height="4" fill="currentColor" opacity=".09"/>
+          <circle cx="2" cy="2" r=".8" fill="currentColor"/>
+        </pattern>
+        <pattern id="learning-ink" width="4" height="4" patternUnits="userSpaceOnUse">
+          <path d="M-1 1L1 -1M0 4L4 0M3 5L5 3" stroke="currentColor" stroke-width="2"/>
+        </pattern>
+      </defs>
+    </svg>
+    <ul class="topic-list">
+      {{range .Index.Rows}}
+      <li class="topic-entry{{if .Paused}} is-paused{{else if .Focused}} in-focus{{end}}" id="topic-{{.ID}}" tabindex="-1">
+        <div class="topic-subject">
+          <a href="/library/ideas/{{.ID}}">{{.Title}}</a>
+          {{if .Paused}}<span class="topic-status">Paused{{if .Focused}} · Focus on resume{{end}}</span>{{end}}
+        </div>
+        {{if .Cards}}
+        <details class="topic-mix">
+          <summary aria-label="{{.Title}} · {{countLabel .Cards "card" "cards"}} · {{.Due}} due · {{.Queued}} queued, {{.Learning}} learning, {{.Mastering}} mastering">
+            <svg height="8" width="100%" aria-hidden="true">
+              <rect width="{{cardPercent .Queued .Cards}}" height="8" fill="url(#queued-ink)"/>
+              <rect x="{{cardPercent .Queued .Cards}}" width="{{cardPercent .Learning .Cards}}" height="8" fill="url(#learning-ink)"/>
+              <rect x="{{cardPercent (add .Queued .Learning) .Cards}}" width="{{cardPercent .Mastering .Cards}}" height="8" fill="currentColor"/>
+            </svg>
+            <span>{{countLabel .Cards "card" "cards"}}{{if .Due}} · <strong>{{count .Due}} due</strong>{{end}}</span>{{icon "chevron"}}
+          </summary>
+          <dl>{{template "phase-total" (dict "Name" "Queued" "N" .Queued)}}{{template "phase-total" (dict "Name" "Learning" "N" .Learning)}}{{template "phase-total" (dict "Name" "Mastering" "N" .Mastering)}}</dl>
+        </details>
+        {{else}}<span class="topic-empty">No cards yet</span>{{end}}
+        <form class="topic-actions" method="post" action="{{printf "/library/topics/%d/priority?%s" .ID $.Params}}">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          {{if not .Paused}}
+          <button name="preference" value="{{if .Focused}}unfocus{{else}}focus{{end}}" aria-label="{{if .Focused}}Remove focus from{{else}}Focus on{{end}} {{.Title}}" aria-pressed="{{.Focused}}">
+            {{icon "focus"}}{{if .Focused}}Focused{{else}}Focus{{end}}
+          </button>
+          {{end}}
+          <button name="preference" value="{{if .Paused}}resume{{else}}pause{{end}}" aria-label="{{if .Paused}}Resume{{else}}Pause{{end}} {{.Title}}">
+            {{if .Paused}}{{icon "release"}}Resume{{else}}{{icon "hold"}}Pause{{end}}
+          </button>
+        </form>
+      </li>
+      {{end}}
+    </ul>
+    {{else}}
+    <div class="topic-none">
+      {{if .Filter.Search}}No matching topics here.{{else if eq .Filter.State "focus"}}Choose Focus on a topic to give it priority.{{else if eq .Filter.State "paused"}}No paused topics.{{else}}Add a topic to get started.{{end}}
+      {{if .Filter.State}}<a href="{{.All}}" class="link">All topics</a>{{end}}
+    </div>
+    {{end}}
+    <nav class="index-pages" aria-label="Topic pages">
+      <a class="link quiet" href="/library?view=topics">Browse outline</a>
+      {{with .Previous}}<a class="link" rel="prev" href="{{.}}">Previous</a>{{end}}
+      {{if gt .Index.Pages 1}}<span class="meta">{{count .Index.Page}} / {{count .Index.Pages}}</span>{{end}}
+      {{with .Next}}<a class="link" rel="next" href="{{.}}">Next</a>{{end}}
+    </nav>
+    </div>
+  </section>
+</div>
+{{end}}
+{{define "phase-total"}}<div><dt>{{.Name}}</dt><dd>{{count .N}}</dd></div>{{end}}

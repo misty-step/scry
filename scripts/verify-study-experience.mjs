@@ -306,6 +306,30 @@ try {
       await savedTheme;
       await page.reload();
       assert.equal(await q("html").getAttribute("data-theme"), newTheme);
+      // [TOPICS-1, TOPICS-2] Exercise the enhanced forms, including a
+      // round trip through the server and keyboard operation after a move.
+      await page.goto(base + "/library");
+      await page.getByRole("link", { name: "By topic", exact: true }).click();
+      const subject = q(".topic-entry:has(.topic-mix)").first();
+      const key = await subject.getAttribute("id");
+      const topic = q("#" + key);
+      const focus = topic.locator("button[value=focus]");
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      await topic.locator("summary").click();
+      assert.deepEqual(await topic.locator("dt").allTextContents(), ["Queued", "Learning", "Mastering"]);
+      await focus.focus();
+      await page.keyboard.press("Enter");
+      await topic.locator("button[value=unfocus]").waitFor();
+      await shot("topic-focus");
+      await page.reload();
+      await topic.locator("button[value=pause]").click();
+      await topic.locator("button[value=resume]").waitFor();
+      await page.getByRole("link", { name: /^Paused / }).click();
+      await topic.locator("button[value=resume]").click();
+      await topic.waitFor({state:"detached"});
+      await page.getByRole("link", { name: /^In focus / }).click();
+      await topic.locator("button[value=unfocus]").click();
+      await topic.waitFor({state:"detached"});
       assert.deepEqual(errors, []);
       results.push({ label, viewport, optimisticSnoozeMs: elapsed, nextSynchronous: true,
         progress: [before, `Card ${position} of ${Number(total) - 1}`], recoveredBothDrafts: true, replayClearsFeedback: true });
