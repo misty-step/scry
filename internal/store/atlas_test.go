@@ -57,6 +57,18 @@ func TestStory_ATLAS1_ATLAS2_PrivateStagesAndRecall(t *testing.T) {
 	if a.Count != 1 || len(h.Traces) != 1 || h.Missing != 1 || h.Arrivals[0] != 1 || h.Names[0][0] != "Polaris" || h.Count[59] != 0 || h.Count[60] != 1 || h.Sum[60] != 1 || math.Abs(h.Sum[120]-srs.Retrievability(1, 1)) > 1e-8 {
 		t.Fatalf("unexpected counts %d, %d, %d, %d traces, %d missing", h.Count[59], h.Count[60], h.Count[120], len(h.Traces), h.Missing)
 	}
+	// A reviewed sibling in the same account must disappear from filtered
+	// aggregates and individual traces, even when the topic still matches.
+	if _, err := s.db.Exec(`INSERT INTO reviews(user_id,item_id,at,answer,verdict,reason)
+ VALUES(1,2,100,'','right','');
+ INSERT INTO direct_transitions VALUES(1,last_insert_rowid(),2,2,1,0,100,172801,.9,NULL);`); err != nil {
+		t.Fatal(err)
+	}
+	all := read(atlas.Query{Currents: true})
+	only := read(atlas.Query{Currents: true, Search: "Polaris", Literal: true})
+	if all.History.Count[120] != 2 || only.History.Count[120] != 1 || len(only.History.Traces) != 1 || only.History.Traces[0].Concept != 4 {
+		t.Fatal("selection leaked into recall history")
+	}
 	if n := read(atlas.Query{Topic: 3, Currents: true}).Count; n != 0 {
 		t.Fatal("another learner's topic")
 	}

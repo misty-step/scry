@@ -86,9 +86,13 @@ func Example(q Query, now int64) Result {
 	if len(ids) == 0 {
 		return out
 	}
+	selected := make(map[int64]bool, len(ids))
+	for _, id := range ids {
+		selected[id] = true
+	}
 	for _, t := range topics {
 		for _, c := range t.Concepts {
-			if !ids[c.ID] || c.Stage == 1 || q.Card != 0 && q.Card != c.ID {
+			if !selected[c.ID] || c.Stage == 1 || q.Card != 0 && q.Card != c.ID {
 				continue
 			}
 			line := Trace{ID: c.ID, Topic: t.ID, Concept: c.ID, Name: c.Name}

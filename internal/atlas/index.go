@@ -192,11 +192,11 @@ func matching(q Query, terms []string, t *Topic, c Concept) bool {
 
 // Index sends just one page of names and the distribution of every group.
 // The ID set is used only when the reader requests curves.
-func Index(all []Topic, q Query, created, now int64) (Result, map[int64]bool) {
+func Index(all []Topic, q Query, created, now int64) (Result, []int64) {
 	var out Result
-	var ids map[int64]bool
+	var ids []int64
 	if q.Currents {
-		ids = map[int64]bool{}
+		ids = []int64{}
 		out.History = newHistory(q.Days, created, now)
 		out.History.TracePage = max(1, q.TracePage)
 	}
@@ -249,7 +249,7 @@ func Index(all []Topic, q Query, created, now int64) (Result, map[int64]bool) {
 				continue
 			}
 			if ids != nil {
-				ids[c.ID] = true
+				ids = append(ids, c.ID)
 				out.History.addArrival(c.Added, c.Name)
 			}
 		}

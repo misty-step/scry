@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"time"
 
 	"scry/internal/atlas"
@@ -10,11 +11,13 @@ import (
 
 // Keep empty topics in the queue. A root with children is itself a concept
 // only if it holds cards directly. Never transfer prompts, answers or notes.
+// Scan a learner's ideas once, then seek each root and count by key. Without
+// CROSS JOIN SQLite can scan the learner's whole library once per root.
 const atlasSQL = `SELECT r.id,r.title,r.topic_focus,p.idea_id IS NOT NULL,
- i.id,i.title,i.created_at,coalesce(c.cards,0),coalesce(c.state,1)
- FROM ideas i JOIN ideas r ON r.user_id=i.user_id AND r.id=coalesce(i.parent_id,i.id)
+ i.id,i.title,i.created_at,coalesce(c.cards,0),CASE WHEN coalesce(c.cards,0)=0 THEN 1 ELSE ` + conceptStateSQL + ` END
+ FROM ideas i CROSS JOIN ideas r ON r.user_id=i.user_id AND r.id=coalesce(i.parent_id,i.id)
  LEFT JOIN paused_topics p ON p.user_id=r.user_id AND p.idea_id=r.id
- LEFT JOIN concept_standing c ON c.user_id=i.user_id AND c.idea_id=i.id
+ LEFT JOIN concept_counts c ON c.user_id=i.user_id AND c.idea_id=i.id
  WHERE i.user_id=?1 AND i.deleted_at=0 AND r.deleted_at=0 AND r.parent_id IS NULL
  AND (i.id<>r.id OR c.cards>0 OR NOT EXISTS(
  SELECT 1 FROM ideas k WHERE k.user_id=i.user_id AND k.parent_id=r.id AND k.deleted_at=0))
@@ -58,17 +61,25 @@ func (u *UserStore) Atlas(ctx context.Context, q atlas.Query, created, now time.
 	if len(ids) == 0 {
 		return out, nil
 	}
+	// Seek only selected concepts. The join order lets SQLite walk the
+	// existing card and scored-review indexes in chronological order without
+	// sorting or materializing the learner's full history.
+	selected, err := json.Marshal(ids)
+	if err != nil {
+		return empty, err
+	}
 	// Stream one card at a time. A missing historical transition stays a
 	// gap. Only the matching last direct review can use a stored snapshot.
 	rs, err := tx.QueryContext(ctx, `SELECT t.id,t.idea_id,coalesce(i.parent_id,i.id),i.title,r.at,r.verdict,
  coalesce(d.stability,CASE WHEN t.direct_reviewed_at=r.at THEN t.direct_stability
  WHEN t.direct_reviewed_at=0 AND t.last_review=r.at AND t.verification_deadline=0 THEN t.stability ELSE 0 END)
- FROM items t JOIN ideas i ON i.id=t.idea_id AND i.user_id=t.user_id
- JOIN reviews r ON r.user_id=t.user_id AND r.item_id=t.id
+ FROM ideas i NOT INDEXED
+ CROSS JOIN items t INDEXED BY items_idea ON t.idea_id=i.id AND t.user_id=i.user_id
+ CROSS JOIN reviews r INDEXED BY reviews_study_latest ON r.user_id=t.user_id AND r.item_id=t.id
  LEFT JOIN direct_transitions d ON d.user_id=r.user_id AND d.review_id=r.id
- WHERE t.user_id=?1 AND t.deleted_at=0 AND r.practice=0 AND r.at<=?2
- AND (?3=0 OR coalesce(i.parent_id,i.id)=?3) AND (?4=0 OR t.idea_id=?4) AND (?5=0 OR t.id=?5)
- ORDER BY t.id,r.at,r.id`, u.uid, ts(now), q.Topic, q.Concept, q.Card)
+ WHERE i.user_id=?1 AND i.id IN (SELECT value FROM json_each(?2))
+ AND t.deleted_at=0 AND r.practice=0 AND r.at<=?3 AND (?4=0 OR t.id=?4)
+ ORDER BY i.id,t.id,r.at,r.id`, u.uid, string(selected), ts(now), q.Card)
 	if err != nil {
 		return empty, err
 	}
@@ -79,9 +90,6 @@ func (u *UserStore) Atlas(ctx context.Context, q atlas.Query, created, now time.
 		var v atlas.Review
 		if err := rs.Scan(&t.ID, &t.Concept, &t.Topic, &t.Name, &v.At, &v.Verdict, &v.Stability); err != nil {
 			return empty, err
-		}
-		if !ids[t.Concept] {
-			continue
 		}
 		if trace.ID != t.ID {
 			out.History.Add(trace, 1)
