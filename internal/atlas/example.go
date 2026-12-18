@@ -29,7 +29,7 @@ var examples = []string{
 	"The art of writing|Metaphor|Parallelism|Point of view|Active voice|Subtext",
 	"Japanese grammar|Particles|Verb stems|Counters|Adjectives|Polite forms",
 	"Probability|Bayes’ rule|Random variables|Independence|Expectation|Variance",
-	"Light & optics|Refraction|Diffraction|Polarization|Interference|Lenses",
+	"Light & optics|Refraction|Diffraction|Polarization|Interference|Total internal reflection",
 	"Geometry|Similar triangles|Area|Tangents|Congruence|The unit circle",
 	"Physics of sound|Harmonics|Standing waves|Frequency|Resonance|Doppler effect",
 }
