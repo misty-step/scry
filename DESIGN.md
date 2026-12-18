@@ -14,6 +14,10 @@ Inside Topics, offer an optional Atlas. Keep Study untouched. Lead with a grid o
 
 Currents carries the selection to a time axis. Overlay individual forgetting curves for a small selection and summarize the entire population when dense. Use a separate baseline for arrivals. No invented recall for untested material. Start at a month, allow all time, show the estimate at the cursor and respect reduced motion. Keep example data and account data separate.
 
+**[ATLAS-3, ATLAS-4]** Apply sentence case to generated subject labels without rewriting learner titles. Each subject gets its own cobalt engraving in a reserved area beside the label. Preserve all of the artwork and reflow long titles. Priority is a working list. Put focus, pause and resume within reach on each row and keep Undo at hand.
+
+In Currents state the population and denominator next to the estimate. Prefer one legible mean with a keyed density field. Identify the date, probability range and population under inspection. Name arrivals and show an individual curve on request. Each memory is identifiable by its question, with the concept as context. Give the same information by keyboard and touch. Keep answers off this surface.
+
 ## Repairing compound questions
 
 **[SPLIT-1, SPLIT-2]** Keep the first look at a question unchanged. Inside Flag question, show one secondary choice only for “Asks more than one thing”. Explain the allowance before use. Keep the answer and repair preview away from recall. Put Question repairs in Settings. Use paper, ink, small cobalt labels, a quiet original and two numbered replacements with readable keys. Put Apply split beside Dismiss. After applying show Undo. Give the card editor a path back to its repairs. No required inbox, interruptions or progress overlays.

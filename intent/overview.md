@@ -19,6 +19,9 @@ This overview preserves Scry’s complete product and business contract, includi
 - [ATLAS-1] From Topics I can visually browse my whole library, including never-studied and paused topics. Find related ideas, narrow by stage, open a topic, and move the whole topic into focus, back to normal or out of rotation. Preserve the contents and let me undo a priority change.
 - [ATLAS-2] I can follow the same selection through time in Currents, starting with the past month and expanding to the life of my account. Show when concepts arrived, how reviews renewed estimated recall, and where no estimate is possible. Keep one memory legible and large collections navigable.
 
+- [ATLAS-3] Recognize each subject by a legible sentence-case heading and its own well-fitted illustration. In Priority, let me change whole topics in place, see the effect and reverse a mistake, including in a large library.
+- [ATLAS-4] In Currents tell me what is averaged and what has no estimate. I can inspect the marks with a pointer, touch or keyboard, tell individual memories apart within a concept and open one memory’s own curve and review history.
+
 ## Repairing compound questions
 
 - [SPLIT-1] When I flag a question that tests two independent facts, I can request a bounded check in the background. A report alone never spends money. I can authorize a limited number of future checks, choose whether safe repairs happen automatically, and stop them. I can keep studying. Scry should preserve comparisons, causal explanations and exact text. Require a second check of meaning and coverage before suggesting a generated split. Abstain on insufficient evidence.
