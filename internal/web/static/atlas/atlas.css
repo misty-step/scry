@@ -55,6 +55,10 @@ nav svg,.search svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-
 i{display:inline-block;border-radius:50%;height:13px;width:13px;border:1.3px solid var(--blue);flex:none}
 .s2{background:linear-gradient(to right,var(--blue) 50%,transparent 50%)}
 .s3{background:var(--blue)}
+.location{display:flex;align-items:center;justify-content:space-between;gap:0 12px;flex-wrap:wrap}
+#path{flex:1}
+.location:has(#scope:not([hidden])) #path{justify-content:end}
+#path button{overflow-wrap:anywhere;text-align:left}
 #path:not(:empty),#notice:not(:empty){margin-top:12px;flex-wrap:wrap}
 #notice:not(:empty){position:sticky;top:10px;z-index:2;background:var(--ink);color:var(--paper);padding:0 14px;min-height:48px;border-radius:6px;flex-wrap:nowrap;overflow-wrap:anywhere}
 #notice span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
@@ -119,10 +123,13 @@ i{display:inline-block;border-radius:50%;height:13px;width:13px;border:1.3px sol
 .pages input{border:1px solid var(--line);border-radius:5px;text-align:center;background:transparent;max-width:54px;min-height:44px}
 #chart{margin:0 auto;max-width:1100px}
 .detail:has(+ #chart){max-width:1100px;margin-bottom:18px}
+.detail:has(+ #chart) .topic:not(:has(.actions)){padding-bottom:12px}
+.detail:has(+ #chart) .topic:not(:has(.actions)) h2{font-size:clamp(28px,3vw,42px);line-height:1.1}
+#chart>.links{border-top:1px solid var(--line);padding-top:8px}
 #reading{gap:14px}
 #reading b{font-size:62px;color:var(--blue);min-width:95px}
 #reading span{font-size:15px}
-.plot{position:relative;margin-top:16px;cursor:crosshair;touch-action:pan-y}
+.plot{position:relative;margin-top:6px;cursor:crosshair;touch-action:pan-y}
 .tip{position:absolute;pointer-events:none;color:var(--paper);background:var(--ink);padding:9px 12px;border-radius:6px;font-size:14px;width:max-content;max-width:min(300px,100%);overflow-wrap:anywhere}
 .tip span{display:block;font-size:12px;margin-top:3px}
 .tip strong{font-weight:500}
@@ -130,7 +137,7 @@ i{display:inline-block;border-radius:50%;height:13px;width:13px;border:1.3px sol
 .plot input{position:absolute;inset:0 12px 0 40px;pointer-events:none;opacity:0;width:calc(100% - 52px);height:100%;margin:0}
 .plot:has(:focus-visible){outline:2px solid var(--blue)}
 .no-data{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%);width:fit-content;max-width:85%;background:var(--paper);padding:12px;text-align:center}
-.caption{margin:12px 0;flex-wrap:wrap}
+.caption{margin:14px 0 4px;flex-wrap:wrap}
 .legend,.legend span,.trace-head,.event{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .legend{column-gap:18px}
 .legend span:before{content:"";display:block;background:var(--blue)}
@@ -180,10 +187,14 @@ details p{margin:0 0 14px;max-width:75ch}
  .search input{max-width:none}
  .search{margin-bottom:5px;border-bottom:1px solid var(--line)}
  #view{padding-block:18px}
- .chart-head{flex-wrap:wrap}
+ .chart-head{flex-wrap:wrap;gap:6px}
+ .caption{margin-top:6px}
+ .plot canvas{height:clamp(275px,36vh,380px)}
+ #chart-help{margin-top:6px}
  .period button{padding-inline:12px}
  .caption{font-size:13px;gap:8px}
  .legend{column-gap:12px}
+ .legend span{gap:5px}
  #reading span{font-size:14px}
  #reading b{min-width:76px;font-size:52px}
  .field{min-height:86px}

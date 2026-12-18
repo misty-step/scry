@@ -63,9 +63,11 @@ window.drawCurrents = (root,h,q,esc,cards) => {
     <small id="chart-help">Drag to explore. Use left and right for dates, up and down for marks.</small>
     ${h.Missing?`<p class="gap">${fmt(h.Missing)} review${h.Missing===1?" has":"s have"} no recorded stability. The curve stops at each gap.</p>`:""}
     ${memories()}`;
+  // The key should be in view before the reader encounters the first mark.
+  $(".plot").before($(".caption"));
   const canvas=$("canvas"), range=$("input"), plot=$(".plot"), tip=$(".tip"), ctx=canvas.getContext("2d");
   const buttons=[...root.querySelectorAll("[data-trace]")];
-  let active=-1, cursor=null, keyIndex=0, keyMode=false;
+  let active=-1, cursor=null, keyIndex=0, keyMode=false, pinned=last;
   const low=h.TotalTraces>0&&h.Density.every(b=>b.slice(0,30).every(n=>!n)) ? .75 :
     h.TotalTraces>0&&h.Density.every(b=>b.slice(0,20).every(n=>!n)) ? .5 : 0;
   const maxBins=Math.max(...h.Arrivals,1);
@@ -81,9 +83,9 @@ window.drawCurrents = (root,h,q,esc,cards) => {
     const count=h.Count[n], mean=count?h.Sum[n]/count:null;
     const r=count?rate(mean):"—";
     const moment=n===last?"Now":stamp(t);
-    const population=quantity(count,"memory")+" of "+fmt(cards);
+    const population=count===cards||!count?quantity(count,"memory"):fmt(count)+" of "+quantity(cards,"memory");
     const without=cards-count;
-    $("#reading").innerHTML=`<b>${r}</b><span>${population}${without?" · "+fmt(without)+" without estimates":""}<small>${moment}</small></span>`;
+    $("#reading").innerHTML=`<b>${r}</b><span>${population}<small>${moment}${without?" · "+fmt(without)+(without===1?" without an estimate":" without estimates"):""}</small></span>`;
     if($("#asof"))$("#asof").textContent=n===last?"Recall now":"Recall · "+stamp(t);
     ctx.font="12px Ledger,monospace";
     function line(a,b,c,d,stroke,alpha=1,size=1){
@@ -191,7 +193,7 @@ window.drawCurrents = (root,h,q,esc,cards) => {
     b.addEventListener("focus",()=>{active=i;draw()});
     b.addEventListener("blur",()=>{active=-1;draw()});
   }
-  range.addEventListener("input",()=>{keyIndex=0;cursor=null;keyMode=true;draw()});
+  range.addEventListener("input",()=>{pinned=+range.value;keyIndex=0;cursor=null;keyMode=true;draw()});
   range.addEventListener("keydown",e=>{
     if(e.key==="ArrowUp"||e.key==="ArrowDown"){
       e.preventDefault();cursor=null;keyMode=true;keyIndex+=e.key==="ArrowUp"?-1:1;draw();
@@ -214,8 +216,9 @@ window.drawCurrents = (root,h,q,esc,cards) => {
     range.value=String(n);draw();
   }
   plot.addEventListener("pointerdown",e=>{plot.setPointerCapture(e.pointerId);inspect(e)});
+  plot.addEventListener("pointerup",()=>{pinned=+range.value});
   plot.addEventListener("pointermove",inspect);
-  plot.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"){cursor=null;draw()}});
+  plot.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"&&cursor){cursor=null;range.value=String(pinned);draw()}});
   plot.addEventListener("pointercancel",()=>{cursor=null;draw()});
   const observer=new ResizeObserver(()=>{if(!root.isConnected)observer.disconnect();else draw()});
   observer.observe(canvas);

@@ -12,7 +12,7 @@ The playground may revisit the whole library. Keep the learner’s daily path in
 
 Inside Topics, offer an optional Atlas. Keep Study untouched. Lead with a grid of related subjects, with the same topics available by priority. Names stay on the page. Print the three concept stages in open, half and solid cobalt marks. Let the reader zoom from a field to a topic to its concepts, then return to the same place. Whole-topic actions are explicit and reversible. On a phone keep every action within the reading column.
 
-Currents carries the selection to a time axis. Overlay individual forgetting curves for a small selection and summarize the entire population when dense. Use a separate baseline for arrivals. No invented recall for untested material. Start at a month, allow all time, show the estimate at the cursor and respect reduced motion. Keep example data and account data separate.
+Currents carries the selection to a time axis. Overlay a selected forgetting curve and summarize the entire population when dense. Use a separate baseline for arrivals. No invented recall for untested material. Start at a month, allow all time, show the estimate at the cursor and respect reduced motion. Keep example data and account data separate.
 
 **[ATLAS-3, ATLAS-4]** Apply sentence case to generated subject labels without rewriting learner titles. Each subject gets its own cobalt engraving in a reserved area beside the label. Preserve all of the artwork and reflow long titles. Priority is a working list. Put focus, pause and resume within reach on each row and keep Undo at hand.
 

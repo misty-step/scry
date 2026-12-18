@@ -95,7 +95,10 @@
     else if(!result.Count) view.innerHTML = `<p class="empty">${q.Search||q.Stage||q.Topic||q.Group?"No matches in this selection.":'Your Atlas starts with your first topic. <a href="/shelf">Browse starter sets</a>'}</p>`;
     else {
       view.innerHTML = (t?topic(t):"")+(q.Currents?'<section id="chart"></section>':t?"":grid());
-      if(q.Currents) window.drawCurrents($("#chart"),result.History,q,esc,result.Cards);
+      if(q.Currents){
+        window.drawCurrents($("#chart"),result.History,q,esc,result.Cards);
+        if(q.Concept)$("#chart").append($(".detail .links"));
+      }
     }
   }
   async function refresh(focus="",scroll=null) {
@@ -115,6 +118,7 @@
       result=data;
       render();
       if(focus) ($(focus)||view).focus({preventScroll:true});
+      if(focus===".traces h3")$(".traces")?.scrollIntoView({block:"start"});
       if(scroll!==null) window.scrollTo(0,scroll);
     } catch(e) {
       if(signal.aborted)return;
@@ -208,11 +212,19 @@
     if(d.move)return move(d.id?result.Rows.find(t=>t.ID===+d.id):result.Selected,d.move);
     if(d.view){
       if(d.view!=="time"){
+        // Top-level navigation always returns to a browsable list. The
+        // in-context “Show concepts” control stays with the current topic.
+        if(b.closest("nav")&&q.Topic){
+          q.Card=q.Concept=q.Topic=0;q.Page=1;trail=[];
+        }
         const priority=d.view==="priority";
-        if(q.Card){q.Card=0;trail.pop()}
+        if(q.Card){
+          q.Card=0;
+          if(trail.at(-1)?.q.Topic===q.Topic)trail.pop();
+        }
         if(priority!==q.Priority){q.Group="";q.Page=1;trail=[];if(q.Topic)trail.push({q:{...q,Topic:0,Concept:0,Priority:priority,Currents:false},title:"All topics",focus:"#view",scroll:0})}
         q.Priority=priority;
-        if(q.Concept&&trail.at(-1)?.q.Topic===q.Topic)trail.pop();
+        if(q.Concept&&trail.at(-1)?.q.Topic===q.Topic&&!trail.at(-1).q.Currents)trail.pop();
         q.Concept=0;
       }
       q.Currents=d.view==="time";

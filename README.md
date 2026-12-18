@@ -23,7 +23,7 @@ Choose **Asks more than one thing** on an eligible conceptual card and tick **Su
 
 ## Atlas
 
-Open [Topics → Atlas](https://scry.mistystep.io/library/atlas). Choose a subject or study priority, then open a topic to focus, pause or resume it. Press / to find related titles, choose Exact to narrow a match and use Escape to back up. Switch to Currents to scrub through estimates and concept arrivals with touch or the arrow keys. All time includes the full account history of surviving material. [How Atlas works](design/atlas.md) covers search, historical gaps and scale.
+Open [Topics → Atlas](https://scry.mistystep.io/library/atlas). Choose a subject to explore it. In Priority, filter by status and focus, pause or resume whole topics directly. Undo works even if a change removes the topic from the current filter. Press / to find related titles, choose Exact to narrow a match and use Escape to back up. In Currents, tap or hover a mark. Left and right change the date. Up and down cycle through marks. Open a question under Memories to see its own curve and scored reviews. All time includes the full account history of surviving material. [How Atlas works](design/atlas.md) covers search, historical gaps and scale.
 
 [Try the example](https://scry.mistystep.io/playground/atlas) with one to a million simulated memories. Priority changes there reset on reload. On an isolated Boat worker with Chrome and scripts dependencies, run `node scripts/verify-atlas.mjs http://localhost:8080 /tmp/atlas` against a disposable seeded test server. Run `go test ./internal/atlas -bench Million -benchtime=1x -benchmem` for the chart calculation alone.
 
@@ -940,6 +940,8 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | Contract | Test |
 | --- | --- |
 | ATLAS-1, ATLAS-2 · Explore, prioritize and trace recall across a private library | `TestStory_ATLAS1_ATLAS2_PrivateStagesAndRecall`, `TestStory_ATLAS1_ATLAS2_ExampleAndMemberBoundaries`, `TestStory_ATLAS1_ATLAS2_OneToAMillion`, `TestStory_ATLAS1_SubjectNeighborsAndSpecificSearch`, `scripts/verify-atlas.mjs` |
+| ATLAS-3 · Recognizable subjects and direct topic priority changes | `TestStory_ATLAS3_DistinctStableSubjectPlates`, `scripts/verify-atlas.mjs` |
+| ATLAS-4 · Inspect recall by population and individual question | `TestStory_ATLAS4_ReviewedQuestionsWithinOneConcept`, `scripts/verify-atlas.mjs` |
 | EXPLORE-1, EXPLORE-2 · Six ways to explore, revisit answers, manage topics and prepare requests | `TestStory_EXPLORE1_EXPLORE2_IsolatedDiscovery`, `scripts/verify-explore.mjs` |
 | BOARD-1 · Review captured pages, journeys and components with local, exportable notes | `TestStory_BOARD_1_ProductStoryboard`, `scripts/verify-storyboard.mjs` |
 | PRINT-1 · Six public designs with swappable artwork and shareable settings | `TestStory_PRINT_1_DesignPlayground`, `scripts/verify-playground.mjs` |

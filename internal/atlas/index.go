@@ -129,7 +129,7 @@ var fixedPlates = map[string]string{
 // illustration during a search. Reserve recognizable motifs first.
 func assignPlates(subjects map[string]string) {
 	motifs := []string{"automaton", "target", "balance", "pulley", "section", "triangle", "shell", "column", "sundial", "tower", "waves", "crystal", "arch", "saturn", "rose"}
-	suggested := map[string]string{"Agent": "automaton", "Intent": "target", "Decision": "balance", "Harness": "pulley", "Core": "section", "Proof": "triangle"}
+	suggested := map[string]string{"Agent": "automaton", "Intent": "target", "Decision": "balance", "Harness": "pulley", "Core": "section", "Proof": "triangle", "Observatory": "saturn", "Habitat": "shell"}
 	used := map[string]bool{}
 	var remaining []string
 	for name := range subjects {

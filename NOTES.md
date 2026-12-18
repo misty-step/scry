@@ -1,5 +1,12 @@
 # NOTES
 
+## Atlas [ATLAS-3, ATLAS-4]
+
+- Keep subject artwork local. Assign nine fixed engravings and up to fifteen distinct motifs to recurring title words. Reserve relevant motifs where known and use a deterministic fallback for unfamiliar subjects. Filtering retains the artwork. Changes to the underlying library can reassign fallback art. Only generated headings change case.
+- Make Priority a paged list of whole topics with filters for In focus, Active and Paused. Active here means in rotation without focus. Resuming a paused topic restores its existing focus. A single Undo reverses the latest change.
+- The chart denominator includes every matching memory today. A historical point only includes memories with a usable estimate then. The shaded bands show the share of those estimates in 2.5 percentage point intervals. A missing estimate can reflect a later arrival, an unreviewed memory or a gap in recorded stability.
+- Fetch only the visible reviewed prompts for Currents. Selecting one shows its current wording and its own review times and verdicts. The example uses concept names as synthetic prompts. The signed-in chart keeps correct answers and learner responses private. Current names can differ from the original wording at review time.
+
 ## Atlas [ATLAS-1, ATLAS-2]
 
 - Open Atlas from either Topics view. It is optional and needs JavaScript. By topic remains available for keyboard and no-script priority management. Use the existing focus and pause preferences with one-step undo. These are real, shared priority tiers. No independent drag order, new scheduler or edits to learner text.

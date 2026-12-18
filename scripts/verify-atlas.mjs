@@ -1,4 +1,4 @@
-// [ATLAS-1, ATLAS-2] Run on a disposable seeded Scry server.
+// [ATLAS-1, ATLAS-2, ATLAS-3, ATLAS-4] Run on a disposable seeded Scry server.
 import {chromium} from "playwright-core";
 import assert from "node:assert/strict";
 import {mkdir} from "node:fs/promises";
@@ -45,6 +45,12 @@ try{
     }
     await p.goto("/playground/atlas");
     await snap("subjects");
+    const plates=await el(".field .engraving").evaluateAll(as=>as.map(a=>{
+      const box=a.getBoundingClientRect(), title=a.previousElementSibling.getBoundingClientRect();
+      if(box.width<64||box.left<title.right||box.height<40)throw Error("Artwork doesn't fit");
+      return a.dataset.art;
+    }));
+    assert.ok(plates.length>3&&new Set(plates).size===plates.length);
     assert.equal(await el("[data-topic]").count(),24);
     await change('[data-group="Sky & navigation"]');
     await change('[data-stage="1"]');
@@ -90,6 +96,15 @@ try{
     assert.equal(big.Cards,1000000);
     assert.equal(big.Count,2000);
     await snap("million");
+    await change("nav [data-view=priority]");
+    assert.equal(await el(".manage-row").count(),24);
+    const active=await change('[data-filter="Active"]');
+    const id=active.Rows[0].ID;
+    await change(`[data-move=pause][data-id="${id}"]`);
+    assert.equal(await el(`[data-id="${id}"]`).count(),0);
+    await change("[data-undo]");
+    assert.ok(await el(`[data-id="${id}"]`).count());
+    await change("nav [data-view=fields]");
     await change(".field-block:first-child .field");
     const next=await change("button[data-page='2']");
     assert.equal(next.Page,2);
@@ -108,7 +123,8 @@ try{
       assert.ok(await a.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))}));
       await a.click();
       await snap("member");
-      await change(".field-block:first-child .row:first-child");
+      const opened=await change(".field-block:first-child .row:first-child");
+      const id=opened.Selected.ID;
       const topic=await el(".topic h2").innerText();
       await change('[data-move="focus"]');
       await el("[data-move=unfocus]").waitFor();
@@ -119,13 +135,55 @@ try{
       await p.reload();
       await settled();
       await change("nav [data-view=priority]");
-      assert.ok((await el(".field-block").first().innerText()).includes(topic));
-      await change(".field-block:first-child .row:first-child");
-      await change("[data-move=unfocus]");
+      const entry=el(`.manage-row:has([data-topic="${id}"])`);
+      assert.equal(await entry.locator(".status").innerText(),"In focus");
+      assert.ok((await entry.innerText()).includes(topic));
+      await change(`[data-id="${id}"][data-move=unfocus]`);
+      assert.equal(await entry.locator(".status").innerText(),"Active");
+      await change(`[data-id="${id}"][data-move=pause]`);
+      await change('[data-filter="Paused"]');
+      assert.equal(await entry.locator(".status").innerText(),"Paused");
+      await change(`[data-id="${id}"][data-move=resume]`);
+      assert.equal(await entry.count(),0);
+      await change("[data-undo]");
+      assert.equal(await entry.locator(".status").innerText(),"Paused");
+      await change(`[data-id="${id}"][data-move=resume]`);
       await change("[data-clear]");
       const history=await change("nav [data-view=time]");
       assert.ok(history.History.Count[120]>0);
       await snap("member-history");
+      await el("#find").fill("NATO");
+      await el("#literal").waitFor();
+      await settled();
+      const letters=await el("[data-trace]>span").allTextContents();
+      assert.ok(letters.includes("NATO alphabet: A")&&letters.includes("NATO alphabet: B"));
+      assert.equal(letters.length,new Set(letters).size);
+      assert.match(await el("#reading").innerText(),/26.*without estimates/);
+      await el(".plot").scrollIntoViewIfNeeded();
+      const box=await el(".plot").boundingBox();
+      const x=box.x+box.width-12,y=box.y+16+(box.height-98)*.35;
+      if(width<700)await p.touchscreen.tap(x,y);
+      else await p.mouse.move(x,y);
+      await el(".tip").waitFor();
+      assert.match(await el(".tip").innerText(),/memor/);
+      await el(".plot input").press("End");
+      await el(".plot input").press("ArrowDown");
+      assert.match(await el(".tip").innerText(),/at .*% recall/);
+      await snap("band");
+      const letter=await change('[data-trace="1"]');
+      assert.equal(letter.Cards,1);
+      assert.equal(letter.History.Traces.length,1);
+      assert.equal(letter.History.Traces[0].Prompt,"NATO alphabet: B");
+      assert.equal(await el(".topic h2").innerText(),"NATO alphabet: B");
+      assert.ok(await el(".event").count()>0);
+      await snap("letter");
+      await change("[data-back]");
+      assert.deepEqual(await el("[data-trace]>span").allTextContents(),letters);
+      const page2=await change("[data-traces='2']");
+      await change("[data-trace='0']");
+      const restored=await change("[data-back]");
+      assert.equal(restored.History.TracePage,2);
+      assert.equal(restored.History.Traces[0].ID,page2.History.Traces[0].ID);
       console.log(width,"signed-in navigation, focus, pause, undo, persisted priority and history passed");
     }
     assert.deepEqual(errors,[]);
