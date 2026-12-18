@@ -82,7 +82,7 @@ func TestStory_ATLAS3_DistinctStableSubjectPlates(t *testing.T) {
 		seen[g.Plate] = true
 		plates[g.Name] = g.Plate
 	}
-	if len(seen) != 24 || plates["Science & math"] != "prism" || plates["Computing"] != "abacus" {
+	if len(seen) != 24 || plates["Science & math"] != "microscope" || plates["Earth & life"] != "kingfisher" || plates["Computing"] != "computer" {
 		t.Fatal(plates)
 	}
 	for _, name := range []string{"Agent", "Intent", "Decision", "Harness", "Core", "Proof", "Étéx", "Theta"} {

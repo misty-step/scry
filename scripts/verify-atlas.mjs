@@ -45,11 +45,15 @@ try{
     }
     await p.goto("/playground/atlas");
     await snap("subjects");
-    const plates=await el(".field .engraving").evaluateAll(as=>as.map(a=>{
+    const plates=await el(".field img.engraving").evaluateAll(as=>Promise.all(as.map(async a=>{
+      a.loading="eager";
+      await a.decode();
+      if(!a.naturalWidth||!a.naturalHeight)throw Error("Missing "+a.dataset.art);
       const box=a.getBoundingClientRect(), title=a.previousElementSibling.getBoundingClientRect();
       if(box.width<64||box.left<title.right||box.height<40)throw Error("Artwork doesn't fit");
       return a.dataset.art;
-    }));
+    })));
+    assert.ok(plates.includes("microscope")&&plates.includes("kingfisher"));
     assert.ok(plates.length>3&&new Set(plates).size===plates.length);
     assert.equal(await el("[data-topic]").count(),24);
     await change('[data-group="Sky & navigation"]');

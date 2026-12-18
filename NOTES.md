@@ -2,6 +2,7 @@
 
 ## Atlas [ATLAS-3, ATLAS-4]
 
+- Choose 24 prints from 36 original Nano Banana 3 studies. Science & math uses a microscope and Earth & life a kingfisher. Keep a transparent margin, color the shadows and highlights separately in each theme, and load the prints on demand. No library data goes to the image model.
 - Keep subject artwork local. Assign nine fixed engravings and up to fifteen distinct motifs to recurring title words. Reserve relevant motifs where known and use a deterministic fallback for unfamiliar subjects. Filtering retains the artwork. Changes to the underlying library can reassign fallback art. Only generated headings change case.
 - Make Priority a paged list of whole topics with filters for In focus, Active and Paused. Active here means in rotation without focus. Resuming a paused topic restores its existing focus. A single Undo reverses the latest change.
 - The chart denominator includes every matching memory today. A historical point only includes memories with a usable estimate then. The shaded bands show the share of those estimates in 2.5 percentage point intervals. A missing estimate can reflect a later arrival, an unreviewed memory or a gap in recorded stability.

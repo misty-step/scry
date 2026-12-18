@@ -78,8 +78,10 @@ i{display:inline-block;border-radius:50%;height:13px;width:13px;border:1.3px sol
 .field>span{min-width:0;overflow-wrap:anywhere;text-wrap:balance}
 .field strong{font-size:clamp(30px,2.6vw,42px);display:block;line-height:1.04}
 .field small{margin-top:7px}
-.inks{position:absolute;color:var(--blue)}
-.engraving{width:35%;max-width:154px;aspect-ratio:14/9;flex:none}
+.inks{position:absolute}
+.inks .shadow{flood-color:light-dark(var(--blue),#344f9c)}
+.inks .light{flood-color:light-dark(var(--paper),#c4d6ff)}
+.engraving{width:37%;max-width:148px;height:auto;flex:none;filter:url(#atlas-ink);pointer-events:none}
 .management{max-width:1100px;margin-inline:auto}
 .manage-head,.manage-head>div,.moves,.manage-row,.entry{display:flex;align-items:center}
 .manage-head{justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:4px;border-bottom:1px solid var(--ink);padding-bottom:12px}
@@ -171,6 +173,8 @@ details p{margin:0 0 14px;max-width:75ch}
 }
 @media(prefers-reduced-motion:no-preference){
  button,a{transition:color .16s,background-color .16s}
+ .engraving{transition:transform .28s ease-out}
+ .field:is(:focus-visible,:hover) .engraving{transform:translateY(-3px)}
  .grid,.detail,.plot{animation:reveal .2s ease-out}
  @keyframes reveal{from{opacity:.4;transform:translateY(3px)}}
 }

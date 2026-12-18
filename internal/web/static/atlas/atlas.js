@@ -48,7 +48,8 @@
     const groups = q.Group ? result.Groups.filter(g=>g.Name===q.Group) : result.Groups;
     const panels = groups.map(g=>{
       const topics = rows.filter(t=>t.Field===g.Name);
-      const headline = `<span><strong>${esc(g.Name)}</strong><small>${count(g.Count,"topic")}</small></span>${window.atlasPlate(g.Plate)}`;
+      const headline = `<span><strong>${esc(g.Name)}</strong><small>${count(g.Count,"topic")}</small></span>
+        <img class="engraving" data-art="${esc(g.Plate)}" src="/static/atlas/prints/${esc(g.Plate)}.png" width="384" height="344" alt="" loading="lazy">`;
       const heading = q.Group ? "" : `<button class="field" data-group="${esc(g.Name)}">${headline}</button>`;
       const contents = overview ? `<button class="zoom" data-group="${esc(g.Name)}">${count(sum(g.Mix),"concept")}${marks(g.Mix,false)}</button>` :
         topics.map(t=>`<button class="row" data-topic="${t.ID}"><span>${esc(t.Name)}${t.Paused||t.Focus?`<small>${state(t)}</small>`:""}</span>${marks(t.Mix)}</button>`).join("");

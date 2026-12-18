@@ -120,17 +120,17 @@ func label(t *Topic, freq map[string]int) string {
 }
 
 var fixedPlates = map[string]string{
-	"Mind & memory": "brain", "Sky & navigation": "astrolabe", "Earth & life": "fern",
-	"Language & arts": "lyre", "History & society": "temple", "Science & math": "prism",
-	"Computing": "abacus", "Everyday skills": "vessel", "Other topics": "books",
+	"Mind & memory": "brain", "Sky & navigation": "armillary", "Earth & life": "kingfisher",
+	"Language & arts": "poet", "History & society": "temple", "Science & math": "microscope",
+	"Computing": "computer", "Everyday skills": "mortar", "Other topics": "books",
 }
 
 // The vocabulary and repeated-title cap bound the subject grid at 24.
-// Allocate the hand-drawn plates before filtering so a subject keeps its
+// Allocate the prints before filtering so a subject keeps its
 // illustration during a search. Reserve recognizable motifs first.
 func assignPlates(subjects map[string]string) {
-	motifs := []string{"automaton", "target", "balance", "pulley", "section", "triangle", "shell", "column", "sundial", "tower", "waves", "crystal", "arch", "saturn", "rose"}
-	suggested := map[string]string{"Agent": "automaton", "Intent": "target", "Decision": "balance", "Harness": "pulley", "Core": "section", "Proof": "triangle", "Observatory": "saturn", "Habitat": "shell"}
+	motifs := []string{"clockwork", "target", "balance", "pulley", "pomegranate", "icosahedron", "oak", "capital", "horse", "lighthouse", "waves", "crystal", "shell", "telescope", "rose"}
+	suggested := map[string]string{"Agent": "clockwork", "Intent": "target", "Decision": "balance", "Harness": "pulley", "Core": "pomegranate", "Proof": "icosahedron", "Observatory": "telescope", "Habitat": "oak"}
 	used := map[string]bool{}
 	var remaining []string
 	for name := range subjects {

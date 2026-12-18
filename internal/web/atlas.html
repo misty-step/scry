@@ -7,23 +7,19 @@
 <link rel="icon" href="{{asset "favicon.svg"}}">
 <link rel="stylesheet" href="{{asset "atlas/atlas.css"}}">
 <script src="{{asset "transition.js"}}" blocking="render"></script>
-<script defer src="{{asset "atlas/engravings.js"}}"></script>
 <script defer src="{{asset "atlas/currents.js"}}"></script>
 <script defer src="{{asset "atlas/atlas.js"}}"></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" class="inks">
-  <defs>
-    <pattern id="etch" width="3" height="3" patternUnits="userSpaceOnUse">
-      <path d="M-1 1L1-1M0 3L3 0M2 4L4 2" stroke="currentColor" stroke-width=".8"/>
-    </pattern>
-    <pattern id="deep" width="3" height="3" patternUnits="userSpaceOnUse">
-      <path d="M-1 1L1-1M0 3L3 0M2 4L4 2" stroke="currentColor" stroke-width="1.8"/>
-    </pattern>
-    <pattern id="screen" width="4" height="4" patternUnits="userSpaceOnUse">
-      <circle cx="1" cy="1" r=".8" fill="currentColor"/><circle cx="3" cy="3" r=".8" fill="currentColor"/>
-    </pattern>
-  </defs>
+  <filter id="atlas-ink" color-interpolation-filters="sRGB">
+    <feColorMatrix in="SourceGraphic" type="luminanceToAlpha" result="highlights"/>
+    <feFlood class="shadow"/>
+    <feComposite in2="SourceAlpha" operator="in" result="ink"/>
+    <feFlood class="light"/>
+    <feComposite in2="highlights" operator="in" result="tint"/>
+    <feMerge><feMergeNode in="ink"/><feMergeNode in="tint"/></feMerge>
+  </filter>
 </svg>
 <header>
   <a class="brand" href="{{if .CSRF}}/library{{else}}/playground/explore{{end}}">{{mark}}Scry</a>

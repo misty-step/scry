@@ -940,7 +940,7 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 | Contract | Test |
 | --- | --- |
 | ATLAS-1, ATLAS-2 · Explore, prioritize and trace recall across a private library | `TestStory_ATLAS1_ATLAS2_PrivateStagesAndRecall`, `TestStory_ATLAS1_ATLAS2_ExampleAndMemberBoundaries`, `TestStory_ATLAS1_ATLAS2_OneToAMillion`, `TestStory_ATLAS1_SubjectNeighborsAndSpecificSearch`, `scripts/verify-atlas.mjs` |
-| ATLAS-3 · Recognizable subjects and direct topic priority changes | `TestStory_ATLAS3_DistinctStableSubjectPlates`, `scripts/verify-atlas.mjs` |
+| ATLAS-3 · Recognizable subjects and direct topic priority changes | `TestStory_ATLAS3_DistinctStableSubjectPlates`, `TestStory_ATLAS3_SubjectPrints`, `scripts/verify-atlas.mjs` |
 | ATLAS-4 · Inspect recall by population and individual question | `TestStory_ATLAS4_ReviewedQuestionsWithinOneConcept`, `scripts/verify-atlas.mjs` |
 | EXPLORE-1, EXPLORE-2 · Six ways to explore, revisit answers, manage topics and prepare requests | `TestStory_EXPLORE1_EXPLORE2_IsolatedDiscovery`, `scripts/verify-explore.mjs` |
 | BOARD-1 · Review captured pages, journeys and components with local, exportable notes | `TestStory_BOARD_1_ProductStoryboard`, `scripts/verify-storyboard.mjs` |
