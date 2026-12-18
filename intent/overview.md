@@ -16,6 +16,9 @@ This overview preserves Scry’s complete product and business contract, includi
 - [EXPLORE-1] In the design playground I can try six different ways to explore the same example memories. Show what I actually said and how recall changed. Give me an inviting way to discover something queued, see where I struggled and revisit what I remember. Let me follow a connection without starting a test.
 - [EXPLORE-2] From each exploration I can pause, resume or prioritize an entire topic and prepare a request to consolidate or improve its material. Carry my place and choices across designs. Keep experiments outside my real library. A prototype never assigns work to a live agent, bills me or changes my reviews.
 
+- [ATLAS-1] From Topics I can visually browse my whole library, including never-studied and paused topics. Find related ideas, narrow by stage, open a topic, and move the whole topic into focus, back to normal or out of rotation. Preserve the contents and let me undo a priority change.
+- [ATLAS-2] I can follow the same selection through time in Currents, starting with the past month and expanding to the life of my account. Show when concepts arrived, how reviews renewed estimated recall, and where no estimate is possible. Keep one memory legible and large collections navigable.
+
 ## Repairing compound questions
 
 - [SPLIT-1] When I flag a question that tests two independent facts, I can request a bounded check in the background. A report alone never spends money. I can authorize a limited number of future checks, choose whether safe repairs happen automatically, and stop them. I can keep studying. Scry should preserve comparisons, causal explanations and exact text. Require a second check of meaning and coverage before suggesting a generated split. Abstain on insufficient evidence.

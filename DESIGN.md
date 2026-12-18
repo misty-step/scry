@@ -8,6 +8,12 @@ Scry helps a reader turn curiosity into understanding and keep it through recall
 
 The playground may revisit the whole library. Keep the learner’s daily path intact while we compare six ways to wander. A mark should open the concept or interaction it represents. Make the difference between untried material and a failed attempt explicit. Let printed stars, flowing lines, botanical plates, a replay strip, illustrated questions and movable topics each organize the experience differently. Use the same example history, topic actions, keyboard access and reversible local changes throughout. The choice of a permanent view remains open.
 
+## Atlas [ATLAS-1, ATLAS-2]
+
+Inside Topics, offer an optional Atlas. Keep Study untouched. Lead with a grid of related subjects, with the same topics available by priority. Names stay on the page. Print the three concept stages in open, half and solid cobalt marks. Let the reader zoom from a field to a topic to its concepts, then return to the same place. Whole-topic actions are explicit and reversible. On a phone keep every action within the reading column.
+
+Currents carries the selection to a time axis. Overlay individual forgetting curves for a small selection and summarize the entire population when dense. Use a separate baseline for arrivals. No invented recall for untested material. Start at a month, allow all time, show the estimate at the cursor and respect reduced motion. Keep example data and account data separate.
+
 ## Repairing compound questions
 
 **[SPLIT-1, SPLIT-2]** Keep the first look at a question unchanged. Inside Flag question, show one secondary choice only for “Asks more than one thing”. Explain the allowance before use. Keep the answer and repair preview away from recall. Put Question repairs in Settings. Use paper, ink, small cobalt labels, a quiet original and two numbered replacements with readable keys. Put Apply split beside Dismiss. After applying show Undo. Give the card editor a path back to its repairs. No required inbox, interruptions or progress overlays.
