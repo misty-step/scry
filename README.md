@@ -264,6 +264,8 @@ The overview retains the numbered story and business-rule anchors. The catalog c
 
 ### Standing loops
 
+[Learning systems worth revisiting](design/learning-systems.md) tracks product ideas from other teaching tools. The monthly review compares one technique with Scry on a real learning problem. Shared references use Winding Way's stable resource IDs.
+
 [mirari.yaml](mirari.yaml) declares the standing loops. Upstream Mirari v2 discovers Intent and Proof directly from the tree. `standing_loops` is a Scry-owned extension read by operators or external scheduling infrastructure. Each named declaration gives its trigger, owner, surface, intent IDs, entry point, pass condition, evidence and failure handoff. The deployment already runs the host watchdog. The declarations describe recurring obligations for the other loops and do not install schedules or grant provider access.
 
 To replay the no-self-grading check, install the browser dependencies with `npm ci --prefix scripts`, start a fresh test-mode Scry database with `SCRY_TEST_JUDGMENTS=right,close,missed`, then run `node scripts/verify-no-self-grading.mjs http://127.0.0.1:8080` with Chrome 151 installed. The script prints a JSON report for both viewport sizes in light and dark.

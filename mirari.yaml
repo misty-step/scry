@@ -3,6 +3,16 @@ version: 2
 # Scry's standing-loop declarations. Mirari v2 discovers Intent and Proof
 # from the tree. An operator or external scheduler runs these declarations.
 standing_loops:
+  learning-systems-review:
+    trigger: First Friday of each month at 09:00 America/Los_Angeles
+    owner: learning quality
+    surface: public learning systems, Winding Way resource IDs and Scry's design research
+    intents: [vision]
+    entrypoint: design/learning-systems.md#how-to-refresh
+    pass: Revisit the watched systems and two comparisons. Test a teaching move against Scry's current approach and record what would change the decision.
+    evidence: Dated review in design/learning-systems.md with primary links, a concrete example and a decision to try, watch or drop the idea.
+    on_failure: Preserve unverified dates, flag missing sources or changed IDs and continue with accessible material.
+
   live-watchdog:
     trigger: continuous via scry-watch and after each deploy
     owner: operations

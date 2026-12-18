@@ -1,5 +1,10 @@
 # NOTES
 
+## Learning systems research
+
+- Keep product research in [the design directory](design/learning-systems.md). Cross-reference Winding Way by resource ID so families have one source of provider facts. A research entry makes no change to Study or a learner's library.
+- Review monthly on the first Friday at 09:00 Pacific. The local Codex schedule runs the review described in `mirari.yaml`. Mark founder requests separately from suggested comparisons. Record which idea to test and how it might fail.
+
 ## Atlas [ATLAS-3, ATLAS-4]
 
 - Choose 24 prints from 36 original Nano Banana 3 studies. Science & math uses a microscope and Earth & life a kingfisher. Keep a transparent margin, color the shadows and highlights separately in each theme, and load the prints on demand. No library data goes to the image model.
