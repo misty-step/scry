@@ -58,6 +58,12 @@ func (u *UserStore) Atlas(ctx context.Context, q atlas.Query, created, now time.
 		return empty, err
 	}
 	out, ids := atlas.Index(topics, q, start, ts(now))
+	if out.Selected != nil && !q.Currents && !q.Priority && q.Concept == 0 {
+		out.Neighbor, err = u.atlasNeighbor(ctx, tx, out.Selected)
+		if err != nil {
+			return empty, err
+		}
+	}
 	if len(ids) == 0 {
 		return out, nil
 	}
@@ -169,4 +175,37 @@ func (u *UserStore) atlasPrompts(ctx context.Context, tx *sql.Tx, out atlas.Resu
 		return empty, err
 	}
 	return out, nil
+}
+
+// Bound the search to the concepts on the visible page. Seek both ends of
+// symmetric links, skipping prerequisites, deleted ideas and paused topics.
+func (u *UserStore) atlasNeighbor(ctx context.Context, tx *sql.Tx, t *atlas.Topic) (*atlas.Neighbor, error) {
+	source := make([]int64, 0, len(t.Concepts))
+	for _, c := range t.Concepts {
+		source = append(source, c.ID)
+	}
+	ids, err := json.Marshal(source)
+	if err != nil {
+		return nil, err
+	}
+	var n atlas.Neighbor
+	err = tx.QueryRowContext(ctx, `WITH links(src,dst) AS (
+ SELECT j.value,e.to_concept_id FROM json_each(?2) j CROSS JOIN concept_edges e
+ WHERE e.user_id=?1 AND e.relation='related_sibling' AND e.live=1 AND e.from_concept_id=j.value
+ UNION ALL
+ SELECT j.value,e.from_concept_id FROM json_each(?2) j CROSS JOIN concept_edges e INDEXED BY edges_to
+ WHERE e.user_id=?1 AND e.relation='related_sibling' AND e.live=1 AND e.to_concept_id=j.value)
+ SELECT r.id,a.title,b.title,r.title FROM links l
+ CROSS JOIN ideas a ON a.id=l.src AND a.user_id=?1 AND a.deleted_at=0
+ CROSS JOIN ideas b ON b.id=l.dst AND b.user_id=?1 AND b.deleted_at=0
+ CROSS JOIN ideas r ON r.id=coalesce(b.parent_id,b.id) AND r.user_id=?1 AND r.parent_id IS NULL AND r.deleted_at=0
+ WHERE r.id<>?3 AND NOT EXISTS(SELECT 1 FROM paused_topics p WHERE p.user_id=?1 AND p.idea_id=r.id)
+ LIMIT 1`, u.uid, string(ids), t.ID).Scan(&n.Topic, &n.From, &n.To, &n.Name)
+	if err == sql.ErrNoRows {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &n, nil
 }

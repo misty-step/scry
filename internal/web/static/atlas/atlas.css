@@ -236,3 +236,6 @@ details p{margin:0 0 14px;max-width:75ch}
  @view-transition{navigation:auto}
  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.16s}
 }
+
+.neighbor { width:100%; display:grid; justify-items:start; text-align:left; padding:16px 0; gap:5px; overflow-wrap:anywhere; border-bottom:1px solid var(--line); }
+.neighbor span { color:var(--blue); font:400 30px/1.1 var(--print); }

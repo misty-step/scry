@@ -134,3 +134,50 @@ func TestStory_ATLAS4_ReviewedQuestionsWithinOneConcept(t *testing.T) {
 		}
 	}
 }
+
+func TestVision1_AtlasUsesOnlyLiveCrossTopicLinks(t *testing.T) {
+	s, err := Open(filepath.Join(t.TempDir(), "links.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	_, err = s.db.Exec(`INSERT INTO users(email,auth_subject,created_at) VALUES('test@local','test',1),('other@local','other',1);
+ INSERT INTO ideas(user_id,title,parent_id,created_at) VALUES (1,'Reading',NULL,1),(1,'Birds',NULL,1),(1,'Recognition',1,2),(1,'Bird calls',2,3),(2,'Foreign',NULL,1);`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	u := s.For(1)
+	ctx := t.Context()
+	now := time.Now()
+	read := func(id int64) *atlas.Neighbor {
+		out, err := u.Atlas(ctx, atlas.Query{Topic: id}, now, now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out.Neighbor
+	}
+	if err = u.SetConceptEdge(ctx, 3, 4, Prerequisite, 1); err != nil {
+		t.Fatal(err)
+	}
+	if read(1) != nil {
+		t.Fatal("prerequisite treated as a neighbor")
+	}
+	if err = u.SetConceptEdge(ctx, 3, 4, RelatedSibling, 1); err != nil {
+		t.Fatal(err)
+	}
+	if n := read(1); n == nil || n.Topic != 2 || n.From != "Recognition" || n.To != "Bird calls" {
+		t.Fatalf("forward: %+v", n)
+	}
+	if n := read(2); n == nil || n.Topic != 1 {
+		t.Fatalf("reverse: %+v", n)
+	}
+	if n := read(5); n != nil {
+		t.Fatal("foreign link")
+	}
+	if err = u.SetTopicPreference(ctx, 2, "pause", now); err != nil {
+		t.Fatal(err)
+	}
+	if read(1) != nil {
+		t.Fatal("invited to paused topic")
+	}
+}

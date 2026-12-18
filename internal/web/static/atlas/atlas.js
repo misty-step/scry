@@ -64,6 +64,7 @@
       <button data-page="${result.Page+1}" ${result.Page===result.Pages?"disabled":""}>Next</button></div>`;
   }
   function topic(t) {
+    const neighbor=result.Neighbor;
     const memory=q.Card&&result.History?.Traces?.[0];
     const title = memory?.Prompt||(q.Concept?t.Concepts[0].Name:t.Name);
     const context = q.Concept ? (memory?.Prompt?memory.Name:t.Name) : count(t.Cards,"memory");
@@ -72,6 +73,8 @@
       <div class="topic"><div><small>${esc(context)} · ${state(t)}</small><h2>${esc(title)}</h2></div>
       ${q.Concept?"":`<div class="actions">${t.Paused?btn("resume","Resume topic"):btn(t.Focus?"unfocus":"focus",t.Focus?"Remove focus":"Focus topic")+btn("pause","Pause topic")}</div>`}</div>
       ${q.Currents?"":`<div class="list">${t.Concepts.map(c=>`<button class="row" data-concept="${c.ID}"><span><i class="s${c.Stage}"></i>${esc(c.Name)}</span><small>${count(c.Cards,"memory")}</small></button>`).join("")}</div>${pages()}`}
+      ${neighbor?`<button class="neighbor" data-neighbor="${neighbor.Topic}"><small>Linked to ${esc(neighbor.From)}</small>
+        <span>${esc(neighbor.To)}${neighbor.Name===neighbor.To?"":" · "+esc(neighbor.Name)}</span></button>`:""}
       <div class="links">${csrf?`<a href="/library/ideas/${q.Concept||t.ID}">Open in Topics</a>`:""}<button data-view="${q.Currents?q.Priority?"priority":"fields":"time"}">${q.Currents?"Show concepts":"See recall curves"}</button></div>
     </section>`;
   }
@@ -238,6 +241,10 @@
     }
     if(d.stage!==undefined){q.Stage=+d.stage;q.Page=1;return refresh()}
     if(d.group)return drill("All topics",{Group:d.group},'[data-group="'+CSS.escape(d.group)+'"]');
+    if(d.neighbor){
+      $("#find").value="";
+      return drill(result.Selected.Name,{...initial(),Topic:+d.neighbor,Days:q.Days,Literal:false},'[data-neighbor="'+d.neighbor+'"]');
+    }
     if(d.topic)return drill(q.Group||"All topics",{Topic:+d.topic,Group:""},'[data-topic="'+d.topic+'"]');
     if(d.concept)return drill(result.Selected.Name,{Concept:+d.concept,Currents:true},'[data-concept="'+d.concept+'"]');
     if(d.trace!==undefined){

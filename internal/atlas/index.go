@@ -43,7 +43,14 @@ type Group struct {
 	Count int
 	Mix   [3]int
 }
+
+// Neighbor is one existing cross-topic link, never a dependency.
+type Neighbor struct {
+	Topic          int64
+	From, To, Name string
+}
 type Result struct {
+	Neighbor                  *Neighbor `json:",omitempty"`
 	Groups                    []Group
 	Rows                      []Topic
 	Mix                       [3]int
