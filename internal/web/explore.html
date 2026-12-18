@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explore · Scry</title>
+<link rel="icon" href="{{asset "favicon.svg"}}">
+<link rel="stylesheet" href="{{asset "explore/studies.css"}}">
+<script defer src="{{asset "playground/plates.js"}}"></script>
+<script defer src="{{asset "explore/library.js"}}"></script>
+<script defer src="{{asset "explore/prints.js"}}"></script>
+<script defer src="{{asset "explore/studies.js"}}"></script>
+</head>
+<body>
+<header>
+  <div class="identity">{{mark}}Scry <button data-action="help">Example library</button></div>
+  <nav aria-label="Compare six designs" id="variants">
+    <a href="#a"><b>A</b> <span>Stars</span></a>
+    <a href="#b"><b>B</b> <span>Currents</span></a>
+    <a href="#c"><b>C</b> <span>Herbarium</span></a>
+    <a href="#d"><b>D</b> <span>Rewind</span></a>
+    <a href="#e"><b>E</b> <span>Wander</span></a>
+    <a href="#f"><b>F</b> <span>Sort</span></a>
+  </nav>
+  <div id="utilities">
+    <button data-action="find" aria-label="Find a concept or topic" title="Find a concept or topic (/)"></button>
+    <button data-action="queue" aria-label="Review requests" title="Review requests"></button>
+    <button data-action="help" aria-label="About this playground" title="About this playground"></button>
+  </div>
+</header>
+<main>
+  <div id="controls"></div>
+  <p id="key-help">Arrow keys to explore · Enter to select · Tab for actions</p>
+  <section id="view" aria-label="Explore"></section>
+  <footer><button data-action="help">Example library · Playground</button><button data-action="reset">Reset changes</button></footer>
+</main>
+<dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+<div id="feedback" role="status"></div>
+<noscript>Interactive studies need JavaScript. Your library is unchanged.</noscript>
+</body>
+</html>

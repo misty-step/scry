@@ -97,6 +97,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 	})
 	// Skip account resolution for the design playground, even for a signed-in visitor.
 	mux.HandleFunc("GET /storyboard", s.storyboard)
+	mux.HandleFunc("GET /playground/explore", s.explore)
 	mux.HandleFunc("GET /playground", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 		if err := s.landing(w, r, nil, true); err != nil {

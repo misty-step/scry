@@ -23,6 +23,10 @@ Choose **Asks more than one thing** on an eligible conceptual card and tick **Su
 
 ## Design playground
 
+[Explore a library](https://scry.mistystep.io/playground/explore) compares six interactive studies. Select A–F or use keys 1–6. Use / to find a concept, arrow keys inside a visualization, Enter to select and Escape to close. The address preserves the design, concept, week and stage filter. Topic changes and content requests belong only to this browser. The inbox downloads a text brief. See [the design notes](design/discovery.md) for the comparison and how to test it.
+
+On an isolated Boat worker with Chrome and the scripts dependencies installed, run `node scripts/verify-explore.mjs http://localhost:8080 /tmp/discovery`.
+
 Open [the playground](https://scry.mistystep.io/playground#c/cover) or visit `/playground` on the running service. It uses the public page’s real sign-in and trial links. Press **1–6** to switch between Sappho, the valley, the globe, the arch, the armillary sphere and the owl. Use **Footer** to compare the endings. **H** hides the tools and **Escape** brings them back.
 
 **Customize** changes the illustration, footer, halftone and motion. **Save** remembers one combination in this browser. **Recall** restores it. **Copy link** shares the layout and print choices. Appearance follows the visitor’s preference. The comparison loads no learner data.
@@ -929,6 +933,7 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 
 | Contract | Test |
 | --- | --- |
+| EXPLORE-1, EXPLORE-2 · Six ways to explore, revisit answers, manage topics and prepare requests | `TestStory_EXPLORE1_EXPLORE2_IsolatedDiscovery`, `scripts/verify-explore.mjs` |
 | BOARD-1 · Review captured pages, journeys and components with local, exportable notes | `TestStory_BOARD_1_ProductStoryboard`, `scripts/verify-storyboard.mjs` |
 | PRINT-1 · Six public designs with swappable artwork and shareable settings | `TestStory_PRINT_1_DesignPlayground`, `scripts/verify-playground.mjs` |
 | Operator story: continuous monitoring, incident triage, fix proposal and fault drill | `TestStory_ContinuousMonitoringFaultDrillRestartRecovery`, `TestMonitoringDedupTriageFixQuietDurability` (internal/watch) |

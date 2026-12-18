@@ -1,5 +1,11 @@
 # NOTES
 
+## Discovery studies [EXPLORE-1, EXPLORE-2]
+
+- This is a comparison at `/playground/explore`. Keep the signed-in product and public cover unchanged. All six designs share 30 fictional concepts, six dated sessions, illustrative attempts and editorial connections. A queued concept is untested. A history entry describes one attempt. A phase summarizes the current evidence.
+- For a fair comparison, carry the selected concept, session and current-stage filter where applicable. The rewind strip opens the most recent attempt when there was no attempt on the selected day. Stage filters highlight matches where surrounding context is useful. Priority, resume state and draft requests persist in local storage. If storage fails, changes last only for the tab.
+- Dispatch ends at an exportable local brief. The exploratory surface has no account access, grading, scheduling, agent invocation or library writes. A production integration needs an explicit choice of design and an authorized review flow. No claim about improved learning or return rate follows from a walkthrough.
+
 ## Managing whole topics [TOPICS-1, TOPICS-2]
 
 - Keep Topics on the existing concept view by default. **By topic** groups cards under their top-level subject. The numbered outline still owns the hierarchy. The progress strip counts cards using the same mastery levels as Study. A saved reading contributes to the concept index but has no card to count here. Due counts omit held and paused cards.

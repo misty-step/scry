@@ -13,6 +13,21 @@ import (
 //go:embed storyboard.html
 var boardPage string
 
+//go:embed explore.html
+var explorePage string
+
+var exploreTemplate = template.Must(template.New("explore").Funcs(funcs).Parse(explorePage))
+
+func (s *Server) explore(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Content-Security-Policy", s.policy(false, true))
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+	if err := exploreTemplate.Execute(w, nil); err != nil {
+		s.Log.Error("render discovery studies", "error", err)
+	}
+}
+
 //go:embed storyboard.json
 var boardData []byte
 
