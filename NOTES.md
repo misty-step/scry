@@ -1,5 +1,9 @@
 # NOTES
 
+## Topic variety [S111-1, FIT-1]
+
+Mix eligible introductions as each slot is filled. A short session should be able to reach a second topic even when the oldest import alone would fill it. Break ties within a pin class and goal score, protecting the single accepted bridge. Keep the existing candidate window and reserve the full review selection before ordering it. An already open session keeps its cards.
+
 ## Session progress [STUDY-1, MIX-1]
 
 The [Study story](intent/stories/study-current-card-in-focus.md) and DESIGN.md settle the presentation. Every width shows ticks. The exact count stays available to screen readers. Opening the gauge shows the remaining mix. The separate guided lesson step number describes a different sequence.

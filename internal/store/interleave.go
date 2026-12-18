@@ -35,6 +35,7 @@ type StudyCandidate struct {
 	Deck         int64
 	Pinned       bool
 	GoalPriority int
+	AcceptedStep bool // the one bridge reserved for first use of spare room [FIT-1]
 	deckTitle    string
 }
 
@@ -227,6 +228,7 @@ func (u *UserStore) StudyCandidates(ctx context.Context, before time.Time, scope
 		}
 		if at < newLimit {
 			fresh = slices.DeleteFunc(fresh, func(c StudyCandidate) bool { return c.ID == step[0].ID })
+			step[0].AcceptedStep = true
 			fresh = slices.Insert(fresh, at, step[0])
 			fresh = fresh[:min(len(fresh), newLimit)]
 		}

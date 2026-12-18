@@ -122,3 +122,22 @@ func TestStory_FOCUS1_AimOrdersOnlySelectedReviews(t *testing.T) {
 	reviews[1].Pinned = true
 	check(2, 3)
 }
+
+func TestS111_1_AlternateOnlyWithinEligiblePriority(t *testing.T) {
+	first := store.StudyCandidate{Deck: 1, GoalPriority: 1, Item: store.Item{ID: 1}}
+	repeat := store.StudyCandidate{Deck: 1, GoalPriority: 1, Item: store.Item{ID: 2}}
+	other := store.StudyCandidate{Deck: 2, GoalPriority: 1, Item: store.Item{ID: 3}}
+	check := func(t *testing.T, other store.StudyCandidate, want int64) {
+		t.Helper()
+		plan := planSession(nil, []store.StudyCandidate{first, repeat, other}, time.Now(), 40, 2, nil, nil)
+		if len(plan) != 2 || plan[0].ID != first.ID || plan[1].ID != want {
+			t.Fatalf("expected %d then %d, got %+v", first.ID, want, plan)
+		}
+	}
+	check(t, other, other.ID)
+	other.Exact = true // only twenty seconds left
+	check(t, other, repeat.ID)
+	other.Exact = false
+	other.GoalPriority = 0
+	check(t, other, repeat.ID)
+}

@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"slices"
 	"sort"
 	"strconv"
 	"time"
@@ -80,117 +81,105 @@ func planSession(reviews, fresh []store.StudyCandidate, now time.Time, budget fl
 		}
 		return urgent[i].ID < urgent[j].ID
 	})
+	// Reserve review slots by urgency before considering presentation order.
 	spent := 0.0
-	fits := func(c float64, n int) bool {
-		// The first card always fits, so a budget smaller than one card
-		// still studies something.
-		if n >= 15 || (n > 0 && spent+c > budget) {
-			return false
-		}
-		spent += c
-		return true
-	}
-	var revs, news []planned
-	for _, c := range urgent {
-		if !fits(cardCost(c.Item), len(revs)) {
+	var revs []sessionOption
+	for i := range urgent {
+		c := &urgent[i]
+		cost := cardCost(c.Item)
+		if len(revs) >= 15 || (len(revs) > 0 && spent+cost > budget) {
 			break
 		}
-		revs = append(revs, planned{c, true})
+		spent += cost
+		revs = append(revs, sessionOption{StudyCandidate: c})
 	}
-	if len(revs) < len(urgent) {
-		// A review that needs the next session (e.g. a 30-second exact
-		// line with only 20 seconds left) still takes priority over new.
-		return interleave(revs, nil)
-	}
-	introduced := map[int64]bool{}
-	for _, c := range fresh {
-		_, free := presented[c.ID]
-		if !free && newLeft <= 0 {
-			continue
-		}
-		cost := cardCost(c.Item)
-		learn := needsLearn != nil && needsLearn(c.Item)
-		if learn {
-			if !introduced[c.IdeaID] && len(introduced) >= maxLearnConcepts {
-				continue
-			}
-			cost += learnSeconds // the lesson, then a separate recall
-		}
-		if fits(cost, len(revs)+len(news)) {
-			if learn {
-				introduced[c.IdeaID] = true
-			}
-			news = append(news, planned{c, false})
-			if !free {
-				newLeft--
-			}
-		}
-	}
-	return interleave(revs, news)
-}
-
-// Pins and goals change the order of the selected reviews, never which urgent reviews
-// fit. New cards already arrive pinned first. Alternate decks within each
-// priority group, maintaining exact-text line order.
-func interleave(revs, news []planned) []planned {
 	sort.SliceStable(revs, func(i, j int) bool {
 		if revs[i].Pinned != revs[j].Pinned {
 			return revs[i].Pinned
 		}
 		return revs[i].GoalPriority > revs[j].GoalPriority
 	})
-	out := make([]planned, 0, len(revs)+len(news))
-	var last int64
-	first := true
-	pick := func(pool []planned, sameDeck bool) int {
-		for i, c := range pool {
-			if c.Pinned != pool[0].Pinned {
-				break
-			}
-			if first || (c.Deck == last) == sameDeck {
-				return i
-			}
-		}
-		return -1
+	var out []planned
+	for len(revs) > 0 {
+		c := takeNext(&revs, out)
+		out = append(out, planned{*c.StudyCandidate, true})
 	}
-	take := func(pool *[]planned, i int) planned {
-		c := (*pool)[i]
-		*pool = append((*pool)[:i:i], (*pool)[i+1:]...)
-		return c
+	// Even an exact review too long for the remaining time takes priority.
+	if len(out) < len(urgent) || len(out) == 15 {
+		return out
 	}
-	for len(revs)+len(news) > 0 {
-		pool := &revs
-		if len(revs) == 0 {
-			pool = &news
+
+	// Mix topics while there is still a choice. Shuffling just the few
+	// cards that already fit can leave the whole session in one import.
+	options := make([]sessionOption, 0, len(fresh))
+	for i := range fresh {
+		c := &fresh[i]
+		_, free := presented[c.ID]
+		cost := cardCost(c.Item)
+		learn := needsLearn != nil && needsLearn(c.Item)
+		if learn {
+			cost += learnSeconds
 		}
-		i := pick(*pool, false)
-		if i < 0 {
-			i = 0
+		options = append(options, sessionOption{c, cost, learn, free})
+	}
+	introduced := map[int64]bool{}
+	for len(out) < 15 {
+		// These limits only tighten as we go. The first card always fits
+		// the time budget, even for a session shorter than a single card.
+		options = slices.DeleteFunc(options, func(c sessionOption) bool {
+			return (!c.free && newLeft <= 0) ||
+				(len(out) > 0 && spent+c.cost > budget) ||
+				(c.learn && !introduced[c.IdeaID] && len(introduced) >= maxLearnConcepts)
+		})
+		if len(options) == 0 {
+			break
 		}
-		c := take(pool, i)
-		// Keep exact lines in order without borrowing from another class.
-		if g, ok := exactGroup(c.Item); ok {
-			c = earliestLine(c, g, *pool)
+		c := takeNext(&options, out)
+		out = append(out, planned{*c.StudyCandidate, false})
+		spent += c.cost
+		if c.learn {
+			introduced[c.IdeaID] = true
 		}
-		out = append(out, c)
-		last, first = c.Deck, false
+		if !c.free {
+			newLeft--
+		}
 	}
 	return out
 }
 
-// earliestLine swaps c for the earliest line of its exact text still in
-// the pools, putting c back in its pool.
-func earliestLine(c planned, group string, pool []planned) planned {
-	best, at := c, -1
-	for i, o := range pool {
-		if g, ok := exactGroup(o.Item); ok && g == group && o.LineNo < best.LineNo {
-			best, at = o, i
+type sessionOption struct {
+	*store.StudyCandidate
+	cost        float64
+	learn, free bool
+}
+
+// takeNext consumes one eligible card. Break a topic streak only within
+// the leading priority class. Reviews and introductions use separate pools.
+func takeNext(pool *[]sessionOption, out []planned) sessionOption {
+	options := *pool
+	first := options[0]
+	pick := 0
+	if len(out) > 0 && first.Deck == out[len(out)-1].Deck {
+		for i, c := range options {
+			if c.Pinned != first.Pinned || c.AcceptedStep != first.AcceptedStep || c.GoalPriority != first.GoalPriority {
+				break
+			}
+			if c.Deck != first.Deck {
+				pick = i
+				break
+			}
 		}
 	}
-	if at >= 0 {
-		pool[at] = c
+	if group, ok := exactGroup(options[pick].Item); ok {
+		for i, c := range options {
+			if g, ok := exactGroup(c.Item); ok && g == group && c.LineNo < options[pick].LineNo {
+				pick = i
+			}
+		}
 	}
-	return best
+	choice := options[pick]
+	*pool = slices.Delete(options, pick, pick+1)
+	return choice
 }
 
 // Study returns the learner's open session, or starts one across every

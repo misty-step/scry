@@ -687,3 +687,40 @@ func TestStory_FOCUS1_OneSpareIntroduction(t *testing.T) {
 		})
 	}
 }
+
+// An import can fill the entire session before post-selection shuffling
+// sees a second topic. Give that second topic a turn while it can still fit.
+func TestS111_1_AlternateBeforeSpendingTheBudget(t *testing.T) {
+	w := newDeckWorld(t)
+	w.app.Cfg.LearnFirst = true
+	w.app.Cfg.SessionBudget = 5 * time.Minute
+	w.idea("Clouds", "")
+	w.idea("Tides", "")
+	first := w.fresh("Clouds", "Clouds", false)
+	second := w.fresh("Clouds", "Clouds", false)
+	for range 16 {
+		w.fresh("Clouds", "Clouds", false)
+	}
+	other := w.fresh("Tides", "Tides", false)
+	if got, want := w.study(), []int64{first, other, second}; !slices.Equal(got, want) {
+		t.Fatalf("first session %v, want %v", got, want)
+	}
+}
+
+// Changing deck is subordinate to an accepted step, even across the
+// boundary between due reviews and introductions.
+func TestStory_FIT1_KeepAcceptedStepAfterSameDeckReview(t *testing.T) {
+	w := newDeckWorld(t)
+	w.idea("Clouds", "")
+	w.idea("Tides", "")
+	due := w.review("Clouds", "Clouds", 2, 5, time.Hour)
+	other := w.fresh("Tides", "Tides", false)
+	parent := w.fresh("Clouds", "Clouds", false)
+	steps, err := w.us.AcceptBridges(w.ctx, parent, "fit", []store.BridgeCard{{Prompt: "Which kind?", Answer: "Cirrus"}}, w.now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := w.study(), []int64{due, steps.Bridges[0], other}; !slices.Equal(got, want) {
+		t.Fatalf("first session %v, want %v", got, want)
+	}
+}
