@@ -2,6 +2,8 @@
 
 [Learning systems](../learning-systems.md) · 18 December 2026 · Research and proposed experiments
 
+[Try the three public problems](https://scry.mistystep.io/study/try) · [Read the blind review and learner comparison](../../evals/transfer.md)
+
 **Try this first.** When someone almost understands an idea, let them change one thing that makes their own reasoning succeed or fail. Days later, give them a different situation where the same distinction matters. This tests the part of [Scry's vision](../../intent/vision.md) that a perfect immediate retry leaves unresolved.
 
 ## Try it on a real miss

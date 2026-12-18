@@ -1,5 +1,13 @@
 # NOTES
 
+## Applying an idea later [VISION-1]
+
+- Use three fixed public cases with stable version IDs. Keep the feature voluntary, available from Topics and from the relevant delayed-judgment contrast in Why. Avoid changing study order, schedules, notifications, mastery or learner content. Only submitting the later problem uses the existing judging and feedback allowance. No external job or new model provider.
+- Encourage a return after 72 hours through day seven. Still allow late practice through the list. Preserve the first answer, timing, assistance and repeated practice privately in the same recoverable store. Reveal the original choice only after submission on return. The judge sees the later problem, expected answer and attempt, without the comparison format or prediction.
+- Compare prediction to a worked example only on explicit opt-in. Balance formats within a learner across opted-in problems. Browsing never enrolls anyone. The three problem families differ in difficulty. Aggregate timing measures elapsed intervals, with missing endpoints left unknown. The storyboard is public and can spoil an example. See [the blind comparison and limits](evals/transfer.md) before drawing conclusions.
+- Keep saved questions attached to the pending review. They are private, removable, paged 25 at a time and only displayed for a live source. Explore initializes the Create form. Do not enroll, create cards or invoke the tutor on save. On unfiltered Topics, use the two existing slots for a due problem or a queued idea, and a kept question or an improvement.
+- In Atlas, use at most one live, already recorded related-sibling edge from a visible concept to a different active topic. Leave inferred prerequisites, priority and the recall chart untouched. Restore filters, focus and scroll position when returning.
+
 ## Learning systems research
 
 - Keep product research in [the design directory](design/learning-systems.md). Cross-reference Winding Way by resource ID so families have one source of provider facts. A research entry makes no change to Study or a learner's library.

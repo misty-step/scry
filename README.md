@@ -15,6 +15,14 @@ Topics can surface one unstarted question or source and one optional change. The
 
 Choose **Flag question** on a study card, select an issue such as **Asks more than one thing** or write a note, then **Send feedback**. You can keep typing the same answer. Open the card in Topics and expand **Recent question feedback** to revisit your reports. The separate **Feedback** control in the app still offers an optional screenshot.
 
+### Try an idea
+
+In **Topics**, choose [Try an idea](https://scry.mistystep.io/study/try). Pick a problem about memory, seasons or Go. Make a prediction and see what changes the outcome. A different problem opens 72 hours later. Look for **Apply an idea in a new situation** in Topics until day seven. Later, use **Try an idea** to finish or revisit it. Open **What connects them?** after answering to see your prediction alongside the connection.
+
+Practice stays separate from reviews and scheduling. Checking the new answer uses the usual AI allowance. **Help compare lessons** is optional and can substitute a worked example for the prediction. The [comparison notes](evals/transfer.md) describe the timing, controls and limitations. The [storyboard](https://scry.mistystep.io/storyboard#apply-predict) previews the experience and contains spoilers.
+
+During a review, **Save** in **Why** keeps a follow-up without asking the model. You can also save the most recent question after asking. **Topics → Saved questions** brings you back to the card or opens **Explore** with your question filled in. Only you decide whether to create study material. In Atlas, a linked concept below a topic can take you to another subject. **Escape** restores the previous selection.
+
 ### Question repairs
 
 Choose **Asks more than one thing** on an eligible conceptual card and tick **Suggest a split** before sending. The check uses the displayed allowance. Reporting alone is free. Continue studying, then open [Settings → Question repairs](/settings/repairs) to review the pair, see the original answer and decide. Finish a session using the card before applying. The first question keeps the original ID, history and schedule. The second starts fresh. Undo is available before further practice or conflicting edits.
@@ -41,7 +49,7 @@ On a Boat worker with Chrome and the scripts dependencies installed, run `node s
 
 ### Review Scry
 
-[Storyboard](https://scry.mistystep.io/storyboard) opens from the playground, under **Customize** on small screens. Browse 109 screens in 23 journeys by page or part. Pick **Print studies** to compare 21 proposed layouts against Current. **Motion** shows four desktop transitions. Use left and right to step through the selection and Escape to return.
+[Storyboard](https://scry.mistystep.io/storyboard) opens from the playground, under **Customize** on small screens. Browse 116 screens in 24 journeys by page or part. Pick **Print studies** to compare 21 proposed layouts against Current. **Motion** shows four desktop transitions. Use left and right to step through the selection and Escape to return.
 
 Select a spot on an image or write a note about the whole screen. **Notes** holds saved feedback in this browser profile. **Copy link** shares the view without any review text. **Export Markdown** includes notes, links, actions, components and pin positions.
 
@@ -49,7 +57,7 @@ The public board uses bundled examples from a disposable test database. To refre
 
 ```sh
 go build -o bin/scry ./cmd/scry
-for recipe in study library account more; do
+for recipe in study library account more apply; do
   node scripts/storyboard/capture.mjs "$recipe"
 done
 for recipe in study library account; do
@@ -941,6 +949,7 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 
 | Contract | Test |
 | --- | --- |
+| VISION-1 · Application after a delay, kept questions and related topics | `TestVision1_ApplicationAfterDelay`, `TestVision1_LatePracticeRemainsAvailable`, `TestVision1_KeepMyQuestion`, `TestVision1_ComparisonArmsAndRecovery`, `internal/store.TestVision1_AtlasUsesOnlyLiveCrossTopicLinks`, `evals.TestVision1_ComparisonReport` |
 | ATLAS-1, ATLAS-2 · Explore, prioritize and trace recall across a private library | `TestStory_ATLAS1_ATLAS2_PrivateStagesAndRecall`, `TestStory_ATLAS1_ATLAS2_ExampleAndMemberBoundaries`, `TestStory_ATLAS1_ATLAS2_OneToAMillion`, `TestStory_ATLAS1_SubjectNeighborsAndSpecificSearch`, `scripts/verify-atlas.mjs` |
 | ATLAS-3 · Recognizable subjects and direct topic priority changes | `TestStory_ATLAS3_DistinctStableSubjectPlates`, `TestStory_ATLAS3_SubjectPrints`, `scripts/verify-atlas.mjs` |
 | ATLAS-4 · Inspect recall by population and individual question | `TestStory_ATLAS4_ReviewedQuestionsWithinOneConcept`, `scripts/verify-atlas.mjs` |
