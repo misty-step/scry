@@ -20,7 +20,7 @@ import (
 //     FSRS retrievability, then earliest due, from at most
 //     ReviewCandidates of them.
 //  2. Only the room left takes new cards (never reviewed, their time
-//     come), pins first, one accepted bridge within its pin class, then
+//     come), pins, focused topics, then others, one accepted bridge within its class, then
 //     goal matches and oldest, while the day's DailyNewCards first
 //     presentations, counted across every session in the learner's time
 //     zone, allow.
@@ -94,8 +94,8 @@ func planSession(reviews, fresh []store.StudyCandidate, now time.Time, budget fl
 		revs = append(revs, sessionOption{StudyCandidate: c})
 	}
 	sort.SliceStable(revs, func(i, j int) bool {
-		if revs[i].Pinned != revs[j].Pinned {
-			return revs[i].Pinned
+		if revs[i].Priority() != revs[j].Priority() {
+			return revs[i].Priority() > revs[j].Priority()
 		}
 		return revs[i].GoalPriority > revs[j].GoalPriority
 	})
@@ -161,7 +161,7 @@ func takeNext(pool *[]sessionOption, out []planned) sessionOption {
 	pick := 0
 	if len(out) > 0 && first.Deck == out[len(out)-1].Deck {
 		for i, c := range options {
-			if c.Pinned != first.Pinned || c.AcceptedStep != first.AcceptedStep || c.GoalPriority != first.GoalPriority {
+			if c.Priority() != first.Priority() || c.AcceptedStep != first.AcceptedStep || c.GoalPriority != first.GoalPriority {
 				break
 			}
 			if c.Deck != first.Deck {

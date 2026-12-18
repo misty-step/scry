@@ -34,9 +34,21 @@ type StudyCandidate struct {
 	Item
 	Deck         int64
 	Pinned       bool
+	InFocus      bool // inherited from the topic, below a direct pin
 	GoalPriority int
 	AcceptedStep bool // the one bridge reserved for first use of spare room [FIT-1]
 	deckTitle    string
+}
+
+// Priority ranks learner choices within the reserved reviews or introductions.
+func (c *StudyCandidate) Priority() int {
+	if c.Pinned {
+		return 2
+	}
+	if c.InFocus {
+		return 1
+	}
+	return 0
 }
 
 // candidateScan scans an item row followed by its deck and concept priority.
@@ -46,16 +58,21 @@ type candidateScan struct {
 }
 
 func (c candidateScan) Scan(dest ...any) error {
-	return c.rows.Scan(append(dest, &c.candidate.Deck, &c.candidate.Pinned, &c.candidate.deckTitle)...)
+	return c.rows.Scan(append(dest, &c.candidate.Deck, &c.candidate.Pinned, &c.candidate.InFocus, &c.candidate.deckTitle)...)
 }
 
-const studyCandidateCols = `SELECT ` + itemCols + `, COALESCE(i.parent_id, i.id), i.pinned,
+// [TOPICS-2] One root preference includes future children. A direct pin
+// belongs to one concept, even when it sits on a topic with children.
+const focusRoots = `SELECT id FROM ideas INDEXED BY ideas_topic_focus
+	WHERE user_id=?1 AND deleted_at=0 AND parent_id IS NULL AND topic_focus=1`
+const topicFocus = `(i.pinned=0 AND coalesce(i.parent_id,i.id) IN (` + focusRoots + `))`
+const studyCandidateCols = `SELECT ` + itemCols + `, COALESCE(i.parent_id, i.id), i.pinned, ` + topicFocus + ` AS in_focus,
  COALESCE((SELECT title FROM ideas root WHERE root.id=i.parent_id AND root.user_id=i.user_id AND root.deleted_at=0),'')`
 const studyCandidateFilter = materialJoin + liveStudy + ` AND t.due_at < ?2`
 const studyDueReviewsSQL = studyCandidateCols + agentReviewFrom + studyCandidateFilter +
 	` AND t.reps != 0 AND t.reps > 0 ORDER BY t.due_at, t.id LIMIT ?4`
 const studyDueFreshSQL = studyCandidateCols + ` FROM items t INDEXED BY items_study_new_created` + studyIdeaJoin + studyCandidateFilter +
-	` AND t.reps = 0 AND i.pinned = 0 ORDER BY t.created_at, t.id LIMIT ?4`
+	` AND t.reps = 0 AND i.pinned = 0 AND NOT ` + topicFocus + ` ORDER BY t.created_at, t.id LIMIT ?4`
 
 // [FOCUS-1] Look up a named topic even beyond the ordinary candidate page.
 // Limit both the concept fan-out and the extra cards. Every eligibility
@@ -69,7 +86,7 @@ const studyNamedFreshSQL = `WITH named AS MATERIALIZED (
 ) ` + studyCandidateCols + ` FROM targets c
 	CROSS JOIN ideas i ON i.id=c.id AND i.user_id=?1
 	CROSS JOIN items t INDEXED BY items_goal_new ON t.user_id=i.user_id AND t.idea_id=i.id` + studyCandidateFilter +
-	` AND t.reps=0 AND t.topology_held=0 AND i.pinned=0 LIMIT ?4`
+	` AND t.reps=0 AND t.topology_held=0 AND i.pinned=0 AND NOT ` + topicFocus + ` LIMIT ?4`
 
 func aimWords(s string) []string {
 	return strings.FieldsFunc(strings.ToLower(s), func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsNumber(r) })
@@ -126,6 +143,16 @@ const studyPinnedFreshSQL = studyCandidateCols + `
 	ON t.user_id=i.user_id AND t.idea_id=i.id` + studyCandidateFilter +
 	` AND i.pinned=1 AND t.reps=0 AND t.topology_held=0 ORDER BY t.created_at, t.id LIMIT ?4`
 
+// Seek into focused topics and their children before limiting ordinary
+// introductions. The three fresh queries are disjoint in one read snapshot.
+const studyFocusFreshSQL = `WITH roots AS MATERIALIZED (` + focusRoots + `),
+	family AS (SELECT id FROM roots UNION ALL
+		SELECT i.id FROM roots r CROSS JOIN ideas i
+		WHERE i.user_id=?1 AND i.parent_id=r.id AND i.deleted_at=0)
+	` + studyCandidateCols + ` FROM family f CROSS JOIN ideas i ON i.id=f.id AND i.user_id=?1
+	CROSS JOIN items t INDEXED BY items_concept_ready ON t.user_id=i.user_id AND t.idea_id=i.id` + studyCandidateFilter +
+	` AND i.pinned=0 AND t.reps=0 AND t.topology_held=0 ORDER BY t.created_at,t.id LIMIT ?4`
+
 // [FIT-1] Look up only this learner's open holds. Either card can have
 // moved to another idea since acceptance. A trashed parent no longer
 // needs priority, even if its bridge is still available for ordinary Study.
@@ -138,7 +165,7 @@ const studyBridgeFrom = `
 const studyBridgeFilter = ` AND b.user_id=?1 AND b.ended_at=0 AND p.deleted_at=0 AND pi.deleted_at=0
 	AND t.exact=0 AND t.topology_held=0`
 const studyBridgeFreshSQL = studyCandidateCols + studyBridgeFrom + studyCandidateFilter + studyBridgeFilter +
-	` AND t.reps=0 ORDER BY i.pinned DESC, b.created_at, b.id LIMIT ?4`
+	` AND t.reps=0 ORDER BY i.pinned DESC, in_focus DESC, b.created_at, b.id LIMIT ?4`
 
 // StudyCandidates lists what a session may hold: due reviews (reviewed
 // at least once, due before the given moment), earliest due first, at
@@ -181,7 +208,7 @@ func (u *UserStore) StudyCandidates(ctx context.Context, before time.Time, scope
 	}
 	aim, titles := newStudyAim(goal.Goal)
 	aim.rank(reviews) // selection still happens in urgency order
-	// Find one accepted step before truncating either priority group. The
+	// Find one accepted step before truncating any priority group. The
 	// ordinary pages may already contain it, so count it only once.
 	step, err := query(studyBridgeFreshSQL, 1)
 	if err != nil {
@@ -192,7 +219,15 @@ func (u *UserStore) StudyCandidates(ctx context.Context, before time.Time, scope
 	}
 	pinned := len(fresh)
 	if pinned < newLimit {
-		ordinary, err := query(studyDueFreshSQL, newLimit-pinned)
+		focused, err := query(studyFocusFreshSQL, newLimit-pinned)
+		if err != nil {
+			return nil, nil, err
+		}
+		fresh = append(fresh, focused...)
+	}
+	preferred := len(fresh)
+	if preferred < newLimit {
+		ordinary, err := query(studyDueFreshSQL, newLimit-preferred)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -216,15 +251,17 @@ func (u *UserStore) StudyCandidates(ctx context.Context, before time.Time, scope
 	}
 	if len(aim) > 0 {
 		aim.rank(fresh)
-		for _, group := range [][]StudyCandidate{fresh[:pinned], fresh[pinned:]} {
+		for _, group := range [][]StudyCandidate{fresh[:pinned], fresh[pinned:preferred], fresh[preferred:]} {
 			slices.SortStableFunc(group, func(a, b StudyCandidate) int { return cmp.Compare(b.GoalPriority, a.GoalPriority) })
 		}
 		fresh = fresh[:min(len(fresh), newLimit)]
 	}
 	if len(step) != 0 {
-		at := pinned
+		at := preferred
 		if step[0].Pinned {
 			at = 0
+		} else if step[0].InFocus {
+			at = pinned
 		}
 		if at < newLimit {
 			fresh = slices.DeleteFunc(fresh, func(c StudyCandidate) bool { return c.ID == step[0].ID })

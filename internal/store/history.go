@@ -139,6 +139,7 @@ var observations = []observation{
 	{"topic_created", "INSERT ON ideas", "", "idea_id", "NEW.id"},
 	{"topic_edited", "UPDATE OF title,summary,parent_id ON ideas", "NEW.title<>OLD.title OR NEW.summary<>OLD.summary OR NEW.parent_id IS NOT OLD.parent_id", "idea_id,previous_version", `NEW.id,json_object('title',OLD.title,'summary',OLD.summary,'parent_id',OLD.parent_id)`},
 	{"topic_pin", "UPDATE OF pinned ON ideas", "NEW.pinned<>OLD.pinned", "idea_id,effect", "NEW.id,CASE WHEN NEW.pinned THEN 'pinned' ELSE 'unpinned' END"},
+	{"topic_focus", "UPDATE OF topic_focus ON ideas", "NEW.topic_focus<>OLD.topic_focus", "idea_id,effect", "NEW.id,CASE WHEN NEW.topic_focus THEN 'focused' ELSE 'unfocused' END"},
 	{"topic_pause", "INSERT ON paused_topics", "", "idea_id", "NEW.idea_id"},
 	{"topic_resume", "DELETE ON paused_topics", liveOldIdea, "idea_id", "OLD.idea_id"},
 	{"topic_status", "UPDATE OF deleted_at ON ideas", "NEW.deleted_at<>OLD.deleted_at", "idea_id,effect", "NEW.id,CASE WHEN NEW.deleted_at=0 THEN 'restored' ELSE 'removed' END"},

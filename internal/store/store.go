@@ -241,7 +241,11 @@ func (s *Store) migrateAdded() error {
 	if err := s.addColumn("ideas", "pinned", "INTEGER NOT NULL DEFAULT 0 CHECK(pinned IN (0,1))"); err != nil {
 		return err
 	}
+	if err := s.addColumn("ideas", "topic_focus", "INTEGER NOT NULL DEFAULT 0 CHECK(topic_focus IN (0,1))"); err != nil {
+		return err
+	}
 	for _, q := range []string{
+		`CREATE INDEX IF NOT EXISTS ideas_topic_focus ON ideas(user_id, id) WHERE deleted_at=0 AND parent_id IS NULL AND topic_focus=1`,
 		`CREATE TRIGGER IF NOT EXISTS discard_help_drafts AFTER UPDATE OF ended_at ON study_sessions
 		 WHEN NEW.ended_at > 0 AND OLD.ended_at <= 0 BEGIN
 		  UPDATE session_items SET help_draft=NULL WHERE session_id=NEW.id AND user_id=NEW.user_id AND help_draft IS NOT NULL;
