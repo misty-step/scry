@@ -81,6 +81,10 @@ func (s *Server) conceptIndex(w http.ResponseWriter, r *http.Request, c *rc) err
 	// Keep searches, filters and the learner's place in the list undisturbed.
 	// Both lookups are optional. A failed suggestion cannot block the library.
 	if index.Page == 1 && state == "" && search == "" && !pinned && !q.Has("paused") {
+		data["ApplicationLink"] = s.applicationLink(r.Context(), c)
+		if kept, e := c.us.KeptQuestions(r.Context(), 0, 1); e == nil && len(kept) > 0 {
+			data["Kept"] = kept[0]
+		}
 		if index.Queued > 0 {
 			if idea, err := c.us.QueuedReading(r.Context()); err == nil && idea != nil {
 				data["Unstarted"] = idea

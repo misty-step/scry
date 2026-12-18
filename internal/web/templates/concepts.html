@@ -21,18 +21,21 @@
     </a>
     {{end}}
   </nav>
-  {{if or .Unstarted .Improvement}}
+  {{if or .Unstarted .Improvement .Kept .ApplicationLink}}
   <aside class="topic-leads" aria-label="From your library">
-    {{with .Unstarted}}
+    {{with .ApplicationLink}}<a href="{{.}}"><small>Ready to try</small><span>Apply an idea in a new situation</span></a>
+    {{else}}{{with .Unstarted}}
     <a href="/library/ideas/{{.ID}}" data-unstarted><small>From your queue</small><span>{{.Title}}</span></a>
     {{end}}
-    {{with .Improvement}}
+    {{end}}
+    {{with .Kept}}<a href="/library/questions"><small>Saved questions</small><span>{{.Question}}</span></a>
+    {{else}}{{with .Improvement}}
     <a href="/settings/practice?pick={{.ID}}#suggestion" data-improvement>
       <small>{{if eq .Kind "edit"}}Review an edit{{else if eq .Kind "duplicate"}}Check a duplicate{{else}}Try a smaller step{{end}}</small>
       <span>{{.Card.Topic}}</span>
     </a>
     {{end}}
-  </aside>
+  {{end}}</aside>
   {{end}}
   {{if .PausedTopics}}
   <details class="paused-topics" id="paused-topics"{{if .ShowPaused}} open{{end}}>
@@ -106,6 +109,7 @@
     {{end}}
     <nav class="index-pages" aria-label="Concept pages">
       <a class="link quiet" href="/learn#import">Import a deck</a>
+      <a class="link quiet" href="/study/try">Try an idea</a>
       {{with .Previous}}<a class="link" rel="prev" href="{{.}}">Previous</a>{{end}}
       {{if gt .Index.Pages 1}}<span class="meta">{{count .Index.Page}} / {{count .Index.Pages}}</span>{{end}}
       {{with .Next}}<a class="link" rel="next" href="{{.}}">Next</a>{{end}}

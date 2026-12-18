@@ -1,0 +1,22 @@
+{{define "head"}}<link rel="stylesheet" href="{{asset "try.css"}}">{{end}}
+{{define "main"}}
+<article class="tutor-page fit-page try-idea" data-capture-private>
+  <a class="link quiet" href="/library">Topics</a>
+  <h1>Saved questions</h1>
+  {{range .Kept}}
+  <section class="kept">
+    <h2>{{.Question}}</h2>
+    <a class="link quiet" href="/library/items/{{.Card}}">{{.Source}}</a>
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{$.CSRF}}">
+      <a class="btn" href="/learn?kept={{.ID}}">Explore</a>
+      <button type="submit" name="id" value="{{.ID}}" class="btn">Remove from saved</button>
+    </form>
+  </section>
+  {{else}}<p class="try-copy">Save a follow-up from Why during a review to return to it here.</p>{{end}}
+  <nav class="index-pages" aria-label="More saved questions">
+    {{if .Older}}<a class="link" href="/library/questions">Newest</a>{{end}}
+    {{with .Before}}<a class="link" href="/library/questions?before={{.}}">Older questions</a>{{end}}
+  </nav>
+</article>
+{{end}}

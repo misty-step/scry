@@ -348,7 +348,7 @@ try {
       const ask = page.getByRole("textbox", { name: "Ask a follow-up" });
       for (const question of ["Can you give an example?", "Why does that matter?"]) {
         await ask.fill(question);
-        if (phone) await page.locator("[data-review-ask] button").tap();
+        if (phone) await page.locator("[data-review-ask] button:not([formaction])").tap();
         else await ask.press("Enter");
         await page.locator("[data-last-reply]").getByText(question, { exact: true }).waitFor();
         assert.ok((await page.locator("[data-last-reply] .learn-reply").innerText()).length);

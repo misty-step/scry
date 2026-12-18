@@ -85,7 +85,7 @@ func (s *Server) renderShelf(w http.ResponseWriter, r *http.Request, c *rc, nav 
 	tiles, sum := shelfTiles(added)
 	return s.render(w, r, c, http.StatusOK, "shelf.html", map[string]any{
 		"Title": "Starter sets", "Nav": nav, "Tiles": tiles, "HasItems": hasItems, "Summary": sum.String(),
-		"Just": r.URL.Query().Get("added"),
+		"Just": r.URL.Query().Get("added"), "ApplicationLink": s.applicationLink(r.Context(), c),
 	})
 }
 
@@ -585,6 +585,7 @@ func (s *Server) studyCardData(ctx context.Context, c *rc, sess *store.StudySess
 			topic := references.TutorCardTopic(question, expected, it.IdeaTitle)
 			if contrast := app.ReviewDistinction(question, expected); contrast != nil && !j.Edited && !isReviewCloze(it) {
 				data["Contrast"] = contrast
+				data["TryRecall"] = studio.IsDelayedJudgment(question, expected)
 				data["ReviewExample"] = contrast.Example
 			} else {
 				data["ReviewExample"] = app.ReviewExample(question, expected, it.IdeaTitle)
@@ -828,6 +829,9 @@ func (s *Server) study(w http.ResponseWriter, r *http.Request, c *rc) error {
 		return s.renderDone(w, r, c, nil, 0)
 	}
 	data := s.studyData(r.Context(), c, sess)
+	if _, judged := data["Judged"]; judged && r.URL.Query().Get("kept") == "1" {
+		data["ExplainOpen"], data["AskError"] = true, "Saved in Topics."
+	}
 	if _, judged := data["Judged"]; judged && r.URL.Query().Get("saved") == "1" {
 		data["Saved"], data["EditOpen"] = true, true
 	}
@@ -1114,6 +1118,9 @@ func (s *Server) renderDone(w http.ResponseWriter, r *http.Request, c *rc, sess 
 	}
 	data["Title"], data["Head"], data["Line"] = title, head, line
 	data["Action"], data["ActionHref"] = action, href
+	if scope == 0 && data["Exercise"] == nil && data["BackToReview"] == nil {
+		data["ApplicationLink"] = s.applicationLink(ctx, c)
+	}
 	return s.render(w, r, c, http.StatusOK, "done.html", data)
 }
 

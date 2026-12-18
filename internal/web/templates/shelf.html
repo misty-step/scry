@@ -9,6 +9,7 @@
   <h1 class="display"{{if eq .Nav "study"}} data-study-empty-heading{{end}}>Choose a starter set</h1>
   <a class="btn" href="/learn" data-create-own>{{icon "plus"}}Create your own</a>
 </section>
+<p class="meta shelf-experiment">{{with .ApplicationLink}}<a class="link" href="{{.}}">Apply an idea in a new situation</a>{{else}}<a class="link quiet" href="/study/try">Try an idea</a>{{end}}</p>
 <div class="shelf-tools">
   <p class="meta" role="status" data-set-count>{{len .Tiles}} starter sets</p>
   <label class="shelf-search" hidden>{{icon "search"}}

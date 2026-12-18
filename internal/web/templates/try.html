@@ -1,0 +1,59 @@
+{{define "head"}}<link rel="stylesheet" href="{{asset "try.css"}}"><script defer src="{{asset "tutor.js"}}"></script>{{end}}
+{{define "main"}}
+<article class="tutor-page fit-page try-idea" data-tutor-page data-capture-private>
+<svg aria-hidden="true" width="0" height="0" class="inks">
+  <filter id="atlas-ink" color-interpolation-filters="sRGB">
+    <feColorMatrix in="SourceGraphic" type="luminanceToAlpha" result="highlights"/>
+    <feFlood class="shadow"/>
+    <feComposite in2="SourceAlpha" operator="in" result="ink"/>
+    <feFlood class="light"/>
+    <feComposite in2="highlights" operator="in" result="tint"/>
+    <feMerge><feMergeNode in="ink"/><feMergeNode in="tint"/></feMerge>
+  </filter>
+</svg>
+  <div class="check-head"><p class="fit-label">Practice · No grade</p><a class="btn tutor-return" href="{{.Return}}">{{.ReturnLabel}}</a></div>
+  {{if .Ideas}}
+  <h1>What would you like to try?</h1>
+  <div class="try-list">
+  {{range .Ideas}}
+    <a href="/study/try/{{.Version}}"><img src="/static/atlas/prints/{{.Art}}.png" alt="" width="384" height="344"><span>{{.Goal}}<small>{{.State}}</small></span></a>
+  {{end}}
+  </div>
+  {{else if .Goal}}
+  <img class="try-print" src="/static/atlas/prints/{{.Art}}.png" alt="" width="384" height="344">
+  <h1>{{.Goal}}</h1>
+  <p class="try-copy">Predict an outcome today. In three days, try a different problem. Your answer is saved privately and won’t affect reviews.</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label class="try-option"><input type="checkbox" name="compare" value="1"><span>Help compare lessons<small>You may get a worked example instead. Scry compares formats using timing and answers.</small></span></label>
+    <button class="btn btn-accent" name="action" value="start">Begin</button>
+  </form>
+  {{else if .Ready}}
+  <h1>Try it in a new situation.</h1>
+  <p class="try-copy">Explain your thinking from memory. Scry will check your first answer using your AI allowance.</p>
+  <form method="post"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="btn btn-accent" name="action" value="open">Show question</button></form>
+  {{else if .Insight}}
+  {{with .Picked}}<p class="try-choice">Your prediction <strong>{{.}}</strong></p>{{end}}
+  <h1>{{.Insight}}</h1>
+  <p class="try-copy">{{.Explanation}}</p>
+  <p class="try-due">Find a new problem in Topics from <strong>{{.Due}}</strong>.</p>
+  <form method="post"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="btn btn-accent" name="action" value="done">Done</button></form>
+  {{else}}
+  <p class="try-copy">{{.Scene}}</p>
+  <h1>{{.Prompt}}</h1>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <input type="hidden" name="action" value="teach">
+    {{if .Run.Predict}}
+    <div class="try-pair">
+      <button name="choice" value="a">{{.A}}</button>
+      <button name="choice" value="b">{{.B}}</button>
+    </div>
+    {{else}}
+    <div class="try-pair"><span>{{.A}}</span><span>{{.B}}</span></div>
+    <button class="btn btn-accent" name="choice" value="example">See how it works</button>
+    {{end}}
+  </form>
+  {{end}}
+</article>
+{{end}}

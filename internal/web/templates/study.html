@@ -47,7 +47,16 @@
               <summary class="learn-chat-toggle">Earlier questions {{icon "chevron"}}</summary>
               <ol class="learn-thread">{{range .}}<li><p class="learn-asked">{{.Ask}}</p><p class="learn-reply">{{.Reply}}</p></li>{{end}}</ol>
             </details>{{end}}
-            {{with .Latest}}<div data-last-reply><p class="learn-asked">{{.Ask}}</p><p class="learn-reply">{{.Reply}}</p></div>{{end}}
+            {{with .Latest}}<div data-last-reply><p class="learn-asked">{{.Ask}}</p><p class="learn-reply">{{.Reply}}</p>
+              <form method="post" action="/study/keep" data-keep-question>
+                <input type="hidden" name="csrf" value="{{$.CSRF}}">
+                <input type="hidden" name="study_id" value="{{$.StudyID}}">
+                <input type="hidden" name="item_id" value="{{$.Item.ID}}">
+                <input type="hidden" name="review_id" value="{{$.Judged.ReviewID}}">
+                <input type="hidden" name="ask" value="{{.Ask}}">
+                <button class="link meta" type="submit">Save question</button>
+              </form>
+            </div>{{end}}
           </div>
           <form method="post" action="/study/ask" class="review-ask" data-review-ask>
             <input type="hidden" name="csrf" value="{{.CSRF}}">
@@ -57,6 +66,7 @@
             <label class="sr" for="review-question">Ask a follow-up</label>
             <input id="review-question" name="ask" placeholder="Ask a follow-up…" maxlength="300" required autocomplete="off" enterkeyhint="send" value="{{.AskDraft}}" aria-describedby="ask-status">
             <button type="submit">Ask</button>
+            <button type="submit" formaction="/study/keep" aria-label="Save question for later" title="Save in Topics without asking now">Save</button>
           </form>
           <p class="meta" id="ask-status" role="status">{{.AskError}}</p>
           {{end}}
@@ -208,6 +218,7 @@
             <ol class="tutor-example">
               {{range .}}<li class="tutor-step"><h3>{{.Label}}</h3><p>{{.Body}}</p></li>{{end}}
             </ol>
+            {{if $.TryRecall}}<a class="link" href="/study/try/recall-1?from=review">Try a prediction</a>{{end}}
           </details>
           {{end}}
           {{if or .StudyDiagram (and .SpacingPractice (not .SupplementalVisual))}}

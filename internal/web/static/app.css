@@ -1589,7 +1589,7 @@ html.gutter-stable { scrollbar-gutter: stable; }
   border: 0; min-height: var(--touch); min-width: var(--touch);
   padding-inline: 10px; margin-inline-end: -10px; border-radius: 999px; font: 500 15px/1.35 var(--text);
 }
-.review-ask input:placeholder-shown + button:not(:focus) { visibility: hidden; }
+.review-ask input:placeholder-shown ~ button:not(:focus) { visibility: hidden; }
 .review-thread:has([data-last-reply]) { margin-top: 12px; border-top: 1px solid var(--line); }
 .review-thread [data-last-reply] { padding-top: 10px; }
 .review-thread details[open] .icon-chevron { transform: rotate(180deg); }
@@ -3138,3 +3138,7 @@ html { background-color: var(--page); }
 .recall-reminder h2 { color: var(--accent); font: 500 15px/1.4 var(--text); }
 .recall-reminder p { color: var(--ink-body); margin-top: 6px; font: 400 18px/1.5 var(--text); }
 .review-compare .compare-cell[hidden] { display: none; }
+.fit-check .situation { font: 400 clamp(18px,2vw,21px)/1.48 var(--text); color:var(--ink-body); margin-block:16px 20px; }
+.fit-form .check { min-height:var(--touch); margin:0; }
+.review-ask button:not(:last-child) { margin-right:0; }
+.review-thread [data-keep-question] button { min-height:var(--touch); border:0; background:transparent; color:var(--accent); cursor:pointer; }

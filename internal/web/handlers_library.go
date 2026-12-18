@@ -328,6 +328,16 @@ func (s *Server) learn(w http.ResponseWriter, r *http.Request, c *rc) error {
 	}
 
 	q := r.URL.Query().Get("q")
+	if id := positiveID(r.URL.Query().Get("kept")); id != 0 {
+		kept, err := c.us.KeptQuestions(r.Context(), id, 1)
+		if err != nil {
+			return err
+		}
+		if len(kept) == 0 {
+			return store.ErrNotFound
+		}
+		q = kept[0].Question
+	}
 	// "Ask again" and "Try a narrower topic" on a draft reopen Create with
 	// that draft's request (pasted material can be 16,000 characters, too
 	// long to carry in a link), so it can be edited and sent again.

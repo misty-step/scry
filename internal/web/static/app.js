@@ -980,7 +980,32 @@ if ("serviceWorker" in navigator) {
   // Next and any open comparison alone while the tutor is working.
   function initReviewAsk(form, block) {
     var input = form.elements.ask, send = $("button", form), status = $("#ask-status", block);
+    block.addEventListener("submit", async function (e) {
+      const direct = e.target === form && e.submitter?.hasAttribute("formaction");
+      if (!direct && !e.target.hasAttribute("data-keep-question")) return;
+      e.preventDefault();
+      if (input.readOnly) return;
+      const button = e.submitter || $("button", e.target);
+      const body = new URLSearchParams(new FormData(e.target));
+      input.readOnly = true;
+      hold(button);
+      status.textContent = "Saving…";
+      try {
+        const response = await fetch("/study/keep", {method: "POST", body,
+          headers: {Accept: "application/json"}, redirect: "error", signal: window.AbortSignal?.timeout?.(15000)});
+        if (!response.ok || !(await response.json()).saved) throw new Error();
+        if (direct) input.value = "";
+        status.textContent = "Saved in Topics.";
+      } catch (_) {
+        status.textContent = "Couldn’t save that question. Try again.";
+      } finally {
+        input.readOnly = false;
+        release(button);
+        if (direct) input.focus();
+      }
+    });
     form.addEventListener("submit", async function (e) {
+      if (e.submitter?.hasAttribute("formaction")) return;
       e.preventDefault();
       if (input.readOnly || !input.value.trim()) return;
       input.readOnly = true;

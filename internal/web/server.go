@@ -175,6 +175,12 @@ func New(a *app.App, log *slog.Logger) *Server {
 	mux.Handle("GET /shelf", s.member(s.shelf))
 	mux.Handle("POST /shelf/add", s.member(s.shelfAdd))
 
+	mux.Handle("GET /study/try", s.member(s.tryIdea))
+	mux.Handle("GET /study/try/{id}", s.member(s.tryIdea))
+	mux.Handle("POST /study/try/{id}", s.member(s.tryIdea))
+	mux.Handle("POST /study/keep", s.member(s.keepQuestion))
+	mux.Handle("GET /library/questions", s.member(s.keptQuestions))
+	mux.Handle("POST /library/questions", s.member(s.keptQuestions))
 	mux.Handle("GET /study", s.member(s.study))
 	mux.Handle("POST /study/answer", s.member(s.studyAnswer))
 	mux.Handle("POST /study/pause", s.member(s.studyPause))
@@ -287,7 +293,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 	// here" (landing.go). Each is an explicit route outside the session.
 	for page, actions := range map[string][]string{
 		"/": {"/signout"},
-		"/study": {"/study/answer", "/study/next", "/study/speech", "/study/explain", "/study/edit",
+		"/study": {"/study/answer", "/study/next", "/study/speech", "/study/explain", "/study/keep", "/study/edit",
 			"/study/snooze", "/study/delete", "/study/restore", "/study/teach", "/study/pause", "/study/topic/pause", "/study/topic/resume",
 			"/study/learn/answer", "/study/learn/move", "/study/learn/ask", "/study/learn/done", "/study/learn/plate"},
 		"/shelf":                {"/shelf/add"},

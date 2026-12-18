@@ -17,6 +17,7 @@
   {{if .HeadHidden}}<header class="sr" data-study-heading><h1 tabindex="-1">{{.Head}}</h1><p>{{.Purpose}}</p></header>
   {{else}}<header class="page-head"><h1 class="display page-title" tabindex="-1">{{icon "cards"}}{{.Head}}</h1></header>{{end}}
   {{template "finish" .}}
+  {{with .ApplicationLink}}<a class="link" href="{{.}}">Try a new situation</a>{{end}}
   {{end}}
 </section>
 {{end}}

@@ -2,9 +2,10 @@
 {{define "main"}}
 <article class="tutor-page fit-page fit-check" data-tutor-page aria-labelledby="check-title">
   <div class="check-head">
-    <p class="fit-label">Practice · No grade</p>
+    <p class="fit-label">{{if .Application}}New situation{{else}}Practice{{end}} · No grade</p>
     {{if not .Check.Result}}<a class="btn tutor-return" href="{{.Return}}">{{.ReturnLabel}}</a>{{end}}
   </div>
+  {{if .Situation}}{{if .Check.Result}}<details class="check-comparison"><summary>The situation {{icon "chevron"}}</summary><p>{{.Situation}}</p></details>{{else}}<p class="situation">{{.Situation}}</p>{{end}}{{end}}
   {{with .Check.Claim}}<p class="fit-claim">“{{.}}”</p>{{end}}
   {{if .Check.Question}}<h1 id="check-title">{{.Check.Question}}</h1>{{else}}<h1 id="check-title">Quick check</h1>{{end}}
   {{if .Check.Result}}{{with .Check.Result}}
@@ -12,6 +13,7 @@
     <h2 id="fit-verdict" class="fit-verdict is-{{.Verdict}}">{{if eq .Verdict "right"}}Correct{{else if eq .Verdict "close"}}Almost{{else}}Not quite{{end}}</h2>
     <p class="key-idea"><span class="sr">Key idea </span>{{.Reference}}</p>
     {{if and (ne .Verdict "right") (ne .Reason .Reference)}}<p>{{.Reason}}</p>{{end}}
+    {{with $.Connection}}<details class="check-comparison"><summary>What connects them? {{icon "chevron"}}</summary><p>{{.}}</p></details>{{end}}
     <details class="check-comparison">
       <summary>Compare answers {{icon "chevron"}}</summary>
       <dl>
@@ -34,6 +36,11 @@
       {{template "voice"}}
     </div>
     <p class="meta" id="check-status" data-status role="status">{{.Message}}</p>
+    {{if .Application}}
+    <input type="hidden" name="action" value="answer">
+    <label class="check"><input type="checkbox" name="assisted" value="1" {{if .Assisted}}checked{{end}}>I used help</label>
+    <label class="check"><input type="checkbox" name="repeated" value="1" {{if .Repeated}}checked{{end}}>I practiced this since the lesson</label>
+    {{end}}
     <div class="fit-actions">
       <button class="btn btn-accent" data-check>Check answer</button>
       {{if $.Lesson}}<a class="btn" data-learn-concept href="{{.Lesson}}">Revisit lesson</a>{{end}}
