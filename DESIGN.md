@@ -39,6 +39,8 @@ Measure the distance from “I want to know” to the first useful example. One 
 
 ## Concepts in Topics
 
+[TOPICS-1] Keep **By concept** as the opening view and **By topic** beside it. In the topic view, lead with the subject name. A single horizontal strip uses the same ink in three densities to show the mix of cards across the topic. Label the phases once and make the exact counts available by touch and keyboard. A topic without cards has no progress to draw. Search, focus and pause filters work alongside sorting on a phone. Keep controls at least 44 px tall. Emphasize a focused subject in blue and name a paused one explicitly. Keep management out of the Study prompt.
+
 The three printed moons progress from crescent through half to full. Each names a state and shows its count. The desktop rail asks “What do I want to know?”, “What am I coming to understand?” and “What do I know and want to keep?”. On phones use three equal columns and show only the selected question. A blue rule locates the selection.
 
 In Queued, show the newest concepts first. Put a quiet “Newest first” beside the selected question or filter, using the same order across pages and search. Keep the existing row actions. Study needs no additional control.
