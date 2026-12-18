@@ -475,3 +475,9 @@ On `/playground`, keep the hero or footer in view while switching compositions. 
 ### Practice inside Study
 
 The subject and actual question are the interface. Show a small Practice cue, the usual answer field with voice, and one Check action. Keep a way to learn first and a way out. No proposal title, rationale, motivational copy, analytics, duplicate prompt or reservation step in the reading path. A result leads with what to understand. Put comparison and evidence within reach. On a fresh Study visit with no scheduled work the exercise can stand on its own. On explicit completion offer it only by choice. Preserve due reviews, deliberate stopping and the working set choices. Finishing the exercise gives a clear stopping point. Keep the separate controls for focus, analysis and durable changes under Study in Settings. Topics starts with the three learning states.
+
+### Try an idea [VISION-1]
+
+Offer a quiet link in Topics. Use the existing reading measure and ink, blue, paper, rules and Atlas prints. Lead with an attainable goal. Show one concrete situation, two parallel prediction controls or a worked example, then the decisive difference. Keep the learner's chosen prediction visible on reveal. Offer an explicit option to compare formats. A due application earns a single quiet invitation on return, without spoiling the problem. Use the Quick check answer field, clear exit, pending feedback and a recoverable draft on failure. Keep the first result inspectable and show what connects the two situations after the attempt. No counters, badges or changes to the Study card header.
+
+A follow-up can be saved from Why. Bring back one saved question in Topics, with a way to revisit its origin, start learning or put it away. Keep older questions reachable. Stay out of filtered results. Preserve the active review.

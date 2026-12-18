@@ -55,3 +55,9 @@ Judge each change by replaying a real request during an unfinished session. Coun
 ## Contracts
 
 - **[VISION-1] One vision home.** `intent/vision.md` is the only place Scry's long-range direction is written down. Each pillar row names story IDs that exist in `intent/` or says **Not yet**. A check fails when a cited ID has no story, or when a story ID is cited by no pillar and is not listed as housekeeping.
+
+## A first test of independent use [VISION-1]
+
+A learner can try one short public problem from Topics, predict what changes and see the reason. A fresh situation calling for that same distinction becomes available after three days. Study and Topics can offer it quietly on return. Preserve the learner's place, never reveal the answer before the attempt and let them leave. An optional comparison assigns a prediction or worked example before the same later task. Keep each first attempt, version, assignment and timing private and exportable. Separate late, missed and assisted work from first independent attempts. Never use this pilot for recall grades, scheduling, mastery, notifications or library edits. A useful outcome is better independent application for the same learner time. See the [experiment design](../design/research/2026-12-18-speedrun-marble.md).
+
+During an ordinary review a learner can also keep a follow-up question for another day, with a path back to its source. It takes an explicit choice to save it or turn it into study material. Let curiosity travel across subjects without adding work to the review queue.
