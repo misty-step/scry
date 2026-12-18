@@ -204,13 +204,16 @@ const conceptSearchSQL = `WITH matching AS MATERIALIZED (
 
 // Count the whole library and the filtered page in one snapshot. Only the
 // selected concepts need their summary, pause or local-day card counts.
+// In Queued, reverse the AUTOINCREMENT idea order before paging. This
+// also orders a batch added in the same second without reading card dates.
 const conceptPageSQL = `, totals AS (` + conceptTotalsSQL + `), result AS MATERIALIZED (
     SELECT totals.*,CASE
         WHEN ?4<>'' OR ?7=1 THEN (SELECT count(*) FROM matching)
         WHEN ?3=1 THEN queued WHEN ?3=2 THEN concepts-queued-mastering WHEN ?3=3 THEN mastering
         ELSE concepts END AS n FROM totals
 ), page AS (
-    SELECT * FROM matching ORDER BY idea_id
+    SELECT *, CASE WHEN ?3=1 THEN -idea_id ELSE idea_id END AS sort_key
+    FROM matching ORDER BY sort_key
     LIMIT ?5 OFFSET (SELECT min(?6,max(0,(n-1)/?5))*?5 FROM result)
 )
 SELECT result.*,coalesce(i.id,0),coalesce(i.parent_id,0),coalesce(i.title,''),coalesce(p.title,''),coalesce(i.summary,''),
@@ -224,7 +227,7 @@ LEFT JOIN ideas i ON i.id=b.idea_id AND i.user_id=?1
 LEFT JOIN ideas p ON p.id=i.parent_id AND p.user_id=?1 AND p.deleted_at=0
 LEFT JOIN paused_topics parent_pause ON parent_pause.user_id=?1 AND parent_pause.idea_id=p.id
 LEFT JOIN paused_topics own_pause ON own_pause.user_id=?1 AND own_pause.idea_id=i.id
-ORDER BY b.idea_id`
+ORDER BY b.sort_key`
 
 func (u *UserStore) Concepts(ctx context.Context, f ConceptFilter) (ConceptResult, error) {
 	f.Limit = min(max(1, f.Limit), 100)

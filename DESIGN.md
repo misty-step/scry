@@ -41,6 +41,8 @@ Measure the distance from “I want to know” to the first useful example. One 
 
 The three printed moons progress from crescent through half to full. Each names a state and shows its count. The desktop rail asks “What do I want to know?”, “What am I coming to understand?” and “What do I know and want to keep?”. On phones use three equal columns and show only the selected question. A blue rule locates the selection.
 
+In Queued, show the newest concepts first. Put a quiet “Newest first” beside the selected question or filter, using the same order across pages and search. Keep the existing row actions. Study needs no additional control.
+
 One concept per row. Align the small moon, title, card count, pin and action. Quiet parent names sit below their titles. Keep counts tabular and show the number of due reviews in blue. Use one pushpin control per concept and a matching **Pinned** filter. A filled pin means this concept has priority for the next session. Keep the state and action name accessible when only the symbol fits. Keep search within reach. **All concepts** clears the state filter. **Browse topics** opens the numbered outline. Distinguish an empty phase from an empty search result.
 
 The masthead has the Scry mark, a segmented **Study** and **Topics** control, and a 44 px System, Light or Dark appearance button. Signed-out pages also have the appearance button. The browser choice is separate from the signed-in account preference.

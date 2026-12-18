@@ -77,3 +77,42 @@ func TestStory_DAILY_3_NextReviewLinksToReminderSettings(t *testing.T) {
 	has(t, between(t, done, `class="done-next"`, "</details>"), `href="/settings#reminders"`)
 	hasNot(t, b.mustGet("/settings"), `aria-describedby="reminders-help reminders-state" checked`)
 }
+
+// The newest additions can be outside both the first page of Topics and
+// the scheduler's ordinary candidate window. Choosing them stays optional.
+func TestStory_DAILY_5_FindAndPinRecentConceptBeyondBacklog(t *testing.T) {
+	const email = "backlog@example.test"
+	w, b, token := agentWorld(t, email)
+	w.app.Cfg.LearnFirst = true
+	us := w.lib(email)
+	for i := range 25 {
+		title := "Earlier topic " + string(rune('A'+i))
+		idea, err := us.CreateIdea(ctx, 0, title, "", "", w.now())
+		if err != nil {
+			t.Fatal(err)
+		}
+		for j := range 9 {
+			if _, err := us.AddItem(ctx, store.NewItem{IdeaID: idea, Prompt: title + string(rune('a'+j)), Answer: "Answer"}, w.now()); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	it := mustItem(t, us, w.addCards(token, "Newest topic", "What is a solstice?", "A seasonal extreme")[0])
+	id := learnID(it.IdeaID)
+	index := "/library?state=queued"
+	page := b.mustGet(index)
+	has(t, page, "Newest first", "Newest topic", "Earlier topic Y", `href="/study/idea/`+id+`"`, `action="/library/ideas/`+id+`/pin"`)
+	hasNot(t, page, "Earlier topic A")
+	if strings.Index(page, "Newest topic") > strings.Index(page, "Earlier topic Y") {
+		t.Fatal("the most recent concept should lead the page")
+	}
+	has(t, b.mustGet(index+"&page=2"), "Earlier topic A")
+	hasNot(t, b.mustGet(index+"&page=2"), "Newest topic")
+	has(t, b.mustGet(index+"&find=topic"), "Newest topic")
+	hasNot(t, b.mustGet("/library"), "Newest first")
+	b.post("/library/ideas/"+id+"/pin", "pinned", "1", "index", index)
+	_, current := learnStage(t, b.mustGet("/study"))
+	if current != it.ID {
+		t.Fatalf("Study started with %d instead of pinned %d", current, it.ID)
+	}
+}

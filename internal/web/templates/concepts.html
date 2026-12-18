@@ -68,7 +68,10 @@
     </div>
     {{if or .State .Pinned}}
     <div class="index-selection">
-      <p>{{if .Pinned}}Pinned{{if .State}} · {{.Heading}}{{end}} <span class="meta">{{count .Index.Matches}}</span>{{else}}{{range .Phases}}{{if eq $.State .Slug}}{{.Question}}{{end}}{{end}}{{end}}</p>
+      <div>
+        <p>{{if .Pinned}}Pinned{{if .State}} · {{.Heading}}{{end}} <span class="meta">{{count .Index.Matches}}</span>{{else}}{{range .Phases}}{{if eq $.State .Slug}}{{.Question}}{{end}}{{end}}{{end}}</p>
+        {{if and (eq .State "queued") (gt .Index.Matches 1)}}<span class="meta">Newest first</span>{{end}}
+      </div>
       <a class="link quiet" href="{{.All}}">All concepts</a>
     </div>
     {{end}}

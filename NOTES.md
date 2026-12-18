@@ -1,5 +1,9 @@
 # NOTES
 
+## Recent concepts [DAILY-5]
+
+Queued shows the latest concepts added to this library first. Use concept insertion order, including for simultaneous imports and saved readings. Edits and new cards on an existing concept leave its position alone. All concepts, Learning and Mastering retain their previous order. Only a deliberate pin or a focused start changes what the learner will study.
+
 ## Topic variety [S111-1, FIT-1]
 
 Mix eligible introductions as each slot is filled. A short session should be able to reach a second topic even when the oldest import alone would fill it. Break ties within a pin class and goal score, protecting the single accepted bridge. Keep the existing candidate window and reserve the full review selection before ordering it. An already open session keeps its cards.
