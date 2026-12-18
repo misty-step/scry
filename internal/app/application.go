@@ -10,7 +10,7 @@ import (
 	"scry/internal/store"
 )
 
-// The teaching and transfer cases are independently authored. Only the
+// The teaching and transfer cases are written separately. Only the
 // latter is sent to the judge, and only after a first attempt. A changed
 // problem, reference or teaching requires a new version.
 type Experiment struct {
@@ -49,7 +49,7 @@ var Experiments = []Experiment{
 		Version: "maps-1", Goal: "Find a panic in Go", Art: "computer",
 		Scene:  "A Go program declares var hits map[string]int and never initializes it.",
 		Prompt: "Which line will panic?",
-		A:      `n := hits["a"]`, B: `hits["a"] = 1`,
+		A:      `_ = hits["a"]`, B: `hits["a"] = 1`,
 		Insight:     "A nil map can answer a lookup.",
 		Explanation: "A missing integer entry reads as zero, even in a nil map. Assigning an entry panics because there’s no map to store it in. Initialize the map with make before writing.",
 		Situation:   "A Go counter starts with var counts map[string]int. Its first request runs counts[path]++.",

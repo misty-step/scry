@@ -34,7 +34,15 @@ type Application struct {
 	Assisted, Repeated                  bool
 }
 
-const ApplicationDelay = 72 * time.Hour
+const (
+	ApplicationDelay     = 72 * time.Hour
+	ApplicationWindowEnd = 7 * 24 * time.Hour
+)
+
+// A late return is still welcome, but should no longer displace a queued topic.
+func (a Application) Invite(now time.Time) bool {
+	return a.Ready(now) && !now.After(a.Taught.Add(ApplicationWindowEnd))
+}
 
 func (a Application) Ready(now time.Time) bool {
 	return !a.Taught.IsZero() && a.Answered.IsZero() && !now.Before(a.Taught.Add(ApplicationDelay))

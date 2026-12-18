@@ -77,7 +77,7 @@ func TestVision1_ApplicationAfterDelay(t *testing.T) {
 	if code != 200 {
 		t.Fatalf("submit %d", code)
 	}
-	has(t, body, "Correct", "Hide the name", draft, "What connects them?")
+	has(t, body, "Correct", "Hide the name", draft, "What connects them?", "Your prediction", "River · Rivière")
 	calls := w.model.judgeCalls()
 	if calls != 2 || strings.Contains(fmt.Sprintf("%+v", w.model.judged), "Rivière") {
 		t.Fatalf("unexpected inputs %+v", w.model.judged)
@@ -104,6 +104,21 @@ func TestVision1_ApplicationAfterDelay(t *testing.T) {
 	if code, _ := other.post(path, "action", "open"); code == http.StatusOK {
 		t.Fatal("foreign open")
 	}
+}
+
+func TestVision1_LatePracticeRemainsAvailable(t *testing.T) {
+	const path = "/study/try/recall-1"
+	w, b, _ := agentWorld(t, "late@example.com")
+	b.post(path, "action", "start")
+	b.post(path, "action", "teach", "choice", "b")
+	w.advance(7 * 24 * time.Hour)
+	has(t, b.mustGet("/library"), "Apply an idea")
+	w.advance(time.Second)
+	hasNot(t, b.mustGet("/library"), "Apply an idea")
+	has(t, b.mustGet("/study/try"), "New situation ready")
+	_, body := b.post(path, "action", "open")
+	has(t, body, "birding app")
+	hasNot(t, body, "Rivière", "Cover the translation")
 }
 
 func TestVision1_KeepMyQuestion(t *testing.T) {

@@ -22,7 +22,7 @@ func (s *Server) applicationLink(ctx context.Context, c *rc) string {
 		return ""
 	}
 	for _, e := range app.Experiments {
-		if runs[e.Version].Ready(s.App.Now()) {
+		if runs[e.Version].Invite(s.App.Now()) {
 			return tryPath + "/" + e.Version
 		}
 	}
@@ -105,6 +105,12 @@ func (s *Server) tryIdea(w http.ResponseWriter, r *http.Request, c *rc) error {
 		}
 		data["Message"] = msg
 	}
+	switch run.Prediction {
+	case "a":
+		data["Picked"] = e.A
+	case "b":
+		data["Picked"] = e.B
+	}
 	if (run.Ready(now) && !run.Opened.IsZero()) || !run.Answered.IsZero() {
 		data["Situation"] = e.Situation
 		check := app.LessonCheck{ID: version, Question: e.Task}
@@ -122,12 +128,6 @@ func (s *Server) tryIdea(w http.ResponseWriter, r *http.Request, c *rc) error {
 	case !run.Taught.IsZero():
 		data["Due"] = run.Taught.Add(store.ApplicationDelay).In(c.user.Location()).Format("Monday, Jan 2 at 3:04 pm MST")
 		data["Insight"], data["Explanation"] = e.Insight, e.Explanation
-		switch run.Prediction {
-		case "a":
-			data["Picked"] = e.A
-		case "b":
-			data["Picked"] = e.B
-		}
 	case run.Started.IsZero():
 		data["Goal"], data["Art"] = e.Goal, e.Art
 	default:

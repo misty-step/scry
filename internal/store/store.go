@@ -135,6 +135,7 @@ func (s *Store) migrateAdded() error {
 		studioCacheSchema,
 		tutorCacheSchema,
 		applicationsSchema, keptSchema,
+		`CREATE INDEX IF NOT EXISTS kept_by_user ON kept_questions(user_id,id)`,
 		// Learn stage: Socratic tutor runs and paused topics.
 		learnRunsSchema,
 		pausedTopicsSchema,

@@ -2814,7 +2814,7 @@ main.frame:has(.tutor-page) { padding-top: clamp(12px, 3vw, 32px); }
 .card-phase[data-phase-name="Learning"]::before { background: linear-gradient(90deg, transparent 50%,var(--accent) 50%); }
 .index-tools, .index-pages { gap: var(--s3); font-size: 14px; }
 .index-tools { position: sticky; top: 0; background: var(--page); z-index: 1; padding-block: 8px 16px; margin-top: -8px; }
-.index-results li { scroll-margin-block-start: 80px; }
+.index-results li, .index-results :is(a, button), .index-pages a { scroll-margin-block-start: 80px; }
 .index-empty h3 { font: 400 36px/1.1 var(--serif); letter-spacing: -.02em; }
 .index-tools .search { flex: 1; min-width: 0; margin: 0; }
 .index-tools .input { padding-inline: 44px 12px; border-radius: 999px; border-color: var(--ink-faint); background: transparent; }
