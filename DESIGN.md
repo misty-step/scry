@@ -16,7 +16,7 @@ Currents carries the selection to a time axis. Overlay a selected forgetting cur
 
 **[ATLAS-3, ATLAS-4]** Apply sentence case to generated subject labels without rewriting learner titles. Each subject gets its own cobalt engraving in a reserved area beside the label. Preserve all of the artwork and reflow long titles. Priority is a working list. Put focus, pause and resume within reach on each row and keep Undo at hand.
 
-In Currents state the population and denominator next to the estimate. Prefer one legible mean with a keyed density field. Identify the date, probability range and population under inspection. Name arrivals and show an individual curve on request. Each memory is identifiable by its question, with the concept as context. Give the same information by keyboard and touch. Keep answers off this surface.
+In Currents state the population and denominator next to the estimate. Let the learner open the questions without a current estimate and see why. Prefer one legible mean with a keyed density field. Identify the date, probability range and population under inspection. Name arrivals and show an individual curve on request. Each memory is identifiable by its question, with the concept as context. Give the same information by keyboard and touch. Keep answers off this surface.
 
 ## Repairing compound questions
 
