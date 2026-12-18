@@ -1,4 +1,5 @@
 // Atlas plates. Every composition occupies a 160 × 100 print area.
+// Reserve a four-unit bleed for stroke caps and rotated leaves.
 // The geometry and inks are local. No learner text enters SVG markup.
 window.atlasPlate = (() => {
   const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
@@ -90,5 +91,5 @@ window.atlasPlate = (() => {
       path("M-74 0C-74 25 74 25 74 0C74 14-74 14-74 0Z",dark),"rotate(-20)")+star(31,14,1)+star(130,81,.7),
     rose:()=>around(16,80,50,i=>path(`M0 0Q-12 -30 0 -44Q12 -30 0 0Z`,i%2?dots:shade))+oval(80,50,11,11,dark)+star(80,50,.9)
   };
-  return key=>`<svg viewBox="0 0 160 100" class="engraving" data-art="${key}" aria-hidden="true" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" fill="none">${plates[key]()}</svg>`;
+  return key=>`<svg viewBox="-4 -4 168 108" class="engraving" data-art="${key}" aria-hidden="true" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" fill="none">${plates[key]()}</svg>`;
 })();

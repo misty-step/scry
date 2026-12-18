@@ -247,5 +247,23 @@
     if(d.page){q.Page=+d.page;return refresh("#view",0)}
     if(d.days){q.Days=+d.days;return refresh('[data-days="'+d.days+'"]')}
   });
-  refresh();
+  // A full card is a separate document. Save only navigation state in
+  // this history entry, scoped to the session. Refetch the learner's data.
+  async function openAtlas(){
+    if(!csrf||!crypto.subtle)return refresh();
+    const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("atlas:"+csrf));
+    const visit=Array.from(new Uint8Array(digest)).join(".");
+    view.addEventListener("click",e=>{
+      const link=e.target.closest("a");
+      if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+      history.replaceState({visit,q,trail,scroll:scrollY,link:link.pathname},"");
+    });
+    const saved=history.state;
+    if(saved?.visit!==visit||performance.getEntriesByType("navigation")[0]?.type!=="back_forward")return refresh();
+    q=saved.q;trail=saved.trail;
+    $("#find").value=q.Search;
+    history.replaceState(null,"");
+    return refresh('a[href="'+CSS.escape(saved.link)+'"]',saved.scroll);
+  }
+  openAtlas();
 })();

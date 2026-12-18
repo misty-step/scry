@@ -164,6 +164,13 @@ try{
       assert.equal(await el(".gap-row").count(),4);
       assert.match(await el(".gap-row").first().innerText(),/NATO alphabet: F[\s\S]+No scored review/);
       await snap("unreviewed");
+      await el(".gap-row a").first().click();
+      await p.waitForURL("**/library/items/*");
+      await el("body").getByText("Foxtrot",{exact:true}).first().waitFor();
+      await p.goBack();
+      await el(".gap-row").first().waitFor();
+      assert.equal(await el("#find").inputValue(),"NATO");
+      assert.equal(await el(".gap-row").count(),4);
       await change("[data-back]");
       await el(".plot").scrollIntoViewIfNeeded();
       const box=await el(".plot").boundingBox();

@@ -79,7 +79,7 @@ i{display:inline-block;border-radius:50%;height:13px;width:13px;border:1.3px sol
 .field strong{font-size:clamp(30px,2.6vw,42px);display:block;line-height:1.04}
 .field small{margin-top:7px}
 .inks{position:absolute;color:var(--blue)}
-.engraving{width:35%;max-width:154px;aspect-ratio:8/5;flex:none}
+.engraving{width:35%;max-width:154px;aspect-ratio:14/9;flex:none}
 .management{max-width:1100px;margin-inline:auto}
 .manage-head,.manage-head>div,.moves,.manage-row,.entry{display:flex;align-items:center}
 .manage-head{justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:4px;border-bottom:1px solid var(--ink);padding-bottom:12px}
