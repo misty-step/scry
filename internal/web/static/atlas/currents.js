@@ -20,6 +20,23 @@ window.drawCurrents = (root,h,q,esc,cards) => {
     const v=reviews.findLast(e=>e.At<=t);
     return v?.Stability>0?Math.pow(1+19/81*(t-v.At)/86400/v.Stability,-.5):null;
   }
+  function tracePages(){
+    return h.TracePages>1?`<div class="pages">
+      <button data-traces="${h.TracePage-1}" ${h.TracePage===1?"disabled":""}>Previous</button>
+      <span>${h.TracePage} of ${h.TracePages}</span>
+      <button data-traces="${h.TracePage+1}" ${h.TracePage===h.TracePages?"disabled":""}>Next</button></div>`:"";
+  }
+  if(q.Without){
+    const rows=traces.map(t=>{
+      const title=`<span>${esc(label(t))}${t.Prompt?`<small>${esc(t.Name)}</small>`:""}</span>`;
+      return `<div class="gap-row">${q.Size?title:`<a href="/library/items/${t.ID}">${title}</a>`}
+        <small>${t.Unreviewed?"No scored review":"Missing review data"}</small></div>`;
+    }).join("");
+    root.innerHTML=`<section class="traces exclusions"><h3 tabindex="-1">No estimate now</h3>
+      ${rows||"<p>No missing estimates in this selection.</p>"}${tracePages()}</section>`;
+    return;
+  }
+  const missing=cards-h.Count[last];
   function memories(){
     if(!traces.length)return "";
     if(q.Card){
@@ -44,12 +61,10 @@ window.drawCurrents = (root,h,q,esc,cards) => {
       }).join("")}</div>`;
     }).join("");
     return `<section class="traces"><div class="trace-head"><h3 tabindex="-1">Memories</h3><small id="asof"></small></div>
-      ${lists}${h.TracePages>1?`<div class="pages">
-      <button data-traces="${h.TracePage-1}" ${h.TracePage===1?"disabled":""}>Previous</button>
-      <span>${h.TracePage} of ${h.TracePages}</span>
-      <button data-traces="${h.TracePage+1}" ${h.TracePage===h.TracePages?"disabled":""}>Next</button></div>`:""}</section>`;
+      ${lists}${tracePages()}</section>`;
   }
-  root.innerHTML=`<div class="chart-head"><div><small>${single?"Estimated recall":"Average estimated recall"}</small><div id="reading"></div></div>
+  root.innerHTML=`<div class="chart-head"><div><small>${single?"Estimated recall":"Average estimated recall"}</small><div id="reading"><b></b><div><span></span>
+    ${missing>0&&!q.Card?`<button data-without>${fmt(missing)} without ${missing===1?"an estimate":"estimates"} now</button>`:""}</div></div></div>
     <div class="period">${periods.map(([n,label])=>`<button data-days="${n}" aria-pressed="${n===q.Days}">${label}</button>`).join("")}</div></div>
     <div class="plot"><canvas aria-hidden="true"></canvas>
     <input type="range" min="0" max="${last}" value="${last}" aria-label="Explore recall by date" aria-describedby="chart-help">
@@ -83,9 +98,9 @@ window.drawCurrents = (root,h,q,esc,cards) => {
     const count=h.Count[n], mean=count?h.Sum[n]/count:null;
     const r=count?rate(mean):"—";
     const moment=n===last?"Now":stamp(t);
-    const population=count===cards||!count?quantity(count,"memory"):fmt(count)+" of "+quantity(cards,"memory");
-    const without=cards-count;
-    $("#reading").innerHTML=`<b>${r}</b><span>${population}<small>${moment}${without?" · "+fmt(without)+(without===1?" without an estimate":" without estimates"):""}</small></span>`;
+    const population=count===cards?quantity(count,"memory"):!count?"0 memories estimated":fmt(count)+" of "+quantity(cards,"memory");
+    $("#reading b").textContent=r;
+    $("#reading span").innerHTML=`${population}<small>${moment}</small>`;
     if($("#asof"))$("#asof").textContent=n===last?"Recall now":"Recall · "+stamp(t);
     ctx.font="12px Ledger,monospace";
     function line(a,b,c,d,stroke,alpha=1,size=1){

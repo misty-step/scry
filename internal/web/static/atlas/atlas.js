@@ -4,7 +4,7 @@
   const csrf = $('[name="csrf"]')?.value;
   const view = $("#view"), notice = $("#notice");
   const initial = () => ({Search:"", Stage:0, Size:Number($("#size")?.value || 0), Moves:{},
-    Page:1, TracePage:1, Card:0, Topic:0, Concept:0, Group:"", Priority:false, Currents:false, Days:30});
+    Page:1, TracePage:1, Card:0, Without:false, Topic:0, Concept:0, Group:"", Priority:false, Currents:false, Days:30});
   let q = initial(), result, controller, delay, loading, saving = false, undo, trail = [];
   const fmt = n => n.toLocaleString("en-US");
   const count = (n, noun) => fmt(n)+" "+(n===1?noun:noun==="memory"?"memories":noun+"s");
@@ -85,7 +85,7 @@
     $("#literal").hidden=!q.Search;
     $("#literal").setAttribute("aria-pressed",String(!!q.Literal));
     const scope=$("#scope");
-    scope.hidden=!q.Currents||!!q.Topic||(!result.Groups&&!q.Group);
+    scope.hidden=q.Without||!q.Currents||!!q.Topic||(!result.Groups&&!q.Group);
     scope.innerHTML=`<option value="">${q.Priority?"All priorities":"All subjects"}</option>`;
     for(const group of result.Groups||[]) scope.add(new Option(group.Name,group.Name));
     if(q.Group&&!(result.Groups||[]).some(g=>g.Name===q.Group))scope.add(new Option(q.Group,q.Group));
@@ -202,6 +202,7 @@
     if(view.contains(b)&&view.getAttribute("aria-busy")==="true")return;
     if(d.undo!==undefined&&undo)return move(undo.topic,undo.action,true);
     notice.textContent="";
+    if(d.without!==undefined)return drill("Recall",{Without:true},"[data-without]");
     if(d.traces){q.TracePage=+d.traces;return refresh(".traces h3")}
     if(d.filter!==undefined){
       q.Group=d.filter;q.Page=q.TracePage=1;trail=[];
@@ -211,6 +212,10 @@
     if(b.id==="literal"){q.Literal=!q.Literal;q.Page=1;return refresh()}
     if(d.move)return move(d.id?result.Rows.find(t=>t.ID===+d.id):result.Selected,d.move);
     if(d.view){
+      if(q.Without){
+        if(d.view==="time")return back();
+        q.Without=false;trail.pop();
+      }
       if(d.view!=="time"){
         // Top-level navigation always returns to a browsable list. The
         // in-context “Show concepts” control stays with the current topic.

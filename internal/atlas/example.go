@@ -92,10 +92,17 @@ func Example(q Query, now int64) Result {
 	}
 	for _, t := range topics {
 		for _, c := range t.Concepts {
-			if !selected[c.ID] || c.Stage == 1 || q.Card != 0 && q.Card != c.ID {
+			if !selected[c.ID] || q.Card != 0 && q.Card != c.ID {
 				continue
 			}
 			line := Trace{ID: c.ID, Topic: t.ID, Concept: c.ID, Name: c.Name}
+			if q.Without || c.Stage == 1 {
+				if q.Without && c.Stage == 1 {
+					line.Unreviewed = true
+					out.History.WithoutEstimate(line)
+				}
+				continue
+			}
 			age := (now - c.Added) / day
 			at := c.Added + day/2
 			for j := int64(0); j < 4; j++ {

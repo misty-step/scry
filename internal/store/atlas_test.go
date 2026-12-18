@@ -104,6 +104,25 @@ func TestStory_ATLAS4_ReviewedQuestionsWithinOneConcept(t *testing.T) {
 	if all.Cards != 3 || h.Count[120] != 2 || len(h.Traces) != 2 || h.Traces[0].Prompt != "Letter A" || h.Traces[1].Prompt != "Letter B" {
 		t.Fatal("missing questions or incorrect population", h.Traces, all.Cards)
 	}
+	// A deliberate second request identifies the denominator gap, including
+	// a reviewed item whose old transition did not record stability.
+	without := func() []atlas.Trace {
+		t.Helper()
+		data, err := s.For(1).Atlas(t.Context(), atlas.Query{Currents: true, Without: true}, time.Unix(1, 0), time.Unix(86500, 0))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return data.History.Traces
+	}
+	if gap := without(); len(gap) != 1 || gap[0].Prompt != "Unreviewed" || !gap[0].Unreviewed {
+		t.Fatal("wrong complement", gap)
+	}
+	if _, err := s.db.Exec("UPDATE items SET last_review=0 WHERE id=1"); err != nil {
+		t.Fatal(err)
+	}
+	if gap := without(); len(gap) != 2 || gap[0].Prompt != "Letter A" || gap[0].Unreviewed {
+		t.Fatal("missing transition confused with missing review", gap)
+	}
 	one := read(2)
 	h = one.History
 	if one.Cards != 1 || h.Count[120] != 1 || len(h.Traces) != 1 || h.Traces[0].Prompt != "Letter B" || len(h.Traces[0].Events) != 1 || h.Traces[0].Events[0].At != 200 {

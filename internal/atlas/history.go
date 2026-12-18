@@ -21,6 +21,7 @@ type Trace struct {
 	Name, Prompt       string
 	Events             []Review
 	Truncated          bool
+	Unreviewed         bool
 }
 
 // Samples aggregate every eligible card. Only a bounded set of individual
@@ -93,6 +94,16 @@ func (h *History) Add(t Trace, weight int) {
 	if !valid {
 		return
 	}
+	h.collect(t, first)
+}
+
+// WithoutEstimate is only used for an explicit request for today's gaps.
+// Apply the same page bound as a chart without inventing any review events.
+func (h *History) WithoutEstimate(t Trace) {
+	h.collect(t, 0)
+}
+
+func (h *History) collect(t Trace, first int) {
 	h.TotalTraces++
 	h.TracePages = (h.TotalTraces + maxTraces - 1) / maxTraces
 	if h.TracePages == h.TracePage || (h.TracePage == 0 && h.TracePages == 1) {

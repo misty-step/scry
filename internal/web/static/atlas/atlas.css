@@ -128,7 +128,13 @@ i{display:inline-block;border-radius:50%;height:13px;width:13px;border:1.3px sol
 #chart>.links{border-top:1px solid var(--line);padding-top:8px}
 #reading{gap:14px}
 #reading b{font-size:62px;color:var(--blue);min-width:95px}
-#reading span{font-size:15px}
+#reading span{font-size:15px;display:block}
+#reading:has([data-without])>div{min-height:87px}
+[data-without]{color:var(--blue);font-size:14px;min-height:44px;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.exclusions{border:0;padding:0}
+.gap-row{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-block:10px;gap:12px;overflow-wrap:anywhere}
+.gap-row a{color:var(--blue)}
+.gap-row>small{flex:none;max-width:40%;text-align:right}
 .plot{position:relative;margin-top:6px;cursor:crosshair;touch-action:pan-y}
 .tip{position:absolute;pointer-events:none;color:var(--paper);background:var(--ink);padding:9px 12px;border-radius:6px;font-size:14px;width:max-content;max-width:min(300px,100%);overflow-wrap:anywhere}
 .tip span{display:block;font-size:12px;margin-top:3px}

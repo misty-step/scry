@@ -28,6 +28,7 @@ type Topic struct {
 type Query struct {
 	Search, Group               string
 	Priority, Currents, Literal bool
+	Without                     bool
 	TracePage                   int
 	Stage, Page, Days           int
 	Topic, Concept, Card        int64

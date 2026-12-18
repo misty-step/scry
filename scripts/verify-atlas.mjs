@@ -158,7 +158,13 @@ try{
       const letters=await el("[data-trace]>span").allTextContents();
       assert.ok(letters.includes("NATO alphabet: A")&&letters.includes("NATO alphabet: B"));
       assert.equal(letters.length,new Set(letters).size);
-      assert.match(await el("#reading").innerText(),/26.*without estimates/);
+      assert.match(await el("#reading").innerText(),/22 of 26 memories/);
+      assert.match(await el("[data-without]").innerText(),/4 without estimates/);
+      await change("[data-without]");
+      assert.equal(await el(".gap-row").count(),4);
+      assert.match(await el(".gap-row").first().innerText(),/NATO alphabet: F[\s\S]+No scored review/);
+      await snap("unreviewed");
+      await change("[data-back]");
       await el(".plot").scrollIntoViewIfNeeded();
       const box=await el(".plot").boundingBox();
       const x=box.x+box.width-12,y=box.y+16+(box.height-98)*.35;

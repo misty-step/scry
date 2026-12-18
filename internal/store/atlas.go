@@ -68,11 +68,39 @@ func (u *UserStore) Atlas(ctx context.Context, q atlas.Query, created, now time.
 	if err != nil {
 		return empty, err
 	}
+	// Reuse the exact fallback for both the aggregate and its complement.
+	const stability = `coalesce(d.stability,CASE WHEN t.direct_reviewed_at=r.at THEN t.direct_stability
+ WHEN t.direct_reviewed_at=0 AND t.last_review=r.at AND t.verification_deadline=0 THEN t.stability ELSE 0 END)`
+	if q.Without {
+		// Only the latest scored review can supply an estimate now.
+		rows, err := tx.QueryContext(ctx, `SELECT t.id,t.idea_id,coalesce(i.parent_id,i.id),i.title,r.id IS NULL
+ FROM ideas i NOT INDEXED
+ CROSS JOIN items t INDEXED BY items_idea ON t.idea_id=i.id AND t.user_id=i.user_id
+ LEFT JOIN reviews r ON r.id=(SELECT id FROM reviews INDEXED BY reviews_study_latest
+    WHERE item_id=t.id AND user_id=t.user_id AND practice=0 AND at<=?3 ORDER BY at DESC,id DESC LIMIT 1)
+ LEFT JOIN direct_transitions d ON d.user_id=r.user_id AND d.review_id=r.id
+ WHERE i.user_id=?1 AND i.id IN (SELECT value FROM json_each(?2))
+ AND t.deleted_at=0 AND (?4=0 OR t.id=?4) AND `+stability+`<=0
+ ORDER BY i.id,t.id`, u.uid, string(selected), ts(now), q.Card)
+		if err != nil {
+			return empty, err
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var t atlas.Trace
+			if err := rows.Scan(&t.ID, &t.Concept, &t.Topic, &t.Name, &t.Unreviewed); err != nil {
+				return empty, err
+			}
+			out.History.WithoutEstimate(t)
+		}
+		if err := rows.Err(); err != nil {
+			return empty, err
+		}
+		return u.atlasPrompts(ctx, tx, out)
+	}
 	// Stream one card at a time. A missing historical transition stays a
 	// gap. Only the matching last direct review can use a stored snapshot.
-	rs, err := tx.QueryContext(ctx, `SELECT t.id,t.idea_id,coalesce(i.parent_id,i.id),i.title,r.at,r.verdict,
- coalesce(d.stability,CASE WHEN t.direct_reviewed_at=r.at THEN t.direct_stability
- WHEN t.direct_reviewed_at=0 AND t.last_review=r.at AND t.verification_deadline=0 THEN t.stability ELSE 0 END)
+	rs, err := tx.QueryContext(ctx, `SELECT t.id,t.idea_id,coalesce(i.parent_id,i.id),i.title,r.at,r.verdict,`+stability+`
  FROM ideas i NOT INDEXED
  CROSS JOIN items t INDEXED BY items_idea ON t.idea_id=i.id AND t.user_id=i.user_id
  CROSS JOIN reviews r INDEXED BY reviews_study_latest ON r.user_id=t.user_id AND r.item_id=t.id
@@ -101,14 +129,19 @@ func (u *UserStore) Atlas(ctx context.Context, q atlas.Query, created, now time.
 		return empty, err
 	}
 	out.History.Add(trace, 1)
-	// Fetch only the visible reviewed questions, even for a million-card
-	// chart. Private answers, notes and unreviewed prompts stay in storage.
+	if q.Card != 0 && len(out.History.Traces) > 0 {
+		out.Cards = 1
+	}
+	return u.atlasPrompts(ctx, tx, out)
+}
+
+// Read only the visible page of questions in the same learner snapshot.
+// Unreviewed prompts require a separate, explicit request. Never send answers.
+func (u *UserStore) atlasPrompts(ctx context.Context, tx *sql.Tx, out atlas.Result) (atlas.Result, error) {
+	var empty atlas.Result
 	traces := out.History.Traces
 	if len(traces) == 0 {
 		return out, nil
-	}
-	if q.Card != 0 {
-		out.Cards = 1
 	}
 	page := make([]int64, len(traces))
 	for i, t := range traces {
