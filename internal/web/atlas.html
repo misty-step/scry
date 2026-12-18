@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-theme="{{.Theme}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas · Scry</title>
+<link rel="icon" href="{{asset "favicon.svg"}}">
+<link rel="stylesheet" href="{{asset "atlas/atlas.css"}}">
+<script src="{{asset "transition.js"}}" blocking="render"></script>
+<script defer src="{{asset "playground/plates.js"}}"></script>
+<script defer src="{{asset "atlas/currents.js"}}"></script>
+<script defer src="{{asset "atlas/atlas.js"}}"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="{{if .CSRF}}/library{{else}}/playground/explore{{end}}">{{mark}}Scry</a>
+  {{if .CSRF}}<input type="hidden" name="csrf" value="{{.CSRF}}"><a href="/library?view=by-topic">Back to Topics</a>
+  {{else}}<label class="example">Example <select id="size" aria-label="Example library size"><option value="1">1 memory</option><option selected value="120">120 memories</option><option value="10000">10,000 memories</option><option value="1000000">1 million memories</option></select></label>{{end}}
+</header>
+<main>
+  <div class="title">
+    <div><h1>Atlas</h1><p id="total" aria-live="polite"></p></div>
+    <nav aria-label="View">
+      <button data-view="fields" aria-pressed="true"><svg viewBox="0 0 16 16"><path d="M1 1h5v5H1zM10 1h5v5h-5zM1 10h5v5H1zM10 10h5v5h-5z"/></svg>Subjects</button>
+      <button data-view="priority" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M1 3h14M1 8h10M1 13h6"/></svg>Priority</button>
+      <button data-view="time" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M1 2q2 8 6 10V2q3 9 8 11"/></svg>Currents</button>
+    </nav>
+  </div>
+  <div class="controls">
+    <div class="search"><svg viewBox="0 0 18 18"><circle cx="7.5" cy="7.5" r="5.7"/><path d="m12 12 5 5"/></svg><input type="search" id="find" placeholder="Find related ideas" maxlength="100" aria-label="Find related ideas" aria-keyshortcuts="/"><button id="literal" hidden aria-pressed="false">Exact</button></div>
+    <div id="stage" role="group" aria-label="Concept stage">
+      <button data-stage="0" aria-pressed="true">All</button>
+      <button data-stage="1"><i class="s1"></i>Queued</button>
+      <button data-stage="2"><i class="s2"></i>Learning</button>
+      <button data-stage="3"><i class="s3"></i>Mastering</button>
+    </div>
+  </div>
+  <div id="path"></div>
+  <select hidden id="scope" aria-label="Filter curves by group"></select>
+  <p id="notice" role="status"></p>
+  <section id="view" tabindex="-1" aria-label="Explore the library">
+    <p class="loading">Opening Atlas…</p>
+    <noscript>Atlas uses JavaScript. <a href="/library?view=by-topic">Browse topics</a></noscript>
+  </section>
+  <details id="about"><summary>How to read Atlas</summary>
+    <p>Each circle represents a concept. For larger topics the circles show proportions. Open a subject to see its topics, then choose a topic to change its priority. Focus favors a topic after pinned concepts. Due reviews still come first.</p>
+    <p>Search matches titles and related English words in eight subject areas. Topic and concept names help choose the closest group. Other subjects can form around shared title words. Use Exact to find a phrase in titles alone. Your original organization stays intact.</p>
+    <p>Currents estimates recall from scored reviews using Scry’s forgetting curve. Each review starts a new curve. The solid line averages all available estimates at each date. Darker areas mean more memories. The ticks below show when concepts entered your library. Stage filters use today’s stage.</p>
+    {{if not .CSRF}}<p>Example priorities last until you reload or change size. The two largest examples repeat numbered volumes. In the million-memory example each concept represents 100 memories with identical histories.</p>{{end}}
+  </details>
+</main>
+</body></html>

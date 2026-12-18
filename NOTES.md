@@ -1,5 +1,13 @@
 # NOTES
 
+## Atlas [ATLAS-1, ATLAS-2]
+
+- Open Atlas from either Topics view. It is optional and needs JavaScript. By topic remains available for keyboard and no-script priority management. Use the existing focus and pause preferences with one-step undo. These are real, shared priority tiers. No independent drag order, new scheduler or edits to learner text.
+- Show a topic with no concepts as one queued idea with zero memories. A root with children counts separately only if it has direct cards. Circles encode current concept stage, including in a historical selection. Topic actions apply even to concepts hidden by a filter.
+- Use the subject grid and time view together. Group related titles locally with shared words and a small English vocabulary. Narrow search neighborhoods limit spillover across a broad group. Exact looks for a case-insensitive phrase. No external decision call or embedding upload. See [design considerations](design/atlas.md) for how to evaluate that option.
+- Currents shows the last 30 days, seven days or the account lifetime including earlier imported concepts. It covers surviving material only. A direct scored review resets the modeled curve. Exclude practice and inferred credit. When an old transition is unavailable, a last matching direct snapshot can restore the latest segment. Leave earlier gaps visible. Dates use the browser’s local calendar and counts cover the nearest chart interval.
+- The separate example at `/playground/atlas` uses synthetic reviews. Larger examples repeat volumes and the million case uses weighted cohorts. The reducer benchmark is independent of that shortcut. Live reads still scale with the library and review history. No production capacity guarantee or claim about increased learning follows from these checks.
+
 ## Discovery studies [EXPLORE-1, EXPLORE-2]
 
 - This is a comparison at `/playground/explore`. Keep the signed-in product and public cover unchanged. All six designs share 30 fictional concepts, six dated sessions, illustrative attempts and editorial connections. A queued concept is untested. A history entry describes one attempt. A phase summarizes the current evidence.

@@ -106,6 +106,7 @@ func New(a *app.App, log *slog.Logger) *Server {
 		}
 	})
 	s.registerDiscovery(mux)
+	s.registerAtlas(mux)
 	s.registerAgentAPI(mux)
 	mux.HandleFunc("GET "+visualImagesPath+"{id}/image", s.visualImage)
 	mux.HandleFunc("GET /offline", func(w http.ResponseWriter, r *http.Request) {

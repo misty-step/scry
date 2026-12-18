@@ -1,0 +1,63 @@
+package store
+
+import (
+	"math"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"scry/internal/atlas"
+	"scry/internal/srs"
+)
+
+func TestStory_ATLAS1_ATLAS2_PrivateStagesAndRecall(t *testing.T) {
+	s, err := Open(filepath.Join(t.TempDir(), "atlas.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	_, err = s.db.Exec(`
+ INSERT INTO users(email,auth_subject,created_at) VALUES ('a@local','a',1),('b@local','b',1);
+ INSERT INTO ideas(user_id,title,parent_id,created_at) VALUES
+ (1,'Navigation',NULL,1),(1,'Future topic',NULL,2),(2,'Private',NULL,2),(1,'Polaris',1,10),(1,'Compass',1,20),(1,'Deleted',NULL,3);
+ INSERT INTO items(user_id,idea_id,prompt,answer,created_at,due_at,reps,stability,direct_verdict) VALUES
+ (1,4,'Q','A',10,1,1,1,'right'),(1,5,'Q','A',20,1,0,0,''),(2,3,'Q','A',10,1,1,30,'right'),(1,6,'Q','A',20,1,0,0,'');
+ UPDATE ideas SET deleted_at=30 WHERE id=6;
+ INSERT INTO reviews(user_id,item_id,at,answer,verdict,reason,practice) VALUES
+ (1,1,15,'','close','',0),(1,1,86401,'','right','',0),(1,1,90000,'','right','',1),(2,3,86401,'','right','',0);
+ INSERT INTO direct_transitions VALUES(1,2,1,2,1,0,86401,172801,.9,NULL),(2,4,9,2,1,0,86401,172801,.9,NULL);`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	u := s.For(1)
+	read := func(q atlas.Query) atlas.Result {
+		t.Helper()
+		p, err := u.Atlas(t.Context(), q, time.Unix(1, 0), time.Unix(172801, 0))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	a := read(atlas.Query{})
+	if a.Count != 2 || a.Cards != 2 || a.Mix != [3]int{2, 1, 0} || a.History != nil {
+		t.Fatal(a)
+	}
+	if err := u.SetTopicPreference(t.Context(), 1, "focus", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	a = read(atlas.Query{Priority: true, Group: "In focus", Stage: 1, Currents: true})
+	if a.Count != 1 || a.Rows[0].Name != "Navigation" || a.Cards != 1 || len(a.History.Traces) != 0 {
+		t.Fatal(a)
+	}
+	if got := read(atlas.Query{Search: "navigation", Currents: true}); got.History.Arrivals[0] != 2 {
+		t.Fatal("missing a concept arrival")
+	}
+	a = read(atlas.Query{Search: "astronomy", Currents: true})
+	h := a.History
+	if a.Count != 1 || len(h.Traces) != 1 || h.Missing != 1 || h.Arrivals[0] != 1 || h.Names[0][0] != "Polaris" || h.Count[59] != 0 || h.Count[60] != 1 || h.Sum[60] != 1 || math.Abs(h.Sum[120]-srs.Retrievability(1, 1)) > 1e-8 {
+		t.Fatalf("unexpected counts %d, %d, %d, %d traces, %d missing", h.Count[59], h.Count[60], h.Count[120], len(h.Traces), h.Missing)
+	}
+	if n := read(atlas.Query{Topic: 3, Currents: true}).Count; n != 0 {
+		t.Fatal("another learner's topic")
+	}
+}

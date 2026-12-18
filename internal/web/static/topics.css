@@ -138,3 +138,7 @@
   .mix-key { gap: 5px 9px; }
   .mix-key span { font-size: 12px; gap: 4px; }
 }
+@media (max-width: 405px) {
+  .topic-board .topic-views { padding-inline-end: 0; }
+  .focus-guide summary { position: static; width: fit-content; }
+}

@@ -21,6 +21,12 @@ Choose **Asks more than one thing** on an eligible conceptual card and tick **Su
 
 **Check future flags** is off by default. You can authorize up to ten checks of questions you flag, opt out on any flag or stop pending checks. With automatic application enabled, the second model pass must agree, the answers must already be present in order, the cues must use the original vocabulary, and the card must have no scored history. The system leaves other valid drafts for review. Checks run in the service, using the configured explainer. A stopped or interrupted call can still incur usage. See the [evaluation](evals/splits.md).
 
+## Atlas
+
+Open [Topics → Atlas](https://scry.mistystep.io/library/atlas). Choose a subject or study priority, then open a topic to focus, pause or resume it. Press / to find related titles, choose Exact to narrow a match and use Escape to back up. Switch to Currents to scrub through estimates and concept arrivals with touch or the arrow keys. All time includes the full account history of surviving material. [How Atlas works](design/atlas.md) covers search, historical gaps and scale.
+
+[Try the example](https://scry.mistystep.io/playground/atlas) with one to a million simulated memories. Priority changes there reset on reload. On an isolated Boat worker with Chrome and scripts dependencies, run `node scripts/verify-atlas.mjs http://localhost:8080 /tmp/atlas` against a disposable seeded test server. Run `go test ./internal/atlas -bench Million -benchtime=1x -benchmem` for the chart calculation alone.
+
 ## Design playground
 
 [Explore a library](https://scry.mistystep.io/playground/explore) compares six interactive studies. Select A–F or use keys 1–6. Use / to find a concept, arrow keys inside a visualization, Enter to select and Escape to close. The address preserves the design, concept, week and stage filter. Topic changes and content requests belong only to this browser. The inbox downloads a text brief. See [the design notes](design/discovery.md) for the comparison and how to test it.
@@ -933,6 +939,7 @@ guarantees. Unattended restart requires the deployment liveness policy above.
 
 | Contract | Test |
 | --- | --- |
+| ATLAS-1, ATLAS-2 · Explore, prioritize and trace recall across a private library | `TestStory_ATLAS1_ATLAS2_PrivateStagesAndRecall`, `TestStory_ATLAS1_ATLAS2_ExampleAndMemberBoundaries`, `TestStory_ATLAS1_ATLAS2_OneToAMillion`, `TestStory_ATLAS1_SubjectNeighborsAndSpecificSearch`, `scripts/verify-atlas.mjs` |
 | EXPLORE-1, EXPLORE-2 · Six ways to explore, revisit answers, manage topics and prepare requests | `TestStory_EXPLORE1_EXPLORE2_IsolatedDiscovery`, `scripts/verify-explore.mjs` |
 | BOARD-1 · Review captured pages, journeys and components with local, exportable notes | `TestStory_BOARD_1_ProductStoryboard`, `scripts/verify-storyboard.mjs` |
 | PRINT-1 · Six public designs with swappable artwork and shareable settings | `TestStory_PRINT_1_DesignPlayground`, `scripts/verify-playground.mjs` |
