@@ -18,7 +18,7 @@ type Review struct {
 
 type Trace struct {
 	ID, Topic, Concept int64
-	Name               string
+	Name, Prompt       string
 	Events             []Review
 	Truncated          bool
 }

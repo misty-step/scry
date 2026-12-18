@@ -73,3 +73,45 @@ func TestStory_ATLAS1_ATLAS2_PrivateStagesAndRecall(t *testing.T) {
 		t.Fatal("another learner's topic")
 	}
 }
+
+func TestStory_ATLAS4_ReviewedQuestionsWithinOneConcept(t *testing.T) {
+	s, err := Open(filepath.Join(t.TempDir(), "atlas.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	_, err = s.db.Exec(`
+ INSERT INTO users(email,auth_subject,created_at) VALUES ('a@local','a',1),('b@local','b',1);
+ INSERT INTO ideas(user_id,title,created_at) VALUES (1,'NATO',1),(2,'NATO',1);
+ INSERT INTO items(user_id,idea_id,prompt,answer,created_at,due_at,reps,stability,last_review) VALUES
+ (1,1,'Letter A','secret',10,1,1,1,100),(1,1,'Letter B','secret',10,1,1,8,200),
+ (1,1,'Unreviewed','secret',10,1,0,0,0),(2,2,'Private','secret',10,1,1,12,300);
+ INSERT INTO reviews(user_id,item_id,at,answer,verdict,reason)
+ VALUES (1,1,100,'secret','close',''), (1,2,200,'secret','right',''),(2,4,300,'secret','right','');`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	read := func(card int64) atlas.Result {
+		t.Helper()
+		p, err := s.For(1).Atlas(t.Context(), atlas.Query{Currents: true, Topic: 1, Concept: 1, Card: card}, time.Unix(1, 0), time.Unix(86500, 0))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	all := read(0)
+	h := all.History
+	if all.Cards != 3 || h.Count[120] != 2 || len(h.Traces) != 2 || h.Traces[0].Prompt != "Letter A" || h.Traces[1].Prompt != "Letter B" {
+		t.Fatal("missing questions or incorrect population", h.Traces, all.Cards)
+	}
+	one := read(2)
+	h = one.History
+	if one.Cards != 1 || h.Count[120] != 1 || len(h.Traces) != 1 || h.Traces[0].Prompt != "Letter B" || len(h.Traces[0].Events) != 1 || h.Traces[0].Events[0].At != 200 {
+		t.Fatal("expected one specific question and review", h.Traces)
+	}
+	for _, card := range []int64{3, 4} {
+		if h := read(card).History; len(h.Traces) != 0 || h.Count[120] != 0 {
+			t.Fatal("unreviewed or private question exposed")
+		}
+	}
+}

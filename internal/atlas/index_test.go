@@ -58,3 +58,40 @@ func TestStory_ATLAS1_SubjectNeighborsAndSpecificSearch(t *testing.T) {
 		}
 	}
 }
+
+func TestStory_ATLAS3_DistinctStableSubjectPlates(t *testing.T) {
+	var topics []Topic
+	add := func(name string) {
+		id := int64(len(topics) + 1)
+		topics = append(topics, Topic{ID: id, Name: name, Concepts: []Concept{{ID: id, Stage: 1}}})
+	}
+	for _, name := range []string{"brain", "moon", "biology", "poetry", "history", "physics", "rust", "bread", "Miscellany"} {
+		add(name)
+	}
+	for _, name := range []string{"agent", "intent", "decision", "harness", "core", "proof", "distinct", "cluster", "étéx", "gamma", "delta", "epsilon", "theta", "iota", "sigma"} {
+		add(name + " α")
+		add(name + " β")
+	}
+	all, _ := Index(topics, Query{}, 0, 0)
+	seen := map[string]bool{}
+	plates := map[string]string{}
+	for _, g := range all.Groups {
+		if g.Plate == "" || seen[g.Plate] {
+			t.Fatalf("missing or reused plate for %s", g.Name)
+		}
+		seen[g.Plate] = true
+		plates[g.Name] = g.Plate
+	}
+	if len(seen) != 24 || plates["Science & math"] != "prism" || plates["Computing"] != "abacus" {
+		t.Fatal(plates)
+	}
+	for _, name := range []string{"Agent", "Intent", "Decision", "Harness", "Core", "Proof", "Étéx", "Theta"} {
+		selection, _ := Index(topics, Query{Search: name}, 0, 0)
+		if plates[name] == "" || len(selection.Groups) != 1 || selection.Groups[0].Plate != plates[name] {
+			t.Errorf("%s changed after search %+v", name, selection.Groups)
+		}
+	}
+	if topics[9].Name != "agent α" {
+		t.Fatal("rewrote a learner's title")
+	}
+}

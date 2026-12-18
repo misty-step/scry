@@ -10,7 +10,7 @@ import (
 )
 
 // Keep empty topics in the queue. A root with children is itself a concept
-// only if it holds cards directly. Never transfer prompts, answers or notes.
+// only if it holds cards directly. Keep all card text out of the grid.
 // Scan a learner's ideas once, then seek each root and count by key. Without
 // CROSS JOIN SQLite can scan the learner's whole library once per root.
 const atlasSQL = `SELECT r.id,r.title,r.topic_focus,p.idea_id IS NOT NULL,
@@ -101,5 +101,39 @@ func (u *UserStore) Atlas(ctx context.Context, q atlas.Query, created, now time.
 		return empty, err
 	}
 	out.History.Add(trace, 1)
+	// Fetch only the visible reviewed questions, even for a million-card
+	// chart. Private answers, notes and unreviewed prompts stay in storage.
+	traces := out.History.Traces
+	if len(traces) == 0 {
+		return out, nil
+	}
+	if q.Card != 0 {
+		out.Cards = 1
+	}
+	page := make([]int64, len(traces))
+	for i, t := range traces {
+		page[i] = t.ID
+	}
+	encoded, err := json.Marshal(page)
+	if err != nil {
+		return empty, err
+	}
+	labels, err := tx.QueryContext(ctx, `SELECT j.key, t.prompt FROM json_each(?1) j
+ CROSS JOIN items t ON t.id=j.value WHERE t.user_id=?2 AND t.deleted_at=0`, string(encoded), u.uid)
+	if err != nil {
+		return empty, err
+	}
+	defer labels.Close()
+	for labels.Next() {
+		var i int
+		var prompt string
+		if err := labels.Scan(&i, &prompt); err != nil {
+			return empty, err
+		}
+		traces[i].Prompt = prompt
+	}
+	if err := labels.Err(); err != nil {
+		return empty, err
+	}
 	return out, nil
 }

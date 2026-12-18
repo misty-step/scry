@@ -114,7 +114,12 @@ func Example(q Query, now int64) Result {
 					break
 				}
 			}
-			out.History.Add(line, weight)
+			if q.Card != 0 {
+				out.Cards = 1
+				out.History.Add(line, 1)
+			} else {
+				out.History.Add(line, weight)
+			}
 		}
 	}
 	return out

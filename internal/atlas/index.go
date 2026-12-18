@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 )
 
 type Concept struct {
@@ -36,6 +37,7 @@ type Query struct {
 }
 
 type Group struct {
+	Plate string
 	Name  string
 	Count int
 	Mix   [3]int
@@ -112,8 +114,46 @@ func label(t *Topic, freq map[string]int) string {
 	if best == "" {
 		return "Other topics"
 	}
-	return best
+	first, n := utf8.DecodeRuneInString(best)
+	return string(unicode.ToUpper(first)) + best[n:]
 }
+
+var fixedPlates = map[string]string{
+	"Mind & memory": "brain", "Sky & navigation": "astrolabe", "Earth & life": "fern",
+	"Language & arts": "lyre", "History & society": "temple", "Science & math": "prism",
+	"Computing": "abacus", "Everyday skills": "vessel", "Other topics": "books",
+}
+
+// The vocabulary and repeated-title cap bound the subject grid at 24.
+// Allocate the hand-drawn plates before filtering so a subject keeps its
+// illustration during a search. Reserve recognizable motifs first.
+func assignPlates(subjects map[string]string) {
+	motifs := []string{"automaton", "target", "balance", "pulley", "section", "triangle", "shell", "column", "sundial", "tower", "waves", "crystal", "arch", "saturn", "rose"}
+	suggested := map[string]string{"Agent": "automaton", "Intent": "target", "Decision": "balance", "Harness": "pulley", "Core": "section", "Proof": "triangle"}
+	used := map[string]bool{}
+	var remaining []string
+	for name := range subjects {
+		if p := fixedPlates[name]; p != "" {
+			subjects[name] = p
+			continue
+		}
+		if p := suggested[name]; p != "" {
+			subjects[name] = p
+			used[p] = true
+			continue
+		}
+		remaining = append(remaining, name)
+	}
+	slices.Sort(remaining)
+	for _, name := range remaining {
+		for len(motifs) > 0 && used[motifs[0]] {
+			motifs = motifs[1:]
+		}
+		subjects[name] = motifs[0]
+		motifs = motifs[1:]
+	}
+}
+
 func priority(t Topic) string {
 	if t.Paused {
 		return "Paused"
@@ -222,6 +262,13 @@ func Index(all []Topic, q Query, created, now int64) (Result, []int64) {
 	for _, w := range common[min(len(common), 15):] {
 		delete(freq, w)
 	}
+	subjects := map[string]string{}
+	for i := range all {
+		t := &all[i]
+		t.Field = label(t, freq)
+		subjects[t.Field] = ""
+	}
+	assignPlates(subjects)
 	groups := map[string]*Group{}
 	var rows []Topic
 	for i := range all {
@@ -229,7 +276,6 @@ func Index(all []Topic, q Query, created, now int64) (Result, []int64) {
 		if q.Topic != 0 && q.Topic != t.ID {
 			continue
 		}
-		t.Field = label(t, freq)
 		key := t.Field
 		if q.Priority {
 			key = priority(*t)
@@ -258,7 +304,7 @@ func Index(all []Topic, q Query, created, now int64) (Result, []int64) {
 		}
 		g := groups[key]
 		if g == nil {
-			g = &Group{Name: key}
+			g = &Group{Name: key, Plate: subjects[key]}
 			groups[key] = g
 		}
 		g.Count++
@@ -284,6 +330,9 @@ func Index(all []Topic, q Query, created, now int64) (Result, []int64) {
 	}
 	rank := func(name string) int {
 		if !q.Priority {
+			if name == "Other topics" {
+				return 1
+			}
 			return 0
 		}
 		return slices.Index([]string{"In focus", "Active", "Paused"}, name)
