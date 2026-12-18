@@ -11,6 +11,11 @@ This overview preserves Scry’s complete product and business contract, includi
 
 **Conceptual grading.** Jev and LLM escalation give accurate conceptual answers **Correct** even with zero shared words. Conceptual cards never use verbatim matching or show word diffs in review. Only explicit Exact-Text (`exact`) cards show word-for-word diff highlights.
 
+## Learning by wandering
+
+- [EXPLORE-1] In the design playground I can try six different ways to explore the same example memories. Show what I actually said and how recall changed. Give me an inviting way to discover something queued, see where I struggled and revisit what I remember. Let me follow a connection without starting a test.
+- [EXPLORE-2] From each exploration I can pause, resume or prioritize an entire topic and prepare a request to consolidate or improve its material. Carry my place and choices across designs. Keep experiments outside my real library. A prototype never assigns work to a live agent, bills me or changes my reviews.
+
 ## Repairing compound questions
 
 - [SPLIT-1] When I flag a question that tests two independent facts, I can request a bounded check in the background. A report alone never spends money. I can authorize a limited number of future checks, choose whether safe repairs happen automatically, and stop them. I can keep studying. Scry should preserve comparisons, causal explanations and exact text. Require a second check of meaning and coverage before suggesting a generated split. Abstain on insufficient evidence.
