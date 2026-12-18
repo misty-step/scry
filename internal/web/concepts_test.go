@@ -53,14 +53,38 @@ func TestStory_CONCEPTS1_SearchKeepsStatePageAndPrivacy(t *testing.T) {
 	other := w.browser()
 	other.signUp("private@example.com")
 	w.addCards(w.token("private@example.com"), "Octave secret", "Private?", "secret")
-	page := b.mustGet("/library?find=Octave&state=queued")
-	has(t, page, "Queued 25", "Octave 01", `rel="next" href="/library?find=Octave&page=2&state=queued"`, `href="/library?find=Octave&state=learning"`)
-	hasNot(t, page, "Octave 25", "Octave secret")
-	if strings.Count(page, "data-concept-row") != 24 {
-		t.Fatal("index did not stop at 24")
+	// [DAILY-5] The archive retains insertion order. Queued reverses it
+	// across the whole result, including filtered and clamped pages.
+	for _, view := range []struct {
+		suffix      string
+		first, last int
+	}{
+		{"", 1, 25},
+		{"&state=queued", 25, 1},
+	} {
+		index := "/library?find=Octave" + view.suffix
+		page := b.mustGet(index)
+		has(t, page, "Queued 25", `rel="next" href="/library?find=Octave&page=2`+view.suffix+`"`, `href="/library?find=Octave&state=learning"`)
+		last := b.mustGet(index + "&page=999")
+		has(t, last, fmt.Sprintf("Octave %02d", view.last), `rel="prev" href="`+index+`"`)
+		hasNot(t, page, fmt.Sprintf("Octave %02d", view.last), "Octave secret")
+		hasNot(t, last, fmt.Sprintf("Octave %02d", view.first), "Octave secret")
+		if strings.Count(page, "data-concept-row") != 24 || strings.Count(last, "data-concept-row") != 1 {
+			t.Fatalf("%s: expected pages of 24 and one", index)
+		}
+		previous := -1
+		step := 1
+		if view.first > view.last {
+			step = -1
+		}
+		for i := view.first; i != view.last; i += step {
+			title := fmt.Sprintf("Octave %02d", i)
+			at := strings.Index(page, title)
+			if at <= previous {
+				t.Fatalf("%s: %s missing or out of order", index, title)
+			}
+			previous = at
+		}
 	}
-	last := b.mustGet("/library?find=Octave&state=queued&page=999")
-	has(t, last, "Octave 25", `rel="prev" href="/library?find=Octave&state=queued"`)
-	hasNot(t, last, "Octave 01", "Octave secret")
 	hasNot(t, other.mustGet("/library"), "Octave 01")
 }
