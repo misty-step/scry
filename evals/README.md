@@ -224,3 +224,7 @@ the outputs first, then open the key.
   five voices.
 - Catalog prices and model availability change. The summary records exactly
   what the live catalog listed at run start.
+
+## Delayed application
+
+[The transfer exercise](transfer.md) includes 15 public tasks, a reproducible blind comparison, the observed failures and a read-only report for participants who chose to help compare lessons.
