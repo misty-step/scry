@@ -8,7 +8,7 @@ const web = resolve('internal/web')
 const journeys = [
   'First visit', 'Return and recover', 'Start a library', 'Ask a question',
   'Answer a question', 'Flag a question', 'Understand a mistake', 'Inspect a review', 'Check understanding',
-  'Finish a session', 'Change the subject', 'Keep practicing', 'Recall exact words', 'Learn with a diagram', 'Explore a concept',
+  'Try an idea', 'Finish a session', 'Change the subject', 'Keep practicing', 'Recall exact words', 'Learn with a diagram', 'Explore a concept',
   'Find a topic', 'Manage a concept', 'Restore a card', 'Add study material', 'Build prerequisites',
   'Plan practice', 'Preferences', 'Trial and billing'
 ].map(title => ({title, frames:[]}))
@@ -23,7 +23,7 @@ const clips = new Set(['account-faq','study-almost','study-details','library-lea
 const files = new Map()
 const seen = new Set()
 
-for (const recipe of ['account','study','library','more']) {
+for (const recipe of ['account','study','library','more','apply']) {
   function inputs(device) {
     const folder = join(source, recipe+'-'+device)
     return JSON.parse(readFileSync(join(folder,'frames.json'),'utf8')).map(({id,group,title,action,components,path}) => {

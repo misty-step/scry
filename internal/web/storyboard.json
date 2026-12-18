@@ -564,6 +564,92 @@
     ]
   },
   {
+    "title": "Try an idea",
+    "frames": [
+      {
+        "id": "apply-kept",
+        "title": "Saved questions",
+        "action": "Return to a question from Why",
+        "components": [
+          "Follow-up",
+          "Original card",
+          "Explore"
+        ],
+        "path": "/library/questions",
+        "print": false
+      },
+      {
+        "id": "apply-ideas",
+        "title": "Try an idea",
+        "action": "Choose a problem to work on",
+        "components": [
+          "Public problems",
+          "Atlas prints"
+        ],
+        "path": "/study/try",
+        "print": false
+      },
+      {
+        "id": "apply-invite",
+        "title": "Predict what you’ll remember",
+        "action": "Decide whether to compare lessons",
+        "components": [
+          "Practice",
+          "Optional comparison"
+        ],
+        "path": "/study/try/:id",
+        "print": false
+      },
+      {
+        "id": "apply-predict",
+        "title": "A word pair",
+        "action": "Make a prediction",
+        "components": [
+          "Scenario",
+          "Prediction"
+        ],
+        "path": "/study/try/:id",
+        "print": false
+      },
+      {
+        "id": "apply-reveal",
+        "title": "Cover the translation",
+        "action": "See which detail matters",
+        "components": [
+          "Prediction",
+          "Worked explanation",
+          "Return time"
+        ],
+        "path": "/study/try/:id",
+        "print": false
+      },
+      {
+        "id": "apply-return",
+        "title": "A new situation",
+        "action": "Try the idea four days later",
+        "components": [
+          "Scenario",
+          "First answer",
+          "Help disclosure"
+        ],
+        "path": "/study/try/:id",
+        "print": false
+      },
+      {
+        "id": "apply-result",
+        "title": "The missing name",
+        "action": "Compare the new situation with the first one",
+        "components": [
+          "Feedback",
+          "Connection",
+          "First answer"
+        ],
+        "path": "/study/try/:id",
+        "print": false
+      }
+    ]
+  },
+  {
     "title": "Finish a session",
     "frames": [
       {

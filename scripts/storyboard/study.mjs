@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 
 // Seed the isolated test account through the same API as the learner’s agents.
 // No production credentials or database access are required.
-async function fixture(page, base) {
+export async function fixture(page, base) {
   const api = async (route, data) => {
     const response = await page.request.fetch(base + '/api/v1/' + route, {
       method: data ? 'POST' : 'GET',
@@ -93,7 +93,7 @@ export default async function study({page, base, demo, snap, phone}) {
   await feedback('compact', 'Short correction', 'Close Why?', ['Verdict', 'Key distinction', 'Review actions'])
   await click('[data-explain]')
   await q('#review-question').fill('What changes if I see both words?')
-  await click('[data-review-ask] button')
+  await click('[data-review-ask] button:not([formaction])')
   await q('[data-last-reply]').waitFor()
   await feedback('reply', 'Follow-up', 'Ask about the missing distinction', ['Explanation', 'Tutor reply', 'Follow-up field'])
 

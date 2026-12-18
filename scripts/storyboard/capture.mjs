@@ -1,5 +1,5 @@
 // Run on the isolated QA worker. Never navigate an operator session or a live origin.
-// node scripts/storyboard/capture.mjs study|library|account|more [desk|phone] [output] [print]
+// node scripts/storyboard/capture.mjs study|library|account|more|apply [desk|phone] [output] [print]
 import { chromium } from 'playwright-core'
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { spawn, execFileSync } from 'node:child_process'
@@ -10,7 +10,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:net'
 
 const [recipe, size, target = 'bin/storyboard', edition] = process.argv.slice(2)
-assert(['study','library','account','more'].includes(recipe))
+assert(['study','library','account','more','apply'].includes(recipe))
 const {default: walk} = await import('./' + recipe + '.mjs')
 const browser = await chromium.launch({headless:true, executablePath:process.env.CHROME_BIN || '/usr/bin/google-chrome'})
 try {
@@ -68,7 +68,7 @@ async function run(mode) {
     assert.equal(new URL(page.url()).origin,base)
     await page.evaluate(()=>document.fonts.ready)
     await page.waitForTimeout(200)
-    const path = new URL(page.url()).pathname.replace(/\/(?:[0-9]+|[0-9a-f]{32})(?=\/|$)/g,'/:id')
+    const path = new URL(page.url()).pathname.replace(/^\/study\/try\/[^/]+$/, '/study/try/:id').replace(/\/(?:[0-9]+|[0-9a-f]{32})(?=\/|$)/g,'/:id')
     // Review the shared footer on the cover and account screens. End other
     // frames at the task so the same valley doesn't swamp every thumbnail.
     const imprint = ['account-cover','account-signup','account-settings'].includes(id)
