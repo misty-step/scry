@@ -317,9 +317,14 @@ try {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       await topic.locator("summary").click();
       assert.deepEqual(await topic.locator("dt").allTextContents(), ["Queued", "Learning", "Mastering"]);
+      await page.route("**/priority?*", route => route.abort(), {times: 1});
       await focus.focus();
       await page.keyboard.press("Enter");
+      await topic.getByRole("alert").waitFor();
+      assert.equal(await focus.evaluate(el => el === document.activeElement && !el.disabled), true);
+      await page.keyboard.press("Enter");
       await topic.locator("button[value=unfocus]").waitFor();
+      assert.equal(await topic.getByRole("alert").count(), 0);
       await shot("topic-focus");
       await page.reload();
       await topic.locator("button[value=pause]").click();

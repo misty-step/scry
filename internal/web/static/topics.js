@@ -14,9 +14,11 @@
     data.set("preference", button.value);
     const row = form.closest("li");
     const neighbor = row.nextElementSibling || row.previousElementSibling;
+    const hadFocus = document.activeElement === button;
     const label = button.lastChild.textContent;
     const timer = setTimeout(() => { button.lastChild.textContent = "Saving…"; }, 400);
     notice.textContent = "";
+    results.querySelector(".topic-entry [role=alert]")?.remove();
     results.setAttribute("aria-busy", "true");
     button.setAttribute("aria-busy", "true");
     button.disabled = true;
@@ -39,7 +41,6 @@
       board.querySelector(".topic-groups").replaceWith(doc.querySelector(".topic-groups"));
       previous.replaceWith(next);
       notice.classList.add("sr");
-      notice.setAttribute("role", "status");
       notice.textContent = row.querySelector(".topic-subject a").textContent + ". " + doc.querySelector(".topic-notice").textContent;
       const ref = document.getElementById(anchor.id);
       if (ref) window.scrollBy(0, ref.getBoundingClientRect().top - top);
@@ -51,12 +52,17 @@
         (target.querySelector(control) || target.querySelector("a") || board.querySelector(".search input")).focus({preventScroll:true});
       }
     } catch {
-      notice.classList.remove("sr");
-      notice.setAttribute("role", "alert");
-      notice.textContent = "Couldn’t confirm the change. Try again or refresh.";
       button.disabled = false;
       button.removeAttribute("aria-busy");
       button.lastChild.textContent = label;
+      const error = document.createElement("p");
+      error.setAttribute("role", "alert");
+      error.textContent = "Couldn’t confirm the change. Try again or refresh.";
+      row.append(error);
+      if (hadFocus && document.activeElement === document.body) button.focus({preventScroll:true});
+      if (document.activeElement === button || document.activeElement === document.body) {
+        error.scrollIntoView({block:"nearest"});
+      }
     } finally {
       clearTimeout(timer);
       results.removeAttribute("aria-busy");

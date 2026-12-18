@@ -39,7 +39,10 @@
 .topic-sort a[aria-current] { color: var(--accent); text-decoration: underline; text-underline-offset: 5px; }
 .topic-notice:empty { display: none; }
 .topic-notice:not(.sr), .topic-none { margin-block: 12px; color: var(--accent); }
-.topic-notice[role=alert] { position: sticky; top: 56px; background: var(--page); color: var(--missed); padding-block: 8px; }
+.topic-entry [role=alert] {
+  grid-column: 1/-1; margin: 4px 0 0; color: var(--missed); font-size: 15px;
+  scroll-margin-block: 120px 16px;
+}
 .topic-results[aria-busy] button { cursor: progress; }
 .topic-actions [aria-busy] { color: var(--accent); }
 .topic-none .link { display: block; width: fit-content; }
