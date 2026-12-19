@@ -1,0 +1,17 @@
+export type Bindings = {
+  DB: D1Database;
+  BUCKET: R2Bucket;
+  AI_KEY?: string;
+  AUTH_SECRET: string;
+  ORIGIN: string;
+  PREVIEW?: string;
+  EMAIL?: SendEmail;
+  FROM?: string;
+};
+export type App = {
+  Bindings: Bindings;
+  Variables: {
+    uid: number;
+    token: Record<string, any> | null;
+  };
+};

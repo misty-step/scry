@@ -1,0 +1,7 @@
+{
+  "name": "scry-import-test",
+  "compatibility_date": "2026-08-01",
+  "d1_databases": [
+    { "binding": "DB", "database_name": "scry-import-test", "database_id": "offline" }
+  ]
+}
