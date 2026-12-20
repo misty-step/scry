@@ -132,7 +132,7 @@ func TestStory_S113_1_AWalkThroughTheWholeChainIsChargedAsExactlyOneJudgment(t *
 	}
 	llm, _ := ai.NewClaudeWithRouter("", "local", "", "")
 	llm.BaseURL = srv.URL
-	chain := &ai.Chain{Decisions: []ai.GradingStep{jev(""), jev("openai/gpt-6-luna-decisions"), jev("google/gemini-decision-1")},
+	chain := &ai.Chain{Decisions: []ai.GradingStep{jev(""), jev("openai/gpt-6-luna-decisions"), jev("google/gemini-decision-2")},
 		Escalation: &ai.LLMJudge{Client: llm, Model: ai.DefaultJudgeEscalationModel}, Log: quiet}
 	w.app.Model = ai.Split{JudgeProvider: chain, DraftProvider: w.model}
 	// The costliest path: every decisions model and the escalation, at
@@ -149,7 +149,7 @@ func TestStory_S113_1_AWalkThroughTheWholeChainIsChargedAsExactlyOneJudgment(t *
 	if err != nil || r.Verdict != srs.Right || r.Judge != ai.DefaultJudgeEscalationModel {
 		t.Fatalf("%+v %v", r, err)
 	}
-	if calls[ai.DefaultOpenRouterJudgeModel] != 1 || calls["openai/gpt-6-luna-decisions"] != 1 || calls["google/gemini-decision-1"] != 0 || calls[ai.DefaultJudgeEscalationModel] != 1 {
+	if calls[ai.DefaultOpenRouterJudgeModel] != 1 || calls["openai/gpt-6-luna-decisions"] != 1 || calls["google/gemini-decision-2"] != 0 || calls[ai.DefaultJudgeEscalationModel] != 1 {
 		t.Fatalf("calls %v: an uncertain verdict must go straight to the LLM", calls)
 	}
 	// The lost primary at its worst case (1,946), the fallback's reported

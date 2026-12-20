@@ -48,7 +48,7 @@ Judge each change by replaying a real request during an unfinished session. Coun
 | Ramp up a new domain | [RAMP-1] | Not yet (domains open, see [RAMP-1]) |
 | Every interaction recorded as evidence | [LEDGER-1]–[LEDGER-3] | Not yet (ships first: only pillar with lead time) |
 | Prediction proven before it acts | [PREDICT-1], [PREDICT-2] | Drifted: implicit credit acts today |
-| Hands-free walking study | [AGENT-BATCH], [WALK-1] | Partly live; ruled: model-graded spoken answers (`gemini-decision-1`, frontier escalation on abstention), steering-only gestures, no self-grading (see [WALK-1]) |
+| Hands-free walking study | [AGENT-BATCH], [WALK-1] | Partly live; ruled: model-graded spoken answers (`gemini-decision-2`, frontier escalation on abstention), steering-only gestures, no self-grading (see [WALK-1]) |
 | Word-perfect recitation of fixed texts | exact-text rules, [RECITE-1] | Partly live; fading cues Not yet |
 | Feedback straight into the factory | [FB-1] | Live |
 

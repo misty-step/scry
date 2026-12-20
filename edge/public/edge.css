@@ -298,3 +298,25 @@ body > main.frame {
     padding-top: 0;
   }
 }
+#mailbox {
+  display: grid;
+  gap: 18px;
+  overflow-wrap: anywhere;
+}
+#mailbox select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  font-size: 16px;
+}
+.signin-card {
+  max-width: min(440px, 100%);
+  display: grid;
+  gap: 16px;
+  margin-inline: auto;
+}
+.foot-public {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}

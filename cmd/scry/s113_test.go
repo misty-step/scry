@@ -63,7 +63,7 @@ func TestStory_S113_1_ChainConfigurationAndSlugChecksAtBoot(t *testing.T) {
 			}
 			models = append(models, j.RequestedModel())
 		}
-		if want := append([]string{"typesafe/jev-1.14"}, ai.DefaultJudgeFallbackModels()...); !reflect.DeepEqual(models, want) {
+		if want := append([]string{"typesafe/jev-1.16"}, ai.DefaultJudgeFallbackModels()...); !reflect.DeepEqual(models, want) {
 			t.Fatalf("decisions models %v, want %v", models, want)
 		}
 		llm, ok := c.Escalation.(*ai.LLMJudge)
@@ -72,11 +72,11 @@ func TestStory_S113_1_ChainConfigurationAndSlugChecksAtBoot(t *testing.T) {
 		}
 		_, raw, h := getHealthz(t, a)
 		gc, _ := h["grading_chain"].(map[string]any)
-		if gc["primary"] != "typesafe/jev-1.14" || gc["escalation"] != "google/gemini-4-hydrogen" || gc["escalation_provider"] != "openrouter" ||
-			!reflect.DeepEqual(gc["fallbacks"], []any{"openai/gpt-6-luna-decisions", "google/gemini-decision-1"}) {
+		if gc["primary"] != "typesafe/jev-1.16" || gc["escalation"] != "google/gemini-4-hydrogen" || gc["escalation_provider"] != "openrouter" ||
+			!reflect.DeepEqual(gc["fallbacks"], []any{"openai/gpt-6-luna-decisions", "google/gemini-decision-2"}) {
 			t.Fatalf("healthz grading_chain %s", raw)
 		}
-		if m, _ := h["models"].(map[string]any); m["grading"] != "typesafe/jev-1.14" {
+		if m, _ := h["models"].(map[string]any); m["grading"] != "typesafe/jev-1.16" {
 			t.Fatalf("models.grading lost: %s", raw)
 		}
 		assertNoSecrets(t, raw)
@@ -100,12 +100,12 @@ func TestStory_S113_1_ChainConfigurationAndSlugChecksAtBoot(t *testing.T) {
 			t.Fatal(err)
 		}
 		info := ai.JudgeChain(a.Model)
-		if info.Primary != "typesafe/jev-1.14" || len(info.Fallbacks) != 0 || info.Escalation != ai.DefaultJudgeEscalationModel {
+		if info.Primary != "typesafe/jev-1.16" || len(info.Fallbacks) != 0 || info.Escalation != ai.DefaultJudgeEscalationModel {
 			t.Fatalf("chain %+v", info)
 		}
 	})
 	for _, tc := range []struct{ name, key, value, says string }{
-		{"non-slug fallback stops the boot", "SCRY_JUDGE_FALLBACK_MODELS", "openai/gpt-6-luna-decisions,gemini-decision-1", `SCRY_JUDGE_FALLBACK_MODELS has "gemini-decision-1", which is not an OpenRouter model slug`},
+		{"non-slug fallback stops the boot", "SCRY_JUDGE_FALLBACK_MODELS", "openai/gpt-6-luna-decisions,gemini-decision-2", `SCRY_JUDGE_FALLBACK_MODELS has "gemini-decision-2", which is not an OpenRouter model slug`},
 		{"non-slug escalation stops the boot", "SCRY_JUDGE_ESCALATION_MODEL", "gemini-4-hydrogen", `SCRY_JUDGE_ESCALATION_MODEL="gemini-4-hydrogen" is not an OpenRouter model slug`},
 		{"non-slug primary stops the boot", "SCRY_JUDGE_MODEL", "jev-latest", `SCRY_JUDGE_MODEL="jev-latest" is not an OpenRouter model slug`},
 	} {

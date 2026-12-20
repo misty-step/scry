@@ -57,3 +57,28 @@ test("billing uses only the signed-in owner’s mapped test customer", async (t)
   assert.equal(customer, "A");
   events.push("Client-supplied customer ignored");
 });
+
+test("test checkout is absent outside preview and refuses an unrelated customer", async (t) => {
+  const DB = await setup(t);
+  const app = new Hono();
+  app.use("*", async (c, next) => {
+    c.set("uid", 1);
+    c.set("token", null);
+    await next();
+  });
+  app.route("/", api);
+  const call = (PREVIEW: string) =>
+    app.request(
+      "/api/billing/checkout",
+      { method: "POST", body: '{"action":"end"}' },
+      { DB, PREVIEW },
+    );
+  assert.equal((await call("0")).status, 404);
+  assert.equal((await call("1")).status, 409);
+  assert.equal(
+    await DB.prepare("SELECT status FROM subscriptions WHERE user_id=1").first(
+      "status",
+    ),
+    "active",
+  );
+});

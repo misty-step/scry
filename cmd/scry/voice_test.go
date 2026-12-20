@@ -1,25 +1,13 @@
 package main
 
 import (
-	"strings"
 	"testing"
-
-	"scry/internal/speech"
 )
 
-func TestVOICE1GeminiSpeechConfiguration(t *testing.T) {
-	const key = "gemini-key-standin"
-	modeEnv(t, "live", liveKeys, map[string]string{"SCRY_GEMINI_API_KEY": key, "OPENAI_API_KEY": ""})
-	a, err := tryBuild(t)
-	if err != nil {
-		t.Fatal(err)
-	}
-	status, raw, h := getHealthz(t, a)
-	if status != 200 || strings.Contains(raw, key) || h["speech"] != true || h["speech_route"] != "generateContent" ||
-		h["models"].(map[string]any)["speech"] != speech.GeminiModel || h["providers"].(map[string]any)["speech"] != "gemini" ||
-		h["providers"].(map[string]any)["drafting"] != "openrouter" || a.Cfg.SpeechMonthlyMinutes != 600 {
-		t.Fatal("expected a private Gemini route and the default monthly limit, leaving other providers unchanged")
-	}
+func TestVOICE1RetiredSpeechConfiguration(t *testing.T) {
+	const key = "standin"
+	modeEnv(t, "live", liveKeys, map[string]string{"SCRY_GEMINI_API_KEY": key})
+	mustFail(t, "SCRY_GEMINI_API_KEY")
 	modeEnv(t, "test", map[string]string{"SCRY_GEMINI_API_KEY": key, "SCRY_SPEECH_MONTHLY_MINUTES": "0"})
 	if a, err := tryBuild(t); err != nil || a.Speech.Name() != "test" || a.Cfg.SpeechMonthlyMinutes != 0 {
 		t.Fatalf("test mode or zero-minute limit ignored: %v", err)

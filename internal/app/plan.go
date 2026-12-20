@@ -29,9 +29,9 @@ type rate struct{ in, out float64 }
 // the margin lives in the plan's fixed prices. The OpenRouter entries are
 // the catalog prices of the defaults (https://openrouter.ai/api/v1/models,
 // read 2026-11-21): openai/gpt-6.2-sol $2/$10 per million tokens,
-// openai/gpt-6-luna $0.10/$0.50. typesafe/jev-1.14 lists $0.042 per million
+// openai/gpt-6-luna $0.10/$0.50. typesafe/jev-1.14 listed $0.042 per million
 // input tokens and free output; it is priced here at $0.10/$1, a margin
-// over that, so its reservations stay conservative. A model with no entry
+// over that, retained for the new primary. A model with no entry
 // is priced at the ceiling, claude-fable-5-2's $8/$40.
 var rates = map[string]rate{
 	"claude-sonnet-5-5": {2, 10},
@@ -40,15 +40,16 @@ var rates = map[string]rate{
 
 	ai.DefaultOpenRouterDraftModel:   {2, 10},    // openai/gpt-6.2-sol
 	ai.DefaultOpenRouterExplainModel: {0.1, 0.5}, // openai/gpt-6-luna
-	ai.DefaultOpenRouterJudgeModel:   {0.1, 1},   // typesafe/jev-1.14
+	ai.DefaultOpenRouterJudgeModel:   {0.1, 1},   // typesafe/jev-1.16
+	"typesafe/jev-1.14":              {0.1, 1},   // historical usage
 	"anthropic/claude-sonnet-5.5":    {2, 10},
 	// [S113-1] The default fallback decisions models and escalation LLM.
 	// Not read from the catalog (no network during development): the
-	// decisions models are priced like jev-1.14's margin, the fast LLM at
+	// decisions models are priced like jev-1.16's margin, the fast LLM at
 	// $1/$5, a margin over a flash-class model. A provider-reported
 	// usage.cost always wins when it settles (Cost).
 	"openai/gpt-6-luna-decisions":  {0.1, 1},
-	"google/gemini-decision-1":     {0.1, 1},
+	"google/gemini-decision-2":     {0.1, 1},
 	ai.DefaultJudgeEscalationModel: {1, 5}, // google/gemini-4-hydrogen
 
 	ai.FakeFallbackModel1:  {0.10, 0.50},
@@ -152,7 +153,7 @@ func BudgetMicros(model string, inTokens, outTokens int64) int64 {
 // JudgeBudget is what one judgment reserves with the configured grader:
 // one hold sized for the costliest path the grading chain may take, every
 // decisions model and the escalation ([S113-1]), so one submission is one
-// judgment and is never charged twice (about $0.002 for typesafe/jev-1.14
+// judgment and is never charged twice (about $0.002 for typesafe/jev-1.16
 // alone, about $0.02 for the default chain; $0.115 for each unknown model).
 // The escalation's input and output are bounded like a decision's
 // (ai.EscalationMaxInput, ai.EscalationMaxTokens).

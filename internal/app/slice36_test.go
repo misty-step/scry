@@ -120,7 +120,7 @@ func TestSlice36_ModelAwareReservationBudgets(t *testing.T) {
 		name      string
 		got, want int64
 	}{
-		{"judge typesafe/jev-1.14 at $0.10/$1", a.JudgeBudget(), 1946},        // 9,216 x 0.1 + 1,024 x 1
+		{"judge typesafe/jev-1.16 at $0.10/$1", a.JudgeBudget(), 1946},        // 9,216 x 0.1 + 1,024 x 1
 		{"draft openai/gpt-6.2-sol at $2/$10", a.DraftBudget(), 226048},       // 33,024 x 2 + 16,000 x 10
 		{"explain openai/gpt-6-luna at $0.10/$0.50", a.ExplainBudget(), 768},  // 2,560 x 0.1 + 1,024 x 0.5
 		{"speech microsoft/mai-transcribe-2, 120 s", a.SpeechBudget(), 30000}, // max(120 s x 250, 15,000)
@@ -174,7 +174,7 @@ func TestSlice36_TrialCapCoversEverySurfaceAndStaysSmall(t *testing.T) {
 	}
 	// Typical use, at catalog rates: 50 judgments, 15 explanations, 20
 	// drafts and 5 minutes of speech, all inside the cap.
-	typical := 50*app.Cost(ai.Usage{Model: "typesafe/jev-1.14", InputTokens: 400, OutputTokens: 10}) +
+	typical := 50*app.Cost(ai.Usage{Model: "typesafe/jev-1.16", InputTokens: 400, OutputTokens: 10}) +
 		15*app.Cost(ai.Usage{Model: "openai/gpt-6-luna", InputTokens: 300, OutputTokens: 60}) +
 		20*app.Cost(ai.Usage{Model: "openai/gpt-6.2-sol", InputTokens: 1000, OutputTokens: 900}) +
 		300*50

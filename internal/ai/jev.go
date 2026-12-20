@@ -134,11 +134,9 @@ func Decide(choice string, confidence *float64, probs map[string]float64) (srs.V
 }
 
 // The Decisions models Jev asks for when SCRY_JUDGE_MODEL is unset. On
-// OpenRouter it is typesafe/jev-1.14, the Slice #29 bench winner (88%
-// three-way accuracy, 0% false positives, 159 ms p50); the direct Typesafe
-// route keeps its own alias.
+// OpenRouter use the recall winner; direct Typesafe keeps its own alias.
 const (
-	DefaultOpenRouterJudgeModel = "typesafe/jev-1.14"
+	DefaultOpenRouterJudgeModel = "typesafe/jev-1.16"
 	DefaultTypesafeJudgeModel   = "jev-latest"
 )
 

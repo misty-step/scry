@@ -85,7 +85,7 @@ const DefaultJudgeEscalationModel = "google/gemini-4-hydrogen"
 
 // DefaultJudgeFallbackModels is the fallback chain, in order.
 func DefaultJudgeFallbackModels() []string {
-	return []string{"openai/gpt-6-luna-decisions", "google/gemini-decision-1"}
+	return []string{"openai/gpt-6-luna-decisions", "google/gemini-decision-2"}
 }
 
 // GradingStep is one model the chain may ask: a decisions model or the

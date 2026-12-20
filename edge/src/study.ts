@@ -5,6 +5,7 @@ import type { App } from "./types";
 import {
   exact,
   judge,
+  attachment,
   labels,
   type Verdict,
   type Memory,
@@ -106,7 +107,11 @@ const text = z
     (s) => new TextEncoder().encode(s).length <= 2000,
     "Keep your answer within 2,000 bytes.",
   );
-const attempt = z.strictObject({ item_id: integer.optional(), answer: text });
+const attempt = z.strictObject({
+  item_id: integer.optional(),
+  answer: text,
+  file: attachment.optional(),
+});
 const interactive: Handler<App> = async (c) =>
   body(c, attempt, async (input) => {
     if (
@@ -129,6 +134,8 @@ const interactive: Handler<App> = async (c) =>
         return conflict(c);
     } else if (!t.review_id && rows.find((x) => !x.review_id)?.id !== item)
       return conflict(c);
+    if (t.exact && input.file)
+      return c.json({ error: "Type word-for-word answers." }, 422);
     const replay = !practice && !!t.review_id;
     let rid = t.review_id;
     if (!replay) {
@@ -137,10 +144,12 @@ const interactive: Handler<App> = async (c) =>
         : await judge(
             db.db,
             db.uid,
-            c.env.AI_KEY,
+            c.env.DECISIONS_KEY,
             t.prompt,
             t.answer,
             input.answer,
+            input.file,
+            c.env.PREVIEW === "1" ? 100000 : undefined,
           );
       if (j === "allowance")
         return c.json(
@@ -159,7 +168,13 @@ const interactive: Handler<App> = async (c) =>
           503,
         );
       try {
-        const { statements } = db.write(t, j, input.answer, s.id, practice);
+        const { statements } = db.write(
+          t,
+          j,
+          input.file ? "[Attachment] " + input.answer : input.answer,
+          s.id,
+          practice,
+        );
         const result = await write(c, statements);
         rid = Number(result[0].results[0].id);
       } catch {

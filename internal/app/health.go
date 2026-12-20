@@ -77,10 +77,8 @@ func (a *App) Readiness() Readiness {
 
 	r.Providers["speech"] = label(a.Speech)
 	switch s := a.Speech.(type) {
-	case speech.OpenRouter, speech.OpenAI, speech.Gemini:
+	case speech.OpenRouter, speech.OpenAI:
 		r.Speech = true
-	case *speech.Gemini:
-		r.Speech = s != nil
 	case *speech.OpenRouter:
 		r.Speech = s != nil
 	case *speech.OpenAI:

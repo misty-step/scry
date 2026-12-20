@@ -25,7 +25,7 @@ const (
 	s113Key      = "local-s113-secret"
 	s113Answer   = "Photosynthesis turns light, water and carbon dioxide into sugar.\nOxygen is released as a by-product."
 	s113Fallback = "openai/gpt-6-luna-decisions"
-	s113Second   = "google/gemini-decision-1"
+	s113Second   = "google/gemini-decision-2"
 )
 
 var s113Input = JudgeInput{Question: "What does photosynthesis do?", Expected: "It makes sugar from light, water and CO2, releasing oxygen", Answer: s113Answer}
@@ -176,7 +176,7 @@ func TestStory_S113_1_PrimaryDecisionsModelAnswers(t *testing.T) {
 		t.Fatalf("%+v %v", j, err)
 	}
 	w.wantCalls(1, 0, 0, 0)
-	if use.Model != "typesafe/jev-1.14-20261101" || use.Attempts != nil || use.CostMicros == nil {
+	if use.Model != "typesafe/jev-1.16-20261101" || use.Attempts != nil || use.CostMicros == nil {
 		t.Fatalf("one attempt is reported as it came: %+v", use)
 	}
 	w.noLeaks()

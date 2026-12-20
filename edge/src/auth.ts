@@ -85,7 +85,7 @@ export async function learner(env: Bindings, headers: Headers) {
       .bind(email, subject, now),
     db
       .prepare(
-        "INSERT INTO identities(subject,learner) SELECT ?,id FROM users WHERE email=? AND (auth_subject=? OR ?=1) ON CONFLICT(subject) DO NOTHING",
+        "INSERT INTO identities(subject,learner) SELECT ?,id FROM users WHERE email=? AND (auth_subject=? OR ?=1 OR (auth_subject='fixture:claimed:'||id AND email LIKE '%@legacy.invalid')) ON CONFLICT(subject) DO NOTHING",
       )
       .bind(id, email, subject, env.PREVIEW === "1" ? 0 : 1),
     db

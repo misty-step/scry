@@ -115,8 +115,6 @@ func RouteOf(t Transcriber) string {
 		return v.Route()
 	case OpenAI, *OpenAI:
 		return RouteTranscriptions
-	case Gemini, *Gemini:
-		return "generateContent"
 	case Fake, *Fake:
 		return "test"
 	}

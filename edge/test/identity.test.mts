@@ -74,3 +74,21 @@ test("one-use Better Auth link recovers existing numeric library and subscriptio
   assert.equal(again.headers.getSetCookie().length, 0);
   events.push("Link consumed; second request denied");
 });
+
+test("test inbox is not served for live mode or a different origin", async () => {
+  const preview = (await import("../src/preview.ts")).default;
+  for (const [PREVIEW, ORIGIN] of [
+    ["0", "https://example.test"],
+    ["1", "https://not-example.test"],
+  ]) {
+    const env = { PREVIEW, ORIGIN };
+    for (const method of ["GET", "POST"]) {
+      const r = await preview.request(
+        "https://example.test/api/preview/mailbox",
+        { method },
+        env,
+      );
+      assert.equal(r.status, 404);
+    }
+  }
+});

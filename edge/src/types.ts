@@ -2,6 +2,8 @@ export type Bindings = {
   DB: D1Database;
   BUCKET: R2Bucket;
   AI_KEY?: string;
+  DECISIONS_KEY?: string;
+  RELEASE?: string;
   STRIPE_TEST_KEY?: string;
   AUTH_SECRET: string;
   ORIGIN: string;

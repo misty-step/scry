@@ -7,9 +7,9 @@
 //
 // Grading ([S113-1]) is one ordered chain of models, configured with:
 //
-//	SCRY_JUDGE_MODEL             the primary decisions model (default typesafe/jev-1.14 on OpenRouter, jev-latest on Typesafe)
+//	SCRY_JUDGE_MODEL             the primary decisions model (default typesafe/jev-1.16 on OpenRouter, jev-latest on Typesafe)
 //	SCRY_JUDGE_FALLBACK_MODELS   comma-separated fallback decisions models, in order; unset means
-//	                             openai/gpt-6-luna-decisions,google/gemini-decision-1; set but empty means none
+//	                             openai/gpt-6-luna-decisions,google/gemini-decision-2; set but empty means none
 //	SCRY_JUDGE_ESCALATION_MODEL  the LLM asked once when no decisions model is certain (default google/gemini-4-hydrogen)
 //
 // On OPENROUTER_API_KEY every one must be a vendor/model slug or the boot
@@ -147,8 +147,7 @@ func operatorHandler(base slog.Handler, test bool) slog.Handler {
 // with credentials from the environment. Outside test mode a missing
 // credential stops the process; nothing falls back to a test adapter.
 //
-// SCRY_GEMINI_API_KEY selects direct Gemini transcription. Other AI
-// capabilities prefer OPENROUTER_API_KEY over their direct keys. See realAI.
+// AI capabilities prefer OPENROUTER_API_KEY over direct keys. See realAI.
 //
 // Explicit, optional overrides exist for a staged cutover, and every
 // combination that could silently stub, silently charge or silently sign
@@ -500,8 +499,7 @@ func build(log *slog.Logger) (*app.App, error) {
 	return a, nil
 }
 
-// realAI selects Gemini Transcribe when SCRY_GEMINI_API_KEY is present.
-// All other routes prefer OpenRouter over direct Jev, Anthropic or OpenAI.
+// realAI prefers OpenRouter over direct Jev, Anthropic or OpenAI.
 // A configured route never retries recordings with a second provider.
 //
 // Grading is the ordered chain of [S113-1] (judgeChain): Jev first, its
@@ -540,14 +538,10 @@ func realAI(log *slog.Logger) (judge *ai.Chain, claude *ai.Claude, ear speech.Tr
 			invalid = append(invalid, err.Error())
 		}
 	}
-	if gemini := env("SCRY_GEMINI_API_KEY", ""); gemini != "" {
-		check("SCRY_GEMINI_API_KEY", gemini)
-		if env("SCRY_SPEECH_MODEL", speech.GeminiModel) != speech.GeminiModel || !strings.EqualFold(env("SCRY_SPEECH_ROUTE", "auto"), "auto") {
-			invalid = append(invalid, "SCRY_GEMINI_API_KEY requires SCRY_SPEECH_MODEL=gemini-transcribe-1 and SCRY_SPEECH_ROUTE=auto (or unset both)")
-		}
-		ear = speech.Gemini{APIKey: gemini}
+	if env("SCRY_GEMINI_API_KEY", "") != "" {
+		invalid = append(invalid, "SCRY_GEMINI_API_KEY is retired; explicitly configure the speech provider before restarting")
 	} else if router == "" && openai == "" {
-		missing = append(missing, "OPENROUTER_API_KEY or OPENAI_API_KEY or SCRY_GEMINI_API_KEY")
+		missing = append(missing, "OPENROUTER_API_KEY or OPENAI_API_KEY")
 	} else if ear, err = speech.NewTranscriberWithRoute(router, openai, env("SCRY_SPEECH_MODEL", ""), env("SCRY_SPEECH_ROUTE", "")); err != nil {
 		if !(router != "" && safeerr.LooksLikeJWT(router)) { // already reported once
 			invalid = append(invalid, err.Error())
@@ -557,7 +551,7 @@ func realAI(log *slog.Logger) (judge *ai.Chain, claude *ai.Claude, ear speech.Tr
 }
 
 // judgeModel reads SCRY_JUDGE_MODEL, the Decisions model override ("" keeps
-// the route's default, typesafe/jev-1.14 on OpenRouter). On OpenRouter it
+// the route's default, typesafe/jev-1.16 on OpenRouter). On OpenRouter it
 // must be a vendor/model slug, as SCRY_DRAFT_MODEL, SCRY_EXPLAIN_MODEL and
 // SCRY_SPEECH_MODEL must, so a direct-route alias left in the environment
 // fails the boot instead of every judgment.

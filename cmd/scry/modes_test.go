@@ -756,12 +756,12 @@ func TestSlice36_DefaultModelsAndOverridesInHealthz(t *testing.T) {
 		route     string
 		bootError string
 	}{
-		{"defaults", nil, map[string]string{"grading": "typesafe/jev-1.14", "explainer": "openai/gpt-6-luna", "drafting": "openai/gpt-6.2-sol", "speech": "microsoft/mai-transcribe-2"}, "audio/transcriptions", ""},
+		{"defaults", nil, map[string]string{"grading": "typesafe/jev-1.16", "explainer": "openai/gpt-6-luna", "drafting": "openai/gpt-6.2-sol", "speech": "microsoft/mai-transcribe-2"}, "audio/transcriptions", ""},
 		{"overrides", map[string]string{"SCRY_JUDGE_MODEL": "openai/gpt-6-luna-decisions", "SCRY_EXPLAIN_MODEL": "anthropic/claude-haiku-5.5",
 			"SCRY_DRAFT_MODEL": "google/gemini-4-hydrogen", "SCRY_SPEECH_MODEL": "google/gemini-3.1-flash-lite"},
 			map[string]string{"grading": "openai/gpt-6-luna-decisions", "explainer": "anthropic/claude-haiku-5.5", "drafting": "google/gemini-4-hydrogen", "speech": "google/gemini-3.1-flash-lite"}, "chat/completions", ""},
 		{"stt override", map[string]string{"SCRY_SPEECH_MODEL": "openai/whisper-large-v3-turbo"},
-			map[string]string{"grading": "typesafe/jev-1.14", "speech": "openai/whisper-large-v3-turbo"}, "audio/transcriptions", ""},
+			map[string]string{"grading": "typesafe/jev-1.16", "speech": "openai/whisper-large-v3-turbo"}, "audio/transcriptions", ""},
 		{"judge model must be a slug", map[string]string{"SCRY_JUDGE_MODEL": "jev-latest"}, nil, "", "SCRY_JUDGE_MODEL=\"jev-latest\" is not an OpenRouter model slug"},
 		// Slice 36 pass 2: elevenlabs/scribe-v2 is a dedicated STT model, and
 		// SCRY_SPEECH_ROUTE forces a route either way.

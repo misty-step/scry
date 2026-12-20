@@ -30,49 +30,38 @@ account, the real D1 and R2 bindings of the selected target, and the original CL
 The optional URL argument allows only this run's workers.dev candidate. These
 are builder tests, not independent review.
 
-## Boundaries
+## Preview parity
 
-* wrangler.jsonc is local. wrangler.preview.jsonc contains only resources created
-  for run 20433793; no routes, custom domains, payments, schedules or production
-  secrets. Build assets before packaging. The only required preview secret is
-  AUTH_SECRET. Never bind a production snapshot to this public test surface.
-* Better Auth stores sessions, passkeys and hashed magic-link tokens in D1.
-  The preview action creates a random synthetic mailbox, not an address the
-  caller chooses. The returned link signs in only that new test user. Add a
-  passkey before signing out. Keys are scoped to this origin, not transferable to
-  the production domain. The passkey test does not prove physical device support.
-* In an environment with an authorized sender, EMAIL (Cloudflare send_email)
-  and FROM enable mailbox delivery. Outside preview, the first verified email
-  can link to an existing numeric owner; later sessions use the immutable
-  identity mapping. A production rollout still requires a private identity
-  reconciliation, bounce handling and a recovery rehearsal.
-* AI_KEY enables metered OpenRouter requests. No key means no semantic grades
-  or generated cards. This preview uses real word comparisons only on explicitly
-  exact material, not as a substitute for judging concepts. No paid calls in tests.
-* A signed-in learner can save, replace, download and delete a private R2
-  library export. API tokens never control backups or passkeys. Do not enter
-  personal information. Preview data is not production data.
-* See [snapshot rehearsal](migration/README.md) for counts, hashes, reruns
-  and safety constraints. No replication, cutover, DNS or retirement operation
-  is part of this candidate.
+Use **Email a sign-in link**. Choose a new library or an imported synthetic
+one. The server allocates the address; no arbitrary email is accepted. A
+signed, five-minute browser cookie grants access to that inbox only. The
+verification URL is issued and consumed by Better Auth. Save a passkey
+before leaving; no real messages are sent. The imported examples are
+single-claim, including when a link is abandoned. Never attach real data.
 
-## Remaining release gates
+An ended example keeps its history but Study returns 402. In Billing,
+declining the test checkout leaves that plan intact; confirming unlocks
+Study. Ending it closes Study again. This is a D1 entitlement fixture,
+not payment processing. It never accepts a card or a customer ID.
+Production needs separate email, billing, data catch-up and rollback rehearsals.
 
-Do not promote this build as a production replacement. Subscription records
-are retained but live billing, payment event handling and reconciliation are
-not connected. Live email, live judgment and generation are unproven.
-The independent review must cover the complete request, not just the smoke
-path. Remaining gaps include tutor and voice, full curriculum, graph and
-visual learning workflows, reminders, account deletion, feedback, full agent
-discovery/MCP and schedule equivalence. A separate authorized data rehearsal
-and catch-up plan are required before any zero-downtime claim.
+After the local setup above, generate the insert-only rehearsal with:
+`node migration/preview.mts > /tmp/fixtures.sql 2> /tmp/manifest.json`.
+Inspect the manifest for matching counts and hashes. The generator migrates
+64 synthetic SQLite accounts into isolated D1 and emits only the five
+base tables for an initialized preview. IDs 10001–10064 must be unused.
+Never replay against a populated range. The existing triggers maintain derived
+tables. On local D1 apply with `npx wrangler d1 execute DB --local --file=/tmp/fixtures.sql`.
+Run `node test/preview.mjs` to test isolation, link replay, plan expiry,
+decline, recovery, original review history and cancellation.
 
-### Preview integration checks
-
-The judging adapter uses the OpenRouter Decisions choice protocol and validates
-confidence and probabilities. Drafts use the repository's generative model,
-not a choice model. Neither provider is enabled on the public preview.
-The billing page reads D1. A separate STRIPE_TEST_KEY can open a Stripe **test**
-portal only for an already mapped customer. There is no checkout or live event
-processing in this Worker. Automated tests use intercepted provider transports
-and an in-memory mailbox; they prove protocol handling, not provider delivery.
+Only bind separately authorized inference secrets to the preview. DECISIONS_KEY
+is for Jev 1.16 text recall and Gemini Decision 2 attachments (MP3, WAV,
+JPEG, PNG, PDF); an uncertain text judgment can escalate to Decision 2.
+AI_KEY enables the existing generative draft adapter. Choice models cannot
+generate card prose. The preview admits at most 100,000 microdollars of
+reported usage plus outstanding reservations across all learners; this is
+an admission guard, not a provider-side spending limit. Missing or invalid
+inference never grades by resemblance. Tests intercept provider calls.
+Use /api/health for binding availability and release identity, not proof
+of successful inference. Never promote this test environment.

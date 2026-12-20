@@ -4,6 +4,7 @@ import { bodyLimit } from "hono/body-limit";
 import type { App } from "./types";
 import { freshLibrary, identity, learner } from "./auth";
 import api, { bearer } from "./api";
+import preview from "./preview";
 import study from "./study";
 import { page } from "./page";
 
@@ -33,7 +34,11 @@ app.use("*", async (c, next) => {
     return c.json({ error: "Use the same site to make changes." }, 403);
   await next();
 });
-app.get("/healthz", async (c) => {
+app.route("/", preview);
+app.on("GET", ["/privacy", "/terms"], (c) =>
+  c.html(page(c.req.path, c.env.PREVIEW === "1", false, false)),
+);
+app.on("GET", ["/healthz", "/api/health"], async (c) => {
   await c.env.DB.prepare("SELECT id FROM users LIMIT 1").first();
   await c.env.BUCKET.head("health");
   return c.json({
@@ -42,9 +47,12 @@ app.get("/healthz", async (c) => {
     database: "ok",
     mode: c.env.PREVIEW === "1" ? "test" : "live",
     preview: c.env.PREVIEW === "1",
-    stripe: "disabled",
+    version: "0.10.0-preview.1",
+    release: c.env.RELEASE,
+    stripe: c.env.PREVIEW === "1" ? "fixture" : "disabled",
+    mailbox: c.env.PREVIEW === "1",
     mail: !!c.env.EMAIL,
-    ai: !!c.env.AI_KEY,
+    ai: !!(c.env.AI_KEY && c.env.DECISIONS_KEY),
   });
 });
 app.post("/api/auth/try", async (c) => {
@@ -102,7 +110,12 @@ app.get("*", (c) => {
   if (c.get("uid") && open) return c.redirect("/study");
   if (!c.get("uid") && !open) return c.redirect("/signin");
   return c.html(
-    page(path, c.env.PREVIEW === "1", !!c.env.AI_KEY, !!c.env.EMAIL),
+    page(
+      path,
+      c.env.PREVIEW === "1",
+      !!(c.env.AI_KEY && c.env.DECISIONS_KEY),
+      !!c.env.EMAIL,
+    ),
   );
 });
 app.onError((_err, c) =>

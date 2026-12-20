@@ -11,15 +11,19 @@ export async function metered(
   uid: number,
   kind: "judge" | "draft",
   dispatch: () => Promise<Response>,
+  previewCap?: number,
 ): Promise<Response> {
   const id = crypto.randomUUID(),
     hold = kind === "judge" ? 10000 : 50000;
   const held = await db
     .prepare(
       `INSERT INTO reservations(id,user_id,amount,created_at)
-  SELECT ?1,user_id,?2,unixepoch() FROM subscriptions WHERE user_id=?3 AND ${access} AND ${available}>=?2 RETURNING id`,
+  SELECT ?1,user_id,?2,unixepoch() FROM subscriptions WHERE user_id=?3 AND ${access} AND ${available}>=?2
+ AND (?4 IS NULL OR (SELECT coalesce(sum(cost_micros),0) FROM usage)
+ + (SELECT coalesce(sum(amount),0) FROM reservations) + ?2 <= ?4)
+ RETURNING id`,
     )
-    .bind(id, hold, uid)
+    .bind(id, hold, uid, previewCap ?? null)
     .first();
   if (!held) return new Response(null, { status: 402 });
 

@@ -77,6 +77,26 @@ bind("#theme", async () => {
   appearance(t);
   if (view) await request("settings", { theme: t }, "PATCH");
 });
+bind("#send", async () => {
+  const label = $("#source").selectedOptions[0].textContent;
+  const { email } = await request("preview/mailbox", {
+    library: $("#source").value,
+  });
+  await request("auth/sign-in/magic-link", { email });
+  $("#mailbox").innerHTML =
+    '<p>Link sent to your test inbox. It expires in five minutes.</p><button id="read" class="btn btn-accent">Open test inbox</button>';
+  bind("#read", async () => {
+    const { link } = await request("preview/mailbox");
+    const url = new URL(link);
+    if (url.origin !== location.origin) throw Error("Invalid link.");
+    $("#mailbox").innerHTML =
+      '<p>From Scry · Sign in to your library</p><p class="caption">Library: ' +
+      esc(label) +
+      '</p><a id="follow" class="btn btn-accent" href="' +
+      esc(link) +
+      '">Sign in to Scry</a>';
+  });
+});
 bind("#sample", async () => {
   const { link } = await request("auth/try", {});
   if (!link) throw Error("Could not open a library.");
@@ -171,7 +191,13 @@ function ask(card, session, again = false) {
  <h1 class="prompt">${esc(card.question)}</h1>
  ${card.exact ? '<p class="caption">Word for word' + (again ? " · practice only" : "") + "</p>" : ai ? "" : '<p>AI grading is off in this preview. <a href="/starter-sets">Choose a word-for-word text</a> to practice exact recall.</p>'}
  <textarea name="answer" class="input" placeholder="Type your answer" aria-label="Your answer" rows="4" required></textarea>
+ ${!card.exact && ai ? '<label class="caption">Or attach your answer (audio, image or PDF · up to 650 KB)<input type="file" name="file" accept=".mp3,.wav,.jpg,.jpeg,.png,.pdf"></label>' : ""}
  <div class="line"><span class="caption key-hint">Shift + Enter for a new line</span><button class="btn btn-accent end">Check answer</button></div></form>`);
+  const upload = $("#answer input[type=file]");
+  if (upload)
+    upload.onchange = () => {
+      $("#answer textarea").required = !upload.files.length;
+    };
   $("#answer textarea").focus();
   $("#answer textarea").onkeydown = (e) => {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
@@ -185,9 +211,24 @@ function ask(card, session, again = false) {
   });
   bind("#answer", async (form) => {
     const answer = form.elements.answer.value;
+    const selected = upload?.files[0];
+    let file;
+    if (selected) {
+      if (selected.size > 650000) throw Error("Choose a file up to 650 KB.");
+      const data = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.onerror = () => reject(Error("Could not read the file."));
+        reader.readAsDataURL(selected);
+      });
+      file = {
+        mime: selected.type === "audio/x-wav" ? "audio/wav" : selected.type,
+        data,
+      };
+    }
     const result = again
       ? await v1("items/" + card.id + "/again", { answer })
-      : await v1("reviews", { item_id: card.id, answer });
+      : await v1("reviews", { item_id: card.id, answer, file });
     const { review, expected, schedule, next, diff } = result;
     const compared =
       diff && review.verdict !== "correct"
@@ -204,7 +245,7 @@ function ask(card, session, again = false) {
               );
             })
             .join(" ")
-        : esc(answer);
+        : esc(selected ? selected.name + " " + answer : answer);
     show(`<h2>${esc(card.question)}</h2>
   <div class="paper"><div><small>Your answer</small><p class="response">${compared}</p></div>
   <div><small>Correct answer</small><p class="response">${esc(expected)}</p></div>
@@ -398,7 +439,7 @@ async function settings() {
   show(
     heading("Settings", button("out", "Sign out")) +
       `
- <section><h2>Sign-in</h2><p>${account.email.endsWith("@preview.invalid") ? "This library belongs to your sample account. Save a passkey before you sign out to keep access." : esc(account.email)}</p>
+ <section><h2>Sign-in</h2><p>${account.email.endsWith(".invalid") ? "This is a test library. Save a passkey before you sign out to keep access." : esc(account.email)}</p>
  <div class="line">${button("register", "Save a passkey", true)}<span>${passes.length} saved</span></div></section>
  <section class="sheet"><h2>Your library</h2>
  <div class="line"><a class="btn" href="/api/v1/export" download="scry.json">Export library</a><a href="/progress">Progress</a><a href="/billing">Billing</a><a href="/removed">Recently removed</a></div>
@@ -466,9 +507,27 @@ async function billing() {
   show(
     heading("Billing", '<a href="/settings">Settings</a>') +
       `<section class="paper"><h2>${esc(title)}</h2><p>${planDate(plan)}</p>
- ${plan.portal ? "<div>" + button("portal", "Manage test subscription", true) + "</div>" : '<p class="caption">Payments and plan changes are off in this preview. You won’t be charged.</p>'}
+ ${plan.fixture ? "<p>No real payments. Test a plan change and see how it affects Study.</p><div>" + button("checkout", plan.status === "active" ? "End test plan" : "Test checkout", true) + '</div><a href="/study">Return to Study</a>' : plan.portal ? "<div>" + button("portal", "Manage test subscription", true) + "</div>" : '<p class="caption">Payments and plan changes are off in this preview. You won’t be charged.</p>'}
  </section>`,
   );
+  bind("#checkout", async () => {
+    if (plan.status === "active") {
+      await request("billing/checkout", { action: "end" });
+      return billing();
+    }
+    show(
+      heading("Test checkout", '<a href="/billing">Cancel</a>') +
+        '<section class="paper"><h2>Monthly subscription</h2><p>30 days of study · No charge or renewal</p><div class="line">' +
+        button("confirm", "Confirm test plan", true) +
+        button("decline", "Simulate decline") +
+        "</div></section>",
+    );
+    bind("#confirm", async () => {
+      await request("billing/checkout", { action: "activate" });
+      await billing();
+    });
+    bind("#decline", () => request("billing/checkout", { action: "decline" }));
+  });
   bind("#portal", async () => {
     const { url } = await request("billing/portal", {});
     location.assign(url);
@@ -502,6 +561,10 @@ if (view)
     .catch(() => {});
 if (view)
   openPage().catch((e) => {
+    if (e.message.includes("active plan"))
+      return show(
+        '<h1>Your plan has ended.</h1><p>Your cards and progress are still here. Choose a plan to study again.</p><a class="btn btn-accent" href="/billing">View billing</a>',
+      );
     show("<h1>Could not open this page.</h1>" + library);
     notice(e.message);
   });

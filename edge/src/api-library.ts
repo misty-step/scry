@@ -318,7 +318,7 @@ async function create(c: Ctx, input: z.output<typeof batch>, single = false) {
     }
   const results = await write(c, operations);
   const warning =
-    !c.env.AI_KEY && input.items.some((i) => !i.exact)
+    !c.env.DECISIONS_KEY && input.items.some((i) => !i.exact)
       ? "Saved for later. Checking meaning is unavailable; these cards cannot be graded yet."
       : undefined;
   const ids = indices.map((index) => results[index].results[0].id);

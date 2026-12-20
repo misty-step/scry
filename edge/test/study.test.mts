@@ -244,7 +244,8 @@ test("judge transport: abstention escalates, exhaustion does not turn into a gra
     calls.push(request.model);
     assert.equal(request.questions.recall.type, "choice");
     assert.equal(JSON.parse(request.state).question, "Why?");
-    const choice = request.model === "liquid/d1.3-ultra" ? "close" : "abstain";
+    const choice =
+      request.model === "google/gemini-decision-2" ? "close" : "abstain";
     return Response.json({
       model: request.model,
       usage: { cost: 0.0001, input_tokens: 22, output_tokens: 5 },
@@ -271,11 +272,11 @@ test("judge transport: abstention escalates, exhaustion does not turn into a gra
     "The condition",
     "My attempt",
   );
-  assert.deepEqual(calls, ["google/gemini-decision-2", "liquid/d1.3-ultra"]);
+  assert.deepEqual(calls, ["typesafe/jev-1.16", "google/gemini-decision-2"]);
   assert.deepEqual(decision, {
     verdict: "close",
     reason: "The main idea is there, but an important detail is missing.",
-    judge: "liquid/d1.3-ultra",
+    judge: "google/gemini-decision-2",
   });
   successful = false;
   assert.equal(
@@ -400,4 +401,64 @@ test("day admission and study priority: reviews first, hidden decks excluded, ne
     [...first.cards, ...rest.cards].map((x) => x.id),
     batch.cards.map((x) => x.id),
   );
+});
+
+test("preview multimodal decisions are inline only; total allowance spans learners", async (t) => {
+  const db = await setup(t);
+  const events: string[] = [];
+  if (process.env.CAP_HISTORY)
+    t.after(() =>
+      writeFileSync(
+        process.env.CAP_HISTORY!,
+        JSON.stringify({
+          model: "preview-inference-cap",
+          events,
+          passed: t.passed,
+        }),
+      ),
+    );
+  const send = globalThis.fetch;
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    if (String(url) !== "https://openrouter.ai/api/v1/decisions")
+      return send(url, init);
+    const { model, state } = JSON.parse(String(init.body));
+    assert.equal(model, "google/gemini-decision-2");
+    events.push(state[1].type);
+    assert.ok(!JSON.stringify(state).includes("http"));
+    return Response.json({
+      model,
+      usage: { cost: 0.0001 },
+      answers: {
+        recall: { type: "choice", choice: "right", confidence: 0.98 },
+      },
+    });
+  });
+  for (const mime of ["audio/mpeg", "application/pdf", "image/png"] as const) {
+    const grade = await judge(
+      db,
+      1,
+      "fixture",
+      "Q",
+      "A",
+      "",
+      { mime, data: "YQ==" },
+      10200,
+    );
+    assert.ok(grade && grade !== "allowance" && grade.verdict === "right");
+  }
+  assert.deepEqual(events, ["input_audio", "file", "image_url"]);
+  const verdict = await judge(
+    db,
+    2,
+    "fixture",
+    "Q",
+    "A",
+    "",
+    { mime: "image/png", data: "YQ==" },
+    10200,
+  );
+  events.push(
+    verdict === "allowance" ? "global hold refused" : "exceeded budget",
+  );
+  assert.equal(verdict, "allowance");
 });

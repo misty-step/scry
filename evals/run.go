@@ -22,7 +22,7 @@ import (
 
 // DefaultModels are the live candidates per surface and speech track.
 var DefaultModels = map[string][]string{
-	"grading":   {"openai/gpt-6-luna-decisions", "google/gemini-decision-1", "typesafe/jev-1.14", "liquid/d1.2", "liquid/d1.2-ultra"},
+	"grading":   {"openai/gpt-6-luna-decisions", "google/gemini-decision-2", "typesafe/jev-1.16", "liquid/d1.2", "liquid/d1.2-ultra"},
 	"explainer": {"anthropic/claude-sonnet-5.5", "anthropic/claude-haiku-5.5", "openai/gpt-6-luna", "google/gemini-4-hydrogen", "deepseek/deepseek-v4.1-flash-1017"},
 	"drafting":  {"openai/gpt-6.2-sol", "google/gemini-4-hydrogen", "google/gemini-4-neon", "anthropic/claude-opus-5.5"},
 	// Run after the main drafting matrix only if the remaining budget
@@ -35,7 +35,7 @@ var DefaultModels = map[string][]string{
 	"speech-stt":       {"x-ai/grok-stt-2.0", "deepgram/nova-3", "openai/whisper-large-v3-turbo", "openai/gpt-4o-mini-transcribe"},
 	"speech-stt-probe": {"microsoft/mai-transcribe-2"},
 	// Track 4C: audio straight into a Decisions model.
-	"speech-audio-grade": {"google/gemini-decision-1"},
+	"speech-audio-grade": {"google/gemini-decision-2"},
 }
 
 // Surfaces in the order "all" runs them: cheapest first, drafting last, so
