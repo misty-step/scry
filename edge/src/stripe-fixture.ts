@@ -167,9 +167,14 @@ app.post("/api/preview/stripe/portal", (c) =>
         return c.json({ error: "No payment method is connected." }, 409);
       if (row.status === "ended")
         return c.json({ error: "This subscription has already ended." }, 409);
-      // A new card retries the open invoice, as Stripe's portal does.
+      // A new card retries an open invoice, as Stripe's portal does;
+      // otherwise Stripe only reports the customer changed.
       if (action === "card" && row.status !== "past_due")
-        return c.json({ error: "There is no failed payment to retry." }, 409);
+        return c.json({
+          receipts: await deliver(c.env, [
+            ["customer.updated", { id: row.customer_ref, object: "customer" }],
+          ]),
+        });
       if (action === "card") action = "renew";
       const at = (
         status: string,

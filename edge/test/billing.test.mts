@@ -481,9 +481,11 @@ test("preview test billing runs signed events through the real webhook path", as
     2,
   );
   assert.equal((await plan(DB))!.status, "active");
-  assert.equal(
-    (await call("/api/preview/stripe/portal", { action: "card" })).status,
-    409,
+  assert.deepEqual(
+    (
+      await call("/api/preview/stripe/portal", { action: "card" })
+    ).json.receipts.map((r: any) => r.result),
+    ["ignored"],
   );
   // A reviewer signs the example with the shown test secret themselves.
   const hook = (await call("/api/preview/stripe/webhook")).json;
