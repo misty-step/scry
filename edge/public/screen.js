@@ -119,6 +119,7 @@ if ($(".specimen")) {
 }
 
 const library = '<a class="btn" href="/library">Browse topics</a>';
+const count = (n, label) => n + " " + label + (n === 1 ? "" : "s");
 const add = '<a class="btn btn-accent" href="/create">Add cards</a>';
 const sets = '<a class="btn" href="/starter-sets">Starter sets</a>';
 const start = '<a class="btn btn-accent" href="/study">Start studying</a>';
@@ -231,7 +232,7 @@ async function shelf() {
    )
    .map(
      (s) =>
-       `<section><div><h2>${esc(s.title)}</h2><small>${s.cards} cards</small></div><p>${esc(s.description)}</p><button class="btn" data-set="${esc(s.slug)}" ${s.added ? "disabled" : ""}>${s.added ? "Added" : "＋ Add"}</button></section>`,
+       `<section><div><h2>${esc(s.title)}</h2><small>${count(s.cards, "card")}</small></div><p>${esc(s.description)}</p><button class="btn" data-set="${esc(s.slug)}" ${s.added ? "disabled" : ""}>${s.added ? "Added" : "＋ Add"}</button></section>`,
    )
    .join("")}</div>`,
   );
@@ -267,7 +268,7 @@ async function topics() {
       matches
         .map(
           (i) =>
-            `<div class="entry"><a href="/library/ideas/${i.id}"><strong>${esc(i.title)}</strong><small>${esc(i.state)} · ${i.items} cards · ${i.due} due</small></a><button aria-pressed="${i.pinned}" id="pin${i.id}">${i.pinned ? "Unpin" : "Pin"}</button><a class="study-link" href="/study?idea=${i.id}">Study</a></div>`,
+            `<div class="entry"><a href="/library/ideas/${i.id}"><strong>${esc(i.title)}</strong><small>${esc(i.state)} · ${count(i.items, "card")} · ${i.due} due</small></a><button aria-pressed="${i.pinned}" id="pin${i.id}">${i.pinned ? "Unpin" : "Pin"}</button><a class="study-link" href="/study?idea=${i.id}">Study</a></div>`,
         )
         .join("") ||
       (ideas.length
@@ -400,7 +401,7 @@ async function settings() {
  <section><h2>Sign-in</h2><p>${account.email.endsWith("@preview.invalid") ? "This library belongs to your sample account. Save a passkey before you sign out to keep access." : esc(account.email)}</p>
  <div class="line">${button("register", "Save a passkey", true)}<span>${passes.length} saved</span></div></section>
  <section class="sheet"><h2>Your library</h2>
- <div class="line"><a class="btn" href="/api/v1/export" download="scry.json">Export library</a><a href="/progress">Progress</a><a href="/removed">Recently removed</a></div>
+ <div class="line"><a class="btn" href="/api/v1/export" download="scry.json">Export library</a><a href="/progress">Progress</a><a href="/billing">Billing</a><a href="/removed">Recently removed</a></div>
  <div class="line">${button("backup", backup.saved ? "Replace backup" : "Save private backup")}${backup.saved ? '<a href="/api/backup">Download backup</a><button id="discard">Delete backup</button>' : ""}</div>
  <p class="caption">${backup.saved ? "Saved " + date(backup.saved) + ". This copy stays separate from later changes." : "Save a separate copy of your library and review history here."}</p>
  <form id="preferences">${field("tz", "Time zone", account.tz)}<div>${button("update", "Save settings")}</div></form></section>
@@ -446,12 +447,39 @@ async function settings() {
       '</pre><a href="/settings">Done</a>';
   });
 }
+function planDate(plan) {
+  const end = date(plan.period_end);
+  if (plan.status === "ended") return "Plan ended " + end;
+  if (plan.cancels || plan.cancel_at_period_end) return "Access ends " + end;
+  if (plan.status === "past_due") return "Payment overdue";
+  if (plan.status === "trialing") return "Trial ends " + end;
+  return "Current period ends " + end;
+}
+async function billing() {
+  const plan = await request("billing");
+  const title = {
+    trialing: "Free trial",
+    active: "Monthly subscription",
+    ended: "Subscription ended",
+    past_due: "Payment needed",
+  }[plan.status];
+  show(
+    heading("Billing", '<a href="/settings">Settings</a>') +
+      `<section class="paper"><h2>${esc(title)}</h2><p>${planDate(plan)}</p>
+ ${plan.portal ? "<div>" + button("portal", "Manage test subscription", true) + "</div>" : '<p class="caption">Payments and plan changes are off in this preview. You won’t be charged.</p>'}
+ </section>`,
+  );
+  bind("#portal", async () => {
+    const { url } = await request("billing/portal", {});
+    location.assign(url);
+  });
+}
 async function progress() {
   const { library: l, reviews, plan } = await v1("stats");
   show(
     heading("Progress", library) +
-      `<section class="paper"><h2>${l.due_today} due today</h2><p>${l.items} cards · ${reviews.all.total} reviews</p><div>${start}</div></section>
- <p class="caption">${plan.status === "trialing" ? "Trial ends" : "Plan renews"} ${date(plan.period_end)}</p>`,
+      `<section class="paper"><h2>${l.due_today} due today</h2><p>${count(l.items, "card")} · ${count(reviews.all.total, "review")}</p><div>${start}</div></section>
+ <div class="line"><a href="/billing">Billing</a><span class="caption">${planDate(plan)}</span></div>`,
   );
 }
 async function openPage() {
@@ -459,6 +487,7 @@ async function openPage() {
   if (path === "/study") return study();
   if (path === "/create") return create();
   if (path === "/settings") return settings();
+  if (path === "/billing") return billing();
   if (path === "/progress") return progress();
   if (path === "/removed") return removed();
   if (path === "/starter-sets") return shelf();

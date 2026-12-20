@@ -317,14 +317,21 @@ async function create(c: Ctx, input: z.output<typeof batch>, single = false) {
       );
     }
   const results = await write(c, operations);
+  const warning =
+    !c.env.AI_KEY && input.items.some((i) => !i.exact)
+      ? "Saved for later. Checking meaning is unavailable; these cards cannot be graded yet."
+      : undefined;
   const ids = indices.map((index) => results[index].results[0].id);
   if (single) {
     const item = await lookup(c, ids[0]);
     return item
-      ? c.json({ item: card(item, await tomorrow(c)) }, 201)
+      ? c.json({ item: card(item, await tomorrow(c)), warning }, 201)
       : missing(c);
   }
-  return c.json({ added: ids.length, ids, status: "in the library" }, 201);
+  return c.json(
+    { added: ids.length, ids, status: "in the library", warning },
+    201,
+  );
 }
 app.on("POST", ["/items", "/suggestions"], (c) =>
   body(c, batch, (input) => create(c, input)),

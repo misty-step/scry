@@ -1,7 +1,6 @@
 import { betterAuth } from "better-auth";
 import { magicLink } from "better-auth/plugins";
 import { passkey } from "@better-auth/passkey";
-import { EmailMessage } from "cloudflare:email";
 import type { Bindings } from "./types";
 
 export function identity(env: Bindings, inbox?: (link: string) => void) {
@@ -37,6 +36,7 @@ export function identity(env: Bindings, inbox?: (link: string) => void) {
             "",
             "If you did not ask for this link, ignore it.",
           ].join("\r\n");
+          const { EmailMessage } = await import("cloudflare:email");
           await env.EMAIL.send(new EmailMessage(env.FROM, email, raw));
         },
       }),

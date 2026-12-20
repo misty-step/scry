@@ -166,6 +166,56 @@ app.patch("/api/settings", (c) =>
   ),
 );
 
+// A test portal can only open for the signed-in learner's mapped customer.
+// No client-supplied references, live keys, or writes to subscription state.
+app.get("/api/billing", async (c) => {
+  const plan = await one(
+    c,
+    "SELECT customer_ref,status,period_end,cancel_at_period_end FROM subscriptions WHERE user_id=?",
+  );
+  if (!plan) return missing(c);
+  return c.json({
+    status: plan.status,
+    period_end: iso(plan.period_end),
+    cancels: !!plan.cancel_at_period_end,
+    portal: !!(
+      plan.customer_ref &&
+      c.env.PREVIEW === "1" &&
+      c.env.STRIPE_TEST_KEY?.startsWith("sk_test_")
+    ),
+  });
+});
+app.post("/api/billing/portal", async (c) => {
+  const key = c.env.STRIPE_TEST_KEY;
+  if (c.env.PREVIEW !== "1" || !key?.startsWith("sk_test_"))
+    return c.json({ error: "Billing changes are unavailable." }, 503);
+  const plan = await one(
+    c,
+    "SELECT customer_ref FROM subscriptions WHERE user_id=?",
+  );
+  if (!plan?.customer_ref)
+    return c.json({ error: "No payment method is connected." }, 409);
+  const res = await fetch("https://api.stripe.com/v1/billing_portal/sessions", {
+    method: "POST",
+    redirect: "error",
+    headers: { authorization: "Bearer " + key },
+    body: new URLSearchParams({
+      customer: plan.customer_ref,
+      return_url: c.env.ORIGIN + "/billing",
+    }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (res.ok) {
+    const payload = await res.json<{ url: string; livemode: boolean }>();
+    if (
+      payload.livemode === false &&
+      new URL(payload.url).origin === "https://billing.stripe.com"
+    )
+      return c.json({ url: payload.url });
+  }
+  return c.json({ error: "Could not open billing. Try again later." }, 502);
+});
+
 app.on("GET", ["/api/v1/stats", "/api/v1/agent/stats"], async (c) => {
   const learner = (await profile(c))!;
   const { day, start, end } = dayBounds(learner.tz);
@@ -173,7 +223,7 @@ app.on("GET", ["/api/v1/stats", "/api/v1/agent/stats"], async (c) => {
     await Promise.all([
       one(
         c,
-        `SELECT status,${access} access,customer_ref='' trial,period_end,allowance_micros,max(0,${available}) allowance_left_micros FROM subscriptions WHERE user_id=?`,
+        `SELECT status,cancel_at_period_end,${access} access,customer_ref='' trial,period_end,allowance_micros,max(0,${available}) allowance_left_micros FROM subscriptions WHERE user_id=?`,
       ),
       one(
         c,
@@ -412,7 +462,7 @@ app.post("/api/draft", (c) =>
             },
             signal: AbortSignal.timeout(24000),
             body: JSON.stringify({
-              model: "google/gemini-decision-2",
+              model: "openai/gpt-6.2-sol",
               max_tokens: 2000,
               usage: { include: true },
               response_format: { type: "json_object" },

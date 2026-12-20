@@ -69,6 +69,13 @@ for (const width of [1280, 390]) {
     await p.locator("#theme:not(:disabled)").waitFor();
     await snap("dark");
     await p.locator('[aria-label="Settings"]').click();
+    await p.locator('a[href="/progress"]').click();
+    await p.getByText("14 cards · 1 review", { exact: true }).waitFor();
+    assert.equal(await p.locator(".tabs [aria-current]").count(), 0);
+    await p.locator('a[href="/billing"]').click();
+    await p.getByRole("heading", { name: "Free trial" }).waitFor();
+    await snap("billing");
+    await p.locator('main a[href="/settings"]').click();
     await p.locator("#backup").click();
     await p.locator("#discard").waitFor();
     const backup = await ctx.request.get(origin + "/api/backup");
@@ -101,7 +108,7 @@ for (const width of [1280, 390]) {
     assert.equal(stats.library.items, 14);
     console.log(
       width,
-      "passed: sign-in, exact study, library, R2 backup + delete, passkey recovery, CLI",
+      "passed: sign-in, exact study, library, progress + billing, R2 backup + delete, passkey recovery, CLI",
     );
   } catch (e) {
     console.error((await p.locator("body").innerText()).slice(-400));

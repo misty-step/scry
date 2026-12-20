@@ -238,18 +238,29 @@ test("judge transport: abstention escalates, exhaustion does not turn into a gra
   const dispatch = globalThis.fetch;
   let successful = true;
   t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
-    if (String(url) !== "https://openrouter.ai/api/v1/chat/completions")
+    if (String(url) !== "https://openrouter.ai/api/v1/decisions")
       return dispatch(url, init);
     const request = JSON.parse(String(init.body));
     calls.push(request.model);
-    const decision =
-      request.model === "liquid/d1.3-ultra" && successful
-        ? { verdict: "close", reason: "Missing the condition." }
-        : { verdict: "abstain", reason: "Insufficient context." };
+    assert.equal(request.questions.recall.type, "choice");
+    assert.equal(JSON.parse(request.state).question, "Why?");
+    const choice = request.model === "liquid/d1.3-ultra" ? "close" : "abstain";
     return Response.json({
       model: request.model,
-      usage: { cost: 0.0001, prompt_tokens: 22, completion_tokens: 5 },
-      choices: [{ message: { content: JSON.stringify(decision) } }],
+      usage: { cost: 0.0001, input_tokens: 22, output_tokens: 5 },
+      answers: {
+        recall: {
+          type: "choice",
+          choice,
+          confidence: 0.85,
+          probabilities:
+            choice === "abstain"
+              ? { right: 0, close: 0, missed: 0, abstain: 1 }
+              : successful
+                ? { right: 0.06, close: 0.91, missed: 0.03, abstain: 0 }
+                : { right: 0.45, close: 0.55, missed: 0, abstain: 0 },
+        },
+      },
     });
   });
   const decision = await judge(
@@ -263,7 +274,7 @@ test("judge transport: abstention escalates, exhaustion does not turn into a gra
   assert.deepEqual(calls, ["google/gemini-decision-2", "liquid/d1.3-ultra"]);
   assert.deepEqual(decision, {
     verdict: "close",
-    reason: "Missing the condition.",
+    reason: "The main idea is there, but an important detail is missing.",
     judge: "liquid/d1.3-ultra",
   });
   successful = false;

@@ -33,16 +33,16 @@ export async function metered(
       await release.run();
     return result;
   }
-  const json = await result
-    .clone()
-    .json<{
-      model: string;
-      usage?: {
-        cost: number;
-        prompt_tokens: number;
-        completion_tokens: number;
-      };
-    }>();
+  const json = await result.clone().json<{
+    model: string;
+    usage?: {
+      cost: number;
+      input_tokens?: number;
+      output_tokens?: number;
+      prompt_tokens?: number;
+      completion_tokens?: number;
+    };
+  }>();
   const u = json.usage;
   if (!u || !Number.isFinite(u.cost) || u.cost < 0 || !json.model)
     return new Response(null, { status: 503 });
@@ -59,8 +59,8 @@ export async function metered(
       .bind(
         kind,
         json.model,
-        u.prompt_tokens ?? 0,
-        u.completion_tokens ?? 0,
+        u.prompt_tokens ?? u.input_tokens ?? 0,
+        u.completion_tokens ?? u.output_tokens ?? 0,
         cost,
         uid,
         id,

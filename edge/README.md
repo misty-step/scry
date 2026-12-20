@@ -66,3 +66,13 @@ path. Remaining gaps include tutor and voice, full curriculum, graph and
 visual learning workflows, reminders, account deletion, feedback, full agent
 discovery/MCP and schedule equivalence. A separate authorized data rehearsal
 and catch-up plan are required before any zero-downtime claim.
+
+### Preview integration checks
+
+The judging adapter uses the OpenRouter Decisions choice protocol and validates
+confidence and probabilities. Drafts use the repository's generative model,
+not a choice model. Neither provider is enabled on the public preview.
+The billing page reads D1. A separate STRIPE_TEST_KEY can open a Stripe **test**
+portal only for an already mapped customer. There is no checkout or live event
+processing in this Worker. Automated tests use intercepted provider transports
+and an in-memory mailbox; they prove protocol handling, not provider delivery.
