@@ -1,3 +1,4 @@
+import { models, receipt } from "./models.ts";
 import { metered } from "./api-meter.ts";
 import { z } from "zod";
 
@@ -181,6 +182,7 @@ const criteria = {
 } as const;
 const probability = z.number().min(0).max(1);
 const response = z.object({
+  model: z.string().min(1),
   answers: z.object({
     recall: z.object({
       type: z.literal("choice"),
@@ -248,8 +250,8 @@ export async function judge(
   if (!key) return null;
   const state = JSON.stringify({ question, reference, attempt });
   for (const model of file
-    ? ["google/gemini-decision-2"]
-    : ["typesafe/jev-1.16", "google/gemini-decision-2"]) {
+    ? [models.multimodal]
+    : [models.recall, models.multimodal]) {
     try {
       const res = await metered(
         db,
@@ -283,9 +285,9 @@ export async function judge(
       );
       if (res.status === 402) return "allowance";
       if (!res.ok) return null;
-      const { choice, confidence, probabilities } = response.parse(
-        await res.json(),
-      ).answers.recall;
+      const data = response.parse(await res.json());
+      if (receipt(data.model).model !== model) return null;
+      const { choice, confidence, probabilities } = data.answers.recall;
       if (
         choice === "abstain" ||
         (!probabilities && confidence === undefined) ||
@@ -306,7 +308,7 @@ export async function judge(
         )
           continue;
       }
-      return { judge: model, verdict: choice, reason: criteria[choice] };
+      return { judge: data.model, verdict: choice, reason: criteria[choice] };
     } catch {
       return null; // Never replay an ambiguous provider call.
     }

@@ -462,3 +462,13 @@ test("preview multimodal decisions are inline only; total allowance spans learne
   );
   assert.equal(verdict, "allowance");
 });
+
+test("review receipts retain provider revisions without attributing exact checks to AI", async () => {
+  const { receipt } = await import("../src/models.ts");
+  for (const model of ["typesafe/jev-1.16", "google/gemini-decision-2"]) {
+    const revision = model + "-20261216";
+    assert.deepEqual(receipt(revision), { model, served_model: revision });
+  }
+  assert.deepEqual(receipt("exact"), {});
+  assert.deepEqual(receipt("agent"), {});
+});

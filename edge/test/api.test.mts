@@ -226,6 +226,10 @@ test("preview drafting sends notes only to its generative model and requires exp
       { DB, PREVIEW: "1", AI_KEY: "test" },
     );
   assert.equal((await draft("🌍".repeat(4000))).status, 422);
-  assert.deepEqual(await (await draft("Optics")).json(), data);
+  assert.deepEqual(await (await draft("Optics")).json(), {
+    ...data,
+    model: "google/gemini-helium",
+    served_model: "google/gemini-helium",
+  });
   assert.equal(await DB.prepare("SELECT count(*) n FROM items").first("n"), 0);
 });

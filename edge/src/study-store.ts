@@ -1,3 +1,4 @@
+import { receipt } from "./models.ts";
 import {
   labels,
   next,
@@ -436,6 +437,7 @@ export function detail(r: Review, t: Card, end: number) {
       via: r.via,
       practice: !!r.practice,
       judged_by: r.judge === "exact" ? "exact" : "model",
+      ...receipt(r.judge),
       explainable: false,
     },
     expected: r.graded_expected || t.answer,

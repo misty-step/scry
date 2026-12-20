@@ -1,3 +1,4 @@
+import { models } from "./models.ts";
 import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import { bodyLimit } from "hono/body-limit";
@@ -35,6 +36,13 @@ app.use("*", async (c, next) => {
   await next();
 });
 app.route("/", preview);
+app.get("/LICENSE", async (c) => {
+  const file = await c.env.ASSETS.fetch(
+    new URL("/static/LICENSE.txt", c.env.ORIGIN),
+  );
+  if (!file.ok) return c.notFound();
+  return c.text(await file.text());
+});
 app.on("GET", ["/privacy", "/terms"], (c) =>
   c.html(page(c.req.path, c.env.PREVIEW === "1", false, false)),
 );
@@ -48,6 +56,8 @@ app.on("GET", ["/healthz", "/api/health"], async (c) => {
     mode: c.env.PREVIEW === "1" ? "test" : "live",
     preview: c.env.PREVIEW === "1",
     version: "0.10.0-preview.1",
+    license: "MIT",
+    models,
     release: c.env.RELEASE,
     stripe: c.env.PREVIEW === "1" ? "fixture" : "disabled",
     mailbox: c.env.PREVIEW === "1",

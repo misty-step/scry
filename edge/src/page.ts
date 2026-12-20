@@ -48,7 +48,7 @@ export function page(
        ? `<div id="mailbox"><p>Use a test inbox in this browser. No real email or payment is needed.</p>
 <label>Library<select class="input" id="source"><option value="new">New library</option><option value="active">Imported library · active plan</option><option value="ended">Imported library · plan ended</option></select></label>
 <button id="send" class="btn btn-accent">Email a sign-in link</button></div>
-<button id="sample" class="btn">Open a sample library</button>`
+<button id="sample" class="btn">Start with an empty library</button>`
        : ""
    }
    <button id="pass" class="btn">Sign in with a passkey</button>
@@ -63,5 +63,5 @@ export function page(
  ${app ? `<a href="/settings" aria-label="Settings" class="theme-button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0116 0"/></svg></a>` : ""}</header>
  <main id="main" class="frame" tabindex="-1">${legal ? policy : home ? landing : sign ? signIn : '<section id="view" class="flow" aria-live="polite">Opening…</section>'}
  <p id="notice" role="alert"></p></main>
- <footer class="foot frame foot-public"><span class="mb-credit">By <a href="https://mistystep.io/">Misty Step</a></span><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer></body></html>`;
+ <footer class="foot frame foot-public"><span class="mb-credit">By <a href="https://mistystep.io/">Misty Step</a></span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/LICENSE">MIT license</a></footer></body></html>`;
 }

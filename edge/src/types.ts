@@ -1,5 +1,6 @@
 export type Bindings = {
   DB: D1Database;
+  ASSETS:Fetcher;
   BUCKET: R2Bucket;
   AI_KEY?: string;
   DECISIONS_KEY?: string;

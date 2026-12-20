@@ -1,3 +1,4 @@
+import { models, receipt } from "./models.ts";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { App } from "./types";
@@ -509,7 +510,7 @@ app.post("/api/draft", (c) =>
               },
               signal: AbortSignal.timeout(24000),
               body: JSON.stringify({
-                model: "google/gemini-helium",
+                model: models.drafting,
                 reasoning: { effort: "minimal" },
                 max_tokens: 2000,
                 usage: { include: true },
@@ -533,6 +534,7 @@ app.post("/api/draft", (c) =>
           );
         if (!result.ok) return unavailable();
         const data = await result.json<{
+          model: string;
           choices: { message: { content: string } }[];
         }>();
         const text = (n: number) => z.string().trim().min(1).max(n);
@@ -548,7 +550,12 @@ app.post("/api/draft", (c) =>
             .min(1)
             .max(6),
         });
-        return c.json(draft.parse(JSON.parse(data.choices[0].message.content)));
+        const attribution = receipt(data.model);
+        if (attribution.model !== models.drafting) return unavailable();
+        return c.json({
+          ...attribution,
+          ...draft.parse(JSON.parse(data.choices[0].message.content)),
+        });
       } catch {
         return unavailable();
       }
