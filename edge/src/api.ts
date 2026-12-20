@@ -1,3 +1,4 @@
+import { readImage } from "./images.ts";
 import { models, receipt } from "./models.ts";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -404,10 +405,22 @@ app.get("/api/backup/status", async (c) => {
 
 async function snapshot(c: Ctx) {
   const tables: Record<string, Row[]> = {};
+  const extended = await c.env.DB.prepare(
+    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='application_checks'",
+  ).first();
+  const names = extended
+    ? [
+        ...exportTables,
+        "application_checks",
+        "kept_questions",
+        "question_splits",
+        "split_settings",
+      ]
+    : exportTables;
   const data = await c.env.DB.batch<Row>(
-    exportTables.map((t) => stmt(c, "SELECT * FROM " + t + " WHERE user_id=?")),
+    names.map((t) => stmt(c, "SELECT * FROM " + t + " WHERE user_id=?")),
   );
-  for (const [i, t] of exportTables.entries()) {
+  for (const [i, t] of names.entries()) {
     tables[t] = data[i].results.map((row) => {
       for (const k of [
         "user_id",
@@ -426,6 +439,19 @@ async function snapshot(c: Ctx) {
         }
       return row;
     });
+  }
+  // Rebuild the original export format. A broken reference must fail before
+  // a damaged export can replace the last known good backup.
+  for (const job of tables.visual_image_jobs) {
+    if (job.r2_sha256 != null) {
+      const bytes = await readImage(
+        async (key) => (await c.env.BUCKET.get(key))?.arrayBuffer() ?? null,
+        String(c.get("uid")),
+        job.r2_sha256,
+      );
+      job.data = bytes.toString("base64");
+    }
+    delete job.r2_sha256;
   }
   return { exported: iso(now()), email: (await profile(c))?.email, tables };
 }

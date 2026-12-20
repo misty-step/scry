@@ -5,6 +5,8 @@ Server-rendered HTML, self-hosted Instrument Serif and IBM Plex, SQLite, no fron
 
 [The learner’s work](intent/vision.md#the-learners-work) guides the product. The learner brings a purpose and does the thinking. Scry keeps their place, picks the next useful step and separates practice with help from independent recall. [Product stories](intent/overview.md) and [design](DESIGN.md) define what that means on screen.
 
+For the Cloudflare migration rehearsal, see the [operator runbook](edge/migration/RUNBOOK.md). It does not authorize a live switch.
+
 ## Run and test
 
 Use Go 1.27.4 (go.mod supports automatic toolchain installation).

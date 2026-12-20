@@ -1,6 +1,8 @@
 import { URL, pathToFileURL } from "node:url";
 // The snapshot supplies data only. Identifiers, SQL and trigger bodies come
 // exclusively from the reviewed schema alongside this file.
+import { digest, imageKey, readImage, type ReadImage } from "../src/images.ts";
+import { verifyEntitlements } from "./entitlements.mts";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
@@ -13,6 +15,15 @@ type Manifest = Record<string, { count: number; sha256: string }>;
 type Definition = { name: string; type: string; sql: string };
 
 const excluded = ["sessions", "local_credentials", "push_subscriptions"];
+export type Images = {
+  read: ReadImage;
+  list: () => AsyncIterable<string>;
+  put: (key: string, data: Uint8Array) => Promise<void>;
+};
+type Destination = { images?: Images; keys: Set<string> };
+const jobs = "visual_image_jobs";
+const replication = ["_litestream_seq", "_litestream_lock"];
+const liveSchema = readFileSync(new URL("./live.sql", import.meta.url), "utf8");
 const schema = readFileSync(new URL("./schema.sql", import.meta.url), "utf8");
 const objects =
   "SELECT type,name,sql FROM sqlite_master WHERE name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*' AND sql IS NOT NULL ORDER BY rowid";
@@ -32,12 +43,30 @@ function columns(db: DatabaseSync, name: string) {
 function plan(source: DatabaseSync) {
   const layout = new DatabaseSync(":memory:");
   try {
-    layout.exec(schema);
+    const live = !!source
+      .prepare(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='application_checks'",
+      )
+      .get();
+    const definition = schema + (live ? liveSchema : "");
+    layout.exec(definition);
+    layout.exec(
+      "ALTER TABLE visual_image_jobs ADD COLUMN r2_sha256 TEXT CHECK(r2_sha256 IS NULL OR (data IS NULL AND length(r2_sha256)=64))",
+    );
     const ddl = layout.prepare(objects).all() as Definition[];
     const tables = ddl
       .filter((o) => o.type === "table")
-      .map(({ name }) => ({ name, columns: columns(layout, name) }));
-    const allowed = new Set([...tables.map((t) => t.name), ...excluded]);
+      .map(({ name }) => ({
+        name,
+        columns: columns(layout, name).filter(
+          (c) => name !== jobs || c.name !== "r2_sha256",
+        ),
+      }));
+    const allowed = new Set([
+      ...tables.map((t) => t.name),
+      ...excluded,
+      ...replication,
+    ]);
     const actual = source
       .prepare(
         "SELECT name FROM sqlite_master WHERE type='table' AND name NOT GLOB 'sqlite_*'",
@@ -98,7 +127,7 @@ function plan(source: DatabaseSync) {
       ordered.push(t);
     }
     tables.forEach(visit);
-    return { ddl, tables: ordered };
+    return { ddl, tables: ordered, definition };
   } finally {
     layout.close();
   }
@@ -127,7 +156,7 @@ function decode({ type }: Column, index: number) {
   if (type === "BLOB") return `unhex(${v})`;
   return `CAST(${v} AS ${type})`;
 }
-function page(t: Table, last?: Row) {
+function page(t: Table, last?: Row, destination = false) {
   const keys = t.columns.filter((c) => c.pk).sort((a, b) => a.pk - b.pk);
   const tuple = keys.map((c) => 'r."' + c.name + '"').join(",");
   const where = last
@@ -139,22 +168,42 @@ function page(t: Table, last?: Row) {
   // Blob rows are deliberately fetched individually.
   const limit = t.columns.some((c) => c.type === "BLOB") ? 1 : 128;
   return {
-    sql: `SELECT ${projection(t)} FROM "${t.name}" AS r ${where} ORDER BY ${tuple} LIMIT ${limit}`,
+    sql: `SELECT ${projection(t)}${destination && t.name === jobs ? ",r2_sha256" : ""} FROM "${t.name}" AS r ${where} ORDER BY ${tuple} LIMIT ${limit}`,
     arg,
     limit,
   };
 }
 
-async function scan(t: Table, q: Query, copy?: (rows: Row[]) => Promise<void>) {
+async function scan(
+  t: Table,
+  q: Query,
+  copy?: (rows: Row[]) => Promise<void>,
+  destination?: Destination,
+) {
   let last: Row | undefined,
     count = 0;
   const digest = createHash("sha256");
   digest.update(JSON.stringify(t.columns.map((c) => [c.name, c.type])) + "\n");
   if (!excluded.includes(t.name))
     for (;;) {
-      const { sql, arg, limit } = page(t, last);
+      const { sql, arg, limit } = page(t, last, !!destination);
       const rows = await q(sql, arg);
       for (const row of rows) {
+        if (destination && t.name === jobs) {
+          check(row.data === null, "unexpected inline image");
+          if (row.r2_sha256 !== null) {
+            check(destination.images, "private R2 binding required");
+            const bytes = await readImage(
+              destination.images.read,
+              String(row.user_id),
+              String(row.r2_sha256),
+            );
+            destination.keys.add(
+              imageKey(String(row.user_id), String(row.r2_sha256)),
+            );
+            row.data = bytes.toString("hex").toUpperCase();
+          }
+        }
         const values = t.columns.map((c) => row[c.name]);
         check(
           values.every(
@@ -177,12 +226,22 @@ async function scan(t: Table, q: Query, copy?: (rows: Row[]) => Promise<void>) {
   return { count, sha256: digest.digest("hex") };
 }
 
-async function transfer(t: Table, read: Query, write: Query, links = false) {
+async function transfer(
+  t: Table,
+  read: Query,
+  write: Query,
+  images?: Images,
+  links = false,
+) {
   const link = deferred.get(t.name);
   const fields = t.columns.map((c) => '"' + c.name + '"');
   const values = t.columns.map((c, i) =>
     c.name === link ? "NULL" : decode(c, i),
   );
+  if (t.name === jobs) {
+    fields.push("r2_sha256");
+    values.push(`json_extract(value,'$[${t.columns.length}]')`);
+  }
   const insert = `INSERT INTO "${t.name}" (${fields})
  SELECT ${values} FROM json_each(?) WHERE true ON CONFLICT DO NOTHING`;
   const restore = `UPDATE "${t.name}" AS dest SET "${link}"=CAST(json_extract(j.value,'$[1]') AS INTEGER)
@@ -191,14 +250,40 @@ async function transfer(t: Table, read: Query, write: Query, links = false) {
     const data = links
       ? rows.filter((r) => r[link!] != null).map((r) => [r.id, r[link!]])
       : rows.map((r) => t.columns.map((c) => r[c.name]));
+    if (t.name === jobs) {
+      // Blob pages contain one row. Write the object before recording its
+      // pointer. Resume reuses identical bytes; never replace a bad object.
+      const i = t.columns.findIndex((c) => c.name === "data");
+      const bytes = data[0][i];
+      if (bytes === null) data[0].push(null);
+      else {
+        check(
+          images && typeof bytes === "string",
+          "private R2 binding required",
+        );
+        const raw = Buffer.from(bytes, "hex");
+        const hash = digest(raw);
+        const key = imageKey(String(rows[0].user_id), hash);
+        const prior = await images.read(key);
+        if (prior === null) await images.put(key, raw);
+        else
+          check(
+            digest(new Uint8Array(prior)) === hash,
+            "existing private image mismatch",
+          );
+        data[0][i] = null;
+        data[0].push(hash);
+      }
+    }
     if (data.length)
       await write(links ? restore : insert, JSON.stringify(data));
   });
 }
 
-async function hashes(tables: Table[], q: Query) {
+async function hashes(tables: Table[], q: Query, destination?: Destination) {
   const totals: Manifest = {};
-  for (const t of tables) totals[t.name] = await scan(t, q);
+  for (const t of tables)
+    totals[t.name] = await scan(t, q, undefined, destination);
   const seq = await q(
     "SELECT name,CAST(seq AS TEXT) AS n FROM sqlite_sequence ORDER BY name",
   );
@@ -219,7 +304,25 @@ function compare(source: Manifest, target: Manifest) {
   }
 }
 
-export async function migrate(file: string, run: Query) {
+// Allow only the reviewed, empty Better Auth schema. Never replay data into
+// a signed-in instance or equate schema installation with a successful login.
+function authObjects() {
+  const auth = new DatabaseSync(":memory:");
+  try {
+    auth.exec(readFileSync(new URL("../auth.sql", import.meta.url), "utf8"));
+    return auth.prepare(objects).all() as Definition[];
+  } finally {
+    auth.close();
+  }
+}
+
+export async function migrate(
+  file: string,
+  run: Query,
+  images?: Images,
+  live?: NodeJS.ProcessEnv,
+  action: "copy" | "verify" | "auth" = "copy",
+) {
   file = realpathSync(file);
   check(
     statSync(file).isFile() &&
@@ -235,7 +338,12 @@ export async function migrate(file: string, run: Query) {
     db.exec("PRAGMA trusted_schema=OFF; PRAGMA query_only=ON; BEGIN");
     const read: Query = async (sql, arg) =>
       db.prepare(sql).all(...(arg === undefined ? [] : [arg])) as Row[];
-    const { ddl, tables } = plan(db);
+    const { ddl, tables, definition } = plan(db);
+    const imageCount = Number(
+      db.prepare("SELECT count(data) n FROM visual_image_jobs").get()!.n,
+    );
+    check(images || imageCount === 0, "private R2 binding required");
+    const stripeVerified = live ? await verifyEntitlements(db, live) : null;
     const excludedRows: Record<string, number> = {};
     for (const name of excluded) {
       const exists = db
@@ -247,12 +355,22 @@ export async function migrate(file: string, run: Query) {
     }
     const expected = await hashes(tables, read);
     const signature = createHash("sha256")
-      .update(schema)
+      .update(definition)
+      .update("r2-images-v1")
       .update(JSON.stringify(expected))
       .digest("hex");
-    const current = await run(objects);
+    const all = await run(objects);
+    const auth = authObjects();
+    const matching = (a: Row, b: Definition) =>
+      a.name === b.name && a.type === b.type && a.sql === b.sql;
+    const present = all.filter((a) => auth.some((b) => matching(a, b)));
+    const current = all.filter((a) => !present.includes(a));
     let phase = "loading";
-    if (!current.length) {
+    if (!all.length) {
+      if (images)
+        for await (const _ of images.list())
+          throw Error("destination bucket is not empty");
+      check(action === "copy", "no verified destination");
       await run(
         "CREATE TABLE " +
           marker +
@@ -288,6 +406,21 @@ export async function migrate(file: string, run: Query) {
       ),
       "unexpected destination schema",
     );
+    if (action !== "copy" || present.length)
+      check(phase === "verified", "unverified destination");
+    check(
+      present.length === 0 ||
+        action === "auth" ||
+        present.length === auth.length,
+      "incomplete sign-in schema",
+    );
+    for (const obj of present)
+      if (obj.type === "table") {
+        check(
+          !(await run(`SELECT 1 FROM "${obj.name}" LIMIT 1`)).length,
+          "new sign-in data; rollback unsafe",
+        );
+      }
     const install = async (triggers: boolean) => {
       for (const def of ddl)
         if (
@@ -302,9 +435,9 @@ export async function migrate(file: string, run: Query) {
         "unexpected trigger during load",
       );
       await install(false);
-      for (const t of tables) await transfer(t, read, run);
+      for (const t of tables) await transfer(t, read, run, images);
       for (const t of tables)
-        if (deferred.has(t.name)) await transfer(t, read, run, true);
+        if (deferred.has(t.name)) await transfer(t, read, run, images, true);
       // Deleted records may leave the autoincrement high-water mark above max(id).
       const seq = await read(
         "SELECT name,CAST(seq AS TEXT) AS n FROM sqlite_sequence",
@@ -344,13 +477,31 @@ export async function migrate(file: string, run: Query) {
       !(await run("SELECT 1 FROM push_subscriptions LIMIT 1")).length,
       "unexpected device permissions",
     );
-    const observed = await hashes(tables, run);
+    const keys = new Set<string>();
+    const observed = await hashes(tables, run, { images, keys });
+    if (images) {
+      for await (const key of images.list())
+        check(keys.delete(key), "unexpected private object; rollback unsafe");
+      check(!keys.size, "missing private objects");
+    }
     compare(expected, observed);
     if (phase !== "verified")
       await run(`UPDATE ${marker} SET phase='verified' WHERE id=1`);
+    if (action === "auth") {
+      for (const def of auth)
+        if (!present.some((a) => matching(a, def))) await run(def.sql);
+      const final = await run(objects);
+      check(
+        auth.every((b) => final.some((a) => matching(a, b))),
+        "sign-in schema install failed",
+      );
+    }
     return {
       status: "verified",
+      authInstalled: action === "auth" || present.length === auth.length,
       signature,
+      imageCount,
+      stripeVerified,
       replay: phase === "verified",
       excludedRows,
       source: expected,

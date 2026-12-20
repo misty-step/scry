@@ -92,3 +92,84 @@ test("test inbox is not served for live mode or a different origin", async () =>
     }
   }
 });
+
+test("only explicit live mode delivers Better Auth links through Resend; errors cannot look like success", async (t) => {
+  const { sendLink, mailReady } = await import("../src/auth.ts");
+  const DB = await setup(t);
+  const sql = readFileSync(new URL("../auth.sql", import.meta.url), "utf8");
+  await DB.batch(
+    sql
+      .split(";")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((s) => DB.prepare(s)),
+  );
+  const env = {
+    AUTH_SECRET: randomBytes(32).toString("hex"),
+    ORIGIN: "https://scry.mistystep.io",
+    PREVIEW: "0",
+    RESEND_API_KEY: "re_fixture",
+    FROM: "study@example.test",
+    DB,
+    BUCKET: {} as R2Bucket,
+    ASSETS: {} as Fetcher,
+  };
+  let envelope: any,
+    accepted = true;
+  const fetchOriginal = globalThis.fetch;
+  t.mock.method(
+    globalThis,
+    "fetch",
+    async (url: RequestInfo, init: RequestInit) => {
+      if (url !== "https://api.resend.com/emails")
+        return fetchOriginal(url, init);
+      assert.equal(init.method, "POST");
+      assert.equal(init.redirect, "error");
+      assert.equal(
+        new Headers(init.headers).get("authorization"),
+        "Bearer re_fixture",
+      );
+      envelope = JSON.parse(String(init.body));
+      return accepted
+        ? Response.json({ id: "test-receipt" })
+        : new Response("denied", { status: 403 });
+    },
+  );
+  for (const flags of [
+    { PREVIEW: "1" },
+    { PREVIEW: undefined },
+    { ORIGIN: "https://example.test" },
+    { RESEND_API_KEY: undefined },
+    { FROM: "" },
+  ]) {
+    assert.equal(mailReady({ ...env, ...flags }), false);
+  }
+  await assert.rejects(
+    sendLink(
+      env,
+      "a@example.test",
+      "https://other.example.test/api/auth/magic-link/verify?token=invalid",
+    ),
+  );
+  assert.equal(envelope, undefined);
+  const headers = new Headers({
+    Origin: env.ORIGIN,
+    "cf-connecting-ip": "192.0.2.1",
+  });
+  const auth = identity(env);
+  await auth.api.signInMagicLink({
+    headers,
+    body: { email: "a@example.test", callbackURL: "/study" },
+  });
+  assert.equal(envelope.from, "Scry <study@example.test>");
+  assert.deepEqual(envelope.to, ["a@example.test"]);
+  const link = envelope.text.split("\n")[2];
+  const verified = await auth.handler(new Request(link, { headers }));
+  assert.equal(verified.status, 302);
+  assert(verified.headers.getSetCookie().length > 0);
+  accepted = false;
+  await assert.rejects(
+    sendLink(env, "b@example.test", link),
+    /delivery unavailable/,
+  );
+});

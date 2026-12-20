@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import { bodyLimit } from "hono/body-limit";
 import type { App } from "./types";
-import { freshLibrary, identity, learner } from "./auth";
+import { freshLibrary, identity, learner, mailReady } from "./auth";
 import api, { bearer } from "./api";
 import preview from "./preview";
 import study from "./study";
@@ -61,7 +61,7 @@ app.on("GET", ["/healthz", "/api/health"], async (c) => {
     release: c.env.RELEASE,
     stripe: c.env.PREVIEW === "1" ? "fixture" : "disabled",
     mailbox: c.env.PREVIEW === "1",
-    mail: !!c.env.EMAIL,
+    mail: mailReady(c.env),
     ai: !!(c.env.AI_KEY && c.env.DECISIONS_KEY),
   });
 });
@@ -86,11 +86,10 @@ app.on(["GET", "POST"], "/api/auth/*", async (c) => {
     ].includes(path)
   )
     return c.notFound();
-  if (path === "sign-in/magic-link" && !c.env.EMAIL)
+  if (path === "sign-in/magic-link" && !mailReady(c.env))
     return c.json(
       {
-        error:
-          "Email delivery is off for this preview. Try a private sample library instead.",
+        error: "Email is unavailable. Try a saved passkey or come back later.",
       },
       503,
     );
@@ -124,7 +123,7 @@ app.get("*", (c) => {
       path,
       c.env.PREVIEW === "1",
       !!(c.env.AI_KEY && c.env.DECISIONS_KEY),
-      !!c.env.EMAIL,
+      mailReady(c.env),
       path === "/signin" && c.req.query("error") === "INVALID_TOKEN",
     ),
   );

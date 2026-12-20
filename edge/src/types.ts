@@ -1,6 +1,6 @@
 export type Bindings = {
   DB: D1Database;
-  ASSETS:Fetcher;
+  ASSETS: Fetcher;
   BUCKET: R2Bucket;
   AI_KEY?: string;
   DECISIONS_KEY?: string;
@@ -9,7 +9,7 @@ export type Bindings = {
   AUTH_SECRET: string;
   ORIGIN: string;
   PREVIEW?: string;
-  EMAIL?: SendEmail;
+  RESEND_API_KEY?: string;
   FROM?: string;
 };
 export type App = {

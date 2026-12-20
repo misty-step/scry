@@ -1,7 +1,51 @@
 import { betterAuth } from "better-auth";
 import { magicLink } from "better-auth/plugins";
 import { passkey } from "@better-auth/passkey";
+import { z } from "zod";
 import type { Bindings } from "./types";
+
+// Only an explicitly live deployment may dispatch mail. A missing flag
+// (or a stray key on preview) must not send a real sign-in link.
+export function mailReady(env: Bindings) {
+  return (
+    env.PREVIEW === "0" &&
+    env.ORIGIN === "https://scry.mistystep.io" &&
+    !!env.RESEND_API_KEY?.startsWith("re_") &&
+    z.email().safeParse(env.FROM).success
+  );
+}
+
+export async function sendLink(env: Bindings, email: string, url: string) {
+  const link = new URL(url);
+  if (
+    !mailReady(env) ||
+    !z.email().safeParse(email).success ||
+    link.origin !== env.ORIGIN ||
+    link.pathname !== "/api/auth/magic-link/verify" ||
+    !link.searchParams.get("token")
+  )
+    throw Error("Email delivery unavailable");
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    redirect: "error",
+    signal: AbortSignal.timeout(8000),
+    headers: {
+      Authorization: "Bearer " + env.RESEND_API_KEY,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: "Scry <" + env.FROM + ">",
+      to: [email],
+      subject: "Sign in to Scry",
+      text:
+        "Use this link within five minutes to sign in:\n\n" +
+        url +
+        "\n\nIf you did not ask for this link, ignore it.",
+    }),
+  });
+  const result = res.ok ? await res.json<{ id?: string }>() : null;
+  if (!result?.id) throw Error("Email delivery unavailable");
+}
 
 export function identity(env: Bindings, inbox?: (link: string) => void) {
   const baseURL = env.ORIGIN;
@@ -23,21 +67,7 @@ export function identity(env: Bindings, inbox?: (link: string) => void) {
         expiresIn: 300,
         async sendMagicLink({ email, url }) {
           if (inbox && env.PREVIEW === "1") return inbox(url);
-          if (!env.EMAIL || !env.FROM || /[\r\n]/.test(email))
-            throw Error("Email delivery unavailable");
-          const raw = [
-            "From: Scry <" + env.FROM + ">",
-            "To: " + email,
-            "Subject: Sign in to Scry",
-            "Content-Type: text/plain; charset=UTF-8",
-            "",
-            "Use this link within five minutes to sign in:",
-            url,
-            "",
-            "If you did not ask for this link, ignore it.",
-          ].join("\r\n");
-          const { EmailMessage } = await import("cloudflare:email");
-          await env.EMAIL.send(new EmailMessage(env.FROM, email, raw));
+          await sendLink(env, email, url);
         },
       }),
     ],

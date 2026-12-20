@@ -66,3 +66,18 @@ an admission guard, not a provider-side spending limit. Missing or invalid
 inference never grades by resemblance. Tests intercept provider calls.
 Use /api/health for binding availability and release identity, not proof
 of successful inference. Never promote this test environment.
+
+## Private cutover checks
+
+Use the [cutover runbook](migration/RUNBOOK.md) for the fenced operator drill
+and [snapshot verification](migration/README.md) for the offline procedure.
+Live mail requires an explicit `PREVIEW=0`, `ORIGIN=https://scry.mistystep.io`,
+a verified sender address in `FROM` and a private `RESEND_API_KEY` binding.
+Use a separate production auth secret; never reuse preview credentials.
+The preview inbox cannot send real mail. An accepted send is not proof of
+delivery: the intended recipient must use the link, recover the original
+library and verify passkey sign-in. Test with an approved inbox only.
+
+The importer's Stripe comparison is read-only. The Worker still lacks live
+billing and webhook handling. Do not deploy the preview configurations or
+switch traffic on the strength of the offline checks.
