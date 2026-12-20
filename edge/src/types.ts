@@ -2,6 +2,7 @@ export type Bindings = {
   DB: D1Database;
   ASSETS: Fetcher;
   BUCKET: R2Bucket;
+  SEND_EMAIL?: SendEmail;
   AI_KEY?: string;
   DECISIONS_KEY?: string;
   RELEASE?: string;

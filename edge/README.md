@@ -78,7 +78,8 @@ of successful inference. Never promote this test environment.
 Use the [cutover runbook](migration/RUNBOOK.md) for the fenced operator drill
 and [snapshot verification](migration/README.md) for the offline procedure.
 Live mail requires an explicit `PREVIEW=0`, `ORIGIN=https://scry.mistystep.io`,
-a verified sender address in `FROM` and a private `RESEND_API_KEY` binding.
+a verified sender address in `FROM` (`scry@forms.mistystep.io`) and Cloudflare
+Email Sending (`SEND_EMAIL` binding), with an optional `RESEND_API_KEY` fallback.
 Use a separate production auth secret; never reuse preview credentials.
 The preview inbox cannot send real mail. An accepted send is not proof of
 delivery: the intended recipient must use the link, recover the original

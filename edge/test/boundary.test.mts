@@ -12,7 +12,10 @@ const here = new URL("..", import.meta.url).pathname;
 const SHA = "0123456789abcdef0123456789abcdef01234567";
 
 // The whole Worker, as wrangler runs it, on a fresh local D1 and R2.
-async function worker(vars: Record<string, string>) {
+async function worker(
+  vars: Record<string, string>,
+  extraBindings: Record<string, any> = {},
+) {
   const persist = mkdtempSync(join(tmpdir(), "scry-boundary-"));
   const { env, dispose } = await getPlatformProxy<{ DB: D1Database }>({
     configPath: join(here, "wrangler.jsonc"),
@@ -22,6 +25,7 @@ async function worker(vars: Record<string, string>) {
   });
   const db = new DatabaseSync(":memory:");
   db.exec(readFileSync(join(here, "migration/schema.sql"), "utf8"));
+  db.exec(readFileSync(join(here, "auth.sql"), "utf8"));
   const ddl = db
     .prepare(
       "SELECT sql FROM sqlite_master WHERE name NOT GLOB 'sqlite_*' AND sql IS NOT NULL ORDER BY rowid",
@@ -29,12 +33,15 @@ async function worker(vars: Record<string, string>) {
     .all();
   await env.DB.batch(ddl.map((d) => env.DB.prepare(String(d.sql))));
   await dispose();
-  const bindings = Object.fromEntries(
-    Object.entries({ AUTH_SECRET: "s".repeat(40), ...vars }).map(([k, v]) => [
-      k,
-      { type: "plain_text" as const, value: v },
-    ]),
-  );
+  const bindings = {
+    ...Object.fromEntries(
+      Object.entries({ AUTH_SECRET: "s".repeat(40), ...vars }).map(([k, v]) => [
+        k,
+        { type: "plain_text" as const, value: v },
+      ]),
+    ),
+    ...extraBindings,
+  };
   const w = await unstable_startWorker({
     config: join(here, "wrangler.jsonc"),
     bindings,
@@ -104,6 +111,7 @@ test("production exposes no test helpers, no Clerk and an honest health", async 
         health.clerk,
         health.auth,
         health.stripe,
+        health.mail,
       ],
       [
         VERSION,
@@ -114,6 +122,7 @@ test("production exposes no test helpers, no Clerk and an honest health", async 
         false,
         false,
         "better-auth",
+        "disabled",
         "disabled",
       ],
     );
@@ -189,4 +198,85 @@ test("no Clerk code or endpoint ships in the Worker or its browser assets", () =
           /clerk\.(com|dev|accounts)|@clerk\/|clerk-js/i,
           String(f),
         );
+});
+
+test("production Worker with SEND_EMAIL binding reports mail ready, serves legal pages, and sends magic link through workerd", async (t) => {
+  const origin = "https://scry.mistystep.io";
+  const w = await worker(
+    {
+      PREVIEW: "0",
+      ORIGIN: origin,
+      FROM: "scry@forms.mistystep.io",
+      RELEASE: SHA,
+    },
+    { SEND_EMAIL: { type: "send_email" } },
+  );
+  t.after(() => w.close());
+  const health = await (await w.fetch("/api/health")).json<any>();
+  assert.deepEqual(
+    [
+      health.version,
+      health.commit,
+      health.environment,
+      health.auth,
+      health.clerk,
+      health.test_routes,
+      health.mail,
+    ],
+    [VERSION, SHA, "production", "better-auth", false, false, "ready"],
+  );
+  const signin = await (await w.fetch("/signin")).text();
+  assert.match(signin, /id="email"/);
+  assert.doesNotMatch(signin, /test inbox|mailbox|empty library/i);
+  const send = await w.fetch("/api/auth/sign-in/magic-link", {
+    method: "POST",
+    headers: {
+      origin,
+      "content-type": "application/json",
+      "cf-connecting-ip": "192.0.2.10",
+    },
+    body: JSON.stringify({
+      email: "learner@example.org",
+      callbackURL: "/study",
+    }),
+  });
+  assert.equal(send.status, 200);
+  await send.body?.cancel();
+  const privacy = await (await w.fetch("/privacy")).text();
+  assert.match(privacy, /Cloudflare Email Sending/);
+  const terms = await w.fetch("/terms");
+  assert.equal(terms.status, 200);
+  await terms.body?.cancel();
+  const license = await w.fetch("/LICENSE");
+  assert.equal(license.status, 200);
+  assert.match(await license.text(), /MIT License/);
+});
+
+test("wrangler.production.jsonc binds scry-prod-cf D1/R2, SEND_EMAIL, live Stripe price, and zero raw secrets or routes", () => {
+  const raw = readFileSync(join(here, "wrangler.production.jsonc"), "utf8");
+  assert.doesNotMatch(raw, /REPLACE_WITH_/);
+  const json = JSON.parse(
+    raw.replace(/^\s*\/\/.*$/gm, "").replace(/,\s*([}\]])/g, "$1"),
+  );
+  assert.equal(json.name, "scry-production");
+  assert.equal(json.workers_dev, false);
+  assert.equal(json.preview_urls, false);
+  assert.equal(json.routes, undefined);
+  assert.deepEqual(json.d1_databases, [
+    {
+      binding: "DB",
+      database_name: "scry-prod-cf",
+      database_id: "a9aa13fa-9fc5-47d4-93b6-f971b7aa67bc",
+    },
+  ]);
+  assert.deepEqual(json.r2_buckets, [
+    { binding: "BUCKET", bucket_name: "scry-prod-cf" },
+  ]);
+  assert.deepEqual(json.send_email, [{ name: "SEND_EMAIL", remote: true }]);
+  assert.deepEqual(json.vars, {
+    PREVIEW: "0",
+    ORIGIN: "https://scry.mistystep.io",
+    FROM: "scry@forms.mistystep.io",
+    STRIPE_PRICE_ID: "price_1Ue7CTDIyumDtWyUjTMkY6sP",
+  });
 });

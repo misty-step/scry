@@ -4,15 +4,28 @@ import { passkey } from "@better-auth/passkey";
 import { z } from "zod";
 import type { Bindings } from "./types";
 
+const hasCloudflareMail = (env: Bindings) =>
+  typeof env.SEND_EMAIL?.send === "function";
+const hasResendMail = (env: Bindings) =>
+  !!env.RESEND_API_KEY?.startsWith("re_");
+
 // Only an explicitly live deployment may dispatch mail. A missing flag
-// (or a stray key on preview) must not send a real sign-in link.
+// (or a stray key/binding on preview) must not send a real sign-in link.
 export function mailReady(env: Bindings) {
   return (
     env.PREVIEW === "0" &&
     env.ORIGIN === "https://scry.mistystep.io" &&
-    !!env.RESEND_API_KEY?.startsWith("re_") &&
-    z.email().safeParse(env.FROM).success
+    z.email().safeParse(env.FROM).success &&
+    (hasCloudflareMail(env) || hasResendMail(env))
   );
+}
+
+function escapeHtml(value: string) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 }
 
 export async function sendLink(env: Bindings, email: string, url: string) {
@@ -25,6 +38,30 @@ export async function sendLink(env: Bindings, email: string, url: string) {
     !link.searchParams.get("token")
   )
     throw Error("Email delivery unavailable");
+  const from = env.FROM!;
+  const subject = "Sign in to Scry";
+  const text =
+    "Use this link within five minutes to sign in:\n\n" +
+    url +
+    "\n\nIf you did not ask for this link, ignore it.";
+  if (hasCloudflareMail(env)) {
+    const safeLink = escapeHtml(url);
+    try {
+      await env.SEND_EMAIL!.send({
+        from: { email: from, name: "Scry" },
+        to: email,
+        subject,
+        text,
+        html:
+          "<p>Use this link within five minutes to sign in:</p>" +
+          `<p><a href="${safeLink}">Sign in to Scry</a></p>` +
+          "<p>If you did not ask for this link, ignore it.</p>",
+      });
+      return;
+    } catch {
+      throw Error("Email delivery unavailable");
+    }
+  }
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     redirect: "error",
@@ -34,13 +71,10 @@ export async function sendLink(env: Bindings, email: string, url: string) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: "Scry <" + env.FROM + ">",
+      from: "Scry <" + from + ">",
       to: [email],
-      subject: "Sign in to Scry",
-      text:
-        "Use this link within five minutes to sign in:\n\n" +
-        url +
-        "\n\nIf you did not ask for this link, ignore it.",
+      subject,
+      text,
     }),
   });
   const result = res.ok ? await res.json<{ id?: string }>() : null;

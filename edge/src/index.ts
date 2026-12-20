@@ -90,7 +90,7 @@ app.on("GET", ["/healthz", "/api/health"], async (c) => {
     clerk: false,
     test_routes: preview,
     mailbox: preview,
-    mail: mailReady(c.env),
+    mail: mailReady(c.env) ? "ready" : "disabled",
     ai: !!(c.env.AI_KEY && c.env.DECISIONS_KEY),
     license: "MIT",
     models,

@@ -1,14 +1,14 @@
-// The production Worker for the fenced cutover only (migration/RUNBOOK.md
-// sections 2 and 5). Not deployed by this repository. The operator fills
-// in the window's empty D1 UUID and bucket, deploys with
+// Production Worker (`scry-production`) for https://scry.mistystep.io.
+// Deploy with:
 //   npx wrangler deploy -c wrangler.production.jsonc --var RELEASE:$(git rev-parse HEAD)
-// and adds the scry.mistystep.io/* route by hand. Secrets are bound with
-// `wrangler secret put` from 1Password: AUTH_SECRET, RESEND_API_KEY,
-// STRIPE_SECRET_KEY (live), STRIPE_WEBHOOK_SECRET, AI_KEY, DECISIONS_KEY.
+// Runtime secrets are bound out-of-band via `wrangler secret put` / Cloudflare API:
+// AUTH_SECRET, STRIPE_SECRET_KEY (live), STRIPE_WEBHOOK_SECRET, AI_KEY, DECISIONS_KEY.
+// Primary magic-link delivery uses Cloudflare Email Sending (`SEND_EMAIL`);
+// `RESEND_API_KEY` remains supported only as an optional fallback.
 {
   "name": "scry-production",
   "main": "src/index.ts",
-  "compatibility_date": "2026-08-01",
+  "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
   "preview_urls": false,
@@ -16,15 +16,16 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "REPLACE_WITH_BUCKET_NAME",
-      "database_id": "REPLACE_WITH_D1_UUID",
+      "database_name": "scry-prod-cf",
+      "database_id": "a9aa13fa-9fc5-47d4-93b6-f971b7aa67bc",
     },
   ],
-  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "REPLACE_WITH_BUCKET_NAME" }],
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "scry-prod-cf" }],
+  "send_email": [{ "name": "SEND_EMAIL", "remote": true }],
   "vars": {
     "PREVIEW": "0",
     "ORIGIN": "https://scry.mistystep.io",
-    "FROM": "REPLACE_WITH_VERIFIED_SENDER",
-    "STRIPE_PRICE_ID": "REPLACE_WITH_LIVE_PRICE_ID",
+    "FROM": "scry@forms.mistystep.io",
+    "STRIPE_PRICE_ID": "price_1Ue7CTDIyumDtWyUjTMkY6sP",
   },
 }

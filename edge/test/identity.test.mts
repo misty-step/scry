@@ -173,3 +173,100 @@ test("only explicit live mode delivers Better Auth links through Resend; errors 
     /delivery unavailable/,
   );
 });
+
+test("Cloudflare SEND_EMAIL is primary live delivery, prefers SEND_EMAIL over Resend, and fails closed on errors or missing transport", async (t) => {
+  const { sendLink, mailReady } = await import("../src/auth.ts");
+  const DB = await setup(t);
+  const sql = readFileSync(new URL("../auth.sql", import.meta.url), "utf8");
+  await DB.batch(
+    sql
+      .split(";")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((s) => DB.prepare(s)),
+  );
+  let sent: any;
+  let shouldFail = false;
+  const SEND_EMAIL = {
+    async send(message: any) {
+      if (shouldFail) throw new Error("smtp failure");
+      sent = message;
+      return { messageId: "cf-msg-1" };
+    },
+  } as unknown as SendEmail;
+  const env = {
+    AUTH_SECRET: randomBytes(32).toString("hex"),
+    ORIGIN: "https://scry.mistystep.io",
+    PREVIEW: "0",
+    FROM: "scry@forms.mistystep.io",
+    SEND_EMAIL,
+    DB,
+    BUCKET: {} as R2Bucket,
+    ASSETS: {} as Fetcher,
+  };
+  assert.equal(mailReady(env), true);
+  for (const flags of [
+    { PREVIEW: "1" },
+    { PREVIEW: undefined },
+    { ORIGIN: "https://example.test" },
+    { FROM: "" },
+    { FROM: undefined },
+    { SEND_EMAIL: undefined },
+    { SEND_EMAIL: undefined, RESEND_API_KEY: "not_a_resend_key" },
+  ]) {
+    assert.equal(mailReady({ ...env, ...flags }), false);
+  }
+  await assert.rejects(
+    sendLink(
+      { ...env, SEND_EMAIL: undefined },
+      "a@example.test",
+      "https://scry.mistystep.io/api/auth/magic-link/verify?token=abc",
+    ),
+    /delivery unavailable/,
+  );
+  let resendCalled = false;
+  const fetchOriginal = globalThis.fetch;
+  t.mock.method(
+    globalThis,
+    "fetch",
+    async (url: RequestInfo, init: RequestInit) => {
+      if (url === "https://api.resend.com/emails") {
+        resendCalled = true;
+        return Response.json({ id: "should-not-be-used" });
+      }
+      return fetchOriginal(url, init);
+    },
+  );
+  const headers = new Headers({
+    Origin: env.ORIGIN,
+    "cf-connecting-ip": "192.0.2.2",
+  });
+  // Even when RESEND_API_KEY is also present, SEND_EMAIL takes precedence.
+  const auth = identity({ ...env, RESEND_API_KEY: "re_fallback" });
+  await auth.api.signInMagicLink({
+    headers,
+    body: { email: "a@example.test", callbackURL: "/study" },
+  });
+  assert.equal(resendCalled, false);
+  assert.deepEqual(sent.from, {
+    email: "scry@forms.mistystep.io",
+    name: "Scry",
+  });
+  assert.equal(sent.to, "a@example.test");
+  assert.equal(sent.subject, "Sign in to Scry");
+  const link = sent.text.split("\n")[2];
+  assert(
+    link.startsWith(
+      "https://scry.mistystep.io/api/auth/magic-link/verify?token=",
+    ),
+  );
+  assert(sent.html.includes("Sign in to Scry"));
+  const verified = await auth.handler(new Request(link, { headers }));
+  assert.equal(verified.status, 302);
+  assert(verified.headers.getSetCookie().length > 0);
+  shouldFail = true;
+  await assert.rejects(
+    sendLink(env, "b@example.test", link),
+    /delivery unavailable/,
+  );
+});
