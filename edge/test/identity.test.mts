@@ -205,10 +205,16 @@ test("Cloudflare SEND_EMAIL is primary live delivery, prefers SEND_EMAIL over Re
     ASSETS: {} as Fetcher,
   };
   assert.equal(mailReady(env), true);
+  assert.equal(
+    mailReady({ ...env, ORIGIN: "https://staging.example.test" }),
+    true,
+  );
   for (const flags of [
     { PREVIEW: "1" },
     { PREVIEW: undefined },
-    { ORIGIN: "https://example.test" },
+    { ORIGIN: "http://localhost:8787" },
+    { ORIGIN: "https://scry.mistystep.io/extra" },
+    { ORIGIN: "" },
     { FROM: "" },
     { FROM: undefined },
     { SEND_EMAIL: undefined },

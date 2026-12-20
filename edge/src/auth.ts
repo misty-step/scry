@@ -8,16 +8,23 @@ const hasCloudflareMail = (env: Bindings) =>
   typeof env.SEND_EMAIL?.send === "function";
 const hasResendMail = (env: Bindings) =>
   !!env.RESEND_API_KEY?.startsWith("re_");
+const isHttpsOrigin = (origin?: string) => {
+  if (!origin || !URL.canParse(origin)) return false;
+  const parsed = new URL(origin);
+  return parsed.protocol === "https:" && parsed.origin === origin;
+};
 
-// Only an explicitly live deployment may dispatch mail. A missing flag
-// (or a stray key/binding on preview) must not send a real sign-in link.
+// Only an explicitly live deployment (PREVIEW=0) may dispatch mail. A missing
+// flag or preview mode never dispatches real sign-in links. Resend fallback
+// remains pinned to the production hostname; Cloudflare's bound SEND_EMAIL
+// transport accepts any strict HTTPS origin under PREVIEW=0 so isolated
+// verification previews can exercise the exact production posture safely.
 export function mailReady(env: Bindings) {
-  return (
-    env.PREVIEW === "0" &&
-    env.ORIGIN === "https://scry.mistystep.io" &&
-    z.email().safeParse(env.FROM).success &&
-    (hasCloudflareMail(env) || hasResendMail(env))
-  );
+  if (env.PREVIEW !== "0" || !z.email().safeParse(env.FROM).success)
+    return false;
+  if (hasCloudflareMail(env)) return isHttpsOrigin(env.ORIGIN);
+  if (hasResendMail(env)) return env.ORIGIN === "https://scry.mistystep.io";
+  return false;
 }
 
 function escapeHtml(value: string) {
