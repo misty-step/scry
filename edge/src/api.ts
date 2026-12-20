@@ -472,7 +472,19 @@ app.route("/api/v1", library);
 app.post("/api/draft", (c) =>
   body(
     c,
-    z.strictObject({ query: z.string().trim().min(1).max(16000) }),
+    z.strictObject({
+      query: z
+        .string()
+        .trim()
+        .min(1)
+        .max(16000)
+        .refine(
+          (q) =>
+            c.env.PREVIEW !== "1" ||
+            new TextEncoder().encode(q).length <= 12000,
+          "Keep preview notes under 12 KB.",
+        ),
+    }),
     async ({ query }) => {
       const unavailable = () =>
         c.json(

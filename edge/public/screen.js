@@ -189,10 +189,19 @@ function ask(card, session, again = false) {
  <div class="ticks">${Array.from({ length: total }, (_, i) => '<i class="' + (i <= done ? "on" : "") + '"></i>').join("")}</div>
  <form id="answer">
  <h1 class="prompt">${esc(card.question)}</h1>
- ${card.exact ? '<p class="caption">Word for word' + (again ? " · practice only" : "") + "</p>" : ai ? "" : '<p>AI grading is off in this preview. <a href="/starter-sets">Choose a word-for-word text</a> to practice exact recall.</p>'}
+ ${card.exact ? '<p class="caption">Word for word' + (again ? " · practice only" : "") + "</p>" : ai ? "" : '<p>Grading by meaning is unavailable. This card will stay due. <a href="/starter-sets">Choose a word-for-word text</a> to practice exact recall.</p>'}
  <textarea name="answer" class="input" placeholder="Type your answer" aria-label="Your answer" rows="4" required></textarea>
  ${!card.exact && ai ? '<label class="caption">Or attach your answer (audio, image or PDF · up to 650 KB)<input type="file" name="file" accept=".mp3,.wav,.jpg,.jpeg,.png,.pdf"></label>' : ""}
  <div class="line"><span class="caption key-hint">Shift + Enter for a new line</span><button class="btn btn-accent end">Check answer</button></div></form>`);
+  bind("#finish", async () => {
+    await v1("study/finish", {});
+    finish();
+  });
+  if (!card.exact && !ai) {
+    $("#answer textarea").remove();
+    $("#answer .line").remove();
+    return;
+  }
   const upload = $("#answer input[type=file]");
   if (upload)
     upload.onchange = () => {
@@ -205,10 +214,6 @@ function ask(card, session, again = false) {
       $("#answer").requestSubmit($("#answer button"));
     }
   };
-  bind("#finish", async () => {
-    await v1("study/finish", {});
-    finish();
-  });
   bind("#answer", async (form) => {
     const answer = form.elements.answer.value;
     const selected = upload?.files[0];

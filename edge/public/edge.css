@@ -130,9 +130,7 @@ body {
   max-width: 760px;
   margin: 18px auto;
   color: var(--missed);
-  padding: 16px;
-  background: var(--raised);
-  border-left: 3px solid currentColor;
+  font-weight: 500;
 }
 .flow .moons {
   display: grid;

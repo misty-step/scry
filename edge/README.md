@@ -55,8 +55,9 @@ tables. On local D1 apply with `npx wrangler d1 execute DB --local --file=/tmp/f
 Run `node test/preview.mjs` to test isolation, link replay, plan expiry,
 decline, recovery, original review history and cancellation.
 
-Only bind separately authorized inference secrets to the preview. DECISIONS_KEY
-is for Jev 1.16 text recall and Gemini Decision 2 attachments (MP3, WAV,
+Only bind separately authorized inference secrets to the preview.
+Use a preview-only ceiling of 12 KB of notes and 2,000 output tokens per draft ($2 and $10 per million, respectively), a 50,000-microdollar draft hold and a 30,000-microdollar decision hold (262,144 tokens at up to $0.10 per million).
+DECISIONS_KEY is for Jev 1.16 text recall and Gemini Decision 2 attachments (MP3, WAV,
 JPEG, PNG, PDF); an uncertain text judgment can escalate to Decision 2.
 AI_KEY enables the existing generative draft adapter. Choice models cannot
 generate card prose. The preview admits at most 100,000 microdollars of

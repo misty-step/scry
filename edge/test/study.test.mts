@@ -442,7 +442,7 @@ test("preview multimodal decisions are inline only; total allowance spans learne
       "A",
       "",
       { mime, data: "YQ==" },
-      10200,
+      30200,
     );
     assert.ok(grade && grade !== "allowance" && grade.verdict === "right");
   }
@@ -455,7 +455,7 @@ test("preview multimodal decisions are inline only; total allowance spans learne
     "A",
     "",
     { mime: "image/png", data: "YQ==" },
-    10200,
+    30200,
   );
   events.push(
     verdict === "allowance" ? "global hold refused" : "exceeded budget",

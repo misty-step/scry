@@ -14,7 +14,9 @@ export async function metered(
   previewCap?: number,
 ): Promise<Response> {
   const id = crypto.randomUUID(),
-    hold = kind === "judge" ? 10000 : 50000;
+    // Even a full 262k-token multimodal context at $0.10/M fits this hold.
+    hold =
+      kind === "judge" ? (previewCap === undefined ? 10000 : 30000) : 50000;
   const held = await db
     .prepare(
       `INSERT INTO reservations(id,user_id,amount,created_at)
