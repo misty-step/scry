@@ -25,6 +25,7 @@ const select = "SELECT i.*,d.title idea " + live;
 const lookup = (c: Ctx, item: number) => one(c, select + " AND i.id=?", item);
 
 function card(i: Row, end: number) {
+  const readwise = i.created_by === "readwise" ? JSON.parse(i.source) : null;
   const due = Math.max(i.due_at, i.snoozed_until);
   const days = 1 + Math.floor((due - end) / 86400);
   return {
@@ -35,7 +36,8 @@ function card(i: Row, end: number) {
     question: i.prompt,
     answer: i.answer,
     exact: !!i.exact,
-    source: i.source,
+    source: readwise?.url ?? i.source,
+    ...(readwise ? { readwise, external_id: readwise.external_id } : {}),
     created_by: i.created_by,
     created_at: iso(i.created_at),
     schedule: {

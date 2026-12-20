@@ -465,3 +465,7 @@ Resume placement in the same topic. Show the difference between graded
 answers and related questions deferred without a grade. Offer an immediate
 way to bring the latter back. On a clear miss, offer a guided follow-up
 without making ordinary review wait for it.
+
+## Readwise import
+
+A reader arrives in Settings with a token, not a file. Show connection status beside the heading and keep token entry separate from Scry API keys. Once connected, lead with **Sync now**. Put counts and a link to a changed passage where the action happened. In the card, set the original passage in serif with cobalt quotation marks; distinguish the reader’s note from the words they’ll practice. Disconnect removes access, not reading or review history.

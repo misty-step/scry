@@ -1,3 +1,4 @@
+import readwise from "./readwise.ts";
 import { readImage } from "./images.ts";
 import { models, receipt } from "./models.ts";
 import { Hono } from "hono";
@@ -92,6 +93,8 @@ app.use("/api/*", async (c, next) => {
   }
   return next();
 });
+
+app.route("/api/readwise", readwise);
 
 app.get("/api/keys", async (c) =>
   c.json({

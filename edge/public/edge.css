@@ -458,3 +458,77 @@ body:has(.top-app) .foot.foot-public {
   field-sizing: content;
   max-height: 16rem;
 }
+#readwise,
+#readwise form,
+.flow .passage {
+  gap: 16px;
+  min-width: 0;
+}
+#readwise :is(label, input) {
+  min-width: 0;
+}
+#readwise summary {
+  cursor: pointer;
+  color: var(--ink-muted);
+}
+#import-result:empty {
+  display: none;
+}
+#import-result[role="alert"] {
+  color: var(--missed);
+}
+.flow .passage blockquote {
+  margin: 0;
+  font: 400 28px/1.26 var(--serif);
+  white-space: pre-wrap;
+}
+.passage .annotation {
+  white-space: pre-wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.annotation strong {
+  display: block;
+}
+@media (max-width: 540px) {
+  .flow #readwise,
+  .flow .passage {
+    padding: 16px;
+  }
+  #readwise .line {
+    gap: 8px 14px;
+  }
+  #readwise .end,
+  .passage .end {
+    margin-left: 0;
+  }
+}
+#readwise summary {
+  line-height: 1.4;
+  padding-block: 10px;
+}
+#readwise details {
+  margin-block: -10px;
+}
+@media (max-width: 540px) {
+  #readwise #sync {
+    width: 100%;
+  }
+  #readwise .connection-actions {
+    justify-content: space-evenly;
+  }
+  #import-result a,
+  .passage a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+.passage blockquote::before {
+  content: "“";
+  color: var(--cobalt);
+}
+.passage blockquote::after {
+  content: "”";
+  color: var(--cobalt);
+}

@@ -137,3 +137,21 @@ result page lets the learner restore those cards today. Already reviewed,
 previously presented and exact-text cards are not moved. On a clear miss,
 **Explain why & try a follow-up** requests a detailed explanation and one
 practice question. No additional inference runs unless requested.
+
+## 0.12.0 · Readwise highlights
+
+In Settings, connect Readwise and choose **Sync now**. Each highlight becomes
+a short word-for-word completion under its source in Topics. Open a card for
+the full passage, note, author and source link. Sync again for new passages
+and edits without losing your review schedule. Disconnect keeps your cards.
+
+Technical changelog: apply the additive `migration/readwise.sql` once before
+updating an existing Worker. Fresh local databases use `npm run schema`.
+A partial unique index on the learner and Readwise highlight ID in the card
+source enforces identity. Export pages are fetched before one guarded D1 batch
+writes the edits, new cards and start-of-sync cursor. An expired request
+cannot overwrite a newer sync. Replacing a token starts a full pull; Readwise
+deletions do not remove Scry cards. The connection is excluded from backup
+and export. Tokens use AES-GCM with per-learner HKDF keys derived from
+AUTH_SECRET; rotating that secret requires reconnecting. PREVIEW=1 injects
+sample requests without network access; live requests are pinned to Readwise.

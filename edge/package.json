@@ -1,13 +1,13 @@
 {
   "private": true,
-  "version": "0.11.1",
+  "version": "0.12.0",
   "type": "module",
   "scripts": {
     "check": "tsc --noEmit",
     "test": "node --test test/*.test.mts migration/*.test.mts",
     "assets": "bash assets.sh",
     "dev": "npm run assets && wrangler dev --local",
-    "schema": "wrangler d1 execute DB --local --file=migration/schema.sql && wrangler d1 execute DB --local --file=auth.sql"
+    "schema": "wrangler d1 execute DB --local --file=migration/schema.sql && wrangler d1 execute DB --local --file=auth.sql && wrangler d1 execute DB --local --file=migration/readwise.sql"
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.31",
@@ -16,6 +16,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@anomaly/tear": "0.3.1",
     "@cloudflare/workers-types": "^5.20261217.1",
     "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",

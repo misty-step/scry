@@ -682,9 +682,9 @@ async function item(id) {
   const { item, history } = await v1("items/" + id);
   show(
     heading(item.idea, library) +
-      `<h2>${esc(item.question)}</h2><p class="response">${esc(item.answer)}</p>
+      `${passage(item)}<h2>${esc(item.question)}</h2><p class="response">${esc(item.answer)}</p>
  <div class="line">${button("edit", "Edit card")}<button id="remove">Remove card</button></div>
- <section class="sheet"><h2>Review history</h2>${history.map((r) => `<div><small>${date(r.at)} · ${esc(r.verdict)}</small><p>${esc(r.answer)}</p><p class="caption">${esc(r.reason)}</p></div>`).join("") || "No reviews yet."}</section>`,
+ <section class="sheet"><h2>Review history</h2>${item.readwise ? `<p>Next review: ${esc(item.schedule.due)} · ${esc(date(item.schedule.due_at))}</p>` : ""}${history.map((r) => `<div><small>${date(r.at)} · ${esc(r.verdict)}</small><p>${esc(r.answer)}</p><p class="caption">${esc(r.reason)}</p></div>`).join("") || "No reviews yet."}</section>`,
   );
   bind("#edit", () => create(item));
   remove("items/" + id);
@@ -712,16 +712,110 @@ async function removed() {
     }),
   );
 }
+function passage(card) {
+  const h = card.readwise;
+  if (!h) return "";
+  return `<section class="paper passage">
+    <div class="line"><h2>Readwise highlight</h2><a class="end" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer">Open source ↗</a></div>
+    <blockquote>${esc(h.text)}</blockquote>
+    <p class="caption">${esc(h.title)}${h.author ? " · " + esc(h.author) : ""} · Highlight #${esc(h.external_id)}</p>
+    ${h.note ? `<p class="annotation"><strong>Your note</strong>${esc(h.note)}</p>` : ""}
+  </section>
+  <div class="line"><a class="btn btn-accent" href="/study?idea=${card.idea_id}">Study topic</a><a href="/settings">Import settings</a></div>
+  <p class="caption">Word-for-word card</p>`;
+}
+
+function readwise(state, message = "", replacing = false) {
+  const panel = $("#readwise");
+  const { connected, preview, synced_at } = state;
+  const entry = !connected || replacing;
+  panel.innerHTML = `
+    <div class="line"><h2>Import from Readwise</h2><span class="end caption">${connected ? "Connected" : "Not connected"}</span></div>
+    ${
+      entry
+        ? `
+    <p>Turn each highlight into a word-for-word card, grouped by source in Topics. Your notes stay with the passage.</p>
+    <form method="post" id="connect">
+      <label>${replacing ? "New Readwise" : "Readwise"} access token
+        <input required class="input" type="password" maxlength="512" name="token" autocomplete="off" spellcheck="false" autocapitalize="off">
+      </label>
+      <p class="caption">${preview ? "Use a made-up token starting with <strong>demo-</strong>. Never enter a real token here." : '<a href="https://readwise.io/access_token" target="_blank" rel="noopener noreferrer">Get your token from Readwise ↗</a> · Scry encrypts it for your account.'}</p>
+      <div class="line">${button("save-token", replacing ? "Save new token" : "Connect Readwise", true)}
+        ${replacing ? '<button type="button" id="cancel">Cancel</button>' : ""}</div>
+    </form>`
+        : `
+    <p>${synced_at ? "Last synced " + esc(new Date(synced_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })) + "." : "Ready to import your highlights."} Syncing keeps your review history and won’t duplicate cards.</p>
+    <div class="line connection-actions">${button("sync", "Sync now", true)}<button id="replace">Replace token</button><button id="disconnect">Disconnect</button></div>`
+    }
+    <div id="import-result" role="status">${message}</div>
+    ${preview ? `<details><summary>About this sample library</summary><p class="caption">The second sync includes an edited note and another passage. To simulate a problem, use <strong>limited</strong> for a rate limit, <strong>offline</strong> for a network failure or <strong>revoked</strong> for a token that stops working after connection.</p></details>` : ""}`;
+  const run = async (label, action) => {
+    const result = $("#import-result");
+    const buttons = panel.querySelectorAll("button");
+    buttons.forEach((b) => (b.disabled = true));
+    result.textContent = label;
+    try {
+      await action();
+    } catch (e) {
+      result.textContent = e.message;
+      result.setAttribute("role", "alert");
+    } finally {
+      buttons.forEach((b) => (b.disabled = false));
+    }
+  };
+  bind("#connect", (form) => {
+    const token = form.elements.token.value;
+    form.reset();
+    return run("Checking token…", async () => {
+      await request("readwise", { token });
+      readwise(
+        { preview, connected: true },
+        replacing ? "Token replaced." : "",
+      );
+      $("#sync").focus();
+    });
+  });
+  bind("#replace", () => {
+    readwise(state, "", true);
+    $("#connect input").focus();
+  });
+  bind("#cancel", () => readwise(state));
+  bind("#disconnect", () =>
+    run("Disconnecting…", async () => {
+      await request("readwise", undefined, "DELETE");
+      readwise(
+        { preview, connected: false },
+        "Disconnected. Your cards and review history are still in Scry.",
+      );
+    }),
+  );
+  bind("#sync", () =>
+    run("Importing highlights…", async () => {
+      const sync = await request("readwise/sync", {});
+      const result =
+        sync.added || sync.updated
+          ? `${sync.added} added · ${sync.updated} updated`
+          : "Up to date. No new or changed highlights.";
+      readwise(
+        { ...state, synced_at: sync.synced_at },
+        `<div class="line"><strong>${result}</strong>${sync.item_id ? `<a href="/library/items/${sync.item_id}">View ${sync.updated ? "updated " : ""}highlight</a>` : ""}<a href="/library">Browse topics</a></div>`,
+      );
+    }),
+  );
+}
+
 async function settings() {
-  const [account, { keys }, passes, backup] = await Promise.all([
+  const [account, { keys }, passes, backup, connection] = await Promise.all([
     request("settings"),
     request("keys"),
     request("auth/passkey/list-user-passkeys"),
     request("backup/status"),
+    request("readwise"),
   ]);
   show(
     heading("Settings", button("out", "Sign out")) +
       `
+ <section class="paper" id="readwise"></section>
  <section><h2>Sign-in</h2><p>${account.email.endsWith(".invalid") ? "This is a test library. Save a passkey before you sign out to keep access." : esc(account.email)}</p>
  <div class="line">${button("register", "Save a passkey", true)}<span>${passes.length} saved</span></div></section>
  <section class="sheet"><h2>Your library</h2>
@@ -734,6 +828,7 @@ async function settings() {
  <form id="newkey">${field("name", "Tool name")}<label class="line"><input type="checkbox" name="write"> Allow changes</label>
  <div>${button("issue", "Create key")}</div></form></section>`,
   );
+  readwise(connection);
   bind("#backup", async () => {
     await request("backup", {});
     await settings();
