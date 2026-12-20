@@ -1,0 +1,30 @@
+// The production Worker for the fenced cutover only (migration/RUNBOOK.md
+// sections 2 and 5). Not deployed by this repository. The operator fills
+// in the window's empty D1 UUID and bucket, deploys with
+//   npx wrangler deploy -c wrangler.production.jsonc --var RELEASE:$(git rev-parse HEAD)
+// and adds the scry.mistystep.io/* route by hand. Secrets are bound with
+// `wrangler secret put` from 1Password: AUTH_SECRET, RESEND_API_KEY,
+// STRIPE_SECRET_KEY (live), STRIPE_WEBHOOK_SECRET, AI_KEY, DECISIONS_KEY.
+{
+  "name": "scry-production",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "public", "binding": "ASSETS" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "REPLACE_WITH_BUCKET_NAME",
+      "database_id": "REPLACE_WITH_D1_UUID",
+    },
+  ],
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "REPLACE_WITH_BUCKET_NAME" }],
+  "vars": {
+    "PREVIEW": "0",
+    "ORIGIN": "https://scry.mistystep.io",
+    "FROM": "REPLACE_WITH_VERIFIED_SENDER",
+    "STRIPE_PRICE_ID": "REPLACE_WITH_LIVE_PRICE_ID",
+  },
+}

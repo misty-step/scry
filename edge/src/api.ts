@@ -18,6 +18,7 @@ import {
 } from "./api-common.ts";
 import library, { counts } from "./api-library.ts";
 import { access, available, metered } from "./api-meter.ts";
+import { checkout, PLAN, portal, stripeMode } from "./stripe.ts";
 
 const app = new Hono<App>();
 
@@ -168,85 +169,70 @@ app.patch("/api/settings", (c) =>
   ),
 );
 
-// A test portal can only open for the signed-in learner's mapped customer.
-// No client-supplied references, live keys, or writes to subscription state.
+// Billing opens Stripe's hosted pages for the signed-in learner only, with
+// their own mapped customer. Plans change only through signed webhooks.
+const processor = (customer: string) => customer.startsWith("cus_");
 app.get("/api/billing", async (c) => {
   const plan = await one(
     c,
-    "SELECT customer_ref,status,period_end,cancel_at_period_end FROM subscriptions WHERE user_id=?",
+    "SELECT customer_ref,status,period_end,cancel_at_period_end,card_error,allowance_micros FROM subscriptions WHERE user_id=?",
   );
   if (!plan) return missing(c);
+  const mode = stripeMode(c.env),
+    open = mode !== "disabled",
+    paying = processor(plan.customer_ref);
   return c.json({
-    fixture:
-      c.env.PREVIEW === "1" &&
-      (!plan.customer_ref || plan.customer_ref === "fixture:" + c.get("uid")),
+    mode,
     status: plan.status,
     period_end: iso(plan.period_end),
     cancels: !!plan.cancel_at_period_end,
-    portal: !!(
-      plan.customer_ref &&
-      !plan.customer_ref.startsWith("fixture:") &&
-      c.env.PREVIEW === "1" &&
-      c.env.STRIPE_TEST_KEY?.startsWith("sk_test_")
-    ),
+    card_error: plan.card_error,
+    price_cents: PLAN.cents,
+    allowance_micros: plan.allowance_micros,
+    checkout: open && (!paying || plan.status === "ended"),
+    portal: open && paying,
   });
 });
-app.post("/api/billing/checkout", (c) => {
-  if (c.env.PREVIEW !== "1") return c.notFound();
-  return body(
+// API keys are already refused outside /api/v1 by the guard above.
+const owner = (c: Ctx) =>
+  stripeMode(c.env) === "disabled"
+    ? c.json({ error: "Billing changes are unavailable." }, 503)
+    : null;
+app.post("/api/billing/checkout", async (c) => {
+  const refused = owner(c);
+  if (refused) return refused;
+  const plan = await one(
     c,
-    z.strictObject({ action: z.enum(["activate", "decline", "end"]) }),
-    async ({ action }) => {
-      if (action === "decline")
-        return c.json(
-          { error: "Test payment declined. Your plan hasn’t changed." },
-          402,
-        );
-      const active = action === "activate";
-      const changed = await one(
-        c,
-        `UPDATE subscriptions SET status=?2, period_start=unixepoch(),period_end=unixepoch()+?3,
- customer_ref='fixture:'||user_id,trial_end=0
- WHERE user_id=?1 AND (customer_ref='' OR customer_ref='fixture:'||user_id)
- AND status<>?2 RETURNING status`,
-        active ? "active" : "ended",
-        active ? 2592000 : 0,
-      );
-      return changed
-        ? c.json(changed)
-        : c.json({ error: "This plan cannot be changed." }, 409);
-    },
+    "SELECT s.customer_ref,s.status,u.email FROM subscriptions s JOIN users u ON u.id=s.user_id WHERE s.user_id=?",
   );
+  if (!plan) return missing(c);
+  if (processor(plan.customer_ref) && plan.status !== "ended")
+    return c.json(
+      { error: "You already have a subscription. Use Manage plan." },
+      409,
+    );
+  try {
+    return c.json({
+      url: await checkout(c.env, c.get("uid"), plan.email, plan.customer_ref),
+    });
+  } catch {
+    return c.json({ error: "Could not open checkout. Try again later." }, 502);
+  }
 });
 app.post("/api/billing/portal", async (c) => {
-  const key = c.env.STRIPE_TEST_KEY;
-  if (c.env.PREVIEW !== "1" || !key?.startsWith("sk_test_"))
-    return c.json({ error: "Billing changes are unavailable." }, 503);
+  const refused = owner(c);
+  if (refused) return refused;
   const plan = await one(
     c,
     "SELECT customer_ref FROM subscriptions WHERE user_id=?",
   );
-  if (!plan?.customer_ref || plan.customer_ref.startsWith("fixture:"))
+  if (!plan || !processor(plan.customer_ref))
     return c.json({ error: "No payment method is connected." }, 409);
-  const res = await fetch("https://api.stripe.com/v1/billing_portal/sessions", {
-    method: "POST",
-    redirect: "error",
-    headers: { authorization: "Bearer " + key },
-    body: new URLSearchParams({
-      customer: plan.customer_ref,
-      return_url: c.env.ORIGIN + "/billing",
-    }),
-    signal: AbortSignal.timeout(8000),
-  });
-  if (res.ok) {
-    const payload = await res.json<{ url: string; livemode: boolean }>();
-    if (
-      payload.livemode === false &&
-      new URL(payload.url).origin === "https://billing.stripe.com"
-    )
-      return c.json({ url: payload.url });
+  try {
+    return c.json({ url: await portal(c.env, plan.customer_ref) });
+  } catch {
+    return c.json({ error: "Could not open billing. Try again later." }, 502);
   }
-  return c.json({ error: "Could not open billing. Try again later." }, 502);
 });
 
 app.on("GET", ["/api/v1/stats", "/api/v1/agent/stats"], async (c) => {

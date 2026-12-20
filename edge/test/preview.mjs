@@ -28,7 +28,8 @@ try {
   };
   const sink = "/api/preview/mailbox",
     send = "/api/auth/sign-in/magic-link",
-    checkout = "/api/billing/checkout";
+    checkout = "/api/preview/stripe/checkout",
+    portal = "/api/preview/stripe/portal";
   await expect(
     post(a, sink, { library: "ended", email: "a@example.org" }),
     400,
@@ -51,10 +52,10 @@ try {
     assert.equal((await (await get(a, "/api/billing")).json()).status, status);
   await plan("ended");
   await expect(get(a, "/api/v1/due"), 402, "imported plan expired");
-  await expect(post(a, checkout, { action: "decline" }), 402, "decline");
+  await expect(post(a, checkout, { card: "decline" }), 402, "decline");
   await plan("ended");
-  await expect(post(a, checkout, { action: "activate" }), 200, "activate");
-  await expect(post(a, checkout, { action: "activate" }), 409, "replay");
+  await expect(post(a, checkout, { card: "pay" }), 200, "signed checkout");
+  await expect(post(a, checkout, { card: "pay" }), 409, "replay");
   await plan("active");
   const due = await (
     await expect(get(a, "/api/v1/due"), 200, "study unlocked")
@@ -63,7 +64,8 @@ try {
   const stats = await (await get(a, "/api/v1/stats")).json();
   assert.equal(stats.reviews.all.total, 1);
   events.push("original card and history");
-  await expect(post(a, checkout, { action: "end" }), 200, "cancel");
+  await expect(post(b, portal, { action: "end" }), 401, "foreign portal");
+  await expect(post(a, portal, { action: "end" }), 200, "cancel");
   await expect(get(a, "/api/v1/due"), 402, "study locked");
 } catch (e) {
   events.push("failed: " + e.code);

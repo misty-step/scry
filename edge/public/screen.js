@@ -509,42 +509,105 @@ function planDate(plan) {
   if (plan.status === "trialing") return "Trial ends " + end;
   return "Current period ends " + end;
 }
-async function billing() {
+const money = (cents) => "$" + (cents / 100).toFixed(cents % 100 ? 2 : 0);
+const go = async (route) => {
+  const { url } = await request(route, {});
+  location.assign(url);
+};
+async function billing(
+  wait = new URLSearchParams(location.search).get("checkout"),
+) {
   const plan = await request("billing");
   const title = {
     trialing: "Free trial",
-    active: "Monthly subscription",
-    ended: "Subscription ended",
+    active: "Monthly plan",
+    ended: "Plan ended",
     past_due: "Payment needed",
   }[plan.status];
+  const price = `${money(plan.price_cents)} a month, including AI checks and card drafting`;
+  const test = ["test", "fixture"].includes(plan.mode)
+    ? '<p class="caption">Test payments: no real card is charged in this copy of Scry.</p>'
+    : "";
+  const action = plan.checkout
+    ? `<div>${button("checkout", plan.status === "ended" ? "Subscribe again" : "Subscribe", true)}</div><p class="caption">Payment is handled securely by Stripe. Cancel any time.</p>`
+    : plan.portal
+      ? `<div>${button("portal", "Manage plan", true)}</div><p class="caption">Update your card, cancel or resume on Stripe.</p>`
+      : '<p class="caption">Plan changes are unavailable right now. You won’t be charged.</p>';
   show(
     heading("Billing", '<a href="/settings">Settings</a>') +
       `<section class="paper"><h2>${esc(title)}</h2><p>${planDate(plan)}</p>
- ${plan.fixture ? "<p>No real payments. Test a plan change and see how it affects Study.</p><div>" + button("checkout", plan.status === "active" ? "End test plan" : "Test checkout", true) + '</div><a href="/study">Return to Study</a>' : plan.portal ? "<div>" + button("portal", "Manage test subscription", true) + "</div>" : '<p class="caption">Payments and plan changes are off in this preview. You won’t be charged.</p>'}
- </section>`,
+ ${plan.card_error ? `<p role="alert">${esc(plan.card_error)}</p>` : ""}
+ <p>${esc(price)}</p>${action}${test}</section>
+ <div class="line"><a href="/study">Return to Study</a><a href="/terms">Plan terms</a></div>`,
   );
-  bind("#checkout", async () => {
-    if (plan.status === "active") {
-      await request("billing/checkout", { action: "end" });
-      return billing();
-    }
-    show(
-      heading("Test checkout", '<a href="/billing">Cancel</a>') +
-        '<section class="paper"><h2>Monthly subscription</h2><p>30 days of study · No charge or renewal</p><div class="line">' +
-        button("confirm", "Confirm test plan", true) +
-        button("decline", "Simulate decline") +
-        "</div></section>",
-    );
-    bind("#confirm", async () => {
-      await request("billing/checkout", { action: "activate" });
-      await billing();
+  if (wait === "done" && plan.status !== "active") {
+    notice("Payment received. Confirming your plan…");
+    return setTimeout(() => billing(wait), 2000);
+  }
+  if (wait === "done") notice("Your monthly plan is active.");
+  if (wait) history.replaceState(null, "", "/billing");
+  bind("#checkout", () => go("billing/checkout"));
+  bind("#portal", () => go("billing/portal"));
+}
+// Preview only: stand-ins for Stripe's hosted pages. Each choice is sent as
+// signed Stripe events, delivered twice, through the real webhook handler.
+const said = {
+  "checkout.session.completed": "Checkout completed",
+  "customer.subscription.created": "Subscription started",
+  "customer.subscription.updated": "Subscription changed",
+  "customer.subscription.deleted": "Subscription ended",
+  "invoice.paid": "Monthly payment received",
+  "invoice.payment_failed": "Monthly payment failed",
+};
+function delivered(title, receipts, back) {
+  show(
+    heading(title) +
+      `<section class="paper"><h2>What Stripe told Scry</h2><ol class="flow">${receipts
+        .map(
+          (r) =>
+            `<li><strong>${esc(said[r.type] || r.type)}</strong>: ${r.result === "duplicate" ? "already recorded" : "recorded"}. Repeat delivery: ${r.retry === "duplicate" ? "ignored, nothing changed twice" : esc(r.retry)}.</li>`,
+        )
+        .join("")}</ol>
+ <p class="caption">Stripe may send the same update more than once. This test sends each one twice to show Scry applies it only once.</p>
+ <div><a class="btn btn-accent" href="${back}">Return to Scry</a></div></section>`,
+  );
+}
+function testCheckout() {
+  show(
+    heading(
+      "Test checkout",
+      '<a href="/billing?checkout=cancelled">Cancel</a>',
+    ) +
+      `<section class="paper"><h2>Scry monthly plan</h2><p>$5 a month · renews monthly until you cancel</p>
+ <p class="caption">This is Stripe’s test mode. No real card is charged.</p>
+ <div class="line">${button("pay", "Pay with test card", true)}${button("decline", "Try a declined card")}</div></section>`,
+  );
+  bind("#pay", async () => {
+    const { receipts } = await request("preview/stripe/checkout", {
+      card: "pay",
     });
-    bind("#decline", () => request("billing/checkout", { action: "decline" }));
+    delivered("Payment confirmed", receipts, "/billing?checkout=done");
   });
-  bind("#portal", async () => {
-    const { url } = await request("billing/portal", {});
-    location.assign(url);
-  });
+  bind("#decline", () =>
+    request("preview/stripe/checkout", { card: "decline" }),
+  );
+}
+async function testPortal() {
+  const plan = await request("preview/stripe/portal");
+  const ended = plan.status === "ended";
+  show(
+    heading("Test billing portal", '<a href="/billing">Return to Scry</a>') +
+      `<section class="paper"><h2>Scry monthly plan</h2>
+ <p>${ended ? "This plan has ended." : (plan.cancels ? "Cancels on " : "Renews on ") + date(plan.period_end)}${plan.status === "past_due" ? " · last payment failed" : ""}</p>
+ <p class="caption">This is Stripe’s test mode. No real card is charged.</p>
+ ${ended ? "" : `<div class="line">${plan.cancels ? button("resume", "Keep my plan", true) : button("cancel", "Cancel plan", true)}${button("end", "End plan now")}</div>`}</section>
+ ${ended ? "" : `<section class="paper"><h2>Try a future month</h2><p>See what happens at the next renewal.</p><div class="line">${button("renew", "Renew now")}${button("fail", "Fail the next payment")}</div></section>`}`,
+  );
+  for (const action of ["cancel", "resume", "end", "renew", "fail"])
+    bind("#" + action, async () => {
+      const { receipts } = await request("preview/stripe/portal", { action });
+      delivered("Plan updated", receipts, "/preview/stripe/portal");
+    });
 }
 async function progress() {
   const { library: l, reviews, plan } = await v1("stats");
@@ -560,6 +623,8 @@ async function openPage() {
   if (path === "/create") return create();
   if (path === "/settings") return settings();
   if (path === "/billing") return billing();
+  if (path === "/preview/stripe/checkout") return testCheckout();
+  if (path === "/preview/stripe/portal") return testPortal();
   if (path === "/progress") return progress();
   if (path === "/removed") return removed();
   if (path === "/starter-sets") return shelf();

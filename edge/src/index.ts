@@ -6,6 +6,9 @@ import type { App } from "./types";
 import { freshLibrary, identity, learner, mailReady } from "./auth";
 import api, { bearer } from "./api";
 import preview from "./preview";
+import stripeFixture from "./stripe-fixture";
+import { receive, stripeMode } from "./stripe";
+import { VERSION } from "./version";
 import study from "./study";
 import { page } from "./page";
 
@@ -23,6 +26,26 @@ app.use(
   }),
 );
 app.use("*", bodyLimit({ maxSize: 1024 * 1024 }));
+// Production (anything but PREVIEW=1) has no test helpers at all: no test
+// inbox, no instant library, no simulated Stripe.
+const testOnly = (path: string) =>
+  path === "/api/auth/try" ||
+  path.startsWith("/api/preview/") ||
+  path.startsWith("/preview/");
+app.use("*", async (c, next) => {
+  if (c.env.PREVIEW !== "1" && testOnly(c.req.path))
+    return c.json({ error: "Not found." }, 404);
+  await next();
+});
+// Stripe's signed events: authenticated by signature, not by cookie or origin.
+app.post("/webhooks/stripe", async (c) => {
+  const { status, receipt } = await receive(
+    c.env,
+    await c.req.text(),
+    c.req.header("stripe-signature") ?? "",
+  );
+  return c.json({ received: status === 200, ...receipt }, status);
+});
 app.use("*", async (c, next) => {
   c.header("Cache-Control", "private, no-store");
   c.header("X-Robots-Tag", "noindex");
@@ -44,25 +67,33 @@ app.get("/LICENSE", async (c) => {
   return c.text(await file.text());
 });
 app.on("GET", ["/privacy", "/terms"], (c) =>
-  c.html(page(c.req.path, c.env.PREVIEW === "1", false, false)),
+  c.html(page(c.req.path, false, false, false)),
 );
 app.on("GET", ["/healthz", "/api/health"], async (c) => {
   await c.env.DB.prepare("SELECT id FROM users LIMIT 1").first();
   await c.env.BUCKET.head("health");
+  const preview = c.env.PREVIEW === "1",
+    stripe = stripeMode(c.env),
+    commit = /^[0-9a-f]{40}$/.test(c.env.RELEASE ?? "") ? c.env.RELEASE : null;
   return c.json({
     ok: true,
     status: "ok",
     database: "ok",
-    mode: c.env.PREVIEW === "1" ? "test" : "live",
-    preview: c.env.PREVIEW === "1",
-    version: "0.10.0-preview.1",
-    license: "MIT",
-    models,
-    release: c.env.RELEASE,
-    stripe: c.env.PREVIEW === "1" ? "fixture" : "disabled",
-    mailbox: c.env.PREVIEW === "1",
+    version: VERSION,
+    commit,
+    release: commit,
+    environment: preview ? "preview" : "production",
+    preview,
+    mode: stripe === "fixture" ? "test" : stripe,
+    stripe,
+    auth: "better-auth",
+    clerk: false,
+    test_routes: preview,
+    mailbox: preview,
     mail: mailReady(c.env),
     ai: !!(c.env.AI_KEY && c.env.DECISIONS_KEY),
+    license: "MIT",
+    models,
   });
 });
 app.post("/api/auth/try", async (c) => {
@@ -110,6 +141,7 @@ app.use("*", async (c, next) => {
   c.set("uid", uid);
   await next();
 });
+app.route("/", stripeFixture);
 app.route("/", study);
 app.route("/", api);
 app.get("*", (c) => {

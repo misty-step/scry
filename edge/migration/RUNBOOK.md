@@ -71,18 +71,34 @@ counts, parity results and synthetic test histories.
 
 ## 2. Preconditions for a later live window
 
-**No-go until all items are satisfied.** The current preview is not a
-production Worker. In particular it uses test billing, preview legal copy
-and a prerelease health version. This kit checks existing subscriptions;
-it does not implement checkout or process webhooks.
+**No-go until all items are satisfied.** The Worker now has production
+billing, legal copy and health, but the preview configurations are not
+production. Deploy only [`wrangler.production.jsonc`](../wrangler.production.jsonc):
+`PREVIEW=0`, no workers.dev or preview URLs, live Stripe pinned. With
+`PREVIEW` other than `1` the Worker serves no test inbox, instant library or
+simulated Stripe (each path 404s), never calls Clerk, and `/api/health`
+reports `version`, `commit` (from `RELEASE`), `environment: production`,
+`stripe: live`, `clerk: false` and `test_routes: false`.
+
+Billing: **Subscribe** opens Stripe Checkout for the signed-in learner's own
+customer; **Manage plan** opens the Customer Portal. Plans change only
+through signed events at `POST /webhooks/stripe`, the same path as the old
+service, so the existing endpoint and its signing secret keep working.
+Subscribe it to `checkout.session.completed`, `customer.subscription.*`,
+`invoice.paid` and `invoice.payment_failed`; other events are acknowledged
+and ignored (the Worker offers no top-ups). Each event is re-read from
+Stripe, applied once (recorded in `processed_events` with its effects) and
+never revives an ended plan. Without a complete live key set billing is
+`disabled` and webhooks are refused, so Stripe retries instead of dropping.
 
 1. Record the approved Git SHA, semantic version, release owner, maintenance
    deadline and abort authority. Rehearse timing on fresh, unbound resources
    with synthetic data. Budget for repeated reads. If behind, abort before
    routing. Check the source revision and schema again.
-2. Require an independently reviewed production Worker with no Clerk calls,
-   live Stripe checkout, portal and signed webhook handling, production legal
-   copy, private R2 backups, live version/SHA and **no** test endpoints.
+2. Require an independent review of this production Worker at the approved
+   SHA: no Clerk calls, live Stripe checkout, portal and signed webhook
+   handling, production legal copy, private R2 backups, live version/SHA
+   and **no** test endpoints.
    Test with synthetic accounts on separate bindings. Never reuse either
    preview configuration. Keep workers.dev, preview URLs, cron, queues and
    other ingress off for the production target.

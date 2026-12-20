@@ -1,6 +1,26 @@
 import landing from "./landing.html";
 import brand from "./brand.html";
 
+const contact = `<a href="mailto:hello@mistystep.io">hello@mistystep.io</a>`;
+const privacy = `<p>Scry is a study app made by Misty Step. This page explains what we keep, why, and how to have it deleted. Questions go to ${contact}.</p>
+   <h2>What we keep</h2><ul><li>Your email address, so you can sign in and we can reach you about your account.</li><li>The public half of any passkey you save. Your fingerprint, face or device PIN never leaves your device.</li><li>Your topics, cards, answers, review history and settings.</li><li>Your plan: its status, renewal date, usage allowance and receipts.</li></ul>
+   <p>Scry runs on Cloudflare, which stores this data for us. A backup you save in Settings is a separate private copy that you can download or delete at any time.</p>
+   <h2>Signing in</h2><p>Sign-in uses Better Auth with an emailed link or a passkey. We send sign-in emails through Resend. One cookie keeps you signed in; your browser also remembers your light or dark appearance choice.</p>
+   <h2>Payments</h2><p>Stripe handles subscriptions and payments. Your card details go straight to Stripe and never reach Scry. We keep only Stripe’s customer and subscription references, your plan status and your receipts.</p>
+   <h2>When you study</h2><p>Word-for-word checks stay inside Scry. For AI checks we send the question, the expected answer and your answer, including any file you attach, to OpenRouter and the model provider it uses. Drafting cards sends your topic or notes. Scry doesn’t keep attached files after checking them.</p>
+   <h2>No advertising or tracking</h2><p>Scry has no ads, no advertising trackers and no third-party analytics. We don’t sell or rent your information, and we don’t use it to advertise to you.</p>
+   <h2>Deleting your data</h2><p>Email ${contact} from your account’s address and we will delete your account, library, backups and plan details within 30 days. Stripe keeps payment records it is legally required to keep. Cards you remove yourself can be restored for 30 days, then they are gone.</p>
+   <h2>Changes</h2><p>If this policy changes, we will update this page and its date. For a significant change we will tell you by email first.</p>`;
+const terms = `<p>These terms are an agreement between you and Misty Step, which makes Scry. By using Scry you agree to them. Questions go to ${contact}.</p>
+   <h2>Your account</h2><p>You sign in with an emailed link or a passkey. Keep your sign-in links, passkeys and API keys private; you are responsible for what happens with them. Tell us straight away if you think someone else has access.</p>
+   <h2>Your material</h2><p>What you put into Scry stays yours. You give us permission to store and process it only to run Scry for you. Add only material you have the right to use.</p>
+   <h2>AI feedback</h2><p>AI checks and drafted cards can be wrong. Check important facts before you rely on them.</p>
+   <h2>Plans and payment</h2><p>New accounts start with a free 7-day trial with no card needed. The monthly plan costs $5 a month, billed by Stripe, and includes a monthly allowance for AI checks and drafting. It renews each month until you cancel. Cancel any time in Billing; you keep access until the end of the period you paid for. We don’t give refunds for partial months unless the law requires it. If we change the price, we will tell you at least 30 days before it applies to you.</p>
+   <h2>Fair use</h2><p>Don’t try to reach other people’s libraries, overload or disrupt the service, or use Scry to break the law. We may suspend an account that does.</p>
+   <h2>Ending</h2><p>You can stop using Scry at any time and ask us to delete your data, as described in the privacy policy. If we ever shut Scry down, we will give you at least 30 days to download your library.</p>
+   <h2>Our responsibility</h2><p>We work hard to keep Scry available and your data safe, but we provide it as it is, without guarantees. To the extent the law allows, our total liability to you is limited to what you paid us in the previous 12 months.</p>
+   <h2>Governing law</h2><p>These terms are governed by the laws of the State of Tennessee, USA. If we change them, we will update this page and its date, and tell you by email about significant changes.</p>`;
+
 export function page(
   path: string,
   preview: boolean,
@@ -12,17 +32,10 @@ export function page(
     sign = ["/signin", "/signup"].includes(path),
     legal = path === "/privacy" ? "Privacy" : path === "/terms" ? "Terms" : "",
     app = !home && !sign && !legal;
-  const policy = `<article class="flow"><h1>${legal}</h1>
-   ${
-     legal === "Privacy"
-       ? `<p>Scry stores your email, passkey public keys, study material, answers, progress and plan on Cloudflare. A saved backup is a separate private copy. You can download or delete it in Settings.</p>
-   <h2>When you study</h2><p>Word-for-word checks stay in Scry. For AI checks we send the question, reference and your answer, including any attached file, to OpenRouter and its model provider. Drafting sends your topic or notes. Scry does not save the raw attachment.</p>
-   <p>Cookies keep you signed in and protect the test inbox. This browser also stores your appearance preference. Use fictional information only. Preview records may be cleared when testing ends.</p>`
-       : `<p>This is a test version of Scry, for practising with fictional material. Use only material you have permission to share. Do not enter real payment details, personal information or confidential notes.</p>
-   <h2>Practice and payment</h2><p>AI drafts and feedback can be wrong. Check important facts before relying on them. Test subscriptions do not charge you or change a real account.</p>
-   <p>Keep your links, passkeys and API keys private. Do not access other libraries or interfere with the service. Preview access and data may end without notice. Download any work you want to keep.</p>`
-   }
-   <a href="/">Back to Scry</a></article>`;
+  const policy = `<article class="flow legal"><h1>${legal}</h1>
+   <p class="caption">Last updated 20 December 2026</p>
+   ${legal === "Privacy" ? privacy : terms}
+   <p><a href="/">Back to Scry</a></p></article>`;
   const title =
     legal ||
     (home
@@ -37,7 +50,9 @@ export function page(
               ? "Progress"
               : path === "/billing"
                 ? "Billing"
-                : "Topics");
+                : path.startsWith("/preview/stripe/")
+                  ? "Test payment"
+                  : "Topics");
   const signIn = `<section class="column signin-card">
    <span class="phase-plate" data-phase-name="Mastering" aria-hidden="true"></span>
    <h1 class="display">${path === "/signup" ? "Start studying" : "Sign in"}</h1>

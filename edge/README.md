@@ -1,4 +1,4 @@
-# Scry · Cloudflare preview
+# Scry · Cloudflare Worker
 
 This is a parallel candidate, not an instruction to switch traffic. The Worker
 runs TypeScript only. It imports the existing licensed type, theme, field and
@@ -40,10 +40,16 @@ before leaving; no real messages are sent. The imported examples are
 single-claim, including when a link is abandoned. Never attach real data.
 
 An ended example keeps its history but Study returns 402. In Billing,
-declining the test checkout leaves that plan intact; confirming unlocks
-Study. Ending it closes Study again. This is a D1 entitlement fixture,
-not payment processing. It never accepts a card or a customer ID.
-Production needs separate email, billing, data catch-up and rollback rehearsals.
+**Subscribe** opens a test checkout on the preview itself: a declined test
+card leaves the plan intact; paying sends signed, Stripe-shaped events
+(checkout completed, subscription started, payment received) through the
+production webhook handler, each delivered twice to show the repeat is
+ignored. **Manage plan** opens the matching test portal (cancel, keep, end
+now, renew, fail a payment). No card is accepted and no Stripe call is made.
+With `STRIPE_SECRET_KEY=sk_test_…`, `STRIPE_PRICE_ID` and
+`STRIPE_WEBHOOK_SECRET` bound, a preview uses real Stripe test mode instead.
+`test/billing.test.mts` replays signed webhook fixtures (forgery, stale
+timestamps, wrong mode, retries, reordering, failed and late payments).
 
 After the local setup above, generate the insert-only rehearsal with:
 `node migration/preview.mts > /tmp/fixtures.sql 2> /tmp/manifest.json`.
@@ -78,6 +84,7 @@ The preview inbox cannot send real mail. An accepted send is not proof of
 delivery: the intended recipient must use the link, recover the original
 library and verify passkey sign-in. Test with an approved inbox only.
 
-The importer's Stripe comparison is read-only. The Worker still lacks live
-billing and webhook handling. Do not deploy the preview configurations or
-switch traffic on the strength of the offline checks.
+The importer's Stripe comparison is read-only. Production billing, legal
+copy, health and the test-route boundary are described in the runbook's
+section 2; deploy only `wrangler.production.jsonc`, and only in the fenced
+window. Never deploy the preview configurations to production.
