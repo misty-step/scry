@@ -11,13 +11,14 @@ import study from "../src/study.ts";
 const secret = "DO_NOT_RETURN_THIS_PERSONAL_TOKEN";
 async function fixture(t: TestContext, PREVIEW = "1") {
   const DB = await setup(t);
-  for (const sql of readFileSync(
-    new URL("../migration/readwise.sql", import.meta.url),
-    "utf8",
-  )
-    .split(/;\s*\n/)
-    .filter((s) => s.trim()))
-    await DB.prepare(sql).run();
+  for (const file of ["readwise", "reader"])
+    for (const sql of readFileSync(
+      new URL(`../migration/${file}.sql`, import.meta.url),
+      "utf8",
+    )
+      .split(/;\s*\n/)
+      .filter((s) => s.trim()))
+      await DB.prepare(sql).run();
   const app = new Hono();
   app.use("*", async (c, next) => {
     c.set("uid", Number(c.req.header("user")));
@@ -38,6 +39,8 @@ async function fixture(t: TestContext, PREVIEW = "1") {
         { DB, AUTH_SECRET: "s".repeat(40), PREVIEW },
       );
       const text = await r.text();
+      if (r.status === 429)
+        assert.match(r.headers.get("Retry-After") ?? "", /^\d+$/);
       assert(!text.includes(secret));
       assert.equal(r.status, status, text.slice(0, 200));
       return JSON.parse(text);
@@ -150,7 +153,7 @@ test("production Readwise: scoped credentials, paging, cursor, errors and stale 
   assert.equal((await b()).connected, true);
 });
 
-test("Readwise history preserves reviewed highlights", async (t) => {
+test("Readwise history preserves reviewed articles alongside highlights", async (t) => {
   const { DB, learner } = await fixture(t);
   let user = 2;
   const dir = mkdtempSync(tmpdir() + "/readwise-");
@@ -158,7 +161,15 @@ test("Readwise history preserves reviewed highlights", async (t) => {
   registerProfile("local-d1", { totalGenerationTimeoutMs: 120000 });
   const model = property(
     gen.array(
-      gen.constantFrom("sync", "replace", "disconnect", "overlap", "bad"),
+      gen.constantFrom(
+        "sync",
+        "reader-limit",
+        "reader-stop",
+        "replace",
+        "disconnect",
+        "overlap",
+        "bad",
+      ),
       { minLength: 1, maxLength: 6 },
     ),
     async (actions) => {
@@ -173,11 +184,14 @@ test("Readwise history preserves reviewed highlights", async (t) => {
       ]);
       const call = learner(user);
       const connect = () => call("", { token: "demo-private" });
-      const sync = () => call("/sync", {});
+      const sync = () => call("/sync", { reader: true });
       await connect();
-      const { item_id } = await sync();
+      const { article_id: item_id } = await sync();
+      assert(item_id);
       const card = async () => call(":v1/items/" + item_id);
-      const { current } = await call(":v1/due");
+      const { current } = await call(
+        ":v1/due?idea=" + (await card()).item.idea_id,
+      );
       assert.equal(current.id, item_id);
       await call(
         ":v1/reviews",
@@ -187,10 +201,21 @@ test("Readwise history preserves reviewed highlights", async (t) => {
       const before = await card();
       assert.equal(before.item.schedule.reps, 1);
       assert(before.item.schedule.stability_days > 0);
-      let count = 1,
+      let count = 2,
         delta = true;
       for (const action of actions) {
-        if (action === "disconnect" || action === "replace") {
+        if (action === "reader-limit" || action === "reader-stop") {
+          const last = (await call()).synced_at;
+          await call("", { token: "demo-" + action });
+          await call(
+            "/sync",
+            { reader: true },
+            action === "reader-limit" ? 429 : 502,
+          );
+          assert.equal((await call()).synced_at, last);
+          await connect();
+          delta = false;
+        } else if (action === "disconnect" || action === "replace") {
           if (action === "disconnect") {
             await call("", "delete");
             await call("/sync", {}, 409);
@@ -207,12 +232,12 @@ test("Readwise history preserves reviewed highlights", async (t) => {
             for (const r of both)
               if (r.status === "rejected") assert.equal(r.reason.actual, 409);
           } else await sync();
-          if (delta) count = 2;
+          if (delta) count = 3;
           assert.equal(
             (await card()).item.readwise.note,
             delta
-              ? "A reminder to eat before I sit down to write."
-              : "The body matters, too.",
+              ? "Discuss the essay with a friend."
+              : "Write a sentence after each chapter.",
           );
           delta = true;
         }
@@ -222,7 +247,7 @@ test("Readwise history preserves reviewed highlights", async (t) => {
         const items = (await call(":v1/items")).items;
         assert.equal(items.length, count);
         assert.equal(new Set(items.map((i) => i.external_id)).size, count);
-        assert.equal(new Set(items.map((i) => i.idea_id)).size, 1);
+        assert.equal(new Set(items.map((i) => i.idea_id)).size, 2);
       }
     },
   );
@@ -250,8 +275,9 @@ test("Readwise history preserves reviewed highlights", async (t) => {
             kind: "tear",
             model: "Readwise",
             invariants: [
-              "one card per learner and highlight",
-              "same source topic",
+              "one card per learner and namespaced source",
+              "distinct Reader and highlight topics",
+              "interrupted Reader pages preserve last sync",
               "disconnect blocks sync",
               "review history and FSRS unchanged on edit",
             ],
@@ -322,4 +348,169 @@ test("sample library: failures during sync preserve cards and the last success a
   await a("", { token: "demo-recovered" });
   assert.equal((await a()).needs_token, false);
   assert.equal((await a("/sync", {})).added, 0);
+});
+
+test("Reader backfills separately, then advances with Highlights only after every saved page succeeds", async (t) => {
+  const { learner, DB } = await fixture(t, "0");
+  const a = learner();
+  let edit = false,
+    reflect = false,
+    failure = 0;
+  const requests: URL[] = [];
+  t.mock.method(globalThis, "fetch", async (req: Request) => {
+    assert.equal(req.headers.get("authorization"), "Token " + secret);
+    assert.equal(req.redirect, "manual");
+    const u = new URL(req.url);
+    assert.equal(u.origin, "https://readwise.io");
+    if (u.pathname === "/api/v2/auth/")
+      return new Response(null, { status: 204 });
+    requests.push(u);
+    if (u.pathname === "/api/v2/export/")
+      return Response.json({
+        nextPageCursor: null,
+        results: [
+          {
+            user_book_id: 42,
+            title: "Book",
+            highlights: [
+              {
+                id: 42,
+                text: "The same passage.",
+                note: edit ? "revised" : "",
+              },
+            ],
+          },
+        ],
+      });
+    assert.equal(u.pathname, "/api/v3/list/");
+    const loc = u.searchParams.get("location");
+    const cursor = u.searchParams.get("pageCursor");
+    if (cursor) {
+      assert.equal(cursor, "&second+");
+      if (failure)
+        return new Response(secret, {
+          status: failure,
+          headers: { "Retry-After": "73" },
+        });
+    }
+    const doc = {
+      id: "42",
+      location: "new",
+      title: edit ? "Revision" : "First",
+      author: "M. Ray",
+      source_url: "https://example.org/article",
+      notes: reflect ? secret : edit ? "Changed" : "Original",
+      summary: edit ? "Updated text." : "First text.",
+    };
+    return Response.json({
+      nextPageCursor: loc === "new" && !cursor ? "&second+" : null,
+      results:
+        loc === "new"
+          ? cursor
+            ? [
+                doc,
+                {
+                  ...doc,
+                  id: "other",
+                  summary: null,
+                  excerpt: "A second page.",
+                },
+              ]
+            : [
+                doc,
+                { id: "junk", location: "feed", category: "rss" },
+                { id: "gone", location: "new", is_deleted: true },
+                {
+                  id: "child",
+                  location: "new",
+                  parent_id: "42",
+                  category: "highlight",
+                },
+              ]
+          : [
+              {
+                id: loc,
+                location: loc,
+                category: "rss",
+                title: "Explicitly saved",
+              },
+            ],
+    });
+  });
+  await a("", { token: secret });
+  const first = await a("/sync", {});
+  assert.equal(first.added, 1);
+  assert.equal(requests.length, 1);
+  const card = () => a(":v1/items/" + first.item_id);
+  await a(":v1/due");
+  await a(
+    ":v1/reviews",
+    { item_id: first.item_id, answer: (await card()).item.answer },
+    201,
+  );
+  const highlight = await card();
+  requests.length = 0;
+  const initial = await a("/sync", { reader: true });
+  assert.equal(initial.added, 4);
+  assert.equal(requests.length, 5);
+  assert.equal(requests[0].searchParams.get("updatedAfter"), first.synced_at);
+  assert(requests.slice(1).every((u) => !u.searchParams.has("updatedAfter")));
+  const list = async () => (await a(":v1/items")).items;
+  const before = await list();
+  assert.equal(before.length, 5);
+  assert.equal(
+    before.find((i) => i.external_id === "reader:other").readwise.text,
+    "A second page.",
+  );
+  edit = true;
+  const state = () =>
+    DB.prepare(
+      "SELECT cursor,synced_at,reader,revision FROM readwise_connections",
+    ).first();
+  const prior = await state();
+  reflect = true;
+  await a("/sync", {}, 502);
+  assert.deepEqual(await state(), prior);
+  assert.deepEqual(await list(), before);
+  reflect = false;
+  for (failure of [429, 500]) {
+    requests.length = 0;
+    const err = await a("/sync", {}, failure === 429 ? 429 : 502);
+    if (failure === 429) assert.match(err.error, /73 seconds/);
+    assert.deepEqual(await state(), prior);
+    assert.deepEqual(await list(), before);
+    assert(
+      requests.every(
+        (u) => u.searchParams.get("updatedAfter") === initial.synced_at,
+      ),
+    );
+  }
+  failure = 0;
+  const delta = await a("/sync", {});
+  assert.equal(delta.updated, 3);
+  assert.equal(delta.added, 0);
+  assert.equal(delta.article_id, initial.article_id);
+  const { item } = await a(":v1/items/" + initial.article_id);
+  assert.equal(item.idea, "Revision");
+  assert.equal(item.readwise.note, "Changed");
+  assert.equal(item.readwise.summary, "Updated text.");
+  assert.equal(item.readwise.author, "M. Ray");
+  assert.equal(item.source, "https://example.org/article");
+  assert.deepEqual((await card()).item.schedule, highlight.item.schedule);
+  assert.deepEqual((await card()).history, highlight.history);
+  const same = await a("/sync", {});
+  assert.equal(same.updated + same.added, 0);
+  await a(":v1/export");
+  failure = 401;
+  await a("/sync", {}, 422);
+  assert.equal((await a()).synced_at, same.synced_at);
+  assert.equal((await a()).needs_token, true);
+  failure = 0;
+  await a("", { token: secret });
+  assert.equal((await a("/sync", {})).added, 0);
+  requests.length = 0;
+  await a("/sync", { reader: false });
+  assert.equal(requests.length, 1);
+  await a("/sync", { reader: true });
+  assert(!requests.at(-1)?.searchParams.has("updatedAfter"));
 });

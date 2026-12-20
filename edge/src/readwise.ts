@@ -55,13 +55,19 @@ async function vault(c: Ctx) {
 
 class Upstream extends Error {
   readonly status: number;
-  constructor(status: number) {
+  readonly retry: number;
+  constructor(status: number, header: string | null) {
     super();
     this.status = status;
+    const seconds =
+      header && /^\d+$/.test(header)
+        ? Number(header)
+        : Math.ceil((Date.parse(header ?? "") - Date.now()) / 1000);
+    this.retry = Number.isSafeInteger(seconds) && seconds >= 0 ? seconds : 60;
   }
 }
 async function call(c: Ctx, token: string, path: string) {
-  const request = new Request("https://readwise.io/api/v2/" + path, {
+  const request = new Request("https://readwise.io/api/" + path, {
     headers: { Authorization: "Token " + token },
     redirect: "manual",
     signal: AbortSignal.timeout(20000),
@@ -69,8 +75,8 @@ async function call(c: Ctx, token: string, path: string) {
   const result = await (c.env.PREVIEW === "1"
     ? example(request)
     : fetch(request));
-  if (result.status !== (path === "auth/" ? 204 : 200))
-    throw new Upstream(result.status);
+  if (result.status !== (path === "v2/auth/" ? 204 : 200))
+    throw new Upstream(result.status, result.headers.get("Retry-After"));
   return result;
 }
 function failure(c: Ctx, error: unknown) {
@@ -83,14 +89,15 @@ function failure(c: Ctx, error: unknown) {
         },
         422,
       );
-    if (error.status === 429)
+    if (error.status === 429) {
+      c.header("Retry-After", String(error.retry));
       return c.json(
         {
-          error:
-            "Readwise is limiting requests. Nothing changed. Wait a minute before trying again.",
+          error: `Readwise is limiting requests. Nothing changed. Try again in ${error.retry} second${error.retry === 1 ? "" : "s"}.`,
         },
         429,
       );
+    }
   }
   return c.json(
     {
@@ -103,9 +110,10 @@ function failure(c: Ctx, error: unknown) {
 app.get("/", async (c) => {
   const row = await one(
     c,
-    "SELECT synced_at,sealed IS NULL needs_token FROM readwise_connections WHERE user_id=?",
+    "SELECT synced_at,reader,sealed IS NULL needs_token FROM readwise_connections WHERE user_id=?",
   );
   return c.json({
+    reader: !!row?.reader,
     connected: !!row && !row.needs_token,
     needs_token: !!row?.needs_token,
     synced_at: row?.synced_at ?? null,
@@ -121,7 +129,7 @@ app.post("/", async (c) => {
       422,
     );
   try {
-    await call(c, token.trim(), "auth/");
+    await call(c, token.trim(), "v2/auth/");
     const sealed = await (await vault(c)).seal(token.trim());
     await stmt(
       c,
@@ -202,18 +210,87 @@ type Entry = {
   prompt: string;
   answer: string;
 };
-async function download(c: Ctx, token: string, since: string | null) {
+const locations = ["new", "later", "archive"];
+const optionalText = z.string().nullish();
+const documentPage = z.object({
+  nextPageCursor: page.shape.nextPageCursor,
+  results: z.array(
+    z.object({
+      id: z.string().trim().min(1),
+      location: optionalText,
+      category: optionalText,
+      parent_id: optionalText,
+      is_deleted: z.boolean().optional(),
+      deleted: z.boolean().optional(),
+      deleted_at: optionalText,
+      title: optionalText,
+      author: optionalText,
+      source_url: optionalText,
+      url: optionalText,
+      summary: optionalText,
+      excerpt: optionalText,
+      notes: optionalText,
+    }),
+  ),
+});
+
+async function* pages<T>(
+  c: Ctx,
+  token: string,
+  path: string,
+  schema: z.ZodType<{ nextPageCursor: string | null; results: T[] }>,
+  since: string | null,
+  location?: string,
+) {
   const params = new URLSearchParams();
   if (since) params.set("updatedAfter", since);
+  if (location) params.set("location", location);
   const seen = new Set<string>();
-  const entries = new Map<number, Entry>();
   for (;;) {
-    const res = await call(
-      c,
-      token,
-      "export/" + (params.size ? "?" + params : ""),
-    );
-    const { results, nextPageCursor } = page.parse(await res.json());
+    const res = await call(c, token, path + (params.size ? "?" + params : ""));
+    const { results, nextPageCursor } = schema.parse(await res.json());
+    yield results;
+    if (!nextPageCursor) return;
+    if (nextPageCursor.includes(token) || seen.has(nextPageCursor))
+      throw Error();
+    seen.add(nextPageCursor);
+    params.set("pageCursor", nextPageCursor);
+  }
+}
+
+async function download(
+  c: Ctx,
+  token: string,
+  since: string | null,
+  reader: boolean,
+  readerSince: string | null,
+) {
+  const entries = new Map<string, Entry>();
+  function save(
+    origin: string,
+    data: {
+      external_id: string;
+      title: string;
+      author: string;
+      url: string;
+      text: string;
+      note: string;
+      kind?: "article";
+      summary?: string;
+    },
+  ) {
+    // Refuse reflected credentials before they reach D1, exports or the UI.
+    if (Object.values(data).some((value) => value.includes(token)))
+      throw Error();
+    entries.set(data.external_id, {
+      origin: "readwise:" + origin,
+      title: data.title,
+      author: data.author,
+      source: JSON.stringify(data),
+      ...completion(data.text),
+    });
+  }
+  for await (const results of pages(c, token, "v2/export/", page, since)) {
     for (const book of results) {
       if (book.is_deleted) continue;
       const { title, user_book_id } = book,
@@ -225,7 +302,7 @@ async function download(c: Ctx, token: string, since: string | null) {
       );
       for (const h of book.highlights) {
         if (h.is_deleted || h.is_discard || !h.text.trim()) continue;
-        const source = JSON.stringify({
+        save(String(user_book_id), {
           external_id: String(h.id),
           title,
           author,
@@ -233,21 +310,55 @@ async function download(c: Ctx, token: string, since: string | null) {
           text: h.text,
           note: h.note ?? "",
         });
-        if (source.includes(token)) throw Error();
-        entries.set(h.id, {
-          origin: "readwise:" + user_book_id,
+      }
+    }
+  }
+  // Ask for each saved location so a busy feed never consumes the page budget.
+  for (const location of reader ? locations : []) {
+    for await (const docs of pages(
+      c,
+      token,
+      "v3/list/",
+      documentPage,
+      readerSince,
+      location,
+    )) {
+      for (const doc of docs) {
+        if (
+          doc.location !== location ||
+          doc.is_deleted ||
+          doc.deleted ||
+          doc.deleted_at ||
+          doc.parent_id ||
+          doc.category === "highlight" ||
+          doc.category === "note"
+        )
+          continue;
+        const external_id = "reader:" + doc.id;
+        const url = link(
+          doc.source_url,
+          doc.url,
+          "https://read.readwise.io/read/" + encodeURIComponent(doc.id),
+        );
+        const title = doc.title?.trim() || url;
+        const author = doc.author ?? "";
+        const summary = doc.summary?.trim() || doc.excerpt?.trim() || "";
+        const note = doc.notes ?? "";
+        const text = summary || note.trim() || title;
+        save(external_id, {
+          external_id,
+          kind: "article",
           title,
           author,
-          source,
-          ...completion(h.text),
+          url,
+          summary,
+          text,
+          note,
         });
       }
     }
-    if (!nextPageCursor) return [...entries.values()];
-    if (seen.has(nextPageCursor)) throw Error();
-    seen.add(nextPageCursor);
-    params.set("pageCursor", nextPageCursor);
   }
+  return [...entries.values()];
 }
 
 // Compare-and-swap inside the same D1 transaction as every library write.
@@ -256,17 +367,19 @@ async function commit(
   c: Ctx,
   revision: string,
   start: string,
+  reader: boolean,
   entries: Entry[],
 ) {
   const nonce = crypto.randomUUID();
   const ops = [
     stmt(
       c,
-      `UPDATE readwise_connections SET synced_at=?2,cursor=?2,revision=?3
+      `UPDATE readwise_connections SET synced_at=?2,cursor=?2,revision=?3,reader=?5
   WHERE user_id=?1 AND revision=?4 RETURNING synced_at`,
       start,
       nonce,
       revision,
+      Number(reader),
     ),
   ];
   const guard =
@@ -278,21 +391,26 @@ async function commit(
       query(`INSERT INTO ideas(user_id,title,summary,origin,created_at)
         SELECT ?1,value->>'title',value->>'author',value->>'origin',unixepoch()
         FROM json_each(?3) WHERE ${guard} GROUP BY value->>'origin'
-        ON CONFLICT DO NOTHING`),
+        ON CONFLICT DO UPDATE SET title=excluded.title, summary=excluded.summary
+        WHERE excluded.origin GLOB 'readwise:reader:*' AND ideas.deleted_at=0
+        AND (ideas.title<>excluded.title OR ideas.summary<>excluded.summary)`),
       query(`UPDATE items AS i SET source=j.value->>'source',
         prompt=CASE WHEN i.source->>'text'<>j.value->>'source'->>'text' THEN j.value->>'prompt' ELSE i.prompt END,
         answer=CASE WHEN i.source->>'text'<>j.value->>'source'->>'text' THEN j.value->>'answer' ELSE i.answer END
         FROM json_each(?3) j WHERE ${guard} AND i.user_id=?1 AND i.created_by='readwise' AND i.deleted_at=0
         AND i.source->>'external_id'=j.value->>'source'->>'external_id' AND i.source<>j.value->>'source'
-        RETURNING id`),
+        RETURNING id,source->>'kind' kind`),
       query(`INSERT INTO items(user_id,idea_id,prompt,answer,exact,source,created_by,created_at,due_at)
         SELECT ?1,d.id,j.value->>'prompt',j.value->>'answer',1,j.value->>'source','readwise',unixepoch(),unixepoch()
         FROM json_each(?3) j JOIN ideas d ON d.user_id=?1 AND d.origin=j.value->>'origin'
         WHERE ${guard} AND d.deleted_at=0 AND d.origin GLOB 'readwise:*'
-        ON CONFLICT DO NOTHING RETURNING id,idea_id`),
+        ON CONFLICT DO NOTHING RETURNING id,source->>'kind' kind`),
     );
   }
-  const [lock, ...changes] = await c.env.DB.batch<{ id: number }>(ops);
+  const [lock, ...changes] = await c.env.DB.batch<{
+    id: number;
+    kind: string | null;
+  }>(ops);
   if (!lock.results.length)
     return c.json(
       {
@@ -305,7 +423,10 @@ async function commit(
   const updated = changes
     .filter((_, i) => i % 3 === 1)
     .flatMap((r) => r.results);
+  const articles = [...updated, ...added].filter((i) => i.kind === "article");
   return c.json({
+    article_id: articles[0]?.id,
+    articles: articles.length,
     added: added.length,
     updated: updated.length,
     synced_at: start,
@@ -316,11 +437,17 @@ async function commit(
 app.post("/sync", async (c) => {
   const row = await one(
     c,
-    "SELECT sealed,revision,cursor FROM readwise_connections WHERE user_id=?",
+    "SELECT sealed,revision,cursor,reader FROM readwise_connections WHERE user_id=?",
   );
   if (!row) return c.json({ error: "Connect Readwise before syncing." }, 409);
   if (!row.sealed)
     return c.json({ error: "Replace your Readwise token to reconnect." }, 422);
+  const input = z
+    .object({ reader: z.boolean().optional() })
+    .safeParse(await c.req.json().catch(() => ({})));
+  if (!input.success)
+    return c.json({ error: "Choose whether to include saved articles." }, 422);
+  const reader = input.data.reader ?? !!row.reader;
   // A stale export response must not invalidate a newly replaced token.
   const revoke = async () => {
     await stmt(
@@ -351,7 +478,14 @@ app.post("/sync", async (c) => {
       c,
       row.revision,
       start,
-      await download(c, token, row.cursor),
+      reader,
+      await download(
+        c,
+        token,
+        row.cursor,
+        reader,
+        row.reader ? row.cursor : null,
+      ),
     );
   } catch (e) {
     if (e instanceof Upstream && [401, 403].includes(e.status)) return revoke();

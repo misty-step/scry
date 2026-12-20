@@ -464,12 +464,30 @@ body:has(.top-app) .foot.foot-public {
   gap: 16px;
   min-width: 0;
 }
+#readwise label.line {
+  font-weight: 500;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+#reader {
+  margin: 0;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
 #readwise :is(label, input) {
   min-width: 0;
 }
 #readwise summary {
   cursor: pointer;
   color: var(--ink-muted);
+}
+#readwise .sync-date,
+#import-result {
+  max-width: none;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
 }
 #import-result:empty {
   display: none;

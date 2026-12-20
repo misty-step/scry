@@ -155,3 +155,20 @@ deletions do not remove Scry cards. The connection is excluded from backup
 and export. Tokens use AES-GCM with per-learner HKDF keys derived from
 AUTH_SECRET; rotating that secret requires reconnecting. PREVIEW=1 injects
 sample requests without network access; live requests are pinned to Readwise.
+
+## 0.13.0 · Saved Reader articles
+
+In Settings, check **Include saved Reader articles** and choose **Sync now**.
+Scry remembers that choice after a successful sync. Highlights still work on
+their own. Open an article to see its source and notes, study a short completion
+or, when drafting is available, review the notes before requesting more cards.
+Removing the check stops future article updates without removing your cards.
+
+Technical changelog: apply the additive `migration/reader.sql` once after
+`migration/readwise.sql` and before updating the Worker. The Reader flag records
+whether the previous successful sync included v3. First inclusion, re-enabling
+and token replacement all backfill saved locations. Otherwise both APIs use
+the previous start time. Reader IDs are namespaced within the existing unique
+indexes. A single guarded batch writes both imports and the next watermark;
+errors on any page leave both libraries and the last success intact. Upstream
+deletions never delete a learner's copies.

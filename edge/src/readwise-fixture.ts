@@ -1,4 +1,4 @@
-// An in-process substitute for the two Readwise endpoints. No external I/O.
+// An in-process substitute for the Readwise endpoints. No external I/O.
 export async function example(request: Request) {
   const token = request.headers.get("authorization")?.slice(6);
   const url = new URL(request.url);
@@ -10,6 +10,49 @@ export async function example(request: Request) {
   if (auth) return new Response(null, { status: 204 });
   if (token?.startsWith("demo-revoked"))
     return new Response(null, { status: 401 });
+  const edited = url.searchParams.has("updatedAfter");
+  if (url.pathname === "/api/v3/list/") {
+    const second = url.searchParams.has("pageCursor");
+    const location = url.searchParams.get("location");
+    if (location !== "later")
+      return Response.json({ nextPageCursor: null, results: [] });
+    if (second && token.startsWith("demo-reader-limit"))
+      return new Response(null, {
+        status: 429,
+        headers: { "Retry-After": "30" },
+      });
+    if (second && token.startsWith("demo-reader-stop"))
+      return new Response(null, { status: 500 });
+    return Response.json({
+      nextPageCursor: second ? null : "more",
+      results: second
+        ? [
+            {
+              id: "noise",
+              location: "feed",
+              category: "rss",
+              title: "Unopened feed item",
+            },
+          ]
+        : [
+            {
+              id: "101",
+              location,
+              category: "article",
+              author: "Francis Bacon",
+              title: edited ? "Of Studies (1625)" : "Of Studies",
+              source_url:
+                "https://en.wikisource.org/wiki/The_Works_of_Francis_Bacon/Volume_1/Essays/Of_Studies",
+              summary: edited
+                ? "Reading makes a full mind; conversation makes a ready one."
+                : "Reading makes a full mind; writing makes an exact one.",
+              notes: edited
+                ? "Discuss the essay with a friend."
+                : "Write a sentence after each chapter.",
+            },
+          ],
+    });
+  }
   // Fail only after sending one page of would-be changes. No fixture routes
   // or request-controlled endpoint URLs are exposed by the Worker.
   const limited = token?.startsWith("demo-limited");
@@ -18,7 +61,6 @@ export async function example(request: Request) {
     if (limited) return new Response(null, { status: 429 });
     if (offline) throw Error("offline");
   }
-  const edited = url.searchParams.has("updatedAfter");
   return Response.json({
     nextPageCursor: limited || offline ? "next" : null,
     results: [

@@ -621,11 +621,11 @@ async function topics() {
 }
 const field = (name, title, value = "", tag = "input") =>
   `<label>${title}${tag === "input" ? `<input class="input" name="${name}" value="${esc(value)}" required>` : `<textarea class="input" name="${name}" required>${esc(value)}</textarea>`}</label>`;
-function create(card = {}) {
+function create(card = {}, notes = "") {
   show(
     heading(card.id ? "Edit card" : "Add cards", library) +
       `
- ${card.id ? "" : `<details class="sheet"><summary>Draft from a topic or notes</summary>${ai ? `<form id="draft">${field("query", "What would you like to learn?", "", "textarea")}${button("generate", "Draft cards")}</form><section id="drafts"></section>` : "<p>AI drafting is unavailable right now. Write a card below or choose a starter set.</p>"}</details>`}
+ ${card.id ? "" : `<details class="sheet" ${notes ? "open" : ""}><summary>Draft from a topic or notes</summary>${ai ? `<form id="draft">${field("query", "What would you like to learn?", notes, "textarea")}${button("generate", "Draft cards")}</form><section id="drafts"></section>` : "<p>AI drafting is unavailable right now. Write a card below or choose a starter set.</p>"}</details>`}
  <form id="manual">${field("idea", "Concept", card.idea)}${field("question", "Question", card.question, "textarea")}${field("answer", "Answer", card.answer, "textarea")}
  ${card.id ? "" : `<label class="line"><input type="checkbox" name="exact"> Remember word for word</label>${ai ? "" : '<p class="caption">Only word-for-word checking is available right now.</p>'}`}
  <div class="line">${button("save", "Save card", true)}${card.id ? "" : sets}</div></form>`,
@@ -686,6 +686,14 @@ async function item(id) {
  <div class="line">${button("edit", "Edit card")}<button id="remove">Remove card</button></div>
  <section class="sheet"><h2>Review history</h2>${item.readwise ? `<p>Next review: ${esc(item.schedule.due)} · ${esc(date(item.schedule.due_at))}</p>` : ""}${history.map((r) => `<div><small>${date(r.at)} · ${esc(r.verdict)}</small><p>${esc(r.answer)}</p><p class="caption">${esc(r.reason)}</p></div>`).join("") || "No reviews yet."}</section>`,
   );
+  bind("#from-reader", () => {
+    const { title, author, summary, note, url } = item.readwise;
+    create(
+      { idea: item.idea },
+      [title, author, url, summary, note].filter(Boolean).join("\n\n"),
+    );
+    $("#draft textarea").focus();
+  });
   bind("#edit", () => create(item));
   remove("items/" + id);
 }
@@ -715,19 +723,20 @@ async function removed() {
 function passage(card) {
   const h = card.readwise;
   if (!h) return "";
+  const article = h.kind === "article";
   return `<section class="paper passage">
-    <div class="line"><h2>Readwise highlight</h2><a class="end" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer">Open source ↗</a></div>
-    <blockquote>${esc(h.text)}</blockquote>
-    <p class="caption">${esc(h.title)}${h.author ? " · " + esc(h.author) : ""} · Highlight #${esc(h.external_id)}</p>
+    <div class="line"><h2>${article ? "Reader article" : "Readwise highlight"}</h2><a class="end" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer">Open source ↗</a></div>
+    ${article ? (h.summary ? `<p>${esc(h.summary)}</p>` : "") : `<blockquote>${esc(h.text)}</blockquote>`}
+    <p class="caption">${esc(h.title)}${h.author ? " · " + esc(h.author) : ""}${article ? "" : ` · Highlight #${esc(h.external_id)}`}</p>
     ${h.note ? `<p class="annotation"><strong>Your note</strong>${esc(h.note)}</p>` : ""}
   </section>
-  <div class="line"><a class="btn btn-accent" href="/study?idea=${card.idea_id}">Study topic</a><a href="/settings">Import settings</a></div>
+  <div class="line"><a class="btn btn-accent" href="/study?idea=${card.idea_id}">Study topic</a>${article && ai ? button("from-reader", "Draft from article") : ""}<a href="/settings">Import settings</a></div>
   <p class="caption">Word-for-word card</p>`;
 }
 
 function readwise(state, message = "", replacing = false) {
   const panel = $("#readwise");
-  const { connected, preview, synced_at, needs_token } = state;
+  const { connected, preview, synced_at, needs_token, reader } = state;
   const entry = (!connected && !needs_token) || replacing;
   const last = synced_at
     ? "Last synced " +
@@ -744,7 +753,8 @@ function readwise(state, message = "", replacing = false) {
     ${
       entry
         ? `
-    <p>Turn each highlight into a word-for-word card, grouped by source in Topics. Your notes stay with the passage.</p>
+    <p>Bring highlights and saved Reader articles into Topics with one token. Each gets a word-for-word card and keeps your notes.</p>
+    ${last ? `<p class="caption">${last}</p>` : ""}
     <form method="post" id="connect">
       <label>${replacing ? "New Readwise" : "Readwise"} access token
         <input required class="input" type="password" maxlength="512" name="token" autocomplete="off" spellcheck="false" autocapitalize="off">
@@ -754,14 +764,22 @@ function readwise(state, message = "", replacing = false) {
         ${replacing ? '<button type="button" id="cancel">Cancel</button>' : ""}</div>
     </form>`
         : `
-    <p>${last} ${needs_token ? "Readwise access ended. Replace your token to sync again." : "Syncing keeps your review history and won’t duplicate cards."}</p>
+    ${
+      needs_token
+        ? ""
+        : `<div><p>Highlights sync every time.</p>
+    <label class="line"><input type="checkbox" id="reader" ${reader ? "checked" : ""}> Include saved Reader articles</label>
+    <p class="caption">New, Later and Archive only. Feed posts stay out unless you save them.</p></div>`
+    }
+    ${last ? `<p class="caption sync-date">${last}</p>` : ""}
+    ${needs_token ? "<p>Readwise access ended. Replace your token to sync again.</p>" : last ? "" : "<p>Syncing keeps your review history and won’t duplicate cards.</p>"}
     <div class="line connection-actions">${needs_token ? "" : button("sync", "Sync now", true)}${needs_token ? button("replace", "Replace token", true) : '<button id="replace">Replace token</button>'}<button id="disconnect">Disconnect</button></div>`
     }
     <div id="import-result" role="status">${message}</div>
-    ${preview ? `<details><summary>About this sample library</summary><p class="caption">The second sync includes an edited note and another passage. To try an error, connect one of these sample tokens and choose Sync now:</p><ul><li><strong>demo-limited</strong> — rate limit on page two</li><li><strong>demo-offline</strong> — connection lost on page two</li><li><strong>demo-revoked</strong> — access revoked</li></ul><p class="caption">Use another made-up token like <strong>demo-books</strong> to resume.</p></details>` : ""}`;
+    ${preview ? `<details><summary>About this sample library</summary><p class="caption">Sync again to see an edited article, a new note and another highlight. To try an interruption, replace the token with <strong>demo-</strong> followed by one of these endings, include Reader articles and sync:</p><ul><li><strong>reader-limit</strong> — Reader rate limit on page two</li><li><strong>reader-stop</strong> — Reader interruption on page two</li><li><strong>revoked</strong> — access revoked</li></ul><p class="caption">Use a different made-up token to resume.</p></details>` : ""}`;
   const run = async (label, action) => {
     const result = $("#import-result");
-    const buttons = panel.querySelectorAll("button");
+    const buttons = panel.querySelectorAll("button, input");
     buttons.forEach((b) => (b.disabled = true));
     result.textContent = label;
     try {
@@ -779,7 +797,7 @@ function readwise(state, message = "", replacing = false) {
     return run("Checking token…", async () => {
       await request("readwise", { token });
       readwise(
-        { preview, connected: true, synced_at },
+        { preview, connected: true, synced_at, reader },
         replacing ? "Token replaced." : "",
       );
       $("#sync").focus();
@@ -800,26 +818,35 @@ function readwise(state, message = "", replacing = false) {
     }),
   );
   bind("#sync", () =>
-    run("Importing highlights…", async () => {
+    run("Syncing Readwise…", async () => {
+      const reader = $("#reader").checked;
       let sync;
       try {
-        sync = await request("readwise/sync", {});
+        sync = await request("readwise/sync", { reader });
       } catch (e) {
         const current = await request("readwise");
         if (current.needs_token) {
-          readwise(current);
+          readwise({ ...current, reader });
           $("#replace").focus();
           return;
         }
         throw e;
       }
+      const highlights = sync.added + sync.updated - sync.articles;
+      const changes = [
+        sync.articles &&
+          `${sync.articles} article${sync.articles === 1 ? "" : "s"}`,
+        highlights && `${highlights} highlight${highlights === 1 ? "" : "s"}`,
+      ]
+        .filter(Boolean)
+        .join(" and ");
       const result =
         sync.added || sync.updated
           ? `${sync.added} added · ${sync.updated} updated`
-          : "Up to date. No new or changed highlights.";
+          : "Up to date. No new or changed cards.";
       readwise(
-        { ...state, synced_at: sync.synced_at },
-        `<div class="line"><strong>${result}</strong>${sync.item_id ? `<a href="/library/items/${sync.item_id}">View ${sync.updated ? "updated " : ""}highlight</a>` : ""}<a href="/library">Browse topics</a></div>`,
+        { ...state, reader, synced_at: sync.synced_at },
+        `<strong>${result}</strong><div class="line">${changes ? `<span>${changes}</span>` : ""}${sync.article_id ? `<a href="/library/items/${sync.article_id}">View article</a>` : sync.item_id ? `<a href="/library/items/${sync.item_id}">View ${sync.updated ? "updated " : ""}highlight</a>` : ""}<a href="/library">Browse topics</a></div>`,
       );
     }),
   );
