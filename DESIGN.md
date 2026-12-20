@@ -452,5 +452,7 @@ how the scheduler works. Put the optional check beside Study for a new set.
 Show one question at a time, the six-question limit and a way to finish.
 Report only what the learner demonstrated. For a learner uncertain whether
 they really understand a card, Explain-Back puts their explanation alongside
-the key idea (stacked on phones). Keep Scry’s no-self-grading rule: show the
-suggested interval before the learner saves the review or leaves it due.
+the key idea (stacked on phones). Only in this opt-in mode, the learner picks the next interval with Again,
+Hard, Good or Easy after seeing the judgment. This is a scheduling choice,
+not a replacement for Scry’s verdict. Skip advances without scheduling;
+Finish ends the session. Ordinary Study still has no manual ratings.

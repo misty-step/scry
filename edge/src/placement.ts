@@ -120,6 +120,6 @@ export async function placement(
     )
     .first();
   if (!added) return null;
-  await db.presentation(next.id, session).run();
+
   return { ...summary, current: { id: next.id, question: next.prompt } };
 }

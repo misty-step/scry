@@ -36,6 +36,7 @@ test("gold: replay actual provider responses through both graders and metering",
     );
     assert.ok(j && j !== "allowance");
     assert.equal(j.verdict, expected);
+    if (expected === "missed") assert.ok(j.reason.includes(reference));
     assert.equal(n - calls.length, [2, 1, 2, 1, 1, 2][index]);
     if (expected === "close") assert.match(j.reason, /\?/);
   }
@@ -152,6 +153,13 @@ test("placement: adapt, enforce ownership and cap, preserve untested and exact c
   assert.equal(p.placed, 5);
   assert.equal(p.mastery.length, 2);
   assert.equal(count(), 6);
+  assert.equal(
+    await DB.prepare(
+      "SELECT count(*) n FROM first_presentations WHERE shown=1",
+    ).first("n"),
+    0,
+  );
+  assert.equal((await call("due?idea=1")).session.remaining, 7);
   await call("recall/placement", { session }, 409);
   assert.equal(
     await DB.prepare(
@@ -183,16 +191,31 @@ test("explain: feedback before consent, no forgery, one grade and one schedule",
     (await call("recall/check", { ...card, answer: "Mine" })).key,
     result.key,
   );
-  await call("recall/check", { ...card, key: crypto.randomUUID() }, 409);
+  await call(
+    "recall/check",
+    { ...card, key: crypto.randomUUID(), rating: "good" },
+    409,
+  );
   assert.equal((await call("due?idea=1")).current.feedback_ready, true);
   assert.equal(
     (await call("recall/check", { ...card, resume: true })).key,
     result.key,
   );
-  const confirm = { ...card, key: result.key };
+  await call("recall/check", { ...card, key: result.key }, 400);
+  assert.deepEqual(
+    result.ratings.map((r: any) => r.name),
+    ["again", "hard", "good", "easy"],
+  );
+  const confirm = { ...card, key: result.key, rating: "again" };
   await call("recall/check", confirm, 201);
   await call("recall/check", confirm, 409);
   assert.equal(count(), 1);
+  assert.equal(
+    await DB.prepare(
+      "SELECT count(*) n FROM items WHERE stability=0.4872 AND direct_verdict='right'",
+    ).first("n"),
+    1,
+  );
   assert.equal(
     await DB.prepare("SELECT count(*) n FROM reviews").first("n"),
     1,
@@ -232,6 +255,7 @@ test("no model receipt, expired plan, edits and exact cards cannot move the sche
     session: session.id,
     item_id: card.item_id,
     key: result.key,
+    rating: "easy",
   };
   await DB.prepare("UPDATE items SET answer='Changed' WHERE id=?")
     .bind(card.item_id)
@@ -242,5 +266,60 @@ test("no model receipt, expired plan, edits and exact cards cannot move the sche
   assert.equal(
     await DB.prepare("SELECT count(*) n FROM reviews").first("n"),
     0,
+  );
+});
+
+test("skip: no review, no new session and the next card is waiting", async (t) => {
+  const { call, DB, set } = await fixture(t, "skip");
+  await DB.prepare("UPDATE items SET deleted_at=1 WHERE exact=1").run();
+  const { current, session } = await call("due");
+  const input = { session: session.id, item_id: current.id };
+  set(5);
+  const { key } = await call("recall/check", { ...input, answer: "Test" });
+  await call("recall/check", { ...input, key, rating: "skip" });
+  await call("recall/check", { ...input, key, rating: "good" }, 409);
+  const next = await call("due");
+  assert.equal(next.session.id, session.id);
+  assert.notEqual(next.current.id, current.id);
+  assert.equal(
+    await DB.prepare("SELECT count(*) n FROM reviews").first("n"),
+    0,
+  );
+  assert.equal(
+    await DB.prepare("SELECT reps FROM items WHERE id=?")
+      .bind(current.id)
+      .first("reps"),
+    0,
+  );
+});
+test("rating: learner controls timing, never overwrites the model's verdict", async (t) => {
+  const { call, DB, set } = await fixture(t, "rating");
+  await DB.prepare("UPDATE items SET deleted_at=1 WHERE exact=1").run();
+  set(2);
+  for (const [rating, days] of [
+    ["again", 1],
+    ["hard", 1],
+    ["good", 4],
+    ["easy", 14],
+  ]) {
+    const { current, session } = await call("due");
+    const input = { session: session.id, item_id: current.id };
+    const { key } = await call("recall/check", { ...input, answer: "Test" });
+    const result = await call("recall/check", { ...input, key, rating }, 201);
+    assert.equal(result.verdict, "incorrect");
+    assert.equal(
+      await DB.prepare(
+        "SELECT (due_at-last_review)/86400 days FROM items WHERE id=?",
+      )
+        .bind(current.id)
+        .first("days"),
+      days,
+    );
+  }
+  assert.equal(
+    await DB.prepare(
+      "SELECT count(*) n FROM reviews WHERE verdict='missed'",
+    ).first("n"),
+    4,
   );
 });

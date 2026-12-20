@@ -5,7 +5,13 @@ import { body, type Ctx } from "./api-common.ts";
 import { explain } from "./recall.ts";
 import { placement } from "./placement.ts";
 import { store, schedule, type Card, type Study } from "./study-store.ts";
-import { labels, next, type Judgment } from "./study-engine.ts";
+import {
+  labels,
+  ratings,
+  next,
+  type Rating,
+  type Judgment,
+} from "./study-engine.ts";
 
 const positive = z.number().int().positive();
 const stale = (c: Ctx) =>
@@ -50,14 +56,21 @@ function draft(db: Study, session: number, t: Card) {
         .first()),
   };
 }
-function feedback(t: Card, saved: Check, db: Study) {
+function feedback(t: Card, saved: Check, db: Study, rating?: Rating) {
   return {
     key: saved.key,
     answer: saved.answer,
     expected: t.answer,
     verdict: labels[saved.judgment.verdict],
     reason: saved.judgment.reason,
-    schedule: schedule(next(t, saved.judgment.verdict, db.now), db.end),
+    correction:
+      saved.judgment.verdict === "missed" &&
+      saved.judgment.judge.startsWith("google/gemini-decision-2"),
+    schedule: schedule(next(t, saved.judgment.verdict, db.now, rating), db.end),
+    ratings: (Object.keys(ratings) as Rating[]).map((name) => ({
+      name,
+      due: schedule(next(t, saved.judgment.verdict, db.now, name), db.end).due,
+    })),
   };
 }
 export function recallRoutes(
@@ -106,7 +119,11 @@ export function recallRoutes(
           ...base,
           answer: text.refine((a) => !!a, "Write a short explanation first."),
         }),
-        z.strictObject({ ...base, key: z.uuid() }),
+        z.strictObject({
+          ...base,
+          key: z.uuid(),
+          rating: z.enum(["again", "hard", "good", "easy", "skip"]),
+        }),
         z.strictObject({ ...base, resume: z.literal(true) }),
       ]),
       async (input) => {
@@ -187,13 +204,31 @@ export function recallRoutes(
           if (!(await slot.swap(lock, "explain:" + JSON.stringify(saved))))
             return stale(c);
         }
-        const result = feedback(t, saved, db);
-        if ("resume" in input && probe) return stale(c);
-        if ("key" in input) {
-          if (saved.key !== input.key) return stale(c);
-        } else if (!probe) return c.json(result);
+        if (probe && !("answer" in input)) return stale(c);
+        if (!probe && !("key" in input)) return c.json(feedback(t, saved, db));
+        if ("key" in input && saved.key !== input.key) return stale(c);
+        const rating = "rating" in input ? input.rating : undefined;
+        if (rating === "skip") {
+          // Remove only this pending entry, not the card, history or schedule.
+          const skipped = await db
+            .q(
+              "DELETE FROM session_items WHERE user_id=? AND session_id=? AND item_id=? AND review_id=0 AND answer_draft=? RETURNING item_id",
+              db.uid,
+              input.session,
+              t.id,
+              raw,
+            )
+            .first();
+          return skipped ? c.json({ skipped: true }) : stale(c);
+        }
+        const result = feedback(t, saved, db, rating);
         try {
-          const plan = db.write(t, saved.judgment, saved.answer, input.session);
+          const plan = db.write(
+            t,
+            { ...saved.judgment, rating, placement: probe || undefined },
+            saved.answer,
+            input.session,
+          );
           await db.db.batch(plan.statements);
         } catch {
           return stale(c);

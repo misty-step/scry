@@ -16,7 +16,11 @@ export const labels = {
   missed: "incorrect",
 } as const;
 export type Verdict = keyof typeof labels;
+export const ratings = { again: 1, hard: 2, good: 3, easy: 4 } as const;
+export type Rating = keyof typeof ratings;
 export type Judgment = {
+  rating?: Rating;
+  placement?: boolean;
   verdict: Verdict;
   reason: string;
   judge: string;
@@ -26,8 +30,13 @@ const DAY = 86400;
 const clamp = (x: number, l: number, h: number) => Math.min(h, Math.max(l, x));
 
 // FSRS-4.5, same weights, target retention and bounds as internal/srs.
-export function next(m: Memory, v: Verdict, at: number): Memory {
-  const g = { right: 3, close: 2, missed: 1 }[v];
+export function next(
+  m: Memory,
+  v: Verdict,
+  at: number,
+  rating?: Rating,
+): Memory {
+  const g = rating ? ratings[rating] : { right: 3, close: 2, missed: 1 }[v];
   if (
     !Number.isInteger(g) ||
     !Number.isSafeInteger(at) ||
@@ -47,7 +56,7 @@ export function next(m: Memory, v: Verdict, at: number): Memory {
         m.due_at - m.last_review > 3650 * DAY))
   )
     throw Error("Invalid scheduling transition");
-  let stability = [0.4872, 1.4003, 3.7145][g - 1],
+  let stability = [0.4872, 1.4003, 3.7145, 13.8206][g - 1],
     difficulty = 5.1618 - (g - 3) * 1.2298;
   if (m.reps > 0) {
     const s = m.stability,
@@ -55,7 +64,7 @@ export function next(m: Memory, v: Verdict, at: number): Memory {
     const r = (1 + ((19 / 81) * (at - m.last_review)) / DAY / s) ** -0.5;
     difficulty = clamp(0.031 * 5.1618 + 0.969 * (d - 0.8975 * (g - 3)), 1, 10);
     stability = clamp(
-      v === "missed"
+      g === 1
         ? Math.min(
             s,
             2.1072 *
@@ -69,7 +78,7 @@ export function next(m: Memory, v: Verdict, at: number): Memory {
                 (11 - d) *
                 s ** -0.1367 *
                 (Math.exp(1.0461 * (1 - r)) - 1) *
-                (v === "close" ? 0.2272 : 1)),
+                (g === 2 ? 0.2272 : g === 4 ? 2.8755 : 1)),
       0.1,
       3650,
     );
@@ -79,9 +88,8 @@ export function next(m: Memory, v: Verdict, at: number): Memory {
     difficulty,
     last_review: at,
     reps: m.reps + 1,
-    lapses: m.lapses + Number(m.reps > 0 && v === "missed"),
-    due_at:
-      at + DAY * (v === "missed" ? 1 : clamp(Math.round(stability), 1, 3650)),
+    lapses: m.lapses + Number(m.reps > 0 && g === 1),
+    due_at: at + DAY * (g === 1 ? 1 : clamp(Math.round(stability), 1, 3650)),
   };
 }
 

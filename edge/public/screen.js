@@ -181,9 +181,9 @@ const verdictTitle = {
 function comparison(result) {
   return `<section class="comparison">
   <h2 class="flag">${verdictTitle[result.verdict]}</h2>
-  <p>${esc(result.reason)}</p>
+  ${result.correction ? "" : `<p>${esc(result.reason)}</p>`}
   <div class="answer-pair"><div><small>Your explanation</small><p class="response">${esc(result.answer)}</p></div>
-  <div><small>Key idea</small><p class="response">${esc(result.expected)}</p></div></div>
+  <div><small>${result.correction ? "What you missed" : "Key idea"}</small><p class="response">${esc(result.correction ? result.reason : result.expected)}</p></div></div>
   </section>`;
 }
 async function checkExplanation(card, session, answer) {
@@ -194,27 +194,41 @@ async function checkExplanation(card, session, answer) {
   );
   show(`<strong class="recall-mode">Explain-Back</strong>
     <h1 class="prompt">${esc(card.question)}</h1>${comparison(result)}
-    <div class="review-choice"><p>Suggested review: <strong>${esc(result.schedule.due)}</strong></p>
-    <div class="line"><button id="leave">Leave due &amp; finish</button>
-    <button class="btn btn-accent end" id="confirm">Save review</button></div></div>`);
-  bind("#leave", async () => {
+    <section class="review-choice"><strong>Choose your next review</strong>
+    <div class="ratings">${result.ratings.map(({ name, due }) => `<button class="btn" id="${name}">${name[0].toUpperCase() + name.slice(1)}<small>${esc(due)}</small></button>`).join("")}</div>
+    <div class="line"><button id="leave">Skip card</button><button id="finish" class="end">Finish</button></div></section>`);
+  let saving = false;
+  async function save(rating) {
+    if (saving) return;
+    saving = true;
+    try {
+      const saved = await v1("recall/check", {
+        ...input,
+        key: result.key,
+        rating,
+      });
+      if (saved.skipped && session.remaining > 1) return await study();
+      show(
+        `<h1>${saved.skipped ? "Card skipped." : "Review saved."}</h1><p>${saved.skipped ? "The card is still due." : "Next review: " + esc(saved.schedule.due)}</p><div class="line"><button id="finish">Finish</button>${session.remaining > 1 ? button("next", "Next card", true) : library}</div>`,
+      );
+      bind("#finish", async () => {
+        await v1("study/finish", {});
+        finish();
+      });
+      bind("#next", study);
+    } finally {
+      saving = false;
+    }
+  }
+  for (const { name } of result.ratings) bind("#" + name, () => save(name));
+  bind("#leave", () => save("skip"));
+  bind("#finish", async () => {
+    if (saving) return;
     await v1("study/finish", {});
     show(
       `<h1>Session finished.</h1><p>This answer wasn’t saved. The card is still due.</p>${library}`,
     );
   });
-  bind("#confirm", async () => {
-    const saved = await v1("recall/check", { ...input, key: result.key });
-    show(
-      `<h1>Review saved.</h1><p>Next review: ${esc(saved.schedule.due)}</p><div class="line"><button id="finish">Finish</button>${session.remaining > 1 ? button("next", "Next card", true) : library}</div>`,
-    );
-    bind("#finish", async () => {
-      await v1("study/finish", {});
-      finish();
-    });
-    bind("#next", study);
-  });
-  $("#confirm").focus({ preventScroll: true });
 }
 async function place(idea, session, stop = false) {
   const p = await v1(
@@ -223,6 +237,10 @@ async function place(idea, session, stop = false) {
   );
   const back = `<a href="/study?idea=${idea}" class="btn btn-accent">Return to Study</a>`;
   if (!p.current) {
+    if (stop && !p.tested)
+      return show(
+        `<h1>Placement stopped.</h1><p>You didn’t answer any questions. Your schedule hasn’t changed.</p><div class="line">${back}${library}</div>`,
+      );
     if (!p.tested)
       return show(
         `<h1>No new questions to test.</h1><p>The check uses new cards you can study today. Word-for-word cards stay in Study.</p><div class="line">${back}${library}</div>`,
@@ -281,10 +299,18 @@ async function study() {
     current,
     session,
     library: count,
+    due_today,
     next_due_at,
-  } = await v1("due" + (idea ? "?idea=" + idea : ""));
+  } = await v1(
+    "due" +
+      (new URLSearchParams(location.search).has("idea") ? "?idea=" + idea : ""),
+  );
   if (!current) {
     if (!count) return empty();
+    if (due_today)
+      return show(
+        `<h1>No more cards in this session.</h1><p>Other cards may be outside this topic or waiting for more room in your daily study plan.</p><div class="line"><a class="btn btn-accent" href="/study?idea=0">Study all topics</a>${library}</div>`,
+      );
     return show(
       `<h1>You’re caught up.</h1><p>${next_due_at ? "Next review: " + date(next_due_at) : "No more questions for now."}</p><div class="line">${library}${add}</div>`,
     );

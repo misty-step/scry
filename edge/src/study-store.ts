@@ -82,7 +82,9 @@ const eligible = `WITH pool AS (
 ), room AS (
   SELECT max(0,min(
     10-(SELECT count(*) FROM first_presentations WHERE user_id=? AND day=? AND shown=1),
-    ?-(SELECT count(*) FROM pool WHERE (reps>0 AND NOT(stability>=7 AND direct_verdict='right')) OR (reps=0 AND shown))
+    ?-(SELECT count(*) FROM pool WHERE (reps>0 AND NOT(stability>=7 AND direct_verdict='right')
+       AND NOT (reps=1 AND EXISTS(SELECT 1 FROM reviews r JOIN study_sessions ss ON ss.user_id=r.user_id AND ss.id=r.session_id
+        WHERE r.item_id=pool.id AND ss.study_mode=6 AND r.practice=0))) OR (reps=0 AND shown))
   )) remaining
 ), due AS (
   SELECT * FROM pool WHERE due_at<?
@@ -158,20 +160,18 @@ export class Study {
     ).all<Card>();
     return rs.results;
   }
-  // Sample across the whole topic, within the ordinary introduction
-  // budget. The normal queue takes the first cards in a set instead.
+  // Diagnostic probes have their own cap. Neither reserve nor consume
+  // any of the ten standard introductions.
   async probes(scope: number) {
     return (
       await this.q(
-        eligible +
-          `
-      SELECT ${columns},row_number() OVER(PARTITION BY t.idea_id ORDER BY t.id) sample
-      FROM ${cards} JOIN due a ON t.id=a.id
-      WHERE t.user_id=? AND t.reps=0 AND t.exact=0
-        AND (a.shown OR (SELECT remaining FROM room)>0)
+        `SELECT ${columns},row_number() OVER(PARTITION BY t.idea_id ORDER BY t.id) sample
+      FROM ${cards} WHERE t.user_id=? AND ${live} AND ? IN(i.id,i.parent_id)
+      AND t.reps=0 AND t.exact=0 AND max(t.due_at,t.snoozed_until)<?
       ORDER BY sample,t.id LIMIT 48`,
-        ...this.args(scope),
         this.uid,
+        scope,
+        this.end,
       ).all<Card>()
     ).results;
   }
@@ -273,7 +273,9 @@ export class Study {
     return {
       library: counts?.library || 0,
       due_today: counts?.due_today || 0,
-      next_due_at: iso(counts?.future || 0),
+      next_due_at: iso(
+        counts?.future && counts.future > this.now ? counts.future : 0,
+      ),
       current,
       session,
       queue: waiting.map((x, n) =>
@@ -329,9 +331,9 @@ export class Study {
   ) {
     const uid = this.uid,
       agent = !session,
-      n = practice ? t : next(t, j.verdict, at);
+      n = practice ? t : next(t, j.verdict, at, j.rating);
     const daily =
-      t.reps || practice
+      t.reps || practice || j.placement
         ? ""
         : `AND (EXISTS(SELECT 1 FROM first_presentations WHERE user_id=t.user_id AND item_id=t.id AND shown=1)
     OR (SELECT COUNT(*) FROM first_presentations WHERE user_id=t.user_id AND day=? AND shown=1)<10)`;
@@ -361,7 +363,11 @@ export class Study {
         answer,
         j.verdict,
         j.reason,
-        JSON.stringify({ ops: j.ops }),
+        JSON.stringify({
+          ops: j.ops,
+          rating: j.rating,
+          placement: j.placement,
+        }),
         agent ? "spoken" : "typed",
         j.judge,
         +practice,
@@ -374,7 +380,8 @@ export class Study {
     ];
     const rid = "(SELECT max(id) FROM reviews WHERE user_id=? AND item_id=?)";
     if (!practice) {
-      if (!t.reps) statements.push(this.presentation(t.id, session));
+      if (!t.reps && !j.placement)
+        statements.push(this.presentation(t.id, session));
       statements.push(
         this.q(
           `UPDATE items SET stability=?,difficulty=?,reps=?,lapses=?,last_review=?,due_at=?,direct_stability=?,direct_reviewed_at=?,direct_due_at=?,direct_verdict=?,verification_deadline=0,snoozed_until=0 WHERE user_id=? AND id=?`,
@@ -409,8 +416,8 @@ export class Study {
           uid,
           t.id,
           +agent,
-          t.reps ? "" : this.day,
-          t.reps ? 0 : this.now,
+          t.reps || j.placement ? "" : this.day,
+          t.reps || j.placement ? 0 : this.now,
         ),
         this.q(
           `UPDATE session_items SET review_id=${rid},answer_draft='',help_draft=NULL WHERE user_id=? AND item_id=? AND review_id=0 AND session_id IN(SELECT id FROM study_sessions WHERE user_id=? AND ended_at=0 AND (study_mode=0 OR id=?))`,
