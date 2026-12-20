@@ -187,3 +187,45 @@ test("parallel holds cannot spend the same allowance", async (t) => {
       );
   }
 });
+
+test("preview drafting sends notes only to its generative model and requires explicit approval", async (t) => {
+  const DB = await setup(t);
+  const app = new Hono();
+  app.use("*", async (c, next) => {
+    c.set("uid", 1);
+    c.set("token", null);
+    await next();
+  });
+  app.route("/", api);
+  const data = {
+    items: [
+      {
+        idea: "Optics",
+        question: "What is dispersion?",
+        answer: "Wavelength-dependent refraction.",
+      },
+    ],
+  };
+  const send = globalThis.fetch;
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    if (String(url) !== "https://openrouter.ai/api/v1/chat/completions")
+      return send(url, init);
+    const { model, messages } = JSON.parse(String(init.body));
+    assert.equal(model, "google/gemini-helium");
+    assert.equal(messages[1].content, "Optics");
+    return Response.json({
+      model,
+      usage: { cost: 0.002 },
+      choices: [{ message: { content: JSON.stringify(data) } }],
+    });
+  });
+  const draft = async (query: string) =>
+    app.request(
+      "/api/draft",
+      { method: "POST", body: JSON.stringify({ query }) },
+      { DB, PREVIEW: "1", AI_KEY: "test" },
+    );
+  assert.equal((await draft("🌍".repeat(4000))).status, 422);
+  assert.deepEqual(await (await draft("Optics")).json(), data);
+  assert.equal(await DB.prepare("SELECT count(*) n FROM items").first("n"), 0);
+});

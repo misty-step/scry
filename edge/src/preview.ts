@@ -81,7 +81,7 @@ app.post("/api/auth/sign-in/magic-link", async (c, next) => {
     link = url;
   }).api.signInMagicLink({
     headers: c.req.raw.headers,
-    body: { email, callbackURL: "/study" },
+    body: { email, callbackURL: "/study", errorCallbackURL: "/signin" },
   });
   if (!link) return c.json({ error: "Could not deliver the link." }, 503);
   await setSignedCookie(

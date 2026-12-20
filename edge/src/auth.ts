@@ -55,6 +55,7 @@ export async function freshLibrary(env: Bindings, headers: Headers) {
     body: {
       email: crypto.randomUUID() + "@preview.invalid",
       callbackURL: "/study",
+      errorCallbackURL: "/signin",
     },
   });
   return link;

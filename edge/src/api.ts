@@ -509,7 +509,8 @@ app.post("/api/draft", (c) =>
               },
               signal: AbortSignal.timeout(24000),
               body: JSON.stringify({
-                model: "openai/gpt-6.2-sol",
+                model: "google/gemini-helium",
+                reasoning: { effort: "minimal" },
                 max_tokens: 2000,
                 usage: { include: true },
                 response_format: { type: "json_object" },

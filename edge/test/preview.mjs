@@ -43,7 +43,9 @@ try {
   const { link } = await (await expect(get(a, sink), 200, "inbox")).json();
   await expect(get(a, sink), 404, "consumed inbox");
   await get(a, link);
-  await get(b, link);
+  const replay = await get(b, link);
+  assert.match(await replay.text(), /expired or was already used/);
+  events.push("Replay explained");
   await expect(get(b, "/api/settings"), 401, "link replay");
   const plan = async (status) =>
     assert.equal((await (await get(a, "/api/billing")).json()).status, status);

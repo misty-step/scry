@@ -1,3 +1,4 @@
+import { next } from "../src/study-engine.ts";
 import { URL } from "node:url";
 // Fixed synthetic data only. Rehearse the full snapshot import on empty local
 // D1 and emit just the base inserts for the existing preview, whose triggers
@@ -23,11 +24,23 @@ for (let i = 10001; i <= 10064; i++) {
  INSERT INTO subscriptions(user_id,customer_ref,subscription_ref,status,period_start,period_end,allowance_micros)
  VALUES(${i},'fixture:${i}','legacy:${i}','${status}',unixepoch()-2678400,unixepoch()+${status === "active" ? 2419200 : -86400},500000);
  INSERT INTO ideas(id,user_id,title,created_at) VALUES(${i},${i},'Light and colour',unixepoch()-864000);
- INSERT INTO items(id,user_id,idea_id,prompt,answer,created_at,due_at,reps,stability,last_review)
- VALUES(${i},${i},${i},'Why does a prism split white light into colours?','Different wavelengths bend by different amounts.',unixepoch()-864000,unixepoch()-60,1,2,unixepoch()-172800);
+ INSERT INTO items(id,user_id,idea_id,prompt,answer,created_at,due_at,reps,stability,difficulty,last_review)
+ VALUES(${i},${i},${i},'Why does a prism split white light into colours?','Different wavelengths bend by different amounts.',unixepoch()-864000,unixepoch()-60,1,2,5.1618,unixepoch()-172800);
  INSERT INTO reviews(id,user_id,item_id,at,answer,verdict,reason)
  VALUES(${i},${i},${i},unixepoch()-172800,'Each wavelength refracts differently.','right','Different wavelengths bend by different amounts.');
  `);
+}
+// A matching checksum cannot prove that an imported card can be reviewed.
+for (const row of db
+  .prepare(
+    "SELECT reps,lapses,stability,difficulty,due_at,last_review FROM items",
+  )
+  .all()) {
+  next(
+    row as unknown as Parameters<typeof next>[0],
+    "right",
+    Math.floor(Date.now() / 1000),
+  );
 }
 db.close();
 const target = await local();

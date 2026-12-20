@@ -31,7 +31,7 @@ for (const width of [1280, 390]) {
       automaticPresenceSimulation: true,
     },
   });
-  p.setDefaultTimeout(7500);
+  p.setDefaultTimeout(15000);
   p.on("pageerror", (err) => console.error(err.message));
   p.on("response", (r) => {
     if (r.status() >= 400) console.error(r.status(), new URL(r.url()).pathname);
@@ -49,6 +49,7 @@ for (const width of [1280, 390]) {
     await p.goto(origin);
     await snap("home");
     await p.locator('a[href="/signup"]').click();
+    await p.waitForLoadState("domcontentloaded");
     await p.locator("#sample").click();
     await p.locator("#begin").waitFor();
     await snap("empty");

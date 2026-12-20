@@ -115,6 +115,7 @@ app.get("*", (c) => {
       c.env.PREVIEW === "1",
       !!(c.env.AI_KEY && c.env.DECISIONS_KEY),
       !!c.env.EMAIL,
+      path === "/signin" && c.req.query("error") === "INVALID_TOKEN",
     ),
   );
 });

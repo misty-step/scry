@@ -106,6 +106,7 @@ bind("#email", async (form) => {
   await request("auth/sign-in/magic-link", {
     email: form.elements.email.value,
     callbackURL: "/study",
+    errorCallbackURL: "/signin",
   });
   form.innerHTML = "<p>Check your inbox. The link expires in five minutes.</p>";
 });
@@ -366,9 +367,16 @@ function create(card = {}) {
     location.assign("/library");
   });
   bind("#draft", async (form) => {
-    const { items } = await request("draft", {
-      query: form.elements.query.value,
-    });
+    const generate = $("#generate");
+    generate.textContent = "Drafting cards…";
+    let items;
+    try {
+      ({ items } = await request("draft", {
+        query: form.elements.query.value,
+      }));
+    } finally {
+      generate.textContent = "Draft cards";
+    }
     $("#drafts").innerHTML =
       items
         .map(

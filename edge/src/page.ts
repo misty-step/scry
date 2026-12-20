@@ -6,6 +6,7 @@ export function page(
   preview: boolean,
   ai: boolean,
   mail: boolean,
+  invalidLink = false,
 ) {
   const home = path === "/",
     sign = ["/signin", "/signup"].includes(path),
@@ -40,6 +41,7 @@ export function page(
   const signIn = `<section class="column signin-card">
    <span class="phase-plate" data-phase-name="Mastering" aria-hidden="true"></span>
    <h1 class="display">${path === "/signup" ? "Start studying" : "Sign in"}</h1>
+   ${invalidLink ? `<p role="alert">This sign-in link has expired or was already used. Request a new link or use your saved passkey.</p>` : ""}
    ${mail && !preview ? `<form id="email" class="form"><label>Email<input class="input" type="email" name="email" required autocomplete="email"></label><button class="btn btn-accent">Email me a sign-in link</button></form>` : ""}
    ${
      preview
