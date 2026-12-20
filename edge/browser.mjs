@@ -66,8 +66,10 @@ for (const width of [1280, 390]) {
     assert.equal(await p.locator("#list .entry").count(), 1);
     await p.locator("#theme").click();
     await p.locator("#theme:not(:disabled)").waitFor();
-    await p.locator("#theme").click();
-    await p.locator("#theme:not(:disabled)").waitFor();
+    assert.equal(
+      await p.evaluate(() => document.documentElement.dataset.theme),
+      "dark",
+    );
     await snap("dark");
     await p.locator('[aria-label="Settings"]').click();
     await p.locator('a[href="/progress"]').click();

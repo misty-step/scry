@@ -69,18 +69,65 @@ function show(html) {
   scrollTo(0, 0);
 }
 const theme = $("#theme"),
-  themes = ["system", "light", "dark"];
-function appearance(t) {
-  document.documentElement.dataset.theme = t;
-  localStorage.setItem("appearance", t);
-  theme.textContent = { system: "◐", light: "☼", dark: "☾" }[t];
-  theme.title = "Appearance: " + t;
-  theme.setAttribute("aria-label", theme.title);
+  systemDark = matchMedia("(prefers-color-scheme: dark)"),
+  themeLabels = { system: "System", light: "Light", dark: "Dark" };
+function currentTheme() {
+  const t = document.documentElement.dataset.theme;
+  return t === "light" || t === "dark" ? t : "system";
 }
-appearance(document.documentElement.dataset.theme);
+function nextTheme(current) {
+  const osTheme = systemDark.matches ? "dark" : "light";
+  const effective = current === "system" ? osTheme : current;
+  const target = effective === "dark" ? "light" : "dark";
+  return target === osTheme ? "system" : target;
+}
+function syncThemeMeta(mode) {
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  if (!meta) return;
+  meta.content = mode === "system" ? "light dark" : mode;
+  const light = meta.dataset.light || "#ECE7DB",
+    dark = meta.dataset.dark || "#0E1115";
+  document
+    .querySelectorAll('meta[name="theme-color"]')
+    .forEach((m) => m.remove());
+  const add = (content, media) => {
+    const m = document.createElement("meta");
+    m.name = "theme-color";
+    m.content = content;
+    if (media) m.media = media;
+    document.head.append(m);
+  };
+  if (mode === "light") add(light);
+  else if (mode === "dark") add(dark);
+  else {
+    add(light, "(prefers-color-scheme: light)");
+    add(dark, "(prefers-color-scheme: dark)");
+  }
+}
+function appearance(t) {
+  const mode = t === "light" || t === "dark" ? t : "system";
+  if (mode === "system") {
+    document.documentElement.removeAttribute("data-theme");
+    localStorage.removeItem("appearance");
+  } else {
+    document.documentElement.dataset.theme = mode;
+    localStorage.setItem("appearance", mode);
+  }
+  syncThemeMeta(mode);
+  if (theme) {
+    const next = nextTheme(mode);
+    const label =
+      "Appearance: " + themeLabels[mode] + ". Switch to " + themeLabels[next];
+    theme.title = label;
+    theme.setAttribute("aria-label", label);
+  }
+}
+appearance(currentTheme());
+systemDark.addEventListener("change", () => {
+  if (currentTheme() === "system") appearance("system");
+});
 bind("#theme", async () => {
-  const t =
-    themes[(themes.indexOf(document.documentElement.dataset.theme) + 1) % 3];
+  const t = nextTheme(currentTheme());
   appearance(t);
   if (view) await request("settings", { theme: t }, "PATCH");
 });
@@ -121,30 +168,6 @@ bind("#pass", async () => {
   await signin();
   location.assign("/study");
 });
-if ($(".specimen")) {
-  const steps = [...document.querySelectorAll("[data-specimen-step]")];
-  let index = 2;
-  function select(i) {
-    index = i;
-    steps.forEach((s, j) => s.setAttribute("aria-pressed", j === i));
-    document
-      .querySelectorAll("[data-specimen-stage]")
-      .forEach((el, j) => el.classList.toggle("is-shown", i === j));
-  }
-  const timer = matchMedia("(prefers-reduced-motion: reduce)").matches
-    ? null
-    : setInterval(() => {
-        if (!$(".specimen").matches(":hover,:focus-within"))
-          select((index + 1) % 3);
-      }, 4100);
-  steps.forEach(
-    (el, i) =>
-      (el.onclick = () => {
-        clearInterval(timer);
-        select(i);
-      }),
-  );
-}
 
 const library = '<a class="btn" href="/library">Browse topics</a>';
 const count = (n, label) => n + " " + label + (n === 1 ? "" : "s");

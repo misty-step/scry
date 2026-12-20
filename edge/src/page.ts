@@ -21,6 +21,38 @@ const terms = `<p>These terms are an agreement between you and Misty Step, which
    <h2>Our responsibility</h2><p>We work hard to keep Scry available and your data safe, but we provide it as it is, without guarantees. To the extent the law allows, our total liability to you is limited to what you paid us in the previous 12 months.</p>
    <h2>Governing law</h2><p>These terms are governed by the laws of the State of Tennessee, USA. If we change them, we will update this page and its date, and tell you by email about significant changes.</p>`;
 
+const themeIcons = `<svg class="icon icon-system-theme" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M9 4v16M6 6v12"/></svg><svg class="icon icon-light-theme" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="icon icon-dark-theme" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.9 13.3A9 9 0 0 1 10.7 3.1a9 9 0 1 0 10.2 10.2Z"/></svg>`;
+const landingFooter = `<footer class="foot frame foot-public">
+  <div class="colophon">
+    <div class="imprint">
+      <a class="return" href="#top" aria-label="Scry, back to top">Scry</a>
+      <div class="imprint-meta">
+        <span class="mb-credit">By <a href="https://mistystep.io/">Misty Step</a></span>
+        <nav class="legal-links" aria-label="Legal">
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/LICENSE">MIT license</a>
+        </nav>
+      </div>
+    </div>
+    <div class="questions">
+      <details name="about"><summary>What can I learn?</summary>
+        <p>Start with a question, paste your notes, or pick a starter set. Scry can help you explain a concept in your own words or learn a passage word for word.</p>
+      </details>
+      <details name="about"><summary>How does practice work?</summary>
+        <p>Read a short lesson, then answer from memory. Scry explains what you missed and gives you more time between questions as recall gets easier.</p>
+      </details>
+      <details name="about"><summary>What happens after 7 days?</summary>
+        <p>Keep studying for $5 per month. If you haven’t added a card, your trial ends without a charge.</p>
+      </details>
+    </div>
+  </div>
+  <figure class="plate ending" aria-hidden="true">
+    <img src="/landing/delphi.jpg" alt="" decoding="async" loading="lazy">
+    <canvas data-plate="delphi" aria-hidden="true"></canvas>
+  </figure>
+</footer>`;
+
 export function page(
   path: string,
   preview: boolean,
@@ -68,15 +100,22 @@ export function page(
    }
    <button id="pass" class="btn">Sign in with a passkey</button>
  </section>`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} · scry</title><link rel="icon" href="/static/favicon.svg">
- <script src="/theme.js"></script><link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/edge.css">
- ${home ? '<script defer src="/static/field.js"></script>' : ""}<script type="module" src="/screen.js"></script></head>
- <body data-ai="${ai}"><a class="skip" href="#main">Skip to content</a>
+  const nav = home
+    ? `<nav class="nav" aria-label="Account"><a href="/signin">Sign in</a></nav>`
+    : `<nav class="tabs">${app ? `<a href="/study" ${path === "/study" ? 'aria-current="page"' : ""}>Study</a><a href="/library" ${["/library", "/topics", "/create", "/starter-sets", "/removed"].includes(path) || path.startsWith("/library/") ? 'aria-current="page"' : ""}>Topics</a>` : path !== "/signin" ? '<a href="/signin">Sign in</a>' : ""}</nav>`;
+  const footer = home
+    ? landingFooter
+    : `<footer class="foot frame foot-public"><span class="mb-credit">By <a href="https://mistystep.io/">Misty Step</a></span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/LICENSE">MIT license</a></footer>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="light dark" data-light="#ECE7DB" data-dark="#0E1115"><meta name="theme-color" content="#ECE7DB" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0E1115" media="(prefers-color-scheme: dark)"><title>${title} · scry</title><link rel="icon" href="/static/favicon.svg">
+ <link rel="preload" href="/static/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/static/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+ <script src="/theme.js"></script><link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/edge.css">${home ? '<link rel="stylesheet" href="/landing/press.css"><script defer src="/landing/plates.js"></script>' : ""}
+ <script type="module" src="/screen.js"></script></head>
+ <body${home ? ' id="top" class="public-print" data-edition="c" data-ending="a"' : ""} data-ai="${ai}"><a class="skip" href="#main">Skip to content</a>
  <header class="top frame ${app ? "top-app" : ""}">${brand}
- <nav class="tabs">${app ? `<a href="/study" ${path === "/study" ? 'aria-current="page"' : ""}>Study</a><a href="/library" ${["/library", "/topics", "/create", "/starter-sets", "/removed"].includes(path) || path.startsWith("/library/") ? 'aria-current="page"' : ""}>Topics</a>` : path !== "/signin" ? '<a href="/signin">Sign in</a>' : ""}</nav>
- <button id="theme" class="theme-button" aria-label="Appearance"></button>
+ ${nav}
+ <button id="theme" type="button" class="theme-button" aria-label="Appearance">${themeIcons}</button>
  ${app ? `<a href="/settings" aria-label="Settings" class="theme-button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0116 0"/></svg></a>` : ""}</header>
  <main id="main" class="frame" tabindex="-1">${legal ? policy : home ? landing : sign ? signIn : '<section id="view" class="flow" aria-live="polite">Opening…</section>'}
  <p id="notice" role="alert"></p></main>
- <footer class="foot frame foot-public"><span class="mb-credit">By <a href="https://mistystep.io/">Misty Step</a></span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/LICENSE">MIT license</a></footer></body></html>`;
+ ${footer}</body></html>`;
 }

@@ -90,6 +90,12 @@ copy, health and the test-route boundary are described in the runbook's
 section 2; deploy only `wrangler.production.jsonc`, and only in the fenced
 window. Never deploy the preview configurations to production.
 
+## 0.11.1 · Restored Cobalt Globe landing hero, FAQ footer & 1-click theme toggle
+
+Restores the Dec 18 Cobalt Globe full-bleed hero, Umber Gable editorial colophon FAQ band (`What can I learn?`, `How does practice work?`, `What happens after 7 days?`) with `/privacy`, `/terms`, and `/LICENSE` links, and the engraved Delphi landscape frieze onto the Cloudflare Worker (`edge/`). Removes the retired Nov 26 Ozymandias specimen markup, `field.js` canvas dots, and specimen scripts/styles from `edge/`. Fixes the appearance toggle to switch visibly to Dark on the very first click from an OS-light default while continuing to follow OS `prefers-color-scheme` live and replacing glyph characters with Scry's inline line-art SVG theme icons.
+
+Technical changelog: adds `edge/public/landing/{globe.jpg,delphi.jpg,grain.svg,plates.js,press.css}` scoped to `/`, removes `field.js` from `edge/assets.sh` and `edge/src/page.ts`, removes `.specimen` markup/styles/script from `landing.html`/`edge.css`/`screen.js`, and switches `theme.js`/`screen.js` to unset `data-theme` in system mode and flip directly to the opposite of the active OS scheme on click 1.
+
 ## 0.11.0 · Explain-Back and placement
 
 On a new topic, choose **Test out what I already know**. Each answer schedules

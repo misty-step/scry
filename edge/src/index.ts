@@ -147,6 +147,8 @@ app.route("/", api);
 app.get("*", (c) => {
   const path = c.req.path;
   if (path.startsWith("/api/")) return c.json({ error: "Not found." }, 404);
+  if (path.startsWith("/static/") || path.startsWith("/landing/"))
+    return c.notFound();
   const open = ["/", "/signin", "/signup"].includes(path);
   if (c.get("uid") && open) return c.redirect("/study");
   if (!c.get("uid") && !open) return c.redirect("/signin");
