@@ -578,7 +578,7 @@ function testCheckout() {
     ) +
       `<section class="paper"><h2>Scry monthly plan</h2><p>$5 a month · renews monthly until you cancel</p>
  <p class="caption">This is Stripe’s test mode. No real card is charged.</p>
- <div class="line">${button("pay", "Pay with test card", true)}${button("decline", "Try a declined card")}</div></section>`,
+ <div class="line">${button("pay", "Pay with test card", true)}${button("decline", "Try a declined card")}</div></section>${signing}`,
   );
   bind("#pay", async () => {
     const { receipts } = await request("preview/stripe/checkout", {
@@ -590,6 +590,33 @@ function testCheckout() {
     request("preview/stripe/checkout", { card: "decline" }),
   );
 }
+const signing =
+  '<p class="caption">Want to check the Stripe signature yourself? <a href="/preview/stripe/webhook">Send your own signed test event</a>.</p>';
+async function testWebhook() {
+  const hook = await request("preview/stripe/webhook");
+  const body = hook.example && JSON.stringify(hook.example);
+  show(
+    heading(
+      "Send a signed test event",
+      '<a href="/billing">Return to Scry</a>',
+    ) +
+      `<section class="paper"><h2>How Scry checks Stripe updates</h2>
+ <p>Scry accepts a plan change only when it is signed with the webhook secret. This test copy’s secret is shown below so you can sign an event yourself. A changed body, a wrong secret or a timestamp more than five minutes old is refused. Sending the same event twice changes nothing the second time.</p>
+ <p><strong>Endpoint</strong><br><code>${esc(hook.endpoint)}</code></p>
+ <p><strong>Test signing secret</strong><br><code>${esc(hook.secret)}</code></p>
+ ${
+   body
+     ? `<p><strong>Example: toggle “cancel at period end” on your subscription</strong></p>
+ <pre class="response">SECRET='${esc(hook.secret)}'
+BODY='${esc(body)}'
+T=$(date +%s)
+SIG=$(printf '%s.%s' "$T" "$BODY" | openssl dgst -sha256 -hmac "$SECRET" | sed 's/^.* //')
+curl -X POST '${esc(hook.endpoint)}' -H "Stripe-Signature: t=$T,v1=$SIG" --data-raw "$BODY"</pre>
+ <p class="caption">Run it twice: the first reply says “processed”, the second “duplicate”. Then reload Billing to see the change.</p>`
+     : "<p>Subscribe first to get a subscription you can change.</p>"
+ }</section>`,
+  );
+}
 async function testPortal() {
   const plan = await request("preview/stripe/portal");
   const ended = plan.status === "ended";
@@ -598,10 +625,12 @@ async function testPortal() {
       `<section class="paper"><h2>Scry monthly plan</h2>
  <p>${ended ? "This plan has ended." : (plan.cancels ? "Cancels on " : "Renews on ") + date(plan.period_end)}${plan.status === "past_due" ? " · last payment failed" : ""}</p>
  <p class="caption">This is Stripe’s test mode. No real card is charged.</p>
- ${ended ? "" : `<div class="line">${plan.cancels ? button("resume", "Keep my plan", true) : button("cancel", "Cancel plan", true)}${button("end", "End plan now")}</div>`}</section>
+ ${plan.status === "past_due" ? `<h3>Payment method</h3><p>Test card ending 0341 was declined.</p><div>${button("card", "Replace card and pay now", true)}</div>` : ""}
+ ${ended ? "" : `<div class="line">${plan.cancels ? button("resume", "Keep my plan", plan.status !== "past_due") : button("cancel", "Cancel plan", plan.status !== "past_due")}${button("end", "End plan now")}</div>`}</section>
+ ${signing}
  ${ended ? "" : `<section class="paper"><h2>Try a future month</h2><p>See what happens at the next renewal.</p><div class="line">${button("renew", "Renew now")}${button("fail", "Fail the next payment")}</div></section>`}`,
   );
-  for (const action of ["cancel", "resume", "end", "renew", "fail"])
+  for (const action of ["cancel", "resume", "end", "renew", "fail", "card"])
     bind("#" + action, async () => {
       const { receipts } = await request("preview/stripe/portal", { action });
       delivered("Plan updated", receipts, "/preview/stripe/portal");
@@ -623,6 +652,7 @@ async function openPage() {
   if (path === "/billing") return billing();
   if (path === "/preview/stripe/checkout") return testCheckout();
   if (path === "/preview/stripe/portal") return testPortal();
+  if (path === "/preview/stripe/webhook") return testWebhook();
   if (path === "/progress") return progress();
   if (path === "/removed") return removed();
   if (path === "/starter-sets") return shelf();

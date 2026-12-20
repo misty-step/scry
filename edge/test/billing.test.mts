@@ -475,6 +475,40 @@ test("preview test billing runs signed events through the real webhook path", as
   await call("/api/preview/stripe/portal", { action: "resume" });
   await call("/api/preview/stripe/portal", { action: "fail" });
   assert.equal((await plan(DB))!.status, "past_due");
+  assert.equal(
+    (await call("/api/preview/stripe/portal", { action: "card" })).json.receipts
+      .length,
+    2,
+  );
+  assert.equal((await plan(DB))!.status, "active");
+  assert.equal(
+    (await call("/api/preview/stripe/portal", { action: "card" })).status,
+    409,
+  );
+  // A reviewer signs the example with the shown test secret themselves.
+  const hook = (await call("/api/preview/stripe/webhook")).json;
+  const own = JSON.stringify(hook.example);
+  const t1 = Math.floor(Date.now() / 1000);
+  const mine = await receive(env as any, own, await sign(hook.secret, own, t1));
+  assert.deepEqual([mine.status, mine.receipt.result], [200, "processed"]);
+  assert.equal((await plan(DB))!.cancel_at_period_end, 1);
+  const again = await receive(
+    env as any,
+    own,
+    await sign(hook.secret, own, t1),
+  );
+  assert.equal(again.receipt.result, "duplicate");
+  const tampered = own.replace(
+    '"cancel_at_period_end":true',
+    '"cancel_at_period_end":false',
+  );
+  assert.equal(
+    (await receive(env as any, tampered, await sign(hook.secret, own, t1)))
+      .status,
+    400,
+  );
+  await call("/api/preview/stripe/portal", { action: "resume" });
+  await call("/api/preview/stripe/portal", { action: "fail" });
   await call("/api/preview/stripe/portal", { action: "renew" });
   p = (await plan(DB))!;
   assert.equal(p.status, "active");

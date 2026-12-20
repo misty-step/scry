@@ -320,4 +320,19 @@ body > main.frame {
 }
 /* The next page fetches its own content; never cross-fade stale questions
    into a loading state. */
-@view-transition { navigation: none; }
+@view-transition {
+  navigation: none;
+}
+.legal ul {
+  list-style: disc;
+  padding-left: 1.25em;
+  display: grid;
+  gap: 8px;
+}
+.flow pre.response {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font:
+    13px/1.5 ui-monospace,
+    monospace;
+}

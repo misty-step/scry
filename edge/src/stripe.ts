@@ -327,7 +327,7 @@ export async function receive(
             "UPDATE subscriptions SET card_error=? WHERE subscription_ref=? AND status='past_due'",
           )
           .bind(
-            "Your card was declined. Update it in Manage plan.",
+            "Your card was declined. Replace it in Manage plan.",
             o.subscription,
           ),
       );

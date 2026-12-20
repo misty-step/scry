@@ -62,6 +62,8 @@ const helpers: [string, string][] = [
   ["GET", "/api/preview/mailbox"],
   ["GET", "/preview/stripe/checkout"],
   ["GET", "/preview/stripe/portal"],
+  ["GET", "/preview/stripe/webhook"],
+  ["GET", "/api/preview/stripe/webhook"],
   ["POST", "/api/preview/stripe/checkout"],
   ["GET", "/api/preview/stripe/portal"],
   ["POST", "/api/preview/stripe/portal"],

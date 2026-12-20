@@ -158,7 +158,7 @@ app.post("/api/preview/stripe/portal", (c) =>
   body(
     c,
     z.strictObject({
-      action: z.enum(["cancel", "resume", "end", "renew", "fail"]),
+      action: z.enum(["cancel", "resume", "end", "renew", "fail", "card"]),
     }),
     async ({ action }) => {
       const uid = c.get("uid");
@@ -167,6 +167,10 @@ app.post("/api/preview/stripe/portal", (c) =>
         return c.json({ error: "No payment method is connected." }, 409);
       if (row.status === "ended")
         return c.json({ error: "This subscription has already ended." }, 409);
+      // A new card retries the open invoice, as Stripe's portal does.
+      if (action === "card" && row.status !== "past_due")
+        return c.json({ error: "There is no failed payment to retry." }, 409);
+      if (action === "card") action = "renew";
       const at = (
         status: string,
         start: number,
@@ -234,5 +238,37 @@ app.post("/api/preview/stripe/portal", (c) =>
     },
   ),
 );
+
+// Lets a reviewer sign their own events for this learner and send them to
+// the real endpoint. The secret is this preview's test signing secret
+// (derived, never AUTH_SECRET itself); production has no such page.
+app.get("/api/preview/stripe/webhook", async (c) => {
+  const uid = c.get("uid");
+  const row = await plan(c, uid);
+  const now = Math.floor(Date.now() / 1000);
+  const sub = row?.customer_ref.startsWith("cus_")
+    ? subscription(
+        uid,
+        row.subscription_ref,
+        row.customer_ref,
+        row.status === "ended" ? "canceled" : "active",
+        row.period_start,
+        row.period_end,
+        !row.cancel_at_period_end,
+      )
+    : null;
+  return c.json({
+    endpoint: c.env.ORIGIN + "/webhooks/stripe",
+    secret: await webhookSecret(c.env),
+    example: sub && {
+      id: "evt_test_yours_" + now,
+      object: "event",
+      type: "customer.subscription.updated",
+      created: now,
+      livemode: false,
+      data: { object: sub },
+    },
+  });
+});
 
 export default app;
