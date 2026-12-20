@@ -1,0 +1,246 @@
+import { test, type TestContext } from "node:test";
+import assert from "node:assert/strict";
+import { writeFileSync } from "node:fs";
+import { Hono } from "hono";
+import { setup } from "./api-fixture.mts";
+import { explain, fastVerdict } from "../src/recall.ts";
+import { models } from "../src/models.ts";
+import study from "../src/study.ts";
+import gold from "./recall-gold.json" with { type: "json" };
+import responses from "./recall-responses.json" with { type: "json" };
+
+test("gold: replay actual provider responses through both graders and metering", async (t) => {
+  const DB = await setup(t);
+  const calls = [...responses];
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    const payload = JSON.parse(String(init.body));
+    const reply = calls.shift()!;
+    assert.equal(
+      payload.model,
+      reply.answers ? models.multimodal : models.drafting,
+    );
+    assert.ok(url.endsWith(reply.answers ? "decisions" : "chat/completions"));
+    return Response.json(reply);
+  });
+  for (const [
+    index,
+    [question, reference, answer, expected],
+  ] of gold.entries()) {
+    const n = calls.length;
+    const j = await explain(
+      { DB, AI_KEY: "test", DECISIONS_KEY: "test" } as any,
+      1,
+      question,
+      reference,
+      answer,
+    );
+    assert.ok(j && j !== "allowance");
+    assert.equal(j.verdict, expected);
+    assert.equal(n - calls.length, [2, 1, 2, 1, 1, 2][index]);
+    if (expected === "close") assert.match(j.reason, /\?/);
+  }
+  assert.equal(calls.length, 0);
+  assert.equal(await DB.prepare("SELECT count(*) n FROM usage").first("n"), 9);
+});
+test("threshold, inconsistent distribution and abstention never award uncertain credit", () => {
+  const base = { type: "choice", choice: "right" };
+  assert.equal(fastVerdict({ ...base, confidence: 0.899 }), null);
+  assert.equal(fastVerdict({ ...base, confidence: 0.9 }), "right");
+  assert.equal(
+    fastVerdict({ ...base, choice: "abstain", confidence: 1 }),
+    null,
+  );
+  assert.equal(
+    fastVerdict({
+      ...base,
+      confidence: 1,
+      probabilities: { right: 1, close: 1, missed: 0, abstain: 0 },
+    }),
+    null,
+  );
+  assert.equal(fastVerdict(base), null);
+});
+async function fixture(t: TestContext, model: string) {
+  const events: string[] = [];
+  if (process.env.RECALL_HISTORY)
+    t.after(() =>
+      writeFileSync(
+        process.env.RECALL_HISTORY + "-" + model + ".json",
+        JSON.stringify(
+          { model, events, passed: t.passed, error: t.error?.message },
+          null,
+          2,
+        ),
+      ),
+    );
+  const DB = await setup(t);
+  await DB.batch([
+    DB.prepare(
+      "INSERT INTO ideas(id,user_id,title,created_at,parent_id) VALUES(1,1,'Space',1,NULL),(2,1,'Solar',1,1),(3,1,'Sky',1,1),(4,2,'Private',1,NULL)",
+    ),
+    ...Array.from({ length: 13 }, (_, i) =>
+      DB.prepare(
+        "INSERT INTO items(id,user_id,idea_id,prompt,answer,exact,created_at,due_at) VALUES(?,1,?,'Question','Reference',?,1,1)",
+      ).bind(i + 1, i < 7 ? 2 : 3, +!i),
+    ),
+  ]);
+  let uid = 1,
+    reply = responses[4],
+    calls = 0;
+  t.mock.method(globalThis, "fetch", async () => {
+    calls++;
+    return Response.json(reply);
+  });
+  const api = new Hono();
+  api.use("*", async (c, n) => {
+    c.set("uid", uid);
+    await n();
+  });
+  api.route("/", study);
+  async function call(path: string, data?: unknown, status = 200) {
+    const res = await api.request(
+      "/api/v1/" + path,
+      data
+        ? {
+            method: "POST",
+            body: JSON.stringify(data),
+            headers: { "Content-Type": "application/json" },
+          }
+        : {},
+      { DB, AI_KEY: "test", DECISIONS_KEY: "test" },
+    );
+    const body: any = await res.json();
+    events.push(
+      path +
+        " " +
+        res.status +
+        " " +
+        (body.verdict ?? body.current?.id ?? body.tested ?? body.error ?? ""),
+    );
+    assert.equal(res.status, status, JSON.stringify(body));
+    return body;
+  }
+  return {
+    DB,
+    call,
+    user: (n: number) => (uid = n),
+    set: (i: number) => (reply = responses[i]),
+    count: () => calls,
+  };
+}
+test("placement: adapt, enforce ownership and cap, preserve untested and exact cards", async (t) => {
+  const { call, DB, count, user, set } = await fixture(t, "placement");
+  await call("recall/placement", { idea: 4 }, 409);
+  let p = await call("recall/placement", { idea: 1 });
+  assert.equal(p.current.id, 2);
+  const session = p.session;
+  user(2);
+  await call("recall/placement", { session }, 409);
+  user(1);
+  for (let turn = 0; turn < 6; turn++) {
+    const attempt = { session, item_id: p.current.id, answer: "Test" };
+    if (turn === 0) set(2);
+    else set(5);
+    await call("recall/check", attempt, 201);
+    await call("recall/check", attempt, 409);
+    p = await call("recall/placement", { session });
+    if (turn === 0) assert.equal(p.current.id, 3);
+    if (turn === 1) assert.equal(p.current.id, 8);
+  }
+  assert.equal(p.current, undefined);
+  assert.equal(p.tested, 6);
+  assert.equal(p.placed, 5);
+  assert.equal(p.mastery.length, 2);
+  assert.equal(count(), 6);
+  await call("recall/placement", { session }, 409);
+  assert.equal(
+    await DB.prepare(
+      "SELECT count(*) n FROM items WHERE reps=1 AND due_at=last_review+4*86400 AND exact=0",
+    ).first("n"),
+    5,
+  );
+  assert.equal(
+    await DB.prepare("SELECT count(*) n FROM items WHERE reps=0").first("n"),
+    7,
+  );
+});
+test("explain: feedback before consent, no forgery, one grade and one schedule", async (t) => {
+  const { call, DB, count, user, set } = await fixture(t, "explain");
+  await DB.prepare("UPDATE items SET deleted_at=1 WHERE exact=1").run();
+  const { current, session } = await call("due?idea=1");
+  const card = { session: session.id, item_id: current.id };
+  user(2);
+  await call("recall/check", { ...card, answer: "Mine" }, 409);
+  user(1);
+  set(5);
+  const result = await call("recall/check", { ...card, answer: "Mine" });
+  assert.equal(result.verdict, "correct");
+  assert.equal(
+    await DB.prepare("SELECT count(*) n FROM reviews").first("n"),
+    0,
+  );
+  assert.equal(
+    (await call("recall/check", { ...card, answer: "Mine" })).key,
+    result.key,
+  );
+  await call("recall/check", { ...card, key: crypto.randomUUID() }, 409);
+  assert.equal((await call("due?idea=1")).current.feedback_ready, true);
+  assert.equal(
+    (await call("recall/check", { ...card, resume: true })).key,
+    result.key,
+  );
+  const confirm = { ...card, key: result.key };
+  await call("recall/check", confirm, 201);
+  await call("recall/check", confirm, 409);
+  assert.equal(count(), 1);
+  assert.equal(
+    await DB.prepare("SELECT count(*) n FROM reviews").first("n"),
+    1,
+  );
+});
+
+test("two misses finish placement early; unchanged standard due queue remains available", async (t) => {
+  const { call, set } = await fixture(t, "early");
+  set(2);
+  let p = await call("recall/placement", { idea: 1 });
+  for (let turn = 0; turn < 2; turn++) {
+    const again = await call("recall/placement", { session: p.session });
+    assert.equal(again.current.id, p.current.id);
+    await call(
+      "recall/check",
+      { session: p.session, item_id: p.current.id, answer: "Test" },
+      201,
+    );
+    p = await call("recall/placement", { session: p.session });
+  }
+  assert.equal(p.current, undefined);
+  assert.deepEqual(p.mastery, [{ title: "Solar", level: 0, tested: 2 }]);
+  assert.equal((await call("due")).current.id, 1);
+});
+test("no model receipt, expired plan, edits and exact cards cannot move the schedule", async (t) => {
+  const { call, set, DB } = await fixture(t, "unavailable");
+  const { current, session } = await call("due");
+  const card = { session: session.id, item_id: current.id, answer: "test" };
+  await call("recall/check", card, 409);
+  await DB.prepare("UPDATE items SET deleted_at=1 WHERE exact=1").run();
+  card.item_id = (await call("due")).current.id;
+  set(1);
+  await call("recall/check", card, 503);
+  set(5);
+  const result = await call("recall/check", card);
+  const confirm = {
+    session: session.id,
+    item_id: card.item_id,
+    key: result.key,
+  };
+  await DB.prepare("UPDATE items SET answer='Changed' WHERE id=?")
+    .bind(card.item_id)
+    .run();
+  await call("recall/check", confirm, 409);
+  await DB.prepare("UPDATE subscriptions SET status='ended'").run();
+  await call("recall/check", confirm, 402);
+  assert.equal(
+    await DB.prepare("SELECT count(*) n FROM reviews").first("n"),
+    0,
+  );
+});

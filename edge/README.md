@@ -89,3 +89,32 @@ The importer's Stripe comparison is read-only. Production billing, legal
 copy, health and the test-route boundary are described in the runbook's
 section 2; deploy only `wrangler.production.jsonc`, and only in the fenced
 window. Never deploy the preview configurations to production.
+
+## 0.11.0 · Explain-Back and placement
+
+On a new topic, choose **Test out what I already know**. Each answer schedules
+one new conceptual card. Correct recalls return in four days; other cards
+return tomorrow. The check samples another concept after success or a second
+example after a gap. It ends at six questions, two consecutive misses,
+the introduction budget, or **Finish**. The 0–5 score averages the evidence
+for each tested concept (5 complete, 2 partial, 0 missed, rounded). This
+estimate is not long-term mastery. There is no credit for unseen cards.
+
+**Explain-Back** in Study checks a written explanation before the learner
+decides whether to apply Scry's suggested review or leave the card due.
+Pending feedback survives reload. The ordinary review and exact-text
+paths do not make extra model calls.
+
+Technical changelog: new Worker routes under /api/v1/recall use the existing
+session, transactional FSRS and allowance records; no migration. Placement
+uses study_mode 6. Explain-Back uses a conditional answer_draft write while
+checking, then holds the answer, reference and server verdict until confirmation
+or session end. Decision 2 takes complete answers and misses at 90% or higher;
+Helium checks partial answers and ambiguity and asks a follow-up question.
+A failed judge does not move a card.
+
+Run `node --test test/recall.test.mts` for six labeled examples and the
+placement / confirmation histories. The offline test replays the captured
+Decision and Helium responses in case order, including a correct but uncertain
+paraphrase. It tests the recorded judgments and routing, not future provider
+quality. Set RECALL_HISTORY to a file prefix to save history summaries.

@@ -167,7 +167,115 @@ function empty() {
     await study();
   });
 }
+let explainBack = false;
+function placementLink(id) {
+  return `<a class="placement-link" href="/study?placement=${id}">Test out what I already know</a>`;
+}
+const ticks = (at, total) =>
+  `<div class="ticks" aria-hidden="true">${Array.from({ length: total }, (_, i) => '<i class="' + (i <= at ? "on" : "") + '"></i>').join("")}</div>`;
+const verdictTitle = {
+  correct: "Correct",
+  almost: "Almost",
+  incorrect: "Not quite",
+};
+function comparison(result) {
+  return `<section class="comparison">
+  <h2 class="flag">${verdictTitle[result.verdict]}</h2>
+  <p>${esc(result.reason)}</p>
+  <div class="answer-pair"><div><small>Your explanation</small><p class="response">${esc(result.answer)}</p></div>
+  <div><small>Key idea</small><p class="response">${esc(result.expected)}</p></div></div>
+  </section>`;
+}
+async function checkExplanation(card, session, answer) {
+  const input = { item_id: card.id, session: session.id };
+  const result = await v1(
+    "recall/check",
+    answer === undefined ? { ...input, resume: true } : { ...input, answer },
+  );
+  show(`<strong class="recall-mode">Explain-Back</strong>
+    <h1 class="prompt">${esc(card.question)}</h1>${comparison(result)}
+    <div class="review-choice"><p>Suggested review: <strong>${esc(result.schedule.due)}</strong></p>
+    <div class="line"><button id="leave">Leave due &amp; finish</button>
+    <button class="btn btn-accent end" id="confirm">Save review</button></div></div>`);
+  bind("#leave", async () => {
+    await v1("study/finish", {});
+    show(
+      `<h1>Session finished.</h1><p>This answer wasn’t saved. The card is still due.</p>${library}`,
+    );
+  });
+  bind("#confirm", async () => {
+    const saved = await v1("recall/check", { ...input, key: result.key });
+    show(
+      `<h1>Review saved.</h1><p>Next review: ${esc(saved.schedule.due)}</p><div class="line"><button id="finish">Finish</button>${session.remaining > 1 ? button("next", "Next card", true) : library}</div>`,
+    );
+    bind("#finish", async () => {
+      await v1("study/finish", {});
+      finish();
+    });
+    bind("#next", study);
+  });
+  $("#confirm").focus({ preventScroll: true });
+}
+async function place(idea, session, stop = false) {
+  const p = await v1(
+    "recall/placement",
+    session ? { session, stop } : { idea },
+  );
+  const back = `<a href="/study?idea=${idea}" class="btn btn-accent">Return to Study</a>`;
+  if (!p.current) {
+    if (!p.tested)
+      return show(
+        `<h1>No new questions to test.</h1><p>The check uses new cards you can study today. Word-for-word cards stay in Study.</p><div class="line">${back}${library}</div>`,
+      );
+    return show(`<div class="line">${moon("Learning")}<strong>Placement · ${count(p.tested, "question")}</strong></div>
+      <h1>Your starting point</h1>
+      <p>${p.placed ? count(p.placed, "card") + " moved ahead four days. " : ""}${p.tested > p.placed ? count(p.tested - p.placed, "card") + " to revisit tomorrow." : ""}</p>
+      <section><h2>Mastery by concept</h2>
+      <p class="caption">Based on these answers only. Untested cards stay in your queue.</p>
+      <div>${p.mastery.map((m) => `<div class="entry"><div><strong>${esc(m.title)}</strong><small>${count(m.tested, "question")}</small></div><span class="score">${m.level} / 5</span></div>`).join("")}</div></section>
+      <div class="line">${back}${library}</div>`);
+  }
+  const done = () => place(idea, p.session, true);
+  show(`<div class="line"><strong>Placement</strong><small>Question ${p.tested + 1} · Max ${p.cap}</small><button class="end" id="stop">Finish</button></div>
+    ${ticks(p.tested, p.cap)}
+    <form id="probe"><h1 class="prompt">${esc(p.current.question)}</h1>
+    <textarea name="answer" class="input" placeholder="Explain in your own words" aria-label="Your explanation" required rows="4"></textarea>
+    <p class="caption">Correct answers move ahead four days. Other cards come back tomorrow. Each check uses your AI allowance.</p>
+    <div class="line"><span role="status"></span><button class="end btn btn-accent">Check answer</button></div></form>`);
+  bind("#stop", done);
+  bind("#probe", async (form) => {
+    const answer = form.elements.answer.value;
+    const result = await waiting(form, () =>
+      v1("recall/check", { session: p.session, item_id: p.current.id, answer }),
+    );
+    show(`<div class="line"><strong>Placement</strong><small>Question ${p.tested + 1} · Saved</small></div>
+      <h1 class="prompt">${esc(p.current.question)}</h1>
+      ${comparison(result)}
+      <small>Next review: ${esc(result.schedule.due)}</small>
+      <div class="line">${p.tested + 1 < p.cap ? '<button id="stop">Finish</button>' : ""}<button class="btn btn-accent end" id="continue">${p.tested + 1 < p.cap ? "Continue" : "See results"}</button></div>`);
+    bind("#stop", done);
+    bind("#continue", () => place(idea, p.session));
+  });
+}
+async function waiting(form, fn) {
+  const controls = [...form.elements, $("#stop"), $("#finish")].filter(Boolean);
+  const label = form.querySelector("[role=status]");
+  for (const control of controls) control.disabled = true;
+  label.textContent = "Checking your explanation…";
+  try {
+    return await fn();
+  } finally {
+    for (const control of controls) control.disabled = false;
+    label.textContent = "";
+  }
+}
+
 async function study() {
+  const placement = Number(
+    new URLSearchParams(location.search).get("placement"),
+  );
+  if (placement) return place(placement);
+
   const idea = Number(new URLSearchParams(location.search).get("idea"));
   const {
     current,
@@ -181,19 +289,27 @@ async function study() {
       `<h1>You’re caught up.</h1><p>${next_due_at ? "Next review: " + date(next_due_at) : "No more questions for now."}</p><div class="line">${library}${add}</div>`,
     );
   }
+  if (current.feedback_ready) {
+    explainBack = true;
+    return checkExplanation(current, session);
+  }
   ask(current, session);
 }
 function ask(card, session, again = false) {
   const total = session?.total || 1,
     done = session?.reviewed || 0;
+  const optional = !card.exact && ai;
+  const mode = optional && explainBack;
   show(`<div class="line"><strong>${esc(card.deck?.title || card.deck || "Study")}</strong><small>${done + 1} / ${total}</small><button class="end" id="finish">Finish</button></div>
- <div class="ticks">${Array.from({ length: total }, (_, i) => '<i class="' + (i <= done ? "on" : "") + '"></i>').join("")}</div>
+ ${ticks(done, total)}
  <form id="answer">
  <h1 class="prompt">${esc(card.question)}</h1>
  ${card.exact ? '<p class="caption">Word for word' + (again ? " · practice only" : "") + "</p>" : ai ? "" : '<p>Grading by meaning is unavailable. This card will stay due. <a href="/starter-sets">Choose a word-for-word text</a> to practice exact recall.</p>'}
+ ${optional ? `<div class="modes"><label><input id="explain" type="checkbox" ${mode ? "checked" : ""}> Explain-Back</label><span id="mode-note" class="caption"></span></div>` : ""}
  <textarea name="answer" class="input" placeholder="Type your answer" aria-label="Your answer" rows="4" required></textarea>
  ${!card.exact && ai ? '<label class="caption">Or attach your answer (audio, image or PDF · up to 650 KB)<input type="file" name="file" accept=".mp3,.wav,.jpg,.jpeg,.png,.pdf"></label>' : ""}
- <div class="line"><span class="caption key-hint">Shift + Enter for a new line</span><button class="btn btn-accent end">Check answer</button></div></form>`);
+ <div class="line"><span class="caption key-hint">Shift + Enter for a new line</span><button type="submit" class="btn btn-accent end">Check answer</button></div><span role="status"></span></form>
+ ${optional && card.new ? placementLink(card.deck_id) : ""}`);
   bind("#finish", async () => {
     await v1("study/finish", {});
     finish();
@@ -204,6 +320,26 @@ function ask(card, session, again = false) {
     return;
   }
   const upload = $("#answer input[type=file]");
+  if (optional) {
+    const toggle = $("#explain");
+    function setMode() {
+      explainBack = toggle.checked;
+      const area = $("#answer textarea");
+      area.placeholder = explainBack
+        ? "Explain in your own words"
+        : "Type your answer";
+      area.required = explainBack || !upload.files.length;
+      upload.closest("label").hidden = explainBack;
+      $("#mode-note").textContent = explainBack
+        ? "Get feedback before saving. Uses your AI allowance."
+        : "";
+      $("#answer button").textContent = explainBack
+        ? "Check explanation"
+        : "Check answer";
+    }
+    toggle.onchange = setMode;
+    setMode();
+  }
   if (upload)
     upload.onchange = () => {
       $("#answer textarea").required = !upload.files.length;
@@ -217,6 +353,8 @@ function ask(card, session, again = false) {
   };
   bind("#answer", async (form) => {
     const answer = form.elements.answer.value;
+    if (optional && explainBack)
+      return waiting(form, () => checkExplanation(card, session, answer));
     const selected = upload?.files[0];
     let file;
     if (selected) {
@@ -268,6 +406,8 @@ function ask(card, session, again = false) {
   });
 }
 async function shelf() {
+  const hasConcepts = (slug) =>
+    sets.some((s) => s.slug === slug && s.conceptual);
   const { sets } = await v1("starter-sets");
   show(
     heading("Starter sets", library) +
@@ -286,7 +426,7 @@ async function shelf() {
   document.querySelectorAll("[data-set]").forEach((el) =>
     bind('[data-set="' + el.dataset.set + '"]', async () => {
       const { idea_id } = await v1("starter-sets/" + el.dataset.set, {});
-      el.outerHTML = `<a class="btn btn-accent" href="/study?idea=${idea_id}">Study this set</a>`;
+      el.outerHTML = `<a class="btn btn-accent" href="/study?idea=${idea_id}">Study this set</a>${ai && hasConcepts(el.dataset.set) ? placementLink(idea_id) : ""}`;
     }),
   );
 }
@@ -395,7 +535,7 @@ async function concept(id) {
   show(
     heading(idea.title, library) +
       `<p>${esc(idea.summary)}</p>
- <div class="line"><a class="btn btn-accent" href="/study?idea=${id}">Study</a>${button("new", "Add card")}</div>
+ <div class="line"><a class="btn btn-accent" href="/study?idea=${id}">Study</a>${button("new", "Add card")}${ai && items.some((c) => !c.exact && c.schedule.new) ? placementLink(id) : ""}</div>
  <div>${items.map((i) => `<div class="entry"><a href="/library/items/${i.id}"><strong>${esc(i.question)}</strong><small>${esc(i.schedule.due)}</small></a>→</div>`).join("")}</div>
  <button id="remove">Remove from library</button>`,
   );

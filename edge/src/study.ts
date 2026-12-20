@@ -1,3 +1,4 @@
+import { recallRoutes } from "./recall-routes.ts";
 import { access } from "./api-meter.ts";
 import { Hono, type MiddlewareHandler, type Handler } from "hono";
 import { z } from "zod";
@@ -107,6 +108,7 @@ const text = z
     (s) => new TextEncoder().encode(s).length <= 2000,
     "Keep your answer within 2,000 bytes.",
   );
+app.route("/recall", recallRoutes(auth, text));
 const attempt = z.strictObject({
   item_id: integer.optional(),
   answer: text,

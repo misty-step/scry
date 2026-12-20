@@ -444,3 +444,13 @@ Use the same question, attempt and outcome to compare compositions across recall
 ### Practice inside Study
 
 The subject and actual question are the interface. Show a small Practice cue, the usual answer field with voice, and one Check action. Keep a way to learn first and a way out. No proposal title, rationale, motivational copy, analytics, duplicate prompt or reservation step in the reading path. A result leads with what to understand. Put comparison and evidence within reach. On a fresh Study visit with no scheduled work the exercise can stand on its own. On explicit completion offer it only by choice. Preserve due reviews, deliberate stopping and the working set choices. Finishing the exercise gives a clear stopping point. Keep the separate controls for focus, analysis and durable changes under Study in Settings. Topics starts with the three learning states.
+
+### Optional placement and Explain-Back
+
+Learners coming to a familiar subject want to know what they can skip, not
+how the scheduler works. Put the optional check beside Study for a new set.
+Show one question at a time, the six-question limit and a way to finish.
+Report only what the learner demonstrated. For a learner uncertain whether
+they really understand a card, Explain-Back puts their explanation alongside
+the key idea (stacked on phones). Keep Scry’s no-self-grading rule: show the
+suggested interval before the learner saves the review or leaves it due.

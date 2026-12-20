@@ -1,0 +1,155 @@
+[
+  {
+    "model": "google/gemini-decision-2-20261215",
+    "answers": {
+      "recall": {
+        "type": "choice",
+        "choice": "right",
+        "probabilities": {
+          "missed": 0.016230789332099916,
+          "close": 0.21198451280810013,
+          "abstain": 0.02795382954419102,
+          "right": 0.7438308683156089
+        },
+        "confidence": 0.7438308683156089
+      }
+    },
+    "usage": {
+      "cost": 0.0000217
+    }
+  },
+  {
+    "model": "google/gemini-helium",
+    "choices": [
+      {
+        "message": {
+          "content": "{\"verdict\":\"right\",\"feedback\":\"You correctly identified Earth's axial tilt and how it changes the direct sunlight each hemisphere receives throughout the year.\",\"question\":\"How would the seasons change if Earth's axis had no tilt at all?\"}"
+        }
+      }
+    ],
+    "usage": {
+      "cost": 0.0008025
+    }
+  },
+  {
+    "model": "google/gemini-decision-2-20261215",
+    "answers": {
+      "recall": {
+        "type": "choice",
+        "choice": "missed",
+        "probabilities": {
+          "missed": 0.9812355837338816,
+          "abstain": 0.00670096603170478,
+          "right": 0.0026177721851194007,
+          "close": 0.009445678049294066
+        },
+        "confidence": 0.9812355837338816
+      }
+    },
+    "usage": {
+      "cost": 0.0000214
+    }
+  },
+  {
+    "model": "google/gemini-decision-2-20261215",
+    "answers": {
+      "recall": {
+        "type": "choice",
+        "choice": "close",
+        "probabilities": {
+          "close": 0.9479789698756526,
+          "abstain": 0.017708740613917653,
+          "right": 0.010191701649132676,
+          "missed": 0.024120587861297164
+        },
+        "confidence": 0.9479789698756526
+      }
+    },
+    "usage": {
+      "cost": 0.0000215
+    }
+  },
+  {
+    "model": "google/gemini-helium",
+    "choices": [
+      {
+        "message": {
+          "content": "{\"verdict\":\"close\",\"feedback\":\"You correctly identified that boiling turns liquid water into a gas (steam), but you missed that freezing turns liquid water into a solid.\",\"question\":\"When liquid water gets cold enough to freeze, what state of matter does it become?\"}"
+        }
+      }
+    ],
+    "usage": {
+      "cost": 0.000837
+    }
+  },
+  {
+    "model": "google/gemini-decision-2-20261215",
+    "answers": {
+      "recall": {
+        "type": "choice",
+        "choice": "right",
+        "probabilities": {
+          "right": 0.939675368933737,
+          "close": 0.03207166504553109,
+          "abstain": 0.017930380010181608,
+          "missed": 0.010322586010550212
+        },
+        "confidence": 0.939675368933737
+      }
+    },
+    "usage": {
+      "cost": 0.0000202
+    }
+  },
+  {
+    "model": "google/gemini-decision-2-20261215",
+    "answers": {
+      "recall": {
+        "type": "choice",
+        "choice": "missed",
+        "probabilities": {
+          "abstain": 0.007370992093687498,
+          "missed": 0.9800064338272944,
+          "right": 0.0037389868133427496,
+          "close": 0.008883587265675511
+        },
+        "confidence": 0.9800064338272944
+      }
+    },
+    "usage": {
+      "cost": 0.00002
+    }
+  },
+  {
+    "model": "google/gemini-decision-2-20261215",
+    "answers": {
+      "recall": {
+        "type": "choice",
+        "choice": "close",
+        "probabilities": {
+          "abstain": 0.01252225628284216,
+          "missed": 0.016409225626119333,
+          "close": 0.9650029436466757,
+          "right": 0.006065574444362778
+        },
+        "confidence": 0.9650029436466757
+      }
+    },
+    "usage": {
+      "cost": 0.0000195
+    }
+  },
+  {
+    "model": "google/gemini-helium",
+    "choices": [
+      {
+        "message": {
+          "content": "{\"verdict\":\"close\",\"feedback\":\"You correctly named the Senate, but you are missing the second chamber of Congress.\",\"question\":\"What is the name of the larger chamber of the US Congress whose membership is based on state population?\"}"
+        }
+      }
+    ],
+    "usage": {
+      "cost": 0.0007545
+    }
+  }
+]

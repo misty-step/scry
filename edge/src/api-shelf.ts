@@ -102,6 +102,7 @@ app.get("/starter-sets", async (c) => {
       title: set.title,
       description: set.description,
       cards: count(set),
+      conceptual: set.ideas.some((i) => i.items?.length),
       added: origins.has("starter:" + set.slug),
     })),
   });

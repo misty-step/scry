@@ -22,6 +22,7 @@ export type Card = Memory & {
   summary: string;
   deck_id: number;
   position: number;
+  has_feedback: number;
   review_id: number;
   snoozed_until: number;
   total: number;
@@ -157,6 +158,23 @@ export class Study {
     ).all<Card>();
     return rs.results;
   }
+  // Sample across the whole topic, within the ordinary introduction
+  // budget. The normal queue takes the first cards in a set instead.
+  async probes(scope: number) {
+    return (
+      await this.q(
+        eligible +
+          `
+      SELECT ${columns},row_number() OVER(PARTITION BY t.idea_id ORDER BY t.id) sample
+      FROM ${cards} JOIN due a ON t.id=a.id
+      WHERE t.user_id=? AND t.reps=0 AND t.exact=0
+        AND (a.shown OR (SELECT remaining FROM room)>0)
+      ORDER BY sample,t.id LIMIT 48`,
+        ...this.args(scope),
+        this.uid,
+      ).all<Card>()
+    ).results;
+  }
   async session() {
     return this.q(
       "SELECT * FROM study_sessions WHERE user_id=? AND ended_at=0 AND study_mode=0 ORDER BY id DESC LIMIT 1",
@@ -165,7 +183,7 @@ export class Study {
   }
   async entries(id: number) {
     const res = await this.q(
-      `SELECT ${columns},s.position,s.review_id FROM ${cards} JOIN session_items s ON s.item_id=t.id AND s.user_id=t.user_id WHERE t.user_id=? AND s.session_id=? AND ${live} AND (s.review_id<>0 OR max(t.due_at,t.snoozed_until)<?) ORDER BY s.position`,
+      `SELECT ${columns},s.position,s.review_id,substr(s.answer_draft,1,8)='explain:' has_feedback FROM ${cards} JOIN session_items s ON s.item_id=t.id AND s.user_id=t.user_id WHERE t.user_id=? AND s.session_id=? AND ${live} AND (s.review_id<>0 OR max(t.due_at,t.snoozed_until)<?) ORDER BY s.position`,
       this.uid,
       id,
       this.end,
@@ -243,6 +261,8 @@ export class Study {
           question: t.prompt,
           position: reviewed + 1,
           idea_id: t.idea_id,
+          deck_id: t.deck_id,
+          feedback_ready: t.has_feedback && !t.exact ? true : undefined,
           exact: !!t.exact,
           new: !t.reps,
           deck: t.title.toLowerCase().includes(t.answer.toLowerCase())
@@ -393,12 +413,13 @@ export class Study {
           t.reps ? 0 : this.now,
         ),
         this.q(
-          `UPDATE session_items SET review_id=${rid},answer_draft='',help_draft=NULL WHERE user_id=? AND item_id=? AND review_id=0 AND session_id IN(SELECT id FROM study_sessions WHERE user_id=? AND ended_at=0 AND study_mode=0)`,
+          `UPDATE session_items SET review_id=${rid},answer_draft='',help_draft=NULL WHERE user_id=? AND item_id=? AND review_id=0 AND session_id IN(SELECT id FROM study_sessions WHERE user_id=? AND ended_at=0 AND (study_mode=0 OR id=?))`,
           uid,
           t.id,
           uid,
           t.id,
           uid,
+          session,
         ),
       );
       if (session)
