@@ -1,3 +1,5 @@
+import { outline } from "./api-library.ts";
+import type { Ctx } from "./api-common.ts";
 import type { Study, Card } from "./study-store.ts";
 import type { Verdict } from "./study-engine.ts";
 
@@ -27,23 +29,24 @@ export function choose(pool: Card[], probes: Probe[]) {
   );
 }
 
-// A snapshot of demonstrated recall, not a promotion on the long-term
-// stability ladder. Never award credit for an untested card.
-function mastery(probes: Probe[]) {
-  return [...new Set(probes.map((p) => p.idea_id))].map((id) => {
-    const group = probes.filter((p) => p.idea_id === id);
-    const points = group.reduce(
-      (sum, p) => sum + { right: 5, close: 2, missed: 0 }[p.verdict],
-      0,
-    );
-    return {
-      title: group[0].title,
-      level: Math.round(points / group.length),
-      tested: group.length,
-    };
-  });
+async function mastery(c: Ctx, db: Study, probes: Probe[]) {
+  if (!probes.length) return [];
+  const ideas = await outline(c, db.end);
+  return ideas
+    .filter((i) => probes.some((p) => p.idea_id === i.id))
+    .map((i) => {
+      const checked = probes.filter((p) => p.idea_id === i.id);
+      return {
+        title: i.title,
+        level: i.level,
+        state: i.state,
+        tested: checked.length,
+        correct: checked.filter((p) => p.verdict === "right").length,
+      };
+    });
 }
 export async function placement(
+  c: Ctx,
   db: Study,
   scope: number,
   session?: number,
@@ -84,7 +87,7 @@ export async function placement(
   const summary = {
     session,
     cap,
-    mastery: mastery(probes),
+
     tested: probes.length,
     placed: probes.filter((p) => p.verdict === "right").length,
   };
@@ -102,7 +105,7 @@ export async function placement(
       : choose(await db.probes(scope), probes);
   if (!next) {
     await db.finish(session).run();
-    return summary;
+    return { ...summary, mastery: await mastery(c, db, probes) };
   }
   const pos = probes.length + 1;
   const added = await db

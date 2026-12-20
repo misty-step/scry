@@ -19,6 +19,7 @@ export type Verdict = keyof typeof labels;
 export const ratings = { again: 1, hard: 2, good: 3, easy: 4 } as const;
 export type Rating = keyof typeof ratings;
 export type Judgment = {
+  followup?: string;
   rating?: Rating;
   placement?: boolean;
   verdict: Verdict;

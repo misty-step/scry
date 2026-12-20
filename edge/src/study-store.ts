@@ -366,6 +366,7 @@ export class Study {
         JSON.stringify({
           ops: j.ops,
           rating: j.rating,
+          followup: j.followup,
           placement: j.placement,
         }),
         agent ? "spoken" : "typed",

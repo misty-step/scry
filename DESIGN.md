@@ -456,3 +456,7 @@ the key idea (stacked on phones). Only in this opt-in mode, the learner picks th
 Hard, Good or Easy after seeing the judgment. This is a scheduling choice,
 not a replacement for Scry’s verdict. Skip advances without scheduling;
 Finish ends the session. Ordinary Study still has no manual ratings.
+A follow-up is optional assisted practice. Keep the question, learner’s
+reply and coaching together, with the original session position above.
+The placement summary shows the same long-term level as Topics, separately
+from today’s count of correct answers.

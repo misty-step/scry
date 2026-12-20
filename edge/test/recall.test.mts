@@ -38,7 +38,7 @@ test("gold: replay actual provider responses through both graders and metering",
     assert.equal(j.verdict, expected);
     if (expected === "missed") assert.ok(j.reason.includes(reference));
     assert.equal(n - calls.length, [2, 1, 2, 1, 1, 2][index]);
-    if (expected === "close") assert.match(j.reason, /\?/);
+    if (expected === "close") assert.match(j.followup!, /\?/);
   }
   assert.equal(calls.length, 0);
   assert.equal(await DB.prepare("SELECT count(*) n FROM usage").first("n"), 9);
@@ -90,6 +90,22 @@ async function fixture(t: TestContext, model: string) {
     calls = 0;
   t.mock.method(globalThis, "fetch", async () => {
     calls++;
+    if (!reply)
+      return Response.json({
+        model: models.drafting,
+        usage: { cost: 0.0001 },
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({ feedback: "Practice response" }),
+            },
+          },
+        ],
+      });
+    if (reply === responses[3]) {
+      reply = responses[4];
+      return Response.json(responses[3]);
+    }
     return Response.json(reply);
   });
   const api = new Hono();
@@ -237,7 +253,9 @@ test("two misses finish placement early; unchanged standard due queue remains av
     p = await call("recall/placement", { session: p.session });
   }
   assert.equal(p.current, undefined);
-  assert.deepEqual(p.mastery, [{ title: "Solar", level: 0, tested: 2 }]);
+  assert.deepEqual(p.mastery, [
+    { title: "Solar", level: 1, state: "Learning", tested: 2, correct: 0 },
+  ]);
   assert.equal((await call("due")).current.id, 1);
 });
 test("no model receipt, expired plan, edits and exact cards cannot move the schedule", async (t) => {
@@ -321,5 +339,37 @@ test("rating: learner controls timing, never overwrites the model's verdict", as
       "SELECT count(*) n FROM reviews WHERE verdict='missed'",
     ).first("n"),
     4,
+  );
+});
+test("practice: one assisted turn cannot change an independent verdict or start another review", async (t) => {
+  const { call, DB, count, user, set } = await fixture(t, "practice");
+  await DB.prepare("UPDATE items SET deleted_at=1 WHERE exact=1").run();
+  const { current, session } = await call("due");
+  const input = { session: session.id, item_id: current.id };
+  const reply = { ...input, reply: "A solid." };
+  await call("recall/practice", reply, 409);
+  set(3);
+  const grade = await call("recall/check", { ...input, answer: "Steam" });
+  assert.ok(grade.followup);
+  assert.equal(grade.verdict, "almost");
+  user(2);
+  await call("recall/practice", reply, 409);
+  user(1);
+  set(-1);
+  const feedback = await call("recall/practice", reply);
+  assert.equal(feedback.feedback, "Practice response");
+  assert.deepEqual(await call("recall/practice", reply), feedback);
+  assert.equal(count(), 3);
+  assert.equal(
+    await DB.prepare("SELECT count(*) n FROM reviews").first("n"),
+    0,
+  );
+  await call("recall/check", { ...input, key: grade.key, rating: "good" }, 201);
+  await call("recall/practice", reply, 409);
+  assert.equal(
+    await DB.prepare(
+      "SELECT count(*) n FROM reviews WHERE verdict='close' AND answer='Steam'",
+    ).first("n"),
+    1,
   );
 });

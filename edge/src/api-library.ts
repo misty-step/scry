@@ -56,13 +56,23 @@ function card(i: Row, end: number) {
     },
   };
 }
+// Mirror the direct-recall ladder in internal/app/learnstage.go. A
+// diagnostic sample alone cannot promote a whole concept to Mastering.
+const days =
+  "(CASE WHEN i.verification_deadline>0 THEN i.direct_stability ELSE i.stability END)";
+const level = `(CASE WHEN coalesce(i.reps,0)=0 THEN 0
+ WHEN ${days}<2 THEN 1 WHEN ${days}<7 OR i.direct_verdict='missed' THEN 2
+ WHEN ${days}<21 THEN 3 WHEN ${days}<60 THEN 4 ELSE 5 END)`;
 const words = (s = "") => s.trim().split(/\s+/).filter(Boolean);
-async function outline(c: Ctx, end: number) {
+export async function outline(c: Ctx, end: number) {
   const list = await rows(
     c,
     `SELECT a.id,a.parent_id,a.title,a.summary,a.pinned,count(i.id) items,
  count(i.id) FILTER(WHERE max(i.due_at,i.snoozed_until)<?2) due,
- CASE WHEN coalesce(sum(i.reps),0)=0 THEN 'Queued' WHEN min(CASE WHEN i.verification_deadline>0 THEN i.direct_stability ELSE i.stability END)>=21
+ CASE WHEN coalesce(sum(i.reps),0)=0 THEN 0
+ WHEN min(${level})>=4 THEN cast(avg(${level}) AS integer)
+ ELSE max(1,min(3,cast(avg(${level}) AS integer))) END level,
+ CASE WHEN coalesce(sum(i.reps),0)=0 THEN 'Queued' WHEN min(${level})>=4
  THEN 'Mastering' ELSE 'Learning' END state FROM ideas a
  LEFT JOIN ideas d ON d.user_id=a.user_id AND (d.id=a.id OR d.parent_id=a.id) AND d.deleted_at=0
  LEFT JOIN items i ON i.idea_id=d.id AND i.user_id=d.user_id AND i.deleted_at=0

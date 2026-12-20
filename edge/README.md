@@ -96,15 +96,16 @@ On a new topic, choose **Test out what I already know**. Each answer schedules
 one new conceptual card. Correct recalls return in four days; other cards
 return tomorrow. The check samples another concept after success or a second
 example after a gap. It ends at six questions, two consecutive misses,
-or **Finish**. The 0–5 score averages the evidence
-for each tested concept (5 complete, 2 partial, 0 missed, rounded). This
-estimate is not long-term mastery. There is no credit for unseen cards.
+or **Finish**. Placement uses the same long-term 0–5 concept ladder as
+Topics. It reports the number of correct answers separately. A single
+success is Learning, not Mastering. There is no credit for unseen cards.
 
 **Explain-Back** in Study checks a written explanation before the learner
 picks Again, Hard, Good or Easy to schedule the next review. The choice
 does not overwrite the model judgment. Skip leaves the card due and continues.
 Placement never draws from the standard daily introduction allowance.
-Pending feedback survives reload. The ordinary review and exact-text
+Open the optional follow-up for one assisted exchange. It uses Helium
+for coaching, never for a second scheduled grade. Pending feedback survives reload. The ordinary review and exact-text
 paths do not make extra model calls.
 
 Technical changelog: new Worker routes under /api/v1/recall use the existing

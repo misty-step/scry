@@ -447,3 +447,21 @@ body:has(.comparison, .modes, #probe) .foot.foot-public {
     gap: 8px;
   }
 }
+.flow .followup {
+  margin-top: 8px;
+}
+.flow .followup summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 500;
+  min-height: 44px;
+  padding-block: 10px;
+}
+.flow .followup :is(form, section) {
+  gap: 12px;
+  margin-block-start: 12px;
+}
+.followup textarea {
+  field-sizing: content;
+  max-height: 16rem;
+}

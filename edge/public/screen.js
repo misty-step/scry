@@ -22,12 +22,19 @@ function notice(text = "") {
   if (text) $("#notice").scrollIntoView({ block: "nearest" });
 }
 async function request(path, data, method = data ? "POST" : "GET") {
-  const r = await fetch("/api/" + path, {
-    method,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
+  let r;
+  try {
+    r = await fetch("/api/" + path, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+  } catch {
+    throw Error("Couldn’t reach Scry. Check your connection, then try again.");
+  }
+  const res = await r.json().catch(() => {
+    throw Error("Scry couldn’t complete that request. Please try again.");
   });
-  const res = await r.json();
   if (!r.ok) {
     if (r.status === 401 && view) location.assign("/signin");
     throw Error(res.error || res.message || "Please try again.");
@@ -186,17 +193,39 @@ function comparison(result) {
   <div><small>${result.correction ? "What you missed" : "Key idea"}</small><p class="response">${esc(result.correction ? result.reason : result.expected)}</p></div></div>
   </section>`;
 }
+function practice(card, session, result) {
+  if (!result.followup) return;
+  const target = $(".comparison");
+  target.insertAdjacentHTML(
+    "beforeend",
+    `<details class="followup">
+   <summary>Try a follow-up: ${esc(result.followup)}</summary>
+   <form id="practice">
+    <label>Your reply<textarea class="input" name="reply" rows="4" required placeholder="Write a short reply"></textarea></label>
+    <div class="line"><small>Practice only · uses your AI allowance</small><button class="btn end">Check reply</button></div>
+    <span role="status"></span>
+   </form></details>`,
+  );
+  bind("#practice", async (form) => {
+    const reply = form.elements.reply.value;
+    const data = await waiting(form, () =>
+      v1("recall/practice", { session, item_id: card.id, reply }),
+    );
+    form.outerHTML = `<section><div><small>Your reply</small><p>${esc(data.reply)}</p></div><div><small>Practice feedback · original grade unchanged</small><p>${esc(data.feedback)}</p></div></section>`;
+  });
+}
 async function checkExplanation(card, session, answer) {
   const input = { item_id: card.id, session: session.id };
   const result = await v1(
     "recall/check",
     answer === undefined ? { ...input, resume: true } : { ...input, answer },
   );
-  show(`<strong class="recall-mode">Explain-Back</strong>
+  show(`<div class="line"><strong>${esc(card.deck || "Study")}</strong><small>${session.reviewed + 1} / ${session.total}</small><span class="end">Explain-Back</span></div>${ticks(session.reviewed, session.total)}
     <h1 class="prompt">${esc(card.question)}</h1>${comparison(result)}
     <section class="review-choice"><strong>Choose your next review</strong>
     <div class="ratings">${result.ratings.map(({ name, due }) => `<button class="btn" id="${name}">${name[0].toUpperCase() + name.slice(1)}<small>${esc(due)}</small></button>`).join("")}</div>
     <div class="line"><button id="leave">Skip card</button><button id="finish" class="end">Finish</button></div></section>`);
+  practice(card, session.id, result);
   let saving = false;
   async function save(rating) {
     if (saving) return;
@@ -249,8 +278,8 @@ async function place(idea, session, stop = false) {
       <h1>Your starting point</h1>
       <p>${p.placed ? count(p.placed, "card") + " moved ahead four days. " : ""}${p.tested > p.placed ? count(p.tested - p.placed, "card") + " to revisit tomorrow." : ""}</p>
       <section><h2>Mastery by concept</h2>
-      <p class="caption">Based on these answers only. Untested cards stay in your queue.</p>
-      <div>${p.mastery.map((m) => `<div class="entry"><div><strong>${esc(m.title)}</strong><small>${count(m.tested, "question")}</small></div><span class="score">${m.level} / 5</span></div>`).join("")}</div></section>
+      <p class="caption">These levels match Topics. Lasting mastery takes repeated recall. Untested cards stay in your queue.</p>
+      <div>${p.mastery.map((m) => `<div class="entry"><div><strong>${esc(m.title)}</strong><small>${esc(m.state)} · ${m.correct} of ${m.tested} correct today</small></div><span class="score">${m.level} / 5</span></div>`).join("")}</div></section>
       <div class="line">${back}${library}</div>`);
   }
   const done = () => place(idea, p.session, true);
@@ -272,14 +301,21 @@ async function place(idea, session, stop = false) {
       <small>Next review: ${esc(result.schedule.due)}</small>
       <div class="line">${p.tested + 1 < p.cap ? '<button id="stop">Finish</button>' : ""}<button class="btn btn-accent end" id="continue">${p.tested + 1 < p.cap ? "Continue" : "See results"}</button></div>`);
     bind("#stop", done);
+    practice(p.current, p.session, result);
     bind("#continue", () => place(idea, p.session));
   });
 }
 async function waiting(form, fn) {
-  const controls = [...form.elements, $("#stop"), $("#finish")].filter(Boolean);
+  const controls = [
+    ...form.elements,
+    ...view.querySelectorAll("button"),
+  ].filter(Boolean);
   const label = form.querySelector("[role=status]");
   for (const control of controls) control.disabled = true;
-  label.textContent = "Checking your explanation…";
+  label.textContent =
+    form.id === "practice"
+      ? "Checking your reply…"
+      : "Checking your explanation…";
   try {
     return await fn();
   } finally {

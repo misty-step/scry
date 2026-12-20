@@ -2,7 +2,7 @@ import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import type { App } from "./types";
 import { body, type Ctx } from "./api-common.ts";
-import { explain } from "./recall.ts";
+import { coach, explain } from "./recall.ts";
 import { placement } from "./placement.ts";
 import { store, schedule, type Card, type Study } from "./study-store.ts";
 import {
@@ -63,6 +63,7 @@ function feedback(t: Card, saved: Check, db: Study, rating?: Rating) {
     expected: t.answer,
     verdict: labels[saved.judgment.verdict],
     reason: saved.judgment.reason,
+    followup: saved.judgment.followup,
     correction:
       saved.judgment.verdict === "missed" &&
       saved.judgment.judge.startsWith("google/gemini-decision-2"),
@@ -94,7 +95,7 @@ export function recallRoutes(
       async (input) => {
         const db = await store(c);
         if ("idea" in input) {
-          const start = await placement(db, input.idea);
+          const start = await placement(c, db, input.idea);
           return start ? c.json(start) : stale(c);
         }
         const scope = await db
@@ -105,12 +106,100 @@ export function recallRoutes(
           )
           .first<number>("scope_idea_id");
         if (!scope) return stale(c);
-        const result = await placement(db, scope, input.session, input.stop);
+        const result = await placement(c, db, scope, input.session, input.stop);
         return result ? c.json(result) : stale(c);
       },
     ),
   );
   const base = { session: positive, item_id: positive };
+  app.post("/practice", (c) =>
+    body(
+      c,
+      z.strictObject({
+        ...base,
+        reply: text.refine((t) => !!t, "Write your answer first."),
+      }),
+      async ({ session, item_id, reply }) => {
+        const db = await store(c);
+        // Use only the server-issued question from the waiting explanation
+        // or the last completed probe. Never advance the diagnostic here.
+        const row = await db
+          .q(
+            `SELECT si.answer_draft,si.review_id,si.help_draft FROM session_items si
+      JOIN study_sessions s ON s.id=si.session_id AND s.user_id=si.user_id
+      WHERE si.user_id=? AND si.session_id=? AND si.item_id=? AND s.ended_at=0 AND
+      ((s.study_mode=0 AND si.review_id=0) OR (s.study_mode=6 AND si.review_id=s.pending_review_id AND si.review_id>0))`,
+            db.uid,
+            session,
+            item_id,
+          )
+          .first<{
+            answer_draft: string;
+            review_id: number;
+            help_draft: string | null;
+          }>();
+        if (!row) return stale(c);
+        const review = row.review_id ? await db.review(row.review_id) : null;
+        const check: Check | undefined = row.answer_draft.startsWith("explain:")
+          ? JSON.parse(row.answer_draft.slice(8))
+          : undefined;
+        const followup = review
+          ? JSON.parse(review.detail).followup
+          : check?.judgment.followup;
+        if (!followup) return stale(c);
+        const where =
+          " WHERE user_id=? AND session_id=? AND item_id=? AND review_id=? AND answer_draft=?";
+        const args = [
+          db.uid,
+          session,
+          item_id,
+          row.review_id,
+          row.answer_draft,
+        ];
+        if (row.help_draft?.startsWith("coach:"))
+          return c.json(JSON.parse(row.help_draft.slice(6)));
+        const lock = crypto.randomUUID();
+        const held = await db
+          .q(
+            "UPDATE session_items SET help_draft=?" +
+              where +
+              " AND help_draft IS NULL RETURNING item_id",
+            lock,
+            ...args,
+          )
+          .first();
+        if (!held) return stale(c);
+        const result = await coach(c.env, db.uid, {
+          question: review?.graded_prompt ?? check?.prompt,
+          reference: review?.graded_expected ?? check?.reference,
+          attempt: review?.answer ?? check?.answer,
+          followup,
+          reply,
+        });
+        const data =
+          result && result !== "allowance" ? { reply, ...result } : null;
+        const released = await db
+          .q(
+            "UPDATE session_items SET help_draft=?" +
+              where +
+              " AND help_draft=? RETURNING item_id",
+            data ? "coach:" + JSON.stringify(data) : null,
+            ...args,
+            lock,
+          )
+          .first();
+        if (!released) return stale(c);
+        if (!data)
+          return result === "allowance"
+            ? c.json({ error: "Not enough allowance for practice." }, 402)
+            : c.json(
+                { error: "Practice feedback is unavailable. Try again later." },
+                503,
+              );
+        return c.json(data);
+      },
+    ),
+  );
   app.post("/check", (c) =>
     body(
       c,
