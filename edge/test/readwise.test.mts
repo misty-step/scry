@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { Hono } from "hono";
-import { gen, property } from "@anomaly/tear/pbt";
+import { gen, property, registerProfile } from "@anomaly/tear/pbt";
 import { setup } from "./api-fixture.mts";
 import api from "../src/api.ts";
 import study from "../src/study.ts";
@@ -155,6 +155,7 @@ test("Readwise history preserves reviewed highlights", async (t) => {
   let user = 2;
   const dir = mkdtempSync(tmpdir() + "/readwise-");
   t.after(() => rmSync(dir, { recursive: true, force: true }));
+  registerProfile("local-d1", { totalGenerationTimeoutMs: 120000 });
   const model = property(
     gen.array(
       gen.constantFrom("sync", "replace", "disconnect", "overlap", "bad"),
@@ -232,7 +233,7 @@ test("Readwise history preserves reviewed highlights", async (t) => {
       maxRuns: 20,
       // Each trial makes multiple HTTP requests and real local D1 transactions.
       slowCaseMs: 10000,
-      totalGenerationTimeoutMs: 120000,
+      profile: "local-d1",
       testId: "readwise",
       failureDir: dir,
       replay: process.env.TEAR_REPLAY,
