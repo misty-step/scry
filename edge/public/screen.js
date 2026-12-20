@@ -524,6 +524,7 @@ async function billing(
     ended: "Plan ended",
     past_due: "Payment needed",
   }[plan.status];
+  const confirming = wait === "done" && plan.status !== "active";
   const price = `${money(plan.price_cents)} a month, including AI checks and card drafting`;
   const test = ["test", "fixture"].includes(plan.mode)
     ? '<p class="caption">Test payments: no real card is charged in this copy of Scry.</p>'
@@ -536,15 +537,12 @@ async function billing(
   show(
     heading("Billing", '<a href="/settings">Settings</a>') +
       `<section class="paper"><h2>${esc(title)}</h2><p>${planDate(plan)}</p>
+ ${confirming ? "<p>Payment received. Confirming your plan…</p>" : wait === "done" ? "<p>Thanks. Your monthly plan is active.</p>" : ""}
  ${plan.card_error ? `<p role="alert">${esc(plan.card_error)}</p>` : ""}
  <p>${esc(price)}</p>${action}${test}</section>
  <div class="line"><a href="/study">Return to Study</a><a href="/terms">Plan terms</a></div>`,
   );
-  if (wait === "done" && plan.status !== "active") {
-    notice("Payment received. Confirming your plan…");
-    return setTimeout(() => billing(wait), 2000);
-  }
-  if (wait === "done") notice("Your monthly plan is active.");
+  if (confirming) return setTimeout(() => billing(wait), 2000);
   if (wait) history.replaceState(null, "", "/billing");
   bind("#checkout", () => go("billing/checkout"));
   bind("#portal", () => go("billing/portal"));
