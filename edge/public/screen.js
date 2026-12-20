@@ -355,9 +355,9 @@ function create(card = {}) {
   show(
     heading(card.id ? "Edit card" : "Add cards", library) +
       `
- ${card.id ? "" : `<details class="sheet"><summary>Draft from a topic or notes</summary>${ai ? `<form id="draft">${field("query", "What would you like to learn?", "", "textarea")}${button("generate", "Draft cards")}</form><section id="drafts"></section>` : "<p>AI drafting is off in this preview. Write a card below or choose a starter set.</p>"}</details>`}
+ ${card.id ? "" : `<details class="sheet"><summary>Draft from a topic or notes</summary>${ai ? `<form id="draft">${field("query", "What would you like to learn?", "", "textarea")}${button("generate", "Draft cards")}</form><section id="drafts"></section>` : "<p>AI drafting is unavailable right now. Write a card below or choose a starter set.</p>"}</details>`}
  <form id="manual">${field("idea", "Concept", card.idea)}${field("question", "Question", card.question, "textarea")}${field("answer", "Answer", card.answer, "textarea")}
- ${card.id ? "" : `<label class="line"><input type="checkbox" name="exact"> Remember word for word</label>${ai ? "" : '<p class="caption">Only word-for-word checking is available in this preview.</p>'}`}
+ ${card.id ? "" : `<label class="line"><input type="checkbox" name="exact"> Remember word for word</label>${ai ? "" : '<p class="caption">Only word-for-word checking is available right now.</p>'}`}
  <div class="line">${button("save", "Save card", true)}${card.id ? "" : sets}</div></form>`,
   );
   bind("#manual", async (form) => {
