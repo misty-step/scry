@@ -174,7 +174,7 @@ function empty() {
     await study();
   });
 }
-let explainBack = false;
+let explainBack = localStorage.getItem("explain-back") === "on";
 function placementLink(id) {
   return `<a class="placement-link" href="/study?placement=${id}">Test out what I already know</a>`;
 }
@@ -276,10 +276,11 @@ async function place(idea, session, stop = false) {
       );
     return show(`<div class="line">${moon("Learning")}<strong>Placement · ${count(p.tested, "question")}</strong></div>
       <h1>Your starting point</h1>
+      ${p.ended === "two_misses" ? "<p>We stopped after two misses in a row so you can practice those ideas in Study.</p>" : p.ended === "complete" ? "<p>You’ve checked all the new questions available in this set.</p>" : ""}
       <p>${p.placed ? count(p.placed, "card") + " moved ahead four days. " : ""}${p.tested > p.placed ? count(p.tested - p.placed, "card") + " to revisit tomorrow." : ""}</p>
-      <section><h2>Mastery by concept</h2>
-      <p class="caption">These levels match Topics. Lasting mastery takes repeated recall. Untested cards stay in your queue.</p>
-      <div>${p.mastery.map((m) => `<div class="entry"><div><strong>${esc(m.title)}</strong><small>${esc(m.state)} · ${m.correct} of ${m.tested} correct today</small></div><span class="score">${m.level} / 5</span></div>`).join("")}</div></section>
+      <section><h2>Placement by concept</h2>
+      <p class="caption">Scores reflect this check only: 5 for correct, 2 for partial, 0 for missed. Topics tracks long-term mastery across all cards.</p>
+      <div>${p.mastery.map((m) => `<div class="entry"><div><strong>${esc(m.title)}</strong><small>${m.correct} of ${m.tested} correct · Topics: ${esc(m.state)}</small></div><span class="score">${m.score} / 5</span></div>`).join("")}</div></section>
       <div class="line">${back}${library}</div>`);
   }
   const done = () => place(idea, p.session, true);
@@ -295,11 +296,13 @@ async function place(idea, session, stop = false) {
     const result = await waiting(form, () =>
       v1("recall/check", { session: p.session, item_id: p.current.id, answer }),
     );
+    const complete =
+      p.last_question || (p.previous_miss && result.verdict === "incorrect");
     show(`<div class="line"><strong>Placement</strong><small>Question ${p.tested + 1} · Saved</small></div>
       <h1 class="prompt">${esc(p.current.question)}</h1>
       ${comparison(result)}
       <small>Next review: ${esc(result.schedule.due)}</small>
-      <div class="line">${p.tested + 1 < p.cap ? '<button id="stop">Finish</button>' : ""}<button class="btn btn-accent end" id="continue">${p.tested + 1 < p.cap ? "Continue" : "See results"}</button></div>`);
+      <div class="line">${!complete ? '<button id="stop">Finish</button>' : ""}<button class="btn btn-accent end" id="continue">${!complete ? "Continue" : "See results"}</button></div>`);
     bind("#stop", done);
     practice(p.current, p.session, result);
     bind("#continue", () => place(idea, p.session));
@@ -399,7 +402,10 @@ function ask(card, session, again = false) {
         ? "Check explanation"
         : "Check answer";
     }
-    toggle.onchange = setMode;
+    toggle.onchange = () => {
+      setMode();
+      localStorage.setItem("explain-back", explainBack ? "on" : "off");
+    };
     setMode();
   }
   if (upload)

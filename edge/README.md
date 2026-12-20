@@ -96,8 +96,9 @@ On a new topic, choose **Test out what I already know**. Each answer schedules
 one new conceptual card. Correct recalls return in four days; other cards
 return tomorrow. The check samples another concept after success or a second
 example after a gap. It ends at six questions, two consecutive misses,
-or **Finish**. Placement uses the same long-term 0–5 concept ladder as
-Topics. It reports the number of correct answers separately. A single
+or **Finish**. Placement scores average the sampled answers per concept (5 correct,
+2 partial, 0 missed, rounded). They appear alongside the long-term state
+from Topics, not instead of it. A single
 success is Learning, not Mastering. There is no credit for unseen cards.
 
 **Explain-Back** in Study checks a written explanation before the learner
@@ -117,7 +118,7 @@ the same fast request identifies the kind of mistake and pairs it with the
 reference on a clear miss. Helium checks partial answers and ambiguity and asks a follow-up question.
 A failed judge does not move a card.
 
-Run `node --test test/recall.test.mts` for six labeled examples and the
+Run `node --test test/recall.test.mts` for eight labeled examples and the
 placement / confirmation histories. The offline test replays the captured
 Decision and Helium responses in case order, including a correct but uncertain
 paraphrase. It tests the recorded judgments and routing, not future provider

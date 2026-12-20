@@ -458,5 +458,6 @@ not a replacement for Scry’s verdict. Skip advances without scheduling;
 Finish ends the session. Ordinary Study still has no manual ratings.
 A follow-up is optional assisted practice. Keep the question, learner’s
 reply and coaching together, with the original session position above.
-The placement summary shows the same long-term level as Topics, separately
-from today’s count of correct answers.
+The placement summary distinguishes the 0–5 score for this sample from
+the long-term state shown in Topics. Explain an early stop after two misses.
+Remember the learner's Explain-Back preference on this browser.

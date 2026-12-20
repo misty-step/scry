@@ -2,33 +2,33 @@
   {
     "model": "google/gemini-decision-2-20261215",
     "answers": {
-      "gap": {
-        "type": "choice",
-        "choice": "other",
-        "probabilities": {
-          "identity": 0.004624643052442662,
-          "other": 0.96871938272226,
-          "quantity": 0.003361705844839249,
-          "contradiction": 0.011486210943317808,
-          "unrelated": 0.005590484400164102,
-          "direction": 0.006217573036976065
-        },
-        "confidence": 0.96871938272226
-      },
       "recall": {
         "type": "choice",
         "choice": "right",
         "probabilities": {
-          "close": 0.1765563304454892,
-          "missed": 0.014021009690424253,
-          "right": 0.7835196582855981,
-          "abstain": 0.025903001578488394
+          "missed": 0.013049885993048791,
+          "abstain": 0.017353140921223132,
+          "right": 0.8512084005670686,
+          "close": 0.11838857251865943
         },
-        "confidence": 0.7835196582855981
+        "confidence": 0.8512084005670686
+      },
+      "gap": {
+        "type": "choice",
+        "choice": "other",
+        "probabilities": {
+          "quantity": 0.003361705844839249,
+          "identity": 0.004624643052442662,
+          "contradiction": 0.011486210943317808,
+          "unrelated": 0.005590484400164102,
+          "direction": 0.006217573036976065,
+          "other": 0.96871938272226
+        },
+        "confidence": 0.96871938272226
       }
     },
     "usage": {
-      "cost": 0.0000369
+      "cost": 0.0000441
     }
   },
   {
@@ -36,44 +36,44 @@
     "choices": [
       {
         "message": {
-          "content": "{\"verdict\":\"right\",\"feedback\":\"You correctly identified Earth's axial tilt and how it changes the direct sunlight each hemisphere receives throughout the year.\",\"question\":\"If Earth's axis were not tilted at all, how would the seasons change?\"}"
+          "content": "{\"verdict\":\"right\",\"feedback\":\"You accurately explained that Earth's tilted axis causes different hemispheres to receive more direct sunlight throughout the year.\",\"question\":\"If Earth's axis were not tilted at all, how would the seasons differ throughout the year?\"}"
         }
       }
     ],
     "usage": {
-      "cost": 0.00081
+      "cost": 0.0009135
     }
   },
   {
     "model": "google/gemini-decision-2-20261215",
     "answers": {
-      "gap": {
-        "type": "choice",
-        "choice": "contradiction",
-        "probabilities": {
-          "identity": 0.018562525829467588,
-          "unrelated": 0.008587345101190127,
-          "direction": 0.026697987357129534,
-          "other": 0.0261212967276398,
-          "contradiction": 0.9146930614749448,
-          "quantity": 0.005337783509628312
-        },
-        "confidence": 0.9146930614749448
-      },
       "recall": {
         "type": "choice",
         "choice": "missed",
         "probabilities": {
-          "missed": 0.9773547829388535,
-          "right": 0.0034891927198531687,
-          "abstain": 0.007059382023732593,
-          "close": 0.01209664231756069
+          "right": 0.0026145574135008265,
+          "close": 0.008573294271695692,
+          "missed": 0.9822857114006125,
+          "abstain": 0.006526436914191096
         },
-        "confidence": 0.9773547829388535
+        "confidence": 0.9822857114006125
+      },
+      "gap": {
+        "type": "choice",
+        "choice": "contradiction",
+        "probabilities": {
+          "contradiction": 0.9146930614749448,
+          "direction": 0.026697987357129534,
+          "quantity": 0.005337783509628312,
+          "unrelated": 0.008587345101190127,
+          "identity": 0.018562525829467588,
+          "other": 0.0261212967276398
+        },
+        "confidence": 0.9146930614749448
       }
     },
     "usage": {
-      "cost": 0.0000366
+      "cost": 0.0000438
     }
   },
   {
@@ -83,12 +83,12 @@
         "type": "choice",
         "choice": "other",
         "probabilities": {
-          "quantity": 0.006427016273216067,
           "direction": 0.010520757512685584,
-          "contradiction": 0.027475270720876396,
+          "unrelated": 0.029886592397951498,
+          "quantity": 0.006427016273216067,
           "other": 0.9108249376322589,
-          "identity": 0.0148654254630115,
-          "unrelated": 0.029886592397951498
+          "contradiction": 0.027475270720876396,
+          "identity": 0.0148654254630115
         },
         "confidence": 0.9108249376322589
       },
@@ -96,16 +96,16 @@
         "type": "choice",
         "choice": "close",
         "probabilities": {
-          "abstain": 0.01769710156330676,
-          "close": 0.9445541740242642,
-          "right": 0.010079697151077628,
-          "missed": 0.027669027261351165
+          "abstain": 0.01898553671122169,
+          "missed": 0.03321696887012363,
+          "right": 0.011933395686846095,
+          "close": 0.9358640987318088
         },
-        "confidence": 0.9445541740242642
+        "confidence": 0.9358640987318088
       }
     },
     "usage": {
-      "cost": 0.0000367
+      "cost": 0.0000439
     }
   },
   {
@@ -113,12 +113,12 @@
     "choices": [
       {
         "message": {
-          "content": "{\n  \"verdict\": \"close\",\n  \"feedback\": \"You correctly identified that boiling turns liquid water into steam (a gas), but you missed what happens during freezing.\",\n  \"question\": \"When liquid water gets cold enough to freeze, what solid form does it turn into?\"\n}"
+          "content": "{\"verdict\":\"close\",\"feedback\":\"You correctly identified that boiling turns liquid water into a gas (steam), but missed what freezing turns it into.\",\"question\":\"What state of matter does liquid water become when it gets cold enough to freeze?\"}"
         }
       }
     ],
     "usage": {
-      "cost": 0.0009045
+      "cost": 0.000888
     }
   },
   {
@@ -128,61 +128,61 @@
         "type": "choice",
         "choice": "right",
         "probabilities": {
-          "right": 0.9272055798304804,
-          "abstain": 0.018987953632987553,
-          "missed": 0.011065801370407158,
-          "close": 0.042740665166124875
+          "abstain": 0.011496054416721094,
+          "close": 0.02174954030036434,
+          "right": 0.9576092254109279,
+          "missed": 0.009145179871986833
         },
-        "confidence": 0.9272055798304804
+        "confidence": 0.9576092254109279
       },
       "gap": {
         "type": "choice",
         "choice": "other",
         "probabilities": {
           "other": 0.9678954978420786,
-          "contradiction": 0.007703404215914173,
-          "unrelated": 0.005343977353331635,
           "identity": 0.005608906712121027,
           "quantity": 0.009184331187032518,
-          "direction": 0.004263882689521914
+          "direction": 0.004263882689521914,
+          "contradiction": 0.007703404215914173,
+          "unrelated": 0.005343977353331635
         },
         "confidence": 0.9678954978420786
       }
     },
     "usage": {
-      "cost": 0.0000354
+      "cost": 0.0000426
     }
   },
   {
     "model": "google/gemini-decision-2-20261215",
     "answers": {
-      "recall": {
-        "type": "choice",
-        "choice": "missed",
-        "probabilities": {
-          "abstain": 0.007291939453336414,
-          "close": 0.008771716474027543,
-          "missed": 0.9804999209372924,
-          "right": 0.0034364231353435997
-        },
-        "confidence": 0.9804999209372924
-      },
       "gap": {
         "type": "choice",
         "choice": "contradiction",
         "probabilities": {
-          "unrelated": 0.01548636952866988,
-          "quantity": 0.28237150067918465,
+          "identity": 0.03715228735506356,
+          "other": 0.055064417856003696,
           "contradiction": 0.5935766368697829,
           "direction": 0.016348787711295342,
-          "other": 0.055064417856003696,
-          "identity": 0.03715228735506356
+          "quantity": 0.28237150067918465,
+          "unrelated": 0.01548636952866988
         },
         "confidence": 0.5935766368697829
+      },
+      "recall": {
+        "type": "choice",
+        "choice": "missed",
+        "probabilities": {
+          "right": 0.0030677904482782426,
+          "abstain": 0.006098865754106113,
+          "missed": 0.9835664909542742,
+          "close": 0.007266852843341481
+        },
+        "confidence": 0.9835664909542742
       }
     },
     "usage": {
-      "cost": 0.0000352
+      "cost": 0.0000424
     }
   },
   {
@@ -192,10 +192,10 @@
         "type": "choice",
         "choice": "other",
         "probabilities": {
-          "other": 0.8148405189868911,
+          "unrelated": 0.010272382660762086,
           "contradiction": 0.02137603023079899,
           "quantity": 0.12590005356421452,
-          "unrelated": 0.010272382660762086,
+          "other": 0.8148405189868911,
           "identity": 0.02102953858147698,
           "direction": 0.006581475975856307
         },
@@ -205,16 +205,16 @@
         "type": "choice",
         "choice": "close",
         "probabilities": {
-          "close": 0.9638031283104133,
-          "right": 0.0055731142832073895,
-          "abstain": 0.01266903796718328,
-          "missed": 0.01795471943919612
+          "abstain": 0.006247121863297119,
+          "missed": 0.006904548277443421,
+          "close": 0.9828076929941195,
+          "right": 0.00404063686514004
         },
-        "confidence": 0.9638031283104133
+        "confidence": 0.9828076929941195
       }
     },
     "usage": {
-      "cost": 0.0000347
+      "cost": 0.0000419
     }
   },
   {
@@ -222,12 +222,76 @@
     "choices": [
       {
         "message": {
-          "content": "{\"verdict\":\"close\",\"feedback\":\"You correctly named the Senate, but you are missing the second chamber of Congress.\",\"question\":\"What is the name of the larger chamber of the US Congress whose membership is based on state population?\"}"
+          "content": "{\"verdict\":\"close\",\"feedback\":\"You correctly named the Senate, but you are missing the second chamber of Congress.\",\"question\":\"What is the name of the larger chamber of the US Congress where representation is based on state population?\"}"
         }
       }
     ],
     "usage": {
-      "cost": 0.0007545
+      "cost": 0.000843
+    }
+  },
+  {
+    "model": "google/gemini-decision-2-20261215",
+    "answers": {
+      "gap": {
+        "type": "choice",
+        "choice": "other",
+        "probabilities": {
+          "contradiction": 0.013991751323480451,
+          "unrelated": 0.12611454303858835,
+          "quantity": 0.004654259608686625,
+          "direction": 0.006212462377827408,
+          "other": 0.8372954270449611,
+          "identity": 0.011731556606456105
+        },
+        "confidence": 0.8372954270449611
+      },
+      "recall": {
+        "type": "choice",
+        "choice": "missed",
+        "probabilities": {
+          "right": 0.0036570779510983913,
+          "missed": 0.9770708142918862,
+          "abstain": 0.010172422990241018,
+          "close": 0.009099684766774408
+        },
+        "confidence": 0.9770708142918862
+      }
+    },
+    "usage": {
+      "cost": 0.0000457
+    }
+  },
+  {
+    "model": "google/gemini-decision-2-20261215",
+    "answers": {
+      "gap": {
+        "type": "choice",
+        "choice": "other",
+        "probabilities": {
+          "other": 0.8621576934287875,
+          "identity": 0.004693199472640549,
+          "unrelated": 0.11020892600190521,
+          "contradiction": 0.01469829295438677,
+          "quantity": 0.0031235673052354435,
+          "direction": 0.005118320837044521
+        },
+        "confidence": 0.8621576934287875
+      },
+      "recall": {
+        "type": "choice",
+        "choice": "missed",
+        "probabilities": {
+          "right": 0.0016677936356755568,
+          "close": 0.00307076748589304,
+          "missed": 0.9876976881708122,
+          "abstain": 0.007563750707619201
+        },
+        "confidence": 0.9876976881708122
+      }
+    },
+    "usage": {
+      "cost": 0.0000426
     }
   }
 ]

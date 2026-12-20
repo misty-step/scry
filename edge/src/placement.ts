@@ -38,6 +38,14 @@ async function mastery(c: Ctx, db: Study, probes: Probe[]) {
       const checked = probes.filter((p) => p.idea_id === i.id);
       return {
         title: i.title,
+        // This score describes only the answers in this check. The
+        // long-term state comes from Topics and includes untested cards.
+        score: Math.round(
+          checked.reduce(
+            (sum, p) => sum + { right: 5, close: 2, missed: 0 }[p.verdict],
+            0,
+          ) / checked.length,
+        ),
         level: i.level,
         state: i.state,
         tested: checked.length,
@@ -84,10 +92,12 @@ export async function placement(
       )
       .all<Probe>()
   ).results;
+  const pool = stop || probes.length >= cap ? [] : await db.probes(scope);
   const summary = {
     session,
     cap,
-
+    last_question: pool.length === 1 || probes.length === cap - 1,
+    previous_miss: probes.at(-1)?.verdict === "missed",
     tested: probes.length,
     placed: probes.filter((p) => p.verdict === "right").length,
   };
@@ -99,13 +109,17 @@ export async function placement(
         current: { id: waiting.id, question: waiting.prompt },
       };
   }
-  const next =
-    stop || probes.length >= cap
-      ? undefined
-      : choose(await db.probes(scope), probes);
+  const next = stop || probes.length >= cap ? undefined : choose(pool, probes);
   if (!next) {
     await db.finish(session).run();
-    return { ...summary, mastery: await mastery(c, db, probes) };
+    const ended = stop
+      ? "stopped"
+      : probes.length >= cap
+        ? "limit"
+        : summary.previous_miss && probes.at(-2)?.verdict === "missed"
+          ? "two_misses"
+          : "complete";
+    return { ...summary, ended, mastery: await mastery(c, db, probes) };
   }
   const pos = probes.length + 1;
   const added = await db

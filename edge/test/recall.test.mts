@@ -37,11 +37,11 @@ test("gold: replay actual provider responses through both graders and metering",
     assert.ok(j && j !== "allowance");
     assert.equal(j.verdict, expected);
     if (expected === "missed") assert.ok(j.reason.includes(reference));
-    assert.equal(n - calls.length, [2, 1, 2, 1, 1, 2][index]);
+    assert.equal(n - calls.length, [2, 1, 2, 1, 1, 2, 1, 1][index]);
     if (expected === "close") assert.match(j.followup!, /\?/);
   }
   assert.equal(calls.length, 0);
-  assert.equal(await DB.prepare("SELECT count(*) n FROM usage").first("n"), 9);
+  assert.equal(await DB.prepare("SELECT count(*) n FROM usage").first("n"), 11);
 });
 test("threshold, inconsistent distribution and abstention never award uncertain credit", () => {
   const base = { type: "choice", choice: "right" };
@@ -253,8 +253,16 @@ test("two misses finish placement early; unchanged standard due queue remains av
     p = await call("recall/placement", { session: p.session });
   }
   assert.equal(p.current, undefined);
+  assert.equal(p.ended, "two_misses");
   assert.deepEqual(p.mastery, [
-    { title: "Solar", level: 1, state: "Learning", tested: 2, correct: 0 },
+    {
+      title: "Solar",
+      score: 0,
+      level: 1,
+      state: "Learning",
+      tested: 2,
+      correct: 0,
+    },
   ]);
   assert.equal((await call("due")).current.id, 1);
 });
@@ -371,5 +379,26 @@ test("practice: one assisted turn cannot change an independent verdict or start 
       "SELECT count(*) n FROM reviews WHERE verdict='close' AND answer='Steam'",
     ).first("n"),
     1,
+  );
+});
+test("placement scores distinguish new concepts even when both are Learning", async (t) => {
+  const { call, set } = await fixture(t, "scores");
+  let p = await call("recall/placement", { idea: 1 });
+  for (const sample of [5, 2, 2]) {
+    set(sample);
+    await call(
+      "recall/check",
+      { session: p.session, item_id: p.current.id, answer: "Test" },
+      201,
+    );
+    p = await call("recall/placement", { session: p.session });
+  }
+  assert.equal(p.ended, "two_misses");
+  assert.deepEqual(
+    p.mastery.map((m: any) => [m.state, m.score, m.tested]),
+    [
+      ["Learning", 5, 1],
+      ["Learning", 0, 2],
+    ],
   );
 });

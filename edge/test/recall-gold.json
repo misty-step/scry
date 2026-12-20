@@ -4,5 +4,7 @@
   ["What two changes happen to liquid water during boiling and freezing respectively?", "Boiling turns liquid into gas; freezing turns liquid into solid.", "Boiling makes steam. I don't remember the second one.", "close"],
   ["What does a light-year measure?", "Distance traveled by light in one year.", "How far a photon goes in twelve months.", "right"],
   ["What does a light-year measure?", "Distance traveled by light in one year.", "It measures time, not distance.", "missed"],
-  ["Name both chambers of the US Congress.", "The Senate and the House of Representatives.", "The Senate.", "close"]
+  ["Name both chambers of the US Congress.", "The Senate and the House of Representatives.", "The Senate.", "close"],
+  ["In which book, published in 1687, did Isaac Newton set out his laws of motion and of universal gravitation?", "The Principia (Philosophiae Naturalis Principia Mathematica)", "I think it has to do with how things move but I'm not sure", "missed"],
+  ["What causes seasons on Earth?", "The tilt of Earth's axis as it orbits the Sun.", "I don't know.", "missed"]
 ]
