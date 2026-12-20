@@ -90,6 +90,21 @@ async function fixture(t: TestContext, model: string) {
     calls = 0;
   t.mock.method(globalThis, "fetch", async () => {
     calls++;
+    if (reply === responses[0])
+      return Response.json({
+        model: models.drafting,
+        usage: { cost: 0.0001 },
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                feedback: "Explanation",
+                followup: "What if?",
+              }),
+            },
+          },
+        ],
+      });
     if (!reply)
       return Response.json({
         model: models.drafting,
@@ -175,6 +190,13 @@ test("placement: adapt, enforce ownership and cap, preserve untested and exact c
     ).first("n"),
     0,
   );
+  assert.ok(p.deferred > 0);
+  assert.equal((await call("due?idea=1")).session.remaining, 7 - p.deferred);
+  assert.equal(
+    (await call("recall/restore", { session })).restored,
+    p.deferred,
+  );
+  await call("study/finish", {});
   assert.equal((await call("due?idea=1")).session.remaining, 7);
   await call("recall/placement", { session }, 409);
   assert.equal(
@@ -401,4 +423,70 @@ test("placement scores distinguish new concepts even when both are Learning", as
       ["Learning", 0, 2],
     ],
   );
+});
+test("resume: reload never resets the cap; only unseen siblings of fully correct samples move, undo is scoped", async (t) => {
+  const { call, DB, set, user } = await fixture(t, "resume");
+  set(5);
+  let p = await call("recall/placement", { idea: 1 });
+  const session = p.session;
+  for (let turn = 0; turn < 6; turn++) {
+    const resumed = await call("recall/placement", { idea: 1 });
+    assert.equal(resumed.session, session);
+    assert.deepEqual(resumed.current, p.current);
+    const attempt = { session, item_id: p.current.id, answer: "Test" };
+    await call("recall/check", attempt, 201);
+    p = await call("recall/placement", { idea: 1 });
+    assert.equal(p.tested, turn + 1);
+  }
+  assert.equal(p.current, undefined);
+  assert.equal(p.deferred, 6);
+  assert.equal(
+    (await call("recall/placement", { idea: 1, results: session })).deferred,
+    6,
+  );
+  assert.equal(
+    await DB.prepare(
+      "SELECT count(*) n FROM items WHERE snoozed_until>unixepoch() AND reps=0 AND exact=0 AND stability=0",
+    ).first("n"),
+    6,
+  );
+  user(2);
+  assert.equal((await call("recall/restore", { session })).restored, 0);
+  await call("recall/placement", { idea: 1, results: session }, 409);
+  user(1);
+  assert.equal((await call("recall/restore", { session })).restored, 6);
+  assert.equal((await call("recall/restore", { session })).restored, 0);
+  assert.equal(
+    await DB.prepare("SELECT count(*) n FROM reviews").first("n"),
+    6,
+  );
+});
+test("a clear miss gets one fast decision; detailed coaching only on request", async (t) => {
+  const { call, DB, count, set } = await fixture(t, "guide");
+  await DB.prepare("UPDATE items SET deleted_at=1 WHERE exact=1").run();
+  const { session, current } = await call("due");
+  const input = { session: session.id, item_id: current.id };
+  set(2);
+  const grade = await call("recall/check", { ...input, answer: "Test" });
+  assert.equal(grade.verdict, "incorrect");
+  assert.equal(count(), 1);
+  set(0);
+  const coaching = { ...input, guide: true };
+  const guide = await call("recall/practice", coaching);
+  assert.equal(guide.followup, "What if?");
+  assert.deepEqual(await call("recall/practice", coaching), guide);
+  assert.equal(count(), 2);
+  set(-1);
+  await call("recall/practice", { ...input, reply: "Second attempt" });
+  assert.equal(count(), 3);
+  assert.equal(
+    await DB.prepare("SELECT count(*) n FROM reviews").first("n"),
+    0,
+  );
+  const result = await call(
+    "recall/check",
+    { ...input, key: grade.key, rating: "again" },
+    201,
+  );
+  assert.equal(result.verdict, "incorrect");
 });

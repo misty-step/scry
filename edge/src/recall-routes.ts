@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { App } from "./types";
 import { body, type Ctx } from "./api-common.ts";
 import { coach, explain } from "./recall.ts";
-import { placement } from "./placement.ts";
+import { placement, restoreDeferred } from "./placement.ts";
 import { store, schedule, type Card, type Study } from "./study-store.ts";
 import {
   labels,
@@ -88,12 +88,42 @@ export function recallRoutes(
     session: positive,
     stop: z.boolean().optional(),
   });
+  app.post("/restore", (c) =>
+    body(c, z.strictObject({ session: positive }), async (input) => {
+      const result = await restoreDeferred(await store(c), input.session);
+      return c.json({ restored: result.results.length });
+    }),
+  );
   app.post("/placement", (c) =>
     body(
       c,
-      z.union([z.strictObject({ idea: positive }), sessionSchema]),
+      z.union([
+        z.strictObject({ idea: positive }),
+        sessionSchema,
+        z.strictObject({ idea: positive, results: positive }),
+      ]),
       async (input) => {
         const db = await store(c);
+        if ("results" in input) {
+          const owned = await db
+            .q(
+              "SELECT 1 FROM study_sessions WHERE user_id=? AND id=? AND scope_idea_id=? AND ended_at>0 AND study_mode=6",
+              db.uid,
+              input.results,
+              input.idea,
+            )
+            .first();
+          if (!owned) return stale(c);
+          const summary = await placement(
+            c,
+            db,
+            input.idea,
+            input.results,
+            false,
+            true,
+          );
+          return summary ? c.json(summary) : stale(c);
+        }
         if ("idea" in input) {
           const start = await placement(c, db, input.idea);
           return start ? c.json(start) : stale(c);
@@ -115,11 +145,17 @@ export function recallRoutes(
   app.post("/practice", (c) =>
     body(
       c,
-      z.strictObject({
-        ...base,
-        reply: text.refine((t) => !!t, "Write your answer first."),
-      }),
-      async ({ session, item_id, reply }) => {
+      z.union([
+        z.strictObject({ ...base, guide: z.literal(true) }),
+        z.strictObject({
+          ...base,
+          reply: text.refine((t) => !!t, "Write your answer first."),
+        }),
+      ]),
+      async (input) => {
+        const { session, item_id } = input;
+        const guide = "guide" in input;
+        const reply = "reply" in input ? input.reply : undefined;
         const db = await store(c);
         // Use only the server-issued question from the waiting explanation
         // or the last completed probe. Never advance the diagnostic here.
@@ -143,10 +179,24 @@ export function recallRoutes(
         const check: Check | undefined = row.answer_draft.startsWith("explain:")
           ? JSON.parse(row.answer_draft.slice(8))
           : undefined;
-        const followup = review
+        const original = review
           ? JSON.parse(review.detail).followup
           : check?.judgment.followup;
-        if (!followup) return stale(c);
+        const cached = row.help_draft?.startsWith("coach:")
+          ? JSON.parse(row.help_draft.slice(6))
+          : {};
+        if (guide) {
+          if (
+            (review?.verdict ?? check?.judgment.verdict) !== "missed" ||
+            original
+          )
+            return stale(c);
+          if (cached.guide) return c.json(cached.guide);
+        } else if (cached.practice) return c.json(cached.practice);
+        const followup = original ?? cached.guide?.followup;
+        if (!guide && !followup) return stale(c);
+        if (row.help_draft && !row.help_draft.startsWith("coach:"))
+          return stale(c);
         const where =
           " WHERE user_id=? AND session_id=? AND item_id=? AND review_id=? AND answer_draft=?";
         const args = [
@@ -156,26 +206,30 @@ export function recallRoutes(
           row.review_id,
           row.answer_draft,
         ];
-        if (row.help_draft?.startsWith("coach:"))
-          return c.json(JSON.parse(row.help_draft.slice(6)));
         const lock = crypto.randomUUID();
         const held = await db
           .q(
             "UPDATE session_items SET help_draft=?" +
               where +
-              " AND help_draft IS NULL RETURNING item_id",
+              " AND help_draft IS ? RETURNING item_id",
             lock,
             ...args,
+            row.help_draft,
           )
           .first();
         if (!held) return stale(c);
-        const result = await coach(c.env, db.uid, {
-          question: review?.graded_prompt ?? check?.prompt,
-          reference: review?.graded_expected ?? check?.reference,
-          attempt: review?.answer ?? check?.answer,
-          followup,
-          reply,
-        });
+        const result = await coach(
+          c.env,
+          db.uid,
+          {
+            question: review?.graded_prompt ?? check?.prompt,
+            reference: review?.graded_expected ?? check?.reference,
+            attempt: review?.answer ?? check?.answer,
+            followup,
+            reply,
+          },
+          guide,
+        );
         const data =
           result && result !== "allowance" ? { reply, ...result } : null;
         const released = await db
@@ -183,7 +237,13 @@ export function recallRoutes(
             "UPDATE session_items SET help_draft=?" +
               where +
               " AND help_draft=? RETURNING item_id",
-            data ? "coach:" + JSON.stringify(data) : null,
+            data
+              ? "coach:" +
+                  JSON.stringify({
+                    ...cached,
+                    [guide ? "guide" : "practice"]: data,
+                  })
+              : row.help_draft,
             ...args,
             lock,
           )

@@ -429,7 +429,7 @@ body > main.frame {
 .flow .modes .caption:empty {
   display: none;
 }
-body:has(.comparison, .modes, #probe) .foot.foot-public {
+body:has(.top-app) .foot.foot-public {
   display: flex;
   flex-flow: row wrap;
   justify-content: center;

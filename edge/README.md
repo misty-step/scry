@@ -123,3 +123,11 @@ placement / confirmation histories. The offline test replays the captured
 Decision and Helium responses in case order, including a correct but uncertain
 paraphrase. It tests the recorded judgments and routing, not future provider
 quality. Set RECALL_HISTORY to a file prefix to save history summaries.
+
+The check resumes by topic across reloads. When the sample for a concept
+is entirely correct, its unseen conceptual siblings are spread over the
+next two to three days. This is a reversible snooze, not a review. The
+result page lets the learner restore those cards today. Already reviewed,
+previously presented and exact-text cards are not moved. On a clear miss,
+**Explain why & try a follow-up** requests a detailed explanation and one
+practice question. No additional inference runs unless requested.

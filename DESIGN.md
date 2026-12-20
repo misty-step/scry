@@ -461,3 +461,7 @@ reply and coaching together, with the original session position above.
 The placement summary distinguishes the 0–5 score for this sample from
 the long-term state shown in Topics. Explain an early stop after two misses.
 Remember the learner's Explain-Back preference on this browser.
+Resume placement in the same topic. Show the difference between graded
+answers and related questions deferred without a grade. Offer an immediate
+way to bring the latter back. On a clear miss, offer a guided follow-up
+without making ordinary review wait for it.

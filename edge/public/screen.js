@@ -194,8 +194,32 @@ function comparison(result) {
   </section>`;
 }
 function practice(card, session, result) {
-  if (!result.followup) return;
   const target = $(".comparison");
+  if (result.correction && !result.followup) {
+    target.insertAdjacentHTML(
+      "beforeend",
+      `<div class="line"><button id="guide">Explain why &amp; try a follow-up</button><small>Uses your AI allowance</small></div>`,
+    );
+    bind("#guide", async (button) => {
+      const container = button.parentElement;
+      button.textContent = "Preparing a follow-up…";
+      try {
+        const guide = await v1("recall/practice", {
+          session,
+          item_id: card.id,
+          guide: true,
+        });
+        if (!container.isConnected) return;
+        container.outerHTML = `<p>${esc(guide.feedback)}</p>`;
+        practice(card, session, { followup: guide.followup });
+        $(".followup").open = true;
+      } finally {
+        button.textContent = "Explain why & try a follow-up";
+      }
+    });
+    return;
+  }
+  if (!result.followup) return;
   target.insertAdjacentHTML(
     "beforeend",
     `<details class="followup">
@@ -260,13 +284,20 @@ async function checkExplanation(card, session, answer) {
   });
 }
 async function place(idea, session, stop = false) {
+  const results = Number(new URLSearchParams(location.search).get("results"));
   const p = await v1(
     "recall/placement",
-    session ? { session, stop } : { idea },
+    session ? { session, stop } : results ? { idea, results } : { idea },
   );
   const back = `<a href="/study?idea=${idea}" class="btn btn-accent">Return to Study</a>`;
   if (!p.current) {
-    if (stop && !p.tested)
+    if (!results && (p.tested || stop))
+      history.replaceState(
+        null,
+        "",
+        "/study?placement=" + idea + "&results=" + p.session,
+      );
+    if ((stop || p.ended === "stopped") && !p.tested)
       return show(
         `<h1>Placement stopped.</h1><p>You didn’t answer any questions. Your schedule hasn’t changed.</p><div class="line">${back}${library}</div>`,
       );
@@ -274,21 +305,29 @@ async function place(idea, session, stop = false) {
       return show(
         `<h1>No new questions to test.</h1><p>The check uses new cards you can study today. Word-for-word cards stay in Study.</p><div class="line">${back}${library}</div>`,
       );
-    return show(`<div class="line">${moon("Learning")}<strong>Placement · ${count(p.tested, "question")}</strong></div>
+    show(`<div class="line">${moon("Learning")}<strong>Placement · ${count(p.tested, "question")}</strong></div>
       <h1>Your starting point</h1>
       ${p.ended === "two_misses" ? "<p>We stopped after two misses in a row so you can practice those ideas in Study.</p>" : p.ended === "complete" ? "<p>You’ve checked all the new questions available in this set.</p>" : ""}
       <p>${p.placed ? count(p.placed, "card") + " moved ahead four days. " : ""}${p.tested > p.placed ? count(p.tested - p.placed, "card") + " to revisit tomorrow." : ""}</p>
+      ${p.deferred ? `<div id="spacing"><p>We spread ${count(p.deferred, "related card")} over the next two to three days because you got every question in those concepts right. These cards are still ungraded.</p><button id="restore">Bring them back today</button></div>` : ""}
       <section><h2>Placement by concept</h2>
       <p class="caption">Scores reflect this check only: 5 for correct, 2 for partial, 0 for missed. Topics tracks long-term mastery across all cards.</p>
       <div>${p.mastery.map((m) => `<div class="entry"><div><strong>${esc(m.title)}</strong><small>${m.correct} of ${m.tested} correct · Topics: ${esc(m.state)}</small></div><span class="score">${m.score} / 5</span></div>`).join("")}</div></section>
       <div class="line">${back}${library}</div>`);
+    bind("#restore", async () => {
+      const { restored } = await v1("recall/restore", { session: p.session });
+      $("#spacing").textContent = restored
+        ? count(restored, "card") + " returned to today’s queue."
+        : "No deferred cards remain.";
+    });
+    return;
   }
   const done = () => place(idea, p.session, true);
   show(`<div class="line"><strong>Placement</strong><small>Question ${p.tested + 1} · Max ${p.cap}</small><button class="end" id="stop">Finish</button></div>
     ${ticks(p.tested, p.cap)}
     <form id="probe"><h1 class="prompt">${esc(p.current.question)}</h1>
     <textarea name="answer" class="input" placeholder="Explain in your own words" aria-label="Your explanation" required rows="4"></textarea>
-    <p class="caption">Correct answers move ahead four days. Other cards come back tomorrow. Each check uses your AI allowance.</p>
+    <p class="caption">Correct answers move ahead four days. Other answers return tomorrow. A perfect score also spaces out related new cards. Each check uses your AI allowance.</p>
     <div class="line"><span role="status"></span><button class="end btn btn-accent">Check answer</button></div></form>`);
   bind("#stop", done);
   bind("#probe", async (form) => {
