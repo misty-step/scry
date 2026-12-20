@@ -727,10 +727,20 @@ function passage(card) {
 
 function readwise(state, message = "", replacing = false) {
   const panel = $("#readwise");
-  const { connected, preview, synced_at } = state;
-  const entry = !connected || replacing;
+  const { connected, preview, synced_at, needs_token } = state;
+  const entry = (!connected && !needs_token) || replacing;
+  const last = synced_at
+    ? "Last synced " +
+      esc(
+        new Date(synced_at).toLocaleString(undefined, {
+          dateStyle: "medium",
+          timeStyle: "short",
+        }),
+      ) +
+      "."
+    : "";
   panel.innerHTML = `
-    <div class="line"><h2>Import from Readwise</h2><span class="end caption">${connected ? "Connected" : "Not connected"}</span></div>
+    <div class="line"><h2>Import from Readwise</h2><span class="end caption">${needs_token ? "Reconnect needed" : connected ? "Connected" : "Not connected"}</span></div>
     ${
       entry
         ? `
@@ -744,11 +754,11 @@ function readwise(state, message = "", replacing = false) {
         ${replacing ? '<button type="button" id="cancel">Cancel</button>' : ""}</div>
     </form>`
         : `
-    <p>${synced_at ? "Last synced " + esc(new Date(synced_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })) + "." : "Ready to import your highlights."} Syncing keeps your review history and won’t duplicate cards.</p>
-    <div class="line connection-actions">${button("sync", "Sync now", true)}<button id="replace">Replace token</button><button id="disconnect">Disconnect</button></div>`
+    <p>${last} ${needs_token ? "Readwise access ended. Replace your token to sync again." : "Syncing keeps your review history and won’t duplicate cards."}</p>
+    <div class="line connection-actions">${needs_token ? "" : button("sync", "Sync now", true)}${needs_token ? button("replace", "Replace token", true) : '<button id="replace">Replace token</button>'}<button id="disconnect">Disconnect</button></div>`
     }
     <div id="import-result" role="status">${message}</div>
-    ${preview ? `<details><summary>About this sample library</summary><p class="caption">The second sync includes an edited note and another passage. To simulate a problem, use <strong>limited</strong> for a rate limit, <strong>offline</strong> for a network failure or <strong>revoked</strong> for a token that stops working after connection.</p></details>` : ""}`;
+    ${preview ? `<details><summary>About this sample library</summary><p class="caption">The second sync includes an edited note and another passage. To try an error, connect one of these sample tokens and choose Sync now:</p><ul><li><strong>demo-limited</strong> — rate limit on page two</li><li><strong>demo-offline</strong> — connection lost on page two</li><li><strong>demo-revoked</strong> — access revoked</li></ul><p class="caption">Use another made-up token like <strong>demo-books</strong> to resume.</p></details>` : ""}`;
   const run = async (label, action) => {
     const result = $("#import-result");
     const buttons = panel.querySelectorAll("button");
@@ -769,7 +779,7 @@ function readwise(state, message = "", replacing = false) {
     return run("Checking token…", async () => {
       await request("readwise", { token });
       readwise(
-        { preview, connected: true },
+        { preview, connected: true, synced_at },
         replacing ? "Token replaced." : "",
       );
       $("#sync").focus();
@@ -791,7 +801,18 @@ function readwise(state, message = "", replacing = false) {
   );
   bind("#sync", () =>
     run("Importing highlights…", async () => {
-      const sync = await request("readwise/sync", {});
+      let sync;
+      try {
+        sync = await request("readwise/sync", {});
+      } catch (e) {
+        const current = await request("readwise");
+        if (current.needs_token) {
+          readwise(current);
+          $("#replace").focus();
+          return;
+        }
+        throw e;
+      }
       const result =
         sync.added || sync.updated
           ? `${sync.added} added · ${sync.updated} updated`

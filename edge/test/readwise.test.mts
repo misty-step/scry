@@ -15,7 +15,7 @@ async function fixture(t: TestContext, PREVIEW = "1") {
     new URL("../migration/readwise.sql", import.meta.url),
     "utf8",
   )
-    .split(";")
+    .split(/;\s*\n/)
     .filter((s) => s.trim()))
     await DB.prepare(sql).run();
   const app = new Hono();
@@ -111,6 +111,17 @@ test("production Readwise: scoped credentials, paging, cursor, errors and stale 
     fail = code;
     await a("/sync", {}, code === 401 ? 422 : code === 429 ? 429 : 502);
     assert.equal((await a()).synced_at, null);
+    if (code === 401) {
+      assert.equal((await a()).needs_token, true);
+      assert.equal(
+        await DB.prepare("SELECT sealed FROM readwise_connections").first(
+          "sealed",
+        ),
+        null,
+      );
+      status = 204;
+      await a("", { token: secret });
+    }
     assert.equal((await a(":v1/items")).items.length, 0);
   }
   fail = 0;
@@ -221,6 +232,7 @@ test("Readwise history preserves reviewed highlights", async (t) => {
       maxRuns: 20,
       // Each trial makes multiple HTTP requests and real local D1 transactions.
       slowCaseMs: 10000,
+      totalGenerationTimeoutMs: 120000,
       testId: "readwise",
       failureDir: dir,
       replay: process.env.TEAR_REPLAY,
@@ -285,4 +297,28 @@ test("large Reader library commits all chunks and the cursor together", async (t
   assert.equal(same.added + same.updated, 0);
   assert.equal((await call(":v1/items")).total, 210);
   assert.equal((await call(":v1/ideas")).ideas.length, 210);
+});
+
+test("sample library: failures during sync preserve cards and the last success across replacement", async (t) => {
+  const { learner } = await fixture(t);
+  const a = learner();
+  await a("", { token: "demo-books" });
+  const initial = await a("/sync", {});
+  for (const [token, status] of [
+    ["demo-limited", 429],
+    ["demo-offline", 502],
+    ["demo-revoked", 422],
+  ] as const) {
+    await a("", { token });
+    assert.equal((await a()).synced_at, initial.synced_at);
+    await a("/sync", {}, status);
+    const state = await a();
+    assert.equal(state.needs_token, status === 422);
+    assert.equal(state.connected, status !== 422);
+    assert.equal(state.synced_at, initial.synced_at);
+    assert.equal((await a(":v1/items")).total, 1);
+  }
+  await a("", { token: "demo-recovered" });
+  assert.equal((await a()).needs_token, false);
+  assert.equal((await a("/sync", {})).added, 0);
 });

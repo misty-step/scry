@@ -87,7 +87,7 @@ function failure(c: Ctx, error: unknown) {
       return c.json(
         {
           error:
-            "Readwise is limiting requests. Wait a minute before trying again.",
+            "Readwise is limiting requests. Nothing changed. Wait a minute before trying again.",
         },
         429,
       );
@@ -103,10 +103,11 @@ function failure(c: Ctx, error: unknown) {
 app.get("/", async (c) => {
   const row = await one(
     c,
-    "SELECT synced_at FROM readwise_connections WHERE user_id=?",
+    "SELECT synced_at,sealed IS NULL needs_token FROM readwise_connections WHERE user_id=?",
   );
   return c.json({
-    connected: !!row,
+    connected: !!row && !row.needs_token,
+    needs_token: !!row?.needs_token,
     synced_at: row?.synced_at ?? null,
     preview: c.env.PREVIEW === "1",
   });
@@ -125,7 +126,7 @@ app.post("/", async (c) => {
     await stmt(
       c,
       `INSERT INTO readwise_connections(user_id,sealed,revision) VALUES(?,?,?)
-    ON CONFLICT(user_id) DO UPDATE SET sealed=excluded.sealed,revision=excluded.revision,synced_at=NULL`,
+    ON CONFLICT(user_id) DO UPDATE SET sealed=excluded.sealed,revision=excluded.revision,cursor=NULL`,
       sealed,
       crypto.randomUUID(),
     ).run();
@@ -261,7 +262,7 @@ async function commit(
   const ops = [
     stmt(
       c,
-      `UPDATE readwise_connections SET synced_at=?2,revision=?3
+      `UPDATE readwise_connections SET synced_at=?2,cursor=?2,revision=?3
   WHERE user_id=?1 AND revision=?4 RETURNING synced_at`,
       start,
       nonce,
@@ -315,14 +316,33 @@ async function commit(
 app.post("/sync", async (c) => {
   const row = await one(
     c,
-    "SELECT sealed,revision,synced_at FROM readwise_connections WHERE user_id=?",
+    "SELECT sealed,revision,cursor FROM readwise_connections WHERE user_id=?",
   );
   if (!row) return c.json({ error: "Connect Readwise before syncing." }, 409);
+  if (!row.sealed)
+    return c.json({ error: "Replace your Readwise token to reconnect." }, 422);
+  // A stale export response must not invalidate a newly replaced token.
+  const revoke = async () => {
+    await stmt(
+      c,
+      `UPDATE readwise_connections SET sealed=NULL,revision=?2
+      WHERE user_id=?1 AND revision=?3`,
+      crypto.randomUUID(),
+      row.revision,
+    ).run();
+    return c.json(
+      {
+        error: "Readwise access ended. Replace your token to sync again.",
+        needs_token: true,
+      },
+      422,
+    );
+  };
   let token;
   try {
     token = await (await vault(c)).open(row.sealed);
   } catch {
-    return c.json({ error: "Replace your Readwise token to reconnect." }, 422);
+    return revoke();
   }
   // Start, not finish: changes during paging are seen on the next pull.
   const start = new Date().toISOString();
@@ -331,9 +351,10 @@ app.post("/sync", async (c) => {
       c,
       row.revision,
       start,
-      await download(c, token, row.synced_at),
+      await download(c, token, row.cursor),
     );
   } catch (e) {
+    if (e instanceof Upstream && [401, 403].includes(e.status)) return revoke();
     return failure(c, e);
   }
 });
