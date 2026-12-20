@@ -1,0 +1,25 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --test test/*.test.mts migration/*.test.mts",
+    "assets": "bash assets.sh",
+    "dev": "npm run assets && wrangler dev --local",
+    "schema": "wrangler d1 execute DB --local --file=migration/schema.sql && wrangler d1 execute DB --local --file=auth.sql"
+  },
+  "dependencies": {
+    "@better-auth/passkey": "^1.7.31",
+    "better-auth": "^1.7.31",
+    "hono": "^5.0.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.176.0"
+  }
+}

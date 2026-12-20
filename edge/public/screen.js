@@ -1,0 +1,507 @@
+import { register, signin } from "./passkey.js";
+const $ = (s) => document.querySelector(s),
+  view = $("#view"),
+  path = location.pathname;
+const esc = (s) =>
+  String(s ?? "").replace(
+    /[&<>"']/g,
+    (ch) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        ch
+      ],
+  );
+const ai = document.body.dataset.ai === "true";
+const date = (t) =>
+  new Date(t).toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+function notice(text = "") {
+  $("#notice").textContent = text;
+  if (text) $("#notice").scrollIntoView({ block: "nearest" });
+}
+async function request(path, data, method = data ? "POST" : "GET") {
+  const r = await fetch("/api/" + path, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  const res = await r.json();
+  if (!r.ok) {
+    if (r.status === 401 && view) location.assign("/signin");
+    throw Error(res.error || res.message || "Please try again.");
+  }
+  return res;
+}
+const v1 = (path, ...args) => request("v1/" + path, ...args);
+function bind(selector, fn) {
+  const node = $(selector);
+  if (!node) return;
+  node.addEventListener(
+    node.matches("form") ? "submit" : "click",
+    async (e) => {
+      e.preventDefault();
+      const button = e.submitter || node;
+      if (button.disabled) return;
+      button.disabled = true;
+      notice();
+      try {
+        await fn(node);
+      } catch (err) {
+        notice(err.message);
+      } finally {
+        button.disabled = false;
+      }
+    },
+  );
+}
+function show(html) {
+  view.innerHTML = html;
+  notice();
+  scrollTo(0, 0);
+}
+const theme = $("#theme"),
+  themes = ["system", "light", "dark"];
+function appearance(t) {
+  document.documentElement.dataset.theme = t;
+  localStorage.setItem("appearance", t);
+  theme.textContent = { system: "◐", light: "☼", dark: "☾" }[t];
+  theme.title = "Appearance: " + t;
+  theme.setAttribute("aria-label", theme.title);
+}
+appearance(document.documentElement.dataset.theme);
+bind("#theme", async () => {
+  const t =
+    themes[(themes.indexOf(document.documentElement.dataset.theme) + 1) % 3];
+  appearance(t);
+  if (view) await request("settings", { theme: t }, "PATCH");
+});
+bind("#sample", async () => {
+  const { link } = await request("auth/try", {});
+  if (!link) throw Error("Could not open a library.");
+  location.assign(link);
+});
+bind("#email", async (form) => {
+  await request("auth/sign-in/magic-link", {
+    email: form.elements.email.value,
+    callbackURL: "/study",
+  });
+  form.innerHTML = "<p>Check your inbox. The link expires in five minutes.</p>";
+});
+bind("#pass", async () => {
+  await signin();
+  location.assign("/study");
+});
+if ($(".specimen")) {
+  const steps = [...document.querySelectorAll("[data-specimen-step]")];
+  let index = 2;
+  function select(i) {
+    index = i;
+    steps.forEach((s, j) => s.setAttribute("aria-pressed", j === i));
+    document
+      .querySelectorAll("[data-specimen-stage]")
+      .forEach((el, j) => el.classList.toggle("is-shown", i === j));
+  }
+  const timer = matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? null
+    : setInterval(() => {
+        if (!$(".specimen").matches(":hover,:focus-within"))
+          select((index + 1) % 3);
+      }, 4100);
+  steps.forEach(
+    (el, i) =>
+      (el.onclick = () => {
+        clearInterval(timer);
+        select(i);
+      }),
+  );
+}
+
+const library = '<a class="btn" href="/library">Browse topics</a>';
+const count = (n, label) => n + " " + label + (n === 1 ? "" : "s");
+const add = '<a class="btn btn-accent" href="/create">Add cards</a>';
+const sets = '<a class="btn" href="/starter-sets">Starter sets</a>';
+const start = '<a class="btn btn-accent" href="/study">Start studying</a>';
+const button = (id, label, primary = false) =>
+  `<button id="${id}" class="btn ${primary ? "btn-accent" : ""}">${label}</button>`;
+const moon = (s) =>
+  `<span aria-hidden="true" class="phase-plate" data-phase-name="${esc(s)}"></span>`;
+const heading = (title, actions = "") =>
+  `<div class="line"><h1>${esc(title)}</h1><div class="line end">${actions}</div></div>`;
+function finish() {
+  show(
+    `${moon("Mastering")}<h1>Session finished.</h1><p>Your answers are saved. Come back when you’re ready.</p><div class="line">${library} <a href="/progress">See progress</a></div>`,
+  );
+}
+function empty() {
+  show(`<h1>What would you like to remember?</h1>
+ <section class="paper"><div class="line">${moon("Queued")}<h2>Ozymandias</h2></div>
+ <p>Learn Shelley’s sonnet one line at a time. Read the opening, then try it from memory.</p>
+ <p class="response">I met a traveller from an antique land</p>
+ <div class="line">${button("begin", "Try the first line", true)}${sets}</div></section>
+ <div class="line">Prefer your own material? <a href="/create">Write a card</a></div>`);
+  bind("#begin", async () => {
+    await v1("starter-sets/ozymandias", {});
+    await study();
+  });
+}
+async function study() {
+  const idea = Number(new URLSearchParams(location.search).get("idea"));
+  const {
+    current,
+    session,
+    library: count,
+    next_due_at,
+  } = await v1("due" + (idea ? "?idea=" + idea : ""));
+  if (!current) {
+    if (!count) return empty();
+    return show(
+      `<h1>You’re caught up.</h1><p>${next_due_at ? "Next review: " + date(next_due_at) : "No more questions for now."}</p><div class="line">${library}${add}</div>`,
+    );
+  }
+  ask(current, session);
+}
+function ask(card, session, again = false) {
+  const total = session?.total || 1,
+    done = session?.reviewed || 0;
+  show(`<div class="line"><strong>${esc(card.deck?.title || card.deck || "Study")}</strong><small>${done + 1} / ${total}</small><button class="end" id="finish">Finish</button></div>
+ <div class="ticks">${Array.from({ length: total }, (_, i) => '<i class="' + (i <= done ? "on" : "") + '"></i>').join("")}</div>
+ <form id="answer">
+ <h1 class="prompt">${esc(card.question)}</h1>
+ ${card.exact ? '<p class="caption">Word for word' + (again ? " · practice only" : "") + "</p>" : ai ? "" : '<p>AI grading is off in this preview. <a href="/starter-sets">Choose a word-for-word text</a> to practice exact recall.</p>'}
+ <textarea name="answer" class="input" placeholder="Type your answer" aria-label="Your answer" rows="4" required></textarea>
+ <div class="line"><span class="caption key-hint">Shift + Enter for a new line</span><button class="btn btn-accent end">Check answer</button></div></form>`);
+  $("#answer textarea").focus();
+  $("#answer textarea").onkeydown = (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      $("#answer").requestSubmit($("#answer button"));
+    }
+  };
+  bind("#finish", async () => {
+    await v1("study/finish", {});
+    finish();
+  });
+  bind("#answer", async (form) => {
+    const answer = form.elements.answer.value;
+    const result = again
+      ? await v1("items/" + card.id + "/again", { answer })
+      : await v1("reviews", { item_id: card.id, answer });
+    const { review, expected, schedule, next, diff } = result;
+    const compared =
+      diff && review.verdict !== "correct"
+        ? diff
+            .map((op) => {
+              const word = esc(op.word);
+              if (op.kind === "same") return word;
+              if (op.kind === "missing") return "<ins>" + word + "</ins>";
+              return (
+                "<del>" +
+                word +
+                "</del>" +
+                (op.fix ? " <ins>" + esc(op.fix) + "</ins>" : "")
+              );
+            })
+            .join(" ")
+        : esc(answer);
+    show(`<h2>${esc(card.question)}</h2>
+  <div class="paper"><div><small>Your answer</small><p class="response">${compared}</p></div>
+  <div><small>Correct answer</small><p class="response">${esc(expected)}</p></div>
+  <h1>${esc(review.verdict[0].toUpperCase() + review.verdict.slice(1))}</h1>
+  <p>${esc(review.reason)}</p><small>${review.practice ? "Practice · schedule unchanged" : "Next review: " + esc(schedule?.due)}</small></div>
+  <div class="line">${card.exact ? button("again", "Again") : ""}<button class="end" id="finish">Finish</button>${next ? button("next", "Next card", true) : ""}</div>`);
+    bind("#again", () => ask(card, session, true));
+    bind("#finish", async () => {
+      await v1("study/finish", {});
+      finish();
+    });
+    bind("#next", study);
+    $("#next")?.focus();
+  });
+}
+async function shelf() {
+  const { sets } = await v1("starter-sets");
+  show(
+    heading("Starter sets", library) +
+      `<p>Choose a set to add it to your private library.${!ai ? " AI grading is off. Start with Ozymandias for word-for-word recall." : ""}</p>
+ <div class="tiles">${sets
+   .sort(
+     (a, b) =>
+       Number(b.slug === "ozymandias") - Number(a.slug === "ozymandias"),
+   )
+   .map(
+     (s) =>
+       `<section><div><h2>${esc(s.title)}</h2><small>${count(s.cards, "card")}</small></div><p>${esc(s.description)}</p><button class="btn" data-set="${esc(s.slug)}" ${s.added ? "disabled" : ""}>${s.added ? "Added" : "＋ Add"}</button></section>`,
+   )
+   .join("")}</div>`,
+  );
+  document.querySelectorAll("[data-set]").forEach((el) =>
+    bind('[data-set="' + el.dataset.set + '"]', async () => {
+      const { idea_id } = await v1("starter-sets/" + el.dataset.set, {});
+      el.outerHTML = `<a class="btn btn-accent" href="/study?idea=${idea_id}">Study this set</a>`;
+    }),
+  );
+}
+async function topics() {
+  const { ideas: all } = await v1("ideas");
+  const parents = new Set(all.map((i) => i.parent_id));
+  const ideas = all.filter((i) => !parents.has(i.id));
+  const phases = ["Queued", "Learning", "Mastering"];
+  let state = "",
+    pinned = false;
+  show(
+    heading("Topics", add) +
+      `<div class="moons">${phases.map((p) => `<button data-phase="${p}" aria-pressed="false">${moon(p)}<span>${p} <sup class="phase-count">${ideas.filter((i) => i.state === p).length}</sup></span></button>`).join("")}</div>
+ <input type="search" class="input" id="search" placeholder="Search concepts" aria-label="Search concepts">
+ <div class="line"><button id="all">All concepts</button><button id="pinned" aria-pressed="false">Pinned</button><a class="end" href="/starter-sets">Starter sets</a></div>
+ <div id="list"></div>`,
+  );
+  function filter() {
+    const matches = ideas.filter(
+      (i) =>
+        (!pinned || i.pinned) &&
+        (!state || i.state === state) &&
+        i.title.toLowerCase().includes($("#search").value.toLowerCase()),
+    );
+    $("#list").innerHTML =
+      matches
+        .map(
+          (i) =>
+            `<div class="entry"><a href="/library/ideas/${i.id}"><strong>${esc(i.title)}</strong><small>${esc(i.state)} · ${count(i.items, "card")} · ${i.due} due</small></a><button aria-pressed="${i.pinned}" id="pin${i.id}">${i.pinned ? "Unpin" : "Pin"}</button><a class="study-link" href="/study?idea=${i.id}">Study</a></div>`,
+        )
+        .join("") ||
+      (ideas.length
+        ? "No matching concepts."
+        : "Your library is empty. Add cards or choose a starter set.");
+    for (const i of matches)
+      bind("#pin" + i.id, async () => {
+        await v1("ideas/" + i.id, { pinned: !i.pinned }, "PATCH");
+        i.pinned = !i.pinned;
+        filter();
+      });
+    $("#pinned").setAttribute("aria-pressed", pinned);
+    for (const el of document.querySelectorAll("[data-phase]"))
+      el.setAttribute("aria-pressed", state === el.dataset.phase);
+  }
+  for (const el of document.querySelectorAll("[data-phase]"))
+    el.onclick = () => {
+      state = state === el.dataset.phase ? "" : el.dataset.phase;
+      filter();
+    };
+  $("#search").oninput = filter;
+  $("#pinned").onclick = () => {
+    pinned = !pinned;
+    filter();
+  };
+  $("#all").onclick = () => {
+    pinned = false;
+    state = "";
+    $("#search").value = "";
+    filter();
+  };
+  filter();
+}
+const field = (name, title, value = "", tag = "input") =>
+  `<label>${title}${tag === "input" ? `<input class="input" name="${name}" value="${esc(value)}" required>` : `<textarea class="input" name="${name}" required>${esc(value)}</textarea>`}</label>`;
+function create(card = {}) {
+  show(
+    heading(card.id ? "Edit card" : "Add cards", library) +
+      `
+ ${card.id ? "" : `<details class="sheet"><summary>Draft from a topic or notes</summary>${ai ? `<form id="draft">${field("query", "What would you like to learn?", "", "textarea")}${button("generate", "Draft cards")}</form><section id="drafts"></section>` : "<p>AI drafting is off in this preview. Write a card below or choose a starter set.</p>"}</details>`}
+ <form id="manual">${field("idea", "Concept", card.idea)}${field("question", "Question", card.question, "textarea")}${field("answer", "Answer", card.answer, "textarea")}
+ ${card.id ? "" : `<label class="line"><input type="checkbox" name="exact"> Remember word for word</label>${ai ? "" : '<p class="caption">Only word-for-word checking is available in this preview.</p>'}`}
+ <div class="line">${button("save", "Save card", true)}${card.id ? "" : sets}</div></form>`,
+  );
+  bind("#manual", async (form) => {
+    const data = Object.fromEntries(new FormData(form));
+    if (card.id) await v1("items/" + card.id, data, "PATCH");
+    else await v1("items", { items: [{ ...data, exact: !!data.exact }] });
+    location.assign("/library");
+  });
+  bind("#draft", async (form) => {
+    const { items } = await request("draft", {
+      query: form.elements.query.value,
+    });
+    $("#drafts").innerHTML =
+      items
+        .map(
+          (i) =>
+            `<div><strong>${esc(i.question)}</strong><p>${esc(i.answer)}</p></div>`,
+        )
+        .join("") + button("approve", "Approve all", true);
+    bind("#approve", async () => {
+      await v1("items", { items });
+      location.assign("/library");
+    });
+  });
+}
+async function concept(id) {
+  const { idea, items } = await v1("ideas/" + id);
+  show(
+    heading(idea.title, library) +
+      `<p>${esc(idea.summary)}</p>
+ <div class="line"><a class="btn btn-accent" href="/study?idea=${id}">Study</a>${button("new", "Add card")}</div>
+ <div>${items.map((i) => `<div class="entry"><a href="/library/items/${i.id}"><strong>${esc(i.question)}</strong><small>${esc(i.schedule.due)}</small></a>→</div>`).join("")}</div>
+ <button id="remove">Remove from library</button>`,
+  );
+  bind("#new", () => create({ idea: idea.title }));
+  remove("ideas/" + id);
+}
+function remove(route) {
+  bind("#remove", async () => {
+    await v1(route, undefined, "DELETE");
+    location.assign("/removed");
+  });
+}
+async function item(id) {
+  const { item, history } = await v1("items/" + id);
+  show(
+    heading(item.idea, library) +
+      `<h2>${esc(item.question)}</h2><p class="response">${esc(item.answer)}</p>
+ <div class="line">${button("edit", "Edit card")}<button id="remove">Remove card</button></div>
+ <section class="sheet"><h2>Review history</h2>${history.map((r) => `<div><small>${date(r.at)} · ${esc(r.verdict)}</small><p>${esc(r.answer)}</p><p class="caption">${esc(r.reason)}</p></div>`).join("") || "No reviews yet."}</section>`,
+  );
+  bind("#edit", () => create(item));
+  remove("items/" + id);
+}
+async function removed() {
+  const { removed } = await v1("removed");
+  show(
+    heading("Recently removed", library) +
+      "<p>Restore cards and concepts within 30 days.</p>" +
+      removed
+        .map(
+          (r, i) =>
+            `<div class="entry"><strong>${esc(r.title)}</strong>${button("r" + i, "Restore")}</div>`,
+        )
+        .join(""),
+  );
+  removed.forEach((r, i) =>
+    bind("#r" + i, async () => {
+      await v1(
+        (r.kind === "card" ? "items/" : "ideas/") + r.id + "/restore",
+        {},
+      );
+      await topics();
+      window.history.replaceState({}, "", "/library");
+    }),
+  );
+}
+async function settings() {
+  const [account, { keys }, passes, backup] = await Promise.all([
+    request("settings"),
+    request("keys"),
+    request("auth/passkey/list-user-passkeys"),
+    request("backup/status"),
+  ]);
+  show(
+    heading("Settings", button("out", "Sign out")) +
+      `
+ <section><h2>Sign-in</h2><p>${account.email.endsWith("@preview.invalid") ? "This library belongs to your sample account. Save a passkey before you sign out to keep access." : esc(account.email)}</p>
+ <div class="line">${button("register", "Save a passkey", true)}<span>${passes.length} saved</span></div></section>
+ <section class="sheet"><h2>Your library</h2>
+ <div class="line"><a class="btn" href="/api/v1/export" download="scry.json">Export library</a><a href="/progress">Progress</a><a href="/billing">Billing</a><a href="/removed">Recently removed</a></div>
+ <div class="line">${button("backup", backup.saved ? "Replace backup" : "Save private backup")}${backup.saved ? '<a href="/api/backup">Download backup</a><button id="discard">Delete backup</button>' : ""}</div>
+ <p class="caption">${backup.saved ? "Saved " + date(backup.saved) + ". This copy stays separate from later changes." : "Save a separate copy of your library and review history here."}</p>
+ <form id="preferences">${field("tz", "Time zone", account.tz)}<div>${button("update", "Save settings")}</div></form></section>
+ <section class="sheet"><h2>API keys</h2><p>Give a tool access to your private library. <a href="/agents.md">Read the guide</a></p>
+ ${keys.map((k) => `<div class="line"><strong>${esc(k.name)}</strong> ${k.can_add ? "Read and write" : "Read only"} ${button("key" + k.id, "Revoke")}</div>`).join("")}
+ <form id="newkey">${field("name", "Tool name")}<label class="line"><input type="checkbox" name="write"> Allow changes</label>
+ <div>${button("issue", "Create key")}</div></form></section>`,
+  );
+  bind("#backup", async () => {
+    await request("backup", {});
+    await settings();
+  });
+  bind("#discard", async () => {
+    await request("backup", undefined, "DELETE");
+    await settings();
+  });
+  bind("#register", async () => {
+    await register();
+    await settings();
+  });
+  bind("#out", async () => {
+    await request("auth/sign-out", {});
+    location.assign("/");
+  });
+  bind("#preferences", async (f) => {
+    await request("settings", { tz: f.elements.tz.value }, "PATCH");
+    $("#update").textContent = "Saved";
+  });
+  keys.forEach((k) =>
+    bind("#key" + k.id, async () => {
+      await request("keys/" + k.id, undefined, "DELETE");
+      await settings();
+    }),
+  );
+  bind("#newkey", async (f) => {
+    const { key } = await request("keys", {
+      name: f.elements.name.value,
+      can_add: f.elements.write.checked,
+    });
+    f.innerHTML =
+      "<p>Copy this key now. You won’t see it again.</p><pre>" +
+      esc(key) +
+      '</pre><a href="/settings">Done</a>';
+  });
+}
+function planDate(plan) {
+  const end = date(plan.period_end);
+  if (plan.status === "ended") return "Plan ended " + end;
+  if (plan.cancels || plan.cancel_at_period_end) return "Access ends " + end;
+  if (plan.status === "past_due") return "Payment overdue";
+  if (plan.status === "trialing") return "Trial ends " + end;
+  return "Current period ends " + end;
+}
+async function billing() {
+  const plan = await request("billing");
+  const title = {
+    trialing: "Free trial",
+    active: "Monthly subscription",
+    ended: "Subscription ended",
+    past_due: "Payment needed",
+  }[plan.status];
+  show(
+    heading("Billing", '<a href="/settings">Settings</a>') +
+      `<section class="paper"><h2>${esc(title)}</h2><p>${planDate(plan)}</p>
+ ${plan.portal ? "<div>" + button("portal", "Manage test subscription", true) + "</div>" : '<p class="caption">Payments and plan changes are off in this preview. You won’t be charged.</p>'}
+ </section>`,
+  );
+  bind("#portal", async () => {
+    const { url } = await request("billing/portal", {});
+    location.assign(url);
+  });
+}
+async function progress() {
+  const { library: l, reviews, plan } = await v1("stats");
+  show(
+    heading("Progress", library) +
+      `<section class="paper"><h2>${l.due_today} due today</h2><p>${count(l.items, "card")} · ${count(reviews.all.total, "review")}</p><div>${start}</div></section>
+ <div class="line"><a href="/billing">Billing</a><span class="caption">${planDate(plan)}</span></div>`,
+  );
+}
+async function openPage() {
+  const id = Number(path.split("/").at(-1));
+  if (path === "/study") return study();
+  if (path === "/create") return create();
+  if (path === "/settings") return settings();
+  if (path === "/billing") return billing();
+  if (path === "/progress") return progress();
+  if (path === "/removed") return removed();
+  if (path === "/starter-sets") return shelf();
+  if (path.startsWith("/library/ideas/")) return concept(id);
+  if (path.startsWith("/library/items/")) return item(id);
+  if (path === "/library" || path === "/topics") return topics();
+  show("<h1>Page not found.</h1>" + library);
+}
+if (view)
+  request("settings")
+    .then(({ theme }) => appearance(theme))
+    .catch(() => {});
+if (view)
+  openPage().catch((e) => {
+    show("<h1>Could not open this page.</h1>" + library);
+    notice(e.message);
+  });
