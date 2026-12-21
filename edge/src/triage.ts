@@ -137,7 +137,7 @@ const sorry = {
 app.post("/items/:id/bridge", async (c) => {
   const card = await one(
     c,
-    `SELECT t.id,t.prompt question,t.answer,i.id idea_id,i.parent_id,i.title topic ${cards} AND t.id=?2`,
+    `SELECT t.id,t.prompt question,t.answer,i.id idea_id,i.parent_id,i.title topic,max(t.due_at,t.snoozed_until) available ${cards} AND t.id=?2`,
     id(c),
   );
   if (!card) return missing(c);
@@ -174,12 +174,24 @@ app.post("/items/:id/bridge", async (c) => {
         library.map(({ near, ...known }) => known),
       )
     : "allowance";
-  const shown = { question: card.question, answer: card.answer };
-  if (result && result !== "allowance")
-    return c.json({ available: true, ...shown, ...result });
+  if (result && result !== "allowance") {
+    // The explanation gives the answer away. A grade now would overstate
+    // recall and push the next review out, so a due card waits for tomorrow.
+    const end = await tomorrow(c);
+    const held = card.available < end;
+    if (held) await write(c, [snooze(c, [card.id], end)]);
+    return c.json({
+      available: true,
+      question: card.question,
+      answer: card.answer,
+      held,
+      ...result,
+    });
+  }
+  // With no explanation there is no reason to reveal the answer.
   return c.json({
     available: false,
-    ...shown,
+    question: card.question,
     message: sorry[result ?? "unavailable"],
     // Plain neighbours by topic, labelled as such; no claimed reasoning.
     links: library

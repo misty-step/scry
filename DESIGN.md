@@ -495,6 +495,6 @@ Pinning changes order, never dates. Snoozing and archiving never write a
 review or move the FSRS schedule.
 
 **Bridge this** explains a card through the learner's other cards and names
-the ones it used. It shows the answer, so a card due today offers **Ask me
-tomorrow** before anything else. Without inference, say so, leave the schedule
-alone and list same-topic cards as exactly that.
+the ones it used. It shows the answer, so a card due today moves to tomorrow
+and the dialog says so. Without inference, say so, keep the answer hidden,
+leave the schedule alone and list same-topic cards as exactly that.

@@ -234,8 +234,8 @@ async function setPin(idea, pinned, name, redraw) {
   );
 }
 
-// The explanation shows the answer, so a card waiting today is better asked
-// tomorrow; `redraw` is only passed for such cards.
+// The explanation shows the answer, so the server holds a card that was due
+// until tomorrow; `redraw` then takes it off the page behind the dialog.
 async function openBridge(card, redraw) {
   $("#bridge")?.remove();
   document.body.insertAdjacentHTML(
@@ -245,7 +245,11 @@ async function openBridge(card, redraw) {
   <div id="bridge-body" aria-live="polite"><p class="caption">Connecting this to your other cards…</p></div></dialog>`,
   );
   const box = $("#bridge");
-  box.addEventListener("close", () => box.remove());
+  let held = false;
+  box.addEventListener("close", () => {
+    box.remove();
+    if (held) redraw?.();
+  });
   box.showModal();
   bind("#bridge-close", () => box.close());
   const load = async () => {
@@ -256,7 +260,9 @@ async function openBridge(card, redraw) {
     } catch (error) {
       data = { available: false, message: error.message, links: [] };
     }
-    if (!box.isConnected) return;
+    held ||= !!data.held;
+    // Closed while the explanation was still on its way.
+    if (!box.isConnected) return held && redraw?.();
     const links = data.links
       .map(
         (l) =>
@@ -264,17 +270,12 @@ async function openBridge(card, redraw) {
       )
       .join("");
     body.innerHTML = `
-  ${data.question ? `<p class="bridge-card"><strong>${esc(data.question)}</strong><span>${esc(data.answer)}</span></p>` : ""}
+  ${data.question ? `<p class="bridge-card"><strong>${esc(data.question)}</strong>${data.answer ? `<span>${esc(data.answer)}</span>` : ""}</p>` : ""}
   ${data.available ? `<p class="bridge-text">${esc(data.explanation)}</p>` : `<p role="alert">${esc(data.message)}</p>`}
   ${links ? `<h3>${data.available ? "Connects to" : "Also in this topic"}</h3><ul>${links}</ul>` : data.available ? '<p class="caption">Nothing else in your library connects to this yet.</p>' : ""}
-  ${redraw && data.question ? '<p class="caption">You’ve just seen the answer, so checking it today would overstate what you remember.</p>' : ""}
-  <div class="line">${data.available ? "" : '<button id="bridge-retry" class="btn">Try again</button>'}
-  ${redraw && data.question ? '<button id="bridge-later" class="btn btn-accent end">Ask me tomorrow</button>' : ""}</div>`;
+  ${data.held ? '<p class="caption">You’ve just seen the answer, so this card will be asked again tomorrow.</p>' : ""}
+  ${data.available ? "" : '<div class="line"><button id="bridge-retry" class="btn">Try again</button></div>'}`;
     bind("#bridge-retry", load);
-    bind("#bridge-later", async () => {
-      box.close();
-      await setAside([card.id], 1, redraw);
-    });
   };
   await load();
 }
@@ -694,9 +695,15 @@ async function catchUp() {
   notice("Your queue changed, so here is what’s next.");
   return true;
 }
-for (const event of ["focus", "visibilitychange"])
-  addEventListener(event, () => {
-    if (path === "/study" && !document.hidden) catchUp().catch(() => {});
+// Coming back to a tab: leave it if the session ended elsewhere (a 401 goes to
+// sign-in), then make sure the waiting card is still the next one.
+for (const event of ["focus", "visibilitychange", "pageshow"])
+  addEventListener(event, async () => {
+    if (!view || document.hidden) return;
+    try {
+      await request("settings");
+      if (path === "/study") await catchUp();
+    } catch {}
   });
 async function shelf(firstVisit = false) {
   const { sets } = await v1("starter-sets");
@@ -1041,7 +1048,6 @@ async function item(id) {
   const { item: card, history, resources } = await v1("items/" + id);
   const redraw = () => item(id);
   renderItem(card, history, resources);
-  const current = !card.archived && !card.snoozed;
   bind("#later", () => setAside([id], 1, redraw));
   bind("#week", () => setAside([id], 7, redraw));
   bind("#retire", () => setAside([id], 0, redraw));
@@ -1049,9 +1055,7 @@ async function item(id) {
     await v1("triage", { restore: [{ id, until: 0 }] });
     await redraw();
   });
-  bind("#connect-card", () =>
-    openBridge(card, current && card.schedule.due === "due today" && redraw),
-  );
+  bind("#connect-card", () => openBridge(card, redraw));
 }
 function renderItem(item, history, resources) {
   show(
@@ -1318,7 +1322,7 @@ async function settings() {
  <div class="line import-links"><a href="#readwise">Readwise</a><a href="#x-post">X bookmarks</a></div>
  <section class="paper" id="readwise"></section>
  <div id="x-post">${bookmark}</div>
- <section><h2>Sign-in</h2><p>${account.email.endsWith(".invalid") ? "This is a test library. Save a passkey before you sign out to keep access." : esc(account.email)}</p>
+ <section><h2>Sign-in</h2><p>${account.email.endsWith("@legacy.invalid") ? "This is an imported test library. To return, choose the same imported library when you sign in from this browser." : account.email.endsWith(".invalid") ? "This is a test library. Save a passkey before you sign out to keep access." : esc(account.email)}</p>
  <div class="line">${button("register", "Save a passkey", true)}<span>${passes.length} saved</span></div></section>
  <section class="sheet"><h2>Your library</h2>
  <div class="line"><a class="btn" href="/api/v1/export" download="scry.json">Export library</a><a href="/progress">Progress</a><a href="/billing">Billing</a><a href="/removed">Recently removed</a></div>

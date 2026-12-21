@@ -11,7 +11,7 @@ import study from "../src/study.ts";
 
 async function fixture(t: TestContext) {
   const DB = await setup(t);
-  const learner = (uid: number) => {
+  const learner = (uid: number, bindings: object = {}) => {
     const app = new Hono();
     app.use("*", async (c, next) => {
       c.set("uid", uid);
@@ -28,7 +28,7 @@ async function fixture(t: TestContext) {
           headers: { "Content-Type": "application/json" },
           body: input ? JSON.stringify(input) : undefined,
         },
-        { DB },
+        { DB, ...bindings },
       );
       const text = await res.text();
       assert.equal(res.status, status, path + " " + text);
@@ -137,6 +137,8 @@ test("bridge without inference keeps the schedule and lists same-topic cards hon
   const out = await call("items/" + ids[0] + "/bridge", {});
   assert.equal(out.available, false);
   assert.match(out.message, /schedule hasn’t changed/);
+  assert.equal(out.answer, undefined);
+  assert.equal((await call("queue")).due.total, 3);
   assert.deepEqual(
     out.links.map((l: { id: number }) => l.id),
     [ids[1]],
@@ -313,4 +315,39 @@ test("triage histories preserve FSRS, history and the set-aside boundary", async
         ),
       );
   }
+});
+
+test("an explanation that reveals the answer holds a due card until tomorrow", async (t) => {
+  const { DB, learner } = await fixture(t);
+  const call = learner(1, { AI_KEY: "test" });
+  const { ids } = await call(
+    "items",
+    { items: [exact("Alpha", "A?", "a"), exact("Alpha", "A2?", "a2")] },
+    201,
+  );
+  const before = await memory(DB, 1);
+  const real = globalThis.fetch;
+  t.mock.method(globalThis, "fetch", async (url: any, init: any) =>
+    String(url).startsWith("https://openrouter.ai/")
+      ? Response.json({
+          model: "google/gemini-helium",
+          usage: { cost: 0.0001 },
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  explanation: "They share a topic.",
+                  links: [{ id: ids[1], why: "Same topic." }],
+                }),
+              },
+            },
+          ],
+        })
+      : real(url, init),
+  );
+  const out = await call("items/" + ids[0] + "/bridge", {});
+  assert.equal(out.held, true);
+  assert.equal((await call("due")).current.id, ids[1]);
+  await call("reviews", { item_id: ids[0], answer: "a" }, 409);
+  assert.deepEqual(await memory(DB, 1), before);
 });
