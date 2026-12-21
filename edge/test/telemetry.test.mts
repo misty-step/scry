@@ -526,15 +526,19 @@ test("Previews keep the would-be payloads for inspection and send nothing", asyn
   await go("preview.example", "/library/9", { "user-agent": "Other" });
   await Promise.all(pending);
   assert.equal(calls.length, 0);
-  const as = (h: Record<string, string>) =>
+  const as = (h: Record<string, string>, uid = 0) =>
     ({
       env: { ...live, PREVIEW: "1" },
+      get: (k: string) => (k === "uid" ? uid : null),
       req: { header: (n: string) => h[n] },
     }) as any;
+  await go("preview.example", "/review", { ...me, "x-uid": "77" });
   await Promise.all(pending);
   const mine = await suppressed(as(me));
-  // Only this browser's activity: its page view and its error, not "Other".
+  // Signed-out activity only: its page view and its error, not "Other" and not signed-in learner 77.
   assert.equal(mine.length, 2);
+  assert.equal((await suppressed(as(me, 77))).length, 1);
+  assert.equal((await suppressed(as(me, 88))).length, 0);
   assert.equal((await suppressed(as({ "user-agent": "Other" }))).length, 1);
   assert.equal((await suppressed(as({ "user-agent": "Nobody" }))).length, 0);
   const recent = mine;
@@ -549,9 +553,19 @@ test("Previews keep the would-be payloads for inspection and send nothing", asyn
   assert.equal(p.properties.$pathname, "/library/:id");
   assert.equal(crash.to, "sentry");
   const e = crash.payload as any;
-  assert.equal(e.exception.values[0].value, "TypeError in GET /boom");
+  assert.equal(e.content_type, "application/x-sentry-envelope");
+  assert.match(
+    e.auth_header,
+    /^Sentry sentry_version=7, sentry_key=preview-redacted, sentry_client=scry-edge\//,
+  );
+  assert.equal(e.envelope.split("\n").length, 3);
+  assert.equal(e.header.event_id, e.event.event_id);
+  assert.equal(e.header.dsn, "https://preview-redacted@sentry.invalid/0");
+  assert.deepEqual(e.item_header, { type: "event" });
+  assert.equal(e.event.exception.values[0].value, "TypeError in GET /boom");
   assert.equal(JSON.stringify(mine).includes("192.0.2.1"), false);
   assert.equal(JSON.stringify(mine).includes("owner"), false);
+  assert.equal(JSON.stringify(mine).includes("card_reviewed"), false);
 });
 
 test("The preview telemetry page escapes payloads", () => {
@@ -559,7 +573,7 @@ test("The preview telemetry page escapes payloads", () => {
     {
       at: "t",
       to: "sentry",
-      payload: { exception: { values: [{ type: "<b>X</b>" }] } },
+      payload: { event: { exception: { values: [{ type: "<b>X</b>" }] } } },
     },
     {
       at: "t",
@@ -693,8 +707,22 @@ test("Real Worker preview outbox captures signup, study, review, Readwise sync a
   });
   assert.equal(rev.status, 201);
 
-  // Trigger simulated crash -> scrubbed Sentry event in preview outbox.
+  // Trigger simulated crash and browser error while signed in -> complete Sentry envelopes.
   assert.equal((await call("/preview/crash")).status, 500);
+  assert.equal(
+    (
+      await call("/api/client-error", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          type: "TypeError",
+          route: "/study",
+          stack: "    at show (http://preview.test/screen.js:42:7)",
+        }),
+      })
+    ).status,
+    204,
+  );
 
   // Wait briefly for waitUntil promises and inspect /api/preview/telemetry.
   await new Promise((r) => setTimeout(r, 150));
@@ -702,9 +730,11 @@ test("Real Worker preview outbox captures signup, study, review, Readwise sync a
     await call("/api/preview/telemetry")
   ).json<{
     delivered: boolean;
+    scope: string;
     events: { to: string; payload: any }[];
   }>();
   assert.equal(outbox.delivered, false);
+  assert.equal(outbox.scope, "session");
   const phEvents = outbox.events
     .filter((e) => e.to === "posthog")
     .map((e) => e.payload);
@@ -730,14 +760,39 @@ test("Real Worker preview outbox captures signup, study, review, Readwise sync a
   const sentryEvents = outbox.events
     .filter((e) => e.to === "sentry")
     .map((e) => e.payload);
-  assert.ok(sentryEvents.length >= 1);
-  const crash = sentryEvents[0];
-  assert.equal(crash.exception.values[0].type, "TypeError");
+  assert.equal(sentryEvents.length, 2);
+  for (const receipt of sentryEvents) {
+    assert.equal(receipt.content_type, "application/x-sentry-envelope");
+    assert.equal(receipt.envelope.split("\n").length, 3);
+    assert.equal(receipt.header.event_id, receipt.event.event_id);
+    assert.deepEqual(receipt.item_header, { type: "event" });
+  }
+  const crash = sentryEvents.find((s) => s.event.tags.source === "worker")!;
+  assert.equal(crash.event.exception.values[0].type, "TypeError");
   assert.equal(
-    crash.exception.values[0].value,
+    crash.event.exception.values[0].value,
     "TypeError in GET /preview/crash",
+  );
+  const browserErr = sentryEvents.find(
+    (s) => s.event.tags.source === "browser",
+  )!;
+  assert.equal(browserErr.event.exception.values[0].type, "TypeError");
+  assert.equal(
+    browserErr.event.exception.values[0].value,
+    "TypeError on /study",
   );
   assert.equal(JSON.stringify(outbox).includes("Lydora"), false);
   assert.equal(JSON.stringify(outbox).includes("ada@"), false);
   assert.equal(JSON.stringify(outbox).includes("demo-telemetry-token"), false);
+
+  // A separate cookie-free caller sharing the EXACT same User-Agent and IP
+  // must NOT see any of the signed-in learner's study activity or learner ID.
+  const separate = await (
+    await w.fetch(origin + "/api/preview/telemetry", {
+      headers: { "user-agent": ua, "cf-connecting-ip": "192.0.2.55" },
+    } as any)
+  ).json<{ delivered: boolean; scope: string; events: unknown[] }>();
+  assert.equal(separate.delivered, false);
+  assert.equal(separate.scope, "anonymous");
+  assert.deepEqual(separate.events, []);
 });

@@ -84,46 +84,6 @@ app.use("*", async (c, next) => {
   await next();
 });
 app.route("/", preview);
-// Fatal browser errors, same-origin only (checked above), small and bounded.
-app.post(
-  "/api/client-error",
-  bodyLimit({ maxSize: 8 * 1024, onError: (c) => c.body(null, 413) }),
-  async (c) => {
-    if (!admit(c.req.header("cf-connecting-ip") ?? "unknown"))
-      return c.body(null, 429);
-    const report = await c.req.json().catch(() => null);
-    if (!report || typeof report !== "object" || Array.isArray(report))
-      return c.json({ error: "Send the error report as a JSON object." }, 400);
-    capture(c, clientFailure(report));
-    return c.body(null, 204);
-  },
-);
-// Previews only (see testOnly): what production would have sent.
-app.get("/preview/telemetry", async (c) =>
-  c.html(
-    page(
-      c.req.path,
-      true,
-      false,
-      false,
-      false,
-      outboxView(await suppressed(c)),
-    ),
-  ),
-);
-// Previews only: an unexpected Worker exception, to show what Sentry gets.
-app.get("/preview/crash", () => {
-  throw new TypeError(
-    "Simulated crash while showing 'The capital of Lydora is Amber Bay' to ada@example.com",
-  );
-});
-app.get("/api/preview/telemetry", async (c) =>
-  c.json({
-    delivered: false,
-    note: "Previews never send telemetry. These are the events production would have sent for your browser (matching your User-Agent) today, newest first.",
-    events: await suppressed(c),
-  }),
-);
 app.get("/LICENSE", async (c) => {
   const file = await c.env.ASSETS.fetch(
     new URL("/static/LICENSE.txt", c.env.ORIGIN),
@@ -213,6 +173,49 @@ app.use("*", async (c, next) => {
   if (signup) track(c, "signup_completed");
   await next();
 });
+// Fatal browser errors, same-origin only (checked above), small and bounded.
+app.post(
+  "/api/client-error",
+  bodyLimit({ maxSize: 8 * 1024, onError: (c) => c.body(null, 413) }),
+  async (c) => {
+    if (!admit(c.req.header("cf-connecting-ip") ?? "unknown"))
+      return c.body(null, 429);
+    const report = await c.req.json().catch(() => null);
+    if (!report || typeof report !== "object" || Array.isArray(report))
+      return c.json({ error: "Send the error report as a JSON object." }, 400);
+    capture(c, clientFailure(report));
+    return c.body(null, 204);
+  },
+);
+// Previews only (see testOnly): what production would have sent.
+app.get("/preview/telemetry", async (c) =>
+  c.html(
+    page(
+      c.req.path,
+      true,
+      false,
+      false,
+      false,
+      outboxView(await suppressed(c), !!c.get("uid")),
+    ),
+  ),
+);
+// Previews only: an unexpected Worker exception, to show what Sentry gets.
+app.get("/preview/crash", () => {
+  throw new TypeError(
+    "Simulated crash while showing 'The capital of Lydora is Amber Bay' to ada@example.com",
+  );
+});
+app.get("/api/preview/telemetry", async (c) =>
+  c.json({
+    delivered: false,
+    scope: c.get("uid") ? "session" : "anonymous",
+    note: c.get("uid")
+      ? "Previews never send telemetry. These are the events production would have sent for your signed-in preview account today, newest first; other accounts and signed-out requests cannot see them."
+      : "Previews never send telemetry. Without cookies, signed-out dry-run receipts are scoped by client IP and browser headers and never include any signed-in study activity.",
+    events: await suppressed(c),
+  }),
+);
 app.route("/", stripeFixture);
 app.route("/", study);
 app.route("/", api);

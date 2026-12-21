@@ -193,13 +193,6 @@ per visitor and 60 per isolate) forwards fatal browser errors reported by
 `theme.js`, which sends only the error type, page and scrubbed stack frame
 lines, never the message; the server keeps a closed vocabulary of types,
 pages and scripts. Error messages are never forwarded from the Worker
-either: the Sentry value is the type plus method and route. Nothing is
-sent when `PREVIEW=1`, the key or DSN is missing, or the host is local or
-`*.workers.dev`. With `PREVIEW=1` the most recent 500 payloads that
-production would have sent are kept in memory and listed, newest first, at
-`/preview/telemetry` (linked from the preview footer; each browser sees only
-its own activity) and
-`/api/preview/telemetry`; `/preview/crash` throws on purpose to show an
-uncaught exception report. All three are 404 in production. A report that is not a JSON
+either: the Sentry value is the type plus method and route. Nothing is sent when `PREVIEW=1`, the key or DSN is missing, or the host is local, `*.workers.dev`, or `*.on.boat.dev`. With `PREVIEW=1` the most recent 500 payloads that production would have sent (including full newline-delimited Sentry envelopes with headers and item headers) are kept in memory and listed, newest first, at `/preview/telemetry` (linked from the preview footer) and `/api/preview/telemetry`; signed-in activity is isolated to that session's learner account and never visible to signed-out requests or other accounts. `/preview/crash` throws on purpose to show an uncaught exception envelope. All three are 404 in production. A report that is not a JSON
 object gets 400. `/api/health` reports `telemetry.analytics` and
 `telemetry.errors`, plus `telemetry.preview_outbox` on previews. Run `node --test test/telemetry.test.mts`.

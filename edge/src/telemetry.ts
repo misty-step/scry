@@ -68,15 +68,29 @@ export function route(path: string) {
 
 // Previews never send. They keep the most recent payloads that production
 // would have sent, so the behavior can be inspected at /api/preview/telemetry.
-// Each browser sees only its own entries, keyed by its visitor code.
+// Signed-in sessions are isolated per learner account; signed-out requests use
+// a cookie-free client fingerprint and never see any signed-in study activity.
 type Sent = { at: string; to: "posthog" | "sentry"; payload: unknown };
 const outbox: (Sent & { owner: string })[] = [];
+async function outboxOwner(c: Ctx) {
+  const uid = Number(c.get?.("uid")) || 0;
+  if (uid) return distinctId(c);
+  const secret = c.env.AUTH_SECRET || "";
+  const day = new Date().toISOString().slice(0, 10);
+  const who = [
+    c.req.header("cf-connecting-ip") ?? "",
+    c.req.header("user-agent") ?? "",
+    c.req.header("accept-language") ?? "",
+    c.req.header("sec-ch-ua") ?? "",
+  ].join("|");
+  return "anon_" + (await digest(secret, "outbox:" + day + ":" + who));
+}
 export async function suppressed(c: Ctx): Promise<Sent[]> {
-  const me = await visitor(c);
+  const me = await outboxOwner(c);
   return outbox.filter((e) => e.owner === me).map(({ owner, ...e }) => e);
 }
 async function remember(c: Ctx, to: Sent["to"], payload: unknown) {
-  const owner = await visitor(c);
+  const owner = await outboxOwner(c);
   outbox.unshift({ at: new Date().toISOString(), to, payload, owner });
   outbox.length = Math.min(outbox.length, 500);
 }
@@ -111,7 +125,7 @@ async function digest(secret: string, text: string) {
 // A learner is a keyed hash of their numeric ID; a visitor is a keyed hash
 // of address, browser and day, so it rotates daily and is never stored.
 async function distinctId(c: Ctx) {
-  const uid = Number(c.get("uid")) || 0;
+  const uid = Number(c.get?.("uid")) || 0;
   if (uid)
     return (
       "learner_" + (await digest(c.env.AUTH_SECRET || "", "learner:" + uid))
@@ -287,11 +301,27 @@ export function envelope(dsn: string, event: { event_id: string }) {
   ].join("\n");
 }
 
+const PREVIEW_DSN = "https://preview-redacted@sentry.invalid/0";
+
 export function capture(c: Ctx, f: Failure) {
   const env = c.env,
     target = sentryTarget(env.SENTRY_DSN);
-  if (env.PREVIEW === "1")
-    return defer(c, remember(c, "sentry", sentryEvent(env, f)));
+  if (env.PREVIEW === "1") {
+    const event = sentryEvent(env, f);
+    const raw = envelope(PREVIEW_DSN, event);
+    const [header, item_header] = raw.split("\n").map((l) => JSON.parse(l));
+    return defer(
+      c,
+      remember(c, "sentry", {
+        content_type: "application/x-sentry-envelope",
+        auth_header: `Sentry sentry_version=7, sentry_key=preview-redacted, sentry_client=scry-edge/${VERSION}`,
+        envelope: raw,
+        header,
+        item_header,
+        event,
+      }),
+    );
+  }
   if (!target || !errorsOn(env, c.req.url)) return;
   const event = sentryEvent(env, f);
   return defer(
@@ -425,17 +455,25 @@ const esc = (s: string) =>
       ]!,
   );
 // Previews only: what the live site would have sent, for anyone to inspect.
-export function outboxView(events: { at: string; to: string; payload: any }[]) {
+export function outboxView(
+  events: { at: string; to: string; payload: any }[],
+  signedIn = false,
+) {
   const items = events.map(({ at, to, payload: p }) => {
     const what =
       to === "posthog"
         ? p.event
-        : p.exception?.values?.[0]?.type || "Error report";
+        : p.event?.exception?.values?.[0]?.type ||
+          p.exception?.values?.[0]?.type ||
+          "Error report";
     return `<h2>${to === "posthog" ? "PostHog" : "Sentry"} · ${esc(String(what))}</h2>
    <p class="caption">${esc(at)}</p><pre>${esc(JSON.stringify(p, null, 2))}</pre>`;
   });
+  const scope = signedIn
+    ? "Below are the events the live site would have sent for your signed-in preview account today, newest first. Other preview accounts and signed-out requests cannot see them."
+    : "Without cookies, signed-out dry-run receipts are scoped by client IP and browser headers and never include any signed-in study activity.";
   return `<article class="flow legal"><h1>Preview telemetry</h1>
-   <p>This preview never sends anything to PostHog or Sentry. Below are the events the live site would have sent for your browser (matching your User-Agent) today, newest first; other visitors’ activity is not shown. Open a few pages, study or cause an error, then reload this page. The same list is at <a href="/api/preview/telemetry">/api/preview/telemetry</a>.</p>
+   <p>This preview never sends anything to PostHog or Sentry. ${scope} Open a few pages, study or cause an error, then reload this page. The same list is at <a href="/api/preview/telemetry">/api/preview/telemetry</a>.</p>
    <p>To see what an unexpected server failure would report, open <a href="/preview/crash">a page that fails on purpose</a>, then come back here.</p>
    ${items.join("") || "<p>Nothing yet.</p>"}</article>`;
 }
