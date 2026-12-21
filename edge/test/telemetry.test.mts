@@ -69,7 +69,7 @@ function app(env: Record<string, string>, pending: Promise<unknown>[]) {
   });
   a.get("/boom", () => {
     const e = new TypeError(
-      "Cannot read 'Mitochondria is the powerhouse' for ada@example.com token=pk_fake_abcdefghijklmnopqrstuvwxyz",
+      "Cannot read 'Mitochondria is the powerhouse' for ada@example.com token=opaque_tok_abcdefghijklmnopqrstuvwxyz",
     );
     throw e;
   });
@@ -163,7 +163,9 @@ test("Preview, local and workers.dev runs send nothing", async (t) => {
     [{ ...live, POSTHOG_API_KEY: "", SENTRY_DSN: "" }, "scry.mistystep.io"],
     [live, "localhost:8787"],
     [live, "127.0.0.1:8787"],
+    [live, "0.0.0.0:8787"],
     [live, "scry-cf-preview.misty-step.workers.dev"],
+    [live, "box-node-preview-8787.on.boat.dev"],
   ];
   for (const [env, host] of cases) {
     const go = app(env, pending);
@@ -216,7 +218,7 @@ test("Uncaught Worker errors reach Sentry as a scrubbed envelope", async (t) => 
   for (const leak of [
     "Mitochondria",
     "ada@",
-    "pk_fake",
+    "opaque_tok",
     "abc123secret",
     "cookie",
   ])
@@ -278,6 +280,10 @@ test("Scrubbing removes personal data, credentials and study content", () => {
   assert.equal(scrub("opaque_51Habcdefghijklmnopqrstuv"), "[redacted]");
   assert.equal(scrub("x".repeat(500)).length <= 240, true);
   assert.equal(route("/api/v1/items/42/again"), "/api/v1/items/:id/again");
+  assert.equal(route("/library/ideas/42?note=secret"), "/library/ideas/:id");
+  assert.equal(route("/library/items/99"), "/library/items/:id");
+  assert.equal(route("/ada@example.com"), "/:id");
+  assert.equal(route("/foo/secret%20card"), "/foo/:id");
 });
 
 test("Browser reports keep only a closed vocabulary", () => {
@@ -313,6 +319,14 @@ test("Browser reports keep only a closed vocabulary", () => {
   assert.equal(
     clientFailure({ type: "TypeError", route: "/library/12" }).route,
     "/library/:id",
+  );
+  assert.equal(
+    clientFailure({ type: "TypeError", route: "/library/ideas/42" }).route,
+    "/library/ideas/:id",
+  );
+  assert.equal(
+    clientFailure({ type: "TypeError", route: "/library/items/99" }).route,
+    "/library/items/:id",
   );
   assert.equal(clientFailure(null).type, "Error");
   assert.deepEqual(frames("fn@https://scry.mistystep.io/screen.js:4:2"), [
@@ -469,6 +483,20 @@ test("Worker sends page views to PostHog and bounds /api/client-error", async (t
     route: "/study",
   });
   assert.equal((await post(report, "https://evil.example")).status, 403);
+  assert.equal(
+    (
+      await get("/api/client-error", {
+        method: "POST",
+        headers: {
+          origin: "https://evil.example",
+          authorization: "Bearer any-non-empty-value",
+          "content-type": "application/json",
+        },
+        body: report,
+      })
+    ).status,
+    403,
+  );
   assert.equal((await post("x".repeat(9000))).status, 413);
   assert.equal((await get("/api/preview/telemetry")).status, 404);
   assert.equal((await get("/preview/telemetry")).status, 404);
@@ -543,4 +571,173 @@ test("The preview telemetry page escapes payloads", () => {
   assert.match(html, /PostHog · \$pageview/);
   assert.equal(html.includes("<script>"), false);
   assert.match(outboxView([]), /Nothing yet/);
+});
+
+test("Real Worker preview outbox captures signup, study, review, Readwise sync and crash without external delivery", async (t) => {
+  const persist = mkdtempSync(join(tmpdir(), "scry-milestones-"));
+  const { env, dispose } = await getPlatformProxy<{ DB: D1Database }>({
+    configPath: join(here, "wrangler.jsonc"),
+    persist: { path: join(persist, "v3") },
+    remoteBindings: false,
+    envFiles: [],
+  });
+  const db = new DatabaseSync(":memory:");
+  db.exec(readFileSync(join(here, "migration/schema.sql"), "utf8"));
+  db.exec(readFileSync(join(here, "auth.sql"), "utf8"));
+  db.exec(readFileSync(join(here, "migration/readwise.sql"), "utf8"));
+  db.exec(readFileSync(join(here, "migration/reader.sql"), "utf8"));
+  const ddl = db
+    .prepare(
+      "SELECT sql FROM sqlite_master WHERE name NOT GLOB 'sqlite_*' AND sql IS NOT NULL ORDER BY rowid",
+    )
+    .all();
+  await env.DB.batch(ddl.map((d) => env.DB.prepare(String(d.sql))));
+  await dispose();
+
+  const origin = "http://preview.test";
+  const w = await unstable_startWorker({
+    config: join(here, "wrangler.jsonc"),
+    bindings: Object.fromEntries(
+      Object.entries({
+        PREVIEW: "1",
+        ORIGIN: origin,
+        AUTH_SECRET: "s".repeat(40),
+        RELEASE: SHA,
+      }).map(([k, v]) => [k, { type: "plain_text" as const, value: v }]),
+    ),
+    dev: {
+      server: { port: 0 },
+      inspector: false,
+      persist,
+      logLevel: "none",
+    } as any,
+  });
+  t.after(async () => {
+    await w.dispose();
+    rmSync(persist, { recursive: true, force: true });
+  });
+  await w.ready;
+
+  let cookie = "";
+  const ua = "Mozilla/5.0 MistyStep-QA";
+  const call = async (path: string, init: RequestInit = {}) => {
+    const headers = new Headers(init.headers);
+    headers.set("user-agent", ua);
+    headers.set("cf-connecting-ip", "192.0.2.55");
+    if (cookie) headers.set("cookie", cookie);
+    if (init.method && !["GET", "HEAD"].includes(init.method))
+      headers.set("origin", origin);
+    const res = await w.fetch(origin + path, {
+      ...init,
+      headers,
+      redirect: "manual",
+    } as any);
+    const setCookies =
+      typeof (res.headers as any).getSetCookie === "function"
+        ? (res.headers as any).getSetCookie()
+        : [];
+    if (setCookies.length) {
+      const pairs = new Map(
+        cookie
+          .split("; ")
+          .filter(Boolean)
+          .map((p) => p.split("=", 2) as [string, string]),
+      );
+      for (const sc of setCookies) {
+        const [k, v] = sc.split(";")[0].split("=", 2);
+        if (k) pairs.set(k, v ?? "");
+      }
+      cookie = [...pairs].map(([k, v]) => `${k}=${v}`).join("; ");
+    }
+    return res;
+  };
+
+  // Sign up via preview fresh library link -> signup_completed + /study $pageview.
+  const tryRes = await call("/api/auth/try", { method: "POST" });
+  const tryBody = await tryRes.text();
+  assert.equal(tryRes.status, 200, tryBody);
+  const tried = JSON.parse(tryBody) as { link: string };
+  const verify = await call(
+    new URL(tried.link).pathname + new URL(tried.link).search,
+  );
+  assert.equal(verify.status, 302);
+  assert.equal((await call("/study")).status, 200);
+
+  // Connect preview Readwise fixture and sync -> readwise_synced (adds exact cards).
+  assert.equal(
+    (
+      await call("/api/readwise", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ token: "demo-telemetry-token" }),
+      })
+    ).status,
+    200,
+  );
+  const synced = await (
+    await call("/api/readwise/sync", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ reader: false }),
+    })
+  ).json<any>();
+  assert.ok(synced.added > 0);
+
+  // Start study session -> study_started, then review a card -> card_reviewed.
+  const due = await (await call("/api/v1/due")).json<any>();
+  assert.ok(due.current?.id);
+  const rev = await call("/api/v1/reviews", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ item_id: due.current.id, answer: "sample" }),
+  });
+  assert.equal(rev.status, 201);
+
+  // Trigger simulated crash -> scrubbed Sentry event in preview outbox.
+  assert.equal((await call("/preview/crash")).status, 500);
+
+  // Wait briefly for waitUntil promises and inspect /api/preview/telemetry.
+  await new Promise((r) => setTimeout(r, 150));
+  const outbox = await (
+    await call("/api/preview/telemetry")
+  ).json<{
+    delivered: boolean;
+    events: { to: string; payload: any }[];
+  }>();
+  assert.equal(outbox.delivered, false);
+  const phEvents = outbox.events
+    .filter((e) => e.to === "posthog")
+    .map((e) => e.payload);
+  const names = new Set(phEvents.map((p) => p.event));
+  for (const required of [
+    "$pageview",
+    "signup_completed",
+    "readwise_synced",
+    "study_started",
+    "card_reviewed",
+  ])
+    assert.ok(names.has(required), `missing ${required}`);
+  for (const p of phEvents) {
+    assert.equal(p.properties.$host, "scry.mistystep.io");
+    assert.equal(p.properties.project, "scry");
+    assert.equal(p.properties.repo, "misty-step/scry");
+    assert.equal(p.properties.environment, "production");
+    assert.equal(p.properties.release, SHA);
+    assert.equal(p.properties.$process_person_profile, false);
+    assert.equal(p.properties.$geoip_disable, true);
+    assert.equal(p.properties.traffic_source, "qa");
+  }
+  const sentryEvents = outbox.events
+    .filter((e) => e.to === "sentry")
+    .map((e) => e.payload);
+  assert.ok(sentryEvents.length >= 1);
+  const crash = sentryEvents[0];
+  assert.equal(crash.exception.values[0].type, "TypeError");
+  assert.equal(
+    crash.exception.values[0].value,
+    "TypeError in GET /preview/crash",
+  );
+  assert.equal(JSON.stringify(outbox).includes("Lydora"), false);
+  assert.equal(JSON.stringify(outbox).includes("ada@"), false);
+  assert.equal(JSON.stringify(outbox).includes("demo-telemetry-token"), false);
 });

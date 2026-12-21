@@ -75,7 +75,9 @@ app.use("*", async (c, next) => {
   const { req, env } = c;
   if (
     !["GET", "HEAD"].includes(req.method) &&
-    (!req.header("authorization") || req.path.startsWith("/api/auth/")) &&
+    (!req.header("authorization") ||
+      req.path.startsWith("/api/auth/") ||
+      req.path === "/api/client-error") &&
     req.header("origin") !== env.ORIGIN
   )
     return c.json({ error: "Use the same site to make changes." }, 403);
@@ -118,7 +120,7 @@ app.get("/preview/crash", () => {
 app.get("/api/preview/telemetry", async (c) =>
   c.json({
     delivered: false,
-    note: "Previews never send telemetry. These are the events production would have sent for your own activity in this browser today, newest first.",
+    note: "Previews never send telemetry. These are the events production would have sent for your browser (matching your User-Agent) today, newest first.",
     events: await suppressed(c),
   }),
 );

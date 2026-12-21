@@ -27,7 +27,7 @@ export function trafficSource(ua = "") {
   return undefined;
 }
 
-// Local runs and throwaway *.workers.dev candidates never report.
+// Local runs and throwaway *.workers.dev / *.on.boat.dev previews never report.
 function liveHost(url: string) {
   const host = URL.canParse(url) ? new URL(url).hostname : "";
   return !(
@@ -35,8 +35,11 @@ function liveHost(url: string) {
     host === "localhost" ||
     host.endsWith(".localhost") ||
     host.startsWith("127.") ||
+    host === "0.0.0.0" ||
     host === "[::1]" ||
-    host.endsWith(".workers.dev")
+    host === "::1" ||
+    host.endsWith(".workers.dev") ||
+    host.endsWith(".on.boat.dev")
   );
 }
 
@@ -45,12 +48,19 @@ export const analyticsOn = (env: Bindings, url: string) =>
 export const errorsOn = (env: Bindings, url: string) =>
   env.PREVIEW !== "1" && !!sentryTarget(env.SENTRY_DSN) && liveHost(url);
 
-// /library/123 → /library/:id; long opaque segments are dropped the same way.
+// /library/123 → /library/:id; emails, encoded text and opaque segments too.
 export function route(path: string) {
   return (
     path
+      .replace(/[?#].*/, "")
       .split("/")
-      .map((s) => (/^\d+$|^[0-9a-f-]{16,}$|^[\w-]{24,}$/i.test(s) ? ":id" : s))
+      .map((s) =>
+        s &&
+        (/^\d+$|^[0-9a-f-]{16,}$|^[\w-]{24,}$/i.test(s) ||
+          /[^a-zA-Z0-9_-]/.test(s))
+          ? ":id"
+          : s,
+      )
       .join("/")
       .slice(0, 120) || "/"
   );
@@ -350,6 +360,8 @@ const PAGES = new Set([
   "/study",
   "/library",
   "/library/:id",
+  "/library/ideas/:id",
+  "/library/items/:id",
   "/topics",
   "/create",
   "/starter-sets",
@@ -423,7 +435,7 @@ export function outboxView(events: { at: string; to: string; payload: any }[]) {
    <p class="caption">${esc(at)}</p><pre>${esc(JSON.stringify(p, null, 2))}</pre>`;
   });
   return `<article class="flow legal"><h1>Preview telemetry</h1>
-   <p>This preview never sends anything to PostHog or Sentry. Below are the events the live site would have sent for your activity in this browser today, newest first; other visitors’ activity is not shown. Open a few pages, study or cause an error, then reload this page. The same list is at <a href="/api/preview/telemetry">/api/preview/telemetry</a>.</p>
+   <p>This preview never sends anything to PostHog or Sentry. Below are the events the live site would have sent for your browser (matching your User-Agent) today, newest first; other visitors’ activity is not shown. Open a few pages, study or cause an error, then reload this page. The same list is at <a href="/api/preview/telemetry">/api/preview/telemetry</a>.</p>
    <p>To see what an unexpected server failure would report, open <a href="/preview/crash">a page that fails on purpose</a>, then come back here.</p>
    ${items.join("") || "<p>Nothing yet.</p>"}</article>`;
 }

@@ -74,6 +74,9 @@ const helpers: [string, string][] = [
   ["POST", "/api/preview/stripe/checkout"],
   ["GET", "/api/preview/stripe/portal"],
   ["POST", "/api/preview/stripe/portal"],
+  ["GET", "/preview/telemetry"],
+  ["GET", "/preview/crash"],
+  ["GET", "/api/preview/telemetry"],
 ];
 
 test("production exposes no test helpers, no Clerk and an honest health", async (t) => {
