@@ -799,3 +799,48 @@ test("Real Worker preview outbox captures signup, study, review, Readwise sync a
   assert.equal(separate.scope, "anonymous");
   assert.deepEqual(separate.events, []);
 });
+
+test("Telemetry trims secret whitespace/newlines and logs only status codes on non-2xx sinks", async (t) => {
+  const calls: { url: string; init: RequestInit }[] = [];
+  const warns: unknown[][] = [];
+  const realFetch = globalThis.fetch;
+  const realWarn = console.warn;
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    calls.push({ url: String(url), init });
+    return new Response("unauthorized secret details", { status: 401 });
+  }) as typeof fetch;
+  console.warn = (...args: unknown[]) => {
+    warns.push(args);
+  };
+  t.after(() => {
+    globalThis.fetch = realFetch;
+    console.warn = realWarn;
+  });
+
+  const pending: Promise<unknown>[] = [];
+  const go = app(
+    {
+      ...live,
+      POSTHOG_API_KEY: "  phc_trimmed_key\n",
+      POSTHOG_HOST: "  https://us.i.posthog.com/ \n",
+      SENTRY_DSN: `\n ${DSN} \n`,
+    },
+    pending,
+  );
+  await go("scry.mistystep.io", "/library/5");
+  await go("scry.mistystep.io", "/boom");
+  await Promise.all(pending);
+
+  assert.equal(calls.length, 2);
+  const ph = calls.find((c) => c.url.includes("posthog"))!;
+  const sn = calls.find((c) => c.url.includes("sentry"))!;
+  assert.equal(ph.url, "https://us.i.posthog.com/i/v0/e/");
+  assert.equal(json(ph).api_key, "phc_trimmed_key");
+  assert.equal(sn.url, "https://o42.ingest.us.sentry.io/api/4507/envelope/");
+  assert.deepEqual(warns.map((w) => w.join(":")).sort(), [
+    "telemetry:posthog:401",
+    "telemetry:sentry:401",
+  ]);
+  assert.equal(JSON.stringify(warns).includes("phc_trimmed_key"), false);
+  assert.equal(JSON.stringify(warns).includes("unauthorized"), false);
+});

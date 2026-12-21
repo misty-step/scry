@@ -44,7 +44,7 @@ function liveHost(url: string) {
 }
 
 export const analyticsOn = (env: Bindings, url: string) =>
-  env.PREVIEW !== "1" && !!env.POSTHOG_API_KEY && liveHost(url);
+  env.PREVIEW !== "1" && !!env.POSTHOG_API_KEY?.trim() && liveHost(url);
 export const errorsOn = (env: Bindings, url: string) =>
   env.PREVIEW !== "1" && !!sentryTarget(env.SENTRY_DSN) && liveHost(url);
 
@@ -96,7 +96,9 @@ async function remember(c: Ctx, to: Sent["to"], payload: unknown) {
 }
 
 function defer(c: Ctx, work: Promise<unknown>) {
-  const p = work.catch(() => {});
+  const p = work.catch((err) => {
+    console.warn("telemetry:error", err instanceof Error ? err.name : "Error");
+  });
   try {
     c.executionCtx.waitUntil(p);
   } catch {
@@ -173,16 +175,22 @@ export function track(c: Ctx, event: Milestone, props: Props = {}) {
         properties,
       };
       if (preview) return remember(c, "posthog", payload);
-      const host = (env.POSTHOG_HOST || "https://us.i.posthog.com").replace(
-        /\/$/,
-        "",
-      );
-      await fetch(host + "/i/v0/e/", {
+      const key = env.POSTHOG_API_KEY?.trim();
+      if (!key) return;
+      const host = (
+        env.POSTHOG_HOST?.trim() || "https://us.i.posthog.com"
+      ).replace(/\/$/, "");
+      const res = await fetch(host + "/i/v0/e/", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          "user-agent": `scry-edge/${VERSION}`,
+        },
         signal: AbortSignal.timeout(5000),
-        body: JSON.stringify({ api_key: env.POSTHOG_API_KEY, ...payload }),
+        body: JSON.stringify({ api_key: key, ...payload }),
       });
+      if (!res.ok) console.warn("telemetry:posthog", res.status);
+      await res.body?.cancel();
     })(),
   );
 }
@@ -190,8 +198,9 @@ export function track(c: Ctx, event: Milestone, props: Props = {}) {
 // ---- Sentry ----
 
 export function sentryTarget(dsn?: string) {
-  if (!dsn || !URL.canParse(dsn)) return null;
-  const u = new URL(dsn),
+  const raw = dsn?.trim();
+  if (!raw || !URL.canParse(raw)) return null;
+  const u = new URL(raw),
     parts = u.pathname.split("/").filter(Boolean),
     project = parts.pop();
   if (u.protocol !== "https:" || !u.username || !/^\d+$/.test(project ?? ""))
@@ -333,15 +342,20 @@ export function capture(c: Ctx, f: Failure) {
   const event = sentryEvent(env, f);
   return defer(
     c,
-    fetch(target.endpoint, {
-      method: "POST",
-      headers: {
-        "content-type": "application/x-sentry-envelope",
-        "x-sentry-auth": `Sentry sentry_version=7, sentry_key=${target.key}, sentry_client=scry-edge/${VERSION}`,
-      },
-      signal: AbortSignal.timeout(5000),
-      body: envelope(target.dsn, event),
-    }),
+    (async () => {
+      const res = await fetch(target.endpoint, {
+        method: "POST",
+        headers: {
+          "content-type": "application/x-sentry-envelope",
+          "x-sentry-auth": `Sentry sentry_version=7, sentry_key=${target.key}, sentry_client=scry-edge/${VERSION}`,
+          "user-agent": `scry-edge/${VERSION}`,
+        },
+        signal: AbortSignal.timeout(5000),
+        body: envelope(target.dsn, event),
+      });
+      if (!res.ok) console.warn("telemetry:sentry", res.status);
+      await res.body?.cancel();
+    })(),
   );
 }
 

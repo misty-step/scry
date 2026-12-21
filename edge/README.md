@@ -197,3 +197,10 @@ vocabulary of types, pages and scripts. Error messages are never forwarded from 
 either: the Sentry value is the type plus method and route. Nothing is sent when `PREVIEW=1`, the key or DSN is missing, or the host is local, `*.workers.dev`, or `*.on.boat.dev`. With `PREVIEW=1` the most recent 500 payloads that production would have sent (including full newline-delimited Sentry envelopes with headers and item headers) are kept in memory and listed, newest first, at `/preview/telemetry` (linked from the preview footer) and `/api/preview/telemetry`; signed-in activity is isolated to that session's learner account and never visible to signed-out requests or other accounts. `/preview/crash` throws on purpose to show an uncaught exception envelope. All three are 404 in production. A report that is not a JSON
 object gets 400. `/api/health` reports `telemetry.analytics` and
 `telemetry.errors`, plus `telemetry.preview_outbox` on previews. Run `node --test test/telemetry.test.mts`.
+
+## 0.14.1 · Telemetry secret trimming and delivery status diagnostics
+
+Trims surrounding whitespace/newlines from `POSTHOG_API_KEY`, `POSTHOG_HOST`,
+and `SENTRY_DSN` before outbound delivery, drains subrequest response bodies
+cleanly inside `waitUntil`, and logs only non-secret HTTP status codes or error
+names on failed telemetry delivery.
