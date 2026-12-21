@@ -228,7 +228,11 @@ type Frame = {
   colno?: number;
 };
 // V8 ("at fn (file:1:2)") and Firefox/Safari ("fn@file:1:2") stack lines.
-export function frames(stack: unknown, file = (f: string) => f): Frame[] {
+export function frames(
+  stack: unknown,
+  file = (f: string) => f,
+  keepFn = true,
+): Frame[] {
   const out: Frame[] = [];
   for (const line of String(stack ?? "")
     .split("\n")
@@ -238,13 +242,16 @@ export function frames(stack: unknown, file = (f: string) => f): Frame[] {
       /^\s*([^@\s]*)@(.+?):(\d+):(\d+)\s*$/.exec(line);
     if (!m) continue;
     const fn = m[1] ?? "";
+    const lineno = +m[3],
+      colno = +m[4];
+    if (lineno > 1_000_000 || colno > 1_000_000) continue;
     let name = m[2];
     if (URL.canParse(name)) name = new URL(name).pathname;
     out.push({
-      function: /^[\w$.<>[\] ]{1,80}$/.test(fn) ? fn : "?",
+      function: keepFn && /^[\w$.<>[\] ]{1,80}$/.test(fn) ? fn : "?",
       filename: file(name.replace(/[?#].*/, "").slice(-120)),
-      lineno: +m[3],
-      colno: +m[4],
+      lineno,
+      colno,
     });
   }
   return out.slice(0, 30).reverse();
@@ -338,6 +345,18 @@ export function capture(c: Ctx, f: Failure) {
   );
 }
 
+// Strip err.message before scanning stack lines so multiline messages cannot
+// spoof stack frames.
+function stackWithoutMessage(err: Error) {
+  const s = String(err.stack ?? ""),
+    m = String(err.message ?? "");
+  if (m) {
+    const i = s.indexOf(m);
+    if (i >= 0) return s.slice(i + m.length);
+  }
+  return s;
+}
+
 // Uncaught Worker exceptions (Hono keeps them on c.error) and any other 5xx.
 export function reportFailure(c: Ctx) {
   const err = c.error,
@@ -350,7 +369,10 @@ export function reportFailure(c: Ctx) {
     return capture(c, {
       type,
       message: `${type} in ${c.req.method} ${path}`,
-      frames: frames(err.stack, (f) => f.split("/").pop() || "?"),
+      frames: frames(
+        stackWithoutMessage(err),
+        (f) => f.split("/").pop() || "?",
+      ),
       route: path,
       source: "worker",
       status,
@@ -417,13 +439,15 @@ export function clientFailure(input: unknown): Failure {
   const page = route(typeof o.route === "string" ? o.route : ""),
     type = TYPES.has(o.type as string) ? (o.type as string) : "Error",
     where = PAGES.has(page) ? page : "other";
-  // Any free text the browser sends (such as a message) is ignored.
+  // Any free text the browser sends (message, function names, unknown paths)
+  // is dropped so browser reports remain strictly closed-vocabulary.
   return {
     type,
     message: `${type} on ${where}`,
     frames: frames(
       typeof o.stack === "string" ? o.stack.slice(0, 4000) : "",
       (f) => (SCRIPTS.has(f) ? f : "[other]"),
+      false,
     ),
     route: where,
     source: "browser",

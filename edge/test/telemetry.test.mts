@@ -69,7 +69,7 @@ function app(env: Record<string, string>, pending: Promise<unknown>[]) {
   });
   a.get("/boom", () => {
     const e = new TypeError(
-      "Cannot read 'Mitochondria is the powerhouse' for ada@example.com token=opaque_tok_abcdefghijklmnopqrstuvwxyz",
+      "Cannot read 'Mitochondria is the powerhouse' for ada@example.com token=opaque_tok_abcdefghijklmnopqrstuvwxyz\n    at SpoofedCardFunction (https://scry.mistystep.io/app.js:14:2)",
     );
     throw e;
   });
@@ -221,6 +221,7 @@ test("Uncaught Worker errors reach Sentry as a scrubbed envelope", async (t) => 
     "opaque_tok",
     "abc123secret",
     "cookie",
+    "SpoofedCardFunction",
   ])
     assert.equal(body.includes(leak), false, leak);
   const http = JSON.parse(String(down.init.body).split("\n")[2]);
@@ -301,19 +302,21 @@ test("Browser reports keep only a closed vocabulary", () => {
     type: "TypeError",
     message: "Failed to render flashcard: The capital of Lydora is Amber Bay",
     stack:
-      "TypeError: The capital of Lydora is Amber Bay\n    at show (https://scry.mistystep.io/screen.js:2:3)",
+      "TypeError: neutral test prose\n    at StudyAnswerOrchid (https://scry.mistystep.io/app.js:14:2)\n    at show (https://scry.mistystep.io/screen.js:2:3)",
     route: "/study",
   });
   assert.equal(card.message, "TypeError on /study");
   assert.equal(JSON.stringify(card).includes("Lydora"), false);
+  assert.equal(JSON.stringify(card).includes("StudyAnswerOrchid"), false);
+  assert.equal(JSON.stringify(card).includes("show"), false);
   assert.equal(f.route, "other");
   assert.equal(f.source, "browser");
   assert.deepEqual(
     f.frames.map((x) => [x.function, x.filename, x.lineno]),
     [
       ["?", "/theme.js", 3],
-      ["evil", "[other]", 1],
-      ["render", "/screen.js", 10],
+      ["?", "[other]", 1],
+      ["?", "/screen.js", 10],
     ],
   );
   assert.equal(
