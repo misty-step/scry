@@ -134,7 +134,11 @@ export async function freshLibrary(env: Bindings, headers: Headers) {
 
 // Attach an imported numeric library only after mailbox verification. Once
 // bound, identity is by immutable Better Auth ID, never by a mutable profile.
-export async function learner(env: Bindings, headers: Headers) {
+export async function learner(
+  env: Bindings,
+  headers: Headers,
+  onSignup?: () => void,
+) {
   const session = await identity(env).api.getSession({ headers });
   if (!session?.user.emailVerified) return 0;
   const { id, email } = session.user;
@@ -149,7 +153,7 @@ export async function learner(env: Bindings, headers: Headers) {
   const subject = "better-auth:" + id;
   // Only fresh accounts get trial rows. Never synthesize a replacement
   // subscription for a migrated user, even one whose plan has lapsed.
-  await db.batch([
+  const [created] = await db.batch([
     db
       .prepare(
         "INSERT INTO users(email,auth_subject,created_at) VALUES(?,?,?) ON CONFLICT(email) DO NOTHING",
@@ -167,6 +171,7 @@ export async function learner(env: Bindings, headers: Headers) {
       )
       .bind(end, now, end, subject),
   ]);
+  if (created.meta.changes) onSignup?.();
   return (
     (await db
       .prepare("SELECT learner FROM identities WHERE subject=?")

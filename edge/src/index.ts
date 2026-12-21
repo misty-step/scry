@@ -11,6 +11,17 @@ import { receive, stripeMode } from "./stripe";
 import { VERSION } from "./version";
 import study from "./study";
 import { page } from "./page";
+import {
+  admit,
+  analyticsOn,
+  capture,
+  clientFailure,
+  errorsOn,
+  outboxView,
+  reportFailure,
+  suppressed,
+  track,
+} from "./telemetry";
 
 const app = new Hono<App>();
 app.use(
@@ -26,6 +37,18 @@ app.use(
   }),
 );
 app.use("*", bodyLimit({ maxSize: 1024 * 1024 }));
+// After the response: page views for rendered HTML, Sentry for any 5xx.
+app.use("*", async (c, next) => {
+  await next();
+  if (c.res.status >= 500) reportFailure(c);
+  else if (
+    c.req.method === "GET" &&
+    c.res.status === 200 &&
+    !c.req.path.startsWith("/preview/") &&
+    c.res.headers.get("content-type")?.startsWith("text/html")
+  )
+    track(c, "$pageview");
+});
 // Production (anything but PREVIEW=1) has no test helpers at all: no test
 // inbox, no instant library, no simulated Stripe.
 const testOnly = (path: string) =>
@@ -52,7 +75,9 @@ app.use("*", async (c, next) => {
   const { req, env } = c;
   if (
     !["GET", "HEAD"].includes(req.method) &&
-    (!req.header("authorization") || req.path.startsWith("/api/auth/")) &&
+    (!req.header("authorization") ||
+      req.path.startsWith("/api/auth/") ||
+      req.path === "/api/client-error") &&
     req.header("origin") !== env.ORIGIN
   )
     return c.json({ error: "Use the same site to make changes." }, 403);
@@ -93,6 +118,11 @@ app.on("GET", ["/healthz", "/api/health"], async (c) => {
     mail: mailReady(c.env) ? "ready" : "disabled",
     ai: !!(c.env.AI_KEY && c.env.DECISIONS_KEY),
     license: "MIT",
+    telemetry: {
+      analytics: analyticsOn(c.env, c.req.url) ? "posthog" : "off",
+      errors: errorsOn(c.env, c.req.url) ? "sentry" : "off",
+      ...(preview ? { preview_outbox: "/api/preview/telemetry" } : {}),
+    },
     models,
   });
 });
@@ -128,7 +158,8 @@ app.on(["GET", "POST"], "/api/auth/*", async (c) => {
 });
 app.use("*", async (c, next) => {
   const raw = c.req.header("authorization");
-  let uid = 0;
+  let uid = 0,
+    signup = false;
   c.set("token", null);
   if (raw !== undefined) {
     const key = /^Bearer (\S+)$/i.exec(raw)?.[1];
@@ -137,10 +168,54 @@ app.use("*", async (c, next) => {
     c.set("token", token);
     uid = Number(token.user_id);
   } else if (c.req.header("cookie"))
-    uid = await learner(c.env, c.req.raw.headers);
+    uid = await learner(c.env, c.req.raw.headers, () => (signup = true));
   c.set("uid", uid);
+  if (signup) track(c, "signup_completed");
   await next();
 });
+// Fatal browser errors, same-origin only (checked above), small and bounded.
+app.post(
+  "/api/client-error",
+  bodyLimit({ maxSize: 8 * 1024, onError: (c) => c.body(null, 413) }),
+  async (c) => {
+    if (!admit(c.req.header("cf-connecting-ip") ?? "unknown"))
+      return c.body(null, 429);
+    const report = await c.req.json().catch(() => null);
+    if (!report || typeof report !== "object" || Array.isArray(report))
+      return c.json({ error: "Send the error report as a JSON object." }, 400);
+    capture(c, clientFailure(report));
+    return c.body(null, 204);
+  },
+);
+// Previews only (see testOnly): what production would have sent.
+app.get("/preview/telemetry", async (c) =>
+  c.html(
+    page(
+      c.req.path,
+      true,
+      false,
+      false,
+      false,
+      outboxView(await suppressed(c), !!c.get("uid")),
+    ),
+  ),
+);
+// Previews only: an unexpected Worker exception, to show what Sentry gets.
+app.get("/preview/crash", () => {
+  throw new TypeError(
+    "Simulated crash while showing 'The capital of Lydora is Amber Bay' to ada@example.com",
+  );
+});
+app.get("/api/preview/telemetry", async (c) =>
+  c.json({
+    delivered: false,
+    scope: c.get("uid") ? "session" : "anonymous",
+    note: c.get("uid")
+      ? "Previews never send telemetry. These are the events production would have sent for your signed-in preview account today, newest first; other accounts and signed-out requests cannot see them."
+      : "Previews never send telemetry. Without cookies, signed-out dry-run receipts are scoped by client IP and browser headers and never include any signed-in study activity.",
+    events: await suppressed(c),
+  }),
+);
 app.route("/", stripeFixture);
 app.route("/", study);
 app.route("/", api);

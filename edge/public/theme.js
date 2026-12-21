@@ -7,3 +7,66 @@
   const meta = document.querySelector('meta[name="color-scheme"]');
   if (meta) meta.content = mode === "system" ? "light dark" : mode;
 })();
+// Fatal script errors go only to Scry's own server as closed-vocabulary error
+// types, the page path and script line/column locations; never the error
+// message or function names. At most three per page.
+(() => {
+  let sent = 0;
+  const TYPES = new Set([
+    "Error",
+    "TypeError",
+    "ReferenceError",
+    "SyntaxError",
+    "RangeError",
+    "URIError",
+    "EvalError",
+    "AggregateError",
+    "DOMException",
+    "SecurityError",
+    "NotAllowedError",
+    "AbortError",
+    "NetworkError",
+    "UnhandledRejection",
+  ]);
+  const trace = (error) => {
+    let s = String(error?.stack || "");
+    const m = String(error?.message || "");
+    if (m) {
+      const i = s.indexOf(m);
+      if (i >= 0) s = s.slice(i + m.length);
+    }
+    const out = [];
+    for (const line of s.split("\n")) {
+      const match =
+        /((?:https?:\/\/[^\s()@]+|\/[^\s()@]+)):(\d+):(\d+)\)?\s*$/.exec(line);
+      if (!match) continue;
+      let path = "[other]";
+      try {
+        const u = new URL(match[1], location.origin);
+        if (u.origin === location.origin) path = u.pathname;
+      } catch {}
+      out.push(`at ${path}:${match[2]}:${match[3]}`);
+      if (out.length >= 30) break;
+    }
+    return out.join("\n");
+  };
+  const report = (fallback, error) => {
+    if (sent++ >= 3) return;
+    const e = error instanceof Error ? error : null;
+    const type = e && TYPES.has(e.name) ? e.name : fallback;
+    fetch("/api/client-error", {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type,
+        stack: e ? trace(e).slice(0, 4000) : "",
+        route: location.pathname,
+      }),
+    }).catch(() => {});
+  };
+  addEventListener("error", (event) => report("Error", event.error));
+  addEventListener("unhandledrejection", (event) =>
+    report("UnhandledRejection", event.reason),
+  );
+})();

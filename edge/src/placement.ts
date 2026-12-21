@@ -2,6 +2,7 @@ import { outline } from "./api-library.ts";
 import type { Ctx } from "./api-common.ts";
 import type { Study, Card } from "./study-store.ts";
 import type { Verdict } from "./study-engine.ts";
+import { track } from "./telemetry.ts";
 
 const cap = 6;
 type Probe = { idea_id: number; title: string; verdict: Verdict };
@@ -130,7 +131,7 @@ export async function placement(
     const active =
       "SELECT id FROM study_sessions WHERE user_id=? AND scope_idea_id=? AND study_mode=6 AND ended_at=0";
     // The topic has a single active diagnostic, including after reload.
-    await db
+    const created = await db
       .q(
         `INSERT INTO study_sessions(user_id,started_at,scope_idea_id,study_mode)
       SELECT ?,?,?,6 WHERE EXISTS(SELECT 1 FROM ideas WHERE user_id=? AND id=? AND deleted_at=0)
@@ -147,6 +148,8 @@ export async function placement(
     session =
       (await db.q(active, db.uid, scope).first<number>("id")) ?? undefined;
     if (!session) return null;
+    if (created.meta.changes)
+      track(c, "study_started", { scoped: true, via: "app", placement: true });
   }
   const probes = (
     await db

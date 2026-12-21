@@ -2,6 +2,7 @@ import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import type { App } from "./types";
 import { body, type Ctx } from "./api-common.ts";
+import { track } from "./telemetry.ts";
 import { coach, explain } from "./recall.ts";
 import { placement, restoreDeferred } from "./placement.ts";
 import { store, schedule, type Card, type Study } from "./study-store.ts";
@@ -382,6 +383,11 @@ export function recallRoutes(
         } catch {
           return stale(c);
         }
+        track(c, "card_reviewed", {
+          via: "app",
+          explain_back: !probe,
+          placement: probe,
+        });
         return c.json({ ...result, saved: true }, 201);
       },
     ),

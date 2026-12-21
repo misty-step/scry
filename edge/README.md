@@ -172,3 +172,28 @@ the previous start time. Reader IDs are namespaced within the existing unique
 indexes. A single guarded batch writes both imports and the next watermark;
 errors on any page leave both libraries and the last success intact. Upstream
 deletions never delete a learner's copies.
+
+## 0.14.0 · Usage counts and error reports
+
+Scry's production server now records anonymous usage counts in PostHog and
+sends error reports to Sentry. Nothing new loads in the browser and no
+analytics cookie is set. The privacy page explains what is counted.
+
+Technical changelog: `src/telemetry.ts` sends `$pageview` for rendered HTML
+and the `study_started`, `card_reviewed`, `readwise_synced` and
+`signup_completed` milestones to PostHog (`POSTHOG_API_KEY`, optional
+`POSTHOG_HOST`, default US) through `waitUntil`. Every event carries
+`$host: scry.mistystep.io`, `project`, `repo`, `environment`, `release`,
+`$process_person_profile: false` and `$geoip_disable: true`. Learners are a
+keyed hash of their numeric ID; visitors a keyed hash of address, browser
+and day. `MistyStep-Simulacra` and `MistyStep-QA` user agents add
+`traffic_source`. Uncaught exceptions and 5xx responses become Sentry
+envelopes (`SENTRY_DSN`) with release, route tag, type and scrubbed stack. `POST /api/client-error` (same origin, 8 KB, five a minute
+per visitor and 60 per isolate) forwards fatal browser errors reported by
+`theme.js`, which sends only allowlisted error types, the page path and
+same-origin script line/column locations, never the message or function
+names; the server drops all client-supplied function names and keeps a closed
+vocabulary of types, pages and scripts. Error messages are never forwarded from the Worker
+either: the Sentry value is the type plus method and route. Nothing is sent when `PREVIEW=1`, the key or DSN is missing, or the host is local, `*.workers.dev`, or `*.on.boat.dev`. With `PREVIEW=1` the most recent 500 payloads that production would have sent (including full newline-delimited Sentry envelopes with headers and item headers) are kept in memory and listed, newest first, at `/preview/telemetry` (linked from the preview footer) and `/api/preview/telemetry`; signed-in activity is isolated to that session's learner account and never visible to signed-out requests or other accounts. `/preview/crash` throws on purpose to show an uncaught exception envelope. All three are 404 in production. A report that is not a JSON
+object gets 400. `/api/health` reports `telemetry.analytics` and
+`telemetry.errors`, plus `telemetry.preview_outbox` on previews. Run `node --test test/telemetry.test.mts`.
