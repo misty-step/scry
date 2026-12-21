@@ -549,7 +549,7 @@ function ask(card, session, again = false) {
  <strong>${esc(card.deck?.title || card.deck || "Study")}</strong>
  <div class="gauge"><small>Card ${done + 1} of ${total}</small>${ticks(done, total)}</div>
  <button id="finish">Finish</button></div>
- <form id="answer">
+ <form id="answer" data-card="${again ? "" : card.id}">
  <h1 class="prompt">${esc(card.question)}</h1>
  ${card.exact ? '<p class="caption">Word for word' + (again ? " · practice only" : "") + "</p>" : ai ? "" : '<p>Grading by meaning is unavailable. This card will stay due. <a href="/starter-sets">Choose a word-for-word text</a> to practice exact recall.</p>'}
  ${optional ? `<div class="modes"><label><input id="explain" type="checkbox" ${mode ? "checked" : ""}> Explain-Back</label><span id="mode-note" class="caption"></span></div>` : ""}
@@ -635,9 +635,15 @@ function ask(card, session, again = false) {
       };
     }
     form.querySelector('[role="status"]').textContent = "Checking your answer…";
-    const result = again
-      ? await v1("items/" + card.id + "/again", { answer })
-      : await v1("reviews", { item_id: card.id, answer, file });
+    let result;
+    try {
+      result = again
+        ? await v1("items/" + card.id + "/again", { answer })
+        : await v1("reviews", { item_id: card.id, answer, file });
+    } catch (error) {
+      if (again || !(await catchUp())) throw error;
+      return;
+    }
     const { review, expected, schedule, next, diff } = result;
     const compared =
       diff && review.verdict !== "correct"
@@ -673,6 +679,25 @@ function ask(card, session, again = false) {
     $("#next")?.focus();
   });
 }
+// The queue can be sorted in another tab or on another device. When the
+// waiting card is no longer next, show the one that is; otherwise keep the draft.
+async function catchUp() {
+  const id = $("#answer")?.dataset.card;
+  if (!id) return false;
+  const query = new URLSearchParams(location.search);
+  const { current } = await v1(
+    "due" + (query.has("idea") ? "?idea=" + Number(query.get("idea")) : ""),
+  );
+  if (String(current?.id) === id || $("#answer")?.dataset.card !== id)
+    return false;
+  await study();
+  notice("Your queue changed, so here is what’s next.");
+  return true;
+}
+for (const event of ["focus", "visibilitychange"])
+  addEventListener(event, () => {
+    if (path === "/study" && !document.hidden) catchUp().catch(() => {});
+  });
 async function shelf(firstVisit = false) {
   const { sets } = await v1("starter-sets");
   if (!$(".catalog")) view.replaceChildren($("#cover").content.cloneNode(true));

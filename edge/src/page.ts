@@ -133,7 +133,7 @@ export function page(
    ${mail && !preview ? `<form id="email" class="form"><label>Email<input class="input" type="email" name="email" required autocomplete="email"></label><button class="btn btn-accent">Email me a sign-in link</button></form>` : ""}
    ${
      preview
-       ? `<div id="mailbox"><p>Use a test inbox in this browser. No real email or payment is needed.</p>
+       ? `<div id="mailbox"><p>Use a test inbox in this browser. No real email or payment is needed. Choosing the same imported library again brings you back to it.</p>
 <label>Library<select class="input" id="source"><option value="new">New library</option><option value="active">Imported library · active plan</option><option value="ended">Imported library · plan ended</option></select></label>
 <button id="send" class="btn btn-accent">Email a sign-in link</button></div>
 <button id="sample" class="btn">Start with an empty library</button>`

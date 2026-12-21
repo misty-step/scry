@@ -15,7 +15,8 @@ const options = {
 } as const;
 
 // A caller can reserve a new synthetic mailbox, never choose an existing
-// address. The claim is atomic and never recycled, even on abandonment.
+// address. The claim is atomic and never recycled, even on abandonment. A
+// signed cookie lets the browser that claimed an imported library return to it.
 app.use("*", async (c, next) => {
   if (
     !["/api/preview/mailbox", "/api/auth/sign-in/magic-link"].includes(
@@ -36,8 +37,13 @@ app.post("/api/preview/mailbox", (c) =>
     c,
     z.strictObject({ library: z.enum(["new", "active", "ended"]) }),
     async ({ library }) => {
-      const email =
-        library === "new"
+      const kept = "__Host-scry-" + library;
+      const mine =
+        library !== "new" &&
+        (await getSignedCookie(c, c.env.AUTH_SECRET, kept));
+      const email = mine
+        ? mine
+        : library === "new"
           ? crypto.randomUUID() + "@preview.invalid"
           : await c.env.DB.prepare(
               `UPDATE users SET auth_subject='fixture:claimed:'||id WHERE id=(
@@ -52,6 +58,11 @@ app.post("/api/preview/mailbox", (c) =>
           { error: "All imported libraries are in use. Try a new library." },
           409,
         );
+      if (library !== "new")
+        await setSignedCookie(c, kept, email, c.env.AUTH_SECRET, {
+          ...options,
+          maxAge: 30 * 86400,
+        });
       await setSignedCookie(
         c,
         "__Host-scry-address",
