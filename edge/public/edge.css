@@ -1573,14 +1573,14 @@ body:has(.undo-bar:not([hidden])) .foot {
   }
 }
 @media (max-width: 600px) {
-  .triage-actions {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+  .triage-actions .chip {
+    flex: 1 0 auto;
   }
-  .triage-actions[hidden] {
-    display: none;
-  }
-  .chip {
-    padding: 0 8px;
-  }
+}
+.flow .desk button {
+  flex: none;
+  white-space: nowrap;
+}
+.chip {
+  white-space: nowrap;
 }
