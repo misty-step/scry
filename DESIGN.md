@@ -479,3 +479,22 @@ a half-tone disc and ticks locate the learner; leave the writing space quiet.
 The loading desk occupies the same track as the answer. Preserve the Delphi
 print on the last page, with a slow orbital mark that stops for reduced motion.
 Use the four-view release gate in [SKILL.md](SKILL.md).
+
+## Sorting the queue · 21 December 2026
+
+A pile of due cards is a sorting job before it is a study job. **Sort the
+queue** lists what is due, pinned topics first, with one row of plain choices:
+**Tomorrow**, **In a week**, **Archive**, **Pin topic** and **Bridge this**.
+The same row sits quietly under the waiting card, so sorting never requires
+leaving Study. Say what happened and offer **Undo** in one bar at the foot of
+the screen. Archive is reversible and keeps history; deletion stays on the
+card's own page. Single keys (S, W, E, P, B, Z; J and K to move) work only
+outside a text field.
+
+Pinning changes order, never dates. Snoozing and archiving never write a
+review or move the FSRS schedule.
+
+**Bridge this** explains a card through the learner's other cards and names
+the ones it used. It shows the answer, so a card due today offers **Ask me
+tomorrow** before anything else. Without inference, say so, leave the schedule
+alone and list same-topic cards as exactly that.

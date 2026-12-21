@@ -276,3 +276,59 @@ test("Cloudflare SEND_EMAIL is primary live delivery, prefers SEND_EMAIL over Re
     /delivery unavailable/,
   );
 });
+
+test("a Better Auth session survives new requests and ends at sign-out, with the library intact", async (t) => {
+  const DB = await setup(t);
+  const sql = readFileSync(new URL("../auth.sql", import.meta.url), "utf8");
+  await DB.batch(
+    sql
+      .split(";")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((s) => DB.prepare(s)),
+  );
+  const env = {
+    AUTH_SECRET: randomBytes(32).toString("hex"),
+    DB,
+    ORIGIN: "https://test.example",
+    BUCKET: {} as R2Bucket,
+  };
+  let link = "";
+  const auth = identity({ ...env, PREVIEW: "1" }, (url) => {
+    link = url;
+  });
+  const headers = new Headers({
+    Origin: env.ORIGIN,
+    "cf-connecting-ip": "192.0.2.7",
+  });
+  await auth.api.signInMagicLink({
+    headers,
+    body: { email: "a@example.test", callbackURL: "/study" },
+  });
+  const result = await auth.handler(new Request(link, { headers }));
+  const signedIn = new Headers(headers);
+  signedIn.set(
+    "Cookie",
+    result.headers
+      .getSetCookie()
+      .map((s) => s.split(";")[0])
+      .join(";"),
+  );
+  assert.equal(await learner(env, signedIn), 1);
+  // A redeployed Worker builds a new auth instance over the same D1.
+  assert.equal(await learner({ ...env }, signedIn), 1);
+  const out = await identity(env).handler(
+    new Request(env.ORIGIN + "/api/auth/sign-out", {
+      method: "POST",
+      headers: signedIn,
+    }),
+  );
+  assert.equal(out.status, 200);
+  assert.equal(await learner(env, signedIn), 0);
+  assert.equal(
+    await DB.prepare("SELECT count(*) n FROM users WHERE id=1").first<number>(
+      "n",
+    ),
+    1,
+  );
+});

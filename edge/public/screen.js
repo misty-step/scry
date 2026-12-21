@@ -178,6 +178,134 @@ const sets = '<a class="btn" href="/starter-sets">Starter sets</a>';
 const start = '<a class="btn btn-accent" href="/study">Start studying</a>';
 const button = (id, label, primary = false) =>
   `<button id="${id}" class="btn ${primary ? "btn-accent" : ""}">${label}</button>`;
+// One undo for the latest triage step. It lives outside the view so it
+// survives the queue redrawing underneath it.
+let undoLast = null;
+function offerUndo(text, undo) {
+  let bar = $("#undo");
+  if (!bar) {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      '<div id="undo" class="undo-bar"><span role="status"></span><button id="undo-last" data-key="z">Undo</button><button id="undo-close" aria-label="Dismiss">✕</button></div>',
+    );
+    bar = $("#undo");
+    bind("#undo-last", async () => {
+      const step = undoLast;
+      if (!step) return;
+      undoLast = null;
+      await step();
+      bar.hidden = true;
+    });
+    bind("#undo-close", () => (bar.hidden = true));
+  }
+  bar.hidden = false;
+  bar.querySelector("span").textContent = text;
+  undoLast = undo;
+}
+const later = { 1: "until tomorrow", 7: "for a week" };
+// Snooze (days) or archive (0) cards, redraw, and offer the way back.
+async function setAside(list, days, redraw) {
+  const { previous, changed } = await v1(
+    "triage",
+    days ? { ids: list, snooze_days: days } : { ids: list, archive: true },
+  );
+  await redraw();
+  offerUndo(
+    (changed === 1 ? "Card " : changed + " cards ") +
+      (days ? "snoozed " + later[days] : "archived") +
+      ".",
+    async () => {
+      await v1("triage", { restore: previous });
+      await redraw();
+    },
+  );
+}
+async function setPin(idea, pinned, name, redraw) {
+  await v1("ideas/" + idea, { pinned }, "PATCH");
+  await redraw();
+  offerUndo(
+    pinned
+      ? "“" + name + "” now comes first."
+      : "“" + name + "” is no longer pinned.",
+    async () => {
+      await v1("ideas/" + idea, { pinned: !pinned }, "PATCH");
+      await redraw();
+    },
+  );
+}
+
+// The explanation shows the answer, so a card waiting today is better asked
+// tomorrow; `redraw` is only passed for such cards.
+async function openBridge(card, redraw) {
+  $("#bridge")?.remove();
+  document.body.insertAdjacentHTML(
+    "beforeend",
+    `<dialog id="bridge" class="bridge" aria-labelledby="bridge-title">
+  <div class="bridge-head"><h2 id="bridge-title">Bridge this card</h2><button id="bridge-close" aria-label="Close">✕</button></div>
+  <div id="bridge-body" aria-live="polite"><p class="caption">Connecting this to your other cards…</p></div></dialog>`,
+  );
+  const box = $("#bridge");
+  box.addEventListener("close", () => box.remove());
+  box.showModal();
+  bind("#bridge-close", () => box.close());
+  const load = async () => {
+    const body = box.querySelector("#bridge-body");
+    let data;
+    try {
+      data = await v1("items/" + card.id + "/bridge", {});
+    } catch (error) {
+      data = { available: false, message: error.message, links: [] };
+    }
+    if (!box.isConnected) return;
+    const links = data.links
+      .map(
+        (l) =>
+          `<li><a href="/library/items/${l.id}">${esc(l.question)}</a>${l.why ? `<p>${esc(l.why)}</p>` : ""}</li>`,
+      )
+      .join("");
+    body.innerHTML = `
+  ${data.question ? `<p class="bridge-card"><strong>${esc(data.question)}</strong><span>${esc(data.answer)}</span></p>` : ""}
+  ${data.available ? `<p class="bridge-text">${esc(data.explanation)}</p>` : `<p role="alert">${esc(data.message)}</p>`}
+  ${links ? `<h3>${data.available ? "Connects to" : "Also in this topic"}</h3><ul>${links}</ul>` : data.available ? '<p class="caption">Nothing else in your library connects to this yet.</p>' : ""}
+  ${redraw && data.question ? '<p class="caption">You’ve just seen the answer, so checking it today would overstate what you remember.</p>' : ""}
+  <div class="line">${data.available ? "" : '<button id="bridge-retry" class="btn">Try again</button>'}
+  ${redraw && data.question ? '<button id="bridge-later" class="btn btn-accent end">Ask me tomorrow</button>' : ""}</div>`;
+    bind("#bridge-retry", load);
+    bind("#bridge-later", async () => {
+      box.close();
+      await setAside([card.id], 1, redraw);
+    });
+  };
+  await load();
+}
+
+// Single keys act on the queue or the waiting card, never while typing.
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || $("#bridge")?.open) return;
+  if (e.target.matches("textarea, input, select")) {
+    if (e.key === "Escape") e.target.blur();
+    if (!e.target.matches("[type=checkbox]")) return;
+  }
+  const key = e.key.toLowerCase();
+  const rows = [...document.querySelectorAll(".queue-row")];
+  const at = rows.findIndex((r) => r.contains(document.activeElement));
+  const step = { j: 1, k: -1, arrowdown: 1, arrowup: -1 }[key];
+  if (step && rows.length) {
+    e.preventDefault();
+    rows[Math.max(0, Math.min(rows.length - 1, at + step))]
+      .querySelector("a")
+      .focus();
+    return;
+  }
+  const scope = rows.length ? rows[at] : view;
+  const target =
+    key === "z" ? $("#undo-last") : scope?.querySelector(`[data-key="${key}"]`);
+  if (target && !target.closest("[hidden]")) {
+    e.preventDefault();
+    target.click();
+  }
+});
+
 const moon = (s) =>
   `<span aria-hidden="true" class="phase-plate" data-phase-name="${esc(s)}"></span>`;
 const heading = (title, actions = "") =>
@@ -403,7 +531,7 @@ async function study() {
         `<h1>No more cards in this session.</h1><p>Other cards may be outside this topic or waiting for more room in your daily study plan.</p><div class="line"><a class="btn btn-accent" href="/study?idea=0">Study all topics</a>${library}</div>`,
       );
     return show(
-      `<h1>You’re caught up.</h1><p>${next_due_at ? "Next review: " + date(next_due_at) : "No more questions for now."}</p><div class="line">${library}${add}</div>`,
+      `<h1>You’re caught up.</h1><p>${next_due_at ? "Next review: " + date(next_due_at) : "No more questions for now."}</p><div class="line">${library}${add}<a href="/queue">Snoozed and archived cards</a></div>`,
     );
   }
   if (current.feedback_ready) {
@@ -428,11 +556,24 @@ function ask(card, session, again = false) {
  <textarea name="answer" class="input" placeholder="Type your answer" aria-label="Your answer" rows="2" required></textarea>
  ${!card.exact && ai ? '<label class="caption">Or attach your answer (audio, image or PDF · up to 650 KB)<input type="file" name="file" accept=".mp3,.wav,.jpg,.jpeg,.png,.pdf"></label>' : ""}
  <div class="line"><span class="caption key-hint">Shift + Enter for a new line</span><button type="submit" class="btn btn-accent end">Check answer</button></div><span role="status"></span></form>
- ${optional && card.new ? placementLink(card.deck_id) : ""}`);
+ ${optional && card.new ? placementLink(card.deck_id) : ""}
+ ${
+   again
+     ? ""
+     : `<section class="triage" aria-label="Sort this card">
+ ${card.misses >= 2 ? `<p class="struggle">You’ve missed this ${card.misses} times. <strong>Bridge this</strong> ties it to what you already know.</p>` : ""}
+ <div class="triage-actions"><button id="later" class="chip" data-key="s">Tomorrow</button><button id="week" class="chip" data-key="w">In a week</button><button id="retire" class="chip" data-key="e">Archive</button><button id="boost" class="chip" data-key="p" aria-pressed="${!!card.pinned}">${card.pinned ? "Unpin topic" : "Pin topic"}</button><button id="connect-card" class="chip${card.misses >= 2 ? " chip-strong" : ""}" data-key="b">Bridge this</button></div>
+ <p class="triage-foot"><a href="/queue">Sort the whole queue</a><span class="key-hint">Esc, then S · W · E · P · B</span></p></section>`
+ }`);
   bind("#finish", async () => {
     await v1("study/finish", {});
     finish();
   });
+  bind("#later", () => setAside([card.id], 1, study));
+  bind("#week", () => setAside([card.id], 7, study));
+  bind("#retire", () => setAside([card.id], 0, study));
+  bind("#boost", () => setPin(card.idea_id, !card.pinned, card.idea, study));
+  bind("#connect-card", () => openBridge(card, study));
   if (!card.exact && !ai) {
     $("#answer textarea").remove();
     $("#answer .line").remove();
@@ -520,7 +661,9 @@ function ask(card, session, again = false) {
   <div class="paper"><div><small>Your answer</small><p class="response">${compared}</p></div>
   <div><small>Correct answer</small><p class="response">${esc(expected)}</p></div>
   <p class="caption">${esc(review.reason)}</p></div>
-  <div class="line">${card.exact ? button("again", "Again") : ""}<button class="end" id="finish">Finish</button>${next ? button("next", "Next card", true) : ""}</div>`);
+  ${result.note ? `<aside class="remember"><h3>Remember it</h3><p>${esc(result.note)}</p></aside>` : ""}
+  <div class="line">${card.exact ? button("again", "Again") : ""}${review.verdict !== "correct" || result.misses >= 2 ? '<button id="connect-card" class="btn" data-key="b">Bridge this</button>' : ""}<button class="end" id="finish">Finish</button>${next ? button("next", "Next card", true) : ""}</div>`);
+    bind("#connect-card", () => openBridge(card));
     bind("#again", () => ask(card, session, true));
     bind("#finish", async () => {
       await v1("study/finish", {});
@@ -618,7 +761,11 @@ async function topics() {
   let state = "",
     pinned = false;
   show(
-    heading("Topics", '<a href="/settings">Import cards</a>' + add) +
+    heading(
+      "Topics",
+      '<a href="/queue">Sort queue</a><a href="/settings">Import cards</a>' +
+        add,
+    ) +
       `<div class="moons">${phases.map((p) => `<button data-phase="${p}" aria-pressed="false">${moon(p)}<span>${p} <sup class="phase-count">${ideas.filter((i) => i.state === p).length}</sup></span></button>`).join("")}</div>
  <input type="search" class="input" id="search" placeholder="Search concepts" aria-label="Search concepts">
  <div class="line"><button id="all">All concepts</button><button id="pinned" aria-pressed="false">Pinned</button><a class="end" href="/starter-sets">Starter sets</a></div>
@@ -668,6 +815,143 @@ async function topics() {
     filter();
   };
   filter();
+}
+async function queue() {
+  const picked = new Set();
+  let search = "";
+  const open = new Set();
+  async function draw() {
+    const data = await v1("queue");
+    const focused = document.activeElement?.closest(".queue-row")?.dataset;
+    const position = focused
+      ? [...document.querySelectorAll(".queue-row")].findIndex(
+          (r) => r.dataset.id === focused.id,
+        )
+      : -1;
+    const top = scrollY;
+    const due = data.due.cards;
+    for (const id of picked)
+      if (!due.some((c) => c.id === id)) picked.delete(id);
+    const row = (c) => `<li class="queue-row" data-id="${c.id}">
+  <input type="checkbox" data-pick="${c.id}" aria-label="Select: ${esc(c.question)}" data-key="x" ${picked.has(c.id) ? "checked" : ""}>
+  <div class="queue-text"><a href="/library/items/${c.id}">${esc(c.question)}</a>
+   <p>${c.priority ? '<span class="flag-pin">Pinned</span>' : ""}<span>${esc(c.idea)}</span>${c.misses >= 2 ? `<span class="flag-miss">Missed ${c.misses} times</span>` : ""}${c.new ? "<span>New</span>" : ""}</p></div>
+  <div class="triage-actions"><button class="chip" data-do="1" data-key="s">Tomorrow</button><button class="chip" data-do="7" data-key="w">In a week</button><button class="chip" data-do="0" data-key="e">Archive</button><button class="chip" data-do="pin" data-key="p" aria-pressed="${c.pinned}">${c.pinned ? "Unpin topic" : "Pin topic"}</button><button class="chip${c.misses >= 2 ? " chip-strong" : ""}" data-do="bridge" data-key="b">Bridge this</button></div></li>`;
+    const aside = (name, title, group, label, when) =>
+      group.total
+        ? `<details class="aside-group" data-group="${name}" ${open.has(name) ? "open" : ""}><summary>${title} · ${group.total}</summary><ul>${group.cards
+            .map(
+              (c) =>
+                `<li class="aside-row"><div class="queue-text"><a href="/library/items/${c.id}">${esc(c.question)}</a><p><span>${esc(c.idea)}</span>${when(c)}</p></div><button class="chip" data-back="${c.id}">${label}</button></li>`,
+            )
+            .join("")}</ul></details>`
+        : "";
+    show(`<div class="line"><h1>Sort the queue</h1><a class="btn btn-accent end" href="/study">Study</a></div>
+ <p class="caption">${count(data.due.total, "card")} due. Pinned topics come first. Snoozing and archiving keep every card and its history.</p>
+ ${
+   data.due.total
+     ? `<input type="search" class="input" id="queue-search" placeholder="Filter by topic or question" aria-label="Filter by topic or question" value="${esc(search)}">
+ <div class="bulk"><label><input type="checkbox" id="pick-all"> <span id="picked">Select all shown</span></label>
+  <div class="triage-actions" id="bulk-actions" hidden><button class="chip" data-bulk="1">Tomorrow</button><button class="chip" data-bulk="7">In a week</button><button class="chip" data-bulk="0">Archive</button></div></div>
+ <ul class="queue-list">${due.map(row).join("")}</ul>
+ <p id="no-match" hidden>No due cards match.</p>
+ ${data.due.total > due.length ? `<p class="caption">Showing the first ${due.length}. More appear as you sort.</p>` : ""}
+ <p class="caption key-hint">J/K move · X select · S tomorrow · W week · E archive · P pin · B bridge · Z undo</p>`
+     : `<p>Nothing is due. ${data.snoozed.total || data.archived.total ? "Cards you set aside are below." : ""}</p>`
+ }
+ ${aside("snoozed", "Snoozed", data.snoozed, "Bring back", (c) => `<span>back ${date(c.back)}</span>`)}
+ ${aside("archived", "Archived", data.archived, "Return to reviews", () => "")}`);
+    scrollTo(0, top);
+    for (const d of view.querySelectorAll("details[data-group]"))
+      d.ontoggle = () =>
+        d.open ? open.add(d.dataset.group) : open.delete(d.dataset.group);
+    const rows = [...view.querySelectorAll(".queue-row")];
+    const shown = () => rows.filter((r) => !r.hidden);
+    function selection() {
+      const n = picked.size;
+      if (!$("#bulk-actions")) return;
+      $("#bulk-actions").hidden = !n;
+      $("#picked").textContent = n ? n + " selected" : "Select all shown";
+      $("#pick-all").checked =
+        !!n && shown().every((r) => picked.has(Number(r.dataset.id)));
+    }
+    function filter() {
+      const q = search.toLowerCase();
+      rows.forEach((el, i) => {
+        el.hidden = !(due[i].idea + " " + due[i].question)
+          .toLowerCase()
+          .includes(q);
+        // Never act on a selected card that the filter has put out of sight.
+        if (el.hidden) {
+          picked.delete(due[i].id);
+          el.querySelector("[data-pick]").checked = false;
+        }
+      });
+      if ($("#no-match")) $("#no-match").hidden = !!shown().length;
+      selection();
+    }
+    if ($("#queue-search")) {
+      $("#queue-search").oninput = (e) => {
+        search = e.target.value;
+        filter();
+      };
+      $("#pick-all").onchange = (e) => {
+        for (const r of shown()) {
+          const box = r.querySelector("[data-pick]");
+          box.checked = e.target.checked;
+          picked[box.checked ? "add" : "delete"](Number(r.dataset.id));
+        }
+        selection();
+      };
+      filter();
+    }
+    for (const box of view.querySelectorAll("[data-pick]"))
+      box.onchange = () => {
+        picked[box.checked ? "add" : "delete"](Number(box.dataset.pick));
+        selection();
+      };
+    const act = (el, fn) =>
+      el.addEventListener("click", async () => {
+        if (el.disabled) return;
+        el.disabled = true;
+        notice();
+        try {
+          await fn();
+        } catch (error) {
+          notice(error.message);
+        } finally {
+          el.disabled = false;
+        }
+      });
+    rows.forEach((el, i) => {
+      const card = due[i];
+      for (const b of el.querySelectorAll("[data-do]"))
+        act(b, () => {
+          const what = b.dataset.do;
+          if (what === "bridge") return openBridge(card, draw);
+          if (what === "pin")
+            return setPin(card.idea_id, !card.pinned, card.idea, draw);
+          return setAside([card.id], Number(what), draw);
+        });
+    });
+    for (const b of view.querySelectorAll("[data-bulk]"))
+      act(b, () => setAside([...picked], Number(b.dataset.bulk), draw));
+    for (const b of view.querySelectorAll("[data-back]"))
+      act(b, async () => {
+        await v1("triage", {
+          restore: [{ id: Number(b.dataset.back), until: 0 }],
+        });
+        await draw();
+      });
+    // Keep the keyboard's place when the row it was on has gone.
+    if (position >= 0) {
+      const next = [...view.querySelectorAll(".queue-row")];
+      next[Math.min(position, next.length - 1)]?.querySelector("a").focus({
+        preventScroll: true,
+      });
+    }
+  }
+  await draw();
 }
 const field = (name, title, value = "", tag = "input") =>
   `<label>${title}${tag === "input" ? `<input class="input" name="${name}" value="${esc(value)}" required>` : `<textarea class="input" name="${name}" required>${esc(value)}</textarea>`}</label>`;
@@ -729,13 +1013,38 @@ function remove(route) {
   });
 }
 async function item(id) {
-  const { item, history } = await v1("items/" + id);
+  const { item: card, history, resources } = await v1("items/" + id);
+  const redraw = () => item(id);
+  renderItem(card, history, resources);
+  const current = !card.archived && !card.snoozed;
+  bind("#later", () => setAside([id], 1, redraw));
+  bind("#week", () => setAside([id], 7, redraw));
+  bind("#retire", () => setAside([id], 0, redraw));
+  bind("#back", async () => {
+    await v1("triage", { restore: [{ id, until: 0 }] });
+    await redraw();
+  });
+  bind("#connect-card", () =>
+    openBridge(card, current && card.schedule.due === "due today" && redraw),
+  );
+}
+function renderItem(item, history, resources) {
   show(
     heading(item.idea, library) +
       `${passage(item)}${!item.readwise && /^https:\/\/x\.com\/\w+\/status\/\d+$/.test(item.source) ? `<a href="${esc(item.source)}" rel="noopener noreferrer" target="_blank">Open post on X ↗</a>` : ""}<h2>${esc(item.question)}</h2><p class="response">${esc(item.answer)}</p>
+ ${resources
+   .filter((r) => r.kind === "explainer" && r.body)
+   .map(
+     (r) =>
+       `<aside class="remember"><h3>${esc(r.title)}</h3><p>${esc(r.body)}</p></aside>`,
+   )
+   .join("")}
+ ${item.archived ? "<p><strong>Archived.</strong> It stays out of reviews until you bring it back.</p>" : item.snoozed ? `<p><strong>Snoozed</strong> · ${esc(item.schedule.due)}</p>` : ""}
+ <div class="triage-actions">${item.archived || item.snoozed ? '<button id="back" class="chip">Return to reviews</button>' : '<button id="later" class="chip" data-key="s">Tomorrow</button><button id="week" class="chip" data-key="w">In a week</button><button id="retire" class="chip" data-key="e">Archive</button>'}<button id="connect-card" class="chip" data-key="b">Bridge this</button></div>
  <div class="line">${button("edit", "Edit card")}<button id="remove">Remove card</button></div>
  <section class="sheet"><h2>Review history</h2>${item.readwise ? `<p>Next review: ${esc(item.schedule.due)} · ${esc(date(item.schedule.due_at))}</p>` : ""}${history.map((r) => `<div><small>${date(r.at)} · ${esc(r.verdict)}</small><p>${esc(r.answer)}</p><p class="caption">${esc(r.reason)}</p></div>`).join("") || "No reviews yet."}</section>`,
   );
+  const id = item.id;
   bind("#from-reader", () => {
     const { title, author, summary, note, url } = item.readwise;
     create(
@@ -1196,6 +1505,7 @@ async function openPage() {
   if (path === "/preview/stripe/portal") return testPortal();
   if (path === "/preview/stripe/webhook") return testWebhook();
   if (path === "/progress") return progress();
+  if (path === "/queue") return queue();
   if (path === "/removed") return removed();
   if (path === "/starter-sets") return shelf();
   if (path.startsWith("/library/ideas/")) return concept(id);

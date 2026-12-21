@@ -42,6 +42,9 @@ With write permission and the learner’s agreement:
 - POST /items with {"items":[{"idea":"Physics","question":"Which unit measures force?","answer":"The newton"}]}. Supply 1–50 cards. Only use exact:true for word-for-word memorization.
 - PATCH /items/{id} with changed fields only. DELETE /items/{id} removes a card. POST /items/{id}/restore restores it within 30 days.
 - POST /starter-sets/{slug} adds a collection once.
+- GET /queue lists due, snoozed and archived cards.
+- POST /triage with {"ids":[42],"snooze_days":7} or {"ids":[42],"archive":true}. Keep the returned previous array; {"restore": previous} undoes it. Schedules and history are unchanged.
+- POST /items/{id}/bridge explains a card through related cards. It returns the answer and may use allowance.
 - GET /due for the next prompt. Never fetch the answer as a hint.
 - POST /reviews with {"item_id":42,"answer":"the learner’s own words"}. This may use their allowance. Do not invent a response or submit your own rating.
 

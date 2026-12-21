@@ -8,7 +8,7 @@ const privacy = `<p>Scry is a study app made by Misty Step. This page explains w
    <h2>Signing in</h2><p>Sign-in uses Better Auth with an emailed link or a passkey. We send sign-in emails through Cloudflare Email Sending. One cookie keeps you signed in; your browser also remembers your light or dark appearance choice.</p>
    <h2>Readwise</h2><p>If you connect Readwise, Scry stores your access token encrypted and sends it only to Readwise. Sync imports highlights, selected Reader articles, notes and source details into your private library. Disconnect deletes the stored token, not your cards or reviews.</p>
    <h2>Payments</h2><p>Stripe handles subscriptions and payments. Your card details go straight to Stripe and never reach Scry. We keep only Stripe’s customer and subscription references, your plan status and your receipts.</p>
-   <h2>When you study</h2><p>Word-for-word checks stay inside Scry. For AI checks we send the question, the expected answer and your answer, including any file you attach, to OpenRouter and the model provider it uses. Drafting cards sends your topic or notes. Scry doesn’t keep attached files after checking them.</p>
+   <h2>When you study</h2><p>Word-for-word checks stay inside Scry. When you choose Bridge this, we send that card and up to 40 other cards from your library to the same providers, so the explanation can connect them. For AI checks we send the question, the expected answer and your answer, including any file you attach, to OpenRouter and the model provider it uses. Drafting cards sends your topic or notes. Scry doesn’t keep attached files after checking them.</p>
    <h2>No advertising or tracking</h2><p>Scry has no ads, no advertising trackers, no analytics cookies and no third-party scripts. We don’t sell or rent your information, and we don’t use it to advertise to you.</p>
    <h2>Usage counts and error reports</h2><p>To see whether Scry is working and being used, Scry’s own server tells PostHog when a page opens and when you start studying, review a card, sync Readwise or create an account. Each count carries the page, the time and a scrambled code instead of who you are; the code for a visitor who isn’t signed in changes every day. Your email, IP address, answers and cards are never included, and PostHog keeps no profile or location for you. If something breaks, the server sends Sentry a short error report naming only the page, the kind of error and where in Scry’s code it happened, never the error’s text.</p>
    <h2>Deleting your data</h2><p>Email ${contact} from your account’s address and we will delete your account, library, backups and plan details within 30 days. Stripe keeps payment records it is legally required to keep. Cards you remove yourself can be restored for 30 days, then they are gone.</p>
@@ -28,7 +28,7 @@ const footerPrint = (
   app: boolean,
   outbox: string,
 ) => `<footer class="foot frame foot-public">
-  ${app ? '<nav class="shortcuts-row" aria-label="Library"><a href="/starter-sets">Starter sets</a><a href="/create">Create</a><a href="/settings">Settings</a><button id="leave">Sign out</button></nav>' : ""}
+  ${app ? '<nav class="shortcuts-row" aria-label="Library"><a href="/starter-sets">Starter sets</a><a href="/create">Create</a><a href="/queue">Queue</a><a href="/settings">Settings</a><button id="leave">Sign out</button></nav>' : ""}
   <div class="colophon">
     <div class="imprint">
       <a class="return" href="#top" aria-label="Scry, back to top">Scry</a>
@@ -116,15 +116,17 @@ export function page(
           ? "Study"
           : path === "/settings"
             ? "Settings"
-            : path === "/progress"
-              ? "Progress"
-              : path === "/billing"
-                ? "Billing"
-                : path.startsWith("/preview/stripe/")
-                  ? "Test payment"
-                  : path === "/preview/telemetry"
-                    ? "Preview telemetry"
-                    : "Topics");
+            : path === "/queue"
+              ? "Queue"
+              : path === "/progress"
+                ? "Progress"
+                : path === "/billing"
+                  ? "Billing"
+                  : path.startsWith("/preview/stripe/")
+                    ? "Test payment"
+                    : path === "/preview/telemetry"
+                      ? "Preview telemetry"
+                      : "Topics");
   const signIn = `<figure class="plate account-print" aria-hidden="true"><img src="/landing/atlas.jpg" alt=""><canvas data-plate="atlas"></canvas></figure><section class="column signin-card">
    <h1 class="display">${path === "/signup" ? "Start studying" : "Sign in"}</h1>
    ${invalidLink ? `<p role="alert">This sign-in link has expired or was already used. Request a new link or use your saved passkey.</p>` : ""}
@@ -141,7 +143,7 @@ export function page(
  </section>`;
   const nav = home
     ? `<nav class="nav" aria-label="Account"><a href="/signin">Sign in</a></nav>`
-    : `<nav class="tabs">${app ? `<a href="/study" ${path === "/study" ? 'aria-current="page"' : ""}>Study</a><a href="/library" ${["/library", "/topics", "/create", "/starter-sets", "/removed"].includes(path) || path.startsWith("/library/") ? 'aria-current="page"' : ""}>Topics</a>` : path !== "/signin" ? '<a href="/signin">Sign in</a>' : ""}</nav>`;
+    : `<nav class="tabs">${app ? `<a href="/study" ${["/study", "/queue"].includes(path) ? 'aria-current="page"' : ""}>Study</a><a href="/library" ${["/library", "/topics", "/create", "/starter-sets", "/removed"].includes(path) || path.startsWith("/library/") ? 'aria-current="page"' : ""}>Topics</a>` : path !== "/signin" ? '<a href="/signin">Sign in</a>' : ""}</nav>`;
   const outbox = preview
     ? '<a href="/preview/telemetry">Preview telemetry</a>'
     : "";

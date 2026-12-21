@@ -5,6 +5,9 @@ import { z } from "zod";
 export type Ctx = Context<App>;
 export type Row = Record<string, any>;
 export const now = () => Math.floor(Date.now() / 1000);
+// Archived cards are snoozed past the end of time: every due query already
+// waits for max(due_at, snoozed_until), and the FSRS state is left untouched.
+export const ARCHIVED = 253402214400;
 export const iso = (t: number) =>
   t ? new Date(t * 1000).toISOString().replace(".000Z", "Z") : "";
 export const missing = (c: Ctx) =>

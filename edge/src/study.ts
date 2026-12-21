@@ -203,6 +203,9 @@ const interactive: Handler<App> = async (c) =>
       {
         ...detail(r, card, db.end),
         ...extra,
+        note: await db.note(item),
+        pinned: !!card.pinned,
+        misses: card.misses,
         already_reviewed: replay,
         next: state.current,
         due_today: state.due_today,

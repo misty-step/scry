@@ -71,7 +71,7 @@ type Starter = {
   ideas: {
     title: string;
     summary: string;
-    items?: { q: string; a: string }[];
+    items?: { q: string; a: string; note?: string }[];
     exact?: { title: string; lines: string[] };
   }[];
 };
@@ -81,6 +81,30 @@ shelf.push({
   title: "Ozymandias",
   description: "Shelley’s sonnet, one line at a time.",
   ideas: set30.ideas.filter((idea) => idea.title === "Ozymandias"),
+});
+shelf.unshift({
+  icon: "scroll",
+  slug: "moby-dick-words",
+  title: "Moby-Dick words",
+  description: "Quoins and unctuous, met where Melville uses them.",
+  ideas: [
+    {
+      title: "Words from Moby-Dick",
+      summary: "Vocabulary from Melville’s novel, each in its own scene.",
+      items: [
+        {
+          q: "In Moby-Dick, Ishmael says you may divide the sperm whale’s head “into two quoins.” What is a quoin?",
+          a: "A wedge, or wedge-shaped block. In building, a cornerstone.",
+          note: "Where: chapter 77, “The Great Heidelburgh Tun.” Melville’s footnote makes it a wedge whose point comes from one side sloping steeply.\nRoot: French coin, “corner, wedge,” from Latin cuneus, “wedge.”\nHook: a quoin is a corner you could wedge in.",
+        },
+        {
+          q: "Squeezing lumps of sperm oil back into liquid, Ishmael calls it “a sweet and unctuous duty.” What does unctuous mean?",
+          a: "Oily or greasy. Of a person’s manner, smoothly and excessively flattering.",
+          note: "Where: Moby-Dick, chapter 94, “A Squeeze of the Hand.”\nRoot: Latin unguere, “to anoint,” which also gives unguent, an ointment.\nHook: an unctuous flatterer is greasing you with unguent.",
+        },
+      ],
+    },
+  ],
 });
 const count = (set: Starter) =>
   set.ideas.reduce(
@@ -140,7 +164,10 @@ app.post("/starter-sets/:slug", async (c) => {
       })),
     ];
   });
-  const [parent, , , , result] = await write(c, [
+  const notes = set.ideas.flatMap((idea) =>
+    (idea.items || []).filter((x) => x.note),
+  );
+  const [parent, , , , , result] = await write(c, [
     stmt(
       c,
       `INSERT INTO ideas(user_id,title,summary,origin,created_at)
@@ -169,6 +196,15 @@ app.post("/starter-sets/:slug", async (c) => {
       marker,
       JSON.stringify(cards),
       "starter · " + set.title,
+    ),
+    stmt(
+      c,
+      `INSERT INTO learning_resources(user_id,item_id,kind,title,body,created_at)
+   SELECT t.user_id,t.id,'explainer','Remember it',j.value->>'note',unixepoch()
+   FROM json_each(?3) j JOIN items t ON t.prompt=j.value->>'q' JOIN ideas d ON d.id=t.idea_id AND d.user_id=t.user_id
+   WHERE t.user_id=?1 AND d.origin=?2`,
+      marker,
+      JSON.stringify(notes),
     ),
     stmt(
       c,

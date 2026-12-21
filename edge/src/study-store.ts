@@ -6,7 +6,7 @@ import {
   type Judgment,
   type Memory,
 } from "./study-engine.ts";
-import { iso, dayBounds } from "./api-common.ts";
+import { iso, dayBounds, ARCHIVED } from "./api-common.ts";
 import type { Context } from "hono";
 import type { App } from "./types";
 export type Card = Memory & {
@@ -26,6 +26,8 @@ export type Card = Memory & {
   review_id: number;
   snoozed_until: number;
   total: number;
+  pinned: number;
+  misses: number;
 };
 export type Review = {
   id: number;
@@ -70,14 +72,18 @@ export function schedule(m: Memory, end: number) {
 }
 
 const cards = "items t JOIN ideas i ON i.id=t.idea_id AND t.user_id=i.user_id";
-const columns = "t.*,i.title,i.summary,COALESCE(i.parent_id,i.id) deck_id";
+// A pin on a concept or on its parent deck puts its due cards first. It changes
+// only the order of study, never a card's schedule.
+export const priority = `(i.pinned OR EXISTS(SELECT 1 FROM ideas p WHERE p.id=i.parent_id AND p.user_id=i.user_id AND p.pinned))`;
+export const misses = `(SELECT count(*) FROM reviews m WHERE m.user_id=t.user_id AND m.item_id=t.id AND m.practice=0 AND m.verdict='missed')`;
+const columns = `t.*,i.title,i.summary,COALESCE(i.parent_id,i.id) deck_id,${priority} pinned,${misses} misses`;
 const live = `t.deleted_at=0 AND i.deleted_at=0 AND t.topology_held=0`;
 const eligible = `WITH pool AS (
-  SELECT t.id,t.reps,max(t.due_at,t.snoozed_until) due_at,t.stability,t.direct_verdict,i.pinned,
+  SELECT t.id,t.reps,max(t.due_at,t.snoozed_until) due_at,t.stability,t.direct_verdict,${priority} pinned,
    CASE WHEN t.reps>0 AND t.stability>0 THEN (unixepoch()-t.last_review)/t.stability ELSE 0 END urgency,
    CASE WHEN t.exact THEN 30 ELSE 20 END seconds,coalesce(i.parent_id,i.id) deck,
    EXISTS(SELECT 1 FROM first_presentations WHERE user_id=t.user_id AND item_id=t.id AND shown=1) shown
-  FROM ${cards} WHERE t.user_id=? AND ${live}
+  FROM ${cards} WHERE t.user_id=? AND ${live} AND t.snoozed_until<${ARCHIVED}
     AND (CASE WHEN ?=0 THEN NOT EXISTS (SELECT 1 FROM paused_topics WHERE user_id=t.user_id AND idea_id IN (i.id,i.parent_id)) ELSE ? IN (i.id,i.parent_id) END)
 ), room AS (
   SELECT max(0,min(
@@ -92,7 +98,7 @@ const eligible = `WITH pool AS (
   SELECT *,row_number() OVER (PARTITION BY deck,reps=0 ORDER BY urgency DESC,pinned DESC,due_at,id) AS slot FROM due
   WHERE reps>0 OR shown OR id IN (SELECT id FROM due WHERE reps=0 AND NOT shown ORDER BY pinned DESC,id LIMIT (SELECT remaining FROM room))
 )`;
-const order = "(a.reps=0),a.slot,a.urgency DESC,a.pinned DESC,a.due_at,a.id";
+const order = "a.pinned DESC,(a.reps=0),a.slot,a.urgency DESC,a.due_at,a.id";
 
 export async function store(c: Context<App>) {
   const uid = c.get("uid"),
@@ -237,7 +243,7 @@ export class Study {
   }
   async state(s: Session | null, rows: Card[]) {
     const counts = await this.q(
-      `SELECT count(*) library,count(*) FILTER (WHERE max(t.due_at,t.snoozed_until)<? AND t.topology_held=0) due_today,min(max(t.due_at,t.snoozed_until)) FILTER(WHERE t.topology_held=0) future FROM ${cards} WHERE t.user_id=? AND t.deleted_at=0 AND i.deleted_at=0`,
+      `SELECT count(*) library,count(*) FILTER (WHERE max(t.due_at,t.snoozed_until)<? AND t.topology_held=0) due_today,min(max(t.due_at,t.snoozed_until)) FILTER(WHERE t.topology_held=0 AND t.snoozed_until<${ARCHIVED}) future FROM ${cards} WHERE t.user_id=? AND t.deleted_at=0 AND i.deleted_at=0`,
       this.end,
       this.uid,
     ).first<{ library: number; due_today: number; future: number }>();
@@ -265,6 +271,9 @@ export class Study {
           feedback_ready: t.has_feedback && !t.exact ? true : undefined,
           exact: !!t.exact,
           new: !t.reps,
+          idea: t.title,
+          pinned: !!t.pinned,
+          misses: t.misses,
           deck: t.title.toLowerCase().includes(t.answer.toLowerCase())
             ? ""
             : t.title,
@@ -308,6 +317,14 @@ export class Study {
       this.uid,
       id,
     ).first<Review>();
+  }
+  // The memory aid saved with a card, shown once an answer has been checked.
+  note(id: number) {
+    return this.q(
+      "SELECT body FROM learning_resources WHERE user_id=? AND item_id=? AND kind='explainer' LIMIT 1",
+      this.uid,
+      id,
+    ).first<string>("body");
   }
   card(id: number) {
     return this.q(

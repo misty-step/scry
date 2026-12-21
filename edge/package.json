@@ -1,6 +1,6 @@
 {
   "private": true,
-  "version": "0.15.0",
+  "version": "0.16.0",
   "type": "module",
   "scripts": {
     "check": "tsc --noEmit",
@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.31",
-    "@misty-step/manaburn": "github:misty-step/manaburn#42b8284c9ba94a9e7694e53b53e40fb6b577b225",
+    "@misty-step/manaburn": "github:misty-step/manaburn#cd3a15a0ac2e86f44dc0ca617cfa3183473309ee",
     "better-auth": "^1.7.31",
     "hono": "^5.0.3",
     "zod": "^4.6.7"

@@ -213,3 +213,19 @@ excerpt cards to Settings alongside on-demand Readwise sync. No schema change.
 Run `node test/visual.mjs` with headed Chrome against a disposable local Worker;
 screenshots go to /tmp/matrix. The checks include link sign-in, reload, sign-out,
 slow Study, search, exact review, sync and a pasted post. Inspect the results.
+
+## 0.16.0 · Sort the queue, Bridge this, Moby-Dick words
+
+**Sort the queue** (`/queue`, also under each waiting card) snoozes cards for a
+day or a week, archives them, pins topics so they come first, and undoes the
+last step. **Bridge this** explains a card you keep missing by connecting it to
+cards you already have. The **Moby-Dick words** starter set adds *quoins* and
+*unctuous*, each with its chapter, root and a memory hook.
+
+Technical changelog: no schema migration. Archive is `snoozed_until` set to the
+end of time, which every due query already honours; triage writes only that
+column, so FSRS state is untouched. New routes: `GET /api/v1/queue`,
+`POST /api/v1/triage`, `POST /api/v1/items/{id}/bridge` (Helium, metered as a
+draft). Snoozing no longer overwrites `due_at`. Pins now order due cards first
+and replan the open session. Memory aids are `learning_resources` explainers.
+Run `node --test test/triage.test.mts`.

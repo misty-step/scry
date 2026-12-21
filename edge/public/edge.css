@@ -1312,3 +1312,275 @@ body:has(.top-app) .foot.foot-public {
     animation: none;
   }
 }
+
+/* Sorting the queue: quiet chips that wrap, one row per card. */
+.flow button.chip,
+.chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--raised);
+  color: var(--ink);
+  font: 500 14px/1 var(--text);
+  cursor: pointer;
+}
+.flow button.chip:hover,
+.chip:hover {
+  border-color: var(--ink);
+}
+.flow button.chip[aria-pressed="true"],
+.flow button.chip-strong {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.triage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.triage-actions[hidden] {
+  display: none;
+}
+.flow .triage {
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.flow .struggle {
+  color: var(--ink);
+}
+.triage-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+}
+.triage-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.flow .triage-foot .key-hint {
+  color: var(--ink-muted);
+  font: 400 13px/1.5 var(--mono);
+}
+.flow .bulk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  min-height: 44px;
+}
+.flow .bulk label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+.flow input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.flow ul.queue-list,
+.aside-group ul,
+.bridge ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.queue-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 8px 12px;
+  padding-block: 16px;
+  border-top: 1px solid var(--line);
+}
+.queue-row[hidden] {
+  display: none;
+}
+.queue-row > input {
+  margin: 3px 0 0;
+}
+.queue-row .triage-actions {
+  grid-column: 2;
+}
+.queue-text a {
+  color: var(--ink);
+  font: 500 18px/1.4 var(--text);
+  text-decoration: none;
+}
+.queue-text a:hover {
+  text-decoration: underline;
+}
+.flow .queue-text p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+.flag-pin {
+  color: var(--accent);
+  font-weight: 600;
+}
+.flag-miss {
+  color: var(--missed);
+  font-weight: 600;
+}
+.aside-group {
+  border-top: 1px solid var(--line);
+}
+.aside-group summary {
+  min-height: 44px;
+  display: list-item;
+  padding-block: 12px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.aside-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+}
+.aside-row .chip {
+  flex: none;
+}
+.undo-bar {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 18px;
+  border-radius: 28px;
+  background: var(--ink);
+  color: var(--page);
+  font-size: 15px;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.28);
+}
+.undo-bar[hidden] {
+  display: none;
+}
+.undo-bar button {
+  flex: none;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: 600 15px var(--text);
+  cursor: pointer;
+}
+#undo-last {
+  text-decoration: underline;
+}
+body:has(.undo-bar:not([hidden])) .foot {
+  padding-bottom: 88px;
+}
+.bridge {
+  width: min(600px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 20px 24px 24px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--page);
+  color: var(--ink);
+}
+.bridge::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+.bridge-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.bridge h2 {
+  font: 400 30px/1.15 var(--serif);
+}
+.bridge h3,
+.remember h3 {
+  font: 600 14px/1.4 var(--text);
+  color: var(--ink-muted);
+}
+.bridge-head button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 18px;
+  cursor: pointer;
+}
+#bridge-body {
+  display: grid;
+  gap: 16px;
+  margin-top: 12px;
+}
+.bridge-card {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+}
+.bridge-text {
+  font-size: 19px;
+  line-height: 1.5;
+}
+.bridge li {
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+}
+.bridge li a {
+  color: var(--accent);
+}
+.bridge .line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.bridge .line .end {
+  margin-left: auto;
+}
+.remember {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-left: 3px solid var(--accent);
+  background: var(--raised);
+  white-space: pre-line;
+}
+@media (pointer: coarse) {
+  .flow .triage-foot .key-hint,
+  .flow p.key-hint {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .triage-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .triage-actions[hidden] {
+    display: none;
+  }
+  .chip {
+    padding: 0 8px;
+  }
+}

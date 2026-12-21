@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import type { App } from "./types";
 import {
+  ARCHIVED,
   body,
   id,
   iso,
@@ -16,9 +17,11 @@ import {
   type Row,
 } from "./api-common.ts";
 import shelf from "./api-shelf.ts";
+import triage, { snooze, replan } from "./triage.ts";
 
 const app = new Hono<App>();
 app.route("/", shelf);
+app.route("/", triage);
 const live = `FROM items i JOIN ideas d ON d.id=i.idea_id AND d.user_id=i.user_id
  WHERE i.user_id=? AND i.deleted_at=0 AND d.deleted_at=0`;
 const select = "SELECT i.*,d.title idea " + live;
@@ -26,7 +29,8 @@ const lookup = (c: Ctx, item: number) => one(c, select + " AND i.id=?", item);
 
 function card(i: Row, end: number) {
   const readwise = i.created_by === "readwise" ? JSON.parse(i.source) : null;
-  const due = Math.max(i.due_at, i.snoozed_until);
+  const archived = i.snoozed_until >= ARCHIVED;
+  const due = archived ? i.due_at : Math.max(i.due_at, i.snoozed_until);
   const days = 1 + Math.floor((due - end) / 86400);
   return {
     id: i.id,
@@ -36,6 +40,8 @@ function card(i: Row, end: number) {
     question: i.prompt,
     answer: i.answer,
     exact: !!i.exact,
+    archived,
+    snoozed: !archived && i.snoozed_until >= end,
     source: readwise?.url ?? i.source,
     ...(readwise ? { readwise, external_id: readwise.external_id } : {}),
     created_by: i.created_by,
@@ -49,8 +55,9 @@ function card(i: Row, end: number) {
       stability_days: i.stability,
       last_review_at: iso(i.last_review),
       due_at: iso(due),
-      due:
-        days < 1
+      due: archived
+        ? "archived"
+        : days < 1
           ? "due today"
           : days === 1
             ? "due tomorrow"
@@ -133,6 +140,8 @@ app.patch("/ideas/:id", (c) =>
         +input.pinned,
         id(c),
       ),
+      // Plan the queue again so the new priority applies to the next card.
+      replan(c),
     ]);
     return r.results.length ? c.json({ saved: true, ...input }) : missing(c);
   }),
@@ -379,14 +388,7 @@ app.on("PATCH", ["/items/:id", "/agent/cards/:id"], (c) =>
 );
 app.on("POST", ["/items/:id/snooze", "/agent/cards/:id/snooze"], async (c) => {
   const end = await tomorrow(c);
-  await write(c, [
-    stmt(
-      c,
-      "UPDATE items SET snoozed_until=?2,due_at=?2 WHERE user_id=?1 AND id=?3 AND deleted_at=0",
-      end,
-      id(c),
-    ),
-  ]);
+  await write(c, [snooze(c, [id(c)], end)]);
   const item = await lookup(c, id(c));
   return item ? c.json({ snoozed: true, item: card(item, end) }) : missing(c);
 });
