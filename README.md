@@ -1,5 +1,7 @@
 # Scry
 
+**Live service:** see [SKILL.md](SKILL.md) and [edge/README.md](edge/README.md) for the Cloudflare Worker. The following Go instructions describe the reference implementation and CLI.
+
 One Go service: private libraries, model-judged study, exact texts, AI-drafted cards from a topic or pasted notes, and a headless API with its own CLI (`scry-cli`) so a learner's agents can work in the library and study as the learner does.
 Server-rendered HTML, self-hosted Instrument Serif and IBM Plex, SQLite, no frontend build step.
 

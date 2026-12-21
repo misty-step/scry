@@ -11,7 +11,11 @@ assert(
 const browser = await chromium.launch({
   channel: "chrome",
   headless: false,
-  args: ["--no-sandbox", "--disable-dev-shm-usage"],
+  args: [
+    "--user-agent=Mozilla/5.0 MistyStep-QA/1.0",
+    "--no-sandbox",
+    "--disable-dev-shm-usage",
+  ],
 });
 for (const width of [1280, 390]) {
   const ctx = await browser.newContext({

@@ -10,7 +10,7 @@ assert(
 const chrome = await chromium.launch({
   channel: "chrome",
   headless: false,
-  args: ["--no-sandbox"],
+  args: ["--user-agent=Mozilla/5.0 MistyStep-QA/1.0", "--no-sandbox"],
 });
 const events = [];
 const model = "mailbox-migration-entitlement";

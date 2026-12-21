@@ -469,3 +469,13 @@ without making ordinary review wait for it.
 ## Readwise import
 
 A reader arrives in Settings with a token, not a file. Show connection status beside the heading and keep token entry separate from Scry API keys. Once connected, lead with **Sync now**. Put counts and a link to a changed passage where the action happened. In the card, set the original passage in serif with cobalt quotation marks; distinguish the reader’s note from the words they’ll practice. Disconnect removes access, not reading or review history.
+
+## Worker edition · 21 December 2026
+
+Keep the cover and the reading desk in the same book. The engraved owl opens
+an empty library directly onto the searchable catalog. Creation and import
+are quiet alternatives to a first recall. Inside a session, one cobalt rule,
+a half-tone disc and ticks locate the learner; leave the writing space quiet.
+The loading desk occupies the same track as the answer. Preserve the Delphi
+print on the last page, with a slow orbital mark that stops for reduced motion.
+Use the four-view release gate in [SKILL.md](SKILL.md).

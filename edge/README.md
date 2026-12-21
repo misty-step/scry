@@ -1,6 +1,6 @@
 # Scry · Cloudflare Worker
 
-This is a parallel candidate, not an instruction to switch traffic. The Worker
+This is the live application. The Worker
 runs TypeScript only. It imports the existing licensed type, theme, field and
 starter material at build time; it does not call the Go service. The root
 application and its operating files remain intact for rollback and comparison.
@@ -204,3 +204,12 @@ Trims surrounding whitespace/newlines from `POSTHOG_API_KEY`, `POSTHOG_HOST`,
 and `SENTRY_DSN` before outbound delivery, drains subrequest response bodies
 cleanly inside `waitUntil`, and logs only non-secret HTTP status codes or error
 names on failed telemetry delivery.
+
+## 0.15.0 · Illustrated Study and saved posts
+
+Restored the owl catalog, /shelf entry, authenticated colophon and first-paint
+theme. The Study desk now reserves space while /due loads. Added manual X
+excerpt cards to Settings alongside on-demand Readwise sync. No schema change.
+Run `node test/visual.mjs` with headed Chrome against a disposable local Worker;
+screenshots go to /tmp/matrix. The checks include link sign-in, reload, sign-out,
+slow Study, search, exact review, sync and a pasted post. Inspect the results.

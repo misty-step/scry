@@ -1,5 +1,7 @@
 (() => {
-  const saved = localStorage.getItem("appearance");
+  const saved =
+    document.documentElement.dataset.readerTheme ||
+    localStorage.getItem("appearance");
   const root = document.documentElement;
   const mode = saved === "light" || saved === "dark" ? saved : "system";
   if (mode === "system") root.removeAttribute("data-theme");

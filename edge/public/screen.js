@@ -56,6 +56,7 @@ function bind(selector, fn) {
       try {
         await fn(node);
       } catch (err) {
+        node.querySelector('[role="status"]')?.replaceChildren();
         notice(err.message);
       } finally {
         button.disabled = false;
@@ -65,6 +66,7 @@ function bind(selector, fn) {
 }
 function show(html) {
   view.innerHTML = html;
+  window.printPlates?.();
   notice();
   scrollTo(0, 0);
 }
@@ -185,18 +187,6 @@ function finish() {
     `${moon("Mastering")}<h1>Session finished.</h1><p>Your answers are saved. Come back when you’re ready.</p><div class="line">${library} <a href="/progress">See progress</a></div>`,
   );
 }
-function empty() {
-  show(`<h1>What would you like to remember?</h1>
- <section class="paper"><div class="line">${moon("Queued")}<h2>Ozymandias</h2></div>
- <p>Learn Shelley’s sonnet one line at a time. Read the opening, then try it from memory.</p>
- <p class="response">I met a traveller from an antique land</p>
- <div class="line">${button("begin", "Try the first line", true)}${sets}</div></section>
- <div class="line">Prefer your own material? <a href="/create">Write a card</a></div>`);
-  bind("#begin", async () => {
-    await v1("starter-sets/ozymandias", {});
-    await study();
-  });
-}
 let explainBack = localStorage.getItem("explain-back") === "on";
 function placementLink(id) {
   return `<a class="placement-link" href="/study?placement=${id}">Test out what I already know</a>`;
@@ -248,7 +238,7 @@ function practice(card, session, result) {
     `<details class="followup">
    <summary>Try a follow-up: ${esc(result.followup)}</summary>
    <form id="practice">
-    <label>Your reply<textarea class="input" name="reply" rows="4" required placeholder="Write a short reply"></textarea></label>
+    <label>Your reply<textarea class="input" name="reply" rows="2" required placeholder="Write a short reply"></textarea></label>
     <div class="line"><small>Practice only · uses your AI allowance</small><button class="btn end">Check reply</button></div>
     <span role="status"></span>
    </form></details>`,
@@ -407,7 +397,7 @@ async function study() {
       (new URLSearchParams(location.search).has("idea") ? "?idea=" + idea : ""),
   );
   if (!current) {
-    if (!count) return empty();
+    if (!count) return shelf(true);
     if (due_today)
       return show(
         `<h1>No more cards in this session.</h1><p>Other cards may be outside this topic or waiting for more room in your daily study plan.</p><div class="line"><a class="btn btn-accent" href="/study?idea=0">Study all topics</a>${library}</div>`,
@@ -427,13 +417,15 @@ function ask(card, session, again = false) {
     done = session?.reviewed || 0;
   const optional = !card.exact && ai;
   const mode = optional && explainBack;
-  show(`<div class="line"><strong>${esc(card.deck?.title || card.deck || "Study")}</strong><small>${done + 1} / ${total}</small><button class="end" id="finish">Finish</button></div>
- ${ticks(done, total)}
+  show(`<div class="desk">
+ <strong>${esc(card.deck?.title || card.deck || "Study")}</strong>
+ <div class="gauge"><small>Card ${done + 1} of ${total}</small>${ticks(done, total)}</div>
+ <button id="finish">Finish</button></div>
  <form id="answer">
  <h1 class="prompt">${esc(card.question)}</h1>
  ${card.exact ? '<p class="caption">Word for word' + (again ? " · practice only" : "") + "</p>" : ai ? "" : '<p>Grading by meaning is unavailable. This card will stay due. <a href="/starter-sets">Choose a word-for-word text</a> to practice exact recall.</p>'}
  ${optional ? `<div class="modes"><label><input id="explain" type="checkbox" ${mode ? "checked" : ""}> Explain-Back</label><span id="mode-note" class="caption"></span></div>` : ""}
- <textarea name="answer" class="input" placeholder="Type your answer" aria-label="Your answer" rows="4" required></textarea>
+ <textarea name="answer" class="input" placeholder="Type your answer" aria-label="Your answer" rows="2" required></textarea>
  ${!card.exact && ai ? '<label class="caption">Or attach your answer (audio, image or PDF · up to 650 KB)<input type="file" name="file" accept=".mp3,.wav,.jpg,.jpeg,.png,.pdf"></label>' : ""}
  <div class="line"><span class="caption key-hint">Shift + Enter for a new line</span><button type="submit" class="btn btn-accent end">Check answer</button></div><span role="status"></span></form>
  ${optional && card.new ? placementLink(card.deck_id) : ""}`);
@@ -474,7 +466,8 @@ function ask(card, session, again = false) {
     upload.onchange = () => {
       $("#answer textarea").required = !upload.files.length;
     };
-  $("#answer textarea").focus();
+  if (matchMedia("(pointer:fine)").matches)
+    $("#answer textarea").focus({ preventScroll: true });
   $("#answer textarea").onkeydown = (e) => {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
@@ -500,6 +493,7 @@ function ask(card, session, again = false) {
         data,
       };
     }
+    form.querySelector('[role="status"]').textContent = "Checking your answer…";
     const result = again
       ? await v1("items/" + card.id + "/again", { answer })
       : await v1("reviews", { item_id: card.id, answer, file });
@@ -520,11 +514,12 @@ function ask(card, session, again = false) {
             })
             .join(" ")
         : esc(selected ? selected.name + " " + answer : answer);
-    show(`<h2>${esc(card.question)}</h2>
+    show(`<div class="result-heading"><h1>${esc(review.verdict[0].toUpperCase() + review.verdict.slice(1))}</h1>
+  <small>${review.practice ? "Practice · schedule unchanged" : "Next review: " + esc(schedule?.due)}</small></div>
+  <h2>${esc(card.question)}</h2>
   <div class="paper"><div><small>Your answer</small><p class="response">${compared}</p></div>
   <div><small>Correct answer</small><p class="response">${esc(expected)}</p></div>
-  <h1>${esc(review.verdict[0].toUpperCase() + review.verdict.slice(1))}</h1>
-  <p>${esc(review.reason)}</p><small>${review.practice ? "Practice · schedule unchanged" : "Next review: " + esc(schedule?.due)}</small></div>
+  <p class="caption">${esc(review.reason)}</p></div>
   <div class="line">${card.exact ? button("again", "Again") : ""}<button class="end" id="finish">Finish</button>${next ? button("next", "Next card", true) : ""}</div>`);
     bind("#again", () => ask(card, session, true));
     bind("#finish", async () => {
@@ -535,28 +530,83 @@ function ask(card, session, again = false) {
     $("#next")?.focus();
   });
 }
-async function shelf() {
-  const hasConcepts = (slug) =>
-    sets.some((s) => s.slug === slug && s.conceptual);
+async function shelf(firstVisit = false) {
   const { sets } = await v1("starter-sets");
-  show(
-    heading("Starter sets", library) +
-      `<p>Choose a set to add it to your private library.${!ai ? " AI grading is off. Start with Ozymandias for word-for-word recall." : ""}</p>
- <div class="tiles">${sets
-   .sort(
-     (a, b) =>
-       Number(b.slug === "ozymandias") - Number(a.slug === "ozymandias"),
-   )
-   .map(
-     (s) =>
-       `<section><div><h2>${esc(s.title)}</h2><small>${count(s.cards, "card")}</small></div><p>${esc(s.description)}</p><button class="btn" data-set="${esc(s.slug)}" ${s.added ? "disabled" : ""}>${s.added ? "Added" : "＋ Add"}</button></section>`,
-   )
-   .join("")}</div>`,
-  );
-  document.querySelectorAll("[data-set]").forEach((el) =>
-    bind('[data-set="' + el.dataset.set + '"]', async () => {
-      const { idea_id } = await v1("starter-sets/" + el.dataset.set, {});
-      el.outerHTML = `<a class="btn btn-accent" href="/study?idea=${idea_id}">Study this set</a>${ai && hasConcepts(el.dataset.set) ? placementLink(idea_id) : ""}`;
+  if (!$(".catalog")) view.replaceChildren($("#cover").content.cloneNode(true));
+  const poem = "ozymandias";
+  sets.sort((a, b) => Number(b.slug === poem) - Number(a.slug === poem));
+  const controls = (s) =>
+    s.added
+      ? `<a class="tile-tag" href="/study?idea=${s.idea_id}">Study this set</a>`
+      : `<button class="tile-add btn" aria-label="Add ${esc(s.title)}" data-set="${esc(s.slug)}">＋ Add</button>`;
+  const icon = (name) =>
+    `<svg class="icon" aria-hidden="true" width="20" height="20"><use href="/sets.svg#${esc(name)}"></use></svg>`;
+  const panel = $(".catalog");
+  panel.querySelector(".shelf").outerHTML = `
+    <ul class="shelf" aria-label="Starter sets">${sets
+      .map(
+        (s) => `
+      <li class="tile ${s.added ? "is-added" : ""}">
+        <h2 class="tile-title">${icon(s.icon)}<span>${esc(s.title)}</span></h2>
+        <p class="tile-desc">${esc(s.description)}${firstVisit && s.slug === poem ? "<q>I met a traveller from an antique land</q>" : ""}</p>
+        <div class="tile-actions"><span class="meta">${count(s.cards, "card")}</span>${firstVisit && s.slug === poem ? '<button id="begin" class="btn btn-accent">Try the first line</button>' : controls(s)}</div>
+      </li>`,
+      )
+      .join("")}</ul>
+    <p id="no-sets" hidden>No matching sets. <button id="clear">Show all sets</button></p>
+    <div class="shelf-bar" hidden><span class="meta" role="status"></span><a class="btn btn-accent" href="/study">Start studying</a></div>`;
+
+  window.printPlates?.();
+  const bar = $(".shelf-bar"),
+    search = $(".shelf-search input");
+  function summary() {
+    const added = sets.filter((s) => s.added);
+    bar.hidden = !added.length;
+    bar.querySelector("span").textContent =
+      count(added.length, "set") +
+      " added · " +
+      count(
+        added.reduce((n, s) => n + s.cards, 0),
+        "card",
+      );
+  }
+  const tiles = [...panel.querySelectorAll(".tile")];
+  function filter() {
+    const query = search.value.toLowerCase().trim();
+    let matches = 0;
+    sets.forEach((s, i) => {
+      tiles[i].hidden = !(s.title + " " + s.description)
+        .toLowerCase()
+        .includes(query);
+      if (!tiles[i].hidden) matches++;
+    });
+    $("#found").textContent = count(matches, "starter set");
+    $("#no-sets").hidden = !!matches;
+  }
+  search.disabled = false;
+  search.oninput = filter;
+  bind("#clear", () => {
+    search.value = "";
+    filter();
+    search.focus();
+  });
+  summary();
+  filter();
+  bind("#begin", async () => {
+    const { idea_id } = await v1("starter-sets/" + poem, {});
+    location.assign("/study?idea=" + idea_id);
+  });
+  sets.forEach((s, i) =>
+    bind('[data-set="' + s.slug + '"]', async (el) => {
+      const { idea_id } = await v1("starter-sets/" + s.slug, {});
+      Object.assign(s, { added: true, idea_id });
+      el.outerHTML = controls(s);
+      tiles[i].classList.add("is-added");
+
+      if (ai && s.conceptual)
+        tiles[i].insertAdjacentHTML("beforeend", placementLink(idea_id));
+      summary();
+      tiles[i].querySelector("a").focus({ preventScroll: true });
     }),
   );
 }
@@ -568,7 +618,7 @@ async function topics() {
   let state = "",
     pinned = false;
   show(
-    heading("Topics", add) +
+    heading("Topics", '<a href="/settings">Import cards</a>' + add) +
       `<div class="moons">${phases.map((p) => `<button data-phase="${p}" aria-pressed="false">${moon(p)}<span>${p} <sup class="phase-count">${ideas.filter((i) => i.state === p).length}</sup></span></button>`).join("")}</div>
  <input type="search" class="input" id="search" placeholder="Search concepts" aria-label="Search concepts">
  <div class="line"><button id="all">All concepts</button><button id="pinned" aria-pressed="false">Pinned</button><a class="end" href="/starter-sets">Starter sets</a></div>
@@ -682,7 +732,7 @@ async function item(id) {
   const { item, history } = await v1("items/" + id);
   show(
     heading(item.idea, library) +
-      `${passage(item)}<h2>${esc(item.question)}</h2><p class="response">${esc(item.answer)}</p>
+      `${passage(item)}${!item.readwise && /^https:\/\/x\.com\/\w+\/status\/\d+$/.test(item.source) ? `<a href="${esc(item.source)}" rel="noopener noreferrer" target="_blank">Open post on X ↗</a>` : ""}<h2>${esc(item.question)}</h2><p class="response">${esc(item.answer)}</p>
  <div class="line">${button("edit", "Edit card")}<button id="remove">Remove card</button></div>
  <section class="sheet"><h2>Review history</h2>${item.readwise ? `<p>Next review: ${esc(item.schedule.due)} · ${esc(date(item.schedule.due_at))}</p>` : ""}${history.map((r) => `<div><small>${date(r.at)} · ${esc(r.verdict)}</small><p>${esc(r.answer)}</p><p class="caption">${esc(r.reason)}</p></div>`).join("") || "No reviews yet."}</section>`,
   );
@@ -734,6 +784,74 @@ function passage(card) {
   <p class="caption">Word-for-word card</p>`;
 }
 
+const bookmark = `<details class="paper bookmark">
+  <summary>Save an X bookmark</summary>
+  <p>Copy a short passage from a bookmarked post. Scry checks the missing words in Study. No X login or automatic access to your bookmarks.</p>
+  <form id="bookmark">
+    <label>Post text<textarea class="input" required maxlength="600" name="excerpt" placeholder="Paste the part you want to remember"></textarea></label>
+    <label>Post link (optional)<input class="input" type="url" name="link" placeholder="https://x.com/…/status/…"></label>
+    <div id="preview-card" hidden><small>Your question</small><p></p><small>Answer</small><p></p></div>
+    <button class="btn btn-accent">Add to Study</button>
+    <div role="status"></div>
+  </form>
+  <p class="caption">Already saved the post in Readwise Reader? Include saved articles when syncing instead.</p>
+</details>`;
+
+// Only keep the public permalink, never tracking or share parameters.
+// The card goes through the same authenticated write as a hand-written card.
+function bindBookmark() {
+  const form = $("#bookmark"),
+    preview = $("#preview-card"),
+    status = form.querySelector("[role=status]");
+  function draft() {
+    const words = form.elements.excerpt.value.trim().split(/\s+/);
+    const n = Math.max(1, Math.floor(words.length / 3));
+    const question =
+      "Complete the post: “" + words.slice(0, -n).join(" ") + " …”";
+    const answer = words.slice(-n).join(" ");
+    preview.hidden = words.length < 2;
+    const lines = preview.querySelectorAll("p");
+    lines[0].textContent = question;
+    lines[1].textContent = answer;
+    return { question, answer };
+  }
+  form.oninput = () => {
+    status.replaceChildren();
+    draft();
+  };
+  bind("#bookmark", async () => {
+    const card = draft();
+    if (preview.hidden) {
+      status.textContent = "Paste at least two words from the post.";
+      return;
+    }
+    const link = form.elements.link.value.trim();
+    const post =
+      /^https:\/\/(?:www\.)?(?:x|twitter)\.com\/([a-z0-9_]{1,15})\/status\/(\d{1,20})\/?(?:[?#].*)?$/i.exec(
+        link,
+      );
+    if (link && !post) {
+      status.textContent =
+        "Use the link to an individual X post or leave the link blank.";
+      return;
+    }
+    const source = post
+      ? "https://x.com/" + post[1] + "/status/" + post[2]
+      : "X bookmarks";
+    status.textContent = "Saving…";
+    try {
+      const { ids } = await v1("items", {
+        items: [{ ...card, source, idea: "X bookmarks", exact: true }],
+      });
+      form.reset();
+      preview.hidden = true;
+      status.innerHTML = `Added to your study queue. <a href="/library/items/${ids[0]}">View card</a> · <a href="/study">Study</a>`;
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  });
+}
+
 function readwise(state, message = "", replacing = false) {
   const panel = $("#readwise");
   const { connected, preview, synced_at, needs_token, reader } = state;
@@ -753,7 +871,7 @@ function readwise(state, message = "", replacing = false) {
     ${
       entry
         ? `
-    <p>Bring highlights and saved Reader articles into Topics with one token. Each gets a word-for-word card and keeps your notes.</p>
+    <p>Turn highlights and saved Reader articles into word-for-word cards for daily study. Sync when you’re ready. Your notes stay with each card.</p>
     ${last ? `<p class="caption">${last}</p>` : ""}
     <form method="post" id="connect">
       <label>${replacing ? "New Readwise" : "Readwise"} access token
@@ -769,7 +887,7 @@ function readwise(state, message = "", replacing = false) {
         ? ""
         : `<div><p>Highlights sync every time.</p>
     <label class="line"><input type="checkbox" id="reader" ${reader ? "checked" : ""}> Include saved Reader articles</label>
-    <p class="caption">New, Later and Archive only. Feed posts stay out unless you save them.</p></div>`
+    <p class="caption">Includes X posts saved in Reader’s New, Later or Archive. Unsaved feed posts stay out.</p></div>`
     }
     ${last ? `<p class="caption sync-date">${last}</p>` : ""}
     ${needs_token ? "<p>Readwise access ended. Replace your token to sync again.</p>" : last ? "" : "<p>Syncing keeps your review history and won’t duplicate cards.</p>"}
@@ -846,7 +964,7 @@ function readwise(state, message = "", replacing = false) {
           : "Up to date. No new or changed cards.";
       readwise(
         { ...state, reader, synced_at: sync.synced_at },
-        `<strong>${result}</strong><div class="line">${changes ? `<span>${changes}</span>` : ""}${sync.article_id ? `<a href="/library/items/${sync.article_id}">View article</a>` : sync.item_id ? `<a href="/library/items/${sync.item_id}">View ${sync.updated ? "updated " : ""}highlight</a>` : ""}<a href="/library">Browse topics</a></div>`,
+        `<strong>${result}</strong><div class="line">${changes ? `<span>${changes}</span>` : ""}${sync.article_id ? `<a href="/library/items/${sync.article_id}">View article</a>` : sync.item_id ? `<a href="/library/items/${sync.item_id}">View ${sync.updated ? "updated " : ""}highlight</a>` : ""}<a href="/library">Browse topics</a><a href="/study">Study</a></div>`,
       );
     }),
   );
@@ -863,7 +981,9 @@ async function settings() {
   show(
     heading("Settings", button("out", "Sign out")) +
       `
+ <div class="line import-links"><a href="#readwise">Readwise</a><a href="#x-post">X bookmarks</a></div>
  <section class="paper" id="readwise"></section>
+ <div id="x-post">${bookmark}</div>
  <section><h2>Sign-in</h2><p>${account.email.endsWith(".invalid") ? "This is a test library. Save a passkey before you sign out to keep access." : esc(account.email)}</p>
  <div class="line">${button("register", "Save a passkey", true)}<span>${passes.length} saved</span></div></section>
  <section class="sheet"><h2>Your library</h2>
@@ -877,6 +997,14 @@ async function settings() {
  <div>${button("issue", "Create key")}</div></form></section>`,
   );
   readwise(connection);
+  bindBookmark();
+  const x = $("#x-post");
+  function openPost() {
+    x.querySelector("details").open = true;
+    x.scrollIntoView();
+  }
+  $('a[href="#x-post"]').onclick = openPost;
+  if (location.hash === "#x-post") openPost();
   bind("#backup", async () => {
     await request("backup", {});
     await settings();
@@ -889,10 +1017,7 @@ async function settings() {
     await register();
     await settings();
   });
-  bind("#out", async () => {
-    await request("auth/sign-out", {});
-    location.assign("/");
-  });
+  bind("#out", signOut);
   bind("#preferences", async (f) => {
     await request("settings", { tz: f.elements.tz.value }, "PATCH");
     $("#update").textContent = "Saved";
@@ -1078,10 +1203,11 @@ async function openPage() {
   if (path === "/library" || path === "/topics") return topics();
   show("<h1>Page not found.</h1>" + library);
 }
-if (view)
-  request("settings")
-    .then(({ theme }) => appearance(theme))
-    .catch(() => {});
+bind("#leave", signOut);
+async function signOut() {
+  await request("auth/sign-out", {});
+  location.assign("/");
+}
 if (view)
   openPage().catch((e) => {
     if (e.message.includes("active plan"))

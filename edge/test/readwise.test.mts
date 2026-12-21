@@ -412,6 +412,8 @@ test("Reader backfills separately, then advances with Highlights only after ever
                 {
                   ...doc,
                   id: "other",
+                  category: "tweet",
+                  source_url: "https://x.com/reader/status/123",
                   summary: null,
                   excerpt: "A second page.",
                 },
@@ -458,6 +460,10 @@ test("Reader backfills separately, then advances with Highlights only after ever
   const list = async () => (await a(":v1/items")).items;
   const before = await list();
   assert.equal(before.length, 5);
+  assert.equal(
+    before.find((i) => i.external_id === "reader:other").source,
+    "https://x.com/reader/status/123",
+  );
   assert.equal(
     before.find((i) => i.external_id === "reader:other").readwise.text,
     "A second page.",

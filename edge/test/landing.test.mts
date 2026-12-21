@@ -122,22 +122,36 @@ test("Worker serves Dec 18 Cobalt Globe hero, Umber Gable FAQ footer, legal link
 
   // Other routes stay cleanly scoped
   const signin = await (await w.fetch("/signin")).text();
-  assert.doesNotMatch(
-    signin,
-    /public-print|landing\/press\.css|landing\/plates\.js/,
-  );
+  assert.doesNotMatch(signin, /public-print|data-plate="globe"/);
+  for (const path of ["/", "/signin", "/terms", "/privacy"]) {
+    const text = await (await w.fetch(path)).text();
+    assert.match(text, /href="mailto:hello@mistystep.io">Contact/);
+    assert.match(text, /data-plate="delphi"/);
+    assert.match(text, /landing\/plates\.js/);
+    assert.match(text, /landing\/press\.css/);
+  }
+  assert.match(signin, /data-plate="atlas"/);
   assert.match(signin, /icon-system-theme/);
 
   for (const [assetPath, expectedType] of [
     ["/landing/press.css", /text\/css/],
     ["/landing/plates.js", /javascript/],
+    ["/landing/owl.jpg", /image\/jpeg/],
+    ["/landing/atlas.jpg", /image\/jpeg/],
+    ["/static/primitives.css", /text\/css/],
+    ["/static/feedback.css", /text\/css/],
+    ["/sets.svg", /image\/svg/],
     ["/landing/globe.jpg", /image\/jpeg/],
     ["/landing/delphi.jpg", /image\/jpeg/],
     ["/landing/grain.svg", /image\/svg\+xml/],
   ] as const) {
     const res = await w.fetch(assetPath);
     assert.equal(res.status, 200, assetPath);
-    assert.match(res.headers.get("content-type") ?? "", expectedType, assetPath);
+    assert.match(
+      res.headers.get("content-type") ?? "",
+      expectedType,
+      assetPath,
+    );
     await res.body?.cancel();
   }
 

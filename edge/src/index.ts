@@ -219,14 +219,23 @@ app.get("/api/preview/telemetry", async (c) =>
 app.route("/", stripeFixture);
 app.route("/", study);
 app.route("/", api);
-app.get("*", (c) => {
+app.get("*", async (c) => {
   const path = c.req.path;
   if (path.startsWith("/api/")) return c.json({ error: "Not found." }, 404);
   if (path.startsWith("/static/") || path.startsWith("/landing/"))
     return c.notFound();
   const open = ["/", "/signin", "/signup"].includes(path);
+  if (path === "/shelf") return c.redirect("/starter-sets");
   if (c.get("uid") && open) return c.redirect("/study");
   if (!c.get("uid") && !open) return c.redirect("/signin");
+  // Choose the first paint, not the study queue. Only /due decides what to show.
+  const reader = open
+    ? null
+    : await c.env.DB.prepare(
+        "SELECT theme, CASE WHEN ? = '/study' THEN NOT EXISTS (SELECT 1 FROM items WHERE user_id=users.id AND deleted_at=0) ELSE 0 END empty FROM users WHERE id=?",
+      )
+        .bind(path, c.get("uid"))
+        .first<{ theme: string; empty: number }>();
   return c.html(
     page(
       path,
@@ -234,6 +243,8 @@ app.get("*", (c) => {
       !!(c.env.AI_KEY && c.env.DECISIONS_KEY),
       mailReady(c.env),
       path === "/signin" && c.req.query("error") === "INVALID_TOKEN",
+      "",
+      reader,
     ),
   );
 });

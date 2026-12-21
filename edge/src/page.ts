@@ -24,7 +24,11 @@ const terms = `<p>These terms are an agreement between you and Misty Step, which
    <h2>Governing law</h2><p>These terms are governed by the laws of the State of Tennessee, USA. If we change them, we will update this page and its date, and tell you by email about significant changes.</p>`;
 
 const themeIcons = `<svg class="icon icon-system-theme" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M9 4v16M6 6v12"/></svg><svg class="icon icon-light-theme" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="icon icon-dark-theme" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.9 13.3A9 9 0 0 1 10.7 3.1a9 9 0 1 0 10.2 10.2Z"/></svg>`;
-const landingFooter = `<footer class="foot frame foot-public">
+const footerPrint = (
+  app: boolean,
+  outbox: string,
+) => `<footer class="foot frame foot-public">
+  ${app ? '<nav class="shortcuts-row" aria-label="Library"><a href="/starter-sets">Starter sets</a><a href="/create">Create</a><a href="/settings">Settings</a><button id="leave">Sign out</button></nav>' : ""}
   <div class="colophon">
     <div class="imprint">
       <a class="return" href="#top" aria-label="Scry, back to top">Scry</a>
@@ -32,8 +36,9 @@ const landingFooter = `<footer class="foot frame foot-public">
         <span class="mb-credit">By <a href="https://mistystep.io/">Misty Step</a></span>
         <nav class="legal-links" aria-label="Legal">
           <a href="/privacy">Privacy</a>
-          <a href="/terms">Terms</a>
-          <a href="/LICENSE">MIT license</a>
+          <a href="/terms">Terms of Service</a>
+          <a href="mailto:hello@mistystep.io">Contact</a>
+          <a href="/LICENSE">MIT license</a>${outbox}
         </nav>
       </div>
     </div>
@@ -52,8 +57,36 @@ const landingFooter = `<footer class="foot frame foot-public">
   <figure class="plate ending" aria-hidden="true">
     <img src="/landing/delphi.jpg" alt="" decoding="async" loading="lazy">
     <canvas data-plate="delphi" aria-hidden="true"></canvas>
+    <svg class="meridian" viewBox="0 0 120 120" fill="none" stroke="currentColor">
+      <circle cx="60" cy="60" r="44" stroke-dasharray="1 4"/>
+      <circle cx="60" cy="60" r="35"/>
+      <circle cx="60" cy="60" r="29" stroke-dasharray="0.8 2"/>
+      <path d="M60 4v27m0 58v27M4 60h27m58 0h27"/>
+      <path fill="currentColor" d="M60 37Q61 59 83 60Q61 61 60 83Q59 61 37 60Q59 59 60 37"/>
+      <circle cx="60" cy="16" r="4" fill="currentColor"/>
+    </svg>
   </figure>
 </footer>`;
+
+const cover = (ai: boolean) => `<div class="shelf-head">
+    <figure class="plate shelf-art" aria-hidden="true"><img src="/landing/owl.jpg" alt=""><canvas data-plate="owl"></canvas></figure>
+    <h1 class="display">Choose a starter set</h1>
+    <div><a href="/create">Create your own</a> <a href="/settings">Import cards</a></div>
+  </div>
+  <div class="catalog">
+    <div class="shelf-tools">
+      <span class="meta" role="status" id="found">Loading sets…</span>
+      <label class="shelf-search"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="/sets.svg#search"></use></svg><input type="search" aria-label="Find a starter set" placeholder="Search sets" maxlength="120" disabled></label>
+    </div>
+    ${!ai ? '<p class="availability">For word-for-word practice, try Ozymandias. Checking by meaning is unavailable right now.</p>' : ""}
+    <div class="shelf" aria-hidden="true">${'<div class="tile"><i class="mb-skeleton"></i><i class="mb-skeleton"></i><i class="mb-skeleton"></i></div>'.repeat(8)}</div>
+  </div>`;
+function loading(catalog: boolean, study: boolean, ai: boolean) {
+  const block = '<i class="mb-skeleton"></i>';
+  return `<section id="view" class="flow" aria-live="polite">
+    ${catalog ? cover(ai) : `<div role="status" class="waiting-print${study ? " study-loading" : ""}"><span class="sr">Loading…</span>${block.repeat(4)}</div>`}
+  </section>`;
+}
 
 export function page(
   path: string,
@@ -62,6 +95,7 @@ export function page(
   mail: boolean,
   invalidLink = false,
   content = "",
+  reader?: { theme: string; empty: number } | null,
 ) {
   const home = path === "/",
     sign = ["/signin", "/signup"].includes(path),
@@ -73,6 +107,7 @@ export function page(
    <p><a href="/">Back to Scry</a></p></article>`;
   const title =
     legal ||
+    (path === "/starter-sets" && "Starter sets") ||
     (home
       ? "Remember everything"
       : sign
@@ -90,8 +125,7 @@ export function page(
                   : path === "/preview/telemetry"
                     ? "Preview telemetry"
                     : "Topics");
-  const signIn = `<section class="column signin-card">
-   <span class="phase-plate" data-phase-name="Mastering" aria-hidden="true"></span>
+  const signIn = `<figure class="plate account-print" aria-hidden="true"><img src="/landing/atlas.jpg" alt=""><canvas data-plate="atlas"></canvas></figure><section class="column signin-card">
    <h1 class="display">${path === "/signup" ? "Start studying" : "Sign in"}</h1>
    ${invalidLink ? `<p role="alert">This sign-in link has expired or was already used. Request a new link or use your saved passkey.</p>` : ""}
    ${mail && !preview ? `<form id="email" class="form"><label>Email<input class="input" type="email" name="email" required autocomplete="email"></label><button class="btn btn-accent">Email me a sign-in link</button></form>` : ""}
@@ -111,19 +145,21 @@ export function page(
   const outbox = preview
     ? '<a href="/preview/telemetry">Preview telemetry</a>'
     : "";
-  const footer = home
-    ? landingFooter.replace("</nav>", outbox + "</nav>")
-    : `<footer class="foot frame foot-public"><span class="mb-credit">By <a href="https://mistystep.io/">Misty Step</a></span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/LICENSE">MIT license</a>${outbox}</footer>`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="light dark" data-light="#ECE7DB" data-dark="#0E1115"><meta name="theme-color" content="#ECE7DB" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0E1115" media="(prefers-color-scheme: dark)"><title>${title} · scry</title><link rel="icon" href="/static/favicon.svg">
+  const footer = footerPrint(app && !!reader, outbox);
+  const preference =
+    reader && (reader.theme === "light" || reader.theme === "dark")
+      ? reader.theme
+      : "system";
+  return `<!doctype html><html lang="en"${reader ? ` data-reader-theme="${preference}"` : ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="light dark" data-light="#ECE7DB" data-dark="#0E1115"><meta name="theme-color" content="#ECE7DB" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0E1115" media="(prefers-color-scheme: dark)"><title>${title} · scry</title><link rel="icon" href="/static/favicon.svg">
  <link rel="preload" href="/static/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/static/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
- <script src="/theme.js"></script><link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/edge.css">${home ? '<link rel="stylesheet" href="/landing/press.css"><script defer src="/landing/plates.js"></script>' : ""}
+ <script src="/theme.js"></script><link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/static/primitives.css"><link rel="stylesheet" href="/static/feedback.css"><link rel="stylesheet" href="/edge.css"><link rel="stylesheet" href="/landing/press.css"><script defer src="/landing/plates.js"></script>
  <script type="module" src="/screen.js"></script></head>
- <body${home ? ' id="top" class="public-print" data-edition="c" data-ending="a"' : ""} data-ai="${ai}"><a class="skip" href="#main">Skip to content</a>
+ <body${home ? ' id="top" class="public-print" data-edition="c" data-ending="a"' : ' id="top" class="daily mb-feedback"'} data-ai="${ai}"><a class="skip" href="#main">Skip to content</a>
  <header class="top frame ${app ? "top-app" : ""}">${brand}
  ${nav}
  <button id="theme" type="button" class="theme-button" aria-label="Appearance">${themeIcons}</button>
  ${app ? `<a href="/settings" aria-label="Settings" class="theme-button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0116 0"/></svg></a>` : ""}</header>
- <main id="main" class="frame" tabindex="-1">${content || (legal ? policy : home ? landing : sign ? signIn : '<section id="view" class="flow" aria-live="polite">Opening…</section>')}
+ <main id="main" class="frame" tabindex="-1">${content || (legal ? policy : home ? landing : sign ? signIn : loading(path === "/starter-sets" || !!reader?.empty, path === "/study", ai))}
  <p id="notice" role="alert"></p></main>
- ${footer}</body></html>`;
+ ${footer}${path === "/study" && !reader?.empty ? `<template id="cover">${cover(ai)}</template>` : ""}</body></html>`;
 }

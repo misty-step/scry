@@ -64,6 +64,7 @@ import { Hono } from "hono";
 import type { App } from "./types";
 import { stmt, rows, write, missing } from "./api-common.ts";
 type Starter = {
+  icon: string;
   slug: string;
   title: string;
   description: string;
@@ -75,6 +76,7 @@ type Starter = {
   }[];
 };
 shelf.push({
+  icon: "scroll",
   slug: "ozymandias",
   title: "Ozymandias",
   description: "Shelley’s sonnet, one line at a time.",
@@ -88,16 +90,18 @@ const count = (set: Starter) =>
   );
 const app = new Hono<App>();
 app.get("/starter-sets", async (c) => {
-  const origins = new Set(
+  const origins = new Map(
     (
       await rows(
         c,
-        "SELECT origin FROM ideas WHERE user_id=? AND parent_id IS NULL AND deleted_at=0 AND origin LIKE 'starter:%'",
+        "SELECT origin,id FROM ideas WHERE user_id=? AND parent_id IS NULL AND deleted_at=0 AND origin LIKE 'starter:%'",
       )
-    ).map((i) => i.origin),
+    ).map((i) => [i.origin, i.id]),
   );
   return c.json({
     sets: shelf.map((set) => ({
+      icon: set.icon,
+      idea_id: origins.get("starter:" + set.slug),
       slug: set.slug,
       title: set.title,
       description: set.description,
