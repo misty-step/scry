@@ -15,6 +15,9 @@ export type Bindings = {
   PREVIEW?: string;
   RESEND_API_KEY?: string;
   FROM?: string;
+  POSTHOG_API_KEY?: string;
+  POSTHOG_HOST?: string;
+  SENTRY_DSN?: string;
 };
 export type App = {
   Bindings: Bindings;

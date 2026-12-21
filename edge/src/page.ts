@@ -9,7 +9,8 @@ const privacy = `<p>Scry is a study app made by Misty Step. This page explains w
    <h2>Readwise</h2><p>If you connect Readwise, Scry stores your access token encrypted and sends it only to Readwise. Sync imports highlights, selected Reader articles, notes and source details into your private library. Disconnect deletes the stored token, not your cards or reviews.</p>
    <h2>Payments</h2><p>Stripe handles subscriptions and payments. Your card details go straight to Stripe and never reach Scry. We keep only Stripe’s customer and subscription references, your plan status and your receipts.</p>
    <h2>When you study</h2><p>Word-for-word checks stay inside Scry. For AI checks we send the question, the expected answer and your answer, including any file you attach, to OpenRouter and the model provider it uses. Drafting cards sends your topic or notes. Scry doesn’t keep attached files after checking them.</p>
-   <h2>No advertising or tracking</h2><p>Scry has no ads, no advertising trackers and no third-party analytics. We don’t sell or rent your information, and we don’t use it to advertise to you.</p>
+   <h2>No advertising or tracking</h2><p>Scry has no ads, no advertising trackers, no analytics cookies and no third-party scripts. We don’t sell or rent your information, and we don’t use it to advertise to you.</p>
+   <h2>Usage counts and error reports</h2><p>To see whether Scry is working and being used, Scry’s own server tells PostHog when a page opens and when you start studying, review a card, sync Readwise or create an account. Each count carries the page, the time and a scrambled code instead of who you are; the code for a visitor who isn’t signed in changes every day. Your email, IP address, answers and cards are never included, and PostHog keeps no profile or location for you. If something breaks, the server sends Sentry a short error report naming only the page, the kind of error and where in Scry’s code it happened, never the error’s text.</p>
    <h2>Deleting your data</h2><p>Email ${contact} from your account’s address and we will delete your account, library, backups and plan details within 30 days. Stripe keeps payment records it is legally required to keep. Cards you remove yourself can be restored for 30 days, then they are gone.</p>
    <h2>Changes</h2><p>If this policy changes, we will update this page and its date. For a significant change we will tell you by email first.</p>`;
 const terms = `<p>These terms are an agreement between you and Misty Step, which makes Scry. By using Scry you agree to them. Questions go to ${contact}.</p>
@@ -60,13 +61,14 @@ export function page(
   ai: boolean,
   mail: boolean,
   invalidLink = false,
+  content = "",
 ) {
   const home = path === "/",
     sign = ["/signin", "/signup"].includes(path),
     legal = path === "/privacy" ? "Privacy" : path === "/terms" ? "Terms" : "",
     app = !home && !sign && !legal;
   const policy = `<article class="flow legal"><h1>${legal}</h1>
-   <p class="caption">Last updated 20 December 2026</p>
+   <p class="caption">Last updated 21 December 2026</p>
    ${legal === "Privacy" ? privacy : terms}
    <p><a href="/">Back to Scry</a></p></article>`;
   const title =
@@ -85,7 +87,9 @@ export function page(
                 ? "Billing"
                 : path.startsWith("/preview/stripe/")
                   ? "Test payment"
-                  : "Topics");
+                  : path === "/preview/telemetry"
+                    ? "Preview telemetry"
+                    : "Topics");
   const signIn = `<section class="column signin-card">
    <span class="phase-plate" data-phase-name="Mastering" aria-hidden="true"></span>
    <h1 class="display">${path === "/signup" ? "Start studying" : "Sign in"}</h1>
@@ -104,9 +108,12 @@ export function page(
   const nav = home
     ? `<nav class="nav" aria-label="Account"><a href="/signin">Sign in</a></nav>`
     : `<nav class="tabs">${app ? `<a href="/study" ${path === "/study" ? 'aria-current="page"' : ""}>Study</a><a href="/library" ${["/library", "/topics", "/create", "/starter-sets", "/removed"].includes(path) || path.startsWith("/library/") ? 'aria-current="page"' : ""}>Topics</a>` : path !== "/signin" ? '<a href="/signin">Sign in</a>' : ""}</nav>`;
+  const outbox = preview
+    ? '<a href="/preview/telemetry">Preview telemetry</a>'
+    : "";
   const footer = home
-    ? landingFooter
-    : `<footer class="foot frame foot-public"><span class="mb-credit">By <a href="https://mistystep.io/">Misty Step</a></span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/LICENSE">MIT license</a></footer>`;
+    ? landingFooter.replace("</nav>", outbox + "</nav>")
+    : `<footer class="foot frame foot-public"><span class="mb-credit">By <a href="https://mistystep.io/">Misty Step</a></span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/LICENSE">MIT license</a>${outbox}</footer>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="light dark" data-light="#ECE7DB" data-dark="#0E1115"><meta name="theme-color" content="#ECE7DB" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0E1115" media="(prefers-color-scheme: dark)"><title>${title} · scry</title><link rel="icon" href="/static/favicon.svg">
  <link rel="preload" href="/static/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/static/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
  <script src="/theme.js"></script><link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/edge.css">${home ? '<link rel="stylesheet" href="/landing/press.css"><script defer src="/landing/plates.js"></script>' : ""}
@@ -116,7 +123,7 @@ export function page(
  ${nav}
  <button id="theme" type="button" class="theme-button" aria-label="Appearance">${themeIcons}</button>
  ${app ? `<a href="/settings" aria-label="Settings" class="theme-button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0116 0"/></svg></a>` : ""}</header>
- <main id="main" class="frame" tabindex="-1">${legal ? policy : home ? landing : sign ? signIn : '<section id="view" class="flow" aria-live="polite">Opening…</section>'}
+ <main id="main" class="frame" tabindex="-1">${content || (legal ? policy : home ? landing : sign ? signIn : '<section id="view" class="flow" aria-live="polite">Opening…</section>')}
  <p id="notice" role="alert"></p></main>
  ${footer}</body></html>`;
 }

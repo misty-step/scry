@@ -13,6 +13,7 @@ import {
 } from "./study-engine.ts";
 import { detail, schedule, store, type Study } from "./study-store.ts";
 import { body, id, iso, missing, write, type Ctx } from "./api-common.ts";
+import { track } from "./telemetry.ts";
 
 const app = new Hono<App>().basePath("/api/v1");
 export default app;
@@ -77,6 +78,11 @@ const due: Handler<App> = async (c) => {
   if (s?.scope_idea_id === scope && rows.some((r) => !r.review_id))
     return c.json(await db.state(s, rows));
   const session = await db.open(scope, s);
+  if (session && session.id !== s?.id)
+    track(c, "study_started", {
+      scoped: !!scope,
+      via: c.get("token") ? "agent" : "app",
+    });
   rows = session ? await db.entries(session.id) : [];
   return c.json(await db.state(session, rows));
 };
@@ -179,6 +185,11 @@ const interactive: Handler<App> = async (c) =>
         );
         const result = await write(c, statements);
         rid = Number(result[0].results[0].id);
+        track(c, "card_reviewed", {
+          via: c.get("token") ? "agent" : "app",
+          exact: !!t.exact,
+          practice,
+        });
       } catch {
         return conflict(c);
       }
@@ -593,6 +604,8 @@ async function submit(c: Ctx, input: Input, single: boolean) {
       const done = await write(c, statements);
       for (const r of results)
         if (!r.replayed) r.review_id = Number(done[r.index].results[0].id);
+      const count = results.filter((r) => !r.replayed).length;
+      if (count) track(c, "card_reviewed", { via: "agent", count });
     } catch {
       return conflict(c);
     }

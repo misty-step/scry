@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import type { App } from "./types";
 import { one, stmt, type Ctx } from "./api-common.ts";
+import { track } from "./telemetry.ts";
 import { example } from "./readwise-fixture.ts";
 
 const app = new Hono<App>();
@@ -424,6 +425,11 @@ async function commit(
     .filter((_, i) => i % 3 === 1)
     .flatMap((r) => r.results);
   const articles = [...updated, ...added].filter((i) => i.kind === "article");
+  track(c, "readwise_synced", {
+    added: added.length,
+    updated: updated.length,
+    reader,
+  });
   return c.json({
     article_id: articles[0]?.id,
     articles: articles.length,

@@ -1,0 +1,546 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { Hono } from "hono";
+import { getPlatformProxy, unstable_startWorker } from "wrangler";
+import {
+  admit,
+  capture,
+  clientFailure,
+  envelope,
+  frames,
+  outboxView,
+  reportFailure,
+  route,
+  scrub,
+  sentryEvent,
+  sentryTarget,
+  suppressed,
+  track,
+  trafficSource,
+} from "../src/telemetry.ts";
+
+const SHA = "0123456789abcdef0123456789abcdef01234567";
+const DSN = "https://publickey123@o42.ingest.us.sentry.io/4507";
+const live = {
+  PREVIEW: "0",
+  ORIGIN: "https://scry.mistystep.io",
+  AUTH_SECRET: "s".repeat(40),
+  RELEASE: SHA,
+  POSTHOG_API_KEY: "phc_testkey",
+  SENTRY_DSN: DSN,
+};
+
+// A stubbed fetch sink: records every outbound call made by the module.
+function sink(t: { after(fn: () => void): void }) {
+  const calls: { url: string; init: RequestInit }[] = [];
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    calls.push({ url: String(url), init });
+    return new Response(null, { status: 200 });
+  }) as typeof fetch;
+  t.after(() => {
+    globalThis.fetch = real;
+  });
+  return calls;
+}
+
+// A real Hono app with the same after-response wiring as src/index.ts.
+function app(env: Record<string, string>, pending: Promise<unknown>[]) {
+  const a = new Hono<any>();
+  a.use("*", async (c, next) => {
+    await next();
+    if (c.res.status >= 500) reportFailure(c);
+    else if (c.res.headers.get("content-type")?.startsWith("text/html"))
+      track(c, "$pageview");
+  });
+  a.use("*", async (c, next) => {
+    c.set("uid", Number(c.req.header("x-uid") || 0));
+    await next();
+  });
+  a.get("/library/:id", (c) => c.html("<p>ok</p>"));
+  a.get("/review", (c) => {
+    track(c, "card_reviewed", { via: "app" });
+    return c.json({ ok: true });
+  });
+  a.get("/boom", () => {
+    const e = new TypeError(
+      "Cannot read 'Mitochondria is the powerhouse' for ada@example.com token=pk_fake_abcdefghijklmnopqrstuvwxyz",
+    );
+    throw e;
+  });
+  a.get("/down", (c) => c.json({ error: "x" }, 503));
+  a.onError((_e, c) => c.json({ error: "Scry could not complete that." }, 500));
+  const ctx = {
+    waitUntil: (p: Promise<unknown>) => pending.push(p),
+    passThroughOnException() {},
+    props: {},
+  };
+  return (host: string, path: string, headers: Record<string, string> = {}) =>
+    a.request(`https://${host}${path}`, { headers }, env, ctx as any);
+}
+
+const json = (call: { init: RequestInit }) =>
+  JSON.parse(String(call.init.body));
+
+test("PostHog events are scoped to Scry production and carry no identity", async (t) => {
+  const calls = sink(t),
+    pending: Promise<unknown>[] = [];
+  const go = app(live, pending);
+  await go("scry.mistystep.io", "/library/123?token=secret", {
+    "user-agent": "Mozilla/5.0",
+    "cf-connecting-ip": "203.0.113.9",
+  });
+  await go("scry.mistystep.io", "/review", { "x-uid": "77" });
+  await Promise.all(pending);
+  assert.equal(calls.length, 2);
+  const [view, review] = calls.map(json);
+  assert.equal(calls[0].url, "https://us.i.posthog.com/i/v0/e/");
+  assert.equal(view.api_key, "phc_testkey");
+  assert.equal(view.event, "$pageview");
+  assert.deepEqual(
+    {
+      host: view.properties.$host,
+      url: view.properties.$current_url,
+      path: view.properties.$pathname,
+      profile: view.properties.$process_person_profile,
+      geoip: view.properties.$geoip_disable,
+      project: view.properties.project,
+      repo: view.properties.repo,
+      environment: view.properties.environment,
+      release: view.properties.release,
+    },
+    {
+      host: "scry.mistystep.io",
+      url: "https://scry.mistystep.io/library/:id",
+      path: "/library/:id",
+      profile: false,
+      geoip: true,
+      project: "scry",
+      repo: "misty-step/scry",
+      environment: "production",
+      release: SHA,
+    },
+  );
+  assert.equal(view.properties.traffic_source, undefined);
+  assert.match(view.distinct_id, /^visitor_[0-9a-f]{32}$/);
+  assert.equal(review.event, "card_reviewed");
+  assert.equal(review.properties.via, "app");
+  assert.equal(review.properties.$host, "scry.mistystep.io");
+  assert.match(review.distinct_id, /^learner_[0-9a-f]{32}$/);
+  const raw = calls.map((c) => String(c.init.body)).join("\n");
+  for (const leak of ["203.0.113.9", "secret", "Mozilla", '"77"', "learner_77"])
+    assert.equal(raw.includes(leak), false, leak);
+});
+
+test("Simulacra and QA user agents are tagged", async (t) => {
+  const calls = sink(t),
+    pending: Promise<unknown>[] = [];
+  const go = app(live, pending);
+  await go("scry.mistystep.io", "/library/1", {
+    "user-agent": "Mozilla/5.0 MistyStep-Simulacra/2.1",
+  });
+  await go("scry.mistystep.io", "/library/1", {
+    "user-agent": "MistyStep-QA (+https://mistystep.io)",
+  });
+  await Promise.all(pending);
+  assert.deepEqual(calls.map((c) => json(c).properties.traffic_source).sort(), [
+    "qa",
+    "simulacra",
+  ]);
+  assert.equal(trafficSource("Mozilla/5.0 Chrome"), undefined);
+});
+
+test("Preview, local and workers.dev runs send nothing", async (t) => {
+  const calls = sink(t),
+    pending: Promise<unknown>[] = [];
+  const cases: [Record<string, string>, string][] = [
+    [{ ...live, PREVIEW: "1" }, "scry.mistystep.io"],
+    [{ ...live, POSTHOG_API_KEY: "", SENTRY_DSN: "" }, "scry.mistystep.io"],
+    [live, "localhost:8787"],
+    [live, "127.0.0.1:8787"],
+    [live, "scry-cf-preview.misty-step.workers.dev"],
+  ];
+  for (const [env, host] of cases) {
+    const go = app(env, pending);
+    await go(host, "/library/1");
+    await go(host, "/review", { "x-uid": "3" });
+    assert.equal((await go(host, "/boom")).status, 500);
+  }
+  await Promise.all(pending);
+  assert.equal(calls.length, 0);
+});
+
+test("Uncaught Worker errors reach Sentry as a scrubbed envelope", async (t) => {
+  const calls = sink(t),
+    pending: Promise<unknown>[] = [];
+  const go = app(live, pending);
+  const res = await go("scry.mistystep.io", "/boom", {
+    cookie: "better-auth.session_token=abc123secretcookievalue",
+  });
+  assert.equal(res.status, 500);
+  await go("scry.mistystep.io", "/down");
+  await Promise.all(pending);
+  assert.equal(calls.length, 2);
+  const [crash, down] = calls;
+  assert.equal(crash.url, "https://o42.ingest.us.sentry.io/api/4507/envelope/");
+  const headers = new Headers(crash.init.headers);
+  assert.equal(headers.get("content-type"), "application/x-sentry-envelope");
+  assert.match(
+    headers.get("x-sentry-auth")!,
+    /^Sentry sentry_version=7, sentry_key=publickey123, sentry_client=scry-edge\//,
+  );
+  const lines = String(crash.init.body).split("\n");
+  assert.equal(lines.length, 3);
+  const [head, item, event] = lines.map((l) => JSON.parse(l));
+  assert.equal(head.dsn, DSN);
+  assert.equal(head.event_id, event.event_id);
+  assert.match(event.event_id, /^[0-9a-f]{32}$/);
+  assert.deepEqual(item, { type: "event" });
+  assert.equal(event.release, SHA);
+  assert.equal(event.environment, "production");
+  assert.deepEqual(event.tags, {
+    route: "/boom",
+    source: "worker",
+    status: "500",
+  });
+  const err = event.exception.values[0];
+  assert.equal(err.type, "TypeError");
+  assert.equal(err.value, "TypeError in GET /boom");
+  assert.ok(err.stacktrace.frames.length > 0);
+  const body = String(crash.init.body);
+  for (const leak of [
+    "Mitochondria",
+    "ada@",
+    "pk_fake",
+    "abc123secret",
+    "cookie",
+  ])
+    assert.equal(body.includes(leak), false, leak);
+  const http = JSON.parse(String(down.init.body).split("\n")[2]);
+  assert.equal(http.exception.values[0].type, "HttpError");
+  assert.equal(http.exception.values[0].value, "GET /down answered 503");
+  assert.equal(http.tags.status, "503");
+});
+
+test("Sentry DSN parsing and envelope shape", () => {
+  assert.deepEqual(sentryTarget(DSN), {
+    key: "publickey123",
+    dsn: DSN,
+    endpoint: "https://o42.ingest.us.sentry.io/api/4507/envelope/",
+  });
+  assert.equal(
+    sentryTarget("https://k@sentry.example.com/relay/9")?.endpoint,
+    "https://sentry.example.com/relay/api/9/envelope/",
+  );
+  for (const bad of [
+    undefined,
+    "",
+    "not a url",
+    "http://k@h/1",
+    "https://h/1",
+    "https://k@h/x",
+  ])
+    assert.equal(sentryTarget(bad), null);
+  const event = sentryEvent({ RELEASE: "" } as any, {
+    type: "Error",
+    message: "m",
+    frames: [],
+    route: "/",
+    source: "browser",
+  });
+  assert.match(event.release, /^\d+\.\d+\.\d+$/);
+  const [head, item] = envelope(DSN, event)
+    .split("\n")
+    .map((l) => JSON.parse(l));
+  assert.equal(head.dsn, DSN);
+  assert.equal(item.type, "event");
+});
+
+test("Scrubbing removes personal data, credentials and study content", () => {
+  assert.equal(
+    scrub(`Failed "What is the capital of France?" for bob.smith+x@mail.co.uk`),
+    "Failed [text] for [email]",
+  );
+  assert.equal(
+    scrub("Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.abc.def"),
+    "Authorization [redacted]",
+  );
+  assert.equal(
+    scrub("GET https://scry.mistystep.io/api/auth/magic-link/verify?token=abc"),
+    "GET https://scry.mistystep.io/api/auth/magic-link/verify",
+  );
+  assert.equal(scrub("cookie=session123; x"), "cookie [redacted] x");
+  assert.equal(scrub("opaque_51Habcdefghijklmnopqrstuv"), "[redacted]");
+  assert.equal(scrub("x".repeat(500)).length <= 240, true);
+  assert.equal(route("/api/v1/items/42/again"), "/api/v1/items/:id/again");
+});
+
+test("Browser reports keep only a closed vocabulary", () => {
+  const f = clientFailure({
+    type: "<script>alert(1)</script>",
+    message: "Cannot read 'Krebs cycle answer' of ada@example.com",
+    stack:
+      "TypeError: x\n    at render (https://scry.mistystep.io/screen.js?v=2:10:5)\n    at evil (https://cdn.example.com/inject.js:1:1)\n    at https://scry.mistystep.io/theme.js:3:9",
+    route: "/library/991/secret-card-text-path-that-is-long",
+    extra: "ignored",
+  });
+  assert.equal(f.type, "Error");
+  assert.equal(f.message, "Error on other");
+  const card = clientFailure({
+    type: "TypeError",
+    message: "Failed to render flashcard: The capital of Lydora is Amber Bay",
+    stack:
+      "TypeError: The capital of Lydora is Amber Bay\n    at show (https://scry.mistystep.io/screen.js:2:3)",
+    route: "/study",
+  });
+  assert.equal(card.message, "TypeError on /study");
+  assert.equal(JSON.stringify(card).includes("Lydora"), false);
+  assert.equal(f.route, "other");
+  assert.equal(f.source, "browser");
+  assert.deepEqual(
+    f.frames.map((x) => [x.function, x.filename, x.lineno]),
+    [
+      ["?", "/theme.js", 3],
+      ["evil", "[other]", 1],
+      ["render", "/screen.js", 10],
+    ],
+  );
+  assert.equal(
+    clientFailure({ type: "TypeError", route: "/library/12" }).route,
+    "/library/:id",
+  );
+  assert.equal(clientFailure(null).type, "Error");
+  assert.deepEqual(frames("fn@https://scry.mistystep.io/screen.js:4:2"), [
+    { function: "fn", filename: "/screen.js", lineno: 4, colno: 2 },
+  ]);
+});
+
+test("Browser error admission is rate bounded", () => {
+  const now = 1_000_000;
+  const ok = Array.from({ length: 7 }, () => admit("visitor-a", now));
+  assert.deepEqual(ok, [true, true, true, true, true, false, false]);
+  assert.equal(admit("visitor-a", now + 61_000), true);
+  let total = 0;
+  for (let i = 0; i < 200; i++) if (admit("v" + i, now + 200_000)) total++;
+  assert.equal(total, 60);
+});
+
+test("Sentry capture is a no-op without a DSN or on previews", async (t) => {
+  const calls = sink(t);
+  const failure = clientFailure({ type: "Error" });
+  for (const env of [
+    { ...live, SENTRY_DSN: "" },
+    { ...live, PREVIEW: "1" },
+  ]) {
+    const c = {
+      env,
+      req: { url: "https://scry.mistystep.io/", header: () => undefined },
+    } as any;
+    // Previews record locally for /preview/telemetry; nothing is delivered.
+    await capture(c, failure);
+  }
+  assert.equal(calls.length, 0);
+});
+
+// The real Worker: PostHog pointed at a local sink, Sentry unset.
+const here = new URL("..", import.meta.url).pathname;
+test("Worker sends page views to PostHog and bounds /api/client-error", async (t) => {
+  const seen: any[] = [];
+  const server = createServer((req, res) => {
+    let body = "";
+    req.on("data", (d) => (body += d));
+    req.on("end", () => {
+      seen.push({ path: req.url, body: JSON.parse(body) });
+      res.end("{}");
+    });
+  });
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  t.after(() => server.close());
+  const port = (server.address() as any).port;
+  const persist = mkdtempSync(join(tmpdir(), "scry-telemetry-"));
+  const { env, dispose } = await getPlatformProxy<{ DB: D1Database }>({
+    configPath: join(here, "wrangler.jsonc"),
+    persist: { path: join(persist, "v3") },
+    remoteBindings: false,
+    envFiles: [],
+  });
+  const db = new DatabaseSync(":memory:");
+  db.exec(readFileSync(join(here, "migration/schema.sql"), "utf8"));
+  db.exec(readFileSync(join(here, "auth.sql"), "utf8"));
+  const ddl = db
+    .prepare(
+      "SELECT sql FROM sqlite_master WHERE name NOT GLOB 'sqlite_*' AND sql IS NOT NULL ORDER BY rowid",
+    )
+    .all();
+  await env.DB.batch(ddl.map((d) => env.DB.prepare(String(d.sql))));
+  await dispose();
+  const vars = {
+    PREVIEW: "0",
+    ORIGIN: "https://scry.mistystep.io",
+    AUTH_SECRET: "s".repeat(40),
+    RELEASE: SHA,
+    POSTHOG_API_KEY: "phc_local",
+    POSTHOG_HOST: `http://127.0.0.1:${port}`,
+  };
+  const w = await unstable_startWorker({
+    config: join(here, "wrangler.jsonc"),
+    bindings: Object.fromEntries(
+      Object.entries(vars).map(([k, v]) => [
+        k,
+        { type: "plain_text" as const, value: v },
+      ]),
+    ),
+    dev: {
+      server: { port: 0 },
+      inspector: false,
+      persist,
+      logLevel: "none",
+    } as any,
+  });
+  t.after(async () => {
+    await w.dispose();
+    rmSync(persist, { recursive: true, force: true });
+  });
+  await w.ready;
+  const get = (path: string, init?: RequestInit) =>
+    w.fetch("http://scry.test" + path, init as any);
+  const until = async (n: number) => {
+    for (let i = 0; i < 100 && seen.length < n; i++)
+      await new Promise((r) => setTimeout(r, 50));
+  };
+
+  for (const [path, ua] of [
+    ["/", "Mozilla/5.0"],
+    ["/signin", "Mozilla/5.0 MistyStep-QA"],
+    ["/signup", "MistyStep-Simulacra/1"],
+  ])
+    assert.equal(
+      (await get(path, { headers: { "user-agent": ua } })).status,
+      200,
+    );
+  await until(3);
+  assert.deepEqual(
+    seen
+      .map((s) => [
+        s.path,
+        s.body.event,
+        s.body.properties.$pathname,
+        s.body.properties.traffic_source ?? null,
+      ])
+      .sort(),
+    [
+      ["/i/v0/e/", "$pageview", "/", null],
+      ["/i/v0/e/", "$pageview", "/signin", "qa"],
+      ["/i/v0/e/", "$pageview", "/signup", "simulacra"],
+    ],
+  );
+  for (const s of seen) {
+    assert.equal(s.body.properties.$host, "scry.mistystep.io");
+    assert.equal(s.body.properties.project, "scry");
+    assert.equal(s.body.properties.$process_person_profile, false);
+  }
+  // Redirects, assets and JSON are not page views.
+  assert.equal((await get("/study", { redirect: "manual" })).status, 302);
+  await get("/api/health");
+  await get("/static/app.css");
+  const health = await (await get("/api/health")).json<any>();
+  assert.deepEqual(health.telemetry, { analytics: "posthog", errors: "off" });
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(seen.length, 3);
+
+  const post = (body: string, origin = "https://scry.mistystep.io") =>
+    get("/api/client-error", {
+      method: "POST",
+      headers: {
+        origin,
+        "content-type": "application/json",
+        "cf-connecting-ip": "198.51.100.7",
+      },
+      body,
+    });
+  const report = JSON.stringify({
+    type: "TypeError",
+    message: "x",
+    route: "/study",
+  });
+  assert.equal((await post(report, "https://evil.example")).status, 403);
+  assert.equal((await post("x".repeat(9000))).status, 413);
+  assert.equal((await get("/api/preview/telemetry")).status, 404);
+  assert.equal((await get("/preview/telemetry")).status, 404);
+  assert.equal((await get("/preview/crash")).status, 404);
+  assert.equal(
+    (await (await get("/")).text()).includes("/preview/telemetry"),
+    false,
+  );
+  assert.equal((await post("{not json")).status, 400);
+  assert.equal((await post("[1]")).status, 400);
+  // The two rejected reports above count toward the five-a-minute bound.
+  const codes = [];
+  for (let i = 0; i < 4; i++) codes.push((await post(report)).status);
+  assert.deepEqual(codes, [204, 204, 204, 429]);
+});
+
+test("Previews keep the would-be payloads for inspection and send nothing", async (t) => {
+  const calls = sink(t),
+    pending: Promise<unknown>[] = [];
+  const go = app({ ...live, PREVIEW: "1" }, pending);
+  await go("preview.example", "/library/5", {
+    "user-agent": "MistyStep-QA",
+    "cf-connecting-ip": "192.0.2.1",
+  });
+  const me = { "user-agent": "MistyStep-QA", "cf-connecting-ip": "192.0.2.1" };
+  assert.equal((await go("preview.example", "/boom", me)).status, 500);
+  await go("preview.example", "/library/9", { "user-agent": "Other" });
+  await Promise.all(pending);
+  assert.equal(calls.length, 0);
+  const as = (h: Record<string, string>) =>
+    ({
+      env: { ...live, PREVIEW: "1" },
+      req: { header: (n: string) => h[n] },
+    }) as any;
+  await Promise.all(pending);
+  const mine = await suppressed(as(me));
+  // Only this browser's activity: its page view and its error, not "Other".
+  assert.equal(mine.length, 2);
+  assert.equal((await suppressed(as({ "user-agent": "Other" }))).length, 1);
+  assert.equal((await suppressed(as({ "user-agent": "Nobody" }))).length, 0);
+  const recent = mine;
+  const view = recent.find((r) => r.to === "posthog")!,
+    crash = recent.find((r) => r.to === "sentry")!;
+  assert.equal(view.to, "posthog");
+  const p = view.payload as any;
+  assert.equal(p.event, "$pageview");
+  assert.equal(p.api_key, undefined);
+  assert.equal(p.properties.$host, "scry.mistystep.io");
+  assert.equal(p.properties.traffic_source, "qa");
+  assert.equal(p.properties.$pathname, "/library/:id");
+  assert.equal(crash.to, "sentry");
+  const e = crash.payload as any;
+  assert.equal(e.exception.values[0].value, "TypeError in GET /boom");
+  assert.equal(JSON.stringify(mine).includes("192.0.2.1"), false);
+  assert.equal(JSON.stringify(mine).includes("owner"), false);
+});
+
+test("The preview telemetry page escapes payloads", () => {
+  const html = outboxView([
+    {
+      at: "t",
+      to: "sentry",
+      payload: { exception: { values: [{ type: "<b>X</b>" }] } },
+    },
+    {
+      at: "t",
+      to: "posthog",
+      payload: { event: "$pageview", properties: { $pathname: "<script>" } },
+    },
+  ]);
+  assert.match(html, /Sentry · &lt;b&gt;X&lt;\/b&gt;/);
+  assert.match(html, /PostHog · \$pageview/);
+  assert.equal(html.includes("<script>"), false);
+  assert.match(outboxView([]), /Nothing yet/);
+});
