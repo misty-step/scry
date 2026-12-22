@@ -181,30 +181,36 @@ const button = (id, label, primary = false) =>
 // One undo for the latest triage step. It lives outside the view so it
 // survives the queue redrawing underneath it.
 let undoLast = null;
-function offerUndo(text, undo) {
-  let bar = $("#undo");
-  if (!bar) {
-    document.body.insertAdjacentHTML(
-      "beforeend",
-      '<div id="undo" class="undo-bar"><span role="status"></span><button id="undo-last" data-key="z">Undo</button><button id="undo-close" aria-label="Dismiss">✕</button></div>',
-    );
-    bar = $("#undo");
-    bind("#undo-last", async () => {
-      const step = undoLast;
-      if (!step) return;
-      undoLast = null;
-      await step();
-      bar.hidden = true;
-    });
-    bind("#undo-close", () => (bar.hidden = true));
-  }
-  bar.hidden = false;
+// The bar sits in the page, where the sorted card was (or above the waiting
+// card), so it never covers the next card's controls.
+function offerUndo(text, undo, at = 0) {
+  $("#undo")?.remove();
+  const list = $(".queue-list");
+  const bar = document.createElement(list ? "li" : "div");
+  bar.id = "undo";
+  bar.className = "undo-bar";
+  bar.innerHTML =
+    '<span role="status"></span><button id="undo-last" data-key="z">Undo</button><button id="undo-close" aria-label="Dismiss">✕</button>';
+  if (list) list.insertBefore(bar, list.children[at] ?? null);
+  else view.prepend(bar);
   bar.querySelector("span").textContent = text;
+  bind("#undo-last", async () => {
+    const step = undoLast;
+    if (!step) return;
+    undoLast = null;
+    await step();
+    bar.remove();
+  });
+  bind("#undo-close", () => bar.remove());
   undoLast = undo;
 }
+// Where the first of these cards sits in the queue, if it is listed there.
+const rowOf = (match) =>
+  Math.max(0, [...document.querySelectorAll(".queue-row")].findIndex(match));
 const later = { 1: "until tomorrow", 7: "for a week" };
 // Snooze (days) or archive (0) cards, redraw, and offer the way back.
 async function setAside(list, days, redraw) {
+  const at = rowOf((r) => list.includes(Number(r.dataset.id)));
   const { previous, changed } = await v1(
     "triage",
     days ? { ids: list, snooze_days: days } : { ids: list, archive: true },
@@ -218,19 +224,22 @@ async function setAside(list, days, redraw) {
       await v1("triage", { restore: previous });
       await redraw();
     },
+    at,
   );
 }
-async function setPin(idea, pinned, name, redraw) {
+async function setPin(idea, pinned, name, redraw, card) {
+  const at = rowOf((r) => Number(r.dataset.id) === card);
   await v1("ideas/" + idea, { pinned }, "PATCH");
   await redraw();
   offerUndo(
     pinned
-      ? "“" + name + "” now comes first."
+      ? "“" + name + "” is pinned. Pinned topics come before the rest."
       : "“" + name + "” is no longer pinned.",
     async () => {
       await v1("ideas/" + idea, { pinned: !pinned }, "PATCH");
       await redraw();
     },
+    at,
   );
 }
 
@@ -967,7 +976,7 @@ async function queue() {
           const what = b.dataset.do;
           if (what === "bridge") return openBridge(card, draw);
           if (what === "pin")
-            return setPin(card.idea_id, !card.pinned, card.idea, draw);
+            return setPin(card.idea_id, !card.pinned, card.idea, draw, card.id);
           return setAside([card.id], Number(what), draw);
         });
     });

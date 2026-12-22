@@ -486,8 +486,8 @@ A pile of due cards is a sorting job before it is a study job. **Sort the
 queue** lists what is due, pinned topics first, with one row of plain choices:
 **Tomorrow**, **In a week**, **Archive**, **Pin topic** and **Bridge this**.
 The same row sits quietly under the waiting card, so sorting never requires
-leaving Study. Say what happened and offer **Undo** in one bar at the foot of
-the screen. Archive is reversible and keeps history; deletion stays on the
+leaving Study. Say what happened and offer **Undo** in one bar, in the page
+where the card was, so it covers nothing. Archive is reversible and keeps history; deletion stays on the
 card's own page. Single keys (S, W, E, P, B, Z; J and K to move) work only
 outside a text field.
 

@@ -1452,13 +1452,6 @@ body:has(.top-app) .foot.foot-public {
   flex: none;
 }
 .undo-bar {
-  position: fixed;
-  z-index: 20;
-  left: 50%;
-  bottom: max(16px, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: calc(100vw - 24px);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1467,10 +1460,10 @@ body:has(.top-app) .foot.foot-public {
   background: var(--ink);
   color: var(--page);
   font-size: 15px;
-  box-shadow: 0 8px 28px rgb(0 0 0 / 0.28);
+  list-style: none;
 }
-.undo-bar[hidden] {
-  display: none;
+.undo-bar span {
+  flex: 1;
 }
 .undo-bar button {
   flex: none;
@@ -1485,9 +1478,6 @@ body:has(.top-app) .foot.foot-public {
 }
 #undo-last {
   text-decoration: underline;
-}
-body:has(.undo-bar:not([hidden])) .foot {
-  padding-bottom: 88px;
 }
 .bridge {
   width: min(600px, calc(100vw - 24px));
