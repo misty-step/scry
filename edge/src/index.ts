@@ -10,7 +10,7 @@ import stripeFixture from "./stripe-fixture";
 import { receive, stripeMode } from "./stripe";
 import { VERSION } from "./version";
 import study from "./study";
-import sample from "./sample";
+import sample, { spent } from "./sample";
 import { notFound, page } from "./page";
 import {
   admit,
@@ -276,6 +276,7 @@ app.get("*", async (c) => {
       path === "/signin" && c.req.query("error") === "INVALID_TOKEN",
       lost ? notFound(known, !!uid) : "",
       reader,
+      path === "/" && (await spent(c)),
     ),
     lost ? 404 : 200,
   );

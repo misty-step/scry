@@ -265,7 +265,9 @@ Technical changelog: no schema migration. `POST /api/sample` asks
 wrong on answers like "physics". Its descriptions split false claims from
 incomplete ones, and the verdict with the most total probability wins, so doubt
 between two reasons is no longer a 503. A failed check is returned to the
-visitor's count but not the day's. Both limits answer 429. Other callers of
+visitor's count but not the day's. Both limits answer 429, each reply says how many answers are `left`, and `/`
+reads the same counters so a spent card offers the trial from first paint. On a
+preview, the answer `demo-outage` rehearses a failed check. Other callers of
 `decide` keep their thresholds. `test/sample-gold.json` holds real replies to
 right, false, empty and hostile answers for the exact rubric; after changing it,
 record again with `SAMPLE_GOLD_KEY=… node --test test/sample.test.mts`.

@@ -70,13 +70,15 @@ const footerPrint = (
 
 // One card a visitor can really answer. Both faces share a grid cell, so
 // turning it over never moves the page.
-const recallCard = `<section class="recall" aria-label="Try a card">
+const recallCard = (
+  spent: boolean,
+) => `<section class="recall" aria-label="Try a card">
     <div class="recall-sheet">
-      <form class="recall-face" id="recall">
+      <form class="recall-face" id="recall"${spent ? " data-spent" : ""}>
         <p class="recall-top"><span>Try a card</span></p>
         <h2><label for="recall-answer">${sample.question}</label></h2>
-        <textarea class="input" id="recall-answer" name="answer" rows="2" maxlength="300" required autocomplete="off" enterkeyhint="done" placeholder="Answer in your own words"></textarea>
-        <div class="recall-foot"><p id="recall-status" role="status"></p><p class="recall-note">No account needed. An AI provider checks your answer.</p><button class="btn">Check</button></div>
+        <textarea class="input" id="recall-answer" name="answer" rows="2" maxlength="300" required autocomplete="off" enterkeyhint="done" placeholder="Answer in your own words"${spent ? " readonly" : ""}></textarea>
+        <div class="recall-foot"><p id="recall-status" role="status"></p><p class="recall-note">No account needed. An AI provider checks your answer.</p><button class="btn">Check</button><p class="recall-spent" id="recall-spent">That’s all the sample answers for today.</p><a class="btn recall-spent" href="/signup" aria-describedby="recall-spent">Start a free trial</a></div>
       </form>
       <div class="recall-face recall-back" id="recall-back" tabindex="-1" role="group" aria-label="Your result" hidden></div>
     </div>
@@ -116,6 +118,7 @@ export function page(
   invalidLink = false,
   content = "",
   reader?: { theme: string; empty: number } | null,
+  spent = false,
 ) {
   const home = path === "/",
     sign = ["/signin", "/signup"].includes(path),
@@ -189,7 +192,7 @@ export function page(
     ? `<nav class="nav" aria-label="Account"><a href="/signin">Sign in</a></nav>`
     : `<nav class="tabs">${app ? `<a href="/study" ${["/study", "/queue"].includes(path) ? 'aria-current="page"' : ""}>Study</a><a href="/library" ${["/library", "/topics", "/create", "/starter-sets", "/removed"].includes(path) || path.startsWith("/library/") ? 'aria-current="page"' : ""}>Topics</a>` : path !== "/signin" ? '<a href="/signin">Sign in</a>' : ""}</nav>`;
   const outbox = preview
-    ? '<a href="/preview/telemetry">Preview telemetry</a>'
+    ? '<a href="/preview/telemetry">Preview telemetry</a> <span>Preview: answer the sample card “demo-outage” to see a failed check.</span>'
     : "";
   const footer = footerPrint(app && !!reader, outbox);
   const preference =
@@ -204,7 +207,7 @@ export function page(
  ${nav}
  <button id="theme" type="button" class="theme-button" aria-label="Appearance">${themeIcons}</button>
  ${app ? `<a href="/settings" aria-label="Settings" class="theme-button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0116 0"/></svg></a>` : ""}</header>
- <main id="main" class="frame" tabindex="-1">${legal ? policy : lost ? printed(content) : content || (home ? landing.replace("<!-- sample -->", ai ? recallCard : "") : sign ? signIn : loading(path === "/starter-sets" || !!reader?.empty, path === "/study", ai))}
+ <main id="main" class="frame" tabindex="-1">${legal ? policy : lost ? printed(content) : content || (home ? landing.replace("<!-- sample -->", ai ? recallCard(spent) : "") : sign ? signIn : loading(path === "/starter-sets" || !!reader?.empty, path === "/study", ai))}
  ${sign ? "" : '<p id="notice" role="alert"></p>'}</main>
  ${footer}${path === "/study" && !reader?.empty ? `<template id="cover">${cover(ai)}</template>` : ""}</body></html>`;
 }

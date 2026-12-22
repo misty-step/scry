@@ -3,7 +3,13 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { setup } from "./api-fixture.mts";
-import sample, { lean, outcomes, sample as card } from "../src/sample.ts";
+import sample, {
+  lean,
+  outcomes,
+  spent,
+  sample as card,
+} from "../src/sample.ts";
+import { Hono } from "hono";
 
 const rateLimit = readFileSync(new URL("../auth.sql", import.meta.url), "utf8")
   .split("\n")
@@ -67,11 +73,19 @@ test("sample card: one model judgment, the real schedule, nothing saved, bounded
       `SELECT count FROM "rateLimit" WHERE key LIKE 'sample:%:%'`,
     ).first<number>("count");
   const before = await used();
+  // Previews rehearse one by typing it; production judges the same words.
+  const rehearse = await send("demo-outage", "192.0.2.1", {
+    ...env,
+    PREVIEW: "1",
+  });
+  assert.equal(rehearse.status, 503);
   for (const failing of [{ DECISIONS_KEY: undefined }, {}]) {
     down = true;
     const res = await send("light", "192.0.2.1", { ...env, ...failing });
     assert.equal(res.status, 503);
-    assert.match((await res.json<any>()).error, /still here/);
+    const { error, left } = await res.json<any>();
+    assert.match(error, /still here/);
+    assert.equal(left, 20 - 12);
     down = false;
   }
   assert.equal(before, 12);
@@ -92,8 +106,19 @@ test("sample card: one model judgment, the real schedule, nothing saved, bounded
 
   // Twenty a day each, a thousand a day in all, and yesterday is swept up.
   choice = "right";
-  for (let n = 12; n < 20; n++) assert.equal((await send("light")).status, 200);
-  const spent = calls.length;
+  for (let n = 12; n < 20; n++)
+    assert.equal((await (await send("light")).json<any>()).left, 19 - n);
+  const asked = calls.length;
+  // The page knows before anyone presses Check again.
+  const home = new Hono<any>().get("/", async (c) =>
+    c.json(await spent(c as any)),
+  );
+  const gone = async (ip: string) =>
+    (
+      await home.request("/", { headers: { "cf-connecting-ip": ip } }, env)
+    ).json();
+  assert.equal(await gone("192.0.2.1"), true);
+  assert.equal(await gone("192.0.2.9"), false);
   const over = await send("light");
   assert.equal(over.status, 429);
   assert.match((await over.json<any>()).error, /all the sample answers/);
@@ -102,7 +127,7 @@ test("sample card: one model judgment, the real schedule, nothing saved, bounded
     `UPDATE "rateLimit" SET count=1000 WHERE key='sample:'||date('now')`,
   ).run();
   assert.equal((await send("light", "192.0.2.3")).status, 429);
-  assert.equal(calls.length, spent + 1);
+  assert.equal(calls.length, asked + 1);
   await DB.prepare(`DELETE FROM "rateLimit"`).run();
   await DB.prepare(
     `INSERT INTO "rateLimit" VALUES('a','sample:2020-01-01:x',3,0)`,

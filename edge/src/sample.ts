@@ -1,4 +1,4 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { z } from "zod";
 import type { App } from "./types";
 import { body, now } from "./api-common.ts";
@@ -100,6 +100,25 @@ export function lean({ choice, probabilities }: Answer): Outcome {
 // a check that fails is handed back to the visitor but still counts for the day.
 const EACH = 20,
   ALL = 1000;
+async function counters(c: Context<App>) {
+  const day = "sample:" + new Date().toISOString().slice(0, 10),
+    ip = c.req.header("cf-connecting-ip") ?? "unknown";
+  return {
+    day,
+    visitor: day + ":" + (await digest(c.env.AUTH_SECRET, day + ip)),
+  };
+}
+// Whether today's answers are gone, so the page never offers a check it must
+// refuse. If the count can't be read, offer the card; the check still counts.
+export async function spent(c: Context<App>) {
+  const { day, visitor } = await counters(c);
+  return !!(await c.env.DB.prepare(
+    `SELECT 1 FROM "rateLimit" WHERE (key=? AND count>=?) OR (key=? AND count>=?)`,
+  )
+    .bind(visitor, EACH, day, ALL)
+    .first()
+    .catch(() => null));
+}
 const app = new Hono<App>();
 app.post("/api/sample", (c) =>
   body(
@@ -112,9 +131,7 @@ app.post("/api/sample", (c) =>
         .max(300, "Keep it under 300 characters."),
     }),
     async ({ answer }) => {
-      const day = "sample:" + new Date().toISOString().slice(0, 10),
-        ip = c.req.header("cf-connecting-ip") ?? "unknown",
-        visitor = day + ":" + (await digest(c.env.AUTH_SECRET, day + ip));
+      const { day, visitor } = await counters(c);
       const take = (key: string) =>
         c.env.DB.prepare(
           `INSERT INTO "rateLimit"(id,key,count,lastRequest) VALUES(?1,?1,1,?2)
@@ -122,9 +139,10 @@ app.post("/api/sample", (c) =>
         )
           .bind(key, Date.now())
           .first<number>("count");
-      const spent = () =>
+      const refuse = () =>
         c.json({ error: "That’s all the sample answers for today." }, 429);
-      if (((await take(visitor)) ?? 0) > EACH) return spent();
+      const used = (await take(visitor)) ?? 0;
+      if (used > EACH) return refuse();
       const total = (await take(day)) ?? 0;
       if (total === 1)
         await c.env.DB.prepare(
@@ -132,11 +150,14 @@ app.post("/api/sample", (c) =>
         )
           .bind(day)
           .run();
-      if (total > ALL) return spent();
+      if (total > ALL) return refuse();
       // The model Study asks first. The cheaper one passes answers like
       // "physics" and is sure of it.
       const found = await decide<Outcome>(
-        c.env.DECISIONS_KEY,
+        // Previews can rehearse an outage; the footer there says how.
+        c.env.PREVIEW === "1" && answer === "demo-outage"
+          ? undefined
+          : c.env.DECISIONS_KEY,
         {
           chain: [models.multimodal],
           state: JSON.stringify({
@@ -161,6 +182,7 @@ app.post("/api/sample", (c) =>
           {
             error:
               "Couldn’t check that just now. Your answer is still here, so try again in a moment.",
+            left: EACH - used + 1,
           },
           503,
         );
@@ -184,6 +206,7 @@ app.post("/api/sample", (c) =>
         reason: why,
         expected: sample.answer,
         days: Math.round((due_at - at) / 86400),
+        left: Math.min(EACH - used, ALL - total),
       });
     },
   ),

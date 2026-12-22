@@ -219,6 +219,11 @@ async function turn(next) {
   for (const face of sheet.children) face.hidden = face !== next;
   await half(-90, 0, 260, "cubic-bezier(.2, 0, 0, 1)");
 }
+// Out of answers for today: Check gives way to the free trial.
+function spend(form) {
+  form.dataset.spent = "";
+  form.elements.answer.readOnly = true;
+}
 bind("#recall", async (form) => {
   const answer = form.elements.answer.value.trim(),
     status = $("#recall-status"),
@@ -229,16 +234,14 @@ bind("#recall", async (form) => {
     result = await request("sample", { answer });
   } catch (error) {
     status.textContent = error.message;
-    // Out of answers for today: what was Check becomes the way to go on.
     if (error.status === 429) {
-      $("#recall .btn").outerHTML =
-        '<a class="btn" href="/signup">Start a free trial</a>';
-      $("#recall .btn").focus({ preventScroll: true });
+      spend(form);
+      $("a.recall-spent").focus({ preventScroll: true });
     }
     return;
   }
   status.textContent = "";
-  const { verdict, reason, expected, days } = result;
+  const { verdict, reason, expected, days, left } = result;
   back.dataset.verdict = verdict;
   back.innerHTML = `<p class="recall-top"><strong>${verdictMark[verdict]}${verdictTitle[verdict]}</strong><span>Next review ${days === 1 ? "tomorrow" : "in " + days + " days"}</span></p>
     <h2>${esc(reason)}</h2>
@@ -246,8 +249,9 @@ bind("#recall", async (form) => {
     <div class="recall-foot"><p class="said">You said “${esc(answer)}”</p><button id="recall-again" class="btn">Try again</button></div>`;
   bind("#recall-again", async () => {
     form.reset();
+    if (left < 1) spend(form);
     await turn(form);
-    form.elements.answer.focus();
+    (left < 1 ? $("a.recall-spent") : form.elements.answer).focus();
   });
   await turn(back);
   back.focus({ preventScroll: true });
@@ -255,7 +259,7 @@ bind("#recall", async (form) => {
 $("#recall textarea")?.addEventListener("keydown", (e) => {
   if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
   e.preventDefault();
-  $("#recall button")?.click();
+  if (!e.target.readOnly) $("#recall button").click();
 });
 
 const library = '<a class="btn" href="/library">Browse topics</a>';

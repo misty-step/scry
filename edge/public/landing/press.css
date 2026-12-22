@@ -391,6 +391,8 @@ html:has(.public-print) {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+#recall[data-spent] .recall-foot > :not(.recall-spent),
+#recall:not([data-spent]) .recall-spent,
 #recall-status:empty,
 #recall-status:not(:empty) + .recall-note {
   display: none;
