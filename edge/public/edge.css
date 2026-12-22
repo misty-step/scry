@@ -1465,6 +1465,7 @@ body:has(.top-app) .foot.foot-public {
 .undo-bar span {
   flex: 1;
 }
+.flow .undo-bar button:not(.btn),
 .undo-bar button {
   flex: none;
   min-height: 44px;

@@ -205,6 +205,12 @@ function offerUndo(text, undo, at = 0) {
   undoLast = undo;
 }
 // Where the first of these cards sits in the queue, if it is listed there.
+const focusRow = (at) => {
+  const rows = document.querySelectorAll(".queue-row");
+  rows[Math.min(at, rows.length - 1)]
+    ?.querySelector("a")
+    .focus({ preventScroll: true });
+};
 const rowOf = (match) =>
   Math.max(0, [...document.querySelectorAll(".queue-row")].findIndex(match));
 const later = { 1: "until tomorrow", 7: "for a week" };
@@ -223,6 +229,7 @@ async function setAside(list, days, redraw) {
     async () => {
       await v1("triage", { restore: previous });
       await redraw();
+      focusRow(at);
     },
     at,
   );
@@ -238,6 +245,7 @@ async function setPin(idea, pinned, name, redraw, card) {
     async () => {
       await v1("ideas/" + idea, { pinned: !pinned }, "PATCH");
       await redraw();
+      focusRow(at);
     },
     at,
   );
@@ -864,10 +872,13 @@ async function topics() {
 }
 async function queue() {
   const picked = new Set();
-  let search = "";
+  let search = "",
+    busy = false;
   const open = new Set();
   async function draw() {
     const data = await v1("queue");
+    const held = view.contains(document.activeElement);
+    const control = document.activeElement?.dataset.do;
     const focused = document.activeElement?.closest(".queue-row")?.dataset;
     const position = focused
       ? [...document.querySelectorAll(".queue-row")].findIndex(
@@ -958,15 +969,16 @@ async function queue() {
       };
     const act = (el, fn) =>
       el.addEventListener("click", async () => {
-        if (el.disabled) return;
-        el.disabled = true;
+        // Disabling the control would drop keyboard focus before the redraw.
+        if (busy) return;
+        busy = true;
         notice();
         try {
           await fn();
         } catch (error) {
           notice(error.message);
         } finally {
-          el.disabled = false;
+          busy = false;
         }
       });
     rows.forEach((el, i) => {
@@ -989,13 +1001,17 @@ async function queue() {
         });
         await draw();
       });
-    // Keep the keyboard's place when the row it was on has gone.
-    if (position >= 0) {
-      const next = [...view.querySelectorAll(".queue-row")];
-      next[Math.min(position, next.length - 1)]?.querySelector("a").focus({
+    // Keep the keyboard's place: the same control on the card now in that spot.
+    const next = [...view.querySelectorAll(".queue-row")];
+    const row = next[Math.min(position, next.length - 1)];
+    if (position >= 0 && row)
+      (
+        row.querySelector(`[data-do="${control}"]`) || row.querySelector("a")
+      ).focus({ preventScroll: true });
+    else if (held)
+      (next[0]?.querySelector("a") || view.querySelector("summary, a"))?.focus({
         preventScroll: true,
       });
-    }
   }
   await draw();
 }
