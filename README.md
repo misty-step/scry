@@ -1,8 +1,26 @@
 # Scry
 
+<!-- Mirror of IDENTITY.md. Edit that file first, then copy the list here. -->
+**Project Identity** (source of truth: [IDENTITY.md](IDENTITY.md))
+
+1. **Tagline:** Learn anything, remember everything — the Anki killer.
+2. **Core loop:** Atomic 1-concept prompt → typed or spoken recall → AI verdict + 1-line why → FSRS scheduling.
+3. **Unit of study:** Concept (one atomic idea per card).
+4. **Modality:** Text-first; multimodal (image, audio, diagram) when the concept earns it.
+5. **Grading:** Model-judged recall with a concise 1-line rationale; learners never self-grade pass/fail buttons.
+6. **Architecture:** Headless REST API + `scry-cli` as first-class engine; opinionated web and future clients consume the API.
+7. **Scheduler:** FSRS reference scheduler for durable spaced repetition.
+8. **Design spine:** Umber Gable world with cobalt ink, OS `prefers-color-scheme` Light & Dark, calm editorial craft.
+9. **Input flexibility:** Works for any domain or source material — books are only one possible ingestion source, not the product.
+10. **What Scry is NOT:** Not a book-reading app, not long-form passages, not streaks or social leaderboards, not manual flashcard decks.
+11. **Canonical truth:** `IDENTITY.md` governs product framing across docs, UI copy, and agent briefs.
+12. **Live surface:** `https://scry.mistystep.io`
+
+## Running Scry
+
 **Live service:** see [SKILL.md](SKILL.md) and [edge/README.md](edge/README.md) for the Cloudflare Worker. The following Go instructions describe the reference implementation and CLI.
 
-One Go service: private libraries, model-judged study, exact texts, AI-drafted cards from a topic or pasted notes, and a headless API with its own CLI (`scry-cli`) so a learner's agents can work in the library and study as the learner does.
+The reference implementation is one Go service: private libraries of concepts, model-judged recall, word-for-word cards for the few things that need exact wording, AI-drafted cards from a topic or any source, and a headless API with its own CLI (`scry-cli`) so a learner's agents can work in the library and study as the learner does.
 Server-rendered HTML, self-hosted Instrument Serif and IBM Plex, SQLite, no frontend build step.
 
 [The learner’s work](intent/vision.md#the-learners-work) guides the product. The learner brings a purpose and does the thinking. Scry keeps their place, picks the next useful step and separates practice with help from independent recall. [Product stories](intent/overview.md) and [design](DESIGN.md) define what that means on screen.

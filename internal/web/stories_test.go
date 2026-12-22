@@ -253,8 +253,8 @@ func draftID(t *testing.T, path string) int64 {
 	return id
 }
 
-// Story: As a learner, I can turn a favorite book into a set of its core
-// ideas.
+// Story: As a learner, I can turn any source, such as my notes, an article or
+// a favorite book, into a set of its core ideas.
 func TestStory_TurnAFavoriteBookIntoASetOfItsCoreIdeas(t *testing.T) {
 	w := newWorld(t)
 	b := w.browser()
