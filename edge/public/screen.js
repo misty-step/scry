@@ -695,6 +695,11 @@ async function catchUp() {
   notice("Your queue changed, so here is what’s next.");
   return true;
 }
+// Signing out takes study material off every open tab at once.
+const tabs = new BroadcastChannel("scry-session");
+tabs.onmessage = () => {
+  if (view) location.replace("/signin");
+};
 // Coming back to a tab: leave it if the session ended elsewhere (a 401 goes to
 // sign-in), then make sure the waiting card is still the next one.
 for (const event of ["focus", "visibilitychange", "pageshow"])
@@ -1545,6 +1550,7 @@ async function openPage() {
 bind("#leave", signOut);
 async function signOut() {
   await request("auth/sign-out", {});
+  tabs.postMessage("signed-out");
   location.assign("/");
 }
 if (view)
