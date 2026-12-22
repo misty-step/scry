@@ -575,7 +575,7 @@ async function place(idea, session, stop = false) {
     <form id="probe"><h1 class="prompt">${esc(p.current.question)}</h1>
     <textarea name="answer" class="input" placeholder="Answer in your own words" aria-label="Your answer" required rows="3"></textarea>
     <p class="caption">Correct answers move ahead four days. The rest come back tomorrow. Checks use your AI allowance.</p>
-    <div class="line composer"><span role="status"></span><button class="end btn btn-accent">Check answer</button></div></form>`);
+    <div class="line reply-bar"><span role="status"></span><button class="end btn btn-accent">Check answer</button></div></form>`);
   bind("#stop", done);
   bind("#probe", async (form) => {
     const answer = form.elements.answer.value;
@@ -654,7 +654,7 @@ function ask(card, session, again = false, waitingCards = 0) {
  <h1 class="prompt">${esc(card.question)}</h1>
  ${card.exact ? '<p class="caption">Word for word' + (again ? " · practice only" : "") + "</p>" : ai ? "" : '<p>Grading by meaning is unavailable. This card will stay due. <a href="/starter-sets">Choose a word-for-word text</a> to practice exact recall.</p>'}
  <textarea name="answer" class="input" placeholder="${card.exact ? "Type the exact words" : "Answer in your own words"}" aria-label="Your answer" rows="2" enterkeyhint="done" required></textarea>
- <div class="line composer">${!card.exact && ai ? `<span class="attach" title="Audio, image or PDF, up to 650 KB"><label>${icons.clip}<span id="file-name">Attach a file</span><input type="file" name="file" aria-label="Attach an audio, image or PDF answer, up to 650 KB" accept=".mp3,.wav,.jpg,.jpeg,.png,.pdf"></label><button type="button" id="detach" aria-label="Remove file" hidden>✕</button></span>` : ""}<span role="status"></span><button type="submit" class="btn btn-accent end">Check answer</button></div></form>
+ <div class="line reply-bar">${!card.exact && ai ? `<span class="attach" title="Audio, image or PDF, up to 650 KB"><label>${icons.clip}<span id="file-name">Attach a file</span><input type="file" name="file" aria-label="Attach an audio, image or PDF answer, up to 650 KB" accept=".mp3,.wav,.jpg,.jpeg,.png,.pdf"></label><button type="button" id="detach" aria-label="Remove file" hidden>✕</button></span>` : ""}<span role="status"></span><button type="submit" class="btn btn-accent end">Check answer</button></div></form>
  ${
    again
      ? ""
