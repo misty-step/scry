@@ -9,7 +9,8 @@ const privacy = `<p>Scry is a study app made by Misty Step. This page explains w
    <h2>Signing in</h2><p>Sign-in uses Better Auth with an emailed link or a passkey. We send sign-in emails through Cloudflare Email Sending. One cookie keeps you signed in; your browser also remembers your light or dark appearance choice.</p>
    <h2>Readwise</h2><p>If you connect Readwise, Scry stores your access token encrypted and sends it only to Readwise. Sync imports highlights, selected Reader articles, notes and source details into your private library. Disconnect deletes the stored token, not your cards or reviews.</p>
    <h2>Payments</h2><p>Stripe handles subscriptions and payments. Your card details go straight to Stripe and never reach Scry. We keep only Stripe’s customer and subscription references, your plan status and your receipts.</p>
-   <h2>When you study</h2><p>Word-for-word checks stay inside Scry. When you choose Bridge this, we send that card and up to 40 other cards from your library to the same providers, so the explanation can connect them. For AI checks we send the question, the expected answer and your answer, including any file you attach, to OpenRouter and the model provider it uses. Drafting cards sends your topic or notes. Scry doesn’t keep attached files after checking them.</p>
+   <h2>When you study</h2><p>Word-for-word checks stay inside Scry. For AI checks we send the question, the expected answer and your answer, including any file you attach, to OpenRouter and the model provider it uses. Drafting cards sends them your topic or notes. Scry doesn’t keep attached files after checking them.</p>
+   <p>If you keep missing a card, you can ask Scry to explain it through other cards you already have. The button for that is called “Bridge this”. Only when you press it do we send that card, and up to 40 others from your library, to the same providers.</p>
    <h2>The card on the home page</h2><p>If you answer the sample card without an account, we send your answer to OpenRouter and the model provider it uses to check it. Scry doesn’t save the answer. To limit how often the card is used, we count the day’s answers under a scrambled code made from your IP address and delete those counts once the next day’s begin.</p>
    <h2>No advertising or tracking</h2><p>Scry has no ads, no advertising trackers, no analytics cookies and no third-party scripts. We don’t sell or rent your information, and we don’t use it to advertise to you.</p>
    <h2>Usage counts and error reports</h2><p>To see whether Scry is working and being used, Scry’s own server tells PostHog when a page opens and when you start studying, review a card, sync Readwise or create an account. Each count carries the page, the time and a scrambled code instead of who you are; the code for a visitor who isn’t signed in changes every day. Your email, IP address, answers and cards are never included, and PostHog keeps no profile or location for you. If something breaks, the server sends Sentry a short error report naming only the page, the kind of error and where in Scry’s code it happened, never the error’s text.</p>
@@ -72,10 +73,10 @@ const footerPrint = (
 const recallCard = `<section class="recall" aria-label="Try a card">
     <div class="recall-sheet">
       <form class="recall-face" id="recall">
-        <p class="recall-top"><span>Try a card</span><span>No account needed</span></p>
+        <p class="recall-top"><span>Try a card</span></p>
         <h2><label for="recall-answer">${sample.question}</label></h2>
         <textarea class="input" id="recall-answer" name="answer" rows="2" maxlength="300" required autocomplete="off" enterkeyhint="done" placeholder="Answer in your own words"></textarea>
-        <div class="recall-foot"><p id="recall-status" role="status"></p><button class="btn">Check</button></div>
+        <div class="recall-foot"><p id="recall-status" role="status"></p><p class="recall-note">No account needed. An AI provider checks your answer.</p><button class="btn">Check</button></div>
       </form>
       <div class="recall-face recall-back" id="recall-back" tabindex="-1" role="group" aria-label="Your result" hidden></div>
     </div>

@@ -231,7 +231,37 @@ function part({ mime, data }: Attachment) {
   return { type: "image_url", image_url: { url } };
 }
 
-// Ask each model in turn to pick one criterion. Only a confident choice counts.
+export type Answer = {
+  choice: string;
+  confidence?: number;
+  probabilities?: Record<string, number>;
+};
+// Only a confident choice counts.
+function confident({ choice, confidence, probabilities }: Answer) {
+  if (
+    choice === "abstain" ||
+    (!probabilities && confidence === undefined) ||
+    (confidence !== undefined && confidence < 0.5)
+  )
+    return null;
+  if (probabilities) {
+    const sum = Object.values(probabilities).reduce((a, b) => a + b, 0);
+    const runner = Math.max(
+      ...Object.entries(probabilities)
+        .filter(([k]) => k !== choice)
+        .map(([, v]) => v),
+    );
+    if (
+      Math.abs(sum - 1) > 1e-6 ||
+      probabilities[choice] < 0.8 ||
+      probabilities[choice] - runner < 0.2
+    )
+      return null;
+  }
+  return choice;
+}
+
+// Ask each model in turn to pick one criterion, until one settles it.
 export async function decide<K extends string>(
   key: string | undefined,
   ask: {
@@ -239,6 +269,7 @@ export async function decide<K extends string>(
     state: unknown;
     criteria: Record<K | "abstain", string>;
     instructions: string;
+    settle?: (answer: Answer) => K | null;
   },
   send: (dispatch: () => Promise<Response>) => Promise<Response>,
 ): Promise<{ judge: string; choice: K } | "allowance" | null> {
@@ -286,28 +317,8 @@ export async function decide<K extends string>(
       if (!res.ok) return null;
       const data = response.parse(await res.json());
       if (receipt(data.model).model !== model) return null;
-      const { choice, confidence, probabilities } = data.answers.recall;
-      if (
-        choice === "abstain" ||
-        (!probabilities && confidence === undefined) ||
-        (confidence !== undefined && confidence < 0.5)
-      )
-        continue;
-      if (probabilities) {
-        const sum = Object.values(probabilities).reduce((a, b) => a + b, 0);
-        const runner = Math.max(
-          ...Object.entries(probabilities)
-            .filter(([k]) => k !== choice)
-            .map(([, v]) => v),
-        );
-        if (
-          Math.abs(sum - 1) > 1e-6 ||
-          probabilities[choice] < 0.8 ||
-          probabilities[choice] - runner < 0.2
-        )
-          continue;
-      }
-      return { judge: data.model, choice: choice as K };
+      const choice = (ask.settle ?? confident)(data.answers.recall);
+      if (choice) return { judge: data.model, choice: choice as K };
     } catch {
       return null; // Never replay an ambiguous provider call.
     }

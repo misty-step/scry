@@ -1,6 +1,6 @@
 {
   "private": true,
-  "version": "0.17.0",
+  "version": "0.17.1",
   "type": "module",
   "scripts": {
     "check": "tsc --noEmit && node --check public/screen.js",
@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.31",
-    "@misty-step/manaburn": "github:misty-step/manaburn#6198625bb266ecc9fbc518eeb8a2eae11446c1b5",
+    "@misty-step/manaburn": "github:misty-step/manaburn#603198f90ae825beda199e79108d4a8b566aa159",
     "better-auth": "^1.7.31",
     "hono": "^5.0.3",
     "zod": "^4.6.7"

@@ -229,6 +229,11 @@ test("unknown addresses are real 404s, signup offers only an email, and the lice
 
   const home = await (await w.fetch("/")).text();
   assert.match(home, /id="recall"/);
+  assert.match(home, /No account needed\. An AI provider checks your answer\./);
+
+  // The policy says what a button does before it names it.
+  const policy = await (await w.fetch("/privacy")).text();
+  assert.match(policy, /explain it through other cards you already have/);
 });
 
 test("signed-out surfaces have no idle loops", () => {

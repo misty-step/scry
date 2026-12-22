@@ -250,6 +250,27 @@ redirecting to `/signin`. `/LICENSE` is HTML; the raw text stays at
 unused, the print shimmer timer and both endless CSS animations.
 Run `node --test test/sample.test.mts test/landing.test.mts`.
 
+## 0.17.1 · A stricter, clearer sample card
+
+The home page card no longer rewards an answer that is false, contradicts
+itself or only names a topic, and off-topic text gets a verdict instead of an
+error. The whole answer is shown beside its verdict. **Check** stays readable
+under the pointer. A check that fails doesn't use up one of the day's answers,
+and running out offers a free trial. Closing the passkey prompt is described as
+that. The card says an AI provider checks the answer, and the privacy page
+explains **Bridge this**.
+
+Technical changelog: no schema migration. `POST /api/sample` asks
+`google/gemini-decision-2` alone, as Study does first; Jev 1.16 was confidently
+wrong on answers like "physics". Its descriptions split false claims from
+incomplete ones, and the verdict with the most total probability wins, so doubt
+between two reasons is no longer a 503. A failed check is returned to the
+visitor's count but not the day's. Both limits answer 429. Other callers of
+`decide` keep their thresholds. `test/sample-gold.json` holds real replies to
+right, false, empty and hostile answers for the exact rubric; after changing it,
+record again with `SAMPLE_GOLD_KEY=… node --test test/sample.test.mts`.
+Manaburn is pinned to 603198f.
+
 A local preview behind a public address needs
 `wrangler dev --host <name> --upstream-protocol https`; otherwise wrangler
 rewrites the Origin header and every write is refused.

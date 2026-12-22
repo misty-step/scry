@@ -517,6 +517,13 @@ verdict: without a model there is no card. The FAQ no longer explains practice.
   1440×900 and 390×844. Words sit right of the card on desktop. On phones the
   order is headline, card, action, all on the page gutter. Both faces have one
   height, so turning the card moves nothing.
+- **The judged words.** Show the visitor's whole answer beside its verdict,
+  wrapped, never cut. On phones it takes the full width above **Try again**.
+  Keep each reason to two lines there.
+- **Before and after.** At rest the card's foot says no account is needed and an
+  AI provider checks the answer. When the day's answers run out, **Check** gives
+  way to a **Start a free trial** link. Any hover that repaints a button names
+  its text color too.
 - **Motion.** The turn is the page's one flourish: 150 ms to the edge, 260 ms
   back to flat, on real feedback only. Reduced motion swaps the faces. Prints
   are still: no shimmer, breathing light or orbit.

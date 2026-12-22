@@ -358,6 +358,7 @@ html:has(.public-print) {
 }
 .recall-foot p {
   flex: 1;
+  text-wrap: pretty;
   text-align: left;
 }
 .recall .btn {
@@ -385,11 +386,14 @@ html:has(.public-print) {
   font: 400 17px/1.45 var(--text);
   color: var(--recall-body);
 }
+/* Every word of the answer that was judged, on as many lines as it takes. */
 .recall .said {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+#recall-status:empty,
+#recall-status:not(:empty) + .recall-note {
+  display: none;
 }
 
 /* Colophon and full-bleed frontispiece. */
@@ -594,6 +598,12 @@ body .frame.foot-public {
     background: var(--type);
     color: var(--foil);
   }
+  /* Names both colors: the shared button hover repaints only the ground. */
+  .public-print .recall .btn:hover {
+    color: light-dark(#f7f3ea, #0e1115);
+    background: color-mix(in srgb, var(--recall-ink) 86%, var(--recall-body));
+    border-color: transparent;
+  }
   .public-print .hero-act .btn:hover {
     box-shadow:
       0 0 0 3px var(--sheet),
@@ -668,14 +678,23 @@ body .frame.foot-public {
   }
   /* The art takes the height the words and card leave, and no more. */
   [data-edition="c"] .hero-art {
-    --size: clamp(96px, 100svh - 590px, 300px);
+    --size: clamp(96px, 100svh - 610px, 300px);
   }
   .recall {
-    margin-top: calc(clamp(96px, 100svh - 590px, 300px) * 0.7);
+    margin-top: calc(clamp(96px, 100svh - 610px, 300px) * 0.7);
     text-align: left;
   }
+  /* Tall enough for a two-line answer, so turning it moves nothing. */
   .recall-sheet {
-    min-height: 284px;
+    min-height: 304px;
+  }
+  .recall-back .recall-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .recall-back .btn {
+    align-self: end;
   }
   .recall-face {
     padding: 12px 16px 16px;

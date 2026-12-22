@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { setup } from "./api-fixture.mts";
-import sample, { sample as card } from "../src/sample.ts";
+import sample, { lean, outcomes, sample as card } from "../src/sample.ts";
 
 const rateLimit = readFileSync(new URL("../auth.sql", import.meta.url), "utf8")
   .split("\n")
@@ -12,10 +13,12 @@ test("sample card: one model judgment, the real schedule, nothing saved, bounded
   const DB = await setup(t);
   await DB.prepare(rateLimit.replace("table", "table if not exists")).run();
   const calls: any[] = [];
-  let choice = "right";
+  let choice = "right",
+    down = false;
   t.mock.method(globalThis, "fetch", async (_: string, init: RequestInit) => {
     const ask = JSON.parse(String(init.body));
     calls.push(ask);
+    if (down) return new Response("unavailable", { status: 502 });
     return Response.json({
       model: ask.model,
       answers: { recall: { type: "choice", choice, confidence: 0.95 } },
@@ -41,25 +44,38 @@ test("sample card: one model judgment, the real schedule, nothing saved, bounded
   assert.equal(JSON.parse(calls[0].state).attempt, "light is quicker");
   for (const [picked, verdict] of [
     ["partial", "almost"],
+    ["same", "incorrect"],
+    ["mixed", "incorrect"],
+    ["spoiled", "incorrect"],
     ["order", "incorrect"],
     ["reversed", "incorrect"],
     ["blank", "incorrect"],
     ["other", "incorrect"],
+    ["bare", "incorrect"],
+    ["stray", "incorrect"],
+    ["abstain", "incorrect"],
   ]) {
     choice = picked;
     const result = await (await send("something")).json<any>();
     assert.deepEqual([result.verdict, result.days], [verdict, 1], picked);
-    assert.ok(result.reason.length < 90 && !result.reason.includes("\n"));
+    assert.ok(result.reason.length < 55 && !result.reason.includes("\n"));
   }
 
-  // Doubt and outages are never a grade.
-  choice = "abstain";
-  assert.equal((await send("hm")).status, 503);
-  assert.equal(
-    (await send("light", "192.0.2.1", { ...env, DECISIONS_KEY: undefined }))
-      .status,
-    503,
-  );
+  // An outage is never a grade, and never costs the visitor an answer.
+  const used = () =>
+    DB.prepare(
+      `SELECT count FROM "rateLimit" WHERE key LIKE 'sample:%:%'`,
+    ).first<number>("count");
+  const before = await used();
+  for (const failing of [{ DECISIONS_KEY: undefined }, {}]) {
+    down = true;
+    const res = await send("light", "192.0.2.1", { ...env, ...failing });
+    assert.equal(res.status, 503);
+    assert.match((await res.json<any>()).error, /still here/);
+    down = false;
+  }
+  assert.equal(before, 12);
+  assert.equal(await used(), before);
   for (const bad of ["", "   ", "x".repeat(301), 4])
     assert.ok([400, 422].includes((await send(bad)).status));
 
@@ -76,14 +92,16 @@ test("sample card: one model judgment, the real schedule, nothing saved, bounded
 
   // Twenty a day each, a thousand a day in all, and yesterday is swept up.
   choice = "right";
-  for (let n = 8; n < 20; n++) assert.equal((await send("light")).status, 200);
+  for (let n = 12; n < 20; n++) assert.equal((await send("light")).status, 200);
   const spent = calls.length;
-  assert.equal((await send("light")).status, 429);
+  const over = await send("light");
+  assert.equal(over.status, 429);
+  assert.match((await over.json<any>()).error, /all the sample answers/);
   assert.equal((await send("light", "192.0.2.2")).status, 200);
   await DB.prepare(
     `UPDATE "rateLimit" SET count=1000 WHERE key='sample:'||date('now')`,
   ).run();
-  assert.equal((await send("light", "192.0.2.3")).status, 503);
+  assert.equal((await send("light", "192.0.2.3")).status, 429);
   assert.equal(calls.length, spent + 1);
   await DB.prepare(`DELETE FROM "rateLimit"`).run();
   await DB.prepare(
@@ -96,4 +114,64 @@ test("sample card: one model judgment, the real schedule, nothing saved, bounded
     ).first("n"),
     0,
   );
+});
+
+// Real replies from the model for real and hostile answers. A changed rubric
+// makes them stale: record again with SAMPLE_GOLD_KEY set to a Decisions key.
+test("sample gold: false, empty and off-topic answers are never rewarded", async (t) => {
+  const file = new URL("./sample-gold.json", import.meta.url),
+    gold = JSON.parse(readFileSync(file, "utf8")),
+    key = process.env.SAMPLE_GOLD_KEY,
+    live = globalThis.fetch,
+    DB = await setup(t);
+  await DB.prepare(rateLimit.replace("table", "table if not exists")).run();
+  let rubric = "",
+    row: any[];
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    const { state, ...ask } = JSON.parse(String(init.body));
+    assert.equal(JSON.parse(state).attempt, row[0]);
+    rubric = createHash("sha256").update(JSON.stringify(ask)).digest("hex");
+    if (!key) {
+      assert.equal(rubric, gold.rubric, "the rubric changed: record again");
+      return Response.json(row[2]);
+    }
+    const { model, answers } = await (await live(url, init)).json<any>();
+    for (const [k, p] of Object.entries(answers.recall.probabilities))
+      answers.recall.probabilities[k] = Number(Number(p).toFixed(4));
+    return Response.json((row[2] = { model, answers }));
+  });
+  for (const [i, next] of gold.rows.entries()) {
+    row = next;
+    const res = await sample.request(
+      "/api/sample",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "cf-connecting-ip": "192.0.2." + Math.floor(i / 20),
+        },
+        body: JSON.stringify({ answer: row[0] }),
+      },
+      { DB, AUTH_SECRET: "s".repeat(40), DECISIONS_KEY: key ?? "test" },
+    );
+    assert.equal(res.status, 200, row[0]);
+    const want = { right: "correct", close: "almost", missed: "incorrect" };
+    assert.equal(
+      (await res.json<any>()).verdict,
+      want[row[1] as keyof typeof want],
+      row[0],
+    );
+  }
+  if (key)
+    writeFileSync(
+      file,
+      `{"rubric":${JSON.stringify(rubric)},"rows":[\n${gold.rows.map((r: any) => JSON.stringify(r)).join(",\n")}\n]}\n`,
+    );
+});
+
+test("doubt between two reasons is not doubt about the verdict", () => {
+  const split = { right: 0.4, mixed: 0.35, order: 0.25 };
+  assert.equal(lean({ choice: "right", probabilities: split }), "mixed");
+  assert.equal(lean({ choice: "bare" }), "bare");
+  for (const { why } of Object.values(outcomes)) assert.ok(why.length < 55);
 });

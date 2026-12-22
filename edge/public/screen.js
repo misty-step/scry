@@ -37,7 +37,10 @@ async function request(path, data, method = data ? "POST" : "GET") {
   });
   if (!r.ok) {
     if (r.status === 401 && view) location.assign("/signin");
-    throw Error(res.error || res.message || "Please try again.");
+    throw Object.assign(
+      Error(res.error || res.message || "Please try again."),
+      { status: r.status },
+    );
   }
   return res;
 }
@@ -222,6 +225,12 @@ bind("#recall", async (form) => {
     result = await request("sample", { answer });
   } catch (error) {
     status.textContent = error.message;
+    // Out of answers for today: what was Check becomes the way to go on.
+    if (error.status === 429) {
+      $("#recall .btn").outerHTML =
+        '<a class="btn" href="/signup">Start a free trial</a>';
+      $("#recall .btn").focus({ preventScroll: true });
+    }
     return;
   }
   status.textContent = "";
@@ -242,7 +251,7 @@ bind("#recall", async (form) => {
 $("#recall textarea")?.addEventListener("keydown", (e) => {
   if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
   e.preventDefault();
-  $("#recall").requestSubmit();
+  $("#recall button")?.click();
 });
 
 const library = '<a class="btn" href="/library">Browse topics</a>';
