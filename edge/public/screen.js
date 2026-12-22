@@ -294,6 +294,8 @@ const icons = {
   ),
 };
 const explain = "Explain with cards I know";
+// Every place that offers this on a due card says what it does to the card.
+const returns = "Shows the answer, so this card returns tomorrow.";
 const pinLabel = (pinned) =>
   pinned ? "Unpin this topic" : "Study this topic first";
 // A control that says what it does before it is pressed.
@@ -660,7 +662,7 @@ function ask(card, session, again = false, waitingCards = 0) {
      ? ""
      : `<section class="card-options" aria-label="This card">
  ${struggling ? `<p class="struggle">You’ve missed this ${card.misses} times. Seeing how it fits with what you know can help it stick.</p>` : ""}
- ${option("button", `id="connect-card" class="option${struggling ? " option-strong" : ""}" data-key="b"`, "explain", explain, "Shows the answer, so this card returns tomorrow.")}
+ ${option("button", `id="connect-card" class="option${struggling ? " option-strong" : ""}" data-key="b"`, "explain", explain, returns)}
  ${option("button", `id="boost" class="option" data-key="p" aria-pressed="${!!card.pinned}"`, "pin", pinLabel(card.pinned), card.pinned ? "Its cards go back to the usual order." : "Its cards come before all the others.")}
  ${option("button", 'id="retire" class="option" data-key="e"', "archive", "Archive this card", "Stops asking it. Bring it back any time.")}</section>
  <nav class="ways" aria-label="Your session">
@@ -972,7 +974,7 @@ async function queue() {
   <input type="checkbox" data-pick="${c.id}" aria-label="Select: ${esc(c.question)}" data-key="x" ${picked.has(c.id) ? "checked" : ""}>
   <div class="queue-text"><a href="/library/items/${c.id}">${esc(c.question)}</a>
    <p>${c.priority ? '<span class="flag-pin">Pinned</span>' : ""}<span>${esc(c.idea)}</span>${c.misses >= 2 ? `<span class="flag-miss">Missed ${c.misses} times</span>` : ""}${c.new ? "<span>New</span>" : ""}</p></div>
-  <div class="triage-actions"><button class="chip" data-do="archive" data-key="e">Archive</button><button class="chip" data-do="pin" data-key="p" aria-pressed="${c.pinned}">${c.pinned ? "Unpin topic" : "Study topic first"}</button><button class="chip${c.misses >= 2 ? " chip-strong" : ""}" data-do="bridge" data-key="b">${explain}</button></div></li>`;
+  <div class="triage-actions"><button class="chip" data-do="archive" data-key="e">Archive</button><button class="chip" data-do="pin" data-key="p" aria-pressed="${c.pinned}">${c.pinned ? "Unpin topic" : "Study topic first"}</button><button class="chip${c.misses >= 2 ? " chip-strong" : ""}" data-do="bridge" data-key="b">${explain}<small>Card returns tomorrow</small></button></div></li>`;
     const aside = (name, title, group, label, when) =>
       group.total
         ? `<details class="aside-group" data-group="${name}" ${open.has(name) ? "open" : ""}><summary>${title} · ${group.total}</summary><ul>${group.cards
@@ -1178,7 +1180,7 @@ function renderItem(item, history, resources) {
    )
    .join("")}
  ${item.archived ? "<p><strong>Archived.</strong> It stays out of reviews until you bring it back.</p>" : item.snoozed ? `<p><strong>Returning later</strong> · ${esc(item.schedule.due)}</p>` : ""}
- <div class="card-options item-options">${option("button", 'id="connect-card" class="option" data-key="b"', "explain", explain, "Shows how this answer links to the rest of your library.")}${item.archived || item.snoozed ? option("button", 'id="back" class="option"', "pin", "Return to reviews", "Scry starts asking this card again.") : option("button", 'id="retire" class="option" data-key="e"', "archive", "Archive this card", "Stops asking it. Bring it back any time.")}</div>
+ <div class="card-options item-options">${option("button", 'id="connect-card" class="option" data-key="b"', "explain", explain, !item.archived && !item.snoozed && item.schedule.due === "due today" ? returns : "Shows how this answer links to the rest of your library.")}${item.archived || item.snoozed ? option("button", 'id="back" class="option"', "pin", "Return to reviews", "Scry starts asking this card again.") : option("button", 'id="retire" class="option" data-key="e"', "archive", "Archive this card", "Stops asking it. Bring it back any time.")}</div>
  <div class="line">${button("edit", "Edit card")}<button id="remove">Remove card</button></div>
  <section class="sheet"><h2>Review history</h2>${item.readwise ? `<p>Next review: ${esc(item.schedule.due)} · ${esc(date(item.schedule.due_at))}</p>` : ""}${history.map((r) => `<div><small>${date(r.at)} · ${esc(r.verdict)}</small><p>${esc(r.answer)}</p><p class="caption">${esc(r.reason)}</p></div>`).join("") || "No reviews yet."}</section>`,
   );

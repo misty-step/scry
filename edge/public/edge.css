@@ -1118,6 +1118,13 @@ p) {
   border-color: var(--accent);
   color: var(--accent);
 }
+.chip small {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink-muted);
+  font: inherit;
+  font-weight: 400;
+}
 .triage-actions {
   display: flex;
   flex-wrap: wrap;

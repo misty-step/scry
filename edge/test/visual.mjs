@@ -155,6 +155,13 @@ try {
     await p.goto("/library");
     await p.waitForSelector("#list .entry");
     await snap("topics");
+    // Explaining a due card moves it, so both lists say so before the press.
+    await p.goto("/queue");
+    await p.getByText("Card returns tomorrow").first().waitFor();
+    await snap("queue");
+    await p.locator(".queue-row a").first().click();
+    await p.getByText("so this card returns tomorrow").waitFor();
+    await snap("card");
     await p.goto("/settings");
     await p.waitForSelector("#tz");
     assert.equal(

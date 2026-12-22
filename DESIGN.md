@@ -495,7 +495,8 @@ the FSRS schedule.
 
 **Explain with cards I know** draws on the learner's other cards and names the
 ones it used. It shows the answer, so a card due today moves to tomorrow, and
-the control says so before it is pressed. Without inference, say so, keep the
+the control says so before it is pressed: in Study, in the queue and on the
+card's page. Without inference, say so, keep the
 answer hidden, leave the schedule alone and list same-topic cards as exactly that.
 
 ## Facing pages, waiting and Settings · 22 December 2026
