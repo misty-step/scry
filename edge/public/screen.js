@@ -207,10 +207,14 @@ async function turn(next) {
     half = (from, to, duration, easing) =>
       still
         ? null
-        : sheet.animate([{ transform: tilt(from) }, { transform: tilt(to) }], {
-            duration,
-            easing,
-          }).finished;
+        : Promise.race([
+            sheet.animate(
+              [{ transform: tilt(from) }, { transform: tilt(to) }],
+              { duration, easing },
+            ).finished,
+            // A page that isn't painting never finishes; show the verdict.
+            new Promise((done) => setTimeout(done, duration + 100)),
+          ]);
   await half(0, 90, 150, "cubic-bezier(.5, 0, 1, .6)");
   for (const face of sheet.children) face.hidden = face !== next;
   await half(-90, 0, 260, "cubic-bezier(.2, 0, 0, 1)");
