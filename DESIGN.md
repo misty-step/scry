@@ -447,26 +447,22 @@ Use the same question, attempt and outcome to compare compositions across recall
 
 The subject and actual question are the interface. Show a small Practice cue, the usual answer field with voice, and one Check action. Keep a way to learn first and a way out. No proposal title, rationale, motivational copy, analytics, duplicate prompt or reservation step in the reading path. A result leads with what to understand. Put comparison and evidence within reach. On a fresh Study visit with no scheduled work the exercise can stand on its own. On explicit completion offer it only by choice. Preserve due reviews, deliberate stopping and the working set choices. Finishing the exercise gives a clear stopping point. Keep the separate controls for focus, analysis and durable changes under Study in Settings. Topics starts with the three learning states.
 
-### Optional placement and Explain-Back
+### Optional placement, and help after a miss
 
 Learners coming to a familiar subject want to know what they can skip, not
-how the scheduler works. Put the optional check beside Study for a new set.
+how the scheduler works. Offer **Test out what I already know** as a full
+control with its own line of explanation, beside Study for a new set.
 Show one question at a time, the six-question limit and a way to finish.
-Report only what the learner demonstrated. For a learner uncertain whether
-they really understand a card, Explain-Back puts their explanation alongside
-the key idea (stacked on phones). Only in this opt-in mode, the learner picks the next interval with Again,
-Hard, Good or Easy after seeing the judgment. This is a scheduling choice,
-not a replacement for Scry’s verdict. Skip advances without scheduling;
-Finish ends the session. Ordinary Study still has no manual ratings.
-A follow-up is optional assisted practice. Keep the question, learner’s
-reply and coaching together, with the original session position above.
-The placement summary distinguishes the 0–5 score for this sample from
-the long-term state shown in Topics. Explain an early stop after two misses.
-Remember the learner's Explain-Back preference on this browser.
-Resume placement in the same topic. Show the difference between graded
-answers and related questions deferred without a grade. Offer an immediate
-way to bring the latter back. On a clear miss, offer a guided follow-up
-without making ordinary review wait for it.
+Report only what the learner demonstrated. The summary distinguishes the 0–5
+score for this sample from the long-term state shown in Topics. Explain an
+early stop after two misses. Resume placement in the same topic.
+
+Scry judges every answer and sets every date. No screen offers a rating, an
+interval or a mode with a name to learn. After a conceptual miss or near miss,
+**Explain what I missed** goes over the gap and asks one practice question in
+place. It says that practice never changes the schedule. Keep the question,
+the learner's reply and the coaching together, and never make the next card
+wait for it.
 
 ## Readwise import
 
@@ -482,24 +478,43 @@ The loading desk occupies the same track as the answer. Preserve the Delphi
 print on the last page. Its orbital mark is printed and still.
 Use the four-view release gate in [SKILL.md](SKILL.md).
 
-## Sorting the queue · 21 December 2026
+## Sorting the queue · 22 December 2026
 
-A pile of due cards is a sorting job before it is a study job. **Sort the
-queue** lists what is due, pinned topics first, with one row of plain choices:
-**Tomorrow**, **In a week**, **Archive**, **Pin topic** and **Bridge this**.
-The same row sits quietly under the waiting card, so sorting never requires
-leaving Study. Say what happened and offer **Undo** in one bar, in the page
-where the card was, so it covers nothing. Archive is reversible and keeps history; deletion stays on the
-card's own page. Single keys (S, W, E, P, B, Z; J and K to move) work only
-outside a text field.
+A pile of due cards is a sorting job before it is a study job. **Sort the whole
+queue** sits under the waiting card as a bordered control that says how many
+cards are due. The page lists them, pinned topics first. Each card has the same
+three choices, on every surface, each with a line saying what happens:
+**Explain with cards I know**, **Study this topic first** and **Archive this
+card**. Never offer to put a card off for a day or a week: timing is Scry's job.
+Say what happened and offer **Undo** in one bar, in the page where the card was,
+so it covers nothing. Archive is reversible and keeps history; deletion stays on
+the card's own page. Single keys work only outside a text field.
 
-Pinning changes order, never dates. Snoozing and archiving never write a
-review or move the FSRS schedule.
+Pinning changes order, never dates. Archiving never writes a review or moves
+the FSRS schedule.
 
-**Bridge this** explains a card through the learner's other cards and names
-the ones it used. It shows the answer, so a card due today moves to tomorrow
-and the dialog says so. Without inference, say so, keep the answer hidden,
-leave the schedule alone and list same-topic cards as exactly that.
+**Explain with cards I know** draws on the learner's other cards and names the
+ones it used. It shows the answer, so a card due today moves to tomorrow, and
+the control says so before it is pressed. Without inference, say so, keep the
+answer hidden, leave the schedule alone and list same-topic cards as exactly that.
+
+## Facing pages, waiting and Settings · 22 December 2026
+
+Study and Topics turn like facing pages: a short slide and fade toward the
+chosen tab, with the masthead still. Under reduced motion the page simply
+changes. Settings opens without a turn.
+
+While a page loads, print what is already known (the masthead, the title, the
+three moons) and hold a quiet warm-ink block, in the final size and place, for
+each thing still to come. Nothing moves when it arrives. No spinner.
+
+A file is attached with a paperclip and the words **Attach a file**, then shown
+by name with a way to remove it. Never show the browser's own file control.
+
+Settings leads with the study day, appearance, account and library. The time
+zone is found on the first visit, says whether it matches this device, and saves
+on change. **Optional integrations** (Readwise, X bookmarks, API keys) follow on
+their own sheet, closed until wanted.
 
 ## The cover card and the way in · 22 December 2026
 

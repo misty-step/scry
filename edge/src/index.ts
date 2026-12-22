@@ -263,10 +263,10 @@ app.get("*", async (c) => {
     open || !uid
       ? null
       : await c.env.DB.prepare(
-          "SELECT theme, CASE WHEN ? = '/study' THEN NOT EXISTS (SELECT 1 FROM items WHERE user_id=users.id AND deleted_at=0) ELSE 0 END empty FROM users WHERE id=?",
+          "SELECT theme,tz='UTC' newcomer,CASE WHEN ? = '/study' THEN NOT EXISTS (SELECT 1 FROM items WHERE user_id=users.id AND deleted_at=0) ELSE 0 END empty FROM users WHERE id=?",
         )
           .bind(path, c.get("uid"))
-          .first<{ theme: string; empty: number }>();
+          .first<{ theme: string; empty: number; newcomer: number }>();
   return c.html(
     page(
       lost ? "/404" : path,

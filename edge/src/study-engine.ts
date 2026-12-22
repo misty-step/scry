@@ -16,11 +16,8 @@ export const labels = {
   missed: "incorrect",
 } as const;
 export type Verdict = keyof typeof labels;
-export const ratings = { again: 1, hard: 2, good: 3, easy: 4 } as const;
-export type Rating = keyof typeof ratings;
 export type Judgment = {
   followup?: string;
-  rating?: Rating;
   placement?: boolean;
   verdict: Verdict;
   reason: string;
@@ -31,13 +28,9 @@ const DAY = 86400;
 const clamp = (x: number, l: number, h: number) => Math.min(h, Math.max(l, x));
 
 // FSRS-4.5, same weights, target retention and bounds as internal/srs.
-export function next(
-  m: Memory,
-  v: Verdict,
-  at: number,
-  rating?: Rating,
-): Memory {
-  const g = rating ? ratings[rating] : { right: 3, close: 2, missed: 1 }[v];
+// The verdict alone sets the grade; nobody rates their own recall.
+export function next(m: Memory, v: Verdict, at: number): Memory {
+  const g = { right: 3, close: 2, missed: 1 }[v];
   if (
     !Number.isInteger(g) ||
     !Number.isSafeInteger(at) ||
@@ -57,7 +50,7 @@ export function next(
         m.due_at - m.last_review > 3650 * DAY))
   )
     throw Error("Invalid scheduling transition");
-  let stability = [0.4872, 1.4003, 3.7145, 13.8206][g - 1],
+  let stability = [0.4872, 1.4003, 3.7145][g - 1],
     difficulty = 5.1618 - (g - 3) * 1.2298;
   if (m.reps > 0) {
     const s = m.stability,
@@ -79,7 +72,7 @@ export function next(
                 (11 - d) *
                 s ** -0.1367 *
                 (Math.exp(1.0461 * (1 - r)) - 1) *
-                (g === 2 ? 0.2272 : g === 4 ? 2.8755 : 1)),
+                (g === 2 ? 0.2272 : 1)),
       0.1,
       3650,
     );

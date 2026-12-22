@@ -52,7 +52,7 @@ for (const width of [1280, 390]) {
   try {
     await p.goto(origin);
     await snap("home");
-    await p.locator('a[href="/signup"]').click();
+    await p.locator('a.btn-accent[href="/signup"]').click();
     await p.waitForLoadState("domcontentloaded");
     await p.getByRole("button", { name: "Start my free trial" }).waitFor();
     assert.equal(await p.locator("#pass").count(), 0);
@@ -63,7 +63,7 @@ for (const width of [1280, 390]) {
     await p.locator("#begin").click();
     await p.locator("textarea").fill("I met a traveller from an antique land");
     await snap("study");
-    await p.locator("#answer button").click();
+    await p.locator("#answer button[type=submit]").click();
     await p.getByRole("heading", { name: "Correct", exact: true }).waitFor();
     await snap("review");
     await p.locator("#finish").click();
@@ -95,7 +95,7 @@ for (const width of [1280, 390]) {
     await p.locator("#discard").waitFor({ state: "detached" });
     assert.equal((await ctx.request.get(origin + "/api/backup")).status(), 404);
     await p.locator("#register").click();
-    await p.getByText("1 saved").waitFor();
+    await p.getByText("1 passkey saved").waitFor();
     await p.locator("#out").click();
     await p.waitForURL(origin + "/");
     await p.locator('a[href="/signin"]').click();

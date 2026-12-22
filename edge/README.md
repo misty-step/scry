@@ -96,7 +96,7 @@ Restores the Dec 18 Cobalt Globe full-bleed hero, Umber Gable editorial colophon
 
 Technical changelog: adds `edge/public/landing/{globe.jpg,delphi.jpg,grain.svg,plates.js,press.css}` scoped to `/`, removes `field.js` from `edge/assets.sh` and `edge/src/page.ts`, removes `.specimen` markup/styles/script from `landing.html`/`edge.css`/`screen.js`, and switches `theme.js`/`screen.js` to unset `data-theme` in system mode and flip directly to the opposite of the active OS scheme on click 1.
 
-## 0.11.0 · Explain-Back and placement
+## 0.11.0 · Placement
 
 On a new topic, choose **Test out what I already know**. Each answer schedules
 one new conceptual card. Correct recalls return in four days; other cards
@@ -107,25 +107,19 @@ or **Finish**. Placement scores average the sampled answers per concept (5 corre
 from Topics, not instead of it. A single
 success is Learning, not Mastering. There is no credit for unseen cards.
 
-**Explain-Back** in Study checks a written explanation before the learner
-picks Again, Hard, Good or Easy to schedule the next review. The choice
-does not overwrite the model judgment. Skip leaves the card due and continues.
-Placement never draws from the standard daily introduction allowance.
-Open the optional follow-up for one assisted exchange. It uses Helium
-for coaching, never for a second scheduled grade. Pending feedback survives reload. The ordinary review and exact-text
-paths do not make extra model calls.
+Placement never draws from the standard daily introduction allowance. (0.11.0
+also shipped Explain-Back, where the learner picked the next interval. 0.18.0
+removed it: Scry alone judges and schedules.)
 
 Technical changelog: new Worker routes under /api/v1/recall use the existing
 session, transactional FSRS and allowance records; no migration. Placement
-uses study_mode 6. Explain-Back uses a conditional answer_draft write while
-checking, then holds the answer, reference and server verdict until confirmation
-or session end. Decision 2 takes complete answers and misses at 90% or higher;
+uses study_mode 6. Decision 2 takes complete answers and misses at 90% or higher;
 the same fast request identifies the kind of mistake and pairs it with the
 reference on a clear miss. Helium checks partial answers and ambiguity and asks a follow-up question.
 A failed judge does not move a card.
 
 Run `node --test test/recall.test.mts` for eight labeled examples and the
-placement / confirmation histories. The offline test replays the captured
+placement histories. The offline test replays the captured
 Decision and Helium responses in case order, including a correct but uncertain
 paraphrase. It tests the recorded judgments and routing, not future provider
 quality. Set RECALL_HISTORY to a file prefix to save history summaries.
@@ -230,6 +224,8 @@ draft). Snoozing no longer overwrites `due_at`. Pins now order due cards first
 and replan the open session. Memory aids are `learning_resources` explainers.
 Run `node --test test/triage.test.mts`.
 
+The labels and the day and week snoozes changed in 0.18.0, below.
+
 ## 0.17.0 · Try a card before signing up
 
 The home page now has one real card. Answer it without an account and Scry
@@ -276,3 +272,29 @@ Manaburn is pinned to 603198f.
 A local preview behind a public address needs
 `wrangler dev --host <name> --upstream-protocol https`; otherwise wrangler
 rewrites the Origin header and every write is refused.
+
+## 0.18.0 · Scry judges, you recall
+
+Study asks one plain question: what do you remember? Scry reads the answer,
+says why in one line and sets the next review. Nobody grades themselves or
+picks an interval anywhere. After a miss, **Explain what I missed** goes over
+the gap and asks one practice question that never changes the schedule. The
+other choices say what they do: **Explain with cards I know**, **Study this
+topic first**, **Archive this card**, **Test out what I already know** and
+**Sort the whole queue**. Study and Topics turn like facing pages, and a page
+holds its shape while it loads. The NATO alphabet is one topic of 26 cards.
+Settings finds your time zone on the first visit, keeps everyday choices first
+and puts Readwise, X bookmarks and API keys under **Optional integrations**.
+
+Technical changelog: `POST /api/v1/recall/check` is placement only and accepts
+no rating; `/recall/practice` needs a saved answer. `users.tz = 'UTC'` means
+nobody has chosen yet, so the first signed-in page saves the browser's zone;
+choosing UTC stores `Etc/UTC`. The agent API keeps its documented snooze
+routes. `public/theme.js` opts Study and Topics into cross-document view
+transitions before any stylesheet loads, and not under reduced motion.
+`api-shelf.ts` joins the NATO sections for new libraries. For libraries that
+already have the set, run this once at release, before the deploy (safe to
+repeat): `npx wrangler d1 execute DB --remote -c wrangler.production.jsonc
+--file=migration/nato.sql`. Manaburn is pinned to 193b718.
+Run `node --test test/recall.test.mts test/nato.test.mts`, then
+`node test/visual.mjs`.

@@ -5,14 +5,8 @@ import { body, type Ctx } from "./api-common.ts";
 import { track } from "./telemetry.ts";
 import { coach, explain } from "./recall.ts";
 import { placement, restoreDeferred } from "./placement.ts";
-import { store, schedule, type Card, type Study } from "./study-store.ts";
-import {
-  labels,
-  ratings,
-  next,
-  type Rating,
-  type Judgment,
-} from "./study-engine.ts";
+import { store, schedule, type Study } from "./study-store.ts";
+import { labels } from "./study-engine.ts";
 
 const positive = z.number().int().positive();
 const stale = (c: Ctx) =>
@@ -23,20 +17,12 @@ const stale = (c: Ctx) =>
     },
     409,
   );
-type Check = {
-  key: string;
-  answer: string;
-  prompt: string;
-  reference: string;
-  judgment: Judgment;
-};
-
-// A server-only pending grade. Keep it on this one session item so a
-// double click cannot buy another judgment or confirm a different answer.
-function draft(db: Study, session: number, t: Card) {
+// One judgment per card at a time. The lock sits on this one session item, so
+// a double click cannot buy another.
+function lock(db: Study, session: number, item: number) {
   const where =
     " WHERE user_id=? AND session_id=? AND item_id=? AND review_id=0";
-  const args = [db.uid, session, t.id];
+  const args = [db.uid, session, item];
   return {
     read: () =>
       db
@@ -55,24 +41,6 @@ function draft(db: Study, session: number, t: Card) {
           db.uid,
         )
         .first()),
-  };
-}
-function feedback(t: Card, saved: Check, db: Study, rating?: Rating) {
-  return {
-    key: saved.key,
-    answer: saved.answer,
-    expected: t.answer,
-    verdict: labels[saved.judgment.verdict],
-    reason: saved.judgment.reason,
-    followup: saved.judgment.followup,
-    correction:
-      saved.judgment.verdict === "missed" &&
-      saved.judgment.judge.startsWith("google/gemini-decision-2"),
-    schedule: schedule(next(t, saved.judgment.verdict, db.now, rating), db.end),
-    ratings: (Object.keys(ratings) as Rating[]).map((name) => ({
-      name,
-      due: schedule(next(t, saved.judgment.verdict, db.now, name), db.end).due,
-    })),
   };
 }
 export function recallRoutes(
@@ -158,40 +126,27 @@ export function recallRoutes(
         const guide = "guide" in input;
         const reply = "reply" in input ? input.reply : undefined;
         const db = await store(c);
-        // Use only the server-issued question from the waiting explanation
-        // or the last completed probe. Never advance the diagnostic here.
+        // Help follows the answer just given, in Study or in a placement
+        // check. The verdict and schedule are already saved.
         const row = await db
           .q(
-            `SELECT si.answer_draft,si.review_id,si.help_draft FROM session_items si
+            `SELECT si.review_id,si.help_draft FROM session_items si
       JOIN study_sessions s ON s.id=si.session_id AND s.user_id=si.user_id
-      WHERE si.user_id=? AND si.session_id=? AND si.item_id=? AND s.ended_at=0 AND
-      ((s.study_mode=0 AND si.review_id=0) OR (s.study_mode=6 AND si.review_id=s.pending_review_id AND si.review_id>0))`,
+      WHERE si.user_id=? AND si.session_id=? AND si.item_id=? AND s.ended_at=0 AND s.study_mode IN (0,6)
+      AND si.review_id=s.pending_review_id AND si.review_id>0`,
             db.uid,
             session,
             item_id,
           )
-          .first<{
-            answer_draft: string;
-            review_id: number;
-            help_draft: string | null;
-          }>();
-        if (!row) return stale(c);
-        const review = row.review_id ? await db.review(row.review_id) : null;
-        const check: Check | undefined = row.answer_draft.startsWith("explain:")
-          ? JSON.parse(row.answer_draft.slice(8))
-          : undefined;
-        const original = review
-          ? JSON.parse(review.detail).followup
-          : check?.judgment.followup;
+          .first<{ review_id: number; help_draft: string | null }>();
+        const review = row && (await db.review(row.review_id));
+        if (!review || review.judge === "exact") return stale(c);
+        const original = JSON.parse(review.detail).followup;
         const cached = row.help_draft?.startsWith("coach:")
           ? JSON.parse(row.help_draft.slice(6))
           : {};
         if (guide) {
-          if (
-            (review?.verdict ?? check?.judgment.verdict) !== "missed" ||
-            original
-          )
-            return stale(c);
+          if (review.verdict === "right" || original) return stale(c);
           if (cached.guide) return c.json(cached.guide);
         } else if (cached.practice) return c.json(cached.practice);
         const followup = original ?? cached.guide?.followup;
@@ -199,21 +154,15 @@ export function recallRoutes(
         if (row.help_draft && !row.help_draft.startsWith("coach:"))
           return stale(c);
         const where =
-          " WHERE user_id=? AND session_id=? AND item_id=? AND review_id=? AND answer_draft=?";
-        const args = [
-          db.uid,
-          session,
-          item_id,
-          row.review_id,
-          row.answer_draft,
-        ];
-        const lock = crypto.randomUUID();
+          " WHERE user_id=? AND session_id=? AND item_id=? AND review_id=?";
+        const args = [db.uid, session, item_id, row.review_id];
+        const held_by = crypto.randomUUID();
         const held = await db
           .q(
             "UPDATE session_items SET help_draft=?" +
               where +
               " AND help_draft IS ? RETURNING item_id",
-            lock,
+            held_by,
             ...args,
             row.help_draft,
           )
@@ -223,9 +172,9 @@ export function recallRoutes(
           c.env,
           db.uid,
           {
-            question: review?.graded_prompt ?? check?.prompt,
-            reference: review?.graded_expected ?? check?.reference,
-            attempt: review?.answer ?? check?.answer,
+            question: review.graded_prompt,
+            reference: review.graded_expected,
+            attempt: review.answer,
             followup,
             reply,
           },
@@ -246,7 +195,7 @@ export function recallRoutes(
                   })
               : row.help_draft,
             ...args,
-            lock,
+            held_by,
           )
           .first();
         if (!released) return stale(c);
@@ -261,134 +210,88 @@ export function recallRoutes(
       },
     ),
   );
+  // Placement answers. Scry judges each one and sets its next review.
   app.post("/check", (c) =>
     body(
       c,
-      z.union([
-        z.strictObject({
-          ...base,
-          answer: text.refine((a) => !!a, "Write a short explanation first."),
-        }),
-        z.strictObject({
-          ...base,
-          key: z.uuid(),
-          rating: z.enum(["again", "hard", "good", "easy", "skip"]),
-        }),
-        z.strictObject({ ...base, resume: z.literal(true) }),
-      ]),
-      async (input) => {
+      z.strictObject({
+        ...base,
+        answer: text.refine((a) => !!a, "Write a short answer first."),
+      }),
+      async ({ session, item_id, answer }) => {
         const db = await store(c);
-        const s = await db
+        const scope = await db
           .q(
-            "SELECT study_mode,scope_idea_id FROM study_sessions WHERE user_id=? AND id=? AND ended_at=0 AND study_mode IN (0,6)",
+            "SELECT scope_idea_id FROM study_sessions WHERE user_id=? AND id=? AND ended_at=0 AND study_mode=6",
             db.uid,
-            input.session,
+            session,
           )
-          .first<{ study_mode: number; scope_idea_id: number }>();
-        if (!s) return stale(c);
-        const probe = s.study_mode === 6;
-        const t = (await db.entries(input.session)).find((t) => !t.review_id);
+          .first<number>("scope_idea_id");
+        const t = (await db.entries(session)).find((t) => !t.review_id);
         if (
+          !scope ||
           !t ||
           t.exact ||
-          t.id !== input.item_id ||
-          (probe &&
-            (t.reps || ![t.idea_id, t.deck_id].includes(s.scope_idea_id)))
+          t.reps ||
+          t.id !== item_id ||
+          ![t.idea_id, t.deck_id].includes(scope)
         )
           return stale(c);
-        const slot = draft(db, input.session, t);
+        const slot = lock(db, session, t.id);
         const raw = await slot.read();
         if (raw === null) return stale(c);
-        let saved: Check;
-        if (raw.startsWith("explain:")) {
-          saved = JSON.parse(raw.slice(8));
-          if (saved.prompt !== t.prompt || saved.reference !== t.answer) {
-            await slot.swap(raw, "");
-            return stale(c);
-          }
-        } else {
-          if (!("answer" in input)) return stale(c);
-          if (
-            raw.startsWith("checking:") &&
-            Number(raw.split(":")[1]) > db.now - 60
-          )
-            return c.json(
-              { error: "That answer is already being checked." },
-              409,
-            );
-          const key = crypto.randomUUID(),
-            lock = "checking:" + db.now + ":" + key;
-          if (!(await slot.swap(raw, lock))) return stale(c);
-          const j = await explain(
-            c.env,
-            db.uid,
-            t.prompt,
-            t.answer,
-            input.answer,
+        if (
+          raw.startsWith("checking:") &&
+          Number(raw.split(":")[1]) > db.now - 60
+        )
+          return c.json(
+            { error: "That answer is already being checked." },
+            409,
           );
-          if (!j || j === "allowance") {
-            await slot.swap(lock, raw);
-            return j
-              ? c.json(
-                  {
-                    error:
-                      "Not enough allowance. Your schedule hasn’t changed.",
-                  },
-                  402,
-                )
-              : c.json(
-                  {
-                    error:
-                      "Checking is unavailable. Your schedule hasn’t changed. Try again later.",
-                  },
-                  503,
-                );
-          }
-          saved = {
-            key,
-            answer: input.answer,
-            prompt: t.prompt,
-            reference: t.answer,
-            judgment: j,
-          };
-          if (!(await slot.swap(lock, "explain:" + JSON.stringify(saved))))
-            return stale(c);
+        const mine = "checking:" + db.now + ":" + crypto.randomUUID();
+        if (!(await slot.swap(raw, mine))) return stale(c);
+        const j = await explain(c.env, db.uid, t.prompt, t.answer, answer);
+        if (!j || j === "allowance") {
+          await slot.swap(mine, "");
+          return j
+            ? c.json(
+                {
+                  error: "Not enough allowance. Your schedule hasn’t changed.",
+                },
+                402,
+              )
+            : c.json(
+                {
+                  error:
+                    "Checking is unavailable. Your schedule hasn’t changed. Try again later.",
+                },
+                503,
+              );
         }
-        if (probe && !("answer" in input)) return stale(c);
-        if (!probe && !("key" in input)) return c.json(feedback(t, saved, db));
-        if ("key" in input && saved.key !== input.key) return stale(c);
-        const rating = "rating" in input ? input.rating : undefined;
-        if (rating === "skip") {
-          // Remove only this pending entry, not the card, history or schedule.
-          const skipped = await db
-            .q(
-              "DELETE FROM session_items WHERE user_id=? AND session_id=? AND item_id=? AND review_id=0 AND answer_draft=? RETURNING item_id",
-              db.uid,
-              input.session,
-              t.id,
-              raw,
-            )
-            .first();
-          return skipped ? c.json({ skipped: true }) : stale(c);
-        }
-        const result = feedback(t, saved, db, rating);
+        let after;
         try {
-          const plan = db.write(
-            t,
-            { ...saved.judgment, rating, placement: probe || undefined },
-            saved.answer,
-            input.session,
-          );
+          const plan = db.write(t, { ...j, placement: true }, answer, session);
           await db.db.batch(plan.statements);
+          after = plan.n;
         } catch {
+          await slot.swap(mine, "");
           return stale(c);
         }
-        track(c, "card_reviewed", {
-          via: "app",
-          explain_back: !probe,
-          placement: probe,
-        });
-        return c.json({ ...result, saved: true }, 201);
+        track(c, "card_reviewed", { via: "app", placement: true });
+        return c.json(
+          {
+            answer,
+            expected: t.answer,
+            verdict: labels[j.verdict],
+            reason: j.reason,
+            followup: j.followup,
+            correction:
+              j.verdict === "missed" &&
+              j.judge.startsWith("google/gemini-decision-2"),
+            schedule: schedule(after, db.end),
+          },
+          201,
+        );
       },
     ),
   );

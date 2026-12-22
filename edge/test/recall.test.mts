@@ -210,52 +210,29 @@ test("placement: adapt, enforce ownership and cap, preserve untested and exact c
     7,
   );
 });
-test("explain: feedback before consent, no forgery, one grade and one schedule", async (t) => {
-  const { call, DB, count, user, set } = await fixture(t, "explain");
+test("Scry judges: no answer path accepts a learner's own rating", async (t) => {
+  const { call, DB, count, set } = await fixture(t, "no-self-grading");
   await DB.prepare("UPDATE items SET deleted_at=1 WHERE exact=1").run();
   const { current, session } = await call("due?idea=1");
+  assert.equal("ratings" in current, false);
   const card = { session: session.id, item_id: current.id };
-  user(2);
+  for (const rating of ["again", "hard", "good", "easy", "skip"]) {
+    await call("recall/check", { ...card, answer: "Mine", rating }, 400);
+    await call("reviews", { item_id: current.id, answer: "Mine", rating }, 400);
+  }
+  // Placement questions only; ordinary cards go through /reviews.
   await call("recall/check", { ...card, answer: "Mine" }, 409);
-  user(1);
   set(5);
-  const result = await call("recall/check", { ...card, answer: "Mine" });
-  assert.equal(result.verdict, "correct");
-  assert.equal(
-    await DB.prepare("SELECT count(*) n FROM reviews").first("n"),
-    0,
-  );
-  assert.equal(
-    (await call("recall/check", { ...card, answer: "Mine" })).key,
-    result.key,
-  );
-  await call(
-    "recall/check",
-    { ...card, key: crypto.randomUUID(), rating: "good" },
-    409,
-  );
-  assert.equal((await call("due?idea=1")).current.feedback_ready, true);
-  assert.equal(
-    (await call("recall/check", { ...card, resume: true })).key,
-    result.key,
-  );
-  await call("recall/check", { ...card, key: result.key }, 400);
-  assert.deepEqual(
-    result.ratings.map((r: any) => r.name),
-    ["again", "hard", "good", "easy"],
-  );
-  const confirm = { ...card, key: result.key, rating: "again" };
-  await call("recall/check", confirm, 201);
-  await call("recall/check", confirm, 409);
+  let p = await call("recall/placement", { idea: 1 });
+  const answer = { session: p.session, item_id: p.current.id, answer: "Mine" };
+  const saved = await call("recall/check", answer, 201);
+  assert.equal(saved.verdict, "correct");
+  assert.equal(saved.ratings, undefined);
   assert.equal(count(), 1);
   assert.equal(
     await DB.prepare(
-      "SELECT count(*) n FROM items WHERE stability=0.4872 AND direct_verdict='right'",
+      "SELECT count(*) n FROM items WHERE stability=3.7145 AND direct_verdict='right'",
     ).first("n"),
-    1,
-  );
-  assert.equal(
-    await DB.prepare("SELECT count(*) n FROM reviews").first("n"),
     1,
   );
 });
@@ -288,120 +265,74 @@ test("two misses finish placement early; unchanged standard due queue remains av
   ]);
   assert.equal((await call("due")).current.id, 1);
 });
-test("no model receipt, expired plan, edits and exact cards cannot move the schedule", async (t) => {
+test("no model receipt, edits, double answers and an expired plan cannot move the schedule", async (t) => {
   const { call, set, DB } = await fixture(t, "unavailable");
-  const { current, session } = await call("due");
-  const card = { session: session.id, item_id: current.id, answer: "test" };
-  await call("recall/check", card, 409);
-  await DB.prepare("UPDATE items SET deleted_at=1 WHERE exact=1").run();
-  card.item_id = (await call("due")).current.id;
+  const p = await call("recall/placement", { idea: 1 });
+  const card = { session: p.session, item_id: p.current.id, answer: "test" };
   set(1);
   await call("recall/check", card, 503);
-  set(5);
-  const result = await call("recall/check", card);
-  const confirm = {
-    session: session.id,
-    item_id: card.item_id,
-    key: result.key,
-    rating: "easy",
-  };
-  await DB.prepare("UPDATE items SET answer='Changed' WHERE id=?")
-    .bind(card.item_id)
+  await DB.prepare("UPDATE session_items SET answer_draft=?")
+    .bind("checking:" + Math.floor(Date.now() / 1000) + ":other")
     .run();
-  await call("recall/check", confirm, 409);
+  await call("recall/check", card, 409);
   await DB.prepare("UPDATE subscriptions SET status='ended'").run();
-  await call("recall/check", confirm, 402);
+  await call("recall/check", card, 402);
   assert.equal(
     await DB.prepare("SELECT count(*) n FROM reviews").first("n"),
     0,
   );
-});
-
-test("skip: no review, no new session and the next card is waiting", async (t) => {
-  const { call, DB, set } = await fixture(t, "skip");
-  await DB.prepare("UPDATE items SET deleted_at=1 WHERE exact=1").run();
-  const { current, session } = await call("due");
-  const input = { session: session.id, item_id: current.id };
+  await DB.prepare("UPDATE subscriptions SET status='active'").run();
+  // An answer saved by the retired confirm step never blocks the card.
+  await DB.prepare("UPDATE session_items SET answer_draft='explain:{}'").run();
   set(5);
-  const { key } = await call("recall/check", { ...input, answer: "Test" });
-  await call("recall/check", { ...input, key, rating: "skip" });
-  await call("recall/check", { ...input, key, rating: "good" }, 409);
-  const next = await call("due");
-  assert.equal(next.session.id, session.id);
-  assert.notEqual(next.current.id, current.id);
-  assert.equal(
-    await DB.prepare("SELECT count(*) n FROM reviews").first("n"),
-    0,
-  );
-  assert.equal(
-    await DB.prepare("SELECT reps FROM items WHERE id=?")
-      .bind(current.id)
-      .first("reps"),
-    0,
-  );
+  await call("recall/check", card, 201);
 });
-test("rating: learner controls timing, never overwrites the model's verdict", async (t) => {
-  const { call, DB, set } = await fixture(t, "rating");
-  await DB.prepare("UPDATE items SET deleted_at=1 WHERE exact=1").run();
-  set(2);
-  for (const [rating, days] of [
-    ["again", 1],
-    ["hard", 1],
-    ["good", 4],
-    ["easy", 14],
-  ]) {
-    const { current, session } = await call("due");
-    const input = { session: session.id, item_id: current.id };
-    const { key } = await call("recall/check", { ...input, answer: "Test" });
-    const result = await call("recall/check", { ...input, key, rating }, 201);
-    assert.equal(result.verdict, "incorrect");
-    assert.equal(
-      await DB.prepare(
-        "SELECT (due_at-last_review)/86400 days FROM items WHERE id=?",
-      )
-        .bind(current.id)
-        .first("days"),
-      days,
-    );
-  }
-  assert.equal(
-    await DB.prepare(
-      "SELECT count(*) n FROM reviews WHERE verdict='missed'",
-    ).first("n"),
-    4,
-  );
-});
-test("practice: one assisted turn cannot change an independent verdict or start another review", async (t) => {
+test("help after a saved answer: one explanation and one practice turn, grade unchanged", async (t) => {
   const { call, DB, count, user, set } = await fixture(t, "practice");
   await DB.prepare("UPDATE items SET deleted_at=1 WHERE exact=1").run();
   const { current, session } = await call("due");
   const input = { session: session.id, item_id: current.id };
+  const coaching = { ...input, guide: true };
   const reply = { ...input, reply: "A solid." };
+  // Nothing is explained before the card is answered.
+  await call("recall/practice", coaching, 409);
   await call("recall/practice", reply, 409);
-  set(3);
-  const grade = await call("recall/check", { ...input, answer: "Steam" });
-  assert.ok(grade.followup);
-  assert.equal(grade.verdict, "almost");
+  const review = (verdict: string, judge = "typesafe/jev-1.16") =>
+    DB.batch([
+      DB.prepare(
+        "INSERT INTO reviews(id,user_id,item_id,session_id,at,answer,verdict,reason,detail,judge,graded_prompt,graded_expected) VALUES(70,1,?,?,2,'Steam',?,'r','{}',?,'Question','Reference')",
+      ).bind(current.id, session.id, verdict, judge),
+      DB.prepare(
+        "UPDATE session_items SET review_id=70 WHERE session_id=? AND item_id=?",
+      ).bind(session.id, current.id),
+      DB.prepare(
+        "UPDATE study_sessions SET pending_review_id=70 WHERE id=?",
+      ).bind(session.id),
+    ]);
+  await review("close");
+  await call("recall/practice", reply, 409);
   user(2);
-  await call("recall/practice", reply, 409);
+  await call("recall/practice", coaching, 409);
   user(1);
+  set(0);
+  const guide = await call("recall/practice", coaching);
+  assert.equal(guide.followup, "What if?");
+  assert.deepEqual(await call("recall/practice", coaching), guide);
+  assert.equal(count(), 1);
   set(-1);
   const feedback = await call("recall/practice", reply);
   assert.equal(feedback.feedback, "Practice response");
   assert.deepEqual(await call("recall/practice", reply), feedback);
-  assert.equal(count(), 3);
-  assert.equal(
-    await DB.prepare("SELECT count(*) n FROM reviews").first("n"),
-    0,
+  assert.equal(count(), 2);
+  assert.deepEqual(
+    (await DB.prepare("SELECT verdict,answer FROM reviews").all()).results,
+    [{ verdict: "close", answer: "Steam" }],
   );
-  await call("recall/check", { ...input, key: grade.key, rating: "good" }, 201);
-  await call("recall/practice", reply, 409);
-  assert.equal(
-    await DB.prepare(
-      "SELECT count(*) n FROM reviews WHERE verdict='close' AND answer='Steam'",
-    ).first("n"),
-    1,
-  );
+  await DB.prepare("UPDATE session_items SET help_draft=NULL").run();
+  for (const change of ["verdict='right'", "verdict='missed',judge='exact'"]) {
+    await DB.prepare("UPDATE reviews SET " + change).run();
+    await call("recall/practice", coaching, 409);
+  }
 });
 test("placement scores distinguish new concepts even when both are Learning", async (t) => {
   const { call, set } = await fixture(t, "scores");
@@ -460,33 +391,4 @@ test("resume: reload never resets the cap; only unseen siblings of fully correct
     await DB.prepare("SELECT count(*) n FROM reviews").first("n"),
     6,
   );
-});
-test("a clear miss gets one fast decision; detailed coaching only on request", async (t) => {
-  const { call, DB, count, set } = await fixture(t, "guide");
-  await DB.prepare("UPDATE items SET deleted_at=1 WHERE exact=1").run();
-  const { session, current } = await call("due");
-  const input = { session: session.id, item_id: current.id };
-  set(2);
-  const grade = await call("recall/check", { ...input, answer: "Test" });
-  assert.equal(grade.verdict, "incorrect");
-  assert.equal(count(), 1);
-  set(0);
-  const coaching = { ...input, guide: true };
-  const guide = await call("recall/practice", coaching);
-  assert.equal(guide.followup, "What if?");
-  assert.deepEqual(await call("recall/practice", coaching), guide);
-  assert.equal(count(), 2);
-  set(-1);
-  await call("recall/practice", { ...input, reply: "Second attempt" });
-  assert.equal(count(), 3);
-  assert.equal(
-    await DB.prepare("SELECT count(*) n FROM reviews").first("n"),
-    0,
-  );
-  const result = await call(
-    "recall/check",
-    { ...input, key: grade.key, rating: "again" },
-    201,
-  );
-  assert.equal(result.verdict, "incorrect");
 });

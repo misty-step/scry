@@ -22,7 +22,6 @@ export type Card = Memory & {
   summary: string;
   deck_id: number;
   position: number;
-  has_feedback: number;
   review_id: number;
   snoozed_until: number;
   total: number;
@@ -189,7 +188,7 @@ export class Study {
   }
   async entries(id: number) {
     const res = await this.q(
-      `SELECT ${columns},s.position,s.review_id,substr(s.answer_draft,1,8)='explain:' has_feedback FROM ${cards} JOIN session_items s ON s.item_id=t.id AND s.user_id=t.user_id WHERE t.user_id=? AND s.session_id=? AND ${live} AND (s.review_id<>0 OR max(t.due_at,t.snoozed_until)<?) ORDER BY s.position`,
+      `SELECT ${columns},s.position,s.review_id FROM ${cards} JOIN session_items s ON s.item_id=t.id AND s.user_id=t.user_id WHERE t.user_id=? AND s.session_id=? AND ${live} AND (s.review_id<>0 OR max(t.due_at,t.snoozed_until)<?) ORDER BY s.position`,
       this.uid,
       id,
       this.end,
@@ -268,7 +267,6 @@ export class Study {
           position: reviewed + 1,
           idea_id: t.idea_id,
           deck_id: t.deck_id,
-          feedback_ready: t.has_feedback && !t.exact ? true : undefined,
           exact: !!t.exact,
           new: !t.reps,
           idea: t.title,
@@ -348,7 +346,7 @@ export class Study {
   ) {
     const uid = this.uid,
       agent = !session,
-      n = practice ? t : next(t, j.verdict, at, j.rating);
+      n = practice ? t : next(t, j.verdict, at);
     const daily =
       t.reps || practice || j.placement
         ? ""
@@ -382,7 +380,6 @@ export class Study {
         j.reason,
         JSON.stringify({
           ops: j.ops,
-          rating: j.rating,
           followup: j.followup,
           placement: j.placement,
         }),

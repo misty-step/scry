@@ -167,7 +167,8 @@ app.patch("/api/settings", (c) =>
         c,
         `UPDATE users SET theme=coalesce(?2,theme),tz=coalesce(?3,tz),about=coalesce(?4,about) WHERE id=?1`,
         input.theme ?? null,
-        input.tz ?? null,
+        // Plain UTC is the column's default and means nobody has chosen yet.
+        input.tz === "UTC" ? "Etc/UTC" : (input.tz ?? null),
         input.about ?? null,
       ).run();
       return c.json(await profile(c));

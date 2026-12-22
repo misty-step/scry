@@ -9,6 +9,17 @@
   const meta = document.querySelector('meta[name="color-scheme"]');
   if (meta) meta.content = mode === "system" ? "light dark" : mode;
 })();
+// Study and Topics turn like facing pages (see edge.css). Browsers decide on a
+// page transition while sheets are still loading, so opt in before any of them.
+if (
+  ["/study", "/library", "/topics"].includes(location.pathname) &&
+  !matchMedia("(prefers-reduced-motion: reduce)").matches
+)
+  try {
+    const turn = new CSSStyleSheet();
+    turn.replaceSync("@view-transition { navigation: auto; }");
+    document.adoptedStyleSheets.push(turn);
+  } catch {} // Older browsers simply open the page.
 // Fatal script errors go only to Scry's own server as closed-vocabulary error
 // types, the page path and script line/column locations; never the error
 // message or function names. At most three per page.
@@ -68,7 +79,9 @@
     }).catch(() => {});
   };
   addEventListener("error", (event) => report("Error", event.error));
-  addEventListener("unhandledrejection", (event) =>
-    report("UnhandledRejection", event.reason),
-  );
+  addEventListener("unhandledrejection", (event) => {
+    // Leaving mid-turn skips a page transition. Nothing broke.
+    if (event.reason?.name === "AbortError") return event.preventDefault();
+    report("UnhandledRejection", event.reason);
+  });
 })();

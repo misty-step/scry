@@ -70,6 +70,8 @@ function bind(selector, fn) {
   );
 }
 function show(html) {
+  // Content settles in once, over the placeholder it replaces.
+  view.classList.toggle("arriving", !!view.querySelector(".waiting"));
   view.innerHTML = html;
   window.printPlates?.();
   notice();
@@ -128,6 +130,14 @@ function appearance(t) {
     theme.title = label;
     theme.setAttribute("aria-label", label);
   }
+  markAppearance();
+}
+function markAppearance() {
+  for (const choice of document.querySelectorAll("[data-appearance]"))
+    choice.setAttribute(
+      "aria-pressed",
+      choice.dataset.appearance === currentTheme(),
+    );
 }
 appearance(currentTheme());
 systemDark.addEventListener("change", () => {
@@ -269,6 +279,26 @@ const sets = '<a class="btn" href="/starter-sets">Starter sets</a>';
 const start = '<a class="btn btn-accent" href="/study">Start studying</a>';
 const button = (id, label, primary = false) =>
   `<button id="${id}" class="btn ${primary ? "btn-accent" : ""}">${label}</button>`;
+const icon = (d) =>
+  `<svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const icons = {
+  explain: icon(
+    '<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><circle cx="12" cy="6" r="3"/><path d="m10.6 8.7-3.2 5.6m6-5.6 3.2 5.6M9 17h6"/>',
+  ),
+  pin: icon('<path d="M12 20V5m-6 6 6-6 6 6"/>'),
+  archive: icon('<path d="M4 5h16v4H4zM5.5 9v10h13V9M10 13h4"/>'),
+  place: icon('<path d="M4 19h4v-5h4V9h4V4h4"/>'),
+  sort: icon('<path d="M4 7h16M4 12h11M4 17h6"/>'),
+  clip: icon(
+    '<path d="m20 11.5-8.5 8.5a5 5 0 0 1-7-7l9-9a3.3 3.3 0 0 1 4.7 4.7l-9 9a1.7 1.7 0 0 1-2.4-2.4l8-8"/>',
+  ),
+};
+const explain = "Explain with cards I know";
+const pinLabel = (pinned) =>
+  pinned ? "Unpin this topic" : "Study this topic first";
+// A control that says what it does before it is pressed.
+const option = (tag, attributes, mark, title, note) =>
+  `<${tag} ${attributes}>${icons[mark]}<span><strong>${title}</strong><small>${note}</small></span></${tag}>`;
 // One undo for the latest triage step. It lives outside the view so it
 // survives the queue redrawing underneath it.
 let undoLast = null;
@@ -304,19 +334,19 @@ const focusRow = (at) => {
 };
 const rowOf = (match) =>
   Math.max(0, [...document.querySelectorAll(".queue-row")].findIndex(match));
-const later = { 1: "until tomorrow", 7: "for a week" };
-// Snooze (days) or archive (0) cards, redraw, and offer the way back.
-async function setAside(list, days, redraw) {
+// Archive cards, redraw, and offer the way back.
+async function archive(list, redraw) {
   const at = rowOf((r) => list.includes(Number(r.dataset.id)));
-  const { previous, changed } = await v1(
-    "triage",
-    days ? { ids: list, snooze_days: days } : { ids: list, archive: true },
-  );
+  const { previous, changed } = await v1("triage", {
+    ids: list,
+    archive: true,
+  });
   await redraw();
   offerUndo(
-    (changed === 1 ? "Card " : changed + " cards ") +
-      (days ? "snoozed " + later[days] : "archived") +
-      ".",
+    (changed === 1 ? "Card" : changed + " cards") +
+      " archived. Scry won’t ask " +
+      (changed === 1 ? "it" : "them") +
+      " again.",
     async () => {
       await v1("triage", { restore: previous });
       await redraw();
@@ -331,8 +361,8 @@ async function setPin(idea, pinned, name, redraw, card) {
   await redraw();
   offerUndo(
     pinned
-      ? "“" + name + "” is pinned. Pinned topics come before the rest."
-      : "“" + name + "” is no longer pinned.",
+      ? "“" + name + "” now comes first in Study."
+      : "“" + name + "” is back in the usual order.",
     async () => {
       await v1("ideas/" + idea, { pinned: !pinned }, "PATCH");
       await redraw();
@@ -349,8 +379,8 @@ async function openBridge(card, redraw) {
   document.body.insertAdjacentHTML(
     "beforeend",
     `<dialog id="bridge" class="bridge" aria-labelledby="bridge-title">
-  <div class="bridge-head"><h2 id="bridge-title">Bridge this card</h2><button id="bridge-close" aria-label="Close">✕</button></div>
-  <div id="bridge-body" aria-live="polite"><p class="caption">Connecting this to your other cards…</p></div></dialog>`,
+  <div class="bridge-head"><h2 id="bridge-title">Explained with cards you know</h2><button id="bridge-close" aria-label="Close">✕</button></div>
+  <div id="bridge-body" aria-live="polite"><p class="caption">Looking for connections in your library…</p><i class="mb-skeleton"></i><i class="mb-skeleton"></i><i class="mb-skeleton"></i></div></dialog>`,
   );
   const box = $("#bridge");
   let held = false;
@@ -424,10 +454,15 @@ function finish() {
     `${moon("Mastering")}<h1>Session finished.</h1><p>Your answers are saved. Come back when you’re ready.</p><div class="line">${library} <a href="/progress">See progress</a></div>`,
   );
 }
-let explainBack = localStorage.getItem("explain-back") === "on";
-function placementLink(id) {
-  return `<a class="placement-link" href="/study?placement=${id}">Test out what I already know</a>`;
-}
+const placementLink = (id) =>
+  option(
+    "a",
+    `class="option" href="/study?placement=${id}"`,
+    "place",
+    "Test out what I already know",
+    "Up to six quick questions. What you know moves ahead.",
+  );
+const nextReview = (due = "") => "Next review " + due.replace(/^due /, "");
 const ticks = (at, total) =>
   `<div class="ticks" aria-hidden="true">${Array.from({ length: total }, (_, i) => '<i class="' + (i <= at ? "on" : "") + '"></i>').join("")}</div>`;
 const verdictTitle = {
@@ -446,20 +481,21 @@ function comparison(result) {
   return `<section class="comparison">
   <h2 class="flag">${verdictTitle[result.verdict]}</h2>
   ${result.correction ? "" : `<p>${esc(result.reason)}</p>`}
-  <div class="answer-pair"><div><small>Your explanation</small><p class="response">${esc(result.answer)}</p></div>
+  <div class="answer-pair"><div><small>Your answer</small><p class="response">${esc(result.answer)}</p></div>
   <div><small>${result.correction ? "What you missed" : "Key idea"}</small><p class="response">${esc(result.correction ? result.reason : result.expected)}</p></div></div>
   </section>`;
 }
+// Help after an answer. The grade and the next review are already saved.
 function practice(card, session, result) {
-  const target = $(".comparison");
-  if (result.correction && !result.followup) {
+  const target = $(".comparison, .paper");
+  if (result.guide) {
     target.insertAdjacentHTML(
       "beforeend",
-      `<div class="line"><button id="guide">Explain why &amp; try a follow-up</button><small>Uses your AI allowance</small></div>`,
+      `<div class="line guide"><button id="guide" class="btn">Explain what I missed</button><small>Then one practice question. Uses your AI allowance.</small></div>`,
     );
     bind("#guide", async (button) => {
       const container = button.parentElement;
-      button.textContent = "Preparing a follow-up…";
+      button.textContent = "Writing an explanation…";
       try {
         const guide = await v1("recall/practice", {
           session,
@@ -467,11 +503,11 @@ function practice(card, session, result) {
           guide: true,
         });
         if (!container.isConnected) return;
-        container.outerHTML = `<p>${esc(guide.feedback)}</p>`;
+        container.outerHTML = `<p class="guidance">${esc(guide.feedback)}</p>`;
         practice(card, session, { followup: guide.followup });
         $(".followup").open = true;
       } finally {
-        button.textContent = "Explain why & try a follow-up";
+        button.textContent = "Explain what I missed";
       }
     });
     return;
@@ -480,10 +516,10 @@ function practice(card, session, result) {
   target.insertAdjacentHTML(
     "beforeend",
     `<details class="followup">
-   <summary>Try a follow-up: ${esc(result.followup)}</summary>
+   <summary>Practice question: ${esc(result.followup)}</summary>
    <form id="practice">
-    <label>Your reply<textarea class="input" name="reply" rows="2" required placeholder="Write a short reply"></textarea></label>
-    <div class="line"><small>Practice only · uses your AI allowance</small><button class="btn end">Check reply</button></div>
+    <label>Your reply<textarea class="input" name="reply" rows="2" required placeholder="Answer in your own words"></textarea></label>
+    <div class="line"><small>Practice only. Your next review stays the same.</small><button class="btn end">Check reply</button></div>
     <span role="status"></span>
    </form></details>`,
   );
@@ -492,52 +528,7 @@ function practice(card, session, result) {
     const data = await waiting(form, () =>
       v1("recall/practice", { session, item_id: card.id, reply }),
     );
-    form.outerHTML = `<section><div><small>Your reply</small><p>${esc(data.reply)}</p></div><div><small>Practice feedback · original grade unchanged</small><p>${esc(data.feedback)}</p></div></section>`;
-  });
-}
-async function checkExplanation(card, session, answer) {
-  const input = { item_id: card.id, session: session.id };
-  const result = await v1(
-    "recall/check",
-    answer === undefined ? { ...input, resume: true } : { ...input, answer },
-  );
-  show(`<div class="line"><strong>${esc(card.deck || "Study")}</strong><small>${session.reviewed + 1} / ${session.total}</small><span class="end">Explain-Back</span></div>${ticks(session.reviewed, session.total)}
-    <h1 class="prompt">${esc(card.question)}</h1>${comparison(result)}
-    <section class="review-choice"><strong>Choose your next review</strong>
-    <div class="ratings">${result.ratings.map(({ name, due }) => `<button class="btn" id="${name}">${name[0].toUpperCase() + name.slice(1)}<small>${esc(due)}</small></button>`).join("")}</div>
-    <div class="line"><button id="leave">Skip card</button><button id="finish" class="end">Finish</button></div></section>`);
-  practice(card, session.id, result);
-  let saving = false;
-  async function save(rating) {
-    if (saving) return;
-    saving = true;
-    try {
-      const saved = await v1("recall/check", {
-        ...input,
-        key: result.key,
-        rating,
-      });
-      if (saved.skipped && session.remaining > 1) return await study();
-      show(
-        `<h1>${saved.skipped ? "Card skipped." : "Review saved."}</h1><p>${saved.skipped ? "The card is still due." : "Next review: " + esc(saved.schedule.due)}</p><div class="line"><button id="finish">Finish</button>${session.remaining > 1 ? button("next", "Next card", true) : library}</div>`,
-      );
-      bind("#finish", async () => {
-        await v1("study/finish", {});
-        finish();
-      });
-      bind("#next", study);
-    } finally {
-      saving = false;
-    }
-  }
-  for (const { name } of result.ratings) bind("#" + name, () => save(name));
-  bind("#leave", () => save("skip"));
-  bind("#finish", async () => {
-    if (saving) return;
-    await v1("study/finish", {});
-    show(
-      `<h1>Session finished.</h1><p>This answer wasn’t saved. The card is still due.</p>${library}`,
-    );
+    form.outerHTML = `<section><div><small>Your reply</small><p>${esc(data.reply)}</p></div><div><small>Feedback</small><p>${esc(data.feedback)}</p></div></section>`;
   });
 }
 async function place(idea, session, stop = false) {
@@ -556,18 +547,18 @@ async function place(idea, session, stop = false) {
       );
     if ((stop || p.ended === "stopped") && !p.tested)
       return show(
-        `<h1>Placement stopped.</h1><p>You didn’t answer any questions. Your schedule hasn’t changed.</p><div class="line">${back}${library}</div>`,
+        `<h1>Check stopped.</h1><p>You didn’t answer any questions. Your schedule hasn’t changed.</p><div class="line">${back}${library}</div>`,
       );
     if (!p.tested)
       return show(
         `<h1>No new questions to test.</h1><p>The check uses new cards you can study today. Word-for-word cards stay in Study.</p><div class="line">${back}${library}</div>`,
       );
-    show(`<div class="line">${moon("Learning")}<strong>Placement · ${count(p.tested, "question")}</strong></div>
+    show(`<div class="line">${moon("Learning")}<strong>What you already know · ${count(p.tested, "question")}</strong></div>
       <h1>Your starting point</h1>
       ${p.ended === "two_misses" ? "<p>We stopped after two misses in a row so you can practice those ideas in Study.</p>" : p.ended === "complete" ? "<p>You’ve checked all the new questions available in this set.</p>" : ""}
       <p>${p.placed ? count(p.placed, "card") + " moved ahead four days. " : ""}${p.tested > p.placed ? count(p.tested - p.placed, "card") + " to revisit tomorrow." : ""}</p>
       ${p.deferred ? `<div id="spacing"><p>We spread ${count(p.deferred, "related card")} over the next two to three days because you got every question in those concepts right. These cards are still ungraded.</p><button id="restore">Bring them back today</button></div>` : ""}
-      <section><h2>Placement by concept</h2>
+      <section><h2>By concept</h2>
       <p class="caption">Scores reflect this check only: 5 for correct, 2 for partial, 0 for missed. Topics tracks long-term mastery across all cards.</p>
       <div>${p.mastery.map((m) => `<div class="entry"><div><strong>${esc(m.title)}</strong><small>${m.correct} of ${m.tested} correct · Topics: ${esc(m.state)}</small></div><span class="score">${m.score} / 5</span></div>`).join("")}</div></section>
       <div class="line">${back}${library}</div>`);
@@ -580,12 +571,11 @@ async function place(idea, session, stop = false) {
     return;
   }
   const done = () => place(idea, p.session, true);
-  show(`<div class="line"><strong>Placement</strong><small>Question ${p.tested + 1} · Max ${p.cap}</small><button class="end" id="stop">Finish</button></div>
-    ${ticks(p.tested, p.cap)}
+  show(`<div class="desk"><strong>What you already know</strong><div class="gauge"><small>Question ${p.tested + 1} of up to ${p.cap}</small>${ticks(p.tested, p.cap)}</div><button id="stop">Finish</button></div>
     <form id="probe"><h1 class="prompt">${esc(p.current.question)}</h1>
-    <textarea name="answer" class="input" placeholder="Explain in your own words" aria-label="Your explanation" required rows="4"></textarea>
-    <p class="caption">Correct answers move ahead four days. Other answers return tomorrow. A perfect score also spaces out related new cards. Each check uses your AI allowance.</p>
-    <div class="line"><span role="status"></span><button class="end btn btn-accent">Check answer</button></div></form>`);
+    <textarea name="answer" class="input" placeholder="Answer in your own words" aria-label="Your answer" required rows="3"></textarea>
+    <p class="caption">Correct answers move ahead four days. The rest come back tomorrow. Checks use your AI allowance.</p>
+    <div class="line composer"><span role="status"></span><button class="end btn btn-accent">Check answer</button></div></form>`);
   bind("#stop", done);
   bind("#probe", async (form) => {
     const answer = form.elements.answer.value;
@@ -594,13 +584,15 @@ async function place(idea, session, stop = false) {
     );
     const complete =
       p.last_question || (p.previous_miss && result.verdict === "incorrect");
-    show(`<div class="line"><strong>Placement</strong><small>Question ${p.tested + 1} · Saved</small></div>
+    show(`<div class="desk"><strong>What you already know</strong><small>${esc(nextReview(result.schedule.due))}</small></div>
       <h1 class="prompt">${esc(p.current.question)}</h1>
       ${comparison(result)}
-      <small>Next review: ${esc(result.schedule.due)}</small>
       <div class="line">${!complete ? '<button id="stop">Finish</button>' : ""}<button class="btn btn-accent end" id="continue">${!complete ? "Continue" : "See results"}</button></div>`);
     bind("#stop", done);
-    practice(p.current, p.session, result);
+    practice(p.current, p.session, {
+      ...result,
+      guide: result.correction && !result.followup,
+    });
     bind("#continue", () => place(idea, p.session));
   });
 }
@@ -612,9 +604,7 @@ async function waiting(form, fn) {
   const label = form.querySelector("[role=status]");
   for (const control of controls) control.disabled = true;
   label.textContent =
-    form.id === "practice"
-      ? "Checking your reply…"
-      : "Checking your explanation…";
+    form.id === "practice" ? "Checking your reply…" : "Checking your answer…";
   try {
     return await fn();
   } finally {
@@ -647,20 +637,15 @@ async function study() {
         `<h1>No more cards in this session.</h1><p>Other cards may be outside this topic or waiting for more room in your daily study plan.</p><div class="line"><a class="btn btn-accent" href="/study?idea=0">Study all topics</a>${library}</div>`,
       );
     return show(
-      `<h1>You’re caught up.</h1><p>${next_due_at ? "Next review: " + date(next_due_at) : "No more questions for now."}</p><div class="line">${library}${add}<a href="/queue">Snoozed and archived cards</a></div>`,
+      `<h1>You’re caught up.</h1><p>${next_due_at ? "Next review: " + date(next_due_at) : "No more questions for now."}</p><div class="line">${library}${add}<a href="/queue">Archived cards</a></div>`,
     );
   }
-  if (current.feedback_ready) {
-    explainBack = true;
-    return checkExplanation(current, session);
-  }
-  ask(current, session);
+  ask(current, session, false, due_today);
 }
-function ask(card, session, again = false) {
+function ask(card, session, again = false, waitingCards = 0) {
   const total = session?.total || 1,
     done = session?.reviewed || 0;
-  const optional = !card.exact && ai;
-  const mode = optional && explainBack;
+  const struggling = card.misses >= 2;
   show(`<div class="desk">
  <strong>${esc(card.deck?.title || card.deck || "Study")}</strong>
  <div class="gauge"><small>Card ${done + 1} of ${total}</small>${ticks(done, total)}</div>
@@ -668,26 +653,25 @@ function ask(card, session, again = false) {
  <form id="answer" data-card="${again ? "" : card.id}">
  <h1 class="prompt">${esc(card.question)}</h1>
  ${card.exact ? '<p class="caption">Word for word' + (again ? " · practice only" : "") + "</p>" : ai ? "" : '<p>Grading by meaning is unavailable. This card will stay due. <a href="/starter-sets">Choose a word-for-word text</a> to practice exact recall.</p>'}
- ${optional ? `<div class="modes"><label><input id="explain" type="checkbox" ${mode ? "checked" : ""}> Explain-Back</label><span id="mode-note" class="caption"></span></div>` : ""}
- <textarea name="answer" class="input" placeholder="Type your answer" aria-label="Your answer" rows="2" required></textarea>
- ${!card.exact && ai ? '<label class="caption">Or attach your answer (audio, image or PDF · up to 650 KB)<input type="file" name="file" accept=".mp3,.wav,.jpg,.jpeg,.png,.pdf"></label>' : ""}
- <div class="line"><span class="caption key-hint">Shift + Enter for a new line</span><button type="submit" class="btn btn-accent end">Check answer</button></div><span role="status"></span></form>
- ${optional && card.new ? placementLink(card.deck_id) : ""}
+ <textarea name="answer" class="input" placeholder="${card.exact ? "Type the exact words" : "Answer in your own words"}" aria-label="Your answer" rows="2" enterkeyhint="done" required></textarea>
+ <div class="line composer">${!card.exact && ai ? `<span class="attach" title="Audio, image or PDF, up to 650 KB"><label>${icons.clip}<span id="file-name">Attach a file</span><input type="file" name="file" aria-label="Attach an audio, image or PDF answer, up to 650 KB" accept=".mp3,.wav,.jpg,.jpeg,.png,.pdf"></label><button type="button" id="detach" aria-label="Remove file" hidden>✕</button></span>` : ""}<span role="status"></span><button type="submit" class="btn btn-accent end">Check answer</button></div></form>
  ${
    again
      ? ""
-     : `<section class="triage" aria-label="Sort this card">
- ${card.misses >= 2 ? `<p class="struggle">You’ve missed this ${card.misses} times. <strong>Bridge this</strong> ties it to what you already know.</p>` : ""}
- <div class="triage-actions"><button id="later" class="chip" data-key="s">Tomorrow</button><button id="week" class="chip" data-key="w">In a week</button><button id="retire" class="chip" data-key="e">Archive</button><button id="boost" class="chip" data-key="p" aria-pressed="${!!card.pinned}">${card.pinned ? "Unpin topic" : "Pin topic"}</button><button id="connect-card" class="chip${card.misses >= 2 ? " chip-strong" : ""}" data-key="b">Bridge this</button></div>
- <p class="triage-foot"><a href="/queue">Sort the whole queue</a><span class="key-hint">Esc, then S · W · E · P · B</span></p></section>`
+     : `<section class="card-options" aria-label="This card">
+ ${struggling ? `<p class="struggle">You’ve missed this ${card.misses} times. Seeing how it fits with what you know can help it stick.</p>` : ""}
+ ${option("button", `id="connect-card" class="option${struggling ? " option-strong" : ""}" data-key="b"`, "explain", explain, "Shows the answer, so this card returns tomorrow.")}
+ ${option("button", `id="boost" class="option" data-key="p" aria-pressed="${!!card.pinned}"`, "pin", pinLabel(card.pinned), card.pinned ? "Its cards go back to the usual order." : "Its cards come before all the others.")}
+ ${option("button", 'id="retire" class="option" data-key="e"', "archive", "Archive this card", "Stops asking it. Bring it back any time.")}</section>
+ <nav class="ways" aria-label="Your session">
+ ${!card.exact && ai && card.new ? placementLink(card.deck_id) : ""}
+ ${option("a", 'class="option" href="/queue"', "sort", "Sort the whole queue", waitingCards > 1 ? `See all ${waitingCards} due cards and choose what matters.` : "See every due and archived card in one list.")}</nav>`
  }`);
   bind("#finish", async () => {
     await v1("study/finish", {});
     finish();
   });
-  bind("#later", () => setAside([card.id], 1, study));
-  bind("#week", () => setAside([card.id], 7, study));
-  bind("#retire", () => setAside([card.id], 0, study));
+  bind("#retire", () => archive([card.id], study));
   bind("#boost", () => setPin(card.idea_id, !card.pinned, card.idea, study));
   bind("#connect-card", () => openBridge(card, study));
   if (!card.exact && !ai) {
@@ -696,33 +680,26 @@ function ask(card, session, again = false) {
     return;
   }
   const upload = $("#answer input[type=file]");
-  if (optional) {
-    const toggle = $("#explain");
-    function setMode() {
-      explainBack = toggle.checked;
-      const area = $("#answer textarea");
-      area.placeholder = explainBack
-        ? "Explain in your own words"
-        : "Type your answer";
-      area.required = explainBack || !upload.files.length;
-      upload.closest("label").hidden = explainBack;
-      $("#mode-note").textContent = explainBack
-        ? "Get feedback before saving. Uses your AI allowance."
-        : "";
-      $("#answer button").textContent = explainBack
-        ? "Check explanation"
-        : "Check answer";
-    }
-    toggle.onchange = () => {
-      setMode();
-      localStorage.setItem("explain-back", explainBack ? "on" : "off");
-    };
-    setMode();
-  }
-  if (upload)
+  if (upload) {
+    const detach = $("#detach");
     upload.onchange = () => {
-      $("#answer textarea").required = !upload.files.length;
+      let [file] = upload.files;
+      notice();
+      if (file?.size > 650000) {
+        notice("Choose a file up to 650 KB.");
+        upload.value = "";
+        file = null;
+      }
+      $("#file-name").textContent = file?.name || "Attach a file";
+      detach.hidden = !file;
+      $("#answer textarea").required = !file;
     };
+    detach.onclick = () => {
+      upload.value = "";
+      upload.onchange();
+      upload.focus();
+    };
+  }
   if (matchMedia("(pointer:fine)").matches)
     $("#answer textarea").focus({ preventScroll: true });
   $("#answer textarea").onkeydown = (e) => {
@@ -733,12 +710,9 @@ function ask(card, session, again = false) {
   };
   bind("#answer", async (form) => {
     const answer = form.elements.answer.value;
-    if (optional && explainBack)
-      return waiting(form, () => checkExplanation(card, session, answer));
     const selected = upload?.files[0];
     let file;
     if (selected) {
-      if (selected.size > 650000) throw Error("Choose a file up to 650 KB.");
       const data = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result.split(",")[1]);
@@ -750,13 +724,16 @@ function ask(card, session, again = false) {
         data,
       };
     }
-    form.querySelector('[role="status"]').textContent = "Checking your answer…";
+    const status = form.querySelector('[role="status"]');
+    status.textContent = "Checking your answer…";
+    form.setAttribute("aria-busy", "true");
     let result;
     try {
       result = again
         ? await v1("items/" + card.id + "/again", { answer })
         : await v1("reviews", { item_id: card.id, answer, file });
     } catch (error) {
+      form.removeAttribute("aria-busy");
       if (again || !(await catchUp())) throw error;
       return;
     }
@@ -778,13 +755,16 @@ function ask(card, session, again = false) {
             .join(" ")
         : esc(selected ? selected.name + " " + answer : answer);
     show(`<div class="result-heading"><h1>${esc(review.verdict[0].toUpperCase() + review.verdict.slice(1))}</h1>
-  <small>${review.practice ? "Practice · schedule unchanged" : "Next review: " + esc(schedule?.due)}</small></div>
+  <small>${review.practice ? "Practice. Your next review stays the same." : esc(nextReview(schedule?.due))}</small></div>
   <h2>${esc(card.question)}</h2>
   <div class="paper"><div><small>Your answer</small><p class="response">${compared}</p></div>
   <div><small>Correct answer</small><p class="response">${esc(expected)}</p></div>
   <p class="caption">${esc(review.reason)}</p></div>
   ${result.note ? `<aside class="remember"><h3>Remember it</h3><p>${esc(result.note)}</p></aside>` : ""}
-  <div class="line">${card.exact ? button("again", "Again") : ""}${review.verdict !== "correct" || result.misses >= 2 ? '<button id="connect-card" class="btn" data-key="b">Bridge this</button>' : ""}<button class="end" id="finish">Finish</button>${next ? button("next", "Next card", true) : ""}</div>`);
+  <div class="line">${card.exact ? button("again", "Again") : ""}${(card.exact && review.verdict !== "correct") || result.misses >= 2 ? `<button id="connect-card" class="btn" data-key="b">${explain}</button>` : ""}<button class="end" id="finish">Finish</button>${next ? button("next", "Next card", true) : ""}</div>`);
+    practice(card, session.id, {
+      guide: ai && !card.exact && !selected && review.verdict !== "correct",
+    });
     bind("#connect-card", () => openBridge(card));
     bind("#again", () => ask(card, session, true));
     bind("#finish", async () => {
@@ -834,7 +814,7 @@ async function shelf(firstVisit = false) {
     s.added
       ? `<a class="tile-tag" href="/study?idea=${s.idea_id}">Study this set</a>`
       : `<button class="tile-add btn" aria-label="Add ${esc(s.title)}" data-set="${esc(s.slug)}">＋ Add</button>`;
-  const icon = (name) =>
+  const subject = (name) =>
     `<svg class="icon" aria-hidden="true" width="20" height="20"><use href="/sets.svg#${esc(name)}"></use></svg>`;
   const panel = $(".catalog");
   panel.querySelector(".shelf").outerHTML = `
@@ -842,7 +822,7 @@ async function shelf(firstVisit = false) {
       .map(
         (s) => `
       <li class="tile ${s.added ? "is-added" : ""}">
-        <h2 class="tile-title">${icon(s.icon)}<span>${esc(s.title)}</span></h2>
+        <h2 class="tile-title">${subject(s.icon)}<span>${esc(s.title)}</span></h2>
         <p class="tile-desc">${esc(s.description)}${firstVisit && s.slug === poem ? "<q>I met a traveller from an antique land</q>" : ""}</p>
         <div class="tile-actions"><span class="meta">${count(s.cards, "card")}</span>${firstVisit && s.slug === poem ? '<button id="begin" class="btn btn-accent">Try the first line</button>' : controls(s)}</div>
       </li>`,
@@ -915,12 +895,13 @@ async function topics() {
   show(
     heading(
       "Topics",
-      '<a href="/queue">Sort queue</a><a href="/settings">Import cards</a>' +
+      '<a href="/queue">Sort queue</a><a href="/settings#readwise">Import cards</a>' +
         add,
     ) +
       `<div class="moons">${phases.map((p) => `<button data-phase="${p}" aria-pressed="false">${moon(p)}<span>${p} <sup class="phase-count">${ideas.filter((i) => i.state === p).length}</sup></span></button>`).join("")}</div>
  <input type="search" class="input" id="search" placeholder="Search concepts" aria-label="Search concepts">
  <div class="line"><button id="all">All concepts</button><button id="pinned" aria-pressed="false">Pinned</button><a class="end" href="/starter-sets">Starter sets</a></div>
+ <p class="caption pin-note">Pinned topics come first in Study.</p>
  <div id="list"></div>`,
   );
   function filter() {
@@ -934,7 +915,7 @@ async function topics() {
       matches
         .map(
           (i) =>
-            `<div class="entry"><a href="/library/ideas/${i.id}"><strong>${esc(i.title)}</strong><small>${esc(i.state)} · ${count(i.items, "card")} · ${i.due} due</small></a><button aria-pressed="${i.pinned}" id="pin${i.id}">${i.pinned ? "Unpin" : "Pin"}</button><a class="study-link" href="/study?idea=${i.id}">Study</a></div>`,
+            `<div class="entry"><a href="/library/ideas/${i.id}"><strong>${esc(i.title)}</strong><small>${esc(i.state)} · ${count(i.items, "card")} · ${i.due} due</small></a><button aria-pressed="${i.pinned}" id="pin${i.id}" aria-label="${i.pinned ? "Unpin" : "Pin"} ${esc(i.title)}" title="${i.pinned ? "Back to the usual order" : "Study this topic first"}">${i.pinned ? "Unpin" : "Pin"}</button><a class="study-link" href="/study?idea=${i.id}">Study</a></div>`,
         )
         .join("") ||
       (ideas.length
@@ -991,7 +972,7 @@ async function queue() {
   <input type="checkbox" data-pick="${c.id}" aria-label="Select: ${esc(c.question)}" data-key="x" ${picked.has(c.id) ? "checked" : ""}>
   <div class="queue-text"><a href="/library/items/${c.id}">${esc(c.question)}</a>
    <p>${c.priority ? '<span class="flag-pin">Pinned</span>' : ""}<span>${esc(c.idea)}</span>${c.misses >= 2 ? `<span class="flag-miss">Missed ${c.misses} times</span>` : ""}${c.new ? "<span>New</span>" : ""}</p></div>
-  <div class="triage-actions"><button class="chip" data-do="1" data-key="s">Tomorrow</button><button class="chip" data-do="7" data-key="w">In a week</button><button class="chip" data-do="0" data-key="e">Archive</button><button class="chip" data-do="pin" data-key="p" aria-pressed="${c.pinned}">${c.pinned ? "Unpin topic" : "Pin topic"}</button><button class="chip${c.misses >= 2 ? " chip-strong" : ""}" data-do="bridge" data-key="b">Bridge this</button></div></li>`;
+  <div class="triage-actions"><button class="chip" data-do="archive" data-key="e">Archive</button><button class="chip" data-do="pin" data-key="p" aria-pressed="${c.pinned}">${c.pinned ? "Unpin topic" : "Study topic first"}</button><button class="chip${c.misses >= 2 ? " chip-strong" : ""}" data-do="bridge" data-key="b">${explain}</button></div></li>`;
     const aside = (name, title, group, label, when) =>
       group.total
         ? `<details class="aside-group" data-group="${name}" ${open.has(name) ? "open" : ""}><summary>${title} · ${group.total}</summary><ul>${group.cards
@@ -1002,19 +983,19 @@ async function queue() {
             .join("")}</ul></details>`
         : "";
     show(`<div class="line"><h1>Sort the queue</h1><a class="btn btn-accent end" href="/study">Study</a></div>
- <p class="caption">${count(data.due.total, "card")} due. Pinned topics come first. Snoozing and archiving keep every card and its history.</p>
+ <p class="caption">${count(data.due.total, "card")} due. Put a topic first, or archive cards you no longer want to be asked. Archived cards keep their history, and you can bring them back.</p>
  ${
    data.due.total
      ? `<input type="search" class="input" id="queue-search" placeholder="Filter by topic or question" aria-label="Filter by topic or question" value="${esc(search)}">
  <div class="bulk"><label><input type="checkbox" id="pick-all"> <span id="picked">Select all shown</span></label>
-  <div class="triage-actions" id="bulk-actions" hidden><button class="chip" data-bulk="1">Tomorrow</button><button class="chip" data-bulk="7">In a week</button><button class="chip" data-bulk="0">Archive</button></div></div>
+  <div class="triage-actions" id="bulk-actions" hidden><button class="chip" id="archive-picked">Archive selected</button></div></div>
  <ul class="queue-list">${due.map(row).join("")}</ul>
  <p id="no-match" hidden>No due cards match.</p>
  ${data.due.total > due.length ? `<p class="caption">Showing the first ${due.length}. More appear as you sort.</p>` : ""}
- <p class="caption key-hint">J/K move · X select · S tomorrow · W week · E archive · P pin · B bridge · Z undo</p>`
+ <p class="caption key-hint">J/K move · X select · E archive · P topic first · B explain · Z undo</p>`
      : `<p>Nothing is due. ${data.snoozed.total || data.archived.total ? "Cards you set aside are below." : ""}</p>`
  }
- ${aside("snoozed", "Snoozed", data.snoozed, "Bring back", (c) => `<span>back ${date(c.back)}</span>`)}
+ ${aside("snoozed", "Returning later", data.snoozed, "Bring back", (c) => `<span>returns ${date(c.back)}</span>`)}
  ${aside("archived", "Archived", data.archived, "Return to reviews", () => "")}`);
     scrollTo(0, top);
     for (const d of view.querySelectorAll("details[data-group]"))
@@ -1087,11 +1068,11 @@ async function queue() {
           if (what === "bridge") return openBridge(card, draw);
           if (what === "pin")
             return setPin(card.idea_id, !card.pinned, card.idea, draw, card.id);
-          return setAside([card.id], Number(what), draw);
+          return archive([card.id], draw);
         });
     });
-    for (const b of view.querySelectorAll("[data-bulk]"))
-      act(b, () => setAside([...picked], Number(b.dataset.bulk), draw));
+    if ($("#archive-picked"))
+      act($("#archive-picked"), () => archive([...picked], draw));
     for (const b of view.querySelectorAll("[data-back]"))
       act(b, async () => {
         await v1("triage", {
@@ -1160,7 +1141,8 @@ async function concept(id) {
   show(
     heading(idea.title, library) +
       `<p>${esc(idea.summary)}</p>
- <div class="line"><a class="btn btn-accent" href="/study?idea=${id}">Study</a>${button("new", "Add card")}${ai && items.some((c) => !c.exact && c.schedule.new) ? placementLink(id) : ""}</div>
+ <div class="line"><a class="btn btn-accent" href="/study?idea=${id}">Study</a>${button("new", "Add card")}</div>
+ ${ai && items.some((c) => !c.exact && c.schedule.new) ? `<div class="ways">${placementLink(id)}</div>` : ""}
  <div>${items.map((i) => `<div class="entry"><a href="/library/items/${i.id}"><strong>${esc(i.question)}</strong><small>${esc(i.schedule.due)}</small></a>→</div>`).join("")}</div>
  <button id="remove">Remove from library</button>`,
   );
@@ -1177,9 +1159,7 @@ async function item(id) {
   const { item: card, history, resources } = await v1("items/" + id);
   const redraw = () => item(id);
   renderItem(card, history, resources);
-  bind("#later", () => setAside([id], 1, redraw));
-  bind("#week", () => setAside([id], 7, redraw));
-  bind("#retire", () => setAside([id], 0, redraw));
+  bind("#retire", () => archive([id], redraw));
   bind("#back", async () => {
     await v1("triage", { restore: [{ id, until: 0 }] });
     await redraw();
@@ -1197,8 +1177,8 @@ function renderItem(item, history, resources) {
        `<aside class="remember"><h3>${esc(r.title)}</h3><p>${esc(r.body)}</p></aside>`,
    )
    .join("")}
- ${item.archived ? "<p><strong>Archived.</strong> It stays out of reviews until you bring it back.</p>" : item.snoozed ? `<p><strong>Snoozed</strong> · ${esc(item.schedule.due)}</p>` : ""}
- <div class="triage-actions">${item.archived || item.snoozed ? '<button id="back" class="chip">Return to reviews</button>' : '<button id="later" class="chip" data-key="s">Tomorrow</button><button id="week" class="chip" data-key="w">In a week</button><button id="retire" class="chip" data-key="e">Archive</button>'}<button id="connect-card" class="chip" data-key="b">Bridge this</button></div>
+ ${item.archived ? "<p><strong>Archived.</strong> It stays out of reviews until you bring it back.</p>" : item.snoozed ? `<p><strong>Returning later</strong> · ${esc(item.schedule.due)}</p>` : ""}
+ <div class="card-options item-options">${option("button", 'id="connect-card" class="option" data-key="b"', "explain", explain, "Shows how this answer links to the rest of your library.")}${item.archived || item.snoozed ? option("button", 'id="back" class="option"', "pin", "Return to reviews", "Scry starts asking this card again.") : option("button", 'id="retire" class="option" data-key="e"', "archive", "Archive this card", "Stops asking it. Bring it back any time.")}</div>
  <div class="line">${button("edit", "Edit card")}<button id="remove">Remove card</button></div>
  <section class="sheet"><h2>Review history</h2>${item.readwise ? `<p>Next review: ${esc(item.schedule.due)} · ${esc(date(item.schedule.due_at))}</p>` : ""}${history.map((r) => `<div><small>${date(r.at)} · ${esc(r.verdict)}</small><p>${esc(r.answer)}</p><p class="caption">${esc(r.reason)}</p></div>`).join("") || "No reviews yet."}</section>`,
   );
@@ -1247,22 +1227,27 @@ function passage(card) {
     <p class="caption">${esc(h.title)}${h.author ? " · " + esc(h.author) : ""}${article ? "" : ` · Highlight #${esc(h.external_id)}`}</p>
     ${h.note ? `<p class="annotation"><strong>Your note</strong>${esc(h.note)}</p>` : ""}
   </section>
-  <div class="line"><a class="btn btn-accent" href="/study?idea=${card.idea_id}">Study topic</a>${article && ai ? button("from-reader", "Draft from article") : ""}<a href="/settings">Import settings</a></div>
+  <div class="line"><a class="btn btn-accent" href="/study?idea=${card.idea_id}">Study topic</a>${article && ai ? button("from-reader", "Draft from article") : ""}<a href="/settings#readwise">Import settings</a></div>
   <p class="caption">Word-for-word card</p>`;
 }
 
-const bookmark = `<details class="paper bookmark">
-  <summary>Save an X bookmark</summary>
-  <p>Copy a short passage from a bookmarked post. Scry checks the missing words in Study. No X login or automatic access to your bookmarks.</p>
+// One optional connection: closed until it's wanted, its state in view.
+const integration = (id, title, note, body, state = "") =>
+  `<details class="integration" id="${id}"><summary><span><strong>${title}</strong><small>${note}</small></span><em>${state}</em></summary><div class="integration-body">${body}</div></details>`;
+const bookmark = integration(
+  "x-post",
+  "X bookmarks",
+  "Turn a saved post into a card.",
+  `<p>Copy a short passage from a post you bookmarked. Scry asks you for the missing words. It never signs in to X or reads your bookmarks.</p>
   <form id="bookmark">
     <label>Post text<textarea class="input" required maxlength="600" name="excerpt" placeholder="Paste the part you want to remember"></textarea></label>
     <label>Post link (optional)<input class="input" type="url" name="link" placeholder="https://x.com/…/status/…"></label>
     <div id="preview-card" hidden><small>Your question</small><p></p><small>Answer</small><p></p></div>
-    <button class="btn btn-accent">Add to Study</button>
+    <div class="line"><button class="btn btn-accent">Add to Study</button></div>
     <div role="status"></div>
   </form>
-  <p class="caption">Already saved the post in Readwise Reader? Include saved articles when syncing instead.</p>
-</details>`;
+  <p class="caption">Already saved the post in Readwise Reader? Include saved articles when syncing instead.</p>`,
+);
 
 // Only keep the public permalink, never tracking or share parameters.
 // The card goes through the same authenticated write as a hand-written card.
@@ -1320,7 +1305,7 @@ function bindBookmark() {
 }
 
 function readwise(state, message = "", replacing = false) {
-  const panel = $("#readwise");
+  const panel = $("#readwise .integration-body");
   const { connected, preview, synced_at, needs_token, reader } = state;
   const entry = (!connected && !needs_token) || replacing;
   const last = synced_at
@@ -1334,7 +1319,6 @@ function readwise(state, message = "", replacing = false) {
       "."
     : "";
   panel.innerHTML = `
-    <div class="line"><h2>Import from Readwise</h2><span class="end caption">${needs_token ? "Reconnect needed" : connected ? "Connected" : "Not connected"}</span></div>
     ${
       entry
         ? `
@@ -1362,6 +1346,11 @@ function readwise(state, message = "", replacing = false) {
     }
     <div id="import-result" role="status">${message}</div>
     ${preview ? `<details><summary>About this sample library</summary><p class="caption">Sync again to see an edited article, a new note and another highlight. To try an interruption, replace the token with <strong>demo-</strong> followed by one of these endings, include Reader articles and sync:</p><ul><li><strong>reader-limit</strong> — Reader rate limit on page two</li><li><strong>reader-stop</strong> — Reader interruption on page two</li><li><strong>revoked</strong> — access revoked</li></ul><p class="caption">Use a different made-up token to resume.</p></details>` : ""}`;
+  $("#readwise summary em").textContent = needs_token
+    ? "Reconnect needed"
+    : connected
+      ? "Connected"
+      : "Not connected";
   const run = async (label, action) => {
     const result = $("#import-result");
     const buttons = panel.querySelectorAll("button, input");
@@ -1437,6 +1426,50 @@ function readwise(state, message = "", replacing = false) {
   );
 }
 
+// The device knows its own time zone. A new library takes it on the first
+// visit, before the first day is planned; Settings can change it any time.
+const deviceZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+async function settle() {
+  if (!("newcomer" in document.body.dataset) || !deviceZone()) return;
+  await request("settings", { tz: deviceZone() }, "PATCH").catch(() => {});
+}
+const zoneName = (zone) =>
+  zone
+    .replace(/^Etc\//, "")
+    .split("/")
+    .slice(-1)[0]
+    .replaceAll("_", " ");
+function zoneOptions(current) {
+  const groups = new Map();
+  const zones = new Set([
+    ...(Intl.supportedValuesOf?.("timeZone") ?? []),
+    deviceZone(),
+    current,
+    "Etc/UTC",
+  ]);
+  for (const zone of [...zones].filter((z) => z && z !== "UTC").sort()) {
+    const [region, ...rest] = zone.split("/");
+    const group = rest.length && region !== "Etc" ? region : "Universal";
+    // "Indiana/Knox" and "Knox" are different places; keep the state.
+    const name =
+      group === "Universal"
+        ? zoneName(zone)
+        : rest.reverse().join(", ").replaceAll("_", " ");
+    groups.set(group, [
+      ...(groups.get(group) ?? []),
+      `<option value="${esc(zone)}"${zone === current ? " selected" : ""}>${esc(name)}</option>`,
+    ]);
+  }
+  return [...groups]
+    .map(
+      ([group, options]) =>
+        `<optgroup label="${esc(group)}">${options.join("")}</optgroup>`,
+    )
+    .join("");
+}
+const setting = (title, note, body) =>
+  `<section class="pref"><div><h2>${title}</h2><p class="caption">${note}</p></div><div class="pref-body">${body}</div></section>`;
+
 async function settings() {
   const [account, { keys }, passes, backup, connection] = await Promise.all([
     request("settings"),
@@ -1445,33 +1478,113 @@ async function settings() {
     request("backup/status"),
     request("readwise"),
   ]);
+  // Re-reading the page keeps open what was open.
+  const open = [...view.querySelectorAll(".integration[open]")].map(
+    (d) => d.id,
+  );
+  const zone = account.tz === "UTC" ? "Etc/UTC" : account.tz;
   show(
-    heading("Settings", button("out", "Sign out")) +
-      `
- <div class="line import-links"><a href="#readwise">Readwise</a><a href="#x-post">X bookmarks</a></div>
- <section class="paper" id="readwise"></section>
- <div id="x-post">${bookmark}</div>
- <section><h2>Sign-in</h2><p>${account.email.endsWith("@legacy.invalid") ? "This is an imported test library. To return, choose the same imported library when you sign in from this browser." : account.email.endsWith(".invalid") ? "This is a test library. Save a passkey before you sign out to keep access." : esc(account.email)}</p>
- <div class="line">${button("register", "Save a passkey", true)}<span>${passes.length} saved</span></div></section>
- <section class="sheet"><h2>Your library</h2>
- <div class="line"><a class="btn" href="/api/v1/export" download="scry.json">Export library</a><a href="/progress">Progress</a><a href="/billing">Billing</a><a href="/removed">Recently removed</a></div>
- <div class="line">${button("backup", backup.saved ? "Replace backup" : "Save private backup")}${backup.saved ? '<a href="/api/backup">Download backup</a><button id="discard">Delete backup</button>' : ""}</div>
- <p class="caption">${backup.saved ? "Saved " + date(backup.saved) + ". This copy stays separate from later changes." : "Save a separate copy of your library and review history here."}</p>
- <form id="preferences">${field("tz", "Time zone", account.tz)}<div>${button("update", "Save settings")}</div></form></section>
- <section class="sheet"><h2>API keys</h2><p>Give a tool access to your private library. <a href="/agents.md">Read the guide</a></p>
- ${keys.map((k) => `<div class="line"><strong>${esc(k.name)}</strong> ${k.can_add ? "Read and write" : "Read only"} ${button("key" + k.id, "Revoke")}</div>`).join("")}
+    `<div class="prefs">
+ <h1>Settings</h1>
+ ${setting(
+   "Your study day",
+   "Scry plans each day’s cards around midnight where you are.",
+   `<label for="tz">Time zone</label>
+ <select class="input" id="tz">${zoneOptions(zone)}</select>
+ <p class="caption" id="zone-note" role="status"></p>`,
+ )}
+ ${setting(
+   "Appearance",
+   "System follows your device as it changes.",
+   `<div class="segment" role="group" aria-label="Appearance">${["system", "light", "dark"].map((t) => `<button type="button" data-appearance="${t}">${themeLabels[t]}</button>`).join("")}</div>`,
+ )}
+ ${setting(
+   "Account",
+   "How you sign in, and your plan.",
+   `<p>${account.email.endsWith("@legacy.invalid") ? "This is an imported test library. To return, choose the same imported library when you sign in from this browser." : account.email.endsWith(".invalid") ? "This is a test library. Save a passkey before you sign out to keep access." : esc(account.email)}</p>
+ <div class="line">${button("register", "Save a passkey")}<span class="caption">${passes.length ? count(passes.length, "passkey") + " saved" : "Sign in with your face, fingerprint or PIN"}</span></div>
+ <div class="line quiet"><a href="/billing">Plan and billing</a><button id="out">Sign out</button></div>`,
+ )}
+ ${setting(
+   "Your library",
+   "Your cards and review history belong to you.",
+   `<div class="line"><a class="btn" href="/api/v1/export" download="scry.json">Export library</a>${button("backup", backup.saved ? "Replace backup" : "Save private backup")}</div>
+ <p class="caption">${backup.saved ? "Backup saved " + date(backup.saved) + ". It stays as it was, whatever you change later." : "A private backup is a separate copy kept in Scry."}</p>
+ ${backup.saved ? '<div class="line quiet"><a href="/api/backup">Download backup</a><button id="discard">Delete backup</button></div>' : ""}
+ <div class="line quiet"><a href="/progress">Progress</a><a href="/removed">Recently removed</a></div>`,
+ )}
+ <section class="integrations" id="integrations" aria-labelledby="integrations-title">
+ <h2 id="integrations-title">Optional integrations</h2>
+ <p class="caption">Scry works on its own. Connect one of these only if you already use it.</p>
+ ${integration("readwise", "Readwise", "Bring in highlights and saved articles.", "")}
+ ${bookmark}
+ ${integration(
+   "api-keys",
+   "API keys",
+   "Let another tool work with your library.",
+   `<p>Each key reaches only your library. <a href="/agents.md">Read the guide</a></p>
+ ${keys.map((k) => `<div class="line key"><span><strong>${esc(k.name)}</strong><small>${k.can_add ? "Can read and change" : "Can read"}</small></span>${button("key" + k.id, "Revoke")}</div>`).join("")}
  <form id="newkey">${field("name", "Tool name")}<label class="line"><input type="checkbox" name="write"> Allow changes</label>
- <div>${button("issue", "Create key")}</div></form></section>`,
+ <div class="line">${button("issue", "Create key")}</div></form>`,
+   keys.length ? count(keys.length, "key") : "None yet",
+ )}
+ </section></div>`,
   );
   readwise(connection);
   bindBookmark();
-  const x = $("#x-post");
-  function openPost() {
-    x.querySelector("details").open = true;
-    x.scrollIntoView();
+  for (const id of open) $("#" + id).open = true;
+  const reveal = (id) => {
+    const target =
+      ["readwise", "x-post", "api-keys"].includes(id) && $("#" + id);
+    if (!target) return;
+    target.open = true;
+    target.scrollIntoView();
+  };
+  if (!open.length) reveal(location.hash.slice(1));
+
+  const note = $("#zone-note"),
+    select = $("#tz");
+  function describe(saved = "") {
+    const device = deviceZone(),
+      match =
+        select.value === device ||
+        (device === "UTC" && select.value === "Etc/UTC");
+    note.innerHTML =
+      saved +
+      (match
+        ? `Matches this device (${esc(device)}).`
+        : `This device is set to ${esc(zoneName(device))}. <button id="use-device">Use it</button>`);
+    bind("#use-device", async () => {
+      select.value = device === "UTC" ? "Etc/UTC" : device;
+      await saveZone();
+      select.focus();
+    });
   }
-  $('a[href="#x-post"]').onclick = openPost;
-  if (location.hash === "#x-post") openPost();
+  async function saveZone() {
+    note.textContent = "Saving…";
+    try {
+      await request("settings", { tz: select.value }, "PATCH");
+      describe("Saved. ");
+    } catch (error) {
+      note.textContent = error.message;
+    }
+  }
+  describe();
+  select.onchange = saveZone;
+  markAppearance();
+  for (const choice of view.querySelectorAll("[data-appearance]"))
+    choice.onclick = async () => {
+      appearance(choice.dataset.appearance);
+      try {
+        await request(
+          "settings",
+          { theme: choice.dataset.appearance },
+          "PATCH",
+        );
+      } catch (error) {
+        notice(error.message);
+      }
+    };
   bind("#backup", async () => {
     await request("backup", {});
     await settings();
@@ -1485,10 +1598,6 @@ async function settings() {
     await settings();
   });
   bind("#out", signOut);
-  bind("#preferences", async (f) => {
-    await request("settings", { tz: f.elements.tz.value }, "PATCH");
-    $("#update").textContent = "Saved";
-  });
   keys.forEach((k) =>
     bind("#key" + k.id, async () => {
       await request("keys/" + k.id, undefined, "DELETE");
@@ -1678,11 +1787,13 @@ async function signOut() {
   location.assign("/");
 }
 if (view)
-  openPage().catch((e) => {
-    if (e.message.includes("active plan"))
-      return show(
-        '<h1>Your plan has ended.</h1><p>Your cards and progress are still here. Choose a plan to study again.</p><a class="btn btn-accent" href="/billing">View billing</a>',
-      );
-    show("<h1>Could not open this page.</h1>" + library);
-    notice(e.message);
-  });
+  settle()
+    .then(openPage)
+    .catch((e) => {
+      if (e.message.includes("active plan"))
+        return show(
+          '<h1>Your plan has ended.</h1><p>Your cards and progress are still here. Choose a plan to study again.</p><a class="btn btn-accent" href="/billing">View billing</a>',
+        );
+      show("<h1>Could not open this page.</h1>" + library);
+      notice(e.message);
+    });

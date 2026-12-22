@@ -18,8 +18,15 @@ try {
   for (const width of [1280, 390]) {
     const ctx = await browser.newContext({
       baseURL,
+      timezoneId: "America/Chicago",
       viewport: { width, height: width === 390 ? 844 : 840 },
       userAgent: "Mozilla/5.0 Chrome/149.0.0.0 MistyStep-QA/1.0",
+    });
+    await ctx.addInitScript(() => {
+      if (location.protocol !== "about:")
+        addEventListener("pagereveal", (e) =>
+          sessionStorage.setItem("turned", String(!!e.viewTransition)),
+        );
     });
     const p = await ctx.newPage(),
       errors = [];
@@ -113,7 +120,7 @@ try {
       { times: 1 },
     );
     await p.click(".tile-tag");
-    await p.waitForSelector(".waiting-print");
+    await p.waitForSelector(".waiting");
     await snap("loading");
     const pending = await p.locator("#view").boundingBox();
     resume();
@@ -123,13 +130,39 @@ try {
     for (const k of ["x", "y", "width"]) assert.equal(ready[k], pending[k], k);
     await p.reload();
     await p.fill("#answer textarea", "I met a traveller from an antique land");
-    await p.click("#answer button");
+    await p.click("#answer button[type=submit]");
     await p.getByRole("heading", { name: "Correct", exact: true }).waitFor();
     await snap("review");
+    // Study and Topics turn like facing pages; with reduced motion they open.
+    for (const [reducedMotion, turned] of [
+      ["no-preference", true],
+      ["reduce", false],
+    ]) {
+      await p.emulateMedia({ reducedMotion });
+      for (const to of ["/library", "/study"]) {
+        await p.evaluate(() => sessionStorage.removeItem("turned"));
+        await p.click(`.tabs a[href="${to}"]`);
+        await p.waitForURL(baseURL + to);
+        await p.waitForSelector(".tabs [aria-current]");
+        assert.equal(
+          await p.evaluate(() => sessionStorage.getItem("turned")),
+          String(turned),
+          to + " " + reducedMotion,
+        );
+      }
+    }
+    await p.emulateMedia({ reducedMotion: "no-preference" });
     await p.goto("/library");
     await p.waitForSelector("#list .entry");
     await snap("topics");
     await p.goto("/settings");
+    await p.waitForSelector("#tz");
+    assert.equal(
+      await p.inputValue("#tz"),
+      await p.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone),
+    );
+    await snap("settings");
+    await p.click("#readwise summary");
     await p.waitForSelector("#connect");
     await snap("import");
     await p.fill("#connect input", "demo-scry");
@@ -142,7 +175,7 @@ try {
     await p.getByText(/1 added/).waitFor();
     await p.click("#disconnect");
     await p.waitForSelector("#connect");
-    await p.click('a[href="#x-post"]');
+    await p.click("#x-post summary");
     await p.fill("#bookmark textarea", "A small step becomes a path");
     await p.fill("#bookmark input", "https://example.org/");
     await p.click("#bookmark button");

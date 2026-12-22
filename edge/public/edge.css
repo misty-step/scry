@@ -236,15 +236,16 @@ body > main.frame {
   font: 400 clamp(36px, 4vw, 54px)/1.08 var(--serif);
   color: var(--ink);
 }
-.flow #answer textarea {
+.flow :is(#answer, #probe) textarea {
   background: var(--raised);
   resize: none;
   border-radius: 4px;
   padding: 18px;
 }
-.flow #answer textarea:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+.flow :is(#answer, #probe) textarea:focus {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: 0;
 }
 .flow .study-link {
   display: inline-flex;
@@ -261,9 +262,6 @@ body > main.frame {
   font-size: 14px;
 }
 @media (max-width: 600px) {
-  .flow .key-hint {
-    display: none;
-  }
   .flow #answer button {
     width: 100%;
   }
@@ -298,11 +296,6 @@ body > main.frame {
   gap: 24px;
   flex-wrap: wrap;
 }
-/* The next page fetches its own content; never cross-fade stale questions
-   into a loading state. */
-@view-transition {
-  navigation: none;
-}
 .legal ul {
   list-style: disc;
   padding-left: 1.25em;
@@ -318,25 +311,6 @@ body > main.frame {
 }
 .flow [hidden] {
   display: none;
-}
-.flow .modes label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  cursor: pointer;
-  font-weight: 500;
-}
-.modes input {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--accent);
-}
-.flow .placement-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  justify-self: start;
 }
 .flow .score {
   margin-left: auto;
@@ -365,50 +339,6 @@ body > main.frame {
   font: 500 15px/1.35 var(--text);
   color: var(--ink-muted);
 }
-.flow .modes {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  justify-content: space-between;
-}
-.flow .review-choice {
-  gap: 12px;
-}
-.ratings {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
-.ratings .btn {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  height: auto;
-  min-height: 64px;
-  padding: 8px 4px;
-  line-height: 1.3;
-}
-.ratings small {
-  margin: 0;
-  color: inherit;
-  font: 400 14px/1.3 var(--text);
-}
-@media (max-width: 480px) {
-  .ratings {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-.flow .modes {
-  justify-content: start;
-  row-gap: 0;
-}
-.flow .modes label {
-  color: var(--accent);
-}
-.flow .modes .caption:empty {
-  display: none;
-}
 body:has(.top-app) .foot.foot-public {
   display: flex;
   flex-flow: row wrap;
@@ -418,13 +348,6 @@ body:has(.top-app) .foot.foot-public {
 @media (max-width: 650px) {
   .comparison .answer-pair {
     grid-template-columns: 100%;
-  }
-  .flow .review-choice .line {
-    width: 100%;
-    gap: 8px;
-  }
-  .flow .review-choice {
-    gap: 8px;
   }
 }
 .flow .followup {
@@ -445,17 +368,9 @@ body:has(.top-app) .foot.foot-public {
   field-sizing: content;
   max-height: 16rem;
 }
-#readwise,
-#readwise form,
 .flow .passage {
   gap: 16px;
   min-width: 0;
-}
-#readwise label.line {
-  font-weight: 500;
-  gap: 10px;
-  min-height: 44px;
-  cursor: pointer;
 }
 #reader {
   margin: 0;
@@ -463,14 +378,9 @@ body:has(.top-app) .foot.foot-public {
   height: 20px;
   accent-color: var(--accent);
 }
-#readwise :is(label, input) {
+input) {
   min-width: 0;
 }
-#readwise summary {
-  cursor: pointer;
-  color: var(--ink-muted);
-}
-#readwise .sync-date,
 #import-result {
   max-width: none;
   padding-top: 12px;
@@ -496,32 +406,14 @@ body:has(.top-app) .foot.foot-public {
   display: block;
 }
 @media (max-width: 540px) {
-  .flow #readwise,
   .flow .passage {
     padding: 16px;
   }
-  #readwise .line {
-    gap: 8px 14px;
-  }
-  #readwise .end,
   .passage .end {
     margin-left: 0;
   }
 }
-#readwise summary {
-  line-height: 1.4;
-  padding-block: 10px;
-}
-#readwise details {
-  margin-block: -10px;
-}
 @media (max-width: 540px) {
-  #readwise #sync {
-    width: 100%;
-  }
-  #readwise .connection-actions {
-    justify-content: space-evenly;
-  }
   #import-result a,
   .passage a {
     display: inline-flex;
@@ -542,7 +434,7 @@ body:has(.top-app) .foot.foot-public {
    page rules, and engraved plates. Leave the answer itself unadorned. */
 .daily {
   --gutter: max(6vw, (100% - 1480px) / 2);
-  --plate: light-dark(#183ebf, #91adff);
+  --plate: var(--cobalt);
   --mb-ink: var(--plate);
   --mb-card-radius: 12px;
   --folio: light-dark(#173dbb, #10266e);
@@ -668,14 +560,11 @@ body:has(.top-app) .foot.foot-public {
 .daily #answer .caption {
   font-size: 14px;
 }
-.daily #answer textarea {
+.daily :is(#answer, #probe) textarea {
   min-height: 84px;
   padding: 14px;
   field-sizing: content;
   max-height: 40svh;
-}
-.daily #answer input[type="file"] {
-  max-width: 100%;
 }
 .daily #answer [role="status"]:empty {
   display: none;
@@ -684,29 +573,6 @@ body:has(.top-app) .foot.foot-public {
   flex-wrap: wrap;
   justify-content: space-between;
   color: var(--plate);
-}
-.waiting-print {
-  display: grid;
-  gap: 22px;
-  padding-top: 14px;
-}
-.waiting-print i:nth-of-type(1) {
-  width: 32%;
-  height: 20px;
-  margin-bottom: 18px;
-}
-.waiting-print i:nth-of-type(2) {
-  width: 81%;
-  height: 52px;
-}
-.waiting-print i:nth-of-type(3) {
-  height: 96px;
-}
-.waiting-print i:last-child {
-  width: 140px;
-  height: 48px;
-  border-radius: 28px;
-  justify-self: end;
 }
 .daily .shortcuts-row {
   display: flex;
@@ -1083,35 +949,7 @@ body:has(.top-app) .foot.foot-public {
   background: var(--plate);
   color: var(--page);
 }
-.daily .flow .bookmark {
-  display: block;
-  background: transparent;
-  padding-inline: 0;
-  border-width: 1px 0;
-  border-radius: 0;
-}
-.daily .flow #readwise {
-  background: var(--raised) url("/landing/grain.svg");
-  background-blend-mode: soft-light;
-}
-#readwise .input,
-.bookmark .input {
-  min-height: 48px;
-  border: 1px solid var(--ink-ghost);
-  background: var(--page);
-}
-#readwise .line:first-child .caption {
-  font: 500 14px/1.5 var(--mono);
-  color: var(--plate);
-}
-.daily .flow .import-links {
-  gap: 24px;
-  margin-bottom: -12px;
-}
-.import-links a {
-  text-underline-offset: 5px;
-}
-.daily .flow:has(.desk, .result-heading, .study-loading)::after {
+.daily .flow:has(.desk, .result-heading, .waiting-study)::after {
   content: "";
   background: var(--plate);
   mask-image: url("/static/dither.svg");
@@ -1119,31 +957,11 @@ body:has(.top-app) .foot.foot-public {
   position: absolute;
   inset: auto 0 0;
 }
-.daily .flow:has(.desk, .result-heading, .study-loading) {
+.daily .flow:has(.desk, .result-heading, .waiting-study) {
   position: relative;
 }
-.bookmark summary {
-  font: 400 32px/1.2 var(--serif);
-  cursor: pointer;
-  min-height: 44px;
-}
-.bookmark summary::marker {
-  color: var(--plate);
-  font-size: 20px;
-}
-.bookmark form {
-  grid-template-columns: 100%;
-}
-.bookmark :is(form, p) {
+p) {
   margin-top: 14px;
-}
-.bookmark [role="status"]:empty {
-  display: none;
-}
-.import-links a {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
 }
 #preview-card {
   padding-block: 12px;
@@ -1154,18 +972,17 @@ body:has(.top-app) .foot.foot-public {
   white-space: pre-wrap;
   margin: 4px 0 12px;
 }
-#x-post,
-#readwise {
+#x-post {
   scroll-margin-block: 96px;
 }
-.daily .flow:has(.desk, .result-heading, .study-loading) {
+.daily .flow:has(.desk, .result-heading, .waiting-study) {
   background: var(--raised);
   padding: clamp(20px, 4vw, 48px);
   max-width: 790px;
   border-top: 4px solid var(--plate);
   border-bottom: 1px solid var(--line);
 }
-.daily .flow:has(.desk) #answer textarea {
+.daily .flow:has(.desk) :is(#answer, #probe) textarea {
   background: var(--page);
 }
 .daily .flow:has(.result-heading) .paper {
@@ -1175,55 +992,29 @@ body:has(.top-app) .foot.foot-public {
 .daily .flow:has(.desk) .desk {
   padding-bottom: 14px;
 }
-.daily main:has(.desk, .result-heading, .study-loading) {
+.daily main:has(.desk, .result-heading, .waiting-study) {
   padding-top: clamp(40px, 10svh, 112px);
 }
-.daily:has(.desk, .result-heading, .study-loading) {
+.daily:has(.desk, .result-heading, .waiting-study) {
   background: var(--page) url("/landing/grain.svg");
   background-blend-mode: soft-light;
 }
 @media (max-width: 600px) {
-  .daily main:has(.desk, .result-heading, .study-loading) {
+  .daily main:has(.desk, .result-heading, .waiting-study) {
     padding-top: 24px;
   }
-  .daily .flow:has(.desk, .result-heading, .study-loading) {
+  .daily .flow:has(.desk, .result-heading, .waiting-study) {
     padding: 16px;
   }
   .daily .flow .prompt {
     font-size: 36px;
   }
 }
-/* Same desk, margins, composer and action rail before /due answers. */
-.study-loading {
-  gap: 0;
-  padding: 0;
-}
-.study-loading i:nth-of-type(1) {
-  margin: 12px 0 26px;
-  width: 28%;
-}
-.study-loading i:nth-of-type(2) {
-  margin: 30px 0 52px;
-  height: 58px;
-}
-.study-loading i:nth-of-type(3) {
-  height: 86px;
-  margin-bottom: 16px;
-}
-.study-loading i:last-child {
-  height: 46px;
-}
-@media (max-width: 600px) {
-  .study-loading i:nth-of-type(2) {
-    height: 70px;
-    margin: 21px 0 54px;
-  }
-  .study-loading i:last-child {
-    width: 100%;
-  }
-}
 .shelf[aria-hidden] .tile {
   grid-template-rows: 36px 64px 44px;
+}
+.mb-skeleton {
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
 }
 .shelf .mb-skeleton:first-child {
   width: 80%;
@@ -1300,9 +1091,6 @@ body:has(.top-app) .foot.foot-public {
 .daily .desk strong {
   min-width: 0;
 }
-.daily .flow .line input[type="file"] {
-  min-width: 0;
-}
 @media (prefers-reduced-motion: reduce) {
   .daily .shelf-bar {
     animation: none;
@@ -1337,30 +1125,6 @@ body:has(.top-app) .foot.foot-public {
 }
 .triage-actions[hidden] {
   display: none;
-}
-.flow .triage {
-  gap: 8px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
-.flow .struggle {
-  color: var(--ink);
-}
-.triage-foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: space-between;
-  align-items: center;
-}
-.triage-foot a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
-.flow .triage-foot .key-hint {
-  color: var(--ink-muted);
-  font: 400 13px/1.5 var(--mono);
 }
 .flow .bulk {
   display: flex;
@@ -1553,12 +1317,6 @@ body:has(.top-app) .foot.foot-public {
   background: var(--raised);
   white-space: pre-line;
 }
-@media (pointer: coarse) {
-  .flow .triage-foot .key-hint,
-  .flow p.key-hint {
-    display: none;
-  }
-}
 @media (max-width: 600px) {
   .triage-actions .chip {
     flex: 1 0 auto;
@@ -1622,4 +1380,562 @@ body:has(.top-app) .foot.foot-public {
 }
 .legal p {
   max-width: 68ch;
+}
+
+/* Study's composer: the answer, one quiet way to attach a file, one action. */
+.composer {
+  min-height: var(--touch);
+}
+.composer .btn {
+  min-width: 148px;
+}
+.composer [role="status"],
+.daily #answer .composer [role="status"]:empty {
+  display: block;
+  flex: 1;
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+.attach {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+.flow .attach label {
+  position: relative;
+  display: inline-flex;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding-right: 8px;
+  color: var(--ink-muted);
+  font: 500 15px/1.3 var(--text);
+  cursor: pointer;
+}
+.attach .icon {
+  flex: none;
+}
+.attach label,
+.attach #file-name {
+  flex: none;
+}
+.attach #file-name {
+  max-width: min(46vw, 300px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.attach label:hover {
+  color: var(--ink);
+}
+.attach label:hover #file-name {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* The real file input covers its label, so keys, pointers and drops all work. */
+.attach input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.attach label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.flow #detach {
+  flex: none;
+  width: 44px;
+  color: var(--ink-muted);
+}
+/* While an answer is being checked, it dims and the button waits. */
+#answer textarea {
+  transition: opacity var(--motion-status) var(--ease);
+}
+#answer[aria-busy] textarea {
+  opacity: 0.6;
+}
+
+/* Each option names itself, then says what it will do. */
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  text-align: left;
+  text-decoration: none;
+  color: var(--ink);
+}
+.flow button.option:not(.btn) {
+  padding: 0;
+  color: var(--ink);
+}
+.option .icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--plate);
+}
+.option > span {
+  min-width: 0;
+}
+.option strong {
+  display: block;
+  font: 500 16px/1.35 var(--text);
+}
+.flow .option small {
+  margin-top: 3px;
+  color: var(--ink-muted);
+  font: 400 14px/1.4 var(--text);
+}
+.option:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.flow .option[aria-pressed="true"] {
+  font-weight: inherit;
+  text-decoration: none;
+}
+.option:focus-visible {
+  outline: 2px solid var(--plate);
+  outline-offset: 6px;
+  border-radius: 2px;
+}
+.flow .card-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.flow .item-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.card-options .struggle {
+  grid-column: 1 / -1;
+}
+.option-strong strong {
+  color: var(--accent);
+}
+.flow .ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 12px;
+}
+.ways .option {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--page);
+  transition: border-color var(--motion-quick) var(--ease);
+}
+.flow .catalog .ways .option,
+.flow:not(:has(.desk)) .ways .option {
+  background: var(--raised);
+}
+.ways .option:hover {
+  border-color: var(--plate);
+}
+.ways .option:focus-visible {
+  outline-offset: 2px;
+}
+.catalog .tile .option {
+  grid-column: 1 / -1;
+}
+.daily .flow .btn:disabled {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink-muted);
+}
+.guide small {
+  margin: 0;
+}
+.guidance {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.flow .paper .followup summary {
+  line-height: 1.4;
+}
+
+/* Settings: what you study by comes first, connections last. */
+.daily .flow:has(.prefs, .waiting-settings) {
+  max-width: 920px;
+}
+.prefs h1 {
+  margin-bottom: clamp(20px, 3vw, 36px);
+}
+.flow .pref {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  gap: 16px clamp(24px, 5vw, 64px);
+  padding-block: clamp(24px, 3.4vw, 36px);
+  border-top: 1px solid var(--line);
+}
+.prefs h2 {
+  font-size: 28px;
+}
+.pref h2 + .caption {
+  margin-top: 6px;
+  max-width: 34ch;
+}
+.pref-body {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+.pref-body > label {
+  font-weight: 500;
+}
+.prefs .input {
+  min-height: 48px;
+  border: 1px solid var(--ink-ghost);
+  background: var(--raised);
+  font-size: 17px;
+}
+.prefs select.input {
+  max-width: 420px;
+  padding-right: 40px;
+}
+.flow .quiet {
+  gap: 4px 24px;
+}
+.quiet :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  font: 400 16px/1.3 var(--text);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  color: var(--accent);
+}
+.flow #use-device {
+  padding: 0;
+  font: inherit;
+  min-height: 0;
+  padding-block: 12px;
+  margin-block: -12px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.segment {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 1fr);
+  justify-self: start;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--raised);
+}
+.flow .segment button:not(.btn) {
+  min-width: 96px;
+  padding-inline: 12px;
+  border-radius: 24px;
+  color: var(--ink);
+  font: 500 15px/1 var(--text);
+}
+.flow .segment button[aria-pressed="true"] {
+  background: var(--plate);
+  color: var(--page);
+  text-decoration: none;
+  font-weight: 500;
+}
+.flow .integrations {
+  gap: 0;
+  margin-top: clamp(12px, 2vw, 24px);
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--raised);
+}
+.integrations > .caption {
+  margin: 6px 0 20px;
+}
+.integration {
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 96px;
+}
+.integration:last-child {
+  margin-bottom: -12px;
+}
+.integration summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 72px;
+  padding-block: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.integration summary::-webkit-details-marker {
+  display: none;
+}
+.integration summary > span {
+  flex: 1;
+  min-width: 0;
+}
+.integration summary strong {
+  font: 500 17px/1.35 var(--text);
+}
+.flow .integration summary small,
+.flow .key small {
+  margin-top: 2px;
+  color: var(--ink-muted);
+  font: 400 15px/1.4 var(--text);
+}
+.integration summary em {
+  color: var(--ink-muted);
+  font: 400 13px/1.4 var(--mono);
+}
+.integration summary::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: -4px 4px 0 0;
+  border: solid var(--plate);
+  border-width: 0 1.75px 1.75px 0;
+  transform: rotate(45deg);
+}
+.integration[open] summary::after {
+  margin-top: 6px;
+  transform: rotate(225deg);
+}
+.integration summary:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.integration summary:focus-visible {
+  outline: 2px solid var(--plate);
+  outline-offset: 2px;
+}
+.integration-body,
+.flow .integration form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.integration-body {
+  padding-block: 4px 28px;
+}
+.integration .input {
+  background: var(--page);
+}
+.flow .integration label.line {
+  display: flex;
+  min-height: 44px;
+  cursor: pointer;
+}
+.integration .key {
+  justify-content: space-between;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.integration details summary {
+  min-height: 44px;
+  color: var(--ink-muted);
+}
+#import-result:not(:empty),
+.sync-date {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.integration [role="status"]:empty {
+  display: none;
+}
+.passage {
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Loading: the page's own shape in its own ink. */
+.waiting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+.waiting i {
+  background: color-mix(in srgb, var(--plate) 16%, transparent);
+}
+.waiting-row {
+  display: grid;
+  gap: 10px;
+  padding-block: 19px;
+  border-top: 1px solid var(--line);
+}
+.waiting-row i:first-child {
+  width: min(46%, 300px);
+  height: 18px;
+}
+.waiting-row i:last-child {
+  width: min(28%, 170px);
+  height: 11px;
+}
+.waiting-topics > i,
+.waiting-rows > i {
+  height: 46px;
+}
+.waiting-topics {
+  gap: 24px;
+}
+.flow .waiting .moons div {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 20px 0;
+  border-bottom: 2px solid var(--line);
+  font: 400 clamp(21px, 3vw, 30px)/1.1 var(--serif);
+}
+.waiting-topics .waiting-row,
+.waiting-rows .waiting-row {
+  margin-top: -24px;
+}
+.waiting-topics > i + .waiting-row {
+  margin-top: 90px;
+}
+.pin-note {
+  margin-top: -20px;
+}
+.waiting-settings {
+  gap: 0;
+}
+.waiting-settings h1 {
+  margin-bottom: clamp(20px, 3vw, 36px);
+}
+.waiting-settings .waiting-row {
+  min-height: 150px;
+  align-content: start;
+  padding-block: 34px;
+}
+.waiting-study {
+  gap: 0;
+}
+.waiting-study i:nth-of-type(1) {
+  width: 28%;
+  height: 20px;
+  margin: 14px 0 50px;
+}
+.waiting-study i:nth-of-type(2) {
+  width: 82%;
+  height: 60px;
+  margin-bottom: 20px;
+}
+.waiting-study i:nth-of-type(3) {
+  height: 84px;
+  margin-bottom: 16px;
+}
+.waiting-study i:nth-of-type(4) {
+  width: 148px;
+  height: 44px;
+  border-radius: 28px;
+  justify-self: end;
+  margin-bottom: 24px;
+}
+.waiting-study i:nth-of-type(5) {
+  height: 74px;
+  margin-bottom: 34px;
+}
+.waiting-study i:nth-of-type(6) {
+  height: 98px;
+}
+#bridge-body .mb-skeleton:nth-of-type(3) {
+  width: 62%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arriving > * {
+    animation: settle var(--motion-arrive) var(--ease) both;
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Study and Topics turn like facing pages: the masthead stays put, the cobalt
+   tab slides across, and the page moves a few pixels the way you're going.
+   theme.js opts in on those two pages, and only when motion is welcome. */
+.top-app {
+  view-transition-name: top-bar;
+}
+.top-app .tabs [aria-current] {
+  view-transition-name: tab;
+}
+.daily:has(.top-app) main {
+  view-transition-name: page;
+}
+.daily:has(.top-app) .foot {
+  view-transition-name: foot;
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(tab) {
+  z-index: 1;
+  animation-duration: 240ms;
+}
+::view-transition-old(page) {
+  animation: turn-out 120ms var(--ease) both;
+}
+::view-transition-new(page) {
+  animation: turn-in 240ms var(--ease) 60ms both;
+}
+::view-transition-old(page),
+::view-transition-new(page) {
+  height: auto;
+}
+:root {
+  --turn: 8px;
+}
+:root:has(.tabs a[href="/study"][aria-current]) {
+  --turn: -8px;
+}
+@keyframes turn-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(-1 * var(--turn, 0px)));
+  }
+}
+@keyframes turn-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--turn, 0px));
+  }
+}
+
+.imprint .release {
+  color: var(--ink-muted);
+  font: 400 13px/1.4 var(--mono);
+}
+@media (max-width: 700px) {
+  .flow .card-options,
+  .flow .pref {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flow .composer .btn {
+    width: 100%;
+  }
+  .composer [role="status"]:empty,
+  .daily #answer .composer [role="status"]:empty {
+    display: none;
+  }
+  .card-options .option {
+    min-height: 44px;
+  }
+  .prefs select.input,
+  .segment {
+    max-width: none;
+    width: 100%;
+  }
+  .flow .segment button:not(.btn) {
+    min-width: 0;
+  }
 }

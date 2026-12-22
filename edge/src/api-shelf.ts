@@ -75,6 +75,18 @@ type Starter = {
     exact?: { title: string; lines: string[] };
   }[];
 };
+// The source file splits the alphabet into three runs of letters. A learner
+// gets one concept, A to Z.
+shelf[0] = {
+  ...set1,
+  ideas: [
+    {
+      title: set1.title,
+      summary: "The 26 code words for spelling anything aloud, A to Z.",
+      items: set1.ideas.flatMap((idea) => idea.items),
+    },
+  ],
+};
 shelf.push({
   icon: "scroll",
   slug: "ozymandias",
