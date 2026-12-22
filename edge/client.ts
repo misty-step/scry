@@ -9,6 +9,15 @@ export async function register() {
   if (error) throw Error(error.message || "Could not save your passkey.");
 }
 export async function signin() {
-  const { error } = await auth.signIn.passkey();
-  if (error) throw Error(error.message || "Could not use that passkey.");
+  const { error } = await auth.signIn
+    .passkey()
+    .catch(() => ({ error: { status: 0 } }));
+  if (!error) return;
+  // Browsers report a missing passkey and a closed prompt the same way, and
+  // the server answers 4xx for one it no longer knows.
+  throw Error(
+    error.status >= 400 && error.status < 500 && error.status !== 429
+      ? "No passkey found. Use an email link."
+      : "Couldn’t check your passkey just now. Try again, or use an email link.",
+  );
 }

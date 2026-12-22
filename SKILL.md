@@ -26,7 +26,7 @@ DESIGN.md and the relevant intent before changing either path.
 
 ## Non-negotiables
 
-- Manaburn in cobalt ink: engraved globe, Atlas, owl, Delphi and orbit. Instrument
+- Manaburn in cobalt ink: engraved globe, Atlas, owl, Delphi and its still orbit mark. Instrument
   Serif for the question, Plex for answers and counts. Keep controls touch-sized,
   focus visible, motion optional. System follows the OS live; resolve saved
   appearance before paint. Use real layout tracks for skeletons, never a false empty state.

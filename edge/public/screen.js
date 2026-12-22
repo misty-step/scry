@@ -57,6 +57,8 @@ function bind(selector, fn) {
         await fn(node);
       } catch (err) {
         node.querySelector('[role="status"]')?.replaceChildren();
+        // On the sign-in pages, say it right under the button that was used.
+        if (node.closest(".signin-card")) node.after($("#notice"));
         notice(err.message);
       } finally {
         button.disabled = false;
@@ -140,35 +142,107 @@ bind("#send", async () => {
   });
   await request("auth/sign-in/magic-link", { email });
   $("#mailbox").innerHTML =
-    '<p>Link sent to your test inbox. It expires in five minutes.</p><button id="read" class="btn btn-accent">Open test inbox</button>';
+    "<p>Link sent to your test inbox. It expires in five minutes.</p>";
+  testInbox($("#mailbox"), label);
+});
+// Previews never send mail: open the link from this browser's own inbox.
+function testInbox(box, label) {
+  box.insertAdjacentHTML(
+    "beforeend",
+    '<button id="read" class="btn btn-accent">Open test inbox</button>',
+  );
   bind("#read", async () => {
     const { link } = await request("preview/mailbox");
     const url = new URL(link);
     if (url.origin !== location.origin) throw Error("Invalid link.");
-    $("#mailbox").innerHTML =
+    box.innerHTML =
       '<p>From Scry · Sign in to your library</p><p class="caption">Library: ' +
       esc(label) +
       '</p><a id="follow" class="btn btn-accent" href="' +
       esc(link) +
       '">Sign in to Scry</a>';
   });
-});
+}
 bind("#sample", async () => {
   const { link } = await request("auth/try", {});
   if (!link) throw Error("Could not open a library.");
   location.assign(link);
 });
 bind("#email", async (form) => {
+  const email = form.elements.email.value,
+    preview = "preview" in form.dataset;
   await request("auth/sign-in/magic-link", {
-    email: form.elements.email.value,
+    email: preview
+      ? (await request("preview/mailbox", { library: "new" })).email
+      : email,
     callbackURL: "/study",
     errorCallbackURL: "/signin",
   });
-  form.innerHTML = "<p>Check your inbox. The link expires in five minutes.</p>";
+  const sent = document.createElement("div");
+  sent.className = "sent";
+  sent.innerHTML = `<p role="status" tabindex="-1">Check your inbox. We sent a link to <strong>${esc(email)}</strong>. It opens Scry and expires in five minutes.</p><p><a href="${path}">Use a different email</a></p>`;
+  form.replaceWith(sent);
+  sent.firstChild.focus();
+  if (!preview) return;
+  sent.insertAdjacentHTML(
+    "beforeend",
+    '<p class="caption">This is a preview, so no email is really sent. Open it here instead.</p>',
+  );
+  testInbox(sent, "New library");
 });
 bind("#pass", async () => {
   await signin();
   location.assign("/study");
+});
+
+// The landing page's one real card. It turns at its edge, so only one face
+// is ever on the page for readers, keys and screen readers.
+async function turn(next) {
+  const sheet = $(".recall-sheet"),
+    still = matchMedia("(prefers-reduced-motion: reduce)").matches,
+    tilt = (deg) => `perspective(1400px) rotateY(${deg}deg)`,
+    half = (from, to, duration, easing) =>
+      still
+        ? null
+        : sheet.animate([{ transform: tilt(from) }, { transform: tilt(to) }], {
+            duration,
+            easing,
+          }).finished;
+  await half(0, 90, 150, "cubic-bezier(.5, 0, 1, .6)");
+  for (const face of sheet.children) face.hidden = face !== next;
+  await half(-90, 0, 260, "cubic-bezier(.2, 0, 0, 1)");
+}
+bind("#recall", async (form) => {
+  const answer = form.elements.answer.value.trim(),
+    status = $("#recall-status"),
+    back = $("#recall-back");
+  status.textContent = "Checking…";
+  let result;
+  try {
+    result = await request("sample", { answer });
+  } catch (error) {
+    status.textContent = error.message;
+    return;
+  }
+  status.textContent = "";
+  const { verdict, reason, expected, days } = result;
+  back.dataset.verdict = verdict;
+  back.innerHTML = `<p class="recall-top"><strong>${verdictMark[verdict]}${verdictTitle[verdict]}</strong><span>Next review ${days === 1 ? "tomorrow" : "in " + days + " days"}</span></p>
+    <h2>${esc(reason)}</h2>
+    <div class="recall-key"><small>Key idea</small><p>${esc(expected)}</p></div>
+    <div class="recall-foot"><p class="said">You said “${esc(answer)}”</p><button id="recall-again" class="btn">Try again</button></div>`;
+  bind("#recall-again", async () => {
+    form.reset();
+    await turn(form);
+    form.elements.answer.focus();
+  });
+  await turn(back);
+  back.focus({ preventScroll: true });
+});
+$("#recall textarea")?.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
+  e.preventDefault();
+  $("#recall").requestSubmit();
 });
 
 const library = '<a class="btn" href="/library">Browse topics</a>';
@@ -343,6 +417,13 @@ const verdictTitle = {
   correct: "Correct",
   almost: "Almost",
   incorrect: "Not quite",
+};
+const glyph = (d) =>
+  `<svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="${d}"/></svg>`;
+const verdictMark = {
+  correct: glyph("m8 12.3 2.7 2.7L16 9.5"),
+  almost: glyph("M7.8 13c1.4-2 2.8-2 4.2-1s2.8 1 4.2-1"),
+  incorrect: glyph("m9 9 6 6m0-6-6 6"),
 };
 function comparison(result) {
   return `<section class="comparison">

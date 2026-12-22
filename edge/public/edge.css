@@ -916,10 +916,6 @@ body:has(.top-app) .foot.foot-public {
   transform: translateY(-50%);
   aspect-ratio: 3 / 2;
 }
-.shelf-head .shelf-art:not(:has(.printed)) {
-  mix-blend-mode: screen;
-  filter: invert(1);
-}
 .shelf-head .display {
   color: inherit;
   font-size: clamp(44px, 6.4vw, 76px);
@@ -1574,4 +1570,56 @@ body:has(.top-app) .foot.foot-public {
 }
 .chip {
   white-space: nowrap;
+}
+
+/* Signed-out pages: the fanned cards in paper and cobalt, as on the cover. */
+.daily .top:not(.top-app) {
+  --mark-top: light-dark(#fffdf6, #f7f3ea);
+  --mark-middle: light-dark(#183ebf, #4b74e8);
+  --mark-back: light-dark(#8ea6ec, #2a4598);
+  --mark-bar: light-dark(#183ebf, #183ebf);
+}
+.daily .top:not(.top-app) .wordmark {
+  background: none;
+  border-color: transparent;
+}
+.signin-card h1 {
+  text-wrap: balance;
+}
+.signin-card :is(.offer, .newcomer, .line) {
+  margin: 0;
+}
+.signin-card .offer {
+  color: var(--accent);
+  font: 500 18px/1.4 var(--text);
+}
+.signin-card #notice {
+  margin: 0;
+  max-width: none;
+}
+.signin-card #notice:empty {
+  display: none;
+}
+.signin-card .line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.signin-card .sent {
+  display: grid;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.sent [role="status"] {
+  outline: none;
+}
+/* A full touch target around a link in running text, without moving the text. */
+:is(.legal, .newcomer, .sent) p a:not(.btn),
+:is(.newcomer, .sent) > a:not(.btn) {
+  display: inline-block;
+  padding-block: 11px;
+  margin-block: -11px;
+}
+.legal p {
+  max-width: 68ch;
 }

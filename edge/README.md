@@ -229,3 +229,27 @@ column, so FSRS state is untouched. New routes: `GET /api/v1/queue`,
 draft). Snoozing no longer overwrites `due_at`. Pins now order due cards first
 and replan the open session. Memory aids are `learning_resources` explainers.
 Run `node --test test/triage.test.mts`.
+
+## 0.17.0 · Try a card before signing up
+
+The home page now has one real card. Answer it without an account and Scry
+checks it, says why in one line and shows when it would ask again. Sign-up says
+plainly that it is a free trial, passkey errors appear under the button, wrong
+addresses get a proper not-found page, and the licence is readable on a phone.
+
+Technical changelog: no schema migration. `POST /api/sample` judges one fixed
+card through `decide` in `src/study-engine.ts` (extracted from `judge`; same
+models and thresholds) and dates it with `next`. Each criterion the model can
+pick carries its one-line reason. The answer is not stored. Better Auth's
+`rateLimit` table holds two daily counters under `sample:<date>`: 20 per
+address (keyed hash) and 1,000 in all, at most two Decisions calls each; older
+days are deleted. Without `DECISIONS_KEY` and `AI_KEY` the card is not rendered.
+Unknown paths, and a learner's own pages when signed out, return 404 rather than
+redirecting to `/signin`. `/LICENSE` is HTML; the raw text stays at
+`/static/LICENSE.txt`. Removed the font preloads that browsers reported as
+unused, the print shimmer timer and both endless CSS animations.
+Run `node --test test/sample.test.mts test/landing.test.mts`.
+
+A local preview behind a public address needs
+`wrangler dev --host <name> --upstream-protocol https`; otherwise wrangler
+rewrites the Origin header and every write is refused.

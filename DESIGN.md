@@ -479,7 +479,7 @@ an empty library directly onto the searchable catalog. Creation and import
 are quiet alternatives to a first recall. Inside a session, one cobalt rule,
 a half-tone disc and ticks locate the learner; leave the writing space quiet.
 The loading desk occupies the same track as the answer. Preserve the Delphi
-print on the last page, with a slow orbital mark that stops for reduced motion.
+print on the last page. Its orbital mark is printed and still.
 Use the four-view release gate in [SKILL.md](SKILL.md).
 
 ## Sorting the queue · 21 December 2026
@@ -500,3 +500,35 @@ review or move the FSRS schedule.
 the ones it used. It shows the answer, so a card due today moves to tomorrow
 and the dialog says so. Without inference, say so, keep the answer hidden,
 leave the schedule alone and list same-topic cards as exactly that.
+
+## The cover card and the way in · 22 December 2026
+
+This section governs the Worker's signed-out pages. It replaces the older
+Landing, Specimen and Sign-up notes above where they differ.
+
+**The visitor recalls before they read about recall.** One real card sits in the
+hero, on warm paper (`#F7F3EA`, cobalt ink) in Light and deep ink (`#0E1115`) in
+Dark. The engraved hand rises from behind it. It asks one question anyone can
+attempt, takes a typed answer and turns over to a model's verdict, one line of
+reason, the key idea and the day the real scheduler would pick. Never fake a
+verdict: without a model there is no card. The FAQ no longer explains practice.
+
+- **Fit.** Headline, card, trial action and terms share the first screen at
+  1440×900 and 390×844. Words sit right of the card on desktop. On phones the
+  order is headline, card, action, all on the page gutter. Both faces have one
+  height, so turning the card moves nothing.
+- **Motion.** The turn is the page's one flourish: 150 ms to the edge, 260 ms
+  back to flat, on real feedback only. Reduced motion swaps the faces. Prints
+  are still: no shimmer, breathing light or orbit.
+- **First frame.** Tint an etching with its ink in CSS, so it never appears
+  black before the halftone screen is drawn.
+- **Sign-up** says what it is: “Start your free trial”, “7 days free · no card
+  needed”, that the email creates an account, and **Start my free trial**. No
+  passkey there; a newcomer has none. **Sign-in** offers the passkey and says
+  any error directly under the button that caused it.
+- **Mark.** On signed-out pages the same fanned cards take paper and cobalt
+  fills, as on the cover, so the top card reads as a card, not a blue book.
+- **Wrong turns.** An unknown address is a real 404 with one way home. A
+  learner's own page, opened signed out, is also a 404 and offers **Sign in**.
+- **Legal pages** set the licence as wrapped paragraphs. Links in running text
+  have a 44 px target without moving the text.

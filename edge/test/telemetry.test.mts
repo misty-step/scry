@@ -461,8 +461,8 @@ test("Worker sends page views to PostHog and bounds /api/client-error", async (t
     assert.equal(s.body.properties.project, "scry");
     assert.equal(s.body.properties.$process_person_profile, false);
   }
-  // Redirects, assets and JSON are not page views.
-  assert.equal((await get("/study", { redirect: "manual" })).status, 302);
+  // Not-found pages, assets and JSON are not page views.
+  assert.equal((await get("/study", { redirect: "manual" })).status, 404);
   await get("/api/health");
   await get("/static/app.css");
   const health = await (await get("/api/health")).json<any>();

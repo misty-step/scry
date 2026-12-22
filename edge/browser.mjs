@@ -54,6 +54,9 @@ for (const width of [1280, 390]) {
     await snap("home");
     await p.locator('a[href="/signup"]').click();
     await p.waitForLoadState("domcontentloaded");
+    await p.getByRole("button", { name: "Start my free trial" }).waitFor();
+    assert.equal(await p.locator("#pass").count(), 0);
+    await p.goto(origin + "/signin");
     await p.locator("#sample").click();
     await p.locator("#begin").waitFor();
     await snap("empty");

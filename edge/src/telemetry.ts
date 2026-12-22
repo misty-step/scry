@@ -107,7 +107,7 @@ function defer(c: Ctx, work: Promise<unknown>) {
   return p;
 }
 
-async function digest(secret: string, text: string) {
+export async function digest(secret: string, text: string) {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
     "raw",

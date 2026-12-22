@@ -10,7 +10,8 @@ import stripeFixture from "./stripe-fixture";
 import { receive, stripeMode } from "./stripe";
 import { VERSION } from "./version";
 import study from "./study";
-import { page } from "./page";
+import sample from "./sample";
+import { notFound, page } from "./page";
 import {
   admit,
   analyticsOn,
@@ -89,11 +90,21 @@ app.get("/LICENSE", async (c) => {
     new URL("/static/LICENSE.txt", c.env.ORIGIN),
   );
   if (!file.ok) return c.notFound();
-  return c.text(await file.text());
+  // Paragraphs, not the file's 78-column lines, so it wraps on a phone.
+  const paragraphs = (await file.text())
+    .replace(/[&<>]/g, (ch) => `&#${ch.charCodeAt(0)};`)
+    .trim()
+    .split(/\n\s*\n/)
+    .slice(1)
+    .map((text) => `<p>${text.replace(/\s*\n\s*/g, " ")}</p>`);
+  return c.html(
+    page("/LICENSE", false, false, false, false, paragraphs.join("")),
+  );
 });
 app.on("GET", ["/privacy", "/terms"], (c) =>
   c.html(page(c.req.path, false, false, false)),
 );
+app.route("/", sample);
 app.on("GET", ["/healthz", "/api/health"], async (c) => {
   await c.env.DB.prepare("SELECT id FROM users LIMIT 1").first();
   await c.env.BUCKET.head("health");
@@ -219,33 +230,54 @@ app.get("/api/preview/telemetry", async (c) =>
 app.route("/", stripeFixture);
 app.route("/", study);
 app.route("/", api);
+// The learner's own pages (openPage in screen.js). Anything else is a 404.
+const ours = (path: string) =>
+  [
+    "/study",
+    "/library",
+    "/topics",
+    "/create",
+    "/queue",
+    "/starter-sets",
+    "/shelf",
+    "/removed",
+    "/settings",
+    "/progress",
+    "/billing",
+  ].includes(path) ||
+  /^\/library\/(ideas|items)\/\d+$/.test(path) ||
+  /^\/preview\/stripe\/(checkout|portal|webhook)$/.test(path);
 app.get("*", async (c) => {
   const path = c.req.path;
   if (path.startsWith("/api/")) return c.json({ error: "Not found." }, 404);
   if (path.startsWith("/static/") || path.startsWith("/landing/"))
     return c.notFound();
   const open = ["/", "/signin", "/signup"].includes(path);
-  if (path === "/shelf") return c.redirect("/starter-sets");
-  if (c.get("uid") && open) return c.redirect("/study");
-  if (!c.get("uid") && !open) return c.redirect("/signin");
+  const uid = c.get("uid");
+  if (path === "/shelf" && uid) return c.redirect("/starter-sets");
+  if (uid && open) return c.redirect("/study");
+  const known = open || ours(path);
+  const lost = !known || (!uid && !open);
   // Choose the first paint, not the study queue. Only /due decides what to show.
-  const reader = open
-    ? null
-    : await c.env.DB.prepare(
-        "SELECT theme, CASE WHEN ? = '/study' THEN NOT EXISTS (SELECT 1 FROM items WHERE user_id=users.id AND deleted_at=0) ELSE 0 END empty FROM users WHERE id=?",
-      )
-        .bind(path, c.get("uid"))
-        .first<{ theme: string; empty: number }>();
+  const reader =
+    open || !uid
+      ? null
+      : await c.env.DB.prepare(
+          "SELECT theme, CASE WHEN ? = '/study' THEN NOT EXISTS (SELECT 1 FROM items WHERE user_id=users.id AND deleted_at=0) ELSE 0 END empty FROM users WHERE id=?",
+        )
+          .bind(path, c.get("uid"))
+          .first<{ theme: string; empty: number }>();
   return c.html(
     page(
-      path,
+      lost ? "/404" : path,
       c.env.PREVIEW === "1",
       !!(c.env.AI_KEY && c.env.DECISIONS_KEY),
       mailReady(c.env),
       path === "/signin" && c.req.query("error") === "INVALID_TOKEN",
-      "",
+      lost ? notFound(known, !!uid) : "",
       reader,
     ),
+    lost ? 404 : 200,
   );
 });
 app.onError((_err, c) =>

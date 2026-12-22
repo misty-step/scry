@@ -58,6 +58,7 @@ test("Worker serves Dec 18 Cobalt Globe hero, Umber Gable FAQ footer, legal link
   const w = await startEdge({
     PREVIEW: "0",
     ORIGIN: "https://scry.mistystep.io",
+    DECISIONS_KEY: "",
   });
   t.after(() => w.close());
 
@@ -79,7 +80,7 @@ test("Worker serves Dec 18 Cobalt Globe hero, Umber Gable FAQ footer, legal link
   assert.match(html, /Remember <span>everything\.<\/span>/);
   assert.match(
     html,
-    /Tell Scry what you want to learn\. It builds short lessons and asks you questions just as the answers start to fade\./,
+    /Tell Scry what you want to learn\. It asks you questions just as the answers start to fade\./,
   );
   assert.match(html, /href="\/signup"[^>]*>Start the 7-day trial/);
   assert.match(html, /7 days free/);
@@ -100,10 +101,10 @@ test("Worker serves Dec 18 Cobalt Globe hero, Umber Gable FAQ footer, legal link
     html,
     /<details name="about"><summary>What can I learn\?<\/summary>/,
   );
-  assert.match(
-    html,
-    /<details name="about"><summary>How does practice work\?<\/summary>/,
-  );
+  // The card shows how practice works, so no accordion explains it. Without a
+  // model key there is no honest verdict, so there is no card either.
+  assert.doesNotMatch(html, /How does practice work|id="recall"/);
+  assert.doesNotMatch(html, /rel="preload"/);
   assert.match(
     html,
     /<details name="about"><summary>What happens after 7 days\?<\/summary>/,
@@ -131,6 +132,8 @@ test("Worker serves Dec 18 Cobalt Globe hero, Umber Gable FAQ footer, legal link
     assert.match(text, /landing\/press\.css/);
   }
   assert.match(signin, /data-plate="atlas"/);
+  assert.match(signin, /id="pass"[^>]*>[^<]*<\/button>\s*<p id="notice"/);
+  assert.doesNotMatch(html + signin, /· scry|>scry</);
   assert.match(signin, /icon-system-theme/);
 
   for (const [assetPath, expectedType] of [
@@ -159,4 +162,80 @@ test("Worker serves Dec 18 Cobalt Globe hero, Umber Gable FAQ footer, legal link
   const fieldRes = await w.fetch("/static/field.js");
   assert.equal(fieldRes.status, 404);
   await fieldRes.body?.cancel();
+});
+
+test("unknown addresses are real 404s, signup offers only an email, and the licence is a page", async (t) => {
+  const w = await startEdge({
+    PREVIEW: "1",
+    ORIGIN: "http://local",
+    AI_KEY: "test",
+    DECISIONS_KEY: "test",
+  });
+  t.after(() => w.close());
+  for (const path of ["/nope-404", "/demo", "/library/ideas/x", "/signin/x"]) {
+    const res = await w.fetch(path, { redirect: "manual" });
+    assert.equal(res.status, 404, path);
+    const html = await res.text();
+    assert.match(html, /<h1 class="display">Page not found<\/h1>/);
+    assert.match(html, /class="btn btn-accent" href="\/"/);
+    assert.doesNotMatch(html, /<form|id="pass"/);
+  }
+  // A learner's own page says to sign in, without pretending to be sign-in.
+  for (const path of ["/study", "/library", "/shelf", "/library/items/4"]) {
+    const res = await w.fetch(path, { redirect: "manual" });
+    assert.equal(res.status, 404, path);
+    assert.match(await res.text(), /class="btn" href="\/signin">Sign in/);
+  }
+  const { link } = await (
+    await w.fetch("/api/auth/try", {
+      method: "POST",
+      headers: { origin: "http://local", "content-type": "application/json" },
+      body: "{}",
+    })
+  ).json<{ link: string }>();
+  const url = new URL(link);
+  const verified = await w.fetch(url.pathname + url.search, {
+    redirect: "manual",
+  });
+  const cookie = verified.headers
+    .getSetCookie()
+    .map((c) => c.split(";")[0])
+    .join("; ");
+  await verified.body?.cancel();
+  for (const [path, status] of [
+    ["/study", 200],
+    ["/library", 200],
+    ["/nope-404", 404],
+  ] as const) {
+    const res = await w.fetch(path, { headers: { cookie } });
+    assert.equal(res.status, status, path);
+    if (status === 404) assert.match(await res.text(), /Back to Study/);
+    else await res.body?.cancel();
+  }
+
+  const signup = await (await w.fetch("/signup")).text();
+  assert.match(signup, /<button class="btn btn-accent">Start my free trial</);
+  assert.match(signup, /7 days free · no card needed/);
+  assert.match(signup, /Enter your email to create your account/);
+  assert.doesNotMatch(signup, /passkey/i);
+
+  const license = await w.fetch("/LICENSE");
+  assert.match(license.headers.get("content-type") ?? "", /text\/html/);
+  const words = (s: string) => s.replace(/\s+/g, " ").trim();
+  const shown = words((await license.text()).replace(/<[^>]*>/g, ""));
+  const file = readFileSync(join(here, "../LICENSE"), "utf8");
+  for (const paragraph of file.trim().split(/\n\s*\n/))
+    assert.ok(shown.includes(words(paragraph)), paragraph.slice(0, 40));
+
+  const home = await (await w.fetch("/")).text();
+  assert.match(home, /id="recall"/);
+});
+
+test("signed-out surfaces have no idle loops", () => {
+  for (const file of ["press.css", "plates.js"])
+    assert.doesNotMatch(
+      readFileSync(join(here, "public/landing", file), "utf8"),
+      /infinite|setTimeout|setInterval|requestAnimationFrame/,
+      file,
+    );
 });
