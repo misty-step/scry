@@ -1572,11 +1572,11 @@ body:has(.top-app) .foot.foot-public {
   white-space: nowrap;
 }
 
-/* Signed-out pages: the fanned cards in paper and cobalt, as on the cover. */
+/* Signed-out pages: the fanned cards in three clear tones, not one blue cover. */
 .daily .top:not(.top-app) {
-  --mark-top: light-dark(#fffdf6, #f7f3ea);
+  --mark-top: light-dark(#b9caff, #f7f3ea);
   --mark-middle: light-dark(#183ebf, #4b74e8);
-  --mark-back: light-dark(#8ea6ec, #2a4598);
+  --mark-back: light-dark(#0b1f66, #2a4598);
   --mark-bar: light-dark(#183ebf, #183ebf);
 }
 .daily .top:not(.top-app) .wordmark {

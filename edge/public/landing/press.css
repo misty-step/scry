@@ -345,6 +345,9 @@ html:has(.public-print) {
   outline: 2px solid var(--recall-ink);
   outline-offset: 2px;
 }
+.public-print .recall-back:focus-visible {
+  outline: none;
+}
 .recall-foot {
   display: flex;
   align-items: center;

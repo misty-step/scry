@@ -526,8 +526,9 @@ verdict: without a model there is no card. The FAQ no longer explains practice.
   needed”, that the email creates an account, and **Start my free trial**. No
   passkey there; a newcomer has none. **Sign-in** offers the passkey and says
   any error directly under the button that caused it.
-- **Mark.** On signed-out pages the same fanned cards take paper and cobalt
-  fills, as on the cover, so the top card reads as a card, not a blue book.
+- **Mark.** On signed-out pages the same fanned cards take a pale top card
+  over cobalt and navy (paper on top in Dark), so they read as cards, not a
+  blue book.
 - **Wrong turns.** An unknown address is a real 404 with one way home. A
   learner's own page, opened signed out, is also a 404 and offers **Sign in**.
 - **Legal pages** set the licence as wrapped paragraphs. Links in running text
