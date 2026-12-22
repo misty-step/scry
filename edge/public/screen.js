@@ -1003,10 +1003,11 @@ async function queue() {
       });
     // Keep the keyboard's place: the same control on the card now in that spot.
     const next = [...view.querySelectorAll(".queue-row")];
-    const row = next[Math.min(position, next.length - 1)];
-    if (position >= 0 && row)
+    const target = next[Math.min(position, next.length - 1)];
+    if (position >= 0 && target)
       (
-        row.querySelector(`[data-do="${control}"]`) || row.querySelector("a")
+        target.querySelector(`[data-do="${control}"]`) ||
+        target.querySelector("a")
       ).focus({ preventScroll: true });
     else if (held)
       (next[0]?.querySelector("a") || view.querySelector("summary, a"))?.focus({

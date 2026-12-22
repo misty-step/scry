@@ -3,7 +3,7 @@
   "version": "0.16.0",
   "type": "module",
   "scripts": {
-    "check": "tsc --noEmit",
+    "check": "tsc --noEmit && node --check public/screen.js",
     "test": "node --test test/*.test.mts migration/*.test.mts",
     "assets": "bash assets.sh",
     "dev": "npm run assets && wrangler dev --local",
