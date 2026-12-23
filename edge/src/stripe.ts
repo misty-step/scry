@@ -88,7 +88,8 @@ async function call<T>(
 ) {
   const res = await fetch(API + path, {
     method,
-    redirect: "error",
+    // The Workers runtime throws on "error" before sending. A redirect is not ok.
+    redirect: "manual",
     signal: AbortSignal.timeout(8000),
     headers: {
       authorization: "Bearer " + env.STRIPE_SECRET_KEY,

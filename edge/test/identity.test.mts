@@ -124,7 +124,7 @@ test("only explicit live mode delivers Better Auth links through Resend; errors 
       if (url !== "https://api.resend.com/emails")
         return fetchOriginal(url, init);
       assert.equal(init.method, "POST");
-      assert.equal(init.redirect, "error");
+      assert.equal(init.redirect, "manual");
       assert.equal(
         new Headers(init.headers).get("authorization"),
         "Bearer re_fixture",

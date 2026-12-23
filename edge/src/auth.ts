@@ -71,7 +71,7 @@ export async function sendLink(env: Bindings, email: string, url: string) {
   }
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    redirect: "error",
+    redirect: "manual",
     signal: AbortSignal.timeout(8000),
     headers: {
       Authorization: "Bearer " + env.RESEND_API_KEY,
