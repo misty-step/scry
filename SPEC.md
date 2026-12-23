@@ -108,7 +108,7 @@ The declaration is a real document. `scry pull` writes it as Markdown, you or an
 
 ### Account
 - **A1** Sign in with a six-digit code sent by email, or a passkey, which is offered once after the first sign-in. You stay signed in until you have been away for 90 days. Signing out leaves nothing of yours on the device, and warns first if something from when you were offline has not been sent. Signing out everywhere also stops the daily question on every device. No flash of the sign-in page.
-- **A2** Seven days free without a card, then $5 a month. If a card fails, everything works for seven more days. When a plan has ended you can still sign in, read your library, export everything and pay. Studying and making new things wait.
+- **A2** Seven days free without a card, then $5 a month. The free week covers $1.50 of model use, enough for a few topics of their own; a paid month covers $3. If a card fails, everything works for seven more days. When a plan has ended you can still sign in, read your library, export everything and pay. Studying and making new things wait.
 - **A3** People who already pay keep their account, plan, tokens, material and due dates.
 - **A4** Deleting your account asks for your address, cancels your plan, then removes every row, file, session, token and device at once. It cannot be undone.
 - **A5** Feedback takes a picture of the screen for you to draw on. Whoever runs Scry reads it in Settings.

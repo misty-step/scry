@@ -89,7 +89,7 @@ describe('a walk through all of it', () => {
     await me.raw('privacy'); await me.raw('/'); await me.raw('api/opened', { method: 'POST', body: '/' }); await me.raw('api/opened', { method: 'POST', body: '/library' });
     await l.wait(() => l.events('$pageview').length === 3); expect(l.events('$pageview').map((e) => e.properties.$pathname).sort()).toEqual(['/', '/privacy', '/signin']); const visitor = l.events()[0]!.distinct_id as string; expect(visitor).toMatch(/^visitor_[0-9a-f]{32}$/);
     expect(l.events()[0]).toMatchObject({ api_key: 'phc_test', properties: { $host: 'scry.mistystep.io', $current_url: expect.stringMatching(/^https:\/\/scry\.mistystep\.io\//), $process_person_profile: false, $geoip_disable: true, project: 'scry', repo: 'misty-step/scry', environment: 'production', release: SHA } });
-    you.id = await me.signIn(EMAIL); await me.call('me'); await me.raw('api/opened', { method: 'POST', body: '/' }); await me.raw('api/opened', { method: 'POST', body: '/topic/t_8k2m4x1q0z' });
+    you.id = await me.signIn(EMAIL); expect(await l.db.prepare('SELECT status, allowance_micros FROM subscriptions WHERE user_id=?').bind(you.id).first()).toEqual({ status: 'trialing', allowance_micros: 1_500_000 }); await me.call('me'); await me.raw('api/opened', { method: 'POST', body: '/' }); await me.raw('api/opened', { method: 'POST', body: '/topic/t_8k2m4x1q0z' });
     await l.wait(() => l.events('$pageview').length === 5); expect(l.events('$pageview').slice(3).map((e) => e.properties.$pathname).sort()).toEqual(['/study', '/topic/:id']);
     const joined = l.events('signup_completed'); expect(joined).toHaveLength(1); expect(joined[0]!.distinct_id).toBe(await learner());
 

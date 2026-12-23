@@ -1,8 +1,8 @@
 /** What the server and the app both need to know about someone's account. */
 import type { Me } from './types.ts';
 
-/** One plan. The allowance is what a month may cost in model calls, in millionths of a dollar. */
-export const PLAN = { cents: 500, allowanceMicros: 3_000_000, graceDays: 7 } as const;
+/** One plan. The allowance is what a month may cost in model calls, in millionths of a dollar, and the trial's what the free week may: enough for a few topics of their own. */
+export const PLAN = { cents: 500, allowanceMicros: 3_000_000, trialMicros: 1_500_000, graceDays: 7 } as const;
 export const price = `$${PLAN.cents / 100}`;
 
 /** `me`, with what only settings and the daily question need. */
