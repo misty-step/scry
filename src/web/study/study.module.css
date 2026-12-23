@@ -1,0 +1,85 @@
+/*
+ * One screen that never scrolls. From the top: the picture, the words, what is answered with, the one button, the quiet row.
+ * The button's place is fixed. Everything else gives way upwards, the picture first; then the words step down in size (fit.ts).
+ * Sizes of text are numbers of --t, which is a pixel until someone asks for larger text everywhere.
+ */
+.study {
+  position: fixed; inset: 0 0 auto; height: var(--view, 100dvh); display: grid; overflow: hidden; background: var(--bg); overflow-wrap: anywhere;
+  grid-template: 'top' calc(44px + var(--safe-t)) 'pic' minmax(0, 1fr) 'words' auto 'part' auto 'main' auto 'rest' 44px 'foot' calc(10px + var(--foot, var(--safe-b))) / minmax(0, 1fr);
+  --t: calc(1rem / 16); --q: 31; --q-lead: 1.14; --a: 25; --a-lead: 1.2; --p: 16; --n: 15; --v: 24; --gap: 14px; --row: 54px;
+}
+/* With the keyboard up, the home bar is behind it. */
+.study[data-typing] { --foot: 0px; }
+.study[data-fit='1'] { --q: 27; --q-lead: 1.16; --a: 23; --a-lead: 1.22; }
+.study[data-fit='2'] { --q: 23; --q-lead: 1.2; --a: 21; --a-lead: 1.25; --p: 15; --gap: 12px; }
+.study[data-fit='3'] { --q: 20; --q-lead: 1.25; --a: 19; --a-lead: 1.28; --p: 15; --n: 14; --gap: 11px; --row: 50px; }
+.study[data-fit='4'] { --v: 20; --q: 18; --q-lead: 1.28; --a: 17; --a-lead: 1.3; --p: 14; --n: 14; --gap: 10px; --row: 46px; }
+.study:is([data-fit='5'], [data-fit='6'], [data-fit='7']) { --v: 19; --q: 17; --q-lead: 1.28; --a: 16; --a-lead: 1.3; --p: 14; --n: 14; --gap: 8px; --row: 44px; }
+
+.slot { grid-area: pic; position: relative; z-index: 1; min-height: 0; margin: 0 var(--edge); pointer-events: none; } .slot > * { pointer-events: auto; }
+/* When there is hardly any room left the picture moves up between the two icons. */
+.study:is([data-fit='6'], [data-fit='7']) .slot { grid-row: top / pic; margin: var(--safe-t) 60px 6px; }
+.words { grid-area: words; position: relative; z-index: 1; padding: 0 var(--edge); display: grid; gap: var(--gap); align-content: end; }
+/* The last step: a very large text size on a very small phone. The words and what is answered with share the room, and each may be scrolled. */
+.study[data-fit='7'] { grid-template-rows: calc(44px + var(--safe-t)) minmax(0, 1fr) minmax(0, max-content) minmax(0, max-content) auto 44px calc(10px + var(--foot, var(--safe-b))); } .study[data-fit='7'] :is(.words, .part) { overflow-y: auto; overscroll-behavior: contain; align-content: start; padding-bottom: 16px; mask-image: linear-gradient(#000 calc(100% - 16px), transparent); }
+.part { grid-area: part; position: relative; z-index: 1; padding: 20px var(--edge) 0; min-width: 0; }
+.study:is([data-fit='4'], [data-fit='5'], [data-fit='6'], [data-fit='7']) .part { padding-top: 14px; }
+.main { grid-area: main; position: relative; z-index: 2; display: flex; gap: 8px; min-height: 74px; padding: 20px var(--edge) 0; align-items: flex-end; } .main > form { flex: 1; min-width: 0; } .main button[data-quiet] { outline: none; }
+.study:is([data-fit='5'], [data-fit='6'], [data-fit='7']) .main { min-height: 66px; padding-top: 12px; }
+.rest { grid-area: rest; position: relative; z-index: 1; display: flex; align-items: center; gap: 18px; padding: 0 var(--edge); margin-top: 4px; font: 400 min(calc(15 * var(--t)), 21px)/1.2 var(--ui); color: var(--ink-3); white-space: nowrap; }
+.rest > :last-child:not(:first-child) { margin-left: auto; } .together { display: flex; align-items: center; gap: 20px; } .back { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; }
+
+.come { animation: come 220ms var(--out); } @keyframes come { from { opacity: 0; transform: translateY(5px); } }
+/* A line that pushes the question up waits until the question is out of its way. */
+.soon { animation: soon 200ms ease 110ms backwards; } @keyframes soon { from { opacity: 0; } }
+/* Nothing the keyboard started is animated. */
+.study[data-still] :is(.come, .come *, .soon) { animation: none; } .study[data-still] :is(button, li, i, span, p, h1, .lesson) { transition-duration: 0ms; }
+
+.question { font: 400 calc(var(--q) * var(--big, 1) * var(--t))/var(--q-lead) var(--read); letter-spacing: -.012em; text-wrap: balance; outline: none; } .question[data-long] { --big: .87; line-height: 1.2; } .question[data-long='very'] { --big: .74; line-height: 1.24; }
+/* The words step down together, but nothing that is read goes under 17. */
+.study:is([data-fit='3'], [data-fit='4'], [data-fit='5'], [data-fit='6'], [data-fit='7']) .question { font-size: calc(max(17, var(--q) * var(--big, 1)) * var(--t)); }
+.lead { font: 400 calc((var(--p) + 1) * var(--t))/1.35 var(--ui); color: var(--ink-2); text-wrap: pretty; outline: none; }
+.answer { font: 400 calc(var(--a) * var(--big, 1) * var(--t))/var(--a-lead) var(--read); letter-spacing: -.008em; text-wrap: pretty; } .answer[data-short] { --big: 1.24; text-wrap: balance; } .answer[data-short='very'] { --big: 1.6; letter-spacing: -.016em; }
+.asked { display: grid; gap: 3px; font: 400 calc(var(--n) * var(--t))/1.4 var(--ui); color: var(--ink-3); text-wrap: pretty; } .said { color: var(--ink-2); }
+/* They have read the question and know what they said: with little room, a line or two of each will do. */
+.asked p { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; } .study:is([data-fit='4'], [data-fit='5'], [data-fit='6'], [data-fit='7']) .asked p { -webkit-line-clamp: 2; }
+.study:is([data-fit='5'], [data-fit='6'], [data-fit='7'])[data-phase='told'] .question { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* How it went is said by a word and a shape, in ink. The topic's colour never says it: one topic's is red. */
+.mark { flex: none; }
+.verdict { display: flex; align-items: center; gap: 10px; font: 600 calc(var(--v) * var(--t))/1.2 var(--ui); letter-spacing: -.015em; } .verdict .mark { width: calc(var(--v) * var(--t)); height: auto; }
+.note { font: 400 calc(var(--n) * var(--t))/1.45 var(--ui); color: var(--ink-2); text-wrap: pretty; min-height: 1.45em; transition: opacity 200ms ease; outline: none; }
+.note[data-wait] { opacity: .5; }
+
+.parts { display: grid; gap: calc(var(--gap) * .5); }
+.parts li { position: relative; padding-left: 20px; font: 400 calc(var(--p) * var(--t))/1.38 var(--ui); text-wrap: pretty; }
+.parts li { color: var(--ink-2); } .parts li:not([data-got='yes']) { color: var(--ink); font-weight: 550; }
+.dot { flex: none; display: block; width: 9px; height: 9px; border-radius: 9px; background: var(--ink); } .parts .dot { position: absolute; left: 0; top: calc(.69em - 4.5px); }
+.dot[data-hollow] { background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
+
+/* Why, or the better sentence about what they said. The room for it is there from the start, so nothing moves when it comes. */
+.why { display: flex; gap: 14px; align-items: flex-start; } .why[data-room] { min-height: calc(var(--n) * 1.45 * 4 * var(--t)); } .why p { flex: 1; min-width: 0; }
+/* Their drawing beside the answer: dark ink on white was sent, so a dark page turns it over. */
+.drawn { float: right; width: 84px; height: 84px; margin: 2px 0 6px 14px; border-radius: 14px; background: var(--fill); isolation: isolate; overflow: hidden; } .drawn img { width: 100%; mix-blend-mode: multiply; } .drawn[data-mode='glow'] img { filter: invert(1); mix-blend-mode: screen; }
+.like { flex: none; width: 60px; text-align: center; font: 400 calc(12 * var(--t))/1.2 var(--ui); color: var(--ink-3); }
+
+.top { position: absolute; z-index: 6; top: var(--safe-t); left: 56px; right: 56px; height: 44px; display: flex; gap: 8px; align-items: center; justify-content: center; font: 500 min(calc(15 * var(--t)), 20px)/1.2 var(--ui); color: var(--ink); text-align: center; pointer-events: none; transition: opacity 260ms var(--out); } .top[data-gone] { opacity: 0; }
+.lesson { grid-row: 2 / -1; grid-column: 1; position: relative; z-index: 1; min-height: 0; transition: opacity 260ms var(--out); } .lesson > * { height: 100%; } .lesson[data-gone] { opacity: 0; }
+/* What flies home behind a photograph is gone once it is there, so nothing shows at its edges. */
+.stage { position: absolute; inset: 0; pointer-events: none; transition: opacity 700ms ease; } .stage[data-behind] { opacity: 0; }
+
+@media (min-width: 900px) {
+  /* The words end where the button begins, a little below the middle, so the button is always in the same place. */
+  .study { grid-template: 'pic top' minmax(64px, 1fr) 'pic words' auto 'pic part' auto 'pic main' auto 'pic rest' 44px 'pic foot' clamp(20px, 25vh, 300px) / minmax(0, 1fr) minmax(480px, 560px);
+    --q: 44; --q-lead: 1.08; --a: 36; --a-lead: 1.12; --p: 17; --n: 16; --v: 28; --gap: 18px; }
+  .study[data-fit='1'] { --q: 36; --q-lead: 1.12; --a: 30; --a-lead: 1.16; }
+  .study[data-fit='2'] { --q: 30; --q-lead: 1.16; --a: 26; --a-lead: 1.2; --p: 16; --n: 15; --gap: 16px; }
+  .study[data-fit='3'] { --q: 25; --q-lead: 1.2; --a: 22; --a-lead: 1.25; --p: 15; --n: 15; --gap: 14px; }
+  .slot, .study:is([data-fit='6'], [data-fit='7']) .slot { grid-area: pic; margin: 0; }
+  /* The canvas ends where the words begin, and grains thin out before its edge. */
+  .stage { right: 552px; }
+  .words { padding: 0 72px 0 8px; } .part { padding: 28px 72px 0 8px; } .main { min-height: 86px; padding: 32px 72px 0 8px; } .rest { padding: 0 72px 0 8px; }
+  .study:is([data-fit='5'], [data-fit='6'], [data-fit='7']) .main { min-height: 74px; padding-top: 20px; }
+  .lesson { grid-row: 1 / -1; grid-column: 1 / -1; padding-top: 64px; }
+  .top { top: 10px; left: auto; right: 72px; width: 480px; justify-content: flex-start; text-align: left; }
+}
+.through { position: absolute; inset: 0; z-index: 3; }

@@ -1,0 +1,17 @@
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 0 20px; border-radius: 16px; font: 500 17px/1.2 var(--ui); white-space: nowrap; transition: transform 120ms var(--out), background-color 160ms ease, opacity 160ms ease; }
+.button:active:not(:disabled) { transform: scale(.97); }
+.button:disabled { cursor: default; opacity: .45; }
+.button[aria-busy='true'] { opacity: .6; }
+.button[data-size='small'] { min-height: 44px; padding: 0 14px; border-radius: 12px; font-size: 15px; }
+.button[data-wide] { flex: 1; width: 100%; }
+.button[data-look='main'] { background: var(--ink); color: var(--bg); font-weight: 550; }
+.button[data-look='soft'] { background: var(--fill); }
+.button[data-look='bare'] { color: var(--ink-2); padding: 0 8px; margin: 0 -8px; }
+.icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--ink-2); flex: none; transition: transform 120ms var(--out), color 160ms ease, background-color 160ms ease; }
+.icon:active { transform: scale(.94); }
+.icon:disabled { opacity: .4; cursor: default; }
+@media (hover: hover) and (pointer: fine) {
+  .button[data-look='main']:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 88%, var(--bg)); }
+  .button[data-look='soft']:hover:not(:disabled) { background: var(--fill-2); }
+  .button[data-look='bare']:hover:not(:disabled), .icon:hover:not(:disabled) { color: var(--ink); }
+}

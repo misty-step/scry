@@ -1,0 +1,8 @@
+.lessons { margin-top: 36px; }
+.plates { display: grid; gap: 12px; max-width: 420px; } .plates[data-many] { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.plate { display: grid; gap: 10px; text-align: left; border-radius: 16px; transition: transform 120ms var(--out); } .plate:active { transform: scale(.985); }
+.still { display: block; } .name { display: flex; align-items: center; gap: 8px; min-height: 44px; font: 500 16px/1.25 var(--ui); } .name svg { flex: none; width: 20px; height: 20px; }
+.rest { display: flex; flex-wrap: wrap; gap: 8px; } .plates + .rest { margin-top: 12px; }
+.whole { position: fixed; z-index: 45; inset: 0; padding-top: calc(48px + var(--safe-t)); background: var(--bg); outline: none; transition: opacity 180ms var(--out); } .whole[data-starting-style], .whole[data-ending-style] { opacity: 0; }
+.close { position: absolute; top: calc(2px + var(--safe-t)); right: 8px; }
+@media (min-width: 900px) { .whole { padding-top: 0; } .close { top: 10px; right: 16px; } }

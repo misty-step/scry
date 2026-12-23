@@ -1,0 +1,1329 @@
+{
+ "slug": "blue-sky",
+ "title": "Blue Sky, Red Sunsets",
+ "about": "You will be able to explain why the daytime sky is blue, why it is not violet, and why the low sun turns red.",
+ "kind": "subject",
+ "keep": 0.9,
+ "ink": "vermilion",
+ "pictures": [
+  {
+   "id": "p_syhvghvfvk",
+   "alt": "A thin beam enters a glass prism and leaves it spread into a fan"
+  },
+  {
+   "id": "p_4a9xswxens",
+   "alt": "A thick rope shaken into waves, its frayed end red"
+  },
+  {
+   "id": "p_cyx8fwgh3e",
+   "alt": "A pinball bumper flinging small balls every way while a big red one rolls past"
+  },
+  {
+   "id": "p_tm5z1bdnqn",
+   "alt": "A child in a red raincoat under a glass dome, light slanting in from outside"
+  },
+  {
+   "id": "p_a3n26yma4x",
+   "alt": "A wide-open human eye with short rays all around it"
+  },
+  {
+   "id": "p_svvrrvbdys",
+   "alt": "An orange with two long needles stuck through it, the slanting one red"
+  },
+  {
+   "id": "p_w7dezpvzax",
+   "alt": "A runner in a red vest with feathers flying off behind him"
+  }
+ ],
+ "ideas": [
+  {
+   "title": "Sunlight Mixes Every Color",
+   "claim": "White sunlight is every color at once. A prism only sorts them.",
+   "why": "Every color you see, in a rainbow, a leaf or the sky, is sunlight with some of it sorted out or taken away.",
+   "text": "In 1666 Isaac Newton closed his shutters, let one thin ray of sun in through a small hole, and set a glass prism in its way. A band of color, red to violet, spread along the wall. People thought the glass had stained the light. So Newton put a lens in the path of the colors and brought them back together on paper. Where they met, it was white. The glass had added nothing. Sunlight holds every color from the start, and a prism bends each by its own amount, so they part. White is easily taken for light with no color in it. It is light with none missing.",
+   "kind": "concept",
+   "section": "",
+   "scene": "A triangular glass prism standing on its base, seen from the end. One thin straight beam rises to it from the lower left and leaves it on the right bent downward, spread into a narrow fan of rays. The top ray of the fan is red.",
+   "glyph": "S",
+   "picture": "p_syhvghvfvk",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "A thin beam of sunlight goes into a glass prism and comes out as a band of colors. Where did the colors come from?",
+     "answer": "They were there before it met the glass",
+     "parts": [
+      {
+       "says": "They were there before it met the glass",
+       "core": true
+      }
+     ],
+     "why": "Newton got his prism out of curiosity. It ended a belief that had stood since Aristotle.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "They were there before it met the glass",
+        "note": "Sunlight carries every color. The prism bends each by its own amount, so they part."
+       },
+       {
+        "text": "The glass tinted it on its way through",
+        "note": "Clear glass has no tint to give. When Newton brought the colors back together, they made plain white light."
+       },
+       {
+        "text": "The glass dimmed it by different amounts",
+        "note": "Before Newton, scholars did think colors were light mixed with darkness. But a dimmed beam is still white, and a prism still finds every color in it."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "All the paints in the box, stirred together, make a muddy brown. What do lamps of every color make, shining on one spot?",
+     "answer": "White",
+     "parts": [
+      {
+       "says": "White",
+       "core": true
+      }
+     ],
+     "why": "Each paint takes some color out of the light. Each lamp puts more in.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "white",
+       "white light"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "What did Newton do with the whole band of colors from his prism to prove that the glass had not made them?",
+     "answer": "He brought them together again, and they made white light.",
+     "parts": [
+      {
+       "says": "He brought the colors back together (with a lens or a second prism)",
+       "core": true
+      },
+      {
+       "says": "Together they made white light",
+       "core": false
+      }
+     ],
+     "why": "The light he got back was “intirely and perfectly white”, he wrote, just like light straight from the sun.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "he recombined them into white light",
+       "brought them back together with a lens and got white"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Sunlight holds every color of the rainbow. Why does it look white?",
+     "answer": "All its colors reach the eye together, and the eye sees the whole mixture as white.",
+     "parts": [
+      {
+       "says": "All the colors arrive at the eye together, mixed",
+       "core": true
+      }
+     ],
+     "why": "Take one color out and the rest no longer look white. That is what the sky does to sunlight.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A laser pointer gives light of a single color. What will a prism do to its beam?",
+     "answer": "Bend it, but not split it: one color goes in and the same one comes out.",
+     "parts": [
+      {
+       "says": "It does not split into other colors: the same single color comes out",
+       "core": true
+      },
+      {
+       "says": "It is bent",
+       "core": false
+      }
+     ],
+     "why": "A prism can only sort what is already there.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A ripe tomato is red in daylight. Under a lamp that gives only blue light it looks almost black. Why?",
+     "answer": "The tomato only sends back red that is already in the light, and blue light has none.",
+     "parts": [
+      {
+       "says": "The tomato can only reflect red that is in the light falling on it",
+       "core": true
+      },
+      {
+       "says": "Blue light has no red in it",
+       "core": false
+      }
+     ],
+     "why": "It is why a coat can change color between the shop and the street.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "A thin ray of sun goes into a glass prism, and a band of colors comes out. People thought the glass had stained the light.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"shutter\" class=\"solid\" d=\"M32 58L50 58L50 184.5L32 172.2ZM32 186.2L50 198.5L50 356L32 356Z\"/><path id=\"sheet\" class=\"paper ink\" d=\"M360 66L386 88L386 310L360 288Z\"/><path id=\"glass\" class=\"soft ink\" d=\"M154 308L234 169.4L74 169.4Z\"/><path id=\"ray\" class=\"ink\" d=\"M20 171L110.8 233.2\"/><path id=\"red\" class=\"spot-line\" d=\"M110.8 233.2L190.4 244.9L262 242.4L317 240.5L360 239\"/><path id=\"yellow\" class=\"fine\" d=\"M110.8 233.2L191.8 242.5L262 234.5L317 228.1L360 223.2\"/><path id=\"green\" class=\"fine\" d=\"M110.8 233.2L193.2 240.2L262 226L317 214.6L360 205.7\"/><path id=\"blue\" class=\"fine\" d=\"M110.8 233.2L194.5 237.8L262 216.4L317 199L360 185.4\"/><path id=\"violet\" class=\"fine\" d=\"M110.8 233.2L195.9 235.5L262 205.2L317 180.1L360 160.4\"/><text id=\"t1\" class=\"label\" x=\"292\" y=\"265.4\" text-anchor=\"middle\">red</text><text id=\"t2\" class=\"label\" x=\"268\" y=\"188.5\" text-anchor=\"middle\">violet</text></svg>"
+      },
+      {
+       "say": "So Newton took a lens to gather the colors and bring them back together on a sheet of paper.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"shutter\" class=\"solid\" d=\"M32 58L50 58L50 184.5L32 172.2ZM32 186.2L50 198.5L50 356L32 356Z\"/><path id=\"sheet\" class=\"paper ink\" d=\"M360 66L386 88L386 310L360 288Z\"/><path id=\"glass\" class=\"soft ink\" d=\"M154 308L234 169.4L74 169.4Z\"/><path id=\"ray\" class=\"ink\" d=\"M20 171L110.8 233.2\"/><path id=\"red\" class=\"spot-line\" d=\"M110.8 233.2L190.4 244.9L262 242.4L317 240.5L360 239\"/><path id=\"yellow\" class=\"fine\" d=\"M110.8 233.2L191.8 242.5L262 234.5L317 228.1L360 223.2\"/><path id=\"green\" class=\"fine\" d=\"M110.8 233.2L193.2 240.2L262 226L317 214.6L360 205.7\"/><path id=\"blue\" class=\"fine\" d=\"M110.8 233.2L194.5 237.8L262 216.4L317 199L360 185.4\"/><path id=\"violet\" class=\"fine\" d=\"M110.8 233.2L195.9 235.5L262 205.2L317 180.1L360 160.4\"/><path id=\"lens\" class=\"paper ink\" transform=\"translate(0 -142)\" d=\"M262 162.8A118 118 0 0 1 262 282.8A118 118 0 0 1 262 162.8Z\"/></svg>",
+       "guess": {
+        "prompt": "Where all the colors meet again, what will he see?",
+        "options": [
+         "A muddy brown",
+         "Plain white light",
+         "No light at all"
+        ],
+        "right": 1
+       }
+      },
+      {
+       "say": "White, as it was before. The glass had stained nothing, or there would be no way back.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"shutter\" class=\"solid\" d=\"M32 58L50 58L50 184.5L32 172.2ZM32 186.2L50 198.5L50 356L32 356Z\"/><path id=\"sheet\" class=\"paper ink\" transform=\"translate(-48 0)\" d=\"M360 66L386 88L386 310L360 288Z\"/><path id=\"glass\" class=\"soft ink\" d=\"M154 308L234 169.4L74 169.4Z\"/><path id=\"ray\" class=\"ink\" d=\"M20 171L110.8 233.2\"/><path id=\"lens\" class=\"paper ink\" transform=\"translate(0 0)\" d=\"M262 162.8A118 118 0 0 1 262 282.8A118 118 0 0 1 262 162.8Z\"/><path id=\"red\" class=\"spot-line\" d=\"M110.8 233.2L190.4 244.9L262 242.4L312 222.8L312 222.8\"/><path id=\"yellow\" class=\"fine\" d=\"M110.8 233.2L191.8 242.5L262 234.5L312 222.8L312 222.8\"/><path id=\"green\" class=\"fine\" d=\"M110.8 233.2L193.2 240.2L262 226L312 222.8L312 222.8\"/><path id=\"blue\" class=\"fine\" d=\"M110.8 233.2L194.5 237.8L262 216.4L312 222.8L312 222.8\"/><path id=\"violet\" class=\"fine\" d=\"M110.8 233.2L195.9 235.5L262 205.2L312 222.8L312 222.8\"/><path id=\"spot\" class=\"paper ink\" d=\"M304 222.8A8 8 0 0 1 320 222.8A8 8 0 0 1 304 222.8Z\"/><text id=\"t3\" class=\"label\" x=\"348\" y=\"228.8\">white</text></svg>"
+      },
+      {
+       "say": "Slide the paper back, and the colors cross and part again. They were in the white all along.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"shutter\" class=\"solid\" d=\"M32 58L50 58L50 184.5L32 172.2ZM32 186.2L50 198.5L50 356L32 356Z\"/><path id=\"sheet\" class=\"paper ink\" d=\"M360 66L386 88L386 310L360 288Z\"/><path id=\"glass\" class=\"soft ink\" d=\"M154 308L234 169.4L74 169.4Z\"/><path id=\"ray\" class=\"ink\" d=\"M20 171L110.8 233.2\"/><path id=\"lens\" class=\"paper ink\" transform=\"translate(0 0)\" d=\"M262 162.8A118 118 0 0 1 262 282.8A118 118 0 0 1 262 162.8Z\"/><path id=\"red\" class=\"spot-line\" d=\"M110.8 233.2L190.4 244.9L262 242.4L312 222.8L360 204\"/><path id=\"yellow\" class=\"fine\" d=\"M110.8 233.2L191.8 242.5L262 234.5L312 222.8L360 211.6\"/><path id=\"green\" class=\"fine\" d=\"M110.8 233.2L193.2 240.2L262 226L312 222.8L360 219.8\"/><path id=\"blue\" class=\"fine\" d=\"M110.8 233.2L194.5 237.8L262 216.4L312 222.8L360 228.9\"/><path id=\"violet\" class=\"fine\" d=\"M110.8 233.2L195.9 235.5L262 205.2L312 222.8L360 239.7\"/></svg>"
+      },
+      {
+       "say": "White sunlight is every color at once. A prism bends each by its own amount, and so it sorts them.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"shutter\" class=\"solid\" d=\"M32 58L50 58L50 184.5L32 172.2ZM32 186.2L50 198.5L50 356L32 356Z\"/><path id=\"sheet\" class=\"paper ink\" d=\"M360 66L386 88L386 310L360 288Z\"/><path id=\"glass\" class=\"soft ink\" d=\"M154 308L234 169.4L74 169.4Z\"/><path id=\"ray\" class=\"ink\" d=\"M20 171L110.8 233.2\"/><path id=\"red\" class=\"spot-line\" d=\"M110.8 233.2L190.4 244.9L262 242.4L317 240.5L360 239\"/><path id=\"yellow\" class=\"fine\" d=\"M110.8 233.2L191.8 242.5L262 234.5L317 228.1L360 223.2\"/><path id=\"green\" class=\"fine\" d=\"M110.8 233.2L193.2 240.2L262 226L317 214.6L360 205.7\"/><path id=\"blue\" class=\"fine\" d=\"M110.8 233.2L194.5 237.8L262 216.4L317 199L360 185.4\"/><path id=\"violet\" class=\"fine\" d=\"M110.8 233.2L195.9 235.5L262 205.2L317 180.1L360 160.4\"/><text id=\"t1\" class=\"label\" x=\"292\" y=\"265.4\" text-anchor=\"middle\">red</text><text id=\"t2\" class=\"label\" x=\"268\" y=\"188.5\" text-anchor=\"middle\">violet</text></svg>"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Isaac Newton, letter on light and colors, Philosophical Transactions, 1672 (The Newton Project, Oxford)",
+    "url": "https://newtonproject.ox.ac.uk/view/texts/normalized/NATP00006",
+    "quote": "all the Colours of the Prisme being made to converge, and thereby to be again mixed as they were in the light before it was Incident upon the Prisme, reproduced light, intirely and perfectly white",
+    "where": "Proposition 7"
+   }
+  },
+  {
+   "title": "Color Is Wavelength",
+   "claim": "Color is the length of a light wave. The shortest we can see look violet, and red ones are nearly twice as long.",
+   "why": "It turns a question about color into a question about size, and that is the question the blue sky answers.",
+   "text": "Shake the end of a long rope lazily, and slow, wide waves roll along it. Shake it fast and they crowd together. Light travels in waves too, so small that about two thousand of them fit across a millimeter. Your eye tells the long ones from the short ones and shows you the difference as color. The shortest you can see look violet. Then come blue, green, yellow and orange, and last of all red, whose waves are nearly twice as long as violet’s. Color is easily mixed up with brightness, because a lamp has both. Brightness is how much light arrives. Color is how long its waves are.",
+   "kind": "concept",
+   "section": "",
+   "scene": "",
+   "glyph": "C",
+   "picture": "p_4a9xswxens",
+   "needs": [
+    "Sunlight Mixes Every Color"
+   ],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "Red light and blue light are made of the same stuff. What is different about them?",
+     "answer": "The length of their waves",
+     "parts": [
+      {
+       "says": "The length of their waves",
+       "core": true
+      }
+     ],
+     "why": "A millimeter holds about 2,200 waves of blue light, or 1,500 of red.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "The speed of their waves",
+        "note": "In empty space every color travels equally fast."
+       },
+       {
+        "text": "The length of their waves",
+        "note": "Red waves are nearly twice as long as the shortest ones we can see."
+       },
+       {
+        "text": "The strength of their waves",
+        "note": "That is brightness. Red light can be faint or dazzling and is red all the same."
+       }
+      ],
+      "right": 1
+     }
+    },
+    {
+     "prompt": "The color at the outer edge of a rainbow has the longest waves we can see. Which color is it?",
+     "answer": "Red",
+     "parts": [
+      {
+       "says": "Red",
+       "core": true
+      }
+     ],
+     "why": "Just beyond it lies infrared, too long for the eye. You feel it as the warmth of a fire.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "red"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Put these colors of light in order, from the shortest waves to the longest.",
+     "answer": "Violet, then Blue, then Green, then Yellow, then Red",
+     "parts": [
+      {
+       "says": "Violet, then Blue, then Green, then Yellow, then Red",
+       "core": true
+      }
+     ],
+     "why": "It is the order of a rainbow, read from the inside out.",
+     "rung": 3,
+     "body": {
+      "kind": "order",
+      "items": [
+       "Violet",
+       "Blue",
+       "Green",
+       "Yellow",
+       "Red"
+      ]
+     }
+    },
+    {
+     "prompt": "A red lamp is turned up until it dazzles. Why does its light not turn violet?",
+     "answer": "More light arrives, but its waves are still the same length, and length is what makes the color.",
+     "parts": [
+      {
+       "says": "The length of its waves has not changed",
+       "core": true
+      },
+      {
+       "says": "Brighter means more light, not shorter waves",
+       "core": false
+      }
+     ],
+     "why": "Heating a piece of iron is another matter: the hotter it is, the shorter the waves it gives off, from dull red to white.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Bees see light with waves a little shorter than any we can see. Where in a rainbow would a bee find that extra color?",
+     "answer": "Just past the violet, on the inner side.",
+     "parts": [
+      {
+       "says": "Next to the violet, beyond it",
+       "core": true
+      }
+     ],
+     "why": "Many flowers that look plain yellow to us carry patterns in that color, pointing the way to the nectar.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "next to the violet",
+       "beyond violet",
+       "inside the violet"
+      ],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "Shake a rope slowly, and long, lazy waves roll along it.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"rope\" class=\"ink\" d=\"M150 198C163.1 168.4 176.2 140.6 189.2 136.6C202.3 132.5 215.4 152.7 228.5 181.2C241.6 209.7 254.6 242.9 267.7 254.8C280.8 266.7 293.9 255.7 307 230.4C320 205.1 333.1 168.9 346.2 150.1C359.3 131.3 372.3 132.4 385.4 152.5C398.5 172.6 411.6 209.1 424.7 233.5C437.7 257.8 450.8 266.7 463.9 253.2C477 239.8 490.1 205.7 503.1 177.7C516.2 149.7 529.3 131.4 542.4 137.2C555.5 143 568.5 172.1 581.6 201.6C594.7 231.2 607.8 257.5 620.8 259.8C633.9 262.1 647 240.2 660.1 211.3C673.2 182.4 686.2 150.1 699.3 139.8C712.4 129.6 725.5 142.6 738.6 168.8C751.6 194.9 764.7 230.7 777.8 248.2C790.9 265.6 804 262.3 817 241C830.1 219.6 843.2 182.9 856.3 159.6C869.4 136.4 882.4 129.5 895.5 144.5C908.6 159.5 921.7 194.3 934.7 221.7\"/><path id=\"hand/0\" class=\"soft ink\" d=\"M14 170L52 176L52 236L14 244Z\"/><path id=\"hand/1\" class=\"paper ink\" d=\"M52 171L66 172L66 238L52 239Z\"/><path id=\"hand/2\" class=\"paper ink\" d=\"M66 180C78 172 92 168 106 168C122 168 136 174 142 186C146 194 146 202 143 210C141 218 134 224 126 224C124 230 116 234 108 233C104 238 95 240 88 237C82 239 74 236 66 231Z\"/><path id=\"hand/3\" class=\"fine\" d=\"M126 224C122 220 120 215 121 210M108 233C104 228 102 221 103 215M88 237C85 232 84 225 85 219\"/><path id=\"hand/4\" class=\"paper ink\" d=\"M84 188C98 184 116 184 130 187C140 189 150 192 151 198C151 204 142 207 132 208C116 210 100 212 86 214\"/><path id=\"hand/5\" class=\"fine\" d=\"M139 190.5C143 191.5 147 193.5 148 197\"/><path id=\"one\" class=\"fine\" d=\"M193 105L193 119M193 112L365 112M365 105L365 119\"/><text id=\"name\" class=\"label\" x=\"279\" y=\"101\" text-anchor=\"middle\">one wave</text></svg>"
+      },
+      {
+       "say": "Shake it fast, and the waves crowd together. Each one is much shorter now.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"rope\" class=\"ink\" d=\"M150 198C154.6 178.9 159.1 161 163.7 158.4C168.3 155.8 172.8 168.7 177.4 187.1C181.9 205.5 186.5 227 191.1 234.6C195.6 242.3 200.2 235.2 204.8 218.9C209.3 202.6 213.9 179.2 218.4 167.1C223 155 227.6 155.7 232.1 168.6C236.7 181.6 241.3 205.2 245.8 220.9C250.4 236.6 254.9 242.3 259.5 233.6C264.1 225 268.6 203 273.2 184.9C277.8 166.8 282.3 155 286.9 158.8C291.4 162.5 296 181.3 300.6 200.4C305.1 219.4 309.7 236.4 314.3 237.9C318.8 239.4 323.4 225.2 327.9 206.6C332.5 187.9 337.1 167.1 341.6 160.5C346.2 153.9 350.8 162.3 355.3 179.1C359.9 196 364.4 219.1 369 230.4C373.6 241.6 378.1 239.5 382.7 225.7C387.3 211.9 391.8 188.2 396.4 173.2C400.9 158.2 405.5 153.8 410.1 163.5C414.6 173.2 419.2 195.6 423.8 213.3\"/><path id=\"hand/0\" class=\"soft ink\" d=\"M14 170L52 176L52 236L14 244Z\"/><path id=\"hand/1\" class=\"paper ink\" d=\"M52 171L66 172L66 238L52 239Z\"/><path id=\"hand/2\" class=\"paper ink\" d=\"M66 180C78 172 92 168 106 168C122 168 136 174 142 186C146 194 146 202 143 210C141 218 134 224 126 224C124 230 116 234 108 233C104 238 95 240 88 237C82 239 74 236 66 231Z\"/><path id=\"hand/3\" class=\"fine\" d=\"M126 224C122 220 120 215 121 210M108 233C104 228 102 221 103 215M88 237C85 232 84 225 85 219\"/><path id=\"hand/4\" class=\"paper ink\" d=\"M84 188C98 184 116 184 130 187C140 189 150 192 151 198C151 204 142 207 132 208C116 210 100 212 86 214\"/><path id=\"hand/5\" class=\"fine\" d=\"M139 190.5C143 191.5 147 193.5 148 197\"/><path id=\"one\" class=\"fine\" d=\"M165 129L165 143M165 136L225 136M225 129L225 143\"/><text id=\"name\" class=\"label\" x=\"195\" y=\"125\" text-anchor=\"middle\">one wave</text></svg>"
+      },
+      {
+       "say": "Light is waves too, only far smaller. The longest that we can see look red. The shortest look violet.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"red\" class=\"spot-line\" d=\"M92 142C96.9 133.6 101.7 125.2 106.6 119.3C111.5 113.3 116.3 109.9 121.2 110C126.1 110.1 130.9 113.7 135.8 119.7C140.7 125.8 145.5 134.3 150.4 142.7C155.3 151.1 160.1 159.4 165 165.2C169.9 171 174.7 174.3 179.6 174C184.5 173.7 189.3 169.9 194.2 163.8C199.1 157.6 203.9 149 208.8 140.6C213.7 132.2 218.5 124 223.4 118.3C228.3 112.6 233.1 109.6 238 110C242.9 110.5 247.7 114.5 252.6 120.8C257.5 127.1 262.3 135.7 267.2 144.1C272.1 152.5 276.9 160.6 281.8 166.2C286.7 171.7 291.5 174.5 296.4 173.9C301.3 173.3 306.1 169.1 311 162.7C315.9 156.3 320.7 147.6 325.6 139.2C330.5 130.8 335.3 122.8 340.2 117.4C345.1 112 349.9 109.3 354.8 110.2C359.7 111 364.5 115.3 369.4 121.8C374.3 128.4 379.1 137.1 384 145.5\"/><path id=\"two\" class=\"fine\" d=\"M121 83L121 97M121 90L237 90M237 83L237 97\"/><text id=\"tr\" class=\"label\" x=\"14\" y=\"148\">red</text><path id=\"rope\" class=\"ink\" d=\"M92 296C96.9 280.7 101.7 266.4 106.6 264.3C111.5 262.2 116.3 272.6 121.2 287.3C126.1 302 130.9 319.2 135.8 325.3C140.7 331.4 145.5 325.8 150.4 312.7C155.3 299.7 160.1 281 165 271.3C169.9 261.6 174.7 262.1 179.6 272.5C184.5 282.9 189.3 301.8 194.2 314.3C199.1 326.8 203.9 331.5 208.8 324.5C213.7 317.6 218.5 300 223.4 285.5C228.3 271.1 233.1 261.6 238 264.6C242.9 267.6 247.7 282.6 252.6 297.9C257.5 313.1 262.3 326.7 267.2 327.9C272.1 329.1 276.9 317.8 281.8 302.9C286.7 287.9 291.5 271.3 296.4 266C301.3 260.7 306.1 267.4 311 280.9C315.9 294.4 320.7 312.9 325.6 321.9C330.5 330.9 335.3 329.2 340.2 318.2C345.1 307.2 349.9 288.2 354.8 276.2C359.7 264.2 364.5 260.7 369.4 268.4C374.3 276.1 379.1 294.1 384 308.2\"/><path id=\"one\" class=\"fine\" d=\"M108 237L108 251M108 244L172 244M172 237L172 251\"/><text id=\"name\" class=\"label\" x=\"14\" y=\"302\">violet</text></svg>",
+       "guess": {
+        "prompt": "Turn a red lamp up until it dazzles. What do its waves do?",
+        "options": [
+         "They get shorter",
+         "They grow taller",
+         "They go faster"
+        ],
+        "right": 1
+       }
+      },
+      {
+       "say": "They grow taller, and that is brightness. Each is still as long as before, so the light is still red.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"red\" class=\"spot-line\" d=\"M92 142C96.9 125.7 101.7 109.4 106.6 97.9C111.5 86.4 116.3 79.8 121.2 80C126.1 80.2 130.9 87.1 135.8 98.9C140.7 110.6 145.5 127 150.4 143.3C155.3 159.7 160.1 175.8 165 187C169.9 198.3 174.7 204.5 179.6 204C184.5 203.4 189.3 196.1 194.2 184.1C199.1 172.2 203.9 155.6 208.8 139.3C213.7 123 218.5 107.1 223.4 96.1C228.3 85.1 233.1 79.2 238 80.1C242.9 81 247.7 88.6 252.6 100.8C257.5 113.1 262.3 129.7 267.2 146C272.1 162.3 276.9 178.1 281.8 188.8C286.7 199.5 291.5 205.1 296.4 203.8C301.3 202.6 306.1 194.6 311 182.1C315.9 169.7 320.7 152.9 325.6 136.6C330.5 120.4 335.3 104.8 340.2 94.3C345.1 83.9 349.9 78.7 354.8 80.3C359.7 81.9 364.5 90.2 369.4 102.9C374.3 115.6 379.1 132.5 384 148.7\"/><path id=\"two\" class=\"fine\" d=\"M121 53L121 67M121 60L237 60M237 53L237 67\"/><text id=\"tr\" class=\"label\" x=\"14\" y=\"148\">red</text><path id=\"rope\" class=\"ink\" d=\"M92 296C96.9 280.7 101.7 266.4 106.6 264.3C111.5 262.2 116.3 272.6 121.2 287.3C126.1 302 130.9 319.2 135.8 325.3C140.7 331.4 145.5 325.8 150.4 312.7C155.3 299.7 160.1 281 165 271.3C169.9 261.6 174.7 262.1 179.6 272.5C184.5 282.9 189.3 301.8 194.2 314.3C199.1 326.8 203.9 331.5 208.8 324.5C213.7 317.6 218.5 300 223.4 285.5C228.3 271.1 233.1 261.6 238 264.6C242.9 267.6 247.7 282.6 252.6 297.9C257.5 313.1 262.3 326.7 267.2 327.9C272.1 329.1 276.9 317.8 281.8 302.9C286.7 287.9 291.5 271.3 296.4 266C301.3 260.7 306.1 267.4 311 280.9C315.9 294.4 320.7 312.9 325.6 321.9C330.5 330.9 335.3 329.2 340.2 318.2C345.1 307.2 349.9 288.2 354.8 276.2C359.7 264.2 364.5 260.7 369.4 268.4C374.3 276.1 379.1 294.1 384 308.2\"/><path id=\"one\" class=\"fine\" d=\"M108 237L108 251M108 244L172 244M172 237L172 251\"/><text id=\"name\" class=\"label\" x=\"14\" y=\"302\">violet</text></svg>"
+      },
+      {
+       "say": "Only length sets the color. From red to violet the waves get steadily shorter, and that is the order of the rainbow.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"red\" class=\"spot-line\" d=\"M92 50C96.9 43.4 101.7 36.9 106.6 32.2C111.5 27.6 116.3 24.9 121.2 25C126.1 25.1 130.9 27.9 135.8 32.6C140.7 37.3 145.5 44 150.4 50.5C155.3 57.1 160.1 63.6 165 68.1C169.9 72.7 174.7 75.2 179.6 75C184.5 74.8 189.3 71.8 194.2 67C199.1 62.2 203.9 55.5 208.8 48.9C213.7 42.3 218.5 35.9 223.4 31.5C228.3 27.1 233.1 24.7 238 25C242.9 25.4 247.7 28.5 252.6 33.4C257.5 38.3 262.3 45 267.2 51.6C272.1 58.2 276.9 64.6 281.8 68.9C286.7 73.2 291.5 75.4 296.4 74.9C301.3 74.4 306.1 71.2 311 66.2C315.9 61.2 320.7 54.4 325.6 47.8C330.5 41.3 335.3 35 340.2 30.8C345.1 26.6 349.9 24.5 354.8 25.1C359.7 25.8 364.5 29.1 369.4 34.2C374.3 39.3 379.1 46.2 384 52.7\"/><text id=\"tr\" class=\"label\" x=\"14\" y=\"56\">red</text><path id=\"yellow\" class=\"ink\" d=\"M92 125C96.9 117.1 101.7 109.3 106.6 104.7C111.5 100.1 116.3 98.8 121.2 101.3C126.1 103.8 130.9 110 135.8 117.5C140.7 125 145.5 133.6 150.4 140C155.3 146.3 160.1 150.1 165 150C169.9 149.9 174.7 145.8 179.6 139.3C184.5 132.8 189.3 124.2 194.2 116.7C199.1 109.3 203.9 103.3 208.8 101C213.7 98.8 218.5 100.4 223.4 105.2C228.3 110 233.1 117.9 238 125.8C242.9 133.7 247.7 141.3 252.6 145.7C257.5 150.1 262.3 151.2 267.2 148.5C272.1 145.7 276.9 139.3 281.8 131.7C286.7 124.1 291.5 115.6 296.4 109.4C301.3 103.2 306.1 99.6 311 100C315.9 100.4 320.7 104.8 325.6 111.4C330.5 118 335.3 126.7 340.2 134C345.1 141.4 349.9 147.2 354.8 149.2C359.7 151.2 364.5 149.3 369.4 144.3C374.3 139.3 379.1 131.2 384 123.4\"/><text id=\"tyellow\" class=\"label\" x=\"14\" y=\"131\">yellow</text><path id=\"green\" class=\"ink\" d=\"M92 200C96.9 191.3 101.7 182.8 106.6 178.4C111.5 174 116.3 174 121.2 178.2C126.1 182.5 130.9 191 135.8 199.6C140.7 208.3 145.5 216.9 150.4 221.4C155.3 225.9 160.1 226.1 165 221.9C169.9 217.8 174.7 209.4 179.6 200.7C184.5 192 189.3 183.4 194.2 178.8C199.1 174.2 203.9 173.8 208.8 177.9C213.7 181.9 218.5 190.3 223.4 198.9C228.3 207.6 233.1 216.3 238 221C242.9 225.7 247.7 226.2 252.6 222.3C257.5 218.3 262.3 210.1 267.2 201.4C272.1 192.8 276.9 184 281.8 179.2C286.7 174.4 291.5 173.7 296.4 177.6C301.3 181.4 306.1 189.6 311 198.2C315.9 206.9 320.7 215.7 325.6 220.6C330.5 225.5 335.3 226.3 340.2 222.6C345.1 218.9 349.9 210.8 354.8 202.1C359.7 193.5 364.5 184.6 369.4 179.6C374.3 174.6 379.1 173.7 384 177.3\"/><text id=\"tgreen\" class=\"label\" x=\"14\" y=\"206\">green</text><path id=\"blue\" class=\"ink\" d=\"M92 275C96.9 265.1 101.7 255.5 106.6 251.8C111.5 248.1 116.3 250.6 121.2 257.8C126.1 265 130.9 276.5 135.8 285.5C140.7 294.5 145.5 300.5 150.4 300C155.3 299.4 160.1 292.4 165 283C169.9 273.6 174.7 262.4 179.6 256C184.5 249.5 189.3 248.3 194.2 252.9C199.1 257.5 203.9 267.8 208.8 277.6C213.7 287.5 218.5 296.4 223.4 299.1C228.3 301.8 233.1 298.1 238 290.2C242.9 282.3 247.7 270.7 252.6 262.2C257.5 253.7 262.3 248.7 267.2 250.3C272.1 251.9 276.9 259.8 281.8 269.5C286.7 279.2 291.5 290 296.4 295.6C301.3 301.2 306.1 301.3 311 295.8C315.9 290.2 320.7 279.4 325.6 269.7C330.5 260 335.3 252 340.2 250.3C345.1 248.7 349.9 253.5 354.8 262C359.7 270.5 364.5 282.1 369.4 290C374.3 298 379.1 301.7 384 299.1\"/><text id=\"tblue\" class=\"label\" x=\"14\" y=\"281\">blue</text><path id=\"rope\" class=\"ink\" d=\"M92 350C96.9 338.1 101.7 326.9 106.6 325.2C111.5 323.6 116.3 331.7 121.2 343.2C126.1 354.7 130.9 368.1 135.8 372.9C140.7 377.7 145.5 373.2 150.4 363.1C155.3 352.9 160.1 338.3 165 330.7C169.9 323.1 174.7 323.5 179.6 331.6C184.5 339.7 189.3 354.5 194.2 364.3C199.1 374.1 203.9 377.7 208.8 372.3C213.7 366.9 218.5 353.1 223.4 341.8C228.3 330.5 233.1 323.2 238 325.5C242.9 327.8 247.7 339.5 252.6 351.5C257.5 363.4 262.3 374 267.2 374.9C272.1 375.9 276.9 367 281.8 355.4C286.7 343.7 291.5 330.7 296.4 326.5C301.3 322.4 306.1 327.7 311 338.2C315.9 348.7 320.7 363.2 325.6 370.2C330.5 377.2 335.3 375.9 340.2 367.3C345.1 358.7 349.9 343.9 354.8 334.5C359.7 325.1 364.5 322.4 369.4 328.4C374.3 334.5 379.1 348.5 384 359.6\"/><text id=\"name\" class=\"label\" x=\"14\" y=\"356\">violet</text></svg>"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Visible Light (NASA Science)",
+    "url": "https://science.nasa.gov/ems/09_visiblelight/",
+    "quote": "Violet has the shortest wavelength, at around 380 nanometers, and red has the longest wavelength, at around 700 nanometers.",
+    "where": "Wavelengths of Visible Light"
+   }
+  },
+  {
+   "title": "Air Scatters Blue Most",
+   "claim": "Air scatters short waves of light far more than long ones: blue about four times as much as red.",
+   "why": "One rule, that short waves go astray and long ones get through, explains the blue of noon and the red of evening.",
+   "text": "Sunlight on its way down passes countless molecules of air, each about a thousand times smaller than one of its waves. Now and then a molecule catches a passing wave and throws it off in a new direction. That is called scattering, and it depends on length. Long red waves mostly roll by as if nothing were there. Short blue ones are thrown aside about four times as often. The air itself does this, its nitrogen and oxygen. Dust and droplets often get the credit, but they are big enough to scatter every color alike. That is why clouds are white, and why a dusty sky is a pale one.",
+   "kind": "concept",
+   "section": "",
+   "scene": "",
+   "glyph": "A",
+   "picture": "p_cyx8fwgh3e",
+   "needs": [
+    "Color Is Wavelength"
+   ],
+   "like": [
+    "Sunlight Mixes Every Color"
+   ],
+   "questions": [
+    {
+     "prompt": "What is it in clear air that scatters sunlight and colors the sky?",
+     "answer": "The molecules of the air itself",
+     "parts": [
+      {
+       "says": "The molecules of the air itself",
+       "core": true
+      }
+     ],
+     "why": "The first scientists to work on it suspected dust as well. The air turned out to be enough on its own.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "Fine dust, too small to see",
+        "note": "Dust grains are big enough to scatter every color alike. They turn a blue sky pale."
+       },
+       {
+        "text": "Tiny droplets of water",
+        "note": "Droplets scatter every color alike, which is why clouds are white."
+       },
+       {
+        "text": "The molecules of the air itself",
+        "note": "Nitrogen and oxygen do it. The cleaner the air, the deeper the blue."
+       }
+      ],
+      "right": 2
+     }
+    },
+    {
+     "prompt": "Long waves of light mostly roll past a molecule of air. What happens to short ones?",
+     "answer": "They are thrown off in new directions.",
+     "parts": [
+      {
+       "says": "They are scattered (thrown off in other directions)",
+       "core": true
+      }
+     ],
+     "why": "Blue is thrown aside about four times as often as red.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "they are scattered",
+       "scattered",
+       "they get scattered",
+       "thrown aside"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "What is it called when molecules of air throw light off in new directions?",
+     "answer": "Scattering",
+     "parts": [
+      {
+       "says": "Scattering",
+       "core": true
+      }
+     ],
+     "why": "Its full name is Rayleigh scattering, after the man who worked out the rule in 1871.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "scattering",
+       "Rayleigh scattering",
+       "scatter"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "What is it about red light that lets it cross clear air with less loss than blue?",
+     "answer": "Its waves are longer, and air scatters long waves much less than short ones.",
+     "parts": [
+      {
+       "says": "Red light has longer waves than blue",
+       "core": true
+      }
+     ],
+     "why": "Halve the length of a wave and air scatters it sixteen times as much.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Stir a few drops of milk into a glass of water and shine a white lamp through it. From the side, the water looks faintly blue. What are the specks of milk doing?",
+     "answer": "Scattering the short blue waves out sideways more than the long ones.",
+     "parts": [
+      {
+       "says": "They scatter short (blue) waves more than long ones",
+       "core": true
+      }
+     ],
+     "why": "Now look at the lamp straight through the glass. It has turned orange: a sunset on the kitchen table.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Blue eyes hold no blue pigment, only fine, clear fibers in front of a dark layer. How can that look blue?",
+     "answer": "The fibers scatter short blue waves back out more than long ones, and the dark layer swallows the rest.",
+     "parts": [
+      {
+       "says": "The clear fibers scatter blue (short) waves back out more than the other colors",
+       "core": true
+      },
+      {
+       "says": "The dark layer behind soaks up what gets through",
+       "core": false
+      }
+     ],
+     "why": "Babies’ eyes are sometimes blue at first, and darken over the first year as brown pigment builds up.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "A few molecules of clear air, drawn a thousand times too big, and a long red wave on its way in.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"m1\" class=\"paper ink\" d=\"M43 56.1A11 11 0 1 1 49 39.9A11 11 0 1 1 43 56.1Z\"/><path id=\"m2\" class=\"paper ink\" d=\"M131.7 34.2A11 11 0 1 1 148.3 29.8A11 11 0 1 1 131.7 34.2Z\"/><path id=\"m3\" class=\"paper ink\" d=\"M359.4 77.5A11 11 0 1 1 372.6 66.5A11 11 0 1 1 359.4 77.5Z\"/><path id=\"m4\" class=\"paper ink\" d=\"M373 266.1A11 11 0 1 1 367 249.9A11 11 0 1 1 373 266.1Z\"/><path id=\"m5\" class=\"paper ink\" d=\"M288.2 378.4A11 11 0 1 1 291.8 361.6A11 11 0 1 1 288.2 378.4Z\"/><path id=\"m6\" class=\"paper ink\" d=\"M116.5 366.3A11 11 0 1 1 131.5 357.7A11 11 0 1 1 116.5 366.3Z\"/><path id=\"m7\" class=\"paper ink\" d=\"M36.6 271.5A11 11 0 1 1 23.4 260.5A11 11 0 1 1 36.6 271.5Z\"/><path id=\"red\" class=\"spot-line\" transform=\"translate(24 200)\" d=\"M0 0C2.9 0 5.8 0.4 8.6 1.3C11.5 2.2 14.4 3.5 17.3 3.9C20.1 4.3 23 3.6 25.9 1.5C28.8 -0.7 31.6 -4.3 34.5 -7.6C37.4 -10.8 40.3 -13.4 43.1 -13.4C46 -13.4 48.9 -10.7 51.8 -6.1C54.6 -1.5 57.5 4.8 60.4 9.7C63.3 14.7 66.1 18 69 18C71.9 18 74.8 14.7 77.6 9.7C80.5 4.8 83.4 -1.5 86.3 -6.1C89.1 -10.7 92 -13.4 94.9 -13.4C97.8 -13.4 100.6 -10.8 103.5 -7.6C106.4 -4.3 109.3 -0.7 112.1 1.5C115 3.6 117.9 4.3 120.8 3.9C123.6 3.5 126.5 2.2 129.4 1.3C132.3 0.4 135.1 0 138 0\"/><path id=\"m0\" class=\"paper ink\" d=\"M206.3 211.8A17 17 0 1 1 193.7 188.2A17 17 0 1 1 206.3 211.8Z\"/></svg>"
+      },
+      {
+       "say": "It rolls right over them and goes on, as a sea swell rolls under a cork.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"m1\" class=\"paper ink\" d=\"M43 56.1A11 11 0 1 1 49 39.9A11 11 0 1 1 43 56.1Z\"/><path id=\"m2\" class=\"paper ink\" d=\"M131.7 34.2A11 11 0 1 1 148.3 29.8A11 11 0 1 1 131.7 34.2Z\"/><path id=\"m3\" class=\"paper ink\" d=\"M359.4 77.5A11 11 0 1 1 372.6 66.5A11 11 0 1 1 359.4 77.5Z\"/><path id=\"m4\" class=\"paper ink\" d=\"M373 266.1A11 11 0 1 1 367 249.9A11 11 0 1 1 373 266.1Z\"/><path id=\"m5\" class=\"paper ink\" d=\"M288.2 378.4A11 11 0 1 1 291.8 361.6A11 11 0 1 1 288.2 378.4Z\"/><path id=\"m6\" class=\"paper ink\" d=\"M116.5 366.3A11 11 0 1 1 131.5 357.7A11 11 0 1 1 116.5 366.3Z\"/><path id=\"m7\" class=\"paper ink\" d=\"M36.6 271.5A11 11 0 1 1 23.4 260.5A11 11 0 1 1 36.6 271.5Z\"/><path id=\"red\" class=\"spot-line\" transform=\"translate(236 200)\" d=\"M0 0C2.9 0 5.8 0.4 8.6 1.3C11.5 2.2 14.4 3.5 17.3 3.9C20.1 4.3 23 3.6 25.9 1.5C28.8 -0.7 31.6 -4.3 34.5 -7.6C37.4 -10.8 40.3 -13.4 43.1 -13.4C46 -13.4 48.9 -10.7 51.8 -6.1C54.6 -1.5 57.5 4.8 60.4 9.7C63.3 14.7 66.1 18 69 18C71.9 18 74.8 14.7 77.6 9.7C80.5 4.8 83.4 -1.5 86.3 -6.1C89.1 -10.7 92 -13.4 94.9 -13.4C97.8 -13.4 100.6 -10.8 103.5 -7.6C106.4 -4.3 109.3 -0.7 112.1 1.5C115 3.6 117.9 4.3 120.8 3.9C123.6 3.5 126.5 2.2 129.4 1.3C132.3 0.4 135.1 0 138 0\"/><path id=\"b1\" class=\"ink\" transform=\"translate(200 200) rotate(0 0 0) translate(-168 0)\" d=\"M0 0C2.6 0 5.2 0.7 7.8 1.3C10.3 1.9 12.9 1.9 15.5 0C18.1 -1.9 20.7 -5.3 23.3 -6.2C25.8 -7.1 28.4 -4.7 31 0C33.6 4.7 36.2 10.6 38.8 11.4C41.3 12.1 43.9 7 46.5 0C49.1 -7 51.7 -14.3 54.3 -14.6C56.8 -14.9 59.4 -7.9 62 0C64.6 7.9 67.2 14.9 69.8 14.6C72.3 14.3 74.9 7 77.5 0C80.1 -7 82.7 -12.1 85.3 -11.4C87.8 -10.6 90.4 -4.7 93 0C95.6 4.7 98.2 7.1 100.8 6.2C103.3 5.3 105.9 1.9 108.5 0C111.1 -1.9 113.7 -1.9 116.3 -1.3C118.8 -0.7 121.4 0 124 0\"/><path id=\"m0\" class=\"paper ink\" d=\"M206.3 211.8A17 17 0 1 1 193.7 188.2A17 17 0 1 1 206.3 211.8Z\"/></svg>",
+       "guess": {
+        "prompt": "Next comes a short blue wave. What happens to it?",
+        "options": [
+         "It rolls past too",
+         "It is thrown aside",
+         "It is swallowed up"
+        ],
+        "right": 1
+       }
+      },
+      {
+       "say": "A short wave is easily caught. A molecule throws it off in a new direction. That is scattering.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"m1\" class=\"paper ink\" d=\"M43 56.1A11 11 0 1 1 49 39.9A11 11 0 1 1 43 56.1Z\"/><path id=\"m2\" class=\"paper ink\" d=\"M131.7 34.2A11 11 0 1 1 148.3 29.8A11 11 0 1 1 131.7 34.2Z\"/><path id=\"m3\" class=\"paper ink\" d=\"M359.4 77.5A11 11 0 1 1 372.6 66.5A11 11 0 1 1 359.4 77.5Z\"/><path id=\"m4\" class=\"paper ink\" d=\"M373 266.1A11 11 0 1 1 367 249.9A11 11 0 1 1 373 266.1Z\"/><path id=\"m5\" class=\"paper ink\" d=\"M288.2 378.4A11 11 0 1 1 291.8 361.6A11 11 0 1 1 288.2 378.4Z\"/><path id=\"m6\" class=\"paper ink\" d=\"M116.5 366.3A11 11 0 1 1 131.5 357.7A11 11 0 1 1 116.5 366.3Z\"/><path id=\"m7\" class=\"paper ink\" d=\"M36.6 271.5A11 11 0 1 1 23.4 260.5A11 11 0 1 1 36.6 271.5Z\"/><path id=\"red\" class=\"spot-line\" transform=\"translate(236 200)\" d=\"M0 0C2.9 0 5.8 0.4 8.6 1.3C11.5 2.2 14.4 3.5 17.3 3.9C20.1 4.3 23 3.6 25.9 1.5C28.8 -0.7 31.6 -4.3 34.5 -7.6C37.4 -10.8 40.3 -13.4 43.1 -13.4C46 -13.4 48.9 -10.7 51.8 -6.1C54.6 -1.5 57.5 4.8 60.4 9.7C63.3 14.7 66.1 18 69 18C71.9 18 74.8 14.7 77.6 9.7C80.5 4.8 83.4 -1.5 86.3 -6.1C89.1 -10.7 92 -13.4 94.9 -13.4C97.8 -13.4 100.6 -10.8 103.5 -7.6C106.4 -4.3 109.3 -0.7 112.1 1.5C115 3.6 117.9 4.3 120.8 3.9C123.6 3.5 126.5 2.2 129.4 1.3C132.3 0.4 135.1 0 138 0\"/><path id=\"b1\" class=\"ink\" transform=\"translate(200 200) rotate(-52 0 0) translate(36 0)\" d=\"M0 0C2.6 0 5.2 0.7 7.8 1.3C10.3 1.9 12.9 1.9 15.5 0C18.1 -1.9 20.7 -5.3 23.3 -6.2C25.8 -7.1 28.4 -4.7 31 0C33.6 4.7 36.2 10.6 38.8 11.4C41.3 12.1 43.9 7 46.5 0C49.1 -7 51.7 -14.3 54.3 -14.6C56.8 -14.9 59.4 -7.9 62 0C64.6 7.9 67.2 14.9 69.8 14.6C72.3 14.3 74.9 7 77.5 0C80.1 -7 82.7 -12.1 85.3 -11.4C87.8 -10.6 90.4 -4.7 93 0C95.6 4.7 98.2 7.1 100.8 6.2C103.3 5.3 105.9 1.9 108.5 0C111.1 -1.9 113.7 -1.9 116.3 -1.3C118.8 -0.7 121.4 0 124 0\"/><path id=\"b2\" class=\"ink\" transform=\"translate(200 200) rotate(-132 0 0) translate(0 0)\" d=\"M-5 0C-4.8 0 -4.6 0 -4.4 0C-4.2 0 -4 0 -3.7 0C-3.5 0 -3.3 0 -3.1 0C-2.9 0 -2.7 0 -2.5 0C-2.3 0 -2.1 0 -1.9 0C-1.7 0 -1.5 0 -1.2 0C-1 0 -0.8 0 -0.6 0C-0.4 0 -0.2 0 0 0C0.2 0 0.4 0 0.6 0C0.8 0 1 0 1.3 0C1.5 0 1.7 0 1.9 0C2.1 0 2.3 0 2.5 0C2.7 0 2.9 0 3.1 0C3.3 0 3.5 0 3.8 0C4 0 4.2 0 4.4 0C4.6 0 4.8 0 5 0\"/><path id=\"b3\" class=\"ink\" transform=\"translate(200 200) rotate(142 0 0) translate(0 0)\" d=\"M-5 0C-4.8 0 -4.6 0 -4.4 0C-4.2 0 -4 0 -3.7 0C-3.5 0 -3.3 0 -3.1 0C-2.9 0 -2.7 0 -2.5 0C-2.3 0 -2.1 0 -1.9 0C-1.7 0 -1.5 0 -1.2 0C-1 0 -0.8 0 -0.6 0C-0.4 0 -0.2 0 0 0C0.2 0 0.4 0 0.6 0C0.8 0 1 0 1.3 0C1.5 0 1.7 0 1.9 0C2.1 0 2.3 0 2.5 0C2.7 0 2.9 0 3.1 0C3.3 0 3.5 0 3.8 0C4 0 4.2 0 4.4 0C4.6 0 4.8 0 5 0\"/><path id=\"b4\" class=\"ink\" transform=\"translate(200 200) rotate(48 0 0) translate(0 0)\" d=\"M-5 0C-4.8 0 -4.6 0 -4.4 0C-4.2 0 -4 0 -3.7 0C-3.5 0 -3.3 0 -3.1 0C-2.9 0 -2.7 0 -2.5 0C-2.3 0 -2.1 0 -1.9 0C-1.7 0 -1.5 0 -1.2 0C-1 0 -0.8 0 -0.6 0C-0.4 0 -0.2 0 0 0C0.2 0 0.4 0 0.6 0C0.8 0 1 0 1.3 0C1.5 0 1.7 0 1.9 0C2.1 0 2.3 0 2.5 0C2.7 0 2.9 0 3.1 0C3.3 0 3.5 0 3.8 0C4 0 4.2 0 4.4 0C4.6 0 4.8 0 5 0\"/><path id=\"red2\" class=\"spot-line\" transform=\"translate(200 200) rotate(96 0 0) translate(0 0)\" d=\"M-5 0C-4.8 0 -4.6 0 -4.4 0C-4.2 0 -4 0 -3.7 0C-3.5 0 -3.3 0 -3.1 0C-2.9 0 -2.7 0 -2.5 0C-2.3 0 -2.1 0 -1.9 0C-1.7 0 -1.5 0 -1.2 0C-1 0 -0.8 0 -0.6 0C-0.4 0 -0.2 0 0 0C0.2 0 0.4 0 0.6 0C0.8 0 1 0 1.3 0C1.5 0 1.7 0 1.9 0C2.1 0 2.3 0 2.5 0C2.7 0 2.9 0 3.1 0C3.3 0 3.5 0 3.8 0C4 0 4.2 0 4.4 0C4.6 0 4.8 0 5 0\"/><path id=\"m0\" class=\"paper ink\" d=\"M206.3 211.8A17 17 0 1 1 193.7 188.2A17 17 0 1 1 206.3 211.8Z\"/></svg>"
+      },
+      {
+       "say": "Wave after wave is thrown off, each another way. Red ones are too, but only about a quarter as often.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"m1\" class=\"paper ink\" d=\"M43 56.1A11 11 0 1 1 49 39.9A11 11 0 1 1 43 56.1Z\"/><path id=\"m2\" class=\"paper ink\" d=\"M131.7 34.2A11 11 0 1 1 148.3 29.8A11 11 0 1 1 131.7 34.2Z\"/><path id=\"m3\" class=\"paper ink\" d=\"M359.4 77.5A11 11 0 1 1 372.6 66.5A11 11 0 1 1 359.4 77.5Z\"/><path id=\"m4\" class=\"paper ink\" d=\"M373 266.1A11 11 0 1 1 367 249.9A11 11 0 1 1 373 266.1Z\"/><path id=\"m5\" class=\"paper ink\" d=\"M288.2 378.4A11 11 0 1 1 291.8 361.6A11 11 0 1 1 288.2 378.4Z\"/><path id=\"m6\" class=\"paper ink\" d=\"M116.5 366.3A11 11 0 1 1 131.5 357.7A11 11 0 1 1 116.5 366.3Z\"/><path id=\"m7\" class=\"paper ink\" d=\"M36.6 271.5A11 11 0 1 1 23.4 260.5A11 11 0 1 1 36.6 271.5Z\"/><path id=\"red\" class=\"spot-line\" transform=\"translate(236 200)\" d=\"M0 0C2.9 0 5.8 0.4 8.6 1.3C11.5 2.2 14.4 3.5 17.3 3.9C20.1 4.3 23 3.6 25.9 1.5C28.8 -0.7 31.6 -4.3 34.5 -7.6C37.4 -10.8 40.3 -13.4 43.1 -13.4C46 -13.4 48.9 -10.7 51.8 -6.1C54.6 -1.5 57.5 4.8 60.4 9.7C63.3 14.7 66.1 18 69 18C71.9 18 74.8 14.7 77.6 9.7C80.5 4.8 83.4 -1.5 86.3 -6.1C89.1 -10.7 92 -13.4 94.9 -13.4C97.8 -13.4 100.6 -10.8 103.5 -7.6C106.4 -4.3 109.3 -0.7 112.1 1.5C115 3.6 117.9 4.3 120.8 3.9C123.6 3.5 126.5 2.2 129.4 1.3C132.3 0.4 135.1 0 138 0\"/><path id=\"b1\" class=\"ink\" transform=\"translate(200 200) rotate(-52 0 0) translate(36 0)\" d=\"M0 0C2.6 0 5.2 0.7 7.8 1.3C10.3 1.9 12.9 1.9 15.5 0C18.1 -1.9 20.7 -5.3 23.3 -6.2C25.8 -7.1 28.4 -4.7 31 0C33.6 4.7 36.2 10.6 38.8 11.4C41.3 12.1 43.9 7 46.5 0C49.1 -7 51.7 -14.3 54.3 -14.6C56.8 -14.9 59.4 -7.9 62 0C64.6 7.9 67.2 14.9 69.8 14.6C72.3 14.3 74.9 7 77.5 0C80.1 -7 82.7 -12.1 85.3 -11.4C87.8 -10.6 90.4 -4.7 93 0C95.6 4.7 98.2 7.1 100.8 6.2C103.3 5.3 105.9 1.9 108.5 0C111.1 -1.9 113.7 -1.9 116.3 -1.3C118.8 -0.7 121.4 0 124 0\"/><path id=\"b2\" class=\"ink\" transform=\"translate(200 200) rotate(-132 0 0) translate(36 0)\" d=\"M0 0C2.6 0 5.2 0.7 7.8 1.3C10.3 1.9 12.9 1.9 15.5 0C18.1 -1.9 20.7 -5.3 23.3 -6.2C25.8 -7.1 28.4 -4.7 31 0C33.6 4.7 36.2 10.6 38.8 11.4C41.3 12.1 43.9 7 46.5 0C49.1 -7 51.7 -14.3 54.3 -14.6C56.8 -14.9 59.4 -7.9 62 0C64.6 7.9 67.2 14.9 69.8 14.6C72.3 14.3 74.9 7 77.5 0C80.1 -7 82.7 -12.1 85.3 -11.4C87.8 -10.6 90.4 -4.7 93 0C95.6 4.7 98.2 7.1 100.8 6.2C103.3 5.3 105.9 1.9 108.5 0C111.1 -1.9 113.7 -1.9 116.3 -1.3C118.8 -0.7 121.4 0 124 0\"/><path id=\"b3\" class=\"ink\" transform=\"translate(200 200) rotate(142 0 0) translate(36 0)\" d=\"M0 0C2.6 0 5.2 0.7 7.8 1.3C10.3 1.9 12.9 1.9 15.5 0C18.1 -1.9 20.7 -5.3 23.3 -6.2C25.8 -7.1 28.4 -4.7 31 0C33.6 4.7 36.2 10.6 38.8 11.4C41.3 12.1 43.9 7 46.5 0C49.1 -7 51.7 -14.3 54.3 -14.6C56.8 -14.9 59.4 -7.9 62 0C64.6 7.9 67.2 14.9 69.8 14.6C72.3 14.3 74.9 7 77.5 0C80.1 -7 82.7 -12.1 85.3 -11.4C87.8 -10.6 90.4 -4.7 93 0C95.6 4.7 98.2 7.1 100.8 6.2C103.3 5.3 105.9 1.9 108.5 0C111.1 -1.9 113.7 -1.9 116.3 -1.3C118.8 -0.7 121.4 0 124 0\"/><path id=\"b4\" class=\"ink\" transform=\"translate(200 200) rotate(48 0 0) translate(36 0)\" d=\"M0 0C2.6 0 5.2 0.7 7.8 1.3C10.3 1.9 12.9 1.9 15.5 0C18.1 -1.9 20.7 -5.3 23.3 -6.2C25.8 -7.1 28.4 -4.7 31 0C33.6 4.7 36.2 10.6 38.8 11.4C41.3 12.1 43.9 7 46.5 0C49.1 -7 51.7 -14.3 54.3 -14.6C56.8 -14.9 59.4 -7.9 62 0C64.6 7.9 67.2 14.9 69.8 14.6C72.3 14.3 74.9 7 77.5 0C80.1 -7 82.7 -12.1 85.3 -11.4C87.8 -10.6 90.4 -4.7 93 0C95.6 4.7 98.2 7.1 100.8 6.2C103.3 5.3 105.9 1.9 108.5 0C111.1 -1.9 113.7 -1.9 116.3 -1.3C118.8 -0.7 121.4 0 124 0\"/><path id=\"red2\" class=\"spot-line\" transform=\"translate(200 200) rotate(96 0 0) translate(36 0)\" d=\"M0 0C2.9 0 5.8 0.4 8.6 1.3C11.5 2.2 14.4 3.5 17.3 3.9C20.1 4.3 23 3.6 25.9 1.5C28.8 -0.7 31.6 -4.3 34.5 -7.6C37.4 -10.8 40.3 -13.4 43.1 -13.4C46 -13.4 48.9 -10.7 51.8 -6.1C54.6 -1.5 57.5 4.8 60.4 9.7C63.3 14.7 66.1 18 69 18C71.9 18 74.8 14.7 77.6 9.7C80.5 4.8 83.4 -1.5 86.3 -6.1C89.1 -10.7 92 -13.4 94.9 -13.4C97.8 -13.4 100.6 -10.8 103.5 -7.6C106.4 -4.3 109.3 -0.7 112.1 1.5C115 3.6 117.9 4.3 120.8 3.9C123.6 3.5 126.5 2.2 129.4 1.3C132.3 0.4 135.1 0 138 0\"/><path id=\"b5\" class=\"ink\" transform=\"translate(200 200) rotate(-90 0 0) translate(0 0)\" d=\"M-5 0C-4.8 0 -4.6 0 -4.4 0C-4.2 0 -4 0 -3.7 0C-3.5 0 -3.3 0 -3.1 0C-2.9 0 -2.7 0 -2.5 0C-2.3 0 -2.1 0 -1.9 0C-1.7 0 -1.5 0 -1.2 0C-1 0 -0.8 0 -0.6 0C-0.4 0 -0.2 0 0 0C0.2 0 0.4 0 0.6 0C0.8 0 1 0 1.3 0C1.5 0 1.7 0 1.9 0C2.1 0 2.3 0 2.5 0C2.7 0 2.9 0 3.1 0C3.3 0 3.5 0 3.8 0C4 0 4.2 0 4.4 0C4.6 0 4.8 0 5 0\"/><path id=\"b6\" class=\"ink\" transform=\"translate(200 200) rotate(90 0 0) translate(0 0)\" d=\"M-5 0C-4.8 0 -4.6 0 -4.4 0C-4.2 0 -4 0 -3.7 0C-3.5 0 -3.3 0 -3.1 0C-2.9 0 -2.7 0 -2.5 0C-2.3 0 -2.1 0 -1.9 0C-1.7 0 -1.5 0 -1.2 0C-1 0 -0.8 0 -0.6 0C-0.4 0 -0.2 0 0 0C0.2 0 0.4 0 0.6 0C0.8 0 1 0 1.3 0C1.5 0 1.7 0 1.9 0C2.1 0 2.3 0 2.5 0C2.7 0 2.9 0 3.1 0C3.3 0 3.5 0 3.8 0C4 0 4.2 0 4.4 0C4.6 0 4.8 0 5 0\"/><path id=\"m0\" class=\"paper ink\" d=\"M206.3 211.8A17 17 0 1 1 193.7 188.2A17 17 0 1 1 206.3 211.8Z\"/></svg>"
+      },
+      {
+       "say": "So in air the short waves end up going everywhere, and the long ones mostly go straight on.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"m1\" class=\"paper ink\" d=\"M43 56.1A11 11 0 1 1 49 39.9A11 11 0 1 1 43 56.1Z\"/><path id=\"m2\" class=\"paper ink\" d=\"M131.7 34.2A11 11 0 1 1 148.3 29.8A11 11 0 1 1 131.7 34.2Z\"/><path id=\"m3\" class=\"paper ink\" d=\"M359.4 77.5A11 11 0 1 1 372.6 66.5A11 11 0 1 1 359.4 77.5Z\"/><path id=\"m4\" class=\"paper ink\" d=\"M373 266.1A11 11 0 1 1 367 249.9A11 11 0 1 1 373 266.1Z\"/><path id=\"m5\" class=\"paper ink\" d=\"M288.2 378.4A11 11 0 1 1 291.8 361.6A11 11 0 1 1 288.2 378.4Z\"/><path id=\"m6\" class=\"paper ink\" d=\"M116.5 366.3A11 11 0 1 1 131.5 357.7A11 11 0 1 1 116.5 366.3Z\"/><path id=\"m7\" class=\"paper ink\" d=\"M36.6 271.5A11 11 0 1 1 23.4 260.5A11 11 0 1 1 36.6 271.5Z\"/><path id=\"red\" class=\"spot-line\" transform=\"translate(16 200)\" d=\"M0 0C4.7 0 9.4 12.6 14.2 13C18.9 13.4 23.6 6.8 28.3 0C33 -6.8 37.7 -13 42.5 -13C47.2 -13 51.9 -6.8 56.6 0C61.3 6.8 66.1 13 70.8 13C75.5 13 80.2 6.8 84.9 0C89.6 -6.8 94.4 -13 99.1 -13C103.8 -13 108.5 -6.8 113.2 0C117.9 6.8 122.7 13 127.4 13C132.1 13 136.8 6.8 141.5 0C146.3 -6.8 151 -13 155.7 -13C160.4 -13 165.1 -6.8 169.8 0C174.6 6.8 179.3 13 184 13C188.7 13 193.4 6.8 198.2 0C202.9 -6.8 207.6 -13 212.3 -13C217 -13 221.7 -6.8 226.5 0C231.2 6.8 235.9 13 240.6 13C245.3 13 250.1 6.8 254.8 0C259.5 -6.8 264.2 -13 268.9 -13C273.6 -13 278.4 -6.8 283.1 0C287.8 6.8 292.5 13 297.2 13C301.9 13 306.7 6.8 311.4 0C316.1 -6.8 320.8 -13 325.5 -13C330.3 -13 335 -6.8 339.7 0C344.4 6.8 349.1 13.4 353.8 13C358.6 12.6 363.3 0 368 0\"/><path id=\"b1\" class=\"ink\" transform=\"translate(200 200) rotate(-44 0 0) translate(36 0)\" d=\"M0 0C2.6 0 5.2 0.7 7.8 1.3C10.3 1.9 12.9 1.9 15.5 0C18.1 -1.9 20.7 -5.3 23.3 -6.2C25.8 -7.1 28.4 -4.7 31 0C33.6 4.7 36.2 10.6 38.8 11.4C41.3 12.1 43.9 7 46.5 0C49.1 -7 51.7 -14.3 54.3 -14.6C56.8 -14.9 59.4 -7.9 62 0C64.6 7.9 67.2 14.9 69.8 14.6C72.3 14.3 74.9 7 77.5 0C80.1 -7 82.7 -12.1 85.3 -11.4C87.8 -10.6 90.4 -4.7 93 0C95.6 4.7 98.2 7.1 100.8 6.2C103.3 5.3 105.9 1.9 108.5 0C111.1 -1.9 113.7 -1.9 116.3 -1.3C118.8 -0.7 121.4 0 124 0\"/><path id=\"b2\" class=\"ink\" transform=\"translate(200 200) rotate(-136 0 0) translate(36 0)\" d=\"M0 0C2.6 0 5.2 0.7 7.8 1.3C10.3 1.9 12.9 1.9 15.5 0C18.1 -1.9 20.7 -5.3 23.3 -6.2C25.8 -7.1 28.4 -4.7 31 0C33.6 4.7 36.2 10.6 38.8 11.4C41.3 12.1 43.9 7 46.5 0C49.1 -7 51.7 -14.3 54.3 -14.6C56.8 -14.9 59.4 -7.9 62 0C64.6 7.9 67.2 14.9 69.8 14.6C72.3 14.3 74.9 7 77.5 0C80.1 -7 82.7 -12.1 85.3 -11.4C87.8 -10.6 90.4 -4.7 93 0C95.6 4.7 98.2 7.1 100.8 6.2C103.3 5.3 105.9 1.9 108.5 0C111.1 -1.9 113.7 -1.9 116.3 -1.3C118.8 -0.7 121.4 0 124 0\"/><path id=\"b3\" class=\"ink\" transform=\"translate(200 200) rotate(138 0 0) translate(36 0)\" d=\"M0 0C2.6 0 5.2 0.7 7.8 1.3C10.3 1.9 12.9 1.9 15.5 0C18.1 -1.9 20.7 -5.3 23.3 -6.2C25.8 -7.1 28.4 -4.7 31 0C33.6 4.7 36.2 10.6 38.8 11.4C41.3 12.1 43.9 7 46.5 0C49.1 -7 51.7 -14.3 54.3 -14.6C56.8 -14.9 59.4 -7.9 62 0C64.6 7.9 67.2 14.9 69.8 14.6C72.3 14.3 74.9 7 77.5 0C80.1 -7 82.7 -12.1 85.3 -11.4C87.8 -10.6 90.4 -4.7 93 0C95.6 4.7 98.2 7.1 100.8 6.2C103.3 5.3 105.9 1.9 108.5 0C111.1 -1.9 113.7 -1.9 116.3 -1.3C118.8 -0.7 121.4 0 124 0\"/><path id=\"b4\" class=\"ink\" transform=\"translate(200 200) rotate(42 0 0) translate(36 0)\" d=\"M0 0C2.6 0 5.2 0.7 7.8 1.3C10.3 1.9 12.9 1.9 15.5 0C18.1 -1.9 20.7 -5.3 23.3 -6.2C25.8 -7.1 28.4 -4.7 31 0C33.6 4.7 36.2 10.6 38.8 11.4C41.3 12.1 43.9 7 46.5 0C49.1 -7 51.7 -14.3 54.3 -14.6C56.8 -14.9 59.4 -7.9 62 0C64.6 7.9 67.2 14.9 69.8 14.6C72.3 14.3 74.9 7 77.5 0C80.1 -7 82.7 -12.1 85.3 -11.4C87.8 -10.6 90.4 -4.7 93 0C95.6 4.7 98.2 7.1 100.8 6.2C103.3 5.3 105.9 1.9 108.5 0C111.1 -1.9 113.7 -1.9 116.3 -1.3C118.8 -0.7 121.4 0 124 0\"/><path id=\"b5\" class=\"ink\" transform=\"translate(200 200) rotate(-90 0 0) translate(36 0)\" d=\"M0 0C2.6 0 5.2 0.7 7.8 1.3C10.3 1.9 12.9 1.9 15.5 0C18.1 -1.9 20.7 -5.3 23.3 -6.2C25.8 -7.1 28.4 -4.7 31 0C33.6 4.7 36.2 10.6 38.8 11.4C41.3 12.1 43.9 7 46.5 0C49.1 -7 51.7 -14.3 54.3 -14.6C56.8 -14.9 59.4 -7.9 62 0C64.6 7.9 67.2 14.9 69.8 14.6C72.3 14.3 74.9 7 77.5 0C80.1 -7 82.7 -12.1 85.3 -11.4C87.8 -10.6 90.4 -4.7 93 0C95.6 4.7 98.2 7.1 100.8 6.2C103.3 5.3 105.9 1.9 108.5 0C111.1 -1.9 113.7 -1.9 116.3 -1.3C118.8 -0.7 121.4 0 124 0\"/><path id=\"b6\" class=\"ink\" transform=\"translate(200 200) rotate(90 0 0) translate(36 0)\" d=\"M0 0C2.6 0 5.2 0.7 7.8 1.3C10.3 1.9 12.9 1.9 15.5 0C18.1 -1.9 20.7 -5.3 23.3 -6.2C25.8 -7.1 28.4 -4.7 31 0C33.6 4.7 36.2 10.6 38.8 11.4C41.3 12.1 43.9 7 46.5 0C49.1 -7 51.7 -14.3 54.3 -14.6C56.8 -14.9 59.4 -7.9 62 0C64.6 7.9 67.2 14.9 69.8 14.6C72.3 14.3 74.9 7 77.5 0C80.1 -7 82.7 -12.1 85.3 -11.4C87.8 -10.6 90.4 -4.7 93 0C95.6 4.7 98.2 7.1 100.8 6.2C103.3 5.3 105.9 1.9 108.5 0C111.1 -1.9 113.7 -1.9 116.3 -1.3C118.8 -0.7 121.4 0 124 0\"/><path id=\"m0\" class=\"paper ink\" d=\"M206.3 211.8A17 17 0 1 1 193.7 188.2A17 17 0 1 1 206.3 211.8Z\"/><text id=\"tb\" class=\"label\" x=\"316\" y=\"128\">blue</text><text id=\"tr\" class=\"label\" x=\"330\" y=\"178\">red</text></svg>"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Why Is the Sky Blue? (NASA Space Place)",
+    "url": "https://spaceplace.nasa.gov/blue-sky/en/",
+    "quote": "Blue light is scattered more than the other colors because it travels as shorter, smaller waves.",
+    "where": "The short answer"
+   }
+  },
+  {
+   "title": "Blue From Every Direction",
+   "claim": "The sky is bright and blue because air sends scattered blue light to your eye from every direction, not only from the sun.",
+   "why": "You know what you are looking at when you look up: not a ceiling and not a mirror, but lit air.",
+   "text": "Step into the shade of a building at noon. The sun is hidden, yet the sky above you is bright. That light was never headed for you. It left the sun on a line that would have passed high over your head, until a molecule of air threw some of it down toward your eye. Air throws short waves about the most, so what arrives from all over the sky is blue. The Moon has no air, and its sky is black at noon with the sun blazing in it. Many people think the sky reflects the blue of the sea. It is just as blue over a desert.",
+   "kind": "concept",
+   "section": "",
+   "scene": "",
+   "glyph": "B",
+   "picture": "p_tm5z1bdnqn",
+   "needs": [
+    "Air Scatters Blue Most"
+   ],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "You stand in the shade of a tall building at noon. What makes the sky above you bright?",
+     "answer": "Sunlight that air has thrown your way",
+     "parts": [
+      {
+       "says": "Sunlight that air has thrown your way",
+       "core": true
+      }
+     ],
+     "why": "It is the light painters want in a studio: all sky and no sun.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "A faint glow that air gives off by day",
+        "note": "Air gives off almost no light of its own. That is why the sky goes dark at night."
+       },
+       {
+        "text": "Sunlight that air has thrown your way",
+        "note": "Every patch of sky is air sending some of the passing sunlight down to you."
+       },
+       {
+        "text": "Light from the sea, thrown back upward",
+        "note": "The sky is just as blue over a desert. If anything, the sea borrows some of its blue from the sky."
+       }
+      ],
+      "right": 1
+     }
+    },
+    {
+     "prompt": "On the Moon at midday the sun is high and blazing. What color is the rest of the sky?",
+     "answer": "Black",
+     "parts": [
+      {
+       "says": "Black",
+       "core": true
+      }
+     ],
+     "why": "No stars show in the astronauts’ photographs because the sunlit ground was so bright that the cameras let in very little light.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "black",
+       "it is black",
+       "dark"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "What does Earth have, and the Moon lack, that makes a daytime sky bright?",
+     "answer": "Air",
+     "parts": [
+      {
+       "says": "Air",
+       "core": true
+      }
+     ],
+     "why": "Mars has a little air, full of dust, and its daytime sky is butterscotch.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "air",
+       "an atmosphere",
+       "atmosphere"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Why is the whole sky bright by day, instead of just the part around the sun?",
+     "answer": "Air scatters sunlight, so some of it reaches your eye from every part of the sky.",
+     "parts": [
+      {
+       "says": "Air scatters sunlight toward your eye from all over the sky",
+       "core": true
+      }
+     ],
+     "why": "Each molecule sends you almost nothing. There are a great many of them.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "On a sunny day, shadows on fresh snow look blue. Where is the light in them coming from?",
+     "answer": "From the blue sky all around, not straight from the sun.",
+     "parts": [
+      {
+       "says": "From the sky (light scattered by the air)",
+       "core": true
+      }
+     ],
+     "why": "Snow is white, so in the shade it shows the color of the only light it gets.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "from the sky",
+       "the sky"
+      ],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Far mountains look bluer than near ones. What turns them blue?",
+     "answer": "The air in between, which scatters blue light toward your eye.",
+     "parts": [
+      {
+       "says": "The air between you and the mountains scatters blue light to your eye",
+       "core": true
+      }
+     ],
+     "why": "Leonardo da Vinci gave painters a rule for it: to put a thing five times as far away, make it five times as blue.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "the air between",
+       "air scattering blue light"
+      ],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "Noon, in the shade of a tall house. No ray of the sun can reach her, and yet the sky above her is bright.",
+       "scene": "starters/blue-sky/blue-from-every-direction-0"
+      },
+      {
+       "say": "High over her head sunlight is passing by. None of it was headed her way, until the air threw some of it down.",
+       "scene": "starters/blue-sky/blue-from-every-direction-1"
+      },
+      {
+       "say": "Air throws the short blue waves about the most. They come to her from every part of the sky, not only from the sun.",
+       "scene": "starters/blue-sky/blue-from-every-direction-2",
+       "guess": {
+        "prompt": "Take the air away. What color is the sky at noon?",
+        "options": [
+         "Still blue",
+         "White",
+         "Black"
+        ],
+        "right": 2
+       }
+      },
+      {
+       "say": "Black. That is noon on the Moon, with the sun blazing high. No air, so nothing is thrown your way.",
+       "scene": "starters/blue-sky/blue-from-every-direction-3"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Moon (NASA Glenn Research Center)",
+    "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/moon/",
+    "quote": "The Moon has no appreciable atmosphere. The sky is always black and the radiation from the Sun strikes with full force on the surface of the Moon.",
+    "where": "Atmosphere of Moon"
+   }
+  },
+  {
+   "title": "Why Not Violet",
+   "claim": "The sky holds about as much violet light as blue, but our eyes answer weakly to violet and add up the whole mixture as blue.",
+   "why": "It shows that color is not only out there in the light. Part of it is made by the eye that looks.",
+   "text": "Point an instrument that sorts light at a clear sky and it finds about as much violet as blue. That is as it should be: air throws the shortest waves about the most. Yet nobody has ever seen a violet noon. The reason is in the eye, which has three kinds of color cell. None answers strongly to violet, and between them they also catch the green and red that come down with the blue. The brain adds up the three answers, and the sum is the same as for blue light mixed with white. The violet is not missing from the sky. It is missing from what we see.",
+   "kind": "concept",
+   "section": "",
+   "scene": "A woman wearing a blindfold, smelling a small bunch of violets that she holds up close under her nose. The blindfold is red.",
+   "glyph": "W",
+   "picture": "p_a3n26yma4x",
+   "needs": [
+    "Blue From Every Direction"
+   ],
+   "like": [
+    "Air Scatters Blue Most"
+   ],
+   "questions": [
+    {
+     "prompt": "Air scatters violet light even more than blue. So why does the sky not look violet?",
+     "answer": "Our eyes answer only weakly to violet",
+     "parts": [
+      {
+       "says": "Our eyes answer only weakly to violet",
+       "core": true
+      }
+     ],
+     "why": "A color is a meeting between light and an eye.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "Our eyes answer only weakly to violet",
+        "note": "There is about as much violet up there as blue. The eye adds it all up and reports blue."
+       },
+       {
+        "text": "The sun sends out almost no violet",
+        "note": "It sends plenty, though somewhat less than blue. The inner edge of a rainbow is violet."
+       },
+       {
+        "text": "High, thin air soaks up the violet",
+        "note": "What the ozone up there soaks up is mostly ultraviolet, shorter still. Most of the violet gets through."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "Point an instrument at a clear sky and it finds another color about as strong as the blue, with waves shorter still. Which one?",
+     "answer": "Violet",
+     "parts": [
+      {
+       "says": "Violet",
+       "core": true
+      }
+     ],
+     "why": "By the rule of scattering alone, one scientist wrote, “we could equally well say that the sky is violet”.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "violet",
+       "purple"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Violet light pours down from a clear sky, yet nobody notices it. What is it about our eyes that hides it?",
+     "answer": "They answer only weakly to violet.",
+     "parts": [
+      {
+       "says": "Our eyes are not very sensitive to violet",
+       "core": true
+      }
+     ],
+     "why": "The lens of the eye also yellows with age and lets still less violet in.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "they are less sensitive to violet",
+       "not very sensitive to violet",
+       "our eyes barely see violet"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Skylight is a mixture of violet, blue, green and a little red. How does it come to look like one pale blue?",
+     "answer": "Each kind of color cell in the eye answers to the mixture, and the brain adds up their answers into one color.",
+     "parts": [
+      {
+       "says": "The eye or brain adds the whole mixture up into a single color",
+       "core": true
+      },
+      {
+       "says": "Violet counts for little because our eyes answer weakly to it",
+       "core": false
+      }
+     ],
+     "why": "Pure blue light mixed with white gives the same three answers, so the eye cannot tell the two apart.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Many birds see violet, and ultraviolet beyond it, far better than we do. What does that suggest about the sky they see?",
+     "answer": "It is probably not our blue, but something nearer violet or ultraviolet.",
+     "parts": [
+      {
+       "says": "To them it would look different from our blue, nearer violet or ultraviolet",
+       "core": true
+      }
+     ],
+     "why": "The sky has no color of its own to be right about. It depends on who is looking.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "A clear sky sends down as much violet light as blue, about half as much green, and a little red.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"ball\" class=\"paper ink\" d=\"M254.4 150.5A124 124 0 1 1 145.6 150.5\"/><path id=\"retina\" class=\"fine\" d=\"M313.9 278C315.4 267.2 315.4 256.2 313.8 245.3C312.2 234.5 309.1 224 304.5 214C299.9 204.1 294 194.8 286.8 186.6C279.6 178.3 271.3 171.1 262.1 165.2C252.9 159.3 242.8 154.7 232.3 151.6C221.8 148.6 210.9 147 200 147C229.6 147 258 158.4 279.4 178.8C300.8 199.2 313.5 227.1 314.9 256.6C316.3 286.2 306.2 315.1 286.8 337.4C267.4 359.8 240.1 373.8 210.7 376.5C181.2 379.3 151.9 370.6 128.7 352.2C105.5 333.9 90.2 307.3 86.1 278\"/><path id=\"front\" class=\"ink\" d=\"M145.6 150.5C161.6 118.5 238.4 118.5 254.4 150.5\"/><path id=\"iris\" class=\"solid\" d=\"M142 158L176 150L174 156L139 166ZM258 158L224 150L226 156L261 166Z\"/><path id=\"lens\" class=\"paper ink\" d=\"M167 162A33 13 0 0 1 233 162A33 13 0 0 1 167 162Z\"/><path id=\"violet\" class=\"ink\" d=\"M26 78C27.7 78.6 29.4 79.4 31 80.2C32.6 81 34.4 81.6 36.3 81.3C38.3 81.1 40.5 80.2 42.4 80.3C44.2 80.4 45.6 82 46.7 84.7C47.7 87.3 48.5 90.7 50.1 91.8C51.7 92.8 54.1 91 57 88C59.9 85 62.9 81.4 64.8 81.6C66.6 81.7 67.2 86 67.3 91.3C67.5 96.7 67.6 102.3 69.2 103.1C70.9 104 74.1 99.8 77.7 94.7C81.2 89.5 84.7 84.6 86.5 85.1C88.2 85.5 88.2 91.5 88 98C87.8 104.5 87.8 110.5 89.5 110.9C91.3 111.4 94.8 106.5 98.3 101.3C101.9 96.2 105.1 92 106.8 92.9C108.4 93.7 108.5 99.3 108.7 104.7C108.8 110 109.4 114.3 111.2 114.4C113.1 114.6 116.1 111 119 108C121.9 105 124.3 103.2 125.9 104.2C127.5 105.3 128.3 108.7 129.3 111.3C130.4 114 131.8 115.6 133.6 115.7C135.5 115.8 137.7 114.9 139.7 114.7C141.6 114.4 143.4 115 145 115.8C146.6 116.6 148.3 117.4 150 118\"/><path id=\"blue\" class=\"ink\" d=\"M110 20C110.9 21.2 111.7 22.5 112.3 23.9C112.9 25.3 113.5 26.8 114.5 27.9C115.5 29.1 117.1 29.8 119 30.2C120.9 30.6 123.2 30.8 124.6 31.6C126.1 32.3 126.7 33.8 126.2 36C125.7 38.3 124.1 41.4 122.9 44.3C121.7 47.1 121 49.5 122.1 50.6C123.3 51.6 126.3 51.1 130.3 50C134.2 48.8 139 47.1 142.2 46.6C145.3 46 146.8 46.8 146 49.3C145.2 51.8 142.2 56 139.2 60.2C136.2 64.4 133.5 68.4 133.2 70.5C132.9 72.7 135.1 72.9 138.9 71.8C142.8 70.7 148.2 68.5 152.5 67.1C156.8 65.7 159.7 65.3 160.4 66.7C161.1 68.1 159.5 71.2 157.4 74.7C155.3 78.3 152.8 82.1 151.9 84.7C151 87.3 151.6 88.6 153.7 89C155.7 89.3 158.9 88.8 161.7 88.5C164.6 88.2 166.9 88.3 168.2 89.2C169.4 90.2 169.7 91.9 169.7 93.7C169.8 95.6 169.7 97.5 170.2 99.1C170.7 100.6 171.7 101.7 172.8 102.8C173.9 103.8 175.1 104.8 176 106\"/><path id=\"green\" class=\"ink\" d=\"M290 20C289.1 21.2 288 22.3 286.8 23.3C285.6 24.2 284.3 25.1 283.3 26.2C282.3 27.4 281.7 28.8 281.6 30.6C281.4 32.4 281.8 34.6 281.9 36.6C282.1 38.6 281.9 40.4 280.8 41.4C279.6 42.4 277.4 42.6 274.5 42.2C271.5 41.9 268 41.1 265.2 40.8C262.4 40.6 260.4 41 260.1 42.6C259.8 44.2 261.1 47.1 263.1 50.6C265.2 54.1 267.9 58.1 269.4 61.1C271 64.2 271.3 66.4 269.6 67C268 67.7 264.4 66.8 260.2 65.4C255.9 64.1 251.1 62.3 247.6 61.5C244.1 60.7 242.1 61 241.8 62.7C241.6 64.5 243.2 67.6 245.2 71.1C247.3 74.5 249.7 78.3 250.9 81.1C252.1 83.9 252 85.7 250.5 86.5C249 87.3 246.2 87 243.3 86.6C240.3 86.3 237.3 85.8 235.2 86.1C233.1 86.4 231.9 87.4 231.4 88.9C230.9 90.4 231 92.4 231 94.3C231 96.2 230.8 97.9 230.1 99.3C229.5 100.7 228.4 101.8 227.2 102.8C226.1 103.8 224.9 104.8 224 106\"/><path id=\"red\" class=\"spot-line\" d=\"M374 78C372.3 78.6 370.5 79 368.7 79.2C366.9 79.4 365 79.5 363.2 80C361.5 80.5 359.9 81.5 358.5 83C357.1 84.5 355.8 86.5 354.5 88.2C353.1 89.8 351.6 91 349.7 91C347.8 91 345.5 89.8 343 88C340.5 86.2 337.9 83.9 335.6 82.7C333.3 81.5 331.4 81.5 330.1 83.4C328.8 85.2 328.1 88.9 327.5 93C326.9 97.1 326.4 101.4 325.4 104.1C324.3 106.7 322.6 107.4 320.3 106.1C318 104.8 315 101.4 312 98C309 94.6 306 91.2 303.7 89.9C301.4 88.6 299.7 89.3 298.6 91.9C297.6 94.6 297.1 98.9 296.5 103C295.9 107.1 295.2 110.8 293.9 112.6C292.6 114.5 290.7 114.5 288.4 113.3C286.1 112.1 283.5 109.8 281 108C278.5 106.2 276.2 105 274.3 105C272.4 105 270.9 106.2 269.5 107.8C268.2 109.5 266.9 111.5 265.5 113C264.1 114.5 262.5 115.5 260.8 116C259 116.5 257.1 116.6 255.3 116.8C253.5 117 251.7 117.4 250 118\"/><text id=\"tv\" class=\"label\" x=\"14\" y=\"66\">violet</text><text id=\"tb\" class=\"label\" x=\"94\" y=\"28\" text-anchor=\"end\">blue</text><text id=\"tg\" class=\"label\" x=\"306\" y=\"28\">green</text><text id=\"tr\" class=\"label\" x=\"386\" y=\"66\" text-anchor=\"end\">red</text></svg>"
+      },
+      {
+       "say": "At the back of the eye it meets three kinds of color cell. Each kind answers best to waves of its own length.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"ball\" class=\"paper ink\" d=\"M254.4 150.5A124 124 0 1 1 145.6 150.5\"/><path id=\"retina\" class=\"fine\" d=\"M313.9 278C315.4 267.2 315.4 256.2 313.8 245.3C312.2 234.5 309.1 224 304.5 214C299.9 204.1 294 194.8 286.8 186.6C279.6 178.3 271.3 171.1 262.1 165.2C252.9 159.3 242.8 154.7 232.3 151.6C221.8 148.6 210.9 147 200 147C229.6 147 258 158.4 279.4 178.8C300.8 199.2 313.5 227.1 314.9 256.6C316.3 286.2 306.2 315.1 286.8 337.4C267.4 359.8 240.1 373.8 210.7 376.5C181.2 379.3 151.9 370.6 128.7 352.2C105.5 333.9 90.2 307.3 86.1 278\"/><path id=\"front\" class=\"ink\" d=\"M145.6 150.5C161.6 118.5 238.4 118.5 254.4 150.5\"/><path id=\"iris\" class=\"solid\" d=\"M142 158L176 150L174 156L139 166ZM258 158L224 150L226 156L261 166Z\"/><path id=\"lens\" class=\"paper ink\" d=\"M167 162A33 13 0 0 1 233 162A33 13 0 0 1 167 162Z\"/><path id=\"violet\" class=\"ink\" d=\"M26 78C27.7 78.6 29.4 79.4 31 80.2C32.6 81 34.4 81.6 36.3 81.3C38.3 81.1 40.5 80.2 42.4 80.3C44.2 80.4 45.6 82 46.7 84.7C47.7 87.3 48.5 90.7 50.1 91.8C51.7 92.8 54.1 91 57 88C59.9 85 62.9 81.4 64.8 81.6C66.6 81.7 67.2 86 67.3 91.3C67.5 96.7 67.6 102.3 69.2 103.1C70.9 104 74.1 99.8 77.7 94.7C81.2 89.5 84.7 84.6 86.5 85.1C88.2 85.5 88.2 91.5 88 98C87.8 104.5 87.8 110.5 89.5 110.9C91.3 111.4 94.8 106.5 98.3 101.3C101.9 96.2 105.1 92 106.8 92.9C108.4 93.7 108.5 99.3 108.7 104.7C108.8 110 109.4 114.3 111.2 114.4C113.1 114.6 116.1 111 119 108C121.9 105 124.3 103.2 125.9 104.2C127.5 105.3 128.3 108.7 129.3 111.3C130.4 114 131.8 115.6 133.6 115.7C135.5 115.8 137.7 114.9 139.7 114.7C141.6 114.4 143.4 115 145 115.8C146.6 116.6 148.3 117.4 150 118\"/><path id=\"blue\" class=\"ink\" d=\"M110 20C110.9 21.2 111.7 22.5 112.3 23.9C112.9 25.3 113.5 26.8 114.5 27.9C115.5 29.1 117.1 29.8 119 30.2C120.9 30.6 123.2 30.8 124.6 31.6C126.1 32.3 126.7 33.8 126.2 36C125.7 38.3 124.1 41.4 122.9 44.3C121.7 47.1 121 49.5 122.1 50.6C123.3 51.6 126.3 51.1 130.3 50C134.2 48.8 139 47.1 142.2 46.6C145.3 46 146.8 46.8 146 49.3C145.2 51.8 142.2 56 139.2 60.2C136.2 64.4 133.5 68.4 133.2 70.5C132.9 72.7 135.1 72.9 138.9 71.8C142.8 70.7 148.2 68.5 152.5 67.1C156.8 65.7 159.7 65.3 160.4 66.7C161.1 68.1 159.5 71.2 157.4 74.7C155.3 78.3 152.8 82.1 151.9 84.7C151 87.3 151.6 88.6 153.7 89C155.7 89.3 158.9 88.8 161.7 88.5C164.6 88.2 166.9 88.3 168.2 89.2C169.4 90.2 169.7 91.9 169.7 93.7C169.8 95.6 169.7 97.5 170.2 99.1C170.7 100.6 171.7 101.7 172.8 102.8C173.9 103.8 175.1 104.8 176 106\"/><path id=\"green\" class=\"ink\" d=\"M290 20C289.1 21.2 288 22.3 286.8 23.3C285.6 24.2 284.3 25.1 283.3 26.2C282.3 27.4 281.7 28.8 281.6 30.6C281.4 32.4 281.8 34.6 281.9 36.6C282.1 38.6 281.9 40.4 280.8 41.4C279.6 42.4 277.4 42.6 274.5 42.2C271.5 41.9 268 41.1 265.2 40.8C262.4 40.6 260.4 41 260.1 42.6C259.8 44.2 261.1 47.1 263.1 50.6C265.2 54.1 267.9 58.1 269.4 61.1C271 64.2 271.3 66.4 269.6 67C268 67.7 264.4 66.8 260.2 65.4C255.9 64.1 251.1 62.3 247.6 61.5C244.1 60.7 242.1 61 241.8 62.7C241.6 64.5 243.2 67.6 245.2 71.1C247.3 74.5 249.7 78.3 250.9 81.1C252.1 83.9 252 85.7 250.5 86.5C249 87.3 246.2 87 243.3 86.6C240.3 86.3 237.3 85.8 235.2 86.1C233.1 86.4 231.9 87.4 231.4 88.9C230.9 90.4 231 92.4 231 94.3C231 96.2 230.8 97.9 230.1 99.3C229.5 100.7 228.4 101.8 227.2 102.8C226.1 103.8 224.9 104.8 224 106\"/><path id=\"red\" class=\"spot-line\" d=\"M374 78C372.3 78.6 370.5 79 368.7 79.2C366.9 79.4 365 79.5 363.2 80C361.5 80.5 359.9 81.5 358.5 83C357.1 84.5 355.8 86.5 354.5 88.2C353.1 89.8 351.6 91 349.7 91C347.8 91 345.5 89.8 343 88C340.5 86.2 337.9 83.9 335.6 82.7C333.3 81.5 331.4 81.5 330.1 83.4C328.8 85.2 328.1 88.9 327.5 93C326.9 97.1 326.4 101.4 325.4 104.1C324.3 106.7 322.6 107.4 320.3 106.1C318 104.8 315 101.4 312 98C309 94.6 306 91.2 303.7 89.9C301.4 88.6 299.7 89.3 298.6 91.9C297.6 94.6 297.1 98.9 296.5 103C295.9 107.1 295.2 110.8 293.9 112.6C292.6 114.5 290.7 114.5 288.4 113.3C286.1 112.1 283.5 109.8 281 108C278.5 106.2 276.2 105 274.3 105C272.4 105 270.9 106.2 269.5 107.8C268.2 109.5 266.9 111.5 265.5 113C264.1 114.5 262.5 115.5 260.8 116C259 116.5 257.1 116.6 255.3 116.8C253.5 117 251.7 117.4 250 118\"/><text id=\"tv\" class=\"label\" x=\"14\" y=\"66\">violet</text><text id=\"tb\" class=\"label\" x=\"94\" y=\"28\" text-anchor=\"end\">blue</text><text id=\"tg\" class=\"label\" x=\"306\" y=\"28\">green</text><text id=\"tr\" class=\"label\" x=\"386\" y=\"66\" text-anchor=\"end\">red</text><path id=\"f0\" class=\"soft\" d=\"M148.8 355.1L148.6 355.4L148.4 355.6L148.1 355.8L147.8 356.1L147.5 356.3L147.2 356.6L146.8 356.8L146.4 357L145.9 357.3L145.3 357.5L144.5 357.8L144 358L143.5 357.8L142.7 357.5L142.1 357.3L141.6 357L141.2 356.8L140.8 356.6L140.5 356.3L140.2 356.1L139.9 355.8L139.6 355.6L139.4 355.4L139.2 355.1Z\"/><path id=\"l0\" class=\"fine\" d=\"M139.2 355.1L148.8 355.1\"/><path id=\"c0\" class=\"ink\" d=\"M123 235C123 221 133 214 144 214C155 214 165 221 165 235L165 271.6L152.5 349.4C151 360 137 360 135.5 349.4L123 271.6Z\"/><path id=\"f1\" class=\"soft\" d=\"M204.8 355.1L204.6 355.4L204.4 355.6L204.1 355.8L203.8 356.1L203.5 356.3L203.2 356.6L202.8 356.8L202.4 357L201.9 357.3L201.3 357.5L200.5 357.8L200 358L199.5 357.8L198.7 357.5L198.1 357.3L197.6 357L197.2 356.8L196.8 356.6L196.5 356.3L196.2 356.1L195.9 355.8L195.6 355.6L195.4 355.4L195.2 355.1Z\"/><path id=\"l1\" class=\"fine\" d=\"M195.2 355.1L204.8 355.1\"/><path id=\"c1\" class=\"ink\" d=\"M179 235C179 221 189 214 200 214C211 214 221 221 221 235L221 271.6L208.5 349.4C207 360 193 360 191.5 349.4L179 271.6Z\"/><path id=\"f2\" class=\"soft\" d=\"M260.8 355.1L260.6 355.4L260.4 355.6L260.1 355.8L259.8 356.1L259.5 356.3L259.2 356.6L258.8 356.8L258.4 357L257.9 357.3L257.3 357.5L256.5 357.8L256 358L255.5 357.8L254.7 357.5L254.1 357.3L253.6 357L253.2 356.8L252.8 356.6L252.5 356.3L252.2 356.1L251.9 355.8L251.6 355.6L251.4 355.4L251.2 355.1Z\"/><path id=\"l2\" class=\"fine\" d=\"M251.2 355.1L260.8 355.1\"/><path id=\"c2\" class=\"ink\" d=\"M235 235C235 221 245 214 256 214C267 214 277 221 277 235L277 271.6L264.5 349.4C263 360 249 360 247.5 349.4L235 271.6Z\"/></svg>",
+       "guess": {
+        "prompt": "Let in only the violet. How will the three cells answer?",
+        "options": [
+         "All three strongly",
+         "One of them, weakly",
+         "Not at all"
+        ],
+        "right": 1
+       }
+      },
+      {
+       "say": "One answers, and not strongly. The other two hardly stir.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"ball\" class=\"paper ink\" d=\"M254.4 150.5A124 124 0 1 1 145.6 150.5\"/><path id=\"retina\" class=\"fine\" d=\"M313.9 278C315.4 267.2 315.4 256.2 313.8 245.3C312.2 234.5 309.1 224 304.5 214C299.9 204.1 294 194.8 286.8 186.6C279.6 178.3 271.3 171.1 262.1 165.2C252.9 159.3 242.8 154.7 232.3 151.6C221.8 148.6 210.9 147 200 147C229.6 147 258 158.4 279.4 178.8C300.8 199.2 313.5 227.1 314.9 256.6C316.3 286.2 306.2 315.1 286.8 337.4C267.4 359.8 240.1 373.8 210.7 376.5C181.2 379.3 151.9 370.6 128.7 352.2C105.5 333.9 90.2 307.3 86.1 278\"/><path id=\"front\" class=\"ink\" d=\"M145.6 150.5C161.6 118.5 238.4 118.5 254.4 150.5\"/><path id=\"iris\" class=\"solid\" d=\"M142 158L176 150L174 156L139 166ZM258 158L224 150L226 156L261 166Z\"/><path id=\"lens\" class=\"paper ink\" d=\"M167 162A33 13 0 0 1 233 162A33 13 0 0 1 167 162Z\"/><path id=\"violet\" class=\"ink\" d=\"M26 78C27.7 78.6 29.4 79.4 31 80.2C32.6 81 34.4 81.6 36.3 81.3C38.3 81.1 40.5 80.2 42.4 80.3C44.2 80.4 45.6 82 46.7 84.7C47.7 87.3 48.5 90.7 50.1 91.8C51.7 92.8 54.1 91 57 88C59.9 85 62.9 81.4 64.8 81.6C66.6 81.7 67.2 86 67.3 91.3C67.5 96.7 67.6 102.3 69.2 103.1C70.9 104 74.1 99.8 77.7 94.7C81.2 89.5 84.7 84.6 86.5 85.1C88.2 85.5 88.2 91.5 88 98C87.8 104.5 87.8 110.5 89.5 110.9C91.3 111.4 94.8 106.5 98.3 101.3C101.9 96.2 105.1 92 106.8 92.9C108.4 93.7 108.5 99.3 108.7 104.7C108.8 110 109.4 114.3 111.2 114.4C113.1 114.6 116.1 111 119 108C121.9 105 124.3 103.2 125.9 104.2C127.5 105.3 128.3 108.7 129.3 111.3C130.4 114 131.8 115.6 133.6 115.7C135.5 115.8 137.7 114.9 139.7 114.7C141.6 114.4 143.4 115 145 115.8C146.6 116.6 148.3 117.4 150 118\"/><text id=\"tv\" class=\"label\" x=\"14\" y=\"66\">violet</text><path id=\"f0\" class=\"soft\" d=\"M154.2 329.2L153.9 331.6L153.5 334L153.1 336.4L152.7 338.8L152.3 341.2L151.9 343.6L151.5 346L151.2 348.4L150.9 350.8L150.1 353.2L148.4 355.6L144 358L139.6 355.6L137.9 353.2L137.1 350.8L136.8 348.4L136.5 346L136.1 343.6L135.7 341.2L135.3 338.8L134.9 336.4L134.5 334L134.1 331.6L133.8 329.2Z\"/><path id=\"l0\" class=\"fine\" d=\"M133.8 329.2L154.2 329.2\"/><path id=\"c0\" class=\"ink\" d=\"M123 235C123 221 133 214 144 214C155 214 165 221 165 235L165 271.6L152.5 349.4C151 360 137 360 135.5 349.4L123 271.6Z\"/><path id=\"f1\" class=\"soft\" d=\"M205.9 353.7L205.6 354L205.4 354.4L205.1 354.8L204.8 355.1L204.5 355.5L204.1 355.8L203.7 356.2L203.2 356.6L202.6 356.9L201.9 357.3L200.9 357.6L200 358L199.1 357.6L198.1 357.3L197.4 356.9L196.8 356.6L196.3 356.2L195.9 355.8L195.5 355.5L195.2 355.1L194.9 354.8L194.6 354.4L194.4 354L194.1 353.7Z\"/><path id=\"l1\" class=\"fine\" d=\"M194.1 353.7L205.9 353.7\"/><path id=\"c1\" class=\"ink\" d=\"M179 235C179 221 189 214 200 214C211 214 221 221 221 235L221 271.6L208.5 349.4C207 360 193 360 191.5 349.4L179 271.6Z\"/><path id=\"f2\" class=\"soft\" d=\"M261.9 353.7L261.6 354L261.4 354.4L261.1 354.8L260.8 355.1L260.5 355.5L260.1 355.8L259.7 356.2L259.2 356.6L258.6 356.9L257.9 357.3L256.9 357.6L256 358L255.1 357.6L254.1 357.3L253.4 356.9L252.8 356.6L252.3 356.2L251.9 355.8L251.5 355.5L251.2 355.1L250.9 354.8L250.6 354.4L250.4 354L250.1 353.7Z\"/><path id=\"l2\" class=\"fine\" d=\"M250.1 353.7L261.9 353.7\"/><path id=\"c2\" class=\"ink\" d=\"M235 235C235 221 245 214 256 214C267 214 277 221 277 235L277 271.6L264.5 349.4C263 360 249 360 247.5 349.4L235 271.6Z\"/></svg>"
+      },
+      {
+       "say": "Now the whole sky again. All of its colors together stir all three cells, and the brain adds up what they say.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"ball\" class=\"paper ink\" d=\"M254.4 150.5A124 124 0 1 1 145.6 150.5\"/><path id=\"retina\" class=\"fine\" d=\"M313.9 278C315.4 267.2 315.4 256.2 313.8 245.3C312.2 234.5 309.1 224 304.5 214C299.9 204.1 294 194.8 286.8 186.6C279.6 178.3 271.3 171.1 262.1 165.2C252.9 159.3 242.8 154.7 232.3 151.6C221.8 148.6 210.9 147 200 147C229.6 147 258 158.4 279.4 178.8C300.8 199.2 313.5 227.1 314.9 256.6C316.3 286.2 306.2 315.1 286.8 337.4C267.4 359.8 240.1 373.8 210.7 376.5C181.2 379.3 151.9 370.6 128.7 352.2C105.5 333.9 90.2 307.3 86.1 278\"/><path id=\"front\" class=\"ink\" d=\"M145.6 150.5C161.6 118.5 238.4 118.5 254.4 150.5\"/><path id=\"iris\" class=\"solid\" d=\"M142 158L176 150L174 156L139 166ZM258 158L224 150L226 156L261 166Z\"/><path id=\"lens\" class=\"paper ink\" d=\"M167 162A33 13 0 0 1 233 162A33 13 0 0 1 167 162Z\"/><path id=\"violet\" class=\"ink\" d=\"M26 78C27.7 78.6 29.4 79.4 31 80.2C32.6 81 34.4 81.6 36.3 81.3C38.3 81.1 40.5 80.2 42.4 80.3C44.2 80.4 45.6 82 46.7 84.7C47.7 87.3 48.5 90.7 50.1 91.8C51.7 92.8 54.1 91 57 88C59.9 85 62.9 81.4 64.8 81.6C66.6 81.7 67.2 86 67.3 91.3C67.5 96.7 67.6 102.3 69.2 103.1C70.9 104 74.1 99.8 77.7 94.7C81.2 89.5 84.7 84.6 86.5 85.1C88.2 85.5 88.2 91.5 88 98C87.8 104.5 87.8 110.5 89.5 110.9C91.3 111.4 94.8 106.5 98.3 101.3C101.9 96.2 105.1 92 106.8 92.9C108.4 93.7 108.5 99.3 108.7 104.7C108.8 110 109.4 114.3 111.2 114.4C113.1 114.6 116.1 111 119 108C121.9 105 124.3 103.2 125.9 104.2C127.5 105.3 128.3 108.7 129.3 111.3C130.4 114 131.8 115.6 133.6 115.7C135.5 115.8 137.7 114.9 139.7 114.7C141.6 114.4 143.4 115 145 115.8C146.6 116.6 148.3 117.4 150 118\"/><text id=\"tv\" class=\"label\" x=\"14\" y=\"66\">violet</text><path id=\"f0\" class=\"soft\" d=\"M163.5 234.2L163.5 244.5L163.5 254.8L163.5 265.1L162.9 275.4L161.2 285.8L159.6 296.1L157.9 306.4L156.2 316.7L154.6 327L152.9 337.4L151.3 347.7L144 358L136.7 347.7L135.1 337.4L133.4 327L131.8 316.7L130.1 306.4L128.4 296.1L126.8 285.8L125.1 275.4L124.5 265.1L124.5 254.8L124.5 244.5L124.5 234.2Z\"/><path id=\"l0\" class=\"fine\" d=\"M124.5 234.2L163.5 234.2\"/><path id=\"c0\" class=\"ink\" d=\"M123 235C123 221 133 214 144 214C155 214 165 221 165 235L165 271.6L152.5 349.4C151 360 137 360 135.5 349.4L123 271.6Z\"/><path id=\"f1\" class=\"soft\" d=\"M217.5 283.8L216.5 290L215.5 296.2L214.6 302.4L213.6 308.6L212.6 314.7L211.6 320.9L210.6 327.1L209.6 333.3L208.6 339.5L207.6 345.6L206.6 351.8L200 358L193.4 351.8L192.4 345.6L191.4 339.5L190.4 333.3L189.4 327.1L188.4 320.9L187.4 314.7L186.4 308.6L185.4 302.4L184.5 296.2L183.5 290L182.5 283.8Z\"/><path id=\"l1\" class=\"fine\" d=\"M182.5 283.8L217.5 283.8\"/><path id=\"c1\" class=\"ink\" d=\"M179 235C179 221 189 214 200 214C211 214 221 221 221 235L221 271.6L208.5 349.4C207 360 193 360 191.5 349.4L179 271.6Z\"/><path id=\"f2\" class=\"soft\" d=\"M272.4 291L271.5 296.6L270.6 302.2L269.7 307.8L268.8 313.4L267.9 318.9L267 324.5L266.1 330.1L265.2 335.7L264.3 341.3L263.4 346.8L262.4 352.4L256 358L249.6 352.4L248.6 346.8L247.7 341.3L246.8 335.7L245.9 330.1L245 324.5L244.1 318.9L243.2 313.4L242.3 307.8L241.4 302.2L240.5 296.6L239.6 291Z\"/><path id=\"l2\" class=\"fine\" d=\"M239.6 291L272.4 291\"/><path id=\"c2\" class=\"ink\" d=\"M235 235C235 221 245 214 256 214C267 214 277 221 277 235L277 271.6L264.5 349.4C263 360 249 360 247.5 349.4L235 271.6Z\"/><path id=\"blue\" class=\"ink\" d=\"M110 20C110.9 21.2 111.7 22.5 112.3 23.9C112.9 25.3 113.5 26.8 114.5 27.9C115.5 29.1 117.1 29.8 119 30.2C120.9 30.6 123.2 30.8 124.6 31.6C126.1 32.3 126.7 33.8 126.2 36C125.7 38.3 124.1 41.4 122.9 44.3C121.7 47.1 121 49.5 122.1 50.6C123.3 51.6 126.3 51.1 130.3 50C134.2 48.8 139 47.1 142.2 46.6C145.3 46 146.8 46.8 146 49.3C145.2 51.8 142.2 56 139.2 60.2C136.2 64.4 133.5 68.4 133.2 70.5C132.9 72.7 135.1 72.9 138.9 71.8C142.8 70.7 148.2 68.5 152.5 67.1C156.8 65.7 159.7 65.3 160.4 66.7C161.1 68.1 159.5 71.2 157.4 74.7C155.3 78.3 152.8 82.1 151.9 84.7C151 87.3 151.6 88.6 153.7 89C155.7 89.3 158.9 88.8 161.7 88.5C164.6 88.2 166.9 88.3 168.2 89.2C169.4 90.2 169.7 91.9 169.7 93.7C169.8 95.6 169.7 97.5 170.2 99.1C170.7 100.6 171.7 101.7 172.8 102.8C173.9 103.8 175.1 104.8 176 106\"/><path id=\"green\" class=\"ink\" d=\"M290 20C289.1 21.2 288 22.3 286.8 23.3C285.6 24.2 284.3 25.1 283.3 26.2C282.3 27.4 281.7 28.8 281.6 30.6C281.4 32.4 281.8 34.6 281.9 36.6C282.1 38.6 281.9 40.4 280.8 41.4C279.6 42.4 277.4 42.6 274.5 42.2C271.5 41.9 268 41.1 265.2 40.8C262.4 40.6 260.4 41 260.1 42.6C259.8 44.2 261.1 47.1 263.1 50.6C265.2 54.1 267.9 58.1 269.4 61.1C271 64.2 271.3 66.4 269.6 67C268 67.7 264.4 66.8 260.2 65.4C255.9 64.1 251.1 62.3 247.6 61.5C244.1 60.7 242.1 61 241.8 62.7C241.6 64.5 243.2 67.6 245.2 71.1C247.3 74.5 249.7 78.3 250.9 81.1C252.1 83.9 252 85.7 250.5 86.5C249 87.3 246.2 87 243.3 86.6C240.3 86.3 237.3 85.8 235.2 86.1C233.1 86.4 231.9 87.4 231.4 88.9C230.9 90.4 231 92.4 231 94.3C231 96.2 230.8 97.9 230.1 99.3C229.5 100.7 228.4 101.8 227.2 102.8C226.1 103.8 224.9 104.8 224 106\"/><path id=\"red\" class=\"spot-line\" d=\"M374 78C372.3 78.6 370.5 79 368.7 79.2C366.9 79.4 365 79.5 363.2 80C361.5 80.5 359.9 81.5 358.5 83C357.1 84.5 355.8 86.5 354.5 88.2C353.1 89.8 351.6 91 349.7 91C347.8 91 345.5 89.8 343 88C340.5 86.2 337.9 83.9 335.6 82.7C333.3 81.5 331.4 81.5 330.1 83.4C328.8 85.2 328.1 88.9 327.5 93C326.9 97.1 326.4 101.4 325.4 104.1C324.3 106.7 322.6 107.4 320.3 106.1C318 104.8 315 101.4 312 98C309 94.6 306 91.2 303.7 89.9C301.4 88.6 299.7 89.3 298.6 91.9C297.6 94.6 297.1 98.9 296.5 103C295.9 107.1 295.2 110.8 293.9 112.6C292.6 114.5 290.7 114.5 288.4 113.3C286.1 112.1 283.5 109.8 281 108C278.5 106.2 276.2 105 274.3 105C272.4 105 270.9 106.2 269.5 107.8C268.2 109.5 266.9 111.5 265.5 113C264.1 114.5 262.5 115.5 260.8 116C259 116.5 257.1 116.6 255.3 116.8C253.5 117 251.7 117.4 250 118\"/><text id=\"tb\" class=\"label\" x=\"94\" y=\"28\" text-anchor=\"end\">blue</text></svg>"
+      },
+      {
+       "say": "Plain blue light and some white get the very same answers. So violet or no violet, what we see is blue.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"ball\" class=\"paper ink\" d=\"M254.4 150.5A124 124 0 1 1 145.6 150.5\"/><path id=\"retina\" class=\"fine\" d=\"M313.9 278C315.4 267.2 315.4 256.2 313.8 245.3C312.2 234.5 309.1 224 304.5 214C299.9 204.1 294 194.8 286.8 186.6C279.6 178.3 271.3 171.1 262.1 165.2C252.9 159.3 242.8 154.7 232.3 151.6C221.8 148.6 210.9 147 200 147C229.6 147 258 158.4 279.4 178.8C300.8 199.2 313.5 227.1 314.9 256.6C316.3 286.2 306.2 315.1 286.8 337.4C267.4 359.8 240.1 373.8 210.7 376.5C181.2 379.3 151.9 370.6 128.7 352.2C105.5 333.9 90.2 307.3 86.1 278\"/><path id=\"front\" class=\"ink\" d=\"M145.6 150.5C161.6 118.5 238.4 118.5 254.4 150.5\"/><path id=\"iris\" class=\"solid\" d=\"M142 158L176 150L174 156L139 166ZM258 158L224 150L226 156L261 166Z\"/><path id=\"lens\" class=\"paper ink\" d=\"M167 162A33 13 0 0 1 233 162A33 13 0 0 1 167 162Z\"/><path id=\"f0\" class=\"soft\" d=\"M163.5 234.2L163.5 244.5L163.5 254.8L163.5 265.1L162.9 275.4L161.2 285.8L159.6 296.1L157.9 306.4L156.2 316.7L154.6 327L152.9 337.4L151.3 347.7L144 358L136.7 347.7L135.1 337.4L133.4 327L131.8 316.7L130.1 306.4L128.4 296.1L126.8 285.8L125.1 275.4L124.5 265.1L124.5 254.8L124.5 244.5L124.5 234.2Z\"/><path id=\"l0\" class=\"fine\" d=\"M124.5 234.2L163.5 234.2\"/><path id=\"c0\" class=\"ink\" d=\"M123 235C123 221 133 214 144 214C155 214 165 221 165 235L165 271.6L152.5 349.4C151 360 137 360 135.5 349.4L123 271.6Z\"/><path id=\"f1\" class=\"soft\" d=\"M217.5 283.8L216.5 290L215.5 296.2L214.6 302.4L213.6 308.6L212.6 314.7L211.6 320.9L210.6 327.1L209.6 333.3L208.6 339.5L207.6 345.6L206.6 351.8L200 358L193.4 351.8L192.4 345.6L191.4 339.5L190.4 333.3L189.4 327.1L188.4 320.9L187.4 314.7L186.4 308.6L185.4 302.4L184.5 296.2L183.5 290L182.5 283.8Z\"/><path id=\"l1\" class=\"fine\" d=\"M182.5 283.8L217.5 283.8\"/><path id=\"c1\" class=\"ink\" d=\"M179 235C179 221 189 214 200 214C211 214 221 221 221 235L221 271.6L208.5 349.4C207 360 193 360 191.5 349.4L179 271.6Z\"/><path id=\"f2\" class=\"soft\" d=\"M272.4 291L271.5 296.6L270.6 302.2L269.7 307.8L268.8 313.4L267.9 318.9L267 324.5L266.1 330.1L265.2 335.7L264.3 341.3L263.4 346.8L262.4 352.4L256 358L249.6 352.4L248.6 346.8L247.7 341.3L246.8 335.7L245.9 330.1L245 324.5L244.1 318.9L243.2 313.4L242.3 307.8L241.4 302.2L240.5 296.6L239.6 291Z\"/><path id=\"l2\" class=\"fine\" d=\"M239.6 291L272.4 291\"/><path id=\"c2\" class=\"ink\" d=\"M235 235C235 221 245 214 256 214C267 214 277 221 277 235L277 271.6L264.5 349.4C263 360 249 360 247.5 349.4L235 271.6Z\"/><path id=\"blue\" class=\"ink\" d=\"M110 20C110.9 21.2 111.6 22.5 112.1 24.1C112.6 25.6 113 27.2 114.1 28.2C115.2 29.3 117 29.8 119.3 29.9C121.6 30.1 124.3 29.9 126 30.5C127.7 31.1 128.2 32.6 127.1 35.3C126.1 38 123.6 41.9 121.5 45.3C119.5 48.8 118.2 51.7 119.4 52.7C120.6 53.6 124.5 52.6 129.6 50.5C134.8 48.4 141 45.6 145 44.4C149.1 43.2 150.7 43.8 149.2 46.8C147.8 49.9 143.3 55.2 138.8 60.5C134.3 65.9 130.2 70.9 129.4 73.4C128.6 75.9 131.3 75.8 136.3 73.8C141.3 71.9 148.4 68.3 154 65.9C159.6 63.6 163.4 62.6 163.9 64C164.5 65.5 162 69.3 158.7 73.7C155.4 78.2 151.6 83 150 86.1C148.4 89.2 149 90.7 151.4 90.7C153.9 90.7 158 89.5 161.5 88.6C165.1 87.8 168 87.5 169.4 88.3C170.8 89.1 170.8 91 170.5 93.2C170.2 95.3 169.8 97.5 170.1 99.1C170.4 100.8 171.4 101.9 172.6 102.9C173.8 103.9 175.1 104.8 176 106\"/><text id=\"tb\" class=\"label\" x=\"90\" y=\"28\" text-anchor=\"end\">blue</text><path id=\"w1\" class=\"fine\" d=\"M290 20C289.1 21.2 287.9 22.2 286.7 23.2C285.5 24.2 284.5 25.3 284.2 26.9C283.9 28.6 284.4 30.9 284.3 32.7C284.1 34.5 283.1 35.6 280.6 35.6C278.1 35.5 274.3 34.5 271.7 34.4C269.1 34.3 268.2 35.5 269.6 38.5C271.1 41.5 274.6 46.2 276.6 49.6C278.5 52.9 278.2 54.6 274.7 53.8C271.1 52.9 264.4 49.7 259.5 47.8C254.5 45.9 251.9 45.8 253.4 48.8C254.9 51.9 260.2 57.9 264.2 62.8C268.2 67.8 270.2 71.2 267.6 71.1C265 71 258.1 67.6 252 64.8C245.8 62 241.2 60.4 241 62.1C240.8 63.9 244.8 68.9 248.8 73.8C252.7 78.6 255.7 82.9 254.9 84.2C254.1 85.5 249.6 83.9 244.9 82.2C240.1 80.4 235.7 78.9 234.2 79.7C232.7 80.4 234 83.3 235.6 86.4C237.2 89.6 238.7 92.6 238.4 94.3C238.1 95.9 236 96.2 233.8 96.4C231.6 96.6 229.5 97 228.4 98C227.3 99 226.9 100.6 226.4 102.1C225.8 103.6 224.9 104.8 224 106\"/><path id=\"w2\" class=\"fine\" d=\"M290 20C289.1 21.2 288 22.3 286.8 23.2C285.5 24.2 284.2 25.1 283.4 26.3C282.6 27.6 282.4 29.3 282.6 31.4C282.7 33.4 283.2 35.7 282.9 37.3C282.6 39 281.3 39.9 278.9 39.9C276.4 40 272.8 39.1 269.6 38.5C266.4 37.9 263.7 37.8 263.1 39.2C262.4 40.6 263.8 43.5 266.1 47.2C268.5 51 271.7 55.3 273.2 58.4C274.8 61.4 274.4 63.1 271.6 62.8C268.9 62.6 263.7 60.6 258.6 58.5C253.5 56.5 248.7 54.7 246.4 54.9C244.2 55.1 244.6 57.3 246.9 61C249.2 64.6 253.1 69.5 255.8 73.5C258.5 77.4 259.8 80.3 258.6 81.3C257.4 82.3 253.8 81.4 249.6 80.1C245.4 78.8 240.9 77.2 238 76.9C235.1 76.6 233.9 77.6 234.2 79.7C234.5 81.8 236.1 84.9 237.2 87.7C238.3 90.4 238.9 92.8 238.4 94.3C237.9 95.8 236.2 96.4 234.4 96.9C232.5 97.4 230.6 97.8 229.2 98.6C227.8 99.4 226.9 100.7 226.2 102C225.5 103.4 224.9 104.8 224 106\"/><path id=\"w3\" class=\"fine\" d=\"M290 20C289.1 21.2 288.1 22.3 286.9 23.3C285.7 24.3 284.3 25.1 283 26.1C281.8 27 280.8 28.1 280.2 29.6C279.6 31 279.6 32.9 279.8 35C280.1 37 280.6 39.4 280.8 41.4C281 43.5 280.9 45.2 279.8 46.3C278.7 47.4 276.7 47.8 273.9 47.5C271.2 47.3 267.7 46.5 264.4 45.9C261 45.2 257.9 44.7 255.9 45.1C253.8 45.4 253 46.6 253.4 48.8C253.8 51 255.4 54.2 257.5 57.7C259.5 61.1 261.9 64.9 263.5 68C265.1 71.1 265.8 73.6 265.2 75C264.5 76.3 262.4 76.6 259.3 76.2C256.3 75.8 252.4 74.7 248.8 73.8C245.1 72.8 241.7 72.1 239.3 72.2C237 72.3 235.7 73.3 235.4 74.9C235.1 76.6 235.8 79 236.6 81.5C237.4 84.1 238.4 86.7 238.8 88.9C239.3 91.2 239.2 93 238.4 94.3C237.6 95.6 236.3 96.5 234.8 97.2C233.2 97.9 231.5 98.5 230.1 99.3C228.7 100.1 227.5 101.1 226.5 102.3C225.6 103.4 224.9 104.8 224 106\"/><text id=\"tw\" class=\"label\" x=\"310\" y=\"28\">white</text></svg>"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Why Is the Sky Blue? (The Physics FAQ, University of California, Riverside)",
+    "url": "https://math.ucr.edu/home/baez/physics/General/BlueSky/blue_sky.html",
+    "quote": "The rest of the answer to this puzzle lies in the way our vision works. For one thing, our eyes are less sensitive to violet.",
+    "where": "Why not violet?"
+   }
+  },
+  {
+   "title": "Sunset Light Travels Farther",
+   "claim": "When the sun is on the horizon, its light crosses nearly forty times as much air as from straight overhead.",
+   "why": "The path doubles, and doubles again, in the last half hour before sunset. That is when the colors come, so that is when to look.",
+   "text": "Push a needle straight down through the peel of an orange and it is soon through. Push it in flat along the side and it slides inside the peel for a long way. Air lies on the Earth like peel, only far thinner. Light from an overhead sun takes the short way, straight down. Light from a sun on the horizon comes in level and slides along through the layer, so it crosses about 38 times as much air before it reaches you. It is tempting to think the evening sun is farther away. It is not, by any amount that matters. Only the air in between has grown.",
+   "kind": "concept",
+   "section": "",
+   "scene": "An orange cut in half, its cut face toward us and its rind thick. One short needle is pushed straight down through the rind at the top. A long needle is slid in flat from the side, so that it runs along inside the rind. The long needle is red.",
+   "glyph": "S",
+   "picture": "p_svvrrvbdys",
+   "needs": [],
+   "like": [
+    "Red Is What Remains"
+   ],
+   "questions": [
+    {
+     "prompt": "The sun is about to set. What has changed about the way its light reaches you?",
+     "answer": "It slants through far more air",
+     "parts": [
+      {
+       "says": "It slants through far more air",
+       "core": true
+      }
+     ],
+     "why": "By the time the sun seems to touch the horizon, it is already below it. The bent light is all you see.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "It comes from much farther away",
+        "note": "Farther by a few thousand kilometers, out of 150 million. The sun is as near as it was at noon."
+       },
+       {
+        "text": "It has to bend around the Earth",
+        "note": "Air does bend it, by about half a degree. That lifts the sun a little. It does not redden it."
+       },
+       {
+        "text": "It slants through far more air",
+        "note": "About 38 times as much as from straight overhead."
+       }
+      ],
+      "right": 2
+     }
+    },
+    {
+     "prompt": "Sunlight takes its shortest way through the air when the sun stands in one place. Where?",
+     "answer": "Straight overhead",
+     "parts": [
+      {
+       "says": "Straight overhead",
+       "core": true
+      }
+     ],
+     "why": "Outside the tropics it never quite gets there, not even at noon in midsummer.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "overhead",
+       "directly overhead",
+       "at its highest",
+       "straight up",
+       "at the zenith",
+       "high in the sky"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "How many times as much air does sunlight cross from the horizon as from straight overhead?",
+     "answer": "About 38 times as much",
+     "parts": [
+      {
+       "says": "About 38 times as much",
+       "core": true
+      }
+     ],
+     "why": "With the sun a third of the way up the sky it is still only twice as much. Nearly all of the change comes at the very end.",
+     "rung": 3,
+     "body": {
+      "kind": "estimate",
+      "value": 38,
+      "unit": "times",
+      "low": 1,
+      "high": 10000,
+      "within": 18,
+      "scale": "log"
+     }
+    },
+    {
+     "prompt": "Draw the ground with a thin layer of air on it. Show why light from a setting sun crosses more of the air than light from a sun overhead.",
+     "answer": "One ray straight down through the layer, one nearly level that runs a long way inside it.",
+     "parts": [
+      {
+       "says": "A ray from overhead crosses the layer of air by a short path",
+       "core": true
+      },
+      {
+       "says": "A nearly level ray has a much longer path inside the layer",
+       "core": true
+      }
+     ],
+     "why": "If the Earth were the size of an orange, nearly all its air would lie within the thickness of a sheet of paper.",
+     "rung": 4,
+     "body": {
+      "kind": "draw",
+      "expect": "The ground, flat or curved, with a thin layer of air above it. One ray comes straight down and crosses the layer by a short path. Another comes in nearly level, and its path inside the layer is clearly longer."
+     }
+    },
+    {
+     "prompt": "The evening sun is no farther away than the noon sun. Why does its light have to cross so much more air?",
+     "answer": "It comes in nearly level, so it runs a long way inside the thin layer of air instead of straight down through it.",
+     "parts": [
+      {
+       "says": "The light comes in at a low slant, so its path inside the layer of air is much longer",
+       "core": true
+      }
+     ],
+     "why": "Half of all the air lies below 5.5 kilometers, lower than the top of Kilimanjaro.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "At noon the sun on a beach can burn skin in minutes. An hour before sunset, under the same clear sky, it hardly burns at all. What has happened to the burning rays?",
+     "answer": "They have crossed far more air, which took most of them out on the way.",
+     "parts": [
+      {
+       "says": "A much longer path through the air has removed most of them",
+       "core": true
+      }
+     ],
+     "why": "They are ultraviolet, shorter than violet. Scattering thins them out, and ozone, high in the air, swallows most of the rest.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "Push a needle straight down through the peel of an orange. It is soon through.",
+       "scene": "starters/blue-sky/sunset-light-travels-farther-0"
+      },
+      {
+       "say": "Slide it in flat instead, along the side, and it goes on and on inside the peel.",
+       "scene": "starters/blue-sky/sunset-light-travels-farther-1"
+      },
+      {
+       "say": "Air lies on the Earth like that peel, only far thinner. Light from a sun straight overhead takes the short way down.",
+       "scene": "starters/blue-sky/sunset-light-travels-farther-2",
+       "guess": {
+        "prompt": "The sun sinks to the horizon. How much more air does its light cross?",
+        "options": [
+         "About twice as much",
+         "About ten times as much",
+         "About forty times as much"
+        ],
+        "right": 2
+       }
+      },
+      {
+       "say": "About forty times as much. The evening sun is no farther away. Its light comes in level, and slides along through the peel.",
+       "scene": "starters/blue-sky/sunset-light-travels-farther-3"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Airmass (Andrew T. Young, San Diego State University)",
+    "url": "https://aty.sdsu.edu/explain/extinction/airmass/intro.html",
+    "quote": "exactly unity at the zenith; at the horizon, it's about 38, at sea level.",
+    "where": "Introduction"
+   }
+  },
+  {
+   "title": "Red Is What Remains",
+   "claim": "A sunset is red because its blue was scattered out along the way, to make somebody else’s blue sky.",
+   "why": "You can look at a red sun and know where its blue went.",
+   "text": "When the sun touches the sea, the light reaching you has come through hundreds of kilometers of air. All the way it has been losing its short waves, violet and blue first, then green. What is left is mostly orange and red. The sun itself has not changed. Farther west it is still day, and people there stand under a blue sky made partly of the light your beam has lost. Dust usually gets the credit for red sunsets. Dust and smoke can deepen the color, but clean air makes it alone, and haze more often dulls the show.",
+   "kind": "concept",
+   "section": "",
+   "scene": "",
+   "glyph": "R",
+   "picture": "p_w7dezpvzax",
+   "needs": [
+    "Sunset Light Travels Farther",
+    "Air Scatters Blue Most"
+   ],
+   "like": [
+    "Blue From Every Direction"
+   ],
+   "questions": [
+    {
+     "prompt": "Why does the sun turn red as it sets?",
+     "answer": "Air has scattered its short waves away",
+     "parts": [
+      {
+       "says": "Air has scattered its short waves away",
+       "core": true
+      }
+     ],
+     "why": "Of the blue in a beam that skims the horizon, less than one part in a thousand arrives.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "Dust in the evening air dyes its light",
+        "note": "Dust can deepen the color, but the sun sets red over the cleanest ocean too."
+       },
+       {
+        "text": "The sun itself cools as it goes down",
+        "note": "Nothing has changed on the sun. Farther west, at that same minute, it still looks white."
+       },
+       {
+        "text": "Air bends only red light down to you",
+        "note": "Air bends every color by nearly the same amount. What matters is which ones survive the trip."
+       },
+       {
+        "text": "Air has scattered its short waves away",
+        "note": "Violet and blue go first, then green. Orange and red are what still gets through."
+       }
+      ],
+      "right": 3
+     }
+    },
+    {
+     "prompt": "By the time a sunset reaches you, its blue is gone. People farther west are seeing that blue at the same moment, as their ____.",
+     "answer": "Daytime sky",
+     "parts": [
+      {
+       "says": "Their sky",
+       "core": true
+      }
+     ],
+     "why": "Their sky is made partly of what your sunset has lost.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "sky",
+       "blue sky",
+       "daytime sky",
+       "afternoon sky"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "What does the long trip through the air take out of evening sunlight?",
+     "answer": "Its short waves: violet, blue and green.",
+     "parts": [
+      {
+       "says": "The short waves (blue, and violet and green with it)",
+       "core": true
+      }
+     ],
+     "why": "Yellow goes next. That is why a sun at the very edge of the sea is a deeper red than one a hand’s width above it.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "the blue",
+       "blue light",
+       "short waves",
+       "blue and violet",
+       "the blue and green light"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "How can one rule explain both a blue noon and a red sunset?",
+     "answer": "Air scatters short waves most. By day you see the light that was scattered; at sunset you see what is left after a long trip.",
+     "parts": [
+      {
+       "says": "Air scatters short (blue) waves more than long (red) ones",
+       "core": true
+      },
+      {
+       "says": "The day sky is the scattered light, and the setting sun is what is left after a long way through air",
+       "core": true
+      }
+     ],
+     "why": "Blue sky and red sun are the two halves of the same beam.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "In a total lunar eclipse the Moon is deep in Earth’s shadow, and still it glows a dull red. What light is reaching it?",
+     "answer": "Sunlight that has skimmed through the rim of Earth’s air and lost its blue on the way.",
+     "parts": [
+      {
+       "says": "Sunlight that has passed through the air around the edge of the Earth",
+       "core": true
+      },
+      {
+       "says": "Its blue has been scattered out, leaving red",
+       "core": false
+      }
+     ],
+     "why": "It is lit by every sunrise and every sunset on Earth at once.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Where weather comes from the west, sailors trust a red sunset to promise a fair day. What does the red light tell them about the air out there?",
+     "answer": "That it is clear for a long way, or the light would not have got through.",
+     "parts": [
+      {
+       "says": "The air to the west is clear (free of cloud) for a long way",
+       "core": true
+      }
+     ],
+     "why": "A red dawn says the opposite: the clear air is in the east, and has already gone by.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "You watch the sun go down red. At noon it was white, and nothing about it has changed since.",
+       "scene": "starters/blue-sky/red-is-what-remains-0"
+      },
+      {
+       "say": "Its light has come through hundreds of kilometers of air. All the way, air threw its short waves out: violet and blue first, then green.",
+       "scene": "starters/blue-sky/red-is-what-remains-1",
+       "guess": {
+        "prompt": "Where does the blue out of your sunset go?",
+        "options": [
+         "Into someone else’s sky",
+         "Nowhere: the air soaks it up",
+         "Nowhere: it turns into red"
+        ],
+        "right": 0
+       }
+      },
+      {
+       "say": "Far to the west it is still day. The light thrown out of your sunset is part of the blue sky over the people there.",
+       "scene": "starters/blue-sky/red-is-what-remains-2"
+      },
+      {
+       "say": "What is left for you is orange and red. A sunset is sunlight that has given its blue away.",
+       "scene": "starters/blue-sky/red-is-what-remains-3"
+      }
+     ]
+    },
+    {
+     "kind": "play",
+     "html": "<script>\nconst YOU = [[\"solid\",\"M-8 -34L-1 -34L-2.4 -4L-2.4 0L-13 0L-12.4 -3L-7 -5ZM2.5 -34L9.5 -34L9 -4L9 0L-1.6 0L-1 -3L4.4 -5Z\"],[\"solid\",\"M-6 -77C-3.8 -78.3 1.5 -79.2 4 -78C6.5 -76.8 7.8 -74.3 9 -70C10.2 -65.7 10 -58.2 11 -52C12 -45.8 15 -33 15 -33C15 -33 6.5 -30 2 -30C-2.5 -30 -12 -33 -12 -33C-12 -33 -10 -45.8 -9.5 -52C-9 -58.2 -9.6 -65.8 -9 -70C-8.4 -74.2 -8.2 -75.7 -6 -77Z\"],[\"paper fine\",\"M1.5 -70L3.4 -56L0.4 -43\"],[\"paper fine\",\"M-7.6 -85C-8.5 -86.2 -9.8 -87.1 -9.8 -88.4C-9.8 -89.7 -8.9 -91.4 -7.8 -93C-6.7 -94.6 -5 -97.2 -3 -98C-1 -98.8 2.1 -98.7 4 -97.6C5.9 -96.5 8 -93.9 8.6 -91.6C9.2 -89.3 8.6 -85.9 7.4 -84C6.2 -82.1 3.5 -80.9 1.5 -80.4C-0.5 -79.9 -3.1 -80.2 -4.6 -81C-6.1 -81.8 -6.7 -83.8 -7.6 -85Z\"],[\"solid\",\"M-7.4 -93.6C-7.4 -93.6 -5 -98.2 -3 -99C-1 -99.8 2.5 -99.8 4.6 -98.6C6.7 -97.4 9 -94.3 9.6 -91.6C10.2 -88.9 9.3 -84.3 8.4 -82.6C7.5 -80.9 4 -81.6 4 -81.6C4 -81.6 3.7 -86.7 3 -88.5C2.3 -90.3 1.1 -91.6 0 -92.4C-1.1 -93.2 -2.4 -93 -3.6 -93.2C-4.8 -93.4 -7.4 -93.6 -7.4 -93.6Z\"]];\nconst THEM = [[\"solid\",\"M-8 -34L-1 -34L-2.4 -4L-2.4 0L-13 0L-12.4 -3L-7 -5ZM2.5 -34L9.5 -34L9 -4L9 0L-1.6 0L-1 -3L4.4 -5Z\"],[\"solid\",\"M-6 -77C-3.8 -78.3 1.5 -79.2 4 -78C6.5 -76.8 7.8 -74.3 9 -70C10.2 -65.7 10 -58.2 11 -52C12 -45.8 15 -33 15 -33C15 -33 6.5 -30 2 -30C-2.5 -30 -12 -33 -12 -33C-12 -33 -10 -45.8 -9.5 -52C-9 -58.2 -9.6 -65.8 -9 -70C-8.4 -74.2 -8.2 -75.7 -6 -77Z\"],[\"paper fine\",\"M1.5 -70L3.4 -56L0.4 -43\"],[\"paper fine\",\"M-8.6 -88.4C-8.9 -89.9 -9.7 -91.2 -9.2 -92.4C-8.7 -93.7 -7.2 -94.8 -5.5 -95.8C-3.8 -96.8 -1.2 -98.5 0.9 -98.4C3 -98.3 5.8 -97 7.2 -95.2C8.5 -93.5 9.3 -90.2 8.9 -87.9C8.5 -85.6 6.6 -82.6 4.7 -81.4C2.9 -80.2 -0.1 -80.2 -2.1 -80.5C-4.2 -80.9 -6.4 -82.2 -7.5 -83.6C-8.5 -84.9 -8.3 -87 -8.6 -88.4Z\"],[\"solid\",\"M-4.9 -96.2C-4.9 -96.2 -0.8 -99.4 1.3 -99.4C3.5 -99.3 6.7 -97.9 8.1 -95.9C9.5 -93.9 10.3 -90.2 9.8 -87.5C9.3 -84.8 6.6 -80.9 5.1 -79.7C3.5 -78.6 0.6 -80.6 0.6 -80.6C0.6 -80.6 2.4 -85.4 2.5 -87.3C2.7 -89.2 2.1 -90.9 1.4 -92.1C0.7 -93.3 -0.5 -93.6 -1.6 -94.3C-2.6 -95 -4.9 -96.2 -4.9 -96.2Z\"]];\nconst put = (c, p, list, x, y, size, lean = 0) => { c.save(); c.translate(x, y); c.rotate(lean); c.scale(size / 100, size / 100); for (const [k, d] of list) { const s = new Path2D(d); if (/solid|paper|soft/.test(k)) { c.fillStyle = k.includes('solid') ? p.ink : k.includes('soft') ? p.soft : p.paper; c.fill(s); } if (/ink|fine/.test(k)) { c.strokeStyle = p.ink; c.lineWidth = ((k.includes('fine') ? 1.25 : 2.5) * 100) / size; c.stroke(s); } } c.restore(); };\nconst airs = (deg) => 1 / (Math.sin(deg * Math.PI / 180) + 0.50572 * Math.pow(deg + 6.07995, -1.6364));\n// How far from white the sun looks through so much air: 0 overhead, 1 at the horizon.\nconst pale = (X) => (Math.exp(-0.0218 * X) + Math.exp(-0.078 * X)) / 2, redness = (X) => Math.max(0, Math.min(1, ((pale(1) - pale(X)) / (pale(1) - pale(38)) - 0.14) / 0.86));\nconst LANES = [{ name: 'blue', long: 19.3, loss: 0.221, side: 1 }, { name: 'red', long: 30, loss: 0.0365, side: -1 }];\nconst clock = scry.slider({ name: 'Time', min: 0, max: 360, step: 1, value: 270, show: (m) => (m === 0 ? 'noon' : m === 360 ? 'sunset' : (Math.floor(m / 60) || 12) + ':' + String(m % 60).padStart(2, '0') + ' pm') });\nlet min = 270, low = 270, high = 270, gone = 0, place = null, grip = 0;\nconst pieces = new Map(), thrown = [];\nscry.drag((x, y, how) => {\n  if (!place) return false; const { ex, ey } = place, deg = Math.atan2(ey - y, ex - x) * 180 / Math.PI;\n  // The sun goes where the finger points. Taken by its rim it does not jump.\n  if (how === 'down') { const d = 90 - clock.value / 4 - deg; grip = Math.abs(d) < 14 ? d : 0; }\n  clock.value = Math.round(4 * (90 - Math.max(0, Math.min(90, deg + grip))));\n});\nscry.scene((p) => {\n  const { c, w, h, dt, ink, paper, line, spot, soft } = p, S = Math.max(0.8, Math.min(1.75, Math.min(w / 390, h / 380))), dark = document.documentElement.style.colorScheme === 'dark';\n  min += (clock.value - min) * (1 - Math.exp(-dt * 16)); if (Math.abs(clock.value - min) < 0.2) min = clock.value; low = Math.min(low, min); high = Math.max(high, min);\n  const E = 46 * S, U = 20 * S, r = 23 * S, ex = w - 66 * S, foot = h - 47 * S, ey = foot - E, wide = ex - r - 18, tall = ey - r - 20, L = wide - r - 12 * S, R = (L * L - U * U) / (2 * U), cy = ey + R, near = 12 * S; place = { ex, ey };\n  const at = (m) => { const a = (90 - m / 4) * Math.PI / 180, long = 1 / Math.hypot(Math.cos(a) / wide, Math.sin(a) / tall); return [ex - Math.cos(a) * long, ey - Math.sin(a) * long, long, a]; };\n  const [sx, sy, long, a] = at(min), X = airs(90 - min / 4), rise = R * Math.sin(a), way = Math.sqrt(rise * rise + 2 * R * U + U * U) - rise;\n  // The air.\n  const edge = (radius) => { c.arc(ex, cy, radius, -Math.PI / 2 - 0.6, -Math.PI / 2 + 0.3); };\n  c.save(); c.beginPath(); edge(R + U); c.lineTo(w + 9, h + 99); c.lineTo(-9, h + 99); c.fillStyle = soft; c.fill(); c.clip();\n  // The air the light comes through is lit, so that its length shows, and what is missing from it.\n  c.translate(ex, ey); c.rotate(Math.PI + a); c.globalAlpha = dark ? 0.2 : 0.7; c.fillStyle = dark ? ink : paper; c.fillRect(near - 4, -19 * S, long - near + 4, 38 * S); c.restore(); c.beginPath(); edge(R + U); c.lineWidth = 1.25; c.stroke();\n  // The way of the sun, stained with the color it had wherever it has been.\n  c.lineWidth = 1.25; c.setLineDash([5, 6]); c.beginPath(); for (let m = 0; m <= 360; m += 6) c.lineTo(...at(m).slice(0, 2)); c.stroke(); c.setLineDash([]);\n  c.strokeStyle = spot; c.lineWidth = 5 * S; for (let m = Math.floor(low / 4) * 4; m < high; m += 4) { c.globalAlpha = redness(airs(90 - (m + 2) / 4)); c.beginPath(); c.moveTo(...at(Math.max(low, m)).slice(0, 2)); c.lineTo(...at(Math.min(high, m + 4)).slice(0, 2)); c.stroke(); } c.globalAlpha = 1;\n  // Each lane is a wave made of pieces laid end to end. Every piece has its own luck, how much air it can cross before a molecule throws it aside, and short waves use theirs up sooner. The luck is dealt evenly: if one in four gets through, it is every fourth.\n  gone += 130 * S * dt; const wave = (from, to, start, l, soft) => { c.beginPath(); for (let s = from; s < to + 1.5; s += 1.5) { const u = Math.min(s, to); c.lineTo(u, Math.sin((u - start) / l * Math.PI * 2) * (soft ? 9 * Math.cos(u / l * Math.PI / 3) ** 1.4 : 6) * S); } };\n  const seen = []; for (const lane of LANES) {\n    const l = lane.long * S, P = 2 * l, side = lane.side * 10 * S;\n    for (let j = Math.floor((gone + near) / P); j * P - gone < long; j++) {\n      const key = lane.name + j, s = j * P - gone, mid = Math.max(near, s + P / 2); let it = pieces.get(key); if (!it) pieces.set(key, (it = { luck: -Math.log(1 - (j * 0.6180339887 + 0.31) % 1), out: false, end: j * P + P }));\n      if (!it.out && mid < way && (way - mid) * X / way * lane.loss > it.luck) {\n        it.out = true; let turn; do turn = Math.random() * Math.PI * 2; while (Math.random() * 2 > 1 + Math.cos(turn) ** 2 || Math.abs(Math.sin(turn)) < 0.35);\n        thrown.push({ lane, x: ex - Math.cos(a) * mid + Math.sin(a) * side, y: ey - Math.sin(a) * mid - Math.cos(a) * side, turn: turn + a, age: 0 });\n      }\n      if (!it.out) seen.push([lane, Math.max(near, s), Math.min(long, s + P), s, l, side]);\n    }\n  }\n  for (const [key, it] of pieces) if (it.end < gone) pieces.delete(key);\n  c.save(); c.translate(ex, ey); c.rotate(Math.PI + a); c.lineWidth = 2.5;\n  for (const [lane, from, to, start, l, side] of seen) { c.save(); c.translate(0, side); wave(from, to, start, l); c.strokeStyle = lane.name === 'red' ? spot : ink; c.stroke(); c.restore(); } c.restore();\n  for (const o of thrown) { o.age += dt; o.x += Math.cos(o.turn) * 130 * S * dt; o.y += Math.sin(o.turn) * 130 * S * dt; }\n  for (let i = thrown.length; i--;) { const o = thrown[i]; if (o.age > 1.7 || Math.hypot(o.x - ex, o.y - cy) < R - E - 40 * S) thrown.splice(i, 1); }\n  for (const o of thrown) { const l = o.lane.long * S; c.save(); c.globalAlpha = Math.min(1, (1.7 - o.age) * 1.6); c.translate(o.x, o.y); c.rotate(o.turn); wave(-1.5 * l, 1.5 * l, 0, l, true); c.lineWidth = 8; c.strokeStyle = paper; c.stroke(); c.lineWidth = 2.5; c.strokeStyle = o.lane.name === 'red' ? spot : ink; c.stroke(); c.restore(); }\n  // The ground, and the two of you on it.\n  c.strokeStyle = ink; c.beginPath(); edge(R - E); c.lineTo(w + 9, h + 99); c.lineTo(-9, h + 99); c.fillStyle = paper; c.fill(); c.beginPath(); edge(R - E); c.lineWidth = 2.5; c.stroke();\n  const west = L * 0.74, tilt = Math.asin(west / R); put(c, p, THEM, ex - west, cy - Math.cos(tilt) * (R - E), 40 * S, -tilt);\n  put(c, p, YOU, ex + 4 * S, foot, 51 * S);\n  // The sun as you see it: its color, and how hard it dazzles.\n  const bright = (Math.exp(-0.221 * X) + Math.exp(-0.097 * X) + Math.exp(-0.049 * X)) / 2.66;\n  c.beginPath(); for (let i = 1; i < 11; i++) { const b = a + (i + 0.5) * Math.PI / 6, o = r + 5 * S; c.moveTo(sx + Math.cos(b) * o, sy + Math.sin(b) * o); c.lineTo(sx + Math.cos(b) * (o + 12 * S * bright), sy + Math.sin(b) * (o + 12 * S * bright)); } c.strokeStyle = ink; c.lineWidth = 1.25; if (bright > 0.12) c.stroke();\n  c.beginPath(); c.arc(sx, sy, r, 0, 7); c.fillStyle = dark ? ink : paper; c.fill(); c.globalAlpha = redness(X); c.fillStyle = spot; c.fill(); c.globalAlpha = 1; c.lineWidth = 2.5; c.stroke();\n  const name = (t, s, side) => scry.label(c, t, ex - Math.cos(a) * s + Math.sin(a) * side, ey - Math.sin(a) * s - Math.cos(a) * side);\n  const part = long * (0.42 + 0.18 * Math.sin(2 * a)); { const o = (30 + 11 * Math.sin(a) ** 4) * S; name('red', part, -o); name('blue', Math.max(part, way * (1 - 2.6 / X)), o); } scry.label(c, 'you', ex + 38 * S, foot - 18 * S); scry.label(c, 'air', w - 26, cy - Math.sqrt((R + U) ** 2 - (w - 26 - ex) ** 2) - 13);\n  const n = X < 9.95 ? X.toFixed(1) : String(Math.round(X));\n  scry.say(X < 1.16 ? 'Little air in the way. Most of every color reaches you.' : n + ' times the air of noon' + (X < 3.14 ? ', and the sun is still white.' : X < 9 ? '. More than half the blue is gone.' : X < 19 ? '. Hardly any blue reaches you.' : '. The blue is someone else’s sky now.'));\n});\n</script>"
+    }
+   ],
+   "cite": {
+    "title": "Eclipses and the Moon (NASA Science)",
+    "url": "https://science.nasa.gov/moon/eclipses/",
+    "quote": "The bluer part of the sunlight scatters away in the distance (where it's still daytime), and only the yellow-to-red part of the spectrum reaches our eyes.",
+    "where": "“Blood Moon”: How It Works"
+   }
+  }
+ ]
+}

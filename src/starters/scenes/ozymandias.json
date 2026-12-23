@@ -1,0 +1,38 @@
+{
+ "Line 11": [
+  {
+   "say": "The king had these words cut below his statue: “Look on my works, ye Mighty, and despair!” All around it stood what he had built.",
+   "draw": "A colossal stone statue of an Egyptian king stands on a high pedestal in the middle of a splendid ancient city of temples and columns. Tiny people walk at its foot.",
+   "red": "the plain empty panel on the pedestal",
+   "true": "A giant statue of a king stands on a pedestal in the middle of an ancient city."
+  },
+  {
+   "say": "The Mighty are the other kings. Look at all this, he tells them, and give up hope of ever matching it.",
+   "guess": {
+    "prompt": "Three thousand years later a traveler comes by. What is left of the works?",
+    "options": [
+     "The greatest temple",
+     "The city, in ruins",
+     "Nothing at all"
+    ],
+    "right": 2
+   },
+   "draw": "Closer view of the foot of the same statue. Two foreign kings with crowns and robes stand before the pedestal, tiny beside it, and look up at the city and the statue in dismay.",
+   "red": "the plain empty panel on the pedestal",
+   "true": "Two kings with crowns look up in dismay at a giant statue."
+  },
+  {
+   "say": "Nothing. Around the two stone legs that still stand, sand runs level to the horizon. The face lies half sunk in it.",
+   "draw": "The same pedestal in an endless, empty, flat desert. Only two huge broken stone legs without a body stand on it. Beside it the shattered stone face of the king lies half sunk in the sand. There is no city, not one wall.",
+   "red": "the plain empty panel on the pedestal",
+   "true": "Two giant stone legs stand on a pedestal in an empty desert, with a broken stone face in the sand.",
+   "from": 0
+  },
+  {
+   "say": "The words have not changed, but they say something else now. “Look on my works, ye Mighty, and despair!” Yours will go the same way.",
+   "draw": "The same broken statue in the same desert. A traveler with a hat and a camel, small, stands in front of the pedestal and reads the panel, one hand on his chin.",
+   "red": "the plain empty panel on the pedestal",
+   "true": "A traveler with a camel stands before the stone legs of a broken statue in a desert."
+  }
+ ]
+}

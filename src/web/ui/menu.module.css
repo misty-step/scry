@@ -1,0 +1,6 @@
+.place { z-index: 50; outline: none; }
+.menu { min-width: 208px; max-width: calc(100vw - 24px); padding: 5px; border-radius: 16px; background: var(--over); box-shadow: 0 0 0 1px var(--line), var(--shade); outline: none; transform-origin: var(--transform-origin); transition: transform 160ms var(--out), opacity 160ms var(--out); }
+.menu[data-starting-style], .menu[data-ending-style] { opacity: 0; transform: scale(.96); } .menu[data-ending-style] { transition-duration: 110ms; } .menu[data-instant] { transition: none; }
+.item { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 12px; border-radius: 11px; font: 400 16px/1.3 var(--ui); outline: none; cursor: default; user-select: none; -webkit-user-select: none; } .item svg { color: var(--ink-2); flex: none; }
+.item[data-highlighted] { background: var(--fill); } .item[data-disabled] { opacity: .45; } .gap { height: 6px; }
+@media (hover: hover) and (pointer: fine) { .item { min-height: 38px; font-size: 15px; } }

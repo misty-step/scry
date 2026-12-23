@@ -1,0 +1,357 @@
+{
+ "Closing the Book": [
+  {
+   "say": "You have one page to learn, and twenty minutes to do it.",
+   "draw": "A young woman in 1920s clothes sits at a plain wooden desk, seen from the side, reading one open book that lies in front of her. A blank sheet of paper and a pencil lie beside it.",
+   "red": "the cover of the open book",
+   "true": "A person sits at a desk with an open book in front of them."
+  },
+  {
+   "say": "You could read it again and again. Every time, it goes by a little more easily.",
+   "draw": "She leans closer over the same open book, her chin on her hand, her eyes half closed with ease. The sheet of paper is still blank.",
+   "red": "the cover of the open book",
+   "true": "A person leans over an open book on a desk, chin resting on a hand."
+  },
+  {
+   "say": "Or you could read it once, shut it, and write down whatever comes back.",
+   "guess": {
+    "prompt": "Which leaves you with more a week from now?",
+    "options": [
+     "Reading it again",
+     "Writing from memory",
+     "About the same"
+    ],
+    "right": 1
+   },
+   "draw": "The book is now firmly shut and pushed to the far side of the desk. She looks up, trying to remember, and writes on the sheet of paper with the pencil.",
+   "red": "the cover of the shut book",
+   "true": "The book on the desk is closed, and the person is writing on paper."
+  },
+  {
+   "say": "Five minutes later, the students who had reread knew more. A week later they had 40 percent left, and those who had shut the book had 61.",
+   "draw": "The book is gone from the desk. She writes quickly and confidently, several sheets already filled with scribbled wavy lines around her.",
+   "red": "the pencil",
+   "true": "There is no book on the desk, and the person is writing with several sheets of paper around."
+  },
+  {
+   "say": "Bringing something back from memory is what makes it last.",
+   "draw": "Close view of only her hand lying flat on the shut book on the desk, a ribbon marker trailing from its pages.",
+   "red": "the ribbon marker",
+   "true": "A hand rests on a closed book with a ribbon marker."
+  }
+ ],
+ "The Feeling of Knowing": [
+  {
+   "say": "You have seen thousands of bicycles. Could you draw one from memory?",
+   "draw": "A hand with a pencil above a large sheet of paper. On the paper only two plain circles are drawn side by side, the two wheels of a bicycle, with nothing between them.",
+   "red": "the pencil",
+   "true": "A hand holds a pencil over a drawing of just two circles, with no bicycle frame between them.",
+   "night": "The sheet of paper being drawn on is bright white, with the drawing in black lines on it."
+  },
+  {
+   "say": "Many people join the wheels with a bar, or run the chain round both. On that bicycle the front wheel could never turn.",
+   "draw": "The same sheet and hand. A naive line drawing now joins the two wheels with one straight bar from hub to hub, with a saddle and handlebars standing on it.",
+   "red": "the straight bar from hub to hub",
+   "true": "The drawing on the paper shows two wheels joined by one straight bar running from hub to hub.",
+   "night": "The sheet of paper being drawn on is bright white, with the drawing in black lines on it."
+  },
+  {
+   "say": "On a real one, the frame stops at the handlebars. The front wheel hangs from a fork of its own.",
+   "draw": "A real, complete, mechanically correct old safety bicycle with a diamond frame, seen exactly from the side, standing free. The front wheel is held only by its fork.",
+   "red": "the front fork",
+   "true": "A complete bicycle seen from the side, with a diamond frame, pedals, saddle, handlebars and two wheels.",
+   "night": "The sheet of paper being drawn on is bright white, with the drawing in black lines on it."
+  },
+  {
+   "say": "Seeing a thing often lets you recognize it, and that feels like knowing. Recall means bringing it back with nothing in front of you, and only trying shows whether you can.",
+   "draw": "A person seen from behind holds up that same sheet with the crude drawing, two circles joined by one straight bar, next to a real, mechanically correct bicycle that leans against a low wall.",
+   "red": "the straight bar in the drawing on the sheet",
+   "true": "A person holds a sheet with a crude drawing of a bicycle next to a real bicycle.",
+   "from": 1,
+   "night": "The sheet of paper being drawn on is bright white, with the drawing in black lines on it."
+  }
+ ],
+ "The Forgetting Curve": [
+  {
+   "say": "In 1879 Hermann Ebbinghaus learned rows of nonsense syllables by heart, then checked how much was left. Call what he knew ten candles.",
+   "guess": {
+    "prompt": "How many are still burning after an hour?",
+    "options": [
+     "Nine",
+     "Seven",
+     "Four"
+    ],
+    "right": 2
+   },
+   "draw": "Exactly ten identical short candles stand in one straight row on a long bare shelf, seen from the front. All ten are lit.",
+   "red": "the ten flames",
+   "count": 10,
+   "true": "A row of candles on a shelf, all of them lit."
+  },
+  {
+   "say": "After one hour, four are left.",
+   "draw": "The same ten candles on the same shelf. Only the four on the left are still lit. The six on the right have gone out and give thin threads of smoke.",
+   "red": "the four flames",
+   "count": 4,
+   "true": "A row of candles where only the four on the left are lit and the rest are out."
+  },
+  {
+   "say": "After a whole day, three.",
+   "draw": "The same ten candles on the same shelf. Only the three on the left are still lit. The other seven are out, without smoke.",
+   "red": "the three flames",
+   "count": 3,
+   "true": "A row of candles where only the three on the left are lit and the rest are out."
+  },
+  {
+   "say": "After a month, two. Forgetting is quick at first, then slower and slower.",
+   "draw": "The same ten candles on the same shelf. Only the two on the left are still lit. The other eight are out, without smoke.",
+   "red": "the two flames",
+   "count": 2,
+   "true": "A row of candles where only the two on the left are lit and the rest are out."
+  }
+ ],
+ "Spacing": [
+  {
+   "say": "Two people learn the same 32 odd facts, one on each card.",
+   "draw": "A man on the left and a woman on the right in 1920s clothes sit facing each other at a small table by a window. Each holds an equal small fan of blank cards.",
+   "red": "the backs of the cards",
+   "true": "Two people sit at a table and both hold cards."
+  },
+  {
+   "say": "He goes over them again straight away. She puts hers in a drawer for eleven days.",
+   "guess": {
+    "prompt": "Five weeks later, who knows more of them?",
+    "options": [
+     "He does",
+     "She does",
+     "They are level"
+    ],
+    "right": 1
+   },
+   "draw": "The same table. The man on the left studies his fan of cards. The woman on the right puts her stack of cards into the open drawer of the table.",
+   "red": "the backs of the cards",
+   "true": "One person looks at cards in their hand while the other puts cards into a drawer."
+  },
+  {
+   "say": "Five weeks after that single review, he knows 17 and she knows 26. The waiting did the work.",
+   "draw": "The same table, snow now falling outside the window. The man on the left holds only a few cards and looks puzzled. The woman on the right holds a big, full fan of cards and smiles.",
+   "red": "the backs of the cards",
+   "true": "The person on the right holds clearly more cards than the person on the left."
+  },
+  {
+   "say": "The longer you want to keep a thing, the longer the wait should be. For a test a year away, three weeks was best.",
+   "draw": "Close view of only a hand lifting a stack of cards tied with string out of an open drawer.",
+   "red": "the string",
+   "true": "A hand lifts a stack of cards out of a drawer."
+  }
+ ],
+ "A Wrong Guess": [
+  {
+   "say": "A teacup from about 1880, with a small bridge across the inside of the rim.",
+   "guess": {
+    "prompt": "What was the bridge for?",
+    "options": [
+     "Holding back tea leaves",
+     "Resting a spoon",
+     "Keeping a mustache dry"
+    ],
+    "right": 2
+   },
+   "draw": "A Victorian mustache cup: an ornate porcelain teacup on its saucer, seen from above at an angle. A flat porcelain shelf, shaped like a half moon, is part of the cup itself. It is fused to the inside of the rim and covers the near half of the opening like half a lid, with one small opening at the rim to drink through.",
+   "red": "the flat porcelain shelf inside the cup",
+   "true": "A teacup with a flat shelf covering part of its opening, attached to the rim."
+  },
+  {
+   "say": "It kept a gentleman’s mustache out of his tea. The mustache lay on the bridge, and he drank through the slot.",
+   "draw": "A Victorian gentleman with a grand waxed mustache drinks from the same mustache cup, seen from the side and slightly above. His mustache rests on the flat shelf that covers half of the cup.",
+   "red": "the flat porcelain shelf inside the cup",
+   "true": "A gentleman with a large mustache drinks from a cup."
+  },
+  {
+   "say": "From an ordinary cup, hot tea melted the wax, and the ends came down.",
+   "draw": "The same gentleman, dismayed, looks at an ordinary plain teacup that he holds away from him. His dark mustache hangs down limp, its waxed points gone.",
+   "red": "the plain teacup",
+   "true": "A dismayed gentleman holding a cup has a drooping mustache."
+  },
+  {
+   "say": "Your guess sent you through all you know about cups, so the answer had somewhere to go. Guess first, even if you guess wrong.",
+   "draw": "Only the mustache cup on its saucer, as in the first picture and without any person, now full of tea, a wisp of steam rising from its small opening.",
+   "red": "the flat porcelain shelf inside the cup",
+   "true": "A teacup on a saucer with steam rising, and no person.",
+   "from": 0
+  }
+ ],
+ "Mixed Practice": [
+  {
+   "say": "Six nails in a row. After the first, you never have to think which tool to use.",
+   "draw": "A wooden workbench seen from the front. Six identical nails stand half driven in one row in a plank. A hand holds a hammer over them.",
+   "red": "the head of the hammer",
+   "true": "A hand holds a hammer over a row of nails in a plank."
+  },
+  {
+   "say": "Now mix them up: a nail, a screw, a bolt. Each time you have to ask what this one wants.",
+   "draw": "The same bench and plank, now holding a nail, a slotted screw and a hexagonal bolt in turn. A hammer, a screwdriver and a wrench lie in front. The hand hovers open above the tools, undecided.",
+   "red": "the slotted screw",
+   "true": "An open hand is above a hammer, a screwdriver and a wrench."
+  },
+  {
+   "say": "Students practiced four kinds of geometry problem. One kind at a time, they got 89 percent right. Shuffled, only 60.",
+   "guess": {
+    "prompt": "Who did better a week later?",
+    "options": [
+     "One kind at a time",
+     "Shuffled",
+     "No difference"
+    ],
+    "right": 1
+   },
+   "draw": "A schoolroom table with four solid wooden shapes in a mixed line: a wedge, a half cone, a sphere cut at an angle and a slanted cylinder. A student looks at them, pencil in hand.",
+   "red": "the wedge",
+   "true": "A student with a pencil looks at several solid geometric shapes on a table."
+  },
+  {
+   "say": "The shuffled group, 63 percent to 20. They had practiced choosing as well as doing.",
+   "draw": "The first workbench again. A single hexagonal bolt stands in the plank, and the hand takes hold of the wrench without hesitating, leaving the hammer and screwdriver.",
+   "red": "the wrench",
+   "true": "A hand holds a wrench near a bolt."
+  }
+ ],
+ "Asking Why": [
+  {
+   "say": "‘The hungry man got into the car.’ Students read a long list of sentences like this, each about a different man.",
+   "draw": "A man in a hat and overcoat climbs into an open 1920s motor car, seen from the side.",
+   "red": "the car door",
+   "true": "A man in a hat gets into an old car."
+  },
+  {
+   "say": "Later came the question: which man got into the car? It could have been anyone.",
+   "draw": "The same car stands empty with its door open. Beside it five different men in hats and overcoats stand in a line, all looking toward us.",
+   "red": "the car door",
+   "true": "An empty old car, and several men in hats standing beside it."
+  },
+  {
+   "say": "Some had been told a reason for each one. It did not help. Others were asked to find the reason themselves.",
+   "guess": {
+    "prompt": "Why would a hungry man get into a car?",
+    "options": [
+     "To drive to a restaurant",
+     "To get out of the rain",
+     "To go to work"
+    ],
+    "right": 0
+   },
+   "draw": "The man sits at the wheel of the same car, one hand on his empty stomach, looking down the road ahead.",
+   "red": "his tie",
+   "true": "A man sits at the steering wheel of an old car."
+  },
+  {
+   "say": "Those who worked out why remembered 72 percent, the rest 37. A reason you find yourself is tied to things you already know.",
+   "draw": "The same car is parked in front of a small restaurant with a striped awning. The man sits at a table in its window, eating with pleasure.",
+   "red": "the striped awning",
+   "true": "A car is parked in front of a restaurant, and a man is eating."
+  }
+ ],
+ "A Bad Drawing": [
+  {
+   "say": "Forty seconds and a pencil, to fix the word ‘horse’ in your mind.",
+   "draw": "A blank sheet of paper on a table and a hand holding a pencil above it. Nothing is drawn yet.",
+   "red": "the pencil",
+   "true": "A hand holds a pencil over a blank sheet of paper.",
+   "night": "The sheet of paper being drawn on is bright white, with the drawing in black lines on it."
+  },
+  {
+   "say": "You could write it out over and over. Or you could draw one. So far, it is a table.",
+   "draw": "The same sheet and hand. On the paper, in childish wobbly pencil lines, a plain box on four stick legs, like a table.",
+   "red": "the pencil",
+   "true": "The paper shows a crude childlike drawing of a box on four legs.",
+   "night": "The sheet of paper being drawn on is bright white, with the drawing in black lines on it."
+  },
+  {
+   "say": "With a neck, a head and a tail, it is nearly a horse. People often recalled twice as many words when they drew them.",
+   "draw": "The same sheet and hand. The childish box on stick legs now also has a crooked neck, a head and a scribbled tail, a very bad and funny horse.",
+   "red": "the scribbled tail",
+   "true": "The paper shows a crude childlike drawing of a horse.",
+   "night": "The sheet of paper being drawn on is bright white, with the drawing in black lines on it."
+  },
+  {
+   "say": "How well they drew made no difference. What helps is asking what a horse looks like, and then making one.",
+   "draw": "The same sheet with the very bad childish horse lies on the table. Beside the table stands a magnificent real horse, bending its head to look at the drawing.",
+   "red": "the scribbled tail of the drawn horse",
+   "true": "A real horse looks at a sheet of paper on a table.",
+   "night": "The sheet of paper being drawn on is bright white, with the drawing in black lines on it."
+  }
+ ],
+ "Lookalikes": [
+  {
+   "say": "You leave your umbrella in the stand by the door.",
+   "draw": "A cylindrical umbrella stand on the floor with exactly one furled umbrella with a curved handle in it.",
+   "red": "the umbrella",
+   "true": "An umbrella stand holding exactly one umbrella."
+  },
+  {
+   "say": "Four other things join it: a cane, a broom, a racket and a fishing rod. You would still find yours in the dark.",
+   "draw": "The same stand and the same umbrella, now together with a straight walking cane, a broom, a wooden tennis racket and a fishing rod.",
+   "red": "the umbrella",
+   "true": "An umbrella stand holds an umbrella together with a broom, a tennis racket and other different objects."
+  },
+  {
+   "say": "Another day, no more than before are in the stand. But now they are all umbrellas.",
+   "guess": {
+    "prompt": "What makes yours hard to find?",
+    "options": [
+     "How many there are",
+     "How alike they are",
+     "How long you were gone"
+    ],
+    "right": 1
+   },
+   "draw": "The same stand, now holding exactly five identical furled umbrellas with the same curved handles, all plain black. Nothing is red except the small knob at the foot of the stand.",
+   "red": "only the small knob at the foot of the stand",
+   "true": "An umbrella stand holds several umbrellas that all look the same."
+  },
+  {
+   "say": "What pushes a memory out is not how much you learn after it, but how alike it is. So give yours a mark of its own.",
+   "draw": "The same stand with the same five identical black umbrellas. A ribbon is now tied round the handle of one, and a hand reaches for it.",
+   "red": "the ribbon",
+   "true": "A hand reaches for one of several umbrellas that has a ribbon tied to it."
+  }
+ ],
+ "A Night’s Sleep": [
+  {
+   "say": "In 1923 two students at Cornell learned ten nonsense words by heart, sometimes at bedtime, sometimes in the morning.",
+   "draw": "A student in striped pyjamas sits up in an iron bed at night, reading a small sheet of paper by a bedside lamp. A dark window with a crescent moon.",
+   "red": "the lampshade",
+   "true": "A student sits up in bed at night reading a sheet of paper by a lamp."
+  },
+  {
+   "say": "After a morning’s learning came a normal day: lectures, talk, lunch, eight hours of it.",
+   "guess": {
+    "prompt": "How many of the ten words were left after the day awake?",
+    "options": [
+     "About eight",
+     "About five",
+     "About one"
+    ],
+    "right": 2
+   },
+   "draw": "The same student, now in a 1920s suit with books under his arm, walks across a busy college courtyard in full daylight among other students talking.",
+   "red": "the books under his arm",
+   "true": "A student carrying books walks among other students outdoors in daylight."
+  },
+  {
+   "say": "About one. After eight hours asleep, five or six.",
+   "draw": "The same room at night, the lamp off. The same student in the same striped pyjamas is fast asleep on his side under the blanket. The crescent moon in the window.",
+   "red": "the blanket",
+   "true": "A student in pyjamas is asleep in bed, with the moon in the window.",
+   "from": 0
+  },
+  {
+   "say": "Sleep does not teach you anything new, but it keeps what you learned. One likely reason is that nothing new comes in to disturb it.",
+   "draw": "Morning light through the same window. The student sits on the edge of the same iron bed in his pyjamas and writes on a small sheet of paper on his knee.",
+   "red": "the pencil",
+   "true": "A student in pyjamas sits on a bed in the morning, writing on paper.",
+   "from": 0,
+   "night": "It is morning: bright daylight and a pale sky fill the window, and light falls from it on the bed."
+  }
+ ]
+}

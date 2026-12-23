@@ -1,0 +1,35 @@
+// https://scry.mistystep.io, the worker `scry-production`. Its address, database, files and email are the first version's, so nothing of anyone's moves.
+// Never deployed by hand: scripts/release/swap.mjs and deploy.mjs build what this names, check first, and say how to go back.
+{
+  "name": "scry-production",
+  "main": "dist/release/server.js",
+  "no_bundle": true,
+  "find_additional_modules": true,
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  // Every request comes to the worker first, as on someone's own machine: it says how long a file may be kept and where the app is mounted.
+  "assets": { "directory": "dist/web", "binding": "ASSETS", "run_worker_first": true, "html_handling": "auto-trailing-slash", "not_found_handling": "none" },
+  "d1_databases": [{ "binding": "DB", "database_name": "scry-prod-cf", "database_id": "a9aa13fa-9fc5-47d4-93b6-f971b7aa67bc" }],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "scry-prod-cf" }],
+  "send_email": [{ "name": "SEND_EMAIL" }],
+  // One job to a delivery, so that each has a worker's whole fifteen minutes and memory. What a job is and how it stands is in the database;
+  // a message that keeps failing is only a sign of trouble, and is put where someone can look at it.
+  "queues": {
+    "producers": [{ "binding": "JOBS", "queue": "scry-production-jobs" }],
+    "consumers": [{ "queue": "scry-production-jobs", "max_batch_size": 1, "max_batch_timeout": 0, "max_retries": 2, "dead_letter_queue": "scry-production-jobs-failed" }]
+  },
+  "triggers": { "crons": ["* * * * *"] },
+  // Turning nine pictures into grains takes seconds of real work, and one delivery may go on to the next job.
+  "limits": { "cpu_ms": 300000 },
+  "observability": { "enabled": true, "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": true } },
+  "vars": {
+    "LOCAL": "0",
+    "MOUNTS": "https://scry.mistystep.io/",
+    "FROM": "scry@forms.mistystep.io",
+    "STRIPE_PRICE_ID": "price_1Ue7CTDIyumDtWyUjTMkY6sP",
+    "VAPID_SUBJECT": "https://scry.mistystep.io"
+  },
+  // Kept on the worker, never here. deploy.mjs refuses to go on while one is missing.
+  "secrets": { "required": ["AUTH_SECRET", "OPENROUTER_API_KEY", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "POSTHOG_API_KEY", "SENTRY_DSN", "VAPID_PUBLIC", "VAPID_PRIVATE", "OPERATORS"] }
+}

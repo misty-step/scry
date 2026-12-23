@@ -1,0 +1,17 @@
+.veil { position: fixed; inset: 0; z-index: 40; background: var(--veil); opacity: calc(1 - var(--drawer-swipe-progress, 0)); transition: opacity 320ms var(--drawer); }
+.veil[data-starting-style], .veil[data-ending-style] { opacity: 0; }
+.place { position: fixed; inset: 0; z-index: 41; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { --fill: color-mix(in oklab, var(--ink) 6%, var(--over)); --fill-2: color-mix(in oklab, var(--ink) 11%, var(--over)); outline: none; width: 100%; max-width: 560px; max-height: calc(100dvh - var(--safe-t) - 24px); display: flex; flex-direction: column; background: var(--over); border-radius: 22px 22px 0 0; box-shadow: var(--shade); transform: translateY(var(--drawer-swipe-movement-y, 0px)); transition: transform 320ms var(--drawer); touch-action: none; }
+.sheet[data-tall] { height: calc(100dvh - var(--safe-t) - 24px); }
+.sheet[data-swiping] { transition: none; }
+.sheet[data-starting-style], .sheet[data-ending-style] { transform: translateY(102%); }
+.grip { width: 36px; height: 5px; border-radius: 5px; background: var(--line); margin: 8px auto 0; flex: none; }
+.body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px var(--edge) calc(20px + var(--safe-b)); touch-action: pan-y; }
+.head { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin-right: -10px; }
+.title { font: 400 25px/1.2 var(--read); letter-spacing: -.01em; }
+@media (min-width: 900px) {
+  .place { align-items: center; }
+  .sheet { border-radius: 22px; max-height: min(760px, calc(100dvh - 80px)); } .sheet[data-tall] { height: min(760px, calc(100dvh - 80px)); }
+  .grip { display: none; } .body { padding: 16px 24px 24px; }
+  .sheet[data-starting-style], .sheet[data-ending-style] { transform: translateY(12px) scale(.985); opacity: 0; } .sheet { transition: transform 240ms var(--out), opacity 180ms var(--out); }
+}

@@ -1,0 +1,19 @@
+.map { position: fixed; inset: 0; overflow: hidden; background: var(--bg); }
+.sky { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; } .sky:active { cursor: grabbing; }
+.top { position: absolute; z-index: 1; top: 0; left: 0; right: 0; height: calc(78px + var(--safe-t)); background: linear-gradient(var(--bg) 40%, transparent); pointer-events: none; }
+.words { position: absolute; z-index: 2; inset: 0; overflow: hidden; pointer-events: none; --halo: 0 0 3px var(--bg), 0 0 6px var(--bg), 0 0 10px var(--bg), 0 0 14px var(--bg); }
+.words > * { position: absolute; left: 0; top: 0; text-align: center; text-shadow: var(--halo); text-wrap: balance; will-change: transform; transition: opacity 160ms ease; }
+.words h2 { white-space: pre; font-weight: 400; line-height: 1.12; letter-spacing: -.01em; } .words h2[data-pale='true'] { color: var(--ink-3); }
+.words p { font: 450 13px/1.25 var(--ui); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.foot { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; padding: 30px var(--edge) calc(14px + var(--safe-b)); background: linear-gradient(transparent, var(--bg) 30%); pointer-events: none; } .foot > * { pointer-events: auto; }
+.say { font: 400 22px/1.2 var(--read); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.card { display: grid; gap: 8px; justify-items: start; animation: rise 260ms var(--out); } .card header { display: flex; align-items: start; justify-content: space-between; width: 100%; gap: 8px; } .card header button { margin: -8px -10px 0 0; }
+.card h2 { font: 400 25px/1.12 var(--read); letter-spacing: -.01em; text-wrap: balance; } .claim { font: 400 15px/1.45 var(--ui); color: var(--ink-2); min-height: 1.45em; text-wrap: pretty; }
+.near { display: flex; gap: 4px 18px; width: calc(100% + 2 * var(--edge)); margin: 0 calc(-1 * var(--edge)); padding: 0 var(--edge); overflow-x: auto; scrollbar-width: none; } .near::-webkit-scrollbar { display: none; }
+.near button { display: flex; align-items: center; gap: 8px; min-height: 48px; text-align: left; white-space: nowrap; font: 500 15px/1.25 var(--ui); } .near small { display: block; font: 400 14px/1.25 var(--ui); color: var(--ink-3); }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@media (min-width: 900px) {
+  .top { height: 96px; }
+  .foot { right: auto; width: 470px; padding: 60px 70px 26px 28px; background: radial-gradient(100% 100% at 0% 100%, var(--bg) 60%, transparent); } .say { font-size: 25px; }
+  .foot[data-card='true'] { top: 0; display: flex; align-items: end; background: linear-gradient(90deg, var(--bg) 80%, transparent); } .card { gap: 10px; } .near { flex-direction: column; } .card h2 { font-size: 31px; } .claim { font-size: 16px; }
+}

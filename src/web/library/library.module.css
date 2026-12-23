@@ -1,0 +1,37 @@
+/* overflow: clip, not hidden: rows keep their own sideways scrolling, and nothing here becomes a scroller. */
+.library { position: relative; overflow: clip; overflow-wrap: anywhere; min-height: 100dvh; padding: calc(44px + var(--safe-t)) 0 calc(136px + var(--safe-b)); }
+.head { container-type: inline-size; margin: 0 var(--edge); padding-top: 8px; min-height: 44px; } .head[data-time] { min-height: 124px; }
+/* It counts down sixty times a second, so nothing around it is laid out again when it does. */
+.head h1 { height: 36px; contain: layout size; font: 400 min(31px, var(--fit))/36px var(--read); letter-spacing: -.012em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.trouble { padding: 24px var(--edge); }
+.topics { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding-top: 14px; }
+/* A row far down the page is not laid out or painted until it is near. Nothing is painted outside it either, so it is a little taller than what is in it: rings need the room. */
+.topic { margin: -8px 0; padding: 8px 0; scroll-margin: 52px 0 152px; content-visibility: auto; contain-intrinsic-block-size: auto 140px; }
+.about { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: center; min-height: 32px; padding: 0 var(--edge); }
+.about h2 { font: 400 25px/1.15 var(--read); letter-spacing: -.01em; text-wrap: balance; } .about h2 a { display: block; margin: -8px; padding: 8px; border-radius: 12px; unicode-bidi: plaintext; text-align: left; } .about h2 a:focus-visible { outline-offset: -4px; }
+.says { grid-column: 1; min-height: 22px; font: 400 15px/22px var(--ui); color: var(--ink-2); text-wrap: pretty; }
+.does { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+/* Nothing under a topic moves while it is being made: there is room from the start for what it will be about, and for the button. */
+.topic[data-fresh] .says { min-height: 44px; } .topic[data-fresh]:not([data-state='failed']) .says { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+@media (max-width: 899px) { .topic[data-fresh] h2 { min-height: 44px; align-content: center; } .topic[data-fresh] .says { grid-column: 1 / -1; } .topic[data-fresh] .does { grid-row: 1; } }
+.topic[data-state='queued'] h2, .topic[data-state='paused'] h2 { color: var(--ink-3); }
+
+/* On a phone a row moves sideways under the thumb. The page keeps up and down. */
+.strip { display: flex; gap: 6px; margin-top: 6px; padding: 0 14px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } .strip::-webkit-scrollbar { display: none; } .strip li { flex: none; } .strip a { display: block; border-radius: 12px; transition: transform 120ms var(--out); } .strip a:active { transform: scale(.97); } .strip a:focus-visible { outline-offset: -2px; }
+.strip .more { display: grid; place-items: center; font: 500 15px/1.3 var(--ui); color: var(--ink-2); text-align: center; }
+.topics[data-one] .strip, .topic[data-fresh] .strip { flex-wrap: wrap; }
+
+.caption { position: absolute; z-index: 3; top: 0; left: 0; max-width: 280px; padding: 3px 8px; border-radius: 8px; background: var(--bg); font: 450 14px/18px var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; opacity: 0; transition: opacity 120ms ease; } .caption[data-on] { opacity: 1; }
+.away { justify-self: start; min-height: 44px; padding: 0 var(--edge); font: 400 15px var(--ui); color: var(--ink-3); transition: color 160ms ease; } .away[aria-expanded='true'] { color: var(--ink); }
+
+.dock { position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; padding: 28px var(--edge) calc(16px + var(--safe-b)); background: linear-gradient(transparent, var(--bg) 34%); pointer-events: none; } .dock > * { max-width: 640px; margin: 0 auto; pointer-events: auto; container-type: inline-size; }
+@media (hover: hover) and (pointer: fine) { .away:hover, .strip .more:hover { color: var(--ink); } }
+@media (min-width: 900px) {
+  .library { padding-top: 84px; } .head { margin: 0 28px; max-width: 584px; } .head h1 { height: 50px; font-size: min(44px, var(--fit)); line-height: 50px; }
+  .topics { gap: 32px; padding-top: 32px; }
+  .topic { display: grid; grid-template-columns: 300px minmax(0, 1fr); column-gap: 12px; align-items: start; padding: 8px 28px; } .topic[data-fresh] { min-height: 152px; }
+  .about { grid-template-columns: minmax(0, 1fr); row-gap: 6px; padding: 0; } .about h2 { font-size: 27px; } .does { grid-column: 1; grid-row: auto; margin-top: 4px; }
+  .strip { flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; overflow: visible; }
+  .away { padding: 0 28px; }
+}

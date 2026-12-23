@@ -1,0 +1,3 @@
+.tile { display: block; }
+/* While time passes, the sheet shows every picture. See wall.ts. */
+:global([data-passing]) .tile { visibility: hidden; }

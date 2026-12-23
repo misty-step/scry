@@ -1,0 +1,12 @@
+.chart { width: 100%; margin-top: 32px; border-collapse: collapse; table-layout: fixed; font: 400 15px/1.3 var(--ui); font-variant-numeric: tabular-nums; }
+.names { width: 94px; }
+.chart th { padding: 0; text-align: left; font-weight: 400; color: var(--ink-2); white-space: nowrap; }
+.chart td { padding: 0; text-align: center; }
+.chart tr + tr > * { height: 32px; } .chart tr:nth-child(2) > * { height: 44px; padding-top: 12px; }
+.column { display: block; width: calc(100% - 8px); max-width: 76px; margin: 0 auto; overflow: visible; }
+.had { fill: var(--ink); } .missed { fill: var(--spot); }
+.line { stroke: var(--ink); stroke-width: 1.75; }
+.key { display: inline-block; width: 12px; margin-right: 8px; vertical-align: middle; } .key[data-is='line'] { height: 1.75px; background: var(--ink); } .key[data-is='had'] { width: 7px; height: 7px; margin: 0 10.5px 0 2.5px; border-radius: 50%; background: var(--ink); }
+.key[data-is='none'] { height: 0; }
+.note { margin-top: 12px; max-width: 46ch; font: 400 16px/1.45 var(--ui); color: var(--ink-2); text-wrap: pretty; }
+@media (min-width: 900px) { .chart { margin-top: 48px; } .names { width: 136px; } }

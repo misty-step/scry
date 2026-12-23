@@ -1,0 +1,29 @@
+.box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.field { position: relative; border-radius: 18px; background: var(--fill); transition: background-color 160ms ease, box-shadow 160ms ease; } .field:has(textarea:focus) { background: var(--fill-2); } .field.field > form { background: none; }
+.field[data-over] { box-shadow: 0 0 0 2px var(--ink); }
+.before { flex: none; align-self: flex-end; cursor: default; }
+/* The microphone lies over the end of the box, so that the words can stand in it while it still listens. */
+.mic { position: absolute; right: 5px; bottom: 5px; background: inherit; border-radius: 13px; } .field[data-beside] .mic { right: 51px; } .field[data-beside] textarea { padding-right: 50px; }
+.field[data-hearing] textarea { color: var(--ink-2); } .field textarea { transition: color 200ms ease; }
+/* The words are on their way. They leave the box once it is clear what became of them. */
+.field[data-going] textarea { color: var(--ink-3); animation: going 1.4s ease-in-out infinite; } .field[data-going] [type='submit'] { opacity: 0; pointer-events: none; }
+@keyframes going { 50% { opacity: .55; } }
+.send { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; flex: none; background: var(--ink); color: var(--bg); transition: transform 120ms var(--out); } .send:active { transform: scale(.94); }
+.ring { position: absolute; right: -3px; bottom: -3px; width: 50px; height: 50px; overflow: visible; pointer-events: none; } .ring rect { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; animation: round linear both; }
+@keyframes round { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 8px 2px; }
+.chip { position: relative; display: flex; align-items: center; min-width: 0; max-width: 100%; height: 44px; padding-left: 6px; border-radius: 13px; overflow: hidden; background: var(--bg); font: 450 15px/1.2 var(--ui); transition: opacity 160ms var(--out), transform 160ms var(--out); } @starting-style { .chip { opacity: 0; transform: scale(.96); } }
+.chip > * { position: relative; } .chip img { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; } .chip svg { flex: none; } .chip > svg { margin: 0 2px 0 6px; color: var(--ink-2); }
+/* How much has gone, as the chip itself filling up. */
+.gone { position: absolute !important; inset: 0; background: color-mix(in srgb, var(--ink) 13%, transparent); transform-origin: left; transition: transform 220ms var(--out), opacity 320ms ease 120ms; } .chip[data-done] .gone, .chip[data-bad] .gone, .chip[data-still] .gone { opacity: 0; }
+.name { min-width: 0; max-width: 168px; margin-left: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 480px) { .name { max-width: 132px; } }
+.chip[data-bad] .name { color: var(--ink-3); text-decoration: line-through; } .chip[data-bad] img { opacity: .4; }
+.why { width: 100%; padding: 2px 8px 4px; font: 400 15px/1.4 var(--ui); text-wrap: pretty; }
+.again { min-height: 44px; padding: 0 0 0 10px; font-weight: 550; text-decoration: underline; text-underline-offset: 3px; }
+
+.note { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-radius: 14px; background: var(--over); box-shadow: 0 0 0 1px var(--line); font: 400 15px/1.4 var(--ui); text-wrap: pretty; } .note button[data-look] { margin: -8px -8px -8px 0; color: var(--ink); flex: none; }
+.waiting { padding: 4px 0 12px; border-radius: 14px; background: var(--over); box-shadow: 0 0 0 1px var(--line); } .waiting p { padding: 0 16px; font: 400 14px/1.35 var(--ui); color: var(--ink-2); }
+.kept { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 0 2px 0 16px; } .kept span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 16px/1.35 var(--ui); } .kept + .kept { margin-top: -8px; }
+@media (prefers-reduced-motion: reduce) { .field[data-going] textarea { animation: none; } }

@@ -1,0 +1,8 @@
+.find { position: relative; }
+.find ul { position: absolute; left: 0; right: 0; bottom: 10px; padding: 6px; border-radius: 20px; background: var(--over); box-shadow: var(--shade); opacity: 0; transform: translateY(6px); visibility: hidden; transition: opacity 120ms ease, transform 160ms var(--out), visibility 0s 120ms; }
+.find[data-open] ul { opacity: 1; transform: none; visibility: visible; transition: opacity 120ms ease, transform 160ms var(--out); }
+.match { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 52px; padding: 5px 12px 5px 8px; border-radius: 14px; }
+.words > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; text-align: left; } .words b { font: 400 19px/1.2 var(--read); } .words small { font: 400 14px/1.3 var(--ui); color: var(--ink-3); }
+@container (min-width: 520px) { .words { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; } .words small { flex: none; max-width: 38cqw; } }
+.match:is(:active, :focus-visible) { background: var(--fill-2); } .match:focus-visible { outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) { .match:hover { background: var(--fill-2); } }

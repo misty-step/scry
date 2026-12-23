@@ -1,0 +1,7 @@
+/* A line too long for the page goes on under itself, set in, the way poems are printed. */
+.verse { margin: 28px 0 8px; } .part + .part { margin-top: 1.1em; }
+.verse, .line { font: 400 21px/1.36 var(--read); }
+.line { display: block; padding-block: 5px; padding-inline-start: 1.3em; text-indent: -1.3em; transition: opacity 160ms ease; } .line[data-new] { color: var(--ink-3); } .line:active { opacity: .6; }
+.verse[data-long] .line { font-size: 19px; line-height: 1.5; }
+@media (hover: hover) and (pointer: fine) { .line[data-new]:hover { color: var(--ink-2); } }
+@media (min-width: 900px) { .verse { margin-top: 40px; } .verse, .line { font-size: 27px; line-height: 1.34; } .verse[data-long] .line { font-size: 21px; } }

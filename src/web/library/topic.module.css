@@ -1,0 +1,23 @@
+.words > textarea { margin-block: -3px; padding-block: 3px; } /* What it is about comes a few seconds after its title. Its room is kept, so nothing moves. */ .words[data-made] .about { min-height: 2lh; }
+.about { margin-top: 10px; font: 400 17px/1.45 var(--ui); color: var(--ink-2); text-wrap: pretty; max-width: 60ch; }
+.does { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; } .main { flex: 1; } .does:empty { display: none; }
+.failed { display: grid; justify-items: start; gap: 16px; } .failed p { font: 400 16px/1.5 var(--ui); color: var(--ink-2); text-wrap: pretty; }
+
+.part { margin-top: 20px; } .part h2, .sources h2 { margin-bottom: 4px; font: 600 17px/1.3 var(--ui); } .part + .part { margin-top: 36px; }
+.part li { margin: 0 -8px; content-visibility: auto; contain-intrinsic-block-size: auto 92px; }
+.idea { display: grid; text-align: left; grid-template-columns: 76px minmax(0, 1fr); gap: 16px; align-items: center; min-height: 92px; padding: 8px; border-radius: 16px; transition: transform 120ms var(--out), background-color 160ms ease; } .idea:active { transform: scale(.985); } .idea:focus-visible { outline-offset: -2px; }
+.idea b { display: block; font: 400 21px/1.22 var(--read); letter-spacing: -.005em; } .claim { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; margin-top: 3px; font: 400 15px/1.42 var(--ui); color: var(--ink-2); text-wrap: pretty; }
+
+.making { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 16px; align-items: center; min-height: 92px; font: 400 16px/1.4 var(--ui); color: var(--ink-2); }
+.deeper { margin-top: 20px; } .deeper p { margin-bottom: 12px; font: 400 16px/1.5 var(--ui); color: var(--ink-2); }
+.away { margin-top: 24px; } .away > button { min-height: 44px; font: 400 15px var(--ui); color: var(--ink-3); transition: color 160ms ease; } .away > button[aria-expanded='true'] { color: var(--ink); } .away li { margin-left: -8px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; } .away .claim { display: none; }
+.sources { margin-top: 44px; text-align: left; } .sources li { padding: 9px 0; font: 400 16px/1.4 var(--ui); } .sources a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; transition: text-decoration-color 160ms ease; } .sources small { display: block; font: 400 14px/1.45 var(--ui); color: var(--ink-3); }
+.by { margin-top: 32px; }
+
+.level { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-top: 6px; font: 400 15px/1.3 var(--ui); color: var(--ink-2); font-variant-numeric: tabular-nums; text-align: left; transition: color 160ms ease; } .level svg { flex: none; color: var(--ink-3); }
+.levels { display: grid; margin: 0 -12px; } .choice { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 0 12px; border-radius: 16px; font: 500 17px/1.25 var(--ui); cursor: pointer; transition: background-color 160ms ease; } .choice[data-checked] { background: var(--fill-2); }
+.choice i { flex: none; width: 20px; height: 20px; border-radius: 20px; box-shadow: inset 0 0 0 2px var(--line); transition: box-shadow 160ms ease; } .choice[data-checked] i { box-shadow: inset 0 0 0 6px var(--ink); }
+.choice span { margin-left: auto; font: 400 15px var(--ui); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.when { margin-top: 20px; } .cost { display: grid; grid-template-rows: 0fr; font: 400 16px/1.5 var(--ui); color: var(--ink-2); text-wrap: pretty; transition: grid-template-rows 220ms var(--out); } .cost[data-on] { grid-template-rows: 1fr; } .cost > div { min-height: 0; overflow: hidden; } .cost p { padding-top: 10px; } .choose { display: grid; gap: 8px; margin-top: 16px; color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .idea:hover { background: var(--fill); } .away > button:hover, .level:hover { color: var(--ink); } .sources a:hover { text-decoration-color: currentColor; } .choice:not([data-checked]):hover { background: color-mix(in srgb, var(--fill-2) 50%, transparent); } }
+@media (min-width: 900px) { .idea, .making { grid-template-columns: 96px minmax(0, 1fr); gap: 20px; min-height: 112px; } .part li { contain-intrinsic-block-size: auto 112px; } .about { font-size: 19px; line-height: 1.5; margin-top: 14px; } .words[data-made] .about { min-height: 1lh; } .main { flex: none; min-width: 200px; } .does { margin-top: 28px; } .part { margin-top: 28px; } .idea b { font-size: 23px; } .claim { font-size: 16px; } }

@@ -1,0 +1,2037 @@
+{
+ "slug": "storms",
+ "title": "How Storms Work",
+ "about": "You will be able to follow a storm from warm air to lightning to thunder, tell how far away it is, and know where you are safe.",
+ "kind": "subject",
+ "keep": 0.9,
+ "ink": "vermilion",
+ "pictures": [
+  {
+   "id": "p_kqsdysvct7",
+   "alt": "A hot-air balloon whose bag is a towering thundercloud, a red flame burning beneath it"
+  },
+  {
+   "id": "p_mb4wcd32zs",
+   "alt": "An ice crystal bouncing off a pellet of soft hail, with a red spark where they touch"
+  },
+  {
+   "id": "p_z4tscr0dtg",
+   "alt": "A thundercloud sliced open, pale ice crystals at the top and red hail pellets in its lower half"
+  },
+  {
+   "id": "p_gn4p95sq4j",
+   "alt": "A fingertip and a doorknob, with a small red spark leaping between them"
+  },
+  {
+   "id": "p_y691e9yhsa",
+   "alt": "A bare tree hanging upside down, the tip of its lowest twig red"
+  },
+  {
+   "id": "p_q1kjb4n12m",
+   "alt": "A broad oak with a thin red spark climbing from its top"
+  },
+  {
+   "id": "p_pq06sb62zc",
+   "alt": "A runner in red shoes sprinting up a bolt of lightning"
+  },
+  {
+   "id": "p_k92bzd6z93",
+   "alt": "A thermometer cracked open at the top, its red column bursting out"
+  },
+  {
+   "id": "p_ke0d4q17gw",
+   "alt": "A paper bag at the instant it bursts, the edge of the tear red"
+  },
+  {
+   "id": "p_d9kmcgtd2n",
+   "alt": "A stopwatch with a single red hand, hanging from a zigzag chain"
+  },
+  {
+   "id": "p_88skhfg6j5",
+   "alt": "A small car with a red bolt of lightning running down over its roof and door"
+  }
+ ],
+ "ideas": [
+  {
+   "title": "Warm Wet Air Keeps Rising",
+   "claim": "A thunderstorm runs on heat stored in water vapor. As the vapor turns to cloud it warms the rising air, and warm air keeps rising.",
+   "why": "On a hot, sticky morning you can feel the fuel of the afternoon’s storm on your skin.",
+   "text": "Steam scalds worse than boiling water, because vapor gives out a great deal of heat as it turns back into liquid. The same heat builds a thunderstorm. Warm, damp air drifts up from the ground, cools as it goes, and its vapor starts to condense into cloud. The heat let out keeps that air warmer than the air around it, so it rises further, condenses more, and ends as a tower ten kilometers (six miles) tall. Hot ground by itself is not enough. Over a desert, dry air rises too, but it has no vapor to spend. It soon cools to match its surroundings and stops, under a clear sky.",
+   "kind": "concept",
+   "section": "The cloud",
+   "scene": "A hot-air balloon whose bag is a towering, cauliflower-topped thundercloud, with only the burner flame beneath it red.",
+   "picture": "p_kqsdysvct7",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "A storm cloud can climb ten kilometers within the hour. What keeps it going up?",
+     "answer": "Heat let out as its vapor turns to droplets",
+     "parts": [
+      {
+       "says": "Heat let out as its vapor turns to droplets",
+       "core": true
+      }
+     ],
+     "why": "Every kilogram of vapor that condenses gives out enough heat to bring seven kilograms of tap water to the boil.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "Sunlight warming the top of the cloud",
+        "note": "Cloud tops throw most sunlight back, and storms go on growing after dark."
+       },
+       {
+        "text": "Heat let out as its vapor turns to droplets",
+        "note": "It keeps the inside of the cloud warmer than the air around it, so it goes on rising."
+       },
+       {
+        "text": "Wind blowing it upward from the ground",
+        "note": "Wind or a hill can start the climb. It cannot carry it ten kilometers."
+       }
+      ],
+      "right": 1
+     }
+    },
+    {
+     "prompt": "As vapor turns to droplets it lets something out into the air around it. What is it?",
+     "answer": "Heat",
+     "parts": [
+      {
+       "says": "Heat (energy)",
+       "core": true
+      }
+     ],
+     "why": "The sun paid that heat in when it dried the sea and the wet ground. The storm spends it.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "heat",
+       "the heat",
+       "warmth",
+       "energy",
+       "heat energy",
+       "latent heat"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Besides warmth, what must air near the ground hold plenty of before a thunderstorm can grow?",
+     "answer": "Water vapor",
+     "parts": [
+      {
+       "says": "Water vapor (moisture)",
+       "core": true
+      }
+     ],
+     "why": "It is why thunderstorms are common in Florida and rare in the Sahara.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "moisture",
+       "water",
+       "water vapour",
+       "humidity",
+       "dampness"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Two bubbles of air leave the ground equally warm, one damp, one dry. Why does the damp one climb much higher?",
+     "answer": "Its vapor condenses and gives out heat, so it stays warmer than the air around it.",
+     "parts": [
+      {
+       "says": "Its vapor gives out heat as it condenses, which keeps it warmer than the air around it",
+       "core": true
+      }
+     ],
+     "why": "Dry air cools by about 10 °C for every kilometer it climbs (28 °F a mile). Once cloud is forming in it, it cools only about 6 °C (17 °F).",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A hurricane fades within a day or two of leaving a warm sea for dry land. What has it run out of?",
+     "answer": "Warm, wet air: the vapor whose heat was driving it.",
+     "parts": [
+      {
+       "says": "The supply of water vapor (moist air) from the warm sea",
+       "core": true
+      }
+     ],
+     "why": "Hills and trees slow its winds as well, but it is the lost fuel that finishes it.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "moisture",
+       "warm moist air",
+       "water vapor",
+       "warm water"
+      ],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "Hot ground warms the air above it, and the warm air rises like a balloon. As it climbs, it cools.",
+       "scene": "starters/storms/warm-wet-air-keeps-rising-0"
+      },
+      {
+       "say": "Over a desert that is soon the end of it. Dry air cools until it matches the air around it, and stops under a clear sky.",
+       "scene": "starters/storms/warm-wet-air-keeps-rising-1",
+       "guess": {
+        "prompt": "What can keep damp air going up?",
+        "options": [
+         "The wind",
+         "Heat from its own water",
+         "A hotter sun"
+        ],
+        "right": 1
+       }
+      },
+      {
+       "say": "Damp air carries a burner of its own. As it cools, its vapor turns to droplets, and that gives out heat.",
+       "scene": "starters/storms/warm-wet-air-keeps-rising-2"
+      },
+      {
+       "say": "So it stays warm and goes on rising. It ends as a tower ten kilometers tall or more, higher than Mount Everest.",
+       "scene": "starters/storms/warm-wet-air-keeps-rising-3"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Measuring Latent Heating in Storm Systems (NASA Global Precipitation Measurement)",
+    "url": "https://gpm.nasa.gov/science/measuring-latent-heating-storm-systems",
+    "quote": "Like a hot-air balloon, LH can keep air parcels warmer than their surrounding environment and therefore rising.",
+    "where": "First paragraph"
+   }
+  },
+  {
+   "title": "Ice Makes the Charge",
+   "claim": "A thundercloud is charged by its ice. Small crystals bounce off pellets of soft hail and leave them negative, carrying positive charge away.",
+   "why": "When the crisp top of a tall cloud goes smooth and wispy, it has turned to ice, and lightning may not be far off.",
+   "text": "High in the cloud, at around −20 °C (−4 °F), two kinds of ice meet. Small crystals ride the rising air upward. Pellets of soft hail, no bigger than peppercorns, are heavier and drop through them. Each time a crystal bounces off a pellet, a speck of charge changes hands: the crystal leaves positive, the pellet negative. One bounce is nothing. Enough of them can charge a cloud to a hundred million volts. Exactly how the ice does it is still argued over, but storms with little ice make little lightning. Clouds bumping together have no part in it. A cloud is mist, and two that meet simply mix.",
+   "kind": "concept",
+   "section": "The cloud",
+   "scene": "One delicate six-armed ice crystal bouncing off a lumpy pellet of soft hail, with a single small red spark where the two touch.",
+   "picture": "p_mb4wcd32zs",
+   "needs": [
+    "Warm Wet Air Keeps Rising"
+   ],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "How does a thundercloud build up its electric charge?",
+     "answer": "Bits of ice knock together inside it",
+     "parts": [
+      {
+       "says": "Bits of ice knock together inside it",
+       "core": true
+      }
+     ],
+     "why": "Storms that hold little ice make little lightning, however hard it rains.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "Bits of ice knock together inside it",
+        "note": "Small crystals bounce off soft hail, and a little charge changes hands each time."
+       },
+       {
+        "text": "It rubs against the clouds beside it",
+        "note": "Clouds are mist. Two that meet simply mix."
+       },
+       {
+        "text": "It soaks up charge from the sunlight",
+        "note": "Sunlight brings warmth, not charge. Storms flash just as well at midnight."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "A thundercloud gets its charge from countless small collisions. What is it that collides?",
+     "answer": "Bits of ice: small crystals and pellets of soft hail",
+     "parts": [
+      {
+       "says": "Bits of ice",
+       "core": true
+      }
+     ],
+     "why": "Neither kind is charged to begin with. The collision parts what both already hold.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "ice",
+       "bits of ice",
+       "pieces of ice",
+       "ice crystals",
+       "ice crystals and hail",
+       "ice crystals and soft hail",
+       "ice crystals and graupel",
+       "ice and hail"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Which two kinds of ice collide in a thundercloud?",
+     "answer": "Small crystals and pellets of soft hail.",
+     "parts": [
+      {
+       "says": "Small ice crystals",
+       "core": true
+      },
+      {
+       "says": "Pellets of soft hail (graupel)",
+       "core": true
+      }
+     ],
+     "why": "Forecasters call soft hail graupel, from a German word for barley grains.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "ice crystals and graupel",
+       "crystals and soft hail",
+       "ice crystals and hail"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Rain can fall all day from low, warm clouds without a single flash. Why?",
+     "answer": "They are too warm to hold ice, so nothing collides to part the charge.",
+     "parts": [
+      {
+       "says": "They hold little or no ice",
+       "core": true
+      },
+      {
+       "says": "So there are no collisions to separate charge",
+       "core": false
+      }
+     ],
+     "why": "It is why drizzle over the ocean is silent and the towers of the tropics are not.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Ash clouds over erupting volcanoes flicker with lightning. What must the bits of ash be doing?",
+     "answer": "Colliding and parting charge, as ice does in a storm.",
+     "parts": [
+      {
+       "says": "Bumping into one another and separating charge",
+       "core": true
+      }
+     ],
+     "why": "A tall enough plume carries ice as well, so a great eruption can make lightning both ways.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "High in a storm, a crystal of ice rides the rising air. A pellet of soft hail, lumpy and heavier, drops toward it.",
+       "scene": "starters/storms/ice-makes-the-charge-0"
+      },
+      {
+       "say": "Neither of them is charged: each holds as much positive as negative. Now they touch.",
+       "scene": "starters/storms/ice-makes-the-charge-1",
+       "guess": {
+        "prompt": "They bounce apart again. What has changed?",
+        "options": [
+         "Nothing at all",
+         "Charge has passed between them",
+         "Some of the ice has melted"
+        ],
+        "right": 1
+       }
+      },
+      {
+       "say": "A speck of negative charge has crossed over. The crystal leaves positive, and the pellet leaves negative.",
+       "scene": "starters/storms/ice-makes-the-charge-2"
+      },
+      {
+       "say": "One bounce is nothing. Enough of them can charge a cloud to a hundred million volts.",
+       "scene": "starters/storms/ice-makes-the-charge-3"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Understanding Lightning: Thunderstorm Electrification (US National Weather Service)",
+    "url": "https://www.weather.gov/safety/lightning-science-electrification",
+    "quote": "When the rising ice crystals collide with graupel, the ice crystals become positively charged and the graupel becomes negatively charged",
+    "where": "Paragraph 3"
+   }
+  },
+  {
+   "title": "Where the Charge Gathers",
+   "claim": "Rising air sorts a storm’s charge: positive at the top, negative below. The ground beneath turns positive in answer.",
+   "why": "It shows the two ways lightning can go: from one part of the cloud to another, as most of it does, or down to the ground.",
+   "text": "Toss grain into a breeze and the light chaff blows away while the heavy grain falls back. The rising air in a storm sorts its ice the same way. Light crystals, with their positive charge, are carried to the top. Soft hail, with its negative charge, hangs in the middle or sinks toward the base. The ground joins in without being touched. Like charges push each other away, so the cloud drives the ground’s own negative charge down and aside, and leaves soil, roofs, trees and people positive. It is easy to think the cloud has charged the ground. It has only moved what was already there.",
+   "kind": "concept",
+   "section": "The cloud",
+   "scene": "A tall anvil-topped thundercloud sliced open like a cake, pale ice crystals crowding its top, and a thick layer of red hail pellets in its lower half.",
+   "picture": "p_z4tscr0dtg",
+   "needs": [
+    "Ice Makes the Charge"
+   ],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "Where in a thundercloud does most of the negative charge sit?",
+     "answer": "In its middle and toward its base",
+     "parts": [
+      {
+       "says": "In its middle and toward its base",
+       "core": true
+      }
+     ],
+     "why": "The top of the storm can be ten kilometers up, and the negative layer about halfway.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "At the very top, in the flat anvil",
+        "note": "The light crystals end up there, and their charge is positive."
+       },
+       {
+        "text": "Evenly spread through the whole cloud",
+        "note": "Rising air keeps the two kinds of ice apart, so their charge is sorted, not mixed."
+       },
+       {
+        "text": "In its middle and toward its base",
+        "note": "Pellets of soft hail carry it, and they are too heavy to be blown to the top."
+       }
+      ],
+      "right": 2
+     }
+    },
+    {
+     "prompt": "One of a storm’s two kinds of ice is swept up to the top of the cloud, and takes its charge along. Which kind?",
+     "answer": "The small, light crystals",
+     "parts": [
+      {
+       "says": "The (small, light) ice crystals",
+       "core": true
+      }
+     ],
+     "why": "So the top turns positive. In some storms over the American plains the layers are upside down.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "the crystals",
+       "crystals",
+       "ice crystals",
+       "the ice crystals",
+       "the small crystals",
+       "the light crystals",
+       "small ice crystals"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "What carries a storm’s light ice up and leaves its heavy ice below?",
+     "answer": "The rising air inside it",
+     "parts": [
+      {
+       "says": "Rising air (the updraft)",
+       "core": true
+      }
+     ],
+     "why": "In a strong storm it climbs as fast as a car on a highway, and holds up hailstones the size of golf balls.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "rising air",
+       "the updraft",
+       "updraft",
+       "updrafts",
+       "wind blowing upward"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "The ground under a storm turns positive, though the cloud never touches it. How?",
+     "answer": "The cloud’s negative charge pushes the ground’s negative charge away, and positive is left near the surface.",
+     "parts": [
+      {
+       "says": "Negative charge in the cloud repels negative charge in the ground, leaving the surface positive",
+       "core": true
+      }
+     ],
+     "why": "The patch of positive ground follows the storm across the land like a shadow.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A balloon rubbed on your hair picks up bits of paper that have no charge of their own. What does it do to the charges in the paper?",
+     "answer": "It pushes the like charges to the far side and draws the opposite ones near.",
+     "parts": [
+      {
+       "says": "It shifts them: like charges are pushed away and opposite charges end up nearer",
+       "core": true
+      }
+     ],
+     "why": "The paper as a whole gains nothing. Like the ground under a storm, it has only been sorted.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "A storm, cut open. Its charged ice is all mixed up, so from outside it hardly seems charged at all.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"cloud\" class=\"soft ink\" d=\"M178.9 91.8A20.6 18 0 0 1 189.6 114.1A23.5 20.6 0 0 1 209.8 143.9A25.5 22.3 0 0 1 211 186.8A27.4 24 0 0 1 200 217L64.1 217A26.5 23.1 0 0 1 49.5 187A24.5 21.4 0 0 1 49.8 145.7A23.5 20.6 0 0 1 71.4 115A20.6 18 0 0 1 84.5 91.8C80.6 77.3 62.4 66.1 21.2 55.8C14.3 54.1 14.3 49 21.2 47.3C46.7 38.7 74.1 31.8 101.6 30.1C109.4 22.4 119.2 19 131 19C142.7 19 153.5 22.4 160.4 29.3C201.5 29.3 250.5 32.7 293.6 39.6C301.5 41.3 300.5 45.6 293.6 46.4C238.8 55.8 184.8 74.7 178.9 91.8Z\"/><path id=\"u0/0\" class=\"paper fine\" transform=\"translate(66 51)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u0/1\" class=\"solid\" transform=\"translate(66 51)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u1/0\" class=\"paper fine\" transform=\"translate(159 38)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u1/1\" class=\"solid\" transform=\"translate(159 38)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u2/0\" class=\"paper fine\" transform=\"translate(176 118)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u2/1\" class=\"solid\" transform=\"translate(176 118)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u3/0\" class=\"paper fine\" transform=\"translate(100 131)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u3/1\" class=\"solid\" transform=\"translate(100 131)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u4/0\" class=\"paper fine\" transform=\"translate(184 186)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u4/1\" class=\"solid\" transform=\"translate(184 186)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u5/0\" class=\"paper fine\" transform=\"translate(70 176)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u5/1\" class=\"solid\" transform=\"translate(70 176)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"d0/0\" class=\"spot\" transform=\"translate(110 57)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d0/1\" class=\"paper\" transform=\"translate(110 57)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d1/0\" class=\"spot\" transform=\"translate(222 45)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d1/1\" class=\"paper\" transform=\"translate(222 45)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d2/0\" class=\"spot\" transform=\"translate(131 90)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d2/1\" class=\"paper\" transform=\"translate(131 90)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d3/0\" class=\"spot\" transform=\"translate(140 152)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d3/1\" class=\"paper\" transform=\"translate(140 152)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d4/0\" class=\"spot\" transform=\"translate(122 194)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d4/1\" class=\"paper\" transform=\"translate(122 194)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d5/0\" class=\"spot\" transform=\"translate(206 154)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d5/1\" class=\"paper\" transform=\"translate(206 154)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"ground\" class=\"ink\" d=\"M14.5 305.6L378.8 305.6\"/><path id=\"church/0\" class=\"paper fine\" d=\"M65.6 305.6L65.6 295.3L90 295.3L90 305.6Z\"/><path id=\"church/1\" class=\"soft fine\" d=\"M64.6 295.7L67.5 288.7L88.1 288.7L91.5 295.7Z\"/><path id=\"church/2\" class=\"paper fine\" d=\"M57.1 305.6L57.1 281.2L66.5 281.2L66.5 305.6Z\"/><path id=\"church/3\" class=\"soft fine\" d=\"M55.7 281.6L61.8 261.5L68 281.6Z\"/><path id=\"church/4\" class=\"fine\" d=\"M61.8 261.5L61.8 258.1\"/><path id=\"church/5\" class=\"fine\" d=\"M59.9 305.6L59.9 299.6L61.8 297.6L63.6 299.6L63.6 305.6M60.4 289.7L60.4 285.9L61.8 284.5L63.3 285.9L63.3 289.7ZM71.2 302.8L71.2 299.1M76.9 302.8L76.9 299.1M82.4 302.8L82.4 299.1\"/><path id=\"tree/0\" class=\"paper fine\" d=\"M249.3 285.1L249.5 297.8L248.5 303.7L246.1 305.6L256.8 305.6L254.4 303.7L253.6 297.8L254.2 285.1Z\"/><path id=\"tree/1\" class=\"soft fine\" d=\"M239.2 287A4.2 4.2 0 0 1 232.9 284.1A3.8 3.8 0 0 1 230.4 278.2A3.7 3.7 0 0 1 233.3 272.8A4 4 0 0 1 235.3 266.5A4.5 4.5 0 0 1 241.7 262.6A4.4 4.4 0 0 1 247.5 258.1A4.4 4.4 0 0 1 254.9 257.2A4.5 4.5 0 0 1 261.2 261.1A4.4 4.4 0 0 1 267.1 265.5A4.1 4.1 0 0 1 269.6 271.9A3.9 3.9 0 0 1 272.5 277.7A4.2 4.2 0 0 1 269.6 284.1A4.1 4.1 0 0 1 263.7 287.5A3.8 3.8 0 0 1 257.3 288A3.6 3.6 0 0 1 251.5 289.5A3.6 3.6 0 0 1 245.6 288A3.8 3.8 0 0 1 239.2 287Z\"/><path id=\"tree/2\" class=\"fine\" d=\"M237.7 278.2A3.3 3.3 0 0 1 242.2 275.3A3.2 3.2 0 0 1 247.1 277.2M253.4 270.4A3.1 3.1 0 0 1 257.8 267.9A3.3 3.3 0 0 1 262.2 270.9M250.5 282.1A3.1 3.1 0 0 1 254.9 279.7A3.1 3.1 0 0 1 259.3 282.1\"/><path id=\"house/0\" class=\"paper fine\" d=\"M335.2 281.6L335.2 273.3L339.8 273.3L339.8 285.7Z\"/><path id=\"house/1\" class=\"paper fine\" d=\"M312.6 305.6L312.6 289.7L343.1 289.7L343.1 305.6Z\"/><path id=\"house/2\" class=\"soft fine\" d=\"M309.8 290.4L317.2 278.3L338.5 278.3L345.9 290.4Z\"/><path id=\"house/3\" class=\"fine\" d=\"M325.5 305.6L325.5 296.3L330.9 296.3L330.9 305.6Z\"/><path id=\"house/4\" class=\"fine\" d=\"M315.9 300.9L315.9 295L321.2 295L321.2 300.9ZM318.5 300.9L318.5 295M334.8 300.9L334.8 295L340.2 295L340.2 300.9ZM337.5 300.9L337.5 295\"/></svg>"
+      },
+      {
+       "say": "Rising air sorts it, as a breeze sorts chaff from grain. Light crystals go to the top. Heavier pellets stay below.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"cloud\" class=\"soft ink\" d=\"M178.9 91.8A20.6 18 0 0 1 189.6 114.1A23.5 20.6 0 0 1 209.8 143.9A25.5 22.3 0 0 1 211 186.8A27.4 24 0 0 1 200 217L64.1 217A26.5 23.1 0 0 1 49.5 187A24.5 21.4 0 0 1 49.8 145.7A23.5 20.6 0 0 1 71.4 115A20.6 18 0 0 1 84.5 91.8C80.6 77.3 62.4 66.1 21.2 55.8C14.3 54.1 14.3 49 21.2 47.3C46.7 38.7 74.1 31.8 101.6 30.1C109.4 22.4 119.2 19 131 19C142.7 19 153.5 22.4 160.4 29.3C201.5 29.3 250.5 32.7 293.6 39.6C301.5 41.3 300.5 45.6 293.6 46.4C238.8 55.8 184.8 74.7 178.9 91.8Z\"/><path id=\"u0/0\" class=\"paper fine\" transform=\"translate(72 49)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u0/1\" class=\"solid\" transform=\"translate(72 49)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u1/0\" class=\"paper fine\" transform=\"translate(165 39)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u1/1\" class=\"solid\" transform=\"translate(165 39)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u2/0\" class=\"paper fine\" transform=\"translate(227 45)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u2/1\" class=\"solid\" transform=\"translate(227 45)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u3/0\" class=\"paper fine\" transform=\"translate(103 43)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u3/1\" class=\"solid\" transform=\"translate(103 43)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u4/0\" class=\"paper fine\" transform=\"translate(196 42)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u4/1\" class=\"solid\" transform=\"translate(196 42)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u5/0\" class=\"paper fine\" transform=\"translate(134 39)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u5/1\" class=\"solid\" transform=\"translate(134 39)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"d0/0\" class=\"spot\" transform=\"translate(92 146)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d0/1\" class=\"paper\" transform=\"translate(92 146)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d1/0\" class=\"spot\" transform=\"translate(212 158)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d1/1\" class=\"paper\" transform=\"translate(212 158)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d2/0\" class=\"spot\" transform=\"translate(58 162)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d2/1\" class=\"paper\" transform=\"translate(58 162)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d3/0\" class=\"spot\" transform=\"translate(182 145)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d3/1\" class=\"paper\" transform=\"translate(182 145)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d4/0\" class=\"spot\" transform=\"translate(84 188)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d4/1\" class=\"paper\" transform=\"translate(84 188)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d5/0\" class=\"spot\" transform=\"translate(196 187)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d5/1\" class=\"paper\" transform=\"translate(196 187)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"ground\" class=\"ink\" d=\"M14.5 305.6L378.8 305.6\"/><path id=\"church/0\" class=\"paper fine\" d=\"M65.6 305.6L65.6 295.3L90 295.3L90 305.6Z\"/><path id=\"church/1\" class=\"soft fine\" d=\"M64.6 295.7L67.5 288.7L88.1 288.7L91.5 295.7Z\"/><path id=\"church/2\" class=\"paper fine\" d=\"M57.1 305.6L57.1 281.2L66.5 281.2L66.5 305.6Z\"/><path id=\"church/3\" class=\"soft fine\" d=\"M55.7 281.6L61.8 261.5L68 281.6Z\"/><path id=\"church/4\" class=\"fine\" d=\"M61.8 261.5L61.8 258.1\"/><path id=\"church/5\" class=\"fine\" d=\"M59.9 305.6L59.9 299.6L61.8 297.6L63.6 299.6L63.6 305.6M60.4 289.7L60.4 285.9L61.8 284.5L63.3 285.9L63.3 289.7ZM71.2 302.8L71.2 299.1M76.9 302.8L76.9 299.1M82.4 302.8L82.4 299.1\"/><path id=\"tree/0\" class=\"paper fine\" d=\"M249.3 285.1L249.5 297.8L248.5 303.7L246.1 305.6L256.8 305.6L254.4 303.7L253.6 297.8L254.2 285.1Z\"/><path id=\"tree/1\" class=\"soft fine\" d=\"M239.2 287A4.2 4.2 0 0 1 232.9 284.1A3.8 3.8 0 0 1 230.4 278.2A3.7 3.7 0 0 1 233.3 272.8A4 4 0 0 1 235.3 266.5A4.5 4.5 0 0 1 241.7 262.6A4.4 4.4 0 0 1 247.5 258.1A4.4 4.4 0 0 1 254.9 257.2A4.5 4.5 0 0 1 261.2 261.1A4.4 4.4 0 0 1 267.1 265.5A4.1 4.1 0 0 1 269.6 271.9A3.9 3.9 0 0 1 272.5 277.7A4.2 4.2 0 0 1 269.6 284.1A4.1 4.1 0 0 1 263.7 287.5A3.8 3.8 0 0 1 257.3 288A3.6 3.6 0 0 1 251.5 289.5A3.6 3.6 0 0 1 245.6 288A3.8 3.8 0 0 1 239.2 287Z\"/><path id=\"tree/2\" class=\"fine\" d=\"M237.7 278.2A3.3 3.3 0 0 1 242.2 275.3A3.2 3.2 0 0 1 247.1 277.2M253.4 270.4A3.1 3.1 0 0 1 257.8 267.9A3.3 3.3 0 0 1 262.2 270.9M250.5 282.1A3.1 3.1 0 0 1 254.9 279.7A3.1 3.1 0 0 1 259.3 282.1\"/><path id=\"house/0\" class=\"paper fine\" d=\"M335.2 281.6L335.2 273.3L339.8 273.3L339.8 285.7Z\"/><path id=\"house/1\" class=\"paper fine\" d=\"M312.6 305.6L312.6 289.7L343.1 289.7L343.1 305.6Z\"/><path id=\"house/2\" class=\"soft fine\" d=\"M309.8 290.4L317.2 278.3L338.5 278.3L345.9 290.4Z\"/><path id=\"house/3\" class=\"fine\" d=\"M325.5 305.6L325.5 296.3L330.9 296.3L330.9 305.6Z\"/><path id=\"house/4\" class=\"fine\" d=\"M315.9 300.9L315.9 295L321.2 295L321.2 300.9ZM318.5 300.9L318.5 295M334.8 300.9L334.8 295L340.2 295L340.2 300.9ZM337.5 300.9L337.5 295\"/><path id=\"air\" class=\"fine\" d=\"M112 272L112 98M106 108L112 98L118 108M150 272L150 98M144 108L150 98L156 108\"/></svg>"
+      },
+      {
+       "say": "The ground beneath holds both kinds as well, evenly mixed.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"cloud\" class=\"soft ink\" d=\"M178.9 91.8A20.6 18 0 0 1 189.6 114.1A23.5 20.6 0 0 1 209.8 143.9A25.5 22.3 0 0 1 211 186.8A27.4 24 0 0 1 200 217L64.1 217A26.5 23.1 0 0 1 49.5 187A24.5 21.4 0 0 1 49.8 145.7A23.5 20.6 0 0 1 71.4 115A20.6 18 0 0 1 84.5 91.8C80.6 77.3 62.4 66.1 21.2 55.8C14.3 54.1 14.3 49 21.2 47.3C46.7 38.7 74.1 31.8 101.6 30.1C109.4 22.4 119.2 19 131 19C142.7 19 153.5 22.4 160.4 29.3C201.5 29.3 250.5 32.7 293.6 39.6C301.5 41.3 300.5 45.6 293.6 46.4C238.8 55.8 184.8 74.7 178.9 91.8Z\"/><path id=\"u0/0\" class=\"paper fine\" transform=\"translate(72 49)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u0/1\" class=\"solid\" transform=\"translate(72 49)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u1/0\" class=\"paper fine\" transform=\"translate(165 39)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u1/1\" class=\"solid\" transform=\"translate(165 39)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u2/0\" class=\"paper fine\" transform=\"translate(227 45)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u2/1\" class=\"solid\" transform=\"translate(227 45)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u3/0\" class=\"paper fine\" transform=\"translate(103 43)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u3/1\" class=\"solid\" transform=\"translate(103 43)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u4/0\" class=\"paper fine\" transform=\"translate(196 42)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u4/1\" class=\"solid\" transform=\"translate(196 42)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u5/0\" class=\"paper fine\" transform=\"translate(134 39)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u5/1\" class=\"solid\" transform=\"translate(134 39)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"d0/0\" class=\"spot\" transform=\"translate(92 146)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d0/1\" class=\"paper\" transform=\"translate(92 146)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d1/0\" class=\"spot\" transform=\"translate(212 158)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d1/1\" class=\"paper\" transform=\"translate(212 158)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d2/0\" class=\"spot\" transform=\"translate(58 162)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d2/1\" class=\"paper\" transform=\"translate(58 162)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d3/0\" class=\"spot\" transform=\"translate(182 145)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d3/1\" class=\"paper\" transform=\"translate(182 145)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d4/0\" class=\"spot\" transform=\"translate(84 188)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d4/1\" class=\"paper\" transform=\"translate(84 188)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d5/0\" class=\"spot\" transform=\"translate(196 187)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d5/1\" class=\"paper\" transform=\"translate(196 187)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"ground\" class=\"ink\" d=\"M14.5 305.6L378.8 305.6\"/><path id=\"church/0\" class=\"paper fine\" d=\"M65.6 305.6L65.6 295.3L90 295.3L90 305.6Z\"/><path id=\"church/1\" class=\"soft fine\" d=\"M64.6 295.7L67.5 288.7L88.1 288.7L91.5 295.7Z\"/><path id=\"church/2\" class=\"paper fine\" d=\"M57.1 305.6L57.1 281.2L66.5 281.2L66.5 305.6Z\"/><path id=\"church/3\" class=\"soft fine\" d=\"M55.7 281.6L61.8 261.5L68 281.6Z\"/><path id=\"church/4\" class=\"fine\" d=\"M61.8 261.5L61.8 258.1\"/><path id=\"church/5\" class=\"fine\" d=\"M59.9 305.6L59.9 299.6L61.8 297.6L63.6 299.6L63.6 305.6M60.4 289.7L60.4 285.9L61.8 284.5L63.3 285.9L63.3 289.7ZM71.2 302.8L71.2 299.1M76.9 302.8L76.9 299.1M82.4 302.8L82.4 299.1\"/><path id=\"tree/0\" class=\"paper fine\" d=\"M249.3 285.1L249.5 297.8L248.5 303.7L246.1 305.6L256.8 305.6L254.4 303.7L253.6 297.8L254.2 285.1Z\"/><path id=\"tree/1\" class=\"soft fine\" d=\"M239.2 287A4.2 4.2 0 0 1 232.9 284.1A3.8 3.8 0 0 1 230.4 278.2A3.7 3.7 0 0 1 233.3 272.8A4 4 0 0 1 235.3 266.5A4.5 4.5 0 0 1 241.7 262.6A4.4 4.4 0 0 1 247.5 258.1A4.4 4.4 0 0 1 254.9 257.2A4.5 4.5 0 0 1 261.2 261.1A4.4 4.4 0 0 1 267.1 265.5A4.1 4.1 0 0 1 269.6 271.9A3.9 3.9 0 0 1 272.5 277.7A4.2 4.2 0 0 1 269.6 284.1A4.1 4.1 0 0 1 263.7 287.5A3.8 3.8 0 0 1 257.3 288A3.6 3.6 0 0 1 251.5 289.5A3.6 3.6 0 0 1 245.6 288A3.8 3.8 0 0 1 239.2 287Z\"/><path id=\"tree/2\" class=\"fine\" d=\"M237.7 278.2A3.3 3.3 0 0 1 242.2 275.3A3.2 3.2 0 0 1 247.1 277.2M253.4 270.4A3.1 3.1 0 0 1 257.8 267.9A3.3 3.3 0 0 1 262.2 270.9M250.5 282.1A3.1 3.1 0 0 1 254.9 279.7A3.1 3.1 0 0 1 259.3 282.1\"/><path id=\"house/0\" class=\"paper fine\" d=\"M335.2 281.6L335.2 273.3L339.8 273.3L339.8 285.7Z\"/><path id=\"house/1\" class=\"paper fine\" d=\"M312.6 305.6L312.6 289.7L343.1 289.7L343.1 305.6Z\"/><path id=\"house/2\" class=\"soft fine\" d=\"M309.8 290.4L317.2 278.3L338.5 278.3L345.9 290.4Z\"/><path id=\"house/3\" class=\"fine\" d=\"M325.5 305.6L325.5 296.3L330.9 296.3L330.9 305.6Z\"/><path id=\"house/4\" class=\"fine\" d=\"M315.9 300.9L315.9 295L321.2 295L321.2 300.9ZM318.5 300.9L318.5 295M334.8 300.9L334.8 295L340.2 295L340.2 300.9ZM337.5 300.9L337.5 295\"/><path id=\"g0/0\" class=\"paper fine\" transform=\"translate(33.293 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"g0/1\" class=\"solid\" transform=\"translate(33.293 327.054)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"n0/0\" class=\"spot\" transform=\"translate(62.865 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"n0/1\" class=\"paper\" transform=\"translate(62.865 327.054)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"g1/0\" class=\"paper fine\" transform=\"translate(92.437 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"g1/1\" class=\"solid\" transform=\"translate(92.437 327.054)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"n1/0\" class=\"spot\" transform=\"translate(122.009 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"n1/1\" class=\"paper\" transform=\"translate(122.009 327.054)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"g2/0\" class=\"paper fine\" transform=\"translate(151.581 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"g2/1\" class=\"solid\" transform=\"translate(151.581 327.054)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"n2/0\" class=\"spot\" transform=\"translate(181.153 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"n2/1\" class=\"paper\" transform=\"translate(181.153 327.054)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"g3/0\" class=\"paper fine\" transform=\"translate(210.725 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"g3/1\" class=\"solid\" transform=\"translate(210.725 327.054)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"n3/0\" class=\"spot\" transform=\"translate(240.297 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"n3/1\" class=\"paper\" transform=\"translate(240.297 327.054)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"g4/0\" class=\"paper fine\" transform=\"translate(269.869 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"g4/1\" class=\"solid\" transform=\"translate(269.869 327.054)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"n4/0\" class=\"spot\" transform=\"translate(299.441 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"n4/1\" class=\"paper\" transform=\"translate(299.441 327.054)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"g5/0\" class=\"paper fine\" transform=\"translate(329.013 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"g5/1\" class=\"solid\" transform=\"translate(329.013 327.054)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"n5/0\" class=\"spot\" transform=\"translate(358.585 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"n5/1\" class=\"paper\" transform=\"translate(358.585 327.054)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/></svg>",
+       "guess": {
+        "prompt": "What will the storm do to the charge in the ground?",
+        "options": [
+         "Nothing, from so far up",
+         "Drive its negative charge away",
+         "Pull its negative charge up"
+        ],
+        "right": 1
+       }
+      },
+      {
+       "say": "Like charges push each other apart. The ground’s negative charge is driven down and aside, and positive is left on top.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"cloud\" class=\"soft ink\" d=\"M178.9 91.8A20.6 18 0 0 1 189.6 114.1A23.5 20.6 0 0 1 209.8 143.9A25.5 22.3 0 0 1 211 186.8A27.4 24 0 0 1 200 217L64.1 217A26.5 23.1 0 0 1 49.5 187A24.5 21.4 0 0 1 49.8 145.7A23.5 20.6 0 0 1 71.4 115A20.6 18 0 0 1 84.5 91.8C80.6 77.3 62.4 66.1 21.2 55.8C14.3 54.1 14.3 49 21.2 47.3C46.7 38.7 74.1 31.8 101.6 30.1C109.4 22.4 119.2 19 131 19C142.7 19 153.5 22.4 160.4 29.3C201.5 29.3 250.5 32.7 293.6 39.6C301.5 41.3 300.5 45.6 293.6 46.4C238.8 55.8 184.8 74.7 178.9 91.8Z\"/><path id=\"u0/0\" class=\"paper fine\" transform=\"translate(72 49)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u0/1\" class=\"solid\" transform=\"translate(72 49)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u1/0\" class=\"paper fine\" transform=\"translate(165 39)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u1/1\" class=\"solid\" transform=\"translate(165 39)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u2/0\" class=\"paper fine\" transform=\"translate(227 45)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u2/1\" class=\"solid\" transform=\"translate(227 45)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u3/0\" class=\"paper fine\" transform=\"translate(103 43)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u3/1\" class=\"solid\" transform=\"translate(103 43)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u4/0\" class=\"paper fine\" transform=\"translate(196 42)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u4/1\" class=\"solid\" transform=\"translate(196 42)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u5/0\" class=\"paper fine\" transform=\"translate(134 39)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u5/1\" class=\"solid\" transform=\"translate(134 39)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"d0/0\" class=\"spot\" transform=\"translate(92 146)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d0/1\" class=\"paper\" transform=\"translate(92 146)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d1/0\" class=\"spot\" transform=\"translate(212 158)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d1/1\" class=\"paper\" transform=\"translate(212 158)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d2/0\" class=\"spot\" transform=\"translate(58 162)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d2/1\" class=\"paper\" transform=\"translate(58 162)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d3/0\" class=\"spot\" transform=\"translate(182 145)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d3/1\" class=\"paper\" transform=\"translate(182 145)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d4/0\" class=\"spot\" transform=\"translate(84 188)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d4/1\" class=\"paper\" transform=\"translate(84 188)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d5/0\" class=\"spot\" transform=\"translate(196 187)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d5/1\" class=\"paper\" transform=\"translate(196 187)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"ground\" class=\"ink\" d=\"M14.5 305.6L378.8 305.6\"/><path id=\"church/0\" class=\"paper fine\" d=\"M65.6 305.6L65.6 295.3L90 295.3L90 305.6Z\"/><path id=\"church/1\" class=\"soft fine\" d=\"M64.6 295.7L67.5 288.7L88.1 288.7L91.5 295.7Z\"/><path id=\"church/2\" class=\"paper fine\" d=\"M57.1 305.6L57.1 281.2L66.5 281.2L66.5 305.6Z\"/><path id=\"church/3\" class=\"soft fine\" d=\"M55.7 281.6L61.8 261.5L68 281.6Z\"/><path id=\"church/4\" class=\"fine\" d=\"M61.8 261.5L61.8 258.1\"/><path id=\"church/5\" class=\"fine\" d=\"M59.9 305.6L59.9 299.6L61.8 297.6L63.6 299.6L63.6 305.6M60.4 289.7L60.4 285.9L61.8 284.5L63.3 285.9L63.3 289.7ZM71.2 302.8L71.2 299.1M76.9 302.8L76.9 299.1M82.4 302.8L82.4 299.1\"/><path id=\"tree/0\" class=\"paper fine\" d=\"M249.3 285.1L249.5 297.8L248.5 303.7L246.1 305.6L256.8 305.6L254.4 303.7L253.6 297.8L254.2 285.1Z\"/><path id=\"tree/1\" class=\"soft fine\" d=\"M239.2 287A4.2 4.2 0 0 1 232.9 284.1A3.8 3.8 0 0 1 230.4 278.2A3.7 3.7 0 0 1 233.3 272.8A4 4 0 0 1 235.3 266.5A4.5 4.5 0 0 1 241.7 262.6A4.4 4.4 0 0 1 247.5 258.1A4.4 4.4 0 0 1 254.9 257.2A4.5 4.5 0 0 1 261.2 261.1A4.4 4.4 0 0 1 267.1 265.5A4.1 4.1 0 0 1 269.6 271.9A3.9 3.9 0 0 1 272.5 277.7A4.2 4.2 0 0 1 269.6 284.1A4.1 4.1 0 0 1 263.7 287.5A3.8 3.8 0 0 1 257.3 288A3.6 3.6 0 0 1 251.5 289.5A3.6 3.6 0 0 1 245.6 288A3.8 3.8 0 0 1 239.2 287Z\"/><path id=\"tree/2\" class=\"fine\" d=\"M237.7 278.2A3.3 3.3 0 0 1 242.2 275.3A3.2 3.2 0 0 1 247.1 277.2M253.4 270.4A3.1 3.1 0 0 1 257.8 267.9A3.3 3.3 0 0 1 262.2 270.9M250.5 282.1A3.1 3.1 0 0 1 254.9 279.7A3.1 3.1 0 0 1 259.3 282.1\"/><path id=\"house/0\" class=\"paper fine\" d=\"M335.2 281.6L335.2 273.3L339.8 273.3L339.8 285.7Z\"/><path id=\"house/1\" class=\"paper fine\" d=\"M312.6 305.6L312.6 289.7L343.1 289.7L343.1 305.6Z\"/><path id=\"house/2\" class=\"soft fine\" d=\"M309.8 290.4L317.2 278.3L338.5 278.3L345.9 290.4Z\"/><path id=\"house/3\" class=\"fine\" d=\"M325.5 305.6L325.5 296.3L330.9 296.3L330.9 305.6Z\"/><path id=\"house/4\" class=\"fine\" d=\"M315.9 300.9L315.9 295L321.2 295L321.2 300.9ZM318.5 300.9L318.5 295M334.8 300.9L334.8 295L340.2 295L340.2 300.9ZM337.5 300.9L337.5 295\"/><path id=\"g0/0\" class=\"paper fine\" transform=\"translate(64.628 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"g0/1\" class=\"solid\" transform=\"translate(64.628 327.054)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"n0/0\" class=\"spot\" transform=\"translate(27.418 364.264)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"n0/1\" class=\"paper\" transform=\"translate(27.418 364.264)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"g1/0\" class=\"paper fine\" transform=\"translate(95.962 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"g1/1\" class=\"solid\" transform=\"translate(95.962 327.054)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"n1/0\" class=\"spot\" transform=\"translate(252.635 364.264)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"n1/1\" class=\"paper\" transform=\"translate(252.635 364.264)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"g2/0\" class=\"paper fine\" transform=\"translate(127.297 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"g2/1\" class=\"solid\" transform=\"translate(127.297 327.054)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"n2/0\" class=\"spot\" transform=\"translate(283.969 348.597)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"n2/1\" class=\"paper\" transform=\"translate(283.969 348.597)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"g3/0\" class=\"paper fine\" transform=\"translate(158.631 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"g3/1\" class=\"solid\" transform=\"translate(158.631 327.054)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"n3/0\" class=\"spot\" transform=\"translate(311.387 364.264)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"n3/1\" class=\"paper\" transform=\"translate(311.387 364.264)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"g4/0\" class=\"paper fine\" transform=\"translate(189.966 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"g4/1\" class=\"solid\" transform=\"translate(189.966 327.054)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"n4/0\" class=\"spot\" transform=\"translate(336.847 342.722)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"n4/1\" class=\"paper\" transform=\"translate(336.847 342.722)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"g5/0\" class=\"paper fine\" transform=\"translate(221.3 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"g5/1\" class=\"solid\" transform=\"translate(221.3 327.054)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"n5/0\" class=\"spot\" transform=\"translate(364.264 360.347)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"n5/1\" class=\"paper\" transform=\"translate(364.264 360.347)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/></svg>"
+      },
+      {
+       "say": "Nothing has crossed the gap. And when the storm drifts on, the positive patch follows beneath it like a shadow.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"cloud\" class=\"soft ink\" d=\"M264.9 91.8A20.6 18 0 0 1 275.6 114.1A23.5 20.6 0 0 1 295.8 143.9A25.5 22.3 0 0 1 297 186.8A27.4 24 0 0 1 286 217L150.1 217A26.5 23.1 0 0 1 135.5 187A24.5 21.4 0 0 1 135.8 145.7A23.5 20.6 0 0 1 157.4 115A20.6 18 0 0 1 170.5 91.8C166.6 77.3 148.4 66.1 107.2 55.8C100.3 54.1 100.3 49 107.2 47.3C132.7 38.7 160.1 31.8 187.6 30.1C195.4 22.4 205.2 19 217 19C228.7 19 239.5 22.4 246.4 29.3C287.5 29.3 336.5 32.7 379.6 39.6C387.5 41.3 386.5 45.6 379.6 46.4C324.8 55.8 270.8 74.7 264.9 91.8Z\"/><path id=\"u0/0\" class=\"paper fine\" transform=\"translate(158 49)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u0/1\" class=\"solid\" transform=\"translate(158 49)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u1/0\" class=\"paper fine\" transform=\"translate(251 39)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u1/1\" class=\"solid\" transform=\"translate(251 39)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u2/0\" class=\"paper fine\" transform=\"translate(313 45)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u2/1\" class=\"solid\" transform=\"translate(313 45)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u3/0\" class=\"paper fine\" transform=\"translate(189 43)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u3/1\" class=\"solid\" transform=\"translate(189 43)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u4/0\" class=\"paper fine\" transform=\"translate(282 42)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u4/1\" class=\"solid\" transform=\"translate(282 42)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"u5/0\" class=\"paper fine\" transform=\"translate(220 39)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"u5/1\" class=\"solid\" transform=\"translate(220 39)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"d0/0\" class=\"spot\" transform=\"translate(178 146)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d0/1\" class=\"paper\" transform=\"translate(178 146)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d1/0\" class=\"spot\" transform=\"translate(298 158)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d1/1\" class=\"paper\" transform=\"translate(298 158)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d2/0\" class=\"spot\" transform=\"translate(144 162)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d2/1\" class=\"paper\" transform=\"translate(144 162)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d3/0\" class=\"spot\" transform=\"translate(268 145)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d3/1\" class=\"paper\" transform=\"translate(268 145)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d4/0\" class=\"spot\" transform=\"translate(170 188)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d4/1\" class=\"paper\" transform=\"translate(170 188)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"d5/0\" class=\"spot\" transform=\"translate(282 187)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"d5/1\" class=\"paper\" transform=\"translate(282 187)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"ground\" class=\"ink\" d=\"M14.5 305.6L378.8 305.6\"/><path id=\"church/0\" class=\"paper fine\" d=\"M65.6 305.6L65.6 295.3L90 295.3L90 305.6Z\"/><path id=\"church/1\" class=\"soft fine\" d=\"M64.6 295.7L67.5 288.7L88.1 288.7L91.5 295.7Z\"/><path id=\"church/2\" class=\"paper fine\" d=\"M57.1 305.6L57.1 281.2L66.5 281.2L66.5 305.6Z\"/><path id=\"church/3\" class=\"soft fine\" d=\"M55.7 281.6L61.8 261.5L68 281.6Z\"/><path id=\"church/4\" class=\"fine\" d=\"M61.8 261.5L61.8 258.1\"/><path id=\"church/5\" class=\"fine\" d=\"M59.9 305.6L59.9 299.6L61.8 297.6L63.6 299.6L63.6 305.6M60.4 289.7L60.4 285.9L61.8 284.5L63.3 285.9L63.3 289.7ZM71.2 302.8L71.2 299.1M76.9 302.8L76.9 299.1M82.4 302.8L82.4 299.1\"/><path id=\"tree/0\" class=\"paper fine\" d=\"M249.3 285.1L249.5 297.8L248.5 303.7L246.1 305.6L256.8 305.6L254.4 303.7L253.6 297.8L254.2 285.1Z\"/><path id=\"tree/1\" class=\"soft fine\" d=\"M239.2 287A4.2 4.2 0 0 1 232.9 284.1A3.8 3.8 0 0 1 230.4 278.2A3.7 3.7 0 0 1 233.3 272.8A4 4 0 0 1 235.3 266.5A4.5 4.5 0 0 1 241.7 262.6A4.4 4.4 0 0 1 247.5 258.1A4.4 4.4 0 0 1 254.9 257.2A4.5 4.5 0 0 1 261.2 261.1A4.4 4.4 0 0 1 267.1 265.5A4.1 4.1 0 0 1 269.6 271.9A3.9 3.9 0 0 1 272.5 277.7A4.2 4.2 0 0 1 269.6 284.1A4.1 4.1 0 0 1 263.7 287.5A3.8 3.8 0 0 1 257.3 288A3.6 3.6 0 0 1 251.5 289.5A3.6 3.6 0 0 1 245.6 288A3.8 3.8 0 0 1 239.2 287Z\"/><path id=\"tree/2\" class=\"fine\" d=\"M237.7 278.2A3.3 3.3 0 0 1 242.2 275.3A3.2 3.2 0 0 1 247.1 277.2M253.4 270.4A3.1 3.1 0 0 1 257.8 267.9A3.3 3.3 0 0 1 262.2 270.9M250.5 282.1A3.1 3.1 0 0 1 254.9 279.7A3.1 3.1 0 0 1 259.3 282.1\"/><path id=\"house/0\" class=\"paper fine\" d=\"M335.2 281.6L335.2 273.3L339.8 273.3L339.8 285.7Z\"/><path id=\"house/1\" class=\"paper fine\" d=\"M312.6 305.6L312.6 289.7L343.1 289.7L343.1 305.6Z\"/><path id=\"house/2\" class=\"soft fine\" d=\"M309.8 290.4L317.2 278.3L338.5 278.3L345.9 290.4Z\"/><path id=\"house/3\" class=\"fine\" d=\"M325.5 305.6L325.5 296.3L330.9 296.3L330.9 305.6Z\"/><path id=\"house/4\" class=\"fine\" d=\"M315.9 300.9L315.9 295L321.2 295L321.2 300.9ZM318.5 300.9L318.5 295M334.8 300.9L334.8 295L340.2 295L340.2 300.9ZM337.5 300.9L337.5 295\"/><path id=\"g0/0\" class=\"paper fine\" transform=\"translate(150.798 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"g0/1\" class=\"solid\" transform=\"translate(150.798 327.054)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"n0/0\" class=\"spot\" transform=\"translate(27.418 360.347)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"n0/1\" class=\"paper\" transform=\"translate(27.418 360.347)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"g1/0\" class=\"paper fine\" transform=\"translate(182.132 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"g1/1\" class=\"solid\" transform=\"translate(182.132 327.054)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"n1/0\" class=\"spot\" transform=\"translate(54.835 342.722)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"n1/1\" class=\"paper\" transform=\"translate(54.835 342.722)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"g2/0\" class=\"paper fine\" transform=\"translate(213.467 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"g2/1\" class=\"solid\" transform=\"translate(213.467 327.054)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"n2/0\" class=\"spot\" transform=\"translate(82.253 364.264)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"n2/1\" class=\"paper\" transform=\"translate(82.253 364.264)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"g3/0\" class=\"paper fine\" transform=\"translate(244.801 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"g3/1\" class=\"solid\" transform=\"translate(244.801 327.054)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"n3/0\" class=\"spot\" transform=\"translate(109.671 344.68)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"n3/1\" class=\"paper\" transform=\"translate(109.671 344.68)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"g4/0\" class=\"paper fine\" transform=\"translate(276.136 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"g4/1\" class=\"solid\" transform=\"translate(276.136 327.054)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"n4/0\" class=\"spot\" transform=\"translate(340.763 364.264)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"n4/1\" class=\"paper\" transform=\"translate(340.763 364.264)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/><path id=\"g5/0\" class=\"paper fine\" transform=\"translate(307.47 327.054)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"g5/1\" class=\"solid\" transform=\"translate(307.47 327.054)\" d=\"M-0.8 0.3L2.3 0.3L2.3 4.4L6.5 4.4L6.5 7.6L2.3 7.6L2.3 11.7L-0.8 11.7L-0.8 7.6L-4.9 7.6L-4.9 4.4L-0.8 4.4Z\"/><path id=\"n5/0\" class=\"spot\" transform=\"translate(366.223 348.597)\" d=\"M-9.5 6A10.3 10.3 0 0 1 11.1 6A10.3 10.3 0 0 1 -9.5 6Z\"/><path id=\"n5/1\" class=\"paper\" transform=\"translate(366.223 348.597)\" d=\"M-4.9 4.4L6.5 4.4L6.5 7.6L-4.9 7.6Z\"/></svg>"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Understanding Lightning: Thunderstorm Electrification (US National Weather Service)",
+    "url": "https://www.weather.gov/safety/lightning-science-electrification",
+    "quote": "The result is that the upper part of the thunderstorm cloud becomes positively charged while the middle to lower part of the thunderstorm cloud becomes negatively charged",
+    "where": "Paragraph 4"
+   }
+  },
+  {
+   "title": "Air Gives Way",
+   "claim": "Air holds electric charge back until the pull on it grows too strong. Then the air itself breaks down and carries the charge.",
+   "why": "It explains the rhythm of a storm: a long wait while the charge builds, then everything at once.",
+   "text": "The snap between your finger and a doorknob is lightning, a few millimeters long. Air is such a good insulator that the charge has to wait on your fingertip. Then the gap shrinks, the pull passes about 30,000 volts for every centimeter, and electrons are torn from the air’s own molecules. What was a wall is suddenly a wire. A storm does this across kilometers. How its first spark starts is still a puzzle, because the pull measured inside clouds looks far too weak. Lightning is often thought to slip through the air because air lets electricity pass. Air does not. It has to be broken first.",
+   "kind": "concept",
+   "section": "The cloud",
+   "scene": "A fingertip and a round brass doorknob almost touching, with a tiny jagged red spark leaping across the gap.",
+   "picture": "p_gn4p95sq4j",
+   "needs": [
+    "Where the Charge Gathers"
+   ],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "Charge can build up in a cloud for many minutes before anything happens. What holds it back?",
+     "answer": "Air hardly lets electricity through",
+     "parts": [
+      {
+       "says": "Air hardly lets electricity through",
+       "core": true
+      }
+     ],
+     "why": "When it does let go, a kilometers-long path opens in a fraction of a second.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "Air hardly lets electricity through",
+        "note": "It is one of the best insulators there is, until the pull becomes too strong for it."
+       },
+       {
+        "text": "The ground below pushes it away",
+        "note": "The ground under a storm is positive, so it pulls on the negative charge above."
+       },
+       {
+        "text": "There is no metal for it to follow",
+        "note": "Lightning needs no metal. It makes its own path out of air."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "Rubber, glass and dry air hardly let any charge through. What is such a material called?",
+     "answer": "An insulator",
+     "parts": [
+      {
+       "says": "Insulator",
+       "core": true
+      }
+     ],
+     "why": "The opposite is a conductor, such as copper, salt water or you.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "insulator",
+       "electrical insulator"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "How many volts does it take to drive a spark across one centimeter of dry air?",
+     "answer": "About 30,000 volts",
+     "parts": [
+      {
+       "says": "About 30,000 volts",
+       "core": true
+      }
+     ],
+     "why": "So a three-millimeter snap from a doorknob takes nearly ten thousand volts. It hardly hurts because there is so little charge behind it.",
+     "rung": 3,
+     "body": {
+      "kind": "estimate",
+      "value": 30000,
+      "unit": "volts",
+      "low": 1,
+      "high": 1000000,
+      "within": 30000,
+      "scale": "log"
+     }
+    },
+    {
+     "prompt": "Instruments flown into storms hardly ever find even a tenth of the pull it takes to break down air. What is puzzling about that?",
+     "answer": "That lightning starts at all. The pull seems far too weak for a first spark.",
+     "parts": [
+      {
+       "says": "Lightning happens although the pull seems too weak to start it",
+       "core": true
+      }
+     ],
+     "why": "One idea is that cosmic rays, fast particles from far out in space, set it off.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Why does lightning come in sudden flashes and not as a steady trickle?",
+     "answer": "Air holds the charge back until the pull is strong enough to break it down. Then it all goes at once.",
+     "parts": [
+      {
+       "says": "Air holds the charge back until the pull is strong enough to break it down",
+       "core": true
+      },
+      {
+       "says": "Then it suddenly conducts, and lets the charge go all at once",
+       "core": false
+      }
+     ],
+     "why": "Afterward the air mends itself, and the wait begins again.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "High power lines are bare metal, with no coating at all. What keeps their current from leaking away?",
+     "answer": "The air around them, which insulates as long as the gap is wide enough.",
+     "parts": [
+      {
+       "says": "The air around them, which is an insulator",
+       "core": true
+      }
+     ],
+     "why": "Where a wire has to come near its tower, it hangs from a long string of glass or porcelain disks.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "the air",
+       "air is an insulator"
+      ],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "Walk across a carpet in your socks, and spare charge gathers on you. Then you reach for a doorknob.",
+       "scene": "starters/storms/air-gives-way-0"
+      },
+      {
+       "say": "It all crowds to your fingertip and has to wait there. Air is an excellent insulator.",
+       "scene": "starters/storms/air-gives-way-1",
+       "guess": {
+        "prompt": "Move closer, and something gives way. What is it?",
+        "options": [
+         "Your skin",
+         "The air",
+         "The metal"
+        ],
+        "right": 1
+       }
+      },
+      {
+       "say": "The air. Past about 30,000 volts for every centimeter its molecules come apart, and electrons break loose.",
+       "scene": "starters/storms/air-gives-way-2"
+      },
+      {
+       "say": "For an instant the wall was a wire. The charge leaped across with a snap: lightning, a few millimeters long.",
+       "scene": "starters/storms/air-gives-way-3"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "How Lightning Works (Joe Dwyer, NOVA, PBS)",
+    "url": "https://www.pbs.org/wgbh/nova/article/how-lightning-works/",
+    "quote": "the electric field needs to surpass the conventional breakdown field, the point at which air loses its insulating properties and becomes capable of conducting electricity. For air, this is about 70,000 volts per inch at sea level.",
+    "where": "Paragraph 2"
+   }
+  },
+  {
+   "title": "The Leader Steps Down",
+   "claim": "Before the flash you see, a faint channel called the stepped leader feels its way down in jumps of about fifty meters.",
+   "why": "In any photograph of lightning you can see where it stopped and set off again: at every crook.",
+   "text": "A camera that takes thousands of pictures a second catches what the eye misses. First a thin channel of negative charge leaves the cloud, stops after about fifty meters, the length of an Olympic pool, and an instant later jumps again. Each jump may set off in a new direction, or in two, which is why lightning is crooked and forked. The whole descent takes a few hundredths of a second. People say lightning picks the easiest path to the ground. The leader cannot. It answers only to the air close around its tip, and for most of the way it has no idea the ground is there.",
+   "kind": "concept",
+   "section": "The flash",
+   "scene": "A bare winter tree hanging upside down, its thin crooked branches reaching downward, with only the tip of its lowest twig red.",
+   "picture": "p_y691e9yhsa",
+   "needs": [
+    "Air Gives Way"
+   ],
+   "like": [
+    "The Flash Runs Up"
+   ],
+   "questions": [
+    {
+     "prompt": "Why is a flash of lightning crooked?",
+     "answer": "It came down in jumps, each its own way",
+     "parts": [
+      {
+       "says": "It came down in jumps, each its own way",
+       "core": true
+      }
+     ],
+     "why": "Its forks are places where one jump went two ways.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "Gusts of wind push it about as it falls",
+        "note": "It is over so fast that even a gale can shift it only a little."
+       },
+       {
+        "text": "It came down in jumps, each its own way",
+        "note": "Every fifty meters or so it stops, then sets off wherever the nearby air gives way."
+       },
+       {
+        "text": "It steers around the heaviest rain",
+        "note": "It cannot steer. It answers only to the air close around its tip."
+       }
+      ],
+      "right": 1
+     }
+    },
+    {
+     "prompt": "The faint channel that comes down ahead of the flash, jump by jump, is called the stepped ____.",
+     "answer": "Leader",
+     "parts": [
+      {
+       "says": "Leader",
+       "core": true
+      }
+     ],
+     "why": "High-speed cameras show it. No eye is quick enough.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "leader",
+       "stepped leader"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "How far does lightning come down in each of its jumps, before the flash?",
+     "answer": "About 50 meters",
+     "parts": [
+      {
+       "says": "About 50 meters",
+       "core": true
+      }
+     ],
+     "why": "That is an Olympic pool. From a cloud five kilometers up it takes about a hundred of them.",
+     "rung": 3,
+     "body": {
+      "kind": "estimate",
+      "value": 50,
+      "unit": "m",
+      "low": 10,
+      "high": 10000,
+      "within": 30,
+      "scale": "log"
+     }
+    },
+    {
+     "prompt": "People say lightning picks the easiest path to the ground. Why can the stepped leader not do that?",
+     "answer": "It senses only the air close to its tip, so it cannot know what lies farther down.",
+     "parts": [
+      {
+       "says": "It responds only to what is near its tip, not to the ground far below",
+       "core": true
+      }
+     ],
+     "why": "It is less like a river finding the sea than like someone feeling their way down a dark stair.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A photograph shows lightning whose forks all open upward, spreading from the top of a tall radio mast into the cloud. Where did its leader start?",
+     "answer": "At the top of the mast, and it grew upward.",
+     "parts": [
+      {
+       "says": "At the mast (at the bottom), growing up toward the cloud",
+       "core": true
+      }
+     ],
+     "why": "Very tall towers often start their own lightning. Forks open the way the leader was going.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "at the mast",
+       "from the mast",
+       "at the bottom",
+       "on the mast"
+      ],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "The base of a storm is crowded with negative charge. It pushes to get away, and the air below holds it back.",
+       "scene": "starters/storms/the-leader-steps-down-0"
+      },
+      {
+       "say": "In one spot the air gives way. A thin channel, the stepped leader, runs down about fifty meters and stops.",
+       "scene": "starters/storms/the-leader-steps-down-1"
+      },
+      {
+       "say": "An instant later it jumps again, and again. At some jumps it splits in two.",
+       "scene": "starters/storms/the-leader-steps-down-2",
+       "guess": {
+        "prompt": "How does it find its way to the ground?",
+        "options": [
+         "It aims for the tallest thing",
+         "It takes the easiest path",
+         "It feels only the air at its tip"
+        ],
+        "right": 2
+       }
+      },
+      {
+       "say": "It has no idea the ground is there. It feels only the air around its tip, so it wanders, and leaves dead ends.",
+       "scene": "starters/storms/the-leader-steps-down-3"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Understanding Lightning: Initiation of a Stepped Leader (US National Weather Service)",
+    "url": "https://www.weather.gov/safety/lightning-science-initiation-stepped-leader",
+    "quote": "the stepped leader only senses charges within about 50 meters of the leader tip",
+    "where": "Paragraph 4"
+   }
+  },
+  {
+   "title": "The Ground Reaches Up",
+   "claim": "Where lightning strikes is settled from below. Sparks climb from trees, roofs and people, and whichever meets the leader first is hit.",
+   "why": "It tells you what not to be in a storm: the tallest thing around, or right beside it.",
+   "text": "When the leader comes within about a hundred meters of the ground, the ground reaches back. The pull is now so strong that thin sparks, called streamers, climb from treetops, chimneys and even people’s heads. Several may rise at once. The first to touch the leader completes the path, and whatever sent it up is struck. Tall things that stand alone win most often, because their streamers start higher. Metal is widely believed to draw lightning. It does not. A wooden post on a bare hill is likelier to be hit than a steel gate lying in the grass, because height and standing alone are what count.",
+   "kind": "concept",
+   "section": "The flash",
+   "scene": "A lone broad oak with one thin crooked red spark climbing from its topmost twig.",
+   "picture": "p_q1kjb4n12m",
+   "needs": [
+    "The Leader Steps Down",
+    "Where the Charge Gathers"
+   ],
+   "like": [
+    "The Leader Steps Down"
+   ],
+   "questions": [
+    {
+     "prompt": "What settles exactly where lightning will strike?",
+     "answer": "A spark rising from below to meet it",
+     "parts": [
+      {
+       "says": "A spark rising from below to meet it",
+       "core": true
+      }
+     ],
+     "why": "The last hundred meters decide everything.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "A spark rising from below to meet it",
+        "note": "Tall things send up streamers as the leader comes near. The first to touch it is struck."
+       },
+       {
+        "text": "Its aim as it sets out from the cloud",
+        "note": "It has no aim. For most of the way down it cannot sense the ground at all."
+       },
+       {
+        "text": "The nearest large piece of metal",
+        "note": "Metal carries lightning well but does not draw it. Height and standing alone are what count."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "The thin spark that climbs from a treetop toward a coming leader is called a ____.",
+     "answer": "Streamer",
+     "parts": [
+      {
+       "says": "Streamer",
+       "core": true
+      }
+     ],
+     "why": "Most streamers never connect. They fade when another one wins.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "streamer",
+       "upward streamer",
+       "positive streamer"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Several streamers rise from the ground at once. Which of them decides what is struck?",
+     "answer": "The first one to touch the leader",
+     "parts": [
+      {
+       "says": "The first to meet (touch) the leader",
+       "core": true
+      }
+     ],
+     "why": "It is often from the tallest thing nearby, but not always: lightning also strikes open grass beside a wood.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "the first to meet the leader",
+       "the one that connects",
+       "the one that meets the leader first"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Why is a tall tree standing alone struck more often than the grass around it?",
+     "answer": "Its streamers start higher up, so one of them meets the leader first.",
+     "parts": [
+      {
+       "says": "Its streamers start higher (nearer the leader), so they meet it first",
+       "core": true
+      }
+     ],
+     "why": "The Empire State Building is struck more than twenty times a year.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A lightning rod cannot drain a storm of its charge. What is it there to do?",
+     "answer": "To send up the first streamer, so the strike lands on the rod and runs safely to the ground.",
+     "parts": [
+      {
+       "says": "To be the thing that is struck, by sending up the streamer that meets the leader",
+       "core": true
+      },
+      {
+       "says": "Its cable carries the current safely into the ground",
+       "core": false
+      }
+     ],
+     "why": "Benjamin Franklin hoped his rods would quietly empty the cloud. They work, for another reason.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "You are on a bare mountain top as a storm comes near, and your hair begins to stand on end. What is happening?",
+     "answer": "Charge is gathering on you. A streamer may be about to rise from your head.",
+     "parts": [
+      {
+       "says": "Charge is gathering on you, so lightning may be about to strike",
+       "core": true
+      }
+     ],
+     "why": "In 1975 two brothers and their sister, on a rock in California, laughed and photographed one another like that. Minutes later, on the way down, lightning struck one of them. Go down at once, and into a building or a closed car.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "The leader is a hundred meters up now. Below it stand a house, a tall oak and a few bushes.",
+       "scene": "starters/storms/the-ground-reaches-up-0"
+      },
+      {
+       "say": "Now the ground reaches back. Thin sparks, called streamers, climb from the chimney, from the treetop, even from the bushes.",
+       "scene": "starters/storms/the-ground-reaches-up-1",
+       "guess": {
+        "prompt": "Which of them will be struck?",
+        "options": [
+         "Whichever has metal in it",
+         "Whichever spark meets it first",
+         "Always the tallest"
+        ],
+        "right": 1
+       }
+      },
+      {
+       "say": "The first streamer to touch the leader closes the path, and whatever sent it up is struck.",
+       "scene": "starters/storms/the-ground-reaches-up-2"
+      },
+      {
+       "say": "Tall things win most often, because their streamers start higher. In an open field, the tallest thing is you.",
+       "scene": "starters/storms/the-ground-reaches-up-3"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Severe Weather 101: Lightning Basics (NOAA National Severe Storms Laboratory)",
+    "url": "https://www.nssl.noaa.gov/education/svrwx101/lightning/",
+    "quote": "When it gets less than roughly a hundred yards of the ground, objects like trees and bushes and buildings start sending up sparks to meet it.",
+    "where": "Where does lightning strike?"
+   }
+  },
+  {
+   "title": "The Flash Runs Up",
+   "claim": "The bright part of a lightning strike runs from the ground up to the cloud, along the path the leader brought down.",
+   "why": "What comes down is too faint to see, and what you see is going up.",
+   "text": "When a traffic light turns green, the first car moves, then the second, then the third. Every car drives forward, yet the starting runs backward down the line. Lightning does the same. The instant the leader meets a streamer, the charge nearest the ground pours out, then the charge above it, and so on up to the cloud. That wave is the blinding part, the return stroke, and it climbs at about a third of the speed of light. The charge goes down while the light goes up. People take it for a bolt from the sky because it is too fast to follow, and its forks point down.",
+   "kind": "concept",
+   "section": "The flash",
+   "scene": "A runner sprinting up a jagged bolt of lightning as if it were a staircase, with only the runner’s shoes red.",
+   "picture": "p_pq06sb62zc",
+   "needs": [
+    "The Ground Reaches Up"
+   ],
+   "like": [
+    "The Leader Steps Down"
+   ],
+   "questions": [
+    {
+     "prompt": "When lightning strikes a field, which way does the blinding part of it travel?",
+     "answer": "Up, toward the cloud",
+     "parts": [
+      {
+       "says": "Up, toward the cloud",
+       "core": true
+      }
+     ],
+     "why": "The whole climb takes less than a thousandth of a second, so no eye can tell.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "Down, out of the cloud",
+        "note": "A faint leader does come down first. The bright stroke then runs back up its path."
+       },
+       {
+        "text": "Both ways, from the middle",
+        "note": "It begins where leader and streamer meet, close to the ground, and nearly all of its way is up."
+       },
+       {
+        "text": "Up, toward the cloud",
+        "note": "The channel lights up from the bottom, at about a third of the speed of light."
+       }
+      ],
+      "right": 2
+     }
+    },
+    {
+     "prompt": "Put the moments of a lightning strike in order.",
+     "answer": "Charge parts inside the cloud, then A faint leader steps down, then A streamer rises to meet it, then A bright stroke runs up the path, then Thunder rolls out",
+     "parts": [
+      {
+       "says": "Charge parts inside the cloud, then A faint leader steps down, then A streamer rises to meet it, then A bright stroke runs up the path, then Thunder rolls out",
+       "core": true
+      }
+     ],
+     "why": "Everything between the leader and the bright stroke is over in less than a tenth of a second.",
+     "rung": 3,
+     "body": {
+      "kind": "order",
+      "items": [
+       "Charge parts inside the cloud",
+       "A faint leader steps down",
+       "A streamer rises to meet it",
+       "A bright stroke runs up the path",
+       "Thunder rolls out"
+      ]
+     }
+    },
+    {
+     "prompt": "What is the bright upward stroke of lightning called?",
+     "answer": "The return stroke",
+     "parts": [
+      {
+       "says": "The return stroke",
+       "core": true
+      }
+     ],
+     "why": "It is the only part of the strike that most people have ever seen.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "return stroke",
+       "the return stroke"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "In most strikes the charge flows down, yet the light climbs up. How can both be true?",
+     "answer": "The charge nearest the ground drains first, then the charge above it, so the glow starts at the bottom and climbs.",
+     "parts": [
+      {
+       "says": "The lowest part of the channel drains first, then each part above it in turn",
+       "core": true
+      }
+     ],
+     "why": "Pull out a bath plug and it is the water nearest the drain that goes first.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Lightning often flickers three or four times in one crooked line. What is most likely happening?",
+     "answer": "More charge is coming down the same channel, and the bright stroke runs up it again each time.",
+     "parts": [
+      {
+       "says": "Several strokes follow one another through the same channel",
+       "core": true
+      }
+     ],
+     "why": "So lightning does strike the same place twice, often within a tenth of a second.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "The leader has met the spark from an oak. A channel full of negative charge hangs from the cloud to the ground, still dim.",
+       "scene": "starters/storms/the-flash-runs-up-0"
+      },
+      {
+       "say": "The charge nearest the ground pours out first. Wherever charge runs, the air blazes.",
+       "scene": "starters/storms/the-flash-runs-up-1",
+       "guess": {
+        "prompt": "Which way will the blaze travel?",
+        "options": [
+         "Down, along with the charge",
+         "Up, to the cloud",
+         "Out from the middle"
+        ],
+        "right": 1
+       }
+      },
+      {
+       "say": "With that gone, the charge above it has room to fall, and then the charge above that, like cars leaving a traffic light.",
+       "scene": "starters/storms/the-flash-runs-up-2"
+      },
+      {
+       "say": "So the blaze, called the return stroke, climbs to the cloud at a third of the speed of light. The charge comes down. What you see goes up.",
+       "scene": "starters/storms/the-flash-runs-up-3"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Severe Weather 101: Lightning FAQ (NOAA National Severe Storms Laboratory)",
+    "url": "https://www.nssl.noaa.gov/education/svrwx101/lightning/faq/",
+    "quote": "Cloud-to-ground (CG) lightning comes from the sky down, but the part you see comes from the ground up.",
+    "where": "Does lightning strike from the sky down, or the ground up?"
+   }
+  },
+  {
+   "title": "Hotter Than the Sun’s Surface",
+   "claim": "Lightning heats a thin thread of air to about 30,000 °C, five times as hot as the surface of the sun.",
+   "why": "That sudden heat is what makes thunder, and what melts sand into tubes of glass where lightning hits a beach.",
+   "text": "The wires of a toaster glow because current is being forced through something that resists it. Air resists far more. A flash of lightning drives some 30,000 amperes through a thread of air a few centimeters wide, and in a few millionths of a second that air reaches about 30,000 °C (54,000 °F). The surface of the sun is at 5,500 °C. The heat is not brought down from the cloud. It is made on the spot, all along the path. People like to say that lightning is hotter than the sun. It is hotter than the sun’s surface. The center of the sun is at fifteen million degrees.",
+   "kind": "fact",
+   "section": "The flash",
+   "scene": "A glass thermometer with a plain unmarked stem, cracked open at the top, its red column bursting out past the end.",
+   "picture": "p_k92bzd6z93",
+   "needs": [
+    "The Flash Runs Up"
+   ],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "What makes the air in a flash of lightning so hot?",
+     "answer": "The huge current being forced through it",
+     "parts": [
+      {
+       "says": "The huge current being forced through it",
+       "core": true
+      }
+     ],
+     "why": "It takes a few millionths of a second.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "The friction of the bolt rushing through",
+        "note": "Nothing solid rushes anywhere. The heat comes from current forced through air that resists it."
+       },
+       {
+        "text": "The huge current being forced through it",
+        "note": "Air is a very poor conductor, and what resists a current is heated by it, like the wires of a toaster."
+       },
+       {
+        "text": "The heat stored in the cloud above it",
+        "note": "Most of the cloud is below freezing. The heat is made on the spot."
+       }
+      ],
+      "right": 1
+     }
+    },
+    {
+     "prompt": "The air in a flash of lightning is about ____ times as hot as the surface of the sun.",
+     "answer": "Five",
+     "parts": [
+      {
+       "says": "Five",
+       "core": true
+      }
+     ],
+     "why": "A candle flame, at its hottest, reaches about 1,400 °C.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "five",
+       "5",
+       "five times",
+       "5 times"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "How hot does the air in a flash of lightning get?",
+     "answer": "About 30,000 °C (54,000 °F)",
+     "parts": [
+      {
+       "says": "About 30,000 °C (54,000 °F)",
+       "core": true
+      }
+     ],
+     "why": "Nothing else in the weather comes near it.",
+     "rung": 3,
+     "body": {
+      "kind": "estimate",
+      "value": 30000,
+      "unit": "°C",
+      "low": 10,
+      "high": 1000000,
+      "within": 30000,
+      "scale": "log"
+     }
+    },
+    {
+     "prompt": "A thick copper wire can carry a lightning strike and only grow warm. Why does air in its place turn white-hot?",
+     "answer": "Air resists the current far more, and resistance turns current into heat.",
+     "parts": [
+      {
+       "says": "Air is a much poorer conductor (it resists the current more), so the current heats it more",
+       "core": true
+      }
+     ],
+     "why": "That is how a lightning rod’s cable survives what splits a tree.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "People say lightning is hotter than the sun. In what way is that only half true?",
+     "answer": "It is hotter than the sun’s surface, but the sun’s center is hundreds of times hotter still.",
+     "parts": [
+      {
+       "says": "It beats only the sun’s surface; the inside (center) of the sun is far hotter",
+       "core": true
+      }
+     ],
+     "why": "Fifteen million degrees against thirty thousand.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Lightning often blows a long strip of bark off a tree. What in the tree could burst out like that?",
+     "answer": "Its sap, boiled to steam in an instant.",
+     "parts": [
+      {
+       "says": "Water or sap, suddenly turned to steam",
+       "core": true
+      }
+     ],
+     "why": "As steam, water takes up more than a thousand times as much room.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "sap",
+       "water",
+       "steam",
+       "the sap turning to steam",
+       "moisture"
+      ],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "A thermometer for very hot things. In molten iron, at about 1,540 °C, its column hardly leaves the bottom.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"pot\" class=\"soft\" d=\"M130 296L246 296L236 366L140 366Z\"/><path id=\"pot/1\" class=\"solid\" d=\"M114 280L126 280L138 366L238 366L250 280L262 280L248 380L128 380Z\"/><path id=\"pot/2\" class=\"fine\" d=\"M128 296L248 296\"/><path id=\"glass\" class=\"paper ink\" d=\"M173 288L173 36A15 15 0 0 1 203 36L203 288A27 27 0 1 1 173 288Z\"/><path id=\"scale\" class=\"fine\" d=\"M173 282L163 282M173 242.3L163 242.3M173 202.7L163 202.7M173 163L163 163M173 123.3L163 123.3M173 83.7L163 83.7M173 44L163 44\"/><path id=\"ball\" class=\"solid\" d=\"M169.5 310A18.5 18.5 0 0 1 206.5 310A18.5 18.5 0 0 1 169.5 310Z\"/><path id=\"column\" class=\"solid\" d=\"M181.5 269.8L194.5 269.8L194.5 302L181.5 302Z\"/><path id=\"m1\" class=\"ink\" d=\"M203 269.8L237 269.8\"/><text id=\"n1\" class=\"label\" x=\"246\" y=\"275.8\">molten iron</text></svg>"
+      },
+      {
+       "say": "On the surface of the sun, at 5,500 °C, it would stand here.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"rays\" class=\"fine\" d=\"M30.8 345.3L23.5 329.9M52.1 335.9L48.8 327.5M74 327.7L68.5 311.6M96.3 320.9L93.9 312.2M119 315.4L115.5 298.8M141.9 311.3L140.6 302.4M234.9 308.6L235.7 299.6M258.1 311.3L260.6 294.5M281 315.4L282.9 306.6M303.7 320.9L308.2 304.5M326 327.7L328.9 319.2M347.9 335.9L354.3 320.1M369.2 345.3L373.1 337.2\"/><path id=\"sun\" class=\"soft ink\" d=\"M-184 700A384 384 0 0 1 584 700A384 384 0 0 1 -184 700Z\"/><path id=\"glass\" class=\"paper ink\" d=\"M173 288L173 36A15 15 0 0 1 203 36L203 288A27 27 0 1 1 173 288Z\"/><path id=\"scale\" class=\"fine\" d=\"M173 282L163 282M173 242.3L163 242.3M173 202.7L163 202.7M173 163L163 163M173 123.3L163 123.3M173 83.7L163 83.7M173 44L163 44\"/><path id=\"ball\" class=\"solid\" d=\"M169.5 310A18.5 18.5 0 0 1 206.5 310A18.5 18.5 0 0 1 169.5 310Z\"/><path id=\"column\" class=\"solid\" d=\"M181.5 238.4L194.5 238.4L194.5 302L181.5 302Z\"/><path id=\"m1\" class=\"ink\" d=\"M203 269.8L237 269.8\"/><text id=\"n1\" class=\"label\" x=\"246\" y=\"275.8\">molten iron</text><path id=\"m2\" class=\"ink\" d=\"M203 238.4L237 238.4\"/><text id=\"n2\" class=\"label\" x=\"246\" y=\"242.4\">sun’s surface</text></svg>",
+       "guess": {
+        "prompt": "Now hold it in a flash of lightning. How high will it go?",
+        "options": [
+         "Not even this high",
+         "A little higher",
+         "Far higher"
+        ],
+        "right": 2
+       }
+      },
+      {
+       "say": "To about 30,000 °C, five times as hot. The heat is made on the spot, as the current is forced through air that resists it.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"sun\" class=\"soft ink\" d=\"M-184 860A384 384 0 0 1 584 860A384 384 0 0 1 -184 860Z\"/><path id=\"bolt\" class=\"spot\" d=\"M22 14L80 96L58 108L112 194L90 206L174 298L118 200L140 188L88 100L110 88L50 14ZM204 324L254 346L242 358L302 390L270 352L282 340Z\"/><path id=\"glass\" class=\"paper ink\" d=\"M173 288L173 36A15 15 0 0 1 203 36L203 288A27 27 0 1 1 173 288Z\"/><path id=\"scale\" class=\"fine\" d=\"M173 282L163 282M173 242.3L163 242.3M173 202.7L163 202.7M173 163L163 163M173 123.3L163 123.3M173 83.7L163 83.7M173 44L163 44\"/><path id=\"ball\" class=\"solid\" d=\"M169.5 310A18.5 18.5 0 0 1 206.5 310A18.5 18.5 0 0 1 169.5 310Z\"/><path id=\"column\" class=\"solid\" d=\"M181.5 44L194.5 44L194.5 302L181.5 302Z\"/><path id=\"m1\" class=\"ink\" d=\"M203 269.8L237 269.8\"/><text id=\"n1\" class=\"label\" x=\"246\" y=\"275.8\">molten iron</text><path id=\"m2\" class=\"ink\" d=\"M203 238.4L237 238.4\"/><text id=\"n2\" class=\"label\" x=\"246\" y=\"242.4\">sun’s surface</text><path id=\"m3\" class=\"spot-line\" d=\"M203 44L237 44\"/><text id=\"n3\" class=\"label spot-text\" x=\"246\" y=\"50\">lightning</text></svg>"
+      },
+      {
+       "say": "Hotter than the sun’s surface, but not than the sun. Make room on the scale for its center, at fifteen million degrees, and lightning all but vanishes.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"rays\" class=\"fine\" d=\"M257.6 323.9L271.4 326.6M247 349.4L253.7 353.9M227.4 369L235.2 380.7M201.9 379.6L203.4 387.5M174.1 379.6L171.4 393.4M148.6 369L144.1 375.7M129 349.4L117.3 357.2M118.4 323.9L110.5 325.4M118.4 296.1L104.6 293.4M129 270.6L122.3 266.1M148.6 251L140.8 239.3M227.4 251L231.9 244.3M247 270.6L258.7 262.8M257.6 296.1L265.5 294.6\"/><path id=\"sun\" class=\"soft ink\" d=\"M124 310A64 64 0 0 1 252 310A64 64 0 0 1 124 310Z\"/><path id=\"glass\" class=\"paper ink\" d=\"M173 288L173 36A15 15 0 0 1 203 36L203 288A27 27 0 1 1 173 288Z\"/><path id=\"scale\" class=\"fine\" d=\"M173 282L163 282M173 281.9L163 281.9M173 281.8L163 281.8M173 281.8L163 281.8M173 281.7L163 281.7M173 281.6L163 281.6M173 281.5L163 281.5\"/><path id=\"ball\" class=\"solid\" d=\"M169.5 310A18.5 18.5 0 0 1 206.5 310A18.5 18.5 0 0 1 169.5 310Z\"/><path id=\"column\" class=\"solid\" d=\"M181.5 44L194.5 44L194.5 302L181.5 302Z\"/><path id=\"m1\" class=\"ink\" d=\"M203 282L203.5 282\"/><path id=\"m2\" class=\"ink\" d=\"M203 282L203.5 282\"/><path id=\"m4\" class=\"ink\" d=\"M203 44L237 44\"/><text id=\"n4\" class=\"label\" x=\"246\" y=\"50\">sun’s center</text><path id=\"m3\" class=\"spot-line\" d=\"M203 282L275 282\"/><text id=\"n3\" class=\"label spot-text\" x=\"284\" y=\"288\">lightning</text></svg>"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "The Sound of Thunder (NOAA JetStream)",
+    "url": "https://www.noaa.gov/jetstream/lightning/sound-of-thunder",
+    "quote": "Lightning can be as hot as 54,000°F (30,000°C), a temperature that is five times hotter than the surface of the Sun!",
+    "where": "Paragraph 2"
+   }
+  },
+  {
+   "title": "Thunder Is Bursting Air",
+   "claim": "Thunder is air bursting outward, because lightning heats it faster than it can spread.",
+   "why": "You can hear the shape of a flash: a sharp crack means it was near, a long rumble that it was far off or many kilometers long.",
+   "text": "Air warmed by a radiator swells gently and makes no sound. Air in the path of lightning is heated by thousands of degrees in millionths of a second, before it has time to spread. Its pressure leaps tenfold or more, and it bursts outward as a shock that calms into sound within about ten meters. The path is kilometers long, so you hear its nearest part first and its farthest last, which draws one burst out into a long roll. Thunder is not clouds colliding. Nor is it air slamming back into an empty gap, an old idea still taught. The sound has left before the channel cools.",
+   "kind": "concept",
+   "section": "Where you stand",
+   "scene": "A blown-up paper bag at the instant it bursts, torn paper flying outward, with only the ragged edge of the tear red.",
+   "picture": "p_ke0d4q17gw",
+   "needs": [
+    "Hotter Than the Sun’s Surface"
+   ],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "What makes the sound of thunder?",
+     "answer": "Air bursting outward from the flash",
+     "parts": [
+      {
+       "says": "Air bursting outward from the flash",
+       "core": true
+      }
+     ],
+     "why": "Thunder is an explosion several kilometers long and a few centimeters wide.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "Clouds crashing into each other",
+        "note": "Clouds are mist. Two that meet mix without a sound."
+       },
+       {
+        "text": "Lightning slamming into the ground",
+        "note": "Most flashes never leave the cloud, and they thunder just the same."
+       },
+       {
+        "text": "Air rushing in to fill an empty gap",
+        "note": "That was the textbook answer for a long time. The sound has already left before the hot channel cools."
+       },
+       {
+        "text": "Air bursting outward from the flash",
+        "note": "It is heated so fast that it has no time to spread gently."
+       }
+      ],
+      "right": 3
+     }
+    },
+    {
+     "prompt": "Heated too fast to spread, the air in a flash pushes outward ten times as hard as before, or more. What is that push called?",
+     "answer": "Pressure",
+     "parts": [
+      {
+       "says": "Pressure",
+       "core": true
+      }
+     ],
+     "why": "It is what bursts a sealed can that is thrown on a fire.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "pressure",
+       "the pressure",
+       "air pressure"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Thunder leaves the channel as something stronger than sound. What kind of wave is it for its first few meters?",
+     "answer": "A shock wave",
+     "parts": [
+      {
+       "says": "A shock wave",
+       "core": true
+      }
+     ],
+     "why": "A jet flying faster than sound trails the same thing behind it. On the ground it is heard as a boom.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "shock wave",
+       "shock",
+       "shockwave",
+       "a shock"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "A flash is over in an instant. Why can its thunder roll on for ten seconds or more?",
+     "answer": "Its path is kilometers long, so the sound from its far parts arrives later than from the near ones.",
+     "parts": [
+      {
+       "says": "Sound from the farther parts of a long channel takes longer to reach you",
+       "core": true
+      }
+     ],
+     "why": "You are hearing the whole length of the bolt, read out from one end to the other.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A balloon pops with a bang far bigger than its bit of rubber could make. What does it have in common with thunder?",
+     "answer": "Squeezed air bursting outward all at once.",
+     "parts": [
+      {
+       "says": "Air at high pressure suddenly expanding outward",
+       "core": true
+      }
+     ],
+     "why": "The rubber matters only because it was holding the air in.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "Air, seen close. Its molecules are spread evenly, and lightning is about to come through the middle.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"thread\" class=\"fine dash\" d=\"M189 14L184 60.2L192.9 106.4L185 152.6L193.9 198.8L184 245L193.9 291.2L186 337.4L189 383.6L210.8 383.6L207.8 337.4L215.8 291.2L205.9 245L215.8 198.8L206.9 152.6L214.8 106.4L205.9 60.2L210.8 14Z\"/><path id=\"hot\" class=\"solid\" d=\"M197.3 30.9A4.6 4.6 0 1 1 206.5 30.9A4.6 4.6 0 1 1 197.3 30.9ZM198.7 76.9A4.6 4.6 0 1 1 207.8 76.9A4.6 4.6 0 1 1 198.7 76.9ZM193.8 122.9A4.6 4.6 0 1 1 203 122.9A4.6 4.6 0 1 1 193.8 122.9ZM197.5 168.9A4.6 4.6 0 1 1 206.7 168.9A4.6 4.6 0 1 1 197.5 168.9ZM194.3 214.9A4.6 4.6 0 1 1 203.5 214.9A4.6 4.6 0 1 1 194.3 214.9ZM195.2 260.9A4.6 4.6 0 1 1 204.4 260.9A4.6 4.6 0 1 1 195.2 260.9ZM199.2 306.9A4.6 4.6 0 1 1 208.3 306.9A4.6 4.6 0 1 1 199.2 306.9ZM195.1 352.9A4.6 4.6 0 1 1 204.3 352.9A4.6 4.6 0 1 1 195.1 352.9Z\"/><path id=\"c0l\" class=\"solid\" d=\"M171.8 35.6A4.8 4.8 0 1 1 181.3 35.6A4.8 4.8 0 1 1 171.8 35.6ZM163.8 79.1A4.8 4.8 0 1 1 173.4 79.1A4.8 4.8 0 1 1 163.8 79.1ZM163.4 110.7A4.8 4.8 0 1 1 173 110.7A4.8 4.8 0 1 1 163.4 110.7ZM163.2 162.5A4.8 4.8 0 1 1 172.8 162.5A4.8 4.8 0 1 1 163.2 162.5ZM160.3 204.6A4.8 4.8 0 1 1 169.8 204.6A4.8 4.8 0 1 1 160.3 204.6ZM159.1 250.3A4.8 4.8 0 1 1 168.6 250.3A4.8 4.8 0 1 1 159.1 250.3ZM166.5 311A4.8 4.8 0 1 1 176.1 311A4.8 4.8 0 1 1 166.5 311ZM165.2 351.5A4.8 4.8 0 1 1 174.8 351.5A4.8 4.8 0 1 1 165.2 351.5Z\"/><path id=\"c0r\" class=\"solid\" d=\"M226.8 58.6A4.8 4.8 0 1 1 236.4 58.6A4.8 4.8 0 1 1 226.8 58.6ZM231.2 98.5A4.8 4.8 0 1 1 240.7 98.5A4.8 4.8 0 1 1 231.2 98.5ZM222 145.5A4.8 4.8 0 1 1 231.5 145.5A4.8 4.8 0 1 1 222 145.5ZM230 181.5A4.8 4.8 0 1 1 239.5 181.5A4.8 4.8 0 1 1 230 181.5ZM230.3 235.3A4.8 4.8 0 1 1 239.8 235.3A4.8 4.8 0 1 1 230.3 235.3ZM229 278.6A4.8 4.8 0 1 1 238.6 278.6A4.8 4.8 0 1 1 229 278.6ZM231.1 320.5A4.8 4.8 0 1 1 240.6 320.5A4.8 4.8 0 1 1 231.1 320.5ZM222.4 373A4.8 4.8 0 1 1 231.9 373A4.8 4.8 0 1 1 222.4 373Z\"/><path id=\"c1l\" class=\"solid\" d=\"M138.9 53A4.8 4.8 0 1 1 148.4 53A4.8 4.8 0 1 1 138.9 53ZM139.5 99.5A4.8 4.8 0 1 1 149 99.5A4.8 4.8 0 1 1 139.5 99.5ZM136.5 151.4A4.8 4.8 0 1 1 146 151.4A4.8 4.8 0 1 1 136.5 151.4ZM137.3 178.4A4.8 4.8 0 1 1 146.8 178.4A4.8 4.8 0 1 1 137.3 178.4ZM134.8 238.8A4.8 4.8 0 1 1 144.4 238.8A4.8 4.8 0 1 1 134.8 238.8ZM136.3 275.7A4.8 4.8 0 1 1 145.8 275.7A4.8 4.8 0 1 1 136.3 275.7ZM138.6 325.8A4.8 4.8 0 1 1 148.1 325.8A4.8 4.8 0 1 1 138.6 325.8ZM133.8 364A4.8 4.8 0 1 1 143.4 364A4.8 4.8 0 1 1 133.8 364Z\"/><path id=\"c1r\" class=\"solid\" d=\"M252.3 28.6A4.8 4.8 0 1 1 261.8 28.6A4.8 4.8 0 1 1 252.3 28.6ZM258.2 82.8A4.8 4.8 0 1 1 267.8 82.8A4.8 4.8 0 1 1 258.2 82.8ZM256.4 116.3A4.8 4.8 0 1 1 266 116.3A4.8 4.8 0 1 1 256.4 116.3ZM248 164A4.8 4.8 0 1 1 257.5 164A4.8 4.8 0 1 1 248 164ZM257 211.5A4.8 4.8 0 1 1 266.6 211.5A4.8 4.8 0 1 1 257 211.5ZM259.2 265.2A4.8 4.8 0 1 1 268.8 265.2A4.8 4.8 0 1 1 259.2 265.2ZM250.8 309A4.8 4.8 0 1 1 260.3 309A4.8 4.8 0 1 1 250.8 309ZM255.1 352.6A4.8 4.8 0 1 1 264.7 352.6A4.8 4.8 0 1 1 255.1 352.6Z\"/><path id=\"c2l\" class=\"solid\" d=\"M115.9 33.7A4.8 4.8 0 1 1 125.5 33.7A4.8 4.8 0 1 1 115.9 33.7ZM110.8 81.3A4.8 4.8 0 1 1 120.3 81.3A4.8 4.8 0 1 1 110.8 81.3ZM105 117.1A4.8 4.8 0 1 1 114.6 117.1A4.8 4.8 0 1 1 105 117.1ZM109.1 157.8A4.8 4.8 0 1 1 118.6 157.8A4.8 4.8 0 1 1 109.1 157.8ZM111.4 209.2A4.8 4.8 0 1 1 120.9 209.2A4.8 4.8 0 1 1 111.4 209.2ZM115.7 261.6A4.8 4.8 0 1 1 125.3 261.6A4.8 4.8 0 1 1 115.7 261.6ZM114.1 298.8A4.8 4.8 0 1 1 123.6 298.8A4.8 4.8 0 1 1 114.1 298.8ZM114.8 355.3A4.8 4.8 0 1 1 124.4 355.3A4.8 4.8 0 1 1 114.8 355.3Z\"/><path id=\"c2r\" class=\"solid\" d=\"M281.2 57.7A4.8 4.8 0 1 1 290.7 57.7A4.8 4.8 0 1 1 281.2 57.7ZM277.3 97.3A4.8 4.8 0 1 1 286.8 97.3A4.8 4.8 0 1 1 277.3 97.3ZM285.1 139.8A4.8 4.8 0 1 1 294.6 139.8A4.8 4.8 0 1 1 285.1 139.8ZM283.9 187.1A4.8 4.8 0 1 1 293.4 187.1A4.8 4.8 0 1 1 283.9 187.1ZM282.7 239.8A4.8 4.8 0 1 1 292.2 239.8A4.8 4.8 0 1 1 282.7 239.8ZM284.3 280.3A4.8 4.8 0 1 1 293.8 280.3A4.8 4.8 0 1 1 284.3 280.3ZM285.2 335.5A4.8 4.8 0 1 1 294.8 335.5A4.8 4.8 0 1 1 285.2 335.5ZM276.4 381.2A4.8 4.8 0 1 1 285.9 381.2A4.8 4.8 0 1 1 276.4 381.2Z\"/><path id=\"c3l\" class=\"solid\" d=\"M83.7 40.9A4.8 4.8 0 1 1 93.2 40.9A4.8 4.8 0 1 1 83.7 40.9ZM86.6 104.9A4.8 4.8 0 1 1 96.2 104.9A4.8 4.8 0 1 1 86.6 104.9ZM83.5 145.1A4.8 4.8 0 1 1 93 145.1A4.8 4.8 0 1 1 83.5 145.1ZM75.7 186.5A4.8 4.8 0 1 1 85.2 186.5A4.8 4.8 0 1 1 75.7 186.5ZM76.1 233.2A4.8 4.8 0 1 1 85.6 233.2A4.8 4.8 0 1 1 76.1 233.2ZM87.7 271.5A4.8 4.8 0 1 1 97.3 271.5A4.8 4.8 0 1 1 87.7 271.5ZM84 318.2A4.8 4.8 0 1 1 93.6 318.2A4.8 4.8 0 1 1 84 318.2ZM87.3 370.8A4.8 4.8 0 1 1 96.9 370.8A4.8 4.8 0 1 1 87.3 370.8Z\"/><path id=\"c3r\" class=\"solid\" d=\"M305.4 22.6A4.8 4.8 0 1 1 315 22.6A4.8 4.8 0 1 1 305.4 22.6ZM305.3 75.9A4.8 4.8 0 1 1 314.9 75.9A4.8 4.8 0 1 1 305.3 75.9ZM313.2 122.5A4.8 4.8 0 1 1 322.7 122.5A4.8 4.8 0 1 1 313.2 122.5ZM310.8 161.2A4.8 4.8 0 1 1 320.3 161.2A4.8 4.8 0 1 1 310.8 161.2ZM307.8 219.1A4.8 4.8 0 1 1 317.3 219.1A4.8 4.8 0 1 1 307.8 219.1ZM302.2 252.3A4.8 4.8 0 1 1 311.8 252.3A4.8 4.8 0 1 1 302.2 252.3ZM306.2 294.5A4.8 4.8 0 1 1 315.8 294.5A4.8 4.8 0 1 1 306.2 294.5ZM304.5 344.7A4.8 4.8 0 1 1 314.1 344.7A4.8 4.8 0 1 1 304.5 344.7Z\"/><path id=\"c4l\" class=\"solid\" d=\"M52.6 27.1A4.8 4.8 0 1 1 62.1 27.1A4.8 4.8 0 1 1 52.6 27.1ZM59 80.1A4.8 4.8 0 1 1 68.5 80.1A4.8 4.8 0 1 1 59 80.1ZM52.9 121.4A4.8 4.8 0 1 1 62.5 121.4A4.8 4.8 0 1 1 52.9 121.4ZM54.8 169.3A4.8 4.8 0 1 1 64.4 169.3A4.8 4.8 0 1 1 54.8 169.3ZM54.3 201.8A4.8 4.8 0 1 1 63.9 201.8A4.8 4.8 0 1 1 54.3 201.8ZM52.5 261.7A4.8 4.8 0 1 1 62 261.7A4.8 4.8 0 1 1 52.5 261.7ZM56.7 295.1A4.8 4.8 0 1 1 66.3 295.1A4.8 4.8 0 1 1 56.7 295.1ZM51.7 351.1A4.8 4.8 0 1 1 61.2 351.1A4.8 4.8 0 1 1 51.7 351.1Z\"/><path id=\"c4r\" class=\"solid\" d=\"M334.6 44.8A4.8 4.8 0 1 1 344.2 44.8A4.8 4.8 0 1 1 334.6 44.8ZM337.7 89A4.8 4.8 0 1 1 347.3 89A4.8 4.8 0 1 1 337.7 89ZM333.8 142.7A4.8 4.8 0 1 1 343.4 142.7A4.8 4.8 0 1 1 333.8 142.7ZM330.1 186A4.8 4.8 0 1 1 339.6 186A4.8 4.8 0 1 1 330.1 186ZM339.2 239.9A4.8 4.8 0 1 1 348.7 239.9A4.8 4.8 0 1 1 339.2 239.9ZM338.8 282A4.8 4.8 0 1 1 348.3 282A4.8 4.8 0 1 1 338.8 282ZM335.5 334.4A4.8 4.8 0 1 1 345.1 334.4A4.8 4.8 0 1 1 335.5 334.4ZM339.5 368.6A4.8 4.8 0 1 1 349 368.6A4.8 4.8 0 1 1 339.5 368.6Z\"/><path id=\"c5l\" class=\"solid\" d=\"M31.5 52.2A4.8 4.8 0 1 1 41 52.2A4.8 4.8 0 1 1 31.5 52.2ZM24.9 102.1A4.8 4.8 0 1 1 34.5 102.1A4.8 4.8 0 1 1 24.9 102.1ZM22.3 148.1A4.8 4.8 0 1 1 31.9 148.1A4.8 4.8 0 1 1 22.3 148.1ZM22.9 189A4.8 4.8 0 1 1 32.5 189A4.8 4.8 0 1 1 22.9 189ZM29.4 236.6A4.8 4.8 0 1 1 38.9 236.6A4.8 4.8 0 1 1 29.4 236.6ZM31.7 272.8A4.8 4.8 0 1 1 41.2 272.8A4.8 4.8 0 1 1 31.7 272.8ZM27 333.4A4.8 4.8 0 1 1 36.6 333.4A4.8 4.8 0 1 1 27 333.4ZM20.2 376.5A4.8 4.8 0 1 1 29.7 376.5A4.8 4.8 0 1 1 20.2 376.5Z\"/><path id=\"c5r\" class=\"solid\" d=\"M360 29.5A4.8 4.8 0 1 1 369.5 29.5A4.8 4.8 0 1 1 360 29.5ZM368.4 72.8A4.8 4.8 0 1 1 378 72.8A4.8 4.8 0 1 1 368.4 72.8ZM367.6 124A4.8 4.8 0 1 1 377.2 124A4.8 4.8 0 1 1 367.6 124ZM360.6 156.7A4.8 4.8 0 1 1 370.1 156.7A4.8 4.8 0 1 1 360.6 156.7ZM370.3 210.7A4.8 4.8 0 1 1 379.8 210.7A4.8 4.8 0 1 1 370.3 210.7ZM362.5 257.8A4.8 4.8 0 1 1 372 257.8A4.8 4.8 0 1 1 362.5 257.8ZM366.3 299A4.8 4.8 0 1 1 375.9 299A4.8 4.8 0 1 1 366.3 299ZM367.9 352.3A4.8 4.8 0 1 1 377.5 352.3A4.8 4.8 0 1 1 367.9 352.3Z\"/></svg>"
+      },
+      {
+       "say": "The flash heats one thin thread by thousands of degrees, in millionths of a second. That air has had no time to move.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"thread\" class=\"spot\" d=\"M189 14L184 60.2L192.9 106.4L185 152.6L193.9 198.8L184 245L193.9 291.2L186 337.4L189 383.6L210.8 383.6L207.8 337.4L215.8 291.2L205.9 245L215.8 198.8L206.9 152.6L214.8 106.4L205.9 60.2L210.8 14Z\"/><path id=\"hot\" class=\"paper jitter\" d=\"M197.3 30.9A4.6 4.6 0 1 1 206.5 30.9A4.6 4.6 0 1 1 197.3 30.9ZM198.7 76.9A4.6 4.6 0 1 1 207.8 76.9A4.6 4.6 0 1 1 198.7 76.9ZM193.8 122.9A4.6 4.6 0 1 1 203 122.9A4.6 4.6 0 1 1 193.8 122.9ZM197.5 168.9A4.6 4.6 0 1 1 206.7 168.9A4.6 4.6 0 1 1 197.5 168.9ZM194.3 214.9A4.6 4.6 0 1 1 203.5 214.9A4.6 4.6 0 1 1 194.3 214.9ZM195.2 260.9A4.6 4.6 0 1 1 204.4 260.9A4.6 4.6 0 1 1 195.2 260.9ZM199.2 306.9A4.6 4.6 0 1 1 208.3 306.9A4.6 4.6 0 1 1 199.2 306.9ZM195.1 352.9A4.6 4.6 0 1 1 204.3 352.9A4.6 4.6 0 1 1 195.1 352.9Z\"/><path id=\"c0l\" class=\"solid\" d=\"M171.8 35.6A4.8 4.8 0 1 1 181.3 35.6A4.8 4.8 0 1 1 171.8 35.6ZM163.8 79.1A4.8 4.8 0 1 1 173.4 79.1A4.8 4.8 0 1 1 163.8 79.1ZM163.4 110.7A4.8 4.8 0 1 1 173 110.7A4.8 4.8 0 1 1 163.4 110.7ZM163.2 162.5A4.8 4.8 0 1 1 172.8 162.5A4.8 4.8 0 1 1 163.2 162.5ZM160.3 204.6A4.8 4.8 0 1 1 169.8 204.6A4.8 4.8 0 1 1 160.3 204.6ZM159.1 250.3A4.8 4.8 0 1 1 168.6 250.3A4.8 4.8 0 1 1 159.1 250.3ZM166.5 311A4.8 4.8 0 1 1 176.1 311A4.8 4.8 0 1 1 166.5 311ZM165.2 351.5A4.8 4.8 0 1 1 174.8 351.5A4.8 4.8 0 1 1 165.2 351.5Z\"/><path id=\"c0r\" class=\"solid\" d=\"M226.8 58.6A4.8 4.8 0 1 1 236.4 58.6A4.8 4.8 0 1 1 226.8 58.6ZM231.2 98.5A4.8 4.8 0 1 1 240.7 98.5A4.8 4.8 0 1 1 231.2 98.5ZM222 145.5A4.8 4.8 0 1 1 231.5 145.5A4.8 4.8 0 1 1 222 145.5ZM230 181.5A4.8 4.8 0 1 1 239.5 181.5A4.8 4.8 0 1 1 230 181.5ZM230.3 235.3A4.8 4.8 0 1 1 239.8 235.3A4.8 4.8 0 1 1 230.3 235.3ZM229 278.6A4.8 4.8 0 1 1 238.6 278.6A4.8 4.8 0 1 1 229 278.6ZM231.1 320.5A4.8 4.8 0 1 1 240.6 320.5A4.8 4.8 0 1 1 231.1 320.5ZM222.4 373A4.8 4.8 0 1 1 231.9 373A4.8 4.8 0 1 1 222.4 373Z\"/><path id=\"c1l\" class=\"solid\" d=\"M138.9 53A4.8 4.8 0 1 1 148.4 53A4.8 4.8 0 1 1 138.9 53ZM139.5 99.5A4.8 4.8 0 1 1 149 99.5A4.8 4.8 0 1 1 139.5 99.5ZM136.5 151.4A4.8 4.8 0 1 1 146 151.4A4.8 4.8 0 1 1 136.5 151.4ZM137.3 178.4A4.8 4.8 0 1 1 146.8 178.4A4.8 4.8 0 1 1 137.3 178.4ZM134.8 238.8A4.8 4.8 0 1 1 144.4 238.8A4.8 4.8 0 1 1 134.8 238.8ZM136.3 275.7A4.8 4.8 0 1 1 145.8 275.7A4.8 4.8 0 1 1 136.3 275.7ZM138.6 325.8A4.8 4.8 0 1 1 148.1 325.8A4.8 4.8 0 1 1 138.6 325.8ZM133.8 364A4.8 4.8 0 1 1 143.4 364A4.8 4.8 0 1 1 133.8 364Z\"/><path id=\"c1r\" class=\"solid\" d=\"M252.3 28.6A4.8 4.8 0 1 1 261.8 28.6A4.8 4.8 0 1 1 252.3 28.6ZM258.2 82.8A4.8 4.8 0 1 1 267.8 82.8A4.8 4.8 0 1 1 258.2 82.8ZM256.4 116.3A4.8 4.8 0 1 1 266 116.3A4.8 4.8 0 1 1 256.4 116.3ZM248 164A4.8 4.8 0 1 1 257.5 164A4.8 4.8 0 1 1 248 164ZM257 211.5A4.8 4.8 0 1 1 266.6 211.5A4.8 4.8 0 1 1 257 211.5ZM259.2 265.2A4.8 4.8 0 1 1 268.8 265.2A4.8 4.8 0 1 1 259.2 265.2ZM250.8 309A4.8 4.8 0 1 1 260.3 309A4.8 4.8 0 1 1 250.8 309ZM255.1 352.6A4.8 4.8 0 1 1 264.7 352.6A4.8 4.8 0 1 1 255.1 352.6Z\"/><path id=\"c2l\" class=\"solid\" d=\"M115.9 33.7A4.8 4.8 0 1 1 125.5 33.7A4.8 4.8 0 1 1 115.9 33.7ZM110.8 81.3A4.8 4.8 0 1 1 120.3 81.3A4.8 4.8 0 1 1 110.8 81.3ZM105 117.1A4.8 4.8 0 1 1 114.6 117.1A4.8 4.8 0 1 1 105 117.1ZM109.1 157.8A4.8 4.8 0 1 1 118.6 157.8A4.8 4.8 0 1 1 109.1 157.8ZM111.4 209.2A4.8 4.8 0 1 1 120.9 209.2A4.8 4.8 0 1 1 111.4 209.2ZM115.7 261.6A4.8 4.8 0 1 1 125.3 261.6A4.8 4.8 0 1 1 115.7 261.6ZM114.1 298.8A4.8 4.8 0 1 1 123.6 298.8A4.8 4.8 0 1 1 114.1 298.8ZM114.8 355.3A4.8 4.8 0 1 1 124.4 355.3A4.8 4.8 0 1 1 114.8 355.3Z\"/><path id=\"c2r\" class=\"solid\" d=\"M281.2 57.7A4.8 4.8 0 1 1 290.7 57.7A4.8 4.8 0 1 1 281.2 57.7ZM277.3 97.3A4.8 4.8 0 1 1 286.8 97.3A4.8 4.8 0 1 1 277.3 97.3ZM285.1 139.8A4.8 4.8 0 1 1 294.6 139.8A4.8 4.8 0 1 1 285.1 139.8ZM283.9 187.1A4.8 4.8 0 1 1 293.4 187.1A4.8 4.8 0 1 1 283.9 187.1ZM282.7 239.8A4.8 4.8 0 1 1 292.2 239.8A4.8 4.8 0 1 1 282.7 239.8ZM284.3 280.3A4.8 4.8 0 1 1 293.8 280.3A4.8 4.8 0 1 1 284.3 280.3ZM285.2 335.5A4.8 4.8 0 1 1 294.8 335.5A4.8 4.8 0 1 1 285.2 335.5ZM276.4 381.2A4.8 4.8 0 1 1 285.9 381.2A4.8 4.8 0 1 1 276.4 381.2Z\"/><path id=\"c3l\" class=\"solid\" d=\"M83.7 40.9A4.8 4.8 0 1 1 93.2 40.9A4.8 4.8 0 1 1 83.7 40.9ZM86.6 104.9A4.8 4.8 0 1 1 96.2 104.9A4.8 4.8 0 1 1 86.6 104.9ZM83.5 145.1A4.8 4.8 0 1 1 93 145.1A4.8 4.8 0 1 1 83.5 145.1ZM75.7 186.5A4.8 4.8 0 1 1 85.2 186.5A4.8 4.8 0 1 1 75.7 186.5ZM76.1 233.2A4.8 4.8 0 1 1 85.6 233.2A4.8 4.8 0 1 1 76.1 233.2ZM87.7 271.5A4.8 4.8 0 1 1 97.3 271.5A4.8 4.8 0 1 1 87.7 271.5ZM84 318.2A4.8 4.8 0 1 1 93.6 318.2A4.8 4.8 0 1 1 84 318.2ZM87.3 370.8A4.8 4.8 0 1 1 96.9 370.8A4.8 4.8 0 1 1 87.3 370.8Z\"/><path id=\"c3r\" class=\"solid\" d=\"M305.4 22.6A4.8 4.8 0 1 1 315 22.6A4.8 4.8 0 1 1 305.4 22.6ZM305.3 75.9A4.8 4.8 0 1 1 314.9 75.9A4.8 4.8 0 1 1 305.3 75.9ZM313.2 122.5A4.8 4.8 0 1 1 322.7 122.5A4.8 4.8 0 1 1 313.2 122.5ZM310.8 161.2A4.8 4.8 0 1 1 320.3 161.2A4.8 4.8 0 1 1 310.8 161.2ZM307.8 219.1A4.8 4.8 0 1 1 317.3 219.1A4.8 4.8 0 1 1 307.8 219.1ZM302.2 252.3A4.8 4.8 0 1 1 311.8 252.3A4.8 4.8 0 1 1 302.2 252.3ZM306.2 294.5A4.8 4.8 0 1 1 315.8 294.5A4.8 4.8 0 1 1 306.2 294.5ZM304.5 344.7A4.8 4.8 0 1 1 314.1 344.7A4.8 4.8 0 1 1 304.5 344.7Z\"/><path id=\"c4l\" class=\"solid\" d=\"M52.6 27.1A4.8 4.8 0 1 1 62.1 27.1A4.8 4.8 0 1 1 52.6 27.1ZM59 80.1A4.8 4.8 0 1 1 68.5 80.1A4.8 4.8 0 1 1 59 80.1ZM52.9 121.4A4.8 4.8 0 1 1 62.5 121.4A4.8 4.8 0 1 1 52.9 121.4ZM54.8 169.3A4.8 4.8 0 1 1 64.4 169.3A4.8 4.8 0 1 1 54.8 169.3ZM54.3 201.8A4.8 4.8 0 1 1 63.9 201.8A4.8 4.8 0 1 1 54.3 201.8ZM52.5 261.7A4.8 4.8 0 1 1 62 261.7A4.8 4.8 0 1 1 52.5 261.7ZM56.7 295.1A4.8 4.8 0 1 1 66.3 295.1A4.8 4.8 0 1 1 56.7 295.1ZM51.7 351.1A4.8 4.8 0 1 1 61.2 351.1A4.8 4.8 0 1 1 51.7 351.1Z\"/><path id=\"c4r\" class=\"solid\" d=\"M334.6 44.8A4.8 4.8 0 1 1 344.2 44.8A4.8 4.8 0 1 1 334.6 44.8ZM337.7 89A4.8 4.8 0 1 1 347.3 89A4.8 4.8 0 1 1 337.7 89ZM333.8 142.7A4.8 4.8 0 1 1 343.4 142.7A4.8 4.8 0 1 1 333.8 142.7ZM330.1 186A4.8 4.8 0 1 1 339.6 186A4.8 4.8 0 1 1 330.1 186ZM339.2 239.9A4.8 4.8 0 1 1 348.7 239.9A4.8 4.8 0 1 1 339.2 239.9ZM338.8 282A4.8 4.8 0 1 1 348.3 282A4.8 4.8 0 1 1 338.8 282ZM335.5 334.4A4.8 4.8 0 1 1 345.1 334.4A4.8 4.8 0 1 1 335.5 334.4ZM339.5 368.6A4.8 4.8 0 1 1 349 368.6A4.8 4.8 0 1 1 339.5 368.6Z\"/><path id=\"c5l\" class=\"solid\" d=\"M31.5 52.2A4.8 4.8 0 1 1 41 52.2A4.8 4.8 0 1 1 31.5 52.2ZM24.9 102.1A4.8 4.8 0 1 1 34.5 102.1A4.8 4.8 0 1 1 24.9 102.1ZM22.3 148.1A4.8 4.8 0 1 1 31.9 148.1A4.8 4.8 0 1 1 22.3 148.1ZM22.9 189A4.8 4.8 0 1 1 32.5 189A4.8 4.8 0 1 1 22.9 189ZM29.4 236.6A4.8 4.8 0 1 1 38.9 236.6A4.8 4.8 0 1 1 29.4 236.6ZM31.7 272.8A4.8 4.8 0 1 1 41.2 272.8A4.8 4.8 0 1 1 31.7 272.8ZM27 333.4A4.8 4.8 0 1 1 36.6 333.4A4.8 4.8 0 1 1 27 333.4ZM20.2 376.5A4.8 4.8 0 1 1 29.7 376.5A4.8 4.8 0 1 1 20.2 376.5Z\"/><path id=\"c5r\" class=\"solid\" d=\"M360 29.5A4.8 4.8 0 1 1 369.5 29.5A4.8 4.8 0 1 1 360 29.5ZM368.4 72.8A4.8 4.8 0 1 1 378 72.8A4.8 4.8 0 1 1 368.4 72.8ZM367.6 124A4.8 4.8 0 1 1 377.2 124A4.8 4.8 0 1 1 367.6 124ZM360.6 156.7A4.8 4.8 0 1 1 370.1 156.7A4.8 4.8 0 1 1 360.6 156.7ZM370.3 210.7A4.8 4.8 0 1 1 379.8 210.7A4.8 4.8 0 1 1 370.3 210.7ZM362.5 257.8A4.8 4.8 0 1 1 372 257.8A4.8 4.8 0 1 1 362.5 257.8ZM366.3 299A4.8 4.8 0 1 1 375.9 299A4.8 4.8 0 1 1 366.3 299ZM367.9 352.3A4.8 4.8 0 1 1 377.5 352.3A4.8 4.8 0 1 1 367.9 352.3Z\"/></svg>",
+       "guess": {
+        "prompt": "What does the thread do next?",
+        "options": [
+         "Swells gently, like warm air",
+         "Bursts outward",
+         "Leaves a gap that snaps shut"
+        ],
+        "right": 1
+       }
+      },
+      {
+       "say": "It bursts. The pressure inside has leaped tenfold or more, and it drives the air around it into a wall.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"thread\" class=\"spot soft\" d=\"M150.2 14L147.2 60.2L152.6 106.4L147.8 152.6L153.2 198.8L147.2 245L153.2 291.2L148.4 337.4L150.2 383.6L249.6 383.6L247.8 337.4L252.6 291.2L246.6 245L252.6 198.8L247.2 152.6L252 106.4L246.6 60.2L249.6 14Z\"/><path id=\"hot\" class=\"spot jitter\" d=\"M185.6 30.9A4.6 4.6 0 1 1 194.7 30.9A4.6 4.6 0 1 1 185.6 30.9ZM232.2 76.9A4.6 4.6 0 1 1 241.3 76.9A4.6 4.6 0 1 1 232.2 76.9ZM193.7 122.9A4.6 4.6 0 1 1 202.9 122.9A4.6 4.6 0 1 1 193.7 122.9ZM192.2 168.9A4.6 4.6 0 1 1 201.3 168.9A4.6 4.6 0 1 1 192.2 168.9ZM208.4 214.9A4.6 4.6 0 1 1 217.6 214.9A4.6 4.6 0 1 1 208.4 214.9ZM190.8 260.9A4.6 4.6 0 1 1 199.9 260.9A4.6 4.6 0 1 1 190.8 260.9ZM226.4 306.9A4.6 4.6 0 1 1 235.6 306.9A4.6 4.6 0 1 1 226.4 306.9ZM174.3 352.9A4.6 4.6 0 1 1 183.4 352.9A4.6 4.6 0 1 1 174.3 352.9Z\"/><path id=\"c0l\" class=\"solid\" transform=\"translate(-34.776 0)\" d=\"M171.8 35.6A4.8 4.8 0 1 1 181.3 35.6A4.8 4.8 0 1 1 171.8 35.6ZM163.8 79.1A4.8 4.8 0 1 1 173.4 79.1A4.8 4.8 0 1 1 163.8 79.1ZM163.4 110.7A4.8 4.8 0 1 1 173 110.7A4.8 4.8 0 1 1 163.4 110.7ZM163.2 162.5A4.8 4.8 0 1 1 172.8 162.5A4.8 4.8 0 1 1 163.2 162.5ZM160.3 204.6A4.8 4.8 0 1 1 169.8 204.6A4.8 4.8 0 1 1 160.3 204.6ZM159.1 250.3A4.8 4.8 0 1 1 168.6 250.3A4.8 4.8 0 1 1 159.1 250.3ZM166.5 311A4.8 4.8 0 1 1 176.1 311A4.8 4.8 0 1 1 166.5 311ZM165.2 351.5A4.8 4.8 0 1 1 174.8 351.5A4.8 4.8 0 1 1 165.2 351.5Z\"/><path id=\"c0r\" class=\"solid\" transform=\"translate(34.776 0)\" d=\"M226.8 58.6A4.8 4.8 0 1 1 236.4 58.6A4.8 4.8 0 1 1 226.8 58.6ZM231.2 98.5A4.8 4.8 0 1 1 240.7 98.5A4.8 4.8 0 1 1 231.2 98.5ZM222 145.5A4.8 4.8 0 1 1 231.5 145.5A4.8 4.8 0 1 1 222 145.5ZM230 181.5A4.8 4.8 0 1 1 239.5 181.5A4.8 4.8 0 1 1 230 181.5ZM230.3 235.3A4.8 4.8 0 1 1 239.8 235.3A4.8 4.8 0 1 1 230.3 235.3ZM229 278.6A4.8 4.8 0 1 1 238.6 278.6A4.8 4.8 0 1 1 229 278.6ZM231.1 320.5A4.8 4.8 0 1 1 240.6 320.5A4.8 4.8 0 1 1 231.1 320.5ZM222.4 373A4.8 4.8 0 1 1 231.9 373A4.8 4.8 0 1 1 222.4 373Z\"/><path id=\"c1l\" class=\"solid\" transform=\"translate(-14.904 0)\" d=\"M138.9 53A4.8 4.8 0 1 1 148.4 53A4.8 4.8 0 1 1 138.9 53ZM139.5 99.5A4.8 4.8 0 1 1 149 99.5A4.8 4.8 0 1 1 139.5 99.5ZM136.5 151.4A4.8 4.8 0 1 1 146 151.4A4.8 4.8 0 1 1 136.5 151.4ZM137.3 178.4A4.8 4.8 0 1 1 146.8 178.4A4.8 4.8 0 1 1 137.3 178.4ZM134.8 238.8A4.8 4.8 0 1 1 144.4 238.8A4.8 4.8 0 1 1 134.8 238.8ZM136.3 275.7A4.8 4.8 0 1 1 145.8 275.7A4.8 4.8 0 1 1 136.3 275.7ZM138.6 325.8A4.8 4.8 0 1 1 148.1 325.8A4.8 4.8 0 1 1 138.6 325.8ZM133.8 364A4.8 4.8 0 1 1 143.4 364A4.8 4.8 0 1 1 133.8 364Z\"/><path id=\"c1r\" class=\"solid\" transform=\"translate(14.904 0)\" d=\"M252.3 28.6A4.8 4.8 0 1 1 261.8 28.6A4.8 4.8 0 1 1 252.3 28.6ZM258.2 82.8A4.8 4.8 0 1 1 267.8 82.8A4.8 4.8 0 1 1 258.2 82.8ZM256.4 116.3A4.8 4.8 0 1 1 266 116.3A4.8 4.8 0 1 1 256.4 116.3ZM248 164A4.8 4.8 0 1 1 257.5 164A4.8 4.8 0 1 1 248 164ZM257 211.5A4.8 4.8 0 1 1 266.6 211.5A4.8 4.8 0 1 1 257 211.5ZM259.2 265.2A4.8 4.8 0 1 1 268.8 265.2A4.8 4.8 0 1 1 259.2 265.2ZM250.8 309A4.8 4.8 0 1 1 260.3 309A4.8 4.8 0 1 1 250.8 309ZM255.1 352.6A4.8 4.8 0 1 1 264.7 352.6A4.8 4.8 0 1 1 255.1 352.6Z\"/><path id=\"c2l\" class=\"solid\" transform=\"translate(4.968 0)\" d=\"M115.9 33.7A4.8 4.8 0 1 1 125.5 33.7A4.8 4.8 0 1 1 115.9 33.7ZM110.8 81.3A4.8 4.8 0 1 1 120.3 81.3A4.8 4.8 0 1 1 110.8 81.3ZM105 117.1A4.8 4.8 0 1 1 114.6 117.1A4.8 4.8 0 1 1 105 117.1ZM109.1 157.8A4.8 4.8 0 1 1 118.6 157.8A4.8 4.8 0 1 1 109.1 157.8ZM111.4 209.2A4.8 4.8 0 1 1 120.9 209.2A4.8 4.8 0 1 1 111.4 209.2ZM115.7 261.6A4.8 4.8 0 1 1 125.3 261.6A4.8 4.8 0 1 1 115.7 261.6ZM114.1 298.8A4.8 4.8 0 1 1 123.6 298.8A4.8 4.8 0 1 1 114.1 298.8ZM114.8 355.3A4.8 4.8 0 1 1 124.4 355.3A4.8 4.8 0 1 1 114.8 355.3Z\"/><path id=\"c2r\" class=\"solid\" transform=\"translate(-4.968 0)\" d=\"M281.2 57.7A4.8 4.8 0 1 1 290.7 57.7A4.8 4.8 0 1 1 281.2 57.7ZM277.3 97.3A4.8 4.8 0 1 1 286.8 97.3A4.8 4.8 0 1 1 277.3 97.3ZM285.1 139.8A4.8 4.8 0 1 1 294.6 139.8A4.8 4.8 0 1 1 285.1 139.8ZM283.9 187.1A4.8 4.8 0 1 1 293.4 187.1A4.8 4.8 0 1 1 283.9 187.1ZM282.7 239.8A4.8 4.8 0 1 1 292.2 239.8A4.8 4.8 0 1 1 282.7 239.8ZM284.3 280.3A4.8 4.8 0 1 1 293.8 280.3A4.8 4.8 0 1 1 284.3 280.3ZM285.2 335.5A4.8 4.8 0 1 1 294.8 335.5A4.8 4.8 0 1 1 285.2 335.5ZM276.4 381.2A4.8 4.8 0 1 1 285.9 381.2A4.8 4.8 0 1 1 276.4 381.2Z\"/><path id=\"c3l\" class=\"solid\" transform=\"translate(21.859 0)\" d=\"M83.7 40.9A4.8 4.8 0 1 1 93.2 40.9A4.8 4.8 0 1 1 83.7 40.9ZM86.6 104.9A4.8 4.8 0 1 1 96.2 104.9A4.8 4.8 0 1 1 86.6 104.9ZM83.5 145.1A4.8 4.8 0 1 1 93 145.1A4.8 4.8 0 1 1 83.5 145.1ZM75.7 186.5A4.8 4.8 0 1 1 85.2 186.5A4.8 4.8 0 1 1 75.7 186.5ZM76.1 233.2A4.8 4.8 0 1 1 85.6 233.2A4.8 4.8 0 1 1 76.1 233.2ZM87.7 271.5A4.8 4.8 0 1 1 97.3 271.5A4.8 4.8 0 1 1 87.7 271.5ZM84 318.2A4.8 4.8 0 1 1 93.6 318.2A4.8 4.8 0 1 1 84 318.2ZM87.3 370.8A4.8 4.8 0 1 1 96.9 370.8A4.8 4.8 0 1 1 87.3 370.8Z\"/><path id=\"c3r\" class=\"solid\" transform=\"translate(-21.859 0)\" d=\"M305.4 22.6A4.8 4.8 0 1 1 315 22.6A4.8 4.8 0 1 1 305.4 22.6ZM305.3 75.9A4.8 4.8 0 1 1 314.9 75.9A4.8 4.8 0 1 1 305.3 75.9ZM313.2 122.5A4.8 4.8 0 1 1 322.7 122.5A4.8 4.8 0 1 1 313.2 122.5ZM310.8 161.2A4.8 4.8 0 1 1 320.3 161.2A4.8 4.8 0 1 1 310.8 161.2ZM307.8 219.1A4.8 4.8 0 1 1 317.3 219.1A4.8 4.8 0 1 1 307.8 219.1ZM302.2 252.3A4.8 4.8 0 1 1 311.8 252.3A4.8 4.8 0 1 1 302.2 252.3ZM306.2 294.5A4.8 4.8 0 1 1 315.8 294.5A4.8 4.8 0 1 1 306.2 294.5ZM304.5 344.7A4.8 4.8 0 1 1 314.1 344.7A4.8 4.8 0 1 1 304.5 344.7Z\"/><path id=\"c4l\" class=\"solid\" transform=\"translate(0 0)\" d=\"M52.6 27.1A4.8 4.8 0 1 1 62.1 27.1A4.8 4.8 0 1 1 52.6 27.1ZM59 80.1A4.8 4.8 0 1 1 68.5 80.1A4.8 4.8 0 1 1 59 80.1ZM52.9 121.4A4.8 4.8 0 1 1 62.5 121.4A4.8 4.8 0 1 1 52.9 121.4ZM54.8 169.3A4.8 4.8 0 1 1 64.4 169.3A4.8 4.8 0 1 1 54.8 169.3ZM54.3 201.8A4.8 4.8 0 1 1 63.9 201.8A4.8 4.8 0 1 1 54.3 201.8ZM52.5 261.7A4.8 4.8 0 1 1 62 261.7A4.8 4.8 0 1 1 52.5 261.7ZM56.7 295.1A4.8 4.8 0 1 1 66.3 295.1A4.8 4.8 0 1 1 56.7 295.1ZM51.7 351.1A4.8 4.8 0 1 1 61.2 351.1A4.8 4.8 0 1 1 51.7 351.1Z\"/><path id=\"c4r\" class=\"solid\" transform=\"translate(0 0)\" d=\"M334.6 44.8A4.8 4.8 0 1 1 344.2 44.8A4.8 4.8 0 1 1 334.6 44.8ZM337.7 89A4.8 4.8 0 1 1 347.3 89A4.8 4.8 0 1 1 337.7 89ZM333.8 142.7A4.8 4.8 0 1 1 343.4 142.7A4.8 4.8 0 1 1 333.8 142.7ZM330.1 186A4.8 4.8 0 1 1 339.6 186A4.8 4.8 0 1 1 330.1 186ZM339.2 239.9A4.8 4.8 0 1 1 348.7 239.9A4.8 4.8 0 1 1 339.2 239.9ZM338.8 282A4.8 4.8 0 1 1 348.3 282A4.8 4.8 0 1 1 338.8 282ZM335.5 334.4A4.8 4.8 0 1 1 345.1 334.4A4.8 4.8 0 1 1 335.5 334.4ZM339.5 368.6A4.8 4.8 0 1 1 349 368.6A4.8 4.8 0 1 1 339.5 368.6Z\"/><path id=\"c5l\" class=\"solid\" transform=\"translate(0 0)\" d=\"M31.5 52.2A4.8 4.8 0 1 1 41 52.2A4.8 4.8 0 1 1 31.5 52.2ZM24.9 102.1A4.8 4.8 0 1 1 34.5 102.1A4.8 4.8 0 1 1 24.9 102.1ZM22.3 148.1A4.8 4.8 0 1 1 31.9 148.1A4.8 4.8 0 1 1 22.3 148.1ZM22.9 189A4.8 4.8 0 1 1 32.5 189A4.8 4.8 0 1 1 22.9 189ZM29.4 236.6A4.8 4.8 0 1 1 38.9 236.6A4.8 4.8 0 1 1 29.4 236.6ZM31.7 272.8A4.8 4.8 0 1 1 41.2 272.8A4.8 4.8 0 1 1 31.7 272.8ZM27 333.4A4.8 4.8 0 1 1 36.6 333.4A4.8 4.8 0 1 1 27 333.4ZM20.2 376.5A4.8 4.8 0 1 1 29.7 376.5A4.8 4.8 0 1 1 20.2 376.5Z\"/><path id=\"c5r\" class=\"solid\" transform=\"translate(0 0)\" d=\"M360 29.5A4.8 4.8 0 1 1 369.5 29.5A4.8 4.8 0 1 1 360 29.5ZM368.4 72.8A4.8 4.8 0 1 1 378 72.8A4.8 4.8 0 1 1 368.4 72.8ZM367.6 124A4.8 4.8 0 1 1 377.2 124A4.8 4.8 0 1 1 367.6 124ZM360.6 156.7A4.8 4.8 0 1 1 370.1 156.7A4.8 4.8 0 1 1 360.6 156.7ZM370.3 210.7A4.8 4.8 0 1 1 379.8 210.7A4.8 4.8 0 1 1 370.3 210.7ZM362.5 257.8A4.8 4.8 0 1 1 372 257.8A4.8 4.8 0 1 1 362.5 257.8ZM366.3 299A4.8 4.8 0 1 1 375.9 299A4.8 4.8 0 1 1 366.3 299ZM367.9 352.3A4.8 4.8 0 1 1 377.5 352.3A4.8 4.8 0 1 1 367.9 352.3Z\"/></svg>"
+      },
+      {
+       "say": "The wall rushes outward faster than sound, as a shock wave. Behind it the air spreads out again.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"thread\" class=\"spot soft\" d=\"M142.3 14L139.8 60.2L144.3 106.4L140.3 152.6L144.8 198.8L139.8 245L144.8 291.2L140.8 337.4L142.3 383.6L257.5 383.6L256 337.4L260 291.2L255 245L260 198.8L255.5 152.6L259.5 106.4L255 60.2L257.5 14Z\"/><path id=\"hot\" class=\"spot jitter\" d=\"M182.6 30.9A4.6 4.6 0 1 1 191.8 30.9A4.6 4.6 0 1 1 182.6 30.9ZM240.5 76.9A4.6 4.6 0 1 1 249.7 76.9A4.6 4.6 0 1 1 240.5 76.9ZM193.7 122.9A4.6 4.6 0 1 1 202.9 122.9A4.6 4.6 0 1 1 193.7 122.9ZM190.9 168.9A4.6 4.6 0 1 1 200 168.9A4.6 4.6 0 1 1 190.9 168.9ZM211.9 214.9A4.6 4.6 0 1 1 221.1 214.9A4.6 4.6 0 1 1 211.9 214.9ZM189.6 260.9A4.6 4.6 0 1 1 198.7 260.9A4.6 4.6 0 1 1 189.6 260.9ZM233.2 306.9A4.6 4.6 0 1 1 242.3 306.9A4.6 4.6 0 1 1 233.2 306.9ZM169.1 352.9A4.6 4.6 0 1 1 178.2 352.9A4.6 4.6 0 1 1 169.1 352.9Z\"/><path id=\"c0l\" class=\"solid\" transform=\"translate(-53.654 0)\" d=\"M171.8 35.6A4.8 4.8 0 1 1 181.3 35.6A4.8 4.8 0 1 1 171.8 35.6ZM163.8 79.1A4.8 4.8 0 1 1 173.4 79.1A4.8 4.8 0 1 1 163.8 79.1ZM163.4 110.7A4.8 4.8 0 1 1 173 110.7A4.8 4.8 0 1 1 163.4 110.7ZM163.2 162.5A4.8 4.8 0 1 1 172.8 162.5A4.8 4.8 0 1 1 163.2 162.5ZM160.3 204.6A4.8 4.8 0 1 1 169.8 204.6A4.8 4.8 0 1 1 160.3 204.6ZM159.1 250.3A4.8 4.8 0 1 1 168.6 250.3A4.8 4.8 0 1 1 159.1 250.3ZM166.5 311A4.8 4.8 0 1 1 176.1 311A4.8 4.8 0 1 1 166.5 311ZM165.2 351.5A4.8 4.8 0 1 1 174.8 351.5A4.8 4.8 0 1 1 165.2 351.5Z\"/><path id=\"c0r\" class=\"solid\" transform=\"translate(53.654 0)\" d=\"M226.8 58.6A4.8 4.8 0 1 1 236.4 58.6A4.8 4.8 0 1 1 226.8 58.6ZM231.2 98.5A4.8 4.8 0 1 1 240.7 98.5A4.8 4.8 0 1 1 231.2 98.5ZM222 145.5A4.8 4.8 0 1 1 231.5 145.5A4.8 4.8 0 1 1 222 145.5ZM230 181.5A4.8 4.8 0 1 1 239.5 181.5A4.8 4.8 0 1 1 230 181.5ZM230.3 235.3A4.8 4.8 0 1 1 239.8 235.3A4.8 4.8 0 1 1 230.3 235.3ZM229 278.6A4.8 4.8 0 1 1 238.6 278.6A4.8 4.8 0 1 1 229 278.6ZM231.1 320.5A4.8 4.8 0 1 1 240.6 320.5A4.8 4.8 0 1 1 231.1 320.5ZM222.4 373A4.8 4.8 0 1 1 231.9 373A4.8 4.8 0 1 1 222.4 373Z\"/><path id=\"c1l\" class=\"solid\" transform=\"translate(-53.654 0)\" d=\"M138.9 53A4.8 4.8 0 1 1 148.4 53A4.8 4.8 0 1 1 138.9 53ZM139.5 99.5A4.8 4.8 0 1 1 149 99.5A4.8 4.8 0 1 1 139.5 99.5ZM136.5 151.4A4.8 4.8 0 1 1 146 151.4A4.8 4.8 0 1 1 136.5 151.4ZM137.3 178.4A4.8 4.8 0 1 1 146.8 178.4A4.8 4.8 0 1 1 137.3 178.4ZM134.8 238.8A4.8 4.8 0 1 1 144.4 238.8A4.8 4.8 0 1 1 134.8 238.8ZM136.3 275.7A4.8 4.8 0 1 1 145.8 275.7A4.8 4.8 0 1 1 136.3 275.7ZM138.6 325.8A4.8 4.8 0 1 1 148.1 325.8A4.8 4.8 0 1 1 138.6 325.8ZM133.8 364A4.8 4.8 0 1 1 143.4 364A4.8 4.8 0 1 1 133.8 364Z\"/><path id=\"c1r\" class=\"solid\" transform=\"translate(53.654 0)\" d=\"M252.3 28.6A4.8 4.8 0 1 1 261.8 28.6A4.8 4.8 0 1 1 252.3 28.6ZM258.2 82.8A4.8 4.8 0 1 1 267.8 82.8A4.8 4.8 0 1 1 258.2 82.8ZM256.4 116.3A4.8 4.8 0 1 1 266 116.3A4.8 4.8 0 1 1 256.4 116.3ZM248 164A4.8 4.8 0 1 1 257.5 164A4.8 4.8 0 1 1 248 164ZM257 211.5A4.8 4.8 0 1 1 266.6 211.5A4.8 4.8 0 1 1 257 211.5ZM259.2 265.2A4.8 4.8 0 1 1 268.8 265.2A4.8 4.8 0 1 1 259.2 265.2ZM250.8 309A4.8 4.8 0 1 1 260.3 309A4.8 4.8 0 1 1 250.8 309ZM255.1 352.6A4.8 4.8 0 1 1 264.7 352.6A4.8 4.8 0 1 1 255.1 352.6Z\"/><path id=\"c2l\" class=\"solid\" transform=\"translate(-53.654 0)\" d=\"M115.9 33.7A4.8 4.8 0 1 1 125.5 33.7A4.8 4.8 0 1 1 115.9 33.7ZM110.8 81.3A4.8 4.8 0 1 1 120.3 81.3A4.8 4.8 0 1 1 110.8 81.3ZM105 117.1A4.8 4.8 0 1 1 114.6 117.1A4.8 4.8 0 1 1 105 117.1ZM109.1 157.8A4.8 4.8 0 1 1 118.6 157.8A4.8 4.8 0 1 1 109.1 157.8ZM111.4 209.2A4.8 4.8 0 1 1 120.9 209.2A4.8 4.8 0 1 1 111.4 209.2ZM115.7 261.6A4.8 4.8 0 1 1 125.3 261.6A4.8 4.8 0 1 1 115.7 261.6ZM114.1 298.8A4.8 4.8 0 1 1 123.6 298.8A4.8 4.8 0 1 1 114.1 298.8ZM114.8 355.3A4.8 4.8 0 1 1 124.4 355.3A4.8 4.8 0 1 1 114.8 355.3Z\"/><path id=\"c2r\" class=\"solid\" transform=\"translate(53.654 0)\" d=\"M281.2 57.7A4.8 4.8 0 1 1 290.7 57.7A4.8 4.8 0 1 1 281.2 57.7ZM277.3 97.3A4.8 4.8 0 1 1 286.8 97.3A4.8 4.8 0 1 1 277.3 97.3ZM285.1 139.8A4.8 4.8 0 1 1 294.6 139.8A4.8 4.8 0 1 1 285.1 139.8ZM283.9 187.1A4.8 4.8 0 1 1 293.4 187.1A4.8 4.8 0 1 1 283.9 187.1ZM282.7 239.8A4.8 4.8 0 1 1 292.2 239.8A4.8 4.8 0 1 1 282.7 239.8ZM284.3 280.3A4.8 4.8 0 1 1 293.8 280.3A4.8 4.8 0 1 1 284.3 280.3ZM285.2 335.5A4.8 4.8 0 1 1 294.8 335.5A4.8 4.8 0 1 1 285.2 335.5ZM276.4 381.2A4.8 4.8 0 1 1 285.9 381.2A4.8 4.8 0 1 1 276.4 381.2Z\"/><path id=\"c3l\" class=\"solid\" transform=\"translate(-39.744 0)\" d=\"M83.7 40.9A4.8 4.8 0 1 1 93.2 40.9A4.8 4.8 0 1 1 83.7 40.9ZM86.6 104.9A4.8 4.8 0 1 1 96.2 104.9A4.8 4.8 0 1 1 86.6 104.9ZM83.5 145.1A4.8 4.8 0 1 1 93 145.1A4.8 4.8 0 1 1 83.5 145.1ZM75.7 186.5A4.8 4.8 0 1 1 85.2 186.5A4.8 4.8 0 1 1 75.7 186.5ZM76.1 233.2A4.8 4.8 0 1 1 85.6 233.2A4.8 4.8 0 1 1 76.1 233.2ZM87.7 271.5A4.8 4.8 0 1 1 97.3 271.5A4.8 4.8 0 1 1 87.7 271.5ZM84 318.2A4.8 4.8 0 1 1 93.6 318.2A4.8 4.8 0 1 1 84 318.2ZM87.3 370.8A4.8 4.8 0 1 1 96.9 370.8A4.8 4.8 0 1 1 87.3 370.8Z\"/><path id=\"c3r\" class=\"solid\" transform=\"translate(39.744 0)\" d=\"M305.4 22.6A4.8 4.8 0 1 1 315 22.6A4.8 4.8 0 1 1 305.4 22.6ZM305.3 75.9A4.8 4.8 0 1 1 314.9 75.9A4.8 4.8 0 1 1 305.3 75.9ZM313.2 122.5A4.8 4.8 0 1 1 322.7 122.5A4.8 4.8 0 1 1 313.2 122.5ZM310.8 161.2A4.8 4.8 0 1 1 320.3 161.2A4.8 4.8 0 1 1 310.8 161.2ZM307.8 219.1A4.8 4.8 0 1 1 317.3 219.1A4.8 4.8 0 1 1 307.8 219.1ZM302.2 252.3A4.8 4.8 0 1 1 311.8 252.3A4.8 4.8 0 1 1 302.2 252.3ZM306.2 294.5A4.8 4.8 0 1 1 315.8 294.5A4.8 4.8 0 1 1 306.2 294.5ZM304.5 344.7A4.8 4.8 0 1 1 314.1 344.7A4.8 4.8 0 1 1 304.5 344.7Z\"/><path id=\"c4l\" class=\"solid\" transform=\"translate(-20.865 0)\" d=\"M52.6 27.1A4.8 4.8 0 1 1 62.1 27.1A4.8 4.8 0 1 1 52.6 27.1ZM59 80.1A4.8 4.8 0 1 1 68.5 80.1A4.8 4.8 0 1 1 59 80.1ZM52.9 121.4A4.8 4.8 0 1 1 62.5 121.4A4.8 4.8 0 1 1 52.9 121.4ZM54.8 169.3A4.8 4.8 0 1 1 64.4 169.3A4.8 4.8 0 1 1 54.8 169.3ZM54.3 201.8A4.8 4.8 0 1 1 63.9 201.8A4.8 4.8 0 1 1 54.3 201.8ZM52.5 261.7A4.8 4.8 0 1 1 62 261.7A4.8 4.8 0 1 1 52.5 261.7ZM56.7 295.1A4.8 4.8 0 1 1 66.3 295.1A4.8 4.8 0 1 1 56.7 295.1ZM51.7 351.1A4.8 4.8 0 1 1 61.2 351.1A4.8 4.8 0 1 1 51.7 351.1Z\"/><path id=\"c4r\" class=\"solid\" transform=\"translate(20.865 0)\" d=\"M334.6 44.8A4.8 4.8 0 1 1 344.2 44.8A4.8 4.8 0 1 1 334.6 44.8ZM337.7 89A4.8 4.8 0 1 1 347.3 89A4.8 4.8 0 1 1 337.7 89ZM333.8 142.7A4.8 4.8 0 1 1 343.4 142.7A4.8 4.8 0 1 1 333.8 142.7ZM330.1 186A4.8 4.8 0 1 1 339.6 186A4.8 4.8 0 1 1 330.1 186ZM339.2 239.9A4.8 4.8 0 1 1 348.7 239.9A4.8 4.8 0 1 1 339.2 239.9ZM338.8 282A4.8 4.8 0 1 1 348.3 282A4.8 4.8 0 1 1 338.8 282ZM335.5 334.4A4.8 4.8 0 1 1 345.1 334.4A4.8 4.8 0 1 1 335.5 334.4ZM339.5 368.6A4.8 4.8 0 1 1 349 368.6A4.8 4.8 0 1 1 339.5 368.6Z\"/><path id=\"c5l\" class=\"solid\" transform=\"translate(-1.987 0)\" d=\"M31.5 52.2A4.8 4.8 0 1 1 41 52.2A4.8 4.8 0 1 1 31.5 52.2ZM24.9 102.1A4.8 4.8 0 1 1 34.5 102.1A4.8 4.8 0 1 1 24.9 102.1ZM22.3 148.1A4.8 4.8 0 1 1 31.9 148.1A4.8 4.8 0 1 1 22.3 148.1ZM22.9 189A4.8 4.8 0 1 1 32.5 189A4.8 4.8 0 1 1 22.9 189ZM29.4 236.6A4.8 4.8 0 1 1 38.9 236.6A4.8 4.8 0 1 1 29.4 236.6ZM31.7 272.8A4.8 4.8 0 1 1 41.2 272.8A4.8 4.8 0 1 1 31.7 272.8ZM27 333.4A4.8 4.8 0 1 1 36.6 333.4A4.8 4.8 0 1 1 27 333.4ZM20.2 376.5A4.8 4.8 0 1 1 29.7 376.5A4.8 4.8 0 1 1 20.2 376.5Z\"/><path id=\"c5r\" class=\"solid\" transform=\"translate(1.987 0)\" d=\"M360 29.5A4.8 4.8 0 1 1 369.5 29.5A4.8 4.8 0 1 1 360 29.5ZM368.4 72.8A4.8 4.8 0 1 1 378 72.8A4.8 4.8 0 1 1 368.4 72.8ZM367.6 124A4.8 4.8 0 1 1 377.2 124A4.8 4.8 0 1 1 367.6 124ZM360.6 156.7A4.8 4.8 0 1 1 370.1 156.7A4.8 4.8 0 1 1 360.6 156.7ZM370.3 210.7A4.8 4.8 0 1 1 379.8 210.7A4.8 4.8 0 1 1 370.3 210.7ZM362.5 257.8A4.8 4.8 0 1 1 372 257.8A4.8 4.8 0 1 1 362.5 257.8ZM366.3 299A4.8 4.8 0 1 1 375.9 299A4.8 4.8 0 1 1 366.3 299ZM367.9 352.3A4.8 4.8 0 1 1 377.5 352.3A4.8 4.8 0 1 1 367.9 352.3Z\"/></svg>"
+      },
+      {
+       "say": "After about ten meters it has calmed into plain sound. That is what reaches your ear as thunder.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"thread\" class=\"spot soft\" d=\"M36 14L32 60.2L39.1 106.4L32.8 152.6L39.9 198.8L32 245L39.9 291.2L33.6 337.4L36 383.6L53.8 383.6L51.5 337.4L57.8 291.2L49.9 245L57.8 198.8L50.7 152.6L57 106.4L49.9 60.2L53.8 14Z\"/><path id=\"hot\" class=\"spot jitter\" d=\"M43.8 30.9A4.6 4.6 0 1 1 52.9 30.9A4.6 4.6 0 1 1 43.8 30.9ZM39.5 76.9A4.6 4.6 0 1 1 48.7 76.9A4.6 4.6 0 1 1 39.5 76.9ZM38.8 122.9A4.6 4.6 0 1 1 48 122.9A4.6 4.6 0 1 1 38.8 122.9ZM43.1 168.9A4.6 4.6 0 1 1 52.3 168.9A4.6 4.6 0 1 1 43.1 168.9ZM37.6 214.9A4.6 4.6 0 1 1 46.8 214.9A4.6 4.6 0 1 1 37.6 214.9ZM40.7 260.9A4.6 4.6 0 1 1 49.9 260.9A4.6 4.6 0 1 1 40.7 260.9ZM40.7 306.9A4.6 4.6 0 1 1 49.9 306.9A4.6 4.6 0 1 1 40.7 306.9ZM42.7 352.9A4.6 4.6 0 1 1 51.9 352.9A4.6 4.6 0 1 1 42.7 352.9Z\"/><path id=\"c0r\" class=\"solid\" transform=\"translate(-145.064 0)\" d=\"M226.8 58.6A4.8 4.8 0 1 1 236.4 58.6A4.8 4.8 0 1 1 226.8 58.6ZM231.2 98.5A4.8 4.8 0 1 1 240.7 98.5A4.8 4.8 0 1 1 231.2 98.5ZM222 145.5A4.8 4.8 0 1 1 231.5 145.5A4.8 4.8 0 1 1 222 145.5ZM230 181.5A4.8 4.8 0 1 1 239.5 181.5A4.8 4.8 0 1 1 230 181.5ZM230.3 235.3A4.8 4.8 0 1 1 239.8 235.3A4.8 4.8 0 1 1 230.3 235.3ZM229 278.6A4.8 4.8 0 1 1 238.6 278.6A4.8 4.8 0 1 1 229 278.6ZM231.1 320.5A4.8 4.8 0 1 1 240.6 320.5A4.8 4.8 0 1 1 231.1 320.5ZM222.4 373A4.8 4.8 0 1 1 231.9 373A4.8 4.8 0 1 1 222.4 373Z\"/><path id=\"c1r\" class=\"solid\" transform=\"translate(-160.962 0)\" d=\"M252.3 28.6A4.8 4.8 0 1 1 261.8 28.6A4.8 4.8 0 1 1 252.3 28.6ZM258.2 82.8A4.8 4.8 0 1 1 267.8 82.8A4.8 4.8 0 1 1 258.2 82.8ZM256.4 116.3A4.8 4.8 0 1 1 266 116.3A4.8 4.8 0 1 1 256.4 116.3ZM248 164A4.8 4.8 0 1 1 257.5 164A4.8 4.8 0 1 1 248 164ZM257 211.5A4.8 4.8 0 1 1 266.6 211.5A4.8 4.8 0 1 1 257 211.5ZM259.2 265.2A4.8 4.8 0 1 1 268.8 265.2A4.8 4.8 0 1 1 259.2 265.2ZM250.8 309A4.8 4.8 0 1 1 260.3 309A4.8 4.8 0 1 1 250.8 309ZM255.1 352.6A4.8 4.8 0 1 1 264.7 352.6A4.8 4.8 0 1 1 255.1 352.6Z\"/><path id=\"c2r\" class=\"solid\" transform=\"translate(-176.859 0)\" d=\"M281.2 57.7A4.8 4.8 0 1 1 290.7 57.7A4.8 4.8 0 1 1 281.2 57.7ZM277.3 97.3A4.8 4.8 0 1 1 286.8 97.3A4.8 4.8 0 1 1 277.3 97.3ZM285.1 139.8A4.8 4.8 0 1 1 294.6 139.8A4.8 4.8 0 1 1 285.1 139.8ZM283.9 187.1A4.8 4.8 0 1 1 293.4 187.1A4.8 4.8 0 1 1 283.9 187.1ZM282.7 239.8A4.8 4.8 0 1 1 292.2 239.8A4.8 4.8 0 1 1 282.7 239.8ZM284.3 280.3A4.8 4.8 0 1 1 293.8 280.3A4.8 4.8 0 1 1 284.3 280.3ZM285.2 335.5A4.8 4.8 0 1 1 294.8 335.5A4.8 4.8 0 1 1 285.2 335.5ZM276.4 381.2A4.8 4.8 0 1 1 285.9 381.2A4.8 4.8 0 1 1 276.4 381.2Z\"/><path id=\"c3r\" class=\"solid\" transform=\"translate(-109.295 0)\" d=\"M305.4 22.6A4.8 4.8 0 1 1 315 22.6A4.8 4.8 0 1 1 305.4 22.6ZM305.3 75.9A4.8 4.8 0 1 1 314.9 75.9A4.8 4.8 0 1 1 305.3 75.9ZM313.2 122.5A4.8 4.8 0 1 1 322.7 122.5A4.8 4.8 0 1 1 313.2 122.5ZM310.8 161.2A4.8 4.8 0 1 1 320.3 161.2A4.8 4.8 0 1 1 310.8 161.2ZM307.8 219.1A4.8 4.8 0 1 1 317.3 219.1A4.8 4.8 0 1 1 307.8 219.1ZM302.2 252.3A4.8 4.8 0 1 1 311.8 252.3A4.8 4.8 0 1 1 302.2 252.3ZM306.2 294.5A4.8 4.8 0 1 1 315.8 294.5A4.8 4.8 0 1 1 306.2 294.5ZM304.5 344.7A4.8 4.8 0 1 1 314.1 344.7A4.8 4.8 0 1 1 304.5 344.7Z\"/><path id=\"c4r\" class=\"solid\" transform=\"translate(-125.192 0)\" d=\"M334.6 44.8A4.8 4.8 0 1 1 344.2 44.8A4.8 4.8 0 1 1 334.6 44.8ZM337.7 89A4.8 4.8 0 1 1 347.3 89A4.8 4.8 0 1 1 337.7 89ZM333.8 142.7A4.8 4.8 0 1 1 343.4 142.7A4.8 4.8 0 1 1 333.8 142.7ZM330.1 186A4.8 4.8 0 1 1 339.6 186A4.8 4.8 0 1 1 330.1 186ZM339.2 239.9A4.8 4.8 0 1 1 348.7 239.9A4.8 4.8 0 1 1 339.2 239.9ZM338.8 282A4.8 4.8 0 1 1 348.3 282A4.8 4.8 0 1 1 338.8 282ZM335.5 334.4A4.8 4.8 0 1 1 345.1 334.4A4.8 4.8 0 1 1 335.5 334.4ZM339.5 368.6A4.8 4.8 0 1 1 349 368.6A4.8 4.8 0 1 1 339.5 368.6Z\"/><path id=\"c5r\" class=\"solid\" transform=\"translate(-141.09 0)\" d=\"M360 29.5A4.8 4.8 0 1 1 369.5 29.5A4.8 4.8 0 1 1 360 29.5ZM368.4 72.8A4.8 4.8 0 1 1 378 72.8A4.8 4.8 0 1 1 368.4 72.8ZM367.6 124A4.8 4.8 0 1 1 377.2 124A4.8 4.8 0 1 1 367.6 124ZM360.6 156.7A4.8 4.8 0 1 1 370.1 156.7A4.8 4.8 0 1 1 360.6 156.7ZM370.3 210.7A4.8 4.8 0 1 1 379.8 210.7A4.8 4.8 0 1 1 370.3 210.7ZM362.5 257.8A4.8 4.8 0 1 1 372 257.8A4.8 4.8 0 1 1 362.5 257.8ZM366.3 299A4.8 4.8 0 1 1 375.9 299A4.8 4.8 0 1 1 366.3 299ZM367.9 352.3A4.8 4.8 0 1 1 377.5 352.3A4.8 4.8 0 1 1 367.9 352.3Z\"/><path id=\"rim\" class=\"paper ink\" d=\"M304 182C296 158 300 126 322 114C348 100 382 116 386 150C389 180 374 200 364 218C356 232 356 252 346 268C338 281 320 284 311 274C304 266 306 254 308 246\"/><path id=\"fold\" class=\"fine\" d=\"M313 178C308 158 312 138 328 130C347 121 368 132 371 154C373 176 361 190 351 206C344 217 343 228 336 237M325 186C321 170 325 154 337 151C351 148 357 163 351 176C346 187 335 194 334 206C333 217 328 225 318 226\"/><path id=\"flap\" class=\"ink\" d=\"M304 182C312 188 316 198 312 208C309 216 303 226 308 246\"/><path id=\"hole\" class=\"solid\" d=\"M316 192C322 188 329 194 329 203C329 212 322 220 316 217C318 210 319 200 316 192Z\"/></svg>"
+      },
+      {
+       "say": "The flash is kilometers long. You hear its near end first and its far end last, so one bang becomes a long roll.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"thread\" class=\"spot\" d=\"M14 56.5L40 69.5L64 51L92 71.5L116 54.5L146 76.5L170 59L198 81.5L226 68.5L226 75.5L198 90.5L170 69L146 87.5L116 65.5L92 82.5L64 61L40 78.5L14 63.5Z\"/><path id=\"w0/2\" class=\"fine\" d=\"M114.5 81.8A82 82 0 0 1 95.8 119.9\"/><path id=\"w0/1\" class=\"fine\" d=\"M123.3 83.5A91 91 0 0 1 102.6 125.8\"/><path id=\"w0\" class=\"ink\" d=\"M132.1 85.2A100 100 0 0 1 109.4 131.7\"/><path id=\"w1/2\" class=\"fine\" d=\"M201.3 99.3A82 82 0 0 1 177.3 134.3\"/><path id=\"w1/1\" class=\"fine\" d=\"M209.8 102.3A91 91 0 0 1 183.2 141.1\"/><path id=\"w1\" class=\"ink\" d=\"M218.3 105.3A100 100 0 0 1 189 148\"/><path id=\"w2/2\" class=\"fine\" d=\"M280.6 125.8A82 82 0 0 1 247.8 152.7\"/><path id=\"w2/1\" class=\"fine\" d=\"M287.9 131.1A91 91 0 0 1 251.5 160.9\"/><path id=\"w2\" class=\"ink\" d=\"M295.2 136.3A100 100 0 0 1 255.2 169.1\"/><path id=\"rim\" class=\"paper ink\" d=\"M304 182C296 158 300 126 322 114C348 100 382 116 386 150C389 180 374 200 364 218C356 232 356 252 346 268C338 281 320 284 311 274C304 266 306 254 308 246\"/><path id=\"fold\" class=\"fine\" d=\"M313 178C308 158 312 138 328 130C347 121 368 132 371 154C373 176 361 190 351 206C344 217 343 228 336 237M325 186C321 170 325 154 337 151C351 148 357 163 351 176C346 187 335 194 334 206C333 217 328 225 318 226\"/><path id=\"flap\" class=\"ink\" d=\"M304 182C312 188 316 198 312 208C309 216 303 226 308 246\"/><path id=\"hole\" class=\"solid\" d=\"M316 192C322 188 329 194 329 203C329 212 322 220 316 217C318 210 319 200 316 192Z\"/></svg>"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Severe Weather 101: Lightning FAQ (NOAA National Severe Storms Laboratory)",
+    "url": "https://www.nssl.noaa.gov/education/svrwx101/lightning/faq/",
+    "quote": "The high pressure air then expands outward into the surrounding air compressing it and causing a disturbance that propagates in all directions away from the stroke.",
+    "where": "What causes thunder?"
+   }
+  },
+  {
+   "title": "Count the Seconds",
+   "claim": "Count the seconds from flash to thunder. Every three are a kilometer, and every five a mile.",
+   "why": "With nothing but a slow count you can tell how far off a storm is, in the dark, from your bed.",
+   "text": "Watch a carpenter across a valley and you see the hammer fall before you hear it. Light covers the distance at once, while sound needs about three seconds for each kilometer, or five for each mile. So count from the flash to the first thunder and divide, by three for kilometers, by five for miles. Nine seconds make three kilometers, a little under two miles. The common mistake is to call every second a mile, which puts the storm five times too far away. And lightning can strike fifteen kilometers (ten miles) from its rain, which is about as far as thunder carries. If you can hear it, go indoors.",
+   "kind": "concept",
+   "section": "Where you stand",
+   "scene": "A round stopwatch with a blank face and a single red hand, hanging from a chain bent into the zigzag of a lightning bolt.",
+   "picture": "p_d9kmcgtd2n",
+   "needs": [
+    "Thunder Is Bursting Air"
+   ],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "You see a flash, and five seconds later you hear its thunder. How far away was the lightning?",
+     "answer": "About one mile (1.7 km)",
+     "parts": [
+      {
+       "says": "About one mile (1.7 km)",
+       "core": true
+      }
+     ],
+     "why": "Close enough for the next one to reach you.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "About one mile (1.7 km)",
+        "note": "Sound needs about five seconds for a mile, or three for a kilometer."
+       },
+       {
+        "text": "About five miles (8 km)",
+        "note": "That is a mile for every second, the common mistake. Sound would have to go five times as fast."
+       },
+       {
+        "text": "About ten miles (16 km)",
+        "note": "Thunder from that far takes most of a minute, and is seldom heard at all."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "Sound takes about ____ seconds to travel a kilometer through air.",
+     "answer": "Three",
+     "parts": [
+      {
+       "says": "Three",
+       "core": true
+      }
+     ],
+     "why": "Light does it in three millionths of a second.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "three",
+       "3",
+       "about three",
+       "2.9"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "You count twelve seconds between a flash and its thunder. How far off was the lightning, in kilometers?",
+     "answer": "About 4 km",
+     "parts": [
+      {
+       "says": "About 4 km",
+       "core": true
+      }
+     ],
+     "why": "That is about two and a half miles, well within reach of the next flash.",
+     "rung": 3,
+     "body": {
+      "kind": "estimate",
+      "value": 4,
+      "unit": "km",
+      "low": 0,
+      "high": 20,
+      "within": 0.7,
+      "scale": "linear"
+     }
+    },
+    {
+     "prompt": "Lightning strikes a hill three kilometers away, a little under two miles. How long after the flash do you hear it?",
+     "answer": "About nine seconds",
+     "parts": [
+      {
+       "says": "About nine seconds (eight to ten)",
+       "core": true
+      }
+     ],
+     "why": "Long enough to think there will be no thunder. Count to thirty before you decide.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "9 seconds",
+       "nine seconds",
+       "about nine seconds",
+       "10 seconds",
+       "nine",
+       "ten"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "A flash and its thunder are made at the same moment. Why does one reach you before the other?",
+     "answer": "Light arrives almost at once, but sound needs about three seconds for each kilometer.",
+     "parts": [
+      {
+       "says": "Light travels far faster than sound",
+       "core": true
+      }
+     ],
+     "why": "If they do come together, the flash was on top of you.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Your count from flash to thunder is fifteen seconds. Ten minutes later it is six. How much closer has the storm come?",
+     "answer": "About three kilometers, or nearly two miles",
+     "parts": [
+      {
+       "says": "About three kilometers (1.8 miles, nearly two miles)",
+       "core": true
+      }
+     ],
+     "why": "Six seconds is no time to be starting for shelter. Go at the first thunder, not at a low count.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "3 km",
+       "3 kilometers",
+       "three kilometers",
+       "about three kilometers",
+       "2 miles",
+       "two miles",
+       "nearly two miles",
+       "almost two miles",
+       "1.8 miles"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "On a hot night, flashes flicker along the horizon without a sound. What are you seeing?",
+     "answer": "An ordinary storm, too far away for its thunder to reach you.",
+     "parts": [
+      {
+       "says": "Lightning from a distant storm, too far away to hear",
+       "core": true
+      }
+     ],
+     "why": "People call it heat lightning, but heat alone makes none. Thunder seldom carries much farther than fifteen kilometers (ten miles).",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "Across the valley a carpenter swings his hammer. You see it land, and only then do you hear it.",
+       "scene": "starters/storms/count-the-seconds-0"
+      },
+      {
+       "say": "Lightning is no different. You see it at once. Its sound takes three seconds for every kilometer, five for every mile.",
+       "scene": "starters/storms/count-the-seconds-1"
+      },
+      {
+       "say": "She counts from the flash. One, two, three. The thunder reaches her on nine.",
+       "scene": "starters/storms/count-the-seconds-2",
+       "guess": {
+        "prompt": "How far away was the lightning?",
+        "options": [
+         "Nine kilometers",
+         "Nine miles",
+         "Three kilometers"
+        ],
+        "right": 2
+       }
+      },
+      {
+       "say": "Three kilometers, a little under two miles. If you can hear thunder at all, you are near enough for the next flash. Go indoors.",
+       "scene": "starters/storms/count-the-seconds-3"
+      }
+     ]
+    },
+    {
+     "kind": "play",
+     "html": "<script>\nconst HER = [[\"solid\",\"M8 -34L1 -34L2.4 -4L2.4 0L13 0L12.4 -3L7 -5ZM-2.5 -34L-9.5 -34L-9 -4L-9 0L1.6 0L1 -3L-4.4 -5Z\"],[\"solid\",\"M6 -77C3.8 -78.3 -1.5 -79.2 -4 -78C-6.5 -76.8 -7.8 -74.3 -9 -70C-10.2 -65.7 -10 -58.2 -11 -52C-12 -45.8 -15 -33 -15 -33C-15 -33 -6.5 -30 -2 -30C2.5 -30 12 -33 12 -33C12 -33 10 -45.8 9.5 -52C9 -58.2 9.6 -65.8 9 -70C8.4 -74.2 8.2 -75.7 6 -77Z\"],[\"paper fine\",\"M-1.5 -70L-3.4 -56L-0.4 -43\"],[\"paper fine\",\"M7.6 -85C8.5 -86.2 9.8 -87.1 9.8 -88.4C9.8 -89.7 8.9 -91.4 7.8 -93C6.7 -94.6 5 -97.2 3 -98C1 -98.8 -2.1 -98.7 -4 -97.6C-5.9 -96.5 -8 -93.9 -8.6 -91.6C-9.2 -89.3 -8.6 -85.9 -7.4 -84C-6.2 -82.1 -3.5 -80.9 -1.5 -80.4C0.5 -79.9 3.1 -80.2 4.6 -81C6.1 -81.8 6.7 -83.8 7.6 -85Z\"],[\"solid\",\"M7.4 -93.6C7.4 -93.6 5 -98.2 3 -99C1 -99.8 -2.5 -99.8 -4.6 -98.6C-6.7 -97.4 -9 -94.3 -9.6 -91.6C-10.2 -88.9 -9.3 -84.3 -8.4 -82.6C-7.5 -80.9 -4 -81.6 -4 -81.6C-4 -81.6 -3.7 -86.7 -3 -88.5C-2.3 -90.3 -1.1 -91.6 0 -92.4C1.1 -93.2 2.4 -93 3.6 -93.2C4.8 -93.4 7.4 -93.6 7.4 -93.6Z\"]];\nconst CLOUD = [[\"soft ink\",\"M30.9 -126.4A13 18.2 0 0 1 37.7 -103.9A14.9 20.8 0 0 1 50.5 -73.8A16.1 22.5 0 0 1 51.3 -30.5A17.4 24.2 0 0 1 44.3 0L-41.7 0A16.7 23.4 0 0 1 -50.9 -30.3A15.5 21.7 0 0 1 -50.7 -72A14.9 20.8 0 0 1 -37.1 -103.1A13 18.2 0 0 1 -28.8 -126.4C-31.2 -141.2 -42.8 -152.4 -68.8 -162.8C-73.2 -164.5 -73.2 -169.7 -68.8 -171.5C-52.7 -180.1 -35.3 -187.1 -18 -188.8C-13 -196.6 -6.8 -200 0.6 -200C8.1 -200 14.9 -196.6 19.2 -189.7C45.3 -189.7 76.3 -186.2 103.5 -179.3C108.5 -177.5 107.9 -173.2 103.5 -172.3C68.8 -162.8 34.7 -143.8 31 -126.4Z\"],[\"fine\",\"M-24.2 -36.4A15.5 21.7 0 0 1 -5.6 -52M13 -20.8A14.9 20.8 0 0 1 27.9 -39.8M-18 -77.9A14.3 19.9 0 0 1 -0.6 -91.8M9.3 -57.2A14.3 19.9 0 0 1 24.2 -74.5M-8.1 -114.3A12.4 17.3 0 0 1 6.8 -126.4M11.8 -105.7A9.9 13.9 0 0 1 21.7 -119.5\"]];\nconst CAT = [[\"M21 0C21 0 19.3 -14.3 20 -22C20.7 -29.7 24.3 -40 25 -46C25.7 -52 22.5 -55.5 24 -58C25.5 -60.5 31.3 -59.2 34 -61C36.7 -62.8 39.8 -65.8 40 -69C40.2 -72.2 35.7 -74.8 35 -80C34.3 -85.2 36 -100 36 -100C36 -100 28.8 -90.7 26 -89C23.2 -87.3 21.5 -88.3 19 -90C16.5 -91.7 11 -99 11 -99C11 -99 10 -87.5 9 -82C8 -76.5 8 -71.2 5 -66C2 -60.8 -4.5 -56.8 -9 -51C-13.5 -45.2 -19 -37.5 -22 -31C-25 -24.5 -27.2 -17.2 -27 -12C-26.8 -6.8 -21 0 -21 0C-21 0 21 0 21 0Z\",\"M-20 -5C-34 -1 -46 -8 -42 -20C-40 -27 -34 -28 -32 -24\",\"\"],[\"M-27 -40C-27.5 -43.3 -23.8 -51.7 -20 -56C-16.2 -60.3 -9.3 -65 -4 -66C1.3 -67 7.5 -64 12 -62C16.5 -60 20.5 -53.7 23 -54C25.5 -54.3 26.8 -59 27 -64C27.2 -69 24 -84 24 -84C24 -84 31.3 -74.8 34 -73C36.7 -71.2 37.5 -71.3 40 -73C42.5 -74.7 49 -83 49 -83C49 -83 49.3 -70.3 50 -66C50.7 -61.7 54 -59.8 53 -57C52 -54.2 47.3 -50.7 44 -49C40.7 -47.3 36 -48.8 33 -47C30 -45.2 29.8 -39.2 26 -38C22.2 -36.8 15.3 -39.2 10 -40C4.7 -40.8 -1.5 -43.7 -6 -43C-10.5 -42.3 -13.5 -36.5 -17 -36C-20.5 -35.5 -26.5 -36.7 -27 -40Z\",\"M20 -44C21.7 -40 28.2 -27 30 -20C31.8 -13 30.8 -5 31 -2M14 -42C14.7 -38.3 17.8 -26.8 18 -20C18.2 -13.2 15.5 -4.2 15 -1M-16 -42C-17 -38.7 -21.5 -28.5 -22 -22C-22.5 -15.5 -19.5 -6.2 -19 -3M-22 -42C-24 -39 -31.7 -30 -34 -24C-36.3 -18 -35.7 -9 -36 -6\",\"M-24 -46C-34 -62 -30 -84 -38 -104\"]];\nconst put = (c, p, list, x, y, size, lean = 0) => { c.save(); c.translate(x, y); c.rotate(lean); c.scale(size / 100, size / 100); for (const [k, d] of list) { const s = new Path2D(d); if (/solid|paper|soft/.test(k)) { c.fillStyle = k.includes('solid') ? p.ink : k.includes('soft') ? p.soft : p.paper; c.fill(s); } if (/ink|fine/.test(k)) { c.strokeStyle = p.ink; c.lineWidth = ((k.includes('fine') ? 1.25 : 2.5) * 100) / size; c.stroke(s); } } c.restore(); };\nconst SOUND = 0.343, MILE = 1.609, NUMBERS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'], held = (x, a, b) => Math.max(a, Math.min(b, x));\nconst far = scry.slider({ name: 'Storm', min: 0.3, max: 3.7, step: 0.1, value: 1.4, show: (d) => (d < 0.8 ? 'almost overhead' : d < 2 ? 'close by' : d < 3 ? 'farther away' : 'farther still') });\nlet km = far.value, was = km, still = 0.3, nearer = false, flash = null, place = null, grip = 0;\nscry.drag((x, y, how) => {\n  if (!place) return false; const own = place.her + far.value * place.unit;\n  // Taken anywhere near the storm it does not jump. Anywhere else, it comes to the finger.\n  if (how === 'down') grip = Math.abs(x - own) < 95 ? own - x : 0;\n  far.value = held(Math.round((x + grip - place.her) / place.unit * 10) / 10, 0.3, 3.7);\n});\nscry.scene((p) => {\n  const { c, w, h, ink, spot, tint } = p, S = held(Math.min(w / 390, h / 440), 0.72, 1.75), Q = Math.max(1, S * 0.8), G = h - 74 * Q, her = 58 * S, unit = (w - her - 112 * S) / 3.7, base = G - 126 * S, dt = scry.calm ? p.dt * 12 : p.dt; place = { her, unit };\n  if (far.value !== was) { nearer = far.value < was; was = far.value; still = 0; flash = null; } still += dt; km += (was - km) * (1 - Math.exp(-dt * 16));\n  const x0 = her + km * unit, due = was / SOUND;\n  // It strikes as soon as it stands still, and again some time after its thunder has been heard.\n  if ((!flash && still > 0.45) || (flash && flash.t > due + 3.2 && !scry.calm)) { flash = { t: 0, way: [0] }; for (let i = 1; i < 8; i++) flash.way.push((i % 2 ? 1 : -1) * (5 + Math.random() * 10)); flash.way.push(0); }\n  if (flash) flash.t += dt; const t = flash ? flash.t : 0, heard = flash && t >= due, glow = !flash || t > 1.2 || scry.calm ? 0 : t < 0.12 ? 1 : t < 0.18 ? 0.4 : t < 0.36 ? 1 : Math.exp((0.36 - t) * 5);\n  // Its light is everywhere at once.\n  if (glow > 0.03) { const light = c.createRadialGradient(x0, base, 0, x0, base, Math.min(base, 240 * S)); c.fillStyle = spot; light.addColorStop(0, spot); light.addColorStop(1, /^#.{6}$/.test(c.fillStyle) ? c.fillStyle + '00' : 'transparent'); c.globalAlpha = 0.4 * glow; c.fillStyle = light; c.fillRect(0, 0, w, G); c.globalAlpha = 1; }\n  // The flash: a crooked way down, broad where it leaves the cloud. It is gone at once. Where nothing may flicker it stays.\n  if (flash && (glow > 0.03 || scry.calm)) { c.globalAlpha = scry.calm ? 1 : glow; c.fillStyle = spot; c.beginPath(); for (let n = 0; n < 18; n++) { const i = n < 9 ? n : 17 - n, wide = (10 - i * 0.7) * S / 2; c.lineTo(x0 + flash.way[i] * S + (n < 9 ? -wide : wide), base - 4 + (G - base + 4) * i / 8); } c.fill(); c.globalAlpha = 1; }\n  // The sound is a dome that grows along the ground, just as fast as real sound does on this scale.\n  const r = t * SOUND * unit; c.strokeStyle = ink; if (flash) for (let k = 0; k < 3; k++) { const d = r - k * 8 * S; if (d < 1) continue; c.globalAlpha = Math.min(1, d / (12 * S)); c.lineWidth = k ? 1.25 : 2.5; c.beginPath(); c.arc(x0, G, d, Math.PI, 2 * Math.PI); c.stroke(); } c.globalAlpha = 1;\n  const K = Math.min((base - 12) / 200, S * 0.98); c.save(); c.translate(x0, base); put(c, p, CLOUD, 0, 0, 100 * K); if (glow > 0.03) { c.globalAlpha = glow; put(c, { ...p, soft: tint }, CLOUD, 0, 0, 100 * K); } c.restore();\n  c.strokeStyle = c.fillStyle = ink; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, G); c.lineTo(w, G); c.stroke();\n  // How far a kilometer is, and a mile, measured from where it struck.\n  c.lineWidth = 1.25; const span = (long, y, name) => { const x = x0 - long * unit, m = (x + x0) / 2, gap = c.measureText(name).width / 2 + 5; if (x < 5) return; c.beginPath(); for (const [a, b, d] of [[x, m - gap, 6], [x0, m + gap, 6]]) { c.moveTo(a, y - d); c.lineTo(a, y + d); c.moveTo(a, y); c.lineTo(b, y); } c.stroke(); scry.label(c, name, m, y); };\n  span(1, G + 38 * Q, '1 km'); span(MILE, G + 60 * Q, '1 mile');\n  // Every second leaves its number where the sound had got to.\n  const count = flash ? Math.min(Math.floor(t), Math.floor(due)) : 0; for (let n = 1; n <= count; n++) { const x = x0 - n * SOUND * unit, pop = 1 + 0.7 * Math.max(0, 1 - (t - n) * 5); c.beginPath(); c.moveTo(x, G); c.lineTo(x, G + 6 * Q); c.stroke(); c.font = '500 ' + 14 * Q * pop + 'px Geist, system-ui, sans-serif'; c.fillText(n, x, G + 17 * Q); }\n  // She and the cat hear it when it gets to them: the nearer the storm, the higher they jump.\n  const jump = (x) => { const s = flash ? t - (x0 - x) / unit / SOUND : -1, high = 52 * S * held(1 / (0.5 + was), 0.24, 1), v = Math.sqrt(2 * 1100 * S * high); return s > 0 ? Math.max(0, v * s - 550 * S * s * s) : 0; };\n  const cat = her + 17 * S, up = jump(cat), size = 0.36 * S, [body, rest, tail] = CAT[up > 1 ? 1 : 0]; put(c, p, HER, her - 8 * S, G - jump(her - 8 * S) * 0.22, 80 * S);\n  c.save(); c.translate(cat, G - 1 - up); c.scale(size, size); c.fill(new Path2D(body)); c.lineWidth = 8; c.stroke(new Path2D(rest)); c.lineWidth = 11; c.stroke(new Path2D(tail)); c.restore();\n  scry.say(!flash ? (nearer ? 'The storm comes closer.' : 'The storm moves off.') : heard ? 'Thunder after ' + due.toFixed(1) + ' seconds. That is ' + was.toFixed(1) + ' km, or ' + (was / MILE).toFixed(1) + ' miles.' : 'Flash.' + (count ? ' ' + NUMBERS[0][0].toUpperCase() + NUMBERS.slice(0, count).join(', ').slice(1) + '.' : ''));\n});\n</script>"
+    }
+   ],
+   "cite": {
+    "title": "Severe Weather 101: Lightning Basics (NOAA National Severe Storms Laboratory)",
+    "url": "https://www.nssl.noaa.gov/education/svrwx101/lightning/",
+    "quote": "dividing the number of seconds by 5 gives the number of miles to the flash and dividing by 3 gives the number of kilometers",
+    "where": "What causes thunder?"
+   }
+  },
+  {
+   "title": "A Shell of Metal",
+   "claim": "A closed car keeps you safe from lightning because its metal shell carries the current around you. The rubber tires do nothing.",
+   "why": "When you hear thunder you know where to go: a real building, or a hard-topped car with its windows up, until half an hour after the last rumble.",
+   "text": "Lightning that hits a car runs over its roof and down its sides, then through or past the tires to the road, often bursting one. The people inside are unharmed because the current stays in the metal around them. The tires get the credit, but a spark that has crossed kilometers of air is not stopped by a hand’s width of rubber. An open car, a tent or a picnic shelter has no such shell. A house does: its wires and pipes lead the current down, so keep your hands off them. Worst is a lone tree. Its current leaps from the trunk, or runs through the ground, to whoever stands beneath.",
+   "kind": "concept",
+   "section": "Where you stand",
+   "scene": "A small round-roofed car with a jagged red bolt of lightning running down over its roof and door to the wheel.",
+   "picture": "p_88skhfg6j5",
+   "needs": [
+    "The Ground Reaches Up"
+   ],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "Lightning hits a closed car. Why are the people inside unharmed?",
+     "answer": "The metal body carries it around the seats",
+     "parts": [
+      {
+       "says": "The metal body carries it around the seats",
+       "core": true
+      }
+     ],
+     "why": "The car often fares worse: a melted antenna, dead electronics, a burst tire, a shattered rear window.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "The rubber tires block its way to the road",
+        "note": "It has just crossed kilometers of air. A little rubber does not stop it, and the tires often burst."
+       },
+       {
+        "text": "The metal body carries it around the seats",
+        "note": "The current stays in the outer shell and never needs to pass through anyone inside."
+       },
+       {
+        "text": "The metal body pushes the lightning away",
+        "note": "Metal neither draws lightning nor repels it. What matters is that the current stays in it."
+       }
+      ],
+      "right": 1
+     }
+    },
+    {
+     "prompt": "A convertible has the same rubber tires as any other car. What does it lack that would keep you safe from lightning?",
+     "answer": "A closed metal shell",
+     "parts": [
+      {
+       "says": "A closed shell of metal (a metal roof)",
+       "core": true
+      }
+     ],
+     "why": "Engineers call such a shell a Faraday cage, after Michael Faraday, who sat inside one in 1836 while sparks played over the outside.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "a closed metal shell",
+       "a metal shell",
+       "a metal roof",
+       "metal roof",
+       "a hard top",
+       "a hard metal roof",
+       "metal all around"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Rubber does not conduct. Why can a car’s tires still not keep lightning out?",
+     "answer": "It has already broken through kilometers of air, so a little rubber cannot stop it.",
+     "parts": [
+      {
+       "says": "The lightning has already crossed a far greater gap of air, also an insulator",
+       "core": true
+      }
+     ],
+     "why": "Rubber boots are no use either, for the same reason.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Rain is pouring down, and the only cover in a wide field is one big oak. Why is it the worst place to wait?",
+     "answer": "A lone tall tree is likely to be struck, and the current jumps to whoever is beside it.",
+     "parts": [
+      {
+       "says": "A tall tree standing alone is likely to be struck",
+       "core": true
+      },
+      {
+       "says": "The current passes from it to a person beside it, through the air or the ground",
+       "core": false
+      }
+     ],
+     "why": "Sheltering under trees is among the most common ways to be hurt by lightning.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A storm is almost here, and these four are close by. Which would you get into?",
+     "answer": "A delivery van with steel sides and roof",
+     "parts": [
+      {
+       "says": "A delivery van with steel sides and roof",
+       "core": true
+      }
+     ],
+     "why": "If there is a proper building near, that is better still.",
+     "rung": 5,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "An open golf cart on thick rubber tires",
+        "note": "The tires stop nothing, and there is no shell to carry the current past you."
+       },
+       {
+        "text": "A picnic shelter with a heavy wooden roof",
+        "note": "It keeps off the rain and nothing else."
+       },
+       {
+        "text": "A delivery van with steel sides and roof",
+        "note": "A closed metal shell leads the current around you. Wind up the windows and keep your hands in your lap."
+       },
+       {
+        "text": "A low tent pitched down among some bushes",
+        "note": "Cloth gives no protection, however low it stands."
+       }
+      ],
+      "right": 2
+     }
+    },
+    {
+     "prompt": "An airliner is struck by lightning about once a year, and hardly anyone on board is ever hurt. What protects them?",
+     "answer": "The plane’s metal skin, which carries the current around them.",
+     "parts": [
+      {
+       "says": "Its metal skin carries the current around the people inside",
+       "core": true
+      }
+     ],
+     "why": "Some newer planes are built of carbon fiber, so a fine metal mesh is laid into the skin to do the same job.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "the metal skin",
+       "the metal body",
+       "the fuselage"
+      ],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "A closed car on an open road, and two people inside. Lightning is coming down on the roof.",
+       "scene": "starters/storms/a-shell-of-metal-0",
+       "guess": {
+        "prompt": "What will keep them from harm?",
+        "options": [
+         "The rubber tires",
+         "The metal around them",
+         "The glass"
+        ],
+        "right": 1
+       }
+      },
+      {
+       "say": "The metal. The current runs over the roof and down the sides, and never comes inside.",
+       "scene": "starters/storms/a-shell-of-metal-1"
+      },
+      {
+       "say": "The tires do nothing. A spark that has crossed kilometers of air is not stopped by a hand’s width of rubber.",
+       "scene": "starters/storms/a-shell-of-metal-2"
+      },
+      {
+       "say": "A lone tree has no such shell. The current leaps from its trunk to whoever shelters beneath.",
+       "scene": "starters/storms/a-shell-of-metal-3"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Lightning and Cars (US National Weather Service)",
+    "url": "https://www.weather.gov/safety/lightning-cars",
+    "quote": "the outer metal shell of hard-topped metal vehicles does provide protection to those inside a vehicle with the windows closed",
+    "where": "First paragraph"
+   }
+  }
+ ]
+}

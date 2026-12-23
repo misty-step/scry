@@ -1,0 +1,5 @@
+/* The canvas is as large as the window, so that grains can travel from wherever the small picture was. */
+.stage { position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: 100dvh; transition: opacity 500ms ease; } .stage[data-pale] { opacity: .34; }
+.room { position: relative; height: min(calc(100vw - 2 * var(--edge)), 46dvh); pointer-events: none; } .slot { position: absolute; inset: 0; }
+@media (min-width: 900px) { .stage:not([data-whole]) { position: fixed; } .room { position: sticky; top: 100px; height: min(calc(100dvh - 216px), 560px); } .room[data-whole] { position: relative; top: 0; height: 500px; } }
+@media print { .stage { display: none; } .room { display: none; } }

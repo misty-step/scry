@@ -1,0 +1,11 @@
+/* One quiet line of grains. The canvas reaches past it on every side, so that loose ones have somewhere to go. */
+.memory { margin-top: 36px; } .memory + * { margin-top: 20px; }
+.box { position: relative; height: 80px; touch-action: pan-y; cursor: default; border-radius: 12px; } .box:has(.keys:focus-visible) { outline: 2px solid var(--ink); outline-offset: 0; }
+.box canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .box svg { position: relative; display: block; overflow: visible; }
+.today { stroke: var(--line); stroke-width: 1; shape-rendering: crispEdges; } .today[data-off] { opacity: 0; }
+.dot { fill: var(--ink); stroke: var(--bg); stroke-width: 4; paint-order: stroke; transition: r 120ms var(--out); } .dot[data-missed] { fill: var(--bg); stroke: var(--ink); stroke-width: 2; outline: 2px solid var(--bg); outline-offset: 0; border-radius: 9px; }
+.dot[data-on] { fill: var(--spot); } .dot[data-on][data-missed] { fill: var(--bg); stroke: var(--spot); stroke-width: 3; }
+.keys { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.ends { position: relative; height: 20px; font: 400 14px/20px var(--ui); color: var(--ink-3); } .ends span { position: absolute; left: 0; white-space: nowrap; } .ends .now { transform: translateX(-50%); } .ends .last { left: auto; right: 0; }
+/* Room for the longest thing it says, so that nothing below moves while a finger runs along the line. */
+.says { min-height: 66px; margin-top: 8px; font: 400 16px/22px var(--ui); color: var(--ink-2); text-wrap: pretty; }

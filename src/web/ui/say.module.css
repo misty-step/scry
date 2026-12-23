@@ -1,0 +1,6 @@
+.say { display: flex; align-items: flex-end; min-height: 54px; border-radius: 18px; background: var(--fill); padding: 5px; cursor: text; transition: background-color 160ms ease; }
+.say:focus-within { background: var(--fill-2); }
+.say textarea { flex: 1; min-width: 0; padding: 10px 4px 10px 11px; font: 400 17px/24px var(--ui); caret-color: var(--spot); overflow-y: auto; }
+.say textarea::placeholder { color: var(--ink-3); opacity: 1; }
+.send { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; flex: none; background: var(--ink); color: var(--bg); transition: transform 120ms var(--out), opacity 160ms ease; }
+.send:active { transform: scale(.94); } .send:disabled { opacity: 0; pointer-events: none; }

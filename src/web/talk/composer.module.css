@@ -1,0 +1,14 @@
+.composer { position: relative; }
+/* Nothing to see: a tap anywhere else puts the conversation away, and the page behind it still scrolls. */
+.outside { position: fixed; inset: 0; cursor: default; }
+.rises { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; transition: transform 220ms var(--out); }
+/* Raised onto a keyboard, it takes along the fade that lies behind it at the bottom of the page. */
+.rises[data-lifted]::before { content: ''; position: absolute; z-index: -1; inset: -28px calc(-1 * var(--edge)) -400px; background: linear-gradient(transparent, var(--bg) 40px); pointer-events: none; }
+.panel { display: flex; flex-direction: column; max-height: min(560px, calc(var(--view, 100dvh) * .62)); border-radius: 20px; background: var(--over); box-shadow: 0 0 0 1px var(--line), var(--shade); transform-origin: bottom; transition: transform 240ms var(--out), opacity 200ms var(--out); }
+@starting-style { .panel { opacity: 0; transform: translateY(10px) scale(.985); } }
+.panel[data-leaving] { opacity: 0; transform: translateY(8px); transition-duration: 150ms; pointer-events: none; }
+.grip { flex: none; height: 14px; }
+/* Words that go on above or below fade out there instead of being cut through. At rest there is only room under the fade. */
+.words { flex: 1; min-height: 0; margin-top: -10px; overflow-y: auto; overscroll-behavior: contain; padding: 14px 20px 16px; mask-image: linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 16px), transparent); }
+@media (pointer: coarse) { .grip { display: grid; place-items: center; height: 24px; touch-action: none; } .grip::before { content: ''; width: 36px; height: 5px; border-radius: 5px; background: var(--line); } .words { padding-top: 10px; } }
+@media (prefers-reduced-motion: reduce) { @starting-style { .panel { transform: none; } } .panel[data-leaving] { transform: none; } }
