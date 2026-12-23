@@ -62,6 +62,8 @@ function stripeApi(t: TestContext, stripe: Map<string, any>, sent: any[]) {
   t.mock.method(globalThis, "fetch", async (url: string, init: any = {}) => {
     const u = new URL(String(url));
     assert.equal(u.origin, "https://api.stripe.com");
+    // Node accepts "error"; the Workers runtime throws before sending.
+    assert.notEqual(init.redirect, "error");
     sent.push({ path: u.pathname, body: String(init.body ?? ""), init });
     const subId = u.pathname.match(/^\/v1\/subscriptions\/(.+)$/)?.[1];
     if (subId)
