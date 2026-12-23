@@ -6,3 +6,9 @@ dist
 .env.pass
 lab/public
 .wrangler
+
+# Secrets and leftovers on one machine
+.env
+.env.*
+.tmp/
+__pycache__/
