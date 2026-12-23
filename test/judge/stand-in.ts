@@ -3,7 +3,7 @@
  * questions is right, half of one is close and a common mistake is a miss, and that "what do I know about storms" looks, answers and shows.
  */
 import { readFileSync } from 'node:fs';
-import { kin, tells } from '../../src/server/talk/leak.ts';
+import { kin, tells } from '../../src/server/talk/telling.ts';
 import { plain } from '../../src/shared/judge.ts';
 
 type Json = Record<string, unknown>;
