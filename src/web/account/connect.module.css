@@ -1,0 +1,9 @@
+/* One question near the thumb, and above it who is asking. */
+.page { display: grid; grid-template-rows: minmax(120px, 1fr) auto; min-height: 100dvh; padding: calc(16px + var(--safe-t)) var(--edge) calc(24px + var(--safe-b)); }
+.scene { position: relative; margin: 0 calc(-1 * var(--edge)) 16px; }
+.words, .words form { display: grid; gap: 12px; } .words { width: 100%; max-width: 420px; margin: 0 auto; }
+.words h1 { font: 400 31px/1.14 var(--read); letter-spacing: -.012em; text-wrap: balance; overflow-wrap: anywhere; } .words p { font: 400 16px/1.5 var(--ui); color: var(--ink-2); text-wrap: pretty; }
+.words .code { margin: 12px 0 20px; font: 400 44px/1.1 var(--read); font-variant-numeric: lining-nums; letter-spacing: .04em; color: var(--ink); white-space: nowrap; }
+.home { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; font: 500 17px/1.2 var(--ui); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--ink-3); }
+.words .say { min-height: 24px; color: var(--ink); }
+@media (min-width: 900px) { .page { grid-template-rows: minmax(120px, 340px) auto; align-content: center; } .words h1 { font-size: 36px; } }

@@ -1,0 +1,186 @@
+{
+ "Base Rates": [
+  {
+   "say": "Steve is shy, tidy and fond of order. He is either a librarian or a farmer.",
+   "guess": {
+    "prompt": "Which is more likely?",
+    "options": [
+     "He is a librarian",
+     "He is a farmer"
+    ],
+    "right": 1
+   },
+   "draw": "A slim shy young man with round glasses, neatly parted hair, a cardigan and a bow tie sits at a small bare table and lays four pencils exactly parallel.",
+   "red": "his bow tie",
+   "true": "A young man with glasses and a bow tie arranges pencils on a table."
+  },
+  {
+   "say": "Most people say librarian. He does look the part.",
+   "draw": "The same young man stands on a library ladder in front of tall full bookshelves and pushes one book into line with the others.",
+   "red": "his bow tie",
+   "true": "A young man with glasses stands in front of bookshelves in a library."
+  },
+  {
+   "say": "But the United States has about twenty male farmers for every male librarian.",
+   "draw": "The same young man, now small, stands alone at the left with one book under his arm. A whole crowd of about twenty sturdy farmers in straw hats and overalls fills the field on the right, all looking at him.",
+   "red": "his bow tie",
+   "true": "One man with a book stands across from a large crowd of farmers in straw hats."
+  },
+  {
+   "say": "Among so many, more men like Steve work on farms than in libraries. How common a thing is, its base rate, counts as evidence too.",
+   "draw": "The very same shy young man with round glasses and bow tie, now in a straw hat and overalls, kneels in a field and sets cabbages in perfectly straight rows with a measuring string.",
+   "red": "his bow tie",
+   "true": "A young man with glasses, a bow tie and a straw hat plants cabbages in very straight rows.",
+   "from": 0
+  }
+ ],
+ "False Alarms and Misses": [
+  {
+   "say": "A bell that rings when smoke reaches it. This morning it is only burnt toast. That is a false alarm.",
+   "draw": "A kitchen. A burnt slice of toast smokes in an old toaster on a table. A round brass bell hangs from a cord low above it, right in the smoke, and swings. A man in a dressing gown covers his ears.",
+   "red": "the bell",
+   "true": "A bell hangs in the smoke of a toaster while a man covers his ears."
+  },
+  {
+   "say": "So you pull the cord until toast leaves the bell in peace.",
+   "guess": {
+    "prompt": "What else goes silent now?",
+    "options": [
+     "Nothing",
+     "An armchair that only smolders",
+     "A curtain in flames"
+    ],
+    "right": 1
+   },
+   "draw": "The same kitchen, toaster and man. He pulls the cord, and the bell now hangs high up under the ceiling, still. The toast gives off only a short thin wisp of smoke that ends in the air at the height of his chest. All the air between the wisp and the bell is clear and empty. He looks pleased.",
+   "red": "the bell",
+   "true": "A bell hangs high under the ceiling, above a smoking toaster, and a man pulls its cord."
+  },
+  {
+   "say": "The armchair. It is really on fire, but it only smolders, and its smoke does not come so high. That is a miss.",
+   "draw": "Night. In the same room an old armchair smolders: a low flat smoke creeps from its seat along the floor. The bell hangs still, high under the ceiling, far above the smoke. Nobody is in the room.",
+   "red": "the bell",
+   "true": "An armchair smokes while a bell hangs still, high above it."
+  },
+  {
+   "say": "Every test draws a line. Too low brings false alarms, too high brings misses. Where it belongs depends on what each mistake costs you.",
+   "draw": "The same room by day, with the armchair now standing at the right. The man stands on a small stepladder in the middle and holds the bell by its cord at the height of his chest, wondering how high to hang it. The toast gives off only a short thin wisp of smoke that ends just above the toaster. The rest of the air is clear.",
+   "red": "the bell",
+   "true": "A man on a small ladder holds a bell by its cord, with a toaster and an armchair in the room.",
+   "from": 1
+  }
+ ],
+ "The Strength of a Clue": [
+  {
+   "say": "A racehorse is gone in the night. The empty stall fits any thief equally well, so it tells you nothing about who it was.",
+   "draw": "A stable at night with its half door wide open and an empty stall inside, straw and a hanging halter. A big watchdog lies on the stone step in front, its head on its paws. A crescent moon.",
+   "red": "the dog's collar",
+   "true": "A dog lies in front of an open, empty horse stall at night."
+  },
+  {
+   "say": "But the dog on guard made no sound. Had a stranger come, it would almost surely have barked.",
+   "guess": {
+    "prompt": "So who took the horse?",
+    "options": [
+     "A stranger",
+     "Someone the dog knew",
+     "There is no telling"
+    ],
+    "right": 1
+   },
+   "draw": "The same stable and dog, as it would have been with a stranger: the dog has sprung up and barks furiously at a man in a long coat and a hat pulled low, who starts back with a lantern in his hand.",
+   "red": "the dog's collar",
+   "true": "A dog barks at a man in a coat in front of a stable at night."
+  },
+  {
+   "say": "Someone the dog knew. With a friend, silence is just what you would expect.",
+   "draw": "The same stable at night. A stable lad in a flat cap leads the racehorse out by its halter, one finger on his lips. The same dog sits beside them quietly and wags its tail.",
+   "red": "the dog's collar",
+   "true": "A young man leads a horse out of a stable while a dog sits quietly beside him.",
+   "from": 0
+  },
+  {
+   "say": "A clue is strong when you would expect it if you were right, and would not if you were wrong.",
+   "draw": "Morning at the same stable. A detective in a deerstalker hat kneels beside the dog and scratches it behind the ear, his magnifying glass forgotten on the step. The dog enjoys it.",
+   "red": "the dog's collar",
+   "true": "A man in a detective's hat pets a dog in front of a stable.",
+   "from": 0
+  }
+ ],
+ "Clues Together": [
+  {
+   "say": "Sixteen guests, and one of them took the last piece of cake. The cook saw a hat, and half of them wear one.",
+   "guess": {
+    "prompt": "Three more people say a hat. They all have it from the cook. How many more guests does that clear?",
+    "options": [
+     "None",
+     "Four",
+     "All but one"
+    ],
+    "right": 0
+   },
+   "draw": "An elegant 1920s garden party. In front, a table with an empty cake stand, only crumbs left on it. An indignant cook in an apron points at the guests behind it, some with hats, some without.",
+   "red": "the ribbon round the cake stand",
+   "true": "A cook points at party guests beside an empty cake stand."
+  },
+  {
+   "say": "None. Those are copies of one clue, and copies count once.",
+   "draw": "Close view of four people standing in a row, each whispering behind a hand into the ear of the next. The first in the row, on the left, is the same cook.",
+   "red": "the cook's neckerchief",
+   "true": "Four people in a row whisper into each other's ears, the first of them a cook."
+  },
+  {
+   "say": "Then the gardener finds a pair of glasses. That is a clue of its own, and it halves them again.",
+   "draw": "An old gardener with a white beard, a straw hat and an apron kneels at a flower bed in a garden, a wheelbarrow behind him, and lifts one whole pair of round glasses out of the flowers, holding it up with two fingers. In the distance, small, the tables of a garden party.",
+   "red": "the pair of glasses",
+   "true": "A gardener holds up a pair of glasses that he has found in a flower bed.",
+   "alone": true
+  },
+  {
+   "say": "A mustache hair, then a bow tie, and one guest is left. Clues that do not depend on each other multiply.",
+   "draw": "One round, embarrassed gentleman alone, seen from the front: a bowler hat, a big mustache with cake crumbs in it, a bow tie, and he squints because he has no glasses. He hides a small plate behind his back.",
+   "red": "his bow tie",
+   "true": "A man with a hat, a mustache and a bow tie hides a plate behind his back.",
+   "from": 0
+  }
+ ],
+ "Clues That Fit Everyone": [
+  {
+   "say": "A week after a personality test, each student gets a sketch of their own character. Nearly all find that it fits them very well.",
+   "draw": "A 1940s lecture room. Six students of different looks sit in two rows of benches, each reading one sheet of paper with quiet delight.",
+   "red": "the ribbon in one student's hair",
+   "true": "Several students sit on benches and read sheets of paper with pleasure.",
+   "night": "Every sheet of paper is bright white with fine dark wavy lines on it."
+  },
+  {
+   "say": "The teacher takes one sheet, reads out the first line, and asks who has something like it.",
+   "guess": {
+    "prompt": "How many hands go up?",
+    "options": [
+     "One",
+     "About half",
+     "All of them"
+    ],
+    "right": 2
+   },
+   "draw": "The same room. A teacher in a tweed suit stands in front with one sheet in his hand and reads from it. The same six students listen and look down at their own sheets.",
+   "red": "the teacher's tie",
+   "true": "A teacher reads from a sheet of paper in front of several students.",
+   "night": "Every sheet of paper is bright white with fine dark wavy lines on it."
+  },
+  {
+   "say": "All of them, and the whole class bursts out laughing.",
+   "draw": "The same room and people. All six students have one hand raised, look at each other and laugh. The teacher smiles.",
+   "red": "the teacher's tie",
+   "true": "Several laughing students all raise a hand in front of a teacher.",
+   "night": "Every sheet of paper is bright white with fine dark wavy lines on it."
+  },
+  {
+   "say": "Every sheet was the same. What would fit almost anyone says nothing about you, however well it fits.",
+   "draw": "One very long knitted scarf is wound round the necks of four quite different people who stand in a row: a stout old gentleman, a tall thin girl, a sailor and a grandmother. All four look very pleased with it.",
+   "red": "the one long scarf",
+   "true": "One long scarf is wound round the necks of four very different people.",
+   "from": 0
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+// A second Scry for looking at a change on Cloudflare before anyone else gets it. It shares nothing with production: its own worker, database, files and queue.
+// Nobody gets in without the word in GATE (src/server/door.ts), and email only goes to the addresses in ONLY_TO. Payments are off, or Stripe's test side
+// once STRIPE_SECRET_KEY (sk_test_…), STRIPE_WEBHOOK_SECRET and STRIPE_PRICE_ID are put on the worker.
+{
+  "name": "scry-preview",
+  "main": "dist/release/server.js",
+  "no_bundle": true,
+  "find_additional_modules": true,
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "dist/web", "binding": "ASSETS", "run_worker_first": true, "html_handling": "auto-trailing-slash", "not_found_handling": "none" },
+  // Its id is looked up by name (scripts/release/cloudflare.mjs).
+  "d1_databases": [{ "binding": "DB", "database_name": "scry-preview" }],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "scry-preview" }],
+  "send_email": [{ "name": "SEND_EMAIL" }],
+  "queues": {
+    "producers": [{ "binding": "JOBS", "queue": "scry-preview-jobs" }],
+    "consumers": [{ "queue": "scry-preview-jobs", "max_batch_size": 1, "max_batch_timeout": 0, "max_retries": 2, "dead_letter_queue": "scry-preview-jobs-failed" }]
+  },
+  "triggers": { "crons": ["* * * * *"] },
+  "limits": { "cpu_ms": 300000 },
+  "observability": { "enabled": true, "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": true } },
+  "vars": {
+    "LOCAL": "0",
+    "MOUNTS": "https://scry-preview.misty-step.workers.dev/",
+    "FROM": "scry@forms.mistystep.io",
+    "STRIPE_MODE": "test",
+    "VAPID_SUBJECT": "https://scry.mistystep.io"
+  },
+  "secrets": { "required": ["AUTH_SECRET", "OPENROUTER_API_KEY", "VAPID_PUBLIC", "VAPID_PRIVATE", "GATE", "ONLY_TO"] }
+}

@@ -1,0 +1,20 @@
+.talk { display: grid; gap: 28px; }
+.one { display: grid; gap: 10px; justify-items: start; min-width: 0; }
+.mine { font: 400 15px/1.45 var(--ui); color: var(--ink-2); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.words { display: grid; gap: 12px; font: 400 20px/1.42 var(--read); letter-spacing: -.003em; text-wrap: pretty; overflow-wrap: anywhere; }
+.words span { transition: color 220ms ease; } .words[data-fresh] span { animation: arrive 340ms var(--out); }
+.words[data-reading] span { color: var(--ink-3); } .words[data-reading] span[data-now] { color: var(--ink); }
+@keyframes arrive { from { opacity: 0; } }
+.doing { font: 400 15px/1.45 var(--ui); color: var(--ink-2); animation: busy 1.8s ease-in-out infinite; }
+@keyframes busy { 50% { opacity: .5; } }
+.did { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 10px; width: 100%; min-height: 44px; font: 400 16px/1.35 var(--ui); overflow-wrap: anywhere; } .did svg { color: var(--ink-2); } .did button { min-height: 44px; margin: 0; } .did + .did { margin-top: -8px; }
+.did[data-undone] { color: var(--ink-3); } .did[data-undone] span { text-decoration: line-through; } .did[data-undone] svg { color: inherit; }
+.problem { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; font: 400 16px/1.45 var(--ui); } .problem button[data-look] { margin-block: -11px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.pictures { display: flex; flex-wrap: wrap; gap: 8px 6px; margin: 2px 0 2px -8px; } .pictures a { display: block; width: 108px; padding: 4px 8px; border-radius: 14px; font: 450 14px/1.3 var(--ui); text-align: center; text-wrap: balance; transition: transform 120ms var(--out); } .pictures a:active { transform: scale(.97); } .pictures a > span { display: block; margin-top: 4px; } .none { display: block; width: 108px; height: 124px; }
+.another > * { animation: arrive 240ms var(--out); } .another button { display: flex; align-items: center; gap: 12px; min-height: 48px; padding-right: 12px; font: 400 20px/1.3 var(--read); letter-spacing: -.005em; text-align: left; transform-origin: left; transition: transform 120ms var(--out), color 160ms ease; } .another button:active { transform: scale(.97); } .another svg { flex: none; margin-left: -4px; }
+/* A lesson fills its sheet to the edges, in the sheet's own colour. In the dark, what lies on it has to be a shade lighter. */
+.lesson { --bg: var(--over); height: calc(100% + 20px + var(--safe-b)); margin: 0 calc(-1 * var(--edge)) calc(-20px - var(--safe-b)); } @media (min-width: 900px) { .lesson { height: calc(100% + 24px); margin: 0 -24px -24px; clip-path: inset(-16px 0 0 round 22px); } .lesson footer { padding-bottom: 24px; } }
+:global(.dark) .lesson { --fill: #232327; --fill-2: #2d2d33; } @media (prefers-color-scheme: dark) { :global(:root:not(.light)) .lesson { --fill: #232327; --fill-2: #2d2d33; } }
+.aloud { margin: -8px 0 -8px -11px; color: var(--ink-3); }
+@media (hover: hover) and (pointer: fine) { .pictures a:hover { background: var(--fill); } .another button:hover { color: var(--spot); } }
+@media (prefers-reduced-motion: reduce) { .doing { animation: none; } }

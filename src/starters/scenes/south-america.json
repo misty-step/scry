@@ -1,0 +1,39 @@
+{
+ "Georgetown": [
+  {
+   "say": "Georgetown is the capital of Guyana, the only country in South America whose official language is English. Behind this wall is the Atlantic, at low tide.",
+   "guess": {
+    "prompt": "Where does the sea stand at high tide?",
+    "options": [
+     "Below the street",
+     "Level with it",
+     "Above it"
+    ],
+    "right": 2
+   },
+   "draw": "A cross-section seen from the side, like a dollhouse cut open: on the left the sea, low, over a muddy shore with a small sailing boat; in the middle a high stone sea wall; on the right a street with a white wooden house on stilts and a woman with a basket. The street lies a little higher than the low sea.",
+   "red": "the sail of the boat",
+   "true": "A sea wall stands between low water with a boat and a street with a wooden house."
+  },
+  {
+   "say": "About a meter (3 feet) above the street. Only the long wall keeps the city dry.",
+   "draw": "The same cross-section at high tide. The sea on the left has risen nearly to the top of the wall, and the boat floats on it, clearly higher than the street and the woman on the right. The street is dry.",
+   "red": "the sail of the boat",
+   "true": "The sea with a boat stands higher than the street behind a wall."
+  },
+  {
+   "say": "Rain falls on the city and runs into canals that the Dutch and the British dug. But the sea is higher, so the gate in the wall stays shut.",
+   "draw": "Heavy rain, seen from a street in the city. A straight narrow canal full of rainwater runs from the front of the picture to the foot of a high stone sea wall that crosses the whole picture. Where the canal meets the wall, a small wooden gate in the wall is shut tight. Beside the canal stand a white wooden house on stilts and a woman with an umbrella. Over the top of the wall only the mast and sail of a boat on the sea behind can be seen.",
+   "red": "the closed gate in the wall",
+   "true": "A canal in a rainy street ends at a closed gate in a high wall, and a sail shows above the wall.",
+   "alone": true
+  },
+  {
+   "say": "When the tide has gone out the gate is lifted, and the rain runs down into the sea.",
+   "draw": "After the rain at low tide, seen from the beach on the sea side. A high stone sea wall crosses the picture. In the middle of its foot a small wooden gate has been pulled up, and out of the opening water pours down over the mud toward the front of the picture, into the shallow sea. A small sailing boat lies tilted on the mud. Above the wall, the roof and upper windows of a white wooden house.",
+   "red": "the lifted gate",
+   "true": "Water pours out through an open gate in a sea wall onto a muddy shore with a boat.",
+   "alone": true
+  }
+ ]
+}

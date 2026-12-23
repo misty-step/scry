@@ -1,0 +1,15 @@
+.time { container-type: inline-size; user-select: none; -webkit-user-select: none; }
+/* Up and down still scrolls the page; sideways is time. */
+.scale { position: relative; height: 44px; cursor: pointer; touch-action: pan-y; }
+.scale input { position: absolute; inset: 0; width: 100%; opacity: 0; pointer-events: none; }
+.line { position: absolute; left: 0; right: 0; top: 21px; height: 2px; border-radius: 2px; background: var(--line); overflow: hidden; } .line i { position: absolute; inset: 0; background: var(--ink); transform-origin: left; will-change: transform; }
+/* As wide as the way it can go, with the knob at its beginning: a hundred per cent along is next year. */
+.knob { position: absolute; left: 0; right: 22px; top: 11px; height: 22px; will-change: transform; } .knob i { position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 22px; background: var(--ink); transition: transform 160ms var(--out); }
+.scale:active .knob i { transform: scale(1.22); }
+.scale input:focus-visible ~ .knob i { outline: 2px solid var(--ink); outline-offset: 3px; }
+.moments { position: relative; height: 32px; margin-top: -8px; }
+.moments button { position: absolute; top: -4px; height: 40px; padding: 0 6px; transform: translateX(-50%); font: 400 14px/1.2 var(--ui); color: var(--ink-3); white-space: nowrap; transition: color 160ms ease; }
+.moments button:first-child { left: -6px !important; transform: none; } .moments button:last-child { left: auto !important; right: -6px; transform: none; }
+.moments [data-here], .moments [data-back] { color: var(--ink); }
+@container (max-width: 310px) { .moments button:nth-child(even) { display: none; } }
+@media (hover: hover) and (pointer: fine) { .moments button:hover { color: var(--ink); } }

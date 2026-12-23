@@ -1,0 +1,2710 @@
+{
+ "slug": "kitchen",
+ "title": "Kitchen Temperatures",
+ "about": "The numbers that tell you when food is safe, and when it is good.",
+ "kind": "set",
+ "keep": 0.9,
+ "ink": "vermilion",
+ "pictures": [],
+ "ideas": [
+  {
+   "title": "The danger zone",
+   "claim": "Bacteria grow fastest between 40 °F and 140 °F (4 °C and 60 °C), so keep food colder or hotter than that.",
+   "why": "Smell and taste will not warn you. Ask instead how long the food has spent between those two numbers.",
+   "text": "A pot of chicken soup cools on the stove after supper. One bacterium in it can become two in 20 minutes, four in 40, and more than two million in seven hours. They grow fastest between 40 °F and 140 °F (4 °C and 60 °C), a range cooks call the danger zone. Colder than that they barely grow, and hotter than that they begin to die. So food should never stand in between for more than two hours. The soup seems safe because it has just been boiled. But it cools slowly, and by morning it has spent the whole night in the zone.",
+   "kind": "number",
+   "section": "Cold and warm",
+   "scene": "",
+   "glyph": "140°",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "One bacterium lands in a pot of lukewarm soup. How many can there be seven hours later?",
+     "answer": "More than two million",
+     "parts": [
+      {
+       "says": "More than two million",
+       "core": true
+      }
+     ],
+     "why": "It doubles twenty-one times: 2, 4, 8, and so on to 2,097,152.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "More than two million",
+        "note": "It doubles every 20 minutes, twenty-one times over."
+       },
+       {
+        "text": "About two thousand",
+        "note": "That many are there after less than four hours."
+       },
+       {
+        "text": "About twenty",
+        "note": "That would be one more every 20 minutes. But every new one divides as well."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "A buffet keeps its food so hot that nothing can grow in it. What is the lowest safe temperature?",
+     "answer": "140 °F",
+     "parts": [
+      {
+       "says": "About 140 °F",
+       "core": true
+      }
+     ],
+     "why": "Below that the bacteria that are left begin to grow again.",
+     "rung": 2,
+     "body": {
+      "kind": "estimate",
+      "value": 140,
+      "unit": "°F",
+      "low": 0,
+      "high": 220,
+      "within": 4,
+      "scale": "linear"
+     }
+    },
+    {
+     "prompt": "Between which temperatures do bacteria in food grow fastest?",
+     "answer": "40 and 140 °F (4 and 60 °C)",
+     "parts": [
+      {
+       "says": "40 and 140 °F (4 and 60 °C)",
+       "core": true
+      }
+     ],
+     "why": "It is everything between a cold fridge and food too hot to eat quickly.",
+     "rung": 2,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "40 and 140 °F (4 and 60 °C)",
+        "note": "The danger zone."
+       },
+       {
+        "text": "0 and 40 °F (−18 and 4 °C)",
+        "note": "From the freezer to the fridge, where they rest or barely grow."
+       },
+       {
+        "text": "140 and 165 °F (60 and 74 °C)",
+        "note": "Here they die, slowly at first and then fast."
+       },
+       {
+        "text": "165 and 212 °F (74 and 100 °C)",
+        "note": "Here hardly any of them survive."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "Hot food is safe above 140 °F (60 °C). Below what temperature is cold food safe?",
+     "answer": "40 °F (4 °C)",
+     "parts": [
+      {
+       "says": "40 °F (4 °C)",
+       "core": true
+      }
+     ],
+     "why": "That is also the right setting for a fridge.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "40 °F",
+       "4 °C",
+       "5 °C"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "What do cooks call the range of temperatures in which bacteria grow fastest?",
+     "answer": "The danger zone",
+     "parts": [
+      {
+       "says": "The danger zone",
+       "core": true
+      }
+     ],
+     "why": "It runs from the fridge up to the lowest heat of a buffet.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "danger zone"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "For how long, at most, may cooked food stand at room temperature?",
+     "answer": "Two hours",
+     "parts": [
+      {
+       "says": "Two hours",
+       "core": true
+      }
+     ],
+     "why": "On a hot day, above 90 °F (32 °C), only one.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "2 hours",
+       "two",
+       "2",
+       "2 h",
+       "2 hrs",
+       "two hours at most",
+       "at most two hours",
+       "no more than two hours"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Soup has just been boiled. Why is it still a risk to leave it on the stove overnight?",
+     "answer": "It cools slowly and stays for hours at temperatures where bacteria multiply.",
+     "parts": [
+      {
+       "says": "It stays lukewarm for hours, in the range where bacteria grow",
+       "core": true
+      }
+     ],
+     "why": "One that lands in it can become two million before breakfast.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A box of rice and chicken has been in a warm car since eight in the morning. At noon it still smells good. What do you do with it?",
+     "answer": "Throw it away. It has been warm for four hours, and the smell proves nothing.",
+     "parts": [
+      {
+       "says": "Throw it away, or do not eat it",
+       "core": true
+      },
+      {
+       "says": "It has been warm for too long, more than two hours",
+       "core": false
+      }
+     ],
+     "why": "The bacteria that make people ill seldom change how food smells.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Danger Zone, USDA Food Safety and Inspection Service",
+    "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/danger-zone-40f-140f",
+    "quote": "Bacteria grow most rapidly in the range of temperatures between 40 °F and 140 °F, doubling in number in as little as 20 minutes.",
+    "where": "First paragraph"
+   }
+  },
+  {
+   "title": "The fridge",
+   "claim": "A fridge should be at 40 °F (4 °C) or a little colder.",
+   "why": "When the power has been off, you know what to find out: how long it was warmer than 40 °F (4 °C) in there. After two hours, meat and leftovers have to go.",
+   "text": "Many fridges have a dial with numbers on it, and none of them is a temperature. A small thermometer on the middle shelf tells you what you need: 40 °F (4 °C) or a little less. At that temperature most of the bacteria that make people ill hardly grow. Others do, slowly, and they are the ones that turn milk sour and meat slimy. So a bad smell means that food is spoiled, and a good smell proves nothing. The dangerous kind seldom changes how food smells, tastes or looks.",
+   "kind": "number",
+   "section": "Cold and warm",
+   "scene": "",
+   "glyph": "40°",
+   "needs": [
+    "The danger zone"
+   ],
+   "like": [
+    "The freezer"
+   ],
+   "questions": [
+    {
+     "prompt": "How cold should a fridge be?",
+     "answer": "40 °F (4 °C)",
+     "parts": [
+      {
+       "says": "40 °F (4 °C)",
+       "core": true
+      }
+     ],
+     "why": "A little colder is fine, as long as nothing freezes.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "40 °F (4 °C)",
+        "note": "Cold enough to hold back the bacteria that make people ill."
+       },
+       {
+        "text": "50 °F (10 °C)",
+        "note": "Warm enough for bacteria to go on multiplying."
+       },
+       {
+        "text": "32 °F (0 °C)",
+        "note": "The very edge of freezing. A little colder, and lettuce and milk turn to ice."
+       },
+       {
+        "text": "0 °F (−18 °C)",
+        "note": "That is the setting for a freezer."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "What is the warmest a fridge should be?",
+     "answer": "40 °F",
+     "parts": [
+      {
+       "says": "About 40 °F",
+       "core": true
+      }
+     ],
+     "why": "Below 32 °F the milk begins to freeze. The right setting lies between the two.",
+     "rung": 2,
+     "body": {
+      "kind": "estimate",
+      "value": 40,
+      "unit": "°F",
+      "low": 0,
+      "high": 160,
+      "within": 3,
+      "scale": "linear"
+     }
+    },
+    {
+     "prompt": "A thermometer on the middle shelf reads 47 °F (8 °C). How much colder does the fridge have to get?",
+     "answer": "7 °F (4 °C) colder, down to 40 °F (4 °C)",
+     "parts": [
+      {
+       "says": "Down to 40 °F (4 °C), which is about 7 °F (4 °C) colder",
+       "core": true
+      }
+     ],
+     "why": "British advice allows 5 °C (41 °F).",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "7 °F",
+       "4 °C",
+       "7 degrees",
+       "4 degrees",
+       "40 °F",
+       "to 40 °F",
+       "to 4 °C"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Milk in a cold fridge still turns sour in the end. What does the cold do to the bacteria in it?",
+     "answer": "It slows them down, but it does not kill them.",
+     "parts": [
+      {
+       "says": "It slows their growth without killing them",
+       "core": true
+      }
+     ],
+     "why": "Those that spoil milk do not mind the cold as much as those that make people ill.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "it slows them down",
+       "slows them down",
+       "it slows their growth",
+       "slows their growth"
+      ],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Why can you not tell by the smell whether cooked chicken from the fridge is safe?",
+     "answer": "The bacteria that make people ill seldom change the smell.",
+     "parts": [
+      {
+       "says": "Dangerous bacteria often have no smell, or do not change it",
+       "core": true
+      }
+     ],
+     "why": "What you smell is spoilage, and that comes from other bacteria.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "The dial in the fridge points to 5. What does that tell you about the temperature inside?",
+     "answer": "Nothing. The numbers on the dial are not degrees.",
+     "parts": [
+      {
+       "says": "Nothing, or that the number is not a temperature",
+       "core": true
+      }
+     ],
+     "why": "A thermometer costs little and settles it.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "nothing",
+       "nothing at all"
+      ],
+      "long": true
+     }
+    },
+    {
+     "prompt": "The power was off all night, and the fridge has just come back on. What must you find out before you cook the chicken in it?",
+     "answer": "How long it was warmer than 40 °F (4 °C).",
+     "parts": [
+      {
+       "says": "How warm it got, or for how long it was above 40 °F (4 °C)",
+       "core": true
+      }
+     ],
+     "why": "A closed fridge stays cold for about four hours. After two hours above that line, meat has to go.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Are You Storing Food Safely?, US Food and Drug Administration",
+    "url": "https://www.fda.gov/consumers/consumer-updates/are-you-storing-food-safely",
+    "quote": "Keep the refrigerator temperature at or below 40° F (4° C).",
+    "where": "Storage Basics"
+   }
+  },
+  {
+   "title": "The freezer",
+   "claim": "A freezer should be at 0 °F (−18 °C), which stops bacteria but does not kill them.",
+   "why": "Thaw meat in the fridge, not on the counter. There the outside is warm for hours before the middle has melted.",
+   "text": "When Daniel Fahrenheit made his scale, he set its zero with a freezing mix of ice, water and salt. Three hundred years later his zero is the right setting for a freezer: 0 °F (−18 °C). No bacteria can grow at that temperature, so food stays safe for as long as it is frozen. It only dries out and loses flavor. Freezing is often thought to kill bacteria, because frozen food keeps for so long. It only stops them. When the meat thaws they wake up, and they multiply as they did before.",
+   "kind": "number",
+   "section": "Cold and warm",
+   "scene": "",
+   "glyph": "0°",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "A chicken comes out of the freezer after a month. What has the cold done to the bacteria on it?",
+     "answer": "Stopped them",
+     "parts": [
+      {
+       "says": "Stopped them",
+       "core": true
+      }
+     ],
+     "why": "They wake up as the chicken thaws.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "Stopped them",
+        "note": "They no longer grow, and most of them live on."
+       },
+       {
+        "text": "Killed them",
+        "note": "Heat does that. Frozen bacteria wake up when the meat thaws."
+       },
+       {
+        "text": "Slowed them down",
+        "note": "That is what a fridge does. In a freezer they do not grow at all."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "How cold should a freezer be?",
+     "answer": "0 °F",
+     "parts": [
+      {
+       "says": "About 0 °F",
+       "core": true
+      }
+     ],
+     "why": "It is the easiest number in the kitchen, if you use that scale.",
+     "rung": 2,
+     "body": {
+      "kind": "estimate",
+      "value": 0,
+      "unit": "°F",
+      "low": -100,
+      "high": 60,
+      "within": 4,
+      "scale": "linear"
+     }
+    },
+    {
+     "prompt": "How long does meat stay safe in a freezer that never warms up?",
+     "answer": "For as long as it stays frozen",
+     "parts": [
+      {
+       "says": "For as long as it stays frozen (indefinitely, for years)",
+       "core": true
+      }
+     ],
+     "why": "After some months it is drier and tastes of less, but it will not make you ill.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "as long as it stays frozen",
+       "as long as it is frozen",
+       "forever",
+       "for ever",
+       "indefinitely",
+       "for years",
+       "years"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "On which scale is the right temperature for a freezer simply zero?",
+     "answer": "Fahrenheit",
+     "parts": [
+      {
+       "says": "Fahrenheit",
+       "core": true
+      }
+     ],
+     "why": "He set that zero with ice, water and salt, long before there were freezers.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "the Fahrenheit scale",
+       "Fahrenheit scale",
+       "F",
+       "°F"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Meat keeps safely in the freezer for years. Why can it make you ill after one day on the counter?",
+     "answer": "Freezing only stopped the bacteria, and once it thaws they grow again.",
+     "parts": [
+      {
+       "says": "The cold only stopped the bacteria, and they grow again once the meat is warm",
+       "core": true
+      }
+     ],
+     "why": "Freezing stops the clock on meat. Thawing starts it again.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A chicken has been thawing on the counter since morning. Its middle is still icy. Why is it not safe all the same?",
+     "answer": "Its outside has been warm for hours, and bacteria have been growing there.",
+     "parts": [
+      {
+       "says": "The outside has been warm for too long",
+       "core": true
+      }
+     ],
+     "why": "In the fridge the outside stays cold while the middle melts.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "The power was off for a day. The freezer stayed shut, and the meat in it is still full of ice crystals. What may you do with it?",
+     "answer": "Freeze it again. It never got warm.",
+     "parts": [
+      {
+       "says": "Freeze it again, or cook it, because it stayed cold",
+       "core": true
+      }
+     ],
+     "why": "It may lose some flavor and juice, but it is safe.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "freeze it again",
+       "refreeze it",
+       "refreeze",
+       "freeze it",
+       "cook it"
+      ],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Freezing and Food Safety, USDA Food Safety and Inspection Service",
+    "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/freezing-and-food-safety",
+    "quote": "Once thawed, however, these microbes can again become active",
+    "where": "Does Freezing Destroy Bacteria & Parasites?"
+   }
+  },
+  {
+   "title": "Chocolate",
+   "claim": "The fat in chocolate melts at about 93 °F (34 °C), just below the warmth of your mouth.",
+   "why": "It takes very little heat to melt it. A bowl over hot water is plenty, and a pan on the flame burns it.",
+   "text": "Lay a square of chocolate on your tongue. It stays hard for a moment, then runs, and it feels cool, because melting takes heat from the tongue. The fat in it, cocoa butter, melts at about 93 °F (34 °C), a little below the body’s 98.6 °F (37 °C). So chocolate is solid on the table and liquid in the mouth. Left in a hot car it melts as well, and when it sets again it is dull, with pale patches. They are often taken for mold. They are cocoa butter that has come to the surface, and they are safe to eat.",
+   "kind": "number",
+   "section": "Cold and warm",
+   "scene": "",
+   "glyph": "93°",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "How warm does chocolate have to be to melt?",
+     "answer": "A little cooler than your mouth",
+     "parts": [
+      {
+       "says": "A little cooler than your mouth",
+       "core": true
+      }
+     ],
+     "why": "That is why it is hard on the table and runs on the tongue.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "A little cooler than your mouth",
+        "note": "That is why it runs on the tongue and not on the table."
+       },
+       {
+        "text": "As hot as a cup of tea",
+        "note": "That is far more than it needs."
+       },
+       {
+        "text": "As hot as boiling water",
+        "note": "Much too hot. Chocolate loses its shape long before that."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "At about what temperature does chocolate melt?",
+     "answer": "93 °F",
+     "parts": [
+      {
+       "says": "About 93 °F",
+       "core": true
+      }
+     ],
+     "why": "Your mouth is at about 98.6 °F, a little warmer.",
+     "rung": 2,
+     "body": {
+      "kind": "estimate",
+      "value": 93,
+      "unit": "°F",
+      "low": 0,
+      "high": 160,
+      "within": 7,
+      "scale": "linear"
+     }
+    },
+    {
+     "prompt": "You melt chocolate for a cake. Why is a bowl over hot water all it needs?",
+     "answer": "It melts a little below body heat, so a gentle warmth is enough.",
+     "parts": [
+      {
+       "says": "It melts at a low temperature (about as warm as your body)",
+       "core": true
+      }
+     ],
+     "why": "On a flame it scorches before you can stir it.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "What is the fat in chocolate called?",
+     "answer": "Cocoa butter",
+     "parts": [
+      {
+       "says": "Cocoa butter",
+       "core": true
+      }
+     ],
+     "why": "Hardly any other fat is so firm in a cool room and so liquid in the mouth.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "cacao butter",
+       "cocoa fat"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "An old bar of chocolate has pale patches on it. What are they?",
+     "answer": "Cocoa butter that has come to the surface",
+     "parts": [
+      {
+       "says": "Cocoa butter, or fat, and not mold",
+       "core": true
+      }
+     ],
+     "why": "It has been warm at some time and has set again. You can eat it.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "cocoa butter",
+       "fat",
+       "fat bloom",
+       "bloom",
+       "chocolate bloom"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Why does chocolate feel cool as it melts on the tongue?",
+     "answer": "Melting takes heat from the tongue.",
+     "parts": [
+      {
+       "says": "Melting takes up heat, which comes from the mouth",
+       "core": true
+      }
+     ],
+     "why": "Ice does the same, only more strongly.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A maker wants a bar of chocolate that stays solid in a hot shop at the edge of a desert. What has to change in it?",
+     "answer": "The fat. It needs one that melts at a higher temperature.",
+     "parts": [
+      {
+       "says": "A fat with a higher melting point",
+       "core": true
+      }
+     ],
+     "why": "Such bars exist. They can taste waxy, because they melt less well in the mouth too.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Why does chocolate melt in your hand?, Library of Congress",
+    "url": "https://www.loc.gov/everyday-mysteries/chemistry/item/why-does-chocolate-melt-in-your-hand/",
+    "quote": "Cocoa butter is solid at room temperature, but starts to melt at about 93 degrees F.",
+    "where": "Cocoa Butter"
+   }
+  },
+  {
+   "title": "Chicken and turkey",
+   "claim": "Chicken and turkey are safe once the thickest part has reached 165 °F (74 °C), even if some of it is still pink.",
+   "why": "A thermometer saves the dinner too. You can stop at the right moment, before the breast turns dry.",
+   "text": "You cut into a roast chicken, and the meat beside the bone is dark red. Most chickens are killed at only a few weeks old, when their bones are still soft, and color from the marrow seeps out into the meat. It says nothing about safety. The temperature does: once the thickest part has reached 165 °F (74 °C), the bacteria in it are dead, pink or not. Neither white meat nor clear juice is proof of that. Rinsing the raw bird does not help either. It kills nothing and splashes the bacteria around the sink.",
+   "kind": "number",
+   "section": "Cooked through",
+   "scene": "",
+   "glyph": "165°",
+   "needs": [],
+   "like": [
+    "Ground meat"
+   ],
+   "questions": [
+    {
+     "prompt": "What shows that a roast chicken is safe to eat?",
+     "answer": "The temperature inside it",
+     "parts": [
+      {
+       "says": "The temperature inside it",
+       "core": true
+      }
+     ],
+     "why": "Pink meat can be safe, and white meat can still be too cool in the middle.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "The temperature inside it",
+        "note": "It is the only sign that counts."
+       },
+       {
+        "text": "Juice that runs clear",
+        "note": "Juice does not show how hot the middle has been."
+       },
+       {
+        "text": "Meat with no pink left",
+        "note": "Color from the bones can stay in meat that is perfectly safe."
+       },
+       {
+        "text": "A crisp brown skin",
+        "note": "The skin tells you about the oven, not about the middle."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "How hot must the thickest part of a chicken get?",
+     "answer": "165 °F",
+     "parts": [
+      {
+       "says": "About 165 °F",
+       "core": true
+      }
+     ],
+     "why": "Steaks need less, because their bacteria sit only on the outside.",
+     "rung": 2,
+     "body": {
+      "kind": "estimate",
+      "value": 165,
+      "unit": "°F",
+      "low": 40,
+      "high": 220,
+      "within": 3,
+      "scale": "linear"
+     }
+    },
+    {
+     "prompt": "A turkey is in the oven. What must a thermometer in its thickest part read before you take it out?",
+     "answer": "165 °F (74 °C)",
+     "parts": [
+      {
+       "says": "165 °F (74 °C)",
+       "core": true
+      }
+     ],
+     "why": "British advice comes to the same: 70 °C for two minutes, or 75 °C for 30 seconds.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "165 °F",
+       "74 °C"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Where in a roast chicken do you put the thermometer?",
+     "answer": "In the thickest part, away from the bone",
+     "parts": [
+      {
+       "says": "The thickest part, of the breast or the thigh",
+       "core": true
+      }
+     ],
+     "why": "The thickest part is the last to get hot.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "the thickest part",
+       "in the thickest part",
+       "in the thickest part of the breast",
+       "in the thickest part of the thigh",
+       "in the thigh",
+       "in the breast",
+       "in the breast or the thigh",
+       "the innermost part of the thigh",
+       "the thigh",
+       "the breast"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "A chicken has reached the right temperature, but the meat beside the bone is dark red. Where does the color come from?",
+     "answer": "From the marrow of its young bones.",
+     "parts": [
+      {
+       "says": "The bones, or the marrow in them",
+       "core": true
+      }
+     ],
+     "why": "The birds are only a few weeks old, and their bones have not hardened yet.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "the bones",
+       "from the bones",
+       "the bone",
+       "bone marrow",
+       "the bone marrow",
+       "the marrow",
+       "from the marrow"
+      ],
+      "long": true
+     }
+    },
+    {
+     "prompt": "What does rinsing a raw chicken do to the bacteria on it?",
+     "answer": "It splashes them around the kitchen.",
+     "parts": [
+      {
+       "says": "It spreads them, and does not kill them",
+       "core": true
+      }
+     ],
+     "why": "Heat is what kills them, and the oven does that better.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "The breast of a stuffed turkey has reached 165 °F (74 °C), but the stuffing is only at 140 °F (60 °C). What do you do?",
+     "answer": "Go on roasting until the stuffing has reached 165 °F (74 °C) too.",
+     "parts": [
+      {
+       "says": "Keep cooking until the stuffing is as hot as the meat has to be",
+       "core": true
+      }
+     ],
+     "why": "Raw juice has been dripping into the stuffing for hours.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "The Color of Meat and Poultry, USDA Food Safety and Inspection Service",
+    "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/color-meat-and-poultry",
+    "quote": "All the meat—including any that remains pink—is safe to eat as soon as all parts reach at least 165 °F as measured with a food thermometer.",
+    "where": "14. What color is safely cooked poultry?"
+   }
+  },
+  {
+   "title": "Steaks and roasts",
+   "claim": "A whole piece of beef, pork or lamb is safe at 145 °F (63 °C) in the middle, after a rest of three minutes.",
+   "why": "Whole is the word that counts. Once meat has been ground, rolled or pierced, its outside is no longer only outside.",
+   "text": "The bacteria on a steak sit on its outside. The inside of a whole muscle has practically none. A hot pan deals with the surface in seconds, so the middle needs less heat than a chicken does: 145 °F (63 °C), and then three minutes of rest, while the heat goes on killing what is left. That holds for beef, lamb and pork alike. Many people still cook pork until it is gray, because the official American number was 160 °F (71 °C) until 2011. A pork chop at 145 °F is a little pink, and safe.",
+   "kind": "number",
+   "section": "Cooked through",
+   "scene": "",
+   "glyph": "145°",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "Where on a raw steak are the bacteria?",
+     "answer": "On the outside",
+     "parts": [
+      {
+       "says": "On the outside",
+       "core": true
+      }
+     ],
+     "why": "That is why a hot pan takes care of most of them.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "On the outside",
+        "note": "They get onto it when the animal is skinned and cut up."
+       },
+       {
+        "text": "In the middle",
+        "note": "The inside of a whole muscle has practically none."
+       },
+       {
+        "text": "All the way through",
+        "note": "That is true of ground meat, not of a whole piece."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "How hot must the middle of a pork chop get to be safe?",
+     "answer": "145 °F",
+     "parts": [
+      {
+       "says": "About 145 °F",
+       "core": true
+      }
+     ],
+     "why": "Then it rests for three minutes before you cut it.",
+     "rung": 2,
+     "body": {
+      "kind": "estimate",
+      "value": 145,
+      "unit": "°F",
+      "low": 0,
+      "high": 200,
+      "within": 3,
+      "scale": "linear"
+     }
+    },
+    {
+     "prompt": "Your grandmother cooks pork until it is gray, at 160 °F (71 °C). What would you tell her is hot enough?",
+     "answer": "145 °F (63 °C), and then three minutes of rest",
+     "parts": [
+      {
+       "says": "145 °F (63 °C)",
+       "core": true
+      },
+      {
+       "says": "Then a rest of three minutes",
+       "core": false
+      }
+     ],
+     "why": "160 °F was the official number until 2011. She learned it right.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "145 °F",
+       "63 °C"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "For how many minutes should a steak or a chop rest before you cut it, to be safe?",
+     "answer": "Three",
+     "parts": [
+      {
+       "says": "Three minutes",
+       "core": true
+      }
+     ],
+     "why": "The meat stays hot, and the heat goes on working.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "3",
+       "three minutes",
+       "3 minutes",
+       "at least three",
+       "at least three minutes",
+       "3 min"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Why can the middle of a steak be much cooler than its surface and still be safe?",
+     "answer": "The bacteria are on the outside, not in the middle.",
+     "parts": [
+      {
+       "says": "The bacteria are only on the surface",
+       "core": true
+      }
+     ],
+     "why": "A few seconds in a hot pan are enough for the surface.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "What does the heat in the meat do during the three minutes of rest?",
+     "answer": "It goes on killing bacteria.",
+     "parts": [
+      {
+       "says": "It keeps killing bacteria, because the meat stays hot or gets hotter",
+       "core": true
+      }
+     ],
+     "why": "The temperature holds or even climbs a little.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "it kills bacteria",
+       "it keeps killing bacteria",
+       "it goes on killing the bacteria",
+       "it kills the bacteria",
+       "it kills the remaining bacteria"
+      ],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A butcher pierces a steak all over with fine needles to make it tender. Why should nobody eat that steak rare?",
+     "answer": "The needles can push bacteria from the outside into the middle.",
+     "parts": [
+      {
+       "says": "The needles carry bacteria from the surface inside",
+       "core": true
+      }
+     ],
+     "why": "In the United States the label of such a steak has to say so.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Cooking Meat? Check the New Recommended Temperatures, USDA",
+    "url": "https://www.usda.gov/about-usda/news/blog/cooking-meat-check-new-recommended-temperatures",
+    "quote": "USDA has lowered the recommended safe cooking temperature for whole cuts of pork from 160 ºF to 145 ºF with the addition of a three-minute rest time.",
+    "where": "Cooking Whole Cuts of Pork"
+   }
+  },
+  {
+   "title": "Ground meat",
+   "claim": "Ground meat needs 160 °F (71 °C) in the middle, because grinding spreads the bacteria from the outside all through it.",
+   "why": "Meatballs, sausages and meat loaf follow the burger, not the steak.",
+   "text": "Put a steak through a grinder, and what was its outside ends up everywhere, bacteria included. So the middle of a burger needs the heat that only the surface of the steak needed: 160 °F (71 °C). In Britain, where ground meat is called mince, the rule is 70 °C for two minutes. A brown middle is not enough. When the US Department of Agriculture cooked burgers from shops around the country, more than a quarter were brown inside before they were safe. People order a burger rare because they like their steak that way. It is the same meat, but not the same risk.",
+   "kind": "number",
+   "section": "Cooked through",
+   "scene": "",
+   "glyph": "160°",
+   "needs": [
+    "Steaks and roasts"
+   ],
+   "like": [
+    "Steaks and roasts"
+   ],
+   "questions": [
+    {
+     "prompt": "A steak and a burger come from the same piece of beef. Why does the burger need more heat inside?",
+     "answer": "Grinding spreads its outside all through it",
+     "parts": [
+      {
+       "says": "Grinding spreads its outside all through it",
+       "core": true
+      }
+     ],
+     "why": "What was on the surface is now in the middle too.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "Grinding spreads its outside all through it",
+        "note": "And the bacteria sit on the outside."
+       },
+       {
+        "text": "Its fat keeps the heat from getting in",
+        "note": "A burger of lean meat needs just as much."
+       },
+       {
+        "text": "It has been standing around for longer",
+        "note": "Meat ground a minute ago needs the same heat."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "How hot must the middle of a burger get?",
+     "answer": "160 °F",
+     "parts": [
+      {
+       "says": "About 160 °F",
+       "core": true
+      }
+     ],
+     "why": "That is 15 degrees more than the steak it was made from.",
+     "rung": 2,
+     "body": {
+      "kind": "estimate",
+      "value": 160,
+      "unit": "°F",
+      "low": 100,
+      "high": 300,
+      "within": 3,
+      "scale": "linear"
+     }
+    },
+    {
+     "prompt": "What must the thermometer read before a burger comes off the grill?",
+     "answer": "160 °F (71 °C)",
+     "parts": [
+      {
+       "says": "160 °F (71 °C)",
+       "core": true
+      }
+     ],
+     "why": "The British rule is 70 °C, held for two minutes.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "160 °F",
+       "71 °C"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "A burger is brown right through. Why is that no proof that it is safe?",
+     "answer": "Ground meat can turn brown before it is hot enough.",
+     "parts": [
+      {
+       "says": "It can brown at too low a temperature",
+       "core": true
+      }
+     ],
+     "why": "In a government test that happened to more than one burger in four.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "What does a grinder do with the bacteria on a piece of meat?",
+     "answer": "It spreads them from the outside all through the meat.",
+     "parts": [
+      {
+       "says": "It mixes them from the surface into the inside",
+       "core": true
+      }
+     ],
+     "why": "One bad piece can end up in a great many burgers.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A restaurant serves its burgers pink. It sears a whole steak first, cuts away the seared outside, and grinds only what is left. Why does that work?",
+     "answer": "The bacteria were on the outside, and that was gone before the grinding.",
+     "parts": [
+      {
+       "says": "The bacteria sit on the surface, which was heated and removed before grinding",
+       "core": true
+      }
+     ],
+     "why": "The inside of a whole muscle has practically none.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A meat loaf has a dark crust, and its middle is at 145 °F (63 °C). What do you do with it?",
+     "answer": "Leave it in the oven until the middle is at 160 °F (71 °C).",
+     "parts": [
+      {
+       "says": "Cook it longer, to 160 °F (71 °C)",
+       "core": true
+      }
+     ],
+     "why": "It is made of ground meat, so it follows the burger and not the roast.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "cook it longer",
+       "leave it in the oven",
+       "put it back in the oven",
+       "cook it to 160 °F",
+       "cook it to 71 °C"
+      ],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "A raw steak, cut across. Its bacteria sit on the outside. The inside of a whole muscle has practically none.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"body\" class=\"paper ink\" transform=\"translate(199.903 103.95) rotate(0 -7.989 -1.184)\" d=\"M-125.9 -29.2C-119.9 -39.4 -106.9 -39.7 -93.9 -42.2C-81 -44.7 -63.7 -44 -48 -44.2C-32.3 -44.4 -16.3 -43.2 0 -43.2C16.3 -43.2 34.3 -45 50 -44.2C65.7 -43.4 83 -42.4 94 -38.2C105 -34 112 -26.7 116 -19.2C119.9 -11.7 120.2 -1.5 117.9 6.8C115.7 15.1 111.3 25.1 102 30.8C92.7 36.5 77 39 62 40.8C47 42.6 29.3 41.6 12 41.8C-5.3 42 -23.7 42.3 -42 41.8C-60.3 41.3 -83.3 42.6 -97.9 38.8C-112.6 35 -125.2 30.1 -129.9 18.8C-134.6 7.5 -131.9 -19 -125.9 -29.2Z\"/><path id=\"core\" class=\"soft\" transform=\"translate(199.903 103.95) rotate(0 -7.989 -1.184)\" d=\"M-124.1 -28.1C-118.2 -37.8 -105.4 -38.2 -92.6 -40.6C-79.9 -43 -62.8 -42.3 -47.4 -42.5C-32 -42.6 -16.2 -41.5 -0.1 -41.5C16 -41.5 33.7 -43.3 49.1 -42.5C64.6 -41.7 81.6 -40.7 92.5 -36.7C103.3 -32.7 110.2 -25.7 114.1 -18.5C118 -11.3 118.3 -1.5 116.1 6.5C113.8 14.5 109.5 24.1 100.4 29.5C91.2 35 75.7 37.4 61 39.1C46.2 40.9 28.8 39.9 11.7 40.1C-5.4 40.2 -23.4 40.6 -41.5 40.1C-59.5 39.6 -82.2 40.9 -96.5 37.2C-111 33.5 -123.5 28.9 -128.1 18C-132.7 7.1 -130 -18.3 -124.1 -28.1Z\"/><path id=\"rim\" class=\"paper fine\" transform=\"translate(199.903 103.95) rotate(0 -7.989 -1.184)\" d=\"M-125.9 -29.2C-131.2 -23.5 -131.2 -13.2 -131.9 -5.2C-132.6 2.8 -132.6 12.5 -129.9 18.8C-127.2 25.1 -120.6 29.8 -115.9 32.8C-111.2 35.8 -102.6 39.5 -101.9 36.8C-101.2 34.1 -109.9 23.1 -111.9 16.8C-113.9 10.5 -114.2 5.1 -113.9 -1.2C-113.6 -7.5 -112.2 -14.9 -109.9 -21.2C-107.6 -27.5 -97.2 -37.9 -99.9 -39.2C-102.6 -40.5 -120.6 -34.9 -125.9 -29.2Z\"/><path id=\"grain\" class=\"fine\" transform=\"translate(199.903 103.95) rotate(0 -7.989 -1.184)\" d=\"M-74 -18.2C-69.3 -19.4 -55 -25.7 -46 -25.2C-37 -24.7 -28.7 -15.7 -20 -15.2C-11.3 -14.7 1.7 -21 6 -22.2M28 -8.2C31.7 -9.4 43 -15.5 50 -15.2C57 -14.9 63 -6.5 70 -6.2C77 -5.9 88.3 -12 92 -13.2M-86 11.8C-81.3 10.6 -67 4.1 -58 4.8C-49 5.5 -41.3 15.3 -32 15.8C-22.7 16.3 -7 9.1 -2 7.8M20 22.8C24 21.5 36.7 14.5 44 14.8C51.3 15.1 57 24.5 64 24.8C71 25.1 82.3 18.1 86 16.8\"/><path id=\"r1\" class=\"spot\" transform=\"translate(102.251 58.972) rotate(-10.5 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r2\" class=\"spot\" transform=\"translate(154.026 53.974) rotate(-14.1 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r3\" class=\"spot\" transform=\"translate(203.902 54.973) rotate(6.5 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r4\" class=\"spot\" transform=\"translate(253.877 53.774) rotate(-6.8 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r5\" class=\"spot\" transform=\"translate(305.552 60.871) rotate(37.6 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r6\" class=\"spot\" transform=\"translate(333.839 107.748) rotate(93.3 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r7\" class=\"spot\" transform=\"translate(297.756 148.128) rotate(176 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r8\" class=\"spot\" transform=\"translate(246.481 154.026) rotate(167.9 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r9\" class=\"spot\" transform=\"translate(196.605 154.126) rotate(183.6 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r10\" class=\"spot\" transform=\"translate(146.729 153.826) rotate(-189.9 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r11\" class=\"spot\" transform=\"translate(95.054 146.629) rotate(-145.7 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r12\" class=\"spot\" transform=\"translate(70.766 99.452) rotate(-87.5 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"handle\" class=\"solid\" d=\"M339.8 282.7L381.8 266.7C385.8 265.7 387.8 276.7 383.8 278.7L337.8 297.7Z\"/><path id=\"pan\" class=\"solid\" d=\"M26 256.7L44 320.7C47 330.7 54 334.7 64 334.7L319.9 334.7C329.8 334.7 336.8 330.7 339.8 320.7L357.8 256.7L344.8 256.7L327.8 314.7C325.8 319.7 322.9 321.7 317.9 321.7L66 321.7C61 321.7 58 319.7 56 314.7L39 256.7Z\"/></svg>"
+      },
+      {
+       "say": "A hot pan kills them in seconds, first on one side, then on the other. The middle can stay rare.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"body\" class=\"paper ink\" transform=\"translate(199.903 278.865) rotate(180 -7.989 -1.184)\" d=\"M-125.9 -29.2C-119.9 -39.4 -106.9 -39.7 -93.9 -42.2C-81 -44.7 -63.7 -44 -48 -44.2C-32.3 -44.4 -16.3 -43.2 0 -43.2C16.3 -43.2 34.3 -45 50 -44.2C65.7 -43.4 83 -42.4 94 -38.2C105 -34 112 -26.7 116 -19.2C119.9 -11.7 120.2 -1.5 117.9 6.8C115.7 15.1 111.3 25.1 102 30.8C92.7 36.5 77 39 62 40.8C47 42.6 29.3 41.6 12 41.8C-5.3 42 -23.7 42.3 -42 41.8C-60.3 41.3 -83.3 42.6 -97.9 38.8C-112.6 35 -125.2 30.1 -129.9 18.8C-134.6 7.5 -131.9 -19 -125.9 -29.2Z\"/><path id=\"core\" class=\"soft\" transform=\"translate(199.903 278.865) rotate(180 -7.989 -1.184)\" d=\"M-107 -16.9C-102 -22.6 -91.1 -22.8 -80.2 -24.2C-69.3 -25.6 -54.8 -25.2 -41.6 -25.3C-28.4 -25.4 -15 -24.7 -1.3 -24.7C12.4 -24.7 27.6 -25.7 40.7 -25.3C53.9 -24.8 68.4 -24.3 77.7 -21.9C86.9 -19.6 92.8 -15.5 96.2 -11.3C99.5 -7.1 99.8 -1.4 97.8 3.3C95.9 7.9 92.2 13.5 84.4 16.7C76.6 19.9 63.4 21.3 50.8 22.3C38.2 23.3 23.4 22.8 8.8 22.9C-5.8 23 -21.2 23.2 -36.6 22.9C-52 22.6 -71.3 23.3 -83.6 21.2C-95.8 19.1 -106.5 16.3 -110.4 10C-114.3 3.7 -112.1 -11.2 -107 -16.9Z\"/><path id=\"rim\" class=\"paper fine\" transform=\"translate(199.903 278.865) rotate(180 -7.989 -1.184)\" d=\"M-125.9 -29.2C-131.2 -23.5 -131.2 -13.2 -131.9 -5.2C-132.6 2.8 -132.6 12.5 -129.9 18.8C-127.2 25.1 -120.6 29.8 -115.9 32.8C-111.2 35.8 -102.6 39.5 -101.9 36.8C-101.2 34.1 -109.9 23.1 -111.9 16.8C-113.9 10.5 -114.2 5.1 -113.9 -1.2C-113.6 -7.5 -112.2 -14.9 -109.9 -21.2C-107.6 -27.5 -97.2 -37.9 -99.9 -39.2C-102.6 -40.5 -120.6 -34.9 -125.9 -29.2Z\"/><path id=\"grain\" class=\"fine\" transform=\"translate(199.903 278.865) rotate(180 -7.989 -1.184)\" d=\"M-74 -18.2C-69.3 -19.4 -55 -25.7 -46 -25.2C-37 -24.7 -28.7 -15.7 -20 -15.2C-11.3 -14.7 1.7 -21 6 -22.2M28 -8.2C31.7 -9.4 43 -15.5 50 -15.2C57 -14.9 63 -6.5 70 -6.2C77 -5.9 88.3 -12 92 -13.2M-86 11.8C-81.3 10.6 -67 4.1 -58 4.8C-49 5.5 -41.3 15.3 -32 15.8C-22.7 16.3 -7 9.1 -2 7.8M20 22.8C24 21.5 36.7 14.5 44 14.8C51.3 15.1 57 24.5 64 24.8C71 25.1 82.3 18.1 86 16.8\"/><path id=\"sear1\" class=\"solid\" transform=\"translate(199.903 278.865) rotate(180 -7.989 -1.184)\" d=\"M-110.5 -36.6C-110.5 -37.6 -88.7 -42.6 -77.4 -43.9C-66.2 -45.2 -54.6 -44.3 -43.2 -44.2C-31.8 -44.1 -20.4 -43.3 -9 -43.3C2.4 -43.3 13.8 -43.9 25.2 -44C36.6 -44.1 48.1 -44.6 59.4 -43.7C70.7 -42.7 93.1 -39.5 93.1 -38.5C93.1 -37.5 70.7 -38.1 59.4 -37.7C48.1 -37.2 36.6 -36.4 25.2 -36C13.8 -35.6 2.4 -35.3 -9 -35.3C-20.4 -35.3 -31.8 -35.8 -43.2 -36.2C-54.6 -36.6 -66.2 -37.8 -77.4 -37.9C-88.7 -38 -110.5 -35.6 -110.5 -36.6Z\"/><path id=\"sear2\" class=\"solid\" transform=\"translate(199.903 278.865) rotate(180 -7.989 -1.184)\" d=\"M-108.2 35.7C-108.2 36.7 -86 40.4 -74.7 41.5C-63.4 42.5 -51.9 41.7 -40.5 41.8C-29.1 41.9 -17.7 42 -6.3 42C5.1 42 16.5 42.1 27.9 41.9C39.3 41.7 50.8 42.1 62.1 40.8C73.3 39.5 95.5 34.9 95.5 33.9C95.5 32.9 73.3 34.8 62.1 34.8C50.8 34.8 39.3 34 27.9 33.9C16.5 33.7 5.1 34 -6.3 34C-17.7 34 -29.1 33.6 -40.5 33.8C-51.9 34.1 -63.4 35.1 -74.7 35.5C-86 35.8 -108.2 34.7 -108.2 35.7Z\"/><path id=\"handle\" class=\"solid\" d=\"M339.8 282.7L381.8 266.7C385.8 265.7 387.8 276.7 383.8 278.7L337.8 297.7Z\"/><path id=\"pan\" class=\"solid\" d=\"M26 256.7L44 320.7C47 330.7 54 334.7 64 334.7L319.9 334.7C329.8 334.7 336.8 330.7 339.8 320.7L357.8 256.7L344.8 256.7L327.8 314.7C325.8 319.7 322.9 321.7 317.9 321.7L66 321.7C61 321.7 58 319.7 56 314.7L39 256.7Z\"/><path id=\"fire/0\" class=\"paper ink jitter\" d=\"M99 374.6C93 362.6 105 357.6 107 346.6C112 355.6 121.9 361.6 117 374.6ZM126.9 374.6C120.9 362.6 132.9 357.6 134.9 342.6C139.9 355.6 149.9 361.6 144.9 374.6ZM154.9 374.6C148.9 362.6 160.9 357.6 162.9 345.6C167.9 355.6 177.9 361.6 172.9 374.6ZM182.9 374.6C176.9 362.6 188.9 357.6 190.9 341.7C195.9 355.6 205.9 361.6 200.9 374.6ZM210.9 374.6C204.9 362.6 216.9 357.6 218.9 345.6C223.9 355.6 233.9 361.6 228.9 374.6ZM238.9 374.6C232.9 362.6 244.9 357.6 246.9 342.6C251.9 355.6 261.9 361.6 256.9 374.6ZM266.9 374.6C260.9 362.6 272.9 357.6 274.9 346.6C279.9 355.6 289.9 361.6 284.9 374.6Z\"/><path id=\"fire/1\" class=\"solid\" d=\"M94.5 373.6L289.4 373.6A4.5 4.5 0 0 1 293.9 378.1L293.9 378.1A4.5 4.5 0 0 1 289.4 382.6L94.5 382.6A4.5 4.5 0 0 1 90 378.1L90 378.1A4.5 4.5 0 0 1 94.5 373.6Z\"/></svg>"
+      },
+      {
+       "say": "Now take the same steak raw, with everything that sits on it, and put it through a grinder.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"mouth\" class=\"paper ink\" d=\"M108 124.8A64 12 0 0 1 235.9 124.8A64 12 0 0 1 108 124.8Z\"/><path id=\"body\" class=\"paper ink\" transform=\"translate(179.913 83.959) rotate(98 -7.989 -1.184)\" d=\"M-59.9 -13.5C-57.3 -18 -51.6 -18.1 -45.8 -19.2C-40.1 -20.3 -32.5 -20 -25.6 -20.1C-18.7 -20.2 -11.7 -19.7 -4.5 -19.7C2.7 -19.7 10.6 -20.5 17.5 -20.1C24.4 -19.8 32 -19.3 36.9 -17.5C41.7 -15.6 44.8 -12.4 46.6 -9.1C48.3 -5.8 48.5 -1.3 47.4 2.3C46.4 6 44.5 10.4 40.4 12.9C36.3 15.4 29.4 16.5 22.8 17.3C16.2 18.1 8.4 17.6 0.8 17.7C-6.8 17.8 -14.9 17.9 -23 17.7C-31 17.5 -41.1 18.1 -47.6 16.4C-54.1 14.7 -59.6 12.6 -61.7 7.6C-63.7 2.6 -62.6 -9 -59.9 -13.5Z\"/><path id=\"core\" class=\"soft\" transform=\"translate(179.913 83.959) rotate(98 -7.989 -1.184)\" d=\"M-58.4 -12.7C-55.8 -16.8 -50.3 -17 -44.7 -18C-39.2 -19 -31.8 -18.7 -25.1 -18.8C-18.4 -18.9 -11.6 -18.4 -4.6 -18.4C2.4 -18.4 10.1 -19.1 16.8 -18.8C23.4 -18.5 30.8 -18 35.5 -16.3C40.2 -14.6 43.2 -11.6 44.9 -8.6C46.6 -5.5 46.8 -1.3 45.8 2.1C44.8 5.5 42.9 9.6 38.9 11.9C35 14.2 28.3 15.2 21.9 16C15.5 16.7 7.9 16.3 0.5 16.4C-6.9 16.5 -14.7 16.6 -22.5 16.4C-30.3 16.2 -40.2 16.7 -46.4 15.2C-52.7 13.6 -58.1 11.6 -60.1 7C-62.1 2.3 -60.9 -8.5 -58.4 -12.7Z\"/><path id=\"rim\" class=\"paper fine\" transform=\"translate(179.913 83.959) rotate(98 -7.989 -1.184)\" d=\"M-59.9 -13.5C-62.3 -11 -62.3 -6.5 -62.6 -3C-62.9 0.6 -62.9 4.8 -61.7 7.6C-60.5 10.4 -57.6 12.4 -55.5 13.8C-53.5 15.1 -49.7 16.7 -49.4 15.5C-49.1 14.3 -52.9 9.5 -53.8 6.7C-54.6 3.9 -54.8 1.6 -54.6 -1.2C-54.5 -4 -53.9 -7.2 -52.9 -10C-51.9 -12.8 -47.3 -17.3 -48.5 -17.9C-49.7 -18.5 -57.6 -16 -59.9 -13.5Z\"/><path id=\"grain\" class=\"fine\" transform=\"translate(179.913 83.959) rotate(98 -7.989 -1.184)\" d=\"M-37 -8.7C-35 -9.2 -28.7 -12 -24.7 -11.8C-20.8 -11.5 -17.1 -7.6 -13.3 -7.4C-9.5 -7.1 -3.7 -9.9 -1.8 -10.4M7.8 -4.3C9.5 -4.8 14.4 -7.5 17.5 -7.4C20.6 -7.2 23.2 -3.5 26.3 -3.4C29.4 -3.3 34.4 -6 36 -6.5M-42.3 4.5C-40.3 4 -34 1.1 -30 1.4C-26 1.7 -22.7 6.1 -18.6 6.3C-14.5 6.5 -7.6 3.3 -5.4 2.8M4.3 9.4C6.1 8.8 11.7 5.7 14.9 5.8C18.1 6 20.6 10.1 23.7 10.2C26.8 10.4 31.7 7.3 33.4 6.7\"/><path id=\"coat\" class=\"spot\" transform=\"translate(179.913 83.959) rotate(98 -7.989 -1.184)\" d=\"M-62.9 -24.9L-55.3 -27.2C-49.5 -29 -46.9 -20.4 -52.7 -18.6L-60.3 -16.3C-66.1 -14.6 -68.7 -23.2 -62.9 -24.9ZM-38.7 -30L-31 -32C-25.2 -33.5 -22.9 -24.7 -28.7 -23.2L-36.5 -21.2C-42.3 -19.7 -44.5 -28.5 -38.7 -30ZM-14.9 -31.3L-7 -30.2C-1 -29.4 -2.2 -20.5 -8.2 -21.3L-16.1 -22.4C-22 -23.2 -20.8 -32.1 -14.9 -31.3ZM5.3 -30.4L13.2 -31.8C19.1 -32.8 20.6 -23.9 14.7 -22.9L6.8 -21.6C0.9 -20.5 -0.6 -29.4 5.3 -30.4ZM31.8 -31L38.9 -27.3C44.3 -24.6 40.2 -16.6 34.8 -19.3L27.7 -22.9C22.4 -25.6 26.4 -33.7 31.8 -31ZM57.5 -11.6L59.6 -3.8C61.1 2 52.4 4.3 50.9 -1.5L48.8 -9.2C47.3 -15 56 -17.4 57.5 -11.6ZM47.5 22.4L39.9 24.6C34.1 26.4 31.6 17.7 37.3 16L45 13.7C50.7 12 53.3 20.6 47.5 22.4ZM23.3 27.5L15.6 29.5C9.8 31 7.5 22.3 13.3 20.8L21 18.8C26.8 17.3 29.1 26 23.3 27.5ZM-0.2 29L-8.2 28.5C-14.1 28.2 -13.6 19.2 -7.6 19.5L0.4 20C6.4 20.4 5.8 29.4 -0.2 29ZM-21.3 28L-29.2 29.3C-35.1 30.2 -36.6 21.4 -30.7 20.4L-22.8 19.1C-16.9 18.1 -15.4 27 -21.3 28ZM-48 28.5L-55.1 24.7C-60.4 21.9 -56.2 14 -50.9 16.8L-43.8 20.5C-38.5 23.3 -42.7 31.3 -48 28.5ZM-72.9 7.2L-73.7 -0.8C-74.3 -6.8 -65.3 -7.7 -64.7 -1.7L-63.9 6.3C-63.3 12.2 -72.3 13.1 -72.9 7.2Z\"/><path id=\"strand1\" class=\"soft ink\" d=\"M248.4 214.7C248.4 212.9 252.5 210.1 253.9 209.2C255.3 208.3 255.9 209.2 256.9 209.2C257.9 209.2 258.9 209.2 259.9 209.2C260.9 209.2 261.9 209.2 262.9 209.2C263.9 209.2 264.9 209.2 265.9 209.2C266.9 209.2 267.9 209.2 268.9 209.2C269.9 209.2 270.9 209.2 271.9 209.2C272.9 209.2 273.9 209.2 274.9 209.2C275.9 209.2 276.5 208.3 277.9 209.2C279.3 210.1 283.4 212.9 283.4 214.7C283.4 216.5 279.3 219.3 277.9 220.2C276.5 221.1 275.9 220.2 274.9 220.2C273.9 220.2 272.9 220.2 271.9 220.2C270.9 220.2 269.9 220.2 268.9 220.2C267.9 220.2 266.9 220.2 265.9 220.2C264.9 220.2 263.9 220.2 262.9 220.2C261.9 220.2 260.9 220.2 259.9 220.2C258.9 220.2 257.9 220.2 256.9 220.2C255.9 220.2 255.3 221.1 253.9 220.2C252.5 219.3 248.4 216.5 248.4 214.7Z\"/><path id=\"strand2\" class=\"soft ink\" d=\"M248.4 226.7C248.4 224.9 252.5 222.1 253.9 221.2C255.3 220.3 255.9 221.2 256.9 221.2C257.9 221.2 258.9 221.2 259.9 221.2C260.9 221.2 261.9 221.2 262.9 221.2C263.9 221.2 264.9 221.2 265.9 221.2C266.9 221.2 267.9 221.2 268.9 221.2C269.9 221.2 270.9 221.2 271.9 221.2C272.9 221.2 273.9 221.2 274.9 221.2C275.9 221.2 276.5 220.3 277.9 221.2C279.3 222.1 283.4 224.9 283.4 226.7C283.4 228.5 279.3 231.3 277.9 232.2C276.5 233.1 275.9 232.2 274.9 232.2C273.9 232.2 272.9 232.2 271.9 232.2C270.9 232.2 269.9 232.2 268.9 232.2C267.9 232.2 266.9 232.2 265.9 232.2C264.9 232.2 263.9 232.2 262.9 232.2C261.9 232.2 260.9 232.2 259.9 232.2C258.9 232.2 257.9 232.2 256.9 232.2C255.9 232.2 255.3 233.1 253.9 232.2C252.5 231.3 248.4 228.5 248.4 226.7Z\"/><path id=\"strand3\" class=\"soft ink\" d=\"M248.4 238.7C248.4 236.9 252.5 234.1 253.9 233.2C255.3 232.3 255.9 233.2 256.9 233.2C257.9 233.2 258.9 233.2 259.9 233.2C260.9 233.2 261.9 233.2 262.9 233.2C263.9 233.2 264.9 233.2 265.9 233.2C266.9 233.2 267.9 233.2 268.9 233.2C269.9 233.2 270.9 233.2 271.9 233.2C272.9 233.2 273.9 233.2 274.9 233.2C275.9 233.2 276.5 232.3 277.9 233.2C279.3 234.1 283.4 236.9 283.4 238.7C283.4 240.5 279.3 243.3 277.9 244.2C276.5 245.1 275.9 244.2 274.9 244.2C273.9 244.2 272.9 244.2 271.9 244.2C270.9 244.2 269.9 244.2 268.9 244.2C267.9 244.2 266.9 244.2 265.9 244.2C264.9 244.2 263.9 244.2 262.9 244.2C261.9 244.2 260.9 244.2 259.9 244.2C258.9 244.2 257.9 244.2 256.9 244.2C255.9 244.2 255.3 245.1 253.9 244.2C252.5 243.3 248.4 240.5 248.4 238.7Z\"/><path id=\"strand4\" class=\"soft ink\" d=\"M248.4 250.7C248.4 248.9 252.5 246.1 253.9 245.2C255.3 244.3 255.9 245.2 256.9 245.2C257.9 245.2 258.9 245.2 259.9 245.2C260.9 245.2 261.9 245.2 262.9 245.2C263.9 245.2 264.9 245.2 265.9 245.2C266.9 245.2 267.9 245.2 268.9 245.2C269.9 245.2 270.9 245.2 271.9 245.2C272.9 245.2 273.9 245.2 274.9 245.2C275.9 245.2 276.5 244.3 277.9 245.2C279.3 246.1 283.4 248.9 283.4 250.7C283.4 252.5 279.3 255.3 277.9 256.2C276.5 257.1 275.9 256.2 274.9 256.2C273.9 256.2 272.9 256.2 271.9 256.2C270.9 256.2 269.9 256.2 268.9 256.2C267.9 256.2 266.9 256.2 265.9 256.2C264.9 256.2 263.9 256.2 262.9 256.2C261.9 256.2 260.9 256.2 259.9 256.2C258.9 256.2 257.9 256.2 256.9 256.2C255.9 256.2 255.3 257.1 253.9 256.2C252.5 255.3 248.4 252.5 248.4 250.7Z\"/><path id=\"r1\" class=\"spot\" transform=\"translate(279.865 215.896) rotate(0 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r2\" class=\"spot\" transform=\"translate(279.865 215.896) rotate(0 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r3\" class=\"spot\" transform=\"translate(279.865 215.896) rotate(0 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r4\" class=\"spot\" transform=\"translate(279.865 227.89) rotate(0 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r5\" class=\"spot\" transform=\"translate(279.865 227.89) rotate(0 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r6\" class=\"spot\" transform=\"translate(279.865 227.89) rotate(0 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r7\" class=\"spot\" transform=\"translate(279.865 239.884) rotate(0 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r8\" class=\"spot\" transform=\"translate(279.865 239.884) rotate(0 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r9\" class=\"spot\" transform=\"translate(279.865 239.884) rotate(0 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r10\" class=\"spot\" transform=\"translate(279.865 251.878) rotate(0 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r11\" class=\"spot\" transform=\"translate(279.865 251.878) rotate(0 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r12\" class=\"spot\" transform=\"translate(279.865 251.878) rotate(0 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"table\" class=\"fine\" d=\"M14 342.6L377.8 342.6\"/><path id=\"leg\" class=\"paper ink\" d=\"M153.9 260.7C153.9 294.7 145.9 316.7 125.9 334.7L223.9 334.7C205.9 316.7 199.9 294.7 199.9 260.7Z\"/><path id=\"foot\" class=\"solid\" d=\"M116 333.7L233.9 333.7A2 2 0 0 1 235.9 335.7L235.9 340.7A2 2 0 0 1 233.9 342.6L116 342.6A2 2 0 0 1 114 340.7L114 335.7A2 2 0 0 1 116 333.7Z\"/><path id=\"shaft\" class=\"paper ink\" d=\"M70 220.7L100 220.7L100 236.7L70 236.7Z\"/><path id=\"barrel\" class=\"paper ink\" d=\"M114 200.7L261.9 200.7L261.9 262.7L114 262.7C102 262.7 97 250.7 97 231.7C97 212.7 102 200.7 114 200.7Z\"/><path id=\"shine\" class=\"fine\" d=\"M116 212.7L249.9 212.7M116 218.7L187.9 218.7\"/><path id=\"hopper\" class=\"paper ink\" d=\"M108 124.8C108 132.8 135.9 136.7 171.9 136.7C207.9 136.7 235.9 132.8 235.9 124.8C231.9 152.7 199.9 158.7 197.9 184.7L197.9 202.7L145.9 202.7L145.9 184.7C143.9 158.7 112 152.7 108 124.8Z\"/><path id=\"shine2\" class=\"fine\" d=\"M127.9 144.7C139.9 156.7 155.9 162.7 157.9 186.7L157.9 198.7\"/><path id=\"ring\" class=\"soft ink\" d=\"M263.9 192.7L280.9 192.7A4 4 0 0 1 284.9 196.7L284.9 266.7A4 4 0 0 1 280.9 270.7L263.9 270.7A4 4 0 0 1 259.9 266.7L259.9 196.7A4 4 0 0 1 263.9 192.7Z\"/><path id=\"knurl\" class=\"fine\" d=\"M259.9 204.7L284.9 204.7M259.9 217.7L284.9 217.7M259.9 231.7L284.9 231.7M259.9 245.7L284.9 245.7M259.9 258.7L284.9 258.7\"/><path id=\"plate\" class=\"solid\" d=\"M284.9 202.7L291.9 202.7L291.9 260.7L284.9 260.7Z\"/><path id=\"arm\" class=\"paper ink\" d=\"M67 219.7L83 219.7L83 219.7L80 302.7L70 302.7L67 219.7Z\"/><path id=\"grip\" class=\"soft ink\" d=\"M74 290.7C80 290.7 80 310.7 74 310.7L30 310.7C22 310.7 22 290.7 30 290.7Z\"/></svg>",
+       "guess": {
+        "prompt": "Where are the bacteria when it comes out?",
+        "options": [
+         "Left in the grinder",
+         "All through the meat",
+         "Still on the outside"
+        ],
+        "right": 1
+       }
+      },
+      {
+       "say": "What was the outside is now everywhere. Every strand carries a bit of it, and some of the bacteria.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"mouth\" class=\"paper ink\" d=\"M108 124.8A64 12 0 0 1 235.9 124.8A64 12 0 0 1 108 124.8Z\"/><path id=\"body\" class=\"paper ink\" transform=\"translate(179.913 199.903) rotate(98 -7.989 -1.184)\" d=\"M-59.9 -13.5C-57.3 -18 -51.6 -18.1 -45.8 -19.2C-40.1 -20.3 -32.5 -20 -25.6 -20.1C-18.7 -20.2 -11.7 -19.7 -4.5 -19.7C2.7 -19.7 10.6 -20.5 17.5 -20.1C24.4 -19.8 32 -19.3 36.9 -17.5C41.7 -15.6 44.8 -12.4 46.6 -9.1C48.3 -5.8 48.5 -1.3 47.4 2.3C46.4 6 44.5 10.4 40.4 12.9C36.3 15.4 29.4 16.5 22.8 17.3C16.2 18.1 8.4 17.6 0.8 17.7C-6.8 17.8 -14.9 17.9 -23 17.7C-31 17.5 -41.1 18.1 -47.6 16.4C-54.1 14.7 -59.6 12.6 -61.7 7.6C-63.7 2.6 -62.6 -9 -59.9 -13.5Z\"/><path id=\"core\" class=\"soft\" transform=\"translate(179.913 199.903) rotate(98 -7.989 -1.184)\" d=\"M-58.4 -12.7C-55.8 -16.8 -50.3 -17 -44.7 -18C-39.2 -19 -31.8 -18.7 -25.1 -18.8C-18.4 -18.9 -11.6 -18.4 -4.6 -18.4C2.4 -18.4 10.1 -19.1 16.8 -18.8C23.4 -18.5 30.8 -18 35.5 -16.3C40.2 -14.6 43.2 -11.6 44.9 -8.6C46.6 -5.5 46.8 -1.3 45.8 2.1C44.8 5.5 42.9 9.6 38.9 11.9C35 14.2 28.3 15.2 21.9 16C15.5 16.7 7.9 16.3 0.5 16.4C-6.9 16.5 -14.7 16.6 -22.5 16.4C-30.3 16.2 -40.2 16.7 -46.4 15.2C-52.7 13.6 -58.1 11.6 -60.1 7C-62.1 2.3 -60.9 -8.5 -58.4 -12.7Z\"/><path id=\"rim\" class=\"paper fine\" transform=\"translate(179.913 199.903) rotate(98 -7.989 -1.184)\" d=\"M-59.9 -13.5C-62.3 -11 -62.3 -6.5 -62.6 -3C-62.9 0.6 -62.9 4.8 -61.7 7.6C-60.5 10.4 -57.6 12.4 -55.5 13.8C-53.5 15.1 -49.7 16.7 -49.4 15.5C-49.1 14.3 -52.9 9.5 -53.8 6.7C-54.6 3.9 -54.8 1.6 -54.6 -1.2C-54.5 -4 -53.9 -7.2 -52.9 -10C-51.9 -12.8 -47.3 -17.3 -48.5 -17.9C-49.7 -18.5 -57.6 -16 -59.9 -13.5Z\"/><path id=\"grain\" class=\"fine\" transform=\"translate(179.913 199.903) rotate(98 -7.989 -1.184)\" d=\"M-37 -8.7C-35 -9.2 -28.7 -12 -24.7 -11.8C-20.8 -11.5 -17.1 -7.6 -13.3 -7.4C-9.5 -7.1 -3.7 -9.9 -1.8 -10.4M7.8 -4.3C9.5 -4.8 14.4 -7.5 17.5 -7.4C20.6 -7.2 23.2 -3.5 26.3 -3.4C29.4 -3.3 34.4 -6 36 -6.5M-42.3 4.5C-40.3 4 -34 1.1 -30 1.4C-26 1.7 -22.7 6.1 -18.6 6.3C-14.5 6.5 -7.6 3.3 -5.4 2.8M4.3 9.4C6.1 8.8 11.7 5.7 14.9 5.8C18.1 6 20.6 10.1 23.7 10.2C26.8 10.4 31.7 7.3 33.4 6.7\"/><path id=\"coat\" class=\"spot\" transform=\"translate(179.913 199.903) rotate(98 -7.989 -1.184)\" d=\"M-60.6 -20L-52.9 -22.3C-47.1 -24 -44.5 -15.4 -50.3 -13.7L-58 -11.4C-63.7 -9.6 -66.3 -18.2 -60.6 -20ZM-38.7 -24.5L-30.9 -26.5C-25.1 -28 -22.9 -19.2 -28.7 -17.7L-36.4 -15.7C-42.3 -14.2 -44.5 -23 -38.7 -24.5ZM-15.1 -25.8L-7.1 -24.7C-1.2 -23.9 -2.4 -15 -8.4 -15.8L-16.3 -16.9C-22.2 -17.7 -21 -26.6 -15.1 -25.8ZM5.5 -24.9L13.4 -26.3C19.3 -27.3 20.8 -18.4 14.9 -17.4L7 -16.1C1.1 -15 -0.4 -23.9 5.5 -24.9ZM30.7 -25.6L37.9 -21.9C43.2 -19.2 39.2 -11.2 33.8 -13.9L26.7 -17.5C21.3 -20.2 25.4 -28.3 30.7 -25.6ZM52.1 -10.6L54.2 -2.9C55.7 2.9 47 5.2 45.5 -0.6L43.4 -8.3C41.9 -14.1 50.6 -16.4 52.1 -10.6ZM45 17.5L37.3 19.8C31.6 21.5 29 12.9 34.8 11.1L42.4 8.9C48.2 7.1 50.7 15.8 45 17.5ZM23 22L15.3 24C9.5 25.5 7.2 16.8 13 15.3L20.8 13.3C26.6 11.8 28.8 20.5 23 22ZM-0.2 23.5L-8.2 23C-14.2 22.7 -13.7 13.7 -7.7 14L0.3 14.5C6.3 14.9 5.8 23.9 -0.2 23.5ZM-21.2 22.5L-29.1 23.8C-35.1 24.7 -36.5 15.9 -30.6 14.9L-22.7 13.6C-16.8 12.6 -15.3 21.5 -21.2 22.5ZM-46.6 23.2L-53.7 19.4C-59 16.6 -54.8 8.7 -49.5 11.5L-42.4 15.2C-37.1 18 -41.3 26 -46.6 23.2ZM-67.4 7.2L-68.2 -0.8C-68.8 -6.8 -59.8 -7.6 -59.2 -1.7L-58.4 6.3C-57.8 12.3 -66.8 13.1 -67.4 7.2Z\"/><path id=\"strand1\" class=\"soft ink\" d=\"M285 213.3C285.5 211 288.8 208.3 293.3 207.8C297.8 207.4 305.9 208.3 312.1 210.6C318.3 212.9 325.1 217.3 330.4 221.7C335.7 226.2 340.1 231.3 343.6 237.1C347.1 243 349.7 250.3 351.4 256.7C353.1 263.2 353 269.6 353.8 275.7C354.6 281.8 354.8 287.7 356.1 293.2C357.5 298.8 359.6 303.8 362 309.2C364.3 314.6 369.4 321.5 370.2 325.8C371 330.1 368.8 334.1 366.7 335.1C364.6 336 360.3 334.9 357.4 331.6C354.5 328.2 351.7 320.9 349.2 315C346.7 309.1 344 302.5 342.5 296.2C340.9 289.9 340.7 283.2 339.8 277.1C339 270.9 338.9 264.7 337.6 259.3C336.3 253.9 334.6 249.3 331.8 244.7C329.1 240.2 324.9 235.5 321.1 232.1C317.2 228.6 313.4 225.8 308.3 224C303.2 222.3 294.4 223.4 290.5 221.6C286.7 219.8 284.6 215.6 285 213.3Z\"/><path id=\"strand2\" class=\"soft ink\" d=\"M285.3 224.4C286.1 222.2 289.2 219.4 294.2 220.1C299.3 220.8 309.9 223.9 315.6 228.5C321.3 233.1 325.1 241 328.4 247.8C331.7 254.5 333.9 261.9 335.4 269C337 276.1 337.7 283.1 337.9 290.4C338 297.6 338.5 305.3 336.5 312.7C334.5 320 331.5 329 325.8 334.2C320.2 339.4 309.9 342.3 302.6 343.7C295.2 345.1 286.5 343.9 281.9 342.6C277.3 341.4 274.9 338.1 274.9 335.7C274.9 333.4 277.3 329.7 281.9 328.7C286.4 327.7 296.6 330.5 302.3 329.8C307.9 329.1 312.4 327.9 315.8 324.5C319.2 321.2 321.6 315.2 323 309.6C324.3 304.1 324.2 297.3 324 291C323.8 284.6 323.1 277.7 321.8 271.6C320.4 265.4 318.5 259.3 315.9 253.8C313.3 248.4 310.6 242.4 306.3 238.9C301.9 235.5 293.1 235.7 289.6 233.3C286.1 230.9 284.5 226.6 285.3 224.4Z\"/><path id=\"strand3\" class=\"soft ink\" d=\"M287 233.7C288.6 232.1 293.1 230.6 296.9 233.8C300.6 236.9 306.6 246.2 309.3 252.7C312 259.2 312.3 265.9 312.9 272.9C313.6 279.8 313.5 287.6 313.3 294.2C313 300.8 310.5 307.4 311.5 312.3C312.4 317.1 315.1 320.3 318.9 323.2C322.7 326.2 328.7 328.8 334.2 330.1C339.7 331.4 345.6 330.9 351.9 330.9C358.1 330.8 367.2 328.8 371.7 329.7C376.2 330.7 378.8 334.3 378.8 336.6C378.8 338.9 376.3 342.3 371.9 343.6C367.5 345 359.3 344.8 352.5 344.8C345.6 344.8 337.9 345.3 330.9 343.6C324 342 316.3 339.6 310.7 334.5C305.1 329.5 299.4 320.5 297.5 313.5C295.7 306.5 299.1 298.9 299.4 292.5C299.6 286 299.7 280.7 299 274.6C298.4 268.5 297.7 261.2 295.7 256C293.7 250.8 288.4 247.4 286.9 243.6C285.5 239.9 285.3 235.4 287 233.7Z\"/><path id=\"strand4\" class=\"soft ink\" d=\"M290.9 243.8C293.2 243.4 297.2 246.4 298.8 249.7C300.5 253 300.7 258.8 300.9 263.5C301.1 268.1 300.4 273.1 299.9 277.8C299.4 282.4 298.7 286.8 297.8 291.3C296.9 295.7 295.9 300.1 294.6 304.6C293.3 309.1 292.1 313.8 290 318.2C287.9 322.6 285.4 327 282.1 330.8C278.8 334.7 274.6 339.4 270 341.5C265.5 343.5 258.5 344.2 254.6 343.6C250.8 342.9 247.2 339.8 246.9 337.4C246.7 335.1 250.4 331.1 253.2 329.7C256 328.3 260.7 330.3 263.8 329C266.8 327.7 268.9 324.8 271.2 322.1C273.4 319.3 275.6 315.9 277.2 312.4C278.9 308.8 280 304.9 281.1 301C282.3 297 283.2 292.8 284 288.6C284.8 284.5 285.5 280.1 286 276C286.5 271.9 287.1 268.1 286.9 264C286.7 259.9 284.3 255.1 285 251.7C285.6 248.3 288.6 244.1 290.9 243.8Z\"/><path id=\"r1\" class=\"spot\" transform=\"translate(328.042 223.392) rotate(36.8 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r2\" class=\"spot\" transform=\"translate(352.53 259.175) rotate(79.3 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r3\" class=\"spot\" transform=\"translate(359.426 302.954) rotate(70.3 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r4\" class=\"spot\" transform=\"translate(330.141 251.978) rotate(64.3 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r5\" class=\"spot\" transform=\"translate(339.036 300.055) rotate(90.9 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r6\" class=\"spot\" transform=\"translate(306.252 337.937) rotate(-177.8 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r7\" class=\"spot\" transform=\"translate(314.748 282.763) rotate(85.6 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r8\" class=\"spot\" transform=\"translate(319.646 327.542) rotate(42.8 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r9\" class=\"spot\" transform=\"translate(364.124 338.836) rotate(-3.4 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r10\" class=\"spot\" transform=\"translate(300.955 278.066) rotate(97.2 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r11\" class=\"spot\" transform=\"translate(294.358 309.051) rotate(107.9 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r12\" class=\"spot\" transform=\"translate(277.066 334.938) rotate(142.9 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"table\" class=\"fine\" d=\"M14 342.6L377.8 342.6\"/><path id=\"leg\" class=\"paper ink\" d=\"M153.9 260.7C153.9 294.7 145.9 316.7 125.9 334.7L223.9 334.7C205.9 316.7 199.9 294.7 199.9 260.7Z\"/><path id=\"foot\" class=\"solid\" d=\"M116 333.7L233.9 333.7A2 2 0 0 1 235.9 335.7L235.9 340.7A2 2 0 0 1 233.9 342.6L116 342.6A2 2 0 0 1 114 340.7L114 335.7A2 2 0 0 1 116 333.7Z\"/><path id=\"shaft\" class=\"paper ink\" d=\"M70 220.7L100 220.7L100 236.7L70 236.7Z\"/><path id=\"barrel\" class=\"paper ink\" d=\"M114 200.7L261.9 200.7L261.9 262.7L114 262.7C102 262.7 97 250.7 97 231.7C97 212.7 102 200.7 114 200.7Z\"/><path id=\"shine\" class=\"fine\" d=\"M116 212.7L249.9 212.7M116 218.7L187.9 218.7\"/><path id=\"hopper\" class=\"paper ink\" d=\"M108 124.8C108 132.8 135.9 136.7 171.9 136.7C207.9 136.7 235.9 132.8 235.9 124.8C231.9 152.7 199.9 158.7 197.9 184.7L197.9 202.7L145.9 202.7L145.9 184.7C143.9 158.7 112 152.7 108 124.8Z\"/><path id=\"shine2\" class=\"fine\" d=\"M127.9 144.7C139.9 156.7 155.9 162.7 157.9 186.7L157.9 198.7\"/><path id=\"ring\" class=\"soft ink\" d=\"M263.9 192.7L280.9 192.7A4 4 0 0 1 284.9 196.7L284.9 266.7A4 4 0 0 1 280.9 270.7L263.9 270.7A4 4 0 0 1 259.9 266.7L259.9 196.7A4 4 0 0 1 263.9 192.7Z\"/><path id=\"knurl\" class=\"fine\" d=\"M259.9 204.7L284.9 204.7M259.9 217.7L284.9 217.7M259.9 231.7L284.9 231.7M259.9 245.7L284.9 245.7M259.9 258.7L284.9 258.7\"/><path id=\"plate\" class=\"solid\" d=\"M284.9 202.7L291.9 202.7L291.9 260.7L284.9 260.7Z\"/><path id=\"arm\" class=\"paper ink\" d=\"M67 237.7L83 237.7L83 237.7L80 154.7L70 154.7L67 237.7Z\"/><path id=\"grip\" class=\"soft ink\" d=\"M74 166.7C80 166.7 80 146.7 74 146.7L30 146.7C22 146.7 22 166.7 30 166.7Z\"/></svg>"
+      },
+      {
+       "say": "Cook this burger like the steak, hot outside and rare in the middle, and most of them live on.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"body\" class=\"paper ink\" transform=\"translate(199.903 278.865) rotate(0 -7.989 -1.184)\" d=\"M-123.9 -23.2C-119.4 -32 -113.6 -37.2 -101.9 -40.2C-90.2 -43.2 -70.3 -40.4 -54 -41.2C-37.7 -42 -20.3 -45.2 -4 -45.2C12.3 -45.2 28.7 -42 44 -41.2C59.3 -40.4 76.8 -43.5 88 -40.2C99.2 -36.9 106.2 -28.4 111 -21.2C115.8 -14 117.9 -5.2 117 2.8C116 10.8 113.2 20.6 105 26.8C96.8 33 82.8 37.3 68 39.8C53.2 42.3 33.7 41.6 16 41.8C-1.7 42 -19.7 41.3 -38 40.8C-56.3 40.3 -78.8 43.5 -93.9 38.8C-109.1 34.1 -123.9 23.1 -128.9 12.8C-133.9 2.5 -128.4 -14.4 -123.9 -23.2Z\"/><path id=\"core\" class=\"soft\" transform=\"translate(199.903 278.865) rotate(0 -7.989 -1.184)\" d=\"M-107.7 -14.8C-103.8 -20.3 -98.8 -23.5 -88.8 -25.4C-78.8 -27.2 -61.6 -25.5 -47.6 -26C-33.5 -26.5 -18.6 -28.5 -4.6 -28.5C9.5 -28.5 23.5 -26.5 36.7 -26C49.9 -25.5 65 -27.4 74.6 -25.4C84.2 -23.3 90.2 -18 94.3 -13.6C98.5 -9.2 100.4 -3.7 99.5 1.3C98.6 6.2 96.2 12.3 89.2 16.2C82.2 20 70.1 22.7 57.4 24.2C44.6 25.8 27.8 25.4 12.6 25.5C-2.6 25.6 -18 25.2 -33.8 24.8C-49.6 24.5 -68.9 26.5 -82 23.6C-94.9 20.7 -107.7 13.9 -112 7.5C-116.3 1.1 -111.5 -9.4 -107.7 -14.8Z\"/><path id=\"crumbs\" class=\"fine\" transform=\"translate(199.903 278.865) rotate(0 -7.989 -1.184)\" d=\"M-104.4 -9.1C-103.3 -9.9 -99.6 -13.6 -97.4 -14C-95.1 -14.4 -92.1 -13.3 -90.8 -11.6C-89.5 -9.9 -89.6 -5 -89.5 -3.6M-70.8 -18.2C-70.8 -19.6 -71.7 -24.7 -70.8 -26.8C-69.8 -28.9 -67.2 -30.7 -65 -30.8C-62.8 -30.9 -58.9 -27.9 -57.7 -27.3M-31.6 -19.7C-30.2 -19.3 -25 -18.9 -23.3 -17.4C-21.5 -15.9 -20.4 -12.9 -20.9 -10.8C-21.3 -8.7 -25.2 -5.7 -26.1 -4.7M18.8 -35.3C19.2 -33.9 21.4 -29.2 21 -26.9C20.6 -24.6 18.6 -22.2 16.5 -21.6C14.4 -20.9 9.9 -22.8 8.6 -23M43.8 -10.9C44.7 -12 47.3 -16.5 49.4 -17.4C51.5 -18.4 54.6 -18.2 56.3 -16.8C58.1 -15.5 59.1 -10.7 59.7 -9.5M86.1 1.3C85.3 0.2 81.6 -3.5 81.2 -5.7C80.8 -8 81.9 -11 83.6 -12.3C85.3 -13.7 90.2 -13.5 91.6 -13.7M-78.1 4.3C-77.3 5.4 -73.6 9.1 -73.2 11.3C-72.8 13.6 -73.9 16.6 -75.6 17.9C-77.3 19.3 -82.2 19.1 -83.6 19.3M-48.1 20C-46.7 19.6 -42 17.4 -39.7 17.8C-37.4 18.2 -35 20.2 -34.4 22.3C-33.7 24.4 -35.6 28.9 -35.8 30.2M-6.5 16.4C-6.1 15 -5.7 9.8 -4.2 8.1C-2.7 6.3 0.3 5.2 2.4 5.7C4.5 6.1 7.5 10 8.5 10.9M32.3 11.1C33.5 11.8 38.4 13.6 39.7 15.5C41.1 17.4 41.3 20.5 40.3 22.4C39.3 24.4 34.8 26.3 33.7 27M78.5 20.7C77.4 21.5 73.7 25.2 71.5 25.6C69.2 26 66.2 24.9 64.9 23.2C63.5 21.5 63.7 16.6 63.5 15.2M-114.5 7.4C-113.1 7.5 -107.9 7.1 -105.9 8.2C-103.9 9.4 -102.3 12.1 -102.4 14.3C-102.5 16.4 -105.8 20.1 -106.5 21.2M-42.6 -5.8C-42.7 -4.4 -42.3 0.8 -43.4 2.8C-44.6 4.8 -47.3 6.4 -49.5 6.3C-51.6 6.2 -55.3 2.9 -56.4 2.2M76.6 -20.9C77.3 -22.2 78.6 -27.1 80.4 -28.6C82.1 -30.1 85.2 -30.7 87.2 -29.8C89.3 -29 91.5 -24.7 92.4 -23.6\"/><path id=\"sear1\" class=\"solid\" transform=\"translate(199.903 278.865) rotate(0 -7.989 -1.184)\" d=\"M-108.6 -37.4C-108.6 -38.4 -87 -40.6 -76 -41.4C-64.9 -42.2 -54.4 -41.5 -42.5 -42.1C-30.7 -42.7 -16.8 -45.1 -5 -45.2C6.8 -45.3 17.2 -43.2 28.3 -42.6C39.4 -42 50.7 -42.3 61.7 -41.4C72.7 -40.5 94.5 -38.5 94.5 -37.5C94.5 -36.5 72.7 -35.9 61.7 -35.4C50.7 -34.9 39.4 -34.3 28.3 -34.6C17.2 -34.9 6.8 -37.3 -5 -37.2C-16.8 -37.1 -30.7 -34.4 -42.5 -34.1C-54.4 -33.8 -64.9 -34.8 -76 -35.4C-87 -35.9 -108.6 -36.4 -108.6 -37.4Z\"/><path id=\"sear2\" class=\"solid\" transform=\"translate(199.903 278.865) rotate(0 -7.989 -1.184)\" d=\"M-111 30.8C-111 31.8 -91.1 39.5 -79.7 41.1C-68.1 42.8 -53.9 40.7 -42 40.7C-30.2 40.8 -19.7 41.4 -8.6 41.6C2.6 41.8 13.1 41.9 24.9 41.8C36.8 41.6 50.9 42.1 62.5 40.6C74.2 39 94.9 33.4 94.9 32.4C94.9 31.4 74.2 34.3 62.5 34.6C50.9 34.8 36.8 33.9 24.9 33.8C13.1 33.6 2.6 33.8 -8.6 33.6C-19.7 33.4 -30.2 32.5 -42 32.7C-53.9 33 -68.1 35.5 -79.7 35.1C-91.1 34.8 -111 29.8 -111 30.8Z\"/><path id=\"r1\" class=\"spot\" transform=\"translate(125.939 266.871) rotate(24 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r2\" class=\"spot\" transform=\"translate(159.923 290.86) rotate(-40 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r4\" class=\"spot\" transform=\"translate(191.907 262.873) rotate(70 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r6\" class=\"spot\" transform=\"translate(239.884 274.867) rotate(50 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r7\" class=\"spot\" transform=\"translate(277.866 266.871) rotate(-30 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r8\" class=\"spot\" transform=\"translate(289.86 286.861) rotate(100 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r10\" class=\"spot\" transform=\"translate(221.893 293.858) rotate(-25 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"r11\" class=\"spot\" transform=\"translate(261.874 292.859) rotate(80 -7.989 -1.184)\" d=\"M-12 -5.7L-4 -5.7A4.5 4.5 0 0 1 0.5 -1.2L0.5 -1.2A4.5 4.5 0 0 1 -4 3.3L-12 3.3A4.5 4.5 0 0 1 -16.5 -1.2L-16.5 -1.2A4.5 4.5 0 0 1 -12 -5.7Z\"/><path id=\"handle\" class=\"solid\" d=\"M339.8 282.7L381.8 266.7C385.8 265.7 387.8 276.7 383.8 278.7L337.8 297.7Z\"/><path id=\"pan\" class=\"solid\" d=\"M26 256.7L44 320.7C47 330.7 54 334.7 64 334.7L319.9 334.7C329.8 334.7 336.8 330.7 339.8 320.7L357.8 256.7L344.8 256.7L327.8 314.7C325.8 319.7 322.9 321.7 317.9 321.7L66 321.7C61 321.7 58 319.7 56 314.7L39 256.7Z\"/><path id=\"fire/0\" class=\"paper ink jitter\" d=\"M99 374.6C93 362.6 105 357.6 107 346.6C112 355.6 121.9 361.6 117 374.6ZM126.9 374.6C120.9 362.6 132.9 357.6 134.9 342.6C139.9 355.6 149.9 361.6 144.9 374.6ZM154.9 374.6C148.9 362.6 160.9 357.6 162.9 345.6C167.9 355.6 177.9 361.6 172.9 374.6ZM182.9 374.6C176.9 362.6 188.9 357.6 190.9 341.7C195.9 355.6 205.9 361.6 200.9 374.6ZM210.9 374.6C204.9 362.6 216.9 357.6 218.9 345.6C223.9 355.6 233.9 361.6 228.9 374.6ZM238.9 374.6C232.9 362.6 244.9 357.6 246.9 342.6C251.9 355.6 261.9 361.6 256.9 374.6ZM266.9 374.6C260.9 362.6 272.9 357.6 274.9 346.6C279.9 355.6 289.9 361.6 284.9 374.6Z\"/><path id=\"fire/1\" class=\"solid\" d=\"M94.5 373.6L289.4 373.6A4.5 4.5 0 0 1 293.9 378.1L293.9 378.1A4.5 4.5 0 0 1 289.4 382.6L94.5 382.6A4.5 4.5 0 0 1 90 378.1L90 378.1A4.5 4.5 0 0 1 94.5 373.6Z\"/><path id=\"stem\" class=\"paper ink\" d=\"M192.9 274.7L291.9 163.7L298.9 169.7L199.9 280.7L190.9 283.7Z\"/><path id=\"dial\" class=\"paper ink\" d=\"M282.9 146.7A31 31 0 0 1 344.8 146.7A31 31 0 0 1 282.9 146.7Z\"/><path id=\"ticks\" class=\"fine\" d=\"M290.9 159.7L295.9 156.7M287.9 143.7L293.9 144.7M296.9 125.8L300.9 130.8M313.9 119.8L313.9 125.8M330.8 125.8L326.8 130.8M339.8 143.7L333.8 144.7M336.8 159.7L331.8 156.7\"/><path id=\"needle\" class=\"ink\" transform=\"rotate(-48 313.855 146.744)\" d=\"M313.9 146.7L313.9 128.8\"/><path id=\"hub\" class=\"solid\" d=\"M309.9 146.7A4 4 0 0 1 317.9 146.7A4 4 0 0 1 309.9 146.7Z\"/><text id=\"reads\" class=\"label\" x=\"313.9\" y=\"102.8\" text-anchor=\"middle\">120 °F</text></svg>"
+      },
+      {
+       "say": "So the middle itself has to reach 160 °F (71 °C). Go by a thermometer, since many burgers turn brown before that.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"body\" class=\"paper ink\" transform=\"translate(199.903 278.865) rotate(0 -7.989 -1.184)\" d=\"M-123.9 -23.2C-119.4 -32 -113.6 -37.2 -101.9 -40.2C-90.2 -43.2 -70.3 -40.4 -54 -41.2C-37.7 -42 -20.3 -45.2 -4 -45.2C12.3 -45.2 28.7 -42 44 -41.2C59.3 -40.4 76.8 -43.5 88 -40.2C99.2 -36.9 106.2 -28.4 111 -21.2C115.8 -14 117.9 -5.2 117 2.8C116 10.8 113.2 20.6 105 26.8C96.8 33 82.8 37.3 68 39.8C53.2 42.3 33.7 41.6 16 41.8C-1.7 42 -19.7 41.3 -38 40.8C-56.3 40.3 -78.8 43.5 -93.9 38.8C-109.1 34.1 -123.9 23.1 -128.9 12.8C-133.9 2.5 -128.4 -14.4 -123.9 -23.2Z\"/><path id=\"core\" class=\"soft\" transform=\"translate(199.903 278.865) rotate(0 -7.989 -1.184)\" d=\"M-11.5 -1.9C-11.3 -2.1 -11.2 -2.3 -10.8 -2.4C-10.5 -2.5 -9.9 -2.4 -9.4 -2.4C-8.9 -2.4 -8.4 -2.5 -7.9 -2.5C-7.4 -2.5 -6.9 -2.4 -6.4 -2.4C-6 -2.4 -5.5 -2.5 -5.1 -2.4C-4.8 -2.3 -4.6 -2 -4.4 -1.8C-4.3 -1.6 -4.2 -1.3 -4.2 -1.1C-4.3 -0.8 -4.4 -0.5 -4.6 -0.4C-4.9 -0.2 -5.3 0 -5.7 0C-6.2 0.1 -6.7 0.1 -7.3 0.1C-7.8 0.1 -8.3 0.1 -8.9 0.1C-9.4 0 -10.1 0.1 -10.6 0C-11 -0.1 -11.5 -0.5 -11.6 -0.8C-11.8 -1.1 -11.6 -1.6 -11.5 -1.9Z\"/><path id=\"crumbs\" class=\"fine\" transform=\"translate(199.903 278.865) rotate(0 -7.989 -1.184)\" d=\"M-104.4 -9.1C-103.3 -9.9 -99.6 -13.6 -97.4 -14C-95.1 -14.4 -92.1 -13.3 -90.8 -11.6C-89.5 -9.9 -89.6 -5 -89.5 -3.6M-70.8 -18.2C-70.8 -19.6 -71.7 -24.7 -70.8 -26.8C-69.8 -28.9 -67.2 -30.7 -65 -30.8C-62.8 -30.9 -58.9 -27.9 -57.7 -27.3M-31.6 -19.7C-30.2 -19.3 -25 -18.9 -23.3 -17.4C-21.5 -15.9 -20.4 -12.9 -20.9 -10.8C-21.3 -8.7 -25.2 -5.7 -26.1 -4.7M18.8 -35.3C19.2 -33.9 21.4 -29.2 21 -26.9C20.6 -24.6 18.6 -22.2 16.5 -21.6C14.4 -20.9 9.9 -22.8 8.6 -23M43.8 -10.9C44.7 -12 47.3 -16.5 49.4 -17.4C51.5 -18.4 54.6 -18.2 56.3 -16.8C58.1 -15.5 59.1 -10.7 59.7 -9.5M86.1 1.3C85.3 0.2 81.6 -3.5 81.2 -5.7C80.8 -8 81.9 -11 83.6 -12.3C85.3 -13.7 90.2 -13.5 91.6 -13.7M-78.1 4.3C-77.3 5.4 -73.6 9.1 -73.2 11.3C-72.8 13.6 -73.9 16.6 -75.6 17.9C-77.3 19.3 -82.2 19.1 -83.6 19.3M-48.1 20C-46.7 19.6 -42 17.4 -39.7 17.8C-37.4 18.2 -35 20.2 -34.4 22.3C-33.7 24.4 -35.6 28.9 -35.8 30.2M-6.5 16.4C-6.1 15 -5.7 9.8 -4.2 8.1C-2.7 6.3 0.3 5.2 2.4 5.7C4.5 6.1 7.5 10 8.5 10.9M32.3 11.1C33.5 11.8 38.4 13.6 39.7 15.5C41.1 17.4 41.3 20.5 40.3 22.4C39.3 24.4 34.8 26.3 33.7 27M78.5 20.7C77.4 21.5 73.7 25.2 71.5 25.6C69.2 26 66.2 24.9 64.9 23.2C63.5 21.5 63.7 16.6 63.5 15.2M-114.5 7.4C-113.1 7.5 -107.9 7.1 -105.9 8.2C-103.9 9.4 -102.3 12.1 -102.4 14.3C-102.5 16.4 -105.8 20.1 -106.5 21.2M-42.6 -5.8C-42.7 -4.4 -42.3 0.8 -43.4 2.8C-44.6 4.8 -47.3 6.4 -49.5 6.3C-51.6 6.2 -55.3 2.9 -56.4 2.2M76.6 -20.9C77.3 -22.2 78.6 -27.1 80.4 -28.6C82.1 -30.1 85.2 -30.7 87.2 -29.8C89.3 -29 91.5 -24.7 92.4 -23.6\"/><path id=\"sear1\" class=\"solid\" transform=\"translate(199.903 278.865) rotate(0 -7.989 -1.184)\" d=\"M-108.6 -37.4C-108.6 -38.7 -87 -40.6 -76 -41.4C-64.9 -42.2 -54.4 -41.5 -42.5 -42.1C-30.7 -42.7 -16.8 -45.1 -5 -45.2C6.8 -45.3 17.2 -43.2 28.3 -42.6C39.4 -42 50.7 -42.3 61.7 -41.4C72.7 -40.5 94.5 -38.9 94.5 -37.5C94.5 -36.1 72.7 -34.1 61.7 -33.1C50.7 -32.2 39.4 -31.4 28.3 -31.6C17.2 -31.8 6.8 -34.3 -5 -34.2C-16.8 -34.1 -30.7 -31.3 -42.5 -31.1C-54.4 -30.9 -64.9 -32.1 -76 -33.1C-87 -34.2 -108.6 -36 -108.6 -37.4Z\"/><path id=\"sear2\" class=\"solid\" transform=\"translate(199.903 278.865) rotate(0 -7.989 -1.184)\" d=\"M-111 30.8C-111 32.2 -91.1 39.5 -79.7 41.1C-68.1 42.8 -53.9 40.7 -42 40.7C-30.2 40.8 -19.7 41.4 -8.6 41.6C2.6 41.8 13.1 41.9 24.9 41.8C36.8 41.6 50.9 42.1 62.5 40.6C74.2 39 94.9 33.8 94.9 32.4C94.9 31.1 74.2 32.6 62.5 32.3C50.9 32 36.8 31.1 24.9 30.8C13.1 30.5 2.6 30.8 -8.6 30.6C-19.7 30.4 -30.2 29.4 -42 29.7C-53.9 30.1 -68.1 32.7 -79.7 32.9C-91.1 33.1 -111 29.5 -111 30.8Z\"/><path id=\"handle\" class=\"solid\" d=\"M339.8 282.7L381.8 266.7C385.8 265.7 387.8 276.7 383.8 278.7L337.8 297.7Z\"/><path id=\"pan\" class=\"solid\" d=\"M26 256.7L44 320.7C47 330.7 54 334.7 64 334.7L319.9 334.7C329.8 334.7 336.8 330.7 339.8 320.7L357.8 256.7L344.8 256.7L327.8 314.7C325.8 319.7 322.9 321.7 317.9 321.7L66 321.7C61 321.7 58 319.7 56 314.7L39 256.7Z\"/><path id=\"fire/0\" class=\"paper ink jitter\" d=\"M99 374.6C93 362.6 105 357.6 107 346.6C112 355.6 121.9 361.6 117 374.6ZM126.9 374.6C120.9 362.6 132.9 357.6 134.9 342.6C139.9 355.6 149.9 361.6 144.9 374.6ZM154.9 374.6C148.9 362.6 160.9 357.6 162.9 345.6C167.9 355.6 177.9 361.6 172.9 374.6ZM182.9 374.6C176.9 362.6 188.9 357.6 190.9 341.7C195.9 355.6 205.9 361.6 200.9 374.6ZM210.9 374.6C204.9 362.6 216.9 357.6 218.9 345.6C223.9 355.6 233.9 361.6 228.9 374.6ZM238.9 374.6C232.9 362.6 244.9 357.6 246.9 342.6C251.9 355.6 261.9 361.6 256.9 374.6ZM266.9 374.6C260.9 362.6 272.9 357.6 274.9 346.6C279.9 355.6 289.9 361.6 284.9 374.6Z\"/><path id=\"fire/1\" class=\"solid\" d=\"M94.5 373.6L289.4 373.6A4.5 4.5 0 0 1 293.9 378.1L293.9 378.1A4.5 4.5 0 0 1 289.4 382.6L94.5 382.6A4.5 4.5 0 0 1 90 378.1L90 378.1A4.5 4.5 0 0 1 94.5 373.6Z\"/><path id=\"stem\" class=\"paper ink\" d=\"M192.9 274.7L291.9 163.7L298.9 169.7L199.9 280.7L190.9 283.7Z\"/><path id=\"dial\" class=\"paper ink\" d=\"M282.9 146.7A31 31 0 0 1 344.8 146.7A31 31 0 0 1 282.9 146.7Z\"/><path id=\"ticks\" class=\"fine\" d=\"M290.9 159.7L295.9 156.7M287.9 143.7L293.9 144.7M296.9 125.8L300.9 130.8M313.9 119.8L313.9 125.8M330.8 125.8L326.8 130.8M339.8 143.7L333.8 144.7M336.8 159.7L331.8 156.7\"/><path id=\"needle\" class=\"ink\" transform=\"rotate(40 313.855 146.744)\" d=\"M313.9 146.7L313.9 128.8\"/><path id=\"hub\" class=\"solid\" d=\"M309.9 146.7A4 4 0 0 1 317.9 146.7A4 4 0 0 1 309.9 146.7Z\"/><text id=\"reads\" class=\"label\" x=\"313.9\" y=\"102.8\" text-anchor=\"middle\">160 °F</text></svg>"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Color of Cooked Ground Beef as It Relates to Doneness, USDA Food Safety and Inspection Service",
+    "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/meat/color-cooked-ground-beef-it-relates-doneness",
+    "quote": "More than 25 percent of the fresh ground beef patties turned brown prematurely, before reaching the safe temperature of 160 degrees F.",
+    "where": "Browning Before a Safe Temperature is Reached"
+   }
+  },
+  {
+   "title": "Leftovers",
+   "claim": "Leftovers should be heated to 165 °F (74 °C) all the way through.",
+   "why": "One number does for the whole fridge. Soup, rice, stew or roast, whatever was cooked before is heated to the same point.",
+   "text": "Stew from the microwave can bubble at the edge of the plate and still be cold in the middle. The waves reach only an inch or so (3 cm) into the food, and bacteria live on in the cold spots. So stir it, let it stand for a minute, and see that it is as hot everywhere as a roast chicken, 165 °F (74 °C). The other half of the work is done the night before. Many cooks leave a pot out until it has cooled, to spare the fridge. It may go in warm. What counts is that it goes in within two hours, in shallow boxes that cool fast.",
+   "kind": "number",
+   "section": "Cooked through",
+   "scene": "",
+   "glyph": "165°",
+   "needs": [
+    "The danger zone"
+   ],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "The stew is still hot after supper. When should it go into the fridge?",
+     "answer": "Within two hours, warm or not",
+     "parts": [
+      {
+       "says": "Within two hours, warm or not",
+       "core": true
+      }
+     ],
+     "why": "Shallow boxes help it cool, and the fridge can take it.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "Within two hours, warm or not",
+        "note": "Better warm in the fridge than cool on the stove."
+       },
+       {
+        "text": "Once it has cooled down by itself",
+        "note": "A big pot takes many hours to cool, and bacteria grow all the while."
+       },
+       {
+        "text": "In the morning, when it is cold",
+        "note": "By then it has spent a whole night in the danger zone."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "How hot should leftovers get when you warm them up?",
+     "answer": "165 °F",
+     "parts": [
+      {
+       "says": "About 165 °F",
+       "core": true
+      }
+     ],
+     "why": "In the middle, not only at the edge.",
+     "rung": 2,
+     "body": {
+      "kind": "estimate",
+      "value": 165,
+      "unit": "°F",
+      "low": 50,
+      "high": 250,
+      "within": 3,
+      "scale": "linear"
+     }
+    },
+    {
+     "prompt": "Leftovers have to get exactly as hot as one kind of roast. Which?",
+     "answer": "Chicken, or turkey",
+     "parts": [
+      {
+       "says": "Poultry (chicken or turkey)",
+       "core": true
+      }
+     ],
+     "why": "Both need 165 °F (74 °C). British cooks are told to heat leftovers until they steam all the way through.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "chicken",
+       "turkey",
+       "a roast chicken",
+       "roast chicken",
+       "poultry",
+       "a turkey"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "A plate from the microwave bubbles at the edge. Why should you still stir it and measure the middle?",
+     "answer": "A microwave leaves cold spots, and bacteria survive in them.",
+     "parts": [
+      {
+       "says": "There may be cold spots where bacteria survive",
+       "core": true
+      }
+     ],
+     "why": "The waves reach only an inch or so into the food.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Why is soup poured into shallow boxes before it goes into the fridge?",
+     "answer": "So that it cools fast.",
+     "parts": [
+      {
+       "says": "It cools faster, so it spends less time lukewarm",
+       "core": true
+      }
+     ],
+     "why": "A deep pot can stay warm in the middle until morning, even in the fridge.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "to cool faster",
+       "it cools faster",
+       "so it cools faster",
+       "to cool it faster",
+       "so that it cools faster",
+       "to cool it quickly",
+       "it cools quickly",
+       "so it cools quickly"
+      ],
+      "long": true
+     }
+    },
+    {
+     "prompt": "After a party there is a pot of chili left as big as a bucket. What do you do with it tonight?",
+     "answer": "Divide it into shallow boxes and put them in the fridge within two hours.",
+     "parts": [
+      {
+       "says": "Divide it into small or shallow containers",
+       "core": true
+      },
+      {
+       "says": "Put them in the fridge soon, within two hours",
+       "core": false
+      }
+     ],
+     "why": "Left whole, its middle would still be warm at breakfast.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "The soup you are warming up is at 120 °F (49 °C), just right for eating. Why do you go on heating it?",
+     "answer": "That is still in the range where bacteria live and grow.",
+     "parts": [
+      {
+       "says": "Bacteria survive or grow at that temperature",
+       "core": true
+      }
+     ],
+     "why": "Bring it up to 165 °F (74 °C), and then let it cool in the bowl.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Leftovers and Food Safety, USDA Food Safety and Inspection Service",
+    "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety",
+    "quote": "When reheating leftovers, be sure they reach 165° F as measured with a food thermometer.",
+    "where": "Reheat Leftovers Safely"
+   }
+  },
+  {
+   "title": "Medium-rare steak",
+   "claim": "A medium-rare steak is about 130 °F (54 °C) in the middle, and it goes on warming after it leaves the pan.",
+   "why": "Ten degrees Fahrenheit lie between medium rare and medium. A thermometer can see that, and a clock cannot.",
+   "text": "Take a thick steak out of the pan, leave the thermometer in, and watch the number go on rising, by about 5 °F (3 °C). The outside is far hotter than the middle, and its heat keeps moving inward. Medium rare is about 130 °F (54 °C), so cooks take the steak off a little before that. It is less than the 145 °F (63 °C) of the official advice, and children, pregnant women and old people should go by the advice. Pressing the meat with a thumb is a poor substitute for a thermometer. A tender cut and a tough one feel different at the same heat.",
+   "kind": "number",
+   "section": "Cooked through",
+   "scene": "",
+   "glyph": "130°",
+   "needs": [
+    "Steaks and roasts"
+   ],
+   "like": [
+    "Steaks and roasts"
+   ],
+   "questions": [
+    {
+     "prompt": "You take a thick steak out of the pan. What does the temperature in its middle do next?",
+     "answer": "It goes on rising",
+     "parts": [
+      {
+       "says": "It goes on rising",
+       "core": true
+      }
+     ],
+     "why": "The outside is far hotter, and its heat keeps moving inward.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "It goes on rising",
+        "note": "The outside is far hotter and keeps sending heat inward."
+       },
+       {
+        "text": "It starts to fall",
+        "note": "Not yet. The outside is far hotter and keeps sending heat inward."
+       },
+       {
+        "text": "It stays as it is",
+        "note": "Heat goes on moving from the hot outside to the cooler middle."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "How hot is the middle of a medium-rare steak?",
+     "answer": "130 °F",
+     "parts": [
+      {
+       "says": "About 130 °F",
+       "core": true
+      }
+     ],
+     "why": "Take it off a little earlier. It will get there on the plate.",
+     "rung": 2,
+     "body": {
+      "kind": "estimate",
+      "value": 130,
+      "unit": "°F",
+      "low": 0,
+      "high": 200,
+      "within": 5,
+      "scale": "linear"
+     }
+    },
+    {
+     "prompt": "The middle of a steak is at 130 °F (54 °C). What would a steak house call it?",
+     "answer": "Medium rare",
+     "parts": [
+      {
+       "says": "Medium rare",
+       "core": true
+      }
+     ],
+     "why": "The official advice, 145 °F (63 °C), is what it would call medium.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "medium rare",
+       "medium-rare"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "For whom is a medium-rare steak too great a risk?",
+     "answer": "Children, pregnant women and old people",
+     "parts": [
+      {
+       "says": "People who get seriously ill more easily, such as children, pregnant women or old people",
+       "core": true
+      }
+     ],
+     "why": "The same few bacteria can do them far more harm.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Why do cooks take a steak off the heat before it is as hot as they want it?",
+     "answer": "The hot outside goes on heating the middle.",
+     "parts": [
+      {
+       "says": "It keeps cooking, because heat moves in from the outside",
+       "core": true
+      }
+     ],
+     "why": "A steak climbs by about 5 °F (3 °C), and a big roast by 10 to 15 °F (6 to 8 °C).",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "After it leaves the oven, a roast as big as a football climbs further than a thin steak does. Why?",
+     "answer": "Its thick outside holds much more heat, and that moves inward.",
+     "parts": [
+      {
+       "says": "There is more hot meat around the middle, or more stored heat",
+       "core": true
+      }
+     ],
+     "why": "So a big roast comes out earlier than you would think.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Put these in order by how hot the middle should get, from the lowest to the highest.",
+     "answer": "Medium-rare steak, Pork chop, Burger, Chicken breast",
+     "parts": [
+      {
+       "says": "The order from lowest to highest",
+       "core": true
+      }
+     ],
+     "why": "130, 145, 160 and 165 °F (54, 63, 71 and 74 °C).",
+     "rung": 5,
+     "body": {
+      "kind": "order",
+      "items": [
+       "Medium-rare steak",
+       "Pork chop",
+       "Burger",
+       "Chicken breast"
+      ]
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Pan-Seared, Butter-Basted Thick-Cut Steak, Serious Eats",
+    "url": "https://www.seriouseats.com/butter-basted-pan-seared-steaks-recipe",
+    "quote": "I like my steaks at around 130°F (54°C)—the medium-rare point.",
+    "where": "Use A Thermometer"
+   }
+  },
+  {
+   "title": "Boiling water",
+   "claim": "At sea level water boils at 212 °F (100 °C), and no flame can make it hotter.",
+   "why": "Turn a wild boil down until the pot only just boils. The food is done as soon, and the kitchen stays dry.",
+   "text": "Turn the flame under a boiling pot up as far as it goes. The water churns, the windows fog up, and the potatoes cook no faster. At sea level water boils at 212 °F (100 °C), and from there on all the extra heat goes into making steam. Up a mountain it boils cooler, because the air presses on it less. At 7,500 feet (2,300 meters) it is about 198 °F (92 °C), and potatoes take longer. A wild boil looks hotter than a gentle one. It is exactly as hot, only louder and sooner empty.",
+   "kind": "number",
+   "section": "At the boil",
+   "scene": "",
+   "glyph": "212°",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "Potatoes are boiling. You turn the flame up as far as it goes. What changes?",
+     "answer": "More of the water becomes steam",
+     "parts": [
+      {
+       "says": "More of the water becomes steam",
+       "core": true
+      }
+     ],
+     "why": "The water stays as hot as it was, and so do the potatoes.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "More of the water becomes steam",
+        "note": "All the extra heat goes there."
+       },
+       {
+        "text": "The potatoes cook faster",
+        "note": "They lie in water exactly as hot as before."
+       },
+       {
+        "text": "The water gets hotter",
+        "note": "It cannot. Once it boils, all the extra heat goes into steam."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "At what temperature does water boil at sea level?",
+     "answer": "212 °F",
+     "parts": [
+      {
+       "says": "About 212 °F",
+       "core": true
+      }
+     ],
+     "why": "Exactly 180 degrees above freezing.",
+     "rung": 2,
+     "body": {
+      "kind": "estimate",
+      "value": 212,
+      "unit": "°F",
+      "low": 50,
+      "high": 300,
+      "within": 5,
+      "scale": "linear"
+     }
+    },
+    {
+     "prompt": "By the sea, you hold your kitchen thermometer in boiling water. It reads 205 °F (96 °C). What have you found out?",
+     "answer": "That the thermometer reads too low, by 7 °F (4 °C).",
+     "parts": [
+      {
+       "says": "The thermometer is wrong: it reads too low",
+       "core": true
+      }
+     ],
+     "why": "Boiling water is a free test for every thermometer. Add 7 °F (4 °C) to what this one says, or buy another.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Why do potatoes take longer to boil high in the mountains?",
+     "answer": "Water boils at a lower temperature there.",
+     "parts": [
+      {
+       "says": "The water boils at a lower temperature",
+       "core": true
+      },
+      {
+       "core": false,
+       "says": "Because the air pressure is lower"
+      }
+     ],
+     "why": "At 7,500 feet (2,300 meters) it boils at about 198 °F (92 °C).",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A wild boil looks hotter than a gentle one. Why is it not?",
+     "answer": "The extra heat turns water into steam and does not make it hotter.",
+     "parts": [
+      {
+       "says": "The extra heat goes into making steam",
+       "core": true
+      }
+     ],
+     "why": "You only empty the pot sooner.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A pressure cooker keeps its steam in, and the steam presses hard on the water. Why does food cook faster in it?",
+     "answer": "Under pressure water boils at a higher temperature.",
+     "parts": [
+      {
+       "says": "The water gets hotter than usual before it boils",
+       "core": true
+      }
+     ],
+     "why": "It is a mountain turned upside down: more pressure, hotter water.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "In La Paz, 3,650 meters (12,000 feet) up, tea is made with boiling water. How does that tea differ from tea made by the sea?",
+     "answer": "It is made with cooler water.",
+     "parts": [
+      {
+       "says": "The water is cooler, though it boils",
+       "core": true
+      }
+     ],
+     "why": "Water boils there at about 190 °F (88 °C).",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "High Altitude Cooking, USDA Food Safety and Inspection Service",
+    "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/high-altitude-cooking",
+    "quote": "No matter how high the cooking temperature, water cannot exceed its own boiling point",
+    "where": "Why must cooking time be increased?"
+   }
+  },
+  {
+   "title": "A simmer",
+   "claim": "A simmer is about 195 °F (90 °C), just under a boil, with bubbles breaking one at a time.",
+   "why": "You can read the heat off the surface: trembling for a poached egg, single bubbles for a stew, rolling for pasta.",
+   "text": "Boil stew meat hard for an hour, and it comes out dry and stringy. Keep the same meat just under a boil for three, and it falls apart on the fork. That is a simmer, about 195 °F (90 °C): bubbles break one at a time, and the surface never rolls. Gentle heat has time to melt the tough tissue between the fibers, while a hard boil squeezes the juice out of them. A simmering pot looks as if nothing much were going on, so people turn it up. That is the one thing it does not need.",
+   "kind": "number",
+   "section": "At the boil",
+   "scene": "",
+   "glyph": "195°",
+   "needs": [
+    "Boiling water"
+   ],
+   "like": [
+    "Boiling water"
+   ],
+   "questions": [
+    {
+     "prompt": "A stew should simmer. What does its surface look like?",
+     "answer": "Bubbles break one at a time",
+     "parts": [
+      {
+       "says": "Bubbles break one at a time",
+       "core": true
+      }
+     ],
+     "why": "It looks as if hardly anything were happening.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "Bubbles break one at a time",
+        "note": "Hot enough to soften the meat, too gentle to dry it out."
+       },
+       {
+        "text": "It rolls and foams all over",
+        "note": "That is a boil. It leaves stew meat dry and stringy."
+       },
+       {
+        "text": "It lies completely still",
+        "note": "That is too cool. The tough parts would take all day to soften."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "About how hot is a simmer?",
+     "answer": "195 °F",
+     "parts": [
+      {
+       "says": "About 195 °F",
+       "core": true
+      }
+     ],
+     "why": "A rolling boil is only 17 degrees away.",
+     "rung": 2,
+     "body": {
+      "kind": "estimate",
+      "value": 195,
+      "unit": "°F",
+      "low": 60,
+      "high": 260,
+      "within": 10,
+      "scale": "linear"
+     }
+    },
+    {
+     "prompt": "The thermometer in your stew reads 211 °F (99 °C). What do you do?",
+     "answer": "Turn the heat down, until it is at about 195 °F (90 °C).",
+     "parts": [
+      {
+       "says": "Turn the heat down (to a simmer, about 195 °F or 90 °C)",
+       "core": true
+      }
+     ],
+     "why": "The last few degrees make all the difference to the meat.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "turn it down",
+       "turn the heat down",
+       "turn down the heat",
+       "lower the heat"
+      ],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Bubbles break one at a time, and the surface never rolls. What do cooks call that?",
+     "answer": "A simmer",
+     "parts": [
+      {
+       "says": "A simmer",
+       "core": true
+      }
+     ],
+     "why": "Stews and stocks are cooked that way.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "simmer",
+       "simmering",
+       "to simmer",
+       "a gentle simmer"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Stew meat that is boiled hard comes out dry, although it was under water all the time. How can that be?",
+     "answer": "The strong heat squeezes the juice out of the fibers.",
+     "parts": [
+      {
+       "says": "Heat tightens the meat and drives its juice out",
+       "core": true
+      }
+     ],
+     "why": "The water around the meat cannot get in to replace what is lost.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "An espresso machine heats its water to about 200 °F (93 °C). What would water that hot look like in an open pot?",
+     "answer": "It would simmer, with a few bubbles and no rolling boil.",
+     "parts": [
+      {
+       "says": "Simmering, or a few bubbles but no full boil",
+       "core": true
+      }
+     ],
+     "why": "So a cook without a thermometer can find that heat: it is just before the pot begins to roll.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "a simmer",
+       "simmering",
+       "it would simmer",
+       "it would be simmering",
+       "like a simmer"
+      ],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Everything You Ever Wanted to Know (Plus More!) About Boiling Water, Serious Eats",
+    "url": "https://www.seriouseats.com/how-to-boil-water-faster-simmer-temperatures",
+    "quote": "195 to 212°F: Full simmer. Bubbles break the surface of the pot regularly",
+    "where": "Quiver, Quiver, Bubble, and Simmer"
+   }
+  },
+  {
+   "title": "Bread",
+   "claim": "Most bread is baked through when its middle reaches 190 °F (88 °C).",
+   "why": "Color tells you about the crust. The thermometer tells you about the bread.",
+   "text": "A loaf can be dark on the outside and still dough in the middle. Some bakers knock on the bottom and listen for a hollow sound. A thermometer is surer: at 190 °F (88 °C) in the middle most loaves are done, soft and moist but not wet. Rye bread wants 205 °F (96 °C) or a little more. The oven may be at 450 °F (230 °C), and people suppose the bread gets as hot as that. The middle never passes 212 °F (100 °C), because it is full of water. Only the crust dries out, and only the crust turns brown.",
+   "kind": "number",
+   "section": "At the boil",
+   "scene": "",
+   "glyph": "190°",
+   "needs": [
+    "Boiling water"
+   ],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "The oven is at 450 °F (230 °C). How hot does the middle of a loaf get?",
+     "answer": "No hotter than boiling water",
+     "parts": [
+      {
+       "says": "No hotter than boiling water",
+       "core": true
+      }
+     ],
+     "why": "The middle is full of water, and water stops at its boiling point.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "No hotter than boiling water",
+        "note": "It is full of water, and that cannot get any hotter."
+       },
+       {
+        "text": "As hot as the oven, in the end",
+        "note": "It would have to lose all its water first, and then it would be a rusk."
+       },
+       {
+        "text": "About half as hot as the oven",
+        "note": "Even half of that is more than water can reach."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "How hot is the middle of a loaf that is just baked through?",
+     "answer": "190 °F",
+     "parts": [
+      {
+       "says": "About 190 °F",
+       "core": true
+      }
+     ],
+     "why": "Rye bread needs about 205 °F (96 °C).",
+     "rung": 2,
+     "body": {
+      "kind": "estimate",
+      "value": 190,
+      "unit": "°F",
+      "low": 100,
+      "high": 500,
+      "within": 6,
+      "scale": "linear"
+     }
+    },
+    {
+     "prompt": "Some bakers knock on a loaf to hear whether it is done. What does a thermometer in the middle say when it is?",
+     "answer": "190 °F (88 °C)",
+     "parts": [
+      {
+       "says": "190 °F (88 °C)",
+       "core": true
+      }
+     ],
+     "why": "Some 22 °F (12 °C) below the boiling point of the water in it.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "190 °F",
+       "88 °C"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Why does the middle of a loaf never get hotter than 212 °F (100 °C), even in a very hot oven?",
+     "answer": "It is full of water, and water cannot get hotter than that.",
+     "parts": [
+      {
+       "says": "There is water in it, which boils at that temperature",
+       "core": true
+      }
+     ],
+     "why": "The heat goes into turning that water to steam.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Why does the crust of a loaf turn brown while the inside stays pale?",
+     "answer": "Only the crust dries out and gets hot enough.",
+     "parts": [
+      {
+       "says": "The crust is dry, or hotter than the inside",
+       "core": true
+      }
+     ],
+     "why": "The inside is still moist, and what is moist cannot brown.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A loaf looks perfect, a deep brown all over. The thermometer says 160 °F (71 °C) in the middle. What do you do?",
+     "answer": "Bake it longer, with something over it so that the crust does not burn.",
+     "parts": [
+      {
+       "says": "Bake it longer",
+       "core": true
+      },
+      {
+       "core": false,
+       "says": "Cover it to protect the crust"
+      }
+     ],
+     "why": "The color belongs to the crust, and the middle is still dough.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "bake it longer",
+       "bake it more",
+       "put it back in the oven",
+       "keep baking",
+       "bake it a bit longer",
+       "leave it in longer"
+      ],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Using a thermometer with yeast bread, King Arthur Baking",
+    "url": "https://www.kingarthurbaking.com/blog/2017/04/07/using-a-thermometer-with-yeast-bread",
+    "quote": "A temperature of 190°F at the center will yield bread that's fully baked (soft and moist) but not over-baked (tough and dry).",
+    "where": "What we learned about using a thermometer with yeast bread"
+   }
+  },
+  {
+   "title": "Browning",
+   "claim": "Food browns quickly from about 280 °F (140 °C), and it cannot get that hot until its surface is dry.",
+   "why": "Steamed, boiled and crowded food stays pale for one reason. Get the water out of the way, and it browns.",
+   "text": "Put a wet steak in a hot pan, and it hisses, steams and turns gray. The hiss is water boiling off, and while any is left the surface stays at 212 °F (100 °C). Once it is dry it climbs past 280 °F (140 °C). There sugars and proteins react fast and make the brown color and hundreds of new flavors. The reaction is named after Louis Camille Maillard, a French chemist. People sear a steak to seal in its juice, but nothing gets sealed. The hissing goes on, and that is juice getting out.",
+   "kind": "number",
+   "section": "Hotter than boiling",
+   "scene": "",
+   "glyph": "280°",
+   "needs": [
+    "Boiling water"
+   ],
+   "like": [
+    "Caramel"
+   ],
+   "questions": [
+    {
+     "prompt": "Why does a wet steak turn gray in a hot pan and not brown?",
+     "answer": "The water keeps it too cool",
+     "parts": [
+      {
+       "says": "The water keeps it too cool",
+       "core": true
+      }
+     ],
+     "why": "Until the water is gone, the surface stays at boiling point.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "The water keeps it too cool",
+        "note": "It cannot get hotter than boiling until the water is gone."
+       },
+       {
+        "text": "The water washes out its color",
+        "note": "The water boils away. While it lasts, it holds the surface at its own boiling point."
+       },
+       {
+        "text": "The pan is much too hot",
+        "note": "A hotter pan would dry it sooner, and it would brown sooner."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "From about what temperature does food brown quickly?",
+     "answer": "280 °F",
+     "parts": [
+      {
+       "says": "About 280 °F",
+       "core": true
+      }
+     ],
+     "why": "That is far above boiling, so nothing wet can brown.",
+     "rung": 2,
+     "body": {
+      "kind": "estimate",
+      "value": 280,
+      "unit": "°F",
+      "low": 100,
+      "high": 400,
+      "within": 20,
+      "scale": "linear"
+     }
+    },
+    {
+     "prompt": "The surface of a steak has boiled dry, at 212 °F (100 °C). How hot must it get before it browns quickly?",
+     "answer": "About 280 °F (140 °C)",
+     "parts": [
+      {
+       "says": "About 280 °F (140 °C)",
+       "core": true
+      }
+     ],
+     "why": "In a hot pan that takes seconds, once the water is gone.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "280 °F",
+       "140 °C"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "After which French chemist is the browning of food named?",
+     "answer": "Maillard",
+     "parts": [
+      {
+       "says": "Maillard",
+       "core": true
+      }
+     ],
+     "why": "He described it in 1912, while he was looking into how proteins are made.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "Louis Camille Maillard",
+       "Louis-Camille Maillard",
+       "Camille Maillard",
+       "Mailard",
+       "Maylard"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Why should a steak be patted dry before it goes into the pan?",
+     "answer": "While it is wet, its surface cannot get hot enough to brown.",
+     "parts": [
+      {
+       "says": "Water holds the surface at boiling point, which is too cool to brown",
+       "core": true
+      }
+     ],
+     "why": "The pan has to boil the water away first, and the steak cooks gray meanwhile.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "People say that searing a steak seals in its juice. What does searing really do for it?",
+     "answer": "It browns the surface and gives it flavor.",
+     "parts": [
+      {
+       "says": "It makes a brown crust with more flavor",
+       "core": true
+      }
+     ],
+     "why": "A seared steak even loses a little more juice.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "it adds flavor",
+       "flavor",
+       "it gives it flavor",
+       "it browns it",
+       "it makes a crust",
+       "it gives it a crust"
+      ],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Mushrooms piled high in a pan go gray and swim in their own juice. What would make them brown?",
+     "answer": "Fewer of them at a time, so that the water can boil away.",
+     "parts": [
+      {
+       "says": "More room, or fewer at a time, so that the water can escape",
+       "core": true
+      }
+     ],
+     "why": "Crowded mushrooms steam each other.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Dumplings in a steamer stay white, however long you leave them in. Why?",
+     "answer": "Steam is no hotter than boiling water, and that is too cool to brown.",
+     "parts": [
+      {
+       "says": "Steam does not get hot enough, about 212 °F (100 °C)",
+       "core": true
+      }
+     ],
+     "why": "Fry their undersides afterward, and they brown in a minute.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "A wet steak on its way into a pan at 400 °F (200 °C). The thermometer is on the side that will touch the metal.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"drops\" class=\"paper ink\" transform=\"translate(129.4 189.553)\" d=\"M-69 65.7C-66 73.9 -60.5 77.2 -60.5 81.8C-60.5 90.5 -77.5 90.5 -77.5 81.8C-77.5 77.2 -71.9 73.9 -69 65.7ZM-36.8 85.6C-34.3 92.5 -29.7 95.1 -29.7 99C-29.7 106.3 -43.9 106.3 -43.9 99C-43.9 95.1 -39.2 92.5 -36.8 85.6ZM-0.8 67.6C2.8 77.7 9.7 81.7 9.7 87.3C9.7 98 -11.2 98 -11.2 87.3C-11.2 81.7 -4.4 77.7 -0.8 67.6ZM39 91.2C41.7 98.6 46.6 101.5 46.6 105.6C46.6 113.3 31.5 113.3 31.5 105.6C31.5 101.5 36.4 98.6 39 91.2ZM63.7 66.6C66.5 74.5 71.7 77.5 71.7 81.9C71.7 90.1 55.6 90.1 55.6 81.9C55.6 77.5 60.8 74.5 63.7 66.6Z\"/><path id=\"body\" class=\"paper ink\" transform=\"translate(129.4 189.553)\" d=\"M-93.6 -11.1C-88 -21.7 -76.6 -20.3 -65.2 -22.5C-53.8 -24.7 -38.7 -24.2 -25.4 -24.4C-12.1 -24.6 0.8 -23.4 14.4 -23.4C28 -23.4 43.1 -25.3 56.1 -24.4C69.1 -23.4 83.3 -22 92.1 -17.7C100.9 -13.5 106 -6.6 109.2 1.2C112.3 9 112.8 19.9 111.1 28.7C109.4 37.5 106.6 48.3 98.8 54.3C90.9 60.3 76.5 62.8 63.7 64.7C50.9 66.6 36.9 65.5 22 65.7C7.1 65.8 -10 65.9 -25.4 65.7C-40.9 65.4 -58.6 67.8 -70.9 63.8C-83.2 59.7 -95.5 53.5 -99.3 41C-103.1 28.5 -99.3 -0.5 -93.6 -11.1Z\"/><path id=\"raw\" class=\"soft\" transform=\"translate(129.4 189.553)\" d=\"M-92.1 -9.8C-86.5 -20 -75.4 -18.6 -64.2 -20.8C-53 -22.9 -38 -22.4 -24.9 -22.6C-11.9 -22.7 0.8 -21.6 14.3 -21.6C27.7 -21.6 42.5 -23.4 55.3 -22.6C68.1 -21.6 82.1 -20.3 90.8 -16.2C99.5 -12.1 104.5 -5.4 107.7 2C110.7 9.5 111.2 19.9 109.5 28.4C107.8 36.8 105.1 47.2 97.3 53C89.6 58.7 75.4 61.1 62.8 63C50.2 64.8 36.4 63.8 21.7 63.9C7.1 64 -9.7 64.1 -24.9 63.9C-40.2 63.6 -57.6 66 -69.8 62.1C-81.9 58.1 -94 52.2 -97.7 40.3C-101.5 28.2 -97.7 0.4 -92.1 -9.8Z\"/><path id=\"rim\" class=\"paper fine\" transform=\"translate(129.4 189.553)\" d=\"M-93.6 -11.1C-98.9 -5.1 -101.2 6.7 -102.2 15.4C-103.1 24.1 -102 34.1 -99.3 41C-96.7 47.9 -90.8 53.5 -86.1 57.1C-81.3 60.7 -71.6 65.5 -70.9 62.8C-70.2 60.2 -80.1 47.9 -82.3 41C-84.5 34.1 -84.5 28 -84.2 21.1C-83.9 14.2 -82.6 6.2 -80.4 -0.7C-78.2 -7.6 -68.7 -18.9 -70.9 -20.6C-73.1 -22.3 -88.4 -17.1 -93.6 -11.1Z\"/><path id=\"grain\" class=\"fine\" transform=\"translate(129.4 189.553)\" d=\"M-46.3 0.3C-42.2 -0.9 -29.5 -7 -21.6 -6.4C-13.7 -5.7 -6.7 3.6 1.1 4.1C9 4.5 21.7 -2.3 25.8 -3.5M40.9 9.7C44.1 8.5 53.5 1.9 59.9 2.2C66.2 2.4 72.9 11.2 78.8 11.6C84.8 12.1 93.1 6.1 95.9 5M-57.6 24.9C-53.6 23.8 -41.2 17.6 -33 18.3C-24.7 18.9 -16.6 28.2 -8.3 28.7C-0.1 29.2 12.2 22.3 16.3 21.1M39 34.4C42.5 33.1 53.5 26.5 59.9 26.8C66.2 27.1 71 35.8 77 36.3C82.9 36.7 92.8 30.8 95.9 29.6\"/><path id=\"pan\" class=\"solid\" d=\"M12 316.8L388 316.8L388 332L12 332Z\"/><path id=\"fire\" class=\"paper ink jitter\" d=\"M62.7 379.4C57 368 68.3 363.3 70.2 350.9C75 361.4 84.5 367 79.7 379.4ZM94.9 379.4C89.2 368 100.6 363.3 102.5 346.2C107.2 361.4 116.7 367 111.9 379.4ZM127.1 379.4C121.4 368 132.8 363.3 134.7 350C139.4 361.4 148.9 367 144.2 379.4ZM159.3 379.4C153.6 368 165 363.3 166.9 347.1C171.6 361.4 181.1 367 176.4 379.4ZM191.6 379.4C185.9 368 197.2 363.3 199.1 350.9C203.9 361.4 213.3 367 208.6 379.4ZM223.8 379.4C218.1 368 229.5 363.3 231.4 346.2C236.1 361.4 245.6 367 240.8 379.4ZM256 379.4C250.3 368 261.7 363.3 263.6 350C268.3 361.4 277.8 367 273.1 379.4ZM288.2 379.4C282.5 368 293.9 363.3 295.8 347.1C300.5 361.4 310 367 305.3 379.4ZM320.4 379.4C314.8 368 326.1 363.3 328 350.9C332.8 361.4 342.2 367 337.5 379.4Z\"/><path id=\"burner\" class=\"solid\" d=\"M56 378.4L344.1 378.4A3.8 3.8 0 0 1 347.9 382.2L347.9 382.2A3.8 3.8 0 0 1 344.1 386L56 386A3.8 3.8 0 0 1 52.2 382.2L52.2 382.2A3.8 3.8 0 0 1 56 378.4Z\"/><path id=\"tube\" class=\"paper ink\" transform=\"translate(239.3 232.202) rotate(21 4.923 21.111)\" d=\"M-4.6 14.5L-4.6 -221.5C-4.6 -234.8 14.4 -234.8 14.4 -221.5L14.4 14.5C18.2 24.9 12.5 32 4.9 32C-2.7 32 -8.3 24.9 -4.6 14.5Z\"/><path id=\"bulb\" class=\"spot\" transform=\"translate(239.3 232.202) rotate(21 4.923 21.111)\" d=\"M-1.2 21.1A6.2 6.2 0 0 1 11.1 21.1A6.2 6.2 0 0 1 -1.2 21.1Z\"/><path id=\"column\" class=\"spot\" transform=\"translate(239.3 232.202) rotate(21 4.923 21.111)\" d=\"M0.7 21.1L0.7 -6.4C0.7 -12.1 9.2 -12.1 9.2 -6.4L9.2 21.1Z\"/></svg>"
+      },
+      {
+       "say": "The surface shoots up to 212 °F (100 °C). There the water on it begins to boil, and leaves as steam with a hiss.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"puddle\" class=\"paper ink\" d=\"M20.6 315.9C16.8 307.3 37.6 305.4 52.8 303.5L240.4 303.5C255.6 305.4 276.5 307.3 272.7 315.9Z\"/><path id=\"steam1\" class=\"ink flow\" d=\"M36.8 248.4C49.2 230.7 24.5 212.9 36.8 195.2C49.2 180.4 29.4 165.6 43 153.8\"/><path id=\"steam2\" class=\"ink flow\" d=\"M75.5 301.6C63.2 280.7 87.9 259.8 75.5 238.9C63.2 218 87.9 197 75.5 176.1C63.2 158.6 82.9 141.2 69.4 127.3\"/><path id=\"steam3\" class=\"ink flow\" d=\"M119.1 301.6C131.5 282.5 106.8 263.5 119.1 244.3C131.5 225.3 106.8 206.1 119.1 187C131.5 171 111.7 155.1 125.3 142.4\"/><path id=\"steam4\" class=\"ink flow\" d=\"M162.7 301.6C150.4 279.9 175.1 258 162.7 236.2C150.4 214.3 175.1 192.5 162.7 170.7C150.4 152.5 170.1 134.3 156.6 119.7\"/><path id=\"steam5\" class=\"ink flow\" d=\"M206.3 301.6C218.6 283.3 194 264.8 206.3 246.4C218.6 227.9 194 209.5 206.3 191.1C218.6 175.8 198.9 160.4 212.5 148.1\"/><path id=\"body\" class=\"paper ink\" transform=\"translate(129.4 240.732)\" d=\"M-93.6 -11.1C-88 -21.7 -76.6 -20.3 -65.2 -22.5C-53.8 -24.7 -38.7 -24.2 -25.4 -24.4C-12.1 -24.6 0.8 -23.4 14.4 -23.4C28 -23.4 43.1 -25.3 56.1 -24.4C69.1 -23.4 83.3 -22 92.1 -17.7C100.9 -13.5 106 -6.6 109.2 1.2C112.3 9 112.8 19.9 111.1 28.7C109.4 37.5 106.6 48.3 98.8 54.3C90.9 60.3 76.5 62.8 63.7 64.7C50.9 66.6 36.9 65.5 22 65.7C7.1 65.8 -10 65.9 -25.4 65.7C-40.9 65.4 -58.6 67.8 -70.9 63.8C-83.2 59.7 -95.5 53.5 -99.3 41C-103.1 28.5 -99.3 -0.5 -93.6 -11.1Z\"/><path id=\"raw\" class=\"soft\" transform=\"translate(129.4 240.732)\" d=\"M-92.1 -9.8C-86.5 -20 -75.4 -18.6 -64.2 -20.8C-53 -22.9 -38 -22.4 -24.9 -22.6C-11.9 -22.7 0.8 -21.6 14.3 -21.6C27.7 -21.6 42.5 -23.4 55.3 -22.6C68.1 -21.6 82.1 -20.3 90.8 -16.2C99.5 -12.1 104.5 -5.4 107.7 2C110.7 9.5 111.2 19.9 109.5 28.4C107.8 36.8 105.1 48.3 97.3 53C89.6 57.6 75.4 55.3 62.8 56.2C50.2 57 36.4 57.9 21.7 58.1C7.1 58.3 -9.7 57.6 -24.9 57.1C-40.2 56.7 -57.6 58.1 -69.8 55.2C-81.9 52.4 -94 51.1 -97.7 40.3C-101.5 29.4 -97.7 0.4 -92.1 -9.8Z\"/><path id=\"rim\" class=\"paper fine\" transform=\"translate(129.4 240.732)\" d=\"M-93.6 -11.1C-98.9 -5.1 -101.2 6.7 -102.2 15.4C-103.1 24.1 -102 34.1 -99.3 41C-96.7 47.9 -90.8 53.5 -86.1 57.1C-81.3 60.7 -71.6 65.5 -70.9 62.8C-70.2 60.2 -80.1 47.9 -82.3 41C-84.5 34.1 -84.5 28 -84.2 21.1C-83.9 14.2 -82.6 6.2 -80.4 -0.7C-78.2 -7.6 -68.7 -18.9 -70.9 -20.6C-73.1 -22.3 -88.4 -17.1 -93.6 -11.1Z\"/><path id=\"grain\" class=\"fine\" transform=\"translate(129.4 240.732)\" d=\"M-46.3 0.3C-42.2 -0.9 -29.5 -7 -21.6 -6.4C-13.7 -5.7 -6.7 3.6 1.1 4.1C9 4.5 21.7 -2.3 25.8 -3.5M40.9 9.7C44.1 8.5 53.5 1.9 59.9 2.2C66.2 2.4 72.9 11.2 78.8 11.6C84.8 12.1 93.1 6.1 95.9 5M-57.6 24.9C-53.6 23.8 -41.2 17.6 -33 18.3C-24.7 18.9 -16.6 28.2 -8.3 28.7C-0.1 29.2 12.2 22.3 16.3 21.1M39 34.4C42.5 33.1 53.5 26.5 59.9 26.8C66.2 27.1 71 35.8 77 36.3C82.9 36.7 92.8 30.8 95.9 29.6\"/><path id=\"pan\" class=\"solid\" d=\"M12 316.8L388 316.8L388 332L12 332Z\"/><path id=\"fire\" class=\"paper ink jitter\" d=\"M62.7 379.4C57 368 68.3 363.3 70.2 350.9C75 361.4 84.5 367 79.7 379.4ZM94.9 379.4C89.2 368 100.6 363.3 102.5 346.2C107.2 361.4 116.7 367 111.9 379.4ZM127.1 379.4C121.4 368 132.8 363.3 134.7 350C139.4 361.4 148.9 367 144.2 379.4ZM159.3 379.4C153.6 368 165 363.3 166.9 347.1C171.6 361.4 181.1 367 176.4 379.4ZM191.6 379.4C185.9 368 197.2 363.3 199.1 350.9C203.9 361.4 213.3 367 208.6 379.4ZM223.8 379.4C218.1 368 229.5 363.3 231.4 346.2C236.1 361.4 245.6 367 240.8 379.4ZM256 379.4C250.3 368 261.7 363.3 263.6 350C268.3 361.4 277.8 367 273.1 379.4ZM288.2 379.4C282.5 368 293.9 363.3 295.8 347.1C300.5 361.4 310 367 305.3 379.4ZM320.4 379.4C314.8 368 326.1 363.3 328 350.9C332.8 361.4 342.2 367 337.5 379.4Z\"/><path id=\"burner\" class=\"solid\" d=\"M56 378.4L344.1 378.4A3.8 3.8 0 0 1 347.9 382.2L347.9 382.2A3.8 3.8 0 0 1 344.1 386L56 386A3.8 3.8 0 0 1 52.2 382.2L52.2 382.2A3.8 3.8 0 0 1 56 378.4Z\"/><path id=\"tube\" class=\"paper ink\" transform=\"translate(239.3 283.382) rotate(21 4.923 21.111)\" d=\"M-4.6 14.5L-4.6 -221.5C-4.6 -234.8 14.4 -234.8 14.4 -221.5L14.4 14.5C18.2 24.9 12.5 32 4.9 32C-2.7 32 -8.3 24.9 -4.6 14.5Z\"/><path id=\"bulb\" class=\"spot\" transform=\"translate(239.3 283.382) rotate(21 4.923 21.111)\" d=\"M-1.2 21.1A6.2 6.2 0 0 1 11.1 21.1A6.2 6.2 0 0 1 -1.2 21.1Z\"/><path id=\"column\" class=\"spot\" transform=\"translate(239.3 283.382) rotate(21 4.923 21.111)\" d=\"M0.7 21.1L0.7 -90C0.7 -95.7 9.2 -95.7 9.2 -90L9.2 21.1Z\"/><path id=\"boil\" class=\"ink\" transform=\"translate(239.3 283.382) rotate(21 4.923 21.111)\" d=\"M15.3 -90L23.9 -90\"/><text id=\"boilname\" class=\"label\" x=\"307.9\" y=\"216.6\">212 °F</text></svg>",
+       "guess": {
+        "prompt": "The flame stays high. What does the thermometer do next?",
+        "options": [
+         "It stays where it is",
+         "It drops a little",
+         "It goes on climbing"
+        ],
+        "right": 0
+       }
+      },
+      {
+       "say": "It waits. While there is any water left, all the heat goes into steam, and the meat only turns gray.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"puddle\" class=\"paper ink\" d=\"M56.6 315.9C52.8 310.2 73.6 308.3 88.8 306.4L187.4 306.4C202.5 308.3 223.4 310.2 219.6 315.9Z\"/><path id=\"steam1\" class=\"ink flow\" d=\"M36.8 230C49.2 206.1 24.5 182.2 36.8 158.3C49.2 138.4 29.4 118.5 43 102.6\"/><path id=\"steam2\" class=\"ink flow\" d=\"M75.5 301.6C63.2 274.5 87.9 247.5 75.5 220.4C63.2 193.4 87.9 166.3 75.5 139.2C63.2 116.6 82.9 94.1 69.4 76.1\"/><path id=\"steam3\" class=\"ink flow\" d=\"M119.1 301.6C131.5 276.4 106.8 251.1 119.1 225.9C131.5 200.6 106.8 175.4 119.1 150.2C131.5 129.2 111.7 108.1 125.3 91.2\"/><path id=\"steam4\" class=\"ink flow\" d=\"M162.7 301.6C150.4 273.7 175.1 245.7 162.7 217.7C150.4 189.7 175.1 161.8 162.7 133.8C150.4 110.5 170.1 87.2 156.6 68.5\"/><path id=\"steam5\" class=\"ink flow\" d=\"M206.3 301.6C218.6 277.1 194 252.6 206.3 227.9C218.6 203.4 194 178.8 206.3 154.3C218.6 133.8 198.9 113.3 212.5 96.9\"/><path id=\"body\" class=\"paper ink\" transform=\"translate(129.4 240.732)\" d=\"M-93.6 -11.1C-88 -21.7 -76.6 -20.3 -65.2 -22.5C-53.8 -24.7 -38.7 -24.2 -25.4 -24.4C-12.1 -24.6 0.8 -23.4 14.4 -23.4C28 -23.4 43.1 -25.3 56.1 -24.4C69.1 -23.4 83.3 -22 92.1 -17.7C100.9 -13.5 106 -6.6 109.2 1.2C112.3 9 112.8 19.9 111.1 28.7C109.4 37.5 106.6 48.3 98.8 54.3C90.9 60.3 76.5 62.8 63.7 64.7C50.9 66.6 36.9 65.5 22 65.7C7.1 65.8 -10 65.9 -25.4 65.7C-40.9 65.4 -58.6 67.8 -70.9 63.8C-83.2 59.7 -95.5 53.5 -99.3 41C-103.1 28.5 -99.3 -0.5 -93.6 -11.1Z\"/><path id=\"raw\" class=\"soft\" transform=\"translate(129.4 240.732)\" d=\"M-92.1 -9.8C-86.5 -18.7 -75.4 -18.6 -64.2 -20.8C-53 -22.9 -38 -22.4 -24.9 -22.6C-11.9 -22.7 0.8 -21.6 14.3 -21.6C27.7 -21.6 42.5 -23.4 55.3 -22.6C68.1 -21.6 82.1 -20.3 90.8 -16.2C99.5 -12.1 104.5 -5.4 107.7 2C110.7 9.5 111.2 23.2 109.5 28.4C107.8 33.6 105.1 32.1 97.3 33.4C89.6 34.8 75.4 35.5 62.8 36.3C50.2 37 36.4 38 21.7 38.2C7.1 38.4 -9.7 37.7 -24.9 37.2C-40.2 36.7 -57.6 36.1 -69.8 35.3C-81.9 34.6 -94 40 -97.7 32.5C-101.5 25 -97.7 -1 -92.1 -9.8Z\"/><path id=\"rim\" class=\"paper fine\" transform=\"translate(129.4 240.732)\" d=\"M-93.6 -11.1C-98.9 -5.1 -101.2 6.7 -102.2 15.4C-103.1 24.1 -102 34.1 -99.3 41C-96.7 47.9 -90.8 53.5 -86.1 57.1C-81.3 60.7 -71.6 65.5 -70.9 62.8C-70.2 60.2 -80.1 47.9 -82.3 41C-84.5 34.1 -84.5 28 -84.2 21.1C-83.9 14.2 -82.6 6.2 -80.4 -0.7C-78.2 -7.6 -68.7 -18.9 -70.9 -20.6C-73.1 -22.3 -88.4 -17.1 -93.6 -11.1Z\"/><path id=\"grain\" class=\"fine\" transform=\"translate(129.4 240.732)\" d=\"M-46.3 0.3C-42.2 -0.9 -29.5 -7 -21.6 -6.4C-13.7 -5.7 -6.7 3.6 1.1 4.1C9 4.5 21.7 -2.3 25.8 -3.5M40.9 9.7C44.1 8.5 53.5 1.9 59.9 2.2C66.2 2.4 72.9 11.2 78.8 11.6C84.8 12.1 93.1 6.1 95.9 5M-57.6 24.9C-53.6 23.8 -41.2 17.6 -33 18.3C-24.7 18.9 -16.6 28.2 -8.3 28.7C-0.1 29.2 12.2 22.3 16.3 21.1M39 34.4C42.5 33.1 53.5 26.5 59.9 26.8C66.2 27.1 71 35.8 77 36.3C82.9 36.7 92.8 30.8 95.9 29.6\"/><path id=\"pan\" class=\"solid\" d=\"M12 316.8L388 316.8L388 332L12 332Z\"/><path id=\"fire\" class=\"paper ink jitter\" d=\"M62.7 379.4C57 368 68.3 363.3 70.2 350.9C75 361.4 84.5 367 79.7 379.4ZM94.9 379.4C89.2 368 100.6 363.3 102.5 346.2C107.2 361.4 116.7 367 111.9 379.4ZM127.1 379.4C121.4 368 132.8 363.3 134.7 350C139.4 361.4 148.9 367 144.2 379.4ZM159.3 379.4C153.6 368 165 363.3 166.9 347.1C171.6 361.4 181.1 367 176.4 379.4ZM191.6 379.4C185.9 368 197.2 363.3 199.1 350.9C203.9 361.4 213.3 367 208.6 379.4ZM223.8 379.4C218.1 368 229.5 363.3 231.4 346.2C236.1 361.4 245.6 367 240.8 379.4ZM256 379.4C250.3 368 261.7 363.3 263.6 350C268.3 361.4 277.8 367 273.1 379.4ZM288.2 379.4C282.5 368 293.9 363.3 295.8 347.1C300.5 361.4 310 367 305.3 379.4ZM320.4 379.4C314.8 368 326.1 363.3 328 350.9C332.8 361.4 342.2 367 337.5 379.4Z\"/><path id=\"burner\" class=\"solid\" d=\"M56 378.4L344.1 378.4A3.8 3.8 0 0 1 347.9 382.2L347.9 382.2A3.8 3.8 0 0 1 344.1 386L56 386A3.8 3.8 0 0 1 52.2 382.2L52.2 382.2A3.8 3.8 0 0 1 56 378.4Z\"/><path id=\"tube\" class=\"paper ink\" transform=\"translate(239.3 283.382) rotate(21 4.923 21.111)\" d=\"M-4.6 14.5L-4.6 -221.5C-4.6 -234.8 14.4 -234.8 14.4 -221.5L14.4 14.5C18.2 24.9 12.5 32 4.9 32C-2.7 32 -8.3 24.9 -4.6 14.5Z\"/><path id=\"bulb\" class=\"spot\" transform=\"translate(239.3 283.382) rotate(21 4.923 21.111)\" d=\"M-1.2 21.1A6.2 6.2 0 0 1 11.1 21.1A6.2 6.2 0 0 1 -1.2 21.1Z\"/><path id=\"column\" class=\"spot\" transform=\"translate(239.3 283.382) rotate(21 4.923 21.111)\" d=\"M0.7 21.1L0.7 -90C0.7 -95.7 9.2 -95.7 9.2 -90L9.2 21.1Z\"/><path id=\"boil\" class=\"ink\" transform=\"translate(239.3 283.382) rotate(21 4.923 21.111)\" d=\"M15.3 -90L23.9 -90\"/><text id=\"boilname\" class=\"label\" x=\"307.9\" y=\"216.6\">212 °F</text></svg>"
+      },
+      {
+       "say": "The last drop is gone. Only now does the surface climb past 280 °F (140 °C) and turn brown: the Maillard reaction, named after a French chemist.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"body\" class=\"paper ink\" transform=\"translate(129.4 249.262)\" d=\"M-93.6 -11.1C-88 -21.7 -76.6 -20.3 -65.2 -22.5C-53.8 -24.7 -38.7 -24.2 -25.4 -24.4C-12.1 -24.6 0.8 -23.4 14.4 -23.4C28 -23.4 43.1 -25.3 56.1 -24.4C69.1 -23.4 83.3 -22 92.1 -17.7C100.9 -13.5 106 -6.6 109.2 1.2C112.3 9 112.8 19.9 111.1 28.7C109.4 37.5 106.6 48.3 98.8 54.3C90.9 60.3 76.5 62.8 63.7 64.7C50.9 66.6 36.9 65.5 22 65.7C7.1 65.8 -10 65.9 -25.4 65.7C-40.9 65.4 -58.6 67.8 -70.9 63.8C-83.2 59.7 -95.5 53.5 -99.3 41C-103.1 28.5 -99.3 -0.5 -93.6 -11.1Z\"/><path id=\"raw\" class=\"soft\" transform=\"translate(129.4 249.262)\" d=\"M-92.1 -9.8C-86.5 -17.1 -75.4 -18.6 -64.2 -20.8C-53 -22.9 -38 -22.4 -24.9 -22.6C-11.9 -22.7 0.8 -21.6 14.3 -21.6C27.7 -21.6 42.5 -23.4 55.3 -22.6C68.1 -21.6 82.1 -20.3 90.8 -16.2C99.5 -12.1 104.5 -4.4 107.7 2C110.7 8.4 111.2 18.4 109.5 22.1C107.8 25.8 105.1 23.2 97.3 24C89.6 24.7 75.4 26 62.8 26.8C50.2 27.6 36.4 28.5 21.7 28.7C7.1 28.9 -9.7 28.2 -24.9 27.7C-40.2 27.3 -57.6 26.6 -69.8 25.8C-81.9 25.1 -94 29 -97.7 23C-101.5 17 -97.7 -2.5 -92.1 -9.8Z\"/><path id=\"rim\" class=\"paper fine\" transform=\"translate(129.4 249.262)\" d=\"M-93.6 -11.1C-98.9 -5.1 -101.2 6.7 -102.2 15.4C-103.1 24.1 -102 34.1 -99.3 41C-96.7 47.9 -90.8 53.5 -86.1 57.1C-81.3 60.7 -71.6 65.5 -70.9 62.8C-70.2 60.2 -80.1 47.9 -82.3 41C-84.5 34.1 -84.5 28 -84.2 21.1C-83.9 14.2 -82.6 6.2 -80.4 -0.7C-78.2 -7.6 -68.7 -18.9 -70.9 -20.6C-73.1 -22.3 -88.4 -17.1 -93.6 -11.1Z\"/><path id=\"grain\" class=\"fine\" transform=\"translate(129.4 249.262)\" d=\"M-46.3 0.3C-42.2 -0.9 -29.5 -7 -21.6 -6.4C-13.7 -5.7 -6.7 3.6 1.1 4.1C9 4.5 21.7 -2.3 25.8 -3.5M40.9 9.7C44.1 8.5 53.5 1.9 59.9 2.2C66.2 2.4 72.9 11.2 78.8 11.6C84.8 12.1 93.1 6.1 95.9 5M-57.6 24.9C-53.6 23.8 -41.2 17.6 -33 18.3C-24.7 18.9 -16.6 28.2 -8.3 28.7C-0.1 29.2 12.2 22.3 16.3 21.1M39 34.4C42.5 33.1 53.5 26.5 59.9 26.8C66.2 27.1 71 35.8 77 36.3C82.9 36.7 92.8 30.8 95.9 29.6\"/><path id=\"crust\" class=\"solid\" transform=\"translate(129.4 249.262)\" d=\"M-84.1 58.2C-84.1 59.9 -64.8 64.8 -54.9 66.1C-44.9 67.4 -34.5 65.8 -24.4 65.7C-14.2 65.7 -3.3 65.8 6.2 65.8C15.7 65.8 23.4 65.8 32.9 65.8C42.5 65.6 53.4 66.1 63.4 64.7C73.4 63.4 93 59.3 93 57.6C93 56 73.4 55.6 63.4 54.9C53.4 54.2 42.5 53.6 32.9 53.4C23.4 53.1 15.7 53.5 6.2 53.5C-3.3 53.4 -14.2 52.9 -24.4 53.3C-34.5 53.8 -44.9 55.4 -54.9 56.3C-64.8 57 -84.1 56.6 -84.1 58.2Z\"/><path id=\"pan\" class=\"solid\" d=\"M12 316.8L388 316.8L388 332L12 332Z\"/><path id=\"fire\" class=\"paper ink jitter\" d=\"M62.7 379.4C57 368 68.3 363.3 70.2 350.9C75 361.4 84.5 367 79.7 379.4ZM94.9 379.4C89.2 368 100.6 363.3 102.5 346.2C107.2 361.4 116.7 367 111.9 379.4ZM127.1 379.4C121.4 368 132.8 363.3 134.7 350C139.4 361.4 148.9 367 144.2 379.4ZM159.3 379.4C153.6 368 165 363.3 166.9 347.1C171.6 361.4 181.1 367 176.4 379.4ZM191.6 379.4C185.9 368 197.2 363.3 199.1 350.9C203.9 361.4 213.3 367 208.6 379.4ZM223.8 379.4C218.1 368 229.5 363.3 231.4 346.2C236.1 361.4 245.6 367 240.8 379.4ZM256 379.4C250.3 368 261.7 363.3 263.6 350C268.3 361.4 277.8 367 273.1 379.4ZM288.2 379.4C282.5 368 293.9 363.3 295.8 347.1C300.5 361.4 310 367 305.3 379.4ZM320.4 379.4C314.8 368 326.1 363.3 328 350.9C332.8 361.4 342.2 367 337.5 379.4Z\"/><path id=\"burner\" class=\"solid\" d=\"M56 378.4L344.1 378.4A3.8 3.8 0 0 1 347.9 382.2L347.9 382.2A3.8 3.8 0 0 1 344.1 386L56 386A3.8 3.8 0 0 1 52.2 382.2L52.2 382.2A3.8 3.8 0 0 1 56 378.4Z\"/><path id=\"tube\" class=\"paper ink\" transform=\"translate(239.3 283.382) rotate(21 4.923 21.111)\" d=\"M-4.6 14.5L-4.6 -221.5C-4.6 -234.8 14.4 -234.8 14.4 -221.5L14.4 14.5C18.2 24.9 12.5 32 4.9 32C-2.7 32 -8.3 24.9 -4.6 14.5Z\"/><path id=\"bulb\" class=\"spot\" transform=\"translate(239.3 283.382) rotate(21 4.923 21.111)\" d=\"M-1.2 21.1A6.2 6.2 0 0 1 11.1 21.1A6.2 6.2 0 0 1 -1.2 21.1Z\"/><path id=\"column\" class=\"spot\" transform=\"translate(239.3 283.382) rotate(21 4.923 21.111)\" d=\"M0.7 21.1L0.7 -157.1C0.7 -162.8 9.2 -162.8 9.2 -157.1L9.2 21.1Z\"/><path id=\"boil\" class=\"ink\" transform=\"translate(239.3 283.382) rotate(21 4.923 21.111)\" d=\"M15.3 -90L23.9 -90\"/><path id=\"brown\" class=\"ink\" transform=\"translate(239.3 283.382) rotate(21 4.923 21.111)\" d=\"M15.3 -128.6L23.9 -128.6\"/><text id=\"boilname\" class=\"label\" x=\"307.9\" y=\"216.6\">212 °F</text><text id=\"brownname\" class=\"label\" x=\"321.8\" y=\"180.5\">280 °F</text></svg>"
+      },
+      {
+       "say": "So dry the steak first, and leave room in the pan. The sooner the water is gone, the sooner it browns.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"body\" class=\"paper ink\" transform=\"translate(195 249.3)\" d=\"M-93.6 53.1C-88 63.7 -76.6 62.3 -65.2 64.5C-53.8 66.7 -38.7 66.2 -25.4 66.4C-12.1 66.6 0.8 65.4 14.4 65.4C28 65.4 43.1 67.3 56.1 66.4C69.1 65.4 83.3 64 92.1 59.7C100.9 55.5 106 48.6 109.2 40.8C112.3 33 112.8 22.1 111.1 13.3C109.4 4.5 106.6 -6.3 98.8 -12.3C90.9 -18.3 76.5 -20.8 63.7 -22.7C50.9 -24.6 36.9 -23.5 22 -23.7C7.1 -23.8 -10 -23.9 -25.4 -23.7C-40.9 -23.4 -58.6 -25.8 -70.9 -21.8C-83.2 -17.7 -95.5 -11.5 -99.3 1C-103.1 13.5 -99.3 42.5 -93.6 53.1Z\"/><path id=\"raw\" class=\"soft\" transform=\"translate(195 249.3)\" d=\"M-92.1 51.8C-86.5 59.1 -75.4 60.6 -64.2 62.8C-53 64.9 -38 64.4 -24.9 64.6C-11.9 64.7 0.8 63.6 14.3 63.6C27.7 63.6 42.5 65.4 55.3 64.6C68.1 63.6 82.1 62.3 90.8 58.2C99.5 54.1 104.5 46.4 107.7 40C110.7 33.6 111.2 23.6 109.5 19.9C107.8 16.2 105.1 18.8 97.3 18C89.6 17.3 75.4 16 62.8 15.2C50.2 14.4 36.4 13.5 21.7 13.3C7.1 13.1 -9.7 13.8 -24.9 14.3C-40.2 14.7 -57.6 15.4 -69.8 16.2C-81.9 16.9 -94 13 -97.7 19C-101.5 25 -97.7 44.5 -92.1 51.8Z\"/><path id=\"rim\" class=\"paper fine\" transform=\"translate(195 249.3)\" d=\"M-93.6 53.1C-98.9 47.1 -101.2 35.3 -102.2 26.6C-103.1 17.9 -102 7.9 -99.3 1C-96.7 -5.9 -90.8 -11.5 -86.1 -15.1C-81.3 -18.7 -71.6 -23.5 -70.9 -20.8C-70.2 -18.2 -80.1 -5.9 -82.3 1C-84.5 7.9 -84.5 14 -84.2 20.9C-83.9 27.8 -82.6 35.8 -80.4 42.7C-78.2 49.6 -68.7 60.9 -70.9 62.6C-73.1 64.3 -88.4 59.1 -93.6 53.1Z\"/><path id=\"grain\" class=\"fine\" transform=\"translate(195 249.3)\" d=\"M-46.3 41.7C-42.2 42.9 -29.5 49 -21.6 48.4C-13.7 47.7 -6.7 38.4 1.1 37.9C9 37.5 21.7 44.3 25.8 45.5M40.9 32.3C44.1 33.5 53.5 40.1 59.9 39.8C66.2 39.6 72.9 30.8 78.8 30.4C84.8 29.9 93.1 35.9 95.9 37M-57.6 17.1C-53.6 18.2 -41.2 24.4 -33 23.7C-24.7 23.1 -16.6 13.8 -8.3 13.3C-0.1 12.8 12.2 19.7 16.3 20.9M39 7.6C42.5 8.9 53.5 15.5 59.9 15.2C66.2 14.9 71 6.2 77 5.7C82.9 5.3 92.8 11.2 95.9 12.4\"/><path id=\"crust\" class=\"solid\" transform=\"translate(195 249.3)\" d=\"M-84.1 -16.2C-84.1 -17.9 -64.8 -22.8 -54.9 -24.1C-44.9 -25.4 -34.5 -23.8 -24.4 -23.7C-14.2 -23.7 -3.3 -23.8 6.2 -23.8C15.7 -23.8 23.4 -23.8 32.9 -23.8C42.5 -23.6 53.4 -24.1 63.4 -22.7C73.4 -21.4 93 -17.3 93 -15.6C93 -14 73.4 -13.6 63.4 -12.9C53.4 -12.2 42.5 -11.6 32.9 -11.4C23.4 -11.1 15.7 -11.5 6.2 -11.5C-3.3 -11.4 -14.2 -10.9 -24.4 -11.3C-34.5 -11.8 -44.9 -13.4 -54.9 -14.3C-64.8 -15 -84.1 -14.6 -84.1 -16.2Z\"/><path id=\"pan\" class=\"solid\" d=\"M12 316.8L388 316.8L388 332L12 332Z\"/><path id=\"fire\" class=\"paper ink jitter\" d=\"M62.7 379.4C57 368 68.3 363.3 70.2 350.9C75 361.4 84.5 367 79.7 379.4ZM94.9 379.4C89.2 368 100.6 363.3 102.5 346.2C107.2 361.4 116.7 367 111.9 379.4ZM127.1 379.4C121.4 368 132.8 363.3 134.7 350C139.4 361.4 148.9 367 144.2 379.4ZM159.3 379.4C153.6 368 165 363.3 166.9 347.1C171.6 361.4 181.1 367 176.4 379.4ZM191.6 379.4C185.9 368 197.2 363.3 199.1 350.9C203.9 361.4 213.3 367 208.6 379.4ZM223.8 379.4C218.1 368 229.5 363.3 231.4 346.2C236.1 361.4 245.6 367 240.8 379.4ZM256 379.4C250.3 368 261.7 363.3 263.6 350C268.3 361.4 277.8 367 273.1 379.4ZM288.2 379.4C282.5 368 293.9 363.3 295.8 347.1C300.5 361.4 310 367 305.3 379.4ZM320.4 379.4C314.8 368 326.1 363.3 328 350.9C332.8 361.4 342.2 367 337.5 379.4Z\"/><path id=\"burner\" class=\"solid\" d=\"M56 378.4L344.1 378.4A3.8 3.8 0 0 1 347.9 382.2L347.9 382.2A3.8 3.8 0 0 1 344.1 386L56 386A3.8 3.8 0 0 1 52.2 382.2L52.2 382.2A3.8 3.8 0 0 1 56 378.4Z\"/></svg>"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Maillard reaction",
+    "url": "https://en.wikipedia.org/wiki/Maillard_reaction",
+    "quote": "typically proceeds rapidly from around 140 to 165 °C (280 to 330 °F)",
+    "where": "Introduction"
+   }
+  },
+  {
+   "title": "Caramel",
+   "claim": "Sugar turns to brown caramel at about 340 °F (170 °C), and a little above 350 °F (177 °C) it burns.",
+   "why": "Here color is the thermometer. Pale amber is about 320 °F (160 °C), brown is about 340 °F (170 °C), and smoke means it is too late.",
+   "text": "White sugar in a dry pan melts, turns amber, then brown, and a minute later it is black and bitter. The brown comes at about 340 °F (170 °C), and from about 350 °F (177 °C) the sugar burns. That leaves very little room, and a hot pan goes on heating after the flame is out. So cooks stop early and pour in cream, which cools it at once. Caramel is often taken for the same thing as the brown on a steak. But meat browns with the help of its protein, some 60 degrees Fahrenheit sooner. Sugar does it alone.",
+   "kind": "number",
+   "section": "Hotter than boiling",
+   "scene": "",
+   "glyph": "340°",
+   "needs": [
+    "Browning"
+   ],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "Sugar in a hot pan has just turned a good brown. What happens if you wait another minute?",
+     "answer": "It burns and turns bitter",
+     "parts": [
+      {
+       "says": "It burns and turns bitter",
+       "core": true
+      }
+     ],
+     "why": "So cooks stop early, and pour in cream to cool it.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "It burns and turns bitter",
+        "note": "Only about ten degrees Fahrenheit lie between brown and burnt."
+       },
+       {
+        "text": "It gets sweeter and sweeter",
+        "note": "The other way round. The darker it gets, the less sweet it is."
+       },
+       {
+        "text": "It stays exactly as it is",
+        "note": "The pan goes on heating it, and a few degrees more burn it."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "At about what temperature does sugar turn to brown caramel?",
+     "answer": "340 °F",
+     "parts": [
+      {
+       "says": "About 340 °F",
+       "core": true
+      }
+     ],
+     "why": "Ten degrees more, and it begins to burn.",
+     "rung": 2,
+     "body": {
+      "kind": "estimate",
+      "value": 340,
+      "unit": "°F",
+      "low": 200,
+      "high": 400,
+      "within": 12,
+      "scale": "linear"
+     }
+    },
+    {
+     "prompt": "Above about what temperature does caramel burn?",
+     "answer": "350 °F (177 °C)",
+     "parts": [
+      {
+       "says": "About 350 °F (177 °C)",
+       "core": true
+      }
+     ],
+     "why": "Smoke over the pan means you are past it.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "350 °F",
+       "177 °C",
+       "175 °C",
+       "180 °C"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "What does meat have that sugar lacks, so that it browns sooner?",
+     "answer": "Protein",
+     "parts": [
+      {
+       "says": "Protein",
+       "core": true
+      }
+     ],
+     "why": "Protein and sugar together begin to brown some 60 degrees Fahrenheit sooner.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "proteins",
+       "amino acids"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Why do cooks take caramel off the flame before it has the color they want?",
+     "answer": "The hot pan goes on heating it.",
+     "parts": [
+      {
+       "says": "The pan is still hot, so the sugar keeps getting darker",
+       "core": true
+      }
+     ],
+     "why": "And a few degrees are all there is between brown and burnt.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Your caramel is exactly right, and at that moment the phone rings. What must you do first?",
+     "answer": "Cool it, with cream or by standing the pan in cold water.",
+     "parts": [
+      {
+       "says": "Stop it heating, by cooling it",
+       "core": true
+      }
+     ],
+     "why": "Turning off the flame is not enough.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "cool it",
+       "cool it down",
+       "add cream",
+       "pour in cream",
+       "pour in the cream",
+       "add the cream",
+       "put the pan in cold water"
+      ],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Candy-making Stages, Exploratorium",
+    "url": "https://annex.exploratorium.edu/cooking/candy/sugar-stages.html",
+    "quote": "Above about 350° F, the sugar begins to burn and develops a bitter, burnt taste.",
+    "where": "Burnt-Sugar Stage"
+   }
+  },
+  {
+   "title": "Frying oil",
+   "claim": "Oil for deep frying should be at about 350 °F (175 °C). Much cooler, and it soaks into the food.",
+   "why": "Fry a little at a time. Cold food cools the oil, and a crowded pot makes limp fries.",
+   "text": "Drop a slice of potato into hot oil, and a crowd of bubbles rushes out of it. They are steam. The water in the potato boils and pushes outward, and while it does, hardly any oil gets in. For that the oil has to be at about 350 °F (175 °C). When fries come out greasy, people blame hot oil. It was too cool, and the steam was too weak to keep the oil away. Oil does not boil when it gets too hot. It smokes, and then it burns. A lid puts it out. Water would burst into steam and throw the fire about.",
+   "kind": "number",
+   "section": "Hotter than boiling",
+   "scene": "",
+   "glyph": "350°",
+   "needs": [
+    "Boiling water"
+   ],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "Your fries come out limp and greasy. What was wrong with the oil?",
+     "answer": "It was too cool",
+     "parts": [
+      {
+       "says": "It was too cool",
+       "core": true
+      }
+     ],
+     "why": "Only hot oil makes enough steam to keep itself out.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "It was too cool",
+        "note": "The steam was too weak to keep the oil out."
+       },
+       {
+        "text": "It was too hot",
+        "note": "Then they would be dark outside and raw inside, but not greasy."
+       },
+       {
+        "text": "There was too much of it",
+        "note": "Plenty of oil helps. It stays hot when the cold fries go in."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "How hot should oil be for deep frying?",
+     "answer": "350 °F",
+     "parts": [
+      {
+       "says": "About 350 °F",
+       "core": true
+      }
+     ],
+     "why": "Anything from 325 to 375 °F (165 to 190 °C) will do.",
+     "rung": 2,
+     "body": {
+      "kind": "estimate",
+      "value": 350,
+      "unit": "°F",
+      "low": 100,
+      "high": 500,
+      "within": 25,
+      "scale": "linear"
+     }
+    },
+    {
+     "prompt": "Your frying oil is at 300 °F (150 °C). What do you do before the fries go in?",
+     "answer": "Heat it further, to about 350 °F (175 °C).",
+     "parts": [
+      {
+       "says": "Heat the oil further (to about 350 °F or 175 °C)",
+       "core": true
+      }
+     ],
+     "why": "It will drop again anyway, the moment they go in.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "heat it more",
+       "heat it up more",
+       "wait until it is hotter",
+       "make it hotter",
+       "heat it further"
+      ],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Hot oil hardly gets into the food it fries. What keeps it out?",
+     "answer": "Steam from the water in the food, pushing outward.",
+     "parts": [
+      {
+       "says": "Steam, or water boiling out of the food",
+       "core": true
+      }
+     ],
+     "why": "When the bubbles die down, the oil begins to soak in.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "steam",
+       "the steam",
+       "steam pushing out",
+       "water vapor",
+       "water turning to steam",
+       "steam from the food"
+      ],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A pot of oil is on fire. Why must you never pour water on it?",
+     "answer": "The water turns to steam at once and throws burning oil about.",
+     "parts": [
+      {
+       "says": "The water bursts into steam and spreads the burning oil",
+       "core": true
+      }
+     ],
+     "why": "Put a lid on it and turn off the heat.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "You tip a whole bag of frozen fries into the pot at once, and they come out greasy. What went wrong?",
+     "answer": "The cold fries cooled the oil too far.",
+     "parts": [
+      {
+       "says": "The oil got too cool",
+       "core": true
+      }
+     ],
+     "why": "Two small batches would have been quicker and crisper.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "the oil got too cold",
+       "the oil got too cool",
+       "the oil cooled down",
+       "it cooled the oil",
+       "they cooled the oil",
+       "the oil was too cold",
+       "the oil was too cool"
+      ],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Put these in order, from the coolest to the hottest.",
+     "answer": "Melting chocolate, A simmering stew, Boiling pasta, Frying potatoes",
+     "parts": [
+      {
+       "says": "The order from coolest to hottest",
+       "core": true
+      }
+     ],
+     "why": "About 93, 195, 212 and 350 °F (34, 90, 100 and 175 °C).",
+     "rung": 5,
+     "body": {
+      "kind": "order",
+      "items": [
+       "Melting chocolate",
+       "A simmering stew",
+       "Boiling pasta",
+       "Frying potatoes"
+      ]
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Deep-Fat Frying Basics for Food Services, Oklahoma State University Extension",
+    "url": "https://extension.okstate.edu/fact-sheets/deep-fat-frying-basics-for-food-services.html",
+    "quote": "Frying at lower temperatures results in lighter color, less flavor development and increased oil absorption.",
+    "where": "Frying Temperature"
+   }
+  }
+ ]
+}

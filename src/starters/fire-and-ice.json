@@ -1,0 +1,1511 @@
+{
+ "slug": "fire-and-ice",
+ "title": "Fire and Ice",
+ "about": "Say Robert Frost’s nine lines about the end of the world, and feel why the last word is the coldest.",
+ "kind": "text",
+ "keep": 0.9,
+ "ink": "vermilion",
+ "pictures": [
+  {
+   "id": "p_bcz744tt7j",
+   "alt": "A small globe wrapped in flames from below"
+  },
+  {
+   "id": "p_7bqx7aeb9z",
+   "alt": "A small globe frozen inside a block of ice"
+  },
+  {
+   "id": "p_c595yk0427",
+   "alt": "A mouth about to close on a ripe cherry"
+  },
+  {
+   "id": "p_3tvqqp8wwd",
+   "alt": "A fist holding up a burning torch"
+  },
+  {
+   "id": "p_v0c7e5ay43",
+   "alt": "Two identical gravestones leaning together"
+  },
+  {
+   "id": "p_we4w2w100t",
+   "alt": "Two men sitting back to back with folded arms"
+  },
+  {
+   "id": "p_38xe8wwmhk",
+   "alt": "A wooden ship crushed between two blocks of ice"
+  },
+  {
+   "id": "p_zncks1b6yr",
+   "alt": "An icicle with a winner’s rosette pinned to it"
+  },
+  {
+   "id": "p_pjvt4xmmwc",
+   "alt": "A snowflake on the wick of a candle that has just gone out"
+  }
+ ],
+ "ideas": [
+  {
+   "title": "Line 1",
+   "claim": "Some say the world will end in fire,",
+   "why": "It shows how calmly you can open on the worst news there is.",
+   "text": "Some say the world will end in fire,\n\nThe astronomer Harlow Shapley said that this poem began with him. Robert Frost came up to him at a party and asked how the world was going to end. It will burn, Shapley told him, or it will freeze. Later he read these lines, and thought he knew who “some” was.",
+   "kind": "line",
+   "section": "Two rumors",
+   "scene": "A small globe burning from below, tongues of flame closing around it. The flames are red.",
+   "glyph": "1",
+   "picture": "p_bcz744tt7j",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "“Some say the world will end …” What does “some say” tell you about the poet?",
+     "answer": "He is only passing it on",
+     "parts": [
+      {
+       "says": "He is only passing it on",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "He is only passing it on",
+        "note": "Some say is how people hand on a rumor without vouching for it."
+       },
+       {
+        "text": "He is sure of it himself",
+        "note": "Then he would leave out some say."
+       },
+       {
+        "text": "He thinks it is nonsense",
+        "note": "He may, but he does not let on. For now he only reports it."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "How does “Fire and Ice” begin?",
+     "answer": "Some say the world will end in fire,",
+     "parts": [
+      {
+       "says": "Some say the world will end in fire,",
+       "core": true,
+       "idea": "Line 1"
+      }
+     ],
+     "why": "Eight words, and each of them has a single syllable.",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "Some say the world will end in fire,",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "How does “Fire and Ice” begin?",
+     "answer": "Some say the world will end in fire,",
+     "parts": [
+      {
+       "says": "Some say the world will end in fire,",
+       "core": true,
+       "idea": "Line 1"
+      }
+     ],
+     "why": "The Bible is on this side: the elements shall melt with fervent heat.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "Some say the world will end in fire,",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "How does “Fire and Ice” begin?",
+     "answer": "Some say the world will end in fire,",
+     "parts": [
+      {
+       "says": "Some say the world will end in fire,",
+       "core": true,
+       "idea": "Line 1"
+      }
+     ],
+     "why": "Astronomers give this side the Earth: the dying Sun will swell, and may swallow it.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "Some say the world will end in fire,",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "“Fire and Ice” begins with a rumor about the end. Say that line.",
+     "answer": "Some say the world will end in fire,",
+     "parts": [
+      {
+       "says": "Some say the world will end in fire,",
+       "core": true,
+       "idea": "Line 1"
+      }
+     ],
+     "why": "He printed the poem in 1920, two years after a war that had felt like the end of the world.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "Some say the world will end in fire,",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "The Science of Robert Frost. National Center for Science Education",
+    "url": "https://ncse.ngo/science-robert-frost",
+    "quote": "astronomer Harlow Shapley told him that either the sun would gradually expand and burn the earth to a crisp, or the earth would drift away from the sun until it froze solid",
+    "where": "On “Fire and Ice”"
+   }
+  },
+  {
+   "title": "Line 2",
+   "claim": "Some say in ice.",
+   "why": "You will never again be sure that hell is hot.",
+   "text": "Some say in ice.\n\nThe other side gets four words. It has a famous witness, though: at the very bottom of Dante’s hell there are no flames, only a frozen lake with the worst sinners stuck in it.",
+   "kind": "line",
+   "section": "Two rumors",
+   "scene": "The same small globe shut inside a square block of ice, with a crack running through the ice. The crack is red.",
+   "glyph": "2",
+   "picture": "p_7bqx7aeb9z",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "What lies at the very bottom of Dante’s hell?",
+     "answer": "A frozen lake",
+     "parts": [
+      {
+       "says": "A frozen lake",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "A frozen lake",
+        "note": "Traitors are frozen into it, some up to the neck and some all the way under."
+       },
+       {
+        "text": "A pit of fire",
+        "note": "That is what most people expect, and fire does burn higher up."
+       },
+       {
+        "text": "A black desert",
+        "note": "There is burning sand higher up. The bottom is ice."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Some say in ice.",
+     "parts": [
+      {
+       "says": "Some say in ice.",
+       "core": true,
+       "idea": "Line 2"
+      }
+     ],
+     "why": "Half as long as the line before it, and twice as cold.",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "Some say the world will end in fire,",
+      "line": "Some say in ice.",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Some say in ice.",
+     "parts": [
+      {
+       "says": "Some say in ice.",
+       "core": true,
+       "idea": "Line 2"
+      }
+     ],
+     "why": "Most astronomers put the universe on this side: it will go on spreading until it is dark and cold.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "Some say the world will end in fire,",
+      "line": "Some say in ice.",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Some say in ice.",
+     "parts": [
+      {
+       "says": "Some say in ice.",
+       "core": true,
+       "idea": "Line 2"
+      }
+     ],
+     "why": "It has no end and no world in it. Those are borrowed from the line above.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "Some say the world will end in fire,",
+      "line": "Some say in ice.",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "Four words are all that the cold gets at the start of “Fire and Ice”. Say them.",
+     "answer": "Some say in ice.",
+     "parts": [
+      {
+       "says": "Some say in ice.",
+       "core": true,
+       "idea": "Line 2"
+      }
+     ],
+     "why": "Ice will need more room later on. Most of the poem is about it.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "Some say in ice.",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "Say the first two lines of “Fire and Ice”.",
+     "answer": "Some say the world will end in fire,\nSome say in ice.",
+     "parts": [
+      {
+       "says": "Some say the world will end in fire,",
+       "core": true,
+       "idea": "Line 1"
+      },
+      {
+       "says": "Some say in ice.",
+       "core": true,
+       "idea": "Line 2"
+      }
+     ],
+     "why": "Two sides, and the poet has not picked one yet.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "Some say the world will end in fire,\nSome say in ice.",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Dante, The Divine Comedy, translated by Henry Wadsworth Longfellow. Project Gutenberg",
+    "url": "https://www.gutenberg.org/ebooks/1001",
+    "quote": "And underfoot a lake, that from the frost\nThe semblance had of glass, and not of water.",
+    "where": "Inferno, canto 32"
+   }
+  },
+  {
+   "title": "Line 3",
+   "claim": "From what I’ve tasted of desire",
+   "why": "It is where a poem about the end of the world turns out to be about people.",
+   "text": "From what I’ve tasted of desire\n\nDesire is wanting, the hot kind: for a person, for money, for more. He has only tasted it, and a taste was enough to know that it burns.",
+   "kind": "line",
+   "section": "Fire",
+   "scene": "A mouth about to close on one ripe cherry, held by its stem. The cherry is red.",
+   "glyph": "3",
+   "picture": "p_c595yk0427",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "Frost matches fire with a feeling. Which one is it?",
+     "answer": "Desire",
+     "parts": [
+      {
+       "says": "Desire",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "Desire",
+        "note": "Wanting something so much that it eats up everything else."
+       },
+       {
+        "text": "Hate",
+        "note": "That is most people’s first thought, and Frost has another place for it."
+       },
+       {
+        "text": "Fear",
+        "note": "Fear freezes people more often than it burns them."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "From what I’ve tasted of desire",
+     "parts": [
+      {
+       "says": "From what I’ve tasted of desire",
+       "core": true,
+       "idea": "Line 3"
+      }
+     ],
+     "why": "Fire and desire rhyme, and the rhyme does half the arguing.",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "Some say in ice.",
+      "line": "From what I’ve tasted of desire",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "From what I’ve tasted of desire",
+     "parts": [
+      {
+       "says": "From what I’ve tasted of desire",
+       "core": true,
+       "idea": "Line 3"
+      }
+     ],
+     "why": "Only tasted. He does not say what, and that says enough.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "Some say in ice.",
+      "line": "From what I’ve tasted of desire",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "From what I’ve tasted of desire",
+     "parts": [
+      {
+       "says": "From what I’ve tasted of desire",
+       "core": true,
+       "idea": "Line 3"
+      }
+     ],
+     "why": "Want something badly enough, and everything around it can go up in smoke.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "Some say in ice.",
+      "line": "From what I’ve tasted of desire",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "In “Fire and Ice”, Frost gives his evidence for the first side. Say that line.",
+     "answer": "From what I’ve tasted of desire",
+     "parts": [
+      {
+       "says": "From what I’ve tasted of desire",
+       "core": true,
+       "idea": "Line 3"
+      }
+     ],
+     "why": "It is personal evidence: not what he has read, but what he has tasted.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "From what I’ve tasted of desire",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "A gambler loses his house chasing one more win. Which line of “Fire and Ice” could he have written himself?",
+     "answer": "From what I’ve tasted of desire",
+     "parts": [
+      {
+       "says": "From what I’ve tasted of desire",
+       "core": true,
+       "idea": "Line 3"
+      }
+     ],
+     "why": "One wish, and everything he had burned with it.",
+     "rung": 5,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "From what I’ve tasted of desire",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Fire and Ice, by Robert Frost. Poetry Foundation",
+    "url": "https://www.poetryfoundation.org/poems/44263/fire-and-ice",
+    "quote": "From what I’ve tasted of desire",
+    "where": "Line 3"
+   }
+  },
+  {
+   "title": "Line 4",
+   "claim": "I hold with those who favor fire.",
+   "why": "You get a fine old phrase for taking a side.",
+   "text": "I hold with those who favor fire.\n\nTo hold with someone is to agree with them, to be on their side. He has thought it over and he picks fire. You would think that the poem was finished.",
+   "kind": "line",
+   "section": "Fire",
+   "scene": "A fist holding up a burning torch. The flame is red.",
+   "glyph": "4",
+   "picture": "p_3tvqqp8wwd",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "“I hold with those who favor fire.” What is he doing to them?",
+     "answer": "Taking their side",
+     "parts": [
+      {
+       "says": "Taking their side",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "Taking their side",
+        "note": "To hold with someone is to agree with them."
+       },
+       {
+        "text": "Holding them back",
+        "note": "That would be stopping them. To hold with them is nearly the opposite."
+       },
+       {
+        "text": "Keeping them warm",
+        "note": "Nobody is being held here. It is about opinions."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "I hold with those who favor fire.",
+     "parts": [
+      {
+       "says": "I hold with those who favor fire.",
+       "core": true,
+       "idea": "Line 4"
+      }
+     ],
+     "why": "Favor, fire: he sounds like a man choosing from a menu.",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "From what I’ve tasted of desire",
+      "line": "I hold with those who favor fire.",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "I hold with those who favor fire.",
+     "parts": [
+      {
+       "says": "I hold with those who favor fire.",
+       "core": true,
+       "idea": "Line 4"
+      }
+     ],
+     "why": "The verdict is in. The very next word is But.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "From what I’ve tasted of desire",
+      "line": "I hold with those who favor fire.",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "I hold with those who favor fire.",
+     "parts": [
+      {
+       "says": "I hold with those who favor fire.",
+       "core": true,
+       "idea": "Line 4"
+      }
+     ],
+     "why": "Hold with is still alive, mostly in the negative: I do not hold with that.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "From what I’ve tasted of desire",
+      "line": "I hold with those who favor fire.",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "In “Fire and Ice”, Frost comes down on one side. Say that line.",
+     "answer": "I hold with those who favor fire.",
+     "parts": [
+      {
+       "says": "I hold with those who favor fire.",
+       "core": true,
+       "idea": "Line 4"
+      }
+     ],
+     "why": "After this line nothing rhymes with fire again.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "I hold with those who favor fire.",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "Say the next two lines.",
+     "answer": "From what I’ve tasted of desire\nI hold with those who favor fire.",
+     "parts": [
+      {
+       "says": "From what I’ve tasted of desire",
+       "core": true,
+       "idea": "Line 3"
+      },
+      {
+       "says": "I hold with those who favor fire.",
+       "core": true,
+       "idea": "Line 4"
+      }
+     ],
+     "why": "First his evidence, then his verdict.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "Some say in ice.",
+      "line": "From what I’ve tasted of desire\nI hold with those who favor fire.",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "Say “Fire and Ice” from the beginning, four lines.",
+     "answer": "Some say the world will end in fire,\nSome say in ice.\nFrom what I’ve tasted of desire\nI hold with those who favor fire.",
+     "parts": [
+      {
+       "says": "Some say the world will end in fire,",
+       "core": true,
+       "idea": "Line 1"
+      },
+      {
+       "says": "Some say in ice.",
+       "core": true,
+       "idea": "Line 2"
+      },
+      {
+       "says": "From what I’ve tasted of desire",
+       "core": true,
+       "idea": "Line 3"
+      },
+      {
+       "says": "I hold with those who favor fire.",
+       "core": true,
+       "idea": "Line 4"
+      }
+     ],
+     "why": "The case for fire is closed. Ice has the other five lines.",
+     "rung": 5,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "Some say the world will end in fire,\nSome say in ice.\nFrom what I’ve tasted of desire\nI hold with those who favor fire.",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Fire and Ice, by Robert Frost. Poetry Foundation",
+    "url": "https://www.poetryfoundation.org/poems/44263/fire-and-ice",
+    "quote": "I hold with those who favor fire.",
+    "where": "Line 4"
+   }
+  },
+  {
+   "title": "Line 5",
+   "claim": "But if it had to perish twice,",
+   "why": "One impossible word, twice, reopens a question that was closed.",
+   "text": "But if it had to perish twice,\n\nTo perish is to be destroyed, and nothing is destroyed twice. He says it like a guest who has been offered a second helping.",
+   "kind": "line",
+   "section": "Ice",
+   "scene": "Two gravestones side by side, exactly alike, leaning together. The second one is red.",
+   "glyph": "5",
+   "picture": "p_v0c7e5ay43",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "“But if it had to perish twice …” What does “it” stand for?",
+     "answer": "The world",
+     "parts": [
+      {
+       "says": "The world",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "The world",
+        "note": "It is still the world from the first line."
+       },
+       {
+        "text": "The fire",
+        "note": "Fire is what ends it the first time."
+       },
+       {
+        "text": "His desire",
+        "note": "Desire is how it ends, not what ends."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "But if it had to perish twice,",
+     "parts": [
+      {
+       "says": "But if it had to perish twice,",
+       "core": true,
+       "idea": "Line 5"
+      }
+     ],
+     "why": "Twice is the joke. The world gets one end, and he has plans for the second.",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "I hold with those who favor fire.",
+      "line": "But if it had to perish twice,",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "But if it had to perish twice,",
+     "parts": [
+      {
+       "says": "But if it had to perish twice,",
+       "core": true,
+       "idea": "Line 5"
+      }
+     ],
+     "why": "Twice is there to fetch the rhyme for ice, and the poem turns cold.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "I hold with those who favor fire.",
+      "line": "But if it had to perish twice,",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "But if it had to perish twice,",
+     "parts": [
+      {
+       "says": "But if it had to perish twice,",
+       "core": true,
+       "idea": "Line 5"
+      }
+     ],
+     "why": "Fruit perishes too. It is a word for things that do not keep.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "I hold with those who favor fire.",
+      "line": "But if it had to perish twice,",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "In “Fire and Ice”, the world is allowed a second end. Say that line.",
+     "answer": "But if it had to perish twice,",
+     "parts": [
+      {
+       "says": "But if it had to perish twice,",
+       "core": true,
+       "idea": "Line 5"
+      }
+     ],
+     "why": "He has used up fire, and he is not finished.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "But if it had to perish twice,",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Fire and Ice, by Robert Frost. Poetry Foundation",
+    "url": "https://www.poetryfoundation.org/poems/44263/fire-and-ice",
+    "quote": "But if it had to perish twice,",
+    "where": "Line 5"
+   }
+  },
+  {
+   "title": "Line 6",
+   "claim": "I think I know enough of hate",
+   "why": "It gives you a way to tell two kinds of cruelty apart, the hot kind and the cold.",
+   "text": "I think I know enough of hate\n\nFire was desire, so ice is hate: not the kind that shouts, the kind that stops speaking to you. He does not boast of it. He says he knows enough.",
+   "kind": "line",
+   "section": "Ice",
+   "scene": "Two men sitting back to back with folded arms, each refusing to look round. One clenched hand is red.",
+   "glyph": "6",
+   "picture": "p_we4w2w100t",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "Fire is desire. Which feeling does Frost give to ice?",
+     "answer": "Hate",
+     "parts": [
+      {
+       "says": "Hate",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "Hate",
+        "note": "The patient sort, which does not need to raise its voice."
+       },
+       {
+        "text": "Fear",
+        "note": "Fear can freeze you, but it does not set out to destroy anybody."
+       },
+       {
+        "text": "Grief",
+        "note": "Grief can leave you cold, but it wishes nobody harm."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "I think I know enough of hate",
+     "parts": [
+      {
+       "says": "I think I know enough of hate",
+       "core": true,
+       "idea": "Line 6"
+      }
+     ],
+     "why": "Enough is the chilling word. He has met it, and he will not say where.",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "But if it had to perish twice,",
+      "line": "I think I know enough of hate",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "I think I know enough of hate",
+     "parts": [
+      {
+       "says": "I think I know enough of hate",
+       "core": true,
+       "idea": "Line 6"
+      }
+     ],
+     "why": "Hold on to enough. The last word of the poem means the same.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "But if it had to perish twice,",
+      "line": "I think I know enough of hate",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "I think I know enough of hate",
+     "parts": [
+      {
+       "says": "I think I know enough of hate",
+       "core": true,
+       "idea": "Line 6"
+      }
+     ],
+     "why": "Most people put hate with fire. Frost noticed that the worst of it is cold.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "But if it had to perish twice,",
+      "line": "I think I know enough of hate",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "In “Fire and Ice”, Frost gives his evidence for the second side. Say that line.",
+     "answer": "I think I know enough of hate",
+     "parts": [
+      {
+       "says": "I think I know enough of hate",
+       "core": true,
+       "idea": "Line 6"
+      }
+     ],
+     "why": "For fire he had tasted something. For ice he knows.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "I think I know enough of hate",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "Two brothers have not spoken for thirty years, and the farm they share lies in ruins. Which line of “Fire and Ice” could be theirs?",
+     "answer": "I think I know enough of hate",
+     "parts": [
+      {
+       "says": "I think I know enough of hate",
+       "core": true,
+       "idea": "Line 6"
+      }
+     ],
+     "why": "Nobody ever shouted, and nothing is left.",
+     "rung": 5,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "I think I know enough of hate",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "Say the next two lines.",
+     "answer": "But if it had to perish twice,\nI think I know enough of hate",
+     "parts": [
+      {
+       "says": "But if it had to perish twice,",
+       "core": true,
+       "idea": "Line 5"
+      },
+      {
+       "says": "I think I know enough of hate",
+       "core": true,
+       "idea": "Line 6"
+      }
+     ],
+     "why": "A second end, and what he knows about it.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "I hold with those who favor fire.",
+      "line": "But if it had to perish twice,\nI think I know enough of hate",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Fire and Ice, by Robert Frost. Poetry Foundation",
+    "url": "https://www.poetryfoundation.org/poems/44263/fire-and-ice",
+    "quote": "I think I know enough of hate",
+    "where": "Line 6"
+   }
+  },
+  {
+   "title": "Line 7",
+   "claim": "To say that for destruction ice",
+   "why": "It is one half of a sentence, so it pulls the next line along behind it.",
+   "text": "To say that for destruction ice\n\nThe line stops on the word ice and leaves you hanging. In plain order: when it comes to destroying things, ice is a good choice too.",
+   "kind": "line",
+   "section": "Ice",
+   "scene": "A wooden ship crushed between two blocks of ice, its ribs snapped. The broken ribs are red.",
+   "glyph": "7",
+   "picture": "p_38xe8wwmhk",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "“I think I know enough of hate / To say that for destruction …” Which word comes next?",
+     "answer": "Ice",
+     "parts": [
+      {
+       "says": "Ice",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "Ice",
+        "note": "Fire went with desire. Hate is cold, so it speaks for ice."
+       },
+       {
+        "text": "Fire",
+        "note": "Fire has had its turn. This is about the second end."
+       },
+       {
+        "text": "Hate",
+        "note": "Hate is how he knows. What he knows about is ice."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "To say that for destruction ice",
+     "parts": [
+      {
+       "says": "To say that for destruction ice",
+       "core": true,
+       "idea": "Line 7"
+      }
+     ],
+     "why": "Your voice hangs on ice, with the verb still to come.",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "I think I know enough of hate",
+      "line": "To say that for destruction ice",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "To say that for destruction ice",
+     "parts": [
+      {
+       "says": "To say that for destruction ice",
+       "core": true,
+       "idea": "Line 7"
+      }
+     ],
+     "why": "For destruction, ice: he could be recommending a tool for the job.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "I think I know enough of hate",
+      "line": "To say that for destruction ice",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "To say that for destruction ice",
+     "parts": [
+      {
+       "says": "To say that for destruction ice",
+       "core": true,
+       "idea": "Line 7"
+      }
+     ],
+     "why": "Destruction is the only word in the poem with three syllables.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "I think I know enough of hate",
+      "line": "To say that for destruction ice",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "One line of “Fire and Ice” breaks off just before the verdict on the cold. Say it.",
+     "answer": "To say that for destruction ice",
+     "parts": [
+      {
+       "says": "To say that for destruction ice",
+       "core": true,
+       "idea": "Line 7"
+      }
+     ],
+     "why": "When the poem was first printed, this line began “To know that”. For his book Frost changed the word.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "To say that for destruction ice",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "The poem so far, with only the last words showing. The new line is the seventh: To say that for destruction ice.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"t1\" class=\"fine\" d=\"M248.8 36.5L249.8 36.5\"/><path id=\"row1\" class=\"soft\" d=\"M24 29L44.8 29C52.8 29 52.8 44 44.8 44L24 44C16 44 16 29 24 29ZM61.8 29L76.4 29C84.4 29 84.4 44 76.4 44L61.8 44C53.8 44 53.8 29 61.8 29ZM93.4 29L108 29C116 29 116 44 108 44L93.4 44C85.4 44 85.4 29 93.4 29ZM125 29L152 29C160 29 160 44 152 44L125 44C117 44 117 29 125 29ZM169 29L189.8 29C197.8 29 197.8 44 189.8 44L169 44C161 44 161 29 169 29ZM206.8 29L221.4 29C229.4 29 229.4 44 221.4 44L206.8 44C198.8 44 198.8 29 206.8 29ZM238.4 29L246.8 29C254.8 29 254.8 44 246.8 44L238.4 44C230.4 44 230.4 29 238.4 29Z\"/><text id=\"w1\" class=\"word\" transform=\"translate(0 0)\" x=\"308.4\" y=\"46\" text-anchor=\"end\">fire</text><path id=\"t2\" class=\"fine\" d=\"M103.8 76.5L104.8 76.5\"/><path id=\"row2\" class=\"soft\" d=\"M24 69L44.8 69C52.8 69 52.8 84 44.8 84L24 84C16 84 16 69 24 69ZM61.8 69L76.4 69C84.4 69 84.4 84 76.4 84L61.8 84C53.8 84 53.8 69 61.8 69ZM93.4 69L101.8 69C109.8 69 109.8 84 101.8 84L93.4 84C85.4 84 85.4 69 93.4 69Z\"/><text id=\"w2\" class=\"word\" transform=\"translate(0 0)\" x=\"153.8\" y=\"86\" text-anchor=\"end\">ice</text><path id=\"t3\" class=\"fine\" d=\"M198 116.5L199 116.5\"/><path id=\"row3\" class=\"soft\" d=\"M24 109L44.8 109C52.8 109 52.8 124 44.8 124L24 124C16 124 16 109 24 109ZM61.8 109L82.6 109C90.6 109 90.6 124 82.6 124L61.8 124C53.8 124 53.8 109 61.8 109ZM99.6 109L120.4 109C128.4 109 128.4 124 120.4 124L99.6 124C91.6 124 91.6 109 99.6 109ZM137.4 109L170.6 109C178.6 109 178.6 124 170.6 124L137.4 124C129.4 124 129.4 109 137.4 109ZM187.6 109L196 109C204 109 204 124 196 124L187.6 124C179.6 124 179.6 109 187.6 109Z\"/><text id=\"w3\" class=\"word\" transform=\"translate(0 0)\" x=\"291.2\" y=\"126\" text-anchor=\"end\">desire</text><path id=\"t4\" class=\"fine\" d=\"M223.4 156.5L224.4 156.5\"/><path id=\"row4\" class=\"soft\" d=\"M24 149L26.2 149C34.2 149 34.2 164 26.2 164L24 164C16 164 16 149 24 149ZM43.2 149L64 149C72 149 72 164 64 164L43.2 164C35.2 164 35.2 149 43.2 149ZM81 149L101.8 149C109.8 149 109.8 164 101.8 164L81 164C73 164 73 149 81 149ZM118.8 149L145.8 149C153.8 149 153.8 164 145.8 164L118.8 164C110.8 164 110.8 149 118.8 149ZM162.8 149L177.4 149C185.4 149 185.4 164 177.4 164L162.8 164C154.8 164 154.8 149 162.8 149ZM194.4 149L221.4 149C229.4 149 229.4 164 221.4 164L194.4 164C186.4 164 186.4 149 194.4 149Z\"/><text id=\"w4\" class=\"word\" transform=\"translate(0 0)\" x=\"283\" y=\"166\" text-anchor=\"end\">fire</text><path id=\"t5\" class=\"fine\" d=\"M198.6 196.5L199.6 196.5\"/><path id=\"row5\" class=\"soft\" d=\"M24 189L38.6 189C46.6 189 46.6 204 38.6 204L24 204C16 204 16 189 24 189ZM55.6 189L64 189C72 189 72 204 64 204L55.6 204C47.6 204 47.6 189 55.6 189ZM81 189L89.4 189C97.4 189 97.4 204 89.4 204L81 204C73 204 73 189 81 189ZM106.4 189L121 189C129 189 129 204 121 204L106.4 204C98.4 204 98.4 189 106.4 189ZM138 189L146.4 189C154.4 189 154.4 204 146.4 204L138 204C130 204 130 189 138 189ZM163.4 189L196.6 189C204.6 189 204.6 204 196.6 204L163.4 204C155.4 204 155.4 189 163.4 189Z\"/><text id=\"w5\" class=\"word\" transform=\"translate(0 0)\" x=\"281.9\" y=\"206\" text-anchor=\"end\">twice</text><path id=\"t6\" class=\"fine\" d=\"M204.8 236.5L205.8 236.5\"/><path id=\"row6\" class=\"soft\" d=\"M24 229L26.2 229C34.2 229 34.2 244 26.2 244L24 244C16 244 16 229 24 229ZM43.2 229L70.2 229C78.2 229 78.2 244 70.2 244L43.2 244C35.2 244 35.2 229 43.2 229ZM87.2 229L89.4 229C97.4 229 97.4 244 89.4 244L87.2 244C79.2 244 79.2 229 87.2 229ZM106.4 229L127.2 229C135.2 229 135.2 244 127.2 244L106.4 244C98.4 244 98.4 229 106.4 229ZM144.2 229L177.4 229C185.4 229 185.4 244 177.4 244L144.2 244C136.2 244 136.2 229 144.2 229ZM194.4 229L202.8 229C210.8 229 210.8 244 202.8 244L194.4 244C186.4 244 186.4 229 194.4 229Z\"/><text id=\"w6\" class=\"word\" transform=\"translate(0 0)\" x=\"275.2\" y=\"246\" text-anchor=\"end\">hate</text><path id=\"t7\" class=\"fine\" d=\"M216.6 276.5L217.6 276.5\"/><path id=\"row7\" class=\"solid\" d=\"M24 269L32.4 269C40.4 269 40.4 284 32.4 284L24 284C16 284 16 269 24 269ZM49.4 269L64 269C72 269 72 284 64 284L49.4 284C41.4 284 41.4 269 49.4 269ZM81 269L101.8 269C109.8 269 109.8 284 101.8 284L81 284C73 284 73 269 81 269ZM118.8 269L133.4 269C141.4 269 141.4 284 133.4 284L118.8 284C110.8 284 110.8 269 118.8 269ZM150.4 269L214.6 269C222.6 269 222.6 284 214.6 284L150.4 284C142.4 284 142.4 269 150.4 269Z\"/><text id=\"w7\" class=\"word\" transform=\"translate(0 0)\" x=\"266.6\" y=\"286\" text-anchor=\"end\">ice</text><path id=\"row8\" class=\"paper fine\" d=\"M24 309L32.4 309C40.4 309 40.4 324 32.4 324L24 324C16 324 16 309 24 309ZM49.4 309L70.2 309C78.2 309 78.2 324 70.2 324L49.4 324C41.4 324 41.4 309 49.4 309Z\"/><path id=\"row9\" class=\"paper fine\" d=\"M24 349L38.6 349C46.6 349 46.6 364 38.6 364L24 364C16 364 16 349 24 349ZM55.6 349L82.6 349C90.6 349 90.6 364 82.6 364L55.6 364C47.6 364 47.6 349 55.6 349Z\"/></svg>"
+      },
+      {
+       "say": "Listen to the rhymes. The first line ends in fire, and two more lines answer it: desire, and fire again.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"t1\" class=\"fine\" d=\"M263.8 36.5L329.8 36.5\"/><path id=\"row1\" class=\"soft\" d=\"M24 29L44.8 29C52.8 29 52.8 44 44.8 44L24 44C16 44 16 29 24 29ZM61.8 29L76.4 29C84.4 29 84.4 44 76.4 44L61.8 44C53.8 44 53.8 29 61.8 29ZM93.4 29L108 29C116 29 116 44 108 44L93.4 44C85.4 44 85.4 29 93.4 29ZM125 29L152 29C160 29 160 44 152 44L125 44C117 44 117 29 125 29ZM169 29L189.8 29C197.8 29 197.8 44 189.8 44L169 44C161 44 161 29 169 29ZM206.8 29L221.4 29C229.4 29 229.4 44 221.4 44L206.8 44C198.8 44 198.8 29 206.8 29ZM238.4 29L246.8 29C254.8 29 254.8 44 246.8 44L238.4 44C230.4 44 230.4 29 238.4 29Z\"/><text id=\"w1\" class=\"word spot-text\" transform=\"translate(76 0)\" x=\"308.4\" y=\"46\" text-anchor=\"end\">fire</text><path id=\"t2\" class=\"fine\" d=\"M103.8 76.5L104.8 76.5\"/><path id=\"row2\" class=\"soft\" d=\"M24 69L44.8 69C52.8 69 52.8 84 44.8 84L24 84C16 84 16 69 24 69ZM61.8 69L76.4 69C84.4 69 84.4 84 76.4 84L61.8 84C53.8 84 53.8 69 61.8 69ZM93.4 69L101.8 69C109.8 69 109.8 84 101.8 84L93.4 84C85.4 84 85.4 69 93.4 69Z\"/><text id=\"w2\" class=\"word\" transform=\"translate(0 0)\" x=\"153.8\" y=\"86\" text-anchor=\"end\">ice</text><path id=\"t3\" class=\"fine\" d=\"M213 116.5L296 116.5\"/><path id=\"row3\" class=\"soft\" d=\"M24 109L44.8 109C52.8 109 52.8 124 44.8 124L24 124C16 124 16 109 24 109ZM61.8 109L82.6 109C90.6 109 90.6 124 82.6 124L61.8 124C53.8 124 53.8 109 61.8 109ZM99.6 109L120.4 109C128.4 109 128.4 124 120.4 124L99.6 124C91.6 124 91.6 109 99.6 109ZM137.4 109L170.6 109C178.6 109 178.6 124 170.6 124L137.4 124C129.4 124 129.4 109 137.4 109ZM187.6 109L196 109C204 109 204 124 196 124L187.6 124C179.6 124 179.6 109 187.6 109Z\"/><text id=\"w3\" class=\"word spot-text\" transform=\"translate(93 0)\" x=\"291.2\" y=\"126\" text-anchor=\"end\">desire</text><path id=\"t4\" class=\"fine\" d=\"M238.4 156.5L329.4 156.5\"/><path id=\"row4\" class=\"soft\" d=\"M24 149L26.2 149C34.2 149 34.2 164 26.2 164L24 164C16 164 16 149 24 149ZM43.2 149L64 149C72 149 72 164 64 164L43.2 164C35.2 164 35.2 149 43.2 149ZM81 149L101.8 149C109.8 149 109.8 164 101.8 164L81 164C73 164 73 149 81 149ZM118.8 149L145.8 149C153.8 149 153.8 164 145.8 164L118.8 164C110.8 164 110.8 149 118.8 149ZM162.8 149L177.4 149C185.4 149 185.4 164 177.4 164L162.8 164C154.8 164 154.8 149 162.8 149ZM194.4 149L221.4 149C229.4 149 229.4 164 221.4 164L194.4 164C186.4 164 186.4 149 194.4 149Z\"/><text id=\"w4\" class=\"word spot-text\" transform=\"translate(101 0)\" x=\"283\" y=\"166\" text-anchor=\"end\">fire</text><path id=\"t5\" class=\"fine\" d=\"M198.6 196.5L199.6 196.5\"/><path id=\"row5\" class=\"soft\" d=\"M24 189L38.6 189C46.6 189 46.6 204 38.6 204L24 204C16 204 16 189 24 189ZM55.6 189L64 189C72 189 72 204 64 204L55.6 204C47.6 204 47.6 189 55.6 189ZM81 189L89.4 189C97.4 189 97.4 204 89.4 204L81 204C73 204 73 189 81 189ZM106.4 189L121 189C129 189 129 204 121 204L106.4 204C98.4 204 98.4 189 106.4 189ZM138 189L146.4 189C154.4 189 154.4 204 146.4 204L138 204C130 204 130 189 138 189ZM163.4 189L196.6 189C204.6 189 204.6 204 196.6 204L163.4 204C155.4 204 155.4 189 163.4 189Z\"/><text id=\"w5\" class=\"word\" transform=\"translate(0 0)\" x=\"281.9\" y=\"206\" text-anchor=\"end\">twice</text><path id=\"t6\" class=\"fine\" d=\"M204.8 236.5L205.8 236.5\"/><path id=\"row6\" class=\"soft\" d=\"M24 229L26.2 229C34.2 229 34.2 244 26.2 244L24 244C16 244 16 229 24 229ZM43.2 229L70.2 229C78.2 229 78.2 244 70.2 244L43.2 244C35.2 244 35.2 229 43.2 229ZM87.2 229L89.4 229C97.4 229 97.4 244 89.4 244L87.2 244C79.2 244 79.2 229 87.2 229ZM106.4 229L127.2 229C135.2 229 135.2 244 127.2 244L106.4 244C98.4 244 98.4 229 106.4 229ZM144.2 229L177.4 229C185.4 229 185.4 244 177.4 244L144.2 244C136.2 244 136.2 229 144.2 229ZM194.4 229L202.8 229C210.8 229 210.8 244 202.8 244L194.4 244C186.4 244 186.4 229 194.4 229Z\"/><text id=\"w6\" class=\"word\" transform=\"translate(0 0)\" x=\"275.2\" y=\"246\" text-anchor=\"end\">hate</text><path id=\"t7\" class=\"fine\" d=\"M216.6 276.5L217.6 276.5\"/><path id=\"row7\" class=\"solid\" d=\"M24 269L32.4 269C40.4 269 40.4 284 32.4 284L24 284C16 284 16 269 24 269ZM49.4 269L64 269C72 269 72 284 64 284L49.4 284C41.4 284 41.4 269 49.4 269ZM81 269L101.8 269C109.8 269 109.8 284 101.8 284L81 284C73 284 73 269 81 269ZM118.8 269L133.4 269C141.4 269 141.4 284 133.4 284L118.8 284C110.8 284 110.8 269 118.8 269ZM150.4 269L214.6 269C222.6 269 222.6 284 214.6 284L150.4 284C142.4 284 142.4 269 150.4 269Z\"/><text id=\"w7\" class=\"word\" transform=\"translate(0 0)\" x=\"266.6\" y=\"286\" text-anchor=\"end\">ice</text><path id=\"row8\" class=\"paper fine\" d=\"M24 309L32.4 309C40.4 309 40.4 324 32.4 324L24 324C16 324 16 309 24 309ZM49.4 309L70.2 309C78.2 309 78.2 324 70.2 324L49.4 324C41.4 324 41.4 309 49.4 309Z\"/><path id=\"row9\" class=\"paper fine\" d=\"M24 349L38.6 349C46.6 349 46.6 364 38.6 364L24 364C16 364 16 349 24 349ZM55.6 349L82.6 349C90.6 349 90.6 364 82.6 364L55.6 364C47.6 364 47.6 349 55.6 349Z\"/></svg>"
+      },
+      {
+       "say": "Ice began with only four words, but it has three rhymes too: ice, twice, and the new line, which stops on ice and leaves you hanging.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"t1\" class=\"fine\" d=\"M263.8 36.5L329.8 36.5\"/><path id=\"row1\" class=\"soft\" d=\"M24 29L44.8 29C52.8 29 52.8 44 44.8 44L24 44C16 44 16 29 24 29ZM61.8 29L76.4 29C84.4 29 84.4 44 76.4 44L61.8 44C53.8 44 53.8 29 61.8 29ZM93.4 29L108 29C116 29 116 44 108 44L93.4 44C85.4 44 85.4 29 93.4 29ZM125 29L152 29C160 29 160 44 152 44L125 44C117 44 117 29 125 29ZM169 29L189.8 29C197.8 29 197.8 44 189.8 44L169 44C161 44 161 29 169 29ZM206.8 29L221.4 29C229.4 29 229.4 44 221.4 44L206.8 44C198.8 44 198.8 29 206.8 29ZM238.4 29L246.8 29C254.8 29 254.8 44 246.8 44L238.4 44C230.4 44 230.4 29 238.4 29Z\"/><text id=\"w1\" class=\"word spot-text\" transform=\"translate(76 0)\" x=\"308.4\" y=\"46\" text-anchor=\"end\">fire</text><path id=\"t2\" class=\"fine\" d=\"M118.8 76.5L338.8 76.5\"/><path id=\"row2\" class=\"soft\" d=\"M24 69L44.8 69C52.8 69 52.8 84 44.8 84L24 84C16 84 16 69 24 69ZM61.8 69L76.4 69C84.4 69 84.4 84 76.4 84L61.8 84C53.8 84 53.8 69 61.8 69ZM93.4 69L101.8 69C109.8 69 109.8 84 101.8 84L93.4 84C85.4 84 85.4 69 93.4 69Z\"/><text id=\"w2\" class=\"word\" transform=\"translate(230 0)\" x=\"153.8\" y=\"86\" text-anchor=\"end\">ice</text><path id=\"t3\" class=\"fine\" d=\"M213 116.5L296 116.5\"/><path id=\"row3\" class=\"soft\" d=\"M24 109L44.8 109C52.8 109 52.8 124 44.8 124L24 124C16 124 16 109 24 109ZM61.8 109L82.6 109C90.6 109 90.6 124 82.6 124L61.8 124C53.8 124 53.8 109 61.8 109ZM99.6 109L120.4 109C128.4 109 128.4 124 120.4 124L99.6 124C91.6 124 91.6 109 99.6 109ZM137.4 109L170.6 109C178.6 109 178.6 124 170.6 124L137.4 124C129.4 124 129.4 109 137.4 109ZM187.6 109L196 109C204 109 204 124 196 124L187.6 124C179.6 124 179.6 109 187.6 109Z\"/><text id=\"w3\" class=\"word spot-text\" transform=\"translate(93 0)\" x=\"291.2\" y=\"126\" text-anchor=\"end\">desire</text><path id=\"t4\" class=\"fine\" d=\"M238.4 156.5L329.4 156.5\"/><path id=\"row4\" class=\"soft\" d=\"M24 149L26.2 149C34.2 149 34.2 164 26.2 164L24 164C16 164 16 149 24 149ZM43.2 149L64 149C72 149 72 164 64 164L43.2 164C35.2 164 35.2 149 43.2 149ZM81 149L101.8 149C109.8 149 109.8 164 101.8 164L81 164C73 164 73 149 81 149ZM118.8 149L145.8 149C153.8 149 153.8 164 145.8 164L118.8 164C110.8 164 110.8 149 118.8 149ZM162.8 149L177.4 149C185.4 149 185.4 164 177.4 164L162.8 164C154.8 164 154.8 149 162.8 149ZM194.4 149L221.4 149C229.4 149 229.4 164 221.4 164L194.4 164C186.4 164 186.4 149 194.4 149Z\"/><text id=\"w4\" class=\"word spot-text\" transform=\"translate(101 0)\" x=\"283\" y=\"166\" text-anchor=\"end\">fire</text><path id=\"t5\" class=\"fine\" d=\"M213.6 196.5L305.6 196.5\"/><path id=\"row5\" class=\"soft\" d=\"M24 189L38.6 189C46.6 189 46.6 204 38.6 204L24 204C16 204 16 189 24 189ZM55.6 189L64 189C72 189 72 204 64 204L55.6 204C47.6 204 47.6 189 55.6 189ZM81 189L89.4 189C97.4 189 97.4 204 89.4 204L81 204C73 204 73 189 81 189ZM106.4 189L121 189C129 189 129 204 121 204L106.4 204C98.4 204 98.4 189 106.4 189ZM138 189L146.4 189C154.4 189 154.4 204 146.4 204L138 204C130 204 130 189 138 189ZM163.4 189L196.6 189C204.6 189 204.6 204 196.6 204L163.4 204C155.4 204 155.4 189 163.4 189Z\"/><text id=\"w5\" class=\"word\" transform=\"translate(102 0)\" x=\"281.9\" y=\"206\" text-anchor=\"end\">twice</text><path id=\"t6\" class=\"fine\" d=\"M204.8 236.5L205.8 236.5\"/><path id=\"row6\" class=\"soft\" d=\"M24 229L26.2 229C34.2 229 34.2 244 26.2 244L24 244C16 244 16 229 24 229ZM43.2 229L70.2 229C78.2 229 78.2 244 70.2 244L43.2 244C35.2 244 35.2 229 43.2 229ZM87.2 229L89.4 229C97.4 229 97.4 244 89.4 244L87.2 244C79.2 244 79.2 229 87.2 229ZM106.4 229L127.2 229C135.2 229 135.2 244 127.2 244L106.4 244C98.4 244 98.4 229 106.4 229ZM144.2 229L177.4 229C185.4 229 185.4 244 177.4 244L144.2 244C136.2 244 136.2 229 144.2 229ZM194.4 229L202.8 229C210.8 229 210.8 244 202.8 244L194.4 244C186.4 244 186.4 229 194.4 229Z\"/><text id=\"w6\" class=\"word\" transform=\"translate(0 0)\" x=\"275.2\" y=\"246\" text-anchor=\"end\">hate</text><path id=\"t7\" class=\"fine\" d=\"M231.6 276.5L338.6 276.5\"/><path id=\"row7\" class=\"solid\" d=\"M24 269L32.4 269C40.4 269 40.4 284 32.4 284L24 284C16 284 16 269 24 269ZM49.4 269L64 269C72 269 72 284 64 284L49.4 284C41.4 284 41.4 269 49.4 269ZM81 269L101.8 269C109.8 269 109.8 284 101.8 284L81 284C73 284 73 269 81 269ZM118.8 269L133.4 269C141.4 269 141.4 284 133.4 284L118.8 284C110.8 284 110.8 269 118.8 269ZM150.4 269L214.6 269C222.6 269 222.6 284 214.6 284L150.4 284C142.4 284 142.4 269 150.4 269Z\"/><text id=\"w7\" class=\"word\" transform=\"translate(117 0)\" x=\"266.6\" y=\"286\" text-anchor=\"end\">ice</text><path id=\"row8\" class=\"paper fine\" d=\"M24 309L32.4 309C40.4 309 40.4 324 32.4 324L24 324C16 324 16 309 24 309ZM49.4 309L70.2 309C78.2 309 78.2 324 70.2 324L49.4 324C41.4 324 41.4 309 49.4 309Z\"/><path id=\"row9\" class=\"paper fine\" d=\"M24 349L38.6 349C46.6 349 46.6 364 38.6 364L24 364C16 364 16 349 24 349ZM55.6 349L82.6 349C90.6 349 90.6 364 82.6 364L55.6 364C47.6 364 47.6 349 55.6 349Z\"/></svg>",
+       "guess": {
+        "prompt": "Three rhymes each, and two lines to go. Which one gets the last word?",
+        "options": [
+         "Neither of them",
+         "Fire",
+         "Ice"
+        ],
+        "right": 2
+       }
+      },
+      {
+       "say": "Ice. The last word is suffice, which means enough. After the fourth line nothing rhymes with fire again.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"t1\" class=\"fine\" d=\"M263.8 36.5L329.8 36.5\"/><path id=\"row1\" class=\"soft\" d=\"M24 29L44.8 29C52.8 29 52.8 44 44.8 44L24 44C16 44 16 29 24 29ZM61.8 29L76.4 29C84.4 29 84.4 44 76.4 44L61.8 44C53.8 44 53.8 29 61.8 29ZM93.4 29L108 29C116 29 116 44 108 44L93.4 44C85.4 44 85.4 29 93.4 29ZM125 29L152 29C160 29 160 44 152 44L125 44C117 44 117 29 125 29ZM169 29L189.8 29C197.8 29 197.8 44 189.8 44L169 44C161 44 161 29 169 29ZM206.8 29L221.4 29C229.4 29 229.4 44 221.4 44L206.8 44C198.8 44 198.8 29 206.8 29ZM238.4 29L246.8 29C254.8 29 254.8 44 246.8 44L238.4 44C230.4 44 230.4 29 238.4 29Z\"/><text id=\"w1\" class=\"word spot-text\" transform=\"translate(76 0)\" x=\"308.4\" y=\"46\" text-anchor=\"end\">fire</text><path id=\"t2\" class=\"fine\" d=\"M118.8 76.5L338.8 76.5\"/><path id=\"row2\" class=\"soft\" d=\"M24 69L44.8 69C52.8 69 52.8 84 44.8 84L24 84C16 84 16 69 24 69ZM61.8 69L76.4 69C84.4 69 84.4 84 76.4 84L61.8 84C53.8 84 53.8 69 61.8 69ZM93.4 69L101.8 69C109.8 69 109.8 84 101.8 84L93.4 84C85.4 84 85.4 69 93.4 69Z\"/><text id=\"w2\" class=\"word\" transform=\"translate(230 0)\" x=\"153.8\" y=\"86\" text-anchor=\"end\">ice</text><path id=\"t3\" class=\"fine\" d=\"M213 116.5L296 116.5\"/><path id=\"row3\" class=\"soft\" d=\"M24 109L44.8 109C52.8 109 52.8 124 44.8 124L24 124C16 124 16 109 24 109ZM61.8 109L82.6 109C90.6 109 90.6 124 82.6 124L61.8 124C53.8 124 53.8 109 61.8 109ZM99.6 109L120.4 109C128.4 109 128.4 124 120.4 124L99.6 124C91.6 124 91.6 109 99.6 109ZM137.4 109L170.6 109C178.6 109 178.6 124 170.6 124L137.4 124C129.4 124 129.4 109 137.4 109ZM187.6 109L196 109C204 109 204 124 196 124L187.6 124C179.6 124 179.6 109 187.6 109Z\"/><text id=\"w3\" class=\"word spot-text\" transform=\"translate(93 0)\" x=\"291.2\" y=\"126\" text-anchor=\"end\">desire</text><path id=\"t4\" class=\"fine\" d=\"M238.4 156.5L329.4 156.5\"/><path id=\"row4\" class=\"soft\" d=\"M24 149L26.2 149C34.2 149 34.2 164 26.2 164L24 164C16 164 16 149 24 149ZM43.2 149L64 149C72 149 72 164 64 164L43.2 164C35.2 164 35.2 149 43.2 149ZM81 149L101.8 149C109.8 149 109.8 164 101.8 164L81 164C73 164 73 149 81 149ZM118.8 149L145.8 149C153.8 149 153.8 164 145.8 164L118.8 164C110.8 164 110.8 149 118.8 149ZM162.8 149L177.4 149C185.4 149 185.4 164 177.4 164L162.8 164C154.8 164 154.8 149 162.8 149ZM194.4 149L221.4 149C229.4 149 229.4 164 221.4 164L194.4 164C186.4 164 186.4 149 194.4 149Z\"/><text id=\"w4\" class=\"word spot-text\" transform=\"translate(101 0)\" x=\"283\" y=\"166\" text-anchor=\"end\">fire</text><path id=\"t5\" class=\"fine\" d=\"M213.6 196.5L305.6 196.5\"/><path id=\"row5\" class=\"soft\" d=\"M24 189L38.6 189C46.6 189 46.6 204 38.6 204L24 204C16 204 16 189 24 189ZM55.6 189L64 189C72 189 72 204 64 204L55.6 204C47.6 204 47.6 189 55.6 189ZM81 189L89.4 189C97.4 189 97.4 204 89.4 204L81 204C73 204 73 189 81 189ZM106.4 189L121 189C129 189 129 204 121 204L106.4 204C98.4 204 98.4 189 106.4 189ZM138 189L146.4 189C154.4 189 154.4 204 146.4 204L138 204C130 204 130 189 138 189ZM163.4 189L196.6 189C204.6 189 204.6 204 196.6 204L163.4 204C155.4 204 155.4 189 163.4 189Z\"/><text id=\"w5\" class=\"word\" transform=\"translate(102 0)\" x=\"281.9\" y=\"206\" text-anchor=\"end\">twice</text><path id=\"t6\" class=\"fine\" d=\"M204.8 236.5L205.8 236.5\"/><path id=\"row6\" class=\"soft\" d=\"M24 229L26.2 229C34.2 229 34.2 244 26.2 244L24 244C16 244 16 229 24 229ZM43.2 229L70.2 229C78.2 229 78.2 244 70.2 244L43.2 244C35.2 244 35.2 229 43.2 229ZM87.2 229L89.4 229C97.4 229 97.4 244 89.4 244L87.2 244C79.2 244 79.2 229 87.2 229ZM106.4 229L127.2 229C135.2 229 135.2 244 127.2 244L106.4 244C98.4 244 98.4 229 106.4 229ZM144.2 229L177.4 229C185.4 229 185.4 244 177.4 244L144.2 244C136.2 244 136.2 229 144.2 229ZM194.4 229L202.8 229C210.8 229 210.8 244 202.8 244L194.4 244C186.4 244 186.4 229 194.4 229Z\"/><text id=\"w6\" class=\"word\" transform=\"translate(0 0)\" x=\"275.2\" y=\"246\" text-anchor=\"end\">hate</text><path id=\"t7\" class=\"fine\" d=\"M231.6 276.5L338.6 276.5\"/><path id=\"row7\" class=\"solid\" d=\"M24 269L32.4 269C40.4 269 40.4 284 32.4 284L24 284C16 284 16 269 24 269ZM49.4 269L64 269C72 269 72 284 64 284L49.4 284C41.4 284 41.4 269 49.4 269ZM81 269L101.8 269C109.8 269 109.8 284 101.8 284L81 284C73 284 73 269 81 269ZM118.8 269L133.4 269C141.4 269 141.4 284 133.4 284L118.8 284C110.8 284 110.8 269 118.8 269ZM150.4 269L214.6 269C222.6 269 222.6 284 214.6 284L150.4 284C142.4 284 142.4 269 150.4 269Z\"/><text id=\"w7\" class=\"word\" transform=\"translate(117 0)\" x=\"266.6\" y=\"286\" text-anchor=\"end\">ice</text><path id=\"row8\" class=\"soft\" d=\"M24 309L32.4 309C40.4 309 40.4 324 32.4 324L24 324C16 324 16 309 24 309ZM49.4 309L70.2 309C78.2 309 78.2 324 70.2 324L49.4 324C41.4 324 41.4 309 49.4 309Z\"/><path id=\"row9\" class=\"soft\" d=\"M24 349L38.6 349C46.6 349 46.6 364 38.6 364L24 364C16 364 16 349 24 349ZM55.6 349L82.6 349C90.6 349 90.6 364 82.6 364L55.6 364C47.6 364 47.6 349 55.6 349Z\"/><path id=\"t8\" class=\"fine\" d=\"M72.2 316.5L73.2 316.5\"/><path id=\"t9\" class=\"fine\" d=\"M99.6 356.5L289.6 356.5\"/><text id=\"w8\" class=\"word\" transform=\"translate(0 0)\" x=\"151.9\" y=\"326\" text-anchor=\"end\">great</text><text id=\"w9\" class=\"word\" transform=\"translate(200 0)\" x=\"184.1\" y=\"366\" text-anchor=\"end\">suffice</text></svg>"
+      },
+      {
+       "say": "“To say that for destruction ice” runs on into the last two lines. Together they make one sentence: for destroying things, ice is good too, and quite enough.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"t1\" class=\"fine\" d=\"M248.8 36.5L249.8 36.5\"/><path id=\"row1\" class=\"soft\" d=\"M24 29L44.8 29C52.8 29 52.8 44 44.8 44L24 44C16 44 16 29 24 29ZM61.8 29L76.4 29C84.4 29 84.4 44 76.4 44L61.8 44C53.8 44 53.8 29 61.8 29ZM93.4 29L108 29C116 29 116 44 108 44L93.4 44C85.4 44 85.4 29 93.4 29ZM125 29L152 29C160 29 160 44 152 44L125 44C117 44 117 29 125 29ZM169 29L189.8 29C197.8 29 197.8 44 189.8 44L169 44C161 44 161 29 169 29ZM206.8 29L221.4 29C229.4 29 229.4 44 221.4 44L206.8 44C198.8 44 198.8 29 206.8 29ZM238.4 29L246.8 29C254.8 29 254.8 44 246.8 44L238.4 44C230.4 44 230.4 29 238.4 29Z\"/><text id=\"w1\" class=\"word spot-text\" transform=\"translate(0 0)\" x=\"308.4\" y=\"46\" text-anchor=\"end\">fire</text><path id=\"t2\" class=\"fine\" d=\"M103.8 76.5L104.8 76.5\"/><path id=\"row2\" class=\"soft\" d=\"M24 69L44.8 69C52.8 69 52.8 84 44.8 84L24 84C16 84 16 69 24 69ZM61.8 69L76.4 69C84.4 69 84.4 84 76.4 84L61.8 84C53.8 84 53.8 69 61.8 69ZM93.4 69L101.8 69C109.8 69 109.8 84 101.8 84L93.4 84C85.4 84 85.4 69 93.4 69Z\"/><text id=\"w2\" class=\"word\" transform=\"translate(0 0)\" x=\"153.8\" y=\"86\" text-anchor=\"end\">ice</text><path id=\"t3\" class=\"fine\" d=\"M198 116.5L199 116.5\"/><path id=\"row3\" class=\"soft\" d=\"M24 109L44.8 109C52.8 109 52.8 124 44.8 124L24 124C16 124 16 109 24 109ZM61.8 109L82.6 109C90.6 109 90.6 124 82.6 124L61.8 124C53.8 124 53.8 109 61.8 109ZM99.6 109L120.4 109C128.4 109 128.4 124 120.4 124L99.6 124C91.6 124 91.6 109 99.6 109ZM137.4 109L170.6 109C178.6 109 178.6 124 170.6 124L137.4 124C129.4 124 129.4 109 137.4 109ZM187.6 109L196 109C204 109 204 124 196 124L187.6 124C179.6 124 179.6 109 187.6 109Z\"/><text id=\"w3\" class=\"word spot-text\" transform=\"translate(0 0)\" x=\"291.2\" y=\"126\" text-anchor=\"end\">desire</text><path id=\"t4\" class=\"fine\" d=\"M223.4 156.5L224.4 156.5\"/><path id=\"row4\" class=\"soft\" d=\"M24 149L26.2 149C34.2 149 34.2 164 26.2 164L24 164C16 164 16 149 24 149ZM43.2 149L64 149C72 149 72 164 64 164L43.2 164C35.2 164 35.2 149 43.2 149ZM81 149L101.8 149C109.8 149 109.8 164 101.8 164L81 164C73 164 73 149 81 149ZM118.8 149L145.8 149C153.8 149 153.8 164 145.8 164L118.8 164C110.8 164 110.8 149 118.8 149ZM162.8 149L177.4 149C185.4 149 185.4 164 177.4 164L162.8 164C154.8 164 154.8 149 162.8 149ZM194.4 149L221.4 149C229.4 149 229.4 164 221.4 164L194.4 164C186.4 164 186.4 149 194.4 149Z\"/><text id=\"w4\" class=\"word spot-text\" transform=\"translate(0 0)\" x=\"283\" y=\"166\" text-anchor=\"end\">fire</text><path id=\"t5\" class=\"fine\" d=\"M198.6 196.5L199.6 196.5\"/><path id=\"row5\" class=\"soft\" d=\"M24 189L38.6 189C46.6 189 46.6 204 38.6 204L24 204C16 204 16 189 24 189ZM55.6 189L64 189C72 189 72 204 64 204L55.6 204C47.6 204 47.6 189 55.6 189ZM81 189L89.4 189C97.4 189 97.4 204 89.4 204L81 204C73 204 73 189 81 189ZM106.4 189L121 189C129 189 129 204 121 204L106.4 204C98.4 204 98.4 189 106.4 189ZM138 189L146.4 189C154.4 189 154.4 204 146.4 204L138 204C130 204 130 189 138 189ZM163.4 189L196.6 189C204.6 189 204.6 204 196.6 204L163.4 204C155.4 204 155.4 189 163.4 189Z\"/><text id=\"w5\" class=\"word\" transform=\"translate(0 0)\" x=\"281.9\" y=\"206\" text-anchor=\"end\">twice</text><path id=\"t6\" class=\"fine\" d=\"M204.8 236.5L205.8 236.5\"/><path id=\"row6\" class=\"soft\" d=\"M24 229L26.2 229C34.2 229 34.2 244 26.2 244L24 244C16 244 16 229 24 229ZM43.2 229L70.2 229C78.2 229 78.2 244 70.2 244L43.2 244C35.2 244 35.2 229 43.2 229ZM87.2 229L89.4 229C97.4 229 97.4 244 89.4 244L87.2 244C79.2 244 79.2 229 87.2 229ZM106.4 229L127.2 229C135.2 229 135.2 244 127.2 244L106.4 244C98.4 244 98.4 229 106.4 229ZM144.2 229L177.4 229C185.4 229 185.4 244 177.4 244L144.2 244C136.2 244 136.2 229 144.2 229ZM194.4 229L202.8 229C210.8 229 210.8 244 202.8 244L194.4 244C186.4 244 186.4 229 194.4 229Z\"/><text id=\"w6\" class=\"word\" transform=\"translate(0 0)\" x=\"275.2\" y=\"246\" text-anchor=\"end\">hate</text><path id=\"t7\" class=\"fine\" d=\"M216.6 276.5L217.6 276.5\"/><path id=\"row7\" class=\"solid\" d=\"M24 269L32.4 269C40.4 269 40.4 284 32.4 284L24 284C16 284 16 269 24 269ZM49.4 269L64 269C72 269 72 284 64 284L49.4 284C41.4 284 41.4 269 49.4 269ZM81 269L101.8 269C109.8 269 109.8 284 101.8 284L81 284C73 284 73 269 81 269ZM118.8 269L133.4 269C141.4 269 141.4 284 133.4 284L118.8 284C110.8 284 110.8 269 118.8 269ZM150.4 269L214.6 269C222.6 269 222.6 284 214.6 284L150.4 284C142.4 284 142.4 269 150.4 269Z\"/><text id=\"w7\" class=\"word\" transform=\"translate(0 0)\" x=\"266.6\" y=\"286\" text-anchor=\"end\">ice</text><path id=\"row8\" class=\"solid\" d=\"M24 309L32.4 309C40.4 309 40.4 324 32.4 324L24 324C16 324 16 309 24 309ZM49.4 309L70.2 309C78.2 309 78.2 324 70.2 324L49.4 324C41.4 324 41.4 309 49.4 309Z\"/><path id=\"row9\" class=\"solid\" d=\"M24 349L38.6 349C46.6 349 46.6 364 38.6 364L24 364C16 364 16 349 24 349ZM55.6 349L82.6 349C90.6 349 90.6 364 82.6 364L55.6 364C47.6 364 47.6 349 55.6 349Z\"/><path id=\"t8\" class=\"fine\" d=\"M72.2 316.5L73.2 316.5\"/><path id=\"t9\" class=\"fine\" d=\"M84.6 356.5L85.6 356.5\"/><text id=\"w8\" class=\"word\" transform=\"translate(0 0)\" x=\"151.9\" y=\"326\" text-anchor=\"end\">great</text><text id=\"w9\" class=\"word\" transform=\"translate(0 0)\" x=\"184.1\" y=\"366\" text-anchor=\"end\">suffice</text></svg>"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Fire and Ice, by Robert Frost. Poetry Foundation",
+    "url": "https://www.poetryfoundation.org/poems/44263/fire-and-ice",
+    "quote": "To say that for destruction ice",
+    "where": "Line 7"
+   }
+  },
+  {
+   "title": "Line 8",
+   "claim": "Is also great",
+   "why": "It shows how much a poet can do by praising the wrong thing politely.",
+   "text": "Is also great\n\nGreat here means very good at its job. It is what you would say of a restaurant, and he is saying it of the end of the world.",
+   "kind": "line",
+   "section": "Ice",
+   "scene": "A long icicle with a winner’s rosette pinned to it. The rosette is red.",
+   "glyph": "8",
+   "picture": "p_zncks1b6yr",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "“… ice / Is also great.” What does great mean there?",
+     "answer": "Very good at its job",
+     "parts": [
+      {
+       "says": "Very good at its job",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "Very good at its job",
+        "note": "The job happens to be ending the world."
+       },
+       {
+        "text": "Very large and heavy",
+        "note": "That is the older sense, as in the Great Lakes."
+       },
+       {
+        "text": "Noble and admired",
+        "note": "As in Alexander the Great. Ice makes no such claim."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Is also great",
+     "parts": [
+      {
+       "says": "Is also great",
+       "core": true,
+       "idea": "Line 8"
+      }
+     ],
+     "why": "The lines have shrunk to half their length, as if they were freezing up.",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "To say that for destruction ice",
+      "line": "Is also great",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Is also great",
+     "parts": [
+      {
+       "says": "Is also great",
+       "core": true,
+       "idea": "Line 8"
+      }
+     ],
+     "why": "Also is the cool word. It could be adding a side dish.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "To say that for destruction ice",
+      "line": "Is also great",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Is also great",
+     "parts": [
+      {
+       "says": "Is also great",
+       "core": true,
+       "idea": "Line 8"
+      }
+     ],
+     "why": "Three small words, and ice has caught up with fire.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "To say that for destruction ice",
+      "line": "Is also great",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "In “Fire and Ice”, Frost praises the cold in three words. Say them.",
+     "answer": "Is also great",
+     "parts": [
+      {
+       "says": "Is also great",
+       "core": true,
+       "idea": "Line 8"
+      }
+     ],
+     "why": "Say it cheerfully, and it gets worse.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "Is also great",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Fire and Ice, by Robert Frost. Poetry Foundation",
+    "url": "https://www.poetryfoundation.org/poems/44263/fire-and-ice",
+    "quote": "Is also great",
+    "where": "Line 8"
+   }
+  },
+  {
+   "title": "Line 9",
+   "claim": "And would suffice.",
+   "why": "You will hear how cold a mild word can be.",
+   "text": "And would suffice.\n\nTo suffice is to be enough, and no more than enough. It is a word for a packed lunch. He uses it for the end of the world, and he does not raise his voice. Nothing in the poem is colder.",
+   "kind": "line",
+   "section": "Ice",
+   "scene": "A single snowflake that has settled on a candle and put it out. The last ember on the wick is red.",
+   "glyph": "9",
+   "picture": "p_pjvt4xmmwc",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "It is a cold night, and you are told that one blanket “will suffice”. How warm will you be?",
+     "answer": "Warm enough, and no warmer",
+     "parts": [
+      {
+       "says": "Warm enough, and no warmer",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "Warm enough, and no warmer",
+        "note": "To suffice is to reach the mark and stop there."
+       },
+       {
+        "text": "As warm as you could wish",
+        "note": "That would be plenty. To suffice is only to do."
+       },
+       {
+        "text": "Not quite warm enough",
+        "note": "It sounds grudging, but it does promise enough."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "And would suffice.",
+     "parts": [
+      {
+       "says": "And would suffice.",
+       "core": true,
+       "idea": "Line 9"
+      }
+     ],
+     "why": "Suffice is enough in its Sunday clothes: the quiet word from line 6 has come back.",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "Is also great",
+      "line": "And would suffice.",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "And would suffice.",
+     "parts": [
+      {
+       "says": "And would suffice.",
+       "core": true,
+       "idea": "Line 9"
+      }
+     ],
+     "why": "No bang and no scream. The world ends with a shrug.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "Is also great",
+      "line": "And would suffice.",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "And would suffice.",
+     "parts": [
+      {
+       "says": "And would suffice.",
+       "core": true,
+       "idea": "Line 9"
+      }
+     ],
+     "why": "Ice, twice, ice, suffice. The cold has the last rhyme.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "Is also great",
+      "line": "And would suffice.",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "“Fire and Ice” ends on a verdict that sounds like a shrug. Say it.",
+     "answer": "And would suffice.",
+     "parts": [
+      {
+       "says": "And would suffice.",
+       "core": true,
+       "idea": "Line 9"
+      }
+     ],
+     "why": "It is the voice of somebody closing a ledger.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "And would suffice.",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "Say the last three lines.",
+     "answer": "To say that for destruction ice\nIs also great\nAnd would suffice.",
+     "parts": [
+      {
+       "says": "To say that for destruction ice",
+       "core": true,
+       "idea": "Line 7"
+      },
+      {
+       "says": "Is also great",
+       "core": true,
+       "idea": "Line 8"
+      },
+      {
+       "says": "And would suffice.",
+       "core": true,
+       "idea": "Line 9"
+      }
+     ],
+     "why": "Eight syllables, then four, then four. It closes like a door.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "I think I know enough of hate",
+      "line": "To say that for destruction ice\nIs also great\nAnd would suffice.",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "“Fire and Ice”, by Robert Frost. Say all of it.",
+     "answer": "Some say the world will end in fire,\nSome say in ice.\nFrom what I’ve tasted of desire\nI hold with those who favor fire.\nBut if it had to perish twice,\nI think I know enough of hate\nTo say that for destruction ice\nIs also great\nAnd would suffice.",
+     "parts": [
+      {
+       "says": "Some say the world will end in fire,",
+       "core": true,
+       "idea": "Line 1"
+      },
+      {
+       "says": "Some say in ice.",
+       "core": true,
+       "idea": "Line 2"
+      },
+      {
+       "says": "From what I’ve tasted of desire",
+       "core": true,
+       "idea": "Line 3"
+      },
+      {
+       "says": "I hold with those who favor fire.",
+       "core": true,
+       "idea": "Line 4"
+      },
+      {
+       "says": "But if it had to perish twice,",
+       "core": true,
+       "idea": "Line 5"
+      },
+      {
+       "says": "I think I know enough of hate",
+       "core": true,
+       "idea": "Line 6"
+      },
+      {
+       "says": "To say that for destruction ice",
+       "core": true,
+       "idea": "Line 7"
+      },
+      {
+       "says": "Is also great",
+       "core": true,
+       "idea": "Line 8"
+      },
+      {
+       "says": "And would suffice.",
+       "core": true,
+       "idea": "Line 9"
+      }
+     ],
+     "why": "Nine lines, and the world has ended in two different ways.",
+     "rung": 5,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "Some say the world will end in fire,\nSome say in ice.\nFrom what I’ve tasted of desire\nI hold with those who favor fire.\nBut if it had to perish twice,\nI think I know enough of hate\nTo say that for destruction ice\nIs also great\nAnd would suffice.",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Fire and Ice, by Robert Frost. Poetry Foundation",
+    "url": "https://www.poetryfoundation.org/poems/44263/fire-and-ice",
+    "quote": "And would suffice.",
+    "where": "Line 9"
+   }
+  }
+ ]
+}

@@ -1,0 +1,1747 @@
+{
+ "slug": "moby-dick",
+ "title": "Words from Moby-Dick",
+ "about": "Twelve words worth owning from the first chapter, each met in Melville’s own sentence, and what has become of it since.",
+ "kind": "subject",
+ "keep": 0.9,
+ "ink": "viridian",
+ "cover": "Portentous",
+ "pictures": [
+  {
+   "id": "p_x9v6vfh7sj",
+   "alt": "A fist banging a table so hard that a cup jumps"
+  },
+  {
+   "id": "p_c1z0672hwf",
+   "alt": "A cane knocking a top hat off a man’s head"
+  },
+  {
+   "id": "p_ggn5m7dzes",
+   "alt": "A tiny island with one shuttered house on it"
+  },
+  {
+   "id": "p_pmkfzc53tm",
+   "alt": "A ring of footprints around a small lighthouse"
+  },
+  {
+   "id": "p_fq66ty5g1z",
+   "alt": "A daydreaming young man with a seagull asleep on his head"
+  },
+  {
+   "id": "p_mnnv2c9pdb",
+   "alt": "A hand pushing away a plate with a fish head on it"
+  },
+  {
+   "id": "p_h1ta2naavg",
+   "alt": "A roast chicken with one small knob of butter on top"
+  },
+  {
+   "id": "p_md4z8e8vc1",
+   "alt": "A pot of boiling roots, a thick drop falling from the ladle"
+  },
+  {
+   "id": "p_jajaaw9eat",
+   "alt": "A gentleman bowing low as a coin drops into his palm"
+  },
+  {
+   "id": "p_vtxy2kz3sy",
+   "alt": "A hand offering a berry to a bird at the door of a cage"
+  },
+  {
+   "id": "p_40cwzpy4eq",
+   "alt": "The huge tail of a whale rising beside a tiny rowing boat"
+  },
+  {
+   "id": "p_xkd5j0vqab",
+   "alt": "A small whale floating out of the open top of a sailor’s head"
+  }
+ ],
+ "ideas": [
+  {
+   "title": "Spleen",
+   "claim": "Spleen is bad temper, named after the organ that was once blamed for it.",
+   "why": "You can say exactly what a bad day makes people do to the innocent.",
+   "text": "Ishmael, who tells the story, goes to sea for his health: “It is a way I have of driving off the spleen and regulating the circulation.” He is not ill. The spleen is a fist-sized organ beside the stomach that cleans the blood, and for centuries people blamed it for gloom and bad temper alike. The gloom has gone out of the word. The temper lives on: to vent your spleen is to let your anger out on somebody. That gets muddled with spilling your guts, which is telling secrets, and takes a different organ.",
+   "kind": "word",
+   "section": "",
+   "scene": "A fist coming down on a small table so hard that the cup on it jumps into the air. The fist is red.",
+   "picture": "p_x9v6vfh7sj",
+   "needs": [],
+   "like": [
+    "Hypo"
+   ],
+   "questions": [
+    {
+     "prompt": "“It is a way I have of driving off the spleen.” What does Ishmael want to be rid of?",
+     "answer": "A black mood",
+     "parts": [
+      {
+       "says": "A black mood",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "A black mood",
+        "note": "He says so himself: it is a damp, drizzly November in his soul."
+       },
+       {
+        "text": "A stomach ache",
+        "note": "The spleen does sit beside the stomach, but he is talking about his mood."
+       },
+       {
+        "text": "A blood disease",
+        "note": "The spleen does clean the blood, but he is talking about his mood."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "Which organ do you vent when you let your anger out on somebody?",
+     "answer": "Your spleen",
+     "parts": [
+      {
+       "says": "The spleen",
+       "core": true
+      }
+     ],
+     "why": "You can live without the organ itself.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "spleen",
+       "the spleen"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "What does spleen mean when it is not the organ?",
+     "answer": "Bad temper",
+     "parts": [
+      {
+       "says": "Ill temper, anger or gloom",
+       "core": true
+      }
+     ],
+     "why": "Melville leans toward gloom. We lean toward anger.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "anger",
+       "gloom",
+       "a bad mood"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "How did spleen, the name of an organ, become a word for bad temper?",
+     "answer": "People believed that dark moods came from it",
+     "parts": [
+      {
+       "says": "It was once thought to cause gloom or anger",
+       "core": true
+      }
+     ],
+     "why": "The heart got love, the liver got courage, and the spleen got what was left.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "The minister lost the vote, and then he shouted at his driver, his cook and the dog. What was he venting, if it has to be an organ?",
+     "answer": "His spleen",
+     "parts": [
+      {
+       "says": "His spleen",
+       "core": true
+      }
+     ],
+     "why": "None of them had voted.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "spleen"
+      ],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Write one sentence of your own in which somebody vents their spleen.",
+     "answer": "After the meeting she vented her spleen on the coffee machine.",
+     "parts": [
+      {
+       "says": "Somebody lets anger or bad temper out on someone or something",
+       "core": true
+      }
+     ],
+     "why": "Now say it aloud once. The organ will not mind.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Herman Melville, Moby-Dick; or, The Whale (1851). Project Gutenberg",
+    "url": "https://www.gutenberg.org/files/2701/2701-h/2701-h.htm",
+    "quote": "It is a way I have of driving off the spleen and regulating the circulation.",
+    "where": "Chapter 1, Loomings"
+   }
+  },
+  {
+   "title": "Hypo",
+   "claim": "A hypo was a fit of gloom. It is short for hypochondria, which meant low spirits before it meant imaginary illness.",
+   "why": "You learn one small piece of Greek that opens a great many medical words.",
+   "text": "Ishmael knows that it is time to sail “whenever my hypos get such an upper hand of me” that he wants to go out and knock people’s hats off. A hypo was a fit of black gloom. “That gives me the hypo whenever I think of it,” wrote Abraham Lincoln in 1837. It is short for hypochondria, which meant low spirits then, thought to rise from just under the ribs. Greek *hypo* is “under”. Since then hypochondria has turned into worrying about illnesses you do not have, and a hypo into low blood sugar, hypoglycemia, which is something else altogether.",
+   "kind": "word",
+   "section": "",
+   "scene": "A cane knocking a tall top hat off a gentleman’s head. The flying hat is red.",
+   "picture": "p_c1z0672hwf",
+   "needs": [],
+   "like": [
+    "Spleen"
+   ],
+   "questions": [
+    {
+     "prompt": "“… whenever my hypos get such an upper hand of me …” What are Ishmael’s hypos?",
+     "answer": "Fits of gloom",
+     "parts": [
+      {
+       "says": "Fits of gloom",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "Fits of gloom",
+        "note": "He cures them by going to sea."
+       },
+       {
+        "text": "Attacks of hunger",
+        "note": "Low blood sugar can feel like that, and it is what a hypo is now. This is an older one."
+       },
+       {
+        "text": "Imagined illnesses",
+        "note": "That is hypochondria today. In 1851 it still meant low spirits."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "Greek hyper is “over”. What is hypo?",
+     "answer": "Under",
+     "parts": [
+      {
+       "says": "Under, below or beneath",
+       "core": true
+      }
+     ],
+     "why": "A hypodermic needle goes under the skin.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "below",
+       "beneath"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Abraham Lincoln complained that something gave him “the hypo”. What did he mean?",
+     "answer": "Low spirits",
+     "parts": [
+      {
+       "says": "Gloom, low spirits or depression",
+       "core": true
+      }
+     ],
+     "why": "He suffered from it for most of his life.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "gloom",
+       "melancholy",
+       "depression"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Hypochondria takes its name from the part of the body just under the ribs. Why was a word for gloom found there?",
+     "answer": "Low moods were thought to come from the organs in that place",
+     "parts": [
+      {
+       "says": "People believed that gloom came from the organs there",
+       "core": true
+      }
+     ],
+     "why": "The spleen lies there too, which is no accident.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Your friend is sure that every cough is the beginning of the end. What do we call that now, with the long word that gave Ishmael his hypos?",
+     "answer": "Hypochondria",
+     "parts": [
+      {
+       "says": "Hypochondria",
+       "core": true
+      }
+     ],
+     "why": "To Ishmael it would have meant only that your friend was sad.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "being a hypochondriac",
+       "he is a hypochondriac"
+      ],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Herman Melville, Moby-Dick; or, The Whale (1851). Project Gutenberg",
+    "url": "https://www.gutenberg.org/files/2701/2701-h/2701-h.htm",
+    "quote": "whenever my hypos get such an upper hand of me, that it requires a strong moral principle to prevent me from deliberately stepping into the street, and methodically knocking people’s hats off",
+    "where": "Chapter 1, Loomings"
+   }
+  },
+  {
+   "title": "Insular",
+   "claim": "Insular means “of an island”, and so cut off, with little interest in the world outside.",
+   "why": "You get a fair word for a closed circle, with a picture inside it.",
+   "text": "“There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs”: Melville means only that Manhattan is an island. *Insula* is Latin for one. A peninsula is almost an island, and insulin is made in little islands of cells in the pancreas. But islands have a reputation, and today insular is hardly ever about water. An insular town, family or profession lives as if there were sea all round it, and is not curious about the other shore. It is easily confused with insulated, which only means protected, from cold or noise or bad news.",
+   "kind": "word",
+   "section": "",
+   "scene": "A tiny round island filled to the edge by one stone house with its door shut and its shutters closed. The door is red.",
+   "picture": "p_ggn5m7dzes",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "“There now is your insular city of the Manhattoes.” What is Melville telling you about Manhattan?",
+     "answer": "It is on an island",
+     "parts": [
+      {
+       "says": "It is on an island",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "It is on an island",
+        "note": "Nothing more. The unkind sense is only the usual one now."
+       },
+       {
+        "text": "It is narrow-minded",
+        "note": "That is what the word mostly means now. Here it is only geography."
+       },
+       {
+        "text": "It is well protected",
+        "note": "That would be insulated, which is a cousin."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "Latin paene is “almost”. So a peninsula is almost a what?",
+     "answer": "An island",
+     "parts": [
+      {
+       "says": "An island",
+       "core": true
+      }
+     ],
+     "why": "Insula is the Latin. The English word island is no relation: it got its s by mistake, to match isle.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "island",
+       "an isle",
+       "isle"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "What is an insular person like?",
+     "answer": "Not interested in anything outside their own circle",
+     "parts": [
+      {
+       "says": "Narrow or inward-looking, with no interest in the world outside their own group",
+       "core": true
+      }
+     ],
+     "why": "You can be insular in the middle of the biggest city on Earth.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "narrow-minded",
+       "inward-looking",
+       "closed off"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "How did insular, a word for things on islands, come to mean narrow?",
+     "answer": "People on an island were thought to be cut off from other people’s ideas",
+     "parts": [
+      {
+       "says": "Being cut off by water stood for being cut off from other people and their ideas",
+       "core": true
+      }
+     ],
+     "why": "Sailors would object. To them the sea was a road.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "The firm hires only its own trainees, reads only its own reports and has never asked a customer anything. Which word for it has an island inside?",
+     "answer": "Insular",
+     "parts": [
+      {
+       "says": "Insular",
+       "core": true
+      }
+     ],
+     "why": "The sea around it is only in its head.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Write one sentence of your own about somebody or something that is insular.",
+     "answer": "The club was so insular that nobody had noticed the war was over.",
+     "parts": [
+      {
+       "says": "It describes a person or group as cut off from the outside world, or as having no interest in it",
+       "core": true
+      }
+     ],
+     "why": "It fits best on a place you know well.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Herman Melville, Moby-Dick; or, The Whale (1851). Project Gutenberg",
+    "url": "https://www.gutenberg.org/files/2701/2701-h/2701-h.htm",
+    "quote": "There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs—commerce surrounds it with her surf.",
+    "where": "Chapter 1, Loomings"
+   }
+  },
+  {
+   "title": "Circumambulate",
+   "claim": "To circumambulate something is to walk all the way around it.",
+   "why": "It is the longest way of going for a stroll, and you can take it apart like a clock.",
+   "text": "“Circumambulate the city of a dreamy Sabbath afternoon.” That is Ishmael’s advice, and he gives the way as well: Corlears Hook, Coenties Slip, Whitehall, northward, which is round the foot of Manhattan along the water. The word does what it says. *Circum* is “around”, as in circumference, and *ambulare* is “to walk”, as in amble. The first ambulances were hospitals that moved along with an army. It is a slow and rather solemn word, so pilgrims circumambulate a shrine. To circumnavigate is to go around by ship, and to circumvent is to get around a thing without facing it, often by a trick.",
+   "kind": "word",
+   "section": "",
+   "scene": "A pair of empty walking boots on a round track of footprints that circles a small lighthouse. The footprints are red.",
+   "picture": "p_pmkfzc53tm",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "“Circumambulate the city of a dreamy Sabbath afternoon.” What does Ishmael want you to do?",
+     "answer": "Walk all the way round it",
+     "parts": [
+      {
+       "says": "Walk all the way round it",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "Walk all the way round it",
+        "note": "Circum is around, and ambulare is to walk."
+       },
+       {
+        "text": "Sail all the way round it",
+        "note": "That would be to circumnavigate it."
+       },
+       {
+        "text": "Find some way to avoid it",
+        "note": "That would be to circumvent it."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "Circumference, circumstance, circumnavigate. What does the Latin circum mean?",
+     "answer": "Around",
+     "parts": [
+      {
+       "says": "Around",
+       "core": true
+      }
+     ],
+     "why": "Your circumstances are what stands around you.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "round",
+       "about"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "What does it mean to circumambulate something?",
+     "answer": "To walk all the way around it",
+     "parts": [
+      {
+       "says": "To walk",
+       "core": true
+      },
+      {
+       "says": "Around it",
+       "core": true
+      }
+     ],
+     "why": "Five syllables for something a toddler does to a tree.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "walk around it"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "What does circumambulate have in common with an ambulance?",
+     "answer": "Walking: both come from the Latin for “to walk”",
+     "parts": [
+      {
+       "says": "Both come from ambulare, to walk",
+       "core": true
+      }
+     ],
+     "why": "In French it was first an hôpital ambulant, a hospital that walked.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Before he bought the old car he walked slowly round it twice and kicked the tires. What had he done to it, in one very long word?",
+     "answer": "Circumambulated it",
+     "parts": [
+      {
+       "says": "He circumambulated it",
+       "core": true
+      }
+     ],
+     "why": "Twice.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "circumambulated",
+       "circumambulate"
+      ],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "“Circumambulate the city of a dreamy Sabbath afternoon.” So says Ishmael, and this is the foot of his city, Manhattan.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"water\" class=\"soft\" d=\"M-10.6 14L409.4 14L409.4 386L-10.6 386Z\"/><path id=\"piers\" class=\"paper fine\" d=\"M110.1 26.4L96.3 24L95.1 30.7L108.9 33.1M106.4 49.6L92.4 48.3L91.8 55.1L105.8 56.4M104.2 73L90.3 71.7L89.7 78.5L103.6 79.8M102.1 96.4L88.2 95.1L87.6 101.9L101.5 103.2M99.4 119.7L85.6 117.3L84.5 124L98.2 126.4M95.3 142.9L81.5 140.4L80.3 147.1L94.1 149.6M91.2 166L77.4 163.6L76.2 170.3L90 172.7M87.1 189.2L73.8 184.9L71.7 191.4L85.1 195.6M80 211.6L66.6 207.3L64.6 213.8L77.9 218M73 234L59.5 230.5L57.8 237.1L71.3 240.6M67.2 256.8L53.6 253.3L51.9 259.8L65.5 263.3M61.3 279.5L47.7 276.3L46.1 282.9L59.8 286.1M55.9 302.4L42.3 299.2L40.7 305.8L54.4 309M63.9 323.5L51.6 330.1L54.8 336.1L67.1 329.5M81.2 337.4L75.8 350.3L82.1 352.9L87.5 340M100.9 328.3L109 339.7L114.5 335.7L106.4 324.3M119.6 314.1L128.4 325L133.7 320.7L124.9 309.8M138.2 299.7L145.4 311.7L151.2 308.2L144 296.2M158.4 287.7L166.5 299.1L172 295.2L163.9 283.8M177.5 274.1L185.6 285.5L191.2 281.5L183 270.1M198.1 263.2L203.3 276.2L209.6 273.7L204.5 260.7M220.3 256.2L220.9 270.2L227.7 269.9L227.1 255.9M243.8 255.2L244.4 269.2L251.2 269L250.6 255M267.2 253.5L269.2 267.4L275.9 266.4L274 252.6M290.5 250.2L292.5 264.1L299.2 263.1L297.2 249.2M313.4 245.4L317.5 258.7L324 256.7L319.9 243.3M335.9 238.5L349.1 243.2L351.4 236.8L338.2 232.1M343.8 216.3L357 221L359.3 214.6L346.1 209.9M350.2 193.8L363.8 197L365.4 190.3L351.7 187.1M355.6 170.9L369.2 174.1L370.7 167.5L357.1 164.3M360.4 147.9L374.1 150.7L375.5 144L361.8 141.2M365.1 124.9L378.8 127.7L380.2 121L366.5 118.2M369.8 101.8L383.5 104.7L384.9 98L371.2 95.2M372 78.6L386 78.5L386 71.7L372 71.8M371.9 55.1L385.9 55L385.8 48.2L371.8 48.3M371.7 31.6L385.7 31.5L385.7 24.7L371.7 24.8\"/><path id=\"land\" class=\"paper\" d=\"M112.2 14L106.7 45.8L100.6 113.3L86.9 189.8L74 230.3L61.7 278L54.9 306.8L68.5 332L85.6 339.2L110.8 321.2L135.4 301.4L160.6 286.1L185.9 268.1L215.2 256.4L259.5 254.6L303.9 248.3L335.9 238.4L346.9 207.8L356.4 167.3L372.1 90.8L371.6 14Z\"/><path id=\"shore\" class=\"ink\" d=\"M112.2 14L106.7 45.8L100.6 113.3L86.9 189.8L74 230.3L61.7 278L54.9 306.8L68.5 332L85.6 339.2L110.8 321.2L135.4 301.4L160.6 286.1L185.9 268.1L215.2 256.4L259.5 254.6L303.9 248.3L335.9 238.4L346.9 207.8L356.4 167.3L372.1 90.8L371.6 14\"/><path id=\"ship/0\" class=\"paper ink\" d=\"M295.4 334C301.4 350 343.4 350 357.4 330L339.4 335Z\"/><path id=\"ship/1\" class=\"ink\" d=\"M311.4 337L311.4 292M333.4 336L333.4 286\"/><path id=\"ship/2\" class=\"paper ink\" d=\"M303.4 298C311.4 302 317.4 302 321.4 298L323.4 318C315.4 322 307.4 322 301.4 318Z\"/><path id=\"ship/3\" class=\"paper ink\" d=\"M325.4 292C333.4 296 339.4 296 343.4 292L346.4 317C338.4 321 330.4 321 324.4 317Z\"/><path id=\"walker/0\" class=\"ink\" d=\"M308.4 179L333.4 165\"/><path id=\"walker/1\" class=\"solid\" d=\"M327.4 160C335.4 156 343.4 162 342.4 170C341.4 177 331.4 178 328.4 172C326.4 168 325.4 163 327.4 160Z\"/><path id=\"walker/2\" class=\"solid\" d=\"M309.4 195L300.4 211L296.4 210L295.4 213L304.4 214L315.4 199L319.4 212L317.4 214L325.4 214L323.4 210L320.4 194Z\"/><path id=\"walker/3\" class=\"solid\" d=\"M305.4 178C306.4 174 317.4 174 319.4 179L323.4 199L305.4 199Z\"/><path id=\"walker/4\" class=\"solid\" d=\"M306.4 168C306.4 162 316.4 162 316.4 168C316.4 174 306.4 174 306.4 168Z\"/><path id=\"walker/5\" class=\"solid\" d=\"M301.4 165L321.4 165L321.4 163L317.4 163C317.4 155 305.4 155 305.4 163L301.4 163Z\"/><text id=\"town\" class=\"label\" x=\"213.4\" y=\"132\" text-anchor=\"middle\">Manhattan</text></svg>"
+      },
+      {
+       "say": "*Circum* is Latin for around, as in circumference. So the way leads along the edge, not across the middle.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"water\" class=\"soft\" d=\"M-10.6 14L409.4 14L409.4 386L-10.6 386Z\"/><path id=\"piers\" class=\"paper fine\" d=\"M110.1 26.4L96.3 24L95.1 30.7L108.9 33.1M106.4 49.6L92.4 48.3L91.8 55.1L105.8 56.4M104.2 73L90.3 71.7L89.7 78.5L103.6 79.8M102.1 96.4L88.2 95.1L87.6 101.9L101.5 103.2M99.4 119.7L85.6 117.3L84.5 124L98.2 126.4M95.3 142.9L81.5 140.4L80.3 147.1L94.1 149.6M91.2 166L77.4 163.6L76.2 170.3L90 172.7M87.1 189.2L73.8 184.9L71.7 191.4L85.1 195.6M80 211.6L66.6 207.3L64.6 213.8L77.9 218M73 234L59.5 230.5L57.8 237.1L71.3 240.6M67.2 256.8L53.6 253.3L51.9 259.8L65.5 263.3M61.3 279.5L47.7 276.3L46.1 282.9L59.8 286.1M55.9 302.4L42.3 299.2L40.7 305.8L54.4 309M63.9 323.5L51.6 330.1L54.8 336.1L67.1 329.5M81.2 337.4L75.8 350.3L82.1 352.9L87.5 340M100.9 328.3L109 339.7L114.5 335.7L106.4 324.3M119.6 314.1L128.4 325L133.7 320.7L124.9 309.8M138.2 299.7L145.4 311.7L151.2 308.2L144 296.2M158.4 287.7L166.5 299.1L172 295.2L163.9 283.8M177.5 274.1L185.6 285.5L191.2 281.5L183 270.1M198.1 263.2L203.3 276.2L209.6 273.7L204.5 260.7M220.3 256.2L220.9 270.2L227.7 269.9L227.1 255.9M243.8 255.2L244.4 269.2L251.2 269L250.6 255M267.2 253.5L269.2 267.4L275.9 266.4L274 252.6M290.5 250.2L292.5 264.1L299.2 263.1L297.2 249.2M313.4 245.4L317.5 258.7L324 256.7L319.9 243.3M335.9 238.5L349.1 243.2L351.4 236.8L338.2 232.1M343.8 216.3L357 221L359.3 214.6L346.1 209.9M350.2 193.8L363.8 197L365.4 190.3L351.7 187.1M355.6 170.9L369.2 174.1L370.7 167.5L357.1 164.3M360.4 147.9L374.1 150.7L375.5 144L361.8 141.2M365.1 124.9L378.8 127.7L380.2 121L366.5 118.2M369.8 101.8L383.5 104.7L384.9 98L371.2 95.2M372 78.6L386 78.5L386 71.7L372 71.8M371.9 55.1L385.9 55L385.8 48.2L371.8 48.3M371.7 31.6L385.7 31.5L385.7 24.7L371.7 24.8\"/><path id=\"land\" class=\"paper\" d=\"M112.2 14L106.7 45.8L100.6 113.3L86.9 189.8L74 230.3L61.7 278L54.9 306.8L68.5 332L85.6 339.2L110.8 321.2L135.4 301.4L160.6 286.1L185.9 268.1L215.2 256.4L259.5 254.6L303.9 248.3L335.9 238.4L346.9 207.8L356.4 167.3L372.1 90.8L371.6 14Z\"/><path id=\"shore\" class=\"ink\" d=\"M112.2 14L106.7 45.8L100.6 113.3L86.9 189.8L74 230.3L61.7 278L54.9 306.8L68.5 332L85.6 339.2L110.8 321.2L135.4 301.4L160.6 286.1L185.9 268.1L215.2 256.4L259.5 254.6L303.9 248.3L335.9 238.4L346.9 207.8L356.4 167.3L372.1 90.8L371.6 14\"/><path id=\"ship/0\" class=\"paper ink\" d=\"M295.4 334C301.4 350 343.4 350 357.4 330L339.4 335Z\"/><path id=\"ship/1\" class=\"ink\" d=\"M311.4 337L311.4 292M333.4 336L333.4 286\"/><path id=\"ship/2\" class=\"paper ink\" d=\"M303.4 298C311.4 302 317.4 302 321.4 298L323.4 318C315.4 322 307.4 322 301.4 318Z\"/><path id=\"ship/3\" class=\"paper ink\" d=\"M325.4 292C333.4 296 339.4 296 343.4 292L346.4 317C338.4 321 330.4 321 324.4 317Z\"/><path id=\"ring\" class=\"ink dash\" d=\"M311.4 212C303.1 214.5 277.4 223.8 261.4 227C245.4 230.2 230.1 228.3 215.4 231C200.7 233.7 186.7 237 173.4 243C160.1 249 141.7 263 135.4 267M135.4 267C132.1 269.7 121.2 279 115.4 283C109.6 287 103.9 292.2 100.4 291C96.9 289.8 93.4 286.2 94.4 276C95.4 265.8 101.4 246.7 106.4 230C111.4 213.3 119.2 191.7 124.4 176C129.6 160.3 133.7 147.7 137.4 136C141.1 124.3 144.9 111 146.4 106M146.4 106C147.9 101 151.6 85.3 155.4 76C159.2 66.7 162.7 56 169.4 50C176.1 44 183.7 41.8 195.4 40C207.1 38.2 220.4 39 239.4 39C258.4 39 293.4 37.8 309.4 40C325.4 42.2 330.1 43.3 335.4 52C340.7 60.7 342.4 74 341.4 92C340.4 110 334.4 140 329.4 160C324.4 180 314.4 203.3 311.4 212\"/><path id=\"walker/0\" class=\"ink\" d=\"M308.4 179L333.4 165\"/><path id=\"walker/1\" class=\"solid\" d=\"M327.4 160C335.4 156 343.4 162 342.4 170C341.4 177 331.4 178 328.4 172C326.4 168 325.4 163 327.4 160Z\"/><path id=\"walker/2\" class=\"solid\" d=\"M309.4 195L300.4 211L296.4 210L295.4 213L304.4 214L315.4 199L319.4 212L317.4 214L325.4 214L323.4 210L320.4 194Z\"/><path id=\"walker/3\" class=\"solid\" d=\"M305.4 178C306.4 174 317.4 174 319.4 179L323.4 199L305.4 199Z\"/><path id=\"walker/4\" class=\"solid\" d=\"M306.4 168C306.4 162 316.4 162 316.4 168C316.4 174 306.4 174 306.4 168Z\"/><path id=\"walker/5\" class=\"solid\" d=\"M301.4 165L321.4 165L321.4 163L317.4 163C317.4 155 305.4 155 305.4 163L301.4 163Z\"/><text id=\"circum\" class=\"word\" x=\"217.4\" y=\"132\" text-anchor=\"middle\">circum</text></svg>",
+       "guess": {
+        "prompt": "The rest of the word is *ambulare*, as in ambulance. What did that mean?",
+        "options": [
+         "To walk",
+         "To heal",
+         "To hurry"
+        ],
+        "right": 0
+       }
+      },
+      {
+       "say": "*Ambulare* was to walk. An ambulance was first a hospital that walked along with an army.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"water\" class=\"soft\" d=\"M-10.6 14L409.4 14L409.4 386L-10.6 386Z\"/><path id=\"piers\" class=\"paper fine\" d=\"M110.1 26.4L96.3 24L95.1 30.7L108.9 33.1M106.4 49.6L92.4 48.3L91.8 55.1L105.8 56.4M104.2 73L90.3 71.7L89.7 78.5L103.6 79.8M102.1 96.4L88.2 95.1L87.6 101.9L101.5 103.2M99.4 119.7L85.6 117.3L84.5 124L98.2 126.4M95.3 142.9L81.5 140.4L80.3 147.1L94.1 149.6M91.2 166L77.4 163.6L76.2 170.3L90 172.7M87.1 189.2L73.8 184.9L71.7 191.4L85.1 195.6M80 211.6L66.6 207.3L64.6 213.8L77.9 218M73 234L59.5 230.5L57.8 237.1L71.3 240.6M67.2 256.8L53.6 253.3L51.9 259.8L65.5 263.3M61.3 279.5L47.7 276.3L46.1 282.9L59.8 286.1M55.9 302.4L42.3 299.2L40.7 305.8L54.4 309M63.9 323.5L51.6 330.1L54.8 336.1L67.1 329.5M81.2 337.4L75.8 350.3L82.1 352.9L87.5 340M100.9 328.3L109 339.7L114.5 335.7L106.4 324.3M119.6 314.1L128.4 325L133.7 320.7L124.9 309.8M138.2 299.7L145.4 311.7L151.2 308.2L144 296.2M158.4 287.7L166.5 299.1L172 295.2L163.9 283.8M177.5 274.1L185.6 285.5L191.2 281.5L183 270.1M198.1 263.2L203.3 276.2L209.6 273.7L204.5 260.7M220.3 256.2L220.9 270.2L227.7 269.9L227.1 255.9M243.8 255.2L244.4 269.2L251.2 269L250.6 255M267.2 253.5L269.2 267.4L275.9 266.4L274 252.6M290.5 250.2L292.5 264.1L299.2 263.1L297.2 249.2M313.4 245.4L317.5 258.7L324 256.7L319.9 243.3M335.9 238.5L349.1 243.2L351.4 236.8L338.2 232.1M343.8 216.3L357 221L359.3 214.6L346.1 209.9M350.2 193.8L363.8 197L365.4 190.3L351.7 187.1M355.6 170.9L369.2 174.1L370.7 167.5L357.1 164.3M360.4 147.9L374.1 150.7L375.5 144L361.8 141.2M365.1 124.9L378.8 127.7L380.2 121L366.5 118.2M369.8 101.8L383.5 104.7L384.9 98L371.2 95.2M372 78.6L386 78.5L386 71.7L372 71.8M371.9 55.1L385.9 55L385.8 48.2L371.8 48.3M371.7 31.6L385.7 31.5L385.7 24.7L371.7 24.8\"/><path id=\"land\" class=\"paper\" d=\"M112.2 14L106.7 45.8L100.6 113.3L86.9 189.8L74 230.3L61.7 278L54.9 306.8L68.5 332L85.6 339.2L110.8 321.2L135.4 301.4L160.6 286.1L185.9 268.1L215.2 256.4L259.5 254.6L303.9 248.3L335.9 238.4L346.9 207.8L356.4 167.3L372.1 90.8L371.6 14Z\"/><path id=\"shore\" class=\"ink\" d=\"M112.2 14L106.7 45.8L100.6 113.3L86.9 189.8L74 230.3L61.7 278L54.9 306.8L68.5 332L85.6 339.2L110.8 321.2L135.4 301.4L160.6 286.1L185.9 268.1L215.2 256.4L259.5 254.6L303.9 248.3L335.9 238.4L346.9 207.8L356.4 167.3L372.1 90.8L371.6 14\"/><path id=\"ship/0\" class=\"paper ink\" d=\"M295.4 334C301.4 350 343.4 350 357.4 330L339.4 335Z\"/><path id=\"ship/1\" class=\"ink\" d=\"M311.4 337L311.4 292M333.4 336L333.4 286\"/><path id=\"ship/2\" class=\"paper ink\" d=\"M303.4 298C311.4 302 317.4 302 321.4 298L323.4 318C315.4 322 307.4 322 301.4 318Z\"/><path id=\"ship/3\" class=\"paper ink\" d=\"M325.4 292C333.4 296 339.4 296 343.4 292L346.4 317C338.4 321 330.4 321 324.4 317Z\"/><path id=\"ring\" class=\"ink dash\" d=\"M311.4 212C303.1 214.5 277.4 223.8 261.4 227C245.4 230.2 230.1 228.3 215.4 231C200.7 233.7 186.7 237 173.4 243C160.1 249 141.7 263 135.4 267M135.4 267C132.1 269.7 121.2 279 115.4 283C109.6 287 103.9 292.2 100.4 291C96.9 289.8 93.4 286.2 94.4 276C95.4 265.8 101.4 246.7 106.4 230C111.4 213.3 119.2 191.7 124.4 176C129.6 160.3 133.7 147.7 137.4 136C141.1 124.3 144.9 111 146.4 106M146.4 106C147.9 101 151.6 85.3 155.4 76C159.2 66.7 162.7 56 169.4 50C176.1 44 183.7 41.8 195.4 40C207.1 38.2 220.4 39 239.4 39C258.4 39 293.4 37.8 309.4 40C325.4 42.2 330.1 43.3 335.4 52C340.7 60.7 342.4 74 341.4 92C340.4 110 334.4 140 329.4 160C324.4 180 314.4 203.3 311.4 212\"/><path id=\"way1\" class=\"spot-line\" d=\"M311.4 212C303.1 214.5 277.4 223.8 261.4 227C245.4 230.2 230.1 228.3 215.4 231C200.7 233.7 186.7 237 173.4 243C160.1 249 141.7 263 135.4 267\"/><path id=\"walker/0\" class=\"ink\" transform=\"translate(-2.4 3.3) rotate(104 204.4 170) rotate(-104 311.4 212) translate(0 0)\" d=\"M308.4 179L333.4 165\"/><path id=\"walker/1\" class=\"solid\" transform=\"translate(-2.4 3.3) rotate(104 204.4 170) rotate(-104 311.4 212) translate(0 0)\" d=\"M327.4 160C335.4 156 343.4 162 342.4 170C341.4 177 331.4 178 328.4 172C326.4 168 325.4 163 327.4 160Z\"/><path id=\"walker/2\" class=\"solid\" transform=\"translate(-2.4 3.3) rotate(104 204.4 170) rotate(-104 311.4 212) translate(0 0)\" d=\"M309.4 195L300.4 211L296.4 210L295.4 213L304.4 214L315.4 199L319.4 212L317.4 214L325.4 214L323.4 210L320.4 194Z\"/><path id=\"walker/3\" class=\"solid\" transform=\"translate(-2.4 3.3) rotate(104 204.4 170) rotate(-104 311.4 212) translate(0 0)\" d=\"M305.4 178C306.4 174 317.4 174 319.4 179L323.4 199L305.4 199Z\"/><path id=\"walker/4\" class=\"solid\" transform=\"translate(-2.4 3.3) rotate(104 204.4 170) rotate(-104 311.4 212) translate(0 0)\" d=\"M306.4 168C306.4 162 316.4 162 316.4 168C316.4 174 306.4 174 306.4 168Z\"/><path id=\"walker/5\" class=\"solid\" transform=\"translate(-2.4 3.3) rotate(104 204.4 170) rotate(-104 311.4 212) translate(0 0)\" d=\"M301.4 165L321.4 165L321.4 163L317.4 163C317.4 155 305.4 155 305.4 163L301.4 163Z\"/><text id=\"circum\" class=\"word\" x=\"217.4\" y=\"132\" text-anchor=\"middle\">circum</text><text id=\"ambulare\" class=\"word\" x=\"221.4\" y=\"177\" text-anchor=\"middle\">ambulare</text></svg>"
+      },
+      {
+       "say": "He goes round the tip, by Whitehall, and northward. And everywhere along the water people stand and stare out to sea.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"water\" class=\"soft\" d=\"M-10.6 14L409.4 14L409.4 386L-10.6 386Z\"/><path id=\"piers\" class=\"paper fine\" d=\"M110.1 26.4L96.3 24L95.1 30.7L108.9 33.1M106.4 49.6L92.4 48.3L91.8 55.1L105.8 56.4M104.2 73L90.3 71.7L89.7 78.5L103.6 79.8M102.1 96.4L88.2 95.1L87.6 101.9L101.5 103.2M99.4 119.7L85.6 117.3L84.5 124L98.2 126.4M95.3 142.9L81.5 140.4L80.3 147.1L94.1 149.6M91.2 166L77.4 163.6L76.2 170.3L90 172.7M87.1 189.2L73.8 184.9L71.7 191.4L85.1 195.6M80 211.6L66.6 207.3L64.6 213.8L77.9 218M73 234L59.5 230.5L57.8 237.1L71.3 240.6M67.2 256.8L53.6 253.3L51.9 259.8L65.5 263.3M61.3 279.5L47.7 276.3L46.1 282.9L59.8 286.1M55.9 302.4L42.3 299.2L40.7 305.8L54.4 309M63.9 323.5L51.6 330.1L54.8 336.1L67.1 329.5M81.2 337.4L75.8 350.3L82.1 352.9L87.5 340M100.9 328.3L109 339.7L114.5 335.7L106.4 324.3M119.6 314.1L128.4 325L133.7 320.7L124.9 309.8M138.2 299.7L145.4 311.7L151.2 308.2L144 296.2M158.4 287.7L166.5 299.1L172 295.2L163.9 283.8M177.5 274.1L185.6 285.5L191.2 281.5L183 270.1M198.1 263.2L203.3 276.2L209.6 273.7L204.5 260.7M220.3 256.2L220.9 270.2L227.7 269.9L227.1 255.9M243.8 255.2L244.4 269.2L251.2 269L250.6 255M267.2 253.5L269.2 267.4L275.9 266.4L274 252.6M290.5 250.2L292.5 264.1L299.2 263.1L297.2 249.2M313.4 245.4L317.5 258.7L324 256.7L319.9 243.3M335.9 238.5L349.1 243.2L351.4 236.8L338.2 232.1M343.8 216.3L357 221L359.3 214.6L346.1 209.9M350.2 193.8L363.8 197L365.4 190.3L351.7 187.1M355.6 170.9L369.2 174.1L370.7 167.5L357.1 164.3M360.4 147.9L374.1 150.7L375.5 144L361.8 141.2M365.1 124.9L378.8 127.7L380.2 121L366.5 118.2M369.8 101.8L383.5 104.7L384.9 98L371.2 95.2M372 78.6L386 78.5L386 71.7L372 71.8M371.9 55.1L385.9 55L385.8 48.2L371.8 48.3M371.7 31.6L385.7 31.5L385.7 24.7L371.7 24.8\"/><path id=\"land\" class=\"paper\" d=\"M112.2 14L106.7 45.8L100.6 113.3L86.9 189.8L74 230.3L61.7 278L54.9 306.8L68.5 332L85.6 339.2L110.8 321.2L135.4 301.4L160.6 286.1L185.9 268.1L215.2 256.4L259.5 254.6L303.9 248.3L335.9 238.4L346.9 207.8L356.4 167.3L372.1 90.8L371.6 14Z\"/><path id=\"shore\" class=\"ink\" d=\"M112.2 14L106.7 45.8L100.6 113.3L86.9 189.8L74 230.3L61.7 278L54.9 306.8L68.5 332L85.6 339.2L110.8 321.2L135.4 301.4L160.6 286.1L185.9 268.1L215.2 256.4L259.5 254.6L303.9 248.3L335.9 238.4L346.9 207.8L356.4 167.3L372.1 90.8L371.6 14\"/><path id=\"ship/0\" class=\"paper ink\" d=\"M295.4 334C301.4 350 343.4 350 357.4 330L339.4 335Z\"/><path id=\"ship/1\" class=\"ink\" d=\"M311.4 337L311.4 292M333.4 336L333.4 286\"/><path id=\"ship/2\" class=\"paper ink\" d=\"M303.4 298C311.4 302 317.4 302 321.4 298L323.4 318C315.4 322 307.4 322 301.4 318Z\"/><path id=\"ship/3\" class=\"paper ink\" d=\"M325.4 292C333.4 296 339.4 296 343.4 292L346.4 317C338.4 321 330.4 321 324.4 317Z\"/><path id=\"ring\" class=\"ink dash\" d=\"M311.4 212C303.1 214.5 277.4 223.8 261.4 227C245.4 230.2 230.1 228.3 215.4 231C200.7 233.7 186.7 237 173.4 243C160.1 249 141.7 263 135.4 267M135.4 267C132.1 269.7 121.2 279 115.4 283C109.6 287 103.9 292.2 100.4 291C96.9 289.8 93.4 286.2 94.4 276C95.4 265.8 101.4 246.7 106.4 230C111.4 213.3 119.2 191.7 124.4 176C129.6 160.3 133.7 147.7 137.4 136C141.1 124.3 144.9 111 146.4 106M146.4 106C147.9 101 151.6 85.3 155.4 76C159.2 66.7 162.7 56 169.4 50C176.1 44 183.7 41.8 195.4 40C207.1 38.2 220.4 39 239.4 39C258.4 39 293.4 37.8 309.4 40C325.4 42.2 330.1 43.3 335.4 52C340.7 60.7 342.4 74 341.4 92C340.4 110 334.4 140 329.4 160C324.4 180 314.4 203.3 311.4 212\"/><path id=\"way1\" class=\"spot-line\" d=\"M311.4 212C303.1 214.5 277.4 223.8 261.4 227C245.4 230.2 230.1 228.3 215.4 231C200.7 233.7 186.7 237 173.4 243C160.1 249 141.7 263 135.4 267\"/><path id=\"way2\" class=\"spot-line\" d=\"M135.4 267C132.1 269.7 121.2 279 115.4 283C109.6 287 103.9 292.2 100.4 291C96.9 289.8 93.4 286.2 94.4 276C95.4 265.8 101.4 246.7 106.4 230C111.4 213.3 119.2 191.7 124.4 176C129.6 160.3 133.7 147.7 137.4 136C141.1 124.3 144.9 111 146.4 106\"/><path id=\"c0/0\" class=\"solid\" d=\"M103.3 138.7L103.9 129.7C104.3 126.7 110.3 126.7 110.7 129.7L111.3 138.7Z\"/><path id=\"c0/1\" class=\"solid\" d=\"M103.7 123.7A3.6 3.6 0 0 1 110.9 123.7A3.6 3.6 0 0 1 103.7 123.7Z\"/><path id=\"c1/0\" class=\"solid\" d=\"M98.4 166.3L99 157.3C99.4 154.3 105.4 154.3 105.8 157.3L106.4 166.3Z\"/><path id=\"c1/1\" class=\"solid\" d=\"M98.8 151.3A3.6 3.6 0 0 1 106 151.3A3.6 3.6 0 0 1 98.8 151.3Z\"/><path id=\"c2/0\" class=\"solid\" d=\"M93.4 193.9L94 184.9C94.4 181.9 100.4 181.9 100.8 184.9L101.4 193.9Z\"/><path id=\"c2/1\" class=\"solid\" d=\"M93.8 178.9A3.6 3.6 0 0 1 101 178.9A3.6 3.6 0 0 1 93.8 178.9Z\"/><path id=\"c3/0\" class=\"solid\" d=\"M85.1 221.9L85.7 212.9C86.1 209.9 92.1 209.9 92.5 212.9L93.1 221.9Z\"/><path id=\"c3/1\" class=\"solid\" d=\"M85.5 206.9A3.6 3.6 0 0 1 92.7 206.9A3.6 3.6 0 0 1 85.5 206.9Z\"/><path id=\"c4/0\" class=\"solid\" d=\"M77.2 248.2L77.8 239.2C78.2 236.2 84.2 236.2 84.6 239.2L85.2 248.2Z\"/><path id=\"c4/1\" class=\"solid\" d=\"M77.6 233.2A3.6 3.6 0 0 1 84.8 233.2A3.6 3.6 0 0 1 77.6 233.2Z\"/><path id=\"c5/0\" class=\"solid\" d=\"M70.3 275.3L70.9 266.3C71.3 263.3 77.3 263.3 77.7 266.3L78.3 275.3Z\"/><path id=\"c5/1\" class=\"solid\" d=\"M70.7 260.3A3.6 3.6 0 0 1 77.9 260.3A3.6 3.6 0 0 1 70.7 260.3Z\"/><path id=\"c6/0\" class=\"solid\" d=\"M63.6 302.3L64.2 293.3C64.6 290.3 70.6 290.3 71 293.3L71.6 302.3Z\"/><path id=\"c6/1\" class=\"solid\" d=\"M64 287.3A3.6 3.6 0 0 1 71.2 287.3A3.6 3.6 0 0 1 64 287.3Z\"/><path id=\"c7/0\" class=\"solid\" d=\"M66.7 321.1L67.3 312.1C67.7 309.1 73.7 309.1 74.1 312.1L74.7 321.1Z\"/><path id=\"c7/1\" class=\"solid\" d=\"M67.1 306.1A3.6 3.6 0 0 1 74.3 306.1A3.6 3.6 0 0 1 67.1 306.1Z\"/><path id=\"c8/0\" class=\"solid\" d=\"M81.5 334.3L82.1 325.3C82.5 322.3 88.5 322.3 88.9 325.3L89.5 334.3Z\"/><path id=\"c8/1\" class=\"solid\" d=\"M81.9 319.3A3.6 3.6 0 0 1 89.1 319.3A3.6 3.6 0 0 1 81.9 319.3Z\"/><path id=\"c9/0\" class=\"solid\" d=\"M95.3 323.1L95.9 314.1C96.3 311.1 102.3 311.1 102.7 314.1L103.3 323.1Z\"/><path id=\"c9/1\" class=\"solid\" d=\"M95.7 308.1A3.6 3.6 0 0 1 102.9 308.1A3.6 3.6 0 0 1 95.7 308.1Z\"/><path id=\"c10/0\" class=\"solid\" d=\"M116.9 306.2L117.5 297.2C117.9 294.2 123.9 294.2 124.3 297.2L124.9 306.2Z\"/><path id=\"c10/1\" class=\"solid\" d=\"M117.3 291.2A3.6 3.6 0 0 1 124.5 291.2A3.6 3.6 0 0 1 117.3 291.2Z\"/><path id=\"c11/0\" class=\"solid\" d=\"M141.1 289.8L141.7 280.8C142.1 277.8 148.1 277.8 148.5 280.8L149.1 289.8Z\"/><path id=\"c11/1\" class=\"solid\" d=\"M141.5 274.8A3.6 3.6 0 0 1 148.7 274.8A3.6 3.6 0 0 1 141.5 274.8Z\"/><path id=\"c12/0\" class=\"solid\" d=\"M163.8 274.7L164.4 265.7C164.8 262.7 170.8 262.7 171.2 265.7L171.8 274.7Z\"/><path id=\"c12/1\" class=\"solid\" d=\"M164.2 259.7A3.6 3.6 0 0 1 171.4 259.7A3.6 3.6 0 0 1 164.2 259.7Z\"/><path id=\"c13/0\" class=\"solid\" d=\"M190.2 260L190.8 251C191.2 248 197.2 248 197.6 251L198.2 260Z\"/><path id=\"c13/1\" class=\"solid\" d=\"M190.6 245A3.6 3.6 0 0 1 197.8 245A3.6 3.6 0 0 1 190.6 245Z\"/><path id=\"c14/0\" class=\"solid\" d=\"M220.1 252L220.7 243C221.1 240 227.1 240 227.5 243L228.1 252Z\"/><path id=\"c14/1\" class=\"solid\" d=\"M220.5 237A3.6 3.6 0 0 1 227.7 237A3.6 3.6 0 0 1 220.5 237Z\"/><path id=\"c15/0\" class=\"solid\" d=\"M248.1 250.9L248.7 241.9C249.1 238.9 255.1 238.9 255.5 241.9L256.1 250.9Z\"/><path id=\"c15/1\" class=\"solid\" d=\"M248.5 235.9A3.6 3.6 0 0 1 255.7 235.9A3.6 3.6 0 0 1 248.5 235.9Z\"/><path id=\"c16/0\" class=\"solid\" d=\"M274.9 247.7L275.5 238.7C275.9 235.7 281.9 235.7 282.3 238.7L282.9 247.7Z\"/><path id=\"c16/1\" class=\"solid\" d=\"M275.3 232.7A3.6 3.6 0 0 1 282.5 232.7A3.6 3.6 0 0 1 275.3 232.7Z\"/><path id=\"c17/0\" class=\"solid\" d=\"M300.9 243.5L301.5 234.5C301.9 231.5 307.9 231.5 308.3 234.5L308.9 243.5Z\"/><path id=\"c17/1\" class=\"solid\" d=\"M301.3 228.5A3.6 3.6 0 0 1 308.5 228.5A3.6 3.6 0 0 1 301.3 228.5Z\"/><path id=\"c18/0\" class=\"solid\" d=\"M349.9 135.5L350.5 126.5C350.9 123.5 356.9 123.5 357.3 126.5L357.9 135.5Z\"/><path id=\"c18/1\" class=\"solid\" d=\"M350.3 120.5A3.6 3.6 0 0 1 357.5 120.5A3.6 3.6 0 0 1 350.3 120.5Z\"/><path id=\"c19/0\" class=\"solid\" d=\"M355.6 108.1L356.2 99.1C356.6 96.1 362.6 96.1 363 99.1L363.6 108.1Z\"/><path id=\"c19/1\" class=\"solid\" d=\"M356 93.1A3.6 3.6 0 0 1 363.2 93.1A3.6 3.6 0 0 1 356 93.1Z\"/><path id=\"c20/0\" class=\"solid\" d=\"M358 82.4L358.6 73.4C359 70.4 365 70.4 365.4 73.4L366 82.4Z\"/><path id=\"c20/1\" class=\"solid\" d=\"M358.4 67.4A3.6 3.6 0 0 1 365.6 67.4A3.6 3.6 0 0 1 358.4 67.4Z\"/><path id=\"c21/0\" class=\"solid\" d=\"M357.8 54.4L358.4 45.4C358.8 42.4 364.8 42.4 365.2 45.4L365.8 54.4Z\"/><path id=\"c21/1\" class=\"solid\" d=\"M358.2 39.4A3.6 3.6 0 0 1 365.4 39.4A3.6 3.6 0 0 1 358.2 39.4Z\"/><path id=\"walker/0\" class=\"ink\" transform=\"translate(19.2 21.2) rotate(206.4 204.4 170) rotate(-206.4 311.4 212) translate(624 0)\" d=\"M-309.6 179L-334.6 165\"/><path id=\"walker/1\" class=\"solid\" transform=\"translate(19.2 21.2) rotate(206.4 204.4 170) rotate(-206.4 311.4 212) translate(624 0)\" d=\"M-328.6 160C-336.6 156 -344.6 162 -343.6 170C-342.6 177 -332.6 178 -329.6 172C-327.6 168 -326.6 163 -328.6 160Z\"/><path id=\"walker/2\" class=\"solid\" transform=\"translate(19.2 21.2) rotate(206.4 204.4 170) rotate(-206.4 311.4 212) translate(624 0)\" d=\"M-310.6 195L-301.6 211L-297.6 210L-296.6 213L-305.6 214L-316.6 199L-320.6 212L-318.6 214L-326.6 214L-324.6 210L-321.6 194Z\"/><path id=\"walker/3\" class=\"solid\" transform=\"translate(19.2 21.2) rotate(206.4 204.4 170) rotate(-206.4 311.4 212) translate(624 0)\" d=\"M-306.6 178C-307.6 174 -318.6 174 -320.6 179L-324.6 199L-306.6 199Z\"/><path id=\"walker/4\" class=\"solid\" transform=\"translate(19.2 21.2) rotate(206.4 204.4 170) rotate(-206.4 311.4 212) translate(624 0)\" d=\"M-307.6 168C-307.6 162 -317.6 162 -317.6 168C-317.6 174 -307.6 174 -307.6 168Z\"/><path id=\"walker/5\" class=\"solid\" transform=\"translate(19.2 21.2) rotate(206.4 204.4 170) rotate(-206.4 311.4 212) translate(624 0)\" d=\"M-302.6 165L-322.6 165L-322.6 163L-318.6 163C-318.6 155 -306.6 155 -306.6 163L-302.6 163Z\"/><text id=\"circum\" class=\"word\" x=\"217.4\" y=\"132\" text-anchor=\"middle\">circum</text><text id=\"ambulare\" class=\"word\" x=\"221.4\" y=\"177\" text-anchor=\"middle\">ambulare</text></svg>"
+      },
+      {
+       "say": "Back where he began, he has circumambulated the city: walked all the way around it. A ship would have circumnavigated it.",
+       "svg": "<svg viewBox=\"0 0 400 400\"><path id=\"water\" class=\"soft\" d=\"M-10.6 14L409.4 14L409.4 386L-10.6 386Z\"/><path id=\"piers\" class=\"paper fine\" d=\"M110.1 26.4L96.3 24L95.1 30.7L108.9 33.1M106.4 49.6L92.4 48.3L91.8 55.1L105.8 56.4M104.2 73L90.3 71.7L89.7 78.5L103.6 79.8M102.1 96.4L88.2 95.1L87.6 101.9L101.5 103.2M99.4 119.7L85.6 117.3L84.5 124L98.2 126.4M95.3 142.9L81.5 140.4L80.3 147.1L94.1 149.6M91.2 166L77.4 163.6L76.2 170.3L90 172.7M87.1 189.2L73.8 184.9L71.7 191.4L85.1 195.6M80 211.6L66.6 207.3L64.6 213.8L77.9 218M73 234L59.5 230.5L57.8 237.1L71.3 240.6M67.2 256.8L53.6 253.3L51.9 259.8L65.5 263.3M61.3 279.5L47.7 276.3L46.1 282.9L59.8 286.1M55.9 302.4L42.3 299.2L40.7 305.8L54.4 309M63.9 323.5L51.6 330.1L54.8 336.1L67.1 329.5M81.2 337.4L75.8 350.3L82.1 352.9L87.5 340M100.9 328.3L109 339.7L114.5 335.7L106.4 324.3M119.6 314.1L128.4 325L133.7 320.7L124.9 309.8M138.2 299.7L145.4 311.7L151.2 308.2L144 296.2M158.4 287.7L166.5 299.1L172 295.2L163.9 283.8M177.5 274.1L185.6 285.5L191.2 281.5L183 270.1M198.1 263.2L203.3 276.2L209.6 273.7L204.5 260.7M220.3 256.2L220.9 270.2L227.7 269.9L227.1 255.9M243.8 255.2L244.4 269.2L251.2 269L250.6 255M267.2 253.5L269.2 267.4L275.9 266.4L274 252.6M290.5 250.2L292.5 264.1L299.2 263.1L297.2 249.2M313.4 245.4L317.5 258.7L324 256.7L319.9 243.3M335.9 238.5L349.1 243.2L351.4 236.8L338.2 232.1M343.8 216.3L357 221L359.3 214.6L346.1 209.9M350.2 193.8L363.8 197L365.4 190.3L351.7 187.1M355.6 170.9L369.2 174.1L370.7 167.5L357.1 164.3M360.4 147.9L374.1 150.7L375.5 144L361.8 141.2M365.1 124.9L378.8 127.7L380.2 121L366.5 118.2M369.8 101.8L383.5 104.7L384.9 98L371.2 95.2M372 78.6L386 78.5L386 71.7L372 71.8M371.9 55.1L385.9 55L385.8 48.2L371.8 48.3M371.7 31.6L385.7 31.5L385.7 24.7L371.7 24.8\"/><path id=\"land\" class=\"paper\" d=\"M112.2 14L106.7 45.8L100.6 113.3L86.9 189.8L74 230.3L61.7 278L54.9 306.8L68.5 332L85.6 339.2L110.8 321.2L135.4 301.4L160.6 286.1L185.9 268.1L215.2 256.4L259.5 254.6L303.9 248.3L335.9 238.4L346.9 207.8L356.4 167.3L372.1 90.8L371.6 14Z\"/><path id=\"shore\" class=\"ink\" d=\"M112.2 14L106.7 45.8L100.6 113.3L86.9 189.8L74 230.3L61.7 278L54.9 306.8L68.5 332L85.6 339.2L110.8 321.2L135.4 301.4L160.6 286.1L185.9 268.1L215.2 256.4L259.5 254.6L303.9 248.3L335.9 238.4L346.9 207.8L356.4 167.3L372.1 90.8L371.6 14\"/><path id=\"ship/0\" class=\"paper ink\" transform=\"translate(-110 30)\" d=\"M295.4 334C301.4 350 343.4 350 357.4 330L339.4 335Z\"/><path id=\"ship/1\" class=\"ink\" transform=\"translate(-110 30)\" d=\"M311.4 337L311.4 292M333.4 336L333.4 286\"/><path id=\"ship/2\" class=\"paper ink\" transform=\"translate(-110 30)\" d=\"M303.4 298C311.4 302 317.4 302 321.4 298L323.4 318C315.4 322 307.4 322 301.4 318Z\"/><path id=\"ship/3\" class=\"paper ink\" transform=\"translate(-110 30)\" d=\"M325.4 292C333.4 296 339.4 296 343.4 292L346.4 317C338.4 321 330.4 321 324.4 317Z\"/><path id=\"ring\" class=\"ink dash\" d=\"M311.4 212C303.1 214.5 277.4 223.8 261.4 227C245.4 230.2 230.1 228.3 215.4 231C200.7 233.7 186.7 237 173.4 243C160.1 249 141.7 263 135.4 267M135.4 267C132.1 269.7 121.2 279 115.4 283C109.6 287 103.9 292.2 100.4 291C96.9 289.8 93.4 286.2 94.4 276C95.4 265.8 101.4 246.7 106.4 230C111.4 213.3 119.2 191.7 124.4 176C129.6 160.3 133.7 147.7 137.4 136C141.1 124.3 144.9 111 146.4 106M146.4 106C147.9 101 151.6 85.3 155.4 76C159.2 66.7 162.7 56 169.4 50C176.1 44 183.7 41.8 195.4 40C207.1 38.2 220.4 39 239.4 39C258.4 39 293.4 37.8 309.4 40C325.4 42.2 330.1 43.3 335.4 52C340.7 60.7 342.4 74 341.4 92C340.4 110 334.4 140 329.4 160C324.4 180 314.4 203.3 311.4 212\"/><path id=\"way1\" class=\"spot-line\" d=\"M311.4 212C303.1 214.5 277.4 223.8 261.4 227C245.4 230.2 230.1 228.3 215.4 231C200.7 233.7 186.7 237 173.4 243C160.1 249 141.7 263 135.4 267\"/><path id=\"way2\" class=\"spot-line\" d=\"M135.4 267C132.1 269.7 121.2 279 115.4 283C109.6 287 103.9 292.2 100.4 291C96.9 289.8 93.4 286.2 94.4 276C95.4 265.8 101.4 246.7 106.4 230C111.4 213.3 119.2 191.7 124.4 176C129.6 160.3 133.7 147.7 137.4 136C141.1 124.3 144.9 111 146.4 106\"/><path id=\"c0/0\" class=\"solid\" d=\"M103.3 138.7L103.9 129.7C104.3 126.7 110.3 126.7 110.7 129.7L111.3 138.7Z\"/><path id=\"c0/1\" class=\"solid\" d=\"M103.7 123.7A3.6 3.6 0 0 1 110.9 123.7A3.6 3.6 0 0 1 103.7 123.7Z\"/><path id=\"c1/0\" class=\"solid\" d=\"M98.4 166.3L99 157.3C99.4 154.3 105.4 154.3 105.8 157.3L106.4 166.3Z\"/><path id=\"c1/1\" class=\"solid\" d=\"M98.8 151.3A3.6 3.6 0 0 1 106 151.3A3.6 3.6 0 0 1 98.8 151.3Z\"/><path id=\"c2/0\" class=\"solid\" d=\"M93.4 193.9L94 184.9C94.4 181.9 100.4 181.9 100.8 184.9L101.4 193.9Z\"/><path id=\"c2/1\" class=\"solid\" d=\"M93.8 178.9A3.6 3.6 0 0 1 101 178.9A3.6 3.6 0 0 1 93.8 178.9Z\"/><path id=\"c3/0\" class=\"solid\" d=\"M85.1 221.9L85.7 212.9C86.1 209.9 92.1 209.9 92.5 212.9L93.1 221.9Z\"/><path id=\"c3/1\" class=\"solid\" d=\"M85.5 206.9A3.6 3.6 0 0 1 92.7 206.9A3.6 3.6 0 0 1 85.5 206.9Z\"/><path id=\"c4/0\" class=\"solid\" d=\"M77.2 248.2L77.8 239.2C78.2 236.2 84.2 236.2 84.6 239.2L85.2 248.2Z\"/><path id=\"c4/1\" class=\"solid\" d=\"M77.6 233.2A3.6 3.6 0 0 1 84.8 233.2A3.6 3.6 0 0 1 77.6 233.2Z\"/><path id=\"c5/0\" class=\"solid\" d=\"M70.3 275.3L70.9 266.3C71.3 263.3 77.3 263.3 77.7 266.3L78.3 275.3Z\"/><path id=\"c5/1\" class=\"solid\" d=\"M70.7 260.3A3.6 3.6 0 0 1 77.9 260.3A3.6 3.6 0 0 1 70.7 260.3Z\"/><path id=\"c6/0\" class=\"solid\" d=\"M63.6 302.3L64.2 293.3C64.6 290.3 70.6 290.3 71 293.3L71.6 302.3Z\"/><path id=\"c6/1\" class=\"solid\" d=\"M64 287.3A3.6 3.6 0 0 1 71.2 287.3A3.6 3.6 0 0 1 64 287.3Z\"/><path id=\"c7/0\" class=\"solid\" d=\"M66.7 321.1L67.3 312.1C67.7 309.1 73.7 309.1 74.1 312.1L74.7 321.1Z\"/><path id=\"c7/1\" class=\"solid\" d=\"M67.1 306.1A3.6 3.6 0 0 1 74.3 306.1A3.6 3.6 0 0 1 67.1 306.1Z\"/><path id=\"c8/0\" class=\"solid\" d=\"M81.5 334.3L82.1 325.3C82.5 322.3 88.5 322.3 88.9 325.3L89.5 334.3Z\"/><path id=\"c8/1\" class=\"solid\" d=\"M81.9 319.3A3.6 3.6 0 0 1 89.1 319.3A3.6 3.6 0 0 1 81.9 319.3Z\"/><path id=\"c9/0\" class=\"solid\" d=\"M95.3 323.1L95.9 314.1C96.3 311.1 102.3 311.1 102.7 314.1L103.3 323.1Z\"/><path id=\"c9/1\" class=\"solid\" d=\"M95.7 308.1A3.6 3.6 0 0 1 102.9 308.1A3.6 3.6 0 0 1 95.7 308.1Z\"/><path id=\"c10/0\" class=\"solid\" d=\"M116.9 306.2L117.5 297.2C117.9 294.2 123.9 294.2 124.3 297.2L124.9 306.2Z\"/><path id=\"c10/1\" class=\"solid\" d=\"M117.3 291.2A3.6 3.6 0 0 1 124.5 291.2A3.6 3.6 0 0 1 117.3 291.2Z\"/><path id=\"c11/0\" class=\"solid\" d=\"M141.1 289.8L141.7 280.8C142.1 277.8 148.1 277.8 148.5 280.8L149.1 289.8Z\"/><path id=\"c11/1\" class=\"solid\" d=\"M141.5 274.8A3.6 3.6 0 0 1 148.7 274.8A3.6 3.6 0 0 1 141.5 274.8Z\"/><path id=\"c12/0\" class=\"solid\" d=\"M163.8 274.7L164.4 265.7C164.8 262.7 170.8 262.7 171.2 265.7L171.8 274.7Z\"/><path id=\"c12/1\" class=\"solid\" d=\"M164.2 259.7A3.6 3.6 0 0 1 171.4 259.7A3.6 3.6 0 0 1 164.2 259.7Z\"/><path id=\"c13/0\" class=\"solid\" d=\"M190.2 260L190.8 251C191.2 248 197.2 248 197.6 251L198.2 260Z\"/><path id=\"c13/1\" class=\"solid\" d=\"M190.6 245A3.6 3.6 0 0 1 197.8 245A3.6 3.6 0 0 1 190.6 245Z\"/><path id=\"c14/0\" class=\"solid\" d=\"M220.1 252L220.7 243C221.1 240 227.1 240 227.5 243L228.1 252Z\"/><path id=\"c14/1\" class=\"solid\" d=\"M220.5 237A3.6 3.6 0 0 1 227.7 237A3.6 3.6 0 0 1 220.5 237Z\"/><path id=\"c15/0\" class=\"solid\" d=\"M248.1 250.9L248.7 241.9C249.1 238.9 255.1 238.9 255.5 241.9L256.1 250.9Z\"/><path id=\"c15/1\" class=\"solid\" d=\"M248.5 235.9A3.6 3.6 0 0 1 255.7 235.9A3.6 3.6 0 0 1 248.5 235.9Z\"/><path id=\"c16/0\" class=\"solid\" d=\"M274.9 247.7L275.5 238.7C275.9 235.7 281.9 235.7 282.3 238.7L282.9 247.7Z\"/><path id=\"c16/1\" class=\"solid\" d=\"M275.3 232.7A3.6 3.6 0 0 1 282.5 232.7A3.6 3.6 0 0 1 275.3 232.7Z\"/><path id=\"c17/0\" class=\"solid\" d=\"M300.9 243.5L301.5 234.5C301.9 231.5 307.9 231.5 308.3 234.5L308.9 243.5Z\"/><path id=\"c17/1\" class=\"solid\" d=\"M301.3 228.5A3.6 3.6 0 0 1 308.5 228.5A3.6 3.6 0 0 1 301.3 228.5Z\"/><path id=\"c18/0\" class=\"solid\" d=\"M349.9 135.5L350.5 126.5C350.9 123.5 356.9 123.5 357.3 126.5L357.9 135.5Z\"/><path id=\"c18/1\" class=\"solid\" d=\"M350.3 120.5A3.6 3.6 0 0 1 357.5 120.5A3.6 3.6 0 0 1 350.3 120.5Z\"/><path id=\"c19/0\" class=\"solid\" d=\"M355.6 108.1L356.2 99.1C356.6 96.1 362.6 96.1 363 99.1L363.6 108.1Z\"/><path id=\"c19/1\" class=\"solid\" d=\"M356 93.1A3.6 3.6 0 0 1 363.2 93.1A3.6 3.6 0 0 1 356 93.1Z\"/><path id=\"c20/0\" class=\"solid\" d=\"M358 82.4L358.6 73.4C359 70.4 365 70.4 365.4 73.4L366 82.4Z\"/><path id=\"c20/1\" class=\"solid\" d=\"M358.4 67.4A3.6 3.6 0 0 1 365.6 67.4A3.6 3.6 0 0 1 358.4 67.4Z\"/><path id=\"c21/0\" class=\"solid\" d=\"M357.8 54.4L358.4 45.4C358.8 42.4 364.8 42.4 365.2 45.4L365.8 54.4Z\"/><path id=\"c21/1\" class=\"solid\" d=\"M358.2 39.4A3.6 3.6 0 0 1 365.4 39.4A3.6 3.6 0 0 1 358.2 39.4Z\"/><path id=\"way3\" class=\"spot-line\" d=\"M146.4 106C147.9 101 151.6 85.3 155.4 76C159.2 66.7 162.7 56 169.4 50C176.1 44 183.7 41.8 195.4 40C207.1 38.2 220.4 39 239.4 39C258.4 39 293.4 37.8 309.4 40C325.4 42.2 330.1 43.3 335.4 52C340.7 60.7 342.4 74 341.4 92C340.4 110 334.4 140 329.4 160C324.4 180 314.4 203.3 311.4 212\"/><path id=\"walker/0\" class=\"ink\" transform=\"translate(0 0) rotate(360 204.4 170) rotate(-360 311.4 212) translate(0 0)\" d=\"M308.4 179L333.4 165\"/><path id=\"walker/1\" class=\"solid\" transform=\"translate(0 0) rotate(360 204.4 170) rotate(-360 311.4 212) translate(0 0)\" d=\"M327.4 160C335.4 156 343.4 162 342.4 170C341.4 177 331.4 178 328.4 172C326.4 168 325.4 163 327.4 160Z\"/><path id=\"walker/2\" class=\"solid\" transform=\"translate(0 0) rotate(360 204.4 170) rotate(-360 311.4 212) translate(0 0)\" d=\"M309.4 195L300.4 211L296.4 210L295.4 213L304.4 214L315.4 199L319.4 212L317.4 214L325.4 214L323.4 210L320.4 194Z\"/><path id=\"walker/3\" class=\"solid\" transform=\"translate(0 0) rotate(360 204.4 170) rotate(-360 311.4 212) translate(0 0)\" d=\"M305.4 178C306.4 174 317.4 174 319.4 179L323.4 199L305.4 199Z\"/><path id=\"walker/4\" class=\"solid\" transform=\"translate(0 0) rotate(360 204.4 170) rotate(-360 311.4 212) translate(0 0)\" d=\"M306.4 168C306.4 162 316.4 162 316.4 168C316.4 174 306.4 174 306.4 168Z\"/><path id=\"walker/5\" class=\"solid\" transform=\"translate(0 0) rotate(360 204.4 170) rotate(-360 311.4 212) translate(0 0)\" d=\"M301.4 165L321.4 165L321.4 163L317.4 163C317.4 155 305.4 155 305.4 163L301.4 163Z\"/><text id=\"circum\" class=\"word\" x=\"217.4\" y=\"132\" text-anchor=\"middle\">circum</text><text id=\"ambulare\" class=\"word\" x=\"221.4\" y=\"177\" text-anchor=\"middle\">ambulare</text></svg>"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Herman Melville, Moby-Dick; or, The Whale (1851). Project Gutenberg",
+    "url": "https://www.gutenberg.org/files/2701/2701-h/2701-h.htm",
+    "quote": "Circumambulate the city of a dreamy Sabbath afternoon. Go from Corlears Hook to Coenties Slip, and from thence, by Whitehall, northward.",
+    "where": "Chapter 1, Loomings"
+   }
+  },
+  {
+   "title": "Reverie",
+   "claim": "A reverie is a waking dream: you are so lost in thought that the world has to call you back.",
+   "why": "You can be excused, politely and in French, for not having listened.",
+   "text": "On a free afternoon, says Ishmael, the wharves are full of people doing nothing, “thousands upon thousands of mortal men fixed in ocean reveries”. A reverie is a daydream so deep that somebody has to call you back from it. The word is French. In the Middle Ages it meant raving or running wild, and it has grown gentler ever since. It gets mixed up with revelry, which is loud merrymaking with other people. A reverie is silent, and you have it alone, even in the middle of a crowd. Water brings it on, and so do trains and long meetings.",
+   "kind": "word",
+   "section": "",
+   "scene": "A young man leaning on a mooring post, chin in hand and miles away, with a seagull asleep on his head. The seagull is red.",
+   "picture": "p_fq66ty5g1z",
+   "needs": [],
+   "like": [
+    "Conceit"
+   ],
+   "questions": [
+    {
+     "prompt": "“… thousands of mortal men fixed in ocean reveries.” What are they doing?",
+     "answer": "Daydreaming",
+     "parts": [
+      {
+       "says": "Daydreaming",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "Daydreaming",
+        "note": "They stare at the water and are somewhere else."
+       },
+       {
+        "text": "Celebrating",
+        "note": "That would be revelry, and you would hear it from far away."
+       },
+       {
+        "text": "Worshiping",
+        "note": "That would be reverence. These men are only letting their minds drift."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "Which word for a daydream did English take from French?",
+     "answer": "Reverie",
+     "parts": [
+      {
+       "says": "Reverie",
+       "core": true
+      }
+     ],
+     "why": "In French, rêver is still the ordinary word for dreaming.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "a reverie"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "What is a reverie?",
+     "answer": "A daydream",
+     "parts": [
+      {
+       "says": "A daydream, or being lost in thought while awake",
+       "core": true
+      }
+     ],
+     "why": "Asleep, it is only a dream.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "being lost in thought",
+       "a waking dream"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Reverie and revelry are easy to mix up. How do they differ?",
+     "answer": "A reverie is quiet dreaming, and revelry is noisy fun with others",
+     "parts": [
+      {
+       "says": "A reverie is a quiet daydream",
+       "core": true
+      },
+      {
+       "says": "Revelry is loud celebration",
+       "core": true
+      }
+     ],
+     "why": "The revelers keep the dreamer awake.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Your station went by twenty minutes ago, and you were looking out of the window the whole time. What were you lost in, in one word from the French?",
+     "answer": "A reverie",
+     "parts": [
+      {
+       "says": "A reverie",
+       "core": true
+      }
+     ],
+     "why": "It was probably worth it.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "reverie"
+      ],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Write one sentence of your own in which something breaks into a reverie.",
+     "answer": "The kettle called her back from a reverie about Portugal.",
+     "parts": [
+      {
+       "says": "Somebody is lost in a daydream, and something interrupts it or could",
+       "core": true
+      }
+     ],
+     "why": "The best ones never last to the end.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Herman Melville, Moby-Dick; or, The Whale (1851). Project Gutenberg",
+    "url": "https://www.gutenberg.org/files/2701/2701-h/2701-h.htm",
+    "quote": "Posted like silent sentinels all around the town, stand thousands upon thousands of mortal men fixed in ocean reveries.",
+    "where": "Chapter 1, Loomings"
+   }
+  },
+  {
+   "title": "Abominate",
+   "claim": "To abominate something is to loathe it with a shudder, as if it were a bad omen.",
+   "why": "Hate has been overworked. You will have something stronger in reserve.",
+   "text": "Ishmael sails as a common sailor, never as captain or cook, and he says why: “I abominate all honorable respectable toils, trials, and tribulations of every kind whatsoever.” He could have said that he dislikes them. To abominate is to loathe with a shudder, and the shudder is a Roman one: *ab* is “away” and *omen* is an omen, so the verb was a way of turning a bad sign from your door. People once spelled abominable with an h, as if it came from *homo* and meant inhuman. We have worn it down since, and call coffee abominable when it is only cold.",
+   "kind": "word",
+   "section": "",
+   "scene": "A hand held up flat to push away a plate with a fish head on it. The fish head is red.",
+   "picture": "p_mnnv2c9pdb",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "“I abominate all honorable respectable toils.” How does Ishmael feel about respectable work?",
+     "answer": "He loathes it",
+     "parts": [
+      {
+       "says": "He loathes it",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "He loathes it",
+        "note": "And he makes a joke of how much."
+       },
+       {
+        "text": "He is bad at it",
+        "note": "He may be, but the word is about hating it."
+       },
+       {
+        "text": "He admires it",
+        "note": "He leaves that, he says, to those who like it."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "Which strong verb for hating something has a bad omen hidden in it?",
+     "answer": "Abominate",
+     "parts": [
+      {
+       "says": "Abominate",
+       "core": true
+      }
+     ],
+     "why": "Take off the front and the back, and the omen is still there: ab, omin, ate.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "to abominate"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "What does it mean to abominate something?",
+     "answer": "To loathe it",
+     "parts": [
+      {
+       "says": "To loathe, detest or hate it strongly",
+       "core": true
+      }
+     ],
+     "why": "It is much more than not liking it.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "to detest it",
+       "to hate it"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Before it meant hating, abominating was something a Roman did to a bad omen. What was it?",
+     "answer": "Turning it away",
+     "parts": [
+      {
+       "says": "Turning it away, sending it off or warding it off",
+       "core": true
+      }
+     ],
+     "why": "Ab is away, as in absent and abduct.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "warding it off",
+       "he turned it away"
+      ],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Your uncle does not just avoid olives. He leaves the room when a jar is opened. What does he do to olives, in a word with an omen in it?",
+     "answer": "He abominates them",
+     "parts": [
+      {
+       "says": "He abominates them",
+       "core": true
+      }
+     ],
+     "why": "Do not tell him what is in the sauce.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "abominate",
+       "abominates"
+      ],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Finish this sentence with something true: “I abominate …”",
+     "answer": "I abominate people who talk during the quiet part.",
+     "parts": [
+      {
+       "says": "It names something the writer really detests",
+       "core": true
+      }
+     ],
+     "why": "It is a strong word. Spend it on something that deserves it.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Herman Melville, Moby-Dick; or, The Whale (1851). Project Gutenberg",
+    "url": "https://www.gutenberg.org/files/2701/2701-h/2701-h.htm",
+    "quote": "For my part, I abominate all honorable respectable toils, trials, and tribulations of every kind whatsoever.",
+    "where": "Chapter 1, Loomings"
+   }
+  },
+  {
+   "title": "Judicious",
+   "claim": "Judicious means showing good judgment: the right amount, at the right moment.",
+   "why": "It is the best compliment there is for somebody who knew when to stop.",
+   "text": "Ishmael will not go to sea as a cook, but he respects a chicken, “once broiled, judiciously buttered, and judgmatically salted and peppered”. Judiciously buttered is buttered with good judgment: enough, in the right places, and then stop. *Judge* is in the word. It is in *judicial* too, and so the two get mixed up. Judicial belongs to courts. A judicial decision is made by a judge, and may still be a foolish one. Judicious belongs to anyone with sense. A judicious cut improves a film, and a judicious silence has saved many a dinner.",
+   "kind": "word",
+   "section": "",
+   "scene": "A roast chicken with one small, exact knob of butter sitting on top of it. The butter is red.",
+   "picture": "p_h1ta2naavg",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "“… once broiled, judiciously buttered …” How was the chicken buttered?",
+     "answer": "With good sense",
+     "parts": [
+      {
+       "says": "With good sense",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "With good sense",
+        "note": "Enough butter, in the right places."
+       },
+       {
+        "text": "With a heavy hand",
+        "note": "That would be lavishly. Judicious is about judging the amount."
+       },
+       {
+        "text": "By order of a judge",
+        "note": "That would be judicially, if courts did such things."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "Fill the gap with a relative of judge: “A ___ pinch of salt will do.”",
+     "answer": "Judicious",
+     "parts": [
+      {
+       "says": "Judicious",
+       "core": true
+      }
+     ],
+     "why": "In a kitchen it means enough, and then stop.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": false
+     }
+    },
+    {
+     "prompt": "What is a judicious person good at?",
+     "answer": "Judging things sensibly",
+     "parts": [
+      {
+       "says": "Making sensible decisions, using good judgment",
+       "core": true
+      }
+     ],
+     "why": "Often it shows in what they leave out.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "making good decisions",
+       "good judgment"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "How can a judicial decision fail to be judicious?",
+     "answer": "A court made it, but it was not a wise one",
+     "parts": [
+      {
+       "says": "Judicial means that it comes from a court or a judge",
+       "core": true
+      },
+      {
+       "says": "Judicious means that it shows good sense",
+       "core": true
+      }
+     ],
+     "why": "The best judges manage both.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "An editor cuts a two-hour speech to ten minutes, and everybody thanks her. What sort of cutting was it, in the word Ishmael has for buttering a chicken?",
+     "answer": "Judicious",
+     "parts": [
+      {
+       "says": "Judicious",
+       "core": true
+      }
+     ],
+     "why": "The speaker may have another word for it.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "judiciously",
+       "judicious cutting"
+      ],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Herman Melville, Moby-Dick; or, The Whale (1851). Project Gutenberg",
+    "url": "https://www.gutenberg.org/files/2701/2701-h/2701-h.htm",
+    "quote": "though once broiled, judiciously buttered, and judgmatically salted and peppered, there is no one who will speak more respectfully, not to say reverentially, of a broiled fowl than I will",
+    "where": "Chapter 1, Loomings"
+   }
+  },
+  {
+   "title": "Decoction",
+   "claim": "A decoction is what you get by boiling something until its strength is in the water.",
+   "why": "You can tell what is really in the cup, and what only claims to be.",
+   "text": "Going from schoolmaster to sailor hurts, says Ishmael, and “requires a strong decoction of Seneca and the Stoics to enable you to grin and bear it”. He is taking philosophy as medicine. A decoction is what you get when you boil something, roots or bark as a rule, until its strength is in the water. The Latin for cook is hiding in the middle of it, and at the end of biscuit, which is “twice cooked”. Tea is an infusion: you pour hot water on leaves and wait. A concoction is anything mixed together, a soup or an excuse.",
+   "kind": "word",
+   "section": "",
+   "scene": "A small iron pot of knotted roots on the boil, one thick drop falling from the ladle above it. The drop is red.",
+   "picture": "p_md4z8e8vc1",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "“… a strong decoction of Seneca and the Stoics …” What is Ishmael making of philosophy?",
+     "answer": "A boiled-down medicine",
+     "parts": [
+      {
+       "says": "A boiled-down medicine",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "A boiled-down medicine",
+        "note": "To be swallowed, and not enjoyed."
+       },
+       {
+        "text": "A heated argument",
+        "note": "The heat is right. But a decoction is for drinking."
+       },
+       {
+        "text": "A muddled mixture",
+        "note": "That is nearer to a concoction."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "Which word for a drink boiled from roots or bark has the Latin for cook inside it?",
+     "answer": "Decoction",
+     "parts": [
+      {
+       "says": "Decoction",
+       "core": true
+      }
+     ],
+     "why": "Biscuit has it as well: twice cooked.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "a decoction"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "How do you make a decoction?",
+     "answer": "Boil something in water until its strength comes out",
+     "parts": [
+      {
+       "says": "By boiling something in water",
+       "core": true
+      }
+     ],
+     "why": "It suits hard things: bark, roots, seeds.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "by boiling",
+       "boil it in water"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Why is an ordinary cup of tea not a decoction?",
+     "answer": "The leaves are only soaked in hot water, not boiled",
+     "parts": [
+      {
+       "says": "Tea leaves are steeped in hot water rather than boiled",
+       "core": true
+      }
+     ],
+     "why": "That makes it an infusion, which is kinder to leaves.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Your grandmother simmers ginger root for an hour, makes you drink the water, and calls it tea. What should she call it?",
+     "answer": "A decoction",
+     "parts": [
+      {
+       "says": "A decoction (of ginger)",
+       "core": true
+      }
+     ],
+     "why": "Seneca would have told you to drink it without a word.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "decoction",
+       "a decoction of ginger"
+      ],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Herman Melville, Moby-Dick; or, The Whale (1851). Project Gutenberg",
+    "url": "https://www.gutenberg.org/files/2701/2701-h/2701-h.htm",
+    "quote": "The transition is a keen one, I assure you, from a schoolmaster to a sailor, and requires a strong decoction of Seneca and the Stoics to enable you to grin and bear it.",
+    "where": "Chapter 1, Loomings"
+   }
+  },
+  {
+   "title": "Urbane",
+   "claim": "Urbane means smoothly polite and at ease, as city people were supposed to be.",
+   "why": "You can describe someone who has never once been caught off guard.",
+   "text": "Watch people being paid, says Ishmael: “The urbane activity with which a man receives money is really marvellous”. Everybody turns smooth and polite. Urbane and urban were once one word, from *urbs*, the Latin for city, and the Romans thought, as city people do, that city people had the better manners. Then English shared out the work. Urban took the streets and the traffic, and urbane took the manners. So an urbane man may live on a farm, and an urban fox has no manners at all. Urbane is never rude, and it is not quite warm either. It is polish.",
+   "kind": "word",
+   "section": "",
+   "scene": "A gentleman in a tailcoat bowing very low while his open palm receives a coin. The coin is red.",
+   "picture": "p_jajaaw9eat",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "“The urbane activity with which a man receives money …” How do people behave when they are paid?",
+     "answer": "Very politely",
+     "parts": [
+      {
+       "says": "Very politely",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "Very politely",
+        "note": "Money brings out everybody’s manners."
+       },
+       {
+        "text": "Very greedily",
+        "note": "Melville may think so, but urbane names only the smooth surface."
+       },
+       {
+        "text": "Like city people",
+        "note": "That would be urban, without the e. The two parted long before Melville."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "Which word for polished manners comes from urbs, the Latin for city?",
+     "answer": "Urbane",
+     "parts": [
+      {
+       "says": "Urbane",
+       "core": true
+      }
+     ],
+     "why": "Without its e it is about streets and traffic.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "urbanity"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "What is an urbane person like?",
+     "answer": "Smoothly polite, and at ease with anyone",
+     "parts": [
+      {
+       "says": "Polite, polished or suave",
+       "core": true
+      }
+     ],
+     "why": "Nothing seems to ruffle them, or they do not let you see it.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "polite",
+       "suave",
+       "sophisticated",
+       "polished"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Why does urbane, a word for good manners, have a city in it?",
+     "answer": "The Romans thought that city people had better manners",
+     "parts": [
+      {
+       "says": "People in the city were thought more refined than people in the country",
+       "core": true
+      }
+     ],
+     "why": "Rustic went the other way. It was the city that wrote the dictionaries.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "The ambassador is insulted at dinner. He smiles, and asks his host about the roses. Which word with a city in it fits him?",
+     "answer": "Urbane",
+     "parts": [
+      {
+       "says": "Urbane",
+       "core": true
+      }
+     ],
+     "why": "What he writes home that night is another matter.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Write one sentence of your own about an urbane person.",
+     "answer": "The butler was so urbane that we thanked him for throwing us out.",
+     "parts": [
+      {
+       "says": "It shows or describes somebody as smoothly polite",
+       "core": true
+      }
+     ],
+     "why": "It is hard to be rude about them, which is how they win.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Herman Melville, Moby-Dick; or, The Whale (1851). Project Gutenberg",
+    "url": "https://www.gutenberg.org/files/2701/2701-h/2701-h.htm",
+    "quote": "The urbane activity with which a man receives money is really marvellous, considering that we so earnestly believe money to be the root of all earthly ills, and that on no account can a monied man enter heaven.",
+    "where": "Chapter 1, Loomings"
+   }
+  },
+  {
+   "title": "Cajole",
+   "claim": "To cajole someone is to talk them into something with coaxing and flattery.",
+   "why": "You will notice when somebody is doing it to you.",
+   "text": "Ishmael suspects that he never chose his voyage. The Fates talked him into it, “cajoling me into the delusion that it was a choice resulting from my own unbiased freewill”. To cajole is to get your way with sweet talk: a compliment, a promise, a little more cake. The word is French, and it may come from luring a bird into its cage. Coercing is the opposite method, with threats or force. Both end with your doing what another person wants, but when you have been coerced you know it. When you have been cajoled, you may think that it was your own idea.",
+   "kind": "word",
+   "section": "",
+   "scene": "A hand holding out a berry to a small bird at the open door of a cage. The berry is red.",
+   "picture": "p_vtxy2kz3sy",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "“… cajoling me into the delusion that it was a choice …” How did the Fates get their way?",
+     "answer": "With sweet talk",
+     "parts": [
+      {
+       "says": "With sweet talk",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "With sweet talk",
+        "note": "So well that he thought it was his own idea."
+       },
+       {
+        "text": "With threats",
+        "note": "That would be coercing him, and he would have noticed."
+       },
+       {
+        "text": "With good reasons",
+        "note": "That would be convincing him. Cajoling goes round the reasons."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "Which word for coaxing may come from luring a bird into its cage?",
+     "answer": "Cajole",
+     "parts": [
+      {
+       "says": "Cajole",
+       "core": true
+      }
+     ],
+     "why": "The French is cajoler. Nobody is quite sure about the bird.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "to cajole",
+       "cajoling"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "What does it mean to cajole someone?",
+     "answer": "To talk them round with flattery",
+     "parts": [
+      {
+       "says": "To persuade by coaxing, flattery or promises",
+       "core": true
+      }
+     ],
+     "why": "It takes patience and, often, cake.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "to coax them",
+       "to sweet-talk them"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "What is the difference between cajoling somebody and coercing them?",
+     "answer": "Cajoling uses charm, and coercing uses force or threats",
+     "parts": [
+      {
+       "says": "Cajoling works by charm, coaxing or flattery",
+       "core": true
+      },
+      {
+       "says": "Coercing works by force or threats",
+       "core": true
+      }
+     ],
+     "why": "Afterwards only one of the two feels like your own choice.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "“One more chapter, please. You do the voices so beautifully.” What is the child doing to her father, in a word that may come from a birdcage?",
+     "answer": "Cajoling him",
+     "parts": [
+      {
+       "says": "Cajoling him",
+       "core": true
+      }
+     ],
+     "why": "And he does do the voices beautifully.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "cajoling",
+       "cajoles him",
+       "cajole"
+      ],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Write one sentence of your own in which somebody is cajoled.",
+     "answer": "They cajoled the cat into its basket with a sardine.",
+     "parts": [
+      {
+       "says": "Somebody is talked or coaxed into something by charm, flattery or treats",
+       "core": true
+      }
+     ],
+     "why": "You have probably done it this week.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Herman Melville, Moby-Dick; or, The Whale (1851). Project Gutenberg",
+    "url": "https://www.gutenberg.org/files/2701/2701-h/2701-h.htm",
+    "quote": "cajoling me into the delusion that it was a choice resulting from my own unbiased freewill and discriminating judgment",
+    "where": "Chapter 1, Loomings"
+   }
+  },
+  {
+   "title": "Portentous",
+   "claim": "Portentous means like a sign of something huge to come, and now also self-important.",
+   "why": "You get a word for the drum roll that some people carry around with them.",
+   "text": "What drew Ishmael to sea above all was the whale: “Such a portentous and mysterious monster roused all my curiosity.” A portent is a sign of something great to come, and usually something bad, as comets were once thought to be. Portentous means like that: so big or so strange that it seems to be a warning. The word has been spent on small things since, and a portentous voice may only want to sound important. That is how it gets mixed up with pretentious. A pretentious man wants you to think him clever. A portentous one sounds as if the sky were about to fall.",
+   "kind": "word",
+   "section": "",
+   "scene": "The enormous tail of a whale rising straight up, with a tiny rowing boat beside it. The boat is red.",
+   "picture": "p_40cwzpy4eq",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "“Such a portentous and mysterious monster …” How does the whale strike Ishmael?",
+     "answer": "As a sign of something to come",
+     "parts": [
+      {
+       "says": "As a sign of something to come",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "As a sign of something to come",
+        "note": "Too big and too strange to be only an animal."
+       },
+       {
+        "text": "As proud and full of himself",
+        "note": "That is nearer to pretentious, which gets mixed up with it."
+       },
+       {
+        "text": "As heavy and slow to move",
+        "note": "That would be ponderous."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "Which word means “like a warning of something huge”, and is often mistaken for pretentious?",
+     "answer": "Portentous",
+     "parts": [
+      {
+       "says": "Portentous",
+       "core": true
+      }
+     ],
+     "why": "There is a portent in it, a sign of things to come.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": false
+     }
+    },
+    {
+     "prompt": "What is a portentous silence?",
+     "answer": "One that seems to warn of something bad",
+     "parts": [
+      {
+       "says": "A silence that seems to announce something important or terrible",
+       "core": true
+      }
+     ],
+     "why": "In a film, it is the moment when the crickets stop.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Portentous and pretentious are easy to mix up. What is the difference?",
+     "answer": "Portentous sounds like a warning of doom, and pretentious wants to seem clever or grand",
+     "parts": [
+      {
+       "says": "Portentous is like an omen, a sign of something big or bad",
+       "core": true
+      },
+      {
+       "says": "Pretentious is claiming to be cleverer or more important than one is",
+       "core": true
+      }
+     ],
+     "why": "It is possible to be both, but it takes practice.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A man reads out the bus timetable as if he were announcing the end of the world. Which word fits his voice, the one that gets mixed up with pretentious?",
+     "answer": "Portentous",
+     "parts": [
+      {
+       "says": "Portentous",
+       "core": true
+      }
+     ],
+     "why": "The 42 will be late. It is always late.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Herman Melville, Moby-Dick; or, The Whale (1851). Project Gutenberg",
+    "url": "https://www.gutenberg.org/files/2701/2701-h/2701-h.htm",
+    "quote": "Such a portentous and mysterious monster roused all my curiosity.",
+    "where": "Chapter 1, Loomings"
+   }
+  },
+  {
+   "title": "Conceit",
+   "claim": "A conceit was first an idea or a fancy, and only later a high idea of oneself.",
+   "why": "Old books stop sounding rude: half the conceits in them are only ideas.",
+   "text": "At the end of the chapter whales go swimming through Ishmael’s head, two by two, “in the wild conceits that swayed me to my purpose”. He is not boasting. A conceit was something conceived, an idea or a fancy, just as a deceit is something that deceives. Critics still use it that way: when the poet John Donne turns two lovers into the two legs of a compass, they call it a conceit. Our sense grew out of self-conceit, an idea of oneself, and nearly always too good a one. The self dropped off, and the vanity stayed. Its twin is concept, which never took on airs.",
+   "kind": "word",
+   "section": "",
+   "scene": "A sailor’s head in profile with the top open like the lid of a box, and a small whale floating out of it. The whale is red.",
+   "picture": "p_xkd5j0vqab",
+   "needs": [],
+   "like": [
+    "Reverie"
+   ],
+   "questions": [
+    {
+     "prompt": "“… in the wild conceits that swayed me to my purpose …” What are Ishmael’s conceits?",
+     "answer": "Strange ideas",
+     "parts": [
+      {
+       "says": "Strange ideas",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "Strange ideas",
+        "note": "His are full of whales."
+       },
+       {
+        "text": "Proud thoughts",
+        "note": "That is the sense we know. He is thinking of whales, not of himself."
+       },
+       {
+        "text": "Cunning tricks",
+        "note": "Those would be deceits. The two words were built the same way."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "Which word for vanity once meant only an idea?",
+     "answer": "Conceit",
+     "parts": [
+      {
+       "says": "Conceit",
+       "core": true
+      }
+     ],
+     "why": "Shakespeare’s characters have conceits without being vain at all.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "a conceit"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "What was a conceit, before the word meant vanity?",
+     "answer": "An idea or a fancy",
+     "parts": [
+      {
+       "says": "An idea, thought or fancy",
+       "core": true
+      }
+     ],
+     "why": "It was whatever the mind had conceived.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "an idea",
+       "a fancy",
+       "a thought"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "How did conceit, which was only an idea, turn into vanity?",
+     "answer": "Through self-conceit, too good an idea of oneself",
+     "parts": [
+      {
+       "says": "It was short for self-conceit, a high opinion of oneself",
+       "core": true
+      }
+     ],
+     "why": "The self fell off, as it so rarely does.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A poet spends forty lines on his heart as a town under siege. What do critics call a comparison like that, in a word that mostly means vanity now?",
+     "answer": "A conceit",
+     "parts": [
+      {
+       "says": "A conceit",
+       "core": true
+      }
+     ],
+     "why": "They mean the idea and not the poet, as a rule.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "conceit",
+       "a metaphysical conceit"
+      ],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Herman Melville, Moby-Dick; or, The Whale (1851). Project Gutenberg",
+    "url": "https://www.gutenberg.org/files/2701/2701-h/2701-h.htm",
+    "quote": "in the wild conceits that swayed me to my purpose, two and two there floated into my inmost soul, endless processions of the whale",
+    "where": "Chapter 1, Loomings"
+   }
+  }
+ ]
+}

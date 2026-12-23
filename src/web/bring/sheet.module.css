@@ -1,0 +1,6 @@
+/* What is in the two sheets of /bring. In the dark a sheet is nearly the colour of a field, so fields on one are a step lighter. */
+.sheet { --fill: color-mix(in oklab, var(--ink) 6%, var(--over)); display: grid; gap: 16px; padding: 4px 0 8px; } .sheet > [role='radiogroup'] { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+/* The three ways lie on top of each other, so that choosing another moves nothing. */
+.each { display: grid; margin: 4px 0; } .steps { grid-area: 1 / 1; display: grid; gap: 14px; align-content: start; transition: opacity 160ms ease; } .steps[data-off] { visibility: hidden; opacity: 0; transition: none; } .steps li { display: flex; gap: 14px; font: 400 17px/1.45 var(--ui); } .steps li > span { flex: none; width: 1ch; color: var(--ink-3); font-variant-numeric: tabular-nums; } .steps b { font-weight: 600; } .steps p { text-wrap: pretty; }
+.note { font: 400 15px/1.5 var(--ui); color: var(--ink-2); text-wrap: pretty; }
+.paste { width: 100%; height: min(38dvh, 300px); padding: 14px 16px; border-radius: 16px; background: var(--fill); font: 400 16px/1.55 var(--ui); caret-color: var(--spot); tab-size: 12; overscroll-behavior: contain; touch-action: pan-y; } .paste::placeholder { color: var(--ink-3); opacity: 1; }

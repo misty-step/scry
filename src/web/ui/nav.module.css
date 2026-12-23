@@ -1,0 +1,5 @@
+.nav { position: fixed; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: center; height: calc(44px + var(--safe-t)); padding: var(--safe-t) 8px 0; pointer-events: none; } .nav > * { pointer-events: auto; }
+.end { margin-left: auto; display: flex; } .wide { display: none; }
+.tab { display: inline-flex; align-items: center; min-height: 44px; padding: 0 11px; font: 500 15px var(--ui); color: var(--ink-3); transition: color 160ms ease; } .tab[aria-current] { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .tab:hover { color: var(--ink); } }
+@media (min-width: 900px) { .nav { height: 64px; padding: 0 16px; } .small { display: none; } .wide { display: flex; } }

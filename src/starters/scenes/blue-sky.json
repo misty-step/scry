@@ -1,0 +1,117 @@
+{
+ "Blue From Every Direction": [
+  {
+   "say": "Noon, in the shade of a tall house. No ray of the sun can reach her, and yet the sky above her is bright.",
+   "draw": "A young woman in a 1920s coat and cloche hat stands in the deep shade at the foot of a tall narrow town house, seen from the side, a small figure, her head tipped back to look up at a wide, softly lined, cloudless bright sky. The house stands on the left and hides the sun.",
+   "red": "her coat",
+   "true": "A woman stands beside a tall house and looks up at the sky.",
+   "night": "It is still broad daylight in the scene, not night: the whole sky is bright, a luminous field of dense fine white lines from edge to edge, clearly much lighter than the shadows of the house, and turns black only at the outer rim of the picture."
+  },
+  {
+   "say": "High over her head sunlight is passing by. None of it was headed her way, until the air threw some of it down.",
+   "draw": "The same woman, house and viewpoint. Now a few long, perfectly straight, parallel lines of sunlight cross the upper part of the sky from the top left to the right edge. They run nearly level, high above the woman, and touch neither her nor the street.",
+   "red": "her coat",
+   "true": "Straight rays of light cross the sky above a woman who stands beside a tall house.",
+   "night": "It is still broad daylight in the scene, not night: the whole sky is bright, a luminous field of dense fine white lines from edge to edge, clearly much lighter than the shadows of the house, and turns black only at the outer rim of the picture."
+  },
+  {
+   "say": "Air throws the short blue waves about the most. They come to her from every part of the sky, not only from the sun.",
+   "guess": {
+    "prompt": "Take the air away. What color is the sky at noon?",
+    "options": [
+     "Still blue",
+     "White",
+     "Black"
+    ],
+    "right": 2
+   },
+   "draw": "The same woman, house and viewpoint, dry clear weather, no rain. From every part of the sky a thin straight line leads to her eyes, about a dozen of them, spread like the ribs of an open fan that meet at her upturned face. The sky between them is clear and bright.",
+   "red": "her coat",
+   "true": "A dozen straight lines from all over the sky meet at the face of a woman who looks up.",
+   "night": "It is still broad daylight in the scene, not night: the whole sky is bright, a luminous field of dense fine white lines from edge to edge, clearly much lighter than the shadows of the house, and turns black only at the outer rim of the picture."
+  },
+  {
+   "say": "Black. That is noon on the Moon, with the sun blazing high. No air, so nothing is thrown your way.",
+   "draw": "An astronaut in a white space suit stands on the cratered surface of the Moon, seen from the side at the same size as the woman, looking up. The sky is solid pure black from edge to edge above the bright gray ground, with a small blazing white sun high in it.",
+   "red": "the small backpack of the space suit",
+   "true": "An astronaut stands on the Moon under a black sky with a bright sun in it."
+  }
+ ],
+ "Sunset Light Travels Farther": [
+  {
+   "say": "Push a needle straight down through the peel of an orange. It is soon through.",
+   "draw": "A cross-section of one orange: it is cut exactly in half and stands upright, so that its round cut face looks straight at us like a wheel, with a thick white rind all round the segments. A long sewing needle stands upright above it. Its point has gone straight down through the rind at the very top of the circle and stops there, inside the white rind, well above the segments. The segments are untouched. Nothing else.",
+   "red": "the needle",
+   "true": "A needle comes from above and its point goes into the rind at the top edge of a round slice of orange that faces us."
+  },
+  {
+   "say": "Slide it in flat instead, along the side, and it goes on and on inside the peel.",
+   "draw": "The same round slice of orange facing us. The needle has been pulled out of the top and pushed in level from the left instead: its eye sticks out into the air on the upper left, and the rest of it runs in a straight level line inside the white rind across the top of the circle, just above the segments, passing through the white of the rind the whole way. The segments are untouched.",
+   "red": "the needle",
+   "true": "A needle lies flat and runs along inside the rind of an orange that is cut in half."
+  },
+  {
+   "say": "Air lies on the Earth like that peel, only far thinner. Light from a sun straight overhead takes the short way down.",
+   "guess": {
+    "prompt": "The sun sinks to the horizon. How much more air does its light cross?",
+    "options": [
+     "About twice as much",
+     "About ten times as much",
+     "About forty times as much"
+    ],
+    "right": 2
+   },
+   "draw": "A fisherman in a wide straw hat stands on a flat sandy beach by a calm sea at noon, seen from the side, his short shadow right under his feet. The sun is a small disc high above him, at the very top of the picture. The sun is a plain white disc with fine rays.",
+   "red": "the band round his straw hat",
+   "true": "A person stands on a beach by the sea with the sun high overhead.",
+   "from": 0,
+   "night": "It is still broad daylight in the scene, not night: the whole sky is bright, a luminous field of dense fine white lines from edge to edge, clearly much lighter than the shadows, and turns black only at the outer rim of the picture."
+  },
+  {
+   "say": "About forty times as much. The evening sun is no farther away. Its light comes in level, and slides along through the peel.",
+   "draw": "The same fisherman on the same beach at evening. The sun is now a large disc touching the horizon of the sea on the left. Its light comes in level over the water, and his very long shadow stretches away to the right. The band of his hat is plain dark now.",
+   "red": "the disc of the sun",
+   "true": "A person stands on a beach while the sun touches the horizon of the sea, and casts a long shadow.",
+   "night": "It is sunset, not night. There are no stars."
+  }
+ ],
+ "Red Is What Remains": [
+  {
+   "say": "You watch the sun go down red. At noon it was white, and nothing about it has changed since.",
+   "draw": "A man in a flat cap and a woman with a shawl sit side by side on a harbor wall, seen from behind, and look out over a calm sea at the large sun that touches the horizon.",
+   "red": "the disc of the sun",
+   "true": "Two people seen from behind look over the sea at a low sun."
+  },
+  {
+   "say": "Its light has come through hundreds of kilometers of air. All the way, air threw its short waves out: violet and blue first, then green.",
+   "guess": {
+    "prompt": "Where does the blue out of your sunset go?",
+    "options": [
+     "Into someone else’s sky",
+     "Nowhere: the air soaks it up",
+     "Nowhere: it turns into red"
+    ],
+    "right": 0
+   },
+   "draw": "The same two people, wall and sea, now seen from farther away. The large sun touches the horizon, and a broad path of light runs from it over the water toward them. Along the way fine strokes of light fly up and down out of the path into the wide sky.",
+   "red": "the disc of the sun",
+   "true": "The sun touches the horizon of the sea and its light lies on the water."
+  },
+  {
+   "say": "Far to the west it is still day. The light thrown out of your sunset is part of the blue sky over the people there.",
+   "draw": "Another place in broad daylight: a farmer with a hoe stands in a wide flat field and shades his eyes with one hand to look up at a huge, bright, cloudless sky with only a few birds in it. No sun is seen.",
+   "red": "his neckerchief",
+   "true": "A person in an open field in daylight looks up at a wide bright sky.",
+   "from": 0,
+   "night": "It is still broad daylight in the scene, not night: the whole sky is bright, a luminous field of dense fine white lines from edge to edge, clearly much lighter than the shadows, and turns black only at the outer rim of the picture."
+  },
+  {
+   "say": "What is left for you is orange and red. A sunset is sunlight that has given its blue away.",
+   "draw": "The same man in a flat cap and woman with a shawl sit on the harbor wall as in the first moment. The sun has sunk halfway into the sea, only its upper half shows. She leans her head on his shoulder.",
+   "red": "the half disc of the sun",
+   "true": "Two people seen from behind look at a sun that is half below the horizon of the sea.",
+   "from": 0,
+   "night": "It is sunset, not night. There are no stars."
+  }
+ ]
+}

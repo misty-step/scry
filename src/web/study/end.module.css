@@ -1,0 +1,6 @@
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pictures.pictures { margin-bottom: 18px; } .pictures li { position: absolute; } .pictures a { display: block; width: 100%; height: 100%; border-radius: 14px; }
+/* The name of what is offered may be long. It is said in full, on two lines if need be. */
+.named { white-space: normal; padding-block: 8px; } .named span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-wrap: balance; }
+.remind { grid-area: part; position: relative; z-index: 1; padding: 16px var(--edge) 0; min-width: 0; } .remind:empty { display: none; }
+@media (min-width: 900px) { .remind { padding: 24px 72px 0 8px; } .pictures.pictures { margin: 84px 40px 48px 56px; } }

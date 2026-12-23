@@ -1,0 +1,32 @@
+/*
+ * One screen read from arm's length and worked with a cold thumb: the picture, the words being said, one control that spans the hand.
+ * Grey, Scry is speaking. Dark and moving, it is their turn.
+ */
+.walk { position: fixed; inset: 0 0 auto; height: var(--view, 100dvh); display: grid; overflow: hidden; background: var(--bg); overflow-wrap: anywhere; user-select: none; -webkit-user-select: none;
+  grid-template: 'top' calc(52px + var(--safe-t)) 'pic' minmax(0, 1fr) 'words' auto 'act' auto / minmax(0, 1fr); --big: 42px; }
+.stage { position: absolute; inset: 0; pointer-events: none; }
+.close { position: absolute !important; z-index: 3; top: calc(6px + var(--safe-t)); left: calc(var(--edge) - 10px); }
+.slot { grid-area: pic; min-height: 0; margin: 0 var(--edge); }
+
+.kept { height: 100%; margin: 0 auto; display: flex; flex-wrap: wrap; place-content: center; } .kept li { animation: come 280ms var(--out) both; } @keyframes come { from { opacity: 0; transform: scale(.94); } } @media (prefers-reduced-motion: reduce) { @keyframes come { from { opacity: 0; } } }
+
+.words { grid-area: words; position: relative; z-index: 1; display: grid; gap: 12px; padding: 0 var(--edge); align-content: end; }
+.big { font: 400 var(--big)/1.08 var(--read); letter-spacing: -.014em; text-wrap: balance; }
+.big[data-long='1'] { font-size: calc(var(--big) * .82); line-height: 1.12; } .big[data-long='2'] { font-size: calc(var(--big) * .68); line-height: 1.16; } .big[data-long='3'] { font-size: calc(var(--big) * .56); line-height: 1.22; letter-spacing: -.008em; }
+.small { font: 400 19px/1.35 var(--ui); color: var(--ink-2); text-wrap: pretty; }
+.can { font: 400 16px/1.45 var(--ui); color: var(--ink-3); text-wrap: pretty; } .can q { white-space: nowrap; quotes: '“' '”'; }
+.options { display: grid; gap: 8px; margin-top: 4px; font: 400 22px/1.2 var(--ui); } .options li { display: flex; gap: 14px; color: var(--ink-2); transition: color 160ms ease; } .options b { flex: none; width: 14px; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; } .options li[data-now] { color: var(--ink); }
+
+.control { grid-area: act; position: relative; z-index: 1; display: grid; place-items: center; height: clamp(92px, 15.5vh, 132px); margin: 24px var(--edge) calc(14px + var(--safe-b)); border-radius: 34px; background: var(--fill); color: var(--ink); font: 500 27px/1 var(--ui); letter-spacing: -.01em; touch-action: manipulation; transition: transform 120ms var(--out), background-color 200ms ease, color 200ms ease; }
+/* A thumb that misses it a little still finds it. */
+.control::after { content: ''; position: absolute; inset: -16px calc(-1 * var(--edge)) calc(-14px - var(--safe-b)); }
+.control:active:not(:disabled) { transform: scale(.98); } .control:disabled { opacity: .5; cursor: default; }
+.control[data-main], .control[data-turn] { background: var(--ink); color: var(--bg); }
+.bars { display: flex; align-items: center; gap: 9px; height: 60px; } .bars i { display: block; width: 9px; height: 60px; border-radius: 9px; background: currentColor; transform: scaleY(.16); }
+
+@media (max-height: 700px) and (orientation: portrait) { .walk { --big: 36px; } .options { font-size: 19px; gap: 6px; } .small { font-size: 17px; } .can { font-size: 15px; } .control { margin-top: 18px; } }
+/* In a holder in the car, or on a desk: the picture beside the words. */
+@media (orientation: landscape) { .walk { grid-template: 'pic top' calc(16px + var(--safe-t)) 'pic words' minmax(0, 1fr) 'pic act' auto / minmax(0, 1fr) minmax(0, 1.25fr); } .words { align-content: center; padding-left: 8px; } .control { margin-left: 8px; } .slot { margin: 24px 0 24px calc(env(safe-area-inset-left, 0px) + var(--edge)); } .stage { right: 48%; } }
+@media (orientation: landscape) and (max-height: 520px) { .walk { --big: 32px; } .control { height: 84px; margin-top: 14px; } .options { font-size: 18px; gap: 5px; } .can { display: none; } }
+@media (min-width: 900px) and (min-height: 521px) { .walk { --big: 58px; grid-template: 'pic words' minmax(0, 1fr) 'pic act' auto 'pic foot' minmax(72px, 36vh) / minmax(0, 1fr) minmax(480px, 640px); } .words { padding: 72px 72px 0 8px; align-content: end; } .control { height: 116px; margin: 36px 72px 0 8px; } .slot { margin: 0; } .stage { right: 632px; } .options { font-size: 24px; } }
+@media (hover: hover) and (pointer: fine) { .control:hover:not(:disabled) { background: var(--fill-2); } .control:is([data-main], [data-turn]):hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 88%, var(--bg)); } }

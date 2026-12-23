@@ -1,0 +1,24 @@
+/* One home for colour, type, space and motion. Components use these names and nothing else. */
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --ink: #101012; --ink-2: #57575d; --ink-3: #72727a; --line: #e3e3e6; --fill: #f3f3f4; --fill-2: #e9e9eb; --over: #ffffff; --raised: #ffffff;
+  --veil: rgb(16 16 18 / .32); --shade: 0 1px 2px rgb(16 16 18 / .06), 0 12px 40px rgb(16 16 18 / .14);
+  --vermilion: #d9330f; --ultramarine: #2f4fd8; --viridian: #0a7758; --ochre: #9a5b00; --magenta: #bb1d68; --violet: #6a40cf;
+  --spot: var(--vermilion);
+  --read: 'Redaction', 'Century Schoolbook', Georgia, serif;
+  --ui: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, monospace;
+  /* Library titles break up as they are forgotten: 0 whole … 5 nearly gone. See fade() in lib/look.ts. */
+  --fade-0: var(--read); --fade-1: 'Redaction 10', var(--read); --fade-2: 'Redaction 35', var(--read); --fade-3: 'Redaction 50', var(--read); --fade-4: 'Redaction 70', var(--read); --fade-5: 'Redaction 100', var(--read);
+  --s1: 2px; --s2: 4px; --s3: 8px; --s4: 16px; --s5: 24px; --s6: 40px; --edge: 20px;
+  --r1: 8px; --r2: 12px; --r3: 20px;
+  --out: cubic-bezier(.23, 1, .32, 1); --inout: cubic-bezier(.77, 0, .175, 1); --drawer: cubic-bezier(.32, .72, 0, 1);
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+}
+.dark { color-scheme: dark; --bg: #0b0b0d; --ink: #f3f3f0; --ink-2: #a6a6ad; --ink-3: #8b8b93; --line: #28282d; --fill: #18181b; --fill-2: #232327; --over: #151518; --raised: #2d2d33; --veil: rgb(0 0 0 / .56); --shade: 0 1px 2px rgb(0 0 0 / .4), 0 16px 48px rgb(0 0 0 / .6);
+  --vermilion: #ff6443; --ultramarine: #8ba0ff; --viridian: #41cfa0; --ochre: #f0ad3a; --magenta: #ff78b2; --violet: #b095ff; }
+@media (prefers-color-scheme: dark) { :root:not(.light) { color-scheme: dark; --bg: #0b0b0d; --ink: #f3f3f0; --ink-2: #a6a6ad; --ink-3: #8b8b93; --line: #28282d; --fill: #18181b; --fill-2: #232327; --over: #151518; --raised: #2d2d33; --veil: rgb(0 0 0 / .56); --shade: 0 1px 2px rgb(0 0 0 / .4), 0 16px 48px rgb(0 0 0 / .6);
+  --vermilion: #ff6443; --ultramarine: #8ba0ff; --viridian: #41cfa0; --ochre: #f0ad3a; --magenta: #ff78b2; --violet: #b095ff; } }
+/* Any part of the page can take a topic's colour. */
+[data-ink='vermilion'] { --spot: var(--vermilion); } [data-ink='ultramarine'] { --spot: var(--ultramarine); } [data-ink='viridian'] { --spot: var(--viridian); }
+[data-ink='ochre'] { --spot: var(--ochre); } [data-ink='magenta'] { --spot: var(--magenta); } [data-ink='violet'] { --spot: var(--violet); }

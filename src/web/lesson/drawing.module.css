@@ -1,0 +1,26 @@
+/* The one hand every lesson is drawn in. A drawing asks for paint by name; only these names mean anything. */
+.sheet { --paper: var(--bg); display: block; width: 100%; height: 100%; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.sheet path { fill: none; stroke: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.sheet [data-fill='ink'] { fill: var(--ink); } .sheet [data-fill='paper'] { fill: var(--paper); } .sheet [data-fill='spot'] { fill: var(--spot); }
+.sheet [data-fill='soft'] { fill: var(--soft); } .sheet [data-fill='tint'] { fill: var(--tint); }
+.sheet [data-line='ink'] { stroke: var(--ink); } .sheet [data-line='spot'] { stroke: var(--spot); }
+.sheet [data-thin] { stroke-width: 1.5; } .sheet [data-dash] { stroke-dasharray: 7 7; } .sheet [data-dash][data-thin] { stroke-dasharray: 5 6; }
+/* Grains running along the line. */
+.sheet [data-flow] { stroke-width: 4; stroke-dasharray: 0 10; } .sheet [data-flow][data-thin] { stroke-width: 2.6; }
+/* Words keep a margin of paper around them, as a map's do, so a line behind never touches a letter. The letters are never spaced: Safari would then draw them one by one, each margin over the letter before. */
+.sheet text { stroke: var(--paper); stroke-width: 5; stroke-linejoin: round; paint-order: stroke; letter-spacing: normal; }
+.sheet [data-label] { font: 500 17px var(--ui); } .sheet [data-word] { font: 400 30px var(--read); }
+/* A large black word needs less, and would otherwise bite into the tile it stands on. */
+.sheet [data-word][data-fill='ink'] { stroke-width: 2.6; }
+.dots { stroke-linecap: round; fill: none; }
+/* A label is set for a phone. On a large drawing it need not grow as much as the drawing does. */
+.room { container-type: inline-size; width: 100%; height: 100%; }
+@container (min-width: 480px) { .sheet [data-label] { font-size: 14.5px; } .sheet [data-word] { font-size: 28px; } }
+/* Nor do lines and grains: at the size of a page the same pen looks like a brush. */
+@container (min-width: 640px) {
+  .sheet [data-label] { font-size: 12.5px; } .sheet [data-word] { font-size: 25px; }
+  .sheet path { stroke-width: 2.4; } .sheet [data-thin] { stroke-width: 1.1; } .sheet [data-flow] { stroke-width: 3; } .sheet [data-flow][data-thin] { stroke-width: 2; }
+  .sheet [data-fill='soft'] { fill: var(--soft-fine); } .sheet [data-fill='tint'] { fill: var(--tint-fine); }
+}
+/* On a small one a label could not be read, and would only be dirt. */
+@container (max-width: 250px) { .sheet [data-label] { display: none; } }

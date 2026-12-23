@@ -1,0 +1,2292 @@
+{
+ "slug": "ozymandias",
+ "title": "Ozymandias",
+ "about": "Say all fourteen lines of Shelley’s poem about a king, his broken statue and a great deal of sand, and know what each of them means.",
+ "kind": "text",
+ "keep": 0.9,
+ "ink": "ochre",
+ "pictures": [
+  {
+   "id": "p_m9jrzpyf2t",
+   "alt": "A traveller in a dusty cloak, one hand raised as he tells a story"
+  },
+  {
+   "id": "p_vdw2pwvx88",
+   "alt": "Two giant stone legs, broken off above the knees"
+  },
+  {
+   "id": "p_bnzmgbg50z",
+   "alt": "The toes of a giant stone foot in a drift of sand, with a tiny lizard on them"
+  },
+  {
+   "id": "p_wmcrqvag7h",
+   "alt": "A cracked stone face lying on its side, half sunk in sand"
+  },
+  {
+   "id": "p_20v698zae4",
+   "alt": "A stone bust of a haughty king in profile, his red lip curled in a sneer"
+  },
+  {
+   "id": "p_6hjy56bqxb",
+   "alt": "A sculptor nose to nose with the scowling stone head he is carving"
+  },
+  {
+   "id": "p_9t9pggmfvb",
+   "alt": "A seal lifted from wax, leaving a small furious face stamped in it"
+  },
+  {
+   "id": "p_2b6anvks6m",
+   "alt": "An open hand holding up a human heart"
+  },
+  {
+   "id": "p_tsm91n1ews",
+   "alt": "A lamp held up to the front of an empty stone pedestal"
+  },
+  {
+   "id": "p_0gj8mtfnae",
+   "alt": "An enormous red crown standing on a heap of tiny ones"
+  },
+  {
+   "id": "p_6vfpfk2xbs",
+   "alt": "A bareheaded king on his knees, hands over his face, his red crown upside down on the floor"
+  },
+  {
+   "id": "p_bf4h5jeren",
+   "alt": "A single block of stone crumbling away to grains"
+  },
+  {
+   "id": "p_6qb42a8wjr",
+   "alt": "A tiny man standing on the chest of a giant fallen statue"
+  },
+  {
+   "id": "p_gan6b7wvw0",
+   "alt": "An hourglass on its side, its sand lying level"
+  }
+ ],
+ "ideas": [
+  {
+   "title": "Line 1",
+   "claim": "I met a traveller from an antique land",
+   "why": "It sets the poem at arm’s length: a king’s boast reaches you by way of a stone, a traveller and a poet.",
+   "text": "I met a traveller from an antique land\n\nAntique means ancient here, and the land is Egypt. Shelley never saw it. So the poem begins like any good story told at second hand: I met a man who was there.",
+   "kind": "line",
+   "section": "The legs",
+   "scene": "An old desert traveller wrapped in a dusty cloak, leaning on his staff with one hand raised, in the middle of a story. His long scarf is red.",
+   "glyph": "1",
+   "picture": "p_m9jrzpyf2t",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "Shelley’s “Ozymandias” describes a broken statue in Egypt. How did he know about it?",
+     "answer": "He had only read and heard about it",
+     "parts": [
+      {
+       "says": "He had only read and heard about it",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "He had only read and heard about it",
+        "note": "Old Greek books and new travel books told him. He never went."
+       },
+       {
+        "text": "He had been to Egypt and seen it",
+        "note": "He never went, and his first line admits it."
+       },
+       {
+        "text": "He had seen it in a London museum",
+        "note": "People still say so. A great head of the same king did reach London, but only after the poem was in print."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "How does “Ozymandias” begin?",
+     "answer": "I met a traveller from an antique land",
+     "parts": [
+      {
+       "says": "I met a traveller from an antique land",
+       "core": true,
+       "idea": "Line 1"
+      }
+     ],
+     "why": "The whole poem is hearsay: somebody met somebody who had seen a statue.",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "I met a traveller from an antique land",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "How does “Ozymandias” begin?",
+     "answer": "I met a traveller from an antique land",
+     "parts": [
+      {
+       "says": "I met a traveller from an antique land",
+       "core": true,
+       "idea": "Line 1"
+      }
+     ],
+     "why": "More than three thousand years lie between the king and this meeting.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "I met a traveller from an antique land",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "How does “Ozymandias” begin?",
+     "answer": "I met a traveller from an antique land",
+     "parts": [
+      {
+       "says": "I met a traveller from an antique land",
+       "core": true,
+       "idea": "Line 1"
+      }
+     ],
+     "why": "He could be back from another country, or back from the past.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "I met a traveller from an antique land",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "“Ozymandias” starts with how the poet came to hear the story. Say that line.",
+     "answer": "I met a traveller from an antique land",
+     "parts": [
+      {
+       "says": "I met a traveller from an antique land",
+       "core": true,
+       "idea": "Line 1"
+      }
+     ],
+     "why": "He wrote it in England around Christmas 1817, a long way from any desert.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "I met a traveller from an antique land",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Ozymandias, by Percy Bysshe Shelley. Poetry Foundation",
+    "url": "https://www.poetryfoundation.org/poems/46565/ozymandias",
+    "quote": "I met a traveller from an antique land",
+    "where": "Line 1"
+   }
+  },
+  {
+   "title": "Line 2",
+   "claim": "Who said: Two vast and trunkless legs of stone",
+   "why": "It shows how a poem can hand over its voice in two words: who said.",
+   "text": "Who said: Two vast and trunkless legs of stone\n\nVast is enormous, and the trunk is the body between hips and neck. Two giant legs stand there with nothing on top. From the word Two to the end of the poem, it is the traveller who speaks.",
+   "kind": "line",
+   "section": "The legs",
+   "scene": "Two colossal stone legs standing side by side, broken off above the knees, with nothing on top of them. The jagged broken edges are red.",
+   "glyph": "2",
+   "picture": "p_vdw2pwvx88",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "What is missing from a “trunkless” statue?",
+     "answer": "The body between hips and neck",
+     "parts": [
+      {
+       "says": "The body between hips and neck",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "The body between hips and neck",
+        "note": "The trunk is the part that arms, legs and head grow out of, as branches do from a tree."
+       },
+       {
+        "text": "The two arms and the hands",
+        "note": "Those are limbs. They branch off the trunk."
+       },
+       {
+        "text": "The head and the crown",
+        "note": "That would be headless. This one’s head turns up two lines later."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Who said: Two vast and trunkless legs of stone",
+     "parts": [
+      {
+       "says": "Who said: Two vast and trunkless legs of stone",
+       "core": true,
+       "idea": "Line 2"
+      }
+     ],
+     "why": "The poet himself has only ten words. After “Who said”, the traveller has all the rest.",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "I met a traveller from an antique land",
+      "line": "Who said: Two vast and trunkless legs of stone",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Who said: Two vast and trunkless legs of stone",
+     "parts": [
+      {
+       "says": "Who said: Two vast and trunkless legs of stone",
+       "core": true,
+       "idea": "Line 2"
+      }
+     ],
+     "why": "Vast, then trunkless: how big it was, and how little is left.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "I met a traveller from an antique land",
+      "line": "Who said: Two vast and trunkless legs of stone",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Who said: Two vast and trunkless legs of stone",
+     "parts": [
+      {
+       "says": "Who said: Two vast and trunkless legs of stone",
+       "core": true,
+       "idea": "Line 2"
+      }
+     ],
+     "why": "Trunk comes from a Latin word that meant lopped off. This statue has been lopped twice.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "I met a traveller from an antique land",
+      "line": "Who said: Two vast and trunkless legs of stone",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "In “Ozymandias”, the poet soon falls silent and the traveller begins. Say the line where that happens.",
+     "answer": "Who said: Two vast and trunkless legs of stone",
+     "parts": [
+      {
+       "says": "Who said: Two vast and trunkless legs of stone",
+       "core": true,
+       "idea": "Line 2"
+      }
+     ],
+     "why": "The traveller will not stop until the last word of the poem.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "Who said: Two vast and trunkless legs of stone",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Ozymandias, by Percy Bysshe Shelley. Poetry Foundation",
+    "url": "https://www.poetryfoundation.org/poems/46565/ozymandias",
+    "quote": "Who said: Two vast and trunkless legs of stone",
+    "where": "Line 2"
+   }
+  },
+  {
+   "title": "Line 3",
+   "claim": "Stand in the desert. Near them, on the sand,",
+   "why": "It is the hinge of the picture: first what still stands, then what has fallen.",
+   "text": "Stand in the desert. Near them, on the sand,\n\nThe sentence stops in the middle of the line, and so do you, at the legs. Then you look down. One more piece of him is lying there.",
+   "kind": "line",
+   "section": "The legs",
+   "scene": "The toes of one enormous stone foot, half covered by a small drift of sand, with a lizard no longer than its toenail. The lizard is red.",
+   "glyph": "3",
+   "picture": "p_bnzmgbg50z",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "Two stone legs stand in the desert. What is left of the rest of the statue?",
+     "answer": "One piece of it, on the sand",
+     "parts": [
+      {
+       "says": "One piece of it, on the sand",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "One piece of it, on the sand",
+        "note": "The next line says which piece."
+       },
+       {
+        "text": "The whole body, fallen over",
+        "note": "In Egypt a statue of the king does lie there like that. In the poem the body is gone."
+       },
+       {
+        "text": "Nothing at all",
+        "note": "Very nearly. One piece lies close to the legs."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Stand in the desert. Near them, on the sand,",
+     "parts": [
+      {
+       "says": "Stand in the desert. Near them, on the sand,",
+       "core": true,
+       "idea": "Line 3"
+      }
+     ],
+     "why": "It begins with stand and ends with sand. One letter has fallen out on the way.",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "Who said: Two vast and trunkless legs of stone",
+      "line": "Stand in the desert. Near them, on the sand,",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Stand in the desert. Near them, on the sand,",
+     "parts": [
+      {
+       "says": "Stand in the desert. Near them, on the sand,",
+       "core": true,
+       "idea": "Line 3"
+      }
+     ],
+     "why": "Your voice stops after desert, just where the legs do.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "Who said: Two vast and trunkless legs of stone",
+      "line": "Stand in the desert. Near them, on the sand,",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Stand in the desert. Near them, on the sand,",
+     "parts": [
+      {
+       "says": "Stand in the desert. Near them, on the sand,",
+       "core": true,
+       "idea": "Line 3"
+      }
+     ],
+     "why": "The poem looks up once, at the legs. Now it looks down.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "Who said: Two vast and trunkless legs of stone",
+      "line": "Stand in the desert. Near them, on the sand,",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "One line of “Ozymandias” stops halfway, and your eyes drop from the legs to the ground. Say it.",
+     "answer": "Stand in the desert. Near them, on the sand,",
+     "parts": [
+      {
+       "says": "Stand in the desert. Near them, on the sand,",
+       "core": true,
+       "idea": "Line 3"
+      }
+     ],
+     "why": "Shelley breaks his line where the statue broke.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "Stand in the desert. Near them, on the sand,",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "Say the first three lines of “Ozymandias”.",
+     "answer": "I met a traveller from an antique land\nWho said: Two vast and trunkless legs of stone\nStand in the desert. Near them, on the sand,",
+     "parts": [
+      {
+       "says": "I met a traveller from an antique land",
+       "core": true,
+       "idea": "Line 1"
+      },
+      {
+       "says": "Who said: Two vast and trunkless legs of stone",
+       "core": true,
+       "idea": "Line 2"
+      },
+      {
+       "says": "Stand in the desert. Near them, on the sand,",
+       "core": true,
+       "idea": "Line 3"
+      }
+     ],
+     "why": "A stranger, two legs, and a look at the ground.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "I met a traveller from an antique land\nWho said: Two vast and trunkless legs of stone\nStand in the desert. Near them, on the sand,",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Ozymandias, by Percy Bysshe Shelley. Poetry Foundation",
+    "url": "https://www.poetryfoundation.org/poems/46565/ozymandias",
+    "quote": "Stand in the desert. Near them, on the sand,",
+    "where": "Line 3"
+   }
+  },
+  {
+   "title": "Line 4",
+   "claim": "Half sunk, a shattered visage lies, whose frown,",
+   "why": "You will meet visage wherever a writer wants a face to look important.",
+   "text": "Half sunk, a shattered visage lies, whose frown,\n\nVisage is a grand word for face. It comes from the Latin for seeing, as vision does: a face is what others see. This one has broken off and lies half buried, still frowning.",
+   "kind": "line",
+   "section": "The face",
+   "scene": "The great stone face of a king lying on its cheek, cracked across, sunk up to one eye in sand. The deep crack is red.",
+   "glyph": "4",
+   "picture": "p_wmcrqvag7h",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "“Half sunk, a shattered visage lies.” What is lying there?",
+     "answer": "A face",
+     "parts": [
+      {
+       "says": "A face",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "A face",
+        "note": "Visage comes from the Latin for seeing: a face is what others see."
+       },
+       {
+        "text": "A ship",
+        "note": "Half sunk sounds like the sea, but this one is sinking into sand."
+       },
+       {
+        "text": "A vase",
+        "note": "It sounds close, and vases do shatter. This thing, though, can frown."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Half sunk, a shattered visage lies, whose frown,",
+     "parts": [
+      {
+       "says": "Half sunk, a shattered visage lies, whose frown,",
+       "core": true,
+       "idea": "Line 4"
+      }
+     ],
+     "why": "The body is gone, and the face is still in a bad mood.",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "Stand in the desert. Near them, on the sand,",
+      "line": "Half sunk, a shattered visage lies, whose frown,",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Half sunk, a shattered visage lies, whose frown,",
+     "parts": [
+      {
+       "says": "Half sunk, a shattered visage lies, whose frown,",
+       "core": true,
+       "idea": "Line 4"
+      }
+     ],
+     "why": "Frown hangs at the end of the line, waiting for the lip and the sneer.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "Stand in the desert. Near them, on the sand,",
+      "line": "Half sunk, a shattered visage lies, whose frown,",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Half sunk, a shattered visage lies, whose frown,",
+     "parts": [
+      {
+       "says": "Half sunk, a shattered visage lies, whose frown,",
+       "core": true,
+       "idea": "Line 4"
+      }
+     ],
+     "why": "Half sunk means half still shows, and that is enough to see the frown.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "Stand in the desert. Near them, on the sand,",
+      "line": "Half sunk, a shattered visage lies, whose frown,",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "In “Ozymandias”, the traveller finds what is left of the king’s head. Say that line.",
+     "answer": "Half sunk, a shattered visage lies, whose frown,",
+     "parts": [
+      {
+       "says": "Half sunk, a shattered visage lies, whose frown,",
+       "core": true,
+       "idea": "Line 4"
+      }
+     ],
+     "why": "Legs up, face down: the man has come apart.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "Half sunk, a shattered visage lies, whose frown,",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "The bronze head of a toppled dictator lies in a puddle, scowling. Which line of “Ozymandias” fits it best?",
+     "answer": "Half sunk, a shattered visage lies, whose frown,",
+     "parts": [
+      {
+       "says": "Half sunk, a shattered visage lies, whose frown,",
+       "core": true,
+       "idea": "Line 4"
+      }
+     ],
+     "why": "Statues of the mighty have been ending like this for a very long time.",
+     "rung": 5,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "Half sunk, a shattered visage lies, whose frown,",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Ozymandias, by Percy Bysshe Shelley. Poetry Foundation",
+    "url": "https://www.poetryfoundation.org/poems/46565/ozymandias",
+    "quote": "Half sunk, a shattered visage lies, whose frown,",
+    "where": "Line 4"
+   }
+  },
+  {
+   "title": "Line 5",
+   "claim": "And wrinkled lip, and sneer of cold command,",
+   "why": "It turns a stone into a person: you know at once what he was like to work for.",
+   "text": "And wrinkled lip, and sneer of cold command,\n\nLift one side of your upper lip. There is the wrinkle, and there is the sneer. It is the look of a man who gives orders and never says please.",
+   "kind": "line",
+   "section": "The face",
+   "scene": "The stone bust of a haughty king in profile, his nose in the air, his lip curled in a sneer. The lips are red.",
+   "glyph": "5",
+   "picture": "p_20v698zae4",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "What does a sneer do to a mouth?",
+     "answer": "Lifts one side of the upper lip",
+     "parts": [
+      {
+       "says": "Lifts one side of the upper lip",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "Lifts one side of the upper lip",
+        "note": "Try it in front of a mirror. It is hard to look kind while you do it."
+       },
+       {
+        "text": "Turns both of its corners down",
+        "note": "That is plain sadness. A sneer looks down on somebody."
+       },
+       {
+        "text": "Presses the lips tight together",
+        "note": "That is holding something back. A sneer lets its contempt show."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "And wrinkled lip, and sneer of cold command,",
+     "parts": [
+      {
+       "says": "And wrinkled lip, and sneer of cold command,",
+       "core": true,
+       "idea": "Line 5"
+      }
+     ],
+     "why": "Frown, lip, sneer. The face builds up as you say it, one piece at a time.",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "Half sunk, a shattered visage lies, whose frown,",
+      "line": "And wrinkled lip, and sneer of cold command,",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "And wrinkled lip, and sneer of cold command,",
+     "parts": [
+      {
+       "says": "And wrinkled lip, and sneer of cold command,",
+       "core": true,
+       "idea": "Line 5"
+      }
+     ],
+     "why": "Cold, command: two hard sounds, short as an order.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "Half sunk, a shattered visage lies, whose frown,",
+      "line": "And wrinkled lip, and sneer of cold command,",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "And wrinkled lip, and sneer of cold command,",
+     "parts": [
+      {
+       "says": "And wrinkled lip, and sneer of cold command,",
+       "core": true,
+       "idea": "Line 5"
+      }
+     ],
+     "why": "He looked down on everybody, and now everybody looks down at him.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "Half sunk, a shattered visage lies, whose frown,",
+      "line": "And wrinkled lip, and sneer of cold command,",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "In “Ozymandias”, the king’s mouth gets a line of its own. Say it.",
+     "answer": "And wrinkled lip, and sneer of cold command,",
+     "parts": [
+      {
+       "says": "And wrinkled lip, and sneer of cold command,",
+       "core": true,
+       "idea": "Line 5"
+      }
+     ],
+     "why": "Three details, and you would know him anywhere.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "And wrinkled lip, and sneer of cold command,",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "Say the next two lines.",
+     "answer": "Half sunk, a shattered visage lies, whose frown,\nAnd wrinkled lip, and sneer of cold command,",
+     "parts": [
+      {
+       "says": "Half sunk, a shattered visage lies, whose frown,",
+       "core": true,
+       "idea": "Line 4"
+      },
+      {
+       "says": "And wrinkled lip, and sneer of cold command,",
+       "core": true,
+       "idea": "Line 5"
+      }
+     ],
+     "why": "The whole face, from the frown to the sneer.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "Stand in the desert. Near them, on the sand,",
+      "line": "Half sunk, a shattered visage lies, whose frown,\nAnd wrinkled lip, and sneer of cold command,",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Ozymandias, by Percy Bysshe Shelley. Poetry Foundation",
+    "url": "https://www.poetryfoundation.org/poems/46565/ozymandias",
+    "quote": "And wrinkled lip, and sneer of cold command,",
+    "where": "Line 5"
+   }
+  },
+  {
+   "title": "Line 6",
+   "claim": "Tell that its sculptor well those passions read",
+   "why": "It is the hardest line to untangle, and once it is untangled the middle of the poem opens.",
+   "text": "Tell that its sculptor well those passions read\n\nThe face tells you that its sculptor read those feelings well: he looked at the king and saw what he was. Say read as red, so that it rhymes with fed two lines on.",
+   "kind": "line",
+   "section": "The face",
+   "scene": "A sculptor kneeling nose to nose with the stone head he is carving, chisel in hand, studying its scowl. The stone head is red.",
+   "glyph": "6",
+   "picture": "p_6hjy56bqxb",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "Put “its sculptor well those passions read” into everyday order.",
+     "answer": "Its sculptor read those passions well",
+     "parts": [
+      {
+       "says": "Its sculptor read those passions well",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "Its sculptor read those passions well",
+        "note": "Shelley moves the verb to the end, where it can rhyme."
+       },
+       {
+        "text": "Those passions read its sculptor well",
+        "note": "The reading was all the sculptor’s. He read them in the king’s face."
+       },
+       {
+        "text": "Its well-read sculptor had passions",
+        "note": "The passions were the king’s. The sculptor only saw them."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Tell that its sculptor well those passions read",
+     "parts": [
+      {
+       "says": "Tell that its sculptor well those passions read",
+       "core": true,
+       "idea": "Line 6"
+      }
+     ],
+     "why": "Tell means show here, as when a face tells you that something is wrong.",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "And wrinkled lip, and sneer of cold command,",
+      "line": "Tell that its sculptor well those passions read",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Tell that its sculptor well those passions read",
+     "parts": [
+      {
+       "says": "Tell that its sculptor well those passions read",
+       "core": true,
+       "idea": "Line 6"
+      }
+     ],
+     "why": "Read sounds like red. It has to rhyme with fed, two lines further on.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "And wrinkled lip, and sneer of cold command,",
+      "line": "Tell that its sculptor well those passions read",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Tell that its sculptor well those passions read",
+     "parts": [
+      {
+       "says": "Tell that its sculptor well those passions read",
+       "core": true,
+       "idea": "Line 6"
+      }
+     ],
+     "why": "To carve pride this well, he had to see straight through the king.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "And wrinkled lip, and sneer of cold command,",
+      "line": "Tell that its sculptor well those passions read",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "In “Ozymandias”, the broken face gives away how good its maker was. Say that line.",
+     "answer": "Tell that its sculptor well those passions read",
+     "parts": [
+      {
+       "says": "Tell that its sculptor well those passions read",
+       "core": true,
+       "idea": "Line 6"
+      }
+     ],
+     "why": "The king paid for a portrait and got a true one.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "Tell that its sculptor well those passions read",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Ozymandias, by Percy Bysshe Shelley. Poetry Foundation",
+    "url": "https://www.poetryfoundation.org/poems/46565/ozymandias",
+    "quote": "Tell that its sculptor well those passions read",
+    "where": "Line 6"
+   }
+  },
+  {
+   "title": "Line 7",
+   "claim": "Which yet survive, stamped on these lifeless things,",
+   "why": "It holds the oddest fact in the poem: the only thing that lasted of him was his temper.",
+   "text": "Which yet survive, stamped on these lifeless things,\n\nYet means still, and survive means outlive. The king’s pride is alive on dead stone, and it has outlived two people. The next line says who they were.",
+   "kind": "line",
+   "section": "The face",
+   "scene": "A heavy seal lifting away from a lump of wax, with a small furious face stamped into the wax. The wax is red.",
+   "glyph": "7",
+   "picture": "p_9t9pggmfvb",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "“Those passions … which yet survive.” What does yet mean here?",
+     "answer": "Still",
+     "parts": [
+      {
+       "says": "Still",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "Still",
+        "note": "As in: he may win yet."
+       },
+       {
+        "text": "But",
+        "note": "That is the yet of small yet strong. Nothing is being contrasted here."
+       },
+       {
+        "text": "Already",
+        "note": "That is the yet of: are we there yet."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Which yet survive, stamped on these lifeless things,",
+     "parts": [
+      {
+       "says": "Which yet survive, stamped on these lifeless things,",
+       "core": true,
+       "idea": "Line 7"
+      }
+     ],
+     "why": "What was alive is dead, and what was never alive goes on frowning.",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "Tell that its sculptor well those passions read",
+      "line": "Which yet survive, stamped on these lifeless things,",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Which yet survive, stamped on these lifeless things,",
+     "parts": [
+      {
+       "says": "Which yet survive, stamped on these lifeless things,",
+       "core": true,
+       "idea": "Line 7"
+      }
+     ],
+     "why": "Stamped, like a coin or a seal: pressed in once, to stay.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "Tell that its sculptor well those passions read",
+      "line": "Which yet survive, stamped on these lifeless things,",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Which yet survive, stamped on these lifeless things,",
+     "parts": [
+      {
+       "says": "Which yet survive, stamped on these lifeless things,",
+       "core": true,
+       "idea": "Line 7"
+      }
+     ],
+     "why": "Lifeless things, and yet they are all that is left of a living man.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "Tell that its sculptor well those passions read",
+      "line": "Which yet survive, stamped on these lifeless things,",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "Say the line of “Ozymandias” that tells where the king’s feelings are still alive.",
+     "answer": "Which yet survive, stamped on these lifeless things,",
+     "parts": [
+      {
+       "says": "Which yet survive, stamped on these lifeless things,",
+       "core": true,
+       "idea": "Line 7"
+      }
+     ],
+     "why": "Nobody has been afraid of him for three thousand years, and he is still scowling.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "Which yet survive, stamped on these lifeless things,",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Ozymandias, with notes. Representative Poetry Online, University of Toronto",
+    "url": "https://rpo.library.utoronto.ca/content/ozymandias-0",
+    "quote": "The \"passions\" on Ozymandias' face, that is, survive or live on after both hand and heart.",
+    "where": "Note on lines 7 and 8"
+   }
+  },
+  {
+   "title": "Line 8",
+   "claim": "The hand that mocked them and the heart that fed:",
+   "why": "It is the line people still argue about, and now you can join in.",
+   "text": "The hand that mocked them and the heart that fed:\n\nThe hand is the sculptor’s. Mocked could mean copied, and it could mean made fun of, and he may have done both. The heart is the king’s: it fed those passions. Both men are long dead.",
+   "kind": "line",
+   "section": "The face",
+   "scene": "One open hand holding up a human heart, like something it has just picked. The heart is red.",
+   "glyph": "8",
+   "picture": "p_2b6anvks6m",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "“The hand that mocked them.” Whose hand is it?",
+     "answer": "The sculptor’s",
+     "parts": [
+      {
+       "says": "The sculptor’s",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "The sculptor’s",
+        "note": "He copied the king’s passions in stone, and perhaps smiled as he did it."
+       },
+       {
+        "text": "The king’s",
+        "note": "The king has the other half of the line, the heart that fed."
+       },
+       {
+        "text": "The traveller’s",
+        "note": "He came three thousand years too late to do anything but look."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "The hand that mocked them and the heart that fed:",
+     "parts": [
+      {
+       "says": "The hand that mocked them and the heart that fed:",
+       "core": true,
+       "idea": "Line 8"
+      }
+     ],
+     "why": "Hand and heart: one man shaped the pride, and the other supplied it.",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "Which yet survive, stamped on these lifeless things,",
+      "line": "The hand that mocked them and the heart that fed:",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "The hand that mocked them and the heart that fed:",
+     "parts": [
+      {
+       "says": "The hand that mocked them and the heart that fed:",
+       "core": true,
+       "idea": "Line 8"
+      }
+     ],
+     "why": "This line finishes the last one. They survive the hand, and they survive the heart.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "Which yet survive, stamped on these lifeless things,",
+      "line": "The hand that mocked them and the heart that fed:",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "The hand that mocked them and the heart that fed:",
+     "parts": [
+      {
+       "says": "The hand that mocked them and the heart that fed:",
+       "core": true,
+       "idea": "Line 8"
+      }
+     ],
+     "why": "The sculptor read and the king fed. The rhyme ties the two of them together.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "Which yet survive, stamped on these lifeless things,",
+      "line": "The hand that mocked them and the heart that fed:",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "Two dead men share one line of “Ozymandias”. Say it.",
+     "answer": "The hand that mocked them and the heart that fed:",
+     "parts": [
+      {
+       "says": "The hand that mocked them and the heart that fed:",
+       "core": true,
+       "idea": "Line 8"
+      }
+     ],
+     "why": "Neither has a name in it, only a hand and a heart.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "The hand that mocked them and the heart that fed:",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "Say the next three lines.",
+     "answer": "Tell that its sculptor well those passions read\nWhich yet survive, stamped on these lifeless things,\nThe hand that mocked them and the heart that fed:",
+     "parts": [
+      {
+       "says": "Tell that its sculptor well those passions read",
+       "core": true,
+       "idea": "Line 6"
+      },
+      {
+       "says": "Which yet survive, stamped on these lifeless things,",
+       "core": true,
+       "idea": "Line 7"
+      },
+      {
+       "says": "The hand that mocked them and the heart that fed:",
+       "core": true,
+       "idea": "Line 8"
+      }
+     ],
+     "why": "One long sentence about a face, and it ends with the two men behind it.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "And wrinkled lip, and sneer of cold command,",
+      "line": "Tell that its sculptor well those passions read\nWhich yet survive, stamped on these lifeless things,\nThe hand that mocked them and the heart that fed:",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "Say “Ozymandias” from the beginning, eight lines.",
+     "answer": "I met a traveller from an antique land\nWho said: Two vast and trunkless legs of stone\nStand in the desert. Near them, on the sand,\nHalf sunk, a shattered visage lies, whose frown,\nAnd wrinkled lip, and sneer of cold command,\nTell that its sculptor well those passions read\nWhich yet survive, stamped on these lifeless things,\nThe hand that mocked them and the heart that fed:",
+     "parts": [
+      {
+       "says": "I met a traveller from an antique land",
+       "core": true,
+       "idea": "Line 1"
+      },
+      {
+       "says": "Who said: Two vast and trunkless legs of stone",
+       "core": true,
+       "idea": "Line 2"
+      },
+      {
+       "says": "Stand in the desert. Near them, on the sand,",
+       "core": true,
+       "idea": "Line 3"
+      },
+      {
+       "says": "Half sunk, a shattered visage lies, whose frown,",
+       "core": true,
+       "idea": "Line 4"
+      },
+      {
+       "says": "And wrinkled lip, and sneer of cold command,",
+       "core": true,
+       "idea": "Line 5"
+      },
+      {
+       "says": "Tell that its sculptor well those passions read",
+       "core": true,
+       "idea": "Line 6"
+      },
+      {
+       "says": "Which yet survive, stamped on these lifeless things,",
+       "core": true,
+       "idea": "Line 7"
+      },
+      {
+       "says": "The hand that mocked them and the heart that fed:",
+       "core": true,
+       "idea": "Line 8"
+      }
+     ],
+     "why": "That is more than half of the poem, and the harder half.",
+     "rung": 5,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "I met a traveller from an antique land\nWho said: Two vast and trunkless legs of stone\nStand in the desert. Near them, on the sand,\nHalf sunk, a shattered visage lies, whose frown,\nAnd wrinkled lip, and sneer of cold command,\nTell that its sculptor well those passions read\nWhich yet survive, stamped on these lifeless things,\nThe hand that mocked them and the heart that fed:",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Mock. Noah Webster, American Dictionary of the English Language, 1828",
+    "url": "https://webstersdictionary1828.com/Dictionary/mock",
+    "quote": "Properly, to imitate; to mimick; hence, to imitate in contempt or derision",
+    "where": "First sense of the verb"
+   }
+  },
+  {
+   "title": "Line 9",
+   "claim": "And on the pedestal these words appear:",
+   "why": "Say it slowly, and the two lines after it land twice as hard.",
+   "text": "And on the pedestal these words appear:\n\nA pedestal is the block a statue stands on, and this king had a boast carved on his. After so much rubble the poem goes quiet for one plain line, to let him speak.",
+   "kind": "line",
+   "section": "The pedestal",
+   "scene": "A massive square stone pedestal, empty on top, with a small oil lamp held up to its worn front to read it by. The flame of the lamp is red.",
+   "glyph": "9",
+   "picture": "p_tsm91n1ews",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "There is still some writing under the king’s broken statue. What does it turn out to be?",
+     "answer": "A boast",
+     "parts": [
+      {
+       "says": "A boast",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "A boast",
+        "note": "And a loud one. It takes up the next two lines."
+       },
+       {
+        "text": "A prayer",
+        "note": "He asks nobody for anything."
+       },
+       {
+        "text": "A curse on thieves",
+        "note": "People expect one from Egypt. He had something else on his mind."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "And on the pedestal these words appear:",
+     "parts": [
+      {
+       "says": "And on the pedestal these words appear:",
+       "core": true,
+       "idea": "Line 9"
+      }
+     ],
+     "why": "A drum roll, in seven plain words.",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "The hand that mocked them and the heart that fed:",
+      "line": "And on the pedestal these words appear:",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "And on the pedestal these words appear:",
+     "parts": [
+      {
+       "says": "And on the pedestal these words appear:",
+       "core": true,
+       "idea": "Line 9"
+      }
+     ],
+     "why": "The ped in pedestal is a foot, as in pedal and pedestrian.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "The hand that mocked them and the heart that fed:",
+      "line": "And on the pedestal these words appear:",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "And on the pedestal these words appear:",
+     "parts": [
+      {
+       "says": "And on the pedestal these words appear:",
+       "core": true,
+       "idea": "Line 9"
+      }
+     ],
+     "why": "The statue fell. Its caption did not.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "The hand that mocked them and the heart that fed:",
+      "line": "And on the pedestal these words appear:",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "In “Ozymandias”, one quiet line makes room for the king to speak. Say it.",
+     "answer": "And on the pedestal these words appear:",
+     "parts": [
+      {
+       "says": "And on the pedestal these words appear:",
+       "core": true,
+       "idea": "Line 9"
+      }
+     ],
+     "why": "It is the calmest line in the poem, just before the loudest.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "And on the pedestal these words appear:",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Ozymandias, by Percy Bysshe Shelley. Poetry Foundation",
+    "url": "https://www.poetryfoundation.org/poems/46565/ozymandias",
+    "quote": "And on the pedestal these words appear:",
+    "where": "Line 9"
+   }
+  },
+  {
+   "title": "Line 10",
+   "claim": "“My name is Ozymandias, king of kings:",
+   "why": "You will know who is meant when somebody vain is called an Ozymandias.",
+   "text": "“My name is Ozymandias, king of kings:\n\nOzymandias is the Greek name for Ramesses the Second, who ruled Egypt for sixty-six years. King of kings: the people who bowed to him wore crowns themselves.",
+   "kind": "line",
+   "section": "The pedestal",
+   "scene": "One enormous jewelled king’s crown standing upright on a heap of tiny tumbled crowns. The enormous crown is red.",
+   "glyph": "10",
+   "picture": "p_0gj8mtfnae",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "Who was Ozymandias?",
+     "answer": "A real king of Egypt",
+     "parts": [
+      {
+       "says": "A real king of Egypt",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "A real king of Egypt",
+        "note": "It is the Greek name of Ramesses the Second."
+       },
+       {
+        "text": "A real king of Persia",
+        "note": "Persian kings called themselves king of kings too, but this one ruled Egypt."
+       },
+       {
+        "text": "A king the poet made up",
+        "note": "He sounds invented, and he was as real as they come."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "“My name is Ozymandias, king of kings:",
+     "parts": [
+      {
+       "says": "“My name is Ozymandias, king of kings:",
+       "core": true,
+       "idea": "Line 10"
+      }
+     ],
+     "why": "A Greek historian wrote that the real statue said: “King of Kings am I, Osymandyas.”",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "And on the pedestal these words appear:",
+      "line": "“My name is Ozymandias, king of kings:",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "“My name is Ozymandias, king of kings:",
+     "parts": [
+      {
+       "says": "“My name is Ozymandias, king of kings:",
+       "core": true,
+       "idea": "Line 10"
+      }
+     ],
+     "why": "The line runs best when the name has four syllables: Oz-y-mand-yas.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "And on the pedestal these words appear:",
+      "line": "“My name is Ozymandias, king of kings:",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "“My name is Ozymandias, king of kings:",
+     "parts": [
+      {
+       "says": "“My name is Ozymandias, king of kings:",
+       "core": true,
+       "idea": "Line 10"
+      }
+     ],
+     "why": "Part of his Egyptian name was User-maat-re. Greek ears made Ozymandias of it.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "And on the pedestal these words appear:",
+      "line": "“My name is Ozymandias, king of kings:",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "On the pedestal in Shelley’s poem, the king says who he is. Say that line.",
+     "answer": "“My name is Ozymandias, king of kings:",
+     "parts": [
+      {
+       "says": "“My name is Ozymandias, king of kings:",
+       "core": true,
+       "idea": "Line 10"
+      }
+     ],
+     "why": "He tells you his name as if you could not possibly need telling.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "“My name is Ozymandias, king of kings:",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Diodorus Siculus, Library of History, book 1, chapter 47. Romantic Circles",
+    "url": "https://romantic-circles.org/sites/default/files/RCOldSite/www/rchs/diod.htm",
+    "quote": "King of Kings am I, Osymandyas. If anyone would know how great I am and where I lie, let him surpass one of my works.",
+    "where": "What a Greek historian said was carved on the statue"
+   }
+  },
+  {
+   "title": "Line 11",
+   "claim": "Look on my works, ye Mighty, and despair!”",
+   "why": "It is the line people quote when something mighty comes down.",
+   "text": "Look on my works, ye Mighty, and despair!”\n\nHe meant: you other kings, see what I have built, and give up. His works are gone, and the same words now tell the mighty something else: this is what is coming to you.",
+   "kind": "line",
+   "section": "The pedestal",
+   "scene": "A bald bareheaded king in heavy ermine robes, fallen to his knees with both hands over his face. The only crown lies upside down on the floor in front of him. The crown is red.",
+   "glyph": "11",
+   "picture": "p_6vfpfk2xbs",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "“Ye Mighty” are told to despair. Who are they?",
+     "answer": "Rival kings",
+     "parts": [
+      {
+       "says": "Rival kings",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "Rival kings",
+        "note": "Nobody else had anything to compare with his."
+       },
+       {
+        "text": "The gods",
+        "note": "He would hardly give them orders. He means men with crowns."
+       },
+       {
+        "text": "His own people",
+        "note": "They were ruled by him. The mighty are those who rule."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Look on my works, ye Mighty, and despair!”",
+     "parts": [
+      {
+       "says": "Look on my works, ye Mighty, and despair!”",
+       "core": true,
+       "idea": "Line 11"
+      }
+     ],
+     "why": "Ye is the old way to say you to several people at once.",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "“My name is Ozymandias, king of kings:",
+      "line": "Look on my works, ye Mighty, and despair!”",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Look on my works, ye Mighty, and despair!”",
+     "parts": [
+      {
+       "says": "Look on my works, ye Mighty, and despair!”",
+       "core": true,
+       "idea": "Line 11"
+      }
+     ],
+     "why": "He wanted them to despair of ever matching him.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "“My name is Ozymandias, king of kings:",
+      "line": "Look on my works, ye Mighty, and despair!”",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Look on my works, ye Mighty, and despair!”",
+     "parts": [
+      {
+       "says": "Look on my works, ye Mighty, and despair!”",
+       "core": true,
+       "idea": "Line 11"
+      }
+     ],
+     "why": "The shout is still there. Only the works are missing.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "“My name is Ozymandias, king of kings:",
+      "line": "Look on my works, ye Mighty, and despair!”",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "Say the king’s boast, the loudest line of “Ozymandias”.",
+     "answer": "Look on my works, ye Mighty, and despair!”",
+     "parts": [
+      {
+       "says": "Look on my works, ye Mighty, and despair!”",
+       "core": true,
+       "idea": "Line 11"
+      }
+     ],
+     "why": "Shelley gives him the only exclamation mark in the poem.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "Look on my works, ye Mighty, and despair!”",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "A tycoon built a tower to make every rival give up. Now it is being pulled down. Which line of “Ozymandias” belongs over the door?",
+     "answer": "Look on my works, ye Mighty, and despair!”",
+     "parts": [
+      {
+       "says": "Look on my works, ye Mighty, and despair!”",
+       "core": true,
+       "idea": "Line 11"
+      }
+     ],
+     "why": "It was true when he meant it, and it is true again now.",
+     "rung": 5,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "Look on my works, ye Mighty, and despair!”",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "Say the next three lines.",
+     "answer": "And on the pedestal these words appear:\n“My name is Ozymandias, king of kings:\nLook on my works, ye Mighty, and despair!”",
+     "parts": [
+      {
+       "says": "And on the pedestal these words appear:",
+       "core": true,
+       "idea": "Line 9"
+      },
+      {
+       "says": "“My name is Ozymandias, king of kings:",
+       "core": true,
+       "idea": "Line 10"
+      },
+      {
+       "says": "Look on my works, ye Mighty, and despair!”",
+       "core": true,
+       "idea": "Line 11"
+      }
+     ],
+     "why": "One quiet line, and then the king.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "The hand that mocked them and the heart that fed:",
+      "line": "And on the pedestal these words appear:\n“My name is Ozymandias, king of kings:\nLook on my works, ye Mighty, and despair!”",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "The king had these words cut below his statue: “Look on my works, ye Mighty, and despair!” All around it stood what he had built.",
+       "scene": "starters/ozymandias/line-11-0"
+      },
+      {
+       "say": "The Mighty are the other kings. Look at all this, he tells them, and give up hope of ever matching it.",
+       "scene": "starters/ozymandias/line-11-1",
+       "guess": {
+        "prompt": "Three thousand years later a traveler comes by. What is left of the works?",
+        "options": [
+         "The greatest temple",
+         "The city, in ruins",
+         "Nothing at all"
+        ],
+        "right": 2
+       }
+      },
+      {
+       "say": "Nothing. Around the two stone legs that still stand, sand runs level to the horizon. The face lies half sunk in it.",
+       "scene": "starters/ozymandias/line-11-2"
+      },
+      {
+       "say": "The words have not changed, but they say something else now. “Look on my works, ye Mighty, and despair!” Yours will go the same way.",
+       "scene": "starters/ozymandias/line-11-3"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Ozymandias, by Percy Bysshe Shelley. Poetry Foundation",
+    "url": "https://www.poetryfoundation.org/poems/46565/ozymandias",
+    "quote": "Look on my works, ye Mighty, and despair!",
+    "where": "Line 11"
+   }
+  },
+  {
+   "title": "Line 12",
+   "claim": "Nothing beside remains. Round the decay",
+   "why": "It shows how little it takes to answer a boast.",
+   "text": "Nothing beside remains. Round the decay\n\nBeside is an old form of besides: nothing else is left. After all that shouting, three words are enough.",
+   "kind": "line",
+   "section": "The sand",
+   "scene": "One last block of stone, alone, crumbling to grains along one side. The falling grains are red.",
+   "glyph": "12",
+   "picture": "p_bf4h5jeren",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "“Nothing beside remains.” What does the traveller mean?",
+     "answer": "There is nothing else left",
+     "parts": [
+      {
+       "says": "There is nothing else left",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "There is nothing else left",
+        "note": "Beside is the old form of besides."
+       },
+       {
+        "text": "There is nothing next to it",
+        "note": "That is beside as in by the side of. Here it is the old form of besides."
+       },
+       {
+        "text": "There is nothing that lasts",
+        "note": "The poem would agree, but these words only say what he saw there."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Nothing beside remains. Round the decay",
+     "parts": [
+      {
+       "says": "Nothing beside remains. Round the decay",
+       "core": true,
+       "idea": "Line 12"
+      }
+     ],
+     "why": "The shortest sentence in the poem answers the loudest one.",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "Look on my works, ye Mighty, and despair!”",
+      "line": "Nothing beside remains. Round the decay",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Nothing beside remains. Round the decay",
+     "parts": [
+      {
+       "says": "Nothing beside remains. Round the decay",
+       "core": true,
+       "idea": "Line 12"
+      }
+     ],
+     "why": "Look on my works, says the king. The next word is nothing.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "Look on my works, ye Mighty, and despair!”",
+      "line": "Nothing beside remains. Round the decay",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Nothing beside remains. Round the decay",
+     "parts": [
+      {
+       "says": "Nothing beside remains. Round the decay",
+       "core": true,
+       "idea": "Line 12"
+      }
+     ],
+     "why": "After the full stop the line runs on over its own edge, as the sand will.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "Look on my works, ye Mighty, and despair!”",
+      "line": "Nothing beside remains. Round the decay",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "In “Ozymandias”, three words are enough to answer the king’s boast. Say the line they begin.",
+     "answer": "Nothing beside remains. Round the decay",
+     "parts": [
+      {
+       "says": "Nothing beside remains. Round the decay",
+       "core": true,
+       "idea": "Line 12"
+      }
+     ],
+     "why": "In the poem not even a wall is left. In Egypt you can still walk into the king’s temple at Abu Simbel.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "Nothing beside remains. Round the decay",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Ozymandias, by Percy Bysshe Shelley. Poetry Foundation",
+    "url": "https://www.poetryfoundation.org/poems/46565/ozymandias",
+    "quote": "Nothing beside remains. Round the decay",
+    "where": "Line 12"
+   }
+  },
+  {
+   "title": "Line 13",
+   "claim": "Of that colossal wreck, boundless and bare",
+   "why": "It gives you the statue that is hiding in the word colossal.",
+   "text": "Of that colossal wreck, boundless and bare\n\nA colossus was a giant statue, so colossal is the very word for this one. Boundless and bare do not describe the wreck. They belong to what lies around it, and that comes in the next line.",
+   "kind": "line",
+   "section": "The sand",
+   "scene": "The fallen stone body of a giant statue lying on its back, with one tiny man standing on its chest. The tiny man is red.",
+   "glyph": "13",
+   "picture": "p_6qb42a8wjr",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "What was a colossus, before colossal came to mean huge?",
+     "answer": "A giant statue",
+     "parts": [
+      {
+       "says": "A giant statue",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "A giant statue",
+        "note": "The most famous one stood by the harbor of Rhodes."
+       },
+       {
+        "text": "A sports arena",
+        "note": "You are thinking of the Colosseum, which was probably named after a giant statue beside it."
+       },
+       {
+        "text": "A race of giants",
+        "note": "Those were the Titans, who gave us titanic."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Of that colossal wreck, boundless and bare",
+     "parts": [
+      {
+       "says": "Of that colossal wreck, boundless and bare",
+       "core": true,
+       "idea": "Line 13"
+      }
+     ],
+     "why": "Boundless, bare: two words for the same emptiness, tied by their first letter.",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "Nothing beside remains. Round the decay",
+      "line": "Of that colossal wreck, boundless and bare",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Of that colossal wreck, boundless and bare",
+     "parts": [
+      {
+       "says": "Of that colossal wreck, boundless and bare",
+       "core": true,
+       "idea": "Line 13"
+      }
+     ],
+     "why": "A wreck is usually a ship. This one went down in sand.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "Nothing beside remains. Round the decay",
+      "line": "Of that colossal wreck, boundless and bare",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "Of that colossal wreck, boundless and bare",
+     "parts": [
+      {
+       "says": "Of that colossal wreck, boundless and bare",
+       "core": true,
+       "idea": "Line 13"
+      }
+     ],
+     "why": "Colossal once meant like a giant statue, and in this line the word goes home.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "Nothing beside remains. Round the decay",
+      "line": "Of that colossal wreck, boundless and bare",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "One line of “Ozymandias” gives the ruin its name and then turns to the emptiness around it. Say it.",
+     "answer": "Of that colossal wreck, boundless and bare",
+     "parts": [
+      {
+       "says": "Of that colossal wreck, boundless and bare",
+       "core": true,
+       "idea": "Line 13"
+      }
+     ],
+     "why": "When the Greek historian Herodotus wrote of a colossus, he meant a statue in Egypt.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "Of that colossal wreck, boundless and bare",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Ozymandias, by Percy Bysshe Shelley. Poetry Foundation",
+    "url": "https://www.poetryfoundation.org/poems/46565/ozymandias",
+    "quote": "Of that colossal wreck, boundless and bare",
+    "where": "Line 13"
+   }
+  },
+  {
+   "title": "Line 14",
+   "claim": "The lone and level sands stretch far away.",
+   "why": "You will hear it wherever something great used to stand.",
+   "text": "The lone and level sands stretch far away.\n\nLevel means flat. Say lone and level slowly, and the line lies down flat too. The poem began with somebody met, and it ends with nobody there.",
+   "kind": "line",
+   "section": "The sand",
+   "scene": "An hourglass lying on its side, the sand in it spread out flat and still. The sand is red.",
+   "glyph": "14",
+   "picture": "p_gan6b7wvw0",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "The king has boasted, and nothing else is left. What is the last thing the poem shows?",
+     "answer": "Flat, empty sand",
+     "parts": [
+      {
+       "says": "Flat, empty sand",
+       "core": true
+      }
+     ],
+     "why": "",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "options": [
+       {
+        "text": "Flat, empty sand",
+        "note": "And it goes on as far as anyone can see."
+       },
+       {
+        "text": "The traveller riding home",
+        "note": "He never comes back. The poem leaves you standing there."
+       },
+       {
+        "text": "The king’s broken face",
+        "note": "That lies in the fourth line. By the last one the poem is looking past it."
+       }
+      ],
+      "right": 0
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "The lone and level sands stretch far away.",
+     "parts": [
+      {
+       "says": "The lone and level sands stretch far away.",
+       "core": true,
+       "idea": "Line 14"
+      }
+     ],
+     "why": "Boundless and bare, lone and level: two pairs, each held together by a letter.",
+     "rung": 1,
+     "body": {
+      "kind": "recite",
+      "before": "Of that colossal wreck, boundless and bare",
+      "line": "The lone and level sands stretch far away.",
+      "after": "",
+      "hide": "some"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "The lone and level sands stretch far away.",
+     "parts": [
+      {
+       "says": "The lone and level sands stretch far away.",
+       "core": true,
+       "idea": "Line 14"
+      }
+     ],
+     "why": "No king, no sculptor, no traveller. The sand has the stage to itself.",
+     "rung": 2,
+     "body": {
+      "kind": "recite",
+      "before": "Of that colossal wreck, boundless and bare",
+      "line": "The lone and level sands stretch far away.",
+      "after": "",
+      "hide": "most"
+     }
+    },
+    {
+     "prompt": "What comes next?",
+     "answer": "The lone and level sands stretch far away.",
+     "parts": [
+      {
+       "says": "The lone and level sands stretch far away.",
+       "core": true,
+       "idea": "Line 14"
+      }
+     ],
+     "why": "It ends on far away, and your voice goes after it.",
+     "rung": 3,
+     "body": {
+      "kind": "recite",
+      "before": "Of that colossal wreck, boundless and bare",
+      "line": "The lone and level sands stretch far away.",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "Say the last thing the traveller tells in “Ozymandias”.",
+     "answer": "The lone and level sands stretch far away.",
+     "parts": [
+      {
+       "says": "The lone and level sands stretch far away.",
+       "core": true,
+       "idea": "Line 14"
+      }
+     ],
+     "why": "His story stops, and the poet never comes back to say goodbye.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "The lone and level sands stretch far away.",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "A photograph shows the empty plain where a great capital once stood. Which line of “Ozymandias” would you write under it?",
+     "answer": "The lone and level sands stretch far away.",
+     "parts": [
+      {
+       "says": "The lone and level sands stretch far away.",
+       "core": true,
+       "idea": "Line 14"
+      }
+     ],
+     "why": "You could write it under a good many places.",
+     "rung": 5,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "The lone and level sands stretch far away.",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "Say the last three lines.",
+     "answer": "Nothing beside remains. Round the decay\nOf that colossal wreck, boundless and bare\nThe lone and level sands stretch far away.",
+     "parts": [
+      {
+       "says": "Nothing beside remains. Round the decay",
+       "core": true,
+       "idea": "Line 12"
+      },
+      {
+       "says": "Of that colossal wreck, boundless and bare",
+       "core": true,
+       "idea": "Line 13"
+      },
+      {
+       "says": "The lone and level sands stretch far away.",
+       "core": true,
+       "idea": "Line 14"
+      }
+     ],
+     "why": "Nothing, a wreck, and then the sand.",
+     "rung": 4,
+     "body": {
+      "kind": "recite",
+      "before": "Look on my works, ye Mighty, and despair!”",
+      "line": "Nothing beside remains. Round the decay\nOf that colossal wreck, boundless and bare\nThe lone and level sands stretch far away.",
+      "after": "",
+      "hide": "all"
+     }
+    },
+    {
+     "prompt": "“Ozymandias”, by Percy Bysshe Shelley. Say all of it.",
+     "answer": "I met a traveller from an antique land\nWho said: Two vast and trunkless legs of stone\nStand in the desert. Near them, on the sand,\nHalf sunk, a shattered visage lies, whose frown,\nAnd wrinkled lip, and sneer of cold command,\nTell that its sculptor well those passions read\nWhich yet survive, stamped on these lifeless things,\nThe hand that mocked them and the heart that fed:\nAnd on the pedestal these words appear:\n“My name is Ozymandias, king of kings:\nLook on my works, ye Mighty, and despair!”\nNothing beside remains. Round the decay\nOf that colossal wreck, boundless and bare\nThe lone and level sands stretch far away.",
+     "parts": [
+      {
+       "says": "I met a traveller from an antique land",
+       "core": true,
+       "idea": "Line 1"
+      },
+      {
+       "says": "Who said: Two vast and trunkless legs of stone",
+       "core": true,
+       "idea": "Line 2"
+      },
+      {
+       "says": "Stand in the desert. Near them, on the sand,",
+       "core": true,
+       "idea": "Line 3"
+      },
+      {
+       "says": "Half sunk, a shattered visage lies, whose frown,",
+       "core": true,
+       "idea": "Line 4"
+      },
+      {
+       "says": "And wrinkled lip, and sneer of cold command,",
+       "core": true,
+       "idea": "Line 5"
+      },
+      {
+       "says": "Tell that its sculptor well those passions read",
+       "core": true,
+       "idea": "Line 6"
+      },
+      {
+       "says": "Which yet survive, stamped on these lifeless things,",
+       "core": true,
+       "idea": "Line 7"
+      },
+      {
+       "says": "The hand that mocked them and the heart that fed:",
+       "core": true,
+       "idea": "Line 8"
+      },
+      {
+       "says": "And on the pedestal these words appear:",
+       "core": true,
+       "idea": "Line 9"
+      },
+      {
+       "says": "“My name is Ozymandias, king of kings:",
+       "core": true,
+       "idea": "Line 10"
+      },
+      {
+       "says": "Look on my works, ye Mighty, and despair!”",
+       "core": true,
+       "idea": "Line 11"
+      },
+      {
+       "says": "Nothing beside remains. Round the decay",
+       "core": true,
+       "idea": "Line 12"
+      },
+      {
+       "says": "Of that colossal wreck, boundless and bare",
+       "core": true,
+       "idea": "Line 13"
+      },
+      {
+       "says": "The lone and level sands stretch far away.",
+       "core": true,
+       "idea": "Line 14"
+      }
+     ],
+     "why": "He wrote it in a contest with a friend, Horace Smith, whose poem about the same king is all but forgotten.",
+     "rung": 5,
+     "body": {
+      "kind": "recite",
+      "before": "",
+      "line": "I met a traveller from an antique land\nWho said: Two vast and trunkless legs of stone\nStand in the desert. Near them, on the sand,\nHalf sunk, a shattered visage lies, whose frown,\nAnd wrinkled lip, and sneer of cold command,\nTell that its sculptor well those passions read\nWhich yet survive, stamped on these lifeless things,\nThe hand that mocked them and the heart that fed:\nAnd on the pedestal these words appear:\n“My name is Ozymandias, king of kings:\nLook on my works, ye Mighty, and despair!”\nNothing beside remains. Round the decay\nOf that colossal wreck, boundless and bare\nThe lone and level sands stretch far away.",
+      "after": "",
+      "hide": "all"
+     }
+    }
+   ],
+   "lessons": [],
+   "cite": {
+    "title": "Ozymandias, by Percy Bysshe Shelley. Poetry Foundation",
+    "url": "https://www.poetryfoundation.org/poems/46565/ozymandias",
+    "quote": "The lone and level sands stretch far away.",
+    "where": "Line 14"
+   }
+  }
+ ]
+}

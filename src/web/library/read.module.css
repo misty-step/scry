@@ -1,0 +1,45 @@
+/* One column of words in the middle. On a wide page pictures hang out of it to the right, and notes stand to its left. */
+.read { max-width: 640px; margin: -8px auto 0; } /* The living picture's canvas is as large as the window. Words lie over it. */ .open > :last-child, .read > :not(.open) { position: relative; z-index: 1; } .read :is(h1, h2, h3, p) { }
+.title { font-size: clamp(38px, 11.4vw, 46px); line-height: 1.03; letter-spacing: -.02em; } .about { margin-top: 14px; font: 400 21px/1.4 var(--read); color: var(--ink); text-wrap: pretty; } .listen { display: flex; gap: 20px; margin-top: 22px; min-height: 44px; } .open[data-bare] { padding-top: 16px; }
+.part { margin-top: 104px; font: italic 400 34px/1.1 var(--read); letter-spacing: -.012em; text-wrap: balance; } .part + .piece { margin-top: 40px; }
+.piece { margin-top: 60px; } .words { display: flow-root; } .open + .piece { margin-top: 44px; } .piece h3 { font: 400 27px/1.16 var(--read); letter-spacing: -.012em; text-wrap: balance; }
+.words p { margin-top: 10px; font: 400 19px/1.55 var(--read); hanging-punctuation: first; text-wrap: pretty; white-space: pre-line; } .words p + p { margin-top: .75em; }
+.engraving { width: 100%; max-width: 460px; aspect-ratio: 1; margin: 0 auto 6px; } .engraving canvas { width: 100%; height: 100%; }
+/* While it is read aloud the page steps back, and the sentence that is heard stays. */
+.read [data-spot] { transition: color 260ms ease; } .read mark { background: none; color: var(--ink); transition: color 260ms ease; } .read[data-listening] [data-spot] { color: var(--ink-3); cursor: pointer; }
+.mark { position: relative; margin-left: .14em; vertical-align: .42em; font: 550 12px/1 var(--ui); font-variant-numeric: tabular-nums; color: var(--spot); } .mark::after { content: ''; position: absolute; inset: -16px -14px; }
+.note { display: none; margin: 10px 0 12px; font: 400 17px/1.48 var(--read); color: var(--ink); } .note[data-open] { display: block; } .note i { margin-right: 5px; font: 550 12px/1 var(--ui); color: var(--spot); vertical-align: .3em; } .note q { quotes: '“' '”' '‘' '’'; } .from { display: block; margin-top: 4px; font: 400 14px/1.45 var(--ui); color: var(--ink-2); } .from:first-child { margin-top: 0; }
+.read :is(.from, .sources) a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; transition: text-decoration-color 160ms ease; }
+.drawn { clear: both; padding-top: 24px; } .drawn[data-none] { display: none; } .still { aspect-ratio: 1; } .drawn figcaption { margin-top: 6px; font: 400 15px/1.45 var(--ui); color: var(--ink-2); text-wrap: pretty; } .drawn figcaption button { display: flex; align-items: center; gap: 6px; min-height: 44px; margin: 2px 0 0 -3px; font: 500 15px var(--ui); color: var(--ink); }
+.line { font: 400 21px/1.4 var(--read); } .line > p { padding-block: 4px; padding-inline-start: 1.3em; text-indent: -1.3em; } .line[data-begins] { margin-top: 1.2em; } .open + .line { margin-top: 30px; }
+/* A list of short things: a small picture beside each. */
+.piece[data-small] { margin-top: 20px; text-align: left; } .open + .piece[data-small] { margin-top: 32px; } .part + .piece[data-small] { margin-top: 28px; } .piece[data-small] .words { display: flex; align-items: center; gap: 16px; } .piece[data-small] .words > canvas { flex: none; } .piece[data-small] .words > div { min-width: 0; } .piece[data-small] h3 { font-size: 23px; } .piece[data-small] .words p { margin-top: 3px; font-size: 18px; line-height: 1.42; } .read[data-list] .piece:not([data-small]) { margin-bottom: 44px; }
+.none { margin-top: 32px; font: 400 19px/1.5 var(--read); color: var(--ink-2); }
+.end { clear: both; padding-top: 88px; text-align: left; } .sources h2 { font: 600 17px/1.3 var(--ui); } .sources li { padding: 10px 0; font: 400 16px/1.4 var(--ui); } .sources small { display: block; margin-top: 2px; font: 400 14px/1.45 var(--ui); color: var(--ink-3); } .quoted { display: none; } .on { display: flex; margin: 40px 0 28px; }
+.dock { position: fixed; z-index: 4; left: 0; right: 0; bottom: calc(18px + var(--safe-b)); display: flex; justify-content: center; opacity: 0; pointer-events: none; transform: translateY(16px); transition: opacity 180ms ease, transform 240ms var(--out); visibility: hidden; } .dock[data-shown] { opacity: 1; transform: none; visibility: visible; } .dock .pill { pointer-events: auto; background: var(--raised); box-shadow: var(--shade), 0 0 0 1px var(--line); border-radius: 22px; padding: 0 18px 0 14px; }
+@media (hover: hover) and (pointer: fine) { .read :is(.from, .sources) a:hover { text-decoration-color: currentColor; } .piece h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: var(--ink-3); } }
+
+@media (min-width: 720px) {
+  .read { --hang: max(0px, min(190px, calc((100vw - 640px) / 2 - 24px))); } .read .title { font-size: 68px; line-height: 1; letter-spacing: -.026em; } .read[data-verse] .title { font-size: 52px; }
+  .about { margin-top: 22px; font-size: 24px; line-height: 1.38; } .listen { margin-top: 28px; }
+  .part { margin-top: 150px; font-size: 48px; } .part + .piece { margin-top: 56px; } .piece { margin-top: 76px; } .piece h3 { font-size: 31px; line-height: 1.12; } .words p { margin-top: 14px; font-size: 21px; line-height: 1.56; }
+  .engraving { float: right; width: 380px; margin: -14px calc(-1 * var(--hang)) 10px 0; shape-margin: 26px; }
+  .drawn[data-still] { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 32px; align-items: end; padding-top: 36px; } .drawn[data-still][data-none] { display: none; } .drawn figcaption { margin: 0 0 18px; }
+  .read[data-list] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; } .read[data-list] > :not([data-small]) { grid-column: 1 / -1; } .read[data-list] .open { margin-bottom: 24px; } .open ~ .piece[data-small] { margin-top: 16px; } .read[data-list] .part { margin-top: 88px; font-size: 40px; }
+  .line { font-size: 27px; line-height: 1.36; } .end { padding-top: 128px; }
+}
+/* The page opens like a book: its name on the left, its first picture on the right. */
+@media (min-width: 900px) { .open:not([data-bare]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 500px); gap: 48px; align-items: center; min-height: min(calc(100dvh - 180px), 640px); margin: 0 calc((640px - min(1100px, 100vw - 64px)) / 2); } .open:not([data-bare]) > :last-child { order: -1; } .open + .piece { margin-top: 96px; } }
+@media (min-width: 1160px) {
+  .piece { display: grid; grid-template-columns: 196px minmax(0, 1fr); column-gap: 44px; margin-left: -240px; } .piece[data-small] { display: block; margin-left: 0; } .words, .drawn { grid-column: 2; } .notes { grid-column: 1; grid-row: 1; padding-top: 53px; } .words { grid-row: 1; }
+  .mark { pointer-events: none; } .note, .line .note { display: block; margin: 0 0 18px; font-size: 15px; line-height: 1.45; color: var(--ink-2); } .line .note { float: left; clear: left; width: 196px; margin: 7px 0 18px -240px; } .from { font-size: 13.500px; color: var(--ink-3); }
+}
+
+@page { margin: 18mm 20mm 20mm; }
+@media print {
+  .read { max-width: none; margin: 0; --hang: 0px; } .dock, .listen, .on, .drawn figcaption button, .drawn:not([data-still]), .end > :last-child:not(.sources) { display: none; }
+  .open, .open:not([data-bare]) { display: block; min-height: 0; margin: 0; } .open:not([data-bare]) { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 24px; align-items: center; } .open:not([data-bare]) > :last-child { order: -1; } .open .engraving { float: none; width: 270px; margin: 0; } .read .title { font-size: 34pt !important; } .about { font-size: 15pt; }
+  .part { margin-top: 44pt; font-size: 26pt; break-after: avoid; } .piece, .open + .piece { display: block; margin: 30pt 0 0; } .words, .drawn { break-inside: avoid; } .piece h3 { font-size: 17pt; break-after: avoid; } .words p { font-size: 11.500pt; line-height: 1.5; orphans: 3; widows: 3; }
+  .engraving { float: right; width: 236px; margin: -8px 0 4px; shape-margin: 22px; } .drawn[data-still] { grid-template-columns: 240px minmax(0, 1fr); break-inside: avoid; } .line { font-size: 14pt; break-inside: avoid; }
+  .note { display: none !important; } .mark { color: inherit; } .end { padding-top: 40pt; } .sources a::after { content: ' ' attr(href); color: var(--ink-3); word-break: break-all; } .quoted { display: block; margin-top: 4pt; font: 400 10pt/1.45 var(--read); } .quoted sup { font: 550 7.500pt/1 var(--ui); }
+}

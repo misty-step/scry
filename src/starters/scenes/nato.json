@@ -1,0 +1,31 @@
+{
+ "Sierra": [
+  {
+   "say": "In Spanish a saw is a sierra. Look at the edge alone: one sharp tooth beside the other.",
+   "guess": {
+    "prompt": "What else do Spaniards call a sierra?",
+    "options": [
+     "A row of mountains",
+     "A wall with spikes",
+     "A mouth full of teeth"
+    ],
+    "right": 0
+   },
+   "draw": "A large old carpenter's handsaw lies on a workbench, seen exactly from the side, with its long toothed edge up. It has one single row of big sharp triangular teeth, along the top edge only. Its lower edge, the back of the blade, is a perfectly smooth straight line without any teeth.",
+   "red": "the edge with the teeth",
+   "true": "A handsaw seen from the side with its teeth pointing up."
+  },
+  {
+   "say": "Seen from far away, a row of sharp peaks has the same edge. So it has the same name.",
+   "draw": "A long level range of sharp, evenly jagged mountain peaks against an empty sky, seen from far away across a plain. Its skyline has exactly the outline of the teeth of the saw in the first picture.",
+   "red": "the line of the peaks against the sky",
+   "true": "A jagged row of sharp mountain peaks against the sky."
+  },
+  {
+   "say": "English took the mountains and left the saw behind. On the radio Sierra is S.",
+   "draw": "The same range of peaks. In front, a pilot in a leather helmet and goggles sits in the open cockpit of an old airplane and speaks into a hand microphone.",
+   "red": "the pilot's scarf",
+   "true": "A pilot speaks into a microphone in an open cockpit in front of jagged mountains."
+  }
+ ]
+}

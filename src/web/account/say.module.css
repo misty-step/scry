@@ -1,0 +1,9 @@
+/* The picture takes what room the words and the button leave. */
+.say { --fill: color-mix(in oklab, var(--ink) 6%, var(--over)); --fill-2: color-mix(in oklab, var(--ink) 11%, var(--over)); display: flex; flex-direction: column; gap: 12px; } .say[data-tall] { height: calc(100% - 48px); }
+.screen { position: relative; align-self: center; width: 100%; border-radius: 14px; box-shadow: 0 0 0 1px var(--line); background: var(--bg); } .say[data-tall] .screen { flex: 1; width: auto; min-height: 0; max-width: 100%; }
+.screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; opacity: 0; transition: opacity 200ms var(--out); } .screen canvas[data-ready] { opacity: 1; }
+.screen svg { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; cursor: crosshair; touch-action: none; } .screen path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.corner { position: absolute; top: -14px; right: -14px; } .corner button { width: 44px; height: 44px; color: var(--bg); } .corner button::before { content: ''; position: absolute; inset: 7px; z-index: -1; border-radius: 30px; background: var(--ink); } .corner { isolation: isolate; } .corner svg { position: static; width: 18px; height: 18px; }
+.words { flex: none; min-height: 78px; padding: 14px 16px; border-radius: 16px; background: var(--fill); font: 400 17px/1.45 var(--ui); caret-color: var(--spot); transition: background-color 160ms ease; field-sizing: content; max-height: 180px; } .words::placeholder { color: var(--ink-3); opacity: 1; } .words:focus { background: var(--fill-2); }
+.send { flex: none; display: flex; }
+@media (hover: hover) and (pointer: fine) { .corner button:hover:not(:disabled) { color: var(--bg); } }

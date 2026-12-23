@@ -1,0 +1,1804 @@
+{
+ "slug": "remember",
+ "title": "How to Remember",
+ "about": "You will know what makes a memory last, what only feels as if it does, and how to spend an hour so that most of it is still there next month.",
+ "kind": "subject",
+ "keep": 0.9,
+ "ink": "vermilion",
+ "pictures": [
+  {
+   "id": "p_6b7th1knyd",
+   "alt": "A hand pressing a thick book shut, with a ribbon marker hanging out of it"
+  },
+  {
+   "id": "p_qfmt1d4eng",
+   "alt": "A door painted on a solid brick wall, looking almost real"
+  },
+  {
+   "id": "p_xazemqzren",
+   "alt": "A bare tree with its leaves in a heap at its foot and three leaves still holding on"
+  },
+  {
+   "id": "p_w6hzmyjnj4",
+   "alt": "Stepping stones a long stride apart, a leaf lying on the middle one"
+  },
+  {
+   "id": "p_v942rcw6fd",
+   "alt": "An empty dartboard, and one dart stuck in the post below it"
+  },
+  {
+   "id": "p_v3vpm7kfhg",
+   "alt": "A ring of old keys, each cut differently"
+  },
+  {
+   "id": "p_cn2d14qskh",
+   "alt": "A hungry man at the wheel of a tiny car, a napkin in his collar and a knife and fork in his hands"
+  },
+  {
+   "id": "p_yt9awv2xt7",
+   "alt": "A very bad drawing of a horse, on a scrap of paper"
+  },
+  {
+   "id": "p_xb37f61yaj",
+   "alt": "Two sparrows on a twig, alike but for one feather"
+  },
+  {
+   "id": "p_rhnngz05a9",
+   "alt": "A squirrel asleep on its hoard of acorns"
+  }
+ ],
+ "ideas": [
+  {
+   "title": "Closing the Book",
+   "claim": "Bringing something back from memory makes it last far longer than reading it again.",
+   "why": "Trade the last ten minutes of an hour’s reading for ten with the book shut, and more of the hour is still with you next week.",
+   "text": "Students learned a page about sea otters, or one about the sun. Some read it for twenty minutes, about fourteen times through. Others read it for five, then put it away and wrote down whatever came back, three times over. Five minutes later the readers knew more, 83 percent to 71. A week later they knew 40 percent, and the writers 61. Bringing a thing back to mind is what makes it last, even when nobody tells you how you did. Most people shut a book only to find out what they know, as if they were reading a thermometer. Shutting it is the part that does the work.",
+   "kind": "concept",
+   "section": "",
+   "scene": "A strong hand pressing a thick old book shut, only the ribbon marker trailing out of its pages red",
+   "picture": "p_6b7th1knyd",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "You have read a page once and have ten minutes left for it. What will leave most of it in your head next week?",
+     "answer": "Putting it away and writing what you recall",
+     "parts": [
+      {
+       "says": "Putting it away and writing what you recall",
+       "core": true
+      }
+     ],
+     "why": "The other two keep the page in view, which is why they feel safer.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 1,
+      "options": [
+       {
+        "text": "Reading it again from the beginning",
+        "note": "That wins on a test five minutes later. By the next week it has fallen behind."
+       },
+       {
+        "text": "Putting it away and writing what you recall",
+        "note": "Given the same few minutes, students kept 56 percent a week later this way, and 42 percent by rereading."
+       },
+       {
+        "text": "Marking the sentences that matter most",
+        "note": "The words stay in front of you, so there is nothing to bring back. In tests it has done little for memory."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "After twenty minutes of rereading a page, students knew 40 percent of it a week later. How much did those know who had read it for five minutes and then written it down from memory three times?",
+     "answer": "61 percent",
+     "parts": [
+      {
+       "says": "61 percent",
+       "core": true
+      }
+     ],
+     "why": "On a test five minutes after studying they had been behind.",
+     "rung": 3,
+     "body": {
+      "kind": "estimate",
+      "value": 61,
+      "unit": "%",
+      "low": 0,
+      "high": 100,
+      "within": 8,
+      "scale": "linear"
+     }
+    },
+    {
+     "prompt": "A quiz measures what you know. What does taking it also do to what you know?",
+     "answer": "It makes it last longer",
+     "parts": [
+      {
+       "says": "It strengthens the memory, so that it lasts longer",
+       "core": true
+      }
+     ],
+     "why": "Psychologists call this the testing effect.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "makes it last longer",
+       "strengthens it",
+       "it strengthens it",
+       "makes it stronger",
+       "it makes it stick",
+       "fixes it in memory"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Students wrote down what they could recall of a page, and nobody told them what they had missed. A week later they still knew more than students who had gone on reading. What had done them good?",
+     "answer": "The recalling itself, without any correction",
+     "parts": [
+      {
+       "says": "The act of recalling (bringing it back from memory)",
+       "core": true
+      }
+     ],
+     "why": "Being told what you missed helps further, but it is not what makes this work.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Someone has a wedding speech on cards and has read them through ten times. What should they do with the next ten minutes?",
+     "answer": "Put the cards down and give the speech from memory",
+     "parts": [
+      {
+       "says": "Say it from memory, without looking at the cards",
+       "core": true
+      }
+     ],
+     "why": "The place where it breaks off shows them which card to read again.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A driver has followed the phone’s directions to work every day for a month. The day the battery dies, they are lost. What had they never practiced?",
+     "answer": "Finding the way from memory",
+     "parts": [
+      {
+       "says": "Recalling the way for themselves",
+       "core": true
+      }
+     ],
+     "why": "Seeing the way thirty times is not the same as having to come up with it once.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "You have one page to learn, and twenty minutes to do it.",
+       "scene": "starters/remember/closing-the-book-0"
+      },
+      {
+       "say": "You could read it again and again. Every time, it goes by a little more easily.",
+       "scene": "starters/remember/closing-the-book-1"
+      },
+      {
+       "say": "Or you could read it once, shut it, and write down whatever comes back.",
+       "scene": "starters/remember/closing-the-book-2",
+       "guess": {
+        "prompt": "Which leaves you with more a week from now?",
+        "options": [
+         "Reading it again",
+         "Writing from memory",
+         "About the same"
+        ],
+        "right": 1
+       }
+      },
+      {
+       "say": "Five minutes later, the students who had reread knew more. A week later they had 40 percent left, and those who had shut the book had 61.",
+       "scene": "starters/remember/closing-the-book-3"
+      },
+      {
+       "say": "Bringing something back from memory is what makes it last.",
+       "scene": "starters/remember/closing-the-book-4"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Test-Enhanced Learning: Taking Memory Tests Improves Long-Term Retention (Roediger and Karpicke, Psychological Science, 2006)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/16507066/",
+    "quote": "Testing is a powerful means of improving learning, not just assessing it.",
+    "where": "Abstract"
+   }
+  },
+  {
+   "title": "The Feeling of Knowing",
+   "claim": "Reading something again makes it feel known, and that feeling says little about what you will still have next week.",
+   "why": "You stop asking yourself whether you know a thing and start finding out, which takes ten seconds.",
+   "text": "Students who had just studied a page were asked how well they would remember it in a week. Those who had read it about fourteen times were the surest. A week later they remembered the least. With every reading the words go by more easily, and ease feels like knowing. But the page is doing half the work, and next week it will not be there. Recognizing a thing and recalling it are easily taken for each other. Recognition only has to say that you have met before. Recall has to bring the thing back with nothing in front of you, and only trying shows whether it comes.",
+   "kind": "concept",
+   "section": "",
+   "scene": "A free-standing piece of solid brick wall with a door painted on it so well that it looks real, only the painted doorknob red",
+   "picture": "p_qfmt1d4eng",
+   "needs": [
+    "Closing the Book"
+   ],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "You read your notes for the third time and every line feels familiar. What does that feeling tell you?",
+     "answer": "You have seen them before",
+     "parts": [
+      {
+       "says": "You have seen them before",
+       "core": true
+      }
+     ],
+     "why": "It is a true feeling. It answers a smaller question than the one you had in mind.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "You have seen them before",
+        "note": "It can say no more than that. The notes are doing the rest of the work."
+       },
+       {
+        "text": "You could write them out now",
+        "note": "Perhaps you could, but familiarity cannot tell. Only trying can."
+       },
+       {
+        "text": "You will know them next week",
+        "note": "The students who felt surest of this remembered the least."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "Picking a face out of a photograph is recognition. Coming up with the name, with nothing to help you, is ____.",
+     "answer": "Recall",
+     "parts": [
+      {
+       "says": "Recall",
+       "core": true
+      }
+     ],
+     "why": "It is why a face can be so familiar while the name will not come.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "recall",
+       "recalling",
+       "recollection",
+       "remembering"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Students who had only reread a page were the surest that they would remember it. How did they do a week later, beside those who had tested themselves?",
+     "answer": "Worse: they remembered less",
+     "parts": [
+      {
+       "says": "They did worse (remembered less)",
+       "core": true
+      }
+     ],
+     "why": "It was 40 percent against 61.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "worse",
+       "they did worse",
+       "much worse",
+       "worst",
+       "they remembered the least"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Why does rereading make you feel that you know something when you may not?",
+     "answer": "The words go by more easily each time, and we take that ease for knowing",
+     "parts": [
+      {
+       "says": "It gets easier or more familiar each time, and that ease is mistaken for knowing",
+       "core": true
+      }
+     ],
+     "why": "A clear explanation can fool you in the same way: following it is easy, and giving it is not.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Volunteers watched a film of the moonwalk, some of them once and others again and again. The more they watched, the surer they were that they could do it. How well did they dance when they tried?",
+     "answer": "No better for having watched more",
+     "parts": [
+      {
+       "says": "No better than those who had watched it once",
+       "core": true
+      }
+     ],
+     "why": "It was the same with throwing darts. With juggling, holding the pins for one minute was enough to bring people back to earth.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "You have seen thousands of bicycles. Could you draw one from memory?",
+       "scene": "starters/remember/the-feeling-of-knowing-0"
+      },
+      {
+       "say": "Many people join the wheels with a bar, or run the chain round both. On that bicycle the front wheel could never turn.",
+       "scene": "starters/remember/the-feeling-of-knowing-1"
+      },
+      {
+       "say": "On a real one, the frame stops at the handlebars. The front wheel hangs from a fork of its own.",
+       "scene": "starters/remember/the-feeling-of-knowing-2"
+      },
+      {
+       "say": "Seeing a thing often lets you recognize it, and that feels like knowing. Recall means bringing it back with nothing in front of you, and only trying shows whether you can.",
+       "scene": "starters/remember/the-feeling-of-knowing-3"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Test-Enhanced Learning: Taking Memory Tests Improves Long-Term Retention (Roediger and Karpicke, Psychological Science, 2006)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/16507066/",
+    "quote": "repeated studying increased students' confidence in their ability to remember the material",
+    "where": "Abstract"
+   }
+  },
+  {
+   "title": "The Forgetting Curve",
+   "claim": "Forgetting is steep at first, then slower and slower.",
+   "why": "You know when the danger is greatest, and that what has lasted a month will probably last another.",
+   "text": "In 1879 Hermann Ebbinghaus began learning rows of meaningless syllables by heart. After a wait he learned the same rows again, to see how much of the work had been saved. After an hour, more than half of it had to be done over. After a day it was two thirds, after a month four fifths. So the first hour took more than twice as much as the next thirty days. In 2012 a student in Amsterdam gave it seventy hours and got nearly the same curve. People picture a memory leaking away evenly, like water from a cracked jug. It falls like a stone, then drifts like a feather.",
+   "kind": "concept",
+   "section": "",
+   "scene": "A bare winter tree whose leaves lie in a heap at its foot, with only three leaves still holding on to its branches. Those three leaves are red.",
+   "picture": "p_xazemqzren",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "You learn twenty foreign words and never look at them again. When do you lose the most of them?",
+     "answer": "On the very first day",
+     "parts": [
+      {
+       "says": "On the very first day",
+       "core": true
+      }
+     ],
+     "why": "It is also why something you learned at noon can be half gone by dinner.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 2,
+      "options": [
+       {
+        "text": "Evenly, a few each day",
+        "note": "That is how most people picture it. It would make the third week as dangerous as the first day."
+       },
+       {
+        "text": "Not until some weeks later",
+        "note": "That is when we tend to notice. Most of the loss is long past by then."
+       },
+       {
+        "text": "On the very first day",
+        "note": "The steep part comes at once. Every day after it takes less than the one before."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "Sketch how much of a list you still know in the month after you learned it. Time runs to the right.",
+     "answer": "A steep drop at once, then a long tail that is nearly flat",
+     "parts": [
+      {
+       "says": "It drops steeply right at the start",
+       "core": true
+      },
+      {
+       "says": "Then it flattens out",
+       "core": true
+      }
+     ],
+     "why": "A straight slope would mean losing as much in the last week as on the first day.",
+     "rung": 3,
+     "body": {
+      "kind": "draw",
+      "expect": "A line that starts high on the left, drops steeply at once, then bends and flattens into a long tail that sinks more and more slowly. A straight slope is wrong."
+     }
+    },
+    {
+     "prompt": "An hour after learning a row of syllables by heart, Ebbinghaus had to do 56 percent of the work again. How much of it had to be done again after a month?",
+     "answer": "79 percent",
+     "parts": [
+      {
+       "says": "79 percent",
+       "core": true
+      }
+     ],
+     "why": "Thirty more days had cost him only 23 points more.",
+     "rung": 3,
+     "body": {
+      "kind": "estimate",
+      "value": 79,
+      "unit": "%",
+      "low": 0,
+      "high": 100,
+      "within": 8,
+      "scale": "linear"
+     }
+    },
+    {
+     "prompt": "Why is something you still know after a month likely to be there after two?",
+     "answer": "Forgetting slows down, so little is lost in the second month",
+     "parts": [
+      {
+       "says": "Forgetting gets slower with time (most of the loss comes early, and what is left holds)",
+       "core": true
+      }
+     ],
+     "why": "The curve is steepest at its start and never gets that steep again.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "At a wedding you learn the names of thirty people. By the next morning twelve are gone. How many more will the second day take?",
+     "answer": "Far fewer than twelve, perhaps three or four",
+     "parts": [
+      {
+       "says": "Far fewer than on the first day",
+       "core": true
+      }
+     ],
+     "why": "The eighteen that are left are the ones that hold.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A poster says that we forget 70 percent of everything we learn within a day, and gives Ebbinghaus as its source. What had he learned that makes ‘everything’ wrong?",
+     "answer": "Rows of meaningless syllables",
+     "parts": [
+      {
+       "says": "Nonsense syllables, not things that mean something",
+       "core": true
+      }
+     ],
+     "why": "What has a meaning tends to last longer. After a day, six stanzas of Byron cost him about half the work again, a short row of syllables two thirds.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "nonsense syllables",
+       "meaningless syllables",
+       "syllables without meaning",
+       "nonsense"
+      ],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "In 1879 Hermann Ebbinghaus learned rows of nonsense syllables by heart, then checked how much was left. Call what he knew ten candles.",
+       "scene": "starters/remember/the-forgetting-curve-0",
+       "guess": {
+        "prompt": "How many are still burning after an hour?",
+        "options": [
+         "Nine",
+         "Seven",
+         "Four"
+        ],
+        "right": 2
+       }
+      },
+      {
+       "say": "After one hour, four are left.",
+       "scene": "starters/remember/the-forgetting-curve-1"
+      },
+      {
+       "say": "After a whole day, three.",
+       "scene": "starters/remember/the-forgetting-curve-2"
+      },
+      {
+       "say": "After a month, two. Forgetting is quick at first, then slower and slower.",
+       "scene": "starters/remember/the-forgetting-curve-3"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Memory: A Contribution to Experimental Psychology (Hermann Ebbinghaus, 1885)",
+    "url": "https://psychclassics.yorku.ca/Ebbinghaus/memory7.htm",
+    "quote": "One hour after the end of the learning, the forgetting had already progressed so far that one half the amount of the original work had to be expended before the series could be reproduced again",
+    "where": "Chapter 7, section 29"
+   }
+  },
+  {
+   "title": "Spacing",
+   "claim": "The same review does more after a wait. The longer you want to remember, the longer the wait should be.",
+   "why": "With a date in mind you can plan: to know it in a month, look again after about ten days; to know it in a year, after three weeks.",
+   "text": "‘Snow golf was invented by Rudyard Kipling.’ More than 1,300 people learned that and other odd facts, 32 in all, and reviewed them just once. Some did so straight away, others days or weeks later. Five weeks after the review, those who had gone straight on knew about half. Those who had waited eleven days knew four fifths. Even a wait of fifteen weeks left more than no wait at all. For a test a year away, the best wait was three weeks. Cramming is taken for learning because it does work for tomorrow, and tomorrow is when most tests are.",
+   "kind": "concept",
+   "section": "",
+   "scene": "A short row of stepping stones, each a long stride from the next, with only a single red maple leaf lying on the middle one",
+   "picture": "p_w6hzmyjnj4",
+   "needs": [
+    "The Forgetting Curve"
+   ],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "You can give a poem two hours, and you want to know it for good. Which plan leaves you most of it?",
+     "answer": "One hour today, one next week",
+     "parts": [
+      {
+       "says": "One hour today, one next week",
+       "core": true
+      }
+     ],
+     "why": "Five weeks after a single review, people who had waited eleven days for it knew more than half as much again as people who had not waited.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "One hour today, one next week",
+        "note": "It is the same two hours. The wait between them does the extra work."
+       },
+       {
+        "text": "Both hours today, in one go",
+        "note": "That will feel best tonight. Weeks later it leaves the least."
+       },
+       {
+        "text": "One hour now, one at bedtime",
+        "note": "It beats going straight on, but a few hours is a short wait for something you want to keep."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "You want one fact for next week and another for next year. Which of them should wait longer before you review it?",
+     "answer": "The one for next year",
+     "parts": [
+      {
+       "says": "The one you want for next year (the longer-lasting one)",
+       "core": true
+      }
+     ],
+     "why": "For a week, the best wait was a day. For a year it was three weeks.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "the one for next year",
+       "next year",
+       "the second",
+       "the second one",
+       "the one for a year"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "You learn some facts today and will review them only once. To keep as many as you can for a year, how many days should you wait before the review?",
+     "answer": "About 21 days",
+     "parts": [
+      {
+       "says": "About 21 days",
+       "core": true
+      }
+     ],
+     "why": "Reviewing on the same day left hardly more than half as many.",
+     "rung": 3,
+     "body": {
+      "kind": "estimate",
+      "value": 21,
+      "unit": "days",
+      "low": 2,
+      "high": 1000,
+      "within": 20,
+      "scale": "log"
+     }
+    },
+    {
+     "prompt": "A friend asks when she should review what she learned today. What do you have to ask her before you can say?",
+     "answer": "How long she wants to remember it",
+     "parts": [
+      {
+       "says": "How long she wants to know it, or when she will need it",
+       "core": true
+      }
+     ],
+     "why": "If it is for next week, tomorrow is best. If it is for next year, three weeks from now.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A company teaches first aid in one long day. With the same teacher and the same number of hours, how could people know more of it half a year later?",
+     "answer": "Split the day into shorter sessions, weeks apart",
+     "parts": [
+      {
+       "says": "Spread the same hours over several sessions with days or weeks between them",
+       "core": true
+      }
+     ],
+     "why": "It costs nothing but a calendar.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "Two people learn the same 32 odd facts, one on each card.",
+       "scene": "starters/remember/spacing-0"
+      },
+      {
+       "say": "He goes over them again straight away. She puts hers in a drawer for eleven days.",
+       "scene": "starters/remember/spacing-1",
+       "guess": {
+        "prompt": "Five weeks later, who knows more of them?",
+        "options": [
+         "He does",
+         "She does",
+         "They are level"
+        ],
+        "right": 1
+       }
+      },
+      {
+       "say": "Five weeks after that single review, he knows 17 and she knows 26. The waiting did the work.",
+       "scene": "starters/remember/spacing-2"
+      },
+      {
+       "say": "The longer you want to keep a thing, the longer the wait should be. For a test a year away, three weeks was best.",
+       "scene": "starters/remember/spacing-3"
+      }
+     ]
+    },
+    {
+     "kind": "play",
+     "html": "<script>// What people still knew 35 days after the review, by how many days they had waited for it (Cepeda and others, 2008). Between these the line is drawn, not measured.\nconst TRIED = [[0, 0.52], [1, 0.69], [4, 0.74], [7, 0.8], [11, 0.82], [21, 0.76], [35, 0.71]], FACTS = 32, LATER = 35, B = 0.35;\nconst at0 = TRIED.map(([d, p]) => [Math.sqrt(d), p]), slope = at0.slice(1).map(([x, p], i) => (p - at0[i][1]) / (x - at0[i][0])), lean = at0.map((_, i) => (i === 0 ? slope[0] : i === slope.length ? slope[i - 1] : slope[i - 1] * slope[i] <= 0 ? 0 : (2 * slope[i - 1] * slope[i]) / (slope[i - 1] + slope[i])));\nconst left = (g) => { const x = Math.sqrt(g); let i = 1; while (i < at0.length - 1 && at0[i][0] < x) i++; const [a, p] = at0[i - 1], [b, q] = at0[i], k = b - a, u = Math.min(1, (x - a) / k), v = 1 - u; return p * v * v * (1 + 2 * u) + q * u * u * (3 - 2 * u) + k * u * v * (lean[i - 1] * v - lean[i] * u); };\n// Forgetting that is quick at first and then slow, and has come down to p after 35 days.\nconst fall = (p) => { const s = LATER / (p ** (-1 / B) - 1); return (t) => (1 + t / s) ** -B; }, alone = fall(0.42), crammed = fall(left(0));\nconst wait = scry.slider({ name: 'Review after', min: 0, max: 35, step: 1, value: 0, show: (d) => (d === 0 ? 'no wait' : d === 1 ? '1 day' : d + ' days') });\nlet at = { x0: 0, day: 1 }, was = 0, still = 0, from = 0, g = 0; const seen = new Set([0]);\nscry.drag((x, y, how) => {\n  const day = (x - at.x0) / at.day;\n  if (how === 'down') from = day > LATER - 3 ? LATER : 0;\n  if (how !== 'up') wait.value = Math.max(0, Math.min(35, day - from));\n});\nscry.scene(({ c, w, h, dt, ink, paper, line, spot, soft, tint }) => {\n  const pack = Math.max(30, Math.min(58, w * 0.075)), x0 = 20 + pack / 2, day = (w - x0 - 18 - pack / 2) / 70, top = 44, foot = h - 50, card = (foot - top) / FACTS, X = (d) => x0 + d * day, Y = (p) => foot - p * (foot - top);\n  at = { x0, day }; if (wait.value !== was) { was = wait.value; still = 0; } still += dt;\n  const calm = scry.calm; g += (was - g) * (calm ? 1 : Math.min(1, dt * 18)); if (Math.abs(g - was) < 0.02) g = was;\n  // It runs through the days by itself: a pack of 32 cards that loses some on the way.\n  const p = left(g), again = fall(p), end = g + LATER, turn = calm ? 0 : Math.max(0, still - 0.7) % 7.4, now = turn > 0 && turn < 4.2 ? (turn / 4.2) * end : end, pace = end / 4.2;\n  const trace = (f, a, b) => { c.beginPath(); for (let i = 0; i <= 60; i++) { const d = a + (b - a) * (i / 60) ** 2; c[i ? 'lineTo' : 'moveTo'](X(d), Y(f(d - a))); } c.stroke(); };\n  const cards = (x, n, fill, edge) => { c.fillStyle = fill; c.strokeStyle = edge; c.lineWidth = 1.25; for (let i = 0; i < n; i++) { c.beginPath(); c.roundRect(x - pack / 2, foot - (i + 1) * card + 0.8, pack, card - 1.6, Math.min(3, card / 3)); c.fill(); c.stroke(); } };\n  c.strokeStyle = line; c.beginPath(); c.moveTo(16, foot + 2); c.lineTo(w - 16, foot + 2); c.stroke();\n  // Reviewed at once: always there to compare with.\n  c.setLineDash([2, 7]); c.strokeStyle = ink; c.lineWidth = 2; trace(crammed, 0, LATER); c.setLineDash([]); cards(X(LATER), Math.round(left(0) * FACTS), soft, ink);\n  // Where each wait that was tried ended up, once the reader has been there.\n  for (const [d] of TRIED) if (d < 35 && Math.abs(g - d) < 0.6) seen.add(d);\n  c.strokeStyle = spot; c.lineWidth = 1.25; c.beginPath(); for (let d = 0, far = Math.max(...seen, g); d <= far; d += 0.25) c[d ? 'lineTo' : 'moveTo'](X(d + LATER), Y(left(d))); c.stroke();\n  if (g > 0) { c.beginPath(); c.moveTo(X(g), Y(alone(g))); c.lineTo(X(g), Y(1)); c.stroke(); c.lineWidth = 2.5; c.strokeStyle = ink; trace(alone, 0, g); }\n  c.lineWidth = 3; c.strokeStyle = spot; trace(again, g, end);\n  if (g > 0.5) cards(X(end), Math.round(p * FACTS), now < end ? paper : tint, spot);\n  for (const d of seen) { c.fillStyle = spot; c.beginPath(); c.arc(X(d + LATER), Y(left(d)), 4.5, 0, 7); c.fill(); }\n  if (now < end) {\n    // A card leaves when the line falls past it, and drops behind the pack.\n    for (const [f, a, b] of [[alone, 0, g], [again, g, end]]) for (let i = 0; i < FACTS && b > a && now > a; i++) {\n      if (f(b - a) * FACTS > i + 0.5) continue; let lo = 0, hi = b - a; for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2; if (f(m) * FACTS > i + 0.5) lo = m; else hi = m; }\n      const e = (now - a - lo) / pace, y = foot - (i + 0.5) * card + 640 * e * e; if (e < 0 || y > foot - 3) continue;\n      c.save(); c.translate(X(a + lo) - 26 * e, y); c.rotate(-1.6 * e); c.fillStyle = paper; c.strokeStyle = spot; c.lineWidth = 1.25; c.beginPath(); c.roundRect(-pack / 2, 0.8 - card / 2, pack, card - 1.6, 2); c.fill(); c.stroke(); c.restore();\n    }\n    cards(X(now), Math.round((now < g ? alone(now) : again(now - g)) * FACTS), paper, spot);\n  }\n  c.fillStyle = spot; c.strokeStyle = paper; c.lineWidth = 4; c.beginPath(); c.arc(X(g), Y(1), 12, 0, 7); c.stroke(); c.fill();\n  scry.label(c, was === 0 ? 'learned and reviewed' : 'reviewed', X(g), Y(1) - 25, spot); if (was > 0) scry.label(c, 'learned', X(0), foot + 17);\n  scry.label(c, 'crammed', X(LATER), foot + 17); scry.label(c, 'five weeks later', X(end), foot + 36);\n  const n = Math.round(left(was) * FACTS), days = was + (was === 1 ? ' day' : ' days'), left0 = TRIED.some(([d]) => d === was && d < 35) ? n : `about ${n}`;\n  scry.say(was === 0 ? 'Reviewed at once, 17 of the 32 facts are left five weeks later. Find the wait that leaves the most.' : was < 7 ? `Reviewed after ${days}, ${left0} are left, ${n - 17} more than with no wait.` : was < 14 ? `Reviewed after ${days}, ${left0} are left. No wait that was tried left more.` : `Reviewed after ${days}, ${left0} are left. Too late costs less than too soon.`);\n});</script>"
+    }
+   ],
+   "cite": {
+    "title": "Spacing Effects in Learning: A Temporal Ridgeline of Optimal Retention (Cepeda and others, Psychological Science, 2008)",
+    "url": "https://escholarship.org/uc/item/0kp5q19x",
+    "quote": "To put it simply, if you want to know the optimal distribution of study time, you need to decide how long you wish to remember something.",
+    "where": "Discussion"
+   }
+  },
+  {
+   "title": "A Wrong Guess",
+   "claim": "Guessing before you are told makes the answer stick better, even when the guess is wrong.",
+   "why": "Before you read on, listen or look it up, guess. It takes ten seconds, and being wrong costs you nothing.",
+   "text": "‘What peace treaty ended the Calumet War?’ There was no such war. Psychologists made it up, so that every guess was bound to be wrong. Some people guessed, and were then shown the answer, the Harris Treaty. Others spent the whole time looking at the question and answer together. Later the guessers remembered it better. A guess sends you searching through what you know, and the answer then seems to find a place there. Many people fear that a wrong guess plants the mistake. When the right answer follows, it does the opposite.",
+   "kind": "concept",
+   "section": "",
+   "scene": "A dartboard seen straight from the front, completely empty, and one dart stuck in the bare wooden post beneath it, having missed the board altogether. The dart is red.",
+   "picture": "p_v942rcw6fd",
+   "needs": [
+    "Closing the Book"
+   ],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "A child guesses why the sea is salty, guesses wrongly, and is told at once. What has her guess done?",
+     "answer": "Made the truth easier to keep",
+     "parts": [
+      {
+       "says": "Made the truth easier to keep",
+       "core": true
+      }
+     ],
+     "why": "In experiments, people who guessed did better than people who had all of the time to study the answer.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 2,
+      "options": [
+       {
+        "text": "Planted the mistake in her mind",
+        "note": "Many teachers have feared so. When the truth follows at once, tests show the opposite."
+       },
+       {
+        "text": "Nothing, except waste some time",
+        "note": "The time is well spent. A guess does more than the same seconds of reading."
+       },
+       {
+        "text": "Made the truth easier to keep",
+        "note": "She has gone looking through what she knows, and the truth finds a place there."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "What has to follow a wrong guess, or it does you no good?",
+     "answer": "The right answer",
+     "parts": [
+      {
+       "says": "The right answer (being told what is so)",
+       "core": true
+      }
+     ],
+     "why": "At once is best. With a question that means something to you, it still helps the next day.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "the right answer",
+       "the correct answer",
+       "the answer",
+       "being told the answer",
+       "the truth",
+       "feedback",
+       "correction"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "You guess, you are wrong, and you are told the right answer. What has the guess done to your memory of that answer?",
+     "answer": "It makes it last longer",
+     "parts": [
+      {
+       "says": "It strengthens it, so that the right answer is remembered better",
+       "core": true
+      }
+     ],
+     "why": "Students who spent two of ten minutes guessing at questions, nearly always wrongly, later got 75 percent of them right. Those who read all the time got 56.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "makes it last longer",
+       "makes it stronger",
+       "strengthens it",
+       "it strengthens it",
+       "makes it stick",
+       "it makes it stick better"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Two minutes of wrong guesses can be worth more than two more minutes of study. How can that be?",
+     "answer": "Guessing calls up what you already know, so the answer has something to join",
+     "parts": [
+      {
+       "says": "Guessing makes you search what you already know (gets the mind ready), so that the answer fits in",
+       "core": true
+      }
+     ],
+     "why": "It also makes you want to know, which more study rarely does.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A museum label asks what a strange tool was for, and hides the answer under a flap. What does the flap do that a plain label could not?",
+     "answer": "It gets you to guess first, so you remember the answer better",
+     "parts": [
+      {
+       "says": "It makes you guess before you are told",
+       "core": true
+      }
+     ],
+     "why": "It works even when you say it was for cheese and it was for wigs.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "In a minute you will hear a talk on why cats purr. What could you do with that minute so as to remember more of the talk?",
+     "answer": "Guess why cats purr",
+     "parts": [
+      {
+       "says": "Guess the answer beforehand",
+       "core": true
+      }
+     ],
+     "why": "Write the guess down, and you will also find out how close you were.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "A teacup from about 1880, with a small bridge across the inside of the rim.",
+       "scene": "starters/remember/a-wrong-guess-0",
+       "guess": {
+        "prompt": "What was the bridge for?",
+        "options": [
+         "Holding back tea leaves",
+         "Resting a spoon",
+         "Keeping a mustache dry"
+        ],
+        "right": 2
+       }
+      },
+      {
+       "say": "It kept a gentleman’s mustache out of his tea. The mustache lay on the bridge, and he drank through the slot.",
+       "scene": "starters/remember/a-wrong-guess-1"
+      },
+      {
+       "say": "From an ordinary cup, hot tea melted the wax, and the ends came down.",
+       "scene": "starters/remember/a-wrong-guess-2"
+      },
+      {
+       "say": "Your guess sent you through all you know about cups, so the answer had somewhere to go. Guess first, even if you guess wrong.",
+       "scene": "starters/remember/a-wrong-guess-3"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Unsuccessful Retrieval Attempts Enhance Subsequent Learning (Kornell, Hays and Bjork, Journal of Experimental Psychology, 2009)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/19586265/",
+    "quote": "Unsuccessful retrieval attempts enhanced learning with both types of materials.",
+    "where": "Abstract"
+   }
+  },
+  {
+   "title": "Mixed Practice",
+   "claim": "Shuffling similar kinds of problem makes practice go worse and learning go better, because each time you must work out which kind it is.",
+   "why": "When practice goes badly because everything is mixed up, you know it is going well.",
+   "text": "Students learned to find the volume of four odd solids, among them a wedge and half a cone. Some practiced one kind at a time. Others got the same problems shuffled. In practice the first group looked far better, 89 percent right to 60. A week later they had 20 percent, and the shuffled group 63. When four wedges come in a row, you know which formula to use before you look. Shuffled, you must choose it, as you will when it matters. Mixing is often confused with spacing. Spacing puts time between two tries. Mixing puts similar things between them, so that you learn to tell them apart.",
+   "kind": "concept",
+   "section": "",
+   "scene": "An iron ring of old keys, every one cut differently, only one of the keys red",
+   "picture": "p_v3vpm7kfhg",
+   "needs": [],
+   "like": [
+    "Spacing"
+   ],
+   "questions": [
+    {
+     "prompt": "You have forty exercises, ten each of four kinds. In what order will they teach you most?",
+     "answer": "Shuffled, so any kind may come next",
+     "parts": [
+      {
+       "says": "Shuffled, so any kind may come next",
+       "core": true
+      }
+     ],
+     "why": "Most mathematics textbooks print them one kind at a time.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 1,
+      "options": [
+       {
+        "text": "One kind at a time, ten in a row",
+        "note": "Practice goes better that way. A week later those who did it got 20 percent right, against 63."
+       },
+       {
+        "text": "Shuffled, so any kind may come next",
+        "note": "Each one makes you work out what it is before you can begin."
+       },
+       {
+        "text": "Sorted from the easiest to the hardest",
+        "note": "That sorts them by effort. What needs the practice is telling the kinds apart."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "One group got 89 percent of its practice problems right, and a week later only 20. In what order had its problems come?",
+     "answer": "One kind at a time",
+     "parts": [
+      {
+       "says": "All of one kind together (in blocks), not mixed",
+       "core": true
+      }
+     ],
+     "why": "The other group got 60 percent in practice and 63 a week later.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "one kind at a time",
+       "in blocks",
+       "blocked",
+       "sorted by kind",
+       "not mixed",
+       "grouped by type"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "What does a shuffled set of problems make you do each time that a row of the same kind does not?",
+     "answer": "Work out which kind it is",
+     "parts": [
+      {
+       "says": "Decide which kind of problem it is, or which method to use",
+       "core": true
+      }
+     ],
+     "why": "That is where the others failed a week later. They could still do the sums, and no longer knew which formula to use.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Why does practicing one kind at a time feel like better learning than it is?",
+     "answer": "It goes well, because you already know what to do before you look",
+     "parts": [
+      {
+       "says": "You do better while practicing, since the method need not be chosen",
+       "core": true
+      }
+     ],
+     "why": "After learning to tell painters apart, 78 percent of people did better with mixed pictures, and 78 percent said the sorted ones had been just as good or better.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A birdwatcher studies twenty photographs of thrushes today and plans twenty of starlings for tomorrow. How should the forty be arranged instead?",
+     "answer": "Shuffled together",
+     "parts": [
+      {
+       "says": "Mixed, so that each time she has to tell which bird it is",
+       "core": true
+      }
+     ],
+     "why": "With twelve painters it worked like this: people who had seen the pictures mixed named the painter of a new one 61 percent of the time, the others 35.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "shuffled",
+       "mixed",
+       "mixed together",
+       "shuffled together",
+       "mix them"
+      ],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "Six nails in a row. After the first, you never have to think which tool to use.",
+       "scene": "starters/remember/mixed-practice-0"
+      },
+      {
+       "say": "Now mix them up: a nail, a screw, a bolt. Each time you have to ask what this one wants.",
+       "scene": "starters/remember/mixed-practice-1"
+      },
+      {
+       "say": "Students practiced four kinds of geometry problem. One kind at a time, they got 89 percent right. Shuffled, only 60.",
+       "scene": "starters/remember/mixed-practice-2",
+       "guess": {
+        "prompt": "Who did better a week later?",
+        "options": [
+         "One kind at a time",
+         "Shuffled",
+         "No difference"
+        ],
+        "right": 1
+       }
+      },
+      {
+       "say": "The shuffled group, 63 percent to 20. They had practiced choosing as well as doing.",
+       "scene": "starters/remember/mixed-practice-3"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "The Shuffling of Mathematics Problems Improves Learning (Rohrer and Taylor, Instructional Science, 2007)",
+    "url": "https://doi.org/10.1007/s11251-007-9015-8",
+    "quote": "When tested 1 week later, performance was vastly superior after mixed practice.",
+    "where": "Abstract"
+   }
+  },
+  {
+   "title": "Asking Why",
+   "claim": "Working out why something is so ties it to what you already know, and that makes it easier to find again.",
+   "why": "One short word, asked of any new fact, does more for it than having it explained to you.",
+   "text": "‘The hungry man got into the car.’ Students read a list of such sentences, each about a different man, and later had to say who did what. Those who just read them got about 37 percent. Some were given a reason with each: he was going to a restaurant. They got 37 too. Others were asked each time why he would do that. They got 72. A reason you are handed is one more sentence to forget. One you work out is made of things you already know, and they lead you back to it. Following a reason and finding one feel alike. Only the second leaves a trail.",
+   "kind": "concept",
+   "section": "",
+   "scene": "A hungry man squeezed behind the wheel of a tiny car, knife and fork already in his fists, only the napkin tucked into his collar red",
+   "picture": "p_cn2d14qskh",
+   "needs": [],
+   "like": [
+    "A Wrong Guess"
+   ],
+   "questions": [
+    {
+     "prompt": "Camels have very wide feet. What will help you most to remember that?",
+     "answer": "Working out what they are good for",
+     "parts": [
+      {
+       "says": "Working out what they are good for",
+       "core": true
+      }
+     ],
+     "why": "Wide feet spread the weight, as snowshoes do.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "Working out what they are good for",
+        "note": "You will come to sand sooner or later, and from then on sand leads you back to the feet."
+       },
+       {
+        "text": "Being told what they are good for",
+        "note": "Students who were handed a reason did no better than those who got none."
+       },
+       {
+        "text": "Saying it ten times over to yourself",
+        "note": "That keeps the words going round for a minute and ties them to nothing."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "Being handed a good reason with each sentence did students no good at all. What did they have to do with the reason instead?",
+     "answer": "Work it out themselves",
+     "parts": [
+      {
+       "says": "Work the reason out for themselves",
+       "core": true
+      }
+     ],
+     "why": "The same reasons, handed over ready-made, did nothing.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "work it out",
+       "find it themselves",
+       "find it",
+       "think of it themselves",
+       "come up with it themselves",
+       "figure it out",
+       "figure it out themselves",
+       "make it up themselves"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Handed a reason with each sentence, students later got 37 percent of them right. How much did students get right who had to find each reason themselves?",
+     "answer": "72 percent",
+     "parts": [
+      {
+       "says": "72 percent",
+       "core": true
+      }
+     ],
+     "why": "With no reason at all it was 37 percent too.",
+     "rung": 3,
+     "body": {
+      "kind": "estimate",
+      "value": 72,
+      "unit": "%",
+      "low": 0,
+      "high": 100,
+      "within": 10,
+      "scale": "linear"
+     }
+    },
+    {
+     "prompt": "Why is a reason you work out worth more than the same reason handed to you?",
+     "answer": "You make it from what you already know, so the new fact is tied to that",
+     "parts": [
+      {
+       "says": "Working it out uses what you already know and ties the fact to it",
+       "core": true
+      }
+     ],
+     "why": "It is also the quickest way to find out that you cannot explain something.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A new colleague keeps forgetting to save her work before she plugs in the scanner. She has been told the rule five times. What might you ask her?",
+     "answer": "Why it has to be saved first",
+     "parts": [
+      {
+       "says": "Why the rule is there (so that she works out the reason herself)",
+       "core": true
+      }
+     ],
+     "why": "Once she has said that the scanner restarts the computer, she will not need the rule.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "Asking why helps someone very little when a subject is quite new to them. What are they short of?",
+     "answer": "Things they already know about it, to make a reason from",
+     "parts": [
+      {
+       "says": "Knowledge of the subject to connect the new fact to",
+       "core": true
+      }
+     ],
+     "why": "It is one reason why the first weeks of anything are the hardest.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "knowledge",
+       "background knowledge",
+       "prior knowledge",
+       "knowledge of the subject"
+      ],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "‘The hungry man got into the car.’ Students read a long list of sentences like this, each about a different man.",
+       "scene": "starters/remember/asking-why-0"
+      },
+      {
+       "say": "Later came the question: which man got into the car? It could have been anyone.",
+       "scene": "starters/remember/asking-why-1"
+      },
+      {
+       "say": "Some had been told a reason for each one. It did not help. Others were asked to find the reason themselves.",
+       "scene": "starters/remember/asking-why-2",
+       "guess": {
+        "prompt": "Why would a hungry man get into a car?",
+        "options": [
+         "To drive to a restaurant",
+         "To get out of the rain",
+         "To go to work"
+        ],
+        "right": 0
+       }
+      },
+      {
+       "say": "Those who worked out why remembered 72 percent, the rest 37. A reason you find yourself is tied to things you already know.",
+       "scene": "starters/remember/asking-why-3"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Improving Students’ Learning With Effective Learning Techniques (Dunlosky and others, 2013), on Pressley and others, 1987",
+    "url": "https://www.whz.de/fileadmin/lehre/hochschuldidaktik/docs/dunloskiimprovingstudentlearning.pdf",
+    "quote": "accuracy in this group was approximately 72%, compared with approximately 37% in each of the other two groups",
+    "where": "Elaborative interrogation, first section"
+   }
+  },
+  {
+   "title": "A Bad Drawing",
+   "claim": "Words stay better with a picture beside them, and best with one you draw yourself, however badly.",
+   "why": "A pencil and four seconds are enough to keep a word, and nobody has to see the result.",
+   "text": "You have forty seconds and the word ‘horse’. You can write it out again and again, or you can draw one. In experiments the drawn words came back far better, often more than twice as many. Four seconds were enough. How well people drew made no difference, so a horse that looks like a table will do. Drawing makes you ask what the thing looks like, move your hand to make it, and look at the result. It is often said to suit only ‘visual learners’. But when that idea was tested, fitting lessons to a person’s style was not found to help. Pictures beside words are for everyone.",
+   "kind": "concept",
+   "section": "",
+   "scene": "A child’s wobbly pencil drawing of a horse that looks more like a table, on a crumpled scrap of paper, only its scribbled mane red",
+   "picture": "p_yt9awv2xt7",
+   "needs": [],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "You have forty seconds to fix the word ‘anchor’ in your mind. What works best?",
+     "answer": "Sketching one, however clumsily",
+     "parts": [
+      {
+       "says": "Sketching one, however clumsily",
+       "core": true
+      }
+     ],
+     "why": "Even with four seconds for each word, drawing came out far ahead.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 2,
+      "options": [
+       {
+        "text": "Writing it out many times over",
+        "note": "In tests, often fewer than half as many words came back this way."
+       },
+       {
+        "text": "Looking hard at a good photograph",
+        "note": "A picture does help. Making one yourself helped more."
+       },
+       {
+        "text": "Sketching one, however clumsily",
+        "note": "You have to ask what an anchor looks like, and then you have made one."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "You draw a picture to help you remember a word. How good does the picture have to be?",
+     "answer": "It makes no difference",
+     "parts": [
+      {
+       "says": "It does not matter how good it is (a bad one works too)",
+       "core": true
+      }
+     ],
+     "why": "People with no gift for drawing gained as much as the others.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "it does not matter",
+       "it doesnt matter",
+       "not good at all",
+       "not at all",
+       "no difference",
+       "any will do",
+       "bad is fine"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Some schools give ‘visual learners’ pictures and ‘verbal learners’ words. What have tests of this found?",
+     "answer": "Hardly a sign that matching lessons to a style helps",
+     "parts": [
+      {
+       "says": "Fitting lessons to a learner’s style has not been shown to help",
+       "core": true
+      }
+     ],
+     "why": "People do have preferences. Getting what they prefer has not been found to teach them more.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Why might drawing a lighthouse fix the word better than writing it ten times?",
+     "answer": "You have to think what one looks like, and you end with a picture as well as a word",
+     "parts": [
+      {
+       "says": "You think about what it looks like, or have a picture as well as the word",
+       "core": true
+      }
+     ],
+     "why": "You can write a word ten times while thinking of something else. Drawing one does not let you.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "You need eggs, soap, a lemon and a light bulb. You have a pencil, an envelope and one minute. What should go on the envelope, so that you could leave it at home?",
+     "answer": "A quick sketch of each thing",
+     "parts": [
+      {
+       "says": "A drawing of each thing, not only its name",
+       "core": true
+      }
+     ],
+     "why": "The egg and the lemon will look the same. It does not matter.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A teacher gave the diagram to her ‘visual learners’ and the written explanation to her ‘verbal learners’. What should she have given to all of them?",
+     "answer": "Both, the diagram and the words together",
+     "parts": [
+      {
+       "says": "Both the picture and the words",
+       "core": true
+      }
+     ],
+     "why": "It is why good textbooks put the words right beside the thing they are about.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "both",
+       "both together",
+       "the diagram and the words",
+       "words and pictures"
+      ],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "Forty seconds and a pencil, to fix the word ‘horse’ in your mind.",
+       "scene": "starters/remember/a-bad-drawing-0"
+      },
+      {
+       "say": "You could write it out over and over. Or you could draw one. So far, it is a table.",
+       "scene": "starters/remember/a-bad-drawing-1"
+      },
+      {
+       "say": "With a neck, a head and a tail, it is nearly a horse. People often recalled twice as many words when they drew them.",
+       "scene": "starters/remember/a-bad-drawing-2"
+      },
+      {
+       "say": "How well they drew made no difference. What helps is asking what a horse looks like, and then making one.",
+       "scene": "starters/remember/a-bad-drawing-3"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Need to Remember Something? Better Draw It, Study Finds (University of Waterloo, 2016)",
+    "url": "https://uwaterloo.ca/news/news/need-remember-something-better-draw-it-study-finds",
+    "quote": "Participants often recalled more than twice as many drawn than written words.",
+    "where": "Jeffrey Wammes, quoted in the article"
+   }
+  },
+  {
+   "title": "Lookalikes",
+   "claim": "What pushes a memory out is not how much you learn afterward but how alike it is.",
+   "why": "When two things keep changing places in your mind, you know what to study: not each of them again, but what tells them apart.",
+   "text": "In a 1931 experiment twelve people learned ten adjectives and then had ten minutes to fill. After reading jokes in a magazine they could still recall four or five of the words. After learning a list of numbers it was about one fewer. After a list of words with the same meanings, hardly more than one was left. The lists were equally long. So a head is not a cupboard, where each new thing pushes an old one off the shelf. Numbers and words lie side by side in peace. What does the damage is a thing so like the first that you reach for one and get the other.",
+   "kind": "concept",
+   "section": "",
+   "scene": "Two nearly identical sparrows side by side on one bare twig, only a single tail feather of one of them red",
+   "picture": "p_xb37f61yaj",
+   "needs": [],
+   "like": [
+    "Mixed Practice"
+   ],
+   "questions": [
+    {
+     "prompt": "You learned thirty Spanish words this morning. What will disturb them most this afternoon?",
+     "answer": "Learning some Italian",
+     "parts": [
+      {
+       "says": "Learning some Italian",
+       "core": true
+      }
+     ],
+     "why": "The best thing you could do for them this afternoon is nothing at all, or a nap.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 1,
+      "options": [
+       {
+        "text": "Learning some chess",
+        "note": "Openings and moves are nothing like words, so they leave them alone."
+       },
+       {
+        "text": "Learning some Italian",
+        "note": "It is close enough to get in the way: the same things, with nearly the same names."
+       },
+       {
+        "text": "Learning some dates",
+        "note": "In the experiment a list of numbers did very little harm."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "People learned ten words and then a second list, just as long. One kind of list wiped out nearly all of the first. What was on it?",
+     "answer": "Words with the same meanings",
+     "parts": [
+      {
+       "says": "Words like the first ones (synonyms)",
+       "core": true
+      }
+     ],
+     "why": "Hardly more than one of the ten was left.",
+     "rung": 2,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "synonyms",
+       "similar words",
+       "words with the same meaning",
+       "words that mean the same",
+       "words with similar meanings"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "New learning can push out old. If not its amount, what about it decides how much is lost?",
+     "answer": "How alike the two are",
+     "parts": [
+      {
+       "says": "How similar the new is to the old",
+       "core": true
+      }
+     ],
+     "why": "Psychologists call this interference.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "similarity",
+       "its similarity",
+       "how similar it is",
+       "how alike they are",
+       "likeness"
+      ],
+      "long": false
+     }
+    },
+    {
+     "prompt": "After learning ten words, people spent ten minutes on something else. Put these in order, from what did the words least harm to what did them most.",
+     "answer": "Reading jokes, then Learning numbers, then Learning unrelated words, then Learning synonyms",
+     "parts": [
+      {
+       "says": "Reading jokes, then Learning numbers, then Learning unrelated words, then Learning synonyms",
+       "core": true
+      }
+     ],
+     "why": "They still recalled 4.5, 3.7, 2.2 and 1.3 words of the ten.",
+     "rung": 3,
+     "body": {
+      "kind": "order",
+      "items": [
+       "Reading jokes",
+       "Learning numbers",
+       "Learning unrelated words",
+       "Learning synonyms"
+      ]
+     }
+    },
+    {
+     "prompt": "‘I can’t learn any more names,’ says a teacher in September. ‘My head is full.’ What is really in the way?",
+     "answer": "The other names, because they are so much alike",
+     "parts": [
+      {
+       "says": "Similar things (other names) get in each other’s way, not a lack of room",
+       "core": true
+      }
+     ],
+     "why": "She would have no trouble with thirty new recipes.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "You get a new phone number, and for weeks you tell people the old one. You never tell them your house number by mistake. Why the one and not the other?",
+     "answer": "The old phone number is like the new one, and answers the same question",
+     "parts": [
+      {
+       "says": "The two phone numbers are alike, the house number is not",
+       "core": true
+      }
+     ],
+     "why": "It fades on its own once you have given the new one a few dozen times.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "A nurse keeps mixing up two medicines with nearly the same name. What should she study to put a stop to it?",
+     "answer": "What tells the two apart",
+     "parts": [
+      {
+       "says": "The differences between the two, side by side",
+       "core": true
+      }
+     ],
+     "why": "Drug labels help by printing the difference in capitals: buPROPion, busPIRone.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [
+       "the differences",
+       "the difference",
+       "how they differ",
+       "what is different"
+      ],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "You leave your umbrella in the stand by the door.",
+       "scene": "starters/remember/lookalikes-0"
+      },
+      {
+       "say": "Four other things join it: a cane, a broom, a racket and a fishing rod. You would still find yours in the dark.",
+       "scene": "starters/remember/lookalikes-1"
+      },
+      {
+       "say": "Another day, no more than before are in the stand. But now they are all umbrellas.",
+       "scene": "starters/remember/lookalikes-2",
+       "guess": {
+        "prompt": "What makes yours hard to find?",
+        "options": [
+         "How many there are",
+         "How alike they are",
+         "How long you were gone"
+        ],
+        "right": 1
+       }
+      },
+      {
+       "say": "What pushes a memory out is not how much you learn after it, but how alike it is. So give yours a mark of its own.",
+       "scene": "starters/remember/lookalikes-3"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Meaningful Relation and Retroactive Inhibition (McGeoch and McDonald, American Journal of Psychology, 1931)",
+    "url": "https://archive.org/details/sim_american-journal-of-psychology_1931-10_43_4/page/582/mode/1up",
+    "quote": "In terms of both measures of recall, retroaction decreases consistently from more to less similarity",
+    "where": "Page 582"
+   }
+  },
+  {
+   "title": "A Night’s Sleep",
+   "claim": "You remember more after a night’s sleep than after the same hours awake.",
+   "why": "Staying up all night to study throws away the very hours that would have kept it.",
+   "text": "In the spring of 1923 two students moved into a laboratory at Cornell. They learned ten nonsense syllables by heart, at bedtime or in the morning, and were tested hours later. After eight hours of sleep they still knew five or six. After eight hours awake they knew about one. A review of 177 later papers found the same, though the gain is usually smaller. Part of it may be that a sleeper meets nothing new that could get in the way. So sleep keeps what you have learned. It is often thought to teach as well, but words played to people truly asleep cannot be recalled next day.",
+   "kind": "concept",
+   "section": "",
+   "scene": "A squirrel fast asleep, curled up on top of its hoard of acorns, only one of the acorns red",
+   "picture": "p_rhnngz05a9",
+   "needs": [
+    "The Forgetting Curve",
+    "Lookalikes"
+   ],
+   "like": [],
+   "questions": [
+    {
+     "prompt": "You learn a list at bedtime, and a friend learns it at breakfast. Eight hours later, who recalls more of it?",
+     "answer": "You, after a night’s sleep",
+     "parts": [
+      {
+       "says": "You, after a night’s sleep",
+       "core": true
+      }
+     ],
+     "why": "Two students lived in a laboratory for nearly eight weeks to find that out.",
+     "rung": 1,
+     "body": {
+      "kind": "choose",
+      "right": 0,
+      "options": [
+       {
+        "text": "You, after a night’s sleep",
+        "note": "In the first experiment of this kind it was five or six of ten, against one."
+       },
+       {
+        "text": "Your friend, still wide awake",
+        "note": "A day awake is full of things that get in the way."
+       },
+       {
+        "text": "Neither, as the wait is the same",
+        "note": "The hours are the same. Forgetting is slower while you sleep."
+       }
+      ]
+     }
+    },
+    {
+     "prompt": "Two students learned ten syllables by heart. After eight hours awake they recalled only one of them on average. How many after eight hours of sleep?",
+     "answer": "Between five and six",
+     "parts": [
+      {
+       "says": "Between five and six",
+       "core": true
+      }
+     ],
+     "why": "Woken in the night to be tested, they said the next morning that they remembered nothing of it.",
+     "rung": 3,
+     "body": {
+      "kind": "estimate",
+      "value": 5.7,
+      "unit": "syllables",
+      "low": 0,
+      "high": 10,
+      "within": 0.6,
+      "scale": "linear"
+     }
+    },
+    {
+     "prompt": "Someone sells recordings that teach you Spanish while you sleep. What have tests found when the listeners were truly asleep?",
+     "answer": "They could recall none of it",
+     "parts": [
+      {
+       "says": "They learned (remembered) nothing they could recall",
+       "core": true
+      }
+     ],
+     "why": "Those who could recall something turned out not to have been fully asleep.",
+     "rung": 3,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": false
+     }
+    },
+    {
+     "prompt": "Suppose the sleeping brain did nothing whatever for a memory. Why might a night in bed still protect it better than a day awake?",
+     "answer": "Nothing new comes in to get in its way",
+     "parts": [
+      {
+       "says": "No new, similar things are met that could interfere with it",
+       "core": true
+      }
+     ],
+     "why": "Whether sleep also strengthens a memory from within is still being argued about.",
+     "rung": 4,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    },
+    {
+     "prompt": "You have half an hour today to learn a short speech for tomorrow morning. At what time of day would you learn it?",
+     "answer": "In the evening, right before bed",
+     "parts": [
+      {
+       "says": "Late, shortly before going to sleep",
+       "core": true
+      }
+     ],
+     "why": "Learned at breakfast, it has a whole day in which to wear away.",
+     "rung": 5,
+     "body": {
+      "kind": "recall",
+      "accept": [],
+      "long": true
+     }
+    }
+   ],
+   "lessons": [
+    {
+     "kind": "steps",
+     "steps": [
+      {
+       "say": "In 1923 two students at Cornell learned ten nonsense words by heart, sometimes at bedtime, sometimes in the morning.",
+       "scene": "starters/remember/a-night-s-sleep-0"
+      },
+      {
+       "say": "After a morning’s learning came a normal day: lectures, talk, lunch, eight hours of it.",
+       "scene": "starters/remember/a-night-s-sleep-1",
+       "guess": {
+        "prompt": "How many of the ten words were left after the day awake?",
+        "options": [
+         "About eight",
+         "About five",
+         "About one"
+        ],
+        "right": 2
+       }
+      },
+      {
+       "say": "About one. After eight hours asleep, five or six.",
+       "scene": "starters/remember/a-night-s-sleep-2"
+      },
+      {
+       "say": "Sleep does not teach you anything new, but it keeps what you learned. One likely reason is that nothing new comes in to disturb it.",
+       "scene": "starters/remember/a-night-s-sleep-3"
+      }
+     ]
+    }
+   ],
+   "cite": {
+    "title": "Obliviscence During Sleep and Waking (Jenkins and Dallenbach, American Journal of Psychology, 1924)",
+    "url": "https://archive.org/details/sim_american-journal-of-psychology_1924-10_35_4/page/609/mode/1up",
+    "quote": "On an average, 5.8 and 6.0 syllables were reported by H and Mc respectively in the sleep experiments, and only 2.4 and 2.8 syllables in the waking experiments.",
+    "where": "Results"
+   }
+  }
+ ]
+}

@@ -1,0 +1,287 @@
+{
+ "Warm Wet Air Keeps Rising": [
+  {
+   "say": "Hot ground warms the air above it, and the warm air rises like a balloon. As it climbs, it cools.",
+   "draw": "A hot-air balloon with a plain striped bag, a wicker basket and two small passengers rises over a flat desert with a few tall cactuses. Its burner, between basket and bag, burns with one clear flame.",
+   "red": "the flame of the burner",
+   "true": "A hot-air balloon with a burning flame floats over a desert."
+  },
+  {
+   "say": "Over a desert that is soon the end of it. Dry air cools until it matches the air around it, and stops under a clear sky.",
+   "guess": {
+    "prompt": "What can keep damp air going up?",
+    "options": [
+     "The wind",
+     "Heat from its own water",
+     "A hotter sun"
+    ],
+    "right": 1
+   },
+   "draw": "The same balloon at the same height over the same desert. The flame is out, only the bare cold metal burner is there. The balloon hangs still, its bag a little slack, and one passenger looks up into the empty clear sky.",
+   "red": "the small metal burner without any flame",
+   "true": "A hot-air balloon without any flame hangs over a desert under a clear sky."
+  },
+  {
+   "say": "Damp air carries a burner of its own. As it cools, its vapor turns to droplets, and that gives out heat.",
+   "draw": "The same basket with the same two passengers, now floating over a lake with reeds. In place of the striped bag it hangs from a big round white cumulus cloud, billowing like a cauliflower. The burner burns with one strong flame up into the cloud.",
+   "red": "the flame of the burner",
+   "true": "A basket with people hangs under a billowing cloud, with a flame between them, over water."
+  },
+  {
+   "say": "So it stays warm and goes on rising. It ends as a tower ten kilometers tall or more, higher than Mount Everest.",
+   "draw": "Seen from very far away: the cloud has grown into a gigantic towering thundercloud with a flat anvil top that fills the whole height of the picture. The basket under it is tiny now. Beside its foot a range of snowy mountains reaches only two thirds as high as the cloud.",
+   "red": "the tiny flame under the cloud",
+   "true": "A huge thundercloud towers higher than the snowy mountains next to it."
+  }
+ ],
+ "Ice Makes the Charge": [
+  {
+   "say": "High in a storm, a crystal of ice rides the rising air. A pellet of soft hail, lumpy and heavier, drops toward it.",
+   "draw": "One large delicate six-armed snow crystal at the lower left and one large lumpy round pellet of soft hail, like a rough snowball, at the upper right, with a clear gap between them. Fine curved wind lines rise from below. On the middle of the crystal sits one tiny round bead.",
+   "red": "the one tiny round bead on the crystal",
+   "true": "A six-armed ice crystal and a lumpy ball of ice float apart from each other."
+  },
+  {
+   "say": "Neither of them is charged: each holds as much positive as negative. Now they touch.",
+   "guess": {
+    "prompt": "They bounce apart again. What has changed?",
+    "options": [
+     "Nothing at all",
+     "Charge has passed between them",
+     "Some of the ice has melted"
+    ],
+    "right": 1
+   },
+   "draw": "The same crystal and the same pellet, now touching in the middle of the picture: one arm of the crystal presses against the side of the pellet. The bead is just where the two touch.",
+   "red": "the one tiny round bead where the crystal and the pellet touch",
+   "true": "A six-armed ice crystal touches a lumpy ball of ice."
+  },
+  {
+   "say": "A speck of negative charge has crossed over. The crystal leaves positive, and the pellet leaves negative.",
+   "draw": "The same crystal and pellet, apart again. The crystal flies up to the upper left, the pellet sinks to the lower right. The bead now sits on the pellet. There is nothing on the crystal.",
+   "red": "the one tiny round bead on the pellet",
+   "true": "A six-armed ice crystal is at the upper left and a lumpy ball of ice at the lower right, apart from each other."
+  },
+  {
+   "say": "One bounce is nothing. Enough of them can charge a cloud to a hundred million volts.",
+   "draw": "A huge dark thundercloud fills the upper third of the picture. Far below it, very small at the bottom, lies a village with a church steeple, a few houses and round trees. Between them is a wide band of empty white air. At one spot on the lower edge of the cloud glows one small point.",
+   "red": "the one small glowing point at the lower edge of the cloud",
+   "true": "A dark cloud hangs high over a small village with a church, with empty air between."
+  }
+ ],
+ "Air Gives Way": [
+  {
+   "say": "Walk across a carpet in your socks, and spare charge gathers on you. Then you reach for a doorknob.",
+   "draw": "A young man in shirt, waistcoat and socks, without shoes, walks over a thick patterned carpet toward a closed paneled door, seen from the side, one hand stretched out toward its round knob, still a step away.",
+   "red": "the round doorknob",
+   "true": "A man in socks walks on a carpet and reaches out for a doorknob."
+  },
+  {
+   "say": "It all crowds to your fingertip and has to wait there. Air is an excellent insulator.",
+   "guess": {
+    "prompt": "Move closer, and something gives way. What is it?",
+    "options": [
+     "Your skin",
+     "The air",
+     "The metal"
+    ],
+    "right": 1
+   },
+   "draw": "Close view of only his hand coming from the left with one pointing index finger, and the round doorknob on the door at the right edge. Between fingertip and knob is a wide gap of empty air, wider than the whole hand.",
+   "red": "the round doorknob",
+   "true": "A pointing finger and a doorknob with a clear gap between them."
+  },
+  {
+   "say": "The air. Past about 30,000 volts for every centimeter its molecules come apart, and electrons break loose.",
+   "draw": "The same close view of hand, door and knob. The hand has moved right up to the knob, only a small gap is left between them, and exactly one short, thin, bright jagged spark joins the fingertip to the knob. The knob is plain dark metal now. No other sparks or lines.",
+   "red": "the short jagged spark",
+   "true": "A small jagged spark jumps between a fingertip and a doorknob."
+  },
+  {
+   "say": "For an instant the wall was a wire. The charge leaped across with a snap: lightning, a few millimeters long.",
+   "draw": "The same young man in socks in front of the same door and on the same carpet as at first. He has jumped back, startled, and clutches the pointing finger of one hand with his other hand. No drops, no motion lines.",
+   "red": "the round doorknob",
+   "true": "A startled man in front of a door pulls back his hand.",
+   "from": 0
+  }
+ ],
+ "The Leader Steps Down": [
+  {
+   "say": "The base of a storm is crowded with negative charge. It pushes to get away, and the air below holds it back.",
+   "draw": "A huge dark thundercloud fills the upper third of the picture. Far below it, very small at the bottom, lies a village with a church steeple, a few houses and round trees. Between them is a wide band of empty white air. At one spot on the lower edge of the cloud glows one small point.",
+   "red": "the one small glowing point at the lower edge of the cloud",
+   "true": "A dark cloud hangs high over a small village with a church, with empty air between."
+  },
+  {
+   "say": "In one spot the air gives way. A thin channel, the stepped leader, runs down about fifty meters and stops.",
+   "draw": "The same cloud and village. From the point at the lower edge of the cloud one very short, thin, slightly crooked line now hangs down, no longer than the church steeple is high, and ends in the air. All the wide air below it, down to the village, is empty.",
+   "red": "the short thin line under the cloud",
+   "true": "A short thin line hangs down from a dark cloud and ends in the air far above a village."
+  },
+  {
+   "say": "An instant later it jumps again, and again. At some jumps it splits in two.",
+   "guess": {
+    "prompt": "How does it find its way to the ground?",
+    "options": [
+     "It aims for the tallest thing",
+     "It takes the easiest path",
+     "It feels only the air at its tip"
+    ],
+    "right": 2
+   },
+   "draw": "The same cloud and village. The thin line has grown downward in jagged steps, but only to half way between cloud and steeple, and has split into three thin crooked branches that all end in the air. The lower half of the air above the village is still empty.",
+   "red": "the thin jagged branching line",
+   "true": "A thin jagged line with a few branches comes down from a dark cloud and ends in the air above a village."
+  },
+  {
+   "say": "It has no idea the ground is there. It feels only the air around its tip, so it wanders, and leaves dead ends.",
+   "draw": "The same cloud and village. The thin jagged line has come down much farther, with many crooked side branches that end in the air like the twigs of a bare tree hanging upside down. The lowest tip is now close above the village, off to the side of the steeple, but does not touch anything.",
+   "red": "the thin jagged branching line",
+   "true": "A thin jagged line with many branches comes down from a dark cloud and ends just above a village without touching it."
+  }
+ ],
+ "The Ground Reaches Up": [
+  {
+   "say": "The leader is a hundred meters up now. Below it stand a house, a tall oak and a few bushes.",
+   "draw": "A wide flat field under a dark storm sky, seen from far away, so that everything on the ground is small and stays in the lowest third of the picture. On the left a small house with a chimney, on the right one tall oak, higher than the house, and between them a low round bush. High above, at the very top edge of the picture, one single thin crooked line, the end of a lightning leader, hangs down a short way and ends in the air. A great height of empty air lies between its tip and the oak.",
+   "red": "the thin crooked line at the top",
+   "true": "A house, a bush and a tall tree in a field, with a thin crooked line high above them in the sky."
+  },
+  {
+   "say": "Now the ground reaches back. Thin sparks, called streamers, climb from the chimney, from the treetop, even from the bushes.",
+   "guess": {
+    "prompt": "Which of them will be struck?",
+    "options": [
+     "Whichever has metal in it",
+     "Whichever spark meets it first",
+     "Always the tallest"
+    ],
+    "right": 1
+   },
+   "draw": "The same house, bush, oak and the same crooked line above. Now three thin crooked sparks rise straight up into the air: one from the top of the chimney, a longer one from the top of the oak, and a very short one from the top of the bush. None of them reaches the line above.",
+   "red": "the three thin sparks and the crooked line above",
+   "true": "Thin sparks rise from a chimney, from a treetop and from a bush, below a crooked line in the sky."
+  },
+  {
+   "say": "The first streamer to touch the leader closes the path, and whatever sent it up is struck.",
+   "draw": "The same house, bush and oak. The line from above has come farther down and the spark from the oak has met it in the air: together they are one unbroken thin jagged line from the top edge of the picture down to the top of the oak. No other sparks.",
+   "red": "the one jagged line from the sky to the treetop",
+   "true": "One jagged line runs from the sky to the top of a tree, with a house and a bush beside it."
+  },
+  {
+   "say": "Tall things win most often, because their streamers start higher. In an open field, the tallest thing is you.",
+   "draw": "An empty flat field that reaches to the horizon, no house, no tree and no bush. A man in a long coat stands alone in the middle of it, seen from behind and small, and looks up at the dark storm sky. The same thin crooked line as at first hangs down a little way from the top edge of the picture, high above him. No other sparks.",
+   "red": "the thin crooked line at the top",
+   "true": "A person stands alone in a flat empty field with a crooked line in the sky above.",
+   "from": 0
+  }
+ ],
+ "The Flash Runs Up": [
+  {
+   "say": "The leader has met the spark from an oak. A channel full of negative charge hangs from the cloud to the ground, still dim.",
+   "draw": "A dark thundercloud along the top edge, and very small at the bottom one lone oak on a flat plain. Between them is a great height of empty air, two thirds of the picture. One very thin, faint, crooked hairline runs all the way from the cloud down to the top of the oak.",
+   "red": "the thin crooked hairline",
+   "true": "A thin crooked line runs from a cloud down to the top of a lone tree."
+  },
+  {
+   "say": "The charge nearest the ground pours out first. Wherever charge runs, the air blazes.",
+   "guess": {
+    "prompt": "Which way will the blaze travel?",
+    "options": [
+     "Down, along with the charge",
+     "Up, to the cloud",
+     "Out from the middle"
+    ],
+    "right": 1
+   },
+   "draw": "The same cloud, oak and crooked line. Only the lowest quarter of the line, right above the oak, has become a thick blazing bolt. The upper three quarters are still the same thin faint hairline.",
+   "red": "the crooked line, thick at the bottom and thin above",
+   "true": "A crooked line runs from a cloud to a tree, and it is much thicker near the tree than near the cloud."
+  },
+  {
+   "say": "With that gone, the charge above it has room to fall, and then the charge above that, like cars leaving a traffic light.",
+   "draw": "The same cloud, oak and crooked line. The thick blazing bolt now reaches from the oak half way up to the cloud. The upper half is still the same thin faint hairline.",
+   "red": "the crooked line, thick in its lower half and thin above",
+   "true": "A crooked line runs from a cloud to a tree, and its lower half is much thicker than its upper half."
+  },
+  {
+   "say": "So the blaze, called the return stroke, climbs to the cloud at a third of the speed of light. The charge comes down. What you see goes up.",
+   "draw": "The same cloud, oak and crooked line, all in exactly the same places. The whole line from the oak up into the cloud is now a thick blazing bolt that follows exactly the same bends.",
+   "red": "the thick bolt of lightning",
+   "true": "A thick bolt of lightning joins a cloud and a lone tree.",
+   "from": 0
+  }
+ ],
+ "Count the Seconds": [
+  {
+   "say": "Across the valley a carpenter swings his hammer. You see it land, and only then do you hear it.",
+   "draw": "A woman in a long skirt with a shawl stands on a hillside in the foreground, seen from behind, her hands folded, and looks across a very wide, deep valley with a river. On the opposite hillside, more than a kilometer away and tiny, stands the bare wooden frame of an unfinished house, and on its roof beam a tiny carpenter has raised his hammer.",
+   "red": "her shawl",
+   "true": "A woman seen from behind looks across a wide valley at a tiny man on an unfinished house far away."
+  },
+  {
+   "say": "Lightning is no different. You see it at once. Its sound takes three seconds for every kilometer, five for every mile.",
+   "draw": "The same woman on the same hillside, seen from behind. Beyond the same valley and the same tiny house frame there is now a dark storm, and one bolt of lightning strikes the far hills. She holds a pocket watch in her hand. It is thin, natural lightning with fine side branches, like a river seen from above, never a zigzag symbol.",
+   "red": "the bolt of lightning",
+   "true": "A woman seen from behind looks at lightning striking far hills."
+  },
+  {
+   "say": "She counts from the flash. One, two, three. The thunder reaches her on nine.",
+   "guess": {
+    "prompt": "How far away was the lightning?",
+    "options": [
+     "Nine kilometers",
+     "Nine miles",
+     "Three kilometers"
+    ],
+    "right": 2
+   },
+   "draw": "Close view of only her hand holding an open pocket watch in its palm. The watch chain runs from the ring at the top of the watch over her fingers. The plain dial has no numerals, only small marks, and one thin second hand. Behind it, small and far away, the dark storm over the hills, without lightning.",
+   "red": "the thin second hand of the watch",
+   "true": "A hand holds an open pocket watch, with a storm far away behind it."
+  },
+  {
+   "say": "Three kilometers, a little under two miles. If you can hear thunder at all, you are near enough for the next flash. Go indoors.",
+   "draw": "The same woman hurries through the open door of a stone cottage, one hand holding her shawl, looking back over her shoulder at the dark storm, where one bolt of lightning strikes a nearer hill. It is thin, natural lightning with fine side branches, like a river seen from above, never a zigzag symbol.",
+   "red": "the bolt of lightning",
+   "true": "A woman hurries to the door of a cottage while lightning strikes behind her.",
+   "from": 1
+  }
+ ],
+ "A Shell of Metal": [
+  {
+   "say": "A closed car on an open road, and two people inside. Lightning is coming down on the roof.",
+   "guess": {
+    "prompt": "What will keep them from harm?",
+    "options": [
+     "The rubber tires",
+     "The metal around them",
+     "The glass"
+    ],
+    "right": 1
+   },
+   "draw": "A closed 1930s sedan with a metal roof on a bare country road under a dark storm sky, seen exactly from the side. A man at the wheel and a woman beside him are seen through the closed windows. A jagged bolt of lightning comes down from the sky and ends just above the roof. It is thin, natural lightning with fine side branches, like a river seen from above, never a zigzag symbol.",
+   "red": "the jagged bolt of lightning",
+   "true": "Lightning comes down above a closed old car with two people inside."
+  },
+  {
+   "say": "The metal. The current runs over the roof and down the sides, and never comes inside.",
+   "draw": "The same car and people. The bolt now strikes the roof, and from there several thin jagged lines run along the outside of the roof and down over the closed doors toward the wheels. The people inside look out, unharmed and amazed. It is thin, natural lightning with fine side branches, like a river seen from above, never a zigzag symbol.",
+   "red": "the bolt and the thin jagged lines on the outside of the car",
+   "true": "Lightning strikes the roof of a car and runs down over its outside, with people sitting inside."
+  },
+  {
+   "say": "The tires do nothing. A spark that has crossed kilometers of air is not stopped by a hand’s width of rubber.",
+   "draw": "Close view of only one front wheel of the same car with its tire on the wet road, and the lower edge of the fender. One thin jagged spark leaps from the metal of the fender past the tire down to the road.",
+   "red": "the thin jagged spark",
+   "true": "A spark jumps from a car's metal body past the tire to the road."
+  },
+  {
+   "say": "A lone tree has no such shell. The current leaps from its trunk to whoever shelters beneath.",
+   "draw": "On the right, a tall lone tree in a field is struck at its top by lightning that runs down the bark of its trunk into the ground. On the left the same car waits on the road with one door open. A man in a hat runs from the tree to the car, from right to left, his back to the tree, and is almost at the open door. His umbrella lies dropped behind him. The lightning stays on the trunk and touches nothing else. It is thin, natural lightning with fine side branches, like a river seen from above, never a zigzag symbol.",
+   "red": "the jagged bolt of lightning",
+   "true": "Lightning strikes a lone tree while a man runs away from it.",
+   "from": 0
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+/* As wide as the window, so pictures can cross all of it; its words keep to the middle. overflow: clip, not hidden, so nothing here becomes a scroller of its own. */
+.page { --side: var(--edge); position: relative; overflow: clip; min-height: 100dvh; padding: calc(60px + var(--safe-t)) var(--side) calc(56px + var(--safe-b)); } .page[data-box] { padding-bottom: calc(136px + var(--safe-b)); }
+.title { font: 400 31px/1.14 var(--read); letter-spacing: -.012em; text-wrap: balance; }
+/* A long address breaks where it has to. Every paragraph is written in its own direction, whatever stands around it. */
+.page { overflow-wrap: anywhere; } .page :is(h1, h2, h3, p, b, small, blockquote, figcaption, textarea, li, a, span) { unicode-bidi: plaintext; }
+/* What scrolls away fades out under the icons at the top. */
+.head::before { content: ''; position: fixed; z-index: 4; top: 0; left: 0; right: 0; height: calc(64px + var(--safe-t)); background: linear-gradient(var(--bg) 56%, transparent); pointer-events: none; }
+.note { margin-top: 10px; font: 400 16px/1.5 var(--ui); color: var(--ink-2); text-wrap: pretty; }
+.does { display: flex; gap: 8px; margin-top: 24px; }
+.dock { position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; padding: 28px var(--edge) calc(16px + var(--safe-b)); background: linear-gradient(transparent, var(--bg) 34%); pointer-events: none; } .dock > * { max-width: 640px; margin: 0 auto; pointer-events: auto; container-type: inline-size; }
+@media (min-width: 900px) { .head::before { height: 92px; } .page { --side: max(var(--edge), calc(50% - 364px)); padding-top: 116px; padding-bottom: 96px; } .page[data-box] { padding-bottom: 160px; } .page:not([data-beside]) .dock > * { max-width: 728px; } .page:is([data-beside], [data-wide]) { --side: max(var(--edge), calc(50% - 580px)); } .page[data-wide] .dock > * { max-width: 1160px; } .page[data-beside] .dock { left: auto; right: max(0px, calc(50vw - 600px)); width: 580px; } .page[data-beside] .dock > * { max-width: 540px; } .title { font-size: 44px; line-height: 1.08; } }
+@media print { .page { padding: 0; } .page > :first-child, .dock { display: none; } }

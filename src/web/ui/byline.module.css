@@ -1,0 +1,1 @@
+.byline { display: flex; align-items: center; gap: 2px; font: 400 14px/1.4 var(--ui); color: var(--ink-3); } .byline svg { width: 17px; height: 17px; }

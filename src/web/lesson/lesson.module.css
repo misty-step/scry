@@ -1,0 +1,85 @@
+/* What is shown gives way first: words and the dock take what they need. */
+.lesson { position: relative; display: grid; grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); width: 100%; height: 100%; min-height: 0; overflow: hidden; background: var(--bg); touch-action: pan-y; outline: none; }
+.fill { container: lesson / inline-size; width: 100%; height: 100%; min-height: 0; }
+.show { position: relative; min-height: 0; }
+.layer { position: absolute; inset: 0; transition: opacity 240ms ease; } .layer[data-off] { opacity: 0; pointer-events: none; }
+/* The white of the paper is the page itself. At night the black is. */
+.scenes { position: absolute; inset: 0; isolation: isolate; background: var(--bg); pointer-events: none; } .scenes > div { position: absolute; inset: 0; mix-blend-mode: multiply; }
+.scenes img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 0s 450ms; } .scenes img[data-on] { z-index: 1; opacity: 1; transition: opacity 450ms ease; }
+.scenes .night { display: none; }
+/* No engraving for the night: the one by day, in a pool of light. */
+:global(.dark) .scenes > div:has(.lamp) { mix-blend-mode: normal; } :global(.dark) .scenes .lamp { filter: brightness(.8); mask: radial-gradient(circle closest-side, #000 55%, #0009 78%, transparent); }
+:global(.dark) .scenes > div { mix-blend-mode: screen; } :global(.dark) .scenes .night { display: block; } :global(.dark) .scenes .day { display: none; }
+@media (prefers-color-scheme: dark) { :global(:root:not(.light)) .scenes > div:has(.lamp) { mix-blend-mode: normal; } :global(:root:not(.light)) .scenes .lamp { filter: brightness(.8); mask: radial-gradient(circle closest-side, #000 55%, #0009 78%, transparent); }
+  :global(:root:not(.light)) .scenes > div { mix-blend-mode: screen; } :global(:root:not(.light)) .scenes .night { display: block; } :global(:root:not(.light)) .scenes .day { display: none; } }
+.words { min-width: 0; padding: 0 var(--edge); overflow-wrap: break-word; }
+.dock { padding: 20px var(--edge) calc(10px + var(--safe-b)); } .row { display: flex; align-items: center; gap: 8px; }
+/* Where the quiet row under a question is. */
+.quiet { height: 44px; padding-top: 4px; display: flex; align-items: center; }
+.dock .speaker { flex: none; width: 54px; height: 54px; border-radius: 16px; background: var(--fill); }
+
+.lesson .sr { user-select: none; -webkit-user-select: none; }
+
+/* How far along: short strokes, because in Scry a dot means a part you had. */
+.ticks { display: flex; gap: 5px; margin-bottom: 14px; }
+.ticks i { width: 18px; height: 2px; border-radius: 2px; background: var(--line); transition: background-color 240ms ease; } .ticks i[data-on] { background: var(--ink); }
+
+/* Every step's words lie in one place, so the tallest sets the height and nothing moves when they change. */
+.stack { display: grid; } .stack > * { grid-area: 1 / 1; min-width: 0; }
+.beat { opacity: 0; visibility: hidden; transform: translateY(5px); transition: opacity 110ms ease, transform 0s 110ms, visibility 0s 110ms; }
+.beat[data-on] { opacity: 1; visibility: visible; transform: none; transition: opacity 240ms ease 110ms, transform 280ms var(--out) 110ms, visibility 0s; }
+.say { font: 400 20px/1.42 var(--read); text-wrap: pretty; }
+.ask { font: 400 23px/1.22 var(--read); letter-spacing: -.006em; text-wrap: balance; margin-bottom: 14px; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice { min-height: 44px; padding: 9px 15px; border-radius: 14px; background: var(--fill); font: 450 16px/1.25 var(--ui); text-align: left; transition: transform 120ms var(--out), background-color 160ms ease; }
+.choice:active { transform: scale(.97); }
+/* A filled dot is what holds, a hollow one what they thought: the same marks as after an answer. */
+.guessed { display: flex; flex-wrap: wrap; gap: 3px 16px; margin-bottom: 8px; font: 400 15px/1.4 var(--ui); color: var(--ink-3); }
+.guessed span { position: relative; padding-left: 17px; } .guessed span::before { content: ''; position: absolute; left: 0; top: .42em; width: 9px; height: 9px; border-radius: 9px; box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.guessed [data-right] { color: var(--ink); } .guessed [data-right]::before { background: var(--ink); box-shadow: none; }
+[data-waits] { color: var(--ink-3); } .say span, .text span, .lines span { transition: color 200ms ease; }
+
+/* Words beside the idea's own picture: what most ideas have. */
+.prose { display: grid; gap: 12px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.title { font: 400 27px/1.14 var(--read); letter-spacing: -.01em; text-wrap: balance; }
+.text { display: grid; gap: .7em; font: 400 19px/1.5 var(--read); text-wrap: pretty; hanging-punctuation: first; }
+.prose[data-few] .text { font-size: 22px; line-height: 1.36; } .prose[data-few='alone'] .text { font-size: 27px; line-height: 1.24; letter-spacing: -.01em; text-wrap: balance; }
+/* A line to know by heart: it is the largest thing here by far. */
+.lines { display: grid; --line: 33px; } .lines[data-long] { --line: 29px; } .line { font: 400 var(--line)/1.17 var(--read); letter-spacing: -.012em; white-space: pre-line; text-wrap: balance; }
+.before { margin-bottom: 10px; font: 400 17px/1.35 var(--read); color: var(--ink-3); text-wrap: pretty; transition: opacity 300ms ease; } @starting-style { .before { opacity: 0; } }
+.aside { margin-top: 16px; font: 400 15px/1.45 var(--ui); color: var(--ink-3); }
+.prose[data-fit='1'] .lines { --line: 27px; } .prose[data-fit='2'] .lines { --line: 24px; } .prose:is([data-fit='3'], [data-fit='4'], [data-fit='5']) .lines { --line: 21px; } .prose:not([data-fit='0'], [data-fit='1']) :is(.before, .aside) { font-size: 14px; } .prose:not([data-fit='0'], [data-fit='1']) .aside { margin-top: 10px; }
+.prose[data-fit='1'] .text { font-size: 18px; line-height: 1.46; } .prose[data-fit='2'] .text { font-size: 17px; line-height: 1.44; } .prose[data-fit='2'] .title { font-size: 24px; }
+.prose[data-fit='3'], .prose[data-fit='4'] { gap: 9px; } .prose:is([data-fit='3'], [data-fit='4']) .text { font-size: 16px; line-height: 1.42; } .prose:is([data-fit='3'], [data-fit='4']) .title { font-size: 22px; }
+.lesson[data-long] { grid-template-rows: 0 minmax(0, 1fr) auto; } .lesson[data-long] .prose { padding-block: 12px 24px; }
+.prose[data-fit='5'] { mask-image: linear-gradient(to top, transparent, #000 28px); padding-bottom: 24px; }
+
+/* Something to play with. */
+.frame { position: absolute; inset: 0; margin: auto; width: 100%; height: 100%; border: 0; background: none; opacity: 0; transition: opacity 220ms ease; } .frame[data-ready] { opacity: 1; }
+/* On a phone the plaything needs the room, and says what it is itself. */
+.beside { display: none; }
+
+/* The part of a video. */
+.video { position: absolute; inset: 0; margin: auto; width: calc(100% - 2 * var(--edge)); max-width: 960px; aspect-ratio: 16 / 9; max-height: 100%; border-radius: var(--r2); overflow: hidden; background: var(--fill); }
+.video > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.start { display: grid; place-content: center; justify-items: center; gap: 10px; color: var(--ink); font: 500 15px var(--ui); font-variant-numeric: tabular-nums; transition: transform 120ms var(--out), background-color 160ms ease; } .start:active { transform: scale(.985); }
+.source { font: 400 15px/1.4 var(--ui); color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (hover: hover) and (pointer: fine) { .choice:hover, .start:hover, .speaker:hover:not(:disabled) { background: var(--fill-2); } .source:hover { color: var(--ink); } }
+@media (min-height: 760px) { .say { font-size: 21px; } }
+@media (max-height: 700px) { .say { font-size: 19px; line-height: 1.38; } .ticks { margin-bottom: 11px; } .dock { padding-top: 16px; } }
+
+@container lesson (min-width: 600px) { .words, .dock { width: min(100%, 600px); margin-inline: auto; } }
+/* On a wide screen the drawing has the whole height and the words stand beside it, where the questions will be. */
+@container lesson (min-width: 900px) {
+  .lesson, .lesson[data-long] { grid-template: 1fr auto auto 1fr / minmax(0, 1fr) minmax(480px, 560px); }
+  .show { grid-row: 1 / -1; margin: 24px 24px 24px 32px; }
+  .words { grid-area: 2 / 2; width: auto; margin: 0; padding: 0 72px 0 8px; } .dock { grid-area: 3 / 2; width: auto; margin: 0; padding: 32px 72px 0 8px; }
+  .say { font-size: 26px; line-height: 1.38; letter-spacing: -.004em; } .ask { font-size: 32px; line-height: 1.16; margin-bottom: 20px; } .choice { font-size: 17px; padding: 11px 17px; } .ticks { margin-bottom: 22px; } .guessed { margin-bottom: 12px; font-size: 16px; }
+  .prose { gap: 20px; max-height: calc(100dvh - 220px); } .title { font-size: 40px; line-height: 1.08; } .prose .text { font-size: 21px; line-height: 1.52; }
+  .lines { --line: 46px; } .lines[data-long] { --line: 38px; } .line { line-height: 1.12; } .before { font-size: 21px; margin-bottom: 14px; } .aside { font-size: 16px; margin-top: 22px; }
+  .prose[data-fit='1'] .lines { --line: 34px; } .prose[data-fit='2'] .lines { --line: 30px; } .prose:is([data-fit='3'], [data-fit='4'], [data-fit='5']) .lines { --line: 26px; }
+  .prose[data-few] .text { font-size: 28px; line-height: 1.32; } .prose[data-few='alone'] .text { font-size: 40px; line-height: 1.16; }
+  .beside { display: grid; gap: 20px; } .beside .say { font-size: 21px; line-height: 1.5; }
+  .prose:not([data-fit='0'], [data-fit='1']) .title { font-size: 34px; } .prose[data-fit='1'] .text { font-size: 20px; } .prose[data-fit='2'] .text { font-size: 19px; line-height: 1.5; } .prose:is([data-fit='3'], [data-fit='4'], [data-fit='5']) .text { font-size: 18px; line-height: 1.48; }
+}
