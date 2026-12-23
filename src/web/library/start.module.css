@@ -1,14 +1,16 @@
-.start { position: relative; overflow: clip; display: flex; flex-direction: column; min-height: 100dvh; padding: calc(76px + var(--safe-t)) 0 calc(136px + var(--safe-b)); }
-.start h1 { padding: 0 var(--edge); font: 400 44px/1.06 var(--read); letter-spacing: -.02em; text-align: center; text-wrap: balance; }
+.start { position: relative; overflow-wrap: anywhere; display: flex; flex-direction: column; min-height: 100dvh; padding: calc(76px + var(--safe-t)) 0 calc(136px + var(--safe-b)); }
+.start h1 { padding: 0 var(--edge); font: 400 2.75rem/1.06 var(--read); letter-spacing: -.02em; text-align: center; text-wrap: balance; }
 .ways { position: fixed; z-index: 5; top: 0; right: 8px; height: calc(44px + var(--safe-t)); padding-top: var(--safe-t); }
 .some { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; margin: 32px 0 24px; padding: 0 var(--edge); }
 .some[data-few] { grid-template-columns: minmax(0, 1fr); }
-.drawn { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } .title { font: 400 19px/1.2 var(--read); text-align: center; text-wrap: balance; } .some[data-few] .title { font-size: 25px; }
-.some button { display: grid; justify-items: center; gap: 4px; width: 100%; transition: transform 120ms var(--out), opacity 160ms ease; } .some button:active { transform: scale(.97); } .some button:disabled:not([data-busy]) { opacity: .3; }
-.bring { align-self: center; display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; padding: 0 12px; font: 450 15px var(--ui); color: var(--ink-2); transition: color 160ms ease; }
+.drawn { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } .title { min-width: 0; max-width: 100%; font: 400 1.1875rem/1.2 var(--read); text-align: center; text-wrap: balance; } .some[data-few] .title { font-size: 1.5625rem; }
+.some button { display: grid; grid-template-columns: minmax(0, 1fr); scroll-margin-block: 56px 140px; justify-items: center; gap: 4px; width: 100%; transition: transform 120ms var(--out), opacity 160ms ease; } .some button:active { transform: scale(.97); } .some button:disabled:not([data-busy]) { opacity: .3; }
+.bring { align-self: center; display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; padding: 0 12px; font: 450 0.9375rem var(--ui); color: var(--ink-2); transition: color 160ms ease; }
 .dock { position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; padding: 28px var(--edge) calc(16px + var(--safe-b)); background: linear-gradient(transparent, var(--bg) 34%); pointer-events: none; } .dock > * { max-width: 640px; margin: 0 auto; pointer-events: auto; }
 @media (hover: hover) and (pointer: fine) { .bring:hover { color: var(--ink); } }
+@media (max-width: 23rem) { .start h1 { font-size: 2rem; } }
+@media (max-width: 19rem) { .some { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 900px) {
   .start { align-items: center; padding-top: 14dvh; } .ways { height: 64px; right: 16px; padding-top: 10px; }
-  .some { display: flex; flex-wrap: wrap; gap: 32px 40px; padding: 0 28px; } .some[data-large] { justify-content: center; max-width: 1080px; margin-top: 48px; padding: 0 var(--edge); } .title { font-size: 21px; } .some li { width: 200px; } .some[data-few] li { width: auto; max-width: 720px; } .some[data-few] button { gap: 16px; }
+  .some { display: flex; flex-wrap: wrap; gap: 32px 40px; padding: 0 28px; } .some[data-large] { justify-content: center; max-width: 1080px; margin-top: 48px; padding: 0 var(--edge); } .title { font-size: 1.3125rem; } .some li { width: 200px; } .some[data-few] li { width: auto; max-width: 720px; } .some[data-few] button { gap: 16px; }
 }

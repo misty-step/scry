@@ -44,6 +44,8 @@ The same shapes mark each choice and step; of the parts, a filled dot is one the
 
 The **home page** is the one place with a color of its own: cobalt, behind the engraved hand and in headings set in Instrument Serif. What is shown there of the product looks as it does in the product. The mark, stacked cards, keeps its colors there and in the icons; inside the app it is ink.
 
+The hand scales down on short phones to keep the invitation and price with the question. Larger text may extend the page. Each lesson engraving carries its own paper under the ink, so the background is unchanged through a fade. When space is tight, sign-in can scroll and lesson words can scroll above Next.
+
 ## Type
 
 - `--read` Redaction: questions, answers, titles, lesson text. The material's voice. Sizes 25, 31, 44; line height 1.1 to 1.2; tracking about -0.01em; `text-wrap: balance`. Body lesson text 19/1.5.

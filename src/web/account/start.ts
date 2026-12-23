@@ -1,5 +1,6 @@
 /** What has to happen before the app draws: opening without a network, noticing a newer version, and being ready to be installed. */
 import { useSyncExternalStore } from 'react';
+import { giveBack } from '../talk/given';
 import { who } from '../lib/api';
 import { at } from '../lib/mount';
 import { installed, isApple } from './device';
@@ -31,7 +32,10 @@ const WISH = 'scry.wish';
 /** Where to go once someone is in. A wish from yesterday was somebody else's, or is forgotten. */
 export function firstPlace(): string {
   let wish = ''; try { const w = JSON.parse(localStorage.getItem(WISH) ?? 'null') as { say: string; at: number } | null; if (w && Date.now() - w.at < 3_600_000) wish = w.say; } catch { /* not ours */ }
-  localStorage.removeItem(WISH); return wish ? at('library?add=' + encodeURIComponent(wish)) : at('');
+  localStorage.removeItem(WISH);
+  if (!wish) return at('');
+  giveBack({ say: wish, files: [] });
+  return at('library?add');
 }
 
 // ── Being installed ──────────────────────────────────────────────────────────

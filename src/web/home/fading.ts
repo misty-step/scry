@@ -32,4 +32,7 @@ const watch = new IntersectionObserver(([e]) => {
   const start = performance.now(), to = MOMENTS[3].x, on = (t: number) => { if (touched) return; const p = Math.min(1, Math.max(0, (t - start - 500) / 2600)); range.value = String(to * (p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2)); draw(); if (p < 1) requestAnimationFrame(on); };
   requestAnimationFrame(on);
 }, { threshold: 1 });
-await load(); draw(); watch.observe(document.querySelector('.time')!);
+await load(); draw();
+const section = document.querySelector<HTMLElement>('.fading')!;
+if (sets.length) { section.dataset.ready = ''; watch.observe(range); }
+else section.hidden = true;

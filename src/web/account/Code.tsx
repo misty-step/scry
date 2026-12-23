@@ -39,6 +39,6 @@ export function Code({ email, given, onBusy, onGiven, onDone }: { email: string;
       {Array.from({ length: 6 }, (_, i) => <span key={i} aria-hidden data-here={(i === code.length && !dead) || undefined}>{code[i]}</span>)}
     </label>
     <p role="status" className={s.say}>{say}</p>
-    <Button look={dead ? 'main' : 'bare'} wide={dead} disabled={wait > 0 || busy} onClick={() => void again()}>{wait > 0 ? `Send another in ${wait}` : 'Send another'}</Button>
+    <Button look={dead ? 'main' : 'bare'} wide={dead} disabled={wait > 0 || busy} onClick={() => void again()}>{wait > 0 ? `Resend in ${wait}s` : 'Resend code'}</Button>
   </div>;
 }

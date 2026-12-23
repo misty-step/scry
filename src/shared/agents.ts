@@ -1,2 +1,4 @@
-/** What programs are told this Scry is: over MCP, in the description of its operations, and by the command. */
-export const VERSION = '2.0.0';
+import pkg from '../../package.json' with { type: 'json' };
+
+/** The page, CLI, health check, MCP and OpenAPI all announce the package version. */
+export const VERSION = pkg.version;

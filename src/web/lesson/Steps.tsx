@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useRef, useState } from 'react';
+import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { bare } from '../../shared/rich';
 import type { Lesson, LessonStep } from '../../shared/types';
 import { Picture } from '../grains/Picture';
@@ -30,6 +30,9 @@ export function Steps({ lesson, idea, ink, text, onDone, done = 'Next' }: Lesson
   const play = usePlay(idea.id, at >= steps.length - 2);
   const aloud = useAloud(playing ? '' : asking ? `${step.guess!.prompt} ${step.guess!.options.join('. ')}.` : step.say, steps[at + 1]?.say);
 
+  const words = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { if (words.current) words.current.scrollTop = 0; }, [at, asking]);
+
   const on = () => { if (asks && !asking) setAsking(true); else { setAsking(false); if (last) onDone(); else setN(at + 1); } };
   const back = () => { if (asking) setAsking(false); else if (at > 0) setN(at - 1); };
   const pick = (i: number) => { setSaid((was) => ({ ...was, [at]: i })); setAsking(false); setN(at + 1); };
@@ -58,7 +61,7 @@ export function Steps({ lesson, idea, ink, text, onDone, done = 'Next' }: Lesson
       {anyNot && <div className={s.layer} data-off={shown(at) || undefined}><div ref={slot} className={s.layer} /><Picture of={idea} ink={ink} hold={1} slot={slot} focus={shown(at) ? null : (step.focus ?? null)} alt={idea.alt} /></div>}
       {anyDrawn && <div className={s.layer} data-off={!drawn(at) || undefined}><Drawing ref={hand} parts={all[at]!} /></div>}
     </div>}
-    words={<div className={s.words}>
+    words={<div ref={words} className={s.words}>
       {steps.length > 1 && <div className={s.ticks} aria-hidden>{steps.map((_, i) => <i key={i} data-on={i <= at || undefined} />)}</div>}
       <p className="sr" aria-live="polite">{asking ? bare(step.guess!.prompt) : `Step ${at + 1} of ${steps.length}. ${bare(step.say)}`}</p>
       <div className={s.stack}>{steps.map((x, i) => <Fragment key={i}>

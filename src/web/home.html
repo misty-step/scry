@@ -37,7 +37,7 @@
             <form class="face">
               <h2 id="ask">Why do you see lightning before you hear its thunder?</h2>
               <details class="still"><summary>Show the answer</summary><p>Light travels nearly a million times faster than sound, so the flash reaches you first.</p></details>
-              <div class="box"><textarea name="answer" rows="1" maxlength="300" required aria-labelledby="ask" placeholder="Your answer" enterkeyhint="send" autocomplete="off"></textarea><button aria-label="Answer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg></button></div>
+              <div class="box" hidden><textarea disabled rows="1" maxlength="300" required aria-labelledby="ask" placeholder="Your answer" enterkeyhint="send" autocomplete="off"></textarea><button aria-label="Answer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg></button></div>
               <p class="note" role="status"></p>
             </form>
             <div class="face told" tabindex="-1" hidden></div>
@@ -45,21 +45,21 @@
         </div>
         <div class="start">
           <a class="go" href="./signup">Start free</a>
-          <p>7 days free, no card. Then {price} a month.</p>
+          <p>7 days free. No card. Then {price} a month.</p>
         </div>
       </div>
 
     <section class="lesson" aria-labelledby="teaches">
       <div class="words">
         <h2 id="teaches">It teaches before it&nbsp;asks</h2>
-        <p>One lesson from How to Remember, a topic that comes with Scry.</p>
+        <p>Try a lesson from How to Remember.</p>
       </div>
       <div class="told-in-steps">
         <ol>
-          <li><picture><source media="(prefers-color-scheme: dark)" srcset="./starters/remember/closing-the-book-0-night.webp" /><img src="./starters/remember/closing-the-book-0.webp" alt="A young woman in a cloche hat reads a red book at a wooden table" width="900" height="900" loading="lazy" fetchpriority="low" decoding="async" /></picture><p>You have one page to learn, and twenty minutes to do it.</p></li>
-          <li><picture><source media="(prefers-color-scheme: dark)" srcset="./starters/remember/closing-the-book-1-night.webp" /><img src="./starters/remember/closing-the-book-1.webp" alt="She leans on her hand and goes on reading the same red book" width="900" height="900" loading="lazy" fetchpriority="low" decoding="async" /></picture><p>You could read it again and again. Every time, it goes by a little more easily.</p></li>
-          <li><picture><source media="(prefers-color-scheme: dark)" srcset="./starters/remember/closing-the-book-2-night.webp" /><img src="./starters/remember/closing-the-book-2.webp" alt="The red book lies shut. She looks up, trying to remember, a pencil in her hand" width="900" height="900" loading="lazy" fetchpriority="low" decoding="async" /></picture><p>Or you could read it once, shut it, and write down whatever comes back. Which leaves you with more a week from now?</p></li>
-          <li><picture><source media="(prefers-color-scheme: dark)" srcset="./starters/remember/closing-the-book-3-night.webp" /><img src="./starters/remember/closing-the-book-3.webp" alt="She writes fast with a red pencil, the table covered in pages" width="900" height="900" loading="lazy" fetchpriority="low" decoding="async" /></picture><p>Five minutes later, the students who had reread knew more. A week later they had 40 percent left, and those who had shut the book had 61.</p></li>
+          <li><picture><source media="(prefers-color-scheme: dark)" srcset="./starters/remember/closing-the-book-0-night.webp" /><img src="./starters/remember/closing-the-book-0.webp" alt="A young woman in a cloche hat reads a red book at a wooden table" width="900" height="900" loading="lazy" fetchpriority="low" decoding="async" /></picture><p>You have twenty minutes to learn one page.</p></li>
+          <li><picture><source media="(prefers-color-scheme: dark)" srcset="./starters/remember/closing-the-book-1-night.webp" /><img src="./starters/remember/closing-the-book-1.webp" alt="She leans on her hand and goes on reading the same red book" width="900" height="900" loading="lazy" fetchpriority="low" decoding="async" /></picture><p>You could read it over and over. Each time, it feels a little easier.</p></li>
+          <li><picture><source media="(prefers-color-scheme: dark)" srcset="./starters/remember/closing-the-book-2-night.webp" /><img src="./starters/remember/closing-the-book-2.webp" alt="The red book lies shut. She looks up, trying to remember, a pencil in her hand" width="900" height="900" loading="lazy" fetchpriority="low" decoding="async" /></picture><p>Or you could close the book and write down what you remember. Which way works better a week later?</p></li>
+          <li><picture><source media="(prefers-color-scheme: dark)" srcset="./starters/remember/closing-the-book-3-night.webp" /><img src="./starters/remember/closing-the-book-3.webp" alt="She writes fast with a red pencil, the table covered in pages" width="900" height="900" loading="lazy" fetchpriority="low" decoding="async" /></picture><p>After five minutes, students who reread remembered more. A week later, they recalled 40%. Students who tested themselves recalled 61%.</p></li>
           <li><picture><source media="(prefers-color-scheme: dark)" srcset="./starters/remember/closing-the-book-4-night.webp" /><img src="./starters/remember/closing-the-book-4.webp" alt="A hand rests on a closed book, its red ribbon hanging over the edge of the table" width="900" height="900" loading="lazy" fetchpriority="low" decoding="async" /></picture><p>Bringing something back from memory is what makes it last.</p></li>
         </ol>
       </div>
@@ -68,7 +68,7 @@
 
     <section class="fading" aria-labelledby="fades">
       <div class="words">
-        <h2 id="fades">See what you know, and what is slipping away</h2>
+        <h2 id="fades">See what’s slipping away</h2>
         <p>Every idea has a picture. It is whole while you know the idea and comes apart as you forget it.</p>
       </div>
       <ul>
@@ -89,7 +89,7 @@
     <section class="agents" aria-labelledby="too">
       <div class="words">
         <h2 id="too">Your agents can use it&nbsp;too</h2>
-        <p>Claude Code, or anything else that speaks MCP, can quiz you, write you a topic or look something up in your library. In a terminal you can study without leaving it, pictures included.</p>
+        <p>Connect Claude Code or another MCP client to let it quiz you, make a topic or look up an idea in your library. You can also study in your terminal, pictures included.</p>
         <p class="command"><code>claude mcp add --transport http scry {home}mcp</code></p>
       </div>
       <div class="terminal">
@@ -107,22 +107,22 @@
     <section class="price" aria-labelledby="costs">
       <div class="words">
         <h2 id="costs">{price} a month</h2>
-        <p>The first seven days are free, and nobody asks for a card. If you do nothing, you pay nothing.</p>
+        <p>Try Scry for seven days without a card. You only pay if you subscribe. Cancel any time in Settings.</p>
         <a class="go" href="./signup">Start free</a>
       </div>
       <div class="asked">
         <details name="faq"><summary>What can I learn?</summary><p>A subject, a book, a set such as the NATO alphabet, or a poem word for word. Type or say what you want to know, or add a photo, a PDF, a web page or a video. Anki decks and Readwise highlights come in too, and Anki decks keep their history.</p></details>
         <details name="faq"><summary>How is this different from flashcards?</summary><p>You write no cards and never grade yourself. Scry teaches first, judges what your answer means and shows which part was missing. The wording of its questions changes, so you learn the idea and not the card.</p></details>
         <details name="faq"><summary>Can it be wrong?</summary><p>Yes. AI writes the lessons and judges the answers. Lessons say where they come from, and you can overrule a verdict or fix a bad question in one tap.</p></details>
-        <details name="faq"><summary>What happens to what I put in?</summary><p>It stays yours and private. There are no ads and no trackers, and AI models may not be trained on it. You can export everything or delete your account at any time. <a href="./privacy">Privacy</a> has the details.</p></details>
-        <details name="faq"><summary>What happens after seven days?</summary><p>Subscribe to go on studying. If you don’t, your library stays: you can sign in, read it and export it.</p></details>
+        <details name="faq"><summary>What happens to what I put in?</summary><p>Your library is private. Scry counts visits and actions, keeping what you write out of those counts. You can export your library or delete your account at any time. <a href="./privacy">Privacy</a> has the details.</p></details>
+        <details name="faq"><summary>What happens after seven days?</summary><p>Subscribe to keep studying and adding topics. You can still sign in, read your library and export it for free.</p></details>
       </div>
     </section>
 
-    <section class="wish" aria-labelledby="want">
+    <section class="wish" aria-labelledby="want" hidden>
       <h2 id="want"><label for="learn">What do you want to know?</label></h2>
-      <form action="./signup" method="get">
-        <div class="box"><input id="learn" name="learn" maxlength="2000" autocomplete="off" enterkeyhint="go" placeholder="How vaccines work" /><button aria-label="Start with this"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg></button></div>
+      <form action="./signup">
+        <div class="box"><input id="learn" maxlength="2000" autocomplete="off" enterkeyhint="go" placeholder="How vaccines work" /><button aria-label="Start with this"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg></button></div>
       </form>
     </section>
 

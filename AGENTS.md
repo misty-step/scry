@@ -85,6 +85,8 @@ One Worker, one database, one registry of operations. Every surface goes through
 
 ## Release
 
+Scry stays **v0.x.y** until Phaedrus graduates it. Set `version` in package.json and add a matching entry to CHANGELOG.md. Use `v` plus that exact version for the release and its tag. Leave `v0-first-scry` on the last commit of the first Scry. Build IDs are still commit hashes.
+
 Two places: `preview` (only for whoever has its word, `GATE`; writes only to `ONLY_TO`; Stripe's test side or none) and `production`. They share nothing. `wrangler.<place>.jsonc` says what each has; what a variable means is in `src/server/env.ts`. Never call `wrangler deploy` yourself.
 
 ```sh

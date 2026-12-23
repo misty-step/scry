@@ -3,7 +3,7 @@ import { mountOf } from './auth.ts';
 
 export const esc = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-const STYLE = `main{max-width:640px;margin:0 auto;padding:calc(40px + var(--safe-t,0px)) 20px calc(64px + var(--safe-b,0px));font:400 17px/1.55 var(--ui,system-ui)}
+const STYLE = `main{overflow-wrap:anywhere;max-width:640px;margin:0 auto;padding:calc(40px + var(--safe-t,0px)) 20px calc(64px + var(--safe-b,0px));font:400 17px/1.55 var(--ui,system-ui)}
 h1{font:400 31px/1.14 var(--read,Georgia,serif);letter-spacing:-.012em;text-wrap:balance}h2{margin:36px 0 6px;font:600 17px/1.3 var(--ui,system-ui)}
 p,li{margin-top:12px;text-wrap:pretty}h2+p{margin-top:0}ul{padding-left:20px;list-style:disc}li{margin-top:6px}main a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ink-3,#777)}
 .home svg{margin-left:-7px}.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:24px;font:400 21px/1 var(--read,Georgia,serif);text-decoration:none!important}.quiet{color:var(--ink-2,#666);font-size:15px}

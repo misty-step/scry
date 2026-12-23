@@ -57,24 +57,24 @@ export function SignIn() {
 
   const showing = step === 'code' && given;
   return <main className={s.page}>
-    <a className={s.mark} href={at('')}><Logo /></a>
+    <a className={s.mark} aria-label="Scry, home" href={at('')}><Logo /></a>
     <Scene hold={done || showing ? 1 : step === 'code' ? 0.5 : email ? whole(email) : null} busy={busy} code={done ? null : showing || null} />
     <div className={s.words}>
       {step === 'start' && (byKey ? <>
-        <h1>Learn anything. Remember&nbsp;it.</h1>
+        <h1>Sign in to Scry</h1>
         <Button look="main" wide busy={busy} onClick={() => void withKey()}>Sign in</Button>
         <Button look="bare" onClick={() => { setSay(''); setByKey(false); }}>Use email instead</Button>
         <p role="alert" className={s.say}>{say}</p>
       </> : <form onSubmit={send}>
-        <h1>{starting ? <>Seven days free, no&nbsp;card</> : <>Learn anything. Remember&nbsp;it.</>}</h1>
+        <h1>{starting ? <>Seven days free, no&nbsp;card</> : 'Sign in to Scry'}</h1>
         <input type="email" name="email" autoComplete="username webauthn" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="go" required aria-label="Email" placeholder="Email" className={s.email} value={email} onChange={(e) => { setEmail(e.target.value); setSay(''); }} />
-        <Button type="submit" look="main" wide busy={busy}>Continue</Button>
+        <Button type="submit" look="main" wide busy={busy}>Email me a code</Button>
         {!fills && canPasskey && <Button look="bare" onClick={() => void withKey()}>Use a passkey</Button>}
         <p role="alert" className={s.say}>{say}</p>
       </form>)}
       {step === 'code' && <>
         <h1>{given ? 'Here is your code' : 'Check your email'}</h1>
-        <p className={s.to}><span>{email.trim()}</span><button type="button" onClick={() => { localStorage.removeItem(PENDING); setGiven(null); setSay(''); setStep('start'); }}>Change</button></p>
+        <p className={s.to}><span>{email.trim()}</span><button type="button" disabled={busy} onClick={() => { localStorage.removeItem(PENDING); setGiven(null); setSay(''); setStep('start'); }}>Change</button></p>
         <Code email={email.trim()} given={given} onGiven={setGiven} onBusy={setBusy} onDone={() => void codeWorked()} />
       </>}
       {step === 'offer' && <>

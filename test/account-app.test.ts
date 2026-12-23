@@ -107,13 +107,13 @@ describe('the plan', () => {
       [
         [
           "Free until Monday",
-          "Then $5 a month. No card until you decide.",
+          "If you subscribe now, billing starts today at $5 a month. Cancel any time.",
           "Subscribe",
           "about a quarter",
         ],
         [
           "Free until tomorrow",
-          "Then $5 a month to go on studying.",
+          "If you subscribe now, billing starts today at $5 a month. Cancel any time.",
           "Subscribe",
           "about a quarter",
         ],
