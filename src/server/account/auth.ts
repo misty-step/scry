@@ -2,7 +2,7 @@ import { passkey } from '@better-auth/passkey';
 import { betterAuth } from 'better-auth';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { deviceAuthorization, emailOTP, magicLink } from 'better-auth/plugins';
-import { clientName } from '../../shared/account.ts';
+import { clientName, PLAN } from '../../shared/account.ts';
 import type { Env } from '../env.ts';
 import { localCode, sendCode } from './mail.ts';
 import { endToken, makeToken } from './tokens.ts';
@@ -67,7 +67,7 @@ export async function learnerOf(env: Env, mount: URL, headers: Headers, joined: 
   const find = () => db.prepare('SELECT u.id, u.email, u.tz FROM identities i JOIN users u ON u.id=i.learner WHERE i.subject=?').bind(id).first<Learner>();
   const known = await find(); if (known) return known;
   const now = Math.floor(Date.now() / 1000), end = now + 7 * DAY, subject = 'better-auth:' + id;
-  const allowance = env.LOCAL === '1' ? Number(env.ALLOWANCE_MICROS ?? 25_000_000) : 500_000;
+  const allowance = env.LOCAL === '1' ? Number(env.ALLOWANCE_MICROS ?? 25_000_000) : PLAN.trialMicros;
   const [made] = await db.batch([
     db.prepare('INSERT INTO users(email,auth_subject,created_at) VALUES(?,?,?) ON CONFLICT(email) DO NOTHING').bind(email, subject, now),
     db.prepare('INSERT INTO identities(subject,learner) SELECT ?,id FROM users WHERE email=? COLLATE NOCASE ON CONFLICT(subject) DO NOTHING').bind(id, email),
