@@ -1,12 +1,19 @@
 /** What somebody without an account sees and may do. */
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { bundleServer } from '../scripts/bundle.mjs';
 import { host } from '../scripts/host.mjs';
 import { ALL, EACH, neighbourhood } from '../src/server/account/sample.ts';
+import { VERSION } from '../src/shared/agents.ts';
 import { world, type World } from './world.ts';
+
+test('Scry stays on v0 and the latest release notes name the package version', async () => {
+  expect(VERSION).toMatch(/^0\.\d+\.\d+$/);
+  const notes = await readFile(new URL('../CHANGELOG.md', import.meta.url), 'utf8');
+  expect(notes.match(/^## v(\S+)/m)?.[1]).toBe(VERSION);
+});
 
 let w: World; beforeAll(async () => { w = await world(); }); afterAll(() => w.stop());
 const say = (answer: unknown, from = '203.0.113.7') => fetch(w.url + 'api/sample', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': from }, body: JSON.stringify({ answer }) });
@@ -55,10 +62,10 @@ test('the license, the robots and the map of the site are plain files with the r
 
 test('the root is the home page until someone has signed in here', async () => {
   const state = join(homedir(), '.cache/tmp', `scry-front-${process.pid}`), assets = join(state, 'web'), port = 28_000 + (process.pid % 900), at = `http://localhost:${port}/`; await mkdir(assets, { recursive: true });
-  await writeFile(join(assets, 'index.html'), '<!doctype html><html><head><title>Scry</title><script type="module" src="./assets/a.js"></script></head>THE APP</html>'); await writeFile(join(assets, 'home.html'), '<!doctype html><html data-home><head><!--head--></head>{price} {home}mcp</html>');
+  await writeFile(join(assets, 'index.html'), '<!doctype html><html><head><title>Scry</title><script type="module" src="./assets/a.js"></script></head>THE APP</html>'); await writeFile(join(assets, 'home.html'), '<!doctype html><html data-home><head><!--head--></head>{price} {home}mcp v{version}</html>');
   const h = await host({ port, script: await bundleServer(), state, assets, mounts: at, quiet: true }), get = (p: string, cookie = '') => fetch(at + p, { redirect: 'manual', headers: cookie ? { cookie } : {} }), signed = 'better-auth.session_token=abc.def';
   try {
-    const home = await get(''), text = await home.text(); expect(text).toContain(`$5 ${at}mcp`); expect(text).toContain(`<link rel="canonical" href="${at}">`); expect(text).toContain(`content="${at}home/share.jpg"`); expect(home.headers.get('vary')).toMatch(/cookie/i); expect(home.headers.get('x-robots-tag')).toBeNull();
+    const home = await get(''), text = await home.text(); expect(text).toContain(`$5 ${at}mcp v${VERSION}`); expect(text).toContain(`<link rel="canonical" href="${at}">`); expect(text).toContain(`content="${at}home/share.jpg"`); expect(home.headers.get('vary')).toMatch(/cookie/i); expect(home.headers.get('x-robots-tag')).toBeNull();
     for (const [p, cookie] of [['', signed], ['?app', ''], ['signin', ''], ['signup', ''], ['signup?learn=tea', ''], ['signin?error=EXPIRED', signed]] as const) { const r = await get(p, cookie); expect(r.status, p).toBe(200); expect(await r.text(), p).toContain('THE APP'); expect(r.headers.get('x-robots-tag')).toBe('noindex'); }
     for (const [p, cookie, to] of [['signin', signed, '/'], ['signup?learn=green tea', signed, '/library?add=green%20tea'], ['home', '', '/']] as const) { const r = await get(p, cookie); expect(r.headers.get('location'), p).toBe(to); }
   } finally { await h.stop(); }

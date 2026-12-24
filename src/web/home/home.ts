@@ -1,4 +1,4 @@
-/** What moves on the home page. Without it everything can still be read, and every link and the box at the end still work. */
+/** What moves on the home page. Without it everything can still be read, and every link still works. */
 import './globe';
 import { at } from '../lib/mount';
 
@@ -13,14 +13,20 @@ show(0);
 // On a phone the picture is above the words, so the line they cross to have their turn lies lower.
 const wide = matchMedia('(min-width: 900px)');
 const turn = () => { const line = innerHeight * (wide.matches ? 0.62 : 0.86); let n = 0; steps.forEach((li, i) => { if (li.querySelector('p')!.getBoundingClientRect().top < line) n = i; }); show(n); };
-near(told, () => { stage.dataset.near = ''; for (const s of scenes) s.querySelector('img')!.loading = 'eager'; addEventListener('scroll', turn, { passive: true }); addEventListener('resize', turn); turn(); }, '0px');
+near(told, () => { stage.dataset.near = ''; for (const s of scenes) s.querySelector('img')!.loading = 'eager'; addEventListener('scroll', turn, { passive: true }); addEventListener('resize', turn); turn(); }, '300px');
 
 // ── The six pictures and what time does to them ──
-near(document.querySelector('.fading ul')!, () => void import('./fading'));
+const fading = document.querySelector<HTMLElement>('.fading')!;
+near(fading, () => void import('./fading').catch(() => { fading.hidden = true; }));
 
 // ── The box at the end. What someone types there stays on this device until they are in: an address would be written down along the way ──
 document.querySelector<HTMLFormElement>('.wish form')!.addEventListener('submit', (e) => {
-  const say = new FormData(e.currentTarget as HTMLFormElement).get('learn')?.toString().trim() ?? '';
-  try { if (say) localStorage.setItem('scry.wish', JSON.stringify({ say, at: Date.now() })); else localStorage.removeItem('scry.wish'); } catch { return; }
-  e.preventDefault(); location.assign(at('signup'));
+  e.preventDefault();
+  const field = document.querySelector<HTMLInputElement>('#learn')!, say = field.value.trim();
+  try { if (say) localStorage.setItem('scry.wish', JSON.stringify({ say, at: Date.now() })); else localStorage.removeItem('scry.wish'); } catch {
+    field.setCustomValidity('Allow storage to keep this topic, or use Start free and enter it after signing in.');
+    field.reportValidity(); field.addEventListener('input', () => field.setCustomValidity(''), { once: true }); return;
+  }
+  location.assign(at('signup'));
 });
+document.querySelector<HTMLElement>('.wish')!.hidden = false;

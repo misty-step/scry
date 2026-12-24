@@ -30,27 +30,40 @@ if (document.readyState === 'complete') void begin(); else addEventListener('loa
 
 // ── The question ─────────────────────────────────────────────────────────────
 
-const grow = () => { field.style.height = 'auto'; field.style.height = `${Math.min(92, Math.max(44, field.scrollHeight))}px`; };
+const grow = () => { field.style.height = 'auto'; field.style.height = `${field.scrollHeight}px`; };
 field.addEventListener('focus', () => void tree()); field.addEventListener('input', () => { note.textContent = ''; grow(); });
 field.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
 $('.try .box').addEventListener('click', (e) => { if (e.target === e.currentTarget) field.focus(); });
 
 let busy = false;
 form.addEventListener('submit', async (e) => {
-  e.preventDefault(); const answer = field.value.trim(); if (busy || !answer) return field.focus();
-  busy = true; form.setAttribute('aria-busy', 'true'); note.textContent = ''; void tree(); grains?.judging(true);
+  e.preventDefault(); const answer = field.value.trim(); if (busy) return;
+  if (!answer) { note.textContent = 'Type an answer first.'; field.focus(); return; }
+  busy = true; field.readOnly = true; form.setAttribute('aria-busy', 'true'); note.textContent = 'Checking your answer…'; void tree(); grains?.judging(true);
   const verdict = await fetch(at('api/sample'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ answer }), signal: AbortSignal.timeout(15_000) }).then(async (r) => (r.ok ? ((await r.json()) as Verdict) : null)).catch(() => null);
-  busy = false; form.removeAttribute('aria-busy'); grains?.judging(false);
+  busy = false; field.readOnly = false; form.removeAttribute('aria-busy'); note.textContent = ''; grains?.judging(false);
   if (!verdict) { note.textContent = navigator.onLine ? 'That could not be read just now. Try again in a moment.' : 'You are offline. Try again when you are back.'; return; }
   tell(verdict, answer);
 });
 
+// Someone may already be reading the answer on a slow connection.
+const still = $<HTMLDetailsElement>('.still');
+function offer() {
+  if (still.open) return;
+  still.hidden = true;
+  $<HTMLElement>('.try .box').hidden = false;
+  field.disabled = false;
+}
+if (still.open) still.addEventListener('toggle', offer); else offer();
+
 const line = (tag: string, text: string, kind = '') => Object.assign(document.createElement(tag), { textContent: text, className: kind });
 function tell({ outcome, answer, why, spent }: Verdict, said: string) {
   const missed = outcome && outcome !== 'right', again = line('button', 'Try again') as HTMLButtonElement, next = line('div', '', 'next');
-  again.type = 'button'; again.addEventListener('click', () => { face.hidden = true; form.hidden = false; field.select(); field.focus(); grains?.hold(0, 600); });
-  next.appendChild(line('p', spent ? 'Scry has read enough sample answers for today, so this one is not judged.' : missed ? 'It would come back in a few minutes.' : 'It would come back, each time after a longer break.')); if (missed) next.appendChild(again);
+  again.type = 'button'; again.addEventListener('click', () => { face.hidden = true; form.hidden = false; field.focus(); field.select(); grains?.hold(0, 600); });
+  next.appendChild(line('p', spent ? 'Scry has reached today’s limit for sample answers. Yours wasn’t graded.' : missed ? 'It would come back in a few minutes.' : 'It would come back, each time after a longer break.')); if (missed) next.appendChild(again);
   face.replaceChildren(line('h3', outcome ? SAID[outcome] : 'The answer'), ...(missed ? [line('p', `You said “${said.replace(/[.\s]+$/, '')}”`, 'why said')] : []), line('p', answer, 'answer'), line('p', why, 'why'), next);
   form.hidden = true; face.hidden = false; face.focus({ preventScroll: true });
+  const box = face.getBoundingClientRect();
+  if (box.top < 0 || box.bottom > innerHeight) face.scrollIntoView({ block: box.height > innerHeight ? 'start' : 'nearest' });
   grains?.hold(outcome === 'miss' ? 0.38 : outcome === 'close' ? 0.7 : 1, 900);
 }
