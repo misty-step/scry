@@ -38,7 +38,7 @@ export async function walk(k) {
   for (let n = 0; n < 40; n++) {
     let p = await now(); if (p === 'opening') { await phase('guess', 'lesson', 'whole', 'ask', 'end'); p = await now(); } if (p === 'end') break;
     if (p === 'guess') { await step('a new idea: guess first', async () => { await press('Teach me').catch(() => press(page.locator('main li button').first())); await phase('lesson', 'whole'); }); p = await now(); }
-    if (p === 'lesson' || p === 'whole') await step('then the lesson, one tap at a time, then a question about it', async () => { const go = page.locator('main footer button').last(); for (let i = 0; i < 16 && ['lesson', 'whole'].includes(await now()); i++) { await (desk ? go.click({ timeout: 1500 }) : go.tap({ timeout: 1500 })).catch(() => {}); await wait(450); } await phase('ask'); });
+    if (p === 'lesson' || p === 'whole') await step('then the lesson, one tap at a time, then a question about it', async () => { const go = page.locator('main').getByRole('button', { name: /^(Next|Show me|Go on)$/ }).first(); for (let i = 0; i < 16 && ['lesson', 'whole'].includes(await now()); i++) { await (desk ? go.click({ timeout: 1500 }) : go.tap({ timeout: 1500 })).catch(() => {}); await wait(450); } await phase('ask'); });
     const q = known.get(await prompt()); if (!q) { await step('a question the server sent', () => must(false, 'this question never came from the server')); break; }
     const kind = q.body.kind, first = !kinds.has(kind); kinds.add(kind); await wait(400);
     // The first of each kind is answered right. After that come the ways a session goes wrong, once each.

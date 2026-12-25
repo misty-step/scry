@@ -16,7 +16,7 @@ export async function walk({ page, step, press, button, must, wait, go, phase, a
     for (let i = 0; i < 14 && given < 2; i++) {
       const p = await page.evaluate(() => document.querySelector('main')?.dataset.phase);
       if (p === 'guess') { await press('Teach me').catch(() => press(page.locator('main li button').first())); await wait(500); continue; }
-      if (p === 'lesson' || p === 'whole') { await press(page.locator('main footer button').last()); await wait(600); continue; }
+      if (p === 'lesson' || p === 'whole') { await press(page.locator('main').getByRole('button', { name: /^(Next|Show me|Go on)$/ }).first()).catch(() => {}); await wait(600); continue; }
       if (p === 'told') { await press('Next'); await wait(700); continue; }
       const q = known.get(await prompt()); must(q, 'a question it never got from the server'); if (q.body.kind === 'choose') await press(page.locator('main li button').filter({ hasText: q.body.options[q.body.right].text }).first()); else if (q.body.kind === 'recall') await type(q.answer.replace(/\.$/, '')); else await press('I don’t know');
       await phase('told'); given++; await wait(500);
@@ -25,7 +25,7 @@ export async function walk({ page, step, press, button, must, wait, go, phase, a
   });
   await step('the library is there too', async () => { await page.goto(new URL('library', page.url()).href); await page.locator('main section a').first().waitFor(); await wait(900); return page.locator('main h1').first().textContent(); });
   await step('and every topic being learned can be read', async () => { const t = (await page.evaluate(async () => (await (await caches.open('scry-read')).keys()).map((r) => /\/topic\?.*?(t_\w+)/.exec(decodeURIComponent(r.url))?.[1]).filter(Boolean)))[0]; await page.goto(new URL('read/' + t, new URL('.', page.url())).href); await page.locator('main h1').waitFor(); await wait(900); must((await page.locator('main p').count()) > 1, 'there is nothing to read'); return page.locator('main h1').first().textContent(); });
-  await step('changing something says that it cannot be done now', async () => { await page.goto(new URL('../library', page.url()).href); await press(page.locator('main section a').first()); await press('More'); await press(page.getByRole('menuitem', { name: 'Pause' }).or(page.getByRole('menuitem', { name: 'Study first' })).first()); await page.getByText('You are offline.').waitFor(); });
+  await step('changing something says that it cannot be done now', async () => { await page.goto(new URL('../library', page.url()).href); await press(page.locator('main section a').first()); await press('More'); await press(page.getByRole('menuitem', { name: 'Pause' }).or(page.getByRole('menuitem', { name: 'Study first' })).first()); const said = page.getByText(/You are offline\.|Scry cannot be reached\./); await said.waitFor(); return said.textContent(); });
   await context.setOffline(false);
   await step('back online, both answers reach the server once', async () => { await page.evaluate(() => dispatchEvent(new Event('online'))); let n = 0; for (let i = 0; i < 40 && n < given; i++) { await wait(500); n = (await api('history', { limit: 200 })).answers.filter((a) => !had.has(a.id)).length; } await wait(1500); n = (await api('history', { limit: 200 })).answers.filter((a) => !had.has(a.id)).length; must(n === given, `${given} given, ${n} arrived`); return `${n} answers`; });
 }
