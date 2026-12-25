@@ -3,8 +3,26 @@ import { isStill } from './keys';
 
 /** The least share of the height the picture keeps before the words step down a size. */
 const ROOM = [0.3, 0.26, 0.22, 0.18, 0.14, 0.1, 0.045], TIGHT = [0.2, 0.17, 0.14, 0.12, 0.1, 0.07, 0.045];
-/** The last step, where the words may scroll: a very large text size on a very small phone. */
+/** The last step, where the words may scroll: a very large text size on a very small phone or a very long card. */
 const LAST = ROOM.length;
+
+/** The active growing answer box inside the study screen, if any. */
+const answerBox = (el: HTMLElement) => el.querySelector<HTMLTextAreaElement>('textarea[data-cap]');
+
+/** Vertical room a growing answer box may still claim while typing, so typing neither covers the question nor makes it jump. */
+function reserve(el: HTMLElement): number {
+  const box = answerBox(el);
+  if (!box) return 0;
+  return Math.max(0, (Number(box.dataset.cap) || 0) - box.clientHeight);
+}
+
+/** Collapsible space above the words: the flexible top track on desktop (past the 64 px nav), or the picture track on a phone. */
+function headroom(el: HTMLElement, slot: HTMLElement | null): number {
+  const rows = getComputedStyle(el).gridTemplateRows.trim().split(/\s+/).map(parseFloat).filter(Number.isFinite);
+  if (rows.length === 6) return Math.max(0, rows[0]! - 64);
+  if (rows.length >= 7) return Math.max(0, rows[1]!);
+  return slot?.clientHeight ?? 0;
+}
 
 /**
  * One screen, no scrolling. The picture gives way first, then the words step down in size until everything fits.
@@ -12,16 +30,44 @@ const LAST = ROOM.length;
  * `same`: these words were already here at some size, so they keep it if they can.
  */
 export function useFit(el: HTMLElement, slot: RefObject<HTMLElement | null>, what: string, same: boolean) {
-  const at = useRef(0), height = useRef(0);
+  const at = useRef(0), size = useRef({ w: 0, h: 0 });
   useLayoutEffect(() => {
     const room = same ? TIGHT : ROOM;
-    const fits = (n: number) => { el.dataset.fit = String(n); return n === LAST || (el.scrollHeight <= el.clientHeight + 1 && (slot.current?.clientHeight ?? 0) >= room[n]! * el.clientHeight); };
-    const settle = (from: number) => { let n = from; while (!fits(n)) n++; at.current = n; };
-    settle(same ? at.current : 0); height.current = el.clientHeight;
+    const fits = (n: number, keep = true) => {
+      el.dataset.fit = String(n);
+      if (n === LAST) return true;
+      if (el.scrollHeight > el.clientHeight + 1) return false;
+      if ((slot.current?.clientHeight ?? 0) < room[n]! * el.clientHeight) return false;
+      return !keep || headroom(el, slot.current) + 1 >= reserve(el);
+    };
+    const settle = (from: number, keep = true) => { let n = from; while (!fits(n, keep)) n++; at.current = n; };
+    settle(same ? at.current : 0); size.current = { w: el.clientWidth, h: el.clientHeight };
+
+    // When content changes without a viewport resize (a hint, a web font loading, or typing):
+    // while empty, keep the full growth reserve so typing never jumps; while typing, only step down if overflowing.
+    const recheck = () => {
+      if (at.current >= LAST) return;
+      if (!answerBox(el)?.value) { if (!fits(at.current, true)) settle(at.current + 1, true); }
+      else if (el.scrollHeight > el.clientHeight + 1) settle(at.current + 1, false);
+    };
     // The keyboard opening takes height away. Words that still fit stay the size they are.
-    // What is typed may take more lines than its boxes did, or fewer: then the words step down one size, and never back up under the hand.
-    const watch = new ResizeObserver(() => { if (el.clientHeight === height.current) { if (el.scrollHeight > el.clientHeight + 1 && at.current < LAST) settle(at.current + 1); return; } const less = el.clientHeight < height.current; height.current = el.clientHeight; settle(less ? at.current : 0); });
-    watch.observe(el); if (slot.current) watch.observe(slot.current); return () => watch.disconnect();
+    // Width changes or growing viewports re-settle from 0 so the question can reclaim room cleanly.
+    const watch = new ResizeObserver(() => {
+      if (el.clientHeight === size.current.h && el.clientWidth === size.current.w) { recheck(); return; }
+      const less = el.clientHeight < size.current.h && el.clientWidth === size.current.w;
+      size.current = { w: el.clientWidth, h: el.clientHeight };
+      settle(less ? at.current : 0);
+    });
+    watch.observe(el); if (slot.current) watch.observe(slot.current);
+    for (const child of el.children) if (child !== slot.current && child.tagName !== 'NAV') watch.observe(child);
+
+    let alive = true;
+    const fonts = document.fonts;
+    const onFont = () => { if (alive) recheck(); };
+    fonts?.addEventListener?.('loadingdone', onFont);
+    if (fonts && fonts.status !== 'loaded') void fonts.ready.then(onFont);
+
+    return () => { alive = false; watch.disconnect(); fonts?.removeEventListener?.('loadingdone', onFont); };
   }, [el, slot, what, same]);
 }
 
