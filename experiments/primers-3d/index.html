@@ -1,0 +1,2586 @@
+<!doctype html>
+<html lang="en" data-theme="paper" data-accent="circuit">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scry Interactive Primers Studio</title>
+<style>
+  /* Tokens: Warm Manaburn Archival Paper & Obsidian Dark */
+  :root,
+  [data-theme="paper"] {
+    color-scheme: light;
+    --bg: #f5f1e8;
+    --surface: #fbf9f3;
+    --surface-2: #ede7da;
+    --surface-3: #e3dbcb;
+    --ink: #181613;
+    --ink-2: #4f4940;
+    --ink-3: #645c51;
+    --line: #d6cebe;
+    --line-strong: #b9ae9b;
+    --paper-dot: rgba(24, 22, 19, 0.08);
+    --spot-circuit: #c43615;
+    --spot-circuit-soft: rgba(196, 54, 21, 0.12);
+    --spot-memory: #2346c4;
+    --spot-memory-soft: rgba(35, 70, 196, 0.11);
+    --spot-optics: #0a6c4e;
+    --spot-optics-soft: rgba(10, 108, 78, 0.11);
+    --spot-brief: #8c5200;
+    --spot-brief-soft: rgba(140, 82, 0, 0.12);
+    --warn: #a64608;
+    --warn-soft: rgba(166, 70, 8, 0.12);
+    --fault: #b82914;
+    --fault-soft: rgba(184, 41, 20, 0.12);
+    --spot: var(--spot-circuit);
+    --spot-soft: var(--spot-circuit-soft);
+    --read: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+    --ui: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+    --r-sm: 6px;
+    --r-md: 10px;
+    --r-lg: 14px;
+    --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  [data-theme="obsidian"] {
+    color-scheme: dark;
+    --bg: #0c0d10;
+    --surface: #14161c;
+    --surface-2: #1c1f28;
+    --surface-3: #252935;
+    --ink: #f2eee6;
+    --ink-2: #b4aea3;
+    --ink-3: #948e83;
+    --line: #282d38;
+    --line-strong: #3e4556;
+    --paper-dot: rgba(242, 238, 230, 0.08);
+    --spot-circuit: #ff704f;
+    --spot-circuit-soft: rgba(255, 112, 79, 0.16);
+    --spot-memory: #88a2ff;
+    --spot-memory-soft: rgba(136, 162, 255, 0.16);
+    --spot-optics: #49d6a7;
+    --spot-optics-soft: rgba(73, 214, 167, 0.15);
+    --spot-brief: #f0b146;
+    --spot-brief-soft: rgba(240, 177, 70, 0.15);
+    --warn: #f0a444;
+    --warn-soft: rgba(240, 164, 68, 0.15);
+    --fault: #ff6b52;
+    --fault-soft: rgba(255, 107, 82, 0.16);
+  }
+
+  [data-accent="circuit"] { --spot: var(--spot-circuit); --spot-soft: var(--spot-circuit-soft); }
+  [data-accent="memory"]  { --spot: var(--spot-memory);  --spot-soft: var(--spot-memory-soft); }
+  [data-accent="optics"]  { --spot: var(--spot-optics);  --spot-soft: var(--spot-optics-soft); }
+  [data-accent="brief"]   { --spot: var(--spot-brief);   --spot-soft: var(--spot-brief-soft); }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--ui);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  button, input, textarea { font-family: inherit; color: inherit; }
+
+  button {
+    cursor: pointer;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: var(--r-sm);
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 14px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: background-color 140ms var(--ease), border-color 140ms var(--ease), transform 110ms var(--ease);
+    touch-action: manipulation;
+  }
+  button:hover { border-color: var(--line-strong); background: var(--surface-2); }
+  button:active { transform: scale(0.985); }
+  button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--spot);
+    outline-offset: 2px;
+  }
+  button.primary {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  button.primary:hover { opacity: 0.9; background: var(--ink); }
+  button.ghost { background: transparent; border-color: transparent; }
+  button.ghost:hover { background: var(--surface-2); border-color: var(--line); }
+  button:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+
+  svg.ico {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* App Shell & Header */
+  .shell {
+    max-width: 1440px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-mark { width: 28px; height: 28px; color: var(--ink); flex-shrink: 0; }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+  .brand-title {
+    font-family: var(--read);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .brand-sub { font-size: 12px; color: var(--ink-3); letter-spacing: 0.02em; }
+
+  .tabs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tab-btn {
+    min-height: 44px;
+    padding: 0 13px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--ink-2);
+    font-size: 13.5px;
+    font-weight: 500;
+    border-radius: var(--r-sm);
+    white-space: nowrap;
+  }
+  .tab-btn:hover { background: var(--surface-2); color: var(--ink); border-color: var(--line); }
+  .tab-btn[aria-selected="true"] {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line-strong);
+    box-shadow: inset 0 -2px 0 var(--spot);
+  }
+  .tab-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .tab-btn[aria-selected="true"] .tab-num { color: var(--spot); font-weight: 600; }
+
+  .utility { display: flex; align-items: center; gap: 8px; }
+  .util-btn {
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 13px;
+    color: var(--ink-2);
+    background: var(--surface);
+  }
+  .util-btn[aria-pressed="true"] {
+    border-color: var(--spot);
+    color: var(--ink);
+    background: var(--spot-soft);
+  }
+
+  /* Main Workbench Grid */
+  .main { flex: 1; padding: 20px 24px 36px; width: 100%; }
+  .workbench {
+    display: grid;
+    grid-template-columns: minmax(0, 1.38fr) minmax(340px, 0.92fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  /* Left: Interactive Canvas Stage */
+  .stage-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .stage-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    flex-wrap: wrap;
+  }
+  .stage-meta { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--spot);
+    font-weight: 600;
+  }
+  .sep-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--line-strong); }
+  .step-counter {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stage-actions { display: flex; align-items: center; gap: 6px; }
+  .mode-switch {
+    display: inline-flex;
+    padding: 2px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    gap: 2px;
+  }
+  .mode-switch button {
+    min-height: 44px;
+    padding: 0 11px;
+    border: 0;
+    background: transparent;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    border-radius: 4px;
+  }
+  .mode-switch button[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .mode-switch button[data-mode="xray"][aria-pressed="true"] {
+    color: var(--spot);
+    box-shadow: 0 0 0 1px var(--spot);
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10.6;
+    background-color: var(--surface);
+    background-image: radial-gradient(var(--paper-dot) 1px, transparent 1px);
+    background-size: 18px 18px;
+    overflow: hidden;
+  }
+  .canvas-wrap canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+
+  .stage-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    pointer-events: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-2);
+    letter-spacing: 0.03em;
+  }
+  .stage-badge.is-fault { border-color: var(--fault); color: var(--fault); }
+  .stage-badge .pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--spot); }
+  .stage-badge.is-fault .pulse-dot { background: var(--fault); }
+
+  .telemetry {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+  .metric {
+    padding: 10px 14px;
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .metric:last-child { border-right: 0; }
+  .metric-label {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .metric-val {
+    font-family: var(--mono);
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .metric-val.is-spot { color: var(--spot); }
+  .metric-val.is-fault { color: var(--fault); }
+
+  /* Right: Sparse Step Inspector */
+  .inspector {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .step-rail { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  .rail-btn {
+    min-height: 44px;
+    padding: 6px 4px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .rail-btn .rail-bar {
+    width: 18px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--line);
+    transition: background-color 180ms var(--ease), width 180ms var(--ease);
+  }
+  .rail-btn.is-done .rail-bar { background: var(--ink-2); }
+  .rail-btn.is-active {
+    border-color: var(--spot);
+    background: var(--spot-soft);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .rail-btn.is-active .rail-bar { background: var(--spot); width: 24px; }
+  .rail-btn.is-failure .rail-bar { background: var(--warn); }
+  .rail-btn.is-failure.is-active { border-color: var(--fault); background: var(--fault-soft); }
+  .rail-btn.is-failure.is-active .rail-bar { background: var(--fault); }
+
+  .beat-head { display: flex; flex-direction: column; gap: 6px; }
+  .beat-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+  .beat-tag.is-failure { color: var(--fault); font-weight: 600; }
+  .beat-tag.is-check { color: var(--spot); font-weight: 600; }
+
+  .beat-title {
+    margin: 0;
+    font-family: var(--read);
+    font-size: 24px;
+    line-height: 1.18;
+    letter-spacing: -0.012em;
+    font-weight: 600;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .beat-copy { margin: 0; font-size: 15px; line-height: 1.54; color: var(--ink-2); }
+
+  /* Live-Linked Equation Box */
+  .eq-box {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .eq-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-3);
+  }
+  .eq-formula {
+    font-family: var(--mono);
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--ink);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .eq-term {
+    padding: 1px 5px;
+    border-radius: 4px;
+    transition: background-color 140ms var(--ease), color 140ms var(--ease);
+  }
+  .eq-term.hot { background: var(--spot-soft); color: var(--spot); font-weight: 700; }
+  .eq-live {
+    font-family: var(--mono);
+    font-size: 12.8px;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+    border-top: 1px dashed var(--line-strong);
+    padding-top: 7px;
+  }
+
+  /* Controls & Sliders */
+  .controls { display: flex; flex-direction: column; gap: 12px; }
+  .slider-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 2px 10px;
+  }
+  .slider-label { font-size: 13.5px; font-weight: 500; color: var(--ink); }
+  .slider-out {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--spot);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    grid-column: 1 / -1;
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    --at: 50%;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 4px;
+    background: linear-gradient(to right, var(--spot) var(--at), var(--line-strong) var(--at));
+  }
+  input[type="range"]::-moz-range-track {
+    height: 4px;
+    border-radius: 4px;
+    background: linear-gradient(to right, var(--spot) var(--at), var(--line-strong) var(--at));
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    margin-top: -9px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 3px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--ink);
+    transition: transform 120ms var(--ease);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 3px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+  input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
+
+  .seg-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg-group button {
+    flex: 1 1 auto;
+    min-height: 44px;
+    font-size: 13px;
+    padding: 0 10px;
+    background: var(--surface-2);
+  }
+  .seg-group button[aria-pressed="true"] {
+    background: var(--surface);
+    border-color: var(--spot);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--spot);
+  }
+
+  .callout {
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--spot);
+    background: var(--surface-2);
+    border-radius: var(--r-sm);
+    padding: 10px 12px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+    line-height: 1.48;
+  }
+  .callout.is-fault { border-left-color: var(--fault); background: var(--fault-soft); color: var(--ink); }
+  .callout strong { color: var(--ink); }
+
+  /* Step 6 Explain-Back Mini-Check */
+  .check-box { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .check-prompt { margin: 0; font-family: var(--read); font-size: 16.5px; line-height: 1.38; color: var(--ink); }
+  .choice-list { display: flex; flex-direction: column; gap: 6px; }
+  .choice-btn {
+    justify-content: flex-start;
+    text-align: left;
+    padding: 10px 12px;
+    min-height: 44px;
+    height: auto;
+    line-height: 1.35;
+    font-size: 13.5px;
+    font-weight: 400;
+    background: var(--surface-2);
+  }
+  .choice-btn[aria-pressed="true"] {
+    border-color: var(--ink);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+  .explain-input {
+    width: 100%;
+    min-height: 76px;
+    padding: 10px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.45;
+    resize: vertical;
+  }
+  .check-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  .verdict {
+    border: 1px solid var(--line-strong);
+    background: var(--surface-2);
+    border-radius: var(--r-md);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .verdict-head { display: flex; align-items: center; gap: 8px; font-family: var(--read); font-size: 18px; font-weight: 600; color: var(--ink); }
+  .verdict-sub { font-size: 13px; color: var(--ink-2); margin: 0; }
+  .part-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 5px; }
+  .part-list li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--ink-2); }
+  .part-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.75px solid var(--ink); margin-top: 5px; flex-shrink: 0; }
+  .part-dot.hit { background: var(--ink); }
+
+  .step-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    margin-top: auto;
+  }
+  .step-nav button { flex: 1; }
+
+  /* Architecture & Integration Brief Tab */
+  .brief-layout { display: flex; flex-direction: column; gap: 20px; max-width: 1240px; margin: 0 auto; }
+  .brief-hero {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 22px 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
+    gap: 20px;
+    align-items: center;
+  }
+  .brief-hero h1 { margin: 6px 0 8px; font-family: var(--read); font-size: 28px; line-height: 1.15; letter-spacing: -0.015em; }
+  .brief-hero p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
+  .brief-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat-tile { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px; }
+  .stat-tile .stat-num { font-family: var(--mono); font-size: 20px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .stat-tile .stat-num.is-spot { color: var(--spot); }
+  .stat-tile .stat-lbl { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+
+  .brief-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .brief-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .brief-card.full { grid-column: 1 / -1; }
+  .brief-card h2 { margin: 0; font-family: var(--read); font-size: 20px; font-weight: 600; }
+  .brief-card p { margin: 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.55; }
+
+  .arch-diagram { width: 100%; overflow-x: auto; padding: 8px 0; }
+  .arch-diagram svg { display: block; width: 100%; max-width: 100%; height: auto; }
+
+  .code-block {
+    margin: 0;
+    padding: 14px 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--ink);
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .data-table th, .data-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .data-table th {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-3);
+    font-weight: 600;
+  }
+  .data-table td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .table-wrap { width: 100%; overflow-x: auto; }
+  .estimator-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 18px; align-items: start; }
+  .hidden { display: none !important; }
+
+  /* Responsive: Tablet & Phone 390px */
+  @media (max-width: 1020px) {
+    .workbench, .brief-hero, .brief-grid, .estimator-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .topbar { padding: 10px 14px; gap: 8px; }
+    .brand-title { font-size: 16px; }
+    .brand-sub { display: none; }
+    .tabs { order: 3; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .tab-btn { width: 100%; padding: 0 8px; font-size: 12.5px; justify-content: flex-start; }
+    .utility { margin-left: auto; gap: 6px; }
+    .util-btn { padding: 0 10px; font-size: 12.5px; }
+    .main { padding: 12px 12px 28px; }
+    .stage-bar { padding: 8px 10px; }
+    .canvas-wrap { aspect-ratio: 4 / 3.25; }
+    .telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .metric { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+    .metric:nth-child(2n) { border-right: 0; }
+    .metric:nth-last-child(-n+2) { border-bottom: 0; }
+    .inspector { padding: 14px 14px; gap: 13px; }
+    .beat-title { font-size: 21px; }
+    .brief-hero, .brief-card { padding: 16px 14px; }
+    .brief-hero h1 { font-size: 23px; }
+    .brief-stats { grid-template-columns: 1fr 1fr; }
+    .code-block { font-size: 11.5px; padding: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 1ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+        <rect x="4" y="6" width="14" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="M9 4h11.5A2.5 2.5 0 0 1 23 6.5V20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.55" />
+        <circle cx="11" cy="14.5" r="2.2" fill="var(--spot)" />
+      </svg>
+      <div class="brand-text">
+        <span class="brand-title">Scry Primers</span>
+        <span class="brand-sub">Step-by-step interactive studio</span>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Studio Primers">
+      <button class="tab-btn" role="tab" id="tab-circuits" data-tab="circuits" aria-selected="true">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+        <span class="tab-num">01</span> Circuits
+      </button>
+      <button class="tab-btn" role="tab" id="tab-memory" data-tab="memory" aria-selected="false">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c3-1 5-10 9-12 3-1.5 5 5 9 7"/><circle cx="7" cy="11" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+        <span class="tab-num">02</span> Memory
+      </button>
+      <button class="tab-btn" role="tab" id="tab-optics" data-tab="optics" aria-selected="false">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 3 3 19 21 19"/><path d="M2 13h7l5-2 8 3"/></svg>
+        <span class="tab-num">03</span> Optics
+      </button>
+      <button class="tab-btn" role="tab" id="tab-brief" data-tab="brief" aria-selected="false">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>
+        Brief
+      </button>
+    </nav>
+
+    <div class="utility">
+      <button class="util-btn" id="btn-audio" type="button" aria-pressed="false" aria-label="Toggle tactile sound">
+        <svg class="ico" id="ico-audio-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>
+        <svg class="ico hidden" id="ico-audio-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9.5 9.5 0 0 1 0 14"/></svg>
+        <span id="lbl-audio">Sound: Off</span>
+      </button>
+      <button class="util-btn" id="btn-theme" type="button" aria-pressed="false" aria-label="Switch color theme">
+        <svg class="ico" id="ico-theme-paper" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="ico hidden" id="ico-theme-obsidian" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <span id="lbl-theme">Paper</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section id="view-primer" class="workbench" aria-live="polite">
+      <div class="stage-card">
+        <div class="stage-bar">
+          <div class="stage-meta">
+            <span class="kicker" id="stage-kicker">PRIMER 01 · CIRCUITS</span>
+            <span class="sep-dot" aria-hidden="true"></span>
+            <span class="step-counter" id="stage-step-counter">Step 1 / 6</span>
+          </div>
+          <div class="stage-actions">
+            <div class="mode-switch" role="group" aria-label="Visualization mode">
+              <button type="button" id="btn-mode-surface" data-mode="surface" aria-pressed="true">Surface</button>
+              <button type="button" id="btn-mode-xray" data-mode="xray" aria-pressed="false">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                X-Ray
+              </button>
+            </div>
+            <button type="button" id="btn-reset-step" class="ghost" style="min-height:44px;padding:0 10px;font-size:12.5px;" title="Reset parameters for this step">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap" id="canvas-wrap">
+          <canvas id="stage-canvas" role="img" aria-label="Interactive primer simulation canvas"></canvas>
+          <div class="stage-badge" id="stage-badge">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="stage-badge-text">Isometric live simulation</span>
+          </div>
+        </div>
+
+        <div class="telemetry" id="stage-telemetry"></div>
+      </div>
+
+      <aside class="inspector">
+        <div class="step-rail" id="step-rail" role="group" aria-label="Primer steps"></div>
+
+        <div class="beat-head">
+          <div class="beat-tag" id="beat-tag">Concept 1 of 6</div>
+          <h1 class="beat-title" id="beat-title"></h1>
+          <p class="beat-copy" id="beat-copy"></p>
+        </div>
+
+        <div class="eq-box" id="eq-box">
+          <div class="eq-head">
+            <span id="eq-name">Live Law</span>
+            <span id="eq-mode-note">Linked to sliders</span>
+          </div>
+          <div class="eq-formula" id="eq-formula"></div>
+          <div class="eq-live" id="eq-live"></div>
+        </div>
+
+        <div class="controls" id="step-controls"></div>
+        <div id="step-callout"></div>
+        <div id="step-check"></div>
+
+        <div class="step-nav">
+          <button type="button" id="btn-prev">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            Previous
+          </button>
+          <button type="button" id="btn-next" class="primary">
+            <span id="lbl-next">Next step</span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <section id="view-brief" class="brief-layout hidden" aria-label="Primer Architecture and Scry Integration Brief">
+      <div class="brief-hero">
+        <div>
+          <span class="kicker">ARCHITECTURE &amp; INTEGRATION BRIEF</span>
+          <h1>Modular Primer Cards Inside Scry Without Bundle Bloat</h1>
+          <p>
+            Scry already ships two separate lesson runtimes: diff-composed SVG steps (<code>src/server/lesson/compose.ts</code>) and CSP-locked interactive playthings (<code>src/web/lesson/Play.tsx</code> + <code>kit.js</code>). Unifying them into a single <strong>Primer Card</strong> contract brings Dilum Sanjaya's step-by-step animated simulations directly into Scry's FSRS-7 and RWKV-P recall loop at <strong>0 KB main-bundle overhead</strong>.
+          </p>
+        </div>
+        <div class="brief-stats">
+          <div class="stat-tile">
+            <div class="stat-num is-spot">0.0 KB</div>
+            <div class="stat-lbl">Main Scry app bundle delta (lazy srcDoc)</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-num">9.4 KB</div>
+            <div class="stat-lbl">Avg gzipped Primer spec + micro-kernel</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-num">-11.7%</div>
+            <div class="stat-lbl">RWKV-P study minutes vs FSRS-7</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-num">146 ms</div>
+            <div class="stat-lbl">Explain-back grading (typesafe/jev-1.16)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="brief-card full">
+        <h2>End-to-End Scry Integration Pipeline</h2>
+        <p>Every Primer runs inside Scry's existing <code>frame.ts</code> sandbox (<code>default-src 'none'</code>, <code>sandbox="allow-scripts"</code>, <code>window.__on()</code> loop guard, 20,000 draw-call frame cap, and live <code>MessageChannel</code> theme sync) while feeding Step 6 explain-back evidence directly into <code>src/server/learn/schedule.ts</code>.</p>
+        <div class="arch-diagram">
+          <svg viewBox="0 0 980 210" role="img" aria-label="Scry Primer Architecture Diagram">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ink-2)"/>
+              </marker>
+            </defs>
+            <rect x="10" y="24" width="165" height="148" rx="10" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1.3"/>
+            <text x="24" y="50" font-family="ui-monospace, monospace" font-size="10.5" fill="var(--spot)" font-weight="700">1. TRIGGER</text>
+            <text x="24" y="72" font-family="Georgia, serif" font-size="15" fill="var(--ink)" font-weight="600">lesson_need</text>
+            <text x="24" y="96" font-family="system-ui, sans-serif" font-size="11.5" fill="var(--ink-2)">shows = mechanism</text>
+            <text x="24" y="114" font-family="system-ui, sans-serif" font-size="11.5" fill="var(--ink-2)">varies = 1 (causal)</text>
+            <text x="24" y="138" font-family="ui-monospace, monospace" font-size="10.5" fill="var(--ink-3)">src/server/lesson/</text>
+            <text x="24" y="153" font-family="ui-monospace, monospace" font-size="10.5" fill="var(--ink-3)">schema.sql</text>
+
+            <line x1="175" y1="98" x2="210" y2="98" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+            <rect x="215" y="24" width="175" height="148" rx="10" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1.3"/>
+            <text x="229" y="50" font-family="ui-monospace, monospace" font-size="10.5" fill="var(--spot)" font-weight="700">2. AUTHOR &amp; GATE</text>
+            <text x="229" y="72" font-family="Georgia, serif" font-size="15" fill="var(--ink)" font-weight="600">PrimerCard JSON</text>
+            <text x="229" y="96" font-family="system-ui, sans-serif" font-size="11.5" fill="var(--ink-2)">6 beats + 1 failure step</text>
+            <text x="229" y="114" font-family="system-ui, sans-serif" font-size="11.5" fill="var(--ink-2)">Sonnet 5.6 + Decision-2</text>
+            <text x="229" y="138" font-family="ui-monospace, monospace" font-size="10.5" fill="var(--ink-3)">$0.0155 / primer</text>
+            <text x="229" y="153" font-family="ui-monospace, monospace" font-size="10.5" fill="var(--ink-3)">stored in R2 / D1</text>
+
+            <line x1="390" y1="98" x2="425" y2="98" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+            <rect x="430" y="24" width="175" height="148" rx="10" fill="var(--surface-2)" stroke="var(--spot)" stroke-width="1.6"/>
+            <text x="444" y="50" font-family="ui-monospace, monospace" font-size="10.5" fill="var(--spot)" font-weight="700">3. ZERO-BLOAT RUN</text>
+            <text x="444" y="72" font-family="Georgia, serif" font-size="15" fill="var(--ink)" font-weight="600">frame.ts + kit.js</text>
+            <text x="444" y="96" font-family="system-ui, sans-serif" font-size="11.5" fill="var(--ink-2)">CSP default-src 'none'</text>
+            <text x="444" y="114" font-family="system-ui, sans-serif" font-size="11.5" fill="var(--ink-2)">11.9 KB shared runtime</text>
+            <text x="444" y="138" font-family="ui-monospace, monospace" font-size="10.5" fill="var(--ink-3)">MessageChannel theme</text>
+            <text x="444" y="153" font-family="ui-monospace, monospace" font-size="10.5" fill="var(--ink-3)">loop + draw-call cap</text>
+
+            <line x1="605" y1="98" x2="640" y2="98" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+            <rect x="645" y="24" width="150" height="148" rx="10" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1.3"/>
+            <text x="659" y="50" font-family="ui-monospace, monospace" font-size="10.5" fill="var(--spot)" font-weight="700">4. EXPLAIN-BACK</text>
+            <text x="659" y="72" font-family="Georgia, serif" font-size="15" fill="var(--ink)" font-weight="600">System 1 Judge</text>
+            <text x="659" y="96" font-family="system-ui, sans-serif" font-size="11.5" fill="var(--ink-2)">typesafe/jev-1.16</text>
+            <text x="659" y="114" font-family="system-ui, sans-serif" font-size="11.5" fill="var(--ink-2)">3 core parts rubric</text>
+            <text x="659" y="138" font-family="ui-monospace, monospace" font-size="10.5" fill="var(--ink-3)">146 ms p50</text>
+            <text x="659" y="153" font-family="ui-monospace, monospace" font-size="10.5" fill="var(--ink-3)">Right / Close / Not yet</text>
+
+            <line x1="795" y1="98" x2="830" y2="98" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+            <rect x="835" y="24" width="135" height="148" rx="10" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1.3"/>
+            <text x="849" y="50" font-family="ui-monospace, monospace" font-size="10.5" fill="var(--spot)" font-weight="700">5. SCHEDULE</text>
+            <text x="849" y="72" font-family="Georgia, serif" font-size="15" fill="var(--ink)" font-weight="600">FSRS-7 / RWKV</text>
+            <text x="849" y="96" font-family="system-ui, sans-serif" font-size="11.5" fill="var(--ink-2)">learn() + spread()</text>
+            <text x="849" y="114" font-family="system-ui, sans-serif" font-size="11.5" fill="var(--ink-2)">4am DAWN day</text>
+            <text x="849" y="138" font-family="ui-monospace, monospace" font-size="10.5" fill="var(--ink-3)">decoupled sibling</text>
+            <text x="849" y="153" font-family="ui-monospace, monospace" font-size="10.5" fill="var(--ink-3)">dispersion</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="brief-card full">
+        <h2>Interactive Bundle &amp; Unit-Economics Estimator</h2>
+        <p>Adjust catalog scale, authoring model, and memory engine to inspect exact payload weight, authoring spend, and 30-day learner study-time impact grounded in Scry's live RADAR and RWKV-P shootout benchmarks.</p>
+        <div class="estimator-grid">
+          <div class="controls">
+            <div class="slider-row">
+              <label class="slider-label" for="est-count">Primer cards in library</label>
+              <output class="slider-out" id="est-count-out">12 primers</output>
+              <input type="range" id="est-count" min="1" max="50" step="1" value="12" />
+            </div>
+            <div>
+              <div class="slider-label" style="margin-bottom:6px;">Authoring &amp; Gate Lane</div>
+              <div class="seg-group" id="est-author">
+                <button type="button" data-val="sonnet" aria-pressed="true">Sonnet 5.6 + Decision-2</button>
+                <button type="button" data-val="opus" aria-pressed="false">Opus 5.6 + Decision-2</button>
+                <button type="button" data-val="starter" aria-pressed="false">Hand-Authored Starter</button>
+              </div>
+            </div>
+            <div>
+              <div class="slider-label" style="margin-bottom:6px;">Memory Scheduler</div>
+              <div class="seg-group" id="est-sched">
+                <button type="button" data-val="rwkv" aria-pressed="true">RWKV-P Full (6.8 KB)</button>
+                <button type="button" data-val="fsrs7" aria-pressed="false">Live FSRS-7 (ts-fsrs)</button>
+              </div>
+            </div>
+            <div>
+              <div class="slider-label" style="margin-bottom:6px;">Explain-Back Judge (Step 6)</div>
+              <div class="seg-group" id="est-judge">
+                <button type="button" data-val="jev" aria-pressed="true">typesafe/jev-1.16 (146 ms)</button>
+                <button type="button" data-val="liquid" aria-pressed="false">liquid/d1.3-ultra (225 ms)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Budget Dimension</th><th>Projected Value</th><th>Mechanism</th></tr>
+              </thead>
+              <tbody id="est-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="brief-grid">
+        <div class="brief-card">
+          <h2>Modular PrimerCard Schema</h2>
+          <p>Instead of shipping Three.js (~160 KB gz) or per-topic React bundles into Scry's main client, each Primer compiles to a declarative JSON beat graph plus a tiny 2D/isometric canvas reducer evaluated inside <code>frame.ts</code>.</p>
+          <pre class="code-block">interface PrimerCard {
+  id: string;
+  ideaId: string;           // links to Scry Idea + Memory
+  ink: 'vermilion' | 'ultramarine' | 'viridian' | 'ochre';
+  kernel: 'circuit-iso' | 'memory-curve' | 'optics-bench' | 'custom';
+  params: Record&lt;string, { min: number; max: number; init: number; unit: string }&gt;;
+  steps: Array&lt;{
+    index: 1 | 2 | 3 | 4 | 5 | 6;
+    kind: 'concept' | 'compare' | 'failure' | 'explain';
+    title: string;
+    say: string;            // 8-32 plain words, Scry DESIGN.md voice
+    activeParams: string[];
+    equation: { sym: string; terms: string[] };
+    xrayHint: string;
+    statePatch: Record&lt;string, number | boolean | string&gt;;
+  }&gt;;
+  explainBack: {
+    prompt: string;
+    coreParts: string[];    // graded by jev-1.16 -&gt; Right / Close / Not yet
+  };
+}</pre>
+        </div>
+
+        <div class="brief-card">
+          <h2>Three Architectural Guardrails</h2>
+          <div class="callout">
+            <strong>1. Keep main bundle delta at 0 KB:</strong> Reuse <code>src/web/lesson/Play.tsx</code> + <code>frame.ts</code>. Primitives live in the existing 11.9 KB <code>kit.js</code> loaded only inside the sandboxed <code>iframe srcDoc</code> when an idea has <code>lesson_need.varies = 1</code>.
+          </div>
+          <div class="callout">
+            <strong>2. Decouple sibling interference from spacing stability:</strong> From Scry's RWKV-P shootout (<code>job-06hatfbb7e8ruj6l</code>), reactive interval shortening under high lookalike interference caused +116% study time. Primers seed strong initial <code>solid</code> encoding, while RWKV-P interference signals drive sibling <em>dispersion</em> in <code>spread()</code> rather than shrinking base <code>stability</code>.
+          </div>
+          <div class="callout">
+            <strong>3. Mechanical + System 1 quality gate before learners see a Primer:</strong> Before persisting a generated Primer, run headless invariant checks (0 runtime errors, &lt; 20,000 canvas draws/frame via <code>kit.js</code>, non-blank frames at 390px and 1440px) plus a $0.0005 <code>gemini-decision-2</code> visual sanity check. On failure, gracefully fall back to Scry's text <code>Words.tsx</code> (L3).
+          </div>
+        </div>
+      </div>
+
+      <div class="brief-card full">
+        <h2>Staged Rollout Into Live Scry</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Phase</th><th>Scope</th><th>Files Touched in Live Scry</th><th>Exit Eval</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Phase 1 · Starters</strong></td>
+                <td>Ship 3 hand-authored Primer kernels (Circuits, Memory, Optics) in starter decks via <code>scripts/starter.mjs</code>.</td>
+                <td><code>src/starters/</code>, <code>src/web/lesson/kit.js</code> (+3.2 KB step rail helper)</td>
+                <td>0 console errors across Chrome + Safari WebKit (<code>eyes.mjs --safari</code>); 100% pass on 390px phone.</td>
+              </tr>
+              <tr>
+                <td><strong>Phase 2 · Authoring</strong></td>
+                <td>Extend <code>src/server/lesson/kinds.ts</code> to emit <code>PrimerCard</code> specs for <code>varies = 1</code> mechanism ideas.</td>
+                <td><code>src/server/lesson/prompts.ts</code>, <code>check.ts</code></td>
+                <td>&ge; 95% mechanical pass rate; &le; 2% visual defect rate on <code>gemini-decision-2</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Phase 3 · RWKV-P Loop</strong></td>
+                <td>Feed Step 6 explain-back rubric parts into <code>schedule.ts</code>; shadow-log RWKV-P beside FSRS-7 on real revlogs.</td>
+                <td><code>src/server/learn/schedule.ts</code>, <code>log.ts</code></td>
+                <td>Hold &ge; 90% 30-day recall with &ge; 8% fewer study minutes and 0 interference clustering regressions.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+(() => {
+  'use strict';
+
+  const STATE = {
+    tab: 'circuits',
+    theme: 'paper',
+    audioOn: false,
+    xray: false,
+    step: { circuits: 0, memory: 0, optics: 0 },
+    hotTerm: null,
+    c: {
+      V: 9.0, R1: 10.0, R2: 15.0,
+      topology: 'single',
+      shortFault: false, breakerTripped: false, heat: 0, overTime: 0,
+      animTopoSeries: 0, animTopoParallel: 0, animShort: 0, animXray: 0,
+      particles: [], selectedChoice: null, explainText: '', verdict: null
+    },
+    m: {
+      day: 6, S: 5.0, D: 4.5, grade: 'good', spacingFactor: 1.0,
+      showRwkv: true, fatigue: 0.2, lateDelay: 18,
+      interferenceTrap: false, decoupleSiblings: false,
+      targetR: 0.88, outcome: 'right', animXray: 0,
+      grains: [], selectedChoice: null, explainText: '', verdict: null
+    },
+    o: {
+      theta1: 36, n1: 1.00, n2: 1.52, lensCurve: 0.65,
+      tirMode: false, animLens: 0, animXray: 0,
+      photons: [], selectedChoice: null, explainText: '', verdict: null
+    },
+    est: { count: 12, author: 'sonnet', sched: 'rwkv', judge: 'jev' }
+  };
+
+  /* Procedural WebAudio (Strictly Silent Until User Toggles Sound On) */
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!STATE.audioOn) return null;
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function playCue(kind) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    if (kind === 'step') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(310, t);
+      osc.frequency.exponentialRampToValueAtTime(170, t + 0.055);
+      gain.gain.setValueAtTime(0.08, t);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.06);
+      osc.start(t); osc.stop(t + 0.065);
+    } else if (kind === 'tick') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, t);
+      gain.gain.setValueAtTime(0.035, t);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.028);
+      osc.start(t); osc.stop(t + 0.03);
+    } else if (kind === 'trip') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(195, t);
+      osc.frequency.exponentialRampToValueAtTime(58, t + 0.14);
+      gain.gain.setValueAtTime(0.11, t);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.16);
+      osc.start(t); osc.stop(t + 0.17);
+    } else if (kind === 'right') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(440, t);
+      osc.frequency.setValueAtTime(587.33, t + 0.085);
+      gain.gain.setValueAtTime(0.07, t);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.24);
+      osc.start(t); osc.stop(t + 0.25);
+    } else if (kind === 'miss') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(180, t);
+      osc.frequency.exponentialRampToValueAtTime(140, t + 0.15);
+      gain.gain.setValueAtTime(0.07, t);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.17);
+      osc.start(t); osc.stop(t + 0.18);
+    }
+  }
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  /* FSRS-7 & RWKV-P Math (Grounded in scry/src/shared/memory.ts & schedule.ts) */
+  function fsrsR(tDays, S) {
+    if (tDays <= 0) return 1;
+    if (S <= 0.01) return 0;
+    return Math.pow(1 + (19 / 81) * (tDays / S), -0.5);
+  }
+  function fsrsInterval(S, targetR) {
+    const r = clamp(targetR, 0.2, 0.99);
+    return Math.max(0.2, S * (81 / 19) * (Math.pow(r, -2) - 1));
+  }
+  function fsrsNextS(S, D, R, grade) {
+    if (grade === 'miss') return Math.max(0.6, 0.28 * Math.pow(S, 0.45) * (1.25 - 0.04 * D));
+    const gradeMult = grade === 'easy' ? 1.35 : grade === 'hard' ? 0.72 : 1.0;
+    const diffFactor = Math.max(0.35, (11 - D) * 0.24);
+    const spacingBonus = Math.exp(1.65 * (1 - R)) - 1;
+    const sPenalty = Math.pow(Math.max(1, S), -0.18);
+    return Math.min(365, S * (1 + diffFactor * sPenalty * (0.28 + 2.4 * spacingBonus) * gradeMult));
+  }
+  function rwkvR(tDays, S, fatigue, interference) {
+    const sFast = Math.max(0.4, S * (0.42 - 0.12 * fatigue));
+    const sSlow = S * (1.22 - 0.14 * fatigue - (interference ? 0.28 : 0));
+    const wFast = clamp(0.26 + 0.18 * fatigue + (interference ? 0.2 : 0), 0.12, 0.65);
+    return wFast * fsrsR(tDays, sFast) + (1 - wFast) * fsrsR(tDays, sSlow);
+  }
+  function scrySpreadWindow(days) {
+    if (days < 2.5) return [Math.max(1, Math.round(days)), Math.max(1, Math.round(days))];
+    const give = 1 + 0.15 * (Math.min(days, 7) - 2.5) + 0.1 * Math.max(0, Math.min(days, 20) - 7) + 0.05 * Math.max(0, days - 20);
+    return [Math.max(2, Math.round(days - give)), Math.round(days + give)];
+  }
+  function scryUntilWords(days) {
+    const d = Math.max(1, Math.round(days));
+    if (d === 1) return 'Tomorrow at 4:00 AM';
+    if (d < 14) return `Back in ${d} days`;
+    if (d < 60) return `Back in ${Math.round(d / 7)} weeks`;
+    return `Back in ${Math.round(d / 30.4)} months`;
+  }
+  function simulate4Reviews(spacingFactor) {
+    let S = 2.2, D = 4.5, targetR = 0.85, t = 0;
+    const events = [{ day: 0, sBefore: S, sAfter: S, rAt: 1 }];
+    for (let k = 0; k < 3; k++) {
+      const gap = Math.max(0.25, fsrsInterval(S, targetR) * spacingFactor);
+      t += gap;
+      const rAt = fsrsR(gap, S);
+      const sNext = fsrsNextS(S, D, rAt, 'good');
+      events.push({ day: t, sBefore: S, sAfter: sNext, rAt });
+      S = sNext;
+    }
+    return { events, finalS: S, lastDay: t, r30: fsrsR(Math.max(0, 30 - t), S) };
+  }
+
+  /* Circuit & Optics Solvers */
+  function solveCircuit() {
+    const c = STATE.c, V = c.V;
+    if (c.breakerTripped) return { Req: Infinity, I: 0, I1: 0, I2: 0, V1: 0, V2: 0, P: 0, shorted: c.shortFault };
+    if (c.shortFault) {
+      const Rshort = 0.22, I = V / Rshort;
+      return { Req: Rshort, I, I1: 0, I2: I, V1: 0, V2: V, P: V * I, shorted: true };
+    }
+    if (c.topology === 'single') {
+      const I = V / c.R1;
+      return { Req: c.R1, I, I1: I, I2: 0, V1: V, V2: 0, P: V * I, shorted: false };
+    }
+    if (c.topology === 'series') {
+      const Req = c.R1 + c.R2, I = V / Req;
+      return { Req, I, I1: I, I2: I, V1: I * c.R1, V2: I * c.R2, P: V * I, shorted: false };
+    }
+    const Req = (c.R1 * c.R2) / (c.R1 + c.R2);
+    const I1 = V / c.R1, I2 = V / c.R2, I = I1 + I2;
+    return { Req, I, I1, I2, V1: V, V2: V, P: V * I, shorted: false };
+  }
+
+  function solveOptics() {
+    const o = STATE.o;
+    const rad1 = (o.theta1 * Math.PI) / 180;
+    const sin2 = (o.n1 / o.n2) * Math.sin(rad1);
+    const tir = sin2 >= 1.0;
+    const rad2 = tir ? Math.PI / 2 : Math.asin(clamp(sin2, -1, 1));
+    const deg2 = (rad2 * 180) / Math.PI;
+    const hasCrit = o.n1 > o.n2;
+    const critDeg = hasCrit ? (Math.asin(o.n2 / o.n1) * 180) / Math.PI : null;
+    let fresnel = 1.0;
+    if (!tir) {
+      const cos1 = Math.cos(rad1), cos2 = Math.cos(rad2);
+      const rs = Math.pow((o.n1 * cos1 - o.n2 * cos2) / (o.n1 * cos1 + o.n2 * cos2), 2);
+      const rp = Math.pow((o.n1 * cos2 - o.n2 * cos1) / (o.n1 * cos2 + o.n2 * cos1), 2);
+      fresnel = clamp(0.5 * (rs + rp), 0, 1);
+    }
+    const power = (o.n2 - 1.0) * (o.lensCurve * 0.048);
+    const focal = Math.abs(power) < 0.0005 ? Infinity : 1 / power;
+    return { rad1, rad2, deg2, sin2, tir, hasCrit, critDeg, fresnel, focal };
+  }
+
+  function initParticles() {
+    STATE.c.particles = [];
+    for (let i = 0; i < 42; i++) STATE.c.particles.push({ t: i / 42, branch: i % 2 });
+    STATE.m.grains = [];
+    const N = 260;
+    for (let i = 0; i < N; i++) {
+      const phi = i * 2.399963229728653;
+      const rNorm = Math.sqrt((i + 0.5) / N);
+      const ring = rNorm > 0.35 && rNorm < 0.92;
+      const h1 = Math.sin(i * 12.9898) * 43758.5453;
+      const h2 = Math.sin(i * 78.233) * 19341.231;
+      const ang = (h1 - Math.floor(h1)) * Math.PI * 2;
+      const dist = 0.65 + (h2 - Math.floor(h2)) * 1.15;
+      STATE.m.grains.push({
+        tx: Math.cos(phi) * rNorm, ty: Math.sin(phi) * rNorm, ring,
+        dx: Math.cos(ang) * dist, dy: Math.sin(ang) * dist,
+        threshold: (i * 0.6180339887) % 1, size: ring ? 1.7 : 1.25
+      });
+    }
+    STATE.o.photons = [];
+    for (let i = 0; i < 28; i++) STATE.o.photons.push({ phase: i / 28, ray: i % 5 });
+  }
+
+  function hot(key) { return STATE.hotTerm === key ? 'hot' : ''; }
+
+  /* 3 Primers x 6 Steps = 18 Animated Steps */
+  const PRIMERS = {
+    circuits: {
+      kicker: 'PRIMER 01 · HOW CIRCUITS ARE WIRED',
+      accent: 'circuit',
+      steps: [
+        {
+          tag: 'Step 1 · Potential', kind: 'concept',
+          title: 'Voltage pushes charge around a closed loop',
+          copy: 'A cell lifts electric potential at its positive terminal. Drag Voltage to raise electrical pressure and watch electron grains accelerate around the copper loop.',
+          enter() { STATE.c.topology = 'single'; STATE.c.shortFault = false; STATE.c.breakerTripped = false; STATE.c.R1 = 10; },
+          eqName: 'Potential & Flow',
+          eqFormula: () => `<span class="eq-term ${hot('V')}">V</span> = <span class="eq-term">I</span> · <span class="eq-term">R</span>`,
+          eqLive: () => { const s = solveCircuit(); return `${STATE.c.V.toFixed(1)} V = ${s.I.toFixed(2)} A · ${s.Req.toFixed(1)} Ω  (Power ${s.P.toFixed(1)} W)`; },
+          controls: [{ type: 'slider', key: 'V', label: 'Source Voltage (V)', min: 1.5, max: 24, step: 0.5, unit: 'V', target: 'c' }],
+          callout: 'Switch to <strong>X-Ray</strong> above to inspect node electric potential elevation and wire thermal load.'
+        },
+        {
+          tag: 'Step 2 · Ohm’s Law', kind: 'concept',
+          title: 'Resistance throttles current at fixed voltage',
+          copy: 'Hold voltage steady and widen or narrow the resistor. Doubling resistance cuts current in half and cuts power dissipation in half at the load.',
+          enter() { STATE.c.topology = 'single'; STATE.c.shortFault = false; STATE.c.breakerTripped = false; },
+          eqName: 'Ohm’s Law',
+          eqFormula: () => `<span class="eq-term">I</span> = <span class="eq-term ${hot('V')}">V</span> / <span class="eq-term ${hot('R1')}">R</span>   |   <span class="eq-term">P</span> = <span class="eq-term ${hot('V')}">V</span> · <span class="eq-term">I</span>`,
+          eqLive: () => { const s = solveCircuit(); return `${s.I.toFixed(2)} A = ${STATE.c.V.toFixed(1)} V / ${STATE.c.R1.toFixed(1)} Ω  ·  ${s.P.toFixed(1)} W dissipated`; },
+          controls: [
+            { type: 'slider', key: 'V', label: 'Source Voltage (V)', min: 1.5, max: 24, step: 0.5, unit: 'V', target: 'c' },
+            { type: 'slider', key: 'R1', label: 'Load Resistance (R1)', min: 2, max: 40, step: 1, unit: 'Ω', target: 'c' }
+          ],
+          callout: 'Notice how electron drift speed scales strictly with <strong>I = V / R</strong> while the resistor channel narrows physically.'
+        },
+        {
+          tag: 'Step 3 · Series', kind: 'concept',
+          title: 'Series loads share one current and split voltage',
+          copy: 'Insert a second resistor along the same loop. Every electron must pass through both loads, so resistances add and total voltage drops in two steps.',
+          enter() { STATE.c.topology = 'series'; STATE.c.shortFault = false; STATE.c.breakerTripped = false; },
+          eqName: 'Series Voltage Divider',
+          eqFormula: () => `<span class="eq-term">R_eq</span> = <span class="eq-term ${hot('R1')}">R1</span> + <span class="eq-term ${hot('R2')}">R2</span>   |   <span class="eq-term ${hot('V')}">V</span> = V1 + V2`,
+          eqLive: () => { const s = solveCircuit(); return `R_eq = ${s.Req.toFixed(1)} Ω  ·  V1 = ${s.V1.toFixed(1)} V, V2 = ${s.V2.toFixed(1)} V  ·  I = ${s.I.toFixed(2)} A`; },
+          controls: [
+            { type: 'slider', key: 'V', label: 'Source Voltage (V)', min: 3, max: 24, step: 0.5, unit: 'V', target: 'c' },
+            { type: 'slider', key: 'R1', label: 'Upper Resistor (R1)', min: 2, max: 30, step: 1, unit: 'Ω', target: 'c' },
+            { type: 'slider', key: 'R2', label: 'Lower Resistor (R2)', min: 2, max: 30, step: 1, unit: 'Ω', target: 'c' }
+          ],
+          callout: 'The larger resistor takes the larger share of the voltage drop: <strong>V1 / V2 = R1 / R2</strong>.'
+        },
+        {
+          tag: 'Step 4 · Parallel', kind: 'compare',
+          title: 'Parallel branches open new lanes and lower total resistance',
+          copy: 'Wire R2 across the supply instead of in line. Both loads feel the full battery voltage, current splits at the junction, and total resistance drops below either resistor alone.',
+          enter() { STATE.c.topology = 'parallel'; STATE.c.shortFault = false; STATE.c.breakerTripped = false; },
+          eqName: 'Parallel Conductance',
+          eqFormula: () => `1/<span class="eq-term">R_eq</span> = 1/<span class="eq-term ${hot('R1')}">R1</span> + 1/<span class="eq-term ${hot('R2')}">R2</span>   |   I = I1 + I2`,
+          eqLive: () => { const s = solveCircuit(); return `R_eq = ${s.Req.toFixed(2)} Ω  ·  I1 = ${s.I1.toFixed(2)} A + I2 = ${s.I2.toFixed(2)} A = ${s.I.toFixed(2)} A`; },
+          controls: [
+            { type: 'seg', key: 'topology', target: 'c', options: [{ v: 'series', lbl: 'Series' }, { v: 'parallel', lbl: 'Parallel' }] },
+            { type: 'slider', key: 'R1', label: 'Branch 1 (R1)', min: 3, max: 30, step: 1, unit: 'Ω', target: 'c' },
+            { type: 'slider', key: 'R2', label: 'Branch 2 (R2)', min: 3, max: 30, step: 1, unit: 'Ω', target: 'c' }
+          ],
+          callout: 'Flip between <strong>Series</strong> and <strong>Parallel</strong> to watch the circuit morph live and compare total source current.'
+        },
+        {
+          tag: 'Step 5 · What Goes Wrong', kind: 'failure',
+          title: 'Short circuit: missing resistance spikes current until the breaker trips',
+          copy: 'Close the zero-ohm bypass wire across the battery. With almost no resistance left, current surges past the 8.0 A thermal limit and snaps the breaker open.',
+          enter() { STATE.c.topology = 'single'; STATE.c.V = 12; STATE.c.R1 = 10; STATE.c.shortFault = false; STATE.c.breakerTripped = false; STATE.c.heat = 0; STATE.c.overTime = 0; },
+          eqName: 'Fault Surge Limit (8.0 A)',
+          eqFormula: () => `<span class="eq-term">I_fault</span> = <span class="eq-term ${hot('V')}">V</span> / <span class="eq-term">R_wire</span> &rarr; Breaker trips if I &gt; 8.0 A`,
+          eqLive: () => {
+            const s = solveCircuit();
+            if (STATE.c.breakerTripped) return 'BREAKER OPEN · Current cut to 0.00 A to stop wire melt';
+            if (STATE.c.shortFault) return `SHORT ACTIVE · ${STATE.c.V.toFixed(1)} V / 0.22 Ω = ${s.I.toFixed(1)} A (${s.P.toFixed(0)} W thermal spike)`;
+            return `Safe load · ${STATE.c.V.toFixed(1)} V / ${STATE.c.R1.toFixed(1)} Ω = ${s.I.toFixed(2)} A (below 8.0 A limit)`;
+          },
+          controls: [
+            { type: 'action', id: 'act-short', label: () => STATE.c.shortFault ? 'Remove Short Bypass' : 'Close Short-Circuit Bypass', fault: true, run() {
+              STATE.c.shortFault = !STATE.c.shortFault;
+              if (!STATE.c.shortFault) STATE.c.overTime = 0;
+              playCue('step');
+            }},
+            { type: 'action', id: 'act-reset-breaker', label: () => STATE.c.breakerTripped ? 'Reset Thermal Breaker' : 'Breaker Closed (Armed)', run() {
+              STATE.c.breakerTripped = false; STATE.c.shortFault = false; STATE.c.heat = 0; STATE.c.overTime = 0;
+              playCue('step');
+            }},
+            { type: 'slider', key: 'V', label: 'Battery Voltage (V)', min: 3, max: 24, step: 1, unit: 'V', target: 'c' }
+          ],
+          callout: () => STATE.c.breakerTripped
+            ? '<strong>Breaker tripped.</strong> Excessive I²R power heated the bimetallic strip and snapped the loop open. Remove the short and reset.'
+            : 'Click <strong>Close Short-Circuit Bypass</strong> (and try <strong>X-Ray</strong> mode) to watch heat race down the shorted trace before the breaker opens.'
+        },
+        {
+          tag: 'Step 6 · Explain-Back Check', kind: 'check',
+          title: 'Say it back in your own words',
+          copy: 'Before Scry schedules this concept, check whether the causal mechanism stuck.',
+          enter() { STATE.c.topology = 'parallel'; STATE.c.shortFault = false; STATE.c.breakerTripped = false; },
+          eqName: 'Mechanism Summary',
+          eqFormula: () => `Parallel adds paths (&darr;R_eq, &uarr;I)  ·  Short drives R &rarr; 0 (&uarr;&uarr;I, breaker opens)`,
+          eqLive: () => { const s = solveCircuit(); return `Live parallel board: R_eq = ${s.Req.toFixed(2)} Ω  ·  Total I = ${s.I.toFixed(2)} A`; },
+          controls: [],
+          check: {
+            prompt: 'Why does adding a parallel resistor increase battery current, and why does a bare bypass wire trip the breaker?',
+            choices: [
+              { id: 'a', label: 'A parallel branch adds another full-voltage path (lowering total resistance), while a bypass wire drops resistance near zero so current spikes past the breaker limit.', score: 3 },
+              { id: 'b', label: 'Parallel resistors always double the battery voltage, which forces more charge through the main switch.', score: 0 },
+              { id: 'c', label: 'More resistors add paths for current, though a short circuit only stops current because the load is unplugged.', score: 1 }
+            ],
+            parts: [
+              { text: 'Parallel wiring adds an independent path across full voltage, lowering equivalent resistance', rx: /(parallel|branch|path|lane).*(full|voltage|lower|less|drop|decreas|more current)|lower.*resistance/i },
+              { text: 'Total current is the sum of branch currents (I = V / R_eq rises)', rx: /(current|i).*(increas|rise|higher|sum|more|add|grow)/i },
+              { text: 'A short circuit drops resistance near zero, causing excessive I = V/R heat that trips the breaker', rx: /(short|bypass|zero|no resistance|missing).*(spike|surge|high|heat|trip|break|open|melt)/i }
+            ]
+          }
+        }
+      ]
+    },
+
+    memory: {
+      kicker: 'PRIMER 02 · HOW MEMORY DECAYS (FSRS & RWKV-P)',
+      accent: 'memory',
+      steps: [
+        {
+          tag: 'Step 1 · Power-Law Decay', kind: 'concept',
+          title: 'Forgetting bends gently along a power law',
+          copy: 'Each idea has a stability S: the days until recall falls to 90%. Scrub Days Elapsed and watch the Manaburn grains dissolve at the exact rate of your recall probability.',
+          enter() { STATE.m.day = 5; STATE.m.S = 5.0; STATE.m.D = 4.5; STATE.m.interferenceTrap = false; },
+          eqName: 'FSRS-7 Forgetting Curve',
+          eqFormula: () => `<span class="eq-term">R(t)</span> = ( 1 + 19/81 · <span class="eq-term ${hot('day')}">t</span> / <span class="eq-term ${hot('S')}">S</span> )<sup>-0.5</sup>`,
+          eqLive: () => { const r = fsrsR(STATE.m.day, STATE.m.S); return `At t = ${STATE.m.day.toFixed(1)} d with S = ${STATE.m.S.toFixed(1)} d  ->  R = ${(r * 100).toFixed(1)}% (${Math.round(r * 260)}/260 grains in place)`; },
+          controls: [
+            { type: 'slider', key: 'day', label: 'Days Elapsed (t)', min: 0, max: 30, step: 0.5, unit: 'd', target: 'm' },
+            { type: 'slider', key: 'S', label: 'Memory Stability (S)', min: 1, max: 20, step: 0.5, unit: 'd', target: 'm' }
+          ],
+          callout: 'In Scry, the share of grains held in place is never decorative: it is literally your predicted recall <strong>R(t)</strong> right now.'
+        },
+        {
+          tag: 'Step 2 · Difficulty', kind: 'concept',
+          title: 'Higher difficulty shrinks every stability gain',
+          copy: 'Not every idea consolidates equally. Raise Difficulty D or switch the recall grade to see how much stability S grows after a review at Day 5.',
+          enter() { STATE.m.day = 5; STATE.m.S = 5.0; },
+          eqName: 'Stability Update After Review',
+          eqFormula: () => `<span class="eq-term">S_next</span> = <span class="eq-term ${hot('S')}">S</span> · ( 1 + g(<span class="eq-term ${hot('D')}">D</span>, R, <span class="eq-term">grade</span>) )`,
+          eqLive: () => {
+            const r = fsrsR(STATE.m.day, STATE.m.S);
+            const sn = fsrsNextS(STATE.m.S, STATE.m.D, r, STATE.m.grade);
+            return `Review at R = ${(r * 100).toFixed(0)}% (${STATE.m.grade})  ->  S grows ${STATE.m.S.toFixed(1)} d -> ${sn.toFixed(1)} d (${(sn / STATE.m.S).toFixed(2)}x)`;
+          },
+          controls: [
+            { type: 'slider', key: 'D', label: 'Item Difficulty (D)', min: 1, max: 10, step: 0.5, unit: '/10', target: 'm' },
+            { type: 'seg', key: 'grade', target: 'm', options: [{ v: 'hard', lbl: 'Close / Hint' }, { v: 'good', lbl: 'Right' }, { v: 'easy', lbl: 'Already knew' }] }
+          ],
+          callout: 'Easy ideas leap from 5 days to 2+ weeks in one review. High-difficulty ideas climb in shorter steps.'
+        },
+        {
+          tag: 'Step 3 · Spacing Effect', kind: 'compare',
+          title: 'Four spaced reviews beat four crammed reviews by 2x',
+          copy: 'Drag Spacing Ratio from Cramming (0.18x) to Optimal Spacing (1.0x). Retrieving when recall is still 99% barely moves S; waiting until recall nears 85% multiplies S.',
+          enter() { STATE.m.spacingFactor = 1.0; STATE.m.S = 2.2; STATE.m.D = 4.5; },
+          eqName: 'Desirable Difficulty Gain',
+          eqFormula: () => `Gain &prop; exp(1.65 · (1 - <span class="eq-term ${hot('spacingFactor')}">R_review</span>)) - 1`,
+          eqLive: () => {
+            const sim = simulate4Reviews(STATE.m.spacingFactor);
+            const cram = simulate4Reviews(0.18);
+            return `Day-30 recall: Active strategy ${(sim.r30 * 100).toFixed(0)}% (S=${sim.finalS.toFixed(1)}d) vs Cramming ${(cram.r30 * 100).toFixed(0)}%`;
+          },
+          controls: [
+            { type: 'slider', key: 'spacingFactor', label: 'Spacing Ratio (Cram -> Optimal)', min: 0.15, max: 1.0, step: 0.05, unit: 'x', target: 'm' },
+            { type: 'seg', key: 'spacingFactor', target: 'm', numeric: true, options: [{ v: 0.18, lbl: 'Cramming (0.18x)' }, { v: 0.6, lbl: 'Early (0.60x)' }, { v: 1.0, lbl: 'Optimal (1.0x)' }] }
+          ],
+          callout: 'Toggle <strong>X-Ray</strong> to inspect the desirable-difficulty gain band shaded between 75% and 90% recall.'
+        },
+        {
+          tag: 'Step 4 · FSRS-7 vs RWKV-P', kind: 'compare',
+          title: 'RWKV-P tracks fast and slow memory states across cards',
+          copy: 'FSRS-7 scores each idea in isolation. RWKV-P keeps a 6.8 KB recurrent state across your session, catching fatigue and missed days to cut 30-day study time by 11.7%.',
+          enter() { STATE.m.S = 7.0; STATE.m.day = 7; STATE.m.showRwkv = true; STATE.m.fatigue = 0.35; },
+          eqName: 'Dual-Timescale RWKV-P Curve',
+          eqFormula: () => `<span class="eq-term">R_RWKV</span> = w·R_fast + (1-w)·R_slow   (<span class="eq-term ${hot('fatigue')}">fatigue</span> shifts w)`,
+          eqLive: () => {
+            const rf = fsrsR(STATE.m.day, STATE.m.S);
+            const rr = rwkvR(STATE.m.day, STATE.m.S, STATE.m.fatigue, false);
+            return `Day ${STATE.m.day.toFixed(0)}: FSRS-7 ${(rf * 100).toFixed(1)}% vs RWKV-P ${(rr * 100).toFixed(1)}%  ·  Shootout: 232.5 vs 263.2 min`;
+          },
+          controls: [
+            { type: 'slider', key: 'fatigue', label: 'Session Fatigue / Irregularity', min: 0, max: 0.85, step: 0.05, unit: '', target: 'm' },
+            { type: 'slider', key: 'day', label: 'Inspect Day (t)', min: 1, max: 25, step: 1, unit: 'd', target: 'm' }
+          ],
+          callout: 'In <strong>X-Ray</strong> mode, inspect the RWKV-P fast vs slow hidden channels diverging as session fatigue rises.'
+        },
+        {
+          tag: 'Step 5 · What Goes Wrong', kind: 'failure',
+          title: 'Too-late review collapse and the lookalike interference trap',
+          copy: 'Wait too long past the forgetting cliff and recall fails: stability collapses and resets to tomorrow. Worse, shortening intervals on confusable siblings crowds them together.',
+          enter() { STATE.m.S = 2.5; STATE.m.lateDelay = 22; STATE.m.interferenceTrap = false; STATE.m.decoupleSiblings = false; },
+          eqName: 'Lapse Collapse & Interference Trap',
+          eqFormula: () => `If <span class="eq-term ${hot('lateDelay')}">t</span> &gg; S: <span class="eq-term">MISS</span> &rarr; S drops ~75%, step = 1 (due tomorrow)`,
+          eqLive: () => {
+            const r = fsrsR(STATE.m.lateDelay, STATE.m.S);
+            const collapsed = r < 0.65;
+            const sAfter = collapsed ? fsrsNextS(STATE.m.S, STATE.m.D, r, 'miss') : fsrsNextS(STATE.m.S, STATE.m.D, r, 'good');
+            const trapNote = STATE.m.interferenceTrap ? (STATE.m.decoupleSiblings ? ' · Siblings dispersed cleanly' : ' · TRAP: +116% study load') : '';
+            return `Delay ${STATE.m.lateDelay}d: R=${(r * 100).toFixed(0)}% -> ${collapsed ? 'COLLAPSE' : 'HELD'} (S: ${STATE.m.S.toFixed(1)}d -> ${sAfter.toFixed(1)}d)${trapNote}`;
+          },
+          controls: [
+            { type: 'slider', key: 'lateDelay', label: 'Review Delay (days)', min: 2, max: 28, step: 1, unit: 'd', target: 'm' },
+            { type: 'action', id: 'act-trap', label: () => STATE.m.interferenceTrap ? 'Disable Lookalike Cluster' : 'Trigger Lookalike Interference Trap', fault: true, run() {
+              STATE.m.interferenceTrap = !STATE.m.interferenceTrap;
+              if (!STATE.m.interferenceTrap) STATE.m.decoupleSiblings = false;
+              playCue(STATE.m.interferenceTrap ? 'trip' : 'step');
+            }},
+            { type: 'action', id: 'act-decouple', label: () => STATE.m.decoupleSiblings ? 'Sibling Dispersion: Active' : 'Apply Fix: Decouple Sibling Dispersion', run() {
+              if (!STATE.m.interferenceTrap) STATE.m.interferenceTrap = true;
+              STATE.m.decoupleSiblings = !STATE.m.decoupleSiblings;
+              playCue('step');
+            }}
+          ],
+          callout: () => STATE.m.interferenceTrap
+            ? (STATE.m.decoupleSiblings
+                ? '<strong>Fix applied.</strong> Acute interference disperses sibling due dates in <code>spread()</code> without shrinking base stability.'
+                : '<strong>Closed-loop interference trap.</strong> Shortening intervals on confusable cards crowds them onto the same day, raising study minutes by +116%.')
+            : 'At 22 days late (R=57%), the card collapses to a lapse reset. Drag <strong>Review Delay</strong> down to 4–8 days to rescue it, or trigger the <strong>Lookalike Trap</strong>.'
+        },
+        {
+          tag: 'Step 6 · Schedule & Explain-Back', kind: 'check',
+          title: 'How Scry picks your exact next morning',
+          copy: 'Scry solves for the day recall crosses your target retention, applies deterministic spread fuzz so cohorts drift apart, and schedules at 4:00 AM.',
+          enter() { STATE.m.S = 6.0; STATE.m.D = 4.5; STATE.m.targetR = 0.88; STATE.m.outcome = 'right'; },
+          eqName: 'Scry schedule.ts -> dueOf()',
+          eqFormula: () => `t* = S · (81/19) · (<span class="eq-term ${hot('targetR')}">R*</span><sup>-2</sup> - 1)   &rarr;   4:00 AM DAWN`,
+          eqLive: () => {
+            const g = STATE.m.outcome === 'right' ? 'good' : STATE.m.outcome === 'close' ? 'hard' : 'miss';
+            const sn = fsrsNextS(STATE.m.S, STATE.m.D, 0.86, g);
+            const rawD = g === 'miss' ? 1 : fsrsInterval(sn, STATE.m.targetR);
+            const [lo, hi] = scrySpreadWindow(rawD);
+            return `${scryUntilWords(rawD)}  (raw ${rawD.toFixed(1)} d · spread window ${lo}-${hi} d · next S = ${sn.toFixed(1)} d)`;
+          },
+          controls: [
+            { type: 'slider', key: 'targetR', label: 'Target Retention (R*)', min: 0.78, max: 0.95, step: 0.01, unit: '%', pct: true, target: 'm' },
+            { type: 'seg', key: 'outcome', target: 'm', options: [{ v: 'right', lbl: 'Right' }, { v: 'close', lbl: 'Close' }, { v: 'miss', lbl: 'Not yet' }] }
+          ],
+          check: {
+            prompt: 'Why does waiting until recall dips near 85% build far more long-term stability than cramming four times today?',
+            choices: [
+              { id: 'a', label: 'Retrieving near desirable difficulty yields a large stability multiplier, whereas cramming at ~99% recall adds almost no new stability; waiting far too late causes a lapse reset.', score: 3 },
+              { id: 'b', label: 'Cramming resets difficulty to 10/10 on every click, whereas spacing erases difficulty permanently.', score: 0 },
+              { id: 'c', label: 'Spacing spreads cards across different days, even though each review gives the exact same stability gain.', score: 1 }
+            ],
+            parts: [
+              { text: 'Retrieving when recall has partially decayed (~85%) produces a much larger stability gain', rx: /(decay|forget|85|dip|harder|difficult|effort|near).*(gain|multipl|grow|stabil|strong)|desirable/i },
+              { text: 'Cramming repeats near 100% recall where marginal stability gain is nearly zero', rx: /(cram|same day|99|100|too soon|early).*(tiny|little|no|zero|small|barely|weak)/i },
+              { text: 'Waiting too long past the cliff triggers a miss/lapse that resets stability', rx: /(late|too long|cliff|miss|lapse).*(reset|collapse|drop|tomorrow|lose)/i }
+            ]
+          }
+        }
+      ]
+    },
+
+    optics: {
+      kicker: 'PRIMER 03 · HOW LENSES & LIGHT BEND (SNELL’S LAW)',
+      accent: 'optics',
+      steps: [
+        {
+          tag: 'Step 1 · Phase Velocity', kind: 'concept',
+          title: 'Light slows down inside denser transparent materials',
+          copy: 'Refractive index n is the slowdown factor v = c / n. Hit the glass straight on (0 deg): the beam does not bend, yet photon grains visibly decelerate and pack closer.',
+          enter() { STATE.o.theta1 = 0; STATE.o.n1 = 1.0; STATE.o.n2 = 1.52; STATE.o.tirMode = false; },
+          eqName: 'Optical Slowdown',
+          eqFormula: () => `<span class="eq-term">v</span> = c / <span class="eq-term ${hot('n2')}">n2</span>   |   &lambda;2 = &lambda;1 / <span class="eq-term ${hot('n2')}">n2</span>`,
+          eqLive: () => `In n2 = ${STATE.o.n2.toFixed(2)}: light travels at ${(100 / STATE.o.n2).toFixed(0)}% of c  (${(299792 / STATE.o.n2 / 1000).toFixed(0)}k km/s)`,
+          controls: [
+            { type: 'slider', key: 'n2', label: 'Block Refractive Index (n2)', min: 1.0, max: 2.42, step: 0.02, unit: '', target: 'o' },
+            { type: 'seg', key: 'n2', target: 'o', numeric: true, options: [{ v: 1.0, lbl: 'Air 1.00' }, { v: 1.33, lbl: 'Water 1.33' }, { v: 1.52, lbl: 'Glass 1.52' }, { v: 2.42, lbl: 'Diamond 2.42' }] }
+          ],
+          callout: 'Watch the photon packets cross the boundary: their spacing compresses by exactly <strong>1 / n2</strong>.'
+        },
+        {
+          tag: 'Step 2 · Snell’s Law', kind: 'concept',
+          title: 'Entering a slower medium bends light toward the normal',
+          copy: 'Sweep the incident angle and watch the transmitted ray fold closer to the perpendicular normal while a faint partial reflection splits off the surface.',
+          enter() { STATE.o.theta1 = 42; STATE.o.n1 = 1.0; STATE.o.n2 = 1.52; STATE.o.tirMode = false; },
+          eqName: 'Snell’s Law of Refraction',
+          eqFormula: () => `<span class="eq-term ${hot('n1')}">n1</span> · sin(<span class="eq-term ${hot('theta1')}">&theta;1</span>) = <span class="eq-term ${hot('n2')}">n2</span> · sin(<span class="eq-term">&theta;2</span>)`,
+          eqLive: () => { const s = solveOptics(); return `${STATE.o.n1.toFixed(2)}·sin(${STATE.o.theta1.toFixed(0)}°) = ${STATE.o.n2.toFixed(2)}·sin(${s.deg2.toFixed(1)}°)  ·  Reflected ${(s.fresnel * 100).toFixed(1)}%`; },
+          controls: [
+            { type: 'slider', key: 'theta1', label: 'Angle of Incidence (θ1)', min: 0, max: 82, step: 1, unit: '°', target: 'o' },
+            { type: 'slider', key: 'n2', label: 'Lower Medium Index (n2)', min: 1.0, max: 2.42, step: 0.02, unit: '', target: 'o' }
+          ],
+          callout: 'Because <strong>n2 &gt; n1</strong>, sin(θ2) must be smaller than sin(θ1), pulling the beam inward toward the normal.'
+        },
+        {
+          tag: 'Step 3 · Wavefronts', kind: 'concept',
+          title: 'Why it bends: one side of the wavefront hits glass first',
+          copy: 'Think of a wheeled axle rolling obliquely from pavement into sand. The leading edge slows first inside glass while the trailing edge keeps moving fast in air, pivoting the beam.',
+          enter() { STATE.o.theta1 = 46; STATE.o.n1 = 1.0; STATE.o.n2 = 1.65; STATE.o.tirMode = false; },
+          eqName: 'Huygens Wavefront Pivot',
+          eqFormula: () => `sin(<span class="eq-term ${hot('theta1')}">&theta;1</span>) / sin(&theta;2) = v1 / v2 = <span class="eq-term ${hot('n2')}">n2</span> / n1`,
+          eqLive: () => { const s = solveOptics(); return `Wavefront bends ${(STATE.o.theta1 - s.deg2).toFixed(1)}° inward  ·  Wavelength shrinks to ${(100 * STATE.o.n1 / STATE.o.n2).toFixed(0)}%`; },
+          controls: [
+            { type: 'slider', key: 'theta1', label: 'Wavefront Angle (θ1)', min: 5, max: 78, step: 1, unit: '°', target: 'o' },
+            { type: 'slider', key: 'n2', label: 'Glass Index (n2)', min: 1.1, max: 2.42, step: 0.02, unit: '', target: 'o' }
+          ],
+          callout: 'Wavefront crests remain unbroken across the boundary — that continuity forces the kink in direction.'
+        },
+        {
+          tag: 'Step 4 · Lens Convergence', kind: 'compare',
+          title: 'Curved glass aims parallel rays to one focal point',
+          copy: 'Bend the surface into a lens so outer rays hit steeper angles than center rays. Convex curvature converges light to a real focus F; concave curvature spreads it from a virtual focus.',
+          enter() { STATE.o.n1 = 1.0; STATE.o.n2 = 1.52; STATE.o.lensCurve = 0.65; STATE.o.tirMode = false; },
+          eqName: 'Lensmaker Equation',
+          eqFormula: () => `1 / <span class="eq-term">f</span> = (<span class="eq-term ${hot('n2')}">n</span> - 1) · ( 1/<span class="eq-term ${hot('lensCurve')}">R1</span> - 1/R2 )`,
+          eqLive: () => {
+            const s = solveOptics();
+            if (!isFinite(s.focal)) return 'Flat glass slab (curvature 0) -> parallel rays stay parallel (f = ∞)';
+            return `${s.focal > 0 ? 'Converging' : 'Diverging'} lens  ·  Focal length f = ${s.focal.toFixed(1)} cm`;
+          },
+          controls: [
+            { type: 'slider', key: 'lensCurve', label: 'Lens Curvature (Concave <-> Convex)', min: -1.0, max: 1.0, step: 0.05, unit: '', target: 'o' },
+            { type: 'slider', key: 'n2', label: 'Glass Index (n)', min: 1.2, max: 2.1, step: 0.02, unit: '', target: 'o' }
+          ],
+          callout: 'Slide Curvature below zero to morph the biconvex lens smoothly into a biconcave diverging lens with dashed virtual focal rays.'
+        },
+        {
+          tag: 'Step 5 · What Goes Wrong', kind: 'failure',
+          title: 'Total Internal Reflection trap: light cannot escape past the critical angle',
+          copy: 'Reverse the boundary so light travels from glass (1.52) toward air (1.00). Sweep θ1 past 41.1°: sin(θ2) exceeds 1, the escaping beam vanishes, and 100% of light traps inside.',
+          enter() { STATE.o.n1 = 1.52; STATE.o.n2 = 1.0; STATE.o.theta1 = 46; STATE.o.tirMode = true; },
+          eqName: 'Critical Angle Condition',
+          eqFormula: () => `&theta;_c = arcsin(<span class="eq-term">n2</span> / <span class="eq-term ${hot('n1')}">n1</span>)   |   Trap when <span class="eq-term ${hot('theta1')}">&theta;1</span> &ge; &theta;_c`,
+          eqLive: () => {
+            const s = solveOptics();
+            if (s.tir) return `TRAPPED (TIR) · sin(θ2) = ${s.sin2.toFixed(2)} > 1.00 · 100% reflected (θ_c = ${s.critDeg.toFixed(1)}°)`;
+            return `Escaping into air · θ2 = ${s.deg2.toFixed(1)}° (crit θ_c = ${s.critDeg ? s.critDeg.toFixed(1) + '°' : 'none'}) · Reflected ${(s.fresnel * 100).toFixed(1)}%`;
+          },
+          controls: [
+            { type: 'slider', key: 'theta1', label: 'Internal Angle (θ1)', min: 10, max: 78, step: 1, unit: '°', target: 'o' },
+            { type: 'seg', key: 'n1', target: 'o', numeric: true, options: [{ v: 1.33, lbl: 'Water (θc 48.8°)' }, { v: 1.52, lbl: 'Glass (θc 41.1°)' }, { v: 2.42, lbl: 'Diamond (θc 24.4°)' }] }
+          ],
+          callout: () => solveOptics().tir
+            ? '<strong>Total Internal Reflection active.</strong> No refracted ray exists. Switch to <strong>X-Ray</strong> to see the decaying evanescent wave hugging the surface.'
+            : 'Increase <strong>Internal Angle θ1</strong> past the critical angle dashed line to snap the beam into an optical-fiber trap.'
+        },
+        {
+          tag: 'Step 6 · Explain-Back Check', kind: 'check',
+          title: 'From trapped rays to glass fibers and explain-back',
+          copy: 'Fiber-optic cables turn the Total Internal Reflection trap into lossless global plumbing. Explain both bending direction and the TIR requirement.',
+          enter() { STATE.o.n1 = 1.52; STATE.o.n2 = 1.0; STATE.o.theta1 = 54; STATE.o.tirMode = true; },
+          eqName: 'Optical Summary',
+          eqFormula: () => `Slow medium (&uarr;n): bends toward normal  ·  TIR requires n1 &gt; n2 and &theta;1 &ge; &theta;_c`,
+          eqLive: () => { const s = solveOptics(); return `Core n1 = ${STATE.o.n1.toFixed(2)} -> Cladding n2 = ${STATE.o.n2.toFixed(2)} · θ_c = ${s.critDeg.toFixed(1)}° · Guiding 100%`; },
+          controls: [],
+          check: {
+            prompt: 'Why does light bend toward the normal entering glass, and why can Total Internal Reflection only happen when going from denser to less dense media?',
+            choices: [
+              { id: 'a', label: 'Light slows down in glass so the leading wavefront edge pivots inward; TIR needs n1 > n2 so the ray bends away from the normal until sin(θ2) exceeds 1 past θ_c.', score: 3 },
+              { id: 'b', label: 'Glass speeds up light toward the normal, and TIR happens whenever any mirror is placed behind air.', score: 0 },
+              { id: 'c', label: 'Light slows down entering glass, and TIR happens at 45 degrees regardless of which medium is denser.', score: 1 }
+            ],
+            parts: [
+              { text: 'Light slows down in higher-n glass, pivoting the wavefront toward the normal', rx: /(slow|speed|wavefront|v\s*=\s*c\/n|denser).*(toward|inward|normal|bend|pivot)/i },
+              { text: 'Exiting a denser medium (n1 > n2) bends light away from the normal', rx: /(denser|higher|n1\s*>\s*n2|glass to air|faster).*(away|outward|steep|greater|n2)/i },
+              { text: 'Past critical angle θ_c, Snell’s law gives sin(θ2) > 1 (no refracted ray), locking 100% reflection', rx: /(critical|sin|90|exceed|no refract|100%|trap|reflect)/i }
+            ]
+          }
+        }
+      ]
+    }
+  };
+  const el = (id) => document.getElementById(id);
+  const canvas = el('stage-canvas');
+  const ctx = canvas.getContext('2d');
+
+  function getCSS(varName) {
+    return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+  }
+  function getPalette() {
+    return {
+      bg: getCSS('--bg'), surface: getCSS('--surface'), surface2: getCSS('--surface-2'),
+      ink: getCSS('--ink'), ink2: getCSS('--ink-2'), ink3: getCSS('--ink-3'),
+      line: getCSS('--line'), lineStrong: getCSS('--line-strong'),
+      spot: getCSS('--spot'), spotSoft: getCSS('--spot-soft'),
+      warn: getCSS('--warn'), fault: getCSS('--fault'),
+      circuit: getCSS('--spot-circuit'), memory: getCSS('--spot-memory'),
+      optics: getCSS('--spot-optics'), brief: getCSS('--spot-brief'),
+      dark: STATE.theme === 'obsidian'
+    };
+  }
+
+  function currentPrimer() { return PRIMERS[STATE.tab]; }
+  function currentStepIdx() { return STATE.step[STATE.tab] || 0; }
+  function currentStepObj() { return currentPrimer().steps[currentStepIdx()]; }
+
+  function renderUI() {
+    const isBrief = STATE.tab === 'brief';
+    el('view-primer').classList.toggle('hidden', isBrief);
+    el('view-brief').classList.toggle('hidden', !isBrief);
+    document.documentElement.setAttribute('data-accent', isBrief ? 'brief' : currentPrimer().accent);
+
+    document.querySelectorAll('.tab-btn').forEach((b) => {
+      b.setAttribute('aria-selected', b.dataset.tab === STATE.tab ? 'true' : 'false');
+    });
+
+    if (isBrief) { renderBriefEstimator(); return; }
+
+    const primer = currentPrimer();
+    const idx = currentStepIdx();
+    const step = primer.steps[idx];
+
+    el('stage-kicker').textContent = primer.kicker;
+    el('stage-step-counter').textContent = `Step ${idx + 1} / ${primer.steps.length}`;
+    el('btn-mode-surface').setAttribute('aria-pressed', String(!STATE.xray));
+    el('btn-mode-xray').setAttribute('aria-pressed', String(STATE.xray));
+
+    const rail = el('step-rail');
+    rail.innerHTML = '';
+    primer.steps.forEach((st, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rail-btn'
+        + (i === idx ? ' is-active' : '')
+        + (i < idx ? ' is-done' : '')
+        + (st.kind === 'failure' ? ' is-failure' : '');
+      b.setAttribute('aria-label', `Step ${i + 1}: ${st.title}`);
+      b.innerHTML = `<span>${i + 1}</span><span class="rail-bar" aria-hidden="true"></span>`;
+      b.addEventListener('click', () => goStep(i));
+      rail.appendChild(b);
+    });
+
+    const beatTag = el('beat-tag');
+    beatTag.textContent = step.tag;
+    beatTag.className = 'beat-tag' + (step.kind === 'failure' ? ' is-failure' : step.kind === 'check' ? ' is-check' : '');
+    el('beat-title').textContent = step.title;
+    el('beat-copy').textContent = step.copy;
+
+    renderEquationAndTelemetry();
+    renderControls(step);
+    renderCallout(step);
+    renderExplainCheck(step);
+
+    el('btn-prev').disabled = idx === 0;
+    el('lbl-next').textContent = idx === primer.steps.length - 1 ? 'Next Primer' : 'Next step';
+  }
+
+  function renderEquationAndTelemetry() {
+    if (STATE.tab === 'brief') return;
+    const step = currentStepObj();
+    el('eq-name').textContent = step.eqName;
+    el('eq-mode-note').textContent = STATE.xray ? 'X-Ray schematic active' : 'Linked to sliders';
+    el('eq-formula').innerHTML = step.eqFormula();
+    el('eq-live').textContent = step.eqLive();
+
+    const badge = el('stage-badge');
+    const bText = el('stage-badge-text');
+    const tele = el('stage-telemetry');
+
+    let items = [];
+    let isFault = false;
+    let badgeLabel = STATE.xray ? 'X-Ray schematic overlay' : 'Live interactive canvas';
+
+    if (STATE.tab === 'circuits') {
+      const s = solveCircuit();
+      isFault = STATE.c.shortFault || STATE.c.breakerTripped;
+      badgeLabel = STATE.c.breakerTripped
+        ? 'Breaker tripped open (0.00 A)'
+        : STATE.c.shortFault
+          ? 'Short-circuit current surge'
+          : STATE.xray ? 'X-Ray: potential & heat map' : `Isometric · ${STATE.c.topology} circuit`;
+      items = [
+        { l: 'Voltage', v: `${STATE.c.V.toFixed(1)} V` },
+        { l: 'Current (I)', v: `${s.I.toFixed(2)} A`, fault: s.I > 8, spot: !s.shorted && s.I > 0 },
+        { l: 'Total R_eq', v: isFinite(s.Req) ? `${s.Req.toFixed(1)} Ω` : 'Open' },
+        { l: 'Power / State', v: STATE.c.breakerTripped ? 'TRIPPED' : `${s.P.toFixed(1)} W`, fault: STATE.c.breakerTripped || s.P > 80 }
+      ];
+    } else if (STATE.tab === 'memory') {
+      const idx = currentStepIdx();
+      let rVal = fsrsR(STATE.m.day, STATE.m.S);
+      let sVal = STATE.m.S;
+      let nextStr = scryUntilWords(fsrsInterval(STATE.m.S, STATE.m.targetR));
+      if (idx === 2) {
+        const sim = simulate4Reviews(STATE.m.spacingFactor);
+        rVal = sim.r30; sVal = sim.finalS; nextStr = `${(sim.r30 * 100).toFixed(0)}% @ d30`;
+      } else if (idx === 4) {
+        rVal = fsrsR(STATE.m.lateDelay, STATE.m.S);
+        isFault = rVal < 0.65 || (STATE.m.interferenceTrap && !STATE.m.decoupleSiblings);
+        nextStr = rVal < 0.65 ? 'Tomorrow 4am' : scryUntilWords(fsrsInterval(sVal * 1.8, 0.88));
+      } else if (idx === 5) {
+        const g = STATE.m.outcome === 'right' ? 'good' : STATE.m.outcome === 'close' ? 'hard' : 'miss';
+        sVal = fsrsNextS(STATE.m.S, STATE.m.D, 0.86, g);
+        rVal = 0.86;
+        nextStr = g === 'miss' ? 'Tomorrow 4am' : scryUntilWords(fsrsInterval(sVal, STATE.m.targetR));
+      }
+      badgeLabel = isFault
+        ? (STATE.m.interferenceTrap && !STATE.m.decoupleSiblings ? 'Interference feedback trap' : 'Forgetting cliff collapse')
+        : STATE.xray ? 'X-Ray: gain map & RWKV channels' : 'Manaburn grain retention lab';
+      items = [
+        { l: 'Recall R(t)', v: `${(rVal * 100).toFixed(1)}%`, spot: !isFault, fault: isFault },
+        { l: 'Stability (S)', v: `${sVal.toFixed(1)} d` },
+        { l: 'Difficulty (D)', v: `${STATE.m.D.toFixed(1)} / 10` },
+        { l: 'Next Schedule', v: nextStr }
+      ];
+    } else if (STATE.tab === 'optics') {
+      const s = solveOptics();
+      isFault = s.tir;
+      badgeLabel = s.tir
+        ? 'Total Internal Reflection trap'
+        : STATE.xray ? 'X-Ray: Huygens wavefronts & normals' : 'Optical bench ray simulation';
+      items = [
+        { l: 'Incidence θ1', v: `${STATE.o.theta1.toFixed(0)}°` },
+        { l: 'Refracted θ2', v: s.tir ? 'NONE (TIR)' : `${s.deg2.toFixed(1)}°`, spot: !s.tir, fault: s.tir },
+        { l: 'Index n1 -> n2', v: `${STATE.o.n1.toFixed(2)} -> ${STATE.o.n2.toFixed(2)}` },
+        { l: currentStepIdx() === 3 ? 'Focal Length f' : 'Reflectance', v: currentStepIdx() === 3 ? (isFinite(s.focal) ? `${s.focal.toFixed(1)} cm` : 'Flat (∞)') : `${(s.fresnel * 100).toFixed(1)}%`, fault: s.tir }
+      ];
+    }
+
+    badge.className = 'stage-badge' + (isFault ? ' is-fault' : '');
+    bText.textContent = badgeLabel;
+    tele.innerHTML = items.map((m) => `
+      <div class="metric">
+        <span class="metric-label">${m.l}</span>
+        <span class="metric-val ${m.fault ? 'is-fault' : m.spot ? 'is-spot' : ''}">${m.v}</span>
+      </div>`).join('');
+  }
+
+  function renderControls(step) {
+    const wrap = el('step-controls');
+    wrap.innerHTML = '';
+    for (const ctrl of step.controls) {
+      if (ctrl.type === 'slider') {
+        const obj = STATE[ctrl.target], val = obj[ctrl.key];
+        const row = document.createElement('div');
+        row.className = 'slider-row';
+        const fmt = (v) => ctrl.pct ? `${Math.round(v * 100)}%` : `${Number(v).toFixed(ctrl.step < 1 ? (ctrl.step < 0.1 ? 2 : 1) : 0)}${ctrl.unit ? ' ' + ctrl.unit : ''}`;
+        const id = `sl-${ctrl.target}-${ctrl.key}`;
+        row.innerHTML = `
+          <label class="slider-label" for="${id}">${ctrl.label}</label>
+          <output class="slider-out" id="${id}-out">${fmt(val)}</output>
+          <input type="range" id="${id}" min="${ctrl.min}" max="${ctrl.max}" step="${ctrl.step}" value="${val}" />
+        `;
+        const inp = row.querySelector('input'), out = row.querySelector('output');
+        const syncFill = () => inp.style.setProperty('--at', `${clamp(((Number(inp.value) - ctrl.min) / (ctrl.max - ctrl.min)) * 100, 0, 100)}%`);
+        syncFill();
+        inp.addEventListener('pointerdown', () => { STATE.hotTerm = ctrl.key; renderEquationAndTelemetry(); });
+        inp.addEventListener('pointerup', () => { STATE.hotTerm = null; renderEquationAndTelemetry(); });
+        inp.addEventListener('blur', () => { STATE.hotTerm = null; renderEquationAndTelemetry(); });
+        inp.addEventListener('input', () => {
+          obj[ctrl.key] = Number(inp.value);
+          STATE.hotTerm = ctrl.key;
+          out.textContent = fmt(obj[ctrl.key]);
+          syncFill();
+          renderEquationAndTelemetry();
+          renderCallout(step);
+          wrap.querySelectorAll(`[data-seg-key="${ctrl.key}"]`).forEach((btn) => {
+            btn.setAttribute('aria-pressed', String(Math.abs(Number(btn.dataset.segVal) - obj[ctrl.key]) < 0.015));
+          });
+        });
+        wrap.appendChild(row);
+      } else if (ctrl.type === 'seg') {
+        const obj = STATE[ctrl.target], g = document.createElement('div');
+        g.className = 'seg-group';
+        ctrl.options.forEach((opt) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.dataset.segKey = ctrl.key;
+          b.dataset.segVal = String(opt.v);
+          const active = ctrl.numeric ? Math.abs(Number(obj[ctrl.key]) - opt.v) < 0.015 : obj[ctrl.key] === opt.v;
+          b.setAttribute('aria-pressed', String(active));
+          b.textContent = opt.lbl;
+          b.addEventListener('click', () => {
+            obj[ctrl.key] = ctrl.numeric ? Number(opt.v) : opt.v;
+            playCue('tick');
+            renderUI();
+          });
+          g.appendChild(b);
+        });
+        wrap.appendChild(g);
+      } else if (ctrl.type === 'action') {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.id = ctrl.id;
+        b.textContent = typeof ctrl.label === 'function' ? ctrl.label() : ctrl.label;
+        if (ctrl.fault) b.style.borderColor = 'var(--fault)';
+        b.addEventListener('click', () => { ctrl.run(); renderUI(); });
+        wrap.appendChild(b);
+      }
+    }
+  }
+
+  function renderCallout(step) {
+    const box = el('step-callout');
+    if (!step.callout) { box.innerHTML = ''; return; }
+    const html = typeof step.callout === 'function' ? step.callout() : step.callout;
+    const isFault = step.kind === 'failure' && (
+      (STATE.tab === 'circuits' && (STATE.c.shortFault || STATE.c.breakerTripped)) ||
+      (STATE.tab === 'memory' && (fsrsR(STATE.m.lateDelay, STATE.m.S) < 0.65 || (STATE.m.interferenceTrap && !STATE.m.decoupleSiblings))) ||
+      (STATE.tab === 'optics' && solveOptics().tir)
+    );
+    box.innerHTML = `<div class="callout ${isFault ? 'is-fault' : ''}">${html}</div>`;
+  }
+
+  function scryOutcomeSvg(outcome) {
+    if (outcome === 'Right') {
+      return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="M8.5 12.4l2.4 2.4 4.8-5.2" stroke="var(--bg)" stroke-width="2.2" fill="none"/></svg>`;
+    }
+    if (outcome === 'Close') {
+      return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/></svg>`;
+    }
+    return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+  }
+
+  function renderExplainCheck(step) {
+    const box = el('step-check');
+    if (!step.check) { box.innerHTML = ''; return; }
+    const st = STATE.tab === 'circuits' ? STATE.c : STATE.tab === 'memory' ? STATE.m : STATE.o;
+    const chk = step.check;
+    box.innerHTML = `
+      <div class="check-box">
+        <p class="check-prompt">${chk.prompt}</p>
+        <div class="choice-list" id="chk-choices"></div>
+        <textarea class="explain-input" id="chk-text" placeholder="Or explain in one plain sentence of your own...">${st.explainText || ''}</textarea>
+        <div class="check-actions">
+          <button type="button" id="chk-submit" class="primary">Check answer</button>
+          <button type="button" id="chk-clear" class="ghost">Clear</button>
+        </div>
+        <div id="chk-verdict"></div>
+      </div>
+    `;
+    const cList = el('chk-choices');
+    chk.choices.forEach((ch) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'choice-btn';
+      b.setAttribute('aria-pressed', String(st.selectedChoice === ch.id));
+      b.textContent = ch.label;
+      b.addEventListener('click', () => { st.selectedChoice = ch.id; playCue('tick'); renderExplainCheck(step); });
+      cList.appendChild(b);
+    });
+    const ta = el('chk-text');
+    ta.addEventListener('input', () => { st.explainText = ta.value; });
+    el('chk-clear').addEventListener('click', () => { st.selectedChoice = null; st.explainText = ''; st.verdict = null; renderExplainCheck(step); });
+    el('chk-submit').addEventListener('click', () => {
+      const txt = (st.explainText || '').trim();
+      let hits = [false, false, false];
+      if (txt.length >= 12) hits = chk.parts.map((p) => p.rx.test(txt));
+      else if (st.selectedChoice) {
+        const picked = chk.choices.find((c) => c.id === st.selectedChoice);
+        const sc = picked ? picked.score : 0;
+        hits = [sc >= 1, sc >= 2, sc >= 3];
+      }
+      const n = hits.filter(Boolean).length;
+      const word = n === 3 ? 'Right' : n >= 1 ? 'Close' : 'Not yet';
+      const nextMsg = word === 'Right' ? 'Back in 5 days' : word === 'Close' ? 'Back in 2 days' : 'Again tomorrow at 4:00 AM';
+      st.verdict = { word, hits, nextMsg };
+      playCue(word === 'Right' ? 'right' : 'miss');
+      renderVerdict(chk, st.verdict);
+    });
+    if (st.verdict) renderVerdict(chk, st.verdict);
+  }
+
+  function renderVerdict(chk, v) {
+    const host = el('chk-verdict');
+    if (!host) return;
+    host.innerHTML = `
+      <div class="verdict">
+        <div class="verdict-head">${scryOutcomeSvg(v.word)}<span>${v.word}</span></div>
+        <p class="verdict-sub">${v.nextMsg} · Scry rubric (${v.hits.filter(Boolean).length} of ${chk.parts.length} core parts)</p>
+        <ul class="part-list">
+          ${chk.parts.map((p, i) => `<li><span class="part-dot ${v.hits[i] ? 'hit' : ''}" aria-hidden="true"></span><span>${p.text}</span></li>`).join('')}
+        </ul>
+      </div>
+    `;
+  }
+
+  function renderBriefEstimator() {
+    const e = STATE.est;
+    el('est-count-out').textContent = `${e.count} primer${e.count === 1 ? '' : 's'}`;
+    const inp = el('est-count');
+    inp.value = e.count;
+    inp.style.setProperty('--at', `${((e.count - 1) / 49) * 100}%`);
+    ['author', 'sched', 'judge'].forEach((k) => {
+      el(`est-${k}`).querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.val === e[k])));
+    });
+    const perAuthor = e.author === 'sonnet' ? 0.0155 : e.author === 'opus' ? 0.0455 : 0.0;
+    const totalAuthor = (perAuthor * e.count).toFixed(3);
+    const payloadKb = (9.4 * e.count).toFixed(1);
+    const schedMin = e.sched === 'rwkv' ? '232.5 min (-11.7%)' : '263.2 min (baseline)';
+    const schedFoot = e.sched === 'rwkv' ? '6.8 KB weights · 16 µs/review' : 'Existing ts-fsrs/models/fsrs-7';
+    const judgeLat = e.judge === 'jev' ? '146 ms · $0.0146 / 1k' : '225 ms · $0.0185 / 1k';
+    el('est-rows').innerHTML = `
+      <tr><td>Main App Bundle Delta</td><td class="num"><strong>0.0 KB</strong></td><td>Lazy-mounted via existing <code>frame.ts</code> sandbox</td></tr>
+      <tr><td>R2 / D1 Primer Storage</td><td class="num">${payloadKb} KB gz</td><td>~9.4 KB gz per 6-step Primer spec</td></tr>
+      <tr><td>One-Time Author + Gate Cost</td><td class="num">$${totalAuthor}</td><td>${e.author === 'starter' ? 'Hand-authored starter deck' : 'Draft + $0.0005 gemini-decision-2 gate'}</td></tr>
+      <tr><td>30-Day Study Load (&ge;90% R)</td><td class="num">${schedMin}</td><td>${schedFoot}</td></tr>
+      <tr><td>Step-6 Explain-Back Grading</td><td class="num">${judgeLat}</td><td>Zero output tokens · Scry core-parts rubric</td></tr>
+    `;
+  }
+
+  function switchTab(tab) {
+    STATE.tab = tab;
+    if (tab !== 'brief') { const step = currentStepObj(); if (step && step.enter) step.enter(); }
+    playCue('step');
+    renderUI();
+    resizeCanvas();
+  }
+  function goStep(idx) {
+    const p = currentPrimer(), clamped = clamp(idx, 0, p.steps.length - 1);
+    STATE.step[STATE.tab] = clamped;
+    const st = p.steps[clamped];
+    if (st && st.enter) st.enter();
+    playCue('step');
+    renderUI();
+  }
+
+  document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  el('btn-mode-surface').addEventListener('click', () => { STATE.xray = false; playCue('tick'); renderUI(); });
+  el('btn-mode-xray').addEventListener('click', () => { STATE.xray = true; playCue('tick'); renderUI(); });
+  el('btn-reset-step').addEventListener('click', () => { const st = currentStepObj(); if (st && st.enter) st.enter(); playCue('step'); renderUI(); });
+  el('btn-prev').addEventListener('click', () => goStep(currentStepIdx() - 1));
+  el('btn-next').addEventListener('click', () => {
+    const p = currentPrimer(), idx = currentStepIdx();
+    if (idx < p.steps.length - 1) goStep(idx + 1);
+    else { const order = ['circuits', 'memory', 'optics', 'brief']; switchTab(order[(order.indexOf(STATE.tab) + 1) % order.length]); }
+  });
+  el('btn-audio').addEventListener('click', () => {
+    STATE.audioOn = !STATE.audioOn;
+    el('btn-audio').setAttribute('aria-pressed', String(STATE.audioOn));
+    el('ico-audio-off').classList.toggle('hidden', STATE.audioOn);
+    el('ico-audio-on').classList.toggle('hidden', !STATE.audioOn);
+    el('lbl-audio').textContent = STATE.audioOn ? 'Sound: On' : 'Sound: Off';
+    if (STATE.audioOn) playCue('right');
+  });
+  el('btn-theme').addEventListener('click', () => {
+    STATE.theme = STATE.theme === 'paper' ? 'obsidian' : 'paper';
+    document.documentElement.setAttribute('data-theme', STATE.theme);
+    const isDark = STATE.theme === 'obsidian';
+    el('btn-theme').setAttribute('aria-pressed', String(isDark));
+    el('ico-theme-paper').classList.toggle('hidden', isDark);
+    el('ico-theme-obsidian').classList.toggle('hidden', !isDark);
+    el('lbl-theme').textContent = isDark ? 'Obsidian' : 'Paper';
+    playCue('tick');
+  });
+  el('est-count').addEventListener('input', (ev) => { STATE.est.count = Number(ev.target.value); renderBriefEstimator(); });
+  ['author', 'sched', 'judge'].forEach((k) => {
+    el(`est-${k}`).querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { STATE.est[k] = b.dataset.val; playCue('tick'); renderBriefEstimator(); }));
+  });
+  window.addEventListener('keydown', (e) => {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || STATE.tab === 'brief') return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); el('btn-next').click(); }
+    if (e.key === 'ArrowLeft' && currentStepIdx() > 0) { e.preventDefault(); goStep(currentStepIdx() - 1); }
+  });
+
+  let cW = 640, cH = 420;
+  function resizeCanvas() {
+    const wrap = el('canvas-wrap');
+    if (!wrap || wrap.offsetParent === null) return;
+    const rect = wrap.getBoundingClientRect();
+    const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    cW = Math.max(260, Math.floor(rect.width));
+    cH = Math.max(200, Math.floor(rect.height));
+    canvas.width = Math.round(cW * dpr);
+    canvas.height = Math.round(cH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resizeCanvas).observe(el('canvas-wrap'));
+  window.addEventListener('resize', resizeCanvas);
+
+  function drawLabel(text, x, y, color, P, align = 'center') {
+    ctx.save();
+    ctx.font = '600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.textAlign = align;
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4.5;
+    ctx.strokeStyle = P.surface;
+    ctx.lineJoin = 'round';
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+
+  /* Renderer 1: Circuits */
+  function drawCircuits(dt, t, P) {
+    const c = STATE.c, s = solveCircuit();
+    c.animTopoSeries = lerp(c.animTopoSeries, c.topology === 'series' ? 1 : 0, Math.min(1, dt * 7));
+    c.animTopoParallel = lerp(c.animTopoParallel, c.topology === 'parallel' ? 1 : 0, Math.min(1, dt * 7));
+    c.animShort = lerp(c.animShort, c.shortFault ? 1 : 0, Math.min(1, dt * 9));
+    c.animXray = lerp(c.animXray, STATE.xray ? 1 : 0, Math.min(1, dt * 8));
+
+    if (c.shortFault && !c.breakerTripped && s.I > 8.0) {
+      c.heat = clamp(c.heat + dt * 1.45, 0, 1);
+      c.overTime += dt;
+      if (c.overTime > 0.72) { c.breakerTripped = true; playCue('trip'); renderUI(); }
+    } else {
+      c.heat = Math.max(0, c.heat - dt * 0.65);
+      if (!c.shortFault) c.overTime = 0;
+    }
+
+    const tilt = lerp(1.0, 0.22, c.animXray);
+    const scale = Math.min(cW / 540, cH / 350);
+    const cx = cW * 0.50, cy = cH * 0.56;
+    const proj = (u, v, z = 0) => [
+      cx + (u - v * 0.36 * tilt) * scale,
+      cy + (v * lerp(0.74, 0.96, 1 - tilt) + u * 0.14 * tilt - z * (0.45 + 0.55 * tilt)) * scale
+    ];
+
+    ctx.save();
+    const b1 = proj(-205, -125, -8), b2 = proj(205, -125, -8), b3 = proj(205, 125, -8), b4 = proj(-205, 125, -8);
+    ctx.beginPath();
+    ctx.moveTo(b1[0], b1[1]); ctx.lineTo(b2[0], b2[1]); ctx.lineTo(b3[0], b3[1]); ctx.lineTo(b4[0], b4[1]);
+    ctx.closePath();
+    ctx.fillStyle = P.dark ? 'rgba(28,31,40,0.75)' : 'rgba(237,231,218,0.68)';
+    ctx.fill();
+    ctx.strokeStyle = P.lineStrong; ctx.lineWidth = 1.2; ctx.stroke();
+
+    ctx.strokeStyle = P.line; ctx.lineWidth = 0.7;
+    for (let gx = -160; gx <= 160; gx += 40) { const pA = proj(gx, -120, -8), pB = proj(gx, 120, -8); ctx.beginPath(); ctx.moveTo(pA[0], pA[1]); ctx.lineTo(pB[0], pB[1]); ctx.stroke(); }
+    for (let gy = -80; gy <= 80; gy += 40) { const pA = proj(-200, gy, -8), pB = proj(200, gy, -8); ctx.beginPath(); ctx.moveTo(pA[0], pA[1]); ctx.lineTo(pB[0], pB[1]); ctx.stroke(); }
+
+    const strokeWire = (pts, opts = {}) => {
+      ctx.beginPath();
+      pts.forEach((pt, i) => { const p = proj(pt[0], pt[1], pt[2] || 0); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); });
+      ctx.lineWidth = (opts.w || 3.2) * scale;
+      ctx.strokeStyle = opts.color || P.ink;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.setLineDash(opts.dash || []);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    };
+
+    const vScale = (c.V / 24) * 58;
+    const heatAlpha = clamp(c.heat * 0.85 + (s.I > 3 ? (s.I - 3) * 0.06 : 0), 0, 0.9);
+    if (c.animXray > 0.05 || currentStepIdx() === 0) {
+      const alpha = Math.max(c.animXray * 0.55, currentStepIdx() === 0 ? 0.32 : 0);
+      const vMid = c.topology === 'series' ? (s.V2 / Math.max(0.1, c.V)) * vScale : 0;
+      const p1 = proj(-145, -80, 0), p2 = proj(145, -80, 0), p3 = proj(145, -80, c.breakerTripped ? 0 : vScale), p4 = proj(-145, -80, vScale);
+      ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.lineTo(p4[0], p4[1]); ctx.closePath();
+      ctx.fillStyle = P.dark ? `rgba(255,112,79,${alpha * 0.45})` : `rgba(196,54,21,${alpha * 0.24})`;
+      ctx.fill();
+      ctx.strokeStyle = P.spot; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(p4[0], p4[1]); ctx.lineTo(p3[0], p3[1]); ctx.stroke();
+      ctx.setLineDash([]);
+      if (c.animXray > 0.25) {
+        drawLabel(`+${c.V.toFixed(1)}V rail`, (p4[0] + p3[0]) * 0.5, (p4[1] + p3[1]) * 0.5 - 10, P.spot, P);
+        if (c.topology === 'series' && !c.breakerTripped) {
+          const pm = proj(145, 0, vMid);
+          drawLabel(`+${s.V2.toFixed(1)}V`, pm[0] + 24 * scale, pm[1], P.ink2, P, 'left');
+        }
+      }
+    }
+
+    const wireColor = heatAlpha > 0.25 && c.shortFault ? P.fault : (c.animXray > 0.4 ? P.spot : P.ink);
+    if ((c.animXray > 0.2 || c.shortFault) && s.I > 0.2) {
+      const glowW = clamp(4 + s.I * 1.4, 5, 16);
+      const glowCol = s.I > 6 ? 'rgba(217, 51, 15, 0.34)' : 'rgba(196, 54, 21, 0.16)';
+      strokeWire([[-145, 80], [-145, -80], [145, -80], [145, 80], [-145, 80]], { w: glowW, color: glowCol });
+    }
+
+    strokeWire([[-145, 80], [-145, -80], [-55, -80]], { color: wireColor });
+    strokeWire([[-15, -80], [145, -80], [145, 80], [-145, 80]], { color: c.breakerTripped ? P.ink3 : P.ink });
+
+    if (c.animTopoParallel > 0.03) {
+      ctx.globalAlpha = c.animTopoParallel;
+      strokeWire([[35, -80], [35, 80]], { color: c.breakerTripped ? P.ink3 : P.ink });
+      ctx.globalAlpha = 1;
+    }
+
+    if (currentStepIdx() === 4 || c.animShort > 0.03) {
+      const col = c.shortFault ? P.fault : P.ink3;
+      strokeWire([[42, -80], [42, 80]], { color: col, w: c.shortFault ? 4.4 : 2, dash: c.shortFault ? null : [6, 5] });
+      const sp = proj(42, 0, 12);
+      drawLabel(c.shortFault ? 'SHORT 0.22Ω' : 'Bypass (open)', sp[0], sp[1], col, P);
+    }
+
+    // Battery
+    const top = proj(-145, -24, 18), bot = proj(-145, 24, 0), bodyT = proj(-145, -22, 14), bodyB = proj(-145, 22, 14);
+    ctx.fillStyle = P.surface; ctx.strokeStyle = P.ink; ctx.lineWidth = 2 * scale;
+    ctx.beginPath(); ctx.roundRect(bodyT[0] - 20 * scale, bodyT[1] - 4 * scale, 40 * scale, (bodyB[1] - bodyT[1]) + 14 * scale, 5 * scale);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = P.spot; ctx.fillRect(bodyT[0] - 10 * scale, bodyT[1] - 10 * scale, 20 * scale, 7 * scale);
+    drawLabel(`${c.V.toFixed(1)}V`, bodyT[0], (bodyT[1] + bodyB[1]) * 0.5 + 4 * scale, P.ink, P);
+    drawLabel('+', top[0] - 26 * scale, top[1], P.spot, P);
+    drawLabel('-', bot[0] - 26 * scale, bot[1], P.ink3, P);
+
+    // Breaker
+    const ba = proj(-55, -80, 0), bb = proj(-15, -80, 0), btip = proj(-18, -80, c.breakerTripped ? 30 : 0);
+    ctx.fillStyle = P.ink;
+    ctx.beginPath(); ctx.arc(ba[0], ba[1], 4 * scale, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(bb[0], bb[1], 4 * scale, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = c.breakerTripped ? P.fault : (c.heat > 0.2 ? P.warn : P.ink);
+    ctx.lineWidth = 3.2 * scale;
+    ctx.beginPath(); ctx.moveTo(ba[0], ba[1]); ctx.lineTo(btip[0], btip[1]); ctx.stroke();
+    if (currentStepIdx() === 4 || c.breakerTripped || c.animXray > 0.3) {
+      drawLabel(c.breakerTripped ? 'BREAKER OPEN' : '8A Breaker', (ba[0] + bb[0]) * 0.5, ba[1] - 22 * scale, c.breakerTripped ? P.fault : P.ink2, P);
+    }
+
+    const drawResistor = (ux, uy, Rval, label, powerW) => {
+      const p = proj(ux, uy, 8), w = 26 * scale, h = 44 * scale;
+      if (powerW > 0.4) {
+        const gR = clamp(18 + powerW * 0.7, 18, 46) * scale;
+        const grad = ctx.createRadialGradient(p[0], p[1], 2, p[0], p[1], gR);
+        grad.addColorStop(0, P.dark ? `rgba(255,112,79,${clamp(powerW * 0.03, 0.08, 0.55)})` : `rgba(196,54,21,${clamp(powerW * 0.025, 0.06, 0.38)})`);
+        grad.addColorStop(1, 'rgba(196,54,21,0)');
+        ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(p[0], p[1], gR, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = P.surface; ctx.strokeStyle = P.ink; ctx.lineWidth = 1.8 * scale;
+      ctx.beginPath(); ctx.roundRect(p[0] - w * 0.5, p[1] - h * 0.5, w, h, 4 * scale); ctx.fill(); ctx.stroke();
+      const chW = clamp(14 - (Rval / 40) * 10, 3.5, 14) * scale;
+      ctx.fillStyle = P.spotSoft; ctx.fillRect(p[0] - chW * 0.5, p[1] - h * 0.42, chW, h * 0.84);
+      ctx.strokeStyle = P.spot; ctx.lineWidth = 1.6 * scale;
+      ctx.beginPath();
+      for (let k = 0; k <= 5; k++) {
+        const yy = p[1] - h * 0.35 + (k / 5) * (h * 0.7);
+        const xx = p[0] + (k === 0 || k === 5 ? 0 : (k % 2 === 0 ? -1 : 1) * (chW * 0.48));
+        if (k === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+      }
+      ctx.stroke();
+      drawLabel(`${label} ${Rval.toFixed(0)}Ω`, p[0] + 18 * scale, p[1], P.ink, P, 'left');
+    };
+
+    if (c.topology === 'series') {
+      drawResistor(145, -36, c.R1, 'R1', s.I * s.I * c.R1);
+      drawResistor(145, 36, c.R2, 'R2', s.I * s.I * c.R2);
+    } else if (c.topology === 'parallel') {
+      drawResistor(35, 0, c.R1, 'R1', s.I1 * s.I1 * c.R1);
+      drawResistor(145, 0, c.R2, 'R2', s.I2 * s.I2 * c.R2);
+    } else {
+      drawResistor(145, 0, c.R1, 'R1', s.shorted ? 0 : s.P);
+    }
+
+    const speedBase = c.breakerTripped ? 0 : clamp(s.I * 0.14, 0.02, 2.2);
+    const sampleLoop = (u, loopPts) => {
+      let total = 0; const lens = [];
+      for (let i = 0; i < loopPts.length - 1; i++) { const d = Math.hypot(loopPts[i + 1][0] - loopPts[i][0], loopPts[i + 1][1] - loopPts[i][1]); lens.push(d); total += d; }
+      let dist = ((u % 1) + 1) % 1 * total;
+      for (let i = 0; i < lens.length; i++) {
+        if (dist <= lens[i] || i === lens.length - 1) {
+          const f = lens[i] > 0 ? dist / lens[i] : 0;
+          return [lerp(loopPts[i][0], loopPts[i + 1][0], f), lerp(loopPts[i][1], loopPts[i + 1][1], f)];
+        }
+        dist -= lens[i];
+      }
+      return loopPts[0];
+    };
+    const outerLoop = [[-145, 80], [-145, -80], [145, -80], [145, 80], [-145, 80]];
+    const innerLoop = [[-145, 80], [-145, -80], [35, -80], [35, 80], [-145, 80]];
+    const shortLoop = [[-145, 80], [-145, -80], [42, -80], [42, 80], [-145, 80]];
+
+    c.particles.forEach((pt, idx) => {
+      let loop = outerLoop, spd = speedBase;
+      if (c.shortFault && !c.breakerTripped) { loop = shortLoop; spd = clamp(s.I * 0.08, 0.8, 2.6); }
+      else if (c.topology === 'parallel') {
+        loop = pt.branch === 0 ? innerLoop : outerLoop;
+        spd = c.breakerTripped ? 0 : clamp((pt.branch === 0 ? s.I1 : s.I2) * 0.16, 0.02, 1.8);
+      }
+      pt.t = (pt.t + dt * spd) % 1;
+      const xy = sampleLoop(pt.t, loop), p = proj(xy[0], xy[1], 2);
+      ctx.beginPath(); ctx.arc(p[0], p[1], (c.shortFault ? 3.2 : 2.6) * scale, 0, Math.PI * 2);
+      ctx.fillStyle = c.shortFault ? P.fault : (idx % 3 === 0 ? P.spot : P.ink);
+      ctx.fill();
+    });
+
+    const gnd = proj(-145, 92, 0);
+    drawLabel('0.0V ground', gnd[0] + 10 * scale, gnd[1] + 6 * scale, P.ink3, P, 'left');
+    ctx.restore();
+  }
+
+  /* Renderer 2: Memory (FSRS-7 & RWKV-P + Manaburn Grain Medallion) */
+  function drawMemory(dt, t, P) {
+    const m = STATE.m, idx = currentStepIdx();
+    m.animXray = lerp(m.animXray, STATE.xray ? 1 : 0, Math.min(1, dt * 8));
+
+    const padL = 48, padR = 22, padT = 36, padB = 38;
+    const plotW = Math.max(120, cW - padL - padR), plotH = Math.max(110, cH - padT - padB);
+    const xOf = (d) => padL + (clamp(d, 0, 30) / 30) * plotW;
+    const yOf = (r) => padT + (1 - clamp(r, 0, 1)) * plotH;
+
+    ctx.save();
+    if (m.animXray > 0.04 || idx === 2 || idx === 5) {
+      const a = Math.max(m.animXray * 0.22, idx === 2 ? 0.11 : 0.08);
+      ctx.fillStyle = P.dark ? `rgba(136,162,255,${a})` : `rgba(35,70,196,${a})`;
+      const yTop = yOf(0.90), yBot = yOf(0.75);
+      ctx.fillRect(padL, yTop, plotW, yBot - yTop);
+      if (m.animXray > 0.25 || idx === 2) drawLabel('Desirable difficulty (75-90%)', padL + 8, yTop + 11, P.spot, P, 'left');
+    }
+
+    ctx.strokeStyle = P.line; ctx.lineWidth = 1;
+    for (const rv of [0.25, 0.5, 0.75, 1.0]) {
+      const yy = yOf(rv);
+      ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + plotW, yy); ctx.stroke();
+      drawLabel(`${Math.round(rv * 100)}%`, padL - 7, yy, P.ink3, P, 'right');
+    }
+    for (const dv of [0, 5, 10, 15, 20, 25, 30]) {
+      const xx = xOf(dv);
+      ctx.beginPath(); ctx.moveTo(xx, padT); ctx.lineTo(xx, padT + plotH); ctx.stroke();
+      drawLabel(`${dv}d`, xx, padT + plotH + 15, P.ink3, P, 'center');
+    }
+    ctx.strokeStyle = P.lineStrong; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH); ctx.stroke();
+
+    const strokeCurve = (fn, color, width = 2.6, dash = null, dStart = 0, dEnd = 30) => {
+      ctx.save(); ctx.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const d = lerp(dStart, dEnd, i / 120), x = xOf(d), y = yOf(fn(d));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = color; ctx.lineWidth = width;
+      if (dash) ctx.setLineDash(dash);
+      ctx.stroke(); ctx.restore();
+    };
+
+    let medallionR = fsrsR(m.day, m.S), medallionFault = false;
+
+    if (idx === 0) {
+      strokeCurve((d) => fsrsR(d, m.S), P.spot, 2.8);
+      const cx = xOf(m.day), cy = yOf(medallionR);
+      ctx.strokeStyle = P.lineStrong; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(cx, padT + plotH); ctx.lineTo(cx, cy); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = P.spot; ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.fill();
+      drawLabel(`R(${m.day.toFixed(1)}d)=${(medallionR * 100).toFixed(0)}%`, clamp(cx, padL + 55, padL + plotW - 95), cy - 14, P.spot, P);
+    } else if (idx === 1) {
+      const rAt5 = fsrsR(5, m.S), sNext = fsrsNextS(m.S, m.D, rAt5, m.grade);
+      strokeCurve((d) => fsrsR(d, m.S), P.ink3, 1.8, [5, 4], 0, 30);
+      strokeCurve((d) => fsrsR(d, m.S), P.spot, 2.8, null, 0, 5);
+      ctx.strokeStyle = P.spot; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(xOf(5), yOf(rAt5)); ctx.lineTo(xOf(5), yOf(1)); ctx.stroke();
+      strokeCurve((d) => fsrsR(d - 5, sNext), P.spot, 2.8, null, 5, 30);
+      medallionR = fsrsR(10, sNext);
+      drawLabel(`Next S=${sNext.toFixed(1)}d`, xOf(14), yOf(fsrsR(9, sNext)) - 14, P.spot, P);
+      drawLabel('No review', xOf(20), yOf(fsrsR(20, m.S)) + 14, P.ink3, P);
+    } else if (idx === 2) {
+      const plotMulti = (sim, color, width, dash) => {
+        for (let k = 0; k < sim.events.length; k++) {
+          const ev = sim.events[k], nextD = k < sim.events.length - 1 ? sim.events[k + 1].day : 30;
+          strokeCurve((d) => fsrsR(d - ev.day, ev.sAfter), color, width, dash, ev.day, Math.min(30, nextD));
+          if (k > 0 && ev.day <= 30) {
+            ctx.strokeStyle = color; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(xOf(ev.day), yOf(ev.rAt)); ctx.lineTo(xOf(ev.day), yOf(1)); ctx.stroke();
+            ctx.fillStyle = color; ctx.beginPath(); ctx.arc(xOf(ev.day), yOf(ev.rAt), 3.6, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      };
+      const cram = simulate4Reviews(0.18), active = simulate4Reviews(m.spacingFactor);
+      plotMulti(cram, P.ink3, 1.8, [5, 4]);
+      plotMulti(active, P.spot, 2.8, null);
+      medallionR = active.r30;
+      drawLabel(`Cram: ${(cram.r30 * 100).toFixed(0)}%`, xOf(22), yOf(cram.r30) + 15, P.ink3, P);
+      drawLabel(`Spaced: ${(active.r30 * 100).toFixed(0)}%`, xOf(20), yOf(active.r30) - 16, P.spot, P);
+    } else if (idx === 3) {
+      strokeCurve((d) => fsrsR(d, m.S), P.ink3, 2.2, [6, 4]);
+      strokeCurve((d) => rwkvR(d, m.S, m.fatigue, false), P.spot, 2.8);
+      const rf = fsrsR(m.day, m.S), rr = rwkvR(m.day, m.S, m.fatigue, false);
+      medallionR = rr;
+      ctx.fillStyle = P.ink3; ctx.beginPath(); ctx.arc(xOf(m.day), yOf(rf), 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = P.spot; ctx.beginPath(); ctx.arc(xOf(m.day), yOf(rr), 5.5, 0, Math.PI * 2); ctx.fill();
+      drawLabel('FSRS-7', xOf(18), yOf(fsrsR(18, m.S)) - 13, P.ink3, P);
+      drawLabel('RWKV-P', xOf(17), yOf(rwkvR(17, m.S, m.fatigue, false)) + 15, P.spot, P);
+      if (m.animXray > 0.25) {
+        const bx = padL + 10, by = padT + plotH - 54;
+        ctx.fillStyle = P.surface; ctx.strokeStyle = P.lineStrong; ctx.lineWidth = 1;
+        ctx.fillRect(bx, by, 136, 46); ctx.strokeRect(bx, by, 136, 46);
+        const wFast = clamp(0.26 + 0.18 * m.fatigue, 0.12, 0.65);
+        ctx.fillStyle = P.warn; ctx.fillRect(bx + 8, by + 17, wFast * 118, 6);
+        ctx.fillStyle = P.spot; ctx.fillRect(bx + 8, by + 34, (1 - wFast) * 118, 6);
+        drawLabel(`h_fast ${(wFast * 100).toFixed(0)}%`, bx + 10, by + 10, P.warn, P, 'left');
+        drawLabel(`h_slow ${((1 - wFast) * 100).toFixed(0)}%`, bx + 10, by + 28, P.spot, P, 'left');
+      }
+    } else if (idx === 4) {
+      const rDel = fsrsR(m.lateDelay, m.S), collapsed = rDel < 0.65;
+      const sAfter = collapsed ? fsrsNextS(m.S, m.D, rDel, 'miss') : fsrsNextS(m.S, m.D, rDel, 'good');
+      ctx.strokeStyle = P.fault; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, yOf(0.65)); ctx.lineTo(padL + plotW, yOf(0.65)); ctx.stroke(); ctx.setLineDash([]);
+      drawLabel('Lapse cliff (65%)', padL + 8, yOf(0.65) - 9, P.fault, P, 'left');
+      strokeCurve((d) => fsrsR(d, m.S), collapsed ? P.fault : P.spot, 2.6, null, 0, m.lateDelay);
+      ctx.strokeStyle = collapsed ? P.fault : P.spot; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(xOf(m.lateDelay), yOf(rDel)); ctx.lineTo(xOf(m.lateDelay), yOf(collapsed ? 0.42 : 1.0)); ctx.stroke();
+      strokeCurve((d) => fsrsR(d - m.lateDelay, sAfter) * (collapsed ? 0.42 : 1.0), collapsed ? P.fault : P.spot, 2.6, null, m.lateDelay, 30);
+      if (m.interferenceTrap) {
+        const siblings = m.decoupleSiblings ? [4, 9, 14, 19] : [6.2, 6.7, 7.2, 7.7];
+        siblings.forEach((sd) => {
+          const sx = xOf(sd);
+          ctx.strokeStyle = m.decoupleSiblings ? P.optics : P.fault; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(sx, padT + plotH - 34); ctx.lineTo(sx, padT + plotH - 4); ctx.stroke();
+          ctx.fillStyle = m.decoupleSiblings ? P.optics : P.fault;
+          ctx.beginPath(); ctx.arc(sx, padT + plotH - 36, 3.5, 0, Math.PI * 2); ctx.fill();
+        });
+        drawLabel(m.decoupleSiblings ? 'Siblings dispersed' : '4 lookalikes crowded', xOf(m.decoupleSiblings ? 11.5 : 8.5), padT + plotH - 48, m.decoupleSiblings ? P.optics : P.fault, P);
+      }
+      medallionR = collapsed ? Math.min(rDel, 0.35) : rDel;
+      medallionFault = collapsed || (m.interferenceTrap && !m.decoupleSiblings);
+    } else {
+      const g = m.outcome === 'right' ? 'good' : m.outcome === 'close' ? 'hard' : 'miss';
+      const sn = fsrsNextS(m.S, m.D, 0.86, g), rawD = g === 'miss' ? 1 : fsrsInterval(sn, m.targetR);
+      const [lo, hi] = scrySpreadWindow(rawD);
+      ctx.strokeStyle = P.spot; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, yOf(m.targetR)); ctx.lineTo(padL + plotW, yOf(m.targetR)); ctx.stroke(); ctx.setLineDash([]);
+      drawLabel(`Target ${Math.round(m.targetR * 100)}%`, padL + 8, yOf(m.targetR) - 10, P.spot, P, 'left');
+      ctx.fillStyle = P.spotSoft; ctx.fillRect(xOf(lo), padT, Math.max(4, xOf(hi) - xOf(lo)), plotH);
+      strokeCurve((d) => fsrsR(d, sn), P.spot, 2.8);
+      const dx = xOf(Math.min(30, rawD)), dy = yOf(fsrsR(Math.min(30, rawD), sn));
+      ctx.fillStyle = P.spot; ctx.beginPath(); ctx.arc(dx, dy, 6, 0, Math.PI * 2); ctx.fill();
+      drawLabel(scryUntilWords(rawD), clamp(dx, padL + 75, padL + plotW - 95), dy - 16, P.ink, P);
+      if (m.animXray > 0.2) drawLabel(`spread [${lo}-${hi}d] · 4am`, clamp(dx, padL + 80, padL + plotW - 95), padT + 14, P.spot, P);
+      medallionR = m.outcome === 'miss' ? 0.35 : m.targetR;
+    }
+
+    // Living Manaburn Grain Medallion
+    const medR = clamp(Math.min(plotW, plotH) * 0.15, 24, 40);
+    const medX = padL + plotW - medR - 12, medY = padT + medR + 10;
+    ctx.fillStyle = P.surface; ctx.strokeStyle = medallionFault ? P.fault : P.lineStrong; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(medX, medY, medR + 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    for (let i = 0; i < m.grains.length; i++) {
+      const g = m.grains[i], inPlace = g.threshold <= medallionR;
+      const scatter = inPlace ? 0 : (1 - medallionR) * 0.92;
+      const gx = medX + (g.tx + g.dx * scatter) * medR * 0.86 + (inPlace ? 0 : Math.sin(t * 1.4 + i) * 2.1);
+      const gy = medY + (g.ty + g.dy * scatter) * medR * 0.86 + (inPlace ? 0 : Math.cos(t * 1.2 + i) * 1.7);
+      ctx.fillStyle = inPlace ? (g.ring ? P.spot : P.ink) : P.ink3;
+      ctx.globalAlpha = inPlace ? 0.92 : 0.36;
+      ctx.beginPath(); ctx.arc(gx, gy, g.size, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    drawLabel(`Grains ${(medallionR * 100).toFixed(0)}%`, medX, medY + medR + 16, medallionFault ? P.fault : P.ink2, P);
+    ctx.restore();
+  }
+
+  /* Renderer 3: Optics (Snell's Law, Wavefronts, Lens Convergence & TIR Fiber Trap) */
+  function drawOptics(dt, t, P) {
+    const o = STATE.o, idx = currentStepIdx(), s = solveOptics();
+    const isLens = idx === 3, isTirStep = idx === 4 || idx === 5, showWavefronts = STATE.xray || idx === 2;
+    o.animLens = lerp(o.animLens, isLens ? 1 : 0, Math.min(1, dt * 7));
+    o.animXray = lerp(o.animXray, STATE.xray ? 1 : 0, Math.min(1, dt * 8));
+
+    ctx.save();
+    if (isLens) {
+      const midX = cW * 0.44, midY = cH * 0.52, lensH = Math.min(cH * 0.62, 220);
+      const bulge = o.lensCurve * 28, edgeT = o.lensCurve < 0 ? 18 + Math.abs(o.lensCurve) * 14 : 7;
+      ctx.strokeStyle = P.lineStrong; ctx.lineWidth = 1.2; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(20, midY); ctx.lineTo(cW - 20, midY); ctx.stroke(); ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.moveTo(midX - edgeT, midY - lensH * 0.5);
+      ctx.quadraticCurveTo(midX - edgeT - bulge, midY, midX - edgeT, midY + lensH * 0.5);
+      ctx.lineTo(midX + edgeT, midY + lensH * 0.5);
+      ctx.quadraticCurveTo(midX + edgeT + bulge, midY, midX + edgeT, midY - lensH * 0.5);
+      ctx.closePath();
+      const gA = clamp(0.10 + (o.n2 - 1) * 0.14, 0.1, 0.34);
+      ctx.fillStyle = P.dark ? `rgba(73,214,167,${gA})` : `rgba(10,108,78,${gA})`;
+      ctx.fill(); ctx.strokeStyle = P.spot; ctx.lineWidth = 2; ctx.stroke();
+
+      const fPx = isFinite(s.focal) ? clamp(s.focal * 5.2, -cW * 0.7, cW * 0.7) : Infinity;
+      const focusX = midX + fPx;
+      [-0.36, -0.18, 0, 0.18, 0.36].forEach((f, ri) => {
+        const ry = midY + f * lensH;
+        ctx.strokeStyle = P.ink; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(24, ry); ctx.lineTo(midX, ry); ctx.stroke();
+        let endX = cW - 22, endY = ry;
+        if (isFinite(fPx)) {
+          endY = ry + ((midY - ry) / fPx) * (endX - midX);
+          if (fPx < 0) {
+            ctx.save(); ctx.strokeStyle = P.spot; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+            ctx.beginPath(); ctx.moveTo(midX, ry); ctx.lineTo(focusX, midY); ctx.stroke(); ctx.restore();
+          }
+        }
+        ctx.strokeStyle = P.spot; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(midX, ry); ctx.lineTo(endX, endY); ctx.stroke();
+        for (let k = 0; k < 3; k++) {
+          const pf = (t * 0.42 + k / 3 + ri * 0.08) % 1;
+          const px = pf < 0.44 ? lerp(24, midX, pf / 0.44) : lerp(midX, endX, (pf - 0.44) / 0.56);
+          const py = pf < 0.44 ? ry : lerp(ry, endY, (pf - 0.44) / 0.56);
+          ctx.fillStyle = P.spot; ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+      if (STATE.xray) {
+        ctx.strokeStyle = P.ink2; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.55;
+        for (let wx = 44; wx < midX - 24; wx += 26) { ctx.beginPath(); ctx.moveTo(wx, midY - lensH * 0.42); ctx.lineTo(wx, midY + lensH * 0.42); ctx.stroke(); }
+        if (isFinite(fPx) && Math.abs(fPx) > 30) {
+          for (let r = 34; r < Math.min(Math.abs(fPx) - 10, 180); r += 26) {
+            ctx.beginPath();
+            if (fPx > 0) ctx.arc(focusX, midY, r, Math.PI - 0.34, Math.PI + 0.34);
+            else ctx.arc(focusX, midY, r + Math.abs(fPx), -0.25, 0.25);
+            ctx.stroke();
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+      if (isFinite(fPx) && focusX > 24 && focusX < cW - 24) {
+        ctx.fillStyle = P.spot; ctx.beginPath(); ctx.arc(focusX, midY, 5.5, 0, Math.PI * 2); ctx.fill();
+        drawLabel(fPx > 0 ? `Real F (${s.focal.toFixed(1)} cm)` : `Virtual F (${s.focal.toFixed(1)} cm)`, clamp(focusX, 70, cW - 70), midY + 20, P.spot, P);
+      }
+      drawLabel(`Lens n = ${o.n2.toFixed(2)}`, midX, midY - lensH * 0.5 - 14, P.ink, P);
+      ctx.restore();
+      return;
+    }
+
+    const midY = cH * 0.50, hitX = isTirStep ? cW * 0.34 : cW * 0.50;
+    const tint = (n) => { const a = clamp((n - 1.0) * 0.14, 0, 0.28); return P.dark ? `rgba(73,214,167,${a})` : `rgba(10,108,78,${a})`; };
+    ctx.fillStyle = tint(o.n1); ctx.fillRect(0, 0, cW, midY);
+    ctx.fillStyle = tint(o.n2); ctx.fillRect(0, midY, cW, cH - midY);
+
+    const wallY = cH * 0.14;
+    if (isTirStep) {
+      ctx.fillStyle = P.surface; ctx.fillRect(0, 0, cW, wallY);
+      ctx.strokeStyle = P.spot; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(0, wallY); ctx.lineTo(cW, wallY); ctx.stroke();
+      drawLabel('Upper cladding', cW - 14, wallY - 12, P.ink3, P, 'right');
+    }
+
+    ctx.strokeStyle = P.ink; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(cW, midY); ctx.stroke();
+
+    ctx.strokeStyle = P.lineStrong; ctx.lineWidth = 1.25; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(hitX, isTirStep ? wallY : 20); ctx.lineTo(hitX, cH - 18); ctx.stroke(); ctx.setLineDash([]);
+
+    if (s.hasCrit) {
+      const cRad = (s.critDeg * Math.PI) / 180, len = Math.min(cH * 0.36, 145);
+      ctx.strokeStyle = P.warn; ctx.lineWidth = 1.3; ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(hitX, midY); ctx.lineTo(hitX - Math.sin(cRad) * len, midY - Math.cos(cRad) * len); ctx.stroke(); ctx.setLineDash([]);
+      drawLabel(`θ_c ${s.critDeg.toFixed(1)}°`, hitX - Math.sin(cRad) * (len * 0.85) - 8, midY - Math.cos(cRad) * (len * 0.85), P.warn, P, 'right');
+    }
+
+    const rayLen = Math.min(cW, cH) * 0.44;
+    const srcX = hitX - Math.sin(s.rad1) * rayLen, srcY = midY - Math.cos(s.rad1) * rayLen;
+
+    const drawWavefronts = (x1, y1, x2, y2, nVal, color) => {
+      const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy);
+      if (L < 10) return;
+      const ux = dx / L, uy = dy / L, px = -uy, py = ux, lambda = 26 / nVal, offset = (t * 48 / nVal) % lambda;
+      ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.68;
+      for (let d = offset; d < L; d += lambda) {
+        const cx = x1 + ux * d, cy = y1 + uy * d;
+        ctx.beginPath(); ctx.moveTo(cx - px * 19, cy - py * 19); ctx.lineTo(cx + px * 19, cy + py * 19); ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    if (showWavefronts) drawWavefronts(srcX, srcY, hitX, midY, o.n1, P.ink2);
+    ctx.strokeStyle = P.ink; ctx.lineWidth = 2.8;
+    ctx.beginPath(); ctx.moveTo(srcX, srcY); ctx.lineTo(hitX, midY); ctx.stroke();
+    ctx.fillStyle = P.ink; ctx.beginPath(); ctx.arc(srcX, srcY, 5, 0, Math.PI * 2); ctx.fill();
+
+    const reflAlpha = s.tir ? 1.0 : clamp(0.18 + s.fresnel * 0.82, 0.18, 1.0);
+    if (s.tir && isTirStep) {
+      const bouncePts = [[hitX, midY]];
+      let bx = hitX, by = midY, dirY = -1;
+      const tanA = Math.tan(Math.max(0.2, s.rad1));
+      for (let b = 0; b < 5 && bx < cW - 10; b++) {
+        const targetY = dirY < 0 ? wallY : midY;
+        bx += Math.abs(targetY - by) * tanA; by = targetY;
+        bouncePts.push([Math.min(cW - 8, bx), by]);
+        dirY = -dirY;
+      }
+      ctx.strokeStyle = P.fault; ctx.lineWidth = 3;
+      ctx.beginPath(); bouncePts.forEach((p, i) => { if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); }); ctx.stroke();
+      for (let i = 0; i < 14; i++) {
+        const u = (t * (0.45 / o.n1) + i / 14) % 1;
+        const si = Math.min(bouncePts.length - 2, Math.floor(u * (bouncePts.length - 1)));
+        const loc = u * (bouncePts.length - 1) - si;
+        ctx.fillStyle = P.fault;
+        ctx.beginPath(); ctx.arc(lerp(bouncePts[si][0], bouncePts[si + 1][0], loc), lerp(bouncePts[si][1], bouncePts[si + 1][1], loc), 3.2, 0, Math.PI * 2); ctx.fill();
+      }
+      if (STATE.xray) {
+        ctx.save();
+        for (let k = 0; k < 5; k++) {
+          ctx.strokeStyle = P.fault; ctx.globalAlpha = 0.42 - k * 0.08; ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          const ey = midY + 5 + k * 5;
+          for (let ex = hitX - 24; ex <= hitX + 70; ex += 4) {
+            const wy = ey + Math.sin((ex - t * 60) * 0.14) * (2.5 - k * 0.4);
+            if (ex === hitX - 24) ctx.moveTo(ex, wy); else ctx.lineTo(ex, wy);
+          }
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        drawLabel('Evanescent wave', hitX + 20, midY + 38, P.fault, P, 'left');
+        ctx.restore();
+      }
+    } else {
+      const refX = hitX + Math.sin(s.rad1) * rayLen * 0.85, refY = midY - Math.cos(s.rad1) * rayLen * 0.85;
+      ctx.save(); ctx.strokeStyle = s.tir ? P.fault : P.ink2; ctx.globalAlpha = reflAlpha; ctx.lineWidth = s.tir ? 3 : 1.6;
+      ctx.beginPath(); ctx.moveTo(hitX, midY); ctx.lineTo(refX, refY); ctx.stroke(); ctx.restore();
+    }
+
+    if (!s.tir) {
+      const outX = hitX + Math.sin(s.rad2) * rayLen, outY = midY + Math.cos(s.rad2) * rayLen;
+      if (showWavefronts) drawWavefronts(hitX, midY, outX, outY, o.n2, P.spot);
+      ctx.strokeStyle = P.spot; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(hitX, midY); ctx.lineTo(outX, outY); ctx.stroke();
+      for (let i = 0; i < 9; i++) {
+        const p1 = (t * (0.68 / o.n1) + i / 9) % 1;
+        ctx.fillStyle = P.ink; ctx.beginPath(); ctx.arc(lerp(srcX, hitX, p1), lerp(srcY, midY, p1), 3.1, 0, Math.PI * 2); ctx.fill();
+        const p2 = (t * (0.68 / o.n2) + i / 9) % 1;
+        ctx.fillStyle = P.spot; ctx.beginPath(); ctx.arc(lerp(hitX, outX, p2), lerp(midY, outY, p2), 3.3, 0, Math.PI * 2); ctx.fill();
+      }
+    } else {
+      for (let i = 0; i < 8; i++) {
+        const p1 = (t * (0.68 / o.n1) + i / 8) % 1;
+        ctx.fillStyle = P.ink; ctx.beginPath(); ctx.arc(lerp(srcX, hitX, p1), lerp(srcY, midY, p1), 3.1, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    if (o.theta1 > 2) {
+      const arcR = 38;
+      ctx.strokeStyle = P.ink; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(hitX, midY, arcR, -Math.PI / 2 - s.rad1, -Math.PI / 2); ctx.stroke();
+      drawLabel(`θ1 ${o.theta1.toFixed(0)}°`, hitX - Math.sin(s.rad1 * 0.5) * (arcR + 18), midY - Math.cos(s.rad1 * 0.5) * (arcR + 14), P.ink, P);
+      if (!s.tir) {
+        ctx.strokeStyle = P.spot; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(hitX, midY, arcR, Math.PI / 2 - s.rad2, Math.PI / 2); ctx.stroke();
+        drawLabel(`θ2 ${s.deg2.toFixed(1)}°`, hitX + Math.sin(s.rad2 * 0.5) * (arcR + 20) + 12, midY + Math.cos(s.rad2 * 0.5) * (arcR + 14), P.spot, P);
+      }
+    }
+
+    drawLabel(`Medium 1 · n1 = ${o.n1.toFixed(2)}`, 14, isTirStep ? wallY + 18 : 22, P.ink2, P, 'left');
+    drawLabel(`Medium 2 · n2 = ${o.n2.toFixed(2)}`, 14, cH - 18, P.spot, P, 'left');
+    ctx.restore();
+  }
+
+  let lastTs = performance.now();
+  function frame(ts) {
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+    if (STATE.tab !== 'brief' && canvas.width > 0 && canvas.height > 0) {
+      ctx.clearRect(0, 0, cW, cH);
+      const P = getPalette();
+      const sec = ts / 1000;
+      if (STATE.tab === 'circuits') drawCircuits(dt, sec, P);
+      else if (STATE.tab === 'memory') drawMemory(dt, sec, P);
+      else if (STATE.tab === 'optics') drawOptics(dt, sec, P);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  initParticles();
+  PRIMERS.circuits.steps[0].enter();
+  renderUI();
+  resizeCanvas();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
