@@ -5,7 +5,7 @@
  */
 .study {
   position: fixed; inset: 0 0 auto; height: var(--view, 100dvh); display: grid; overflow: hidden; background: var(--bg); overflow-wrap: anywhere;
-  grid-template: 'top' calc(44px + var(--safe-t)) 'pic' minmax(0, 1fr) 'words' auto 'part' auto 'main' auto 'rest' 44px 'foot' calc(10px + var(--foot, var(--safe-b))) / minmax(0, 1fr);
+  grid-template: 'top' calc(44px + var(--safe-t)) 'pic' minmax(0, 1fr) 'words' auto 'part' auto 'main' max-content 'rest' 44px 'foot' calc(10px + var(--foot, var(--safe-b))) / minmax(0, 1fr);
   --t: calc(1rem / 16); --q: 31; --q-lead: 1.14; --a: 25; --a-lead: 1.2; --p: 16; --n: 15; --v: 24; --gap: 14px; --row: 54px;
 }
 /* With the keyboard up, the home bar is behind it. */
@@ -21,7 +21,7 @@
 .study:is([data-fit='6'], [data-fit='7']) .slot { grid-row: top / pic; margin: var(--safe-t) 60px 6px; }
 .words { grid-area: words; position: relative; z-index: 1; padding: 0 var(--edge); display: grid; gap: var(--gap); align-content: end; }
 /* The last step: a very large text size on a very small phone. The words and what is answered with share the room, and each may be scrolled. */
-.study[data-fit='7'] { grid-template-rows: calc(44px + var(--safe-t)) minmax(0, 1fr) minmax(0, max-content) minmax(0, max-content) auto 44px calc(10px + var(--foot, var(--safe-b))); } .study[data-fit='7'] :is(.words, .part) { overflow-y: auto; overscroll-behavior: contain; align-content: start; padding-bottom: 16px; mask-image: linear-gradient(#000 calc(100% - 16px), transparent); }
+.study[data-fit='7'] { grid-template-rows: calc(44px + var(--safe-t)) minmax(0, 1fr) minmax(0, max-content) minmax(0, max-content) max-content 44px calc(10px + var(--foot, var(--safe-b))); } .study[data-fit='7'] :is(.words, .part) { overflow-y: auto; overscroll-behavior: contain; align-content: start; padding-bottom: 16px; mask-image: linear-gradient(#000 calc(100% - 16px), transparent); }
 .part { grid-area: part; position: relative; z-index: 1; padding: 20px var(--edge) 0; min-width: 0; }
 .study:is([data-fit='4'], [data-fit='5'], [data-fit='6'], [data-fit='7']) .part { padding-top: 14px; }
 .main { grid-area: main; position: relative; z-index: 2; display: flex; gap: 8px; min-height: 74px; padding: 20px var(--edge) 0; align-items: flex-end; } .main > form { flex: 1; min-width: 0; } .main button[data-quiet] { outline: none; }
@@ -69,11 +69,13 @@
 
 @media (min-width: 900px) {
   /* The words end where the button begins, a little below the middle, so the button is always in the same place. */
-  .study { grid-template: 'pic top' minmax(64px, 1fr) 'pic words' auto 'pic part' auto 'pic main' auto 'pic rest' 44px 'pic foot' clamp(20px, 25vh, 300px) / minmax(0, 1fr) minmax(480px, 560px);
+  .study { grid-template: 'pic top' minmax(64px, 1fr) 'pic words' auto 'pic part' auto 'pic main' max-content 'pic rest' 44px 'pic foot' var(--desk-foot, clamp(20px, 25vh, 300px)) / minmax(0, 1fr) minmax(480px, 560px);
     --q: 44; --q-lead: 1.08; --a: 36; --a-lead: 1.12; --p: 17; --n: 16; --v: 28; --gap: 18px; }
   .study[data-fit='1'] { --q: 36; --q-lead: 1.12; --a: 30; --a-lead: 1.16; }
-  .study[data-fit='2'] { --q: 30; --q-lead: 1.16; --a: 26; --a-lead: 1.2; --p: 16; --n: 15; --gap: 16px; }
-  .study[data-fit='3'] { --q: 25; --q-lead: 1.2; --a: 22; --a-lead: 1.25; --p: 15; --n: 15; --gap: 14px; }
+  .study[data-fit='2'] { --q: 30; --q-lead: 1.16; --a: 26; --a-lead: 1.2; --p: 16; --n: 15; --gap: 16px; --desk-foot: clamp(20px, 14vh, 140px); }
+  .study[data-fit='3'] { --q: 25; --q-lead: 1.2; --a: 22; --a-lead: 1.25; --p: 15; --n: 15; --gap: 14px; --desk-foot: 20px; }
+  .study:is([data-fit='4'], [data-fit='5'], [data-fit='6']) { --desk-foot: 20px; }
+  .study[data-fit='7'] { --desk-foot: 20px; grid-template-rows: minmax(64px, 1fr) minmax(0, max-content) minmax(0, max-content) max-content 44px 20px; }
   .slot, .study:is([data-fit='6'], [data-fit='7']) .slot { grid-area: pic; margin: 0; }
   /* The canvas ends where the words begin, and grains thin out before its edge. */
   .stage { right: 552px; }
