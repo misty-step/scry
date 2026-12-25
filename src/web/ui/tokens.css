@@ -1,11 +1,16 @@
 /* One home for colour, type, space and motion. Components use these names and nothing else. */
+/* Until Redaction arrives, stand-in serifs sized to match its width and line box so lines do not break anew. */
+@font-face { font-family: 'Redaction Stand-in'; font-style: normal; font-weight: 400; src: local('Times New Roman'), local('Times'), local('Liberation Serif'), local('Nimbus Roman'); size-adjust: 109.5%; ascent-override: 82.2%; descent-override: 27.4%; line-gap-override: 0%; }
+@font-face { font-family: 'Redaction Stand-in'; font-style: italic; font-weight: 400; src: local('Times New Roman Italic'), local('Times Italic'), local('Liberation Serif Italic'), local('Nimbus Roman Italic'); size-adjust: 105%; ascent-override: 85.7%; descent-override: 28.6%; line-gap-override: 0%; }
+@font-face { font-family: 'Redaction Stand-in'; font-style: normal; font-weight: 700; src: local('Times New Roman Bold'), local('Times Bold'), local('Liberation Serif Bold'), local('Nimbus Roman Bold'); size-adjust: 112%; ascent-override: 80.4%; descent-override: 26.8%; line-gap-override: 0%; }
+@font-face { font-family: 'Redaction Serif'; font-style: normal; font-weight: 400; src: local('DejaVu Serif'); size-adjust: 86%; ascent-override: 104.7%; descent-override: 34.9%; line-gap-override: 0%; }
 :root {
   color-scheme: light;
   --bg: #ffffff; --ink: #101012; --ink-2: #57575d; --ink-3: #72727a; --line: #e3e3e6; --fill: #f3f3f4; --fill-2: #e9e9eb; --over: #ffffff; --raised: #ffffff;
   --veil: rgb(16 16 18 / .32); --shade: 0 1px 2px rgb(16 16 18 / .06), 0 12px 40px rgb(16 16 18 / .14);
   --vermilion: #d9330f; --ultramarine: #2f4fd8; --viridian: #0a7758; --ochre: #9a5b00; --magenta: #bb1d68; --violet: #6a40cf;
   --spot: var(--vermilion);
-  --read: 'Redaction', 'Century Schoolbook', Georgia, serif;
+  --read: 'Redaction', 'Redaction Stand-in', 'Redaction Serif', 'Century Schoolbook', Georgia, serif;
   --ui: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Geist Mono Variable', ui-monospace, monospace;
   /* Library titles break up as they are forgotten: 0 whole … 5 nearly gone. See fade() in lib/look.ts. */
