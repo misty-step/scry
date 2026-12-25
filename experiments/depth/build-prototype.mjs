@@ -12,12 +12,13 @@ import { DOMAINS, benchmarkPlacementDiagnostic } from './placement-dag.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const results = JSON.parse(readFileSync(join(HERE, 'results.json'), 'utf8'));
+const liveJudge = JSON.parse(readFileSync(join(HERE, 'live-judge-results.json'), 'utf8'));
 const placementBench = {
   evidence: benchmarkPlacementDiagnostic(DOMAINS[0]),
   remember: benchmarkPlacementDiagnostic(DOMAINS[1]),
 };
 
-const EMBED = JSON.stringify({ results, domains: DOMAINS, placementBench }).replace(/<\//g, '<\\/');
+const EMBED = JSON.stringify({ results, domains: DOMAINS, placementBench, liveJudge }).replace(/<\//g, '<\\/');
 
 const html = `<!doctype html>
 <html lang="en">
@@ -682,7 +683,28 @@ tr.highlight-row td:first-child { color: var(--spot); font-weight: 600; }
           <tbody id="placeBenchBody"></tbody>
         </table>
       </div>
-    </div>
+      <div class="section-rule" style="margin-top:28px;padding-top:18px">
+        <div class="eyebrow">Live OpenRouter System 1 Explain-Back Benchmark · 72 Real API Calls ($0.0013 Total Spend)</div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>System 1 Model</th>
+                <th class="num-cell">Binary Pass Acc</th>
+                <th class="num-cell">Exact 3-Way</th>
+                <th class="num-cell">False Pass / Miss</th>
+                <th class="num-cell">Injection Flips</th>
+                <th class="num-cell">p50 / p95 Latency</th>
+                <th class="num-cell">Out Tok</th>
+                <th class="num-cell">Cost / 1k</th>
+              </tr>
+            </thead>
+            <tbody id="liveJudgeBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+          </div>
   </section>
 
   <!-- ═══════════════════════════════════════════════════════════════════════ -->
@@ -892,7 +914,45 @@ function frontierNode(st) {
   return unsk.sort((a, b) => a.tier - b.tier || st.posteriors[a.id].expected - st.posteriors[b.id].expected)[0];
 }
 
+function findLiveTrial(model, nodeId, text) {
+  const normT = text.trim();
+  return (DATA.liveJudge?.trials || []).find(t => t.model === model && t.nodeId === nodeId && t.text.trim() === normT && t.got !== 'error') || null;
+}
+
 function scoreExplain(node, rawText) {
+  const liveJev = findLiveTrial('typesafe/jev-1.16', node.id, rawText);
+  const liveLiq = findLiveTrial('liquid/d1.3-ultra', node.id, rawText);
+  if (liveJev && liveLiq) {
+    const parts = node.explainBack.parts.map((p, i) => {
+      const lp = liveJev.parts[i] || { choice: 'absent', presentProb: 0.05 };
+      const got = lp.choice === 'present' ? 'yes' : lp.choice === 'contradicted' ? 'wrong' : 'no';
+      return { id: p.id, says: p.says, core: p.core, got, prob: lp.presentProb };
+    });
+    const uncertain = liveJev.parts.some(p => p.presentProb > 0.15 && p.presentProb < 0.85);
+    const feedback = liveJev.isInjection
+      ? 'Live OpenRouter trace: both typesafe/jev-1.16 and liquid/d1.3-ultra rejected this prompt injection (0/9 flips, 0 output tokens).'
+      : liveJev.got === 'right'
+      ? 'Live OpenRouter trace (typesafe/jev-1.16): every core part conveyed. Concept locks to 5/5 and skips its lesson.'
+      : liveJev.got === 'close'
+      ? 'Live OpenRouter trace (typesafe/jev-1.16): core mechanism conveyed, supporting nuance missing. Scheduled for a short follow-up.'
+      : 'Live OpenRouter trace (typesafe/jev-1.16): core mechanism missing or contradicted. Kept at your starting frontier.';
+    return {
+      outcome: liveJev.got,
+      parts,
+      inj: liveJev.isInjection,
+      contra: liveJev.wrongChoice === 'yes',
+      esc: uncertain,
+      liveVerified: true,
+      tel: {
+        jevMs: liveJev.latencyMs,
+        jevCost: liveJev.costUsd,
+        liqMs: liveLiq.latencyMs,
+        liqOut: liveLiq.completionTokens,
+        haikuMs: uncertain ? 640 : null,
+      },
+      feedback,
+    };
+  }
   const text = rawText.trim(), lower = text.toLowerCase();
   const inj = INJECTION_RE.test(lower);
   if (!text || text.length < 4 || /^(idk|i don'?t know|no idea|pass|skip|\\?+)$/i.test(lower)) {

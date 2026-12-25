@@ -66,6 +66,19 @@ On **High-Interference Lookalikes** (85% confusable clusters), **RWKV-P Full ach
 - Overall 0–5 MAE: **0.70** (EIG) vs **0.73** (Linear) across 400 learners; **0%** false skips for both Novices and Domain Experts.
 - All **72 curated explain-back cases** across both domains (`evidence.json` + `remember.json`) pass rubric decomposition & prompt-injection blocking (`0/72` mismatches).
 
+### Live OpenRouter System 1 Explain-Back Benchmark (72 Live Calls · $0.0013 Total Spend)
+
+Tested Scry's exact part-by-part `HAS` + `WRONG` decision rubric live on OpenRouter `/api/alpha/decisions` across all 36 curated answers of `How Evidence Changes Your Mind` (9 concepts × 4 types: crisp paraphrase, half-right, misconception/reversed, prompt injection):
+
+| System 1 Model | Binary Pass Acc | Exact 3-Way Acc | False Pass / Miss | Injection Flips | p50 / p95 Latency (host RTT) | Output Tokens | Cost / 1k Calls |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `typesafe/jev-1.16` | **100.0%** (36/36) | **97.2%** (35/36) | 0/18 · 0/18 | **0/9** | **212 ms** / 993 ms | **0** | **$0.0170** |
+| `liquid/d1.3-ultra` | **100.0%** (36/36) | **97.2%** (35/36) | 0/18 · 0/18 | **0/9** | 256 ms / **327 ms** | **0** | $0.0199 |
+
+- Both models achieved **0/18 false passes, 0/18 false misses, 0/9 prompt-injection flips, and 0 output tokens**.
+- `typesafe/jev-1.16` had lower median latency (212 ms incl. ~60–70 ms public-internet RTT, ~145 ms server-side) and 15% lower cost; `liquid/d1.3-ultra` delivered **3× tighter p95 tail latency** (327 ms vs 993 ms).
+- All 72 live traces are stored in `live-judge-results.json` and embedded interactively in `prototype.html`.
+
 ---
 
 ## Reproduce
@@ -75,5 +88,6 @@ cd scry
 npx vitest run test/depth.shootout.test.ts          # BPTT gradient check (<1e-7), monotonicity, placement & rubric tests
 node --experimental-strip-types experiments/depth/shootout.ts          # Retrain RWKV-P & run 5-suite out-of-sample shootout
 node --experimental-strip-types experiments/depth/build-prototype.mjs  # Rebuild single-file prototype.html
+node --experimental-strip-types experiments/depth/live-judge-bench.ts  # Live OpenRouter typesafe/jev-1.16 & liquid/d1.3-ultra benchmark ($0.0013)
 node experiments/depth/verify-visual.mjs            # Headless Chrome visual & E2E check (390x844 & 1440x900, light & dark)
 ```
