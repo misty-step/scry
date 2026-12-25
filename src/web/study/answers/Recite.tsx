@@ -57,7 +57,7 @@ function Gaps({ q, body, it, lines, level, about }: Kind<'recite'> & { lines: Wo
   const count = lines.flat().filter((w) => w.hidden).length, [draft, setDraft, clear] = useDraft(q.id + body.hide), [words, put] = useState<string[]>(() => { const w = draft.split('\u0001'); return Array.from({ length: count }, (_, i) => w[i] ?? ''); }), boxes = useRef<(HTMLInputElement | null)[]>([]);
   const set = (i: number, t: string) => { const next = words.map((w, k) => (k === i ? t : w)); put(next); setDraft(next.some(Boolean) ? next.join('\u0001') : ''); };
   const some = words.some((w) => w.trim()), pick = asked(lines), send = () => { if (some) { clear(); it.answer({ how: 'typed', text: filled(lines, words), pick }); } };
-  const go = (i: number) => { const next = boxes.current[i]; next?.focus(); next?.select(); };
+  const go = (i: number) => { const next = boxes.current[i]; next?.focus({ preventScroll: true }); next?.select(); };
   // Several words at once, pasted or put there by the keyboard, belong to the gaps that follow.
   const type = (i: number, t: string) => { const many = t.trim().split(/\s+/); if (i + 1 < count && many.length < 2 && /\S\s$/.test(t)) { set(i, t.trim()); go(i + 1); return; } if (many.length < 2 || i + 1 >= count) { set(i, t); return; } const next = words.map((w, k) => (k < i || k - i >= many.length ? w : k === count - 1 ? many.slice(k - i).join(' ') : many[k - i]!)); put(next); setDraft(next.join('\u0001')); go(Math.min(count - 1, i + many.length - 1)); };
   const key = (e: KeyboardEvent<HTMLInputElement>, i: number) => {

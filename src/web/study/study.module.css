@@ -4,10 +4,12 @@
  * Sizes of text are numbers of --t, which is a pixel until someone asks for larger text everywhere.
  */
 .study {
-  position: fixed; inset: 0 0 auto; height: var(--view, 100dvh); display: grid; overflow: hidden; background: var(--bg); overflow-wrap: anywhere;
+  position: fixed; inset: var(--view-top, 0px) 0 auto; height: var(--view, 100dvh); display: grid; overflow: hidden; background: var(--bg); overflow-wrap: anywhere;
   grid-template: 'top' calc(44px + var(--safe-t)) 'pic' minmax(0, 1fr) 'words' auto 'part' auto 'main' max-content 'rest' 44px 'foot' calc(10px + var(--foot, var(--safe-b))) / minmax(0, 1fr);
   --t: calc(1rem / 16); --q: 31; --q-lead: 1.14; --a: 25; --a-lead: 1.2; --p: 16; --n: 15; --v: 24; --gap: 14px; --row: 54px;
 }
+/* Kept inside the study viewport so the top bar stays on screen if iOS Safari pans the visual viewport. */
+.study > nav { position: absolute; }
 /* With the keyboard up, the home bar is behind it. */
 .study[data-typing] { --foot: 0px; }
 .study[data-fit='1'] { --q: 27; --q-lead: 1.16; --a: 23; --a-lead: 1.22; }
@@ -21,9 +23,10 @@
 .study:is([data-fit='6'], [data-fit='7']) .slot { grid-row: top / pic; margin: var(--safe-t) 60px 6px; }
 .words { grid-area: words; position: relative; z-index: 1; padding: 0 var(--edge); display: grid; gap: var(--gap); align-content: end; }
 /* The last step: a very large text size on a very small phone. The words and what is answered with share the room, and each may be scrolled. */
-.study[data-fit='7'] { grid-template-rows: calc(44px + var(--safe-t)) minmax(0, 1fr) minmax(0, max-content) minmax(0, max-content) max-content 44px calc(10px + var(--foot, var(--safe-b))); } .study[data-fit='7'] :is(.words, .part) { overflow-y: auto; overscroll-behavior: contain; align-content: start; padding-bottom: 16px; mask-image: linear-gradient(#000 calc(100% - 16px), transparent); }
+.study[data-fit='7'] { grid-template-rows: calc(44px + var(--safe-t)) minmax(0, 1fr) minmax(0, max-content) minmax(0, max-content) max-content 44px calc(10px + var(--foot, var(--safe-b))); } .study[data-fit='7'] :is(.words, .part) { overflow-y: auto; overscroll-behavior: contain; align-content: start; padding-bottom: 8px; -webkit-mask-image: linear-gradient(#000 calc(100% - 8px), transparent); mask-image: linear-gradient(#000 calc(100% - 8px), transparent); }
 .part { grid-area: part; position: relative; z-index: 1; padding: 20px var(--edge) 0; min-width: 0; }
-.study:is([data-fit='4'], [data-fit='5'], [data-fit='6'], [data-fit='7']) .part { padding-top: 14px; }
+.study:is([data-fit='4'], [data-fit='5'], [data-fit='6']) .part { padding-top: 14px; }
+.study[data-fit='7'] .part { padding-top: 8px; }
 .main { grid-area: main; position: relative; z-index: 2; display: flex; gap: 8px; min-height: 74px; padding: 20px var(--edge) 0; align-items: flex-end; } .main > form { flex: 1; min-width: 0; } .main button[data-quiet] { outline: none; }
 .study:is([data-fit='5'], [data-fit='6'], [data-fit='7']) .main { min-height: 66px; padding-top: 12px; }
 .rest { grid-area: rest; position: relative; z-index: 1; display: flex; align-items: center; gap: 18px; padding: 0 var(--edge); margin-top: 4px; font: 400 min(calc(15 * var(--t)), 21px)/1.2 var(--ui); color: var(--ink-3); white-space: nowrap; }
