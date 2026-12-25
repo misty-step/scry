@@ -346,34 +346,40 @@ describe('study screen keeps answering controls in view on long cards', () => {
       await phone.close();
     }
 
-    // 3. Delayed web-font load: hold back woff2 fonts briefly, open long card, release fonts, confirm clean re-settle & 0px jump when typing.
-    const slow = await openPage(VIEWPORTS[3], false);
-    try {
-      let releaseFonts!: () => void;
-      const gate = new Promise<void>((r) => { releaseFonts = r; });
-      await slow.page.route('**/*.woff2', async (route) => {
-        await gate;
-        await route.continue();
-      });
-      await slow.page.goto(url + 'study/' + tLong, { waitUntil: 'domcontentloaded' });
-      await slow.page.waitForSelector('main[data-phase="ask"]');
-      await slow.page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
-      const preFont = await measure(slow.page);
-      assertInView(preFont, '1280x650 pre-font long card');
+    // 3. Delayed web-font load: hold back woff2 fonts on cold-cache contexts for both 1280x650 long and borderline 1280x720 xlong595 cards.
+    for (const check of [
+      { vp: VIEWPORTS[3], topic: tLong, label: '1280x650 long card' },
+      { vp: VIEWPORTS[2], topic: tXLong, label: '1280x720 xlong595 card' },
+    ]) {
+      const slow = await openPage(check.vp, false);
+      try {
+        let releaseFonts!: () => void;
+        const gate = new Promise<void>((r) => { releaseFonts = r; });
+        await slow.page.route('**/*.woff2', async (route) => {
+          await gate;
+          await route.continue();
+        });
+        await slow.page.goto(url + 'study/' + check.topic, { waitUntil: 'domcontentloaded' });
+        await slow.page.waitForSelector('main[data-phase="ask"]');
+        await slow.page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
+        const preFont = await measure(slow.page);
+        assertInView(preFont, `${check.label} pre-font`);
 
-      releaseFonts();
-      await settled(slow.page);
-      const afterFont = await measure(slow.page);
-      assertInView(afterFont, '1280x650 post-font long card');
-      expect(Math.abs(afterFont.btnBottom - preFont.btnBottom), 'web-font load keeps submit button steady').toBe(0);
+        releaseFonts();
+        await settled(slow.page);
+        const afterFont = await measure(slow.page);
+        assertInView(afterFont, `${check.label} post-font`);
+        expect(afterFont.fit, `${check.label} web-font load keeps fit tier steady`).toBe(preFont.fit);
+        expect(Math.abs(afterFont.btnBottom - preFont.btnBottom), `${check.label} web-font load keeps submit button steady`).toBe(0);
 
-      await slow.page.locator('main textarea').fill(LONG_ANS);
-      const afterFontTyped = await measure(slow.page);
-      assertInView(afterFontTyped, '1280x650 post-font long card + long answer');
-      expect(afterFontTyped.h1Font, 'post-font question font steady while typing').toBe(afterFont.h1Font);
-      expect(Math.abs(afterFontTyped.btnBottom - afterFont.btnBottom), 'post-font submit button steady while typing').toBe(0);
-    } finally {
-      await slow.close();
+        await slow.page.locator('main textarea').fill(LONG_ANS);
+        const afterFontTyped = await measure(slow.page);
+        assertInView(afterFontTyped, `${check.label} post-font + long answer`);
+        expect(afterFontTyped.h1Font, `${check.label} post-font question font steady while typing`).toBe(afterFont.h1Font);
+        expect(Math.abs(afterFontTyped.btnBottom - afterFont.btnBottom), `${check.label} post-font submit button steady while typing`).toBe(0);
+      } finally {
+        await slow.close();
+      }
     }
   }, 45_000);
   it('keeps study aligned under iOS Safari visualViewport keyboard pan, safe areas, iPhone SE, and landscape keyboards', async () => {
