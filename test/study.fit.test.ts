@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { chromium, type Browser, type Page } from 'playwright-core';
+import { chromium, webkit, type Browser, type Page } from 'playwright-core';
 import { build } from 'vite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bundleServer } from '../scripts/bundle.mjs';
@@ -42,6 +42,9 @@ interface Layout {
   wordsBottom: number;
   wordsOverflowY: string;
   wordsCanReadAll: boolean;
+  mainTop: number;
+  mainBottom: number;
+  navTop: number;
   navBottom: number;
   formTop: number | null;
   formBottom: number | null;
@@ -88,7 +91,8 @@ async function measure(page: Page): Promise<Layout> {
     const btn = (main.querySelector('form button[type="submit"]') || main.querySelector('form button') || mainRow?.querySelector('button'))! as HTMLElement;
     const nav = document.querySelector('nav')!;
     const rest = (mainRow?.nextElementSibling && !mainRow.nextElementSibling.matches('p.sr') ? mainRow.nextElementSibling : main.querySelector('[class*="rest"]'))! as HTMLElement;
-    const wr = words.getBoundingClientRect(), hr = h1.getBoundingClientRect(), fr = form?.getBoundingClientRect() ?? null, pr = part?.getBoundingClientRect() ?? null, br = btn.getBoundingClientRect(), nr = nav.getBoundingClientRect(), rr = rest.getBoundingClientRect();
+    const vv = window.visualViewport, vvTop = vv?.offsetTop ?? 0, vvH = Math.round(vv?.height ?? window.innerHeight);
+    const mr = main.getBoundingClientRect(), wr = words.getBoundingClientRect(), hr = h1.getBoundingClientRect(), fr = form?.getBoundingClientRect() ?? null, pr = part?.getBoundingClientRect() ?? null, br = btn.getBoundingClientRect(), nr = nav.getBoundingClientRect(), rr = rest.getBoundingClientRect();
     const above = pr && pr.height > 0 ? Math.max(wr.bottom, pr.bottom) : wr.bottom;
     const below = fr ? fr.top : br.top;
     const overflowY = getComputedStyle(words).overflowY;
@@ -101,28 +105,31 @@ async function measure(page: Page): Promise<Layout> {
     }
     const formScrollOver = form && mainRow ? Math.max(0, Math.round(fr!.height - mainRow.clientHeight)) : 0;
     return {
-      H: window.innerHeight,
+      H: vvH,
       W: window.innerWidth,
       fit: main.dataset.fit ?? '',
+      mainTop: Math.round(mr.top - vvTop),
+      mainBottom: Math.round(mr.bottom - vvTop),
       mainScrollOver: main.scrollHeight - main.clientHeight,
       h1Font: Math.round(parseFloat(getComputedStyle(h1).fontSize) * 10) / 10,
-      h1Top: Math.round(hr.top),
-      h1Bottom: Math.round(hr.bottom),
-      wordsTop: Math.round(wr.top),
-      wordsBottom: Math.round(wr.bottom),
+      h1Top: Math.round(hr.top - vvTop),
+      h1Bottom: Math.round(hr.bottom - vvTop),
+      wordsTop: Math.round(wr.top - vvTop),
+      wordsBottom: Math.round(wr.bottom - vvTop),
       wordsOverflowY: overflowY,
       wordsCanReadAll,
-      navBottom: Math.round(nr.bottom),
-      formTop: fr ? Math.round(fr.top) : null,
-      formBottom: fr ? Math.round(fr.bottom) : null,
+      navTop: Math.round(nr.top - vvTop),
+      navBottom: Math.round(nr.bottom - vvTop),
+      formTop: fr ? Math.round(fr.top - vvTop) : null,
+      formBottom: fr ? Math.round(fr.bottom - vvTop) : null,
       formScrollOver,
-      btnTop: Math.round(br.top),
-      btnBottom: Math.round(br.bottom),
+      btnTop: Math.round(br.top - vvTop),
+      btnBottom: Math.round(br.bottom - vvTop),
       btnLeft: Math.round(br.left),
       btnRight: Math.round(br.right),
       btnHeight: Math.round(br.height),
       btnWidth: Math.round(br.width),
-      restBottom: Math.round(rr.bottom),
+      restBottom: Math.round(rr.bottom - vvTop),
       overlap: Math.max(0, Math.round(above - below)),
     };
   });
@@ -143,6 +150,9 @@ function assertInView(m: Layout, label: string) {
   expect(m.restBottom, `${label}: quiet row in view`).toBeLessThanOrEqual(m.H);
   expect(m.mainScrollOver, `${label}: study screen does not overflow viewport`).toBeLessThanOrEqual(1);
   expect(m.overlap, `${label}: nothing covers question or options`).toBe(0);
+  expect(m.mainTop, `${label}: study top aligned with visual viewport`).toBeGreaterThanOrEqual(-1);
+  expect(m.mainBottom, `${label}: study bottom within visual viewport`).toBeLessThanOrEqual(m.H + 1);
+  expect(m.navTop, `${label}: nav top visible in visual viewport`).toBeGreaterThanOrEqual(-1);
   expect(m.wordsTop, `${label}: question clears top nav`).toBeGreaterThanOrEqual(m.navBottom - 1);
   expect(m.wordsCanReadAll, `${label}: question can be read in full`).toBe(true);
   if (m.wordsOverflowY !== 'auto') {
@@ -152,8 +162,8 @@ function assertInView(m: Layout, label: string) {
 }
 
 describe('study screen keeps answering controls in view on long cards', () => {
-  let tmp = '', url = '', browser: Browser | null = null, stand: Models | null = null, stopHost: (() => Promise<void>) | null = null;
-  let cookie = '', tShort = '', tLong = '', tXLong = '', tOrder = '', tSubmit = '';
+  let tmp = '', url = '', browser: Browser | null = null, safariBrowser: Browser | null = null, stand: Models | null = null, stopHost: (() => Promise<void>) | null = null;
+  let cookie = '', tShort = '', tLong = '', tXLong = '', tOrder = '', tRecite = '', tSubmit = '';
 
   beforeAll(async () => {
     const baseTmp = join(homedir(), '.cache/tmp');
@@ -193,6 +203,7 @@ describe('study screen keeps answering controls in view on long cards', () => {
     tLong = await mk('Fit Long', LONG_Q, SHORT_ANS);
     tXLong = await mk('Fit XLong', XLONG_Q, SHORT_ANS);
     tSubmit = await mk('Fit Submit', LONG_Q, SHORT_ANS);
+    tRecite = await mk('Fit Recite', 'Recite the opening two lines of Ozymandias.', 'I met a traveller from an antique land,\nWho said—Two vast and trunkless legs of stone', { kind: 'recite', before: 'Percy Bysshe Shelley (1818)', line: 'I met a traveller from an antique land,\nWho said—Two vast and trunkless legs of stone', hide: 'all' });
     tOrder = await mk('Fit Order', LONG_Q, 'First, Second, Third, Fourth', {
       kind: 'order',
       items: [
@@ -204,9 +215,12 @@ describe('study screen keeps answering controls in view on long cards', () => {
     });
 
     browser = await chromium.launch({ ...(BROWSERS[0] ? { executablePath: BROWSERS[0] } : {}), args: FLAGS });
+    const wkPath = webkit.executablePath();
+    if (wkPath && existsSync(wkPath)) safariBrowser = await webkit.launch({ executablePath: wkPath }).catch(() => null);
   }, 60_000);
 
   afterAll(async () => {
+    await safariBrowser?.close();
     await browser?.close();
     await stopHost?.();
     await stand?.stop();
@@ -362,4 +376,87 @@ describe('study screen keeps answering controls in view on long cards', () => {
       await slow.close();
     }
   }, 45_000);
+  it('keeps study aligned under iOS Safari visualViewport keyboard pan, safe areas, iPhone SE, and landscape keyboards', async () => {
+    const engines: Array<{ name: string; b: Browser }> = [{ name: 'chromium', b: browser! }];
+    if (safariBrowser) engines.push({ name: 'webkit', b: safariBrowser });
+
+    const [cname, cval] = cookie.split('=');
+    for (const { name, b } of engines) {
+      // 1. Simulated iOS Safari keyboard: layout viewport stays 844px, visualViewport shrinks to 430px AND pans offsetTop to +210px.
+      const panCtx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+      await panCtx.addCookies([{ name: cname!, value: cval!, url }]);
+      await panCtx.addInitScript(() => {
+        const listeners: Record<string, Set<(e: Event) => void>> = { resize: new Set(), scroll: new Set() };
+        const state = { width: 390, height: 844, offsetTop: 0, offsetLeft: 0, pageTop: 0, pageLeft: 0, scale: 1 };
+        const fakeVV = {
+          get width() { return state.width; },
+          get height() { return state.height; },
+          get offsetTop() { return state.offsetTop; },
+          get offsetLeft() { return state.offsetLeft; },
+          get pageTop() { return state.pageTop; },
+          get pageLeft() { return state.pageLeft; },
+          get scale() { return state.scale; },
+          addEventListener(type: string, fn: (e: Event) => void) { listeners[type]?.add(fn); },
+          removeEventListener(type: string, fn: (e: Event) => void) { listeners[type]?.delete(fn); },
+        };
+        Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => fakeVV });
+        (window as unknown as { __iosKbd: (next: { height: number; offsetTop: number }) => void }).__iosKbd = ({ height, offsetTop }) => {
+          state.height = height; state.offsetTop = offsetTop; state.pageTop = offsetTop;
+          for (const fn of listeners.resize!) fn(new Event('resize'));
+          for (const fn of listeners.scroll!) fn(new Event('scroll'));
+        };
+      });
+      try {
+        const page = await panCtx.newPage();
+        for (const card of [{ label: 'short', topic: tShort }, { label: 'long368', topic: tLong }, { label: 'xlong595', topic: tXLong }, { label: 'recite', topic: tRecite }]) {
+          await page.goto(url + 'study/' + card.topic);
+          await page.waitForSelector('main[data-phase="ask"]');
+          await page.evaluate(() => { document.documentElement.style.setProperty('--safe-t', '47px'); document.documentElement.style.setProperty('--safe-b', '34px'); });
+          await settled(page);
+
+          await page.locator('main textarea').focus();
+          await page.evaluate(() => (window as unknown as { __iosKbd: (x: { height: number; offsetTop: number }) => void }).__iosKbd({ height: 430, offsetTop: 210 }));
+          await settled(page);
+          const mOpen = await measure(page);
+          assertInView(mOpen, `${name} / iOS-pan 430@+210 / ${card.label} / empty`);
+
+          await page.locator('main textarea').fill(LONG_ANS);
+          await settled(page);
+          const mTyped = await measure(page);
+          assertInView(mTyped, `${name} / iOS-pan 430@+210 / ${card.label} / typed`);
+          expect(Math.abs(mTyped.btnBottom - mOpen.btnBottom), `${name} / iOS-pan ${card.label}: 0px button jump`).toBe(0);
+
+          // Dismiss keyboard: visualViewport restores to 844@+0.
+          await page.evaluate(() => (window as unknown as { __iosKbd: (x: { height: number; offsetTop: number }) => void }).__iosKbd({ height: 844, offsetTop: 0 }));
+          await settled(page);
+          assertInView(await measure(page), `${name} / iOS-pan closed 844@+0 / ${card.label}`);
+        }
+      } finally {
+        await panCtx.close();
+      }
+
+      // 2. Tight physical phone keyboard heights: iPhone SE portrait (375x330) and landscape phone keyboard (844x200).
+      for (const size of [{ label: 'iPhone SE kbd 375x330', width: 375, height: 330 }, { label: 'landscape kbd 844x200', width: 844, height: 200 }]) {
+        const ctx = await b.newContext({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+        await ctx.addCookies([{ name: cname!, value: cval!, url }]);
+        try {
+          const page = await ctx.newPage();
+          for (const card of [{ label: 'long368', topic: tLong }, { label: 'recite', topic: tRecite }]) {
+            await page.goto(url + 'study/' + card.topic);
+            await page.waitForSelector('main[data-phase="ask"]');
+            await settled(page);
+            const m0 = await measure(page);
+            assertInView(m0, `${name} / ${size.label} / ${card.label} / empty`);
+            await page.locator('main textarea').fill(LONG_ANS);
+            await settled(page);
+            const m1 = await measure(page);
+            assertInView(m1, `${name} / ${size.label} / ${card.label} / typed`);
+            expect(Math.abs(m1.btnBottom - m0.btnBottom), `${name} / ${size.label} / ${card.label}: 0px button jump`).toBe(0);
+          }
+        } finally {
+          await ctx.close();
+        }
+      }
+    }
+  }, 90_000);
 });
