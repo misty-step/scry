@@ -7,7 +7,7 @@ export interface SayHandle { focus(): void; blur(): void }
 export function Say({ value, onChange, onSend, placeholder, label = placeholder, disabled, before, mic, ref, lines = 5 }: { value: string; onChange(v: string): void; onSend(): void; placeholder: string; label?: string; disabled?: boolean; before?: ReactNode; /** What sits at the end while nothing is typed. */ mic?: ReactNode; ref?: Ref<SayHandle>; lines?: number }) {
   const box = useRef<HTMLTextAreaElement>(null);
   useImperativeHandle(ref, () => ({ focus: () => box.current?.focus({ preventScroll: true }), blur: () => box.current?.blur() }));
-  useLayoutEffect(() => { const el = box.current!; el.style.height = '0'; el.style.height = Math.min(el.scrollHeight, 24 * lines + 28) + 'px'; }, [value, lines]);
+  useLayoutEffect(() => { const el = box.current!, cap = 24 * lines + 28; el.style.maxHeight = cap + 'px'; el.style.height = '0'; el.style.height = Math.min(el.scrollHeight, cap) + 'px'; }, [value, lines]);
   const key = (e: KeyboardEvent) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (value.trim()) onSend(); } };
   return <form className={s.say} onSubmit={(e) => { e.preventDefault(); if (value.trim()) onSend(); }} onClick={() => box.current?.focus()}>
     {before}
