@@ -1,7 +1,7 @@
 /** What people say to Scry, understood on the device, and what Scry says back when nobody is looking at the screen. */
 import { describe, expect, it } from 'vitest';
 import type { Judgement, Question, Reply, Step } from '../src/shared/types';
-import { answer, missing, orderOf, question, reply, verdict, which, worksByEar } from '../src/web/talk/by-ear';
+import { answer, missing, orderOf, question, readingQuestion, reply, verdict, which, worksByEar } from '../src/web/talk/by-ear';
 import { base64, ogg, wav } from '../src/web/talk/clip';
 import { asks, chosen, command, nothingElse, wonders } from '../src/web/talk/commands';
 import { LOST, openers } from '../src/web/talk/openers';
@@ -54,6 +54,24 @@ describe('what is said', () => {
     const lines = question(choose, step) as string[], order = orderOf(choose, step.key); expect(lines[0]).toBe('What bumps together in a storm cloud?'); expect(lines.slice(1).map((l) => l.split(': ')[0])).toEqual(['First', 'Second', 'Third']);
     lines.slice(1).forEach((l, i) => { expect(l).toContain((choose.body as { options: { text: string }[] }).options[order[i]!]!.text); expect(reply(choose, step.key, ['the first', 'the second', 'the third'][i]!)).toMatchObject({ how: 'spoken', pick: [order[i]] }); });
     expect(reply(choose, step.key, 'the moon')).toBeNull(); expect(reply(choose, step.key, 'the frozen stuff', order.indexOf(0))).toMatchObject({ pick: [0] }); expect(reply(choose, step.key, 'the first', null)).toBeNull(); expect(which(choose)).toBe('First, second or third?');
+  });
+  it('matches plain speech to formatted prompts and only the choice being read, after any audio', () => {
+    const texts = ['*rain*', '**rain** clouds', '{雨|あめ}'], plain = ['rain', 'rain clouds', '雨'];
+    const q: Question = { ...choose, prompt: 'What does *rain* mean?', media: { kind: 'audio', src: 'say:Listen.', alt: '' }, body: { kind: 'choose', right: 2, options: texts.map((text) => ({ text, note: '' })) } };
+    const reading = (s: string | null) => readingQuestion(q, step, s);
+    for (const s of [null, 'What does rain mean?', 'Listen.']) expect(reading(s)).toEqual({ active: [], extra: '' });
+    const lines = question(q, step);
+    orderOf(q, step.key).forEach((index, i) => {
+      const said = `${['First', 'Second', 'Third'][i]}: ${plain[index]}.`;
+      expect(reading(said)).toEqual({ active: [i], extra: '' });
+      expect(reading(String(lines[i + 2]))).toEqual(reading(said));
+    });
+    expect(reading('Which one?')).toEqual({ active: [], extra: 'Which one?' });
+  });
+  it('highlights both choices when they are read in one sentence', () => {
+    const q: Question = { ...choose, body: { kind: 'choose', right: 0, options: [{ text: '*Rain*', note: '' }, { text: '`Snow`', note: '' }] } };
+    const said = orderOf(q, step.key)[0] === 0 ? 'Rain, or Snow?' : 'Snow, or Rain?';
+    expect(readingQuestion(q, step, said)).toEqual({ active: [0, 1], extra: '' });
   });
   it('asks between two short ones the way people do', () => { const two: Question = { ...choose, body: { kind: 'choose', right: 1, options: [{ text: 'the bang', note: '' }, { text: 'the flash', note: '' }] } as Question['body'] }; expect(question(two, step)[1]).toMatch(/^The (bang, or the flash|flash, or the bang)\?$/); });
   it('gives the line before the one it asks for, or the name of the text', () => {
