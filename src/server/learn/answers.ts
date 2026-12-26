@@ -82,14 +82,20 @@ async function mixedUp(ctx: Ctx, idea: string, answer: string, words: string): P
   await ensureApart(ctx, idea, other);
 }
 
+/** Look up an owner's answer by server ID (a_…) or client idempotency key, so offline corrections sync cleanly even across restarts. */
+export async function findAnswer(ctx: Ctx, ref: string): Promise<StoredAnswer | null> {
+  if (!ref) return null;
+  return (await stored(ctx, 'id', ref)) ?? (await stored(ctx, 'key', ref));
+}
+
 /** Change how an answer was judged, or take it back, however long ago it was. Everything it did to memory is worked out again. */
 export async function change(ctx: Ctx, id: string, outcome: Outcome | 'void', also: D1PreparedStatement[] = []): Promise<Result> {
-  const a = await stored(ctx, 'id', id); if (!a) throw new Fault('not_found', 'That answer is not here.', '`history` lists the ones that are.');
+  const a = await findAnswer(ctx, id); if (!a) throw new Fault('not_found', 'That answer is not here.', '`history` lists the ones that are.');
   const q = json(a.asked, {} as Question), first = json(a.was ?? a.judged, NOTHING), kind = q.body?.kind ?? '', back = outcome === 'void', now = back ? told({ ...a, kind }) : overruled(verdicts({ idea: a.idea, kind }, first, a.help), outcome);
   const judged: Judgement = back ? json(a.judged, NOTHING) : { ...first, outcome, by: 'you', parts: outcome === 'right' ? first.parts.map((p) => ({ ...p, got: 'yes' as const })) : first.parts };
   const settled = await settle(ctx, [...now].map(([idea, o]): Said => ({ idea, at: a.at, answer: a.id, question: a.question, tz: a.tz || ctx.tz, outcome: back ? 'void' : o, help: 0, already: a.already, main: idea === a.idea })), [
-    back ? ctx.db.prepare('UPDATE answer SET void=1 WHERE id=?').bind(id) : ctx.db.prepare('UPDATE answer SET void=0, outcome=?, judged=?, was=COALESCE(was,judged) WHERE id=?').bind(outcome, JSON.stringify(judged), id), ...also,
+    back ? ctx.db.prepare('UPDATE answer SET void=1 WHERE id=?').bind(a.id) : ctx.db.prepare('UPDATE answer SET void=0, outcome=?, judged=?, was=COALESCE(was,judged) WHERE id=?').bind(outcome, JSON.stringify(judged), a.id), ...also,
   ]);
   const own = settled.get(a.idea);
-  return result(ctx, { ...a, expected: own?.around.get(id)?.expected ?? null }, q, judged, own?.memory ?? null, own?.recall ?? 0);
+  return result(ctx, { ...a, expected: own?.around.get(a.id)?.expected ?? null }, q, judged, own?.memory ?? null, own?.recall ?? 0);
 }

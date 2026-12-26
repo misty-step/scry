@@ -7,7 +7,7 @@ import { ensureLessons } from '../lesson/ahead.ts';
 import { topicRow } from '../library/read.ts';
 import { ensureQuestions, fixQuestion, writeAhead } from '../make/more.ts';
 import { op } from '../ops/define.ts';
-import { change, give } from './answers.ts';
+import { change, findAnswer, give } from './answers.ts';
 import { forecast as forecastOf } from './forecast.ts';
 import { moment, settle } from './log.ts';
 import * as past from './past.ts';
@@ -76,20 +76,20 @@ const answer = op({
 
 const overrule = op({
   name: 'overrule', summary: 'Change how one answer was judged. Always honoured.', reach: 'core', writes: true,
-  detail: 'Use when the person says the judgement was wrong, or that a question was unfair (outcome "void" takes the answer back entirely). Any answer, however old.',
-  input: z.object({ answer: z.string().describe('Answer ID, like a_4h8s2k6w0t'), outcome: z.enum(['right', 'close', 'miss', 'void']) }),
+  detail: 'Use when the person says the judgement was wrong, or that a question was unfair (outcome "void" takes the answer back entirely). Any answer, however old. Accepts either the server answer ID (a_…) or the offline idempotency key sent to `answer`.',
+  input: z.object({ answer: z.string().describe('Answer ID (a_…) or client idempotency key from `answer`'), outcome: z.enum(['right', 'close', 'miss', 'void']) }),
   run: (ctx, { answer, outcome }): Promise<Result> => change(ctx, answer, outcome),
 });
 
 const doubt = op({
   name: 'doubt', summary: 'Say a question is wrong, unclear or unfair. It is not asked again until it is fixed.', reach: 'core', writes: true,
-  detail: 'If an answer was just given to it, pass that too: whatever it cost is taken back.',
-  input: z.object({ question: z.string().describe('Question ID, like q_7m1c5d9x2a'), answer: z.string().describe('Answer ID, like a_4h8s2k6w0t').optional(), why: z.string().max(500).default('') }),
+  detail: 'If an answer was just given to it, pass that too (its ID or offline idempotency key): whatever it cost is taken back.',
+  input: z.object({ question: z.string().describe('Question ID, like q_7m1c5d9x2a'), answer: z.string().describe('Answer ID (a_…) or client idempotency key from `answer`').optional(), why: z.string().max(500).default('') }),
   async run(ctx, { question, answer, why }): Promise<{ did: Did }> {
-    const [q, a] = await Promise.all([ctx.db.prepare('SELECT id FROM question WHERE id=? AND owner=? AND deleted_at=0').bind(question, ctx.owner).first(), answer ? ctx.db.prepare('SELECT question FROM answer WHERE id=? AND owner=?').bind(answer, ctx.owner).first<{ question: string }>() : null]);
+    const [q, a] = await Promise.all([ctx.db.prepare('SELECT id FROM question WHERE id=? AND owner=? AND deleted_at=0').bind(question, ctx.owner).first(), answer ? findAnswer(ctx, answer) : null]);
     if (!q) throw new Fault('not_found', 'That question is gone.', 'Call `study` for the next one.');
-    if (answer && a?.question !== question) throw new Fault('bad_input', 'That answer was not to this question.', 'Send the ID that `answer` returned, or leave it out.');
-    if (answer) await change(ctx, answer, 'void');
+    if (answer && a?.question !== question) throw new Fault('bad_input', 'That answer was not to this question.', 'Send the ID or key from `answer`, or leave it out.');
+    if (a) await change(ctx, a.id, 'void');
     const did = await new Changes(ctx, 'doubt').update('question', question, { state: 'doubted', updated_at: ctx.now }).commit(answer ? 'Taken back, and set aside until it is put right' : 'Set aside until it is put right', question);
     ctx.later(fixQuestion(ctx, question, why));
     return { did };

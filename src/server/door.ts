@@ -2,7 +2,7 @@ import { same } from './account/signature.ts';
 import type { Env } from './env.ts';
 
 /** What has a lock of its own: Stripe signs what it sends, an agent brings a token that only someone inside could have made, and a deploy asks whether it is up. */
-const OWN = (path: string, bearer: boolean) => path === '/webhooks/stripe' || path === '/healthz' || (bearer && /^\/(mcp|openapi\.json|api\/v[12])(\/|$)/.test(path));
+const OWN = (path: string, bearer: boolean) => path === '/webhooks/stripe' || path === '/healthz' || path === '/api/health' || (bearer && /^\/(mcp|openapi\.json|llms\.txt|api\/v[12])(\/|$)/.test(path));
 
 /**
  * A preview is on the open internet and is nobody's business. With GATE set, a browser gets in once with ?gate=<the word> and stays in; a script sends the

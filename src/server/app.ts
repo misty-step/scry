@@ -85,14 +85,26 @@ app.all('/api/auth/*', (c) => identity(c.env, mountOf(c.env, c.req.raw), (e) => 
 const describe = (o: Op) => ({ name: o.name, summary: o.summary, detail: o.detail ?? '', writes: o.writes, input: z.toJSONSchema(o.input, { io: 'input' }) });
 app.get('/api/v2', (c) => c.json({ about: 'Send POST /api/v2/<name> with JSON. Reads also answer GET with ?input=<json>. Authorize with "Bearer scry_…".', operations: Object.values(ops as unknown as Record<string, Op>).filter((o) => o.reach !== 'app').map((o) => ({ name: o.name, summary: o.summary, writes: o.writes })) }));
 make.routes(app); talk.routes(app); account.routes(app); agents.routes(app); bring.routes(app);
+/** Parse JSON sent to an operation, turning malformed syntax into 400 bad_input instead of 500 broken. */
+function parseInput(raw: string, where: string): unknown {
+  if (!raw.trim()) return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Fault('bad_input', `${where} must be a JSON object.`, 'Send a JSON object like {}.');
+    return parsed;
+  } catch (e) {
+    if (e instanceof Fault) throw e;
+    throw new Fault('bad_input', `${where} is not valid JSON.`, 'Send a valid JSON object.');
+  }
+}
 app.get('/api/v2/:op', async (c) => {
   const o = (ops as unknown as Record<string, Op>)[c.req.param('op')];
   if (!o) throw new Fault('not_found', 'There is no such operation.', 'GET /api/v2 lists them.');
   if (o.writes || c.req.query('describe') !== undefined || (!c.req.header('authorization') && !c.req.header('cookie'))) return c.json(describe(o));
   const { input, ...query } = c.req.query();
-  return c.json(await run(await who(c), o.name, input ? JSON.parse(input) : Object.fromEntries(Object.entries(query).map(([k, v = '']) => [k, /^(true|false|-?\d+(\.\d+)?)$/.test(v) ? JSON.parse(v) : v]))) as object);
+  return c.json(await run(await who(c), o.name, input !== undefined ? parseInput(input, 'The input query parameter') : Object.fromEntries(Object.entries(query).map(([k, v = '']) => [k, /^(true|false|-?\d+(\.\d+)?)$/.test(v) ? JSON.parse(v) : v]))) as object);
 });
-app.post('/api/v2/:op', async (c) => c.json(await run(await who(c), c.req.param('op'), await c.req.json().catch(() => ({}))) as object));
+app.post('/api/v2/:op', async (c) => c.json(await run(await who(c), c.req.param('op'), parseInput(await c.req.text(), 'The request body')) as object));
 
 /**
  * What the app's page may load and run: our own files and nothing else, so that nothing hidden in a deck, a web page or a model's answer

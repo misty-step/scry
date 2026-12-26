@@ -49,7 +49,7 @@ async function catchUp(ctx: Ctx) {
 
 /** Keep ideas findable by meaning. Nobody has to call this: whatever is missing is made when it is needed. */
 export async function remember(ctx: Ctx, ideas: string[]): Promise<void> {
-  if (!ideas.length) return;
+  if (!ideas.length || !ctx.env.OPENROUTER_API_KEY) return;
   if (ideas.length > BATCH * 2) { await theRest(ctx); return; }
   await embed(ctx, (await ctx.db.prepare(`SELECT i.id, ${TEXT} text ${MISSING} AND i.id IN (SELECT value FROM json_each(?))`).bind(ctx.owner, JSON.stringify(ideas)).all<Bare>()).results);
 }
