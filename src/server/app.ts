@@ -60,7 +60,8 @@ export async function run(ctx: Ctx & { writes?: boolean }, name: string, input: 
 export const app = new Hono<App>({ strict: false });
 app.onError((e, c) => {
   if (e instanceof Fault) return c.json({ error: { code: e.code, message: e.message, fix: e.fix } }, e.status);
-  console.error(c.req.method, c.req.path, e.stack ?? e);
+  // A malformed reply from the sample judge can include the visitor's words in a parse error.
+  console.error(c.req.method, c.req.path, /^\/api\/sample\/?$/.test(c.req.path) ? e.name : e.stack ?? e);
   return c.json({ error: { code: 'broken', message: 'Something broke on our side.', fix: 'Try again. If it keeps happening, tell us from Settings.' } }, 500);
 });
 app.use('*', async (c, next) => { await next(); c.header('X-Content-Type-Options', 'nosniff'); c.header('Referrer-Policy', 'same-origin'); after(c); });

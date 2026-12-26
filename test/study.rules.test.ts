@@ -136,6 +136,10 @@ describe('what waits on the device', () => {
   });
   it('changes the answer it is about once that has an ID', async () => {
     const sent: unknown[] = [], line = { up: false }, box = new Outbox({ shelf: memoryShelf(), now: Date.now, who: () => 'x', send: async (op, i) => { if (!line.up) throw offline(); sent.push([op, i.answer]); return { id: 'a_7' }; } });
-    void box.post('answer', {}, { key: 'k' }); const about = box.post('overrule', { outcome: 'right' }, { key: 'k:r', of: 'k' }); await about.waits; line.up = true; box.nudge(); await about.done; expect(sent).toEqual([['answer', undefined], ['overrule', 'a_7']]);
+    const first = box.post('answer', {}, { key: 'k' }); const about = box.post('overrule', { outcome: 'right' }, { key: 'k:r', of: 'k' }); await about.waits;
+    expect(box.unsent()).toEqual({ answers: 1, changes: 1 });
+    line.up = true; box.nudge(); await first.done;
+    expect(box.unsent()).toEqual({ answers: 0, changes: 1 });
+    await about.done; expect(box.unsent()).toEqual({ answers: 0, changes: 0 }); expect(sent).toEqual([['answer', undefined], ['overrule', 'a_7']]);
   });
 });

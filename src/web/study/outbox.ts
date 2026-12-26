@@ -56,6 +56,11 @@ export class Outbox {
   has(key: string) { return this.list.some((e) => e.key === key); }
   /** How many answers wait to be read. */
   waiting = () => this.mine().filter((e) => e.op === 'answer' && e.waited).length;
+  /** Signing out would also lose lessons, corrections and other changes queued on this device. */
+  unsent() {
+    const pending = this.mine().filter((e) => e.waited), answers = pending.filter((e) => e.op === 'answer').length;
+    return { answers, changes: pending.length - answers };
+  }
   /** Told when answers that had to wait have been read. */
   onRead(f: (answers: unknown[]) => void) { this.ears.add(f); return () => { this.ears.delete(f); }; }
   subscribe = (f: () => void) => { this.watchers.add(f); return () => { this.watchers.delete(f); }; };

@@ -1,5 +1,13 @@
 # Scry
 
+## v0.19.1 · 26 December 2026
+
+When you correct a judgement offline, the old schedule stays hidden as you reconnect. Signing out warns you about unsent corrections and lessons too.
+
+PDFs, scans and long recordings now use the same reader as photos and short clips. Long recordings can use more of your allowance. Scry checks that there is room before it starts. When two jobs need the same allowance, one waits for the other to finish.
+
+If a provider sends a sample answer back in an error, Scry keeps it out of the log.
+
 ## v0.19.0 · 23 December 2026
 
 Say what you want to learn. Scry teaches it, asks you about it and brings it back as you start to forget. Your account, plan, library and past answers come with you.

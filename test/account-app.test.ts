@@ -171,6 +171,7 @@ test('an agent is said to be what it is, and two of one name are told apart by t
     .toEqual(['Used 5 minutes ago', 'Reads only · used 5 minutes ago', 'Not used yet', 'Added on December 19 · used 5 minutes ago', 'Added on December 19, not used since', 'Reads only · added on December 19, not used since', 'Added 5 minutes ago']);
 });
 test('signing out says what only this device has', () => {
+  expect(notSent(0, 0, 1)).toContain('Signing out now loses it.');
   expect(notSent(1, 0)).toBe('This device still has an answer from when you were offline. Open your library online and it goes. Signing out now loses it.');
   expect(notSent(0, 1)).toContain('still has a message from'); expect(notSent(3, 2)).toBe('This device still has 3 answers and 2 messages from when you were offline. Open your library online and they go. Signing out now loses them.');
 });

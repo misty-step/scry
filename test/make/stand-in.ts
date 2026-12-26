@@ -186,7 +186,7 @@ const page = (title: string, by: string, body: string) => `<!doctype html><html 
 const prose = (title: string, lines: string[]) => page(title, 'E. Harbour', `<p>${lines.slice(0, 3).join(' ')}</p><h2>Why some are higher</h2><p>${lines.slice(3).join(' ')}</p>`);
 /** A page of the pretend web. Anything under example.org can be read; the rest is not there. */
 export function web(address: string): { type: string; body: string; status?: number; to?: string } | null {
-  const u = new URL(address); if (u.hostname === 'www.youtube.com') return { type: 'application/json', body: u.pathname === '/oembed' ? JSON.stringify({ title: 'Two tides a day', author_name: 'Harbour School' }) : '{"lengthSeconds":"130"}' };
+  const u = new URL(address); if (u.hostname === 'www.youtube.com') return { type: 'application/json', body: u.pathname === '/oembed' ? JSON.stringify({ title: 'Two tides a day', author_name: 'Harbour School' }) : u.searchParams.get('v') === 'longharbour' ? '{"lengthSeconds":"3600"}' : '{"lengthSeconds":"130"}' };
   if (!/(?:^|\.)example\.(?:org|com)$/.test(u.hostname)) return null;
   if (/ozymandias/i.test(u.pathname)) return { type: 'text/html; charset=utf-8', body: page('Ozymandias', 'Percy Bysshe Shelley', `<p>${POEM.split('\n').join('<br>\n')}</p>`) };
   if (/moved/.test(u.pathname)) return { type: 'text/html', body: '', status: 302, to: u.searchParams.get('to') ?? 'https://example.org/tides' };

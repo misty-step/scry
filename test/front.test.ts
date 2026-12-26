@@ -2,7 +2,11 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, beforeAll, expect, test } from 'vitest';
+import { afterAll, beforeAll, expect, test, vi } from 'vitest';
+import { z } from 'zod';
+import type { Ctx, Env } from '../src/server/env.ts';
+import { NOBODY } from '../src/server/models/meter.ts';
+import { write } from '../src/server/models/openrouter.ts';
 import { bundleServer } from '../scripts/bundle.mjs';
 import { host } from '../scripts/host.mjs';
 import { ALL, EACH, neighbourhood } from '../src/server/account/sample.ts';
@@ -26,6 +30,20 @@ test('a visitor is judged like anyone else, and nothing they typed is kept', asy
   expect(w.models.calls.length).toBeGreaterThan(1);
   const tables = (await w.db.prepare(`SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE '%fts%' AND name NOT LIKE '\\_%' ESCAPE '\\'`).all<{ name: string }>()).results;
   for (const { name } of tables) expect(JSON.stringify((await w.db.prepare(`SELECT * FROM "${name}"`).all()).results), name).not.toMatch(/SOUND-IS-FASTER|203\.0\.113/);
+});
+
+test('a provider echoing a sample answer on failure cannot put it in the log', async () => {
+  const answer = 'my private guess', env = { LOCAL: '1', OPENROUTER_API_KEY: 'test', DB: w.db } as Env;
+  const ctx: Ctx = { owner: NOBODY, env, db: w.db, now: Date.now(), email: '', tz: 'UTC', actor: 'scry', home: '', later: () => {} };
+  const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const send = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(answer, { status: 400 }))
+    .mockImplementation(async () => Response.json({ choices: [{ message: { content: answer } }] }));
+  try {
+    const ask = () => write(ctx, 'judge_again', 'Read the answer', answer, z.object({ parts: z.array(z.string()) }));
+    await expect(ask()).rejects.toMatchObject({ cause: '400' });
+    await expect(ask()).rejects.toMatchObject({ cause: 'shape' });
+    expect(JSON.stringify(logged.mock.calls)).not.toContain(answer);
+  } finally { send.mockRestore(); logged.mockRestore(); }
 });
 
 test('each address has so many, everybody together so many, and then the answer comes without a judge', async () => {

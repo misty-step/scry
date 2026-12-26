@@ -2,7 +2,7 @@
 //   node scripts/scenes.mjs make <slug> [--only <words of a title>] [--spend 2]   draws what src/starters/scenes/<slug>.json asks for and is not in the work folder yet, checks it, and says what to look at. --cheap never asks the strong model
 //   node scripts/scenes.mjs night <slug> [--only …]                                the same pictures by night, for those drawn and looked at
 //   node scripts/scenes.mjs ship <slug>                                           web files and the topic itself, for every lesson that has all its pictures by day and by night. The others stay as they are. Look at every picture first, by day and by night.
-//   node scripts/scenes.mjs eval [--judge typesafe/jev-1.16]                      how well the checks tell the pictures in test/scenes apart. Half a minute, two cents. Run it whenever a model or a prompt changes.
+//   node scripts/scenes.mjs eval [--judge <model>]                      how well the checks tell the pictures in test/scenes apart. Half a minute, two cents. Run it whenever a model or a prompt changes.
 // To have one drawn again, delete it from the work folder (~/.cache/scry-scenes/<slug>). Every try is kept in its folder `tries`: a better one can be copied back. What a topic has cost in all is in its `spent.txt`.
 import './key.mjs';
 import { execFile } from 'node:child_process';
@@ -11,11 +11,12 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { asks, first, looks, next, night, PASS, weakest } from '../src/server/lesson/engraving.ts';
+import { privacy, ROUTES } from '../src/server/models/routes.ts';
 import { root } from './host.mjs';
 
 const [what, slug = 'remember', ...args] = process.argv[2] === 'eval' ? ['eval', 'remember', ...process.argv.slice(3)] : process.argv.slice(2), option = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d);
 if (!['make', 'night', 'ship', 'eval'].includes(what)) { console.error('node scripts/scenes.mjs make|night|ship <slug>, or eval'); process.exit(64); }
-const CHEAP = 'microsoft/mai-image-2.7-flash', STRONG = 'google/gemini-nano-banana-3', JUDGE = option('--judge', 'google/gemini-decision-2'), LIMIT = Number(option('--spend', 2));
+const CHEAP = ROUTES.engrave.model, STRONG = ROUTES.picture.model, JUDGE = option('--judge', ROUTES.look.model), LIMIT = Number(option('--spend', 2));
 const work = join(homedir(), '.cache/scry-scenes', slug), briefs = JSON.parse(await readFile(join(root, `src/starters/scenes/${slug}.json`), 'utf8')), named = (title, n) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + n, there = (f) => access(f).then(() => true, () => false);
 const magick = async (...a) => (await promisify(execFile)('magick', a, { encoding: 'buffer', maxBuffer: 1 << 26 })).stdout, small = (file, w = 640) => magick(file, '-resize', `${w}x${w}`, '-background', 'white', '-flatten', '-type', 'TrueColor', '-quality', '88', 'jpg:-');
 // Some come on cream paper. In the app the page is the paper, so its colour becomes white.
@@ -32,10 +33,10 @@ async function post(path, body, ms) {
 }
 /** What this run cost, and the topic so far. */
 const bill = async () => { const f = join(work, 'spent.txt'), all = spent + Number((await there(f)) ? await readFile(f, 'utf8') : 0); await mkdir(work, { recursive: true }); await writeFile(f, all.toFixed(4)); return `$${spent.toFixed(2)}, $${all.toFixed(2)} for ${slug} in all`; };
-const draw = async (model, prompt, from) => Buffer.from((await post('images', { model, prompt, aspect_ratio: '1:1', input_references: from.map(shown), provider: { data_collection: 'deny', zdr: true } }, 90_000)).data[0].b64_json, 'base64');
+const draw = async (model, prompt, from) => Buffer.from((await post('images', { model, prompt, aspect_ratio: '1:1', input_references: from.map(shown), provider: privacy(model) }, 90_000)).data[0].b64_json, 'base64');
 
 async function check(s, image, before, model = JUDGE) {
-  const { answers } = await post('decisions', { model, provider: { data_collection: 'deny' }, state: looks(style.map(shown), shown(image), before && shown(before)), questions: asks(s, !!before) }, 25_000);
+  const { answers } = await post('decisions', { model, provider: privacy(model), state: looks(style.map(shown), shown(image), before && shown(before)), questions: asks(s, !!before) }, 25_000);
   const marks = Object.fromEntries(Object.entries(answers).map(([k, v]) => [k, v.noul])); return { ...weakest(marks), marks };
 }
 

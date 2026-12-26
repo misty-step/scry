@@ -1,5 +1,6 @@
 /** Engraved lessons: written, drawn one from the other, looked at, kept as files of whoever they are for. */
 import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
+import { ROUTES } from '../src/server/models/routes.ts';
 import type { Lesson } from '../src/shared/types.ts';
 import { MIN, plateOf } from './fixtures/plate.ts';
 import { world, type Person, type World } from './world.ts';
@@ -12,7 +13,7 @@ let marks: Partial<Record<string, number[]>> = {};
 beforeEach(() => { marks = {}; w.models.calls.length = 0; w.models.slow = () => 0; w.models.fail = null; w.models.decide = (id) => (id === 'hand' ? 'engraving' : marks[id]?.length ? ['', marks[id].shift()!] : undefined); });
 const idea = async (who = you, title = `Pump ${++n}`) => { const { topic } = await who.call('write_topic', { title, ideas: [{ title, kind: 'concept', claim: 'It works like this.', text: 'A concrete case.', questions: [{ rung: 4, prompt: 'How?', answer: 'Like this' }] }] }); return (await who.call('topic', { id: topic })).ideas[0]!.id; };
 const lessons = async (id: string, who = you): Promise<Lesson[]> => (await who.call('idea', { id })).lessons, steps = (l?: Lesson) => { if (l?.body.kind !== 'steps') throw new Error('no steps'); return l.body.steps; };
-const drawn = () => w.models.calls.filter((c) => c.path === '/v1/images' && c.body.model === 'microsoft/mai-image-2.7-flash'), seen = () => w.models.calls.filter((c) => (c.body.model as string) === 'google/gemini-decision-2'), wrote = (name: string) => w.models.calls.filter((c) => (c.body.response_format as { json_schema?: { name: string } } | undefined)?.json_schema?.name === name).length;
+const drawn = () => w.models.calls.filter((c) => c.path === '/v1/images' && c.body.model === ROUTES.engrave.model), seen = () => w.models.calls.filter((c) => c.body.model === ROUTES.look.model), wrote = (name: string) => w.models.calls.filter((c) => (c.body.response_format as { json_schema?: { name: string } } | undefined)?.json_schema?.name === name).length;
 const files = async (who = you) => (await w.db.prepare(`SELECT id, name, size FROM file WHERE owner=? ORDER BY created_at, name`).bind(who.id).all<{ id: string; name: string; size: number }>()).results, stored = async () => (await w.files.list({ prefix: 'files/' })).objects.length;
 const undo = async () => you.call('undo', { event: (await w.db.prepare(`SELECT MAX(seq) seq FROM event WHERE op='make_lesson'`).first<number>('seq'))! });
 

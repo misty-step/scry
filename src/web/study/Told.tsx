@@ -83,7 +83,7 @@ export function Go({ it, v, told, q, step }: { it: Sitting; v: View; told: Told;
         <Menu side="top" items={more.map((i) => i && { ...i, run: () => { chose.current = true; i.run(); } })}><IconButton icon="more" label="More" onFocus={onMore} /></Menu>
       </span>
     </div>
-    <Ask open={asking} onClose={() => setAsking(false)} about={{ topic: step.topic.id, idea: step.idea.id, question: q.id, ...(result ? { answer: result.id } : {}) }} />
+    <Ask open={asking} onClose={() => setAsking(false)} about={{ topic: step.topic.id, idea: step.idea.id, question: q.id, ...(told.answerId ? { answer: told.answerId } : {}) }} />
     <Again open={reading} onClose={() => setReading(false)} step={step} />
   </>;
 }

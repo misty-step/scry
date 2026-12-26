@@ -183,3 +183,18 @@ test('money held by a call that never came back is free again after ten minutes'
   await hold(60, 400_000); expect(await left()).toBe(whole - 400_000);
   await w.db.prepare('UPDATE reservations SET created_at=unixepoch()-601 WHERE user_id=?').bind(p.id).run(); expect(await left()).toBe(whole);
 });
+
+test('two calls cannot reserve the same allowance, and only a temporary shortfall can be retried', async () => {
+  const { allowance, hold, release, Reserved } = await import('../src/server/models/meter.ts');
+  const p = await w.person(), ctx = { db: w.db, now: Date.now(), owner: p.id } as never;
+  const whole = (await allowance(ctx)).left;
+  const attempts = await Promise.allSettled([hold(ctx, whole), hold(ctx, whole)]);
+  const won = attempts.filter((a) => a.status === 'fulfilled');
+  expect(won).toHaveLength(1);
+  expect(attempts.find((a) => a.status === 'rejected')?.reason).toBeInstanceOf(Reserved);
+  expect((await allowance(ctx)).left).toBe(0);
+  await expect(hold(ctx, whole + 1)).rejects.toThrow('not enough allowance');
+  await release(ctx, won[0]!.value);
+  await release(ctx, await hold(ctx, whole));
+  expect((await allowance(ctx)).left).toBe(whole);
+});

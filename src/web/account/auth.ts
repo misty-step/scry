@@ -24,8 +24,8 @@ export async function auth<T>(path: string, body?: unknown): Promise<T> {
 /** Sends six digits. On someone's own machine nothing is sent: they come straight back. */
 export const askCode = (email: string) => auth<{ code?: string | null }>('email-otp/send-verification-otp', { email, type: 'sign-in' }).then((r) => r.code ?? null);
 
-/** Answers on this device that the server does not have yet. Signing out would lose them. */
-export const unsent = () => outbox.waiting();
+/** Study changes on this device that the server does not have yet. Signing out would lose them. */
+export const unsent = () => outbox.unsent();
 export async function signOut(everywhere = false): Promise<void> {
   await stopHere(everywhere).catch(() => {});
   await auth(everywhere ? 'revoke-sessions' : 'sign-out', {});

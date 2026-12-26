@@ -64,10 +64,12 @@ const HEARD = `Someone wants to learn from this recording without playing it aga
 - pieces: in order, each 10 to 40 seconds long, ending where a sentence ends. "from" is when it begins, as m:ss. "says" is the words spoken, exactly; leave out only stumbles and greetings. "shows" is what is on screen, only where the words need it to make sense, else "".
 If nobody speaks, describe in "shows" what can be learned from what happens, and leave "says" empty.`;
 const Heard = z.object({ title: z.string(), author: z.string(), pieces: z.array(z.object({ from: z.string(), says: z.string(), shows: z.string() })) });
-/** Past this many seconds a smaller model listens: an hour costs ten cents instead of sixty. */
+/** Allow room for longer transcripts after four minutes. */
 const LONG = 240, LONGEST = 95 * 60;
-async function listen(ctx: Ctx, part: Record<string, unknown>, long: boolean, body?: object): Promise<{ title: string; author: string; text: string }> {
-  const heard = await write(ctx, long ? 'watch' : 'read', HEARD, [part], Heard, { name: 'recording', body });
+async function listen(ctx: Ctx, part: Record<string, unknown>, seconds: number, body?: object): Promise<{ title: string; author: string; text: string }> {
+  // About sixty cents per hour. Hold the estimate until the provider reports the actual cost.
+  const reserve = Math.ceil(seconds * 600_000 / 3600);
+  const heard = await write(ctx, seconds > LONG ? 'watch' : 'read', HEARD, [part], Heard, { name: 'recording', body, reserve });
   const text = heard.pieces.filter((p) => (p.says + p.shows).trim()).map((p) => `[${/^(?:\d+:)?\d{1,2}:\d{2}$/.test(p.from) ? p.from : clock(Number(p.from) || 0)}] ${[p.says.trim(), p.shows.trim() && `(On screen: ${p.shows.trim()})`].filter(Boolean).join(' ')}`).join('\n');
   if (text.length < 40) throw new Fault('bad_input', 'Nothing could be heard in that.', 'Send a clearer recording, or say what it is about.');
   return { title: heard.title.trim(), author: heard.author.trim(), text };
@@ -98,7 +100,7 @@ async function readAs(ctx: Ctx, bytes: Uint8Array, name: string, url: string, de
   if (sort === 'book' || sort === 'office') { const b = sort === 'book' ? readEpub(bytes) : readOffice(bytes); if (b.text.length < 80) throw new Fault('bad_input', 'There are hardly any words in that file.', 'Paste the text you want to learn.'); return { kind: sort === 'book' ? 'book' : 'text', title: b.title || called(name) || 'A document', author: b.author, text: b.text }; }
   if (sort === 'audio' || sort === 'video') {
     // A minute of speech is about half a megabyte, a minute of phone video about ten.
-    const long = bytes.length > (sort === 'audio' ? LONG * 8000 : LONG * 80_000), h = await listen(ctx, sort === 'audio' ? { type: 'input_audio', input_audio: { data: new Attached(type, bytes, true), format: ({ 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a' } as Record<string, string>)[type] ?? type.slice(6) } } : { type: 'video_url', video_url: { url: new Attached(type === 'video/quicktime' ? 'video/mov' : type, bytes) } }, long);
+    const seconds = bytes.length / (sort === 'audio' ? 8000 : 80_000), h = await listen(ctx, sort === 'audio' ? { type: 'input_audio', input_audio: { data: new Attached(type, bytes, true), format: ({ 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a' } as Record<string, string>)[type] ?? type.slice(6) } } : { type: 'video_url', video_url: { url: new Attached(type === 'video/quicktime' ? 'video/mov' : type, bytes) } }, seconds);
     return { kind: sort, ...h, title: h.title || called(name) || 'A recording' };
   }
   const text = sort === 'page' || sort === 'text' ? (plainText(bytes) ?? '') : '';
@@ -117,7 +119,7 @@ async function watch(ctx: Ctx, id: string): Promise<Read> {
   const about = ((): { title?: string; author_name?: string } => { try { return JSON.parse(card) as object; } catch { return {}; } })(), length = Number(/"lengthSeconds":"(\d+)"/.exec(page)?.[1] ?? 0);
   if (!card && !page) throw new Fault('bad_input', 'That video would not open.', 'Check that it is public, or paste what it says.');
   if (length > LONGEST) throw new Fault('too_much', `That video is ${clock(length)} long, too much to take in at once.`, 'Send one under an hour and a half.');
-  const h = await listen(ctx, { type: 'video_url', video_url: { url } }, !length || length > LONG, { provider: { only: ['google-ai-studio'] } });
+  const h = await listen(ctx, { type: 'video_url', video_url: { url } }, length || LONGEST, { provider: { only: ['google-ai-studio'] } });
   return { kind: 'video', url, title: about.title || h.title, author: about.author_name || h.author, text: h.text };
 }
 

@@ -1,6 +1,7 @@
 /** From a few words, a link or a file to something worth learning: every road, as the person who asked would find it. */
 import { strToU8, zipSync } from 'fflate';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
+import { ROUTES } from '../src/server/models/routes.ts';
 import type { Env } from '../src/server/env.ts';
 import { rescue, runJob } from '../src/server/make/jobs.ts';
 import { encode } from '../src/server/make/png.ts';
@@ -169,8 +170,17 @@ describe('material', () => {
     const said = w.models.calls.slice(from).filter((c) => shape(c.body) === 'write').map((c) => JSON.parse((c.body.messages as { content: string }[]).at(-1)!.content) as { now: string }); expect(said).toHaveLength(1); expect(said[0]!.now).toMatch(/leave "text" empty/); expect(said[0]!.now).not.toMatch(/unchanged/);
     const i = (await topic(id)).ideas[0]!; expect(await w.db.prepare('SELECT text FROM idea WHERE id=?').bind(i.id).first('text')).toBe(text); expect(await w.db.prepare('SELECT why FROM idea WHERE id=?').bind(i.id).first('why')).not.toBe(''); expect((await questions(i.id)).length).toBeGreaterThan(2);
   });
+  // Compare the requests themselves, including the second pass over scans.
+  const checkReader = (from: number, name: string, count = 1) => {
+    const requests = w.models.calls.slice(from).filter((c) => shape(c.body) === name);
+    expect(requests).toHaveLength(count);
+    for (const { body } of requests) expect(body).toMatchObject({ model: ROUTES.read.model, provider: { data_collection: 'deny', zdr: true } });
+    return requests[0]!.body;
+  };
   test('a PDF: read once, cited by page', async () => {
+    const from = w.models.calls.length;
     const t = await make('', { files: [await upload('%PDF-1.4 pretend', 'application/pdf', 'tides_and_harbours.pdf')] }), all = await cites(t.id); expect(all.length).toBeGreaterThan(3); expect(all[0]).toMatchObject({ kind: 'pdf', from: 'Two tides a day', author: 'E. Harbour', place: 'page 1' }); expect(all.at(-1)!.place).toBe('page 2');
+    checkReader(from, 'named');
   });
   test('is asked for as many ideas as it holds: by its length, or by the questions it asks itself', async () => {
     const count = () => Number(/About (\d+) ideas suit/.exec(JSON.stringify(w.models.calls.filter((c) => shape(c.body) === 'outline').at(-1)!.body))![1]), qa = Array.from({ length: 12 }, (_, i) => `Q${i + 1}: What does the harbour master do on day ${i + 1} when the tide is late and the boats are waiting?\nA: He rings the bell and waits for it.`).join('\n\n');
@@ -183,21 +193,43 @@ describe('material', () => {
     const large = await make('', { files: [await upload(pdf(20_600_000), 'application/pdf', 'b.pdf')] }); expect(large).toMatchObject({ state: 'failed', note: 'That PDF is 21 MB, too large to read in one go. Send the chapters you want to learn.' });
   });
   test('a PDF that is only pictures of pages is read too, and cited by page just the same', async () => {
+    const from = w.models.calls.length;
     const t = await make('', { files: [await upload('%PDF-1.4 a scan', 'application/pdf', 'scan0004.pdf')] }), all = await cites(t.id); expect(all.length).toBeGreaterThan(3); expect(all[0]).toMatchObject({ kind: 'pdf', from: 'Two tides a day', place: 'page 1' }); expect(all.at(-1)!.place).toBe('page 2'); expect(all[0]!.text).not.toMatch(/^# /m);
+    checkReader(from, 'named', 2);
   });
   test('a recording: each idea knows its minute, and can be heard again there', async () => {
+    const from = w.models.calls.length;
     const t = await make('', { files: [await upload(new Uint8Array([0x49, 0x44, 0x33, 3, 0, 0, 0, 0, 0, 0, ...Array<number>(400).fill(7)]), 'audio/mpeg', 'harbour talk.mp3')] }), all = await cites(t.id); expect(all[0]).toMatchObject({ kind: 'audio' }); expect(all.map((c) => c.place).every((p) => /^\d+:\d\d$/.test(p))).toBe(true);
+    checkReader(from, 'recording');
   });
   test('a video: the seconds that explain each idea can be watched again', async () => {
+    const from = w.models.calls.length;
     const t = await make('https://www.youtube.com/watch?v=abcdefghijk'); expect(t.ideas.length).toBeGreaterThan(3);
     const clips = (await w.db.prepare(`SELECT l.body FROM lesson l JOIN idea i ON i.id=l.idea WHERE i.topic=? AND l.kind='clip' ORDER BY i.position`).bind(t.id).all<{ body: string }>()).results.map((l) => JSON.parse(l.body) as { url: string; from: number; to: number }); expect(clips).toHaveLength(t.ideas.length);
     for (const c of clips) { expect(c.url).toBe('https://www.youtube.com/watch?v=abcdefghijk'); expect(c.to - c.from).toBeGreaterThanOrEqual(20); }
+    expect(checkReader(from, 'recording').provider).toMatchObject({ only: ['google-ai-studio'] });
+  });
+  test('a long video uses the same reader with room for a longer transcript', async () => {
+    const from = w.models.calls.length;
+    const t = await make('https://www.youtube.com/watch?v=longharbour');
+    expect(t.ideas.length).toBeGreaterThan(3);
+    expect(checkReader(from, 'recording').max_tokens).toBeGreaterThan(ROUTES.read.max);
+  });
+  test('a long recording waits when its estimate exceeds the remaining allowance', async () => {
+    const p = await w.person(), from = w.models.calls.length;
+    await w.db.prepare('UPDATE subscriptions SET period_used_micros=allowance_micros-300000 WHERE user_id=?').bind(p.id).run();
+    const t = await make('https://www.youtube.com/watch?v=longharbour', {}, p);
+    expect(t.state).toBe('failed');
+    expect(t.note).toMatch(/allowance/i);
+    expect(w.models.calls.slice(from).some((c) => shape(c.body) === 'recording')).toBe(false);
   });
   test('a photo of a labelled diagram: one idea a label, found on a copy with the labels covered', async () => {
+    const from = w.models.calls.length;
     const photo = await encode({ width: 200, height: 200, data: new Uint8Array(200 * 200 * 4).fill(240) }), file = await upload(photo, 'image/png', 'IMG_0001.png'), t = await make('', { files: [file] });
     expect(t.ideas.map((i) => i.title)).toEqual(['Nucleus', 'Cell wall', 'Vacuole', 'Chloroplast']);
     const q = (await questions(t.ideas[0]!.id)).find((x) => x.body.kind === 'place')!, body = q.body as Of<'place'>; expect(q.prompt).toBe('Where is the nucleus?'); expect(body.at).toEqual([0.32, 0.38]); expect(body.on).toMatch(/^f_/); expect(body.on).not.toBe(file);
     const seen = await you.raw('media/file/' + body.on), svg = await seen.text(); expect(seen.headers.get('content-type')).toBe('image/svg+xml'); expect(seen.headers.get('content-security-policy')).toMatch(/default-src 'none'.*sandbox/); expect(svg.match(/<rect /g)).toHaveLength(4); expect(svg).not.toMatch(/<script|Nucleus/);
+    checkReader(from, 'photo');
   });
   test('a long paste is read as material, and what it does not say is left out', async () => {
     const text = (web('https://example.org/x')!.body.replace(/<[^>]+>/g, ' ') + ' ').replace(/\s+/g, ' ').repeat(3), t = await make(text); expect(t.kind).toBe('subject'); expect((await cites(t.id))[0]).toMatchObject({ kind: 'text' });

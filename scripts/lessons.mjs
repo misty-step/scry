@@ -1,7 +1,7 @@
-// Draws lessons for a topic that ships with Scry, with the better model, and writes them into src/starters/<slug>.json.
+// Draws lessons for a topic that ships with Scry, with a longer timeout, and writes them into src/starters/<slug>.json.
 //   node scripts/lessons.mjs blue-sky --look ~/blue-sky.html     every idea a drawing would help and that has none, and a page with every drawing side by side
 //   --only "Why Not Violet"    one idea, again · --about "the eye"  what it should show · --play  something to play with instead
-//   --route steps              the everyday model · --allow 1  the most it may spend, in dollars
+//   --route steps              the everyday limits · --allow 1  the most it may spend, in dollars
 // Each is checked in code and put right once. Whether it is true and good to look at only you can say: look at every drawing before it ships.
 import './key.mjs';
 import { build } from 'esbuild';
