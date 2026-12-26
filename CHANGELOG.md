@@ -1,5 +1,9 @@
 # Scry
 
+## v0.19.4 · 26 December 2026
+
+Hands-free questions show readings and emphasis, and formatted choices light up as Scry reads them aloud.
+
 ## v0.19.3 · 26 December 2026
 
 Multiple-choice answers and items to put in order now show readings, italics and other formatting before and after you answer.

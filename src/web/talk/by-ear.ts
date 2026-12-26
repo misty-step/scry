@@ -1,5 +1,6 @@
 /** Studying without looking: what works by ear, and how questions, results and lessons are put into spoken words. */
 import { shuffled } from '../../shared/judge';
+import { bare } from '../../shared/rich';
 import type { Judgement, Lesson, Question, Reply, Step } from '../../shared/types';
 import { chosen } from './commands';
 
@@ -36,6 +37,20 @@ export function question(q: Question, step: Pick<Step, 'key' | 'topic'>): Line[]
     case 'spell': return [prompt, ...(body.units.length <= 8 && /^\p{L}+$/u.test(body.units.map((u) => u.unit).join('')) ? [`${body.units.map((u) => u.unit.toUpperCase()).join(', ')}.`] : [])];
     default: return [prompt, ...sound];
   }
+}
+/** Match the sentence to the line being read, including its ordinal. One short choice can be part of another. */
+export function readingQuestion(q: Question, step: Pick<Step, 'key' | 'topic'>, saying: string | null) {
+  const active: number[] = [];
+  if (!saying) return { active, extra: '' };
+  const lines = question(q, step), words = bare(saying);
+  const at = lines.findIndex((line) => typeof line === 'string' && (line.includes(saying) || (words && bare(line).includes(words))));
+  // Choices follow the prompt and optional recording. Two short choices share a single line.
+  const first = q.media ? 2 : 1;
+  if (q.body.kind === 'choose' && at >= first) {
+    if (lines.length === first + 1) active.push(0, 1);
+    else active.push(at - first);
+  }
+  return { active, extra: at < 0 ? saying : '' };
 }
 /** What they said, as an answer. null when a choice is still needed. `heard`: which one somebody understood, by its place, or null when it was not clear to them either. */
 export function reply(q: Question, key: string, said: string, heard?: number | null): Reply | null {

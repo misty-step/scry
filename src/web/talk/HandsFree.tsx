@@ -12,7 +12,7 @@ import { useKeys } from '../study/keys';
 import { IconButton } from '../ui/Button';
 import { Rich } from '../ui/Rich';
 import { awake, type Awake } from './awake';
-import { begins, count, numeral, question } from './by-ear';
+import { begins, count, numeral, readingQuestion } from './by-ear';
 import { PauseGlyph } from './glyphs';
 import s from './hands-free.module.css';
 import { speakerLevel, useSpeaker } from './speaker';
@@ -115,12 +115,12 @@ function Words({ v, it, saying }: { v: WalkView; it: Session; saying: string | n
   if (phase === 'judging') return <Big text={`“${v.said.replace(/[.\s]+$/, '')}”`} />;
   if (phase !== 'asking' || !q || !step) return <Big text={last.current.saying} />;
   // A line of a text is asked for with the line before it, which is what brings it back.
-  const { body } = q, before = body.kind === 'recite' ? body.before.split('\n').slice(-2).join(' ') : '', options = body.kind === 'choose' ? v.order.map((i) => body.options[i]!.text) : [], on = (o: string) => !!saying?.includes(o.slice(0, 40));
-  const all = [before || q.prompt, before ? q.prompt : body.kind === 'recite' ? step.topic.title : ''] as const, extra = saying && ![...all, ...question(q, step)].some((l) => typeof l === 'string' && l.includes(saying)) ? saying : v.hint;
-  return <Big text={all[0]} small={extra || all[1]}>{options.length > 0 && <ol className={s.options}>{options.map((o, i) => <li key={i} data-now={on(o) || undefined}><b>{i + 1}</b><span><Rich text={o} noLinks /></span></li>)}</ol>}</Big>;
+  const { body } = q, before = body.kind === 'recite' ? body.before.split('\n').slice(-2).join(' ') : '', options = body.kind === 'choose' ? v.order.map((i) => body.options[i]!.text) : [];
+  const { active, extra } = readingQuestion(q, step, saying);
+  return <Big rich text={before || q.prompt} small={extra || v.hint || (before ? q.prompt : body.kind === 'recite' ? step.topic.title : '')}>{options.length > 0 && <ol className={s.options}>{options.map((o, i) => <li key={i} data-now={active.includes(i) || undefined}><b>{i + 1}</b><span><Rich text={o} noLinks /></span></li>)}</ol>}</Big>;
 }
 const CAN = ['hint', 'repeat', 'slower', 'skip', 'I was right', 'pause', 'stop'];
-const Big = ({ text, small, children }: { text: string; small?: string; children?: React.ReactNode }) => <section className={s.words} aria-live="off"><h1 className={s.big} data-long={text.length > 170 ? '3' : text.length > 95 ? '2' : text.length > 48 ? '1' : undefined}>{text}</h1>{small && <p className={s.small}>{small}</p>}{children}</section>;
+const Big = ({ text, small, rich, children }: { text: string; small?: string; rich?: boolean; children?: React.ReactNode }) => <section className={s.words} aria-live="off"><h1 className={s.big} data-long={text.length > 170 ? '3' : text.length > 95 ? '2' : text.length > 48 ? '1' : undefined}>{rich ? <Rich text={text} noLinks /> : text}</h1>{small && <p className={s.small}>{rich ? <Rich text={small} noLinks /> : small}</p>}{children}</section>;
 
 /** What was kept today, each as its picture. */
 function Kept({ ids, it, room }: { ids: string[]; it: Session; room: RefObject<HTMLDivElement | null> }) {
