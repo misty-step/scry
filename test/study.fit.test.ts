@@ -266,6 +266,35 @@ describe('study screen keeps answering controls in view on long cards', () => {
     }
   });
 
+  it('selects a lesson choice when tapping a formatted link label', async () => {
+    const { page, close } = await openPage(VIEWPORTS[4]);
+    try {
+      await page.route('**/api/v2/study', async (route) => {
+        const response = await route.fetch(), study = await response.json();
+        const focus = { x: 0.5, y: 0.5, zoom: 1 };
+        const guess = { prompt: 'Which [number](https://example.test) comes next?', options: ['{二|に} · **[two](https://example.test)**', 'Three'], right: 0 };
+        const steps = [{ say: 'Start at one.', focus, guess }, { say: 'Two comes after one.', focus }];
+        study.steps[0] = { ...study.steps[0], do: 'learn', lesson: { id: 'l_numbers', body: { kind: 'steps', steps } } };
+        await route.fulfill({ response, json: study });
+      });
+      await page.goto(url + 'study/' + tSmallest);
+      await page.getByRole('button', { name: 'Next' }).tap();
+      const choice = page.getByRole('button', { name: /two/ });
+      await choice.waitFor();
+      await settled(page);
+      expect(await choice.locator('a').count()).toBe(0);
+      expect(await page.getByRole('link', { name: 'number' }).count()).toBe(1);
+      expect(await choice.locator('rt').textContent()).toBe('に');
+      await choice.locator('strong').tap();
+      await page.locator('[data-right]').waitFor();
+      await settled(page);
+      expect(await page.locator('[data-right] strong').textContent()).toBe('two');
+      expect(page.context().pages()).toHaveLength(1);
+    } finally {
+      await close();
+    }
+  });
+
   it('formats choices and ordered items before and after answering', async () => {
     const { page, close } = await openPage(VIEWPORTS[4]);
     try {
