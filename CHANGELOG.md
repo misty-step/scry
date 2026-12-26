@@ -1,5 +1,9 @@
 # Scry
 
+## v0.19.3 · 26 December 2026
+
+Multiple-choice answers and items to put in order now show readings, italics and other formatting before and after you answer.
+
 ## v0.19.2 · 26 December 2026
 
 Study questions and feedback now show readings above characters and emphasized words in italics.

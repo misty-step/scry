@@ -24,21 +24,21 @@ function Formula({ tex, show = false }: { tex: string; show?: boolean }) {
 }
 
 /** One line of material, with its marks read (shared/rich.ts). Use it for every question, answer, option and claim. */
-export const Rich = ({ text }: { text: string }): ReactNode => <Pieces of={useMemo(() => pieces(text), [text])} />;
+export const Rich = ({ text, noLinks }: { text: string; noLinks?: boolean }): ReactNode => <Pieces of={useMemo(() => pieces(text), [text])} noLinks={noLinks} />;
 /** An ending written on its own, like -ing, never loses its hyphen at the end of a line. */
 const whole = (text: string) => (text.includes('-') ? text.replace(/(?<![\p{L}\p{N}-])-(?=\p{L})/gu, '-\u2060') : text);
 /** The same, already taken apart. */
-export function Pieces({ of: all }: { of: Piece[] }): ReactNode {
+export function Pieces({ of: all, noLinks }: { of: Piece[]; noLinks?: boolean }): ReactNode {
   if (all.every((p) => p.is === 'text')) return all.length ? whole(all.map((p) => p.text).join('')) : null;
   return all.map((p, k) => {
     switch (p.is) {
       case 'text': return <Fragment key={k}>{whole(p.text)}</Fragment>;
       case 'math': case 'show': return <Formula key={k} tex={p.text} show={p.is === 'show'} />;
       case 'code': return <code key={k} className={s.code}>{p.text}</code>;
-      case 'em': return <em key={k}><Rich text={p.text} /></em>;
-      case 'strong': return <strong key={k} className={s.strong}><Rich text={p.text} /></strong>;
+      case 'em': return <em key={k}><Rich text={p.text} noLinks={noLinks} /></em>;
+      case 'strong': return <strong key={k} className={s.strong}><Rich text={p.text} noLinks={noLinks} /></strong>;
       case 'ruby': return <ruby key={k} className={s.ruby}>{p.text}<rt>{p.over}</rt></ruby>;
-      case 'link': return <a key={k} className={s.link} href={p.to} target="_blank" rel="noreferrer noopener">{p.text}</a>;
+      case 'link': return noLinks ? p.text : <a key={k} className={s.link} href={p.to} target="_blank" rel="noreferrer noopener">{p.text}</a>;
     }
   });
 }

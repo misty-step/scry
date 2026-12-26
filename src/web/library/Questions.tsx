@@ -5,6 +5,7 @@ import { Button } from '../ui/Button';
 import { Byline } from '../ui/Byline';
 import { Input } from '../ui/Field';
 import { Icon } from '../ui/Icon';
+import { Rich } from '../ui/Rich';
 import { changesOf, fieldsOf, kindOf, partsOf, remarksOf, type Fields } from './asking';
 import { SaveOrNot, useDraft, Words } from './Words';
 import s from './questions.module.css';
@@ -44,8 +45,8 @@ function One({ q, open, onOpen, note, onSaved, onDoubt }: { q: Question; open: b
 function Rest({ q }: { q: Question }) {
   const b = q.body, parts = partsOf(q);
   return <>
-    {b.kind === 'choose' && <ul className={s.options}>{b.options.map((o, n) => <li key={n} data-right={n === b.right || undefined}>{o.text}{o.note && <small>{o.note}</small>}</li>)}</ul>}
-    {b.kind === 'order' && <ol className={s.steps}>{b.items.map((t) => <li key={t}><span>{t}</span></li>)}</ol>}
+    {b.kind === 'choose' && <ul className={s.options}>{b.options.map((o, n) => <li key={n} data-right={n === b.right || undefined}><Rich text={o.text} noLinks />{o.note && <small><Rich text={o.note} noLinks /></small>}</li>)}</ul>}
+    {b.kind === 'order' && <ol className={s.steps}>{b.items.map((t) => <li key={t}><span><Rich text={t} noLinks /></span></li>)}</ol>}
     {b.kind === 'recall' && parts.length > 0 && <ul className={s.options}>{parts.map((p, n) => <li key={n} data-right={p.core || undefined}>{p.says}</li>)}</ul>}
     {q.why && <p className={s.why}>{q.why}</p>}
   </>;

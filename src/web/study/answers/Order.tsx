@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Rich } from '../../ui/Rich';
 import { isStill, useKeys } from '../keys';
 import { Mark } from '../Mark';
 import s from '../study.module.css';
@@ -21,7 +22,7 @@ export function Order({ q, body, it, v, told }: Kind<'order'>) {
     <ul ref={list} className={`${s.part} ${c.list}`}>{order.map((i) => {
       const place = told ? i : given.indexOf(i), theirs = said ? said.indexOf(i) : -1, right = theirs === i;
       return <li key={i} data-key={i}><button type="button" className={c.row} data-is={said ? (right ? 'right' : 'mine') : undefined} aria-disabled={!!told || undefined} aria-pressed={told ? undefined : place >= 0} onClick={() => { if (!told) tap(i); }}>
-        <span className={c.place} data-set={place >= 0 || undefined}>{place >= 0 ? place + 1 : ''}</span><span className={c.says}>{body.items[i]}</span>
+        <span className={c.place} data-set={place >= 0 || undefined}>{place >= 0 ? place + 1 : ''}</span><span className={c.says}><Rich text={body.items[i]!} noLinks /></span>
         {said && !right && <small className={c.was}>You said {theirs + 1}</small>}{said && <Mark is={right ? 'right' : 'miss'} />}
       </button></li>;
     })}</ul>

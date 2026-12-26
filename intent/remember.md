@@ -8,6 +8,7 @@
 
    1. Answer by typing, speaking, choosing, ordering, pointing at a map or picture, setting a value, reciting or drawing.
    2. On the map a country is all the land inside its borders, and a river or a desert all of it, not one point.
+   3. Choices and items to put in order show readings above characters, italics and other inline formatting before and after you answer. Tapping any part of an option selects it.
 
 3. **R3 · See what counted and why**
 
