@@ -163,7 +163,7 @@ function assertInView(m: Layout, label: string) {
 
 describe('study screen keeps answering controls in view on long cards', () => {
   let tmp = '', url = '', browser: Browser | null = null, safariBrowser: Browser | null = null, stand: Models | null = null, stopHost: (() => Promise<void>) | null = null;
-  let cookie = '', tShort = '', tLong = '', tXLong = '', tOrder = '', tRecite = '', tSubmit = '';
+  let cookie = '', tShort = '', tLong = '', tXLong = '', tOrder = '', tRecite = '', tSubmit = '', tRecall = '', tChoose = '';
 
   beforeAll(async () => {
     const baseTmp = join(homedir(), '.cache/tmp');
@@ -189,16 +189,21 @@ describe('study screen keeps answering controls in view on long cards', () => {
     await post('api/v2/me', {});
     await post('api/v2/set_prefs', { minutes: 60 });
 
-    const mk = async (title: string, prompt: string, answer: string, body: Record<string, unknown> = { kind: 'recall', accept: [], long: true }) => {
+    const mk = async (title: string, prompt: string, answer: string, body: Record<string, unknown> = { kind: 'recall', accept: [], long: true }, why = 'Core mechanism.') => {
       const r = await post('api/v2/write_topic', {
         title, kind: 'subject', about: '', start: true,
-        ideas: [{ title, claim: answer, text: answer, kind: 'concept', why: 'Core mechanism.', questions: [{ rung: 3, prompt, answer, parts: [{ says: answer, core: true }], why: 'Core mechanism.', body }] }],
+        ideas: [{ title, claim: answer, text: answer, kind: 'concept', why: 'Core mechanism.', questions: [{ rung: 3, prompt, answer, parts: [{ says: answer, core: true }], why, body }] }],
       });
       const made = (await r.json()) as { topic: string; ideas: string[] };
       if (!r.ok) throw new Error('write_topic failed: ' + JSON.stringify(made));
       for (const idea of made.ideas) await post('api/v2/learned', { idea });
       return made.topic;
     };
+    const prompt = 'What does {漢字|かんじ} mean?';
+    tRecall = await mk('Kanji recall', prompt, 'Chinese characters', undefined, 'In Mandarin, the same characters are read *hànzì*.');
+    tChoose = await mk('Kanji choice', prompt, 'Chinese characters', {
+      kind: 'choose', right: 0, options: [{ text: 'Chinese characters', note: '' }, { text: 'Alphabet', note: 'Each {字|じ} is a *character*.' }],
+    });
     tShort = await mk('Fit Short', SHORT_Q, SHORT_ANS);
     tLong = await mk('Fit Long', LONG_Q, SHORT_ANS);
     tXLong = await mk('Fit XLong', XLONG_Q, SHORT_ANS);
@@ -234,6 +239,27 @@ describe('study screen keeps answering controls in view on long cards', () => {
     const page = await context.newPage();
     return { page, close: () => context.close() };
   }
+
+  it('keeps readings and italics in feedback for recall and choice questions', async () => {
+    const { page, close } = await openPage(VIEWPORTS[4]);
+    try {
+      for (const [topic, action, emphasis] of [[tRecall, 'I don’t know', 'hànzì'], [tChoose, 'Alphabet', 'character']] as const) {
+        await page.goto(url + 'study/' + topic);
+        await page.waitForSelector('main[data-phase="ask"]');
+        expect(await page.locator('main h1 ruby rt').allTextContents()).toEqual(['かんじ']);
+        await page.getByRole('button', { name: action }).click();
+        const feedback = page.locator('main[data-phase="told"] > section');
+        await feedback.waitFor();
+        await settled(page);
+        expect(await feedback.locator('ruby rt').allTextContents()).toEqual(topic === tRecall ? ['かんじ'] : ['かんじ', 'じ']);
+        expect(await feedback.locator('em').allTextContents()).toEqual([emphasis]);
+        expect(await feedback.locator('em').evaluate((el) => getComputedStyle(el).fontStyle)).toBe('italic');
+        expect(await feedback.innerText()).not.toMatch(/[{}|*]/);
+      }
+    } finally {
+      await close();
+    }
+  });
 
   async function checkViewport(vp: (typeof VIEWPORTS)[number]) {
     const { page, close } = await openPage(vp, false);

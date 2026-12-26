@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useLocation } from 'wouter';
 import { plain } from '../../shared/judge';
 import { until } from '../../shared/memory';
+import { bare } from '../../shared/rich';
 import type { Question, Step } from '../../shared/types';
 import { openFeedback } from '../account/Feedback';
 import { Grains } from '../grains/Picture';
@@ -13,6 +14,7 @@ import { Lesson } from '../lesson/Lesson';
 import { Ask } from '../talk/Ask';
 import { Button, IconButton } from '../ui/Button';
 import { Menu, type MenuItem } from '../ui/Menu';
+import { Rich } from '../ui/Rich';
 import { Sheet } from '../ui/Sheet';
 import { toast } from '../ui/Toast';
 import { useKeys } from './keys';
@@ -30,16 +32,16 @@ const saidOf = ({ reply, judged }: Told, q: Question) => (judged.outcome === 'ri
 const same = (a: string, b: string) => plain(a) === plain(b);
 
 /** What a screen reader says the moment it is answered. The rest stays on the screen, to be read when they like. */
-export const outLoud = ({ judged }: Told, q: Question) => `${howOf(judged) === 'waiting' ? 'Saved. The answer:' : SPOKEN[judged.outcome]} ${q.answer}`;
+export const outLoud = ({ judged }: Told, q: Question) => `${howOf(judged) === 'waiting' ? 'Saved. The answer:' : SPOKEN[judged.outcome]} ${bare(q.answer)}`;
 
 /** How it went, what was asked and said small, the answer large, the parts had and missed, one sentence of why. */
 export function After({ told, q, step }: { told: Told; q: Question; step: Step }) {
   const { judged } = told, mode = useMode(), said = saidOf(told, q), waiting = judged.by === 'waiting', parts = waiting ? [] : judged.parts.length > 1 || (judged.outcome !== 'right' && judged.parts.some((p) => p.says.trim() !== q.answer.trim())) ? judged.parts : [];
   return <section className={`${s.words} ${s.come}`}>
     <Verdict judged={judged} />
-    <div className={s.asked}><p>{q.prompt}</p>{said && <p className={s.said}>You said “{said.replace(/[.\s]+$/, '')}”</p>}</div>
-    <h1 className={s.answer} data-short={q.answer.length < 20 ? 'very' : q.answer.length < 60 || undefined}>{told.reply.drawing && <span className={s.drawn} data-mode={mode}><img src={told.reply.drawing} alt="Your drawing" /></span>}{q.answer}</h1>
-    {parts.length > 0 && ['recall', 'draw'].includes(q.body.kind) && <ul className={s.parts}>{parts.map((p) => <li key={p.says} data-got={p.got}><i className={s.dot} data-hollow={p.got !== 'yes' || undefined} />{p.says}<span className="sr">{HAD[p.got]}</span></li>)}</ul>}
+    <div className={s.asked}><p><Rich text={q.prompt} /></p>{said && <p className={s.said}>You said “{said.replace(/[.\s]+$/, '')}”</p>}</div>
+    <h1 className={s.answer} data-short={q.answer.length < 20 ? 'very' : q.answer.length < 60 || undefined}>{told.reply.drawing && <span className={s.drawn} data-mode={mode}><img src={told.reply.drawing} alt="Your drawing" /></span>}<Rich text={q.answer} /></h1>
+    {parts.length > 0 && ['recall', 'draw'].includes(q.body.kind) && <ul className={s.parts}>{parts.map((p) => <li key={p.says} data-got={p.got}><i className={s.dot} data-hollow={p.got !== 'yes' || undefined} /><Rich text={p.says} /><span className="sr">{HAD[p.got]}</span></li>)}</ul>}
     <Why told={told} q={q} ink={step.topic.ink} />
   </section>;
 }
@@ -49,7 +51,7 @@ export function Why({ told, q, ink, below }: { told: Told; q: Question; ink?: St
   const { judged, remark } = told, kept = useRef(false), plain = judged.by === 'waiting' || ON_THE_SCALE.has(q.body.kind) ? q.why : judged.note || q.why, room = (kept.current ||= remark !== null);
   if (!plain && !room) return null;
   return <div className={s.why} data-room={room || undefined} aria-live="polite">
-    <p key={remark ? 'said' : 'plain'} className={`${s.note} ${below && !remark ? s.soon : s.come}`}>{remark?.note ?? plain}</p>
+    <p key={remark ? 'said' : 'plain'} className={`${s.note} ${below && !remark ? s.soon : s.come}`}><Rich text={remark?.note ?? plain} /></p>
     {remark?.like && <figure className={`${s.like} ${s.come}`}><Grains of={remark.like} ink={ink} size={60} /><figcaption className="sr">{remark.like.title}</figcaption></figure>}
   </div>;
 }

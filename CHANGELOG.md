@@ -1,5 +1,9 @@
 # Scry
 
+## v0.19.2 · 26 December 2026
+
+Study questions and feedback now show readings above characters and emphasized words in italics.
+
 ## v0.19.1 · 26 December 2026
 
 When you correct a judgement offline, the old schedule stays hidden as you reconnect. Signing out warns you about unsent corrections and lessons too.

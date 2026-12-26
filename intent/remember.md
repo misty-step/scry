@@ -12,7 +12,7 @@
 3. **R3 · See what counted and why**
 
    1. Judging takes under half a second for most answers.
-   2. You see each part you had and each you missed, the full answer, and one sentence of why.
+   2. You see each part you had and each you missed, the full answer, and one sentence of why. The question and explanation show readings above characters and emphasis in italics.
    3. After a mistake that sentence is about what you said: the next step, or what shows it cannot be so.
    4. When the quick reader is unsure of a part, a second one looks again, about one answer in eight.
    5. Model judgement is weakest on partly right answers. Scry shows the parts it saw, escalates when unsure, and lets you overrule.
