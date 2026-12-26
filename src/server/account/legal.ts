@@ -2,7 +2,7 @@
  * What people are promised. Every sentence has to be true of the code: change it in the same commit as the code it is about, and tell
  * people by email before anything they would mind. Where the less obvious ones come from:
  *   - who gets what: `models/routes.ts` names the models, `privacy` there what their makers may do with it, `openrouter.ts` the search and the reading of PDFs
- *   - what is counted and reported: "What Scry counts" in SPEC.md
+ *   - what is counted and reported: intent/counts.md
  *   - the question on the home page: `sample.ts`
  *   - what leaving deletes: `leave.ts`. What someone deletes inside their library is only hidden, so it can be brought back
  */

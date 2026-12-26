@@ -1,6 +1,6 @@
 /**
  * What Scry's own server tells PostHog (how it is used) and Sentry (what broke). Nothing in the browser talks to either.
- * No event holds a word anyone wrote, an answer, an address or a title: only what is listed in SPEC.md under "What Scry counts".
+ * No event holds a word anyone wrote, an answer, an address or a title: only what is listed in intent/counts.md.
  * Names, properties and the scrambled IDs are the first version's, letter for letter, so its charts and alerts go on and people stay the same people.
  *
  * Both do nothing without their key, on someone's own machine, or at an address that is only for trying things out.

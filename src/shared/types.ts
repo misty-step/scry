@@ -1,4 +1,4 @@
-/** The words of SPEC.md as types. The server, the app, the command line and agents all use these. Times are Unix milliseconds. */
+/** The terms in intent/foundations.md as types. The server, the app, the command line and agents all use these. Times are Unix milliseconds. */
 import { z } from 'zod';
 import type { Ink } from './ink.ts';
 import type { Mind } from './memory.ts';

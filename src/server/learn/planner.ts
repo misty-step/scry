@@ -1,5 +1,5 @@
 /**
- * What comes next. Pure: the same day in the same state always gives the same plan. SPEC.md, "What comes next", says the same in words.
+ * What comes next. Pure: the same day in the same state always gives the same plan. intent/plan.md says the same in words.
  * read.ts finds the few ideas that could matter today; this puts them in order.
  */
 import { dayOf, MINUTE, nextDay, recallAt, type Mind } from '../../shared/memory.ts';

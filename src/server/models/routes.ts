@@ -1,4 +1,4 @@
-/** The only place models are named. SPEC.md says why each was chosen. */
+/** The only place models are named. intent/models.md says why each was chosen. */
 export interface Route { model: string; effort?: 'none' | 'low' | 'medium' | 'high'; max: number; timeout: number; /** Held against the allowance until the real cost is known, in millionths of a dollar. */ hold: number; kind: 'judge' | 'draft' | 'speech'; /** Dollars for a million tokens in and out: only for calls that may be cut short, which never say what they cost. */ price?: readonly [number, number] }
 
 export const ROUTES = {
