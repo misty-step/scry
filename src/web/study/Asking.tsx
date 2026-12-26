@@ -4,6 +4,7 @@ import { isTouch } from '../lib/look';
 import { useMe } from '../lib/data';
 import { prepare, useSpeaker } from '../talk/speaker';
 import { Button } from '../ui/Button';
+import { Rich } from '../ui/Rich';
 import { Choose } from './answers/Choose';
 import { Draw } from './answers/Draw';
 import { Estimate } from './answers/Estimate';
@@ -40,7 +41,7 @@ export function Asking({ it, v, q, step, main, slot, level }: { it: Sitting; v: 
   return <>
     {stays ? <section className={s.words}>
       {told && <Verdict judged={told.judged} />}
-      <h1 ref={head} tabIndex={-1} className={`${QUIET.has(q.body.kind) ? s.lead : s.question} ${s.come}`} data-long={q.prompt.length > 170 ? 'very' : q.prompt.length > 100 || undefined}>{q.prompt}</h1>
+      <h1 ref={head} tabIndex={-1} className={`${QUIET.has(q.body.kind) ? s.lead : s.question} ${s.come}`} data-long={q.prompt.length > 170 ? 'very' : q.prompt.length > 100 || undefined}><Rich text={q.prompt} /></h1>
       {!told && q.media?.kind === 'audio' && <Sound src={q.media.src} alt={q.media.alt} />}
       {told ? <Why told={told} q={q} below /> : (line !== null || hint !== null) && <p ref={said} tabIndex={-1} className={`${s.note} ${phase === 'guess' ? '' : s.soon}`} data-wait={hint === '' || undefined} aria-live={hint === null ? undefined : 'polite'}>{line ?? ' '}</p>}
     </section> : <After told={told!} q={q} step={step} />}
