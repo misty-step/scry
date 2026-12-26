@@ -47,10 +47,10 @@ export async function run(ctx: Ctx & { writes?: boolean }, name: string, input: 
   if (found.reach === 'app' && ctx.actor !== 'you') throw new Fault('read_only', 'Only the person can do this, in the app.');
   if (found.writes && ctx.writes === false) throw new Fault('read_only', 'This token can read but not write.', 'Make one that can write in Settings, then Agents.');
   const parsed = found.input.safeParse(input ?? {});
-  if (!parsed.success) throw new Fault('bad_input', parsed.error.issues.map((i) => `${i.path.join('.') || 'input'}: ${i.message}`).join('. '), `See /api/v2/${name} for what it takes.`);
+  if (!parsed.success) throw new Fault('bad_input', parsed.error.issues.map((i) => `${i.path.join('.') || 'input'}: ${i.message}`).join('. '), `See /api/v2/${name}?describe for what it takes.`);
   // The app is built against these shapes. An agent writes from memory, and has to hear which of its fields nobody took.
   const [odd] = isAgent(ctx) ? lost(input, parsed.data) : [];
-  if (odd) { const meant = nearest(odd.name, odd.beside); throw new Fault('bad_input', `${odd.at}: there is no such field.`, `${meant ? `Did you mean ${meant}? ` : ''}Nothing was done. See /api/v2/${name} for what it takes.`); }
+  if (odd) { const meant = nearest(odd.name, odd.beside); throw new Fault('bad_input', `${odd.at}: there is no such field.`, `${meant ? `Did you mean ${meant}? ` : ''}Nothing was done. See /api/v2/${name}?describe for what it takes.`); }
   if (!found.free && !(await allowance(ctx)).open) throw new Fault('plan', 'Your plan has ended.', 'Everything you have can still be exported. Open Settings, then Plan, to go on studying.');
   const out = await found.run(ctx, parsed.data);
   if (counting(ctx.env)) ctx.later(count(ctx, name, parsed.data as Record<string, unknown>, out));
@@ -100,7 +100,7 @@ function parseInput(raw: string, where: string): unknown {
 app.get('/api/v2/:op', async (c) => {
   const o = (ops as unknown as Record<string, Op>)[c.req.param('op')];
   if (!o) throw new Fault('not_found', 'There is no such operation.', 'GET /api/v2 lists them.');
-  if (o.writes || c.req.query('describe') !== undefined || (!c.req.header('authorization') && !c.req.header('cookie'))) return c.json(describe(o));
+  if (o.writes || c.req.query('describe') !== undefined) return c.json(describe(o));
   const { input, ...query } = c.req.query();
   return c.json(await run(await who(c), o.name, input !== undefined ? parseInput(input, 'The input query parameter') : Object.fromEntries(Object.entries(query).map(([k, v = '']) => [k, /^(true|false|-?\d+(\.\d+)?)$/.test(v) ? JSON.parse(v) : v]))) as object);
 });

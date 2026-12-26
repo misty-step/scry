@@ -16,7 +16,7 @@ beforeAll(async () => {
   bob = await w.person('bob-headless@example.test');
 }, 60_000);
 
-afterAll(() => w.stop());
+afterAll(() => w?.stop());
 
 /** Call any HTTP endpoint directly with raw fetch (no test helper shortcuts). */
 async function http(path: string, init: RequestInit = {}) {
@@ -49,6 +49,18 @@ function assertMatchesSchema(value: unknown, schema: Json, schemas: Record<strin
       }
     });
     expect(ok, `${at}: value did not match anyOf`).toBe(true);
+    return;
+  }
+  if (schema.oneOf) {
+    const matches = (schema.oneOf as Json[]).filter((branch) => {
+      try {
+        assertMatchesSchema(value, branch, schemas, at);
+        return true;
+      } catch {
+        return false;
+      }
+    });
+    expect(matches.length, `${at}: expected exactly 1 oneOf branch match, got ${matches.length}`).toBe(1);
     return;
   }
   const types = Array.isArray(schema.type) ? (schema.type as string[]) : schema.type ? [schema.type as string] : [];
@@ -119,7 +131,7 @@ describe('OpenAPI 3.1.0 contract (/openapi.json)', () => {
         expect(item.get.operationId).toBe(`${op.name}_get`);
         expect(seenOpIds.has(item.get.operationId)).toBe(false);
         seenOpIds.add(item.get.operationId);
-        expect(item.get.parameters.map((p: Json) => p.name)).toEqual(expect.arrayContaining(['input', 'describe']));
+        expect(item.get.parameters.map((p: Json) => p.name)).toEqual(['input']);
       } else {
         expect(item.get, `${op.name} write op should not expose GET execution`).toBeUndefined();
       }
@@ -145,11 +157,44 @@ describe('OpenAPI 3.1.0 contract (/openapi.json)', () => {
     };
     walk(doc, '$');
 
+    // Zero bare { type: "object" } placeholders anywhere inside components.schemas (ensures generated clients have full typed fields).
+    const checkNoBareObject = (node: unknown, path: string) => {
+      if (!node || typeof node !== 'object') return;
+      if (Array.isArray(node)) {
+        node.forEach((x, i) => checkNoBareObject(x, `${path}[${i}]`));
+        return;
+      }
+      const obj = node as Json;
+      const isObjType = obj.type === 'object' || (Array.isArray(obj.type) && obj.type.includes('object'));
+      if (isObjType) {
+        expect(Boolean(obj.properties || obj.additionalProperties), `${path} is a bare object without properties`).toBe(true);
+      }
+      if (obj.discriminator?.mapping) {
+        for (const [key, target] of Object.entries(obj.discriminator.mapping as Record<string, string>)) {
+          expect(target, `${path}.discriminator.mapping.${key}`).toMatch(/^#\/components\/schemas\/[A-Za-z0-9_]+$/);
+          const name = target.slice('#/components/schemas/'.length);
+          expect(schemas[name], `${path} unresolved discriminator target ${target}`).toBeDefined();
+        }
+      }
+      for (const [k, v] of Object.entries(obj)) checkNoBareObject(v, `${path}.${k}`);
+    };
+    checkNoBareObject(schemas, 'components.schemas');
+
+    // Explicitly verify generated review client essentials: StudyResponse -> Step (AskStep | LearnStep) -> Question (id, prompt, rung, body).
+    expect(schemas.Step?.oneOf).toEqual([{ $ref: '#/components/schemas/AskStep' }, { $ref: '#/components/schemas/LearnStep' }]);
+    expect(schemas.AskStep?.required).toEqual(expect.arrayContaining(['do', 'because', 'idea', 'topic', 'question']));
+    expect(schemas.AskStep?.properties?.question).toEqual({ $ref: '#/components/schemas/Question' });
+    expect(schemas.Question?.required).toEqual(expect.arrayContaining(['id', 'rung', 'prompt', 'body']));
+    expect(schemas.Question?.properties?.id?.type).toBe('string');
+    expect(schemas.Question?.properties?.prompt?.type).toBe('string');
+    expect(schemas.Question?.properties?.body).toEqual({ $ref: '#/components/schemas/QuestionBody' });
+
     // Auxiliary public endpoints in x-endpoints actually respond on the live server.
     const aux = doc['x-endpoints'] as { method: string; path: string; auth: string }[];
     expect(aux.length).toBeGreaterThan(10);
     for (const ep of aux.filter((e) => e.method === 'GET' && e.auth === 'none')) {
-      const probe = await http(ep.path);
+      const probePath = ep.path.replace('{op}', 'study');
+      const probe = await http(probePath);
       expect(probe.status, ep.path).toBe(200);
     }
   });
@@ -167,6 +212,82 @@ describe('OpenAPI 3.1.0 contract (/openapi.json)', () => {
     expect(denied.status).toBe(401);
     assertMatchesSchema(denied.json, schemas.Fault!, schemas, 'POST /api/v2/me (401)');
     expect(denied.json!.error.code).toBe('signed_out');
+  });
+
+  test('GET /api/v2/study and other read ops return 401 Fault when unauthenticated or after sign-out', async () => {
+    const schemas = (await http('/openapi.json')).json!.components.schemas as Record<string, Json>;
+
+    // Unauthenticated GET on read ops MUST return 401 Fault (never 200 operation description).
+    for (const op of ['study', 'me', 'library', 'know', 'history', 'forecast', 'calibration']) {
+      const res = await http(`/api/v2/${op}`);
+      expect(res.status, `unauthenticated GET /api/v2/${op}`).toBe(401);
+      assertMatchesSchema(res.json, schemas.Fault!, schemas, `GET /api/v2/${op} (401)`);
+      expect(res.json!.error.code).toBe('signed_out');
+    }
+
+    // Explicit ?describe still works without auth for schema discovery.
+    const desc = await http('/api/v2/study?describe');
+    expect(desc.status).toBe(200);
+    expect(desc.json!.name).toBe('study');
+
+    // Cookie sign-in -> GET /api/v2/study returns 200 StudyResponse -> sign-out -> GET /api/v2/study returns 401 Fault (with stale cookie OR no cookie).
+    const email = 'signout-check@example.test';
+    const origin = w.url.slice(0, -1);
+    const otpSent = await http('/api/auth/email-otp/send-verification-otp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin },
+      body: JSON.stringify({ email, type: 'sign-in' }),
+    });
+    expect(otpSent.status).toBe(200);
+    const signedIn = await http('/api/auth/sign-in/email-otp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin },
+      body: JSON.stringify({ email, otp: otpSent.json!.code }),
+    });
+    expect(signedIn.status).toBe(200);
+    const cookie = signedIn.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+    expect(cookie).toContain('better-auth.session_token=');
+
+    const beforeSignOut = await http('/api/v2/study', { headers: { cookie, 'x-scry-tz': 'America/Chicago' } });
+    expect(beforeSignOut.status).toBe(200);
+    assertMatchesSchema(beforeSignOut.json, schemas.StudyResponse!, schemas, 'GET /api/v2/study (signed in)');
+
+    const signedOut = await http('/api/auth/sign-out', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie, origin },
+      body: '{}',
+    });
+    expect(signedOut.status).toBe(200);
+
+    // After sign-out with stale cookie -> 401 Fault
+    const afterWithStaleCookie = await http('/api/v2/study', { headers: { cookie } });
+    expect(afterWithStaleCookie.status).toBe(401);
+    assertMatchesSchema(afterWithStaleCookie.json, schemas.Fault!, schemas, 'GET /api/v2/study (stale cookie)');
+    expect(afterWithStaleCookie.json!.error.code).toBe('signed_out');
+
+    // After sign-out with cookie jar cleared (no cookie, no auth header) -> 401 Fault
+    const afterCleared = await http('/api/v2/study');
+    expect(afterCleared.status).toBe(401);
+    assertMatchesSchema(afterCleared.json, schemas.Fault!, schemas, 'GET /api/v2/study (cleared cookie)');
+    expect(afterCleared.json!.error.code).toBe('signed_out');
+
+    // Bearer token sign-out -> 401 Fault with revoked token and without token
+    const tempAgent = await alice.agent(false);
+    const agentBefore = await http('/api/v2/study', { headers: { authorization: `Bearer ${tempAgent.token}` } });
+    expect(agentBefore.status).toBe(200);
+    assertMatchesSchema(agentBefore.json, schemas.StudyResponse!, schemas, 'GET /api/v2/study (agent before sign-out)');
+
+    const agentSignOut = await http('/api/auth/sign-out', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${tempAgent.token}`, origin },
+      body: '{}',
+    });
+    expect(agentSignOut.status).toBe(200);
+
+    const agentAfter = await http('/api/v2/study', { headers: { authorization: `Bearer ${tempAgent.token}` } });
+    expect(agentAfter.status).toBe(401);
+    assertMatchesSchema(agentAfter.json, schemas.Fault!, schemas, 'GET /api/v2/study (revoked bearer)');
+    expect(agentAfter.json!.error.code).toBe('signed_out');
   });
 });
 
@@ -386,6 +507,13 @@ describe('deterministic headless lifecycle (zero external spend)', () => {
       expect(done.status).toBe(200);
       assertMatchesSchema(done.json, schemas.OkResponse!, schemas, 'learned');
     }
+
+    // Validate unveiled human session GET /api/v2/study against StudyResponse schema (full IdeaCard + full Question)
+    const cookieStudyRes = await alice.raw(`api/v2/study?input=${encodeURIComponent(JSON.stringify({ topic: topicId, n: 10 }))}`);
+    expect(cookieStudyRes.status).toBe(200);
+    const cookieStudyJson = (await cookieStudyRes.json()) as Json;
+    assertMatchesSchema(cookieStudyJson, schemas.StudyResponse!, schemas, 'GET /api/v2/study (cookie unveiled)');
+    expect((cookieStudyJson.steps as Json[]).some((st) => st.do === 'ask' && typeof st.question?.id === 'string' && typeof st.question?.prompt === 'string')).toBe(true);
 
     const askQueue = await api(aliceWrite.token, 'study', { topic: topicId, n: 10 });
     expect(askQueue.status).toBe(200);
