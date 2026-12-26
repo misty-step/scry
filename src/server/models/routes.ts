@@ -1,6 +1,8 @@
 /** The only place models are named. intent/models.md says why each was chosen. */
 export interface Route { model: string; effort?: 'none' | 'low' | 'medium' | 'high'; max: number; timeout: number; /** Held against the allowance until the real cost is known, in millionths of a dollar. */ hold: number; kind: 'judge' | 'draft' | 'speech'; /** Dollars for a million tokens in and out: only for calls that may be cut short, which never say what they cost. */ price?: readonly [number, number] }
 
+// The same reader takes documents, pictures, audio and video. Long recordings need more output space.
+const READER = 'google/gemini-helium';
 export const ROUTES = {
   judge: { model: 'typesafe/jev-1.16', max: 0, timeout: 3_000, hold: 500, kind: 'judge' },
   sort: { model: 'typesafe/jev-1.16', max: 0, timeout: 6_000, hold: 500, kind: 'judge' },
@@ -18,14 +20,14 @@ export const ROUTES = {
   scenes: { model: 'anthropic/claude-sonnet-5.6', effort: 'low', max: 4_000, timeout: 90_000, hold: 25_000, kind: 'draft', price: [2, 10] },
   engrave: { model: 'microsoft/mai-image-2.7-flash', max: 0, timeout: 90_000, hold: 20_000, kind: 'draft' },
   look: { model: 'google/gemini-decision-2', max: 0, timeout: 25_000, hold: 2_000, kind: 'judge' },
-  steps_shipped: { model: 'anthropic/claude-opus-5.6', effort: 'low', max: 16_000, timeout: 280_000, hold: 250_000, kind: 'draft', price: [4, 20] },
+  steps_shipped: { model: 'anthropic/claude-sonnet-5.6', effort: 'low', max: 16_000, timeout: 280_000, hold: 125_000, kind: 'draft', price: [2, 10] },
   play: { model: 'anthropic/claude-sonnet-5.6', effort: 'low', max: 14_000, timeout: 170_000, hold: 90_000, kind: 'draft', price: [2, 10] },
   help: { model: 'anthropic/claude-sonnet-5.6', effort: 'low', max: 12_000, timeout: 120_000, hold: 70_000, kind: 'draft', price: [2, 10] },
   talk: { model: 'anthropic/claude-sonnet-5.6', effort: 'low', max: 1_500, timeout: 40_000, hold: 25_000, kind: 'draft', price: [2, 10] },
   change: { model: 'anthropic/claude-haiku-5.5', effort: 'low', max: 1_500, timeout: 40_000, hold: 4_000, kind: 'draft', price: [0.1, 0.5] },
-  read: { model: 'google/gemini-helium', effort: 'low', max: 32_000, timeout: 170_000, hold: 90_000, kind: 'draft' },
-  watch: { model: 'google/gemini-3.5-flash-lite', effort: 'low', max: 60_000, timeout: 170_000, hold: 120_000, kind: 'draft' },
-  see: { model: 'google/gemini-helium', max: 2_500, timeout: 40_000, hold: 15_000, kind: 'judge' },
+  read: { model: READER, effort: 'low', max: 32_000, timeout: 170_000, hold: 90_000, kind: 'draft' },
+  watch: { model: READER, effort: 'low', max: 60_000, timeout: 170_000, hold: 120_000, kind: 'draft' },
+  see: { model: READER, max: 2_500, timeout: 40_000, hold: 15_000, kind: 'judge' },
   picture: { model: 'google/gemini-nano-banana-3', max: 0, timeout: 120_000, hold: 80_000, kind: 'draft' },
   alike: { model: 'google/gemini-embedding-2', max: 0, timeout: 20_000, hold: 500, kind: 'draft' },
   speak: { model: 'inworld/inworld-tts-2-flash', max: 0, timeout: 30_000, hold: 6_000, kind: 'speech' },

@@ -27,7 +27,8 @@ export function agentWords(a: MyMe['agents'][number], twin: boolean, now: number
 }
 
 /** What signing out would lose: answers and things said offline, which only this device has. */
-export function notSent(answers: number, said: number): string {
+export function notSent(answers: number, said: number, changes = 0): string {
+  if (changes) return 'Some of your work from when you were offline is still on this device. Open your library online to send it. Signing out now loses it.';
   const some = (n: number, one: string) => (n === 1 ? (one[0] === 'a' ? 'an ' : 'a ') + one : n ? `${n} ${one}s` : ''), it = answers + said === 1;
   return `This device still has ${[some(answers, 'answer'), some(said, 'message')].filter(Boolean).join(' and ')} from when you were offline. Open your library online and ${it ? 'it goes' : 'they go'}. Signing out now loses ${it ? 'it' : 'them'}.`;
 }

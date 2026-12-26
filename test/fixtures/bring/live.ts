@@ -5,6 +5,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
+import { ROUTES } from '../../../src/server/models/routes.ts';
 import type { World } from '../../world.ts';
 
 /** Now, on the hour, so that what is snoozed until next week still is. */
@@ -21,7 +22,7 @@ export function live(file: string): Live {
   let sequence = 0;
   return { db, put, review(card, { agent, key, ...row }) {
     const c = db.prepare('SELECT user_id, prompt, answer FROM items WHERE id=?').get(card) as { user_id: number; prompt: string; answer: string };
-    const id = put('reviews', { user_id: c.user_id, item_id: card, session_id: agent ? 0 : 5, answer: c.answer, verdict: 'right', reason: 'That is it.', judge: 'typesafe/jev-1.16', via: agent ? 'spoken' : 'typed', graded_prompt: c.prompt, graded_expected: c.answer, ...(row as Record<string, Value>) });
+    const id = put('reviews', { user_id: c.user_id, item_id: card, session_id: agent ? 0 : 5, answer: c.answer, verdict: 'right', reason: 'That is it.', judge: ROUTES.judge.model, via: agent ? 'spoken' : 'typed', graded_prompt: c.prompt, graded_expected: c.answer, ...(row as Record<string, Value>) });
     put('review_commits', { sequence: ++sequence, user_id: c.user_id, review_id: id, agent: agent ? 1 : 0 }); put('interactions', { user_id: c.user_id, at: row.at, actor: agent ? `agent:${agent}` : 'learner', kind: 'review', item_id: card, review_id: id });
     if (key) {
       const r = db.prepare('SELECT verdict, answer, notes, duration_ms FROM reviews WHERE id=?').get(id) as { verdict: string; answer: string; notes: string; duration_ms: number }, sent = { Scope: 0, ItemID: card, Verdict: r.verdict, ReviewedAt: '0001-01-01T00:00:00Z', Response: r.answer, Notes: r.notes, DurationMS: r.duration_ms };
@@ -51,7 +52,7 @@ export function people(l: Live): Known {
   put('subscriptions', { user_id: 1, customer_ref: 'cus_ada', subscription_ref: 'sub_ada', status: 'active', card_brand: 'visa', card_last4: '4242', period_used_micros: 120_000, topup_micros: 500_000, ...plan });
   put('subscriptions', { user_id: 2, customer_ref: '', subscription_ref: 'trial:2', status: 'ended', ...plan, period_start: 1, period_end: 5, allowance_micros: 0 }); put('subscriptions', { user_id: 3, customer_ref: '', subscription_ref: 'trial:3', status: 'trialing', trial_end: NOW + 3 * DAY, ...plan }); put('subscriptions', { user_id: 4, customer_ref: 'cus_dot', subscription_ref: 'sub_dot', status: 'active', ...plan });
   for (const [name, token, writes] of [['laptop', LAPTOP, 1], ['reader', READER, 0]] as const) put('agent_tokens', { user_id: 1, name, token_hash: createHash('sha256').update(token).digest('hex'), can_add: writes, created_at: NOW - 80 * DAY, last_used: NOW - DAY });
-  put('ledger', { user_id: 1, at: NOW - 10 * DAY, kind: 'charge', description: 'Scry monthly', amount_cents: 1000, status: 'paid', ref: 'in_1' }); put('usage', { user_id: 1, at: NOW - DAY, kind: 'judge', model: 'typesafe/jev-1.16', cost_micros: 120_000 });
+  put('ledger', { user_id: 1, at: NOW - 10 * DAY, kind: 'charge', description: 'Scry monthly', amount_cents: 1000, status: 'paid', ref: 'in_1' }); put('usage', { user_id: 1, at: NOW - DAY, kind: 'judge', model: ROUTES.judge.model, cost_micros: 120_000 });
   put('push_subscriptions', { user_id: 1, endpoint: 'https://push.example.test/1', p256dh: 'k', auth_secret: 'a' }); put('reminder_settings', { user_id: 1, minute: 480, timezone: 'America/Chicago', threshold: 5 }); put('feedback', { user_id: 1, note: 'Lovely', path: '/', card_ref: '', screenshot_png: new Uint8Array([137, 80, 78, 71]), created_at: NOW - DAY });
 
   const topic = (user_id: number, title: string, more: Record<string, Value> = {}) => put('ideas', { user_id, title, created_at: NOW - 80 * DAY, ...more });

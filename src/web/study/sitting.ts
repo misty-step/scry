@@ -15,7 +15,9 @@ export type Phase = 'opening' | 'guess' | 'lesson' | 'whole' | 'ask' | 'judging'
 export interface Remark { note: string; like: IdeaCard | null }
 export interface Told {
   key: string; reply: Reply; judged: Judgement;
-  /** Known once the server has it. */ result: Result | null;
+  /** Discussion can refer to an answer while the corrected schedule is still on its way. */
+  answerId?: string;
+  result: Result | null;
   /** The better sentence: undefined while it may still come. */ remark?: Remark | null;
 }
 export interface View {
@@ -126,9 +128,15 @@ export class Sitting {
     const turn = this.turn, still = () => this.turn === turn && (this.view.phase === 'judging' || this.view.told?.key === key);
     void sent.waits.then(() => { if (still() && this.view.phase === 'judging') this.tell(key, reply, { outcome: 'miss', parts: [], note: '', by: 'waiting', sure: false, ms: 0 }, null); });
     void sent.done.then((result) => {
-      if (!this.ruled.has(key)) settle(result.outcome); this.need.changed();
+      // A correction queued behind this answer will bring its own schedule.
+      if (this.ruled.has(key)) {
+        const t = this.view.told;
+        if (t?.key === key) this.set({ told: { ...t, answerId: result.id } });
+        return;
+      }
+      settle(result.outcome); this.need.changed();
       if (!still()) { void this.load(); return; }
-      this.tell(key, reply, this.ruled.has(key) ? this.view.told!.judged : result, result);
+      this.tell(key, reply, result, result);
       // The plan is newer now. The grains come first: ask for it once they are home.
       void sleep(this.toldAt + MOMENT - this.need.now()).then(() => this.load());
     }, (e: unknown) => {
@@ -141,7 +149,7 @@ export class Sitting {
     // They thought they knew it. The lesson says what was missing better than a result would.
     if (this.view.already && judged.outcome === 'miss' && judged.by !== 'waiting') { this.set({ phase: 'lesson', missed: true, question: null, told: null, already: false }); return; }
     const was = this.view.told?.key === key ? this.view.told : null; if (!was) this.toldAt = this.need.now();
-    this.set({ phase: 'told', told: { key, reply, judged, result, remark: was?.remark ?? null } });
+    this.set({ phase: 'told', told: { key, reply, judged, result, answerId: result?.id, remark: was?.remark ?? null } });
     if (result && result.by === 'model' && result.outcome !== 'right' && !was?.result) void this.explainMiss(key, result);
   }
   /** One sentence about what they actually said, if it comes while they are still reading. */
@@ -177,8 +185,8 @@ export class Sitting {
   overrule(outcome: Outcome): void {
     const t = this.view.told, d = this.done.find((x) => x.key === t?.key); if (!t || !d) return;
     d.outcome = outcome; this.need.pack.did(d); this.ruled.add(t.key); const judged: Judgement = { ...t.judged, by: 'you', outcome, parts: t.judged.parts.map((p) => ({ ...p, got: outcome === 'right' ? 'yes' : p.got })) };
-    this.set({ told: { ...t, judged, remark: null }, kept: keptToday(this.view.today?.kept ?? [], this.done) });
-    void this.about<Result>('overrule', { outcome }, t).done.then((result) => { const now = this.view.told; if (now?.key === t.key) this.set({ told: { ...now, result } }); this.need.changed(); void this.load(); }, () => {});
+    this.set({ told: { ...t, judged, result: null, remark: null }, kept: keptToday(this.view.today?.kept ?? [], this.done) });
+    void this.about<Result>('overrule', { outcome }, t).done.then((result) => { const now = this.view.told; if (now?.key === t.key && now.judged === judged) this.set({ told: { ...now, result, answerId: result.id } }); this.need.changed(); void this.load(); }, () => {});
   }
   /** The question was at fault, so what it cost is taken back. */
   bad(why = ''): void {
@@ -197,7 +205,7 @@ export class Sitting {
     this.need.outbox.post('make_lesson', { idea: step.idea.id, kind: 'steps', purpose: 'help', about: said.slice(0, 500) }, { key: `help:${step.idea.id}:${t?.key ?? this.began}` }).done.catch(() => {});
     this.need.tell('A different explanation is on its way.');
   }
-  private about<T>(op: 'overrule' | 'doubt', input: Record<string, unknown>, t: Told) { return this.need.outbox.post<T>(op, t.result ? { ...input, answer: t.result.id } : input, { key: `${t.key}:${op}:${this.need.now()}`, ...(t.result ? {} : { of: t.key }) }); }
+  private about<T>(op: 'overrule' | 'doubt', input: Record<string, unknown>, t: Told) { return this.need.outbox.post<T>(op, t.answerId ? { ...input, answer: t.answerId } : input, { key: `${t.key}:${op}:${this.need.now()}`, ...(t.answerId ? {} : { of: t.key }) }); }
   private say(sent: { done: Promise<{ did: Did }>; waits: Promise<void> }, say: string) {
     let told = false; const turn = () => { if (!told) { told = true; this.need.tell(say); } }; void sent.waits.then(turn);
     void sent.done.then(({ did }) => { this.need.changed(); if (!told) { told = true; this.need.tell(did.say, did); } void this.load(); }, (e: { message?: string; fix?: string }) => { told = true; this.need.tell([e.message, e.fix].filter(Boolean).join(' ')); });

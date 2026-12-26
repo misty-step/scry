@@ -42,7 +42,7 @@ async function send(ctx: Ctx, route: Route, path: string, sent: Packed, stop?: A
     if (response.ok) return response;
     const text = (await response.text()).slice(0, 400);
     if (attempt < 1 && (response.status === 429 || response.status >= 500)) { await pause(600); continue; }
-    console.error('model', route.model, response.status, text);
+    console.error('model', route.model, response.status);
     if (response.status === 400 && /moderation|safety|content policy/i.test(text)) throw new Fault('bad_input', 'The model will not draw that.', 'Ask for something else.');
     if (response.status === 402 || response.status === 403) throw failed(response.status, 'The model account has reached its limit.', 'Studying still works. New material needs more credit.');
     throw failed(response.status, 'The model did not answer.', 'Try again in a moment.');
@@ -51,9 +51,11 @@ async function send(ctx: Ctx, route: Route, path: string, sent: Packed, stop?: A
 
 const broke = (ctx: Ctx, route: Route, e: unknown) => tell(ctx, e, { route: 'model/' + (Object.keys(ROUTES) as RouteName[]).find((n) => ROUTES[n] === route), part: 'model' });
 /** Every model call goes through here: held, timed out, and settled to its real cost. */
-async function call<T>(ctx: Ctx, route: Route, path: string, body: object, read: (r: Response, heard: (letters: number) => void) => Promise<{ value: T; cost: number; tokens?: { in: number; out: number } }>, stop?: AbortSignal): Promise<T> {
+async function call<T>(ctx: Ctx, route: Route, path: string, body: object, read: (r: Response, heard: (letters: number) => void) => Promise<{ value: T; cost: number; tokens?: { in: number; out: number } }>, stop?: AbortSignal, reserve = 0): Promise<T> {
   if (!ctx.env.OPENROUTER_API_KEY) throw new Fault('model', 'No model is connected.', 'Start Scry with OPENROUTER_API_KEY set.');
-  const held = await hold(ctx, route.hold), sent = packed({ ...body, provider: privacy(route.model) });
+  // Keep the endpoint restriction for linked videos. A caller can never relax the privacy rules.
+  const only = (body as { provider?: { only?: string[] } }).provider?.only;
+  const held = await hold(ctx, Math.max(route.hold, reserve)), sent = packed({ ...body, provider: { ...(only && { only }), ...privacy(route.model) } });
   let settled = false, began = false, back = 0;
   try {
     const response = await send(ctx, route, path, sent, stop); began = true;
@@ -66,7 +68,7 @@ async function call<T>(ctx: Ctx, route: Route, path: string, body: object, read:
     throw out;
   } finally {
     // A call cut short never says what it cost, so that is worked out from what went each way, four letters to a token.
-    if (!settled) await (began && route.price ? settle(ctx, held, route, (sent.letters * route.price[0] + back * route.price[1]) / 4e6) : release(ctx, held));
+    if (!settled && held) await (began && route.price ? settle(ctx, held, route, (sent.letters * route.price[0] + back * route.price[1]) / 4e6) : release(ctx, held));
   }
 }
 
@@ -90,13 +92,13 @@ const shaped = (name: string, schema: z.ZodType) => ({ response_format: { type: 
 const chat = (system: Content, user: Content): Message[] => [{ role: 'system', content: system }, { role: 'user', content: user }];
 
 /** Ask for JSON of a known shape. Asks once more when what comes back is not that shape. */
-export async function write<S extends z.ZodType>(ctx: Ctx, name: RouteName, system: Content, user: Content, schema: S, extra: Extra = {}): Promise<z.output<S>> {
+export async function write<S extends z.ZodType>(ctx: Ctx, name: RouteName, system: Content, user: Content, schema: S, extra: Extra & { reserve?: number } = {}): Promise<z.output<S>> {
   const route: Route = ROUTES[name], called = extra.name ?? name, body = shape(route, chat(system, user), { ...shaped(called, schema), ...extra.body });
   for (let again = false; ; again = true) {
-    const text = await call(ctx, route, '/v1/chat/completions', body, async (r) => { const j = await r.json<Reply>(); declined(j.choices?.[0]); return { value: j.choices?.[0]?.message.content ?? '', ...spent(j.usage) }; }, extra.stop);
+    const text = await call(ctx, route, '/v1/chat/completions', body, async (r) => { const j = await r.json<Reply>(); declined(j.choices?.[0]); return { value: j.choices?.[0]?.message.content ?? '', ...spent(j.usage) }; }, extra.stop, extra.reserve);
     const parsed = schema.safeParse(safe(text));
     if (parsed.success) return parsed.data;
-    console.error('shape', called, parsed.error.issues.slice(0, 3), text.slice(0, 300));
+    console.error('shape', called, parsed.error.issues.slice(0, 3).map((issue) => issue.code));
     if (again) { const e = failed('shape', 'The model returned something unusable.', 'Try again.'); ctx.later(broke(ctx, route, e)); throw e; }
   }
 }
@@ -109,7 +111,7 @@ export async function say(ctx: Ctx, name: RouteName, system: string, user: Conte
 }
 
 /** What the provider attached to an answer: pages it found, or the text of a file it opened. */
-const attached = (ctx: Ctx, system: string, user: Content, body: object): Promise<{ said: string; notes: Note[] }> => call(ctx, ROUTES.skim, '/v1/chat/completions', shape(ROUTES.skim, chat(system, user), body), async (r) => { const j = await r.json<Reply>(), m = j.choices?.[0]?.message; return { value: { said: m?.content ?? '', notes: m?.annotations ?? [] }, ...spent(j.usage) }; });
+const attached = (ctx: Ctx, route: Route, system: string, user: Content, body: object): Promise<{ said: string; notes: Note[] }> => call(ctx, route, '/v1/chat/completions', shape(route, chat(system, user), body), async (r) => { const j = await r.json<Reply>(), m = j.choices?.[0]?.message; return { value: { said: m?.content ?? '', notes: m?.annotations ?? [] }, ...spent(j.usage) }; });
 
 export interface Hit { url: string; title: string; /** Pieces of the page that matched. */ says: string }
 /** Pages worth opening. A small model words the search; the list is the search engine's own. */
@@ -117,7 +119,7 @@ export async function search(ctx: Ctx, wanted: string, max = 6): Promise<Hit[]> 
   const seen = new Set<string>(), hits: Hit[] = [];
   // Now and then it only says that it will. Told plainly, it does.
   for (const ask of [wanted, `Search the web for this now: ${wanted}`]) {
-    const { notes } = await attached(ctx, 'You find pages for an editor. Before you say anything, call the web search tool with the best few words for what is wanted, in the language it is wanted in. Search a second time only if the first finds nothing useful. Then reply: ok', ask,
+    const { notes } = await attached(ctx, ROUTES.skim, 'You find pages for an editor. Before you say anything, call the web search tool with the best few words for what is wanted, in the language it is wanted in. Search a second time only if the first finds nothing useful. Then reply: ok', ask,
       { tools: [{ type: 'openrouter:web_search', parameters: { engine: 'parallel', mode: 'fast', max_results: max, max_characters: 600, max_uses: 2 } }] });
     for (const { url_citation: c } of notes) if (c?.url && !seen.has(c.url)) { seen.add(c.url); hits.push({ url: c.url, title: c.title ?? '', says: c.content ?? '' }); }
     if (hits.length) break;
@@ -127,7 +129,7 @@ export async function search(ctx: Ctx, wanted: string, max = 6): Promise<Hit[]> 
 const Named = z.object({ title: z.string(), author: z.string() });
 /** The words inside a PDF, with `### Page 3` where each page starts. `scan` reads pages that are pictures, for $0.002 each; without it their text is missing. */
 export async function pdf(ctx: Ctx, file: Attached, scan = false): Promise<{ title: string; author: string; text: string }> {
-  const { said, notes } = await attached(ctx, 'You are shown a document. Copy out its title and the names of its authors. "" for either when the document does not say.', [{ type: 'text', text: 'What is this called, and who wrote it?' }, { type: 'file', file: { filename: 'given.pdf', file_data: file } }],
+  const { said, notes } = await attached(ctx, ROUTES.read, 'You are shown a document. Copy out its title and the names of its authors. "" for either when the document does not say.', [{ type: 'text', text: 'What is this called, and who wrote it?' }, { type: 'file', file: { filename: 'given.pdf', file_data: file } }],
     { ...shaped('named', Named), plugins: [{ id: 'file-parser', pdf: { engine: scan ? 'mistral-ocr' : 'cloudflare-ai' } }] });
   const pieces = notes.flatMap((n) => n.file?.content ?? []).filter((c) => c.type === 'text').map((c) => c.text ?? '').filter((t) => !/^<\/?file\b[^>]*>$/.test(t.trim()));
   // Pages read from pictures come one to a piece, without a number.
@@ -150,7 +152,7 @@ export async function* stream(ctx: Ctx, name: RouteName, messages: Message[], ex
         if (!line.startsWith('data: ') || line.includes('[DONE]')) continue;
         const j = JSON.parse(line.slice(6)) as { usage?: Usage; error?: { message?: string }; choices?: { finish_reason?: string | null; native_finish_reason?: string | null; delta?: { content?: string; tool_calls?: { index: number; id?: string; function?: { name?: string; arguments?: string } }[] } }[] };
         if (j.usage) usage = j.usage;
-        if (j.error) { console.error('model', route.model, 'midway', j.error.message); throw failed('midway', 'The model stopped halfway.', 'Try again.'); }
+        if (j.error) { console.error('model', route.model, 'midway'); throw failed('midway', 'The model stopped halfway.', 'Try again.'); }
         declined(j.choices?.[0]);
         const d = j.choices?.[0]?.delta;
         if (d?.content) { heard(d.content.length); await out.write({ text: d.content }); }

@@ -99,7 +99,11 @@ describe('a sitting', () => {
   it('believes them when they say they were right', async () => {
     const { you } = await learner(['Graupel', 'Cirrus']), d = device(you), it = d.app(); await it.open(); await phase(it, 'ask'); d.line.up = false;
     it.answer({ how: 'gave_up' }); it.overrule('right'); expect(it.view.told!.judged).toMatchObject({ outcome: 'right', by: 'you' }); expect(it.view.kept).toContain(it.view.step!.idea.id);
-    await d.back(); await until(() => it.view.told?.result); expect(await said(you)).toMatchObject([{ outcome: 'right', by: 'you' }]);
+    const schedules = new Set<string>();
+    const stop = it.subscribe(() => { if (it.view.told?.result) schedules.add(it.view.told.result.outcome); });
+    await d.back(); await until(() => it.view.told?.result); stop();
+    expect([...schedules]).toEqual(['right']);
+    expect(await said(you)).toMatchObject([{ outcome: 'right', by: 'you' }]);
   });
 
   it('takes a bad question back and moves on', async () => {

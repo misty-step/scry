@@ -67,8 +67,17 @@ test('what is kept and who else sees it can be read by anyone, before signing up
 
 test('leaving takes everything of theirs and nothing of anyone else’s', async () => {
   type Row = Record<string, unknown>; type Dump = Record<string, string[]>;
-  const tables = (await w.db.prepare(`SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE '\\_cf%' ESCAPE '\\' AND name NOT LIKE 'sqlite%'`).all<{ name: string }>()).results.map((t) => t.name);
-  const dump = async (): Promise<Dump> => Object.fromEntries(await Promise.all(tables.map(async (t) => [t, (await w.db.prepare(`SELECT * FROM "${t}"`).all<Row>()).results.map((r) => JSON.stringify(r)).sort()] as const)));
+  const schema = (await w.db.prepare(`SELECT name, sql FROM sqlite_master WHERE type='table' AND name NOT LIKE '\\_cf%' ESCAPE '\\' AND name NOT LIKE 'sqlite%'`).all<{ name: string; sql: string }>()).results;
+  // The schema is the same for both people. Read it once, in batches, even on a slow preview.
+  const tables = schema.map((t) => t.name);
+  const read = async <T,>(query: (table: string) => string) => {
+    const rows = await w.db.batch<T>(tables.map((table) => w.db.prepare(query(table))));
+    return new Map(tables.map((table, i) => [table, rows[i]!.results]));
+  };
+  const columns = await read<{ name: string; type: string; notnull: number; dflt_value: unknown; pk: number }>((t) => `PRAGMA table_info("${t}")`);
+  const keys = await read<{ from: string; table: string }>((t) => `PRAGMA foreign_key_list("${t}")`);
+  const rows = () => read<Row>((t) => `SELECT * FROM "${t}"`);
+  const dump = async (): Promise<Dump> => Object.fromEntries([...(await rows())].map(([table, all]) => [table, all.map((r) => JSON.stringify(r)).sort()]));
   const files = async () => (await w.files.list()).objects.map((o) => o.key).sort();
 
   /** Somebody with a row in every table that can hold one, and a file of every sort. */
@@ -78,8 +87,8 @@ test('leaving takes everything of theirs and nothing of anyone else’s', async 
     const subject = (await w.db.prepare('SELECT subject FROM identities WHERE learner=?').bind(p.id).first<string>('subject'))!, agent = await w.db.prepare('SELECT id FROM agent_tokens WHERE user_id=?').bind(p.id).first<number>('id');
     // Whatever else a table insists on is filled in, and what it points at is something of theirs. So a column or a table added later needs no change here.
     const ids: Row = { users: p.id, user: subject, agent_tokens: agent }, put = async (table: string, row: Row = {}) => {
-      const about = <T,>(what: string) => w.db.prepare(`PRAGMA ${what}("${table}")`).all<T>().then((r) => r.results), sql = (await w.db.prepare('SELECT sql FROM sqlite_master WHERE name=?').bind(table).first<string>('sql'))!;
-      const cols = await about<{ name: string; type: string; notnull: number; dflt_value: unknown; pk: number }>('table_info'), at = new Map((await about<{ from: string; table: string }>('foreign_key_list')).map((f) => [f.from, f.table])), counts = cols.filter((c) => c.pk).length === 1;
+      const sql = schema.find((t) => t.name === table)!.sql, cols = columns.get(table)!;
+      const at = new Map(keys.get(table)!.map((f) => [f.from, f.table])), counts = cols.filter((c) => c.pk).length === 1;
       const allowed = (c: string) => new RegExp(`\\b${c}\\s+IN\\s*\\('([^']+)'`).exec(sql)?.[1], fill = (c: (typeof cols)[number]) => ids[at.get(c.name)!] ?? allowed(c.name) ?? (/INT|REAL/i.test(c.type) ? (c.pk ? p.id : 1) : /BLOB/i.test(c.type) ? new Uint8Array([1]) : mark + c.name);
       const needs = cols.filter((c) => !(c.name in row) && (c.pk ? at.has(c.name) || !(counts && /INT/i.test(c.type)) : c.notnull && c.dflt_value === null)), all: Row = { ...Object.fromEntries(needs.map((c) => [c.name, fill(c)])), ...row };
       await w.db.prepare(`INSERT INTO "${table}" (${Object.keys(all).map((k) => `"${k}"`)}) VALUES (${Object.keys(all).map(() => '?')})`).bind(...Object.values(all)).run().catch((e: Error) => { throw new Error(`${table} ${JSON.stringify(all)}: ${e.message}`); });
@@ -88,8 +97,8 @@ test('leaving takes everything of theirs and nothing of anyone else’s', async 
     const idea = 'i_' + mark; for (const [table, id] of Object.entries({ topic: 't_', idea: 'i_', question: 'q_', source: 's_', file: 'f_', brought: 'b_' })) await put(table, { id: id + mark, owner: p.id });
     await put('idea', { id: idea + 2, owner: p.id }); await put('answer', { id: 'a_' + mark, owner: p.id, reply: '{"how":"drawn"}', outcome: 'right' }); await put('picture', { id: 'p_' + mark, owner: p.id, files: 'pictures/p_' + mark }); await put('speech', { key: 'k' + mark, owner: p.id, file: `speech/k${mark}.mp3` });
     await put('verification', { identifier: 'sign-in-otp-' + p.email, value: 'abc:0', expiresAt: '2030-01-01' }); await put('verification', { id: mark + 2, identifier: 'magic-link:x', value: JSON.stringify({ type: 'magic-link', email: p.email }), expiresAt: '2030-01-01' }); await put('verification', { id: mark + 3, identifier: 'challenge', value: JSON.stringify({ userData: { id: subject } }), expiresAt: '2030-01-01' });
-    for (const t of tables) {
-      const cols = (await w.db.prepare(`PRAGMA table_info("${t}")`).all<{ name: string }>()).results.map((c) => c.name), whose = cols.find((c) => c === 'owner' || c === 'user_id'), points = (await w.db.prepare(`PRAGMA foreign_key_list("${t}")`).all()).results.length, had = (await w.db.prepare(`SELECT * FROM "${t}"`).all<Row>()).results;
+    for (const [t, had] of await rows()) {
+      const cols = columns.get(t)!.map((c) => c.name), whose = cols.find((c) => c === 'owner' || c === 'user_id'), points = keys.get(t)!.length;
       if ((whose || points || cols.includes('userId')) && !had.some((r) => (whose && r[whose] === p.id) || Object.values(r).includes(subject) || JSON.stringify(r).includes(mark))) await put(t, { ...(whose ? { [whose]: p.id } : {}), ...(cols.includes('userId') ? { userId: subject } : {}), ...(cols.includes('a') && cols.includes('b') ? { a: idea, b: idea + 2 } : {}) });
     }
     for (const key of [`pictures/p_${mark}.ink`, `pictures/p_${mark}.glow`, `pictures/p_${mark}.png`, `files/f_${mark}`, `drawings/a_${mark}`, `speech/k${mark}.mp3`, `covers/f_${mark}`, `import/b_${mark}/collection`, `private/${p.id}/${mark}.bin`]) await w.files.put(key, mark);

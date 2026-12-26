@@ -1,6 +1,6 @@
 import { worked } from '../counts.ts';
 import { Fault, json, newId, type Ctx, type Env } from '../env.ts';
-import { allowance } from '../models/meter.ts';
+import { Reserved } from '../models/meter.ts';
 import { broke, report } from '../telemetry.ts';
 import { kinds } from './kinds.ts';
 
@@ -59,12 +59,6 @@ export async function runJob(env: Env, id: string, aside?: (work: Promise<void>)
   while (jobs.length) await jobs.pop();
 }
 
-/** Is there money left that is only put aside for work still under way? Then this waits its turn. */
-async function tied(ctx: Ctx): Promise<boolean> {
-  const a = await allowance(ctx), held = (await ctx.db.prepare('SELECT COALESCE(SUM(amount),0) held FROM reservations WHERE user_id=? AND created_at>?').bind(ctx.owner, Math.floor(ctx.now / 1000) - 600).first<number>('held')) ?? 0;
-  return a.open && held > 0 && a.left + held > 100_000;
-}
-
 async function one(env: Env, id: string, jobs: Promise<void>[], aside: (work: Promise<void>) => void): Promise<string | null> {
   const db = env.DB, job = await db.prepare(`UPDATE job SET state='running', started_at=?1, beat=?1, tries=tries+1 WHERE id=?2 AND state='waiting' AND (kind NOT IN ${BULK} OR (SELECT COUNT(*) FROM job j WHERE j.owner=job.owner AND j.kind IN ${BULK} AND j.state='running')<${AT_ONCE}) RETURNING *`).bind(Date.now(), id).first<Job>();
   if (!job) return null;                                                 // finished already, someone else has it, or there is no room yet
@@ -91,7 +85,7 @@ async function one(env: Env, id: string, jobs: Promise<void>[], aside: (work: Pr
       else await db.prepare('DELETE FROM idea WHERE topic=?1 AND deleted_at=0 AND created_at>(SELECT deleted_at FROM topic WHERE id=?1 AND deleted_at>0)-5000').bind(job.topic).run();
       await end('done', e.undone ? '' : GONE); return next();
     }
-    if (e instanceof Fault && e.code === 'plan' && (await tied(ctx))) { await db.prepare(`UPDATE job SET state='waiting', tries=tries-1, ended_at=? WHERE id=?`).bind(Date.now(), id).run(); await env.JOBS.send({ job: id }, { delaySeconds: 5 }); return null; }
+    if (e instanceof Reserved) { await db.prepare(`UPDATE job SET state='waiting', tries=tries-1, ended_at=? WHERE id=?`).bind(Date.now(), id).run(); await env.JOBS.send({ job: id }, { delaySeconds: 5 }); return null; }
     const why = e instanceof Fault ? [e.message, e.fix].filter(Boolean).join(' ') : 'Something broke while making this. Try again.', final = job.tries >= TRIES || (e instanceof Fault && !['model', 'busy', 'slow_down'].includes(e.code));
     if (!(e instanceof Fault)) console.error('job', job.kind, id, e);
     await end(final ? 'failed' : 'waiting', String(e instanceof Error ? e.message : e).slice(0, 400));

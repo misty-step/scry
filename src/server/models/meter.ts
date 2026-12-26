@@ -8,14 +8,22 @@ export const NOBODY = -1;
 
 export interface Allowance { open: boolean; left: number; state: string; until: number }
 
+// Checking the balance and putting money aside must be one statement. Two jobs may start at once.
+const BALANCE = `SELECT status, period_end,
+  (status='active' OR (status='trialing' AND (customer_ref<>'' OR period_end>?1)) OR (status='past_due' AND past_due_since>=?1-604800)) AS open,
+  allowance_micros - period_used_micros + CASE WHEN topup_micros<>0 THEN topup_micros WHEN customer_ref='' THEN -period_overage_micros ELSE 0 END AS remaining,
+  (SELECT COALESCE(SUM(amount),0) FROM reservations r WHERE r.user_id=s.user_id AND r.created_at>?1-${STALE}) AS held
+  FROM subscriptions s WHERE user_id=?2`;
+
+async function balance(ctx: Ctx) {
+  return ctx.db.prepare(BALANCE).bind(Math.floor(ctx.now / 1000), ctx.owner)
+    .first<{ status: string; period_end: number; open: number; remaining: number; held: number }>();
+}
+
 export async function allowance(ctx: Ctx): Promise<Allowance> {
-  const now = Math.floor(ctx.now / 1000);
-  const row = await ctx.db.prepare(`SELECT status, customer_ref, period_end, past_due_since, allowance_micros a, period_used_micros u, topup_micros t, period_overage_micros o,
-    (SELECT COALESCE(SUM(amount),0) FROM reservations r WHERE r.user_id=s.user_id AND r.created_at>?1) held FROM subscriptions s WHERE user_id=?2`).bind(now - STALE, ctx.owner)
-    .first<{ status: string; customer_ref: string; period_end: number; past_due_since: number; a: number; u: number; t: number; o: number; held: number }>();
+  const row = await balance(ctx);
   if (!row) return { open: false, left: 0, state: 'none', until: 0 };
-  const open = row.status === 'active' || (row.status === 'trialing' && (row.customer_ref !== '' || row.period_end > now)) || (row.status === 'past_due' && row.past_due_since >= now - 604_800);
-  return { open, left: row.a - row.u + (row.t || (row.customer_ref ? 0 : -row.o)) - row.held, state: row.status, until: row.period_end * 1000 };
+  return { open: !!row.open, left: row.remaining - row.held, state: row.status, until: row.period_end * 1000 };
 }
 
 /** What may be used without being asked. Never the last third of a month: that is for what the person asks for. */
@@ -24,14 +32,21 @@ export async function unasked(ctx: Ctx): Promise<number> {
   return a.open ? a.left - (month ?? 0) / 3 : 0;
 }
 
+/** A job can try again when another call settles, even if it settled before the job saw this error. */
+export class Reserved extends Fault {}
+
 export async function hold(ctx: Ctx, amount: number): Promise<string> {
   if (ctx.owner === NOBODY) return '';
-  const a = await allowance(ctx);
-  if (!a.open) throw new Fault('plan', 'Your plan has ended.', 'Open Settings, then Plan.');
-  if (a.left < amount) throw new Fault('plan', 'This month’s allowance is used up.', 'Studying what you have still works. New material starts again when your plan renews.');
   const id = crypto.randomUUID();
-  await ctx.db.prepare('INSERT INTO reservations(id,user_id,amount,created_at) VALUES(?,?,?,?)').bind(id, ctx.owner, amount, Math.floor(Date.now() / 1000)).run();
-  return id;
+  const made = await ctx.db.prepare(`INSERT INTO reservations(id,user_id,amount,created_at)
+    SELECT ?3,?2,?4,?5 FROM (${BALANCE}) WHERE open AND remaining-held>=?4 RETURNING id`)
+    .bind(Math.floor(ctx.now / 1000), ctx.owner, id, amount, Math.floor(Date.now() / 1000)).first();
+  if (made) return id;
+  const row = await balance(ctx);
+  if (!row?.open) throw new Fault('plan', 'Your plan has ended.', 'Open Settings, then Plan.');
+  if (row.remaining >= amount) throw new Reserved('plan', 'Some of your allowance is set aside for work in progress.', 'Try again in a moment.');
+  if (row.remaining > 0) throw new Fault('plan', 'There is not enough allowance left for this.', 'Try a smaller part or wait until your plan renews.');
+  throw new Fault('plan', 'This month’s allowance is used up.', 'Studying what you have still works. New material starts again when your plan renews.');
 }
 
 export async function settle(ctx: Ctx, id: string, route: Route, cost: number, tokens: { in: number; out: number } = { in: 0, out: 0 }) {

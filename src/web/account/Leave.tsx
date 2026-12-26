@@ -15,8 +15,7 @@ import { notSent } from './words';
 export function Leave({ me }: { me: MyMe }) {
   const [asking, setAsking] = useState<'here' | 'everywhere' | 'forever' | null>(null), said = useWaiting().length, [lost, setLost] = useState(''), [typed, setTyped] = useState(''), [busy, setBusy] = useState(false), sure = typed.trim().toLowerCase() === me.email.toLowerCase();
   const out = async (everywhere: boolean) => { setBusy(true); try { await signOut(everywhere); } catch (e) { tellProblem(e); setBusy(false); } };
-  // What was answered or said offline exists only here. Everything else is safe on the server, so nothing else needs asking.
-  const leave = (how: 'here' | 'everywhere') => { const answers = unsent(); if (answers + said) { setLost(notSent(answers, said)); setAsking(how); } else void out(how === 'everywhere'); };
+  const leave = (how: 'here' | 'everywhere') => { const { answers, changes } = unsent(); if (answers + changes + said) { setLost(notSent(answers, said, changes)); setAsking(how); } else void out(how === 'everywhere'); };
   const forever = async () => { if (!sure || busy) return; setBusy(true); try { await call('delete_account', { email: typed }); await forgetHere(true); location.assign(at('')); } catch (e) { tellProblem(e); setBusy(false); } };
   useEffect(() => { if (!asking) setTyped(''); }, [asking]);
   return <>
