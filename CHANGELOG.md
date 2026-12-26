@@ -1,8 +1,12 @@
 # Scry
 
-## v0.19.4 · 26 December 2026
+## v0.19.5 · 26 December 2026
 
 Tapping linked text in a lesson choice now selects the answer without opening a new tab.
+
+## v0.19.4 · 26 December 2026
+
+Hands-free questions show readings and emphasis, and formatted choices light up as Scry reads them aloud.
 
 ## v0.19.3 · 26 December 2026
 
