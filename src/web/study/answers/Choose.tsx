@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { bare } from '../../../shared/rich';
+import { Rich } from '../../ui/Rich';
 import { useKeys } from '../keys';
 import { Mark } from '../Mark';
 import s from '../study.module.css';
@@ -20,11 +22,11 @@ export function Choose({ q, body, it, v, told }: Kind<'choose'>) {
     <ul ref={list} className={`${s.part} ${c.list}`} onClick={guess !== null && v.phase === 'guess' ? onwards : undefined}>{order.map((i, n) => {
       const is = !shown ? undefined : i === body.right ? 'right' : i === mine ? 'mine' : 'other';
       return <li key={i}><button type="button" className={c.row} data-is={is} aria-disabled={shown || undefined} onClick={() => pick(i)}>
-        <kbd className={c.key}>{n + 1}</kbd><span className={c.says}>{body.options[i]!.text}</span>
+        <kbd className={c.key}>{n + 1}</kbd><span className={c.says}><Rich text={body.options[i]!.text} noLinks /></span>
         {is === 'right' && <><Mark is="right" /><span className="sr">, the right one</span></>}{is === 'mine' && <><small className={c.was}>You chose this</small><Mark is="miss" /></>}
       </button></li>;
     })}</ul>
     {!told && <div className={s.main} aria-hidden />}
-    {v.phase === 'guess' && <p className="sr" role="status">{guess === null ? '' : guess === body.right ? 'Right.' : `Not yet. ${body.options[body.right]!.text}`}</p>}
+    {v.phase === 'guess' && <p className="sr" role="status">{guess === null ? '' : guess === body.right ? 'Right.' : `Not yet. ${bare(body.options[body.right]!.text)}`}</p>}
   </>;
 }

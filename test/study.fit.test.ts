@@ -163,7 +163,7 @@ function assertInView(m: Layout, label: string) {
 
 describe('study screen keeps answering controls in view on long cards', () => {
   let tmp = '', url = '', browser: Browser | null = null, safariBrowser: Browser | null = null, stand: Models | null = null, stopHost: (() => Promise<void>) | null = null;
-  let cookie = '', tShort = '', tLong = '', tXLong = '', tOrder = '', tRecite = '', tSubmit = '', tRecall = '', tChoose = '';
+  let cookie = '', tShort = '', tLong = '', tXLong = '', tOrder = '', tRecite = '', tSubmit = '', tRecall = '', tChoose = '', tSmallest = '', tNumbers = '';
 
   beforeAll(async () => {
     const baseTmp = join(homedir(), '.cache/tmp');
@@ -204,6 +204,11 @@ describe('study screen keeps answering controls in view on long cards', () => {
     tChoose = await mk('Kanji choice', prompt, 'Chinese characters', {
       kind: 'choose', right: 0, options: [{ text: 'Chinese characters', note: '' }, { text: 'Alphabet', note: 'Each {字|じ} is a *character*.' }],
     });
+    const items = ['{一|いち} · *one*', '{二|に} · **[two](https://example.test)**', '{三|さん} · `three`'];
+    tSmallest = await mk('Kanji numbers', 'Which number is smallest?', 'One', {
+      kind: 'choose', right: 0, options: items.map((text) => ({ text, note: '' })),
+    }, 'One is less than two or three.');
+    tNumbers = await mk('Kanji order', 'Put these numbers in ascending order.', 'One, two, three', { kind: 'order', items }, 'Count the strokes in each character.');
     tShort = await mk('Fit Short', SHORT_Q, SHORT_ANS);
     tLong = await mk('Fit Long', LONG_Q, SHORT_ANS);
     tXLong = await mk('Fit XLong', XLONG_Q, SHORT_ANS);
@@ -255,6 +260,39 @@ describe('study screen keeps answering controls in view on long cards', () => {
         expect(await feedback.locator('em').allTextContents()).toEqual([emphasis]);
         expect(await feedback.locator('em').evaluate((el) => getComputedStyle(el).fontStyle)).toBe('italic');
         expect(await feedback.innerText()).not.toMatch(/[{}|*]/);
+      }
+    } finally {
+      await close();
+    }
+  });
+
+  it('formats choices and ordered items before and after answering', async () => {
+    const { page, close } = await openPage(VIEWPORTS[4]);
+    try {
+      for (const topic of [tSmallest, tNumbers]) {
+        await page.goto(url + 'study/' + topic);
+        await page.waitForSelector('main[data-phase="ask"]');
+        const rows = page.locator('main > ul');
+        const check = async () => {
+          expect((await rows.locator('ruby rt').allTextContents()).sort()).toEqual(['いち', 'さん', 'に']);
+          expect(await rows.locator('em').allTextContents()).toEqual(['one']);
+          expect(await rows.locator('em').evaluate((el) => getComputedStyle(el).fontStyle)).toBe('italic');
+          expect(await rows.locator('strong').allTextContents()).toEqual(['two']);
+          expect(await rows.locator('code').allTextContents()).toEqual(['three']);
+          expect(await rows.locator('a').count()).toBe(0);
+          expect(await rows.innerText()).not.toMatch(/[{}|*`]/);
+        };
+        await settled(page);
+        await check();
+        await rows.locator('em').click();
+        if (topic === tNumbers) {
+          await rows.locator('strong').click();
+          await page.getByRole('button', { name: 'Done' }).click();
+        }
+        await page.waitForSelector('main[data-phase="told"]');
+        await settled(page);
+        await check();
+        expect(await rows.locator('[data-is="right"]').count()).toBe(topic === tSmallest ? 1 : 3);
       }
     } finally {
       await close();

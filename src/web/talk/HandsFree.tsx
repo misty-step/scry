@@ -10,6 +10,7 @@ import { feel } from '../lib/sound';
 import { share } from '../study/moment';
 import { useKeys } from '../study/keys';
 import { IconButton } from '../ui/Button';
+import { Rich } from '../ui/Rich';
 import { awake, type Awake } from './awake';
 import { begins, count, numeral, question } from './by-ear';
 import { PauseGlyph } from './glyphs';
@@ -116,7 +117,7 @@ function Words({ v, it, saying }: { v: WalkView; it: Session; saying: string | n
   // A line of a text is asked for with the line before it, which is what brings it back.
   const { body } = q, before = body.kind === 'recite' ? body.before.split('\n').slice(-2).join(' ') : '', options = body.kind === 'choose' ? v.order.map((i) => body.options[i]!.text) : [], on = (o: string) => !!saying?.includes(o.slice(0, 40));
   const all = [before || q.prompt, before ? q.prompt : body.kind === 'recite' ? step.topic.title : ''] as const, extra = saying && ![...all, ...question(q, step)].some((l) => typeof l === 'string' && l.includes(saying)) ? saying : v.hint;
-  return <Big text={all[0]} small={extra || all[1]}>{options.length > 0 && <ol className={s.options}>{options.map((o, i) => <li key={i} data-now={on(o) || undefined}><b>{i + 1}</b>{o}</li>)}</ol>}</Big>;
+  return <Big text={all[0]} small={extra || all[1]}>{options.length > 0 && <ol className={s.options}>{options.map((o, i) => <li key={i} data-now={on(o) || undefined}><b>{i + 1}</b><span><Rich text={o} noLinks /></span></li>)}</ol>}</Big>;
 }
 const CAN = ['hint', 'repeat', 'slower', 'skip', 'I was right', 'pause', 'stop'];
 const Big = ({ text, small, children }: { text: string; small?: string; children?: React.ReactNode }) => <section className={s.words} aria-live="off"><h1 className={s.big} data-long={text.length > 170 ? '3' : text.length > 95 ? '2' : text.length > 48 ? '1' : undefined}>{text}</h1>{small && <p className={s.small}>{small}</p>}{children}</section>;

@@ -43,7 +43,7 @@ export function Asking({ it, v, q, step, main, slot, level }: { it: Sitting; v: 
       {told && <Verdict judged={told.judged} />}
       <h1 ref={head} tabIndex={-1} className={`${QUIET.has(q.body.kind) ? s.lead : s.question} ${s.come}`} data-long={q.prompt.length > 170 ? 'very' : q.prompt.length > 100 || undefined}><Rich text={q.prompt} /></h1>
       {!told && q.media?.kind === 'audio' && <Sound src={q.media.src} alt={q.media.alt} />}
-      {told ? <Why told={told} q={q} below /> : (line !== null || hint !== null) && <p ref={said} tabIndex={-1} className={`${s.note} ${phase === 'guess' ? '' : s.soon}`} data-wait={hint === '' || undefined} aria-live={hint === null ? undefined : 'polite'}>{line ?? ' '}</p>}
+      {told ? <Why told={told} q={q} below /> : (line !== null || hint !== null) && <p ref={said} tabIndex={-1} className={`${s.note} ${phase === 'guess' ? '' : s.soon}`} data-wait={hint === '' || undefined} aria-live={hint === null ? undefined : 'polite'}><Rich text={line ?? ' '} noLinks /></p>}
     </section> : <After told={told!} q={q} step={step} />}
     {q.media?.kind === 'image' && <Photo src={q.media.src} alt={q.media.alt} slot={slot} what={what} />}
     <Part q={q} body={q.body} it={it} v={v} told={told} level={level} about={`${step.topic.title}. ${q.prompt}`} slot={slot} aside={aside} />
