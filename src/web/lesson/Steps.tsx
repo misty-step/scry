@@ -71,7 +71,7 @@ export function Steps({ lesson, idea, ink, text, onDone, done = 'Next' }: Lesson
         </div>
         {fair(x.guess) && i < steps.length - 1 && <div className={s.beat} data-on={(i === at && asking) || undefined}>
           <p dir="auto" className={s.ask}><Rich text={x.guess!.prompt} /></p>
-          <div className={s.choices}>{x.guess!.options.map((o, k) => <button type="button" key={k} className={s.choice} tabIndex={i === at && asking ? 0 : -1} onClick={() => pick(k)}><Rich text={o} /></button>)}</div>
+          <div className={s.choices}>{x.guess!.options.map((o, k) => <button type="button" key={k} className={s.choice} tabIndex={i === at && asking ? 0 : -1} onClick={() => pick(k)}><Rich text={o} noLinks /></button>)}</div>
         </div>}
       </Fragment>)}</div>
     </div>}
