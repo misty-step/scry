@@ -1,4 +1,4 @@
-/** Which of the things people do are counted, and what is said about each. SPEC.md lists them all under "What Scry counts". telemetry.ts sends them. */
+/** Which of the things people do are counted, and what is said about each. See intent/counts.md for the full list. telemetry.ts sends them. */
 import type { Result } from '../shared/types.ts';
 import { learnerOf, mountOf } from './account/auth.ts';
 import type { Web } from './app.ts';

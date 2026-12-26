@@ -1,6 +1,8 @@
 # Working on Scry
 
-Read [SPEC.md](SPEC.md) (what it does and why, story IDs) and [DESIGN.md](DESIGN.md) (how it looks, moves and speaks) first. They win over the code. If you change behaviour, change them in the same commit.
+Read [Scry’s promises](intent/overview.md), the [relevant stories and rules](README.md), [people and checks](people.md) and [DESIGN.md](DESIGN.md) first. They win over the code. Update the affected promises and checks in the same commit as a behaviour change.
+
+Keep promise numbers stable. In an Intent list, put each promise under the file heading with an explicit number and a bold title. Indent its numbered acceptance criteria under it. Keep dividers out of the list. Use the exact file name without its extension and the promise number in people.md, for example `remember/13`.
 
 ## Run
 
@@ -30,7 +32,7 @@ One Worker, one database, one registry of operations. Every surface goes through
 
 | Folder | Owns |
 |---|---|
-| `src/shared` | The words of SPEC.md as types; recall; judging that needs no model |
+| `src/shared` | The terms in [foundations](intent/foundations.md) as types; recall; judging that needs no model |
 | `src/server/ops` | What an operation is, and the list of all of them |
 | `src/server/<area>/ops.ts` | That area's operations: `learn library make lesson talk bring account` |
 | `src/server/<area>/routes.ts` | Only what cannot be an operation: streams, files, webhooks |
@@ -65,7 +67,7 @@ One Worker, one database, one registry of operations. Every surface goes through
 - **A memory follows from its log.** Give `settle` in `learn/log.ts` the evidence; never write to `memory`, except when bringing one in from elsewhere.
 - **A day starts at four.** Use `dayOf`, `dayStart`, `nextDay` and `startOf` from `shared/memory.ts`; never add 24 hours to a time.
 - **Time** is Unix milliseconds in `ctx.now` (seconds in the account tables). Never call `Date.now()` where a decision about memory is made; in the app use `now()` from `lib/api`.
-- **What breaks is reported.** Where an error is caught and only logged, also `report(env, e, …)`. Where it is thrown again in words for a person, pass the first one on as the `Fault`'s cause. Counted events are listed in SPEC.md; never put anything a person wrote into one. A new page goes into `PAGES` in `telemetry.ts`.
+- **What breaks is reported.** Where an error is caught and only logged, also `report(env, e, …)`. Where it is thrown again in words for a person, pass the first one on as the `Fault`'s cause. Counted events are listed in [What Scry counts](intent/counts.md); never put anything a person wrote into one. A new page goes into `PAGES` in `telemetry.ts`.
 - Interface: tokens only from `ui/tokens.css`, CSS Modules beside the component, controls from `ui`, keys through `useKeys` (numbers, Enter, Space, arrows, Escape; never letters).
 - Text in the product never contains plans, notes to colleagues or placeholders.
 - `fetch(…, { redirect: 'error' })` throws in a Worker before anything is sent. Use `'manual'` and check `ok`.
@@ -105,4 +107,4 @@ node scripts/release/swap.mjs                             # the one time product
 
 ## Instructions for tools
 
-`AGENTS.md` is the only instruction file. Do not add `CLAUDE.md`. Commit messages say what changed for a person. Pull requests carry a `Story:` line with IDs from SPEC.md.
+`AGENTS.md` is the only instruction file. Do not add `CLAUDE.md`. Commit messages say what changed for a person. Pull requests carry a `Story:` line with IDs from [the story index](README.md).
