@@ -11,6 +11,7 @@ import { main } from '../src/cli/main.ts';
 import { VERSION } from '../src/shared/agents.ts';
 import { terminal } from './cli.terminal.ts';
 import { everything, topics } from './everything.ts';
+import { shelf } from './learn.db.ts';
 import { world, type Person, type World } from './world.ts';
 
 const DAY = 86_400_000, bin = fileURLToPath(new URL('../bin/scry', import.meta.url));
@@ -37,6 +38,28 @@ describe('for a script', () => {
     expect(sh('"$0" --version')).toMatchObject({ status: 0, stderr: '', stdout: `${VERSION}\n` });
     expect(sh('"$0" topic "how storms work" | head -n 1')).toMatchObject({ status: 0, stderr: '', stdout: 'How Storms Work\n' }); expect(sh('"$0" nonsense; echo $?').stdout).toBe('2\n');
   });
+});
+
+test('idea --practice lists ready prompts and the latest lesson without giving away an answer', async () => {
+  const learner = await w.person(), agent = await learner.agent(), start = Date.now() - 180_000, put = shelf(w.db, learner.id, start);
+  const id = await put.idea('i_practice', await put.topic('t_practice'), { claim: 'There are seventeen springs.' });
+  const body = { kind: 'recall' as const, long: false, accept: ['seventeen'] };
+  const args = ['idea', id, '--practice'], latest = start + 120_000, options = { as: agent.token };
+  await put.question('q_compare', id, body, { prompt: 'Compare two ideas', origin: 'apart:' + id + ':i_other' });
+  expect((await run(args, options)).out).toBe('No questions ready yet.\n');
+  await put.question('q_springs', id, body, { prompt: 'How many springs?', answer: 'seventeen' });
+  for (const at of [start, latest]) await learner.call('learned', { idea: id, at });
+  expect((await json(args, options)).said.lastLessonAt).toBe(latest);
+  const check = (out: string) => {
+    expect(out).toContain('How many springs?');
+    expect(out).toContain(new Date(latest).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }));
+    expect(out).not.toMatch(/seventeen|Compare two ideas/);
+  };
+  check((await run(args, options)).out);
+  await agent.call('study', {});
+  const peek = [...args, '--peek'];
+  expect((await json(peek, options)).said.waiting).toBe(true);
+  check((await run(peek, options)).out);
 });
 
 test('every operation is there by its own name and says what it takes', async () => {

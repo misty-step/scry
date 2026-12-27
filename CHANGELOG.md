@@ -1,5 +1,9 @@
 # Scry
 
+## v0.19.9 · 27 December 2026
+
+`scry idea --practice` now lists ready questions about that idea alone and shows when you last studied its lesson. Add `--peek` to read the idea when no question is waiting.
+
 ## v0.19.8 · 27 December 2026
 
 The terminal pilot tells you how to sign in or reconnect and confirms when you stop with Ctrl+C.

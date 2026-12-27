@@ -30,7 +30,17 @@ async function shown(run: Run, name: string, a: Record<string, any>, input: Reco
   switch (name) {
     case 'library': show.library(t, a.topics); break;
     case 'topic': show.topic(t, a as Parameters<typeof show.topic>[1]); break;
-    case 'idea': { const { Pictures } = await import('../study/pictures.ts'), { painted } = await import('../picture.ts'), side = Math.min(17, Math.floor(t.width / 5)), dots = t.color || t.live ? await new Pictures(api, t).dots(a as { id: string; picture: string | null; glyph: string }, side * 4, side * 4) : null; show.idea(t, a as Parameters<typeof show.idea>[1], dots ? painted(dots, t, a.topicRef.ink) : []); break; }
+    case 'idea': {
+      const idea = a as Parameters<typeof show.idea>[1];
+      if (!input.practice || input.peek) {
+        const { Pictures } = await import('../study/pictures.ts'), { painted } = await import('../picture.ts'), side = Math.min(17, Math.floor(t.width / 5));
+        const dots = t.color || t.live ? await new Pictures(api, t).dots(idea, side * 4, side * 4) : null;
+        show.idea(t, idea, dots ? painted(dots, t, idea.topicRef.ink) : []);
+        if (input.practice) t.line();
+      }
+      if (input.practice) show.practice(t, idea);
+      break;
+    }
     case 'know': show.know(t, a as Parameters<typeof show.know>[1], (await api.call<{ topics: Parameters<typeof show.know>[2] }>('library', { brief: true, ...(input.topic ? { archived: true } : {}) })).topics); break;
     case 'search': show.search(t, a.found); break;
     case 'history': show.history(t, a.answers); break;
