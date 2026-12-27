@@ -148,7 +148,7 @@ export function inWords(result: unknown, r: Reader): Told {
 // ── As data ──────────────────────────────────────────────────────────────────
 
 /** How something looks, and how the app keeps its place. */
-const LOOKS = new Set(['glyph', 'ink', 'alt', 'position', 'madeBy', 'createdAt', 'updatedAt', 'key', 'picture']), DRAWN = new Set(['svg', 'html', 'focus']), INNER = new Set(['by', 'model', 'sure', 'ms', 'recall']), KEPT = new Set(['steps', 'found', 'changes', 'problems', 'ideas', 'topics']), TIMES = new Set(['at', 'by', 'now', 'until', 'lastUsed', 'addedAt', 'pausedUntil', 'syncedAt']), COMES = new Set(['due', 'next']);
+const LOOKS = new Set(['glyph', 'ink', 'alt', 'position', 'madeBy', 'createdAt', 'updatedAt', 'key', 'picture']), DRAWN = new Set(['svg', 'html', 'focus']), INNER = new Set(['by', 'model', 'sure', 'ms', 'recall']), KEPT = new Set(['steps', 'found', 'changes', 'problems', 'ideas', 'topics']), TIMES = new Set(['at', 'by', 'now', 'until', 'lastLessonAt', 'lastUsed', 'addedAt', 'pausedUntil', 'syncedAt']), COMES = new Set(['due', 'next']);
 /** `drawings`: only for a lesson asked for by itself. `inside`: the topic everything here belongs to, which need not be said again. */
 function forModel(v: unknown, r: Reader, how: { drawings?: boolean; inside?: string } = {}): unknown {
   if (Array.isArray(v)) return v.map((x) => forModel(x, r, how)); if (!v || typeof v !== 'object') return v;
