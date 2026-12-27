@@ -22,8 +22,12 @@ Open http://localhost:4747, enter any email address, and the sign-in code appear
 
 [Shared terms and rules](intent/foundations.md) apply across every story. The detailed rules cover [memory](intent/memory.md), [what comes next](intent/plan.md), [making material](intent/make.md), [agents and the terminal](intent/agents.md), [model choices](intent/models.md) and [what Scry counts](intent/counts.md).
 
-- [People and checks](people.md) show how to try the promises
-- [DESIGN.md](DESIGN.md): how it looks, moves and speaks
-- [AGENTS.md](AGENTS.md): how to work on it
+[The design contract](intent/design/DESIGN.md) governs how Scry looks, moves and speaks. [AGENTS.md](AGENTS.md) covers development.
+
+## Verification
+
+[Scheduled walks](automations/simulacra) name the promises each visitor tries. Read the story first. The observer checks the result against the server using [the local walks](.agents/skills/verify-scry/SKILL.md). A schedule shows what we plan to check. Record evidence separately for each promise tried.
+
+[Shared packs](automations/packs.toml) supply studio checks. [Local orders](automations) reconcile changed promises, investigate errors and replay study history after release.
 
 MIT licensed. [Whose work it is built on](src/web/public/licenses.txt), and their terms.

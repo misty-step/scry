@@ -1,0 +1,5 @@
+id = "study-history"
+trigger = "release"
+action = "Run the offline, agent and study journeys in that order on a fresh Scry copy. Check saved answers after reconnect, hidden answers before an attempt and the history after correcting a grade."
+fence = "Follow .agents/skills/verify-scry/SKILL.md. Use only disposable local data and stand-ins, with no paid calls, real delivery or production access. Stop the copy afterwards."
+proof = "Record the release, question kinds, answer counts before and after reconnect, correction and any mismatch. Show the failing step at 390 by 844 and 1440 by 900."

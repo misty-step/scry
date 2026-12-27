@@ -1,0 +1,6 @@
+id = "error"
+trigger = "error"
+keys = ["sentry"]
+action = "Trace each new Scry production Sentry error to its release. Reproduce it in an isolated Boat preview, fix the root cause and record what we learned."
+fence = "Read only the redacted diagnostic. Use invented accounts and fixtures for the replay. Join an existing repair for this cause. Report confirmed loss of paid access or billing harm immediately."
+proof = "Link the issue and revision to the failing case, passing regression test and independent replay. Keep learner material out of all evidence."

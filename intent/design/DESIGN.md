@@ -2,6 +2,12 @@
 
 Quiet tools, loud material. The controls are plain black, white and grey. All the character lives in what you are learning and in what happens when you answer.
 
+## Changing the design
+
+Start with the [Scry original](https://scry.mistystep.io) in Marmalade (`ref-scry`). Keep the single question in focus and the answer within reach. The current price and trial come from [Account](../account.md).
+
+This contract can be replaced as a whole. Carry [the shared guarantees](../foundations.md) and [the study checks](../remember.md) into every alternative. Verify them in both themes with the [scheduled walks](../../automations/simulacra).
+
 ## The grain
 
 Every idea has an engraving made of about 11,000 grains. **The share of grains in place is your chance of recalling the idea right now.** This is the one signature, and it is always true, never decorative.
