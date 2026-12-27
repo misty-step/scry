@@ -18,6 +18,7 @@ const count = (n: number, one: string, many = one + 's') => `${n.toLocaleString(
 const list = (lines: string[], most = 40, of = lines.length) => { const some = lines.slice(0, most), left = of - some.length; return [...some, ...(left > 0 ? [`…and ${count(left, 'more', 'more')}.`] : [])].join('\n'); };
 const blocks = (...parts: (string | false | undefined | 0)[]) => parts.filter(Boolean).join('\n\n');
 const day = (ms: number, tz: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: tz || 'UTC' }).format(ms);
+const clock = (ms: number) => new Date(ms).toISOString().slice(0, 16) + 'Z';
 /** How to call an operation from here: some are tools of their own, the rest go through `run`. */
 const call = (name: string, input: Record<string, unknown> = {}) => { const given = Object.entries(input).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(', '); return entry(name)?.core ? `\`${name}\`${given ? ` with ${given}` : ''}` : `\`run\` with name: "${name}"${given ? `, input: { ${given} }` : ''}`; };
 
@@ -94,10 +95,12 @@ function topic(t: TopicCard & { note?: string }, r: Reader): Told {
     next: busy ? `Scry is still writing this${t.making ? `: ${t.making.done} of ${t.making.of} done` : ''}. Look again in ten seconds, or go on; it does not need you.` : t.state === 'failed' ? `Making it stopped partway. ${call('retry', { topic: t.id })} goes on from there.` : '',
   };
 }
-function idea(i: IdeaFull & { hidden?: string }, r: Reader): Told {
+function idea(i: IdeaFull & { hidden?: string; lastLessonAt?: number }, r: Reader): Told {
   const near = i.near.map((n) => `${n.idea.title} (${n.idea.id}, ${n.how === 'like' ? 'easily confused' : n.how === 'needs' ? 'learn first' : 'builds on this'})`);
   return {
-    text: blocks(`${i.title || 'This idea'} (${i.id}), in ${i.topicRef.title} [${strength(i, r)}]`, i.claim, i.text, i.why && `Why it matters: ${i.why}`, i.questions.length && `Questions:\n${list(i.questions.map((q) => `- ${q.prompt} (${q.id})${q.answer ? ` ${q.answer}` : ''}`), 12)}`,
+    text: blocks(`${i.title || 'This idea'} (${i.id}), in ${i.topicRef.title} [${strength(i, r)}]`,
+      i.lastLessonAt !== undefined && `Last lesson on ${clock(i.lastLessonAt)}`,
+      i.claim, i.text, i.why && `Why it matters: ${i.why}`, i.questions.length && `Questions:\n${list(i.questions.map((q) => `- ${q.prompt} (${q.id})${q.answer ? ` ${q.answer}` : ''}`), 12)}`,
       i.cites.length && `From: ${i.cites.map((c) => `${c.source.title}${c.where ? `, ${c.where}` : ''}${c.quote ? `: “${c.quote}”` : ''}`).join('; ')}`, near.length && `Near it: ${near.join(', ')}`), next: i.hidden ?? '',
   };
 }
@@ -146,7 +149,6 @@ export function inWords(result: unknown, r: Reader): Told {
 
 /** How something looks, and how the app keeps its place. */
 const LOOKS = new Set(['glyph', 'ink', 'alt', 'position', 'madeBy', 'createdAt', 'updatedAt', 'key', 'picture']), DRAWN = new Set(['svg', 'html', 'focus']), INNER = new Set(['by', 'model', 'sure', 'ms', 'recall']), KEPT = new Set(['steps', 'found', 'changes', 'problems', 'ideas', 'topics']), TIMES = new Set(['at', 'by', 'now', 'until', 'lastUsed', 'addedAt', 'pausedUntil', 'syncedAt']), COMES = new Set(['due', 'next']);
-const clock = (ms: number) => new Date(ms).toISOString().slice(0, 16) + 'Z';
 /** `drawings`: only for a lesson asked for by itself. `inside`: the topic everything here belongs to, which need not be said again. */
 function forModel(v: unknown, r: Reader, how: { drawings?: boolean; inside?: string } = {}): unknown {
   if (Array.isArray(v)) return v.map((x) => forModel(x, r, how)); if (!v || typeof v !== 'object') return v;

@@ -740,6 +740,7 @@ const SCHEMAS = {
       madeBy: { type: 'string' },
       createdAt: { type: 'integer' },
       updatedAt: { type: 'integer' },
+      lastLessonAt: { type: 'integer', description: 'Time of the latest recorded lesson in Unix milliseconds. Only present with practice enabled and at least one recorded lesson.' },
       hidden: { type: 'string' },
     },
   },
