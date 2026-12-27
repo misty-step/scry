@@ -1,3 +1,8 @@
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { pilot, type Desk, type Pair, type Trial } from '../scripts/prerequisites/pilot.ts';
 import { pilotLedger, score } from '../scripts/prerequisites/score.ts';
@@ -9,6 +14,30 @@ import { world } from './world.ts';
 
 const tz = 'America/Chicago', start = Date.parse('2026-03-07T17:00:00Z');
 const tomorrow = nextDay(start, tz);
+
+async function terminalPilot(env: Record<string, string>) {
+  const home = mkdtempSync(join(tmpdir(), 'scry-pilot-'));
+  try {
+    // Let readline handle a real Ctrl+C keystroke on the child's pipes.
+    const tty = 'process.stdin.isTTY = process.stdout.isTTY = true; import("./scripts/prerequisites/run.ts")';
+    const child = spawn(process.execPath, ['-e', tty, 'pilot', '--opt-in'], { env: { HOME: home, ...env }, timeout: 10_000 });
+    let out = '', err = '';
+    child.stderr.setEncoding('utf8').on('data', chunk => { err += chunk; });
+    child.stdout.setEncoding('utf8').on('data', chunk => {
+      out += chunk;
+      if (chunk.includes('› ')) child.stdin.write('unfinished\x03');
+    });
+    const [exit] = await once(child, 'close');
+    return { exit, out, err };
+  } finally { rmSync(home, { recursive: true, force: true }); }
+}
+
+test('the pilot gives a next step when signed out or offline without printing a stack or private address', async () => {
+  const signedOut = await terminalPilot({});
+  expect(signedOut).toEqual({ exit: 3, out: '', err: 'This computer is not signed in to Scry.\nRun `scry login`.\n' });
+  const offline = await terminalPilot({ SCRY_URL: 'http://127.0.0.1:9/private', SCRY_TOKEN: 'test' });
+  expect(offline).toMatchObject({ exit: 7, out: '', err: expect.stringMatching(/^Could not reach Scry\.\nStart it with .*\n$/) });
+});
 
 test('one question from a learned dependency, standard retry on both targets, then the first unaided recall after the clock change', async () => {
   const w = await world({ ALLOWANCE_MICROS: '0' });
@@ -56,6 +85,8 @@ test('one question from a learned dependency, standard retry on both targets, th
     await api.call('study', {});
     const hidden = await api.call<{ questions: { answer: string }[] }>('idea', { id: 'a', practice: true });
     expect(hidden.questions.every((q) => !q.answer)).toBe(true);
+    // Stopping at the first prompt leaves both retries available.
+    expect(await terminalPilot(env)).toMatchObject({ exit: 130, err: '\nPilot stopped.\n' });
     const pair = await run();
     expect(pair).toBeDefined();
     const { standard, prerequisite } = pair!;
