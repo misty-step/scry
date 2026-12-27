@@ -7,9 +7,17 @@ description: Prove that Scry works by using it the way a person does, in a real 
 
 Scry is a web app with a server behind it, an MCP endpoint, a REST API and the `scry` command. All of them call the same operations. This skill starts a private copy of the source as it is now, uses it, checks on the server what the screen claims, and keeps the pictures.
 
-`node .agents/skills/verify-scry/walk.mjs` does all of that in about four minutes. Name the journeys that matter to go faster: `walk.mjs study library`. Use the [story index](../../../README.md) and [people and checks](../../../people.md) to match journeys to promises.
+`node .agents/skills/verify-scry/walk.mjs` does all of that in about four minutes. Name the journeys that matter to go faster: `walk.mjs study library`. Use the [story index](../../../README.md) and [scheduled walks](../../../automations/simulacra) to match journeys to promises.
 
 For R13 and agent answer hiding, run `node .agents/skills/verify-scry/walk.mjs offline agent` on the fresh copy before adding topics. The offline walk opens the first topic to change its study settings. A failed import can take that spot. The agent walk needs at least three due recall questions with answers longer than twelve characters.
+
+## Scheduled walks
+
+Use a disposable local copy with invented accounts and study material. Give each learner only their situation. Compare what they saw with the promises afterwards. The [verification walks](walk.mjs) start a copy with stand-ins and compare the screen with the server.
+
+Keep out real learners or their data, production credentials, paid model calls, real charges, live Readwise access, external mail or push delivery, or production analytics and error reports. Stand-ins cannot establish model quality, provider latency or real device behaviour.
+
+For promises that need more than a learner’s account, check both sides. Compare study and offline answers with server history in the `study` and `offline` walks. Run `test/study.fit.test.ts` for long questions, delayed fonts and simulated keyboard movement. Confirm the keyboard on an actual iPhone in Safari separately. Check sign-out across devices, passkeys, email and notification delivery outside the simulation.
 
 ## Launch
 

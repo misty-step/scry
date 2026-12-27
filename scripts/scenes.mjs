@@ -1,4 +1,4 @@
-// Scry's engravings: one scene, drawn a moment further for every step of a lesson, by day and by night. DESIGN.md, "Engraved lessons".
+// Scry's engravings: one scene, drawn a moment further for every step of a lesson, by day and by night. intent/design/DESIGN.md, "Engraved lessons".
 //   node scripts/scenes.mjs make <slug> [--only <words of a title>] [--spend 2]   draws what src/starters/scenes/<slug>.json asks for and is not in the work folder yet, checks it, and says what to look at. --cheap never asks the strong model
 //   node scripts/scenes.mjs night <slug> [--only …]                                the same pictures by night, for those drawn and looked at
 //   node scripts/scenes.mjs ship <slug>                                           web files and the topic itself, for every lesson that has all its pictures by day and by night. The others stay as they are. Look at every picture first, by day and by night.

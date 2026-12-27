@@ -1,6 +1,3 @@
----
-surface: https://scry.mistystep.io
----
 # Scry
 
 **Learn anything, remember everything.** You say what you want to know. Scry teaches it, asks you about it, and keeps it in your head for the fewest minutes a day. It is built for one person first and usable by anyone.
@@ -15,6 +12,8 @@ declare → teach → ask → judge → predict → choose what is next
 
 **The bar:** you open it every day without being asked, and going back to flashcards feels absurd. A person who has to learn how Scry works to get a good result has been failed.
 
+## Promises
+
 1. **What you want to know is a declaration.** You add to it, take from it and reorder it, by hand or through an agent. Scry works out the rest.
 2. **Making material is effortless.** A few words, a link, a file, a photo or a text to know by heart becomes lessons and questions you can study within a minute. Facts are cited where there is a source.
 3. **Teaching comes before testing.** A new idea is taught, with a picture or a drawn lesson where that helps, and then asked.
@@ -25,4 +24,6 @@ declare → teach → ask → judge → predict → choose what is next
 8. **On a phone it feels made for the phone**, offline too, with one question a day if you want it.
 9. **Judgment is a model's work, guarantees are code's.** No word list, cutoff or random pick stands in for a decision about meaning. Money, permission and exactness are never left to a model.
 
-The [story index](../README.md) leads to each promise and its criteria. [DESIGN.md](../DESIGN.md) governs how Scry looks, moves and speaks. [AGENTS.md](../AGENTS.md) covers how to work here. [People and checks](../people.md) describe how to verify the promises.
+## Where to look
+
+Open [Scry](https://scry.mistystep.io). The [story index](../README.md) leads to each promise and its criteria. [DESIGN.md](design/DESIGN.md) governs how Scry looks, moves and speaks. [AGENTS.md](../AGENTS.md) covers how to work here. [People and checks](../automations/simulacra) describe how to verify the promises.

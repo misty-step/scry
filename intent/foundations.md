@@ -30,7 +30,7 @@
 
 3. **Keep the controls quiet and let the material speak**
 
-   1. Follow [DESIGN.md](../DESIGN.md) for layout, language, sound and motion. Use the shared values in `src/web/ui/tokens.css` for both light and dark screens.
+   1. Follow [DESIGN.md](design/DESIGN.md) for layout, language, sound and motion. Use the shared values in `src/web/ui/tokens.css` for both light and dark screens.
    2. In the library the fraction of grains in place tracks recall. While a question waits, its picture stays hidden. A hint never assembles enough to give it away.
    3. Give the verdict once, in words and in shape. Use Right, Close, Not yet or Saved. A topic’s colour never signals a grade.
    4. Keep targets at least 44 px and text contrast at least 4.5:1. Show keyboard focus, announce outcomes and respect reduced motion.

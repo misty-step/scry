@@ -1,5 +1,9 @@
 # Scry
 
+## v0.19.6 · 27 December 2026
+
+See the optional monthly price after a sample answer and at signup, correct a Close grade in one tap and check a delayed payment without starting another checkout. Returning browsers can revalidate unchanged files without downloading them again.
+
 ## v0.19.5 · 26 December 2026
 
 Tapping linked text in a lesson choice now selects the answer without opening a new tab.

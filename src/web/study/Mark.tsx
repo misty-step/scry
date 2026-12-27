@@ -9,5 +9,6 @@ export const Mark = ({ is, size = 20 }: { is: How; size?: number }) => <svg clas
 
 export const howOf = (j: Judgement): How => (j.by === 'waiting' ? 'waiting' : j.outcome);
 const WORD: Record<How, string> = { right: 'Right', close: 'Close', miss: 'Not yet', waiting: 'Saved' };
+export const verdictWords = (is: How, hinted: boolean) => hinted && is === 'close' ? 'Close · with a hint' : WORD[is];
 /** The first thing seen after an answer, in one place for every kind of question. */
-export const Verdict = ({ judged }: { judged: Judgement }) => { const is = howOf(judged); return <p className={s.verdict} data-is={is}><Mark is={is} />{WORD[is]}</p>; };
+export const Verdict = ({ judged, hinted }: { judged: Judgement; hinted: boolean }) => { const is = howOf(judged); return <p className={s.verdict} data-is={is}><Mark is={is} />{verdictWords(is, hinted)}</p>; };

@@ -1,4 +1,4 @@
-/** What an engraving is asked for and how it is judged: the same words for the lessons that ship with Scry (scripts/scenes.mjs) and for those it makes. DESIGN.md, "Engraved lessons". */
+/** What an engraving is asked for and how it is judged: the same words for the lessons that ship with Scry (scripts/scenes.mjs) and for those it makes. intent/design/DESIGN.md, "Engraved lessons". */
 export interface Moment { /** The whole picture, for whoever draws it. */ draw: string; /** The one red thing. */ red: string; /** What must be so in it, for whoever checks it. */ true: string }
 
 const HAND = 'Style: a fine nineteenth century steel engraving. Dense, confident black lines that follow the form, rich blacks, one light from the upper left. Pure white paper. The scene stands free on the white paper and fades out softly at its edges: no frame, no border, no box around it. No lettering, no numbers, no signature. Correct anatomy: every hand has five fingers.';

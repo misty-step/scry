@@ -64,6 +64,10 @@ function tell({ outcome, answer, why, spent }: Verdict, said: string) {
   face.replaceChildren(line('h3', outcome ? SAID[outcome] : 'The answer'), ...(missed ? [line('p', `You said “${said.replace(/[.\s]+$/, '')}”`, 'why said')] : []), line('p', answer, 'answer'), line('p', why, 'why'), next);
   form.hidden = true; face.hidden = false; face.focus({ preventScroll: true });
   const box = face.getBoundingClientRect();
-  if (box.top < 0 || box.bottom > innerHeight) face.scrollIntoView({ block: box.height > innerHeight ? 'start' : 'nearest' });
+  // Keep the offer with the answer on a phone. At large text sizes the verdict comes first.
+  const offer = $('.start'), bottom = offer.getBoundingClientRect().bottom + 16;
+  if (!matchMedia('(min-width: 900px)').matches && bottom > innerHeight && bottom - box.top <= innerHeight) {
+    scrollBy({ top: bottom - innerHeight, behavior: calm.matches ? 'instant' : 'smooth' });
+  } else if (box.top < 0 || box.bottom > innerHeight) face.scrollIntoView({ block: box.height > innerHeight ? 'start' : 'nearest' });
   grains?.hold(outcome === 'miss' ? 0.38 : outcome === 'close' ? 0.7 : 1, 900);
 }

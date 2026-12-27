@@ -27,7 +27,7 @@
 .part { grid-area: part; position: relative; z-index: 1; padding: 20px var(--edge) 0; min-width: 0; }
 .study:is([data-fit='4'], [data-fit='5'], [data-fit='6']) .part { padding-top: 14px; }
 .study[data-fit='7'] .part { padding-top: 8px; }
-.main { grid-area: main; position: relative; z-index: 2; display: flex; gap: 8px; min-height: 74px; padding: 20px var(--edge) 0; align-items: flex-end; } .main > form { flex: 1; min-width: 0; } .main button[data-quiet] { outline: none; }
+.main { grid-area: main; position: relative; z-index: 2; display: flex; gap: 8px; min-height: 74px; padding: 20px var(--edge) 0; align-items: flex-end; } .main > form { flex: 1; min-width: 0; } .study [data-quiet] { outline: none; }
 .study:is([data-fit='5'], [data-fit='6'], [data-fit='7']) .main { min-height: 66px; padding-top: 12px; }
 .rest { grid-area: rest; position: relative; z-index: 1; display: flex; align-items: center; gap: 18px; padding: 0 var(--edge); margin-top: 4px; font: 400 min(calc(15 * var(--t)), 21px)/1.2 var(--ui); color: var(--ink-3); white-space: nowrap; }
 .rest > :last-child:not(:first-child) { margin-left: auto; } .together { display: flex; align-items: center; gap: 20px; } .back { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; }

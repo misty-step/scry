@@ -1,8 +1,8 @@
 # Working on Scry
 
-Read [Scry’s promises](intent/overview.md), the [relevant stories and rules](README.md), [people and checks](people.md) and [DESIGN.md](DESIGN.md) first. They win over the code. Update the affected promises and checks in the same commit as a behaviour change.
+Read [Scry’s promises](intent/overview.md), the [relevant stories and rules](README.md), [people and checks](automations/simulacra) and [DESIGN.md](intent/design/DESIGN.md) first. They win over the code. Update the affected promises and checks in the same commit as a behaviour change.
 
-Keep promise numbers stable. In an Intent list, put each promise under the file heading with an explicit number and a bold title. Indent its numbered acceptance criteria under it. Keep dividers out of the list. Use the exact file name without its extension and the promise number in people.md, for example `remember/13`.
+Keep promise numbers stable. In an Intent list, put each promise under the file heading with an explicit number and a bold title. Indent its numbered acceptance criteria under it. Keep dividers out of the list. Use the exact file name without its extension and the promise number in each scheduled walk’s `verifies` list, for example `remember/13`.
 
 ## Run
 

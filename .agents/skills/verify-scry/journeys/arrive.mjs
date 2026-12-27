@@ -1,7 +1,7 @@
 export const name = 'arrive', what = 'someone new signs in, picks a topic and is asked something', as = { signIn: false };
 export async function walk({ page, step, press, button, must, wait, go, phase, api, fits, context }) {
   const email = `new-${Date.now().toString(36)}@example.test`;
-  await step('Start free opens a single email field', async () => { await go('/'); await page.locator('.start a').click(); await page.getByLabel('Email').waitFor(); must((await page.locator('input').count()) === 1, 'there is more than one field'); });
+  await step('Start free opens a single email field', async () => { await go('/'); await page.locator('.start a').click(); await page.getByLabel('Email').waitFor(); await page.getByText('$5 a month only if you subscribe.').waitFor(); must((await page.locator('input').count()) === 1, 'there is more than one field'); });
   await step('the code arrives and signs in', async () => {
     await page.getByLabel('Email').fill(email); await press('Email me a code'); await page.getByText('Here is your code').waitFor();
     const later = button('Not now'); await Promise.race([page.getByPlaceholder(/./).first().waitFor({ state: 'attached' }), later.waitFor()]).catch(() => {}); await wait(2600); if (await later.count()) await press('Not now');

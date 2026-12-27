@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { price } from '../../shared/account';
 import { opened } from '../lib/tell';
 import { Problem } from '../lib/api';
 import { client } from '../lib/data';
@@ -67,6 +68,7 @@ export function SignIn() {
         <p role="alert" className={s.say}>{say}</p>
       </> : <form onSubmit={send}>
         <h1>{starting ? <>Seven days free, no&nbsp;card</> : 'Sign in to Scry'}</h1>
+        {starting && <p className={s.why}>{price} a month only if you subscribe.</p>}
         <input type="email" name="email" autoComplete="username webauthn" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="go" required aria-label="Email" placeholder="Email" className={s.email} value={email} onChange={(e) => { setEmail(e.target.value); setSay(''); }} />
         <Button type="submit" look="main" wide busy={busy}>Email me a code</Button>
         {!fills && canPasskey && <Button look="bare" onClick={() => void withKey()}>Use a passkey</Button>}

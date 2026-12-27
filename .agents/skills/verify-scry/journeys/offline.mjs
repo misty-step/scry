@@ -1,7 +1,7 @@
 export const name = 'offline', what = 'without a connection the app opens, the next questions are there, and answers go up by themselves later';
 export async function walk({ page, step, press, button, must, wait, go, phase, api, context, type }) {
   const DAY = 86_400_000, prompt = () => page.evaluate(() => document.querySelector('main h1')?.textContent ?? ''), known = new Map(); let ahead = 0; const when = () => (ahead ? Date.now() + ahead : 0);
-  page.on('response', async (r) => { if (r.url().endsWith('/api/v2/study') && r.ok()) for (const s of (await r.json().catch(() => ({ steps: [] }))).steps) for (const q of s.do === 'ask' ? [s.question] : [s.guess, s.prove]) if (q) known.set(q.prompt, q); });
+  page.on('response', async (r) => { if (r.url().endsWith('/api/v2/study') && r.ok()) for (const s of (await r.json().catch(() => ({ steps: [] }))).steps) for (const q of s.do === 'ask' ? [s.question] : [s.guess, s.prove]) if (q) known.set(q.id, q); });
   await step('everything is kept on the device while there is a connection', async () => {
     while ((await api('study', { n: 40 }, when())).steps.filter((s) => s.do === 'ask').length < 3) { ahead += DAY; must(ahead < 7 * DAY, 'too little is waiting for a week. Start this copy again with --fresh'); }
     await page.addInitScript((ms) => localStorage.setItem('scry.ahead', String(ms)), ahead); await go('/'); await phase('guess', 'lesson', 'ask'); await page.waitForFunction(() => navigator.serviceWorker?.controller, null, { timeout: 20_000 }).catch(() => {}); await go('/'); await phase('guess', 'lesson', 'ask'); 
@@ -18,7 +18,7 @@ export async function walk({ page, step, press, button, must, wait, go, phase, a
       if (p === 'guess') { await press('Teach me').catch(() => press(page.locator('main li button').first())); await wait(500); continue; }
       if (p === 'lesson' || p === 'whole') { await press(page.locator('main').getByRole('button', { name: /^(Next|Show me|Go on)$/ }).first()).catch(() => {}); await wait(600); continue; }
       if (p === 'told') { await press('Next'); await wait(700); continue; }
-      const q = known.get(await prompt()); must(q, 'a question it never got from the server'); if (q.body.kind === 'choose') await press(page.locator('main li button').filter({ hasText: q.body.options[q.body.right].text }).first()); else if (q.body.kind === 'recall') await type(q.answer.replace(/\.$/, '')); else await press('I don’t know');
+      const q = known.get(await page.locator('main').getAttribute('data-question')); must(q, 'a question it never got from the server'); if (q.body.kind === 'choose') await press(page.locator(`main li[data-key="${q.body.right}"] button`)); else if (q.body.kind === 'recall') await type(q.answer.replace(/\.$/, '')); else await press('I don’t know');
       await phase('told'); given++; await wait(500);
     }
     must(given === 2, `only ${given} answered`); return prompt();

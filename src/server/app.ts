@@ -121,9 +121,15 @@ app.post('/share', async (c) => {
 app.notFound(async (c) => {
   const { path, method } = c.req;
   if (/^\/(api|mcp|webhooks|media|speech)(\/|$)/.test(path) || method !== 'GET' || !c.env.ASSETS) return c.json({ error: { code: 'not_found', message: 'There is nothing here.', fix: 'GET /api/v2 lists what there is.' } }, 404);
-  const file = await c.env.ASSETS.fetch(new Request(c.req.url));
-  if (file.status === 200 && !/\.html?$|\/$/.test(path)) return new Response(file.body, { headers: { ...Object.fromEntries(file.headers), 'cache-control': path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache' } });
-  if (path.startsWith('/assets/')) return c.text('This file belongs to another version.', 404, { 'cache-control': 'no-store' });
+  // Let the asset binding revalidate bundles without forwarding cookies or conditioning the app shell.
+  const bundle = path.startsWith('/assets/'), tag = bundle && c.req.header('if-none-match');
+  const file = await c.env.ASSETS.fetch(new Request(c.req.url, tag ? { headers: { 'if-none-match': tag } } : {}));
+  if ((file.status === 200 || file.status === 304) && !/\.html?$|\/$/.test(path)) {
+    const headers = new Headers(file.headers);
+    headers.set('cache-control', bundle ? 'public, max-age=31536000, immutable' : 'no-cache');
+    return new Response(file.body, { status: file.status, headers });
+  }
+  if (bundle) return c.text('This file belongs to another version.', 404, { 'cache-control': 'no-store' });
   // Everything else is the app. One build works at any address: the page says where it is mounted.
   const page = await (await c.env.ASSETS.fetch(new Request(new URL('/', c.req.url)))).text(), word = crypto.randomUUID();
   c.set('app', true); return c.html(page.replace('<head>', `<head><base href="${mountOf(c.env, c.req.raw).pathname}">`).replace('<script ', `<script nonce="${word}" `), 200, { 'cache-control': 'no-cache', 'content-security-policy': policy(word), 'x-robots-tag': 'noindex' });

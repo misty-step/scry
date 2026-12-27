@@ -1,7 +1,7 @@
 export const name = 'home', what = 'a visitor can read while the app loads and take a topic into sign-up', as = { signIn: false };
 export const expects = [/401 POST .*\/me$|status of 401/];
 
-export async function walk({ page, go, step, must, fits }) {
+export async function walk({ page, go, step, must, fits, press }) {
   await step('an answer opened before the script arrives stays open', async () => {
     let release;
     const wait = new Promise((resolve) => { release = resolve; });
@@ -11,6 +11,16 @@ export async function walk({ page, go, step, must, fits }) {
     must(await page.locator('.still p').isVisible(), 'the answer disappeared');
     await page.locator('.still summary').click();
     await page.getByPlaceholder('Your answer').waitFor();
+  });
+  await step('the sample verdict, Start free and the monthly price fit together', async () => {
+    await page.getByPlaceholder('Your answer').fill('Light travels faster than sound.');
+    await press('Answer');
+    await page.locator('.told h3').waitFor();
+    await page.waitForFunction(() => ['.told', '.start'].every((selector) => {
+      const box = document.querySelector(selector).getBoundingClientRect();
+      return box.top >= 0 && box.bottom <= innerHeight;
+    }));
+    must((await page.locator('.start').innerText()).includes('$5 a month'), 'the price is missing');
   });
   await step('the paper stays under the ink throughout a fade', async () => {
     const scene = page.locator('.stage picture[data-on]');
