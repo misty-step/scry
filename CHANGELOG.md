@@ -1,5 +1,9 @@
 # Scry
 
+## v0.19.8 · 27 December 2026
+
+The terminal pilot tells you how to sign in or reconnect and confirms when you stop with Ctrl+C.
+
 ## v0.19.7 · 27 December 2026
 
 A separate, opt-in terminal pilot compares two retries after a second miss. One includes a question about an earlier idea. Regular study stays the same.
