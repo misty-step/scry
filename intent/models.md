@@ -25,3 +25,5 @@
       | Likeness between ideas | `google/gemini-embedding-2` | |
       | Speech | `inworld/inworld-tts-2-flash` | 0.7 s |
       | Listening | `microsoft/mai-transcribe-2.5` | 0.9 s, word-perfect |
+
+   3. For typed and spoken answers that need a model, use JEV first and Haiku as the only second reader. [Eval Loop 2](https://overmind.mistystep.io/things/thing-06hbb47vqp87lkl8) ruled out GPT-6 Luna as a replacement. With the first reader unavailable, Luna agreed with the teacher on 33 of 36 answers (91.7%), passing one wrong answer and missing two. Its 2.30 s median included Codex startup.
