@@ -70,15 +70,17 @@ const KEYS = 'The answers to its questions are left out until they have been ask
 const idea = op({
   name: 'idea', summary: 'One idea in full: its lesson, questions, sources, neighbours and past answers.', reach: 'core', writes: false, free: true,
   detail: 'Questions come without their answers until they have been answered today, and an idea that is due comes without its words too, so that you can ask about it without spoiling it. `hidden` says so when that is the case.',
-  input: z.object({ id: z.string().describe('Idea ID, like i_3f9x2abc7d'), peek: z.boolean().default(false).describe('Show its words even though it is due, when the person asks to read it instead of being asked. Not while a question about it waits for their answer') }),
-  async run(ctx, { id, peek }): Promise<IdeaFull & { hidden?: string }> {
+  input: z.object({ id: z.string().describe('Idea ID, like i_3f9x2abc7d'), practice: z.boolean().optional().describe('Only ready questions testing this idea alone, with the time of its latest lesson'), peek: z.boolean().default(false).describe('Show its words even though it is due, when the person asks to read it instead of being asked. Not while a question about it waits for their answer') }),
+  async run(ctx, { id, peek, practice }): Promise<IdeaFull & { hidden?: string; lastLessonAt?: number }> {
     const row = await ideaRow(ctx, id), t = await topicRow(ctx, row.topic), all = <T>(sql: string, ...v: unknown[]) => ctx.db.prepare(sql).bind(...v).all<T>().then((r) => r.results);
-    const [lessons, questions, cites, answers, links] = await Promise.all([
+    const [lessons, questions, cites, answers, links, lastLessonAt] = await Promise.all([
       all<Parameters<typeof lesson>[0]>(`SELECT * FROM lesson WHERE idea=? AND deleted_at=0 AND state='ready' ORDER BY created_at`, id),
-      all<QuestionRow>(`SELECT * FROM question WHERE idea=? AND deleted_at=0 AND state<>'retired' ORDER BY rung, created_at`, id),
+      all<QuestionRow>(`SELECT * FROM question WHERE idea=? AND deleted_at=0 AND ${practice ? `state='ready' AND origin NOT LIKE 'apart:%'
+        AND kind<>'spell' AND NOT EXISTS (SELECT 1 FROM json_each(question.parts) WHERE value->>'idea'<>question.idea)` : `state<>'retired'`} ORDER BY rung, created_at`, id),
       all<Parameters<typeof source>[0] & { quote: string; place: string }>('SELECT s.*, c.quote, c.place FROM cite c JOIN source s ON s.id=c.source WHERE c.idea=? AND s.deleted_at=0', id),
       all<Parameters<typeof answerRow>[0] & { question: string }>('SELECT * FROM answer WHERE idea=? AND void=0 ORDER BY at DESC LIMIT 60', id),
       all<{ a: string; b: string; how: 'needs' | 'like' }>('SELECT a,b,how FROM link WHERE a=?1 OR b=?1', id),
+      practice ? ctx.db.prepare('SELECT MAX(at) latest FROM taught WHERE idea=? AND owner=?').bind(id, ctx.owner).first<number>('latest') : null,
     ]);
     const waits = await waiting(ctx), card = (r: IdeaRow) => { const c = ideaCard(r); return waits(r) ? quiet(c) : c; };
     const near = new Map((links.length ? await ideaRows(ctx, 'i.id IN (SELECT value FROM json_each(?))', JSON.stringify(links.map((l) => (l.a === id ? l.b : l.a)))) : []).map((r) => [r.id, card(r)]));
@@ -86,6 +88,7 @@ const idea = op({
     const soon = waits(row), put = soon && (await isPut(ctx, id)), shut = soon && (put || !peek), tried = new Set(soon ? [] : answers.filter((a) => sameDay(ctx, a.at)).map((a) => a.question)), keyless = isAgent(ctx) && questions.some((q) => !tried.has(q.id));
     return {
       ...(shut ? { ...quiet(ideaCard(row)), title: '', glyph: '', picture: null } : ideaCard(row)), why: shut ? '' : row.why, text: shut ? '' : row.text, topicRef: { id: t.id, title: t.title, ink: t.ink, kind: t.kind, keep: t.keep }, lessons: shut ? [] : lessons.map(lesson),
+      ...(lastLessonAt ? { lastLessonAt } : {}),
       questions: questions.map((q) => (isAgent(ctx) && !tried.has(q.id) ? withoutKey(question(q)) : question(q))),
       cites: cites.map((c) => ({ source: source(c), quote: shut ? '' : c.quote, where: c.place })), answers: answers.map((a) => (soon ? { ...answerRow(a), said: '' } : answerRow(a))),
       near: links.flatMap((l) => { const o = near.get(l.a === id ? l.b : l.a); return o ? [{ idea: o, how: l.how === 'like' ? ('like' as const) : l.a === id ? ('needs' as const) : ('needed_by' as const) }] : []; }),

@@ -5,6 +5,7 @@
    1. Anyone with a token is an agent, your own terminal included.
    2. An idea is kept back from agents while it is due today and unanswered, or while `study` has put a question about it that nobody has answered. Lists mark it `waiting`; its own page comes without its sentence, lesson, picture and answers. What `plan`, `apply` and `edit` say about it does not repeat them either.
    3. `idea` with `peek` opens an idea that is due, for someone who would rather read than be asked. It never shows the answers to questions, and does not open an idea whose question is on the table. Whoever wants to see that answer gives up, which counts as a miss. When a missed question is put again, the idea closes again.
+   4. With `practice`, `idea` lists only ready questions about that idea alone and reports the time of its latest recorded lesson if there is one. The same answers stay hidden.
 
 2. **Study over MCP**
 

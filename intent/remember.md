@@ -40,6 +40,7 @@
 7. **R7 · Learn another way after a miss**
 
    1. After two misses in a row, or "I don't get this", Scry stops asking and teaches differently, from what you actually said, then asks something smaller.
+   2. Only in the [opt-in terminal pilot](../scripts/prerequisites/README.md), two matched ideas missed twice get the usual retry. One first gets a single question about an idea it needs. Tomorrow, ask for each answer without help before any other practice on it.
 
 8. **R8 · Tell two ideas apart**
 
