@@ -98,11 +98,13 @@ describe('mcp', () => {
     const latest = Date.UTC(2026, 0, 1, 12, 34, 56);
     for (const at of [BORN, latest]) await learner.call('learned', { idea: id, at });
     const result = await practice();
-    expect(result.structuredContent.lastLessonAt).toBe(latest);
+    expect(result.structuredContent.lastLessonAt).toBe('2026-01-01T12:34Z');
     expect(result.content[0]!.text).toContain('Last lesson on 2026-01-01T12:34Z');
     expect(result.content[0]!.text).toContain('How many springs?');
     expect(JSON.stringify(result)).not.toContain('seventeen');
-    expect((await tool(token, 'idea', { id })).content[0]!.text).not.toContain('Last lesson');
+    const ordinary = await tool(token, 'idea', { id });
+    expect(ordinary.content[0]!.text).not.toContain('Last lesson');
+    expect(ordinary.structuredContent).not.toHaveProperty('lastLessonAt');
   });
 
   test('choices and steps come mixed, and a number means what was shown', async () => {

@@ -1,5 +1,9 @@
 # Scry
 
+## v0.19.11 · 27 December 2026
+
+MCP practice replies now give `lastLessonAt` as a UTC string like `2026-01-01T12:34Z`, matching the reply text and answer times. REST and CLI JSON still use Unix milliseconds.
+
 ## v0.19.10 · 27 December 2026
 
 When you ask for practice questions over MCP, the reply now says when you last studied the lesson. OpenAPI lists the optional `lastLessonAt` field in Unix milliseconds.
