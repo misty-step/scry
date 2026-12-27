@@ -1,5 +1,9 @@
 # Scry
 
+## v0.19.10 · 27 December 2026
+
+When you ask for practice questions over MCP, the reply now says when you last studied the lesson. OpenAPI lists the optional `lastLessonAt` field in Unix milliseconds.
+
 ## v0.19.9 · 27 December 2026
 
 `scry idea --practice` now lists ready questions about that idea alone and shows when you last studied its lesson. Add `--peek` to read the idea when no question is waiting.

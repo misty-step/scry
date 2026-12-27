@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { transform } from 'esbuild';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { everything } from './everything.ts';
+import { BORN, shelf } from './learn.db.ts';
 import { world, type Person, type World } from './world.ts';
 
 let w: World, p: Person;
@@ -83,6 +84,25 @@ describe('mcp', () => {
     const more = await tool(token, 'run', { name: 'write_question', input: { idea, prompt: 'What raises the sea?', answer: 'The Moon' } }); expect(more.structuredContent.question).toMatch(/^q_/);
     // Put flat, or as text: understood all the same.
     expect((await tool(token, 'run', { name: 'remove', ids: [more.structuredContent.question] })).isError).toBeUndefined(); expect((await tool(token, 'run', { name: 'remove', input: JSON.stringify({ ids: [idea] }) })).isError).toBeUndefined();
+  });
+
+  test('practice shows the latest recorded lesson in words and data without giving away the answer', async () => {
+    const learner = await w.person(), { token } = await learner.agent(false), put = shelf(w.db, learner.id, BORN);
+    const id = await put.idea('i_springs', await put.topic('t_springs'));
+    await put.question('q_springs', id, { kind: 'recall', long: false, accept: ['seventeen'] }, { prompt: 'How many springs?', answer: 'seventeen' });
+    const practice = () => tool(token, 'idea', { id, practice: true });
+    const before = await practice();
+    expect(before.content[0]!.text).not.toContain('Last lesson');
+    expect(before.structuredContent).not.toHaveProperty('lastLessonAt');
+
+    const latest = Date.UTC(2026, 0, 1, 12, 34, 56);
+    for (const at of [BORN, latest]) await learner.call('learned', { idea: id, at });
+    const result = await practice();
+    expect(result.structuredContent.lastLessonAt).toBe(latest);
+    expect(result.content[0]!.text).toContain('Last lesson on 2026-01-01T12:34Z');
+    expect(result.content[0]!.text).toContain('How many springs?');
+    expect(JSON.stringify(result)).not.toContain('seventeen');
+    expect((await tool(token, 'idea', { id })).content[0]!.text).not.toContain('Last lesson');
   });
 
   test('choices and steps come mixed, and a number means what was shown', async () => {
@@ -246,5 +266,8 @@ describe('connecting', () => {
 test('the pages a program reads first are written from the operations', async () => {
   const open = (await (await fetch(w.url + 'openapi.json')).json()) as Json, all = ((await (await fetch(w.url + 'api/v2')).json()) as Json).operations.map((o: Json) => o.name) as string[];
   expect(Object.keys(open.paths).sort()).toEqual(all.map((o) => `/api/v2/${o}`).sort()); expect(open.paths['/api/v2/study'].post.requestBody.content['application/json'].schema.type).toBe('object');
+  const idea = open.components.schemas.IdeaResponse;
+  expect(idea.properties.lastLessonAt).toMatchObject({ type: 'integer' });
+  expect(idea.required).not.toContain('lastLessonAt');
   const text = await (await fetch(w.url + 'llms.txt')).text(); for (const o of all) expect(text).toContain(`[${o}]`); expect(text).toContain('claude mcp add');
 });
