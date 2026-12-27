@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { compare, judgeHere, missedIn, reopened, type JudgedPiece } from '../src/shared/judge.ts';
 import type { Body, Judgement, Outcome, Part, Question, Reply } from '../src/shared/types.ts';
 import { everything } from './everything.ts';
+import readersInOrder from './judge/readers.json';
 import { world, type Person, type World } from './world.ts';
 
 /** Outcome, then what was had of each part: y yes, n no, x wrong. */
@@ -113,6 +114,11 @@ describe('read by models', () => {
   /** Who read the answer, in order. An answer also sets off work in the background, which is not of interest here. */
   const calls = () => w.models.calls.flatMap(({ body }) => { const name = (body.response_format as { json_schema?: { name?: string } } | undefined)?.json_schema?.name ?? ('learner_answer' in ((body.state as object | undefined) ?? {}) ? 'quick' : ''); return ['quick', 'judge_again', 'see'].includes(name) ? [{ name, body }] : []; });
   const readers = () => calls().map((c) => c.name);
+  /** Check the requests against the measured pair independently of the route configuration. */
+  const checkReaders = (requests: { body: Record<string, unknown> }[] = calls()) => {
+    expect(requests.map(({ body }) => body.model)).toEqual(readersInOrder);
+    for (const { body } of requests) expect(body).not.toHaveProperty('models');
+  };
   /** The better reader, or whoever looks at drawings, says this. */
   const better = (said: unknown) => { w.models.chat = (b) => (['judge_again', 'see'].includes((b.response_format as { json_schema?: { name?: string } } | undefined)?.json_schema?.name ?? '') ? said : undefined); };
   /** The quick judge says this about every part, and this about whether anything is wrong. */
@@ -124,6 +130,7 @@ describe('read by models', () => {
   test('an unsure one goes to the better reader, whose word counts', async () => {
     quick(['present', 0.45]); better({ parts: ['yes', 'no'], contradicts: false });
     const a = await reply('it heats up the air'); expect(a.outcome).toBe('miss'); expect(a.parts.map((p) => p.got)).toEqual(['yes', 'no']); expect(readers()).toEqual(['quick', 'judge_again']);
+    checkReaders();
   });
   test('a pass with something wrong in it is always read twice', async () => {
     quick(['present', 0.99], ['yes', 0.99]); better({ parts: ['yes', 'yes'], contradicts: true });
@@ -132,13 +139,17 @@ describe('read by models', () => {
   test('speech is read as speech, and a correction made aloud is read twice', async () => {
     quick(['absent', 0.99]); better({ parts: ['yes', 'yes'], contradicts: false });
     expect((await reply('clouds bumping no the hot air exploding', 'spoken')).outcome).toBe('right');
+    checkReaders();
     const [one, two] = calls(); expect(JSON.stringify(one!.body.state)).toMatch(/written down by a machine/); expect(JSON.stringify(two!.body.messages)).toMatch(/takes back what came before/);
   });
   test('when one reader is down the other decides; when both are, nothing is recorded', async () => {
     await w.settled(); w.models.fail = { status: 400, times: 1 }; better({ parts: ['yes', 'yes'], contradicts: false }); expect((await reply('the air explodes')).outcome).toBe('right');
+    checkReaders();
     quick(['present', 0.4]); better('not the shape asked for'); expect(await reply('the air explodes')).toMatchObject({ outcome: 'right', sure: false });
+    await w.settled(); w.models.calls.length = 0;
     const before = await w.db.prepare('SELECT COUNT(*) n FROM answer WHERE owner=?').bind(me.id).first('n'); w.models.fail = { status: 400, times: 9 };
     await expect(reply('the air explodes')).rejects.toMatchObject({ code: 'model' }); expect(await w.db.prepare('SELECT COUNT(*) n FROM answer WHERE owner=?').bind(me.id).first('n')).toBe(before);
+    checkReaders(w.models.calls);
   });
   test('a drawing is looked at, and what it lacks is said', async () => {
     better({ shows: 'A cloud with a bolt reaching the ground.', parts: ['wrong'], note: 'Your bolt leaves the cloud and reaches the ground; keep all of it inside.' });
