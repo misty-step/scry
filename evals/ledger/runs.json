@@ -1,0 +1,3304 @@
+{
+  "schema": "studio-evals/v1",
+  "runs": [
+    {
+      "id": "scry-prerequisites",
+      "name": "One prerequisite before retry (simulation)",
+      "scope": "Scry",
+      "group": "Project",
+      "date": "2026-12-27",
+      "config": "FSRS-7 · no transfer · 30 synthetic pairs",
+      "metric": "Next-day unaided recall change",
+      "score": -3.3333333333333335,
+      "unit": " pp",
+      "ci": [
+        -30,
+        23.333333333333332
+      ],
+      "usd": 0,
+      "tokens": 0,
+      "verdict": "Needs more runs",
+      "source": "job-06hbhfe5njoujg70",
+      "takeaway": "Simulated recall went from 16/30 to 15/30. Median study time grew by 18s. No human pairs. Rollout off.",
+      "note": "Six synthetic learners, five pairs each. Randomized within topic, same prior repetitions, rung, kind and help availability. First free response on the next Scry day, only right counts. Time includes explanation, questions and feedback through retry. Paired bootstrap 95% interval describes this simulation only. FSRS cannot model cross-idea learning.",
+      "pilot": {
+        "source": "simulation",
+        "seed": 20261227,
+        "command": "node scripts/prerequisites/simulate.ts",
+        "result": {
+          "n": 30,
+          "keep": false,
+          "metrics": {
+            "standard": {
+              "right": 16,
+              "thirdMiss": 5,
+              "medianMs": 40500
+            },
+            "prerequisite": {
+              "right": 15,
+              "thirdMiss": 5,
+              "medianMs": 58500
+            },
+            "recallPP": -3.3333333333333335,
+            "addedMs": 18000
+          }
+        },
+        "live": {
+          "optedIn": 0,
+          "completePairs": 0,
+          "rollout": false,
+          "requiredPairs": 30,
+          "minimumRecallPP": 10,
+          "exclusiveAddedMs": 30000
+        },
+        "setup": "Previously taught arithmetic. Each base answered correctly, each target given up on twice (probe, retry). Scry default pace for answering, reading and lessons. Stubs, model allowance zero.",
+        "trials": [
+          {
+            "learner": 1,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair0",
+            "match": "pair0/number/1/1/recall2",
+            "first": "prerequisite",
+            "standard": {
+              "target": "target1",
+              "misses": [
+                1798387204000,
+                1798387206000
+              ],
+              "miss": "target1-miss2",
+              "needs": "base1",
+              "probe": "target1-probe",
+              "retry": {
+                "question": "target1-retry",
+                "at": 1798387255000,
+                "id": "target1-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target1-probe",
+                "at": 1798473630000,
+                "id": "target1-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target0",
+              "misses": [
+                1798387203000,
+                1798387205000
+              ],
+              "miss": "target0-miss2",
+              "needs": "base0",
+              "probe": "target0-probe",
+              "extra": {
+                "question": "base0-base",
+                "at": 1798387219000,
+                "id": "base0-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target0-retry",
+                "at": 1798387237000,
+                "id": "target0-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target0-probe",
+                "at": 1798473612000,
+                "id": "target0-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 1,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair1",
+            "match": "pair1/number/1/1/lesson",
+            "first": "prerequisite",
+            "standard": {
+              "target": "target3",
+              "misses": [
+                1798387265000,
+                1798387267000
+              ],
+              "miss": "target3-miss2",
+              "needs": "base3",
+              "probe": "target3-probe",
+              "lessonMs": 45000,
+              "retry": {
+                "question": "target3-retry",
+                "at": 1798387408000,
+                "id": "target3-third",
+                "outcome": "miss",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target3-probe",
+                "at": 1798473666000,
+                "id": "target3-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target2",
+              "misses": [
+                1798387264000,
+                1798387266000
+              ],
+              "miss": "target2-miss2",
+              "needs": "base2",
+              "probe": "target2-probe",
+              "lessonMs": 45000,
+              "extra": {
+                "question": "base2-base",
+                "at": 1798387327000,
+                "id": "base2-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target2-retry",
+                "at": 1798387345000,
+                "id": "target2-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target2-probe",
+                "at": 1798473648000,
+                "id": "target2-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 1,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair2",
+            "match": "pair2/number/1/1/recall2",
+            "first": "standard",
+            "standard": {
+              "target": "target4",
+              "misses": [
+                1798387417000,
+                1798387419000
+              ],
+              "miss": "target4-miss2",
+              "needs": "base4",
+              "probe": "target4-probe",
+              "retry": {
+                "question": "target4-retry",
+                "at": 1798387433000,
+                "id": "target4-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target4-probe",
+                "at": 1798473684000,
+                "id": "target4-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target5",
+              "misses": [
+                1798387418000,
+                1798387420000
+              ],
+              "miss": "target5-miss2",
+              "needs": "base5",
+              "probe": "target5-probe",
+              "extra": {
+                "question": "base5-base",
+                "at": 1798387451000,
+                "id": "base5-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target5-retry",
+                "at": 1798387469000,
+                "id": "target5-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target5-probe",
+                "at": 1798473702000,
+                "id": "target5-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 1,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair3",
+            "match": "pair3/number/1/1/lesson",
+            "first": "prerequisite",
+            "standard": {
+              "target": "target7",
+              "misses": [
+                1798387479000,
+                1798387481000
+              ],
+              "miss": "target7-miss2",
+              "needs": "base7",
+              "probe": "target7-probe",
+              "lessonMs": 45000,
+              "retry": {
+                "question": "target7-retry",
+                "at": 1798387622000,
+                "id": "target7-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target7-probe",
+                "at": 1798473738000,
+                "id": "target7-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target6",
+              "misses": [
+                1798387478000,
+                1798387480000
+              ],
+              "miss": "target6-miss2",
+              "needs": "base6",
+              "probe": "target6-probe",
+              "lessonMs": 45000,
+              "extra": {
+                "question": "base6-base",
+                "at": 1798387541000,
+                "id": "base6-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target6-retry",
+                "at": 1798387559000,
+                "id": "target6-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target6-probe",
+                "at": 1798473720000,
+                "id": "target6-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 1,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair4",
+            "match": "pair4/number/1/1/recall2",
+            "first": "prerequisite",
+            "standard": {
+              "target": "target9",
+              "misses": [
+                1798387632000,
+                1798387634000
+              ],
+              "miss": "target9-miss2",
+              "needs": "base9",
+              "probe": "target9-probe",
+              "retry": {
+                "question": "target9-retry",
+                "at": 1798387683000,
+                "id": "target9-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target9-probe",
+                "at": 1798473774000,
+                "id": "target9-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target8",
+              "misses": [
+                1798387631000,
+                1798387633000
+              ],
+              "miss": "target8-miss2",
+              "needs": "base8",
+              "probe": "target8-probe",
+              "extra": {
+                "question": "base8-base",
+                "at": 1798387647000,
+                "id": "base8-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target8-retry",
+                "at": 1798387665000,
+                "id": "target8-third",
+                "outcome": "miss",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target8-probe",
+                "at": 1798473756000,
+                "id": "target8-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 2,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair5",
+            "match": "pair5/number/1/1/lesson",
+            "first": "prerequisite",
+            "standard": {
+              "target": "target11",
+              "misses": [
+                1798387204000,
+                1798387206000
+              ],
+              "miss": "target11-miss2",
+              "needs": "base11",
+              "probe": "target11-probe",
+              "lessonMs": 45000,
+              "retry": {
+                "question": "target11-retry",
+                "at": 1798387347000,
+                "id": "target11-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target11-probe",
+                "at": 1798473630000,
+                "id": "target11-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target10",
+              "misses": [
+                1798387203000,
+                1798387205000
+              ],
+              "miss": "target10-miss2",
+              "needs": "base10",
+              "probe": "target10-probe",
+              "lessonMs": 45000,
+              "extra": {
+                "question": "base10-base",
+                "at": 1798387266000,
+                "id": "base10-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target10-retry",
+                "at": 1798387284000,
+                "id": "target10-third",
+                "outcome": "miss",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target10-probe",
+                "at": 1798473612000,
+                "id": "target10-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 2,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair6",
+            "match": "pair6/number/1/1/recall2",
+            "first": "standard",
+            "standard": {
+              "target": "target12",
+              "misses": [
+                1798387356000,
+                1798387358000
+              ],
+              "miss": "target12-miss2",
+              "needs": "base12",
+              "probe": "target12-probe",
+              "retry": {
+                "question": "target12-retry",
+                "at": 1798387372000,
+                "id": "target12-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target12-probe",
+                "at": 1798473648000,
+                "id": "target12-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target13",
+              "misses": [
+                1798387357000,
+                1798387359000
+              ],
+              "miss": "target13-miss2",
+              "needs": "base13",
+              "probe": "target13-probe",
+              "extra": {
+                "question": "base13-base",
+                "at": 1798387390000,
+                "id": "base13-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target13-retry",
+                "at": 1798387408000,
+                "id": "target13-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target13-probe",
+                "at": 1798473666000,
+                "id": "target13-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 2,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair7",
+            "match": "pair7/number/1/1/lesson",
+            "first": "standard",
+            "standard": {
+              "target": "target14",
+              "misses": [
+                1798387417000,
+                1798387419000
+              ],
+              "miss": "target14-miss2",
+              "needs": "base14",
+              "probe": "target14-probe",
+              "lessonMs": 45000,
+              "retry": {
+                "question": "target14-retry",
+                "at": 1798387480000,
+                "id": "target14-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target14-probe",
+                "at": 1798473684000,
+                "id": "target14-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target15",
+              "misses": [
+                1798387418000,
+                1798387420000
+              ],
+              "miss": "target15-miss2",
+              "needs": "base15",
+              "probe": "target15-probe",
+              "lessonMs": 45000,
+              "extra": {
+                "question": "base15-base",
+                "at": 1798387543000,
+                "id": "base15-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target15-retry",
+                "at": 1798387561000,
+                "id": "target15-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target15-probe",
+                "at": 1798473702000,
+                "id": "target15-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 2,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair8",
+            "match": "pair8/number/1/1/recall2",
+            "first": "standard",
+            "standard": {
+              "target": "target16",
+              "misses": [
+                1798387570000,
+                1798387572000
+              ],
+              "miss": "target16-miss2",
+              "needs": "base16",
+              "probe": "target16-probe",
+              "retry": {
+                "question": "target16-retry",
+                "at": 1798387586000,
+                "id": "target16-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target16-probe",
+                "at": 1798473720000,
+                "id": "target16-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target17",
+              "misses": [
+                1798387571000,
+                1798387573000
+              ],
+              "miss": "target17-miss2",
+              "needs": "base17",
+              "probe": "target17-probe",
+              "extra": {
+                "question": "base17-base",
+                "at": 1798387604000,
+                "id": "base17-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target17-retry",
+                "at": 1798387622000,
+                "id": "target17-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target17-probe",
+                "at": 1798473738000,
+                "id": "target17-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 2,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair9",
+            "match": "pair9/number/1/1/lesson",
+            "first": "prerequisite",
+            "standard": {
+              "target": "target19",
+              "misses": [
+                1798387632000,
+                1798387634000
+              ],
+              "miss": "target19-miss2",
+              "needs": "base19",
+              "probe": "target19-probe",
+              "lessonMs": 45000,
+              "retry": {
+                "question": "target19-retry",
+                "at": 1798387775000,
+                "id": "target19-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target19-probe",
+                "at": 1798473774000,
+                "id": "target19-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target18",
+              "misses": [
+                1798387631000,
+                1798387633000
+              ],
+              "miss": "target18-miss2",
+              "needs": "base18",
+              "probe": "target18-probe",
+              "lessonMs": 45000,
+              "extra": {
+                "question": "base18-base",
+                "at": 1798387694000,
+                "id": "base18-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target18-retry",
+                "at": 1798387712000,
+                "id": "target18-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target18-probe",
+                "at": 1798473756000,
+                "id": "target18-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 3,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair10",
+            "match": "pair10/number/1/1/recall2",
+            "first": "prerequisite",
+            "standard": {
+              "target": "target21",
+              "misses": [
+                1798387204000,
+                1798387206000
+              ],
+              "miss": "target21-miss2",
+              "needs": "base21",
+              "probe": "target21-probe",
+              "retry": {
+                "question": "target21-retry",
+                "at": 1798387255000,
+                "id": "target21-third",
+                "outcome": "miss",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target21-probe",
+                "at": 1798473630000,
+                "id": "target21-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target20",
+              "misses": [
+                1798387203000,
+                1798387205000
+              ],
+              "miss": "target20-miss2",
+              "needs": "base20",
+              "probe": "target20-probe",
+              "extra": {
+                "question": "base20-base",
+                "at": 1798387219000,
+                "id": "base20-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target20-retry",
+                "at": 1798387237000,
+                "id": "target20-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target20-probe",
+                "at": 1798473612000,
+                "id": "target20-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 3,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair11",
+            "match": "pair11/number/1/1/lesson",
+            "first": "prerequisite",
+            "standard": {
+              "target": "target23",
+              "misses": [
+                1798387265000,
+                1798387267000
+              ],
+              "miss": "target23-miss2",
+              "needs": "base23",
+              "probe": "target23-probe",
+              "lessonMs": 45000,
+              "retry": {
+                "question": "target23-retry",
+                "at": 1798387408000,
+                "id": "target23-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target23-probe",
+                "at": 1798473666000,
+                "id": "target23-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target22",
+              "misses": [
+                1798387264000,
+                1798387266000
+              ],
+              "miss": "target22-miss2",
+              "needs": "base22",
+              "probe": "target22-probe",
+              "lessonMs": 45000,
+              "extra": {
+                "question": "base22-base",
+                "at": 1798387327000,
+                "id": "base22-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target22-retry",
+                "at": 1798387345000,
+                "id": "target22-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target22-probe",
+                "at": 1798473648000,
+                "id": "target22-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 3,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair12",
+            "match": "pair12/number/1/1/recall2",
+            "first": "prerequisite",
+            "standard": {
+              "target": "target25",
+              "misses": [
+                1798387418000,
+                1798387420000
+              ],
+              "miss": "target25-miss2",
+              "needs": "base25",
+              "probe": "target25-probe",
+              "retry": {
+                "question": "target25-retry",
+                "at": 1798387469000,
+                "id": "target25-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target25-probe",
+                "at": 1798473702000,
+                "id": "target25-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target24",
+              "misses": [
+                1798387417000,
+                1798387419000
+              ],
+              "miss": "target24-miss2",
+              "needs": "base24",
+              "probe": "target24-probe",
+              "extra": {
+                "question": "base24-base",
+                "at": 1798387433000,
+                "id": "base24-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target24-retry",
+                "at": 1798387451000,
+                "id": "target24-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target24-probe",
+                "at": 1798473684000,
+                "id": "target24-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 3,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair13",
+            "match": "pair13/number/1/1/lesson",
+            "first": "standard",
+            "standard": {
+              "target": "target26",
+              "misses": [
+                1798387478000,
+                1798387480000
+              ],
+              "miss": "target26-miss2",
+              "needs": "base26",
+              "probe": "target26-probe",
+              "lessonMs": 45000,
+              "retry": {
+                "question": "target26-retry",
+                "at": 1798387541000,
+                "id": "target26-third",
+                "outcome": "miss",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target26-probe",
+                "at": 1798473720000,
+                "id": "target26-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target27",
+              "misses": [
+                1798387479000,
+                1798387481000
+              ],
+              "miss": "target27-miss2",
+              "needs": "base27",
+              "probe": "target27-probe",
+              "lessonMs": 45000,
+              "extra": {
+                "question": "base27-base",
+                "at": 1798387604000,
+                "id": "base27-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target27-retry",
+                "at": 1798387622000,
+                "id": "target27-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target27-probe",
+                "at": 1798473738000,
+                "id": "target27-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 3,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair14",
+            "match": "pair14/number/1/1/recall2",
+            "first": "standard",
+            "standard": {
+              "target": "target28",
+              "misses": [
+                1798387631000,
+                1798387633000
+              ],
+              "miss": "target28-miss2",
+              "needs": "base28",
+              "probe": "target28-probe",
+              "retry": {
+                "question": "target28-retry",
+                "at": 1798387647000,
+                "id": "target28-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target28-probe",
+                "at": 1798473756000,
+                "id": "target28-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target29",
+              "misses": [
+                1798387632000,
+                1798387634000
+              ],
+              "miss": "target29-miss2",
+              "needs": "base29",
+              "probe": "target29-probe",
+              "extra": {
+                "question": "base29-base",
+                "at": 1798387665000,
+                "id": "base29-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target29-retry",
+                "at": 1798387683000,
+                "id": "target29-third",
+                "outcome": "miss",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target29-probe",
+                "at": 1798473774000,
+                "id": "target29-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 4,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair15",
+            "match": "pair15/number/1/1/lesson",
+            "first": "standard",
+            "standard": {
+              "target": "target30",
+              "misses": [
+                1798387203000,
+                1798387205000
+              ],
+              "miss": "target30-miss2",
+              "needs": "base30",
+              "probe": "target30-probe",
+              "lessonMs": 45000,
+              "retry": {
+                "question": "target30-retry",
+                "at": 1798387266000,
+                "id": "target30-third",
+                "outcome": "miss",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target30-probe",
+                "at": 1798473612000,
+                "id": "target30-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target31",
+              "misses": [
+                1798387204000,
+                1798387206000
+              ],
+              "miss": "target31-miss2",
+              "needs": "base31",
+              "probe": "target31-probe",
+              "lessonMs": 45000,
+              "extra": {
+                "question": "base31-base",
+                "at": 1798387329000,
+                "id": "base31-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target31-retry",
+                "at": 1798387347000,
+                "id": "target31-third",
+                "outcome": "miss",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target31-probe",
+                "at": 1798473630000,
+                "id": "target31-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 4,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair16",
+            "match": "pair16/number/1/1/recall2",
+            "first": "prerequisite",
+            "standard": {
+              "target": "target33",
+              "misses": [
+                1798387357000,
+                1798387359000
+              ],
+              "miss": "target33-miss2",
+              "needs": "base33",
+              "probe": "target33-probe",
+              "retry": {
+                "question": "target33-retry",
+                "at": 1798387408000,
+                "id": "target33-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target33-probe",
+                "at": 1798473666000,
+                "id": "target33-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target32",
+              "misses": [
+                1798387356000,
+                1798387358000
+              ],
+              "miss": "target32-miss2",
+              "needs": "base32",
+              "probe": "target32-probe",
+              "extra": {
+                "question": "base32-base",
+                "at": 1798387372000,
+                "id": "base32-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target32-retry",
+                "at": 1798387390000,
+                "id": "target32-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target32-probe",
+                "at": 1798473648000,
+                "id": "target32-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 4,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair17",
+            "match": "pair17/number/1/1/lesson",
+            "first": "prerequisite",
+            "standard": {
+              "target": "target35",
+              "misses": [
+                1798387418000,
+                1798387420000
+              ],
+              "miss": "target35-miss2",
+              "needs": "base35",
+              "probe": "target35-probe",
+              "lessonMs": 45000,
+              "retry": {
+                "question": "target35-retry",
+                "at": 1798387561000,
+                "id": "target35-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target35-probe",
+                "at": 1798473702000,
+                "id": "target35-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target34",
+              "misses": [
+                1798387417000,
+                1798387419000
+              ],
+              "miss": "target34-miss2",
+              "needs": "base34",
+              "probe": "target34-probe",
+              "lessonMs": 45000,
+              "extra": {
+                "question": "base34-base",
+                "at": 1798387480000,
+                "id": "base34-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target34-retry",
+                "at": 1798387498000,
+                "id": "target34-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target34-probe",
+                "at": 1798473684000,
+                "id": "target34-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 4,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair18",
+            "match": "pair18/number/1/1/recall2",
+            "first": "prerequisite",
+            "standard": {
+              "target": "target37",
+              "misses": [
+                1798387571000,
+                1798387573000
+              ],
+              "miss": "target37-miss2",
+              "needs": "base37",
+              "probe": "target37-probe",
+              "retry": {
+                "question": "target37-retry",
+                "at": 1798387622000,
+                "id": "target37-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target37-probe",
+                "at": 1798473738000,
+                "id": "target37-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target36",
+              "misses": [
+                1798387570000,
+                1798387572000
+              ],
+              "miss": "target36-miss2",
+              "needs": "base36",
+              "probe": "target36-probe",
+              "extra": {
+                "question": "base36-base",
+                "at": 1798387586000,
+                "id": "base36-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target36-retry",
+                "at": 1798387604000,
+                "id": "target36-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target36-probe",
+                "at": 1798473720000,
+                "id": "target36-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 4,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair19",
+            "match": "pair19/number/1/1/lesson",
+            "first": "standard",
+            "standard": {
+              "target": "target38",
+              "misses": [
+                1798387631000,
+                1798387633000
+              ],
+              "miss": "target38-miss2",
+              "needs": "base38",
+              "probe": "target38-probe",
+              "lessonMs": 45000,
+              "retry": {
+                "question": "target38-retry",
+                "at": 1798387694000,
+                "id": "target38-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target38-probe",
+                "at": 1798473756000,
+                "id": "target38-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target39",
+              "misses": [
+                1798387632000,
+                1798387634000
+              ],
+              "miss": "target39-miss2",
+              "needs": "base39",
+              "probe": "target39-probe",
+              "lessonMs": 45000,
+              "extra": {
+                "question": "base39-base",
+                "at": 1798387757000,
+                "id": "base39-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target39-retry",
+                "at": 1798387775000,
+                "id": "target39-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target39-probe",
+                "at": 1798473774000,
+                "id": "target39-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 5,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair20",
+            "match": "pair20/number/1/1/recall2",
+            "first": "prerequisite",
+            "standard": {
+              "target": "target41",
+              "misses": [
+                1798387204000,
+                1798387206000
+              ],
+              "miss": "target41-miss2",
+              "needs": "base41",
+              "probe": "target41-probe",
+              "retry": {
+                "question": "target41-retry",
+                "at": 1798387255000,
+                "id": "target41-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target41-probe",
+                "at": 1798473630000,
+                "id": "target41-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target40",
+              "misses": [
+                1798387203000,
+                1798387205000
+              ],
+              "miss": "target40-miss2",
+              "needs": "base40",
+              "probe": "target40-probe",
+              "extra": {
+                "question": "base40-base",
+                "at": 1798387219000,
+                "id": "base40-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target40-retry",
+                "at": 1798387237000,
+                "id": "target40-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target40-probe",
+                "at": 1798473612000,
+                "id": "target40-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 5,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair21",
+            "match": "pair21/number/1/1/lesson",
+            "first": "prerequisite",
+            "standard": {
+              "target": "target43",
+              "misses": [
+                1798387265000,
+                1798387267000
+              ],
+              "miss": "target43-miss2",
+              "needs": "base43",
+              "probe": "target43-probe",
+              "lessonMs": 45000,
+              "retry": {
+                "question": "target43-retry",
+                "at": 1798387408000,
+                "id": "target43-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target43-probe",
+                "at": 1798473666000,
+                "id": "target43-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target42",
+              "misses": [
+                1798387264000,
+                1798387266000
+              ],
+              "miss": "target42-miss2",
+              "needs": "base42",
+              "probe": "target42-probe",
+              "lessonMs": 45000,
+              "extra": {
+                "question": "base42-base",
+                "at": 1798387327000,
+                "id": "base42-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target42-retry",
+                "at": 1798387345000,
+                "id": "target42-third",
+                "outcome": "miss",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target42-probe",
+                "at": 1798473648000,
+                "id": "target42-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 5,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair22",
+            "match": "pair22/number/1/1/recall2",
+            "first": "standard",
+            "standard": {
+              "target": "target44",
+              "misses": [
+                1798387417000,
+                1798387419000
+              ],
+              "miss": "target44-miss2",
+              "needs": "base44",
+              "probe": "target44-probe",
+              "retry": {
+                "question": "target44-retry",
+                "at": 1798387433000,
+                "id": "target44-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target44-probe",
+                "at": 1798473684000,
+                "id": "target44-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target45",
+              "misses": [
+                1798387418000,
+                1798387420000
+              ],
+              "miss": "target45-miss2",
+              "needs": "base45",
+              "probe": "target45-probe",
+              "extra": {
+                "question": "base45-base",
+                "at": 1798387451000,
+                "id": "base45-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target45-retry",
+                "at": 1798387469000,
+                "id": "target45-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target45-probe",
+                "at": 1798473702000,
+                "id": "target45-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 5,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair23",
+            "match": "pair23/number/1/1/lesson",
+            "first": "standard",
+            "standard": {
+              "target": "target46",
+              "misses": [
+                1798387478000,
+                1798387480000
+              ],
+              "miss": "target46-miss2",
+              "needs": "base46",
+              "probe": "target46-probe",
+              "lessonMs": 45000,
+              "retry": {
+                "question": "target46-retry",
+                "at": 1798387541000,
+                "id": "target46-third",
+                "outcome": "miss",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target46-probe",
+                "at": 1798473720000,
+                "id": "target46-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target47",
+              "misses": [
+                1798387479000,
+                1798387481000
+              ],
+              "miss": "target47-miss2",
+              "needs": "base47",
+              "probe": "target47-probe",
+              "lessonMs": 45000,
+              "extra": {
+                "question": "base47-base",
+                "at": 1798387604000,
+                "id": "base47-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target47-retry",
+                "at": 1798387622000,
+                "id": "target47-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target47-probe",
+                "at": 1798473738000,
+                "id": "target47-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 5,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair24",
+            "match": "pair24/number/1/1/recall2",
+            "first": "prerequisite",
+            "standard": {
+              "target": "target49",
+              "misses": [
+                1798387632000,
+                1798387634000
+              ],
+              "miss": "target49-miss2",
+              "needs": "base49",
+              "probe": "target49-probe",
+              "retry": {
+                "question": "target49-retry",
+                "at": 1798387683000,
+                "id": "target49-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target49-probe",
+                "at": 1798473774000,
+                "id": "target49-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target48",
+              "misses": [
+                1798387631000,
+                1798387633000
+              ],
+              "miss": "target48-miss2",
+              "needs": "base48",
+              "probe": "target48-probe",
+              "extra": {
+                "question": "base48-base",
+                "at": 1798387647000,
+                "id": "base48-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target48-retry",
+                "at": 1798387665000,
+                "id": "target48-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target48-probe",
+                "at": 1798473756000,
+                "id": "target48-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 6,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair25",
+            "match": "pair25/number/1/1/lesson",
+            "first": "prerequisite",
+            "standard": {
+              "target": "target51",
+              "misses": [
+                1798387204000,
+                1798387206000
+              ],
+              "miss": "target51-miss2",
+              "needs": "base51",
+              "probe": "target51-probe",
+              "lessonMs": 45000,
+              "retry": {
+                "question": "target51-retry",
+                "at": 1798387347000,
+                "id": "target51-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target51-probe",
+                "at": 1798473630000,
+                "id": "target51-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target50",
+              "misses": [
+                1798387203000,
+                1798387205000
+              ],
+              "miss": "target50-miss2",
+              "needs": "base50",
+              "probe": "target50-probe",
+              "lessonMs": 45000,
+              "extra": {
+                "question": "base50-base",
+                "at": 1798387266000,
+                "id": "base50-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target50-retry",
+                "at": 1798387284000,
+                "id": "target50-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target50-probe",
+                "at": 1798473612000,
+                "id": "target50-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 6,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair26",
+            "match": "pair26/number/1/1/recall2",
+            "first": "standard",
+            "standard": {
+              "target": "target52",
+              "misses": [
+                1798387356000,
+                1798387358000
+              ],
+              "miss": "target52-miss2",
+              "needs": "base52",
+              "probe": "target52-probe",
+              "retry": {
+                "question": "target52-retry",
+                "at": 1798387372000,
+                "id": "target52-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target52-probe",
+                "at": 1798473648000,
+                "id": "target52-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target53",
+              "misses": [
+                1798387357000,
+                1798387359000
+              ],
+              "miss": "target53-miss2",
+              "needs": "base53",
+              "probe": "target53-probe",
+              "extra": {
+                "question": "base53-base",
+                "at": 1798387390000,
+                "id": "base53-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target53-retry",
+                "at": 1798387408000,
+                "id": "target53-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target53-probe",
+                "at": 1798473666000,
+                "id": "target53-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 6,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair27",
+            "match": "pair27/number/1/1/lesson",
+            "first": "standard",
+            "standard": {
+              "target": "target54",
+              "misses": [
+                1798387417000,
+                1798387419000
+              ],
+              "miss": "target54-miss2",
+              "needs": "base54",
+              "probe": "target54-probe",
+              "lessonMs": 45000,
+              "retry": {
+                "question": "target54-retry",
+                "at": 1798387480000,
+                "id": "target54-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target54-probe",
+                "at": 1798473684000,
+                "id": "target54-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target55",
+              "misses": [
+                1798387418000,
+                1798387420000
+              ],
+              "miss": "target55-miss2",
+              "needs": "base55",
+              "probe": "target55-probe",
+              "lessonMs": 45000,
+              "extra": {
+                "question": "base55-base",
+                "at": 1798387543000,
+                "id": "base55-extra",
+                "outcome": "miss",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target55-retry",
+                "at": 1798387561000,
+                "id": "target55-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target55-probe",
+                "at": 1798473702000,
+                "id": "target55-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 6,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair28",
+            "match": "pair28/number/1/1/recall2",
+            "first": "standard",
+            "standard": {
+              "target": "target56",
+              "misses": [
+                1798387570000,
+                1798387572000
+              ],
+              "miss": "target56-miss2",
+              "needs": "base56",
+              "probe": "target56-probe",
+              "retry": {
+                "question": "target56-retry",
+                "at": 1798387586000,
+                "id": "target56-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target56-probe",
+                "at": 1798473720000,
+                "id": "target56-next",
+                "outcome": "miss",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target57",
+              "misses": [
+                1798387571000,
+                1798387573000
+              ],
+              "miss": "target57-miss2",
+              "needs": "base57",
+              "probe": "target57-probe",
+              "extra": {
+                "question": "base57-base",
+                "at": 1798387604000,
+                "id": "base57-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target57-retry",
+                "at": 1798387622000,
+                "id": "target57-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target57-probe",
+                "at": 1798473738000,
+                "id": "target57-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            }
+          },
+          {
+            "learner": 6,
+            "day": 20814,
+            "tz": "America/Chicago",
+            "topic": "pair29",
+            "match": "pair29/number/1/1/lesson",
+            "first": "prerequisite",
+            "standard": {
+              "target": "target59",
+              "misses": [
+                1798387632000,
+                1798387634000
+              ],
+              "miss": "target59-miss2",
+              "needs": "base59",
+              "probe": "target59-probe",
+              "lessonMs": 45000,
+              "retry": {
+                "question": "target59-retry",
+                "at": 1798387775000,
+                "id": "target59-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target59-probe",
+                "at": 1798473774000,
+                "id": "target59-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            },
+            "prerequisite": {
+              "target": "target58",
+              "misses": [
+                1798387631000,
+                1798387633000
+              ],
+              "miss": "target58-miss2",
+              "needs": "base58",
+              "probe": "target58-probe",
+              "lessonMs": 45000,
+              "extra": {
+                "question": "base58-base",
+                "at": 1798387694000,
+                "id": "base58-extra",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "retry": {
+                "question": "target58-retry",
+                "at": 1798387712000,
+                "id": "target58-third",
+                "outcome": "right",
+                "ms": 18000
+              },
+              "tomorrow": {
+                "question": "target58-probe",
+                "at": 1798473756000,
+                "id": "target58-next",
+                "outcome": "right",
+                "ms": 18000
+              }
+            }
+          }
+        ],
+        "prompts": {
+          "base0-base": {
+            "prompt": "What is 24 divided by 2?",
+            "answer": "12"
+          },
+          "target0-probe": {
+            "prompt": "Solve for y. 2(y − 3) = 24",
+            "answer": "15"
+          },
+          "target0-retry": {
+            "prompt": "Divide both sides first. If 2(y − 3) = 24, what is y?",
+            "answer": "15"
+          },
+          "base1-base": {
+            "prompt": "What is 26 divided by 2?",
+            "answer": "13"
+          },
+          "target1-probe": {
+            "prompt": "Solve for y. 2(y − 3) = 26",
+            "answer": "16"
+          },
+          "target1-retry": {
+            "prompt": "Divide both sides first. If 2(y − 3) = 26, what is y?",
+            "answer": "16"
+          },
+          "base2-base": {
+            "prompt": "What is 42 divided by 3?",
+            "answer": "14"
+          },
+          "target2-probe": {
+            "prompt": "Solve for y. 3(y − 4) = 42",
+            "answer": "18"
+          },
+          "target2-retry": {
+            "prompt": "Divide both sides first. If 3(y − 4) = 42, what is y?",
+            "answer": "18"
+          },
+          "base3-base": {
+            "prompt": "What is 45 divided by 3?",
+            "answer": "15"
+          },
+          "target3-probe": {
+            "prompt": "Solve for y. 3(y − 4) = 45",
+            "answer": "19"
+          },
+          "target3-retry": {
+            "prompt": "Divide both sides first. If 3(y − 4) = 45, what is y?",
+            "answer": "19"
+          },
+          "base4-base": {
+            "prompt": "What is 64 divided by 4?",
+            "answer": "16"
+          },
+          "target4-probe": {
+            "prompt": "Solve for y. 4(y − 5) = 64",
+            "answer": "21"
+          },
+          "target4-retry": {
+            "prompt": "Divide both sides first. If 4(y − 5) = 64, what is y?",
+            "answer": "21"
+          },
+          "base5-base": {
+            "prompt": "What is 68 divided by 4?",
+            "answer": "17"
+          },
+          "target5-probe": {
+            "prompt": "Solve for y. 4(y − 5) = 68",
+            "answer": "22"
+          },
+          "target5-retry": {
+            "prompt": "Divide both sides first. If 4(y − 5) = 68, what is y?",
+            "answer": "22"
+          },
+          "base6-base": {
+            "prompt": "What is 90 divided by 5?",
+            "answer": "18"
+          },
+          "target6-probe": {
+            "prompt": "Solve for y. 5(y − 6) = 90",
+            "answer": "24"
+          },
+          "target6-retry": {
+            "prompt": "Divide both sides first. If 5(y − 6) = 90, what is y?",
+            "answer": "24"
+          },
+          "base7-base": {
+            "prompt": "What is 95 divided by 5?",
+            "answer": "19"
+          },
+          "target7-probe": {
+            "prompt": "Solve for y. 5(y − 6) = 95",
+            "answer": "25"
+          },
+          "target7-retry": {
+            "prompt": "Divide both sides first. If 5(y − 6) = 95, what is y?",
+            "answer": "25"
+          },
+          "base8-base": {
+            "prompt": "What is 120 divided by 6?",
+            "answer": "20"
+          },
+          "target8-probe": {
+            "prompt": "Solve for y. 6(y − 7) = 120",
+            "answer": "27"
+          },
+          "target8-retry": {
+            "prompt": "Divide both sides first. If 6(y − 7) = 120, what is y?",
+            "answer": "27"
+          },
+          "base9-base": {
+            "prompt": "What is 126 divided by 6?",
+            "answer": "21"
+          },
+          "target9-probe": {
+            "prompt": "Solve for y. 6(y − 7) = 126",
+            "answer": "28"
+          },
+          "target9-retry": {
+            "prompt": "Divide both sides first. If 6(y − 7) = 126, what is y?",
+            "answer": "28"
+          },
+          "base10-base": {
+            "prompt": "What is 154 divided by 7?",
+            "answer": "22"
+          },
+          "target10-probe": {
+            "prompt": "Solve for y. 7(y − 8) = 154",
+            "answer": "30"
+          },
+          "target10-retry": {
+            "prompt": "Divide both sides first. If 7(y − 8) = 154, what is y?",
+            "answer": "30"
+          },
+          "base11-base": {
+            "prompt": "What is 161 divided by 7?",
+            "answer": "23"
+          },
+          "target11-probe": {
+            "prompt": "Solve for y. 7(y − 8) = 161",
+            "answer": "31"
+          },
+          "target11-retry": {
+            "prompt": "Divide both sides first. If 7(y − 8) = 161, what is y?",
+            "answer": "31"
+          },
+          "base12-base": {
+            "prompt": "What is 48 divided by 2?",
+            "answer": "24"
+          },
+          "target12-probe": {
+            "prompt": "Solve for y. 2(y − 9) = 48",
+            "answer": "33"
+          },
+          "target12-retry": {
+            "prompt": "Divide both sides first. If 2(y − 9) = 48, what is y?",
+            "answer": "33"
+          },
+          "base13-base": {
+            "prompt": "What is 50 divided by 2?",
+            "answer": "25"
+          },
+          "target13-probe": {
+            "prompt": "Solve for y. 2(y − 9) = 50",
+            "answer": "34"
+          },
+          "target13-retry": {
+            "prompt": "Divide both sides first. If 2(y − 9) = 50, what is y?",
+            "answer": "34"
+          },
+          "base14-base": {
+            "prompt": "What is 78 divided by 3?",
+            "answer": "26"
+          },
+          "target14-probe": {
+            "prompt": "Solve for y. 3(y − 3) = 78",
+            "answer": "29"
+          },
+          "target14-retry": {
+            "prompt": "Divide both sides first. If 3(y − 3) = 78, what is y?",
+            "answer": "29"
+          },
+          "base15-base": {
+            "prompt": "What is 81 divided by 3?",
+            "answer": "27"
+          },
+          "target15-probe": {
+            "prompt": "Solve for y. 3(y − 3) = 81",
+            "answer": "30"
+          },
+          "target15-retry": {
+            "prompt": "Divide both sides first. If 3(y − 3) = 81, what is y?",
+            "answer": "30"
+          },
+          "base16-base": {
+            "prompt": "What is 112 divided by 4?",
+            "answer": "28"
+          },
+          "target16-probe": {
+            "prompt": "Solve for y. 4(y − 4) = 112",
+            "answer": "32"
+          },
+          "target16-retry": {
+            "prompt": "Divide both sides first. If 4(y − 4) = 112, what is y?",
+            "answer": "32"
+          },
+          "base17-base": {
+            "prompt": "What is 116 divided by 4?",
+            "answer": "29"
+          },
+          "target17-probe": {
+            "prompt": "Solve for y. 4(y − 4) = 116",
+            "answer": "33"
+          },
+          "target17-retry": {
+            "prompt": "Divide both sides first. If 4(y − 4) = 116, what is y?",
+            "answer": "33"
+          },
+          "base18-base": {
+            "prompt": "What is 150 divided by 5?",
+            "answer": "30"
+          },
+          "target18-probe": {
+            "prompt": "Solve for y. 5(y − 5) = 150",
+            "answer": "35"
+          },
+          "target18-retry": {
+            "prompt": "Divide both sides first. If 5(y − 5) = 150, what is y?",
+            "answer": "35"
+          },
+          "base19-base": {
+            "prompt": "What is 155 divided by 5?",
+            "answer": "31"
+          },
+          "target19-probe": {
+            "prompt": "Solve for y. 5(y − 5) = 155",
+            "answer": "36"
+          },
+          "target19-retry": {
+            "prompt": "Divide both sides first. If 5(y − 5) = 155, what is y?",
+            "answer": "36"
+          },
+          "base20-base": {
+            "prompt": "What is 192 divided by 6?",
+            "answer": "32"
+          },
+          "target20-probe": {
+            "prompt": "Solve for y. 6(y − 6) = 192",
+            "answer": "38"
+          },
+          "target20-retry": {
+            "prompt": "Divide both sides first. If 6(y − 6) = 192, what is y?",
+            "answer": "38"
+          },
+          "base21-base": {
+            "prompt": "What is 198 divided by 6?",
+            "answer": "33"
+          },
+          "target21-probe": {
+            "prompt": "Solve for y. 6(y − 6) = 198",
+            "answer": "39"
+          },
+          "target21-retry": {
+            "prompt": "Divide both sides first. If 6(y − 6) = 198, what is y?",
+            "answer": "39"
+          },
+          "base22-base": {
+            "prompt": "What is 238 divided by 7?",
+            "answer": "34"
+          },
+          "target22-probe": {
+            "prompt": "Solve for y. 7(y − 7) = 238",
+            "answer": "41"
+          },
+          "target22-retry": {
+            "prompt": "Divide both sides first. If 7(y − 7) = 238, what is y?",
+            "answer": "41"
+          },
+          "base23-base": {
+            "prompt": "What is 245 divided by 7?",
+            "answer": "35"
+          },
+          "target23-probe": {
+            "prompt": "Solve for y. 7(y − 7) = 245",
+            "answer": "42"
+          },
+          "target23-retry": {
+            "prompt": "Divide both sides first. If 7(y − 7) = 245, what is y?",
+            "answer": "42"
+          },
+          "base24-base": {
+            "prompt": "What is 72 divided by 2?",
+            "answer": "36"
+          },
+          "target24-probe": {
+            "prompt": "Solve for y. 2(y − 8) = 72",
+            "answer": "44"
+          },
+          "target24-retry": {
+            "prompt": "Divide both sides first. If 2(y − 8) = 72, what is y?",
+            "answer": "44"
+          },
+          "base25-base": {
+            "prompt": "What is 74 divided by 2?",
+            "answer": "37"
+          },
+          "target25-probe": {
+            "prompt": "Solve for y. 2(y − 8) = 74",
+            "answer": "45"
+          },
+          "target25-retry": {
+            "prompt": "Divide both sides first. If 2(y − 8) = 74, what is y?",
+            "answer": "45"
+          },
+          "base26-base": {
+            "prompt": "What is 114 divided by 3?",
+            "answer": "38"
+          },
+          "target26-probe": {
+            "prompt": "Solve for y. 3(y − 9) = 114",
+            "answer": "47"
+          },
+          "target26-retry": {
+            "prompt": "Divide both sides first. If 3(y − 9) = 114, what is y?",
+            "answer": "47"
+          },
+          "base27-base": {
+            "prompt": "What is 117 divided by 3?",
+            "answer": "39"
+          },
+          "target27-probe": {
+            "prompt": "Solve for y. 3(y − 9) = 117",
+            "answer": "48"
+          },
+          "target27-retry": {
+            "prompt": "Divide both sides first. If 3(y − 9) = 117, what is y?",
+            "answer": "48"
+          },
+          "base28-base": {
+            "prompt": "What is 160 divided by 4?",
+            "answer": "40"
+          },
+          "target28-probe": {
+            "prompt": "Solve for y. 4(y − 3) = 160",
+            "answer": "43"
+          },
+          "target28-retry": {
+            "prompt": "Divide both sides first. If 4(y − 3) = 160, what is y?",
+            "answer": "43"
+          },
+          "base29-base": {
+            "prompt": "What is 164 divided by 4?",
+            "answer": "41"
+          },
+          "target29-probe": {
+            "prompt": "Solve for y. 4(y − 3) = 164",
+            "answer": "44"
+          },
+          "target29-retry": {
+            "prompt": "Divide both sides first. If 4(y − 3) = 164, what is y?",
+            "answer": "44"
+          },
+          "base30-base": {
+            "prompt": "What is 210 divided by 5?",
+            "answer": "42"
+          },
+          "target30-probe": {
+            "prompt": "Solve for y. 5(y − 4) = 210",
+            "answer": "46"
+          },
+          "target30-retry": {
+            "prompt": "Divide both sides first. If 5(y − 4) = 210, what is y?",
+            "answer": "46"
+          },
+          "base31-base": {
+            "prompt": "What is 215 divided by 5?",
+            "answer": "43"
+          },
+          "target31-probe": {
+            "prompt": "Solve for y. 5(y − 4) = 215",
+            "answer": "47"
+          },
+          "target31-retry": {
+            "prompt": "Divide both sides first. If 5(y − 4) = 215, what is y?",
+            "answer": "47"
+          },
+          "base32-base": {
+            "prompt": "What is 264 divided by 6?",
+            "answer": "44"
+          },
+          "target32-probe": {
+            "prompt": "Solve for y. 6(y − 5) = 264",
+            "answer": "49"
+          },
+          "target32-retry": {
+            "prompt": "Divide both sides first. If 6(y − 5) = 264, what is y?",
+            "answer": "49"
+          },
+          "base33-base": {
+            "prompt": "What is 270 divided by 6?",
+            "answer": "45"
+          },
+          "target33-probe": {
+            "prompt": "Solve for y. 6(y − 5) = 270",
+            "answer": "50"
+          },
+          "target33-retry": {
+            "prompt": "Divide both sides first. If 6(y − 5) = 270, what is y?",
+            "answer": "50"
+          },
+          "base34-base": {
+            "prompt": "What is 322 divided by 7?",
+            "answer": "46"
+          },
+          "target34-probe": {
+            "prompt": "Solve for y. 7(y − 6) = 322",
+            "answer": "52"
+          },
+          "target34-retry": {
+            "prompt": "Divide both sides first. If 7(y − 6) = 322, what is y?",
+            "answer": "52"
+          },
+          "base35-base": {
+            "prompt": "What is 329 divided by 7?",
+            "answer": "47"
+          },
+          "target35-probe": {
+            "prompt": "Solve for y. 7(y − 6) = 329",
+            "answer": "53"
+          },
+          "target35-retry": {
+            "prompt": "Divide both sides first. If 7(y − 6) = 329, what is y?",
+            "answer": "53"
+          },
+          "base36-base": {
+            "prompt": "What is 96 divided by 2?",
+            "answer": "48"
+          },
+          "target36-probe": {
+            "prompt": "Solve for y. 2(y − 7) = 96",
+            "answer": "55"
+          },
+          "target36-retry": {
+            "prompt": "Divide both sides first. If 2(y − 7) = 96, what is y?",
+            "answer": "55"
+          },
+          "base37-base": {
+            "prompt": "What is 98 divided by 2?",
+            "answer": "49"
+          },
+          "target37-probe": {
+            "prompt": "Solve for y. 2(y − 7) = 98",
+            "answer": "56"
+          },
+          "target37-retry": {
+            "prompt": "Divide both sides first. If 2(y − 7) = 98, what is y?",
+            "answer": "56"
+          },
+          "base38-base": {
+            "prompt": "What is 150 divided by 3?",
+            "answer": "50"
+          },
+          "target38-probe": {
+            "prompt": "Solve for y. 3(y − 8) = 150",
+            "answer": "58"
+          },
+          "target38-retry": {
+            "prompt": "Divide both sides first. If 3(y − 8) = 150, what is y?",
+            "answer": "58"
+          },
+          "base39-base": {
+            "prompt": "What is 153 divided by 3?",
+            "answer": "51"
+          },
+          "target39-probe": {
+            "prompt": "Solve for y. 3(y − 8) = 153",
+            "answer": "59"
+          },
+          "target39-retry": {
+            "prompt": "Divide both sides first. If 3(y − 8) = 153, what is y?",
+            "answer": "59"
+          },
+          "base40-base": {
+            "prompt": "What is 208 divided by 4?",
+            "answer": "52"
+          },
+          "target40-probe": {
+            "prompt": "Solve for y. 4(y − 9) = 208",
+            "answer": "61"
+          },
+          "target40-retry": {
+            "prompt": "Divide both sides first. If 4(y − 9) = 208, what is y?",
+            "answer": "61"
+          },
+          "base41-base": {
+            "prompt": "What is 212 divided by 4?",
+            "answer": "53"
+          },
+          "target41-probe": {
+            "prompt": "Solve for y. 4(y − 9) = 212",
+            "answer": "62"
+          },
+          "target41-retry": {
+            "prompt": "Divide both sides first. If 4(y − 9) = 212, what is y?",
+            "answer": "62"
+          },
+          "base42-base": {
+            "prompt": "What is 270 divided by 5?",
+            "answer": "54"
+          },
+          "target42-probe": {
+            "prompt": "Solve for y. 5(y − 3) = 270",
+            "answer": "57"
+          },
+          "target42-retry": {
+            "prompt": "Divide both sides first. If 5(y − 3) = 270, what is y?",
+            "answer": "57"
+          },
+          "base43-base": {
+            "prompt": "What is 275 divided by 5?",
+            "answer": "55"
+          },
+          "target43-probe": {
+            "prompt": "Solve for y. 5(y − 3) = 275",
+            "answer": "58"
+          },
+          "target43-retry": {
+            "prompt": "Divide both sides first. If 5(y − 3) = 275, what is y?",
+            "answer": "58"
+          },
+          "base44-base": {
+            "prompt": "What is 336 divided by 6?",
+            "answer": "56"
+          },
+          "target44-probe": {
+            "prompt": "Solve for y. 6(y − 4) = 336",
+            "answer": "60"
+          },
+          "target44-retry": {
+            "prompt": "Divide both sides first. If 6(y − 4) = 336, what is y?",
+            "answer": "60"
+          },
+          "base45-base": {
+            "prompt": "What is 342 divided by 6?",
+            "answer": "57"
+          },
+          "target45-probe": {
+            "prompt": "Solve for y. 6(y − 4) = 342",
+            "answer": "61"
+          },
+          "target45-retry": {
+            "prompt": "Divide both sides first. If 6(y − 4) = 342, what is y?",
+            "answer": "61"
+          },
+          "base46-base": {
+            "prompt": "What is 406 divided by 7?",
+            "answer": "58"
+          },
+          "target46-probe": {
+            "prompt": "Solve for y. 7(y − 5) = 406",
+            "answer": "63"
+          },
+          "target46-retry": {
+            "prompt": "Divide both sides first. If 7(y − 5) = 406, what is y?",
+            "answer": "63"
+          },
+          "base47-base": {
+            "prompt": "What is 413 divided by 7?",
+            "answer": "59"
+          },
+          "target47-probe": {
+            "prompt": "Solve for y. 7(y − 5) = 413",
+            "answer": "64"
+          },
+          "target47-retry": {
+            "prompt": "Divide both sides first. If 7(y − 5) = 413, what is y?",
+            "answer": "64"
+          },
+          "base48-base": {
+            "prompt": "What is 120 divided by 2?",
+            "answer": "60"
+          },
+          "target48-probe": {
+            "prompt": "Solve for y. 2(y − 6) = 120",
+            "answer": "66"
+          },
+          "target48-retry": {
+            "prompt": "Divide both sides first. If 2(y − 6) = 120, what is y?",
+            "answer": "66"
+          },
+          "base49-base": {
+            "prompt": "What is 122 divided by 2?",
+            "answer": "61"
+          },
+          "target49-probe": {
+            "prompt": "Solve for y. 2(y − 6) = 122",
+            "answer": "67"
+          },
+          "target49-retry": {
+            "prompt": "Divide both sides first. If 2(y − 6) = 122, what is y?",
+            "answer": "67"
+          },
+          "base50-base": {
+            "prompt": "What is 186 divided by 3?",
+            "answer": "62"
+          },
+          "target50-probe": {
+            "prompt": "Solve for y. 3(y − 7) = 186",
+            "answer": "69"
+          },
+          "target50-retry": {
+            "prompt": "Divide both sides first. If 3(y − 7) = 186, what is y?",
+            "answer": "69"
+          },
+          "base51-base": {
+            "prompt": "What is 189 divided by 3?",
+            "answer": "63"
+          },
+          "target51-probe": {
+            "prompt": "Solve for y. 3(y − 7) = 189",
+            "answer": "70"
+          },
+          "target51-retry": {
+            "prompt": "Divide both sides first. If 3(y − 7) = 189, what is y?",
+            "answer": "70"
+          },
+          "base52-base": {
+            "prompt": "What is 256 divided by 4?",
+            "answer": "64"
+          },
+          "target52-probe": {
+            "prompt": "Solve for y. 4(y − 8) = 256",
+            "answer": "72"
+          },
+          "target52-retry": {
+            "prompt": "Divide both sides first. If 4(y − 8) = 256, what is y?",
+            "answer": "72"
+          },
+          "base53-base": {
+            "prompt": "What is 260 divided by 4?",
+            "answer": "65"
+          },
+          "target53-probe": {
+            "prompt": "Solve for y. 4(y − 8) = 260",
+            "answer": "73"
+          },
+          "target53-retry": {
+            "prompt": "Divide both sides first. If 4(y − 8) = 260, what is y?",
+            "answer": "73"
+          },
+          "base54-base": {
+            "prompt": "What is 330 divided by 5?",
+            "answer": "66"
+          },
+          "target54-probe": {
+            "prompt": "Solve for y. 5(y − 9) = 330",
+            "answer": "75"
+          },
+          "target54-retry": {
+            "prompt": "Divide both sides first. If 5(y − 9) = 330, what is y?",
+            "answer": "75"
+          },
+          "base55-base": {
+            "prompt": "What is 335 divided by 5?",
+            "answer": "67"
+          },
+          "target55-probe": {
+            "prompt": "Solve for y. 5(y − 9) = 335",
+            "answer": "76"
+          },
+          "target55-retry": {
+            "prompt": "Divide both sides first. If 5(y − 9) = 335, what is y?",
+            "answer": "76"
+          },
+          "base56-base": {
+            "prompt": "What is 408 divided by 6?",
+            "answer": "68"
+          },
+          "target56-probe": {
+            "prompt": "Solve for y. 6(y − 3) = 408",
+            "answer": "71"
+          },
+          "target56-retry": {
+            "prompt": "Divide both sides first. If 6(y − 3) = 408, what is y?",
+            "answer": "71"
+          },
+          "base57-base": {
+            "prompt": "What is 414 divided by 6?",
+            "answer": "69"
+          },
+          "target57-probe": {
+            "prompt": "Solve for y. 6(y − 3) = 414",
+            "answer": "72"
+          },
+          "target57-retry": {
+            "prompt": "Divide both sides first. If 6(y − 3) = 414, what is y?",
+            "answer": "72"
+          },
+          "base58-base": {
+            "prompt": "What is 490 divided by 7?",
+            "answer": "70"
+          },
+          "target58-probe": {
+            "prompt": "Solve for y. 7(y − 4) = 490",
+            "answer": "74"
+          },
+          "target58-retry": {
+            "prompt": "Divide both sides first. If 7(y − 4) = 490, what is y?",
+            "answer": "74"
+          },
+          "base59-base": {
+            "prompt": "What is 497 divided by 7?",
+            "answer": "71"
+          },
+          "target59-probe": {
+            "prompt": "Solve for y. 7(y − 4) = 497",
+            "answer": "75"
+          },
+          "target59-retry": {
+            "prompt": "Divide both sides first. If 7(y − 4) = 497, what is y?",
+            "answer": "75"
+          }
+        },
+        "draws": {
+          "base0-base": {
+            "probability": 0.9953048735056129,
+            "draw": 0.8542931575793773
+          },
+          "target0-retry": {
+            "probability": 0.801866069259428,
+            "draw": 0.554187785834074
+          },
+          "target1-retry": {
+            "probability": 0.7868408751585053,
+            "draw": 0.6602834349032491
+          },
+          "base2-base": {
+            "probability": 0.9888188635521192,
+            "draw": 0.23021238134242594
+          },
+          "target2-retry": {
+            "probability": 0.7706169555582995,
+            "draw": 0.5001219743862748
+          },
+          "target3-retry": {
+            "probability": 0.7519414493942166,
+            "draw": 0.7654832869302481
+          },
+          "target4-retry": {
+            "probability": 0.8317934478442615,
+            "draw": 0.5504140325356275
+          },
+          "base5-base": {
+            "probability": 0.9923696907574693,
+            "draw": 0.15357433818280697
+          },
+          "target5-retry": {
+            "probability": 0.7868408751585053,
+            "draw": 0.5613317096140236
+          },
+          "base6-base": {
+            "probability": 0.9888188635521192,
+            "draw": 0.8000477331224829
+          },
+          "target6-retry": {
+            "probability": 0.7706169555582995,
+            "draw": 0.6890436736866832
+          },
+          "target7-retry": {
+            "probability": 0.7519414493942166,
+            "draw": 0.6570112991612405
+          },
+          "base8-base": {
+            "probability": 0.9953048735056129,
+            "draw": 0.2744781014043838
+          },
+          "target8-retry": {
+            "probability": 0.801866069259428,
+            "draw": 0.8978081047534943
+          },
+          "target9-retry": {
+            "probability": 0.7868408751585053,
+            "draw": 0.2716327828820795
+          },
+          "target0-probe": {
+            "probability": 0.5247846948065333,
+            "draw": 0.7939947661943734
+          },
+          "target1-probe": {
+            "probability": 0.5247758865388557,
+            "draw": 0.37426766217686236
+          },
+          "target2-probe": {
+            "probability": 0.5247976514049962,
+            "draw": 0.11645291466265917
+          },
+          "target3-probe": {
+            "probability": 0.5247888404952411,
+            "draw": 0.023846835596486926
+          },
+          "target4-probe": {
+            "probability": 0.5248583399889186,
+            "draw": 0.8900892152450979
+          },
+          "target5-probe": {
+            "probability": 0.5248495166940388,
+            "draw": 0.9870738193858415
+          },
+          "target6-probe": {
+            "probability": 0.5248713186968825,
+            "draw": 0.28528119064867496
+          },
+          "target7-probe": {
+            "probability": 0.5248624927512837,
+            "draw": 0.9099324585404247
+          },
+          "target8-probe": {
+            "probability": 0.5249321109224718,
+            "draw": 0.5616199732758105
+          },
+          "target9-probe": {
+            "probability": 0.5249232725512084,
+            "draw": 0.7220848912838846
+          },
+          "base10-base": {
+            "probability": 0.9888188635521192,
+            "draw": 0.36098692077212036
+          },
+          "target10-retry": {
+            "probability": 0.7706169555582995,
+            "draw": 0.9903661864809692
+          },
+          "target11-retry": {
+            "probability": 0.7519414493942166,
+            "draw": 0.5126202080864459
+          },
+          "target12-retry": {
+            "probability": 0.8317934478442615,
+            "draw": 0.519842263078317
+          },
+          "base13-base": {
+            "probability": 0.9923696907574693,
+            "draw": 0.6790184085257351
+          },
+          "target13-retry": {
+            "probability": 0.7868408751585053,
+            "draw": 0.35251927212812006
+          },
+          "target14-retry": {
+            "probability": 0.7793110180013387,
+            "draw": 0.12833336438052356
+          },
+          "base15-base": {
+            "probability": 0.9843537836322988,
+            "draw": 0.3294134638272226
+          },
+          "target15-retry": {
+            "probability": 0.7519414493942166,
+            "draw": 0.1819449805188924
+          },
+          "target16-retry": {
+            "probability": 0.8317934478442615,
+            "draw": 0.6655425706412643
+          },
+          "base17-base": {
+            "probability": 0.9923696907574693,
+            "draw": 0.4834646233357489
+          },
+          "target17-retry": {
+            "probability": 0.7868408751585053,
+            "draw": 0.18822591030038893
+          },
+          "base18-base": {
+            "probability": 0.9888188635521192,
+            "draw": 0.6276458862703294
+          },
+          "target18-retry": {
+            "probability": 0.7706169555582995,
+            "draw": 0.5049120928160846
+          },
+          "target19-retry": {
+            "probability": 0.7519414493942166,
+            "draw": 0.03736266610212624
+          },
+          "target10-probe": {
+            "probability": 0.5247846948065333,
+            "draw": 0.32786161452531815
+          },
+          "target11-probe": {
+            "probability": 0.5247758865388557,
+            "draw": 0.08998572803102434
+          },
+          "target12-probe": {
+            "probability": 0.5248453651787119,
+            "draw": 0.7300188136287034
+          },
+          "target13-probe": {
+            "probability": 0.5248365445330267,
+            "draw": 0.8018232902977616
+          },
+          "target14-probe": {
+            "probability": 0.5248583399889186,
+            "draw": 0.14835085440427065
+          },
+          "target15-probe": {
+            "probability": 0.5248495166940388,
+            "draw": 0.9419952414464206
+          },
+          "target16-probe": {
+            "probability": 0.5249191139431548,
+            "draw": 0.8653365760110319
+          },
+          "target17-probe": {
+            "probability": 0.524910278229762,
+            "draw": 0.6002527356613427
+          },
+          "target18-probe": {
+            "probability": 0.5249321109224718,
+            "draw": 0.9208946693688631
+          },
+          "target19-probe": {
+            "probability": 0.5249232725512084,
+            "draw": 0.4355991797056049
+          },
+          "base20-base": {
+            "probability": 0.9953048735056129,
+            "draw": 0.21472140052355826
+          },
+          "target20-retry": {
+            "probability": 0.801866069259428,
+            "draw": 0.3752744486555457
+          },
+          "target21-retry": {
+            "probability": 0.7868408751585053,
+            "draw": 0.93771634506993
+          },
+          "base22-base": {
+            "probability": 0.9888188635521192,
+            "draw": 0.20113772642798722
+          },
+          "target22-retry": {
+            "probability": 0.7706169555582995,
+            "draw": 0.010150518268346786
+          },
+          "target23-retry": {
+            "probability": 0.7519414493942166,
+            "draw": 0.027488592779263854
+          },
+          "base24-base": {
+            "probability": 0.9953048735056129,
+            "draw": 0.25844985828734934
+          },
+          "target24-retry": {
+            "probability": 0.801866069259428,
+            "draw": 0.4864337230101228
+          },
+          "target25-retry": {
+            "probability": 0.7868408751585053,
+            "draw": 0.3288613974582404
+          },
+          "target26-retry": {
+            "probability": 0.7793110180013387,
+            "draw": 0.872261367039755
+          },
+          "base27-base": {
+            "probability": 0.9843537836322988,
+            "draw": 0.08803982101380825
+          },
+          "target27-retry": {
+            "probability": 0.7519414493942166,
+            "draw": 0.719140982022509
+          },
+          "target28-retry": {
+            "probability": 0.8317934478442615,
+            "draw": 0.4984860348049551
+          },
+          "base29-base": {
+            "probability": 0.9923696907574693,
+            "draw": 0.7031516907736659
+          },
+          "target29-retry": {
+            "probability": 0.7868408751585053,
+            "draw": 0.8041530090849847
+          },
+          "target20-probe": {
+            "probability": 0.5247846948065333,
+            "draw": 0.02351515693590045
+          },
+          "target21-probe": {
+            "probability": 0.5247758865388557,
+            "draw": 0.8026667025405914
+          },
+          "target22-probe": {
+            "probability": 0.5247976514049962,
+            "draw": 0.02911435067653656
+          },
+          "target23-probe": {
+            "probability": 0.5247888404952411,
+            "draw": 0.8006278348620981
+          },
+          "target24-probe": {
+            "probability": 0.5248583399889186,
+            "draw": 0.2828918066807091
+          },
+          "target25-probe": {
+            "probability": 0.5248495166940388,
+            "draw": 0.7205831801984459
+          },
+          "target26-probe": {
+            "probability": 0.5248713186968825,
+            "draw": 0.9540877910330892
+          },
+          "target27-probe": {
+            "probability": 0.5248624927512837,
+            "draw": 0.21643732558004558
+          },
+          "target28-probe": {
+            "probability": 0.5249321109224718,
+            "draw": 0.5754290982149541
+          },
+          "target29-probe": {
+            "probability": 0.5249232725512084,
+            "draw": 0.35577421938069165
+          },
+          "target30-retry": {
+            "probability": 0.7793110180013387,
+            "draw": 0.969308236381039
+          },
+          "base31-base": {
+            "probability": 0.9843537836322988,
+            "draw": 0.028230121824890375
+          },
+          "target31-retry": {
+            "probability": 0.7519414493942166,
+            "draw": 0.979598548496142
+          },
+          "base32-base": {
+            "probability": 0.9953048735056129,
+            "draw": 0.834637152729556
+          },
+          "target32-retry": {
+            "probability": 0.801866069259428,
+            "draw": 0.6427151369862258
+          },
+          "target33-retry": {
+            "probability": 0.7868408751585053,
+            "draw": 0.6494599704165012
+          },
+          "base34-base": {
+            "probability": 0.9888188635521192,
+            "draw": 0.36303199431858957
+          },
+          "target34-retry": {
+            "probability": 0.7706169555582995,
+            "draw": 0.06641112314537168
+          },
+          "target35-retry": {
+            "probability": 0.7519414493942166,
+            "draw": 0.21082152263261378
+          },
+          "base36-base": {
+            "probability": 0.9953048735056129,
+            "draw": 0.6582050814758986
+          },
+          "target36-retry": {
+            "probability": 0.801866069259428,
+            "draw": 0.04931164300069213
+          },
+          "target37-retry": {
+            "probability": 0.7868408751585053,
+            "draw": 0.6986336999107152
+          },
+          "target38-retry": {
+            "probability": 0.7793110180013387,
+            "draw": 0.6558427640702575
+          },
+          "base39-base": {
+            "probability": 0.9843537836322988,
+            "draw": 0.9129320182837546
+          },
+          "target39-retry": {
+            "probability": 0.7519414493942166,
+            "draw": 0.4038017394486815
+          },
+          "target30-probe": {
+            "probability": 0.5247846948065333,
+            "draw": 0.3264237893745303
+          },
+          "target31-probe": {
+            "probability": 0.5247758865388557,
+            "draw": 0.7940766129177064
+          },
+          "target32-probe": {
+            "probability": 0.5248453651787119,
+            "draw": 0.6101848180405796
+          },
+          "target33-probe": {
+            "probability": 0.5248365445330267,
+            "draw": 0.12031696853227913
+          },
+          "target34-probe": {
+            "probability": 0.5248583399889186,
+            "draw": 0.8381141647696495
+          },
+          "target35-probe": {
+            "probability": 0.5248495166940388,
+            "draw": 0.21618117368780077
+          },
+          "target36-probe": {
+            "probability": 0.5249191139431548,
+            "draw": 0.20420065941289067
+          },
+          "target37-probe": {
+            "probability": 0.524910278229762,
+            "draw": 0.33867721469141543
+          },
+          "target38-probe": {
+            "probability": 0.5249321109224718,
+            "draw": 0.9268522011116147
+          },
+          "target39-probe": {
+            "probability": 0.5249232725512084,
+            "draw": 0.896123283309862
+          },
+          "base40-base": {
+            "probability": 0.9953048735056129,
+            "draw": 0.4012212783563882
+          },
+          "target40-retry": {
+            "probability": 0.801866069259428,
+            "draw": 0.08442413993179798
+          },
+          "target41-retry": {
+            "probability": 0.7868408751585053,
+            "draw": 0.32758794887922704
+          },
+          "base42-base": {
+            "probability": 0.9888188635521192,
+            "draw": 0.885002468014136
+          },
+          "target42-retry": {
+            "probability": 0.7706169555582995,
+            "draw": 0.9691392024978995
+          },
+          "target43-retry": {
+            "probability": 0.7519414493942166,
+            "draw": 0.6671057890634984
+          },
+          "target44-retry": {
+            "probability": 0.8317934478442615,
+            "draw": 0.7278261978644878
+          },
+          "base45-base": {
+            "probability": 0.9923696907574693,
+            "draw": 0.13806835934519768
+          },
+          "target45-retry": {
+            "probability": 0.7868408751585053,
+            "draw": 0.4719070380087942
+          },
+          "target46-retry": {
+            "probability": 0.7793110180013387,
+            "draw": 0.8630766479764134
+          },
+          "base47-base": {
+            "probability": 0.9843537836322988,
+            "draw": 0.8935409123077989
+          },
+          "target47-retry": {
+            "probability": 0.7519414493942166,
+            "draw": 0.42312711174599826
+          },
+          "base48-base": {
+            "probability": 0.9953048735056129,
+            "draw": 0.3789574869442731
+          },
+          "target48-retry": {
+            "probability": 0.801866069259428,
+            "draw": 0.44702388904988766
+          },
+          "target49-retry": {
+            "probability": 0.7868408751585053,
+            "draw": 0.67498873709701
+          },
+          "target40-probe": {
+            "probability": 0.5247846948065333,
+            "draw": 0.8636843734420836
+          },
+          "target41-probe": {
+            "probability": 0.5247758865388557,
+            "draw": 0.467771657044068
+          },
+          "target42-probe": {
+            "probability": 0.5247976514049962,
+            "draw": 0.8535092500969768
+          },
+          "target43-probe": {
+            "probability": 0.5247888404952411,
+            "draw": 0.7205856430809945
+          },
+          "target44-probe": {
+            "probability": 0.5248583399889186,
+            "draw": 0.053617365192621946
+          },
+          "target45-probe": {
+            "probability": 0.5248495166940388,
+            "draw": 0.6808652218896896
+          },
+          "target46-probe": {
+            "probability": 0.5248713186968825,
+            "draw": 0.419533908367157
+          },
+          "target47-probe": {
+            "probability": 0.5248624927512837,
+            "draw": 0.9148928148206323
+          },
+          "target48-probe": {
+            "probability": 0.5249321109224718,
+            "draw": 0.198657285887748
+          },
+          "target49-probe": {
+            "probability": 0.5249232725512084,
+            "draw": 0.2548602765891701
+          },
+          "base50-base": {
+            "probability": 0.9888188635521192,
+            "draw": 0.04562830994836986
+          },
+          "target50-retry": {
+            "probability": 0.7706169555582995,
+            "draw": 0.6986847831867635
+          },
+          "target51-retry": {
+            "probability": 0.7519414493942166,
+            "draw": 0.5248019204009324
+          },
+          "target52-retry": {
+            "probability": 0.8317934478442615,
+            "draw": 0.592591637512669
+          },
+          "base53-base": {
+            "probability": 0.9923696907574693,
+            "draw": 0.8314987481571734
+          },
+          "target53-retry": {
+            "probability": 0.7868408751585053,
+            "draw": 0.68984429189004
+          },
+          "target54-retry": {
+            "probability": 0.7793110180013387,
+            "draw": 0.5661036993842572
+          },
+          "base55-base": {
+            "probability": 0.9843537836322988,
+            "draw": 0.9962855535559356
+          },
+          "target55-retry": {
+            "probability": 0.7519414493942166,
+            "draw": 0.447100666584447
+          },
+          "target56-retry": {
+            "probability": 0.8317934478442615,
+            "draw": 0.06517329416237772
+          },
+          "base57-base": {
+            "probability": 0.9923696907574693,
+            "draw": 0.8135336046107113
+          },
+          "target57-retry": {
+            "probability": 0.7868408751585053,
+            "draw": 0.2592826171312481
+          },
+          "base58-base": {
+            "probability": 0.9888188635521192,
+            "draw": 0.9460151835810393
+          },
+          "target58-retry": {
+            "probability": 0.7706169555582995,
+            "draw": 0.1595182023011148
+          },
+          "target59-retry": {
+            "probability": 0.7519414493942166,
+            "draw": 0.27175323595292866
+          },
+          "target50-probe": {
+            "probability": 0.5247846948065333,
+            "draw": 0.29114252142608166
+          },
+          "target51-probe": {
+            "probability": 0.5247758865388557,
+            "draw": 0.2415447214152664
+          },
+          "target52-probe": {
+            "probability": 0.5248453651787119,
+            "draw": 0.4634817191399634
+          },
+          "target53-probe": {
+            "probability": 0.5248365445330267,
+            "draw": 0.14461942040361464
+          },
+          "target54-probe": {
+            "probability": 0.5248583399889186,
+            "draw": 0.8768152995035052
+          },
+          "target55-probe": {
+            "probability": 0.5248495166940388,
+            "draw": 0.222474044887349
+          },
+          "target56-probe": {
+            "probability": 0.5249191139431548,
+            "draw": 0.8456340874545276
+          },
+          "target57-probe": {
+            "probability": 0.524910278229762,
+            "draw": 0.31548822042532265
+          },
+          "target58-probe": {
+            "probability": 0.5249321109224718,
+            "draw": 0.266171433031559
+          },
+          "target59-probe": {
+            "probability": 0.5249232725512084,
+            "draw": 0.24063482857309282
+          }
+        }
+      }
+    }
+  ]
+}

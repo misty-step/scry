@@ -1,5 +1,9 @@
 # Scry
 
+## v0.19.7 · 27 December 2026
+
+A separate, opt-in terminal pilot compares two retries after a second miss. One includes a question about an earlier idea. Regular study stays the same.
+
 ## v0.19.6 · 27 December 2026
 
 See the optional monthly price after a sample answer and at signup, correct a Close grade in one tap and check a delayed payment without starting another checkout. Returning browsers can revalidate unchanged files without downloading them again.

@@ -30,6 +30,8 @@ Open http://localhost:4747, enter any email address, and the sign-in code appear
 
 [Shared packs](automations/packs.toml) supply studio checks. [Local orders](automations) reconcile changed promises, investigate errors and replay study history after release.
 
+The [prerequisite pilot](scripts/prerequisites/README.md) compares retries after two misses and checks unaided recall the next day. It runs separately from ordinary study.
+
 ### Check homepage caching after a release
 
 Confirm the version and commit at [production health](https://scry.mistystep.io/healthz). From a Supercortex checkout with Node 24 and Chrome, run the Live Feel probe on the signed-out homepage. The click opens “What happens after seven days?”
