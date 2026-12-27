@@ -54,6 +54,18 @@ export function idea(t: Terminal, i: IdeaFull & Hidden, picture: string[]) {
   if (!beside) { [...picture, ...(picture.length ? [''] : []), ...out].forEach((l) => t.line(l)); return; }
   const lead = Math.max(0, Math.floor((picture.length - out.length) / 2)); for (let n = 0; n < Math.max(picture.length, out.length + lead); n++) t.line((pad(picture[n] ?? '', left) + (out[n - lead] ?? '')).trimEnd());
 }
+/** The server has already selected questions that test just this idea. */
+export function practice(t: Terminal, i: Pick<IdeaFull, 'questions'> & { lastLessonAt?: number }) {
+  if (i.lastLessonAt !== undefined) {
+    const when = new Date(i.lastLessonAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+    t.line(t.dim(`Last lesson on ${when}`));
+  }
+  if (!i.questions.length) t.line('No questions ready yet.');
+  for (const q of i.questions) {
+    t.fit(q.prompt).forEach((line) => t.line(line));
+    t.line(t.dim(q.id));
+  }
+}
 export function know(t: Terminal, { ideas, known: had, of }: { ideas: (Known & Hidden)[]; known: number; of: number }, topics: Topic[]) {
   if (!of) { t.line('Nothing here yet.'); return; } const by = Map.groupBy(ideas, (i) => i.topic), wide = t.measure;
   for (const x of topics) { const mine = by.get(x.id); if (!mine) continue; t.line(t.bold(x.title)); for (const i of mine) t.line(`${pad(i.learned ? `${Math.round(i.recall * 100)}%` : '', 5)}${i.learned ? cut(i.title, wide - 5) : t.dim(cut(i.title, wide - 5))}`); t.line(); }

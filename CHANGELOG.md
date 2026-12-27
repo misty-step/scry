@@ -1,5 +1,9 @@
 # Scry
 
+## v0.19.8 · 27 December 2026
+
+`scry idea --practice` now lists ready questions about that idea alone and shows when you last studied its lesson. Add `--peek` to read the idea when no question is waiting.
+
 ## v0.19.7 · 27 December 2026
 
 A separate, opt-in terminal pilot compares two retries after a second miss. One includes a question about an earlier idea. Regular study stays the same.
