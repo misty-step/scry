@@ -30,4 +30,18 @@ Open http://localhost:4747, enter any email address, and the sign-in code appear
 
 [Shared packs](automations/packs.toml) supply studio checks. [Local orders](automations) reconcile changed promises, investigate errors and replay study history after release.
 
+### Check homepage caching after a release
+
+Confirm the version and commit at [production health](https://scry.mistystep.io/healthz). From a Supercortex checkout with Node 24 and Chrome, run the Live Feel probe on the signed-out homepage. The click opens “What happens after seven days?”
+
+```sh
+node scripts/live-feel-probe.mjs https://scry.mistystep.io/ --selector '.asked details:last-child summary'
+```
+
+Look for hashed files under `/assets/` in the cold waterfall and no repeat transfers of those files in the warm waterfall. The probe separately sends each ETag back to the server. Each unchanged file should return `304`.
+
+On 27 December 2026, v0.19.6 (`7d662ca`) passed for all 11 files. The six scripts, stylesheet and four fonts returned empty `304` responses with `Cache-Control: public, max-age=31536000, immutable`. The homepage HTML kept `no-cache`.
+
+---
+
 MIT licensed. [Whose work it is built on](src/web/public/licenses.txt), and their terms.
