@@ -46,6 +46,6 @@ export function pilotLedger(pairs: Pair[]) {
     verdict: result.keep ? 'Keep' : 'Cut', source: 'scripts/prerequisites/README.md',
     takeaway: `Unaided recall went from ${standard.right}/30 to ${prerequisite.right}/30. Median study time changed by ${addedMs / 1000}s.`,
     note: 'One learner. Random assignment within matched pairs. Keep at +10 percentage points or more with less than 30 seconds added.',
-    evidence: { source: 'pilot', result, trials: pairs },
+    pilot: { source: 'pilot', result, trials: pairs },
   }] };
 }

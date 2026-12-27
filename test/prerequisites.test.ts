@@ -109,7 +109,7 @@ test('the checked-in ledger is a replayable 30-pair rehearsal, kept separate fro
   const ledger = JSON.parse(readFileSync(new URL('../evals/ledger/runs.json', import.meta.url), 'utf8'));
   expect(ledger.schema).toBe('studio-evals/v1');
   const run = ledger.runs.find((r: { id: string }) => r.id === 'scry-prerequisites');
-  const { trials, draws, prompts, result, live, source } = run.evidence;
+  const { trials, draws, prompts, result, live, source } = run.pilot;
   expect(source).toBe('simulation');
   expect(live).toMatchObject({ completePairs: 0, rollout: false });
   expect(run.verdict).toBe('Needs more runs');

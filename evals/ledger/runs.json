@@ -21,7 +21,7 @@
       "source": "job-06hbhfe5njoujg70",
       "takeaway": "Simulated recall went from 16/30 to 15/30. Median study time grew by 18s. No human pairs. Rollout off.",
       "note": "Six synthetic learners, five pairs each. Randomized within topic, same prior repetitions, rung, kind and help availability. First free response on the next Scry day, only right counts. Time includes explanation, questions and feedback through retry. Paired bootstrap 95% interval describes this simulation only. FSRS cannot model cross-idea learning.",
-      "evidence": {
+      "pilot": {
         "source": "simulation",
         "seed": 20261227,
         "command": "node scripts/prerequisites/simulate.ts",

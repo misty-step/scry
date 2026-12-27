@@ -118,7 +118,7 @@ const run = {
   source: 'job-06hbhfe5njoujg70',
   takeaway: `Simulated recall went from ${standard.right}/30 to ${prerequisite.right}/30. Median study time grew by ${addedMs / 1000}s. No human pairs. Rollout off.`,
   note: 'Six synthetic learners, five pairs each. Randomized within topic, same prior repetitions, rung, kind and help availability. First free response on the next Scry day, only right counts. Time includes explanation, questions and feedback through retry. Paired bootstrap 95% interval describes this simulation only. FSRS cannot model cross-idea learning.',
-  evidence: {
+  pilot: {
     source: 'simulation', seed, command: 'node scripts/prerequisites/simulate.ts', result,
     live: { optedIn: 0, completePairs: 0, rollout: false, requiredPairs: 30, minimumRecallPP: 10, exclusiveAddedMs: 30000 },
     setup: 'Previously taught arithmetic. Each base answered correctly, each target given up on twice (probe, retry). Scry default pace for answering, reading and lessons. Stubs, model allowance zero.',
