@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { useLocation } from 'wouter';
 import { plain } from '../../shared/judge';
 import { until } from '../../shared/memory';
@@ -18,12 +18,12 @@ import { Rich } from '../ui/Rich';
 import { Sheet } from '../ui/Sheet';
 import { toast } from '../ui/Toast';
 import { useKeys } from './keys';
-import { howOf, Verdict } from './Mark';
+import { howOf, verdictWords } from './Mark';
 import type { Sitting, Told, View } from './sitting';
 import s from './study.module.css';
 import { rest } from './touch';
 
-const SPOKEN = { right: 'Right.', close: 'Close.', miss: 'Not yet.' }, HAD = { yes: ', you had this', wrong: ', you had this wrong', no: ', missing' };
+const HAD = { yes: ', you had this', wrong: ', you had this wrong', no: ', missing' };
 
 /** How far off they were is shown where it happened, on the map or the scale. The sentence is free to say why. */
 const ON_THE_SCALE = new Set(['place', 'estimate']);
@@ -32,13 +32,13 @@ const saidOf = ({ reply, judged }: Told, q: Question) => (judged.outcome === 'ri
 const same = (a: string, b: string) => plain(a) === plain(b);
 
 /** What a screen reader says the moment it is answered. The rest stays on the screen, to be read when they like. */
-export const outLoud = ({ judged }: Told, q: Question) => `${howOf(judged) === 'waiting' ? 'Saved. The answer:' : SPOKEN[judged.outcome]} ${bare(q.answer)}`;
+export const outLoud = ({ judged }: Told, q: Question, hinted: boolean) => `${howOf(judged) === 'waiting' ? 'Saved. The answer:' : verdictWords(judged.outcome, hinted) + '.'} ${bare(q.answer)}`;
 
 /** How it went, what was asked and said small, the answer large, the parts had and missed, one sentence of why. */
-export function After({ told, q, step }: { told: Told; q: Question; step: Step }) {
+export function After({ told, q, step, verdict }: { told: Told; q: Question; step: Step; verdict: ReactNode }) {
   const { judged } = told, mode = useMode(), said = saidOf(told, q), waiting = judged.by === 'waiting', parts = waiting ? [] : judged.parts.length > 1 || (judged.outcome !== 'right' && judged.parts.some((p) => p.says.trim() !== q.answer.trim())) ? judged.parts : [];
   return <section className={`${s.words} ${s.come}`}>
-    <Verdict judged={judged} />
+    {verdict}
     <div className={s.asked}><p><Rich text={q.prompt} /></p>{said && <p className={s.said}>You said “{said.replace(/[.\s]+$/, '')}”</p>}</div>
     <h1 className={s.answer} data-short={q.answer.length < 20 ? 'very' : q.answer.length < 60 || undefined}>{told.reply.drawing && <span className={s.drawn} data-mode={mode}><img src={told.reply.drawing} alt="Your drawing" /></span>}<Rich text={q.answer} /></h1>
     {parts.length > 0 && ['recall', 'draw'].includes(q.body.kind) && <ul className={s.parts}>{parts.map((p) => <li key={p.says} data-got={p.got}><i className={s.dot} data-hollow={p.got !== 'yes' || undefined} /><Rich text={p.says} /><span className="sr">{HAD[p.got]}</span></li>)}</ul>}
@@ -81,7 +81,7 @@ export function Go({ it, v, told, q, step }: { it: Sitting; v: View; told: Told;
     <div className={s.rest}>
       <span className={s.back} aria-live="polite">{when}</span>
       <span className={s.together}>
-        {!waiting && judged.outcome === 'miss' && told.reply.how !== 'gave_up' && <Button look="bare" size="small" onClick={() => { it.overrule('right'); rest(next.current); }}>I was right</Button>}
+        {wrong && told.reply.how !== 'gave_up' && <Button look="bare" size="small" onClick={() => { it.overrule('right'); rest(next.current); }}>I was right</Button>}
         <Menu side="top" items={more.map((i) => i && { ...i, run: () => { chose.current = true; i.run(); } })}><IconButton icon="more" label="More" onFocus={onMore} /></Menu>
       </span>
     </div>

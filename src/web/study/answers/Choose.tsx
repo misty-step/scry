@@ -21,7 +21,7 @@ export function Choose({ q, body, it, v, told }: Kind<'choose'>) {
   return <>
     <ul ref={list} className={`${s.part} ${c.list}`} onClick={guess !== null && v.phase === 'guess' ? onwards : undefined}>{order.map((i, n) => {
       const is = !shown ? undefined : i === body.right ? 'right' : i === mine ? 'mine' : 'other';
-      return <li key={i}><button type="button" className={c.row} data-is={is} aria-disabled={shown || undefined} onClick={() => pick(i)}>
+      return <li key={i} data-key={i}><button type="button" className={c.row} data-is={is} aria-disabled={shown || undefined} onClick={() => pick(i)}>
         <kbd className={c.key}>{n + 1}</kbd><span className={c.says}><Rich text={body.options[i]!.text} noLinks /></span>
         {is === 'right' && <><Mark is="right" /><span className="sr">, the right one</span></>}{is === 'mine' && <><small className={c.was}>You chose this</small><Mark is="miss" /></>}
       </button></li>;

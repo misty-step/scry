@@ -16,6 +16,7 @@ import { Recite } from './answers/Recite';
 import { Spell } from './answers/Spell';
 import { orderOf } from './answers/rows';
 import { useFit, useSlide } from './fit';
+import { rest } from './touch';
 import { Verdict } from './Mark';
 import { Photo, Sound } from './Media';
 import type { Sitting, View } from './sitting';
@@ -34,17 +35,18 @@ export function Asking({ it, v, q, step, main, slot, level }: { it: Sitting; v: 
   const what = [told ? 'told' : 'ask', told?.judged.outcome, told?.judged.by === 'waiting', hint === null ? '' : `hint ${hint.length}`, told?.remark === null ? '' : 'remark'].join();
   const begun = useRef(what), same = stays && begun.current !== what; useFit(main, slot, what, same); useSlide(head, what);
   // Where nothing is typed, whoever listens or uses the keyboard starts at the question.
-  useEffect(() => { if (!told && (isTouch() || !['recall', 'recite', 'spell', 'estimate'].includes(q.body.kind))) head.current?.focus({ preventScroll: true }); }, [q.id]);
+  useEffect(() => { if (!told && (isTouch() || !['recall', 'recite', 'spell', 'estimate'].includes(q.body.kind))) rest(head.current); }, [q.id]);
   useReadAloud(q, step, phase, v.ahead[0]); useBox(main, !told, hint !== null, said);
   const Part = KINDS[q.body.kind] as ComponentType<Kind<QuestionKind>>, busy = phase === 'judging';
   const line = phase === 'guess' ? 'New to you. Take a guess.' : hint || null;
+  const verdict = told && <Verdict judged={told.judged} hinted={hint !== null} />;
   return <>
     {stays ? <section className={s.words}>
-      {told && <Verdict judged={told.judged} />}
+      {verdict}
       <h1 ref={head} tabIndex={-1} className={`${QUIET.has(q.body.kind) ? s.lead : s.question} ${s.come}`} data-long={q.prompt.length > 170 ? 'very' : q.prompt.length > 100 || undefined}><Rich text={q.prompt} /></h1>
       {!told && q.media?.kind === 'audio' && <Sound src={q.media.src} alt={q.media.alt} />}
       {told ? <Why told={told} q={q} below /> : (line !== null || hint !== null) && <p ref={said} tabIndex={-1} className={`${s.note} ${phase === 'guess' ? '' : s.soon}`} data-wait={hint === '' || undefined} aria-live={hint === null ? undefined : 'polite'}><Rich text={line ?? ' '} noLinks /></p>}
-    </section> : <After told={told!} q={q} step={step} />}
+    </section> : <After told={told!} q={q} step={step} verdict={verdict} />}
     {q.media?.kind === 'image' && <Photo src={q.media.src} alt={q.media.alt} slot={slot} what={what} />}
     <Part q={q} body={q.body} it={it} v={v} told={told} level={level} about={`${step.topic.title}. ${q.prompt}`} slot={slot} aside={aside} />
     {told ? <Go it={it} v={v} told={told} q={q} step={step} /> : <div className={s.rest}>
@@ -53,7 +55,7 @@ export function Asking({ it, v, q, step, main, slot, level }: { it: Sitting; v: 
       <span ref={setAside} className={s.together} />
     </div>}
     {/* A screen reader only reads out what changes in a place it knew before, so this one is always here. */}
-    <p className="sr" role="status">{busy ? 'Reading your answer' : told ? outLoud(told, q) : ''}</p>
+    <p className="sr" role="status">{busy ? 'Reading your answer' : told ? outLoud(told, q, hint !== null) : ''}</p>
   </>;
 }
 

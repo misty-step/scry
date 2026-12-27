@@ -32,7 +32,7 @@ export function Study({ topic, more, first }: { topic?: string; more?: boolean; 
   // With a voice to follow, the picture never rests. So it gets one only while there is something to say.
   const voice = phase === 'ask' && !map && !drawing;
   const of = map || drawing || (phase === 'end' && !v.problem) ? null : belongs ? { id: belongs.src, picture: belongs.src, glyph: '' } : (step?.idea ?? DUST);
-  return <main ref={setMain} className={s.study} data-ink={step?.topic.ink} data-phase={phase} data-still={byKeyboard() || undefined}>
+  return <main ref={setMain} className={s.study} data-ink={step?.topic.ink} data-phase={phase} data-question={q?.id} data-still={byKeyboard() || undefined}>
     <div className={s.stage} data-behind={(photo && told) || undefined}><Picture of={of} ink={step?.topic.ink} hold={belongs ? 1 : hold} ms={ms} judging={judging} slot={slot} alt={belongs?.alt ?? (step?.idea.alt || step?.idea.title)} level={voice ? level : undefined} /></div>
     <div className={s.slot} ref={slot} />
     <Nav end={<Link href="/library?add" asChild><IconButton icon="add" label="Add something to learn" /></Link>} />

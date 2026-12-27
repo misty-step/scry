@@ -80,9 +80,19 @@ test('the license, the robots and the map of the site are plain files with the r
 
 test('the root is the home page until someone has signed in here', async () => {
   const state = join(homedir(), '.cache/tmp', `scry-front-${process.pid}`), assets = join(state, 'web'), port = 28_000 + (process.pid % 900), at = `http://localhost:${port}/`; await mkdir(assets, { recursive: true });
+  await mkdir(join(assets, 'assets'), { recursive: true });
+  await writeFile(join(assets, 'assets/a.js'), 'export default 1');
   await writeFile(join(assets, 'index.html'), '<!doctype html><html><head><title>Scry</title><script type="module" src="./assets/a.js"></script></head>THE APP</html>'); await writeFile(join(assets, 'home.html'), '<!doctype html><html data-home><head><!--head--></head>{price} {home}mcp v{version}</html>');
   const h = await host({ port, script: await bundleServer(), state, assets, mounts: at, quiet: true }), get = (p: string, cookie = '') => fetch(at + p, { redirect: 'manual', headers: cookie ? { cookie } : {} }), signed = 'better-auth.session_token=abc.def';
   try {
+    const asset = await get('assets/a.js'), tag = asset.headers.get('etag');
+    expect(tag).toBeTruthy();
+    const check = (etag: string) => fetch(at + 'assets/a.js', { headers: { 'if-none-match': etag } });
+    const cached = await check(tag!);
+    expect(cached.status).toBe(304);
+    expect(cached.headers.get('cache-control')).toContain('immutable');
+    expect(await cached.text()).toBe('');
+    expect(await (await check('"another-version"')).text()).toBe('export default 1');
     const home = await get(''), text = await home.text(); expect(text).toContain(`$5 ${at}mcp v${VERSION}`); expect(text).toContain(`<link rel="canonical" href="${at}">`); expect(text).toContain(`content="${at}home/share.jpg"`); expect(home.headers.get('vary')).toMatch(/cookie/i); expect(home.headers.get('x-robots-tag')).toBeNull();
     for (const [p, cookie] of [['', signed], ['?app', ''], ['signin', ''], ['signup', ''], ['signup?learn=tea', ''], ['signin?error=EXPIRED', signed]] as const) { const r = await get(p, cookie); expect(r.status, p).toBe(200); expect(await r.text(), p).toContain('THE APP'); expect(r.headers.get('x-robots-tag')).toBe('noindex'); }
     for (const [p, cookie, to] of [['signin', signed, '/'], ['signup?learn=green tea', signed, '/library?add=green%20tea'], ['home', '', '/']] as const) { const r = await get(p, cookie); expect(r.headers.get('location'), p).toBe(to); }
