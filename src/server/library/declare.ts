@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { standing, type Mind } from '../../shared/memory.ts';
 import { INKS, type Did, type IdeaKind, type TopicKind, type TopicState } from '../../shared/types.ts';
-import { Glyphs } from '../db/glyph.ts';
+import { Glyphs, reserveExisting } from '../db/glyph.ts';
 import { Changes } from '../db/changes.ts';
 import { memoryOf, shown, type MemoryRow } from '../db/rows.ts';
 import { Fault, json, newId, type Ctx } from '../env.ts';
@@ -116,9 +116,21 @@ async function make(ctx: Ctx, p: Plan, all: Held): Promise<{ did: Did; doubts: D
   const marks = new Map<string, Glyphs>(), titles = new Map(all.topics.map((t) => [t.id, t.title]));
   const marksOf = (topic: string) => marks.get(topic) ?? marks.set(topic, new Glyphs()).get(topic)!;
   const titleOf = (topic: string) => p.made.get(topic)?.title ?? p.topics.get(topic)?.title ?? titles.get(topic) ?? '';
-  for (const row of all.row.values()) {
-    const set = p.ideas.get(row.id);
-    if (!row.auto_glyph || !(set?.topic || set?.title || (row.kind === 'number' && set?.claim))) marksOf(set?.topic ?? row.topic).reserve(row.glyph);
+  const incoming = new Map<string, string[]>();
+  for (const [id, { topic }] of p.ideas) {
+    const row = all.row.get(id)!;
+    if (topic && topic !== row.topic && !row.auto_glyph) {
+      if (!incoming.has(topic)) incoming.set(topic, []);
+      incoming.get(topic)!.push(row.glyph);
+    }
+  }
+  for (const topic of new Set([...all.ideas.keys(), ...incoming.keys()])) {
+    const staying = (all.ideas.get(topic) ?? []).filter((row) => {
+      const set = p.ideas.get(row.id);
+      if (set?.topic && set.topic !== topic) return false;
+      return !row.auto_glyph || (set?.title === undefined && (row.kind !== 'number' || set?.claim === undefined));
+    });
+    marks.set(topic, reserveExisting(ctx, c, staying, incoming.get(topic) ?? []));
   }
   for (const [id, { away: _, ...set }] of p.ideas) {
     const row = all.row.get(id)!, next = { ...row, ...set };

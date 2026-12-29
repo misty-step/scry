@@ -1,5 +1,9 @@
 # Scry
 
+## v0.19.13 · 29 December 2026
+
+When you choose a mark another idea uses automatically, Scry gives that idea a different mark. This also works when you move an idea between topics. Undo restores both marks. A number you chose for a line stays with it when you recut the text.
+
 ## v0.19.12 · 29 December 2026
 
 Ideas with the same initial now get distinct marks in the library. Scry keeps the marks you choose when you rename an idea.

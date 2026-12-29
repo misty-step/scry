@@ -161,7 +161,7 @@ describe('end-to-end NATO glyph assignment and repair', () => {
     const wt = await p.call('write_topic', {
       title: 'NATO Codes',
       kind: 'set',
-      ideas: NATO.map(([l, w]) => ({ title: `NATO alphabet: ${l}`, claim: `${l} is ${w}.`, kind: 'fact', questions: [{ prompt: `What is the NATO word for ${l}?`, answer: w }] })),
+      ideas: NATO.map(([l, w]) => ({ title: `NATO alphabet: ${l}`, claim: `${l} is ${w}.`, kind: 'fact' as const, questions: [{ prompt: `What is the NATO word for ${l}?`, answer: w }] })),
     });
     const t3 = await p.call('topic', { id: wt.topic });
     expect(t3.ideas.map((i) => i.glyph)).toEqual(AZ);
@@ -191,6 +191,64 @@ describe('end-to-end NATO glyph assignment and repair', () => {
     await p.call('undo', { event: reset.did.event });
     await p.call('edit', { id: ideas[1]!, title: 'Other gas' });
     expect((await marks())[1]).toBe('K');
+  });
+
+  it('lets a later author choice displace only the automatic mark, with one undo', async () => {
+    const p = await w.person();
+    const { topic, ideas } = await p.call('write_topic', { title: 'Elements', ideas: [
+      { title: 'Carbon', claim: 'Element six' }, { title: 'Iron', claim: 'Element twenty-six' },
+      { title: 'Reserved', claim: 'Already taken', glyph: 'C·1' },
+    ] });
+    const marks = async () => (await p.call('topic', { id: topic })).ideas.map((i) => i.glyph);
+    const original = ['C', 'I', 'C·1'];
+    expect(await marks()).toEqual(original);
+    const added = await p.call('write_idea', { topic, title: 'Chlorine', claim: 'Element seventeen', glyph: 'C' });
+    expect(await marks()).toEqual(['C·2', 'I', 'C·1', 'C']);
+    await p.call('undo', { event: added.did.event });
+    expect(await marks()).toEqual(original);
+
+    const edited = await p.call('edit', { id: ideas[1]!, glyph: 'C' });
+    expect(await marks()).toEqual(['C·2', 'C', 'C·1']);
+    await p.call('undo', { event: edited.did.event });
+    expect(await marks()).toEqual(original);
+    await p.call('edit', { id: ideas[1]!, glyph: 'C' });
+    await p.call('edit', { id: ideas[1]!, title: 'Chosen' });
+    await p.call('edit', { id: ideas[0]!, title: 'Graphite' });
+    expect(await marks()).toEqual(['G', 'C', 'C·1']);
+  });
+
+  it('reserves an incoming chosen mark on both kinds of topic move, including a merged duplicate', async () => {
+    const p = await w.person();
+    const { topic } = await p.call('write_topic', { title: 'Elements', ideas: [{ title: 'Carbon', claim: 'Element six' }] });
+    const source = await p.call('write_topic', { title: 'Other', ideas: [
+      { title: 'Chlorine', claim: 'Element seventeen' }, { title: 'Chlorine', claim: 'Element seventeen', glyph: 'C' },
+    ] });
+    const marks = async () => (await p.call('library', {})).topics.find((t) => t.id === topic)!.ideas.map((i) => i.glyph);
+    const moved = await p.call('edit', { id: source.ideas[0]!, topic });
+    expect(await marks()).toEqual(['C·1', 'C']);
+    await p.call('undo', { event: moved.did.event });
+    expect(await marks()).toEqual(['C']);
+    const { markdown } = await p.call('declaration', { peek: true });
+    const block = `- Chlorine ^${source.ideas[0]}\n  Element seventeen\n`;
+    const applied = await p.call('apply', { markdown: markdown.replace(block, '').replace('  Element six\n', '  Element six\n' + block) });
+    expect(await marks()).toEqual(['C·1', 'C']);
+    await p.call('undo', { event: applied.did.event });
+    expect(await marks()).toEqual(['C']);
+    expect((await p.call('topic', { id: source.topic })).ideas.map((i) => i.glyph)).toEqual(['C']);
+  });
+
+  it('keeps an author’s numeric mark when a text is cut into new lines', async () => {
+    const p = await w.person(), first = 'The small boat reached the shore.', last = 'A blue heron watched it come in.';
+    const { topic, ideas } = await p.call('write_topic', { title: 'Harbour', kind: 'text', ideas: [
+      { kind: 'line', title: 'Line 1', claim: first, text: first }, { kind: 'line', title: 'Line 2', claim: last, text: last },
+    ] });
+    await p.call('edit', { id: ideas[1]!, glyph: '1' });
+    const cut = await p.call('recut', { topic, lines: ['The small boat', 'reached the shore.', last], verse: true });
+    const lines = (await p.call('topic', { id: topic })).ideas;
+    expect(lines[2]!.id).toBe(ideas[1]);
+    expect(lines.map((i) => i.glyph)).toEqual(['1·1', '2', '1']);
+    await p.call('undo', { event: cut.did!.event });
+    expect((await p.call('topic', { id: topic })).ideas.map((i) => i.glyph)).toEqual(['1·1', '1']);
   });
 
   it('reserves earlier marks when multiple import batches join an existing topic', async () => {

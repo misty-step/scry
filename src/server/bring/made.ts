@@ -11,10 +11,10 @@ export const returned = (db: D1Database, ids: string[]): D1PreparedStatement[] =
 export const STRIDE = 1_000_000;
 
 export class Rows {
-  private ideas: { topic: string; made: Pick<MadeNote, 'kind' | 'glyph' | 'title' | 'said'>; row: unknown[] }[] = []; private questions: unknown[][] = []; private cut: unknown[][] = [];
+  private ideas: { topic: string; made: Pick<MadeNote, 'glyph' | 'title' | 'said'>; row: unknown[] }[] = []; private questions: unknown[][] = []; private cut: unknown[][] = [];
   constructor(private readonly owner: number, private readonly now: number) {}
   idea(id: string, topic: string, made: Pick<MadeNote, 'title' | 'claim' | 'text' | 'kind' | 'glyph' | 'said'>, x: { section: string; position: number; origin: string; taught?: number; born?: number; archived?: boolean }): void {
-    this.ideas.push({ topic, made, row: [id, this.owner, topic, made.title, made.claim, made.text, made.kind, made.glyph, Number(made.kind !== 'line'), x.section, x.position, x.taught ?? 0, 'you', x.origin, x.born ?? this.now, this.now, x.archived ? this.now : 0] });
+    this.ideas.push({ topic, made, row: [id, this.owner, topic, made.title, made.claim, made.text, made.kind, made.glyph, 1, x.section, x.position, x.taught ?? 0, 'you', x.origin, x.born ?? this.now, this.now, x.archived ? this.now : 0] });
   }
   /** `look` and `after` are pictures already in storage. What is shown only after answering rides in the body, which agents are never given before they answer. */
   question(id: string, idea: string, q: Pick<Asked, 'rung' | 'prompt' | 'body' | 'answer' | 'parts' | 'why' | 'cut'>, x: { origin: string; look?: Look | null; after?: Look | null; retired?: boolean; asked?: number; askedAt?: number; born?: number }): void {
@@ -30,8 +30,7 @@ export class Rows {
       const used = new Glyphs();
       for (const i of byTopic.get(topic) ?? []) used.reserve(i.glyph);
       for (const { made, row } of ideas) {
-        if (made.kind === 'line') used.reserve(made.glyph);
-        else row[IDEA.indexOf('glyph')] = used.take(made.glyph, made.said ?? made.title);
+        row[IDEA.indexOf('glyph')] = used.take(made.glyph, made.said ?? made.title);
       }
     }
     return [...pour(db, 'idea', IDEA, this.ideas.map((i) => i.row)), ...pour(db, 'question', QUESTION, this.questions), ...pour(db, 'cut', ['question', 'owner', 'at', 'whole'], this.cut)];

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { plain } from '../../shared/judge.ts';
 import { Body, Part, type Did, type LessonBody } from '../../shared/types.ts';
 import { Changes } from '../db/changes.ts';
-import { Glyphs, inUse } from '../db/glyph.ts';
+import { Glyphs, inUse, makeRoom } from '../db/glyph.ts';
 import type { IdeaRow, QuestionRow } from '../db/rows.ts';
 import { Fault, isAgent, json, type Ctx } from '../env.ts';
 import { doubtsAbout } from '../make/check.ts';
@@ -119,13 +119,17 @@ async function editIdea(ctx: Ctx, id: string, { topic: to, ...set }: Words) {
   const put: Record<string, string | number | null> = { ...(Object.fromEntries(Object.entries(set).filter(([, v]) => v !== undefined)) as Record<string, string | number>), ...(target ? { topic: target.id, position: set.position ?? last!.n + 1, section: set.section ?? '' } : {}) };
   const say = target ? `Moved “${now.title}” to “${target.title}”` : now.title !== row.title ? `Renamed “${row.title}” to “${now.title}”` : `Changed “${row.title}”`;
   const reset = set.glyph === '' || (moves && !!row.auto_glyph && !set.glyph);
-  const marks = reset || row.auto_glyph ? await inUse(ctx.db, ctx.owner, to ?? row.topic, id) : new Glyphs();
+  const c = new Changes(ctx, 'edit');
+  const chosen = set.glyph ?? (moves && !row.auto_glyph ? row.glyph : '');
+  if (chosen) await makeRoom(ctx, c, to ?? row.topic, [chosen], id);
   if (set.glyph !== undefined) put.auto_glyph = Number(!set.glyph);
   if (!set.glyph) {
+    const marks = reset || row.auto_glyph ? await inUse(ctx.db, ctx.owner, to ?? row.topic, id) : new Glyphs();
     if (reset) delete put.glyph;
     Object.assign(put, follows(row, now, topicTitle, marks, reset));
   }
-  const c = new Changes(ctx, 'edit').update('idea', id, { ...put, version: await versionOf(ctx, id), updated_at: ctx.now }), verse = row.kind === 'line' && now.claim !== row.claim;
+  c.update('idea', id, { ...put, version: await versionOf(ctx, id), updated_at: ctx.now });
+  const verse = row.kind === 'line' && now.claim !== row.claim;
   // A corrected line is quoted by the questions about it and about the next one.
   if (verse) { const { lines, questions } = await versesOf(ctx, row.topic); for (const { id: q, ...set } of requote(questions, lines, lines.map((l) => (l.idea === id ? { ...l, line: now.claim } : l)))) c.update('question', q, { ...set, updated_at: ctx.now }); }
   const did = await c.commit(say, id);
