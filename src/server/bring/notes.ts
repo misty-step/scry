@@ -1,6 +1,7 @@
 /** Notes as people keep them: questions with answers, terms with definitions, sentences with ==something== marked, whole files that are one question, and prose. */
 import type { Body, Part, TopicKind } from '../../shared/types.ts';
 import { shuffled } from '../../shared/judge.ts';
+import { glyphsFor } from '../db/glyph.ts';
 import { convert, type Asked, type MadeNote, type NoteType } from './anki/note.ts';
 import { blocks, escape, inline } from './md.ts';
 import { clip, plain } from './plain.ts';
@@ -22,11 +23,16 @@ const same = (s: string) => s.normalize('NFKC').toLowerCase().replace(/\s+/g, ' 
 const item = (made: MadeNote, key: string, section = ''): Item => ({ ...made, key: same(key).slice(0, 400), section, ref: [], needs: [], like: [], cites: [] });
 
 /** Fields are HTML. `both`: ask it either way round. */
-export function pair(question: string, answer: string, note = '', section = '', both = false, has?: (name: string) => boolean): Item { return item(convert(CARD, [question, answer, note], both ? [0, 1] : [0], has), plain(question).text || question, section); }
-export function gaps(text: string, note = '', section = '', has?: (name: string) => boolean): Item {
+export function pair(question: string, answer: string, note = '', section = '', both = false, has?: (name: string) => boolean, topic = ''): Item { return item(convert(CARD, [question, answer, note], both ? [0, 1] : [0], has, undefined, topic), plain(question).text || question, section); }
+export function gaps(text: string, note = '', section = '', has?: (name: string) => boolean, topic = ''): Item {
   let n = 0; const marked = /\{\{c\d+::/.test(text) ? text : text.replace(/==(?=\S)([^=\n]*?\S)==/g, (_, x: string) => `{{c${++n}::${x}}}`), cards = [...new Set([...marked.matchAll(/\{\{c([\d,]+)::/g)].flatMap((m) => m[1]!.split(',').map(Number)))].filter((c) => c > 0).sort((a, b) => a - b).map((c) => c - 1);
-  return item(convert(GAPS, [marked, note], cards.slice(0, 40), has), plain(marked.replace(/\{\{c[\d,]+::|\}\}/g, '')).text, section);
+  return item(convert(GAPS, [marked, note], cards.slice(0, 40), has, undefined, topic), plain(marked.replace(/\{\{c[\d,]+::|\}\}/g, '')).text, section);
 }
+/** Give every non-line item in a group a distinct glyph using the group title and siblings. */
+const markGroup = (items: Item[], title: string) => {
+  const glyphs = glyphsFor(items.map((i) => ({ kind: i.kind, title: i.title, claim: i.claim, said: i.said ?? i.title })), title);
+  items.forEach((it, n) => { if (it.kind !== 'line') it.glyph = glyphs[n]!; });
+};
 export const titled = (file: string) => { const t = file.split('/').at(-1)!.replace(/\.[a-z0-9]{1,8}$/i, '').replace(/[_]+/g, ' ').replace(/(?<=\w)-(?=\w)/g, ' ').replace(/\s+/g, ' ').trim(); return clip(t.charAt(0).toUpperCase() + t.slice(1), 120) || 'Untitled'; };
 
 // ── Rows ─────────────────────────────────────────────────────────────────────
@@ -39,6 +45,7 @@ export function rows(t: Table, title: string): Read {
     const made = cloze ? gaps(html(ask), [says && html(says), note].filter(Boolean).join('<br>'), part) : pair(html(ask), html(says), note, part); if (!made.questions.length) { lose(left, 'row', ask); continue; }
     if (seen.has(made.key + same(says))) continue; if (seen.has(made.key)) made.key += ' ' + same(says); seen.add(made.key + same(says)).add(made.key); items.push(made);
   }
+  markGroup(items, title);
   return { groups: items.length ? [{ key: same(title), title, kind: 'subject', items }] : [], pages: [], left };
 }
 
@@ -78,7 +85,7 @@ export function markdown(source: string, file: string, has?: (name: string) => b
     if (/^\s*\?\??\s*$/.test(l) && para.length) { let at = i + 1; const says: string[] = []; for (; at < lines.length && lines[at]!.trim(); at++) says.push(lines[at]!); if (says.length) { add(pair(blocks(para.join('\n')).replace(/(<br>)+$/, ''), blocks(says.join('\n')), '', section(), /\?\?/.test(l), has)); para = []; i = at - 1; continue; } }
     para.push(l);
   }
-  flush(); return { title: clip(title, 120) || titled(file), items, prose: prose.join('\n').replace(/\n{3,}/g, '\n\n').trim() };
+  flush(); const name = clip(title, 120) || titled(file); markGroup(items, name); return { title: name, items, prose: prose.join('\n').replace(/\n{3,}/g, '\n\n').trim() };
 }
 
 // ── A file that is one question ──────────────────────────────────────────────
@@ -126,6 +133,7 @@ export function questions(all: Draft[], title: string, units: Cut): Read {
     items.push({ ...base, title: name, claim, kind: base.kind === 'word' ? 'fact' : base.kind, text: [said || claim, plain(blocks(steps.map((d) => d.connects).filter(Boolean).join('\n\n'))).text].filter(Boolean).join('\n\n'), questions: asked, key: same(first.concept || first.id), lost: [], media: [],
       ref: steps.flatMap((d) => [d.id, titled(d.file), d.title]).filter(Boolean), needs: steps.flatMap((d) => d.requires), like: links, cites: [...new Set(steps.flatMap((d) => d.sources))].map((s) => ({ title: titled(s.replace(/^\[\[|\]\]$/g, '')), quote: '' })) });
   }
+  markGroup(items, title);
   return { groups: [...(items.length ? [{ key: same(title), title, kind: 'subject' as const, items }] : []), ...texts], pages: [], left };
 }
 

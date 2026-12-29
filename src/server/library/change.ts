@@ -113,10 +113,11 @@ export const questionsOf = (ctx: Ctx, ideas: string[]) => ctx.db.prepare(`SELECT
 
 async function editIdea(ctx: Ctx, id: string, { topic: to, ...set }: Words) {
   const row = await ideaRow(ctx, id), moves = to !== undefined && to !== row.topic, target = moves ? await topicRow(ctx, to) : null, now = { ...row, ...set } as IdeaRow;
+  const topicTitle = (target ?? await topicRow(ctx, row.topic)).title;
   const last = target ? await ctx.db.prepare('SELECT COALESCE(MAX(position),-1) n FROM idea WHERE topic=? AND deleted_at=0').bind(target.id).first<{ n: number }>() : null;
   const put: Record<string, string | number | null> = { ...(Object.fromEntries(Object.entries(set).filter(([, v]) => v !== undefined)) as Record<string, string | number>), ...(target ? { topic: target.id, position: set.position ?? last!.n + 1, section: set.section ?? '' } : {}) };
   const say = target ? `Moved “${now.title}” to “${target.title}”` : now.title !== row.title ? `Renamed “${row.title}” to “${now.title}”` : `Changed “${row.title}”`;
-  const c = new Changes(ctx, 'edit').update('idea', id, { ...put, ...(set.glyph ? {} : set.glyph === '' ? { ...follows(row, now), glyph: glyphFor(row.kind, now.title, now.claim) } : follows(row, now)), version: await versionOf(ctx, id), updated_at: ctx.now }), verse = row.kind === 'line' && now.claim !== row.claim;
+  const c = new Changes(ctx, 'edit').update('idea', id, { ...put, ...(set.glyph ? {} : set.glyph === '' ? { ...follows(row, now, topicTitle), glyph: glyphFor(row.kind, now.title, now.claim, { topic: topicTitle }) } : follows(row, now, topicTitle)), version: await versionOf(ctx, id), updated_at: ctx.now }), verse = row.kind === 'line' && now.claim !== row.claim;
   // A corrected line is quoted by the questions about it and about the next one.
   if (verse) { const { lines, questions } = await versesOf(ctx, row.topic); for (const { id: q, ...set } of requote(questions, lines, lines.map((l) => (l.idea === id ? { ...l, line: now.claim } : l)))) c.update('question', q, { ...set, updated_at: ctx.now }); }
   const did = await c.commit(say, id);

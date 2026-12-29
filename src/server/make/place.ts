@@ -23,7 +23,7 @@ export class Placer {
   async add(i: NewIdea, also: D1PreparedStatement[] = [], id = newId('i')): Promise<string> {
     const { ctx, topic } = this, { db, owner } = ctx, at = Date.now(), position = ++this.last;
     await db.batch([
-      insert(db, 'idea', { id, owner, topic: topic.id, title: i.title.trim().slice(0, 120), claim: i.claim.trim(), why: i.why ?? '', text: i.text ?? '', kind: i.kind, scene: i.scene?.trim() ?? '', section: i.section?.trim().slice(0, 120) ?? '', glyph: i.glyph ?? glyphFor(i.kind, i.title, i.claim), position, made_by: 'scry', model: i.model ?? ROUTES.outline.model, created_at: at + position, updated_at: at + position }),
+      insert(db, 'idea', { id, owner, topic: topic.id, title: i.title.trim().slice(0, 120), claim: i.claim.trim(), why: i.why ?? '', text: i.text ?? '', kind: i.kind, scene: i.scene?.trim() ?? '', section: i.section?.trim().slice(0, 120) ?? '', glyph: i.glyph ?? glyphFor(i.kind, i.title, i.claim, { topic: topic.title }), position, made_by: 'scry', model: i.model ?? ROUTES.outline.model, created_at: at + position, updated_at: at + position }),
       ...[...(i.needs ?? []).map((b) => [b, 'needs'] as const), ...(i.like ?? []).map((b) => [b, 'like'] as const)].filter(([b]) => b !== id).map(([b, how]) => insert(db, 'link', { owner, a: id, b, how, created_at: at }, 'OR IGNORE')),
       ...(i.cite ? [insert(db, 'cite', { idea: id, source: i.cite.source, quote: i.cite.quote, place: i.cite.where }, 'OR IGNORE')] : []),
       ...(i.clip ? [insert(db, 'lesson', { id: newId('l'), owner, idea: id, kind: 'clip', body: JSON.stringify(i.clip), created_at: at })] : []),

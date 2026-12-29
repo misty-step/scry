@@ -1,6 +1,6 @@
 /** One Anki note becomes one idea, and its cards become ways of asking about it. Pure: no database, no clock. */
 import type { Body, IdeaKind, Part } from '../../../shared/types.ts';
-import { glyphFor } from '../../db/rows.ts';
+import { glyphFor } from '../../db/glyph.ts';
 import type { Why } from '../tally.ts';
 import { BLANK, clip, plain, SHUT, type Plain } from '../plain.ts';
 import { answers, clozed, filled } from './cloze.ts';
@@ -13,7 +13,7 @@ export type Loss = Extract<Why, 'silent' | 'blank' | 'drawn' | 'unseen' | 'pictu
 export interface Asked { card: number; rung: number; prompt: string; body: Body; answer: string; parts: Part[]; why: string; media: Look | null; /** On the answer side, so it may only be shown after answering. */ after: Look | null; /** The whole answer, when it has several lines or is long: what of it a right answer needs is only a guess here. `needed.ts` looks again. */ cut?: string }
 export interface Look { kind: 'image' | 'audio'; src: string; alt: string }
 export interface MadeNote {
-  title: string; claim: string; text: string; kind: IdeaKind; glyph: string; questions: Asked[];
+  title: string; claim: string; text: string; kind: IdeaKind; glyph: string; /** Spoiler-free text used to pick a glyph (for cloze notes, gaps are omitted). */ said?: string; questions: Asked[];
   /** Every file it mentions, by name. */ media: string[];
   lost: { why: Loss; what: string }[];
   /** An occlusion note: the picture and what covers it, still to be read. */ covered: { picture: string; shapes: string; header: string } | null;
@@ -30,13 +30,13 @@ const ruby = (s: string) => s.replace(/ ?([\u3400-\u9fff々〆ヶ]+)\[([\u3040-\
 const blanks = (s: string) => s.replace(new RegExp(`${BLANK}([^${SHUT}]*)${SHUT}`, 'g'), (_, hint: string) => (hint.trim() ? `____ (${hint.trim()})` : '____')).replace(/[\ue001\ue002]/g, '');
 
 /** `has` says whether a picture or sound is really in the package. `told` names the fields that answer a card, the main one first, where that is known. */
-export function convert(type: NoteType, values: string[], cards: number[], has: (name: string) => boolean = () => true, told: (card: number) => string[] | undefined = () => undefined): MadeNote {
+export function convert(type: NoteType, values: string[], cards: number[], has: (name: string) => boolean = () => true, told: (card: number) => string[] | undefined = () => undefined, topic = ''): MadeNote {
   const note = new Map(type.fields.map((f, i) => [f, tidy(values[i] ?? '')])), whole = new Map([...note].map(([f, v]) => { const p = plain(filled(v)); return [f, { ...p, text: ruby(p.text) }]; })), lost: MadeNote['lost'] = [], media = new Set<string>();
   for (const v of whole.values()) { for (const m of [...v.pictures, ...v.sounds]) media.add(m); }
   const first = whole.get(type.fields[0] ?? '') ?? plain(''), shapes = type.cloze ? [...note.values()].find((v) => /\{\{c[\d,]+::image-occlusion:/i.test(v)) : undefined;
   if (shapes) {
     const picture = [...whole.values()].flatMap((v) => v.pictures)[0] ?? '', words = [...whole].filter(([f]) => note.get(f) !== shapes).map(([, v]) => v.text).filter(Boolean), title = clip(words[0] ?? '', 80) || clip(picture.replace(/\.\w+$/, '').replace(/[-_]+/g, ' '), 80) || 'Picture';
-    return { title, claim: '', text: words.join('\n\n'), kind: 'place', glyph: glyphFor('place', title), questions: [], media: [...media], lost: picture ? [] : [{ why: 'silent', what: title }], covered: picture ? { picture, shapes, header: words[0] ?? '' } : null };
+    return { title, claim: '', text: words.join('\n\n'), kind: 'place', glyph: glyphFor('place', title, '', { topic }), questions: [], media: [...media], lost: picture ? [] : [{ why: 'silent', what: title }], covered: picture ? { picture, shapes, header: words[0] ?? '' } : null };
   }
   const questions: Asked[] = [], seen = new Set<string>();
   for (const n of cards) {
@@ -49,18 +49,12 @@ export function convert(type: NoteType, values: string[], cards: number[], has: 
   const kind: IdeaKind = /^[\s\d.,:%°+−-]+$/.test(claim) && claim ? 'number' : !type.cloze && few(title) && claim && few(claim) ? 'word' : 'fact';
   // The title says the first field already.
   const all = [...whole].filter(([, v]) => v.text), shown = all.length > 2 && !type.cloze && all[0]![1].text === title ? all.slice(1) : all, text = (all.length > 2 && !type.cloze && type.id ? shown.map(([f, v]) => `${called(f)}: ${v.text}`) : shown.map(([, v]) => v.text)).join('\n\n').slice(0, 20_000);
-  return { title, claim, text, kind, glyph: letter(kind, title, claim, type.cloze ? plain(note.get(type.fields[0] ?? '')!.replace(/\{\{c[\d,]+::[\s\S]*?\}\}/g, ' ')).text : title), questions, media: [...media], lost, covered: null };
+  const cue = type.cloze ? plain(note.get(type.fields[0] ?? '')!.replace(/\{\{c[\d,]+::[\s\S]*?\}\}/g, ' ')).text : title;
+  return { title, claim, text, kind, glyph: glyphFor(kind, title, claim, { topic, said: cue }), said: cue, questions, media: [...media], lost, covered: null };
 }
 
 /** A field's name without the signs and remarks its maker put there for themselves. */
 const called = (f: string) => f.replace(/\([^)]*\)/g, '').replace(/^[^\p{L}\p{N}]+|[\s:]+$/gu, '') || f;
-
-/** What so many questions and words open with that a library of their first letters would look all the same: W, W, W, E, L, D. */
-const OPENERS = new Set(`what which who whom whose when where why how is are was were be been does do did can could will would should has have had in on at of to for from with by the a an this that these those it its you we they name give define describe explain list state
-  identify translate complete many much long far old often big large called known as and or not kind type sort two three four five main following mean means word term there your one if true false el la los las un una unos unas le les des du l d il lo gli uno der die das den dem ein eine
-  einen het een o os um uma que qué cuál cuáles quién cómo dónde cuándo cuántos wer wie wo wann warum welche welcher welches qui quoi quel quelle comment où quand pourquoi`.split(/\s+/));
-/** The letter drawn for a note is that of a name inside `said`, or else of its first word that is not one of those: K for the capital of Kyrgyzstan. In a sentence with gaps, `said` leaves out what the gaps hide. */
-const letter = (kind: IdeaKind, title: string, claim: string, said: string): string => { const words = said.match(/[\p{L}\p{N}]+/gu) ?? [], tells = (w: string) => !OPENERS.has(w.toLowerCase()); return glyphFor(kind, words.slice(1).find((w) => /^\p{Lu}./u.test(w) && tells(w)) ?? words.find(tells) ?? title, claim); };
 
 /** An answer as one line: a list reads as one. */
 const sentence = ({ answer, parts }: Asked) => { const lines = answer.split('\n').map((l) => l.trim()).filter(Boolean), lead = lines.filter((l) => !l.startsWith('• ')), items = lines.filter((l) => l.startsWith('• ')).map((l) => l.slice(2)); return items.length ? (lead.length ? lead.join(' ').replace(/[.:]$/, '') + ': ' : '') + items.join(', ') : lines.join(parts.length > 1 ? ', ' : ' '); };

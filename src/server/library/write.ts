@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { plain } from '../../shared/judge.ts';
 import { Body, INKS, Part, type Did, type IdeaKind, type LessonBody } from '../../shared/types.ts';
 import { Changes, insert } from '../db/changes.ts';
-import { glyphFor, type IdeaRow } from '../db/rows.ts';
+import { glyphFor, glyphsFor } from '../db/glyph.ts';
+import { type IdeaRow } from '../db/rows.ts';
 import { Fault, newId, type Ctx } from '../env.ts';
 import { doubtsAbout } from '../make/check.ts';
 import { remember } from '../talk/alike.ts';
@@ -86,13 +87,14 @@ export const among = (have: Known[], ref: string) => (have.find((h) => h.id === 
 /** What to draw when nobody said: whatever the idea is called. A letter, or a line to know by heart, is its own picture. */
 const sceneFor = (kind: IdeaKind, title: string) => (kind === 'symbol' || kind === 'line' ? '' : title);
 /** The letter shown while there is no picture, and what to draw, come from the title. Unless somebody chose them, they change with it. */
-export function follows(row: Pick<IdeaRow, 'kind' | 'title' | 'claim' | 'glyph' | 'scene'>, now: Pick<IdeaRow, 'title' | 'claim'>): { glyph?: string; scene?: string } {
-  const glyph = row.glyph === glyphFor(row.kind, row.title, row.claim) ? glyphFor(row.kind, now.title, now.claim) : row.glyph, scene = row.scene && row.scene === row.title ? now.title : row.scene;
+export function follows(row: Pick<IdeaRow, 'kind' | 'title' | 'claim' | 'glyph' | 'scene'>, now: Pick<IdeaRow, 'title' | 'claim'>, topic = ''): { glyph?: string; scene?: string } {
+  const auto = row.glyph === glyphFor(row.kind, row.title, row.claim, { topic }) || row.glyph === glyphFor(row.kind, row.title, row.claim);
+  const glyph = auto ? glyphFor(row.kind, now.title, now.claim, { topic }) : row.glyph, scene = row.scene && row.scene === row.title ? now.title : row.scene;
   return { ...(glyph === row.glyph ? {} : { glyph }), ...(scene === row.scene ? {} : { scene }) };
 }
 
 /** Add ideas to a topic as part of a larger change. Returns their IDs in order, which still need questions, and which a picture. `make`: Scry is to make what was left out. */
-export async function addIdeas(ctx: Ctx, c: Changes, topic: string, ideas: NewIdea[], from: number, make = true): Promise<{ ids: string[]; bare: string[]; plain: string[]; doubts: Doubt[] }> {
+export async function addIdeas(ctx: Ctx, c: Changes, topic: string, ideas: NewIdea[], from: number, make = true, topicTitle?: string): Promise<{ ids: string[]; bare: string[]; plain: string[]; doubts: Doubt[] }> {
   const doubts: Doubt[] = [], ids: string[] = [], first = new Map<string, number>(), kept: { idea: NewIdea; id: string }[] = [];
   const have = await named(ctx, ideas.flatMap((i) => [i.title, ...i.needs, ...i.like, ...i.questions.flatMap(refsOf)]));
 
@@ -116,10 +118,12 @@ export async function addIdeas(ctx: Ctx, c: Changes, topic: string, ideas: NewId
   const needs = new Map<string, Set<string>>(), reaches = (a: string, b: string, seen = new Set<string>()): boolean => { const todo = [a]; while (todo.length) { const x = todo.pop()!; if (x === b) return true; if (seen.has(x)) continue; seen.add(x); todo.push(...(needs.get(x) ?? [])); } return false; };
   const cited = ideas.some((i) => i.cite) ? (await ctx.db.prepare('SELECT id, title, url FROM source WHERE owner=? AND topic=? AND deleted_at=0').bind(ctx.owner, topic).all<{ id: string; title: string; url: string }>()).results : [];
   const sources = new Map(cited.map((s) => [same(s.url || s.title), s.id])), bare: string[] = [], unseen: string[] = [], untaught: string[] = [], title = new Map(kept.map((k) => [k.id, k.idea.title]));
+  const topicName = topicTitle ?? (await ctx.db.prepare('SELECT title FROM topic WHERE id=? AND owner=?').bind(topic, ctx.owner).first<string>('title')) ?? '';
+  const glyphs = glyphsFor(kept.map(({ idea: i }) => ({ kind: i.kind, title: i.title, claim: i.claim })), topicName);
 
   kept.forEach(({ idea: i, id }, n) => {
     const at = ctx.now + n, doubt = (say: string) => doubts.push({ idea: id, say }), scene = i.scene || (make && !i.picture ? sceneFor(i.kind, i.title) : ''); if (scene && !i.picture) unseen.push(id);
-    c.insert('idea', { id, owner: ctx.owner, topic, title: i.title, claim: i.claim, why: i.why, text: i.text, kind: i.kind, glyph: i.glyph || glyphFor(i.kind, i.title, i.claim), picture: i.picture ?? null, scene, section: i.section, position: i.position ?? from + n, origin: i.origin ?? '', made_by: ctx.actor, created_at: at, updated_at: at });
+    c.insert('idea', { id, owner: ctx.owner, topic, title: i.title, claim: i.claim, why: i.why, text: i.text, kind: i.kind, glyph: i.glyph || glyphs[n]!, picture: i.picture ?? null, scene, section: i.section, position: i.position ?? from + n, origin: i.origin ?? '', made_by: ctx.actor, created_at: at, updated_at: at });
     const asked = new Set<string>(); let good = 0;
     for (const given of i.questions) {
       const short = given.prompt.length > 60 ? given.prompt.slice(0, 57).trimEnd() + '…' : given.prompt, wrong = broken(given);
@@ -159,7 +163,7 @@ export async function writeTopic(ctx: Ctx, t: NewTopic, o: { origin?: string; ma
   const at = await ctx.db.prepare(`SELECT COALESCE(MAX(position),0) top, COALESCE(MIN(position),0) low, COUNT(*) n, COALESCE(SUM(state='learning' AND archived_at=0),0) busy FROM topic WHERE owner=? AND deleted_at=0`).bind(ctx.owner).first<{ top: number; low: number; n: number; busy: number }>();
   const id = newId('t'), c = new Changes(ctx, 'write_topic'), author = o.by ? { ...ctx, actor: o.by } : ctx;
   c.insert('topic', { id, owner: ctx.owner, title: t.title, about: t.about, kind: t.kind, keep: t.keep, state: t.start || at!.busy < 2 ? 'learning' : 'queued', ink: t.ink ?? INKS[at!.n % INKS.length]!, position: t.start ? Math.min(-1, at!.low - 1) : at!.top + 1, origin: o.origin ?? '', made_by: author.actor, created_at: ctx.now, updated_at: ctx.now });
-  const make = o.make ?? true, { ids, bare, plain, doubts } = await addIdeas(author, c, id, t.ideas, 0, make), did = await c.commit(o.say ?? `Added “${t.title}”`, id);
+  const make = o.make ?? true, { ids, bare, plain, doubts } = await addIdeas(author, c, id, t.ideas, 0, make, t.title), did = await c.commit(o.say ?? `Added “${t.title}”`, id);
   if (make) doubts.push(...(await fill(ctx, id, bare, plain)));
   ctx.later(remember(ctx, [...new Set(ids)]));
   return { topic: id, ideas: ids, doubts: brief(doubts), did };
