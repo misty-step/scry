@@ -101,7 +101,7 @@ async function read(h: Hand<CoveredPlan>, r: Row): Promise<D1PreparedStatement[]
     for (const a of life.answers) reviewed(tally, a[0]); tally.ideas++; tally.questions += near && u!.where.trim() ? 2 : 1; tally.reviews += reviews; if (life.away) tally.away++; plan.added.push(id);
   }
   tally.media++;
-  return [...made.writes(db), ...recalled(db, owner, lives), ...pour(db, 'original', ['idea', 'owner', 'raw'], originals), ...pour(db, 'attached', ['idea', 'file', 'owner'], attached)];
+  return [...await made.writes(db), ...recalled(db, owner, lives), ...pour(db, 'original', ['idea', 'owner', 'raw'], originals), ...pour(db, 'attached', ['idea', 'file', 'owner'], attached)];
 }
 
 const middle = ([l, t, r, b]: Box): [number, number] => [(l + r) / 2, (t + b) / 2];

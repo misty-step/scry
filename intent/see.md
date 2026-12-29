@@ -4,6 +4,7 @@
 
    1. The library shows every idea at its present strength.
    2. Drag through time to see what would be left if you stopped today.
+   3. Until a picture arrives, each idea has a distinct mark within its topic, even when titles share an opening or initial. Marks chosen by the author take precedence and stay as chosen through edits.
 
 2. **S2 · Inspect one idea**
 

@@ -10,6 +10,7 @@
  */
 import type { Diff, Part } from '../../../shared/types.ts';
 import { INKS } from '../../../shared/ink.ts';
+import { glyphsFor } from '../../db/glyph.ts';
 import type { Unit } from '../../make/cut.ts';
 import { reciting } from '../../make/heart.ts';
 import { guessed } from '../anki/history.ts';
@@ -55,7 +56,7 @@ export async function take(old: Old, owner: number, tz: string, give: Give, used
   // ── Where each topic goes ─────────────────────────────────────────────────
   // One that was paused inside a topic that was not goes on being left alone, so it stands on its own.
   const whole = (t: Topic) => t.parent_id === null || !byId.has(t.parent_id) || (paused.has(t.id) && !paused.has(t.parent_id)), above = (t: Topic) => (whole(t) ? t : byId.get(t.parent_id!)!);
-  const tops = topics.filter(whole).sort((a, b) => b.pinned - a.pinned || a.id - b.id), place = new Map<number, { topic: string; section: string; order: number; gone: number }>(), ties = Map.groupBy([...all<{ a: number; b: number }>('SELECT a_id a, b_id b FROM idea_links WHERE user_id=?'), ...all<{ a: number; b: number }>('SELECT from_concept_id a, to_concept_id b FROM concept_edges WHERE user_id=? AND live=1')].flatMap(({ a, b }) => [[a, b], [b, a]] as const), ([a]) => a);
+  const tops = topics.filter(whole).sort((a, b) => b.pinned - a.pinned || a.id - b.id), place = new Map<number, { topic: string; title: string; section: string; order: number; gone: number }>(), ties = Map.groupBy([...all<{ a: number; b: number }>('SELECT a_id a, b_id b FROM idea_links WHERE user_id=?'), ...all<{ a: number; b: number }>('SELECT from_concept_id a, to_concept_id b FROM concept_edges WHERE user_id=? AND live=1')].flatMap(({ a, b }) => [[a, b], [b, a]] as const), ([a]) => a);
   const number = (t: Topic, topic: string, section: string) => put('v1_number', { kind: 'topic', n: t.id, owner, id: topic, section, pinned: t.pinned, near: JSON.stringify([...new Set((ties.get(t.id) ?? []).map(([, b]) => b))]), until: 0, was: 0 });
   // A highlight the live version turned into a card by itself, which nobody studied or touched, is only a highlight.
   const passage = (c: Card) => (c.created_by === 'readwise' ? parse<Passage>(c.source, { external_id: c.id }) : null), untouched = (c: Card) => { const p = passage(c); if (!p || c.reps || reviews.has(c.id)) return false; const was = completion(p.text ?? ''); return c.prompt === was.prompt && c.answer === was.answer; };
@@ -64,14 +65,15 @@ export async function take(old: Old, owner: number, tz: string, give: Give, used
   let busy = tops.filter((t) => !t.deleted_at && !paused.has(t.id) && topics.some((k) => above(k) === t && (inside.get(k.id) ?? []).some((c) => c.reps && !c.deleted_at))).length;
   for (const [at, t] of tops.entries()) {
     const kids = topics.filter((k) => k !== t && !whole(k) && above(k) === t), topic = await id('t', t.id), names = new Set<string>(), parts = [t, ...kids], theirs = parts.flatMap((p) => inside.get(p.id) ?? []);
-    for (const [order, p] of parts.entries()) { let section = p === t ? '' : clip(p.title, 118) || 'Part'; for (let k = 2; section && names.has(section); k++) section = `${clip(p.title, 114)} ${k}`; names.add(section); place.set(p.id, { topic, section, order, gone: p.deleted_at || t.deleted_at }); }
+    const outer = t.parent_id !== null && byId.get(t.parent_id), topicTitle = clip(outer ? `${outer.title}: ${t.title}` : t.title, 120) || 'Untitled';
+    for (const [order, p] of parts.entries()) { let section = p === t ? '' : clip(p.title, 118) || 'Part'; for (let k = 2; section && names.has(section); k++) section = `${clip(p.title, 114)} ${k}`; names.add(section); place.set(p.id, { topic, title: topicTitle, section, order, gone: p.deleted_at || t.deleted_at }); }
     // A book nobody had begun has nothing in it but highlights, and those are kept as a book.
     if (t.origin.startsWith('readwise:') && theirs.length && !theirs.some((c) => studied.get(c.id))) { for (const p of parts) { place.delete(p.id); number(p, t.origin, ''); } continue; }
-    const live = theirs.filter((c) => !c.deleted_at && studied.get(c.id)), verse = live.length > 1 && live.every((c) => c.line_no > 0 && c.text_title && c.exact) && new Set(live.map((c) => c.text_title)).size === 1, starter = t.origin.startsWith('starter:'), outer = t.parent_id !== null && byId.get(t.parent_id);
+    const live = theirs.filter((c) => !c.deleted_at && studied.get(c.id)), verse = live.length > 1 && live.every((c) => c.line_no > 0 && c.text_title && c.exact) && new Set(live.map((c) => c.text_title)).size === 1, starter = t.origin.startsWith('starter:');
     if (verse) for (const p of parts) place.get(p.id)!.section = '';
     // What they were learning goes on. What they had never begun waits its turn, unless there is hardly anything else.
     const begun = live.some((c) => c.reps), state = paused.has(t.id) ? 'paused' : begun || (live.length > 0 && !t.deleted_at && busy < 2 && busy++ >= 0) ? 'learning' : 'queued', origin = t.origin.startsWith('readwise:') && (used.get(t.origin) ?? topic) === topic ? t.origin : `v1:${t.id}`;
-    put('topic', { id: topic, owner, title: clip(outer ? `${outer.title}: ${t.title}` : t.title, 120) || 'Untitled', about: t.origin.startsWith('readwise:') && t.summary ? `By ${t.summary}` : t.summary, kind: verse ? 'text' : 'subject', state, position: at + 1, ink: INKS[at % INKS.length]!,
+    put('topic', { id: topic, owner, title: topicTitle, about: t.origin.startsWith('readwise:') && t.summary ? `By ${t.summary}` : t.summary, kind: verse ? 'text' : 'subject', state, position: at + 1, ink: INKS[at % INKS.length]!,
       origin, made_by: starter ? 'scry' : author(makers.get(t.id) ?? 'learner'), created_at: ms(t.created_at), updated_at: ms(t.created_at), deleted_at: ms(t.deleted_at || (outer ? outer.deleted_at : 0)) });
     n.topics++; n.sections += kids.length; for (const p of parts) number(p, topic, place.get(p.id)!.section);
   }
@@ -89,11 +91,22 @@ export async function take(old: Old, owner: number, tz: string, give: Give, used
   // ── Cards ─────────────────────────────────────────────────────────────────
   const texts = Map.groupBy(cards.filter((c) => c.line_no > 0 && c.text_title && c.exact), (c) => `${c.idea_id} ${c.text_title}`), ideaOf = new Map<number, string>(), questionOf = new Map<number, string>();
   for (const c of cards) if (studied.get(c.id)) ideaOf.set(c.id, await id('i', c.id));
+  const converted: { at: number; c: Card; idea: string; where: { topic: string; title: string; section: string; order: number; gone: number }; mine: Beside[]; asked: Review[]; m: Made }[] = [];
   for (const [at, c] of cards.entries()) {
     const idea = ideaOf.get(c.id), where = place.get(c.idea_id); if (!idea || !where) continue;
-    const mine = notesOf.get(c.id) ?? [], notes = mine.filter((b) => b.body && !b.url), aid = notes.map((b) => (b.title === 'Remember it' ? b.body : `${b.title}\n${b.body}`)).join('\n\n'), asked = reviews.get(c.id) ?? [], first = asked.find((r) => !r.practice), by = c.source.startsWith('starter · ') ? 'scry' : author(c.created_by), gone = c.deleted_at || where.gone, off = !c.reps && !awayFrom(c) && ms(c.snoozed_until) > Date.now();      // a new one they put off for now goes last
-    const text = texts.get(`${c.idea_id} ${c.text_title}`), m = c.line_no > 0 && c.exact && text ? await line(c, text, ideaOf, aid) : passage(c) ? quoted(c, passage(c)!, aid) : written(c, aid), last = asked.findLast((r) => !r.practice);
-    put('idea', { id: idea, owner, topic: where.topic, title: m.title, claim: m.claim, why: '', text: m.text, kind: m.kind, glyph: m.glyph, section: where.section, position: (where.order + (off ? 10_000 : 0)) * STRIDE + (c.line_no || at), taught_at: c.reps ? ms(first?.at ?? c.last_review) : 0, made_by: by, origin: `v1:${c.id}`, created_at: ms(c.created_at), updated_at: ms(c.created_at), archived_at: awayFrom(c) ? ms(c.created_at) : 0, deleted_at: ms(gone) });
+    const mine = notesOf.get(c.id) ?? [], notes = mine.filter((b) => b.body && !b.url), aid = notes.map((b) => (b.title === 'Remember it' ? b.body : `${b.title}\n${b.body}`)).join('\n\n'), asked = reviews.get(c.id) ?? [];
+    const text = texts.get(`${c.idea_id} ${c.text_title}`), m = c.line_no > 0 && c.exact && text ? await line(c, text, ideaOf, aid) : passage(c) ? quoted(c, passage(c)!, aid, where.title) : written(c, aid, where.title);
+    converted.push({ at, c, idea, where, mine, asked, m });
+  }
+  // Pick glyphs across each whole topic so a shared prompt prefix ("NATO alphabet: A..Z") never leaves every card with the same letter.
+  for (const group of Map.groupBy(converted.filter((x) => x.m.kind !== 'line'), (x) => x.where.topic).values()) {
+    const glyphs = glyphsFor(group.map((x) => ({ kind: x.m.kind, title: x.m.title, claim: x.m.claim })), group[0]!.where.title);
+    group.forEach((x, k) => { x.m.glyph = glyphs[k]!; });
+  }
+  for (const { at, c, idea, where, mine, asked, m } of converted) {
+    const first = asked.find((r) => !r.practice), by = c.source.startsWith('starter · ') ? 'scry' : author(c.created_by), gone = c.deleted_at || where.gone, off = !c.reps && !awayFrom(c) && ms(c.snoozed_until) > Date.now();      // a new one they put off for now goes last
+    const last = asked.findLast((r) => !r.practice);
+    put('idea', { id: idea, owner, topic: where.topic, title: m.title, claim: m.claim, why: '', text: m.text, kind: m.kind, glyph: m.glyph, auto_glyph: Number(m.kind !== 'line'), section: where.section, position: (where.order + (off ? 10_000 : 0)) * STRIDE + (c.line_no || at), taught_at: c.reps ? ms(first?.at ?? c.last_review) : 0, made_by: by, origin: `v1:${c.id}`, created_at: ms(c.created_at), updated_at: ms(c.created_at), archived_at: awayFrom(c) ? ms(c.created_at) : 0, deleted_at: ms(gone) });
     for (const [k, q] of m.questions.entries()) {
       const qid = await id('q', `${c.id} ${k}`), main = k === m.main; if (main) questionOf.set(c.id, qid);
       put('question', { id: qid, owner, idea, kind: q.body.kind, rung: q.rung, prompt: q.prompt, body: JSON.stringify(q.body), answer: q.answer, parts: JSON.stringify(q.parts), why: q.why, asked: main ? asked.length : 0, asked_at: main && last ? ms(last.at) : 0, made_by: by, origin: `v1:${c.id}`, created_at: ms(c.created_at) + k, updated_at: ms(c.created_at) });
@@ -141,13 +154,13 @@ const html = (s: string) => escape(s).replace(/\n/g, '<br>'), core = (answer: st
 const why = (note: string) => (note.length <= 240 ? note : '');
 
 /** The words are exactly the ones they had. Only what is shown around them is worked out: a title, a claim, a letter. */
-export function written(c: Pick<Card, 'prompt' | 'answer' | 'exact'>, note: string): Made {
-  const p = pair(html(c.prompt), html(c.answer), html(note)), q = p.questions[0], parts = q?.parts.length ? q.parts : core(c.answer);
+export function written(c: Pick<Card, 'prompt' | 'answer' | 'exact'>, note: string, topic = ''): Made {
+  const p = pair(html(c.prompt), html(c.answer), html(note), '', false, undefined, topic), q = p.questions[0], parts = q?.parts.length ? q.parts : core(c.answer);
   return { title: p.title || clip(c.prompt, 80), claim: p.claim || clip(c.answer, 400), text: p.text, kind: p.kind, glyph: p.glyph, main: 0, questions: [c.exact ? { rung: 3, prompt: c.prompt, body: { kind: 'recite', before: '', line: c.answer, after: '', hide: 'all' }, answer: c.answer, parts: core(c.answer), why: why(note) } : { rung: 3, prompt: c.prompt, body: { kind: 'recall', accept: q?.body.kind === 'recall' ? q.body.accept : [], long: c.answer.length > 80 || parts.length > 2 }, answer: c.answer, parts, why: why(note) }] };
 }
 /** A passage from something they read. Known by its own words, not by “Complete the passage”. */
-function quoted(c: Card, p: Passage, note: string): Made {
-  const text = p.text?.trim() || c.answer, was = completion(p.text ?? ''), same = c.prompt === was.prompt && c.answer === was.answer, w = written(c, note); if (!same) return w;
+function quoted(c: Card, p: Passage, note: string, topic = ''): Made {
+  const text = p.text?.trim() || c.answer, was = completion(p.text ?? ''), same = c.prompt === was.prompt && c.answer === was.answer, w = written(c, note, topic); if (!same) return w;
   return { ...w, title: clip(text, 80), claim: clip(text, 400), text: [text, p.note, note].filter(Boolean).join('\n\n'), kind: 'fact', questions: [{ ...w.questions[0]!, prompt: 'How does it go on?', body: { kind: 'recite', before: was.lead, line: c.answer, after: '', hide: 'all' } }] };
 }
 /** A line of something learned by heart. If every line is still there, it can be asked for in every way a text can. */

@@ -61,7 +61,7 @@ async function chunk(h: Hand<CardsPlan>, lib: Library, some: Placed[], all: Plac
     for (const c of item.cites) { const s = await sameId('s', owner, 'notes ' + plain(c.title)); sources.set(s, [s, owner, topic, 'text', c.title.slice(0, 300), `notes:${plain(c.title)}`.slice(0, 300), now]); cites.push([id, s, c.quote]); }
     tally.notes++; tally.ideas++; tally.questions += asked.length; h.adds(id, topic);
   }
-  return [...returned(db, back), ...made.writes(db), ...pour(db, 'source', ['id', 'owner', 'topic', 'kind', 'title', 'origin', 'added_at'], [...sources.values()]), ...pour(db, 'cite', ['idea', 'source', 'quote'], cites), ...(await wants.writes())];
+  return [...returned(db, back), ...await made.writes(db), ...pour(db, 'source', ['id', 'owner', 'topic', 'kind', 'title', 'origin', 'added_at'], [...sources.values()]), ...pour(db, 'cite', ['idea', 'source', 'quote'], cites), ...(await wants.writes())];
 }
 
 /** What needs what, by the names the files use for each other. A ring of needs would leave none of them ever learned, so the link that closes one is left out. */

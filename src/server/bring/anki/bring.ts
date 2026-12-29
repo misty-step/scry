@@ -1,5 +1,6 @@
 /** Someone's Anki collection, made into topics, ideas and memories. It works in turns of a few seconds, each picking up where the last one stopped. */
 import { newId } from '../../env.ts';
+import { glyphsFor } from '../../db/glyph.ts';
 import { unasked } from '../../models/meter.ts';
 import type { Cell } from '../sqlite.ts';
 import { contents } from '../zip.ts';
@@ -81,6 +82,7 @@ async function chunk(h: Hand<AnkiPlan>, c: Collection, log: Log, pack: Package, 
   const origins = notes.flatMap((n) => { const o = origin(n.guid); return pictured.get(o)?.read_at ? cardsOf(n).map(({ card }) => `${o}#${card.ord}`) : [o]; }), here = new Map((await among<Here>(db, `SELECT i.id, i.origin, i.topic, i.deleted_at, o.raw, (SELECT MAX(at) FROM answer a WHERE a.idea=i.id AND a.via='import') newest, (SELECT MAX(at) FROM answer a WHERE a.idea=i.id AND a.via<>'import') since
     FROM idea i LEFT JOIN original o ON o.idea=i.id WHERE i.owner=?2 AND i.origin IN (SELECT value FROM json_each(?1))`, origins, owner)).map((x) => [x.origin, x]));
   const made = new Rows(owner, now), wants = new Wants(h), memories: unknown[][] = [], answers: unknown[][] = [], originals: unknown[][] = [], covered: unknown[][] = [], again: unknown[][] = [], seen = new Set<string>(), outs = await h.takenOut(), back: string[] = [];
+  const pending: { id: string; topic: string; m: ReturnType<typeof convert>; opt: { section: string; position: number; origin: string; taught: number; born: number; archived: boolean } }[] = [];
   const say = (life: Life, idea: string, asked: Map<number, string>, after = 0, counts = true) => { let n = 0; for (const a of life.answers) { if (a.at <= after) continue; reviewed(tally, a.at); answers.push([h.id('a'), idea, asked.get(a.card) ?? '', a.at, a.outcome, counts && a.counts ? 1 : 0, a.took]); n++; } return n; };
   const pasted = new Map<string, Wanted>(), media = (name: string) => { const m = pack.media.get(name); return m ? wanted(h, m) : pasted.get(name); };
   const kept = async (look: Look | null): Promise<Look | null> => (!look || look.src.startsWith('say:') ? look : { ...look, src: `media/file/${await wants.file(media(look.src)!)}` });
@@ -118,7 +120,7 @@ async function chunk(h: Hand<AnkiPlan>, c: Collection, log: Log, pack: Package, 
       covered.push([h.id('q'), owner, topic, h.b.id, origin(n.guid), await wants.file(file), m.title, m.text, section, position, m.covered.shapes, written(), raw, now]); lose(tally, 'covered', m.title); continue;
     }
     if (!m.questions.length) continue;
-    made.idea(id, topic, m, { section, position, origin: origin(n.guid), taught: life.taught, born, archived: life.allAway }); const asked = new Map<number, string>();
+    pending.push({ id, topic, m, opt: { section, position, origin: origin(n.guid), taught: life.taught, born, archived: life.allAway } }); const asked = new Map<number, string>();
     for (const q of m.questions) {
       const { card } = cards.find((x) => x.card.ord === q.card)!, past = life.answers.filter((a) => a.card === q.card), qid = h.id('q'); asked.set(q.card, qid);
       made.question(qid, id, q, { origin: `anki:${card.id}`, look: await kept(q.media), after: await kept(q.after), retired: life.away.has(q.card) && !life.allAway, born,
@@ -130,8 +132,16 @@ async function chunk(h: Hand<AnkiPlan>, c: Collection, log: Log, pack: Package, 
     if (life.allAway) tally.away++;
     tally.ideas++; tally.questions += m.questions.length; tally.reviews += say(life, id, asked); h.adds(id, topic);
   }
+  if (pending.length) {
+    const tids = [...new Set(pending.map((p) => p.topic))];
+    const titles = new Map((await among<{ id: string; title: string }>(db, 'SELECT id, title FROM topic WHERE owner=?2 AND id IN (SELECT value FROM json_each(?1))', tids, owner)).map((t) => [t.id, t.title]));
+    for (const [tid, group] of Map.groupBy(pending, (p) => p.topic)) {
+      const glyphs = glyphsFor(group.map((p) => ({ kind: p.m.kind, title: p.m.title, claim: p.m.claim, said: p.m.said ?? p.m.title })), titles.get(tid) ?? '');
+      group.forEach((p, k) => { if (p.m.kind !== 'line') p.m.glyph = glyphs[k]!; made.idea(p.id, p.topic, p.m, p.opt); });
+    }
+  }
   return [
-    ...returned(db, back), ...made.writes(db), ...past(db, owner, answers.sort((x, y) => (x[3] as number) - (y[3] as number))), ...remembered(db, memories), ...pour(db, 'original', ['idea', 'owner', 'raw'], originals), ...(await wants.writes()),
+    ...returned(db, back), ...await made.writes(db), ...past(db, owner, answers.sort((x, y) => (x[3] as number) - (y[3] as number))), ...remembered(db, memories), ...pour(db, 'original', ['idea', 'owner', 'raw'], originals), ...(await wants.writes()),
     ...pour(db, 'covered', ['id', 'owner', 'topic', 'brought', 'origin', 'file', 'title', 'note', 'section', 'position', 'shapes', 'cards', 'raw', 'at'], covered),
     ...pieces(again).map((p) => db.prepare(`UPDATE covered SET cards=json_extract(j.value,'$[1]'), brought=json_extract(j.value,'$[2]') FROM json_each(?1) j WHERE covered.owner=?2 AND covered.origin=json_extract(j.value,'$[0]')`).bind(p, owner)),
   ];

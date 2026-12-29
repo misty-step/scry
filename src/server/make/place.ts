@@ -1,6 +1,7 @@
 /** Putting made things into a topic. Every step looks at what is already there, so work that stopped halfway can simply be run again. */
 import type { IdeaKind, LessonBody } from '../../shared/types.ts';
 import { insert } from '../db/changes.ts';
+import { Glyphs } from '../db/glyph.ts';
 import { glyphFor, type TopicRow } from '../db/rows.ts';
 import { newId, type Ctx } from '../env.ts';
 import { ensureLessons } from '../lesson/ahead.ts';
@@ -13,17 +14,21 @@ export interface NewIdea { title: string; claim: string; kind: IdeaKind; section
 export class Placer {
   /** Every idea of the topic in order, those there before included. */
   readonly ids: string[] = [];
+  private marks = new Glyphs();
   private last = -1;
   private constructor(private ctx: Ctx, readonly topic: TopicRow, private event: number) {}
   static async in(ctx: Ctx, topic: TopicRow, event = 0): Promise<Placer> {
-    const p = new Placer(ctx, topic, event), had = await ctx.db.prepare('SELECT id, position FROM idea WHERE topic=? AND deleted_at=0 ORDER BY position, created_at').bind(topic.id).all<{ id: string; position: number }>();
+    const p = new Placer(ctx, topic, event), had = await ctx.db.prepare('SELECT id, position, glyph FROM idea WHERE topic=? AND owner=? AND deleted_at=0 ORDER BY position, created_at').bind(topic.id, ctx.owner).all<{ id: string; position: number; glyph: string }>();
+    for (const row of had.results) p.marks.reserve(row.glyph);
     p.ids.push(...had.results.map((i) => i.id)); p.last = had.results.at(-1)?.position ?? -1; return p;
   }
 
   async add(i: NewIdea, also: D1PreparedStatement[] = [], id = newId('i')): Promise<string> {
     const { ctx, topic } = this, { db, owner } = ctx, at = Date.now(), position = ++this.last;
+    const glyph = i.glyph || this.marks.take(glyphFor(i.kind, i.title, i.claim, { topic: topic.title }), i.title);
+    if (i.glyph) this.marks.reserve(i.glyph);
     await db.batch([
-      insert(db, 'idea', { id, owner, topic: topic.id, title: i.title.trim().slice(0, 120), claim: i.claim.trim(), why: i.why ?? '', text: i.text ?? '', kind: i.kind, scene: i.scene?.trim() ?? '', section: i.section?.trim().slice(0, 120) ?? '', glyph: i.glyph ?? glyphFor(i.kind, i.title, i.claim), position, made_by: 'scry', model: i.model ?? ROUTES.outline.model, created_at: at + position, updated_at: at + position }),
+      insert(db, 'idea', { id, owner, topic: topic.id, title: i.title.trim().slice(0, 120), claim: i.claim.trim(), why: i.why ?? '', text: i.text ?? '', kind: i.kind, scene: i.scene?.trim() ?? '', section: i.section?.trim().slice(0, 120) ?? '', glyph, auto_glyph: Number(!i.glyph), position, made_by: 'scry', model: i.model ?? ROUTES.outline.model, created_at: at + position, updated_at: at + position }),
       ...[...(i.needs ?? []).map((b) => [b, 'needs'] as const), ...(i.like ?? []).map((b) => [b, 'like'] as const)].filter(([b]) => b !== id).map(([b, how]) => insert(db, 'link', { owner, a: id, b, how, created_at: at }, 'OR IGNORE')),
       ...(i.cite ? [insert(db, 'cite', { idea: id, source: i.cite.source, quote: i.cite.quote, place: i.cite.where }, 'OR IGNORE')] : []),
       ...(i.clip ? [insert(db, 'lesson', { id: newId('l'), owner, idea: id, kind: 'clip', body: JSON.stringify(i.clip), created_at: at })] : []),

@@ -3,22 +3,19 @@ import { bare } from '../../shared/rich.ts';
 import type { AnswerRow, Body, IdeaCard, IdeaKind, Ink, Judgement, Lesson, LessonBody, Memory, Part, Question, Reply, Rung, Source, TopicCard, TopicKind, TopicState } from '../../shared/types.ts';
 import { json, type Ctx } from '../env.ts';
 import type { Held } from '../learn/schedule.ts';
+import { glyphFor } from './glyph.ts';
+
+export { glyphFor };
 
 export interface TopicRow { id: string; owner: number; title: string; wish: string; about: string; kind: TopicKind; state: TopicState; keep: number; by: number; position: number; ink: Ink; note: string; made_by: string; origin: string; created_at: number; updated_at: number; archived_at: number; deleted_at: number }
 export interface MemoryRow { s: number; f: number; d: number; state: number; step: number; at: number; due: number; reps: number; lapses: number; misses: number; solid: number; rung: number }
-export interface IdeaRow extends Partial<MemoryRow> { id: string; owner: number; topic: string; title: string; claim: string; why: string; text: string; kind: IdeaKind; glyph: string; picture: string | null; scene: string; alt: string | null; spot: string | null; section: string; position: number; taught_at: number; made_by: string; created_at: number; updated_at: number; archived_at: number; deleted_at: number }
+export interface IdeaRow extends Partial<MemoryRow> { id: string; owner: number; topic: string; title: string; claim: string; why: string; text: string; kind: IdeaKind; glyph: string; auto_glyph: number; picture: string | null; scene: string; alt: string | null; spot: string | null; section: string; position: number; taught_at: number; made_by: string; created_at: number; updated_at: number; archived_at: number; deleted_at: number }
 export interface QuestionRow { id: string; idea: string; kind: string; rung: number; prompt: string; body: string; answer: string; parts: string; why: string; media: string; state: string; asked: number; asked_at: number; made_by: string; created_at: number }
 
 export const memoryOf = (r: Partial<MemoryRow>): Held | null => r.reps === null || r.reps === undefined ? null : { s: r.s!, f: r.f!, d: r.d!, at: r.at!, due: r.due!, reps: r.reps, lapses: r.lapses!, misses: r.misses!, solid: !!r.solid, rung: r.rung as Rung, state: r.state!, step: r.step! };
 export const memoryRow = (idea: string, owner: number, m: Held) => ({ idea, owner, s: m.s, f: m.f, d: m.d, state: m.state, step: m.step, at: m.at, due: m.due, reps: m.reps, lapses: m.lapses, misses: m.misses, solid: m.solid ? 1 : 0, rung: m.rung });
 export const shown = (m: Held | null): Memory | null => m && { s: m.s, f: m.f, d: m.d, at: m.at, due: m.due, reps: m.reps, lapses: m.lapses, misses: m.misses, solid: m.solid, rung: m.rung };
 
-/** Something to draw before there is a picture: the symbol itself, a number, or the first letter. */
-export const glyphFor = (kind: IdeaKind, title: string, answer = '') => {
-  if (kind === 'symbol') return title.trim().slice(0, 3);
-  const number = kind === 'number' ? /\d[\d.,:°%]{0,3}/.exec(answer + ' ' + title)?.[0] : undefined;
-  return number ?? [...title.replace(/^(a|an|the) /i, '').trim()][0]?.toUpperCase() ?? '·';
-};
 /** A title is plain by the time anyone sees it: it stands in lists, on the map, in notifications and in the names of buttons. Everything else keeps its marks (shared/rich.ts). */
 export const ideaCard = (r: IdeaRow): IdeaCard => ({ id: r.id, topic: r.topic, title: bare(r.title), claim: r.claim, kind: r.kind, section: r.section, position: r.position, glyph: r.glyph || glyphFor(r.kind, r.title), picture: r.picture, alt: r.alt ?? '', ...(r.spot && !r.picture ? { where: json(r.spot, undefined) } : {}), taught: r.taught_at > 0, memory: shown(memoryOf(r)), archived: r.archived_at > 0 });
 export const topicCard = (r: TopicRow, ideas: IdeaCard[], making: TopicCard['making']): TopicCard => ({ id: r.id, title: bare(r.title), ink: r.ink, kind: r.kind, keep: r.keep, about: r.about, state: r.state, note: r.note, by: r.by, position: r.position, madeBy: r.made_by, createdAt: r.created_at, ideas, making });

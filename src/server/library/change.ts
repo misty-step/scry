@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { plain } from '../../shared/judge.ts';
 import { Body, Part, type Did, type LessonBody } from '../../shared/types.ts';
 import { Changes } from '../db/changes.ts';
-import { glyphFor, type IdeaRow, type QuestionRow } from '../db/rows.ts';
+import { Glyphs, inUse } from '../db/glyph.ts';
+import type { IdeaRow, QuestionRow } from '../db/rows.ts';
 import { Fault, isAgent, json, type Ctx } from '../env.ts';
 import { doubtsAbout } from '../make/check.ts';
 import { op } from '../ops/define.ts';
@@ -86,7 +87,7 @@ const edit = op({
   name: 'edit', summary: 'Change the words of an idea, a question or a lesson, or move an idea to another topic.', reach: 'core', writes: true,
   detail: 'Send the ID and only what changes. What someone remembers is kept. An idea takes title, claim, text (its lesson), why, section, position, glyph, topic. A question takes prompt, answer, parts, why, body. A drawn lesson takes text: what each step says, steps separated by an empty line. `doubts` lists what no longer fits, such as a question that still gives the old answer.',
   input: z.object({
-    id: z.string().describe('An idea (i_…), a question (q_…) or a lesson (l_…)'), title: z.string().trim().min(1).max(120).optional(), claim: z.string().max(500).optional(), text: z.string().max(4000).optional(), why: z.string().max(400).optional(), section: z.string().max(120).optional(), glyph: z.string().trim().max(16).optional().describe('What stands for it while it has no picture. Empty: the first letter of its title'),
+    id: z.string().describe('An idea (i_…), a question (q_…) or a lesson (l_…)'), title: z.string().trim().min(1).max(120).optional(), claim: z.string().max(500).optional(), text: z.string().max(4000).optional(), why: z.string().max(400).optional(), section: z.string().max(120).optional(), glyph: z.string().trim().max(16).optional().describe('What stands for it while it has no picture. Empty: choose a distinctive mark from the title'),
     prompt: z.string().min(1).max(600).optional(), answer: z.string().min(1).max(2000).optional(), parts: z.array(Part).max(40).optional().describe('All of them; this replaces the old ones'), body: Body.optional(), position: z.number().optional().describe('Its place in the topic. Between 2 and 3 is 2.5'), topic: z.string().optional().describe('Move an idea to this topic'),
   }),
   async run(ctx, { id, ...set }): Promise<{ did: Did; doubts: Doubt[] }> {
@@ -113,10 +114,18 @@ export const questionsOf = (ctx: Ctx, ideas: string[]) => ctx.db.prepare(`SELECT
 
 async function editIdea(ctx: Ctx, id: string, { topic: to, ...set }: Words) {
   const row = await ideaRow(ctx, id), moves = to !== undefined && to !== row.topic, target = moves ? await topicRow(ctx, to) : null, now = { ...row, ...set } as IdeaRow;
+  const topicTitle = (target ?? await topicRow(ctx, row.topic)).title;
   const last = target ? await ctx.db.prepare('SELECT COALESCE(MAX(position),-1) n FROM idea WHERE topic=? AND deleted_at=0').bind(target.id).first<{ n: number }>() : null;
   const put: Record<string, string | number | null> = { ...(Object.fromEntries(Object.entries(set).filter(([, v]) => v !== undefined)) as Record<string, string | number>), ...(target ? { topic: target.id, position: set.position ?? last!.n + 1, section: set.section ?? '' } : {}) };
   const say = target ? `Moved “${now.title}” to “${target.title}”` : now.title !== row.title ? `Renamed “${row.title}” to “${now.title}”` : `Changed “${row.title}”`;
-  const c = new Changes(ctx, 'edit').update('idea', id, { ...put, ...(set.glyph ? {} : set.glyph === '' ? { ...follows(row, now), glyph: glyphFor(row.kind, now.title, now.claim) } : follows(row, now)), version: await versionOf(ctx, id), updated_at: ctx.now }), verse = row.kind === 'line' && now.claim !== row.claim;
+  const reset = set.glyph === '' || (moves && !!row.auto_glyph && !set.glyph);
+  const marks = reset || row.auto_glyph ? await inUse(ctx.db, ctx.owner, to ?? row.topic, id) : new Glyphs();
+  if (set.glyph !== undefined) put.auto_glyph = Number(!set.glyph);
+  if (!set.glyph) {
+    if (reset) delete put.glyph;
+    Object.assign(put, follows(row, now, topicTitle, marks, reset));
+  }
+  const c = new Changes(ctx, 'edit').update('idea', id, { ...put, version: await versionOf(ctx, id), updated_at: ctx.now }), verse = row.kind === 'line' && now.claim !== row.claim;
   // A corrected line is quoted by the questions about it and about the next one.
   if (verse) { const { lines, questions } = await versesOf(ctx, row.topic); for (const { id: q, ...set } of requote(questions, lines, lines.map((l) => (l.idea === id ? { ...l, line: now.claim } : l)))) c.update('question', q, { ...set, updated_at: ctx.now }); }
   const did = await c.commit(say, id);
