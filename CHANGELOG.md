@@ -1,5 +1,9 @@
 # Scry
 
+## v0.19.12 · 29 December 2026
+
+Ideas with the same initial now get distinct marks in the library. Scry keeps the marks you choose when you rename an idea.
+
 ## v0.19.11 · 27 December 2026
 
 MCP practice replies now give `lastLessonAt` as a UTC string like `2026-01-01T12:34Z`, matching the reply text and answer times. REST and CLI JSON still use Unix milliseconds.

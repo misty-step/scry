@@ -71,6 +71,19 @@ describe('per-item glyph extraction', () => {
     expect(glyphFor('fact', 'How do I bake bread?', 'With flour and yeast.')).toBe('B');
   });
 
+  it('expands shared initials from visible cues and handles repeated or truncated titles', () => {
+    const make = (title: string) => ({ kind: 'word' as const, title, claim: 'secret' });
+    const elements = ['Carbon', 'Calcium', 'Copper'].map(make);
+    expect(glyphsFor(elements)).toEqual(['Car', 'Cal', 'Cop']);
+    expect(glyphsFor(elements.toReversed())).toEqual(['Cop', 'Cal', 'Car']);
+    expect(glyphsFor([...elements, make('C')])).toEqual(['Car', 'Cal', 'Cop', 'C']);
+    const same = Array.from({ length: 300 }, (_, n) => ({ ...make('Secret ' + n), said: 'Clue' }));
+    const marks = glyphsFor(same);
+    expect(new Set(marks).size).toBe(same.length);
+    expect(marks.every((m) => m.startsWith('C') && m.length <= 16)).toBe(true);
+    expect(glyphsFor(same.map((m) => ({ ...m, said: '' })))).not.toContain('S');
+  });
+
   it('works in Anki note conversion, CSV rows, and Markdown notes', () => {
     const basicType: NoteType = { id: 1, name: 'Basic', cloze: false, fields: ['Front', 'Back'], templates: [{ name: 'Card 1', front: '{{Front}}', back: '{{FrontSide}}<hr id=answer>{{Back}}' }] };
     expect(NATO.map(([l, w]) => convert(basicType, [`NATO alphabet: ${l}`, w], [0], () => true, () => undefined, 'NATO phonetic alphabet').glyph)).toEqual(AZ);
@@ -154,6 +167,46 @@ describe('end-to-end NATO glyph assignment and repair', () => {
     expect(t3.ideas.map((i) => i.glyph)).toEqual(AZ);
   }, 60_000);
 
+  it('keeps marks distinct through CSV import, incremental writes, explicit choices, edits and undo', async () => {
+    const p = await w.person();
+    const up = await p.raw('api/v2/files?name=Elements.csv', { method: 'POST', body: 'Question,Answer\nCarbon,C\nCalcium,Ca\nCopper,Cu\n' });
+    await p.call('import', { file: (await up.json() as { id: string }).id });
+    await w.settled();
+    const t = (await p.call('library', {})).topics.find((t) => t.title === 'Elements')!;
+    expect(t.ideas.map((i) => i.glyph)).toEqual(['Car', 'Cal', 'Cop']);
+
+    const { topic, ideas } = await p.call('write_topic', { title: 'Names', ideas: [
+      { title: 'Carbon', claim: 'Element 6' }, { title: 'Krypton', claim: 'Element 36', glyph: 'K' },
+      { title: 'Potassium', claim: 'Element 19', glyph: 'C' },
+    ] });
+    const marks = async () => (await p.call('topic', { id: topic })).ideas.map((i) => i.glyph);
+    expect(await marks()).toEqual(['Car', 'K', 'C']);
+    const { idea } = await p.call('write_idea', { topic, title: 'Copper', claim: 'Element 29' });
+    expect(await marks()).toEqual(['Car', 'K', 'C', 'Cop']);
+    await p.call('edit', { id: ideas[1]!, title: 'Noble gas' });
+    await p.call('edit', { id: idea, title: 'Calcium' });
+    expect(await marks()).toEqual(['Car', 'K', 'C', 'Cal']);
+    const reset = await p.call('edit', { id: ideas[1]!, glyph: '' });
+    expect((await marks())[1]).toBe('N');
+    await p.call('undo', { event: reset.did.event });
+    await p.call('edit', { id: ideas[1]!, title: 'Other gas' });
+    expect((await marks())[1]).toBe('K');
+  });
+
+  it('reserves earlier marks when multiple import batches join an existing topic', async () => {
+    const p = await w.person();
+    const { topic } = await p.call('write_topic', { title: 'Catalog', ideas: [
+      { title: 'Custom', claim: 'Keep this', glyph: 'Car' }, { title: 'Another', claim: 'Also keep this', glyph: 'C·1' },
+    ] });
+    const csv = ['Question,Answer', ...Array.from({ length: 205 }, (_, i) => `Carton${i},Box`)].join('\n');
+    const up = await p.raw('api/v2/files?name=Cartons.csv', { method: 'POST', body: csv });
+    await p.call('import', { file: (await up.json() as { id: string }).id, into: topic });
+    await w.settled(30_000);
+    const marks = (await p.call('topic', { id: topic })).ideas.map((i) => i.glyph);
+    expect(marks.slice(0, 2)).toEqual(['Car', 'C·1']);
+    expect(new Set(marks).size).toBe(207);
+  }, 45_000);
+
   it('repairs already-broken production rows safely and idempotently without touching custom glyphs or engravings', async () => {
     const file = join(dir, 'prod-copy.sqlite');
     const sqlOut = join(dir, 'repair.sql');
@@ -172,13 +225,18 @@ describe('end-to-end NATO glyph assignment and repair', () => {
 
     // Simulate pre-fix production state: every NATO item has glyph='N', plus customize B and attach a picture to C.
     const db = new DatabaseSync(file);
-    db.exec(`UPDATE idea SET glyph='N'`);
+    db.exec(`UPDATE idea SET glyph='N', auto_glyph=0`);
     const rowsBefore = db.prepare(`SELECT id, title FROM idea ORDER BY position`).all() as { id: string; title: string }[];
     const idB = rowsBefore[1]!.id;
     const idC = rowsBefore[2]!.id;
     db.prepare(`UPDATE idea SET glyph='★' WHERE id=?`).run(idB);
     db.prepare(`INSERT INTO picture(id, owner, scene, alt, files, created_at) VALUES('p_custom1', 1, 'Charlie', 'Charlie', 'pictures/p_custom1', 1)`).run();
     db.prepare(`UPDATE idea SET picture='p_custom1' WHERE id=?`).run(idC);
+    // Both match a historical heuristic. Neither is evidence of automatic assignment.
+    db.exec(`INSERT INTO topic(id,owner,title,ink,created_at,updated_at) VALUES('t_custom',1,'Elements','ochre',1,1);
+      INSERT INTO idea(id,owner,topic,title,claim,glyph,created_at,updated_at) VALUES
+        ('i_potassium',1,'t_custom','K: Potassium','Potassium','K',1,1),
+        ('i_krypton',1,'t_custom','K: Krypton','Krypton','K',1,1)`);
     db.close();
 
     // Dry-run emits SQL for A, D..M, O..Z (23 rows: skips N already right, B custom glyph, C has picture)
@@ -192,8 +250,13 @@ describe('end-to-end NATO glyph assignment and repair', () => {
 
     // Apply SQL to the copy and verify idempotence
     const db2 = new DatabaseSync(file);
+    // A user selected the same letter between planning and applying. Recheck the version.
+    db2.exec(`BEGIN; UPDATE idea SET version=2 WHERE title='NATO alphabet: A'; ${sqlText}`);
+    expect(db2.prepare("SELECT glyph FROM idea WHERE title='NATO alphabet: A'").get()?.glyph).toBe('N');
+    db2.exec('ROLLBACK');
     db2.exec(`BEGIN; ${sqlText} COMMIT;`);
-    const after = db2.prepare(`SELECT title, glyph, picture FROM idea ORDER BY position`).all() as { title: string; glyph: string; picture: string | null }[];
+    expect(db2.prepare("SELECT glyph FROM idea WHERE id='i_potassium'").get()?.glyph).toBe('K');
+    const after = db2.prepare(`SELECT title, glyph, picture FROM idea WHERE topic<>'t_custom' ORDER BY position`).all() as { title: string; glyph: string; picture: string | null }[];
     db2.close();
     expect(after[0]!.glyph).toBe('A');
     expect(after[1]!.glyph).toBe('★'); // custom preserved

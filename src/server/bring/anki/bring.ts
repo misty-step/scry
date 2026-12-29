@@ -141,7 +141,7 @@ async function chunk(h: Hand<AnkiPlan>, c: Collection, log: Log, pack: Package, 
     }
   }
   return [
-    ...returned(db, back), ...made.writes(db), ...past(db, owner, answers.sort((x, y) => (x[3] as number) - (y[3] as number))), ...remembered(db, memories), ...pour(db, 'original', ['idea', 'owner', 'raw'], originals), ...(await wants.writes()),
+    ...returned(db, back), ...await made.writes(db), ...past(db, owner, answers.sort((x, y) => (x[3] as number) - (y[3] as number))), ...remembered(db, memories), ...pour(db, 'original', ['idea', 'owner', 'raw'], originals), ...(await wants.writes()),
     ...pour(db, 'covered', ['id', 'owner', 'topic', 'brought', 'origin', 'file', 'title', 'note', 'section', 'position', 'shapes', 'cards', 'raw', 'at'], covered),
     ...pieces(again).map((p) => db.prepare(`UPDATE covered SET cards=json_extract(j.value,'$[1]'), brought=json_extract(j.value,'$[2]') FROM json_each(?1) j WHERE covered.owner=?2 AND covered.origin=json_extract(j.value,'$[0]')`).bind(p, owner)),
   ];

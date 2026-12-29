@@ -3,7 +3,7 @@ import { sameId } from '../file.ts';
 import { INKS } from '../../../shared/ink.ts';
 import { run } from '../../app.ts';
 import { Changes, insert } from '../../db/changes.ts';
-import { glyphsFor } from '../../db/glyph.ts';
+import { glyphsFor, inUse } from '../../db/glyph.ts';
 import { newId, type Ctx } from '../../env.ts';
 import { remember } from '../../talk/alike.ts';
 import { cardOf, heldUntil, numbered, outline, type Card, type Spot } from './cards.ts';
@@ -39,12 +39,12 @@ export async function add(ctx: Who, items: New[], source = ''): Promise<number[]
   const { db, owner, now } = ctx, c = new Changes(ctx, 'write_idea'), topics = await shelf(ctx, c), ids: string[] = [], ties: [string, string][] = [];
   const prepared = items.map((i, n) => ({ i, n, spot: topics.find(i.idea, i.summary), m: written({ prompt: i.question, answer: i.answer, exact: Number(!!i.exact) }, '', i.idea) }));
   for (const group of Map.groupBy(prepared, (x) => x.spot.topic).values()) {
-    const glyphs = glyphsFor(group.map((x) => ({ kind: x.m.kind, title: x.m.title, claim: x.m.claim })), group[0]!.i.idea);
+    const glyphs = glyphsFor(group.map((x) => ({ kind: x.m.kind, title: x.m.title, claim: x.m.claim })), group[0]!.i.idea, await inUse(db, owner, group[0]!.spot.topic));
     group.forEach((x, k) => { if (x.m.kind !== 'line') x.m.glyph = glyphs[k]!; });
   }
   for (const { i, n, spot, m } of prepared) {
     const q = m.questions[0]!, id = newId('i'), at = now + n, from = i.source ?? source;
-    c.insert('idea', { id, owner, topic: spot.topic, title: m.title, claim: m.claim, text: m.text, kind: m.kind, glyph: m.glyph, section: spot.section, position: await topics.next(spot), made_by: ctx.actor, created_at: at, updated_at: at });
+    c.insert('idea', { id, owner, topic: spot.topic, title: m.title, claim: m.claim, text: m.text, kind: m.kind, glyph: m.glyph, auto_glyph: Number(m.kind !== 'line'), section: spot.section, position: await topics.next(spot), made_by: ctx.actor, created_at: at, updated_at: at });
     c.insert('question', { id: newId('q'), owner, idea: id, kind: q.body.kind, rung: q.rung, prompt: q.prompt, body: JSON.stringify(q.body), answer: q.answer, parts: JSON.stringify(q.parts), why: q.why, made_by: ctx.actor, created_at: at, updated_at: at });
     if (from || i.relatedTags?.length) c.also(insert(db, 'original', { idea: id, owner, raw: JSON.stringify({ card: { source: from }, tags: (i.relatedTags ?? []).map(plain) }) }));
     if (web(from)) { const sid = await sameId('s', owner, `v1:from:${from}`); c.also(insert(db, 'source', { id: sid, owner, topic: null, ...named(from), origin: `v1:from:${sid}`, added_at: now }, 'OR IGNORE')).also(insert(db, 'cite', { idea: id, source: sid, quote: '', place: '' }, 'OR IGNORE')); }
@@ -63,18 +63,25 @@ async function tie(ctx: Ctx, pairs: [string, string][]) {
 
 /** New words for a card. What was only worked out from the old ones, its title and what it says, follows. */
 export async function change(ctx: Who, c: Card, set: Partial<Pick<New, 'question' | 'answer' | 'exact' | 'idea'>>): Promise<void> {
-  const { owner, now } = ctx, all = new Changes(ctx, 'edit'), words = set.question !== undefined || set.answer !== undefined || set.exact !== undefined, i = (await ctx.db.prepare('SELECT title, claim, text, kind, glyph FROM idea WHERE id=? AND owner=?').bind(c.id, owner).first<{ title: string; claim: string; text: string; kind: string; glyph: string }>())!;
+  const { owner, now } = ctx, all = new Changes(ctx, 'edit'), words = set.question !== undefined || set.answer !== undefined || set.exact !== undefined, i = (await ctx.db.prepare('SELECT topic, title, claim, text, kind, auto_glyph FROM idea WHERE id=? AND owner=?').bind(c.id, owner).first<{ title: string; claim: string; text: string; kind: string; topic: string; auto_glyph: number }>())!;
+  const topics = set.idea && plain(set.idea) !== plain(c.section || c.deck) ? await shelf(ctx, all) : null;
+  const to = topics && set.idea ? topics.find(set.idea) : null;
   if (words && i.kind === 'line' && set.exact !== false) {
     // A line of a text: whatever quotes it has to follow.
     if (set.answer !== undefined && set.answer !== c.answer) await run(ctx, 'edit', { id: c.id, claim: set.answer });
     if (set.question !== undefined && set.question !== c.prompt && c.question) await run(ctx, 'edit', { id: c.question, prompt: set.question });
-  } else if (words) {
+  } else if (words || (to && i.auto_glyph)) {
     const topic = set.idea ?? c.deck, was = written({ prompt: c.prompt, answer: c.answer, exact: Number(c.exact) }, '', topic), m = written({ prompt: set.question ?? c.prompt, answer: set.answer ?? c.answer, exact: Number(set.exact ?? c.exact) }, '', topic), q = m.questions[0]!;
-    const asked = { kind: q.body.kind, prompt: q.prompt, body: JSON.stringify(q.body), answer: q.answer, parts: JSON.stringify(q.parts), updated_at: now }, follows = Object.fromEntries((['title', 'claim', 'text', 'glyph'] as const).filter((k) => i[k] === was[k] && m[k] !== was[k]).map((k) => [k, m[k]]));
-    if (c.question) all.update('question', c.question, asked); else all.insert('question', { id: newId('q'), owner, idea: c.id, rung: q.rung, why: '', made_by: ctx.actor, created_at: now, ...asked });
+    const asked = { kind: q.body.kind, prompt: q.prompt, body: JSON.stringify(q.body), answer: q.answer, parts: JSON.stringify(q.parts), updated_at: now }, follows = Object.fromEntries((['title', 'claim', 'text'] as const).filter((k) => i[k] === was[k] && m[k] !== was[k]).map((k) => [k, m[k]]));
+    if (i.auto_glyph && (to || follows.title || (i.kind === 'number' && follows.claim))) {
+      follows.glyph = (await inUse(ctx.db, owner, to?.topic ?? i.topic, c.id)).take(m.glyph, m.title);
+    }
+    if (words) {
+      if (c.question) all.update('question', c.question, asked); else all.insert('question', { id: newId('q'), owner, idea: c.id, rung: q.rung, why: '', made_by: ctx.actor, created_at: now, ...asked });
+    }
     if (Object.keys(follows).length) all.update('idea', c.id, { ...follows, updated_at: now });
   }
-  if (set.idea && plain(set.idea) !== plain(c.section || c.deck)) { const topics = await shelf(ctx, all), to = topics.find(set.idea); all.update('idea', c.id, { topic: to.topic, section: to.section, position: await topics.next(to), updated_at: now }); }
+  if (topics && to) all.update('idea', c.id, { topic: to.topic, section: to.section, position: await topics.next(to), updated_at: now });
   if (all.size) await all.commit(`Changed ${quoted(set.question ?? c.prompt)}`, c.id);
 }
 

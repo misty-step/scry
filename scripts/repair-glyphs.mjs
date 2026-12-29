@@ -4,9 +4,8 @@
 //
 //   node scripts/repair-glyphs.mjs <copy.sqlite | export.sql> [--sql <file>] [--apply]
 //
-// Only ideas with `picture IS NULL` whose current `glyph` still matches the old single-card heuristic are touched,
-// so custom glyphs and real engravings are never overwritten. Never touches production directly: inspect the SQL
-// produced by `--sql` on a local copy first, then apply it with `wrangler d1 execute --remote --file <file>`.
+// Restricted to unedited migrated starter cards with matching originals and repeated legacy marks.
+// See scripts/repair-glyphs.md for the dry run and review procedure.
 import { build } from 'esbuild';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -30,6 +29,14 @@ function oldLetter(kind, title, claim) {
   return oldGlyphFor(kind, words.slice(1).find((w) => /^\p{Lu}./u.test(w) && tells(w)) ?? words.find(tells) ?? title, claim);
 }
 
+// A guessed initial alone cannot distinguish an automatic glyph from an author's choice.
+// Recheck the migration evidence when applying the SQL, including on pre-auto_glyph copies.
+const untouched = `idea.version=1 AND idea.updated_at=idea.created_at AND idea.deleted_at=0 AND idea.made_by='scry'
+  AND EXISTS (SELECT 1 FROM original o WHERE o.owner=idea.owner AND o.idea=idea.id AND json_valid(o.raw)
+    AND idea.origin='v1:'||json_extract(o.raw,'$.card.id') AND json_extract(o.raw,'$.card.user_id')=idea.owner
+    AND json_extract(o.raw,'$.card.source') LIKE 'starter · %' AND json_extract(o.raw,'$.card.prompt')=idea.title
+    AND json_extract(o.raw,'$.card.answer')=idea.claim)`;
+
 const literal = (s) => `'${String(s).replaceAll("'", "''")}'`;
 
 let cachedGlyphsFor;
@@ -48,30 +55,30 @@ export async function repair(file, { sql, apply = false } = {}) {
   const glyphsFor = await loadGlyphsFor();
   const db = new DatabaseSync(file, { readOnly: !apply });
   try {
-    const topics = db.prepare(`SELECT id, title FROM topic WHERE deleted_at=0 ORDER BY id`).all();
-    const byTopic = db.prepare(`SELECT id, title, claim, kind, glyph, picture FROM idea WHERE topic=? AND deleted_at=0 ORDER BY position, created_at, id`);
-    const updates = [];
+    const topics = db.prepare(`SELECT id, owner, title FROM topic WHERE deleted_at=0 AND origin LIKE 'v1:%' AND made_by='scry' ORDER BY id`).all();
+    const byTopic = db.prepare(`SELECT id, title, claim, kind, glyph, picture, created_at, (${untouched}) AS original_card
+      FROM idea WHERE owner=? AND topic=? AND deleted_at=0 AND kind<>'line' ORDER BY position, created_at, id`);
+    const updates = [], statements = [];
     let affectedTopics = 0;
-
     for (const t of topics) {
-      const ideas = byTopic.all(t.id).filter((i) => i.kind !== 'line');
-      if (!ideas.length) continue;
-      const next = glyphsFor(ideas.map((i) => ({ kind: i.kind, title: i.title, claim: i.claim })), t.title);
-      let topicTouched = false;
+      const ideas = byTopic.all(t.owner, t.id);
+      const legacy = ideas.filter((i) => i.original_card && i.picture === null && i.glyph === oldLetter(i.kind, i.title, i.claim));
+      const groups = Map.groupBy(legacy, (i) => i.glyph);
+      const repairable = new Set(legacy.filter((i) => groups.get(i.glyph).length > 1));
+      if (!repairable.size) continue;
+      const next = glyphsFor(ideas.map((i) => ({ ...i, fixed: repairable.has(i) || i.picture !== null ? undefined : i.glyph })), t.title);
+      const before = updates.length;
       ideas.forEach((row, idx) => {
-        if (row.picture !== null) return;
-        const want = next[idx];
-        if (!want || want === row.glyph) return;
-        // Only update glyphs that match what the old broken heuristic produced, so custom glyphs are preserved.
-        const wasAuto = row.glyph === '' || row.glyph === oldLetter(row.kind, row.title, row.claim) || row.glyph === oldGlyphFor(row.kind, row.title, row.claim);
-        if (!wasAuto) return;
-        topicTouched = true;
-        updates.push({ id: row.id, topic: t.id, from: row.glyph, to: want });
+        if (!repairable.has(row) || next[idx] === row.glyph) return;
+        const to = next[idx];
+        updates.push({ id: row.id, topic: t.id, from: row.glyph, to });
+        statements.push(`UPDATE "idea" SET "glyph"=${literal(to)} WHERE "id"=${literal(row.id)} AND owner=${literal(t.owner)} AND topic=${literal(t.id)}
+          AND created_at=${literal(row.created_at)} AND ${untouched}
+          AND EXISTS (SELECT 1 FROM topic t WHERE t.id=idea.topic AND t.owner=idea.owner AND t.deleted_at=0)
+          AND "glyph"=${literal(row.glyph)} AND "picture" IS NULL;`);
       });
-      if (topicTouched) affectedTopics++;
+      if (updates.length > before) affectedTopics++;
     }
-
-    const statements = updates.map((u) => `UPDATE "idea" SET "glyph"=${literal(u.to)} WHERE "id"=${literal(u.id)} AND "glyph"=${literal(u.from)} AND "picture" IS NULL;`);
     if (sql) writeFileSync(sql, statements.length ? statements.join('\n') + '\n' : '', { mode: 0o600 });
     if (apply && statements.length) {
       db.exec('BEGIN IMMEDIATE');

@@ -54,7 +54,7 @@ export const TOPIC: Field[] = [
 ];
 export const IDEA: Field[] = [
   f('id', id('i'), 'Its ID.'), f('topic', id('t'), 'The topic it is in.'), f('title', text(300), 'What it is called.'), f('claim', text(4000), 'The one thing worth knowing, as a sentence.', ''), f('why', text(4000), 'Why anyone would want to know it.', ''), f('text', text(100_000), 'The lesson in words.', ''),
-  f('kind', one('concept', 'fact', 'word', 'line', 'symbol', 'place', 'number'), '“concept”, “fact”, “word”, “line” (of a text), “symbol”, “place” or “number”.', 'concept'), f('glyph', text(16), 'What is drawn while it has no picture.', ''), f('picture', id('p'), 'Its picture.', null), f('scene', text(4000), 'What its picture should show.', ''),
+  f('kind', one('concept', 'fact', 'word', 'line', 'symbol', 'place', 'number'), '“concept”, “fact”, “word”, “line” (of a text), “symbol”, “place” or “number”.', 'concept'), f('glyph', text(16), 'What is drawn while it has no picture.', ''), f('autoGlyph', yes, 'Whether its mark follows the title.', 0, 'auto_glyph'), f('picture', id('p'), 'Its picture.', null), f('scene', text(4000), 'What its picture should show.', ''),
   f('section', text(300), 'The part of the topic it belongs to.', ''), f('position', number(), 'Its place in the topic.', 0), f('taught', time, 'When you first met it.', 0, 'taught_at'), f('stale', time, 'When it should be looked up again, for facts that change.', 0, 'stale_at'), f('version', count, 'How often it has changed.', 1),
   madeBy, model, origin, created, updated, f('archived', time, 'When it was put away, if it was.', 0, 'archived_at'), f('original', some(1_500_000), 'What it was before it was brought here, word for word.', null, 'raw'),
 ];

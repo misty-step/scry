@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { standing, type Mind } from '../../shared/memory.ts';
 import { INKS, type Did, type IdeaKind, type TopicKind, type TopicState } from '../../shared/types.ts';
+import { Glyphs } from '../db/glyph.ts';
 import { Changes } from '../db/changes.ts';
 import { memoryOf, shown, type MemoryRow } from '../db/rows.ts';
 import { Fault, json, newId, type Ctx } from '../env.ts';
@@ -19,12 +20,12 @@ import { reciting, requote, versesOf, type Requoted } from './verse.ts';
 import { addIdeas, fill, follows, type Doubt, type NewIdea } from './write.ts';
 
 interface TopicHeld { id: string; title: string; about: string; keep: number; by: number; state: TopicState; kind: TopicKind; position: number; wish: string; archived_at: number }
-interface IdeaHeld extends Partial<MemoryRow> { id: string; topic: string; title: string; claim: string; kind: IdeaKind; section: string; position: number; glyph: string; scene: string; version: number; archived_at: number }
+interface IdeaHeld extends Partial<MemoryRow> { id: string; topic: string; title: string; claim: string; kind: IdeaKind; section: string; position: number; glyph: string; auto_glyph: number; scene: string; version: number; archived_at: number }
 interface Held { topics: TopicHeld[]; /** By topic, in order. */ ideas: Map<string, IdeaHeld[]>; row: Map<string, IdeaHeld> }
 
 /** Everything that is not deleted. What was put away is needed too, to bring it back when it is named again. */
 async function held(ctx: Ctx): Promise<Held> {
-  const names = 'id,topic,title,claim,kind,section,position,glyph,scene,version,archived_at,s,f,d,state,step,at,due,reps,lapses,misses,solid,rung'.split(','), cols = names.map((n, k) => (k < 11 ? 'i.' : 'm.') + n).join(',');
+  const names = 'id,topic,title,claim,kind,section,position,glyph,auto_glyph,scene,version,archived_at,s,f,d,state,step,at,due,reps,lapses,misses,solid,rung'.split(','), cols = names.map((n, k) => (k < 12 ? 'i.' : 'm.') + n).join(',');
   const [topics, rows] = await Promise.all([
     ctx.db.prepare('SELECT id, title, about, keep, by, state, kind, position, substr(wish,1,2000) wish, archived_at FROM topic WHERE owner=? AND deleted_at=0 ORDER BY position, created_at, id').bind(ctx.owner).all<TopicHeld>().then((r) => r.results),
     ctx.db.prepare(`SELECT ${cols} FROM idea i LEFT JOIN memory m ON m.idea=i.id WHERE i.owner=? AND i.deleted_at=0 ORDER BY i.position, i.created_at, i.id`).bind(ctx.owner).raw<unknown[]>(),
@@ -111,16 +112,24 @@ async function make(ctx: Ctx, p: Plan, all: Held): Promise<{ did: Did; doubts: D
 
   const words = [...p.ideas].filter(([, s]) => s.title !== undefined || s.claim !== undefined).map(([id]) => id), asked = Map.groupBy(words.length ? await questionsOf(ctx, words) : [], (q) => q.idea);
   const known = await fits(ctx, words.flatMap((id) => { const row = all.row.get(id)!; return row.kind === 'line' ? [] : [{ before: row, after: { ...row, ...p.ideas.get(id) }, questions: asked.get(id) ?? [] }]; }));
+  // Reserve unchanged and manually chosen marks at their destination before allocating any new ones.
+  const marks = new Map<string, Glyphs>(), titles = new Map(all.topics.map((t) => [t.id, t.title]));
+  const marksOf = (topic: string) => marks.get(topic) ?? marks.set(topic, new Glyphs()).get(topic)!;
+  const titleOf = (topic: string) => p.made.get(topic)?.title ?? p.topics.get(topic)?.title ?? titles.get(topic) ?? '';
+  for (const row of all.row.values()) {
+    const set = p.ideas.get(row.id);
+    if (!row.auto_glyph || !(set?.topic || set?.title || (row.kind === 'number' && set?.claim))) marksOf(set?.topic ?? row.topic).reserve(row.glyph);
+  }
   for (const [id, { away: _, ...set }] of p.ideas) {
     const row = all.row.get(id)!, next = { ...row, ...set };
-    c.update('idea', id, { ...set, ...follows(row, next), ...away(p.ideas.get(id)!), version: row.version + 1, updated_at: ctx.now });
+    c.update('idea', id, { ...set, ...follows(row, next, titleOf(next.topic), marksOf(next.topic), !!row.auto_glyph && row.topic !== next.topic), ...away(p.ideas.get(id)!), version: row.version + 1, updated_at: ctx.now });
     if (set.title !== undefined || set.claim !== undefined) { touched.push(id); if (row.kind !== 'line') doubts.push(...outdated(ctx, asked.get(id) ?? [], known, { ...row, text: '' }, { ...next, text: '' })); }
   }
   const verse = await verses(ctx, p, all);
   for (const v of verse) for (const { id, ...set } of v.requoted) c.update('question', id, { ...set, updated_at: ctx.now });
   for (const [topic, fresh] of p.written) {
     const leads = verse.find((v) => v.topic === topic)?.leads, have = (all.ideas.get(topic) ?? []).length;
-    const added = await addIdeas(ctx, c, topic, fresh.map((f, n): NewIdea => ({ title: f.line ? `Line ${have + n + 1}` : f.title, claim: f.claim, text: '', why: '', kind: f.line ? 'line' : 'concept', section: f.section, scene: '', needs: [], like: [], questions: f.line ? reciting(f.claim, leads?.get(f) ?? '') : [], position: f.position })), have);
+    const added = await addIdeas(ctx, c, topic, fresh.map((f, n): NewIdea => ({ title: f.line ? `Line ${have + n + 1}` : f.title, claim: f.claim, text: '', why: '', kind: f.line ? 'line' : 'concept', section: f.section, scene: '', needs: [], like: [], questions: f.line ? reciting(f.claim, leads?.get(f) ?? '') : [], position: f.position })), have, true, titleOf(topic), marksOf(topic));
     doubts.push(...added.doubts); touched.push(...added.ids); bare.push({ topic, without: added.bare, plain: added.plain });
   }
   const wishes = p.wishes.slice(0, WISHES); for (const w of wishes) for (const each of w.each) c.insert('wished', { id: newId('k'), owner: ctx.owner, topic: w.topic!, words: each, at: ctx.now });

@@ -107,7 +107,7 @@ export function glyphFor(kind: IdeaKind, title: string, answer = '', { topic = '
   if (kind === 'line') return title.trim().slice(0, 4) || '·';
   const topicWords = new Set([...wordsOf(topic).map(low), ...(extraSkip ?? [])]);
   const skip = new Set([...OPENERS, ...topicWords]);
-  const core = afterPrefix(said || title, skip);
+  const core = afterPrefix(said, skip);
   const compact = core.replace(TRIM_EDGE, '');
 
   // If the distinguishing part is already a single symbol/letter or short number (e.g. "A", "I", "α", "C++", "404"), keep it directly.
@@ -119,7 +119,7 @@ export function glyphFor(kind: IdeaKind, title: string, answer = '', { topic = '
   if (compact && !/\s/.test(compact) && (NUMBER.test(compact) || [...compact].length === 1)) return markFrom(kind, compact, answer);
 
   const words = wordsOf(core);
-  if (!words.length) return markFrom(kind, title.replace(/^(a|an|the) /i, '').trim(), answer);
+  if (!words.length) return markFrom(kind, said.replace(/^(a|an|the) /i, '').trim(), answer);
 
   // An uppercase single letter after the opening word (e.g. "... for A?", "... for I?") is a literal letter, not the article "a" or pronoun "I".
   const tells = (w: string, i: number) => {
@@ -135,22 +135,67 @@ export function glyphFor(kind: IdeaKind, title: string, answer = '', { topic = '
   return markFrom(kind, picked, answer);
 }
 
-export interface GlyphItem { kind: IdeaKind; title: string; claim: string; said?: string }
+export interface GlyphItem { kind: IdeaKind; title: string; claim: string; said?: string; /** A mark chosen by the author. */ fixed?: string }
 
-/** Compute distinct per-item glyphs for all items in one topic, stripping shared prefixes/suffixes and repeated deck framing. */
-export function glyphsFor(items: readonly GlyphItem[], topic = ''): string[] {
-  if (!items.length) return [];
-  if (items.length === 1) {
-    const it = items[0]!;
-    return [glyphFor(it.kind, it.title, it.claim, { topic, said: it.said ?? it.title })];
+/** Reserve the short marks that already work. Expand collisions using the visible cue,
+ * never a hidden cloze answer. Identical cues can still describe different facts. */
+export class Glyphs {
+  private used = new Set<string>();
+  private next = new Map<string, number>();
+  reserve(mark: string) { this.used.add(mark.normalize()); }
+
+  take(mark: string, cue: string): string {
+    if (!this.used.has(mark.normalize())) { this.reserve(mark); return mark; }
+    return this.expand(mark, cue);
   }
-  const raw = items.map((it) => it.said ?? it.title);
-  const stripped = stripShared(raw);
+
+  expand(mark: string, cue: string): string {
+    const word = wordsOf(cue).find((w) => low(w).startsWith(low(mark)) && w.length > mark.length);
+    if (word) {
+      const letters = [...word].slice([...mark].length);
+      for (let n = Math.min(letters.length, 2); n <= Math.min(letters.length, 4); n++) {
+        const longer = mark + letters.slice(0, n).join('');
+        if (!this.used.has(longer.normalize())) { this.reserve(longer); return longer; }
+      }
+    }
+    // A separator keeps a sequence number from changing the value of a date or numeral.
+    const stem = mark.normalize() + '·';
+    let n = this.next.get(stem) ?? 1;
+    while (this.used.has(stem + n)) n++;
+    this.next.set(stem, n + 1);
+    this.reserve(stem + n);
+    return stem + n;
+  }
+}
+
+/** Marks already in this topic, including prior batches of a large import. */
+export async function inUse(db: D1Database, owner: number, topic: string, except = '') {
+  const used = new Glyphs();
+  const rows = await db.prepare('SELECT glyph FROM idea WHERE owner=? AND topic=? AND deleted_at=0 AND id<>?').bind(owner, topic, except).raw<[string]>();
+  for (const [mark] of rows) used.reserve(mark);
+  return used;
+}
+
+/** Strip shared framing, then allocate marks across the whole group. */
+export function glyphsFor(items: readonly GlyphItem[], topic = '', used = new Glyphs()): string[] {
+  const stripped = stripShared(items.map((it) => it.said ?? it.title));
   const df = new Map<string, number>();
   for (const s of stripped) {
     for (const w of new Set(wordsOf(s).map(low))) df.set(w, (df.get(w) ?? 0) + 1);
   }
-  const cutoff = items.length === 2 ? 2 : Math.ceil(items.length * 0.5);
+  const cutoff = Math.max(2, Math.ceil(items.length * 0.5));
   const common = new Set([...df].filter(([, n]) => n >= cutoff).map(([w]) => w));
-  return items.map((it, i) => glyphFor(it.kind, it.title, it.claim, { topic, said: stripped[i]!, extraSkip: common }));
+  const marks = items.map((it, i) => it.fixed || glyphFor(it.kind, it.title, it.claim, { topic, said: stripped[i]!, extraSkip: common }));
+  const counts = new Map<string, number>();
+  marks.forEach((mark, i) => {
+    if (items[i]!.fixed) used.reserve(mark);
+    else counts.set(mark, (counts.get(mark) ?? 0) + 1);
+  });
+  // An actual letter (or symbol) takes precedence over an abbreviation.
+  const result = marks.map((mark, i) => {
+    if (items[i]!.fixed) return mark;
+    const cue = stripped[i]!.replace(TRIM_EDGE, '');
+    return counts.get(mark) === 1 || cue === mark ? used.take(mark, cue) : '';
+  });
+  return result.map((mark, i) => mark || used.expand(marks[i]!, stripped[i]!));
 }

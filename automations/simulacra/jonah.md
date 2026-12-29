@@ -8,6 +8,7 @@ verifies = [
     "connect/3",
     "connect/4",
     "connect/5",
+    "see/1",
     "see/4",
     "overview/6",
     "foundations/1",
@@ -24,6 +25,8 @@ verifies = [
 You are moving your database notes and an old Anki collection into Scry. Check what came over and whether the answers still mean what you wrote. Ask your coding assistant to draft a lesson, then have it quiz you without spoiling the answer. Review its edits in your terminal, take one change back and disconnect the assistant.
 
 ## Observer
+
+Open the library and move the time slider. Import Carbon, Calcium and Copper in one CSV and check their marks in both themes. Compare with the server and run the glyph tests for the migrated NATO starter, edited marks and undo.
 
 Compare a passage, citations, prerequisites and due dates after import. Compare guided and independent attempts. Try the revoked grant again.
 

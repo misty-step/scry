@@ -1,3 +1,6 @@
+-- Older marks have no reliable authorship. Keep them until explicitly reset.
+ALTER TABLE idea ADD COLUMN auto_glyph INTEGER NOT NULL DEFAULT 0;
+
 -- Each declaration as it was handed out, so that what someone else changed in the meantime can be told from what was edited in it.
 CREATE TABLE IF NOT EXISTS pulled (
   id TEXT PRIMARY KEY,
