@@ -6,6 +6,7 @@
  */
 import { z } from 'zod';
 import { json, newId, Fault, type Ctx } from '../env.ts';
+import { Glyphs } from '../db/glyph.ts';
 import { Changes, insert } from '../db/changes.ts';
 import { ideaRows, memoryOf, memoryRow, type IdeaRow, type TopicRow } from '../db/rows.ts';
 import type { Base } from '../learn/log.ts';
@@ -97,28 +98,32 @@ export async function recut(ctx: Ctx, topic: TopicRow, given?: { lines: string[]
 
   const ids = old.map((l) => l.id), share = shares(old.map((l) => l.claim), all.map((u) => u.text)), home: number[] = [], gives = all.map((_, n) => old.flatMap((_, o) => (share[o]![n] ? [o] : [])));
   for (const s of share) home.push(s.some(Boolean) ? most(s) : home.at(-1) ?? 0);
-  const [asked, answers, bases, cites, after] = await Promise.all([
+  const [asked, answers, bases, cites, others] = await Promise.all([
     among<Asked>(ctx, 'SELECT id, idea, kind, rung, prompt, body, parts FROM question WHERE owner=?1 AND deleted_at=0 AND idea IN (SELECT value FROM json_each(?2))', ids),
     among<{ id: string; idea: string }>(ctx, 'SELECT id, idea FROM answer WHERE owner=?1 AND idea IN (SELECT value FROM json_each(?2))', ids),
     among<{ idea: string }>(ctx, 'SELECT idea FROM base WHERE owner=?1 AND idea IN (SELECT value FROM json_each(?2))', ids).then((r) => new Set(r.map((b) => b.idea))),
     among<{ idea: string; source: string }>(ctx, 'SELECT c.idea, c.source FROM cite c JOIN source s ON s.id=c.source WHERE s.owner=?1 AND c.idea IN (SELECT value FROM json_each(?2))', ids),
-    db.prepare(`SELECT 1 FROM idea WHERE topic=? AND owner=? AND deleted_at=0 AND kind<>'line' AND position>?`).bind(topic.id, owner, old[0]!.position).first(),
+    db.prepare(`SELECT glyph, position FROM idea WHERE topic=? AND owner=? AND deleted_at=0 AND kind<>'line'`).bind(topic.id, owner).all<{ glyph: string; position: number }>(),
   ]);
 
   // Which idea each new line is. None, when much of it is words nobody has been asked for yet: then it is learned as a new one.
   const known = all.map((_, n) => carried(gives[n]!.map((o) => ({ memory: memoryOf(old[o]!), gives: share[o]![n]! })), now)), part = (o: number, n: number) => share[o]![n]!, main = all.map((_, n) => most(old.map((_, o) => part(o, n))));
   const taken = all.map((_, n) => { const mine = old.flatMap((_, o) => (home[o] === n && part(o, n) ? [o] : [])), l = mine.length ? old[mine.reduce((a, b) => (part(b, n) > part(a, n) ? b : a))]! : null; return l && (known[n] || !l.reps) ? l : null; }), kept = new Set(taken.flatMap((l) => l?.id ?? [])), is = taken.map((l) => l?.id ?? newId('i'));
   const word = /^(.+?) \d+$/.exec(old[0]!.title)?.[1] ?? SAID.line, say = await phrases(ctx, old.map((l, n) => ({ text: l.claim, part: blockOf(old, n), stop: /[.!?。！？]["”’')»]*$/.test(l.claim) })), ids, asked, word);
+  const marks = new Glyphs(), after = others.results.some((i) => i.position > old[0]!.position);
+  for (const i of others.results) marks.reserve(i.glyph);
+  for (const line of taken) if (line && !line.auto_glyph) marks.reserve(line.glyph);
   const parts = all.at(-1)!.part + 1, step = !after || all.length <= old.length ? 1 : (old.at(-1)!.position - old[0]!.position) / (all.length - 1);
 
   for (const [n, u] of all.entries()) {
     const id = is[n]!, was = taken[n], from = gives[n]!.map((o) => old[o]!), first = old[main[n]!]!, beside = from.filter((l) => noted(l) && home[old.indexOf(l)] === n), own = beside.filter(theirs), notes = (own.length ? own : beside).map((l) => l.text.replace(l.claim, '').trim()).filter(Boolean);
     const text = [u.text, ...notes].join('\n\n'), section = parts === 1 && /^[IVXLC]+$/.test(first.section) ? '' : first.section, position = old[0]!.position + n * step, archived_at = from.every((l) => l.archived_at) ? first.archived_at : 0; if (!own.length) again[id] = text;
+    const glyph = was && !was.auto_glyph ? was.glyph : marks.take(String(n + 1), '');
     if (was) {
-      const set = { claim: u.text, text, section, position, archived_at, ...(new RegExp(` ${old.indexOf(was) + 1}$`).test(was.title) ? { title: `${word} ${n + 1}` } : {}), ...(/^\d+$/.test(was.glyph) ? { glyph: String(n + 1) } : {}) }, moved = Object.fromEntries(Object.entries(set).filter(([k, v]) => was[k as keyof IdeaRow] !== v || (k === 'text' && noted(was) && id in again)));   // a note about to change is kept for undo
+      const set = { claim: u.text, text, section, position, archived_at, glyph, ...(new RegExp(` ${old.indexOf(was) + 1}$`).test(was.title) ? { title: `${word} ${n + 1}` } : {}) }, moved = Object.fromEntries(Object.entries(set).filter(([k, v]) => was[k as keyof IdeaRow] !== v || (k === 'text' && noted(was) && id in again)));   // a note about to change is kept for undo
       if (Object.keys(moved).length) c.update('idea', id, { ...moved, updated_at: now });
     } else {
-      c.insert('idea', { id, owner, topic: topic.id, title: `${word} ${n + 1}`, claim: u.text, text, kind: 'line', glyph: String(n + 1), section, position, archived_at, taught_at: known[n] ? Math.max(...from.map((l) => l.taught_at)) : 0, made_by: first.made_by, created_at: now + n, updated_at: now + n });
+      c.insert('idea', { id, owner, topic: topic.id, title: `${word} ${n + 1}`, claim: u.text, text, kind: 'line', glyph, auto_glyph: 1, section, position, archived_at, taught_at: known[n] ? Math.max(...from.map((l) => l.taught_at)) : 0, made_by: first.made_by, created_at: now + n, updated_at: now + n });
       for (const s of new Set(cites.filter((x) => x.idea === first.id).map((x) => x.source))) c.also(insert(db, 'cite', { idea: id, source: s, quote: u.text, place: '' }, 'OR IGNORE'));
     }
     // A memory of its own goes on as it was. One made from several lines starts here: what was answered before today's cut is in it already.

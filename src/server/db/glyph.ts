@@ -4,6 +4,8 @@
  * must take its mark from what distinguishes each item, not from the shared prefix.
  */
 import type { IdeaKind } from '../../shared/types.ts';
+import type { Ctx } from '../env.ts';
+import type { Changes } from './changes.ts';
 
 /** What so many questions and words open with that a library of their first letters would look all the same: W, W, W, E, L, D. */
 const OPENERS = new Set(`what which who whom whose when where why how is are was were be been does do did can could will would should has have had in on at of to for from with by the a an this that these those it its i you we they name give define describe explain list state
@@ -104,7 +106,7 @@ export interface GlyphOptions { topic?: string; said?: string; extraSkip?: Reado
 
 /** Something to draw before there is a picture: the symbol itself, a number, or the letter of what distinguishes this idea. */
 export function glyphFor(kind: IdeaKind, title: string, answer = '', { topic = '', said = title, extraSkip }: GlyphOptions = {}): string {
-  if (kind === 'line') return title.trim().slice(0, 4) || '·';
+  if (kind === 'line') return /(?:^|\s)(\d{1,4})$/.exec(title.trim())?.[1] || title.trim().slice(0, 4) || '·';
   const topicWords = new Set([...wordsOf(topic).map(low), ...(extraSkip ?? [])]);
   const skip = new Set([...OPENERS, ...topicWords]);
   const core = afterPrefix(said, skip);
@@ -174,6 +176,29 @@ export async function inUse(db: D1Database, owner: number, topic: string, except
   const rows = await db.prepare('SELECT glyph FROM idea WHERE owner=? AND topic=? AND deleted_at=0 AND id<>?').bind(owner, topic, except).raw<[string]>();
   for (const [mark] of rows) used.reserve(mark);
   return used;
+}
+
+interface ExistingMark { id: string; glyph: string; auto_glyph: number; version: number }
+
+/** Give a later author choice the same priority it would have had in the original batch. */
+export function reserveExisting(ctx: Ctx, c: Changes, rows: ExistingMark[], choices: string[]) {
+  const used = new Glyphs(), chosen = new Set(choices.map((s) => s.normalize()));
+  for (const row of rows) used.reserve(row.glyph);
+  if (!chosen.size) return used;
+  for (const mark of chosen) used.reserve(mark);
+  for (const row of rows) {
+    if (!row.auto_glyph || !chosen.has(row.glyph.normalize())) continue;
+    // Keep the cue spoiler-free: a stored title can include a hidden cloze answer.
+    const glyph = used.expand(row.glyph.replace(/·[0-9]+$/, ''), '');
+    c.update('idea', row.id, { glyph, version: row.version + 1, updated_at: ctx.now });
+  }
+  return used;
+}
+
+export async function makeRoom(ctx: Ctx, c: Changes, topic: string, choices: string[], except = '') {
+  if (!choices.length) return inUse(ctx.db, ctx.owner, topic, except);
+  const rows = await ctx.db.prepare('SELECT id, glyph, auto_glyph, version FROM idea WHERE owner=? AND topic=? AND deleted_at=0 AND id<>?').bind(ctx.owner, topic, except).all<ExistingMark>();
+  return reserveExisting(ctx, c, rows.results, choices);
 }
 
 /** Strip shared framing, then allocate marks across the whole group. */

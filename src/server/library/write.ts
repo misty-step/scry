@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { plain } from '../../shared/judge.ts';
 import { Body, INKS, Part, type Did, type IdeaKind, type LessonBody } from '../../shared/types.ts';
 import { Changes, insert } from '../db/changes.ts';
-import { Glyphs, glyphFor, glyphsFor, inUse } from '../db/glyph.ts';
+import { Glyphs, glyphFor, glyphsFor, makeRoom } from '../db/glyph.ts';
 import { type IdeaRow } from '../db/rows.ts';
 import { Fault, newId, type Ctx } from '../env.ts';
 import { doubtsAbout } from '../make/check.ts';
@@ -104,7 +104,7 @@ export async function addIdeas(ctx: Ctx, c: Changes, topic: string, ideas: NewId
     const at = first.get(same(idea.title)), twin = at === undefined ? null : kept[at]!;
     if (twin && plain(twin.idea.claim) === plain(idea.claim)) {
       const more = idea.questions.filter((q) => !twin.idea.questions.some((o) => asks(o) === asks(q)));
-      twin.idea = { ...twin.idea, text: twin.idea.text || idea.text, why: twin.idea.why || idea.why, scene: twin.idea.scene || idea.scene, needs: [...twin.idea.needs, ...idea.needs], like: [...twin.idea.like, ...idea.like], questions: [...twin.idea.questions, ...more] };
+      twin.idea = { ...twin.idea, glyph: twin.idea.glyph || idea.glyph, text: twin.idea.text || idea.text, why: twin.idea.why || idea.why, scene: twin.idea.scene || idea.scene, needs: [...twin.idea.needs, ...idea.needs], like: [...twin.idea.like, ...idea.like], questions: [...twin.idea.questions, ...more] };
       doubts.push({ idea: twin.id, say: `“${idea.title}” was there twice. It was added once${more.length ? ', with the questions of both' : ''}.` }); ids[n] = twin.id; return;
     }
     const id = newId('i'); ids[n] = id; kept.push({ idea, id });
@@ -120,12 +120,12 @@ export async function addIdeas(ctx: Ctx, c: Changes, topic: string, ideas: NewId
   const cited = ideas.some((i) => i.cite) ? (await ctx.db.prepare('SELECT id, title, url FROM source WHERE owner=? AND topic=? AND deleted_at=0').bind(ctx.owner, topic).all<{ id: string; title: string; url: string }>()).results : [];
   const sources = new Map(cited.map((s) => [same(s.url || s.title), s.id])), bare: string[] = [], unseen: string[] = [], untaught: string[] = [], title = new Map(kept.map((k) => [k.id, k.idea.title]));
   const topicName = topicTitle ?? (await ctx.db.prepare('SELECT title FROM topic WHERE id=? AND owner=?').bind(topic, ctx.owner).first<string>('title')) ?? '';
-  const marks = used ?? (topicTitle === undefined ? await inUse(ctx.db, ctx.owner, topic) : new Glyphs());
+  const marks = used ?? (topicTitle === undefined ? await makeRoom(ctx, c, topic, kept.flatMap(({ idea }) => idea.glyph || [])) : new Glyphs());
   const glyphs = glyphsFor(kept.map(({ idea: i }) => ({ ...i, fixed: i.glyph })), topicName, marks);
 
   kept.forEach(({ idea: i, id }, n) => {
     const at = ctx.now + n, doubt = (say: string) => doubts.push({ idea: id, say }), scene = i.scene || (make && !i.picture ? sceneFor(i.kind, i.title) : ''); if (scene && !i.picture) unseen.push(id);
-    c.insert('idea', { id, owner: ctx.owner, topic, title: i.title, claim: i.claim, why: i.why, text: i.text, kind: i.kind, glyph: glyphs[n]!, auto_glyph: Number(!i.glyph && i.kind !== 'line'), picture: i.picture ?? null, scene, section: i.section, position: i.position ?? from + n, origin: i.origin ?? '', made_by: ctx.actor, created_at: at, updated_at: at });
+    c.insert('idea', { id, owner: ctx.owner, topic, title: i.title, claim: i.claim, why: i.why, text: i.text, kind: i.kind, glyph: glyphs[n]!, auto_glyph: Number(!i.glyph), picture: i.picture ?? null, scene, section: i.section, position: i.position ?? from + n, origin: i.origin ?? '', made_by: ctx.actor, created_at: at, updated_at: at });
     const asked = new Set<string>(); let good = 0;
     for (const given of i.questions) {
       const short = given.prompt.length > 60 ? given.prompt.slice(0, 57).trimEnd() + '…' : given.prompt, wrong = broken(given);

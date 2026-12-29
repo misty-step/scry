@@ -99,14 +99,14 @@ export async function take(old: Old, owner: number, tz: string, give: Give, used
     converted.push({ at, c, idea, where, mine, asked, m });
   }
   // Pick glyphs across each whole topic so a shared prompt prefix ("NATO alphabet: A..Z") never leaves every card with the same letter.
-  for (const group of Map.groupBy(converted.filter((x) => x.m.kind !== 'line'), (x) => x.where.topic).values()) {
+  for (const group of Map.groupBy(converted, (x) => x.where.topic).values()) {
     const glyphs = glyphsFor(group.map((x) => ({ kind: x.m.kind, title: x.m.title, claim: x.m.claim })), group[0]!.where.title);
     group.forEach((x, k) => { x.m.glyph = glyphs[k]!; });
   }
   for (const { at, c, idea, where, mine, asked, m } of converted) {
     const first = asked.find((r) => !r.practice), by = c.source.startsWith('starter · ') ? 'scry' : author(c.created_by), gone = c.deleted_at || where.gone, off = !c.reps && !awayFrom(c) && ms(c.snoozed_until) > Date.now();      // a new one they put off for now goes last
     const last = asked.findLast((r) => !r.practice);
-    put('idea', { id: idea, owner, topic: where.topic, title: m.title, claim: m.claim, why: '', text: m.text, kind: m.kind, glyph: m.glyph, auto_glyph: Number(m.kind !== 'line'), section: where.section, position: (where.order + (off ? 10_000 : 0)) * STRIDE + (c.line_no || at), taught_at: c.reps ? ms(first?.at ?? c.last_review) : 0, made_by: by, origin: `v1:${c.id}`, created_at: ms(c.created_at), updated_at: ms(c.created_at), archived_at: awayFrom(c) ? ms(c.created_at) : 0, deleted_at: ms(gone) });
+    put('idea', { id: idea, owner, topic: where.topic, title: m.title, claim: m.claim, why: '', text: m.text, kind: m.kind, glyph: m.glyph, auto_glyph: 1, section: where.section, position: (where.order + (off ? 10_000 : 0)) * STRIDE + (c.line_no || at), taught_at: c.reps ? ms(first?.at ?? c.last_review) : 0, made_by: by, origin: `v1:${c.id}`, created_at: ms(c.created_at), updated_at: ms(c.created_at), archived_at: awayFrom(c) ? ms(c.created_at) : 0, deleted_at: ms(gone) });
     for (const [k, q] of m.questions.entries()) {
       const qid = await id('q', `${c.id} ${k}`), main = k === m.main; if (main) questionOf.set(c.id, qid);
       put('question', { id: qid, owner, idea, kind: q.body.kind, rung: q.rung, prompt: q.prompt, body: JSON.stringify(q.body), answer: q.answer, parts: JSON.stringify(q.parts), why: q.why, asked: main ? asked.length : 0, asked_at: main && last ? ms(last.at) : 0, made_by: by, origin: `v1:${c.id}`, created_at: ms(c.created_at) + k, updated_at: ms(c.created_at) });
