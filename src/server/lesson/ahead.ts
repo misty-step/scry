@@ -27,7 +27,7 @@ export async function ensureLessons(ctx: Ctx, ideas: string[]): Promise<void> {
 }
 
 /** Whoever made a finished topic has decided already which of its ideas are drawn, so nothing is made for it. What is added to it later is like any other idea. */
-const FINISHED = `i.origin LIKE 'starter:%'`;
+const FINISHED = `(i.origin LIKE 'starter:%' OR i.origin LIKE 'overmind:%')`;
 
 /** Decides, once for each idea, whether it deserves one, and hands the work out. */
 async function begin(ctx: Ctx, ideas: string[]): Promise<void> {
@@ -62,7 +62,7 @@ async function room(ctx: Ctx) {
 
 /** Teach this idea a different way, starting from what the person actually said. Becomes a lesson with purpose "help". Not twice in half a day. */
 export async function ensureHelp(ctx: Ctx, idea: string, from: { asked: string; said: string; missing: string[]; about?: string }): Promise<void> {
-  const row = (await ideaRows(ctx, 'i.id=? AND i.archived_at=0', idea))[0]; if (!row || !mightShow(row) || (await allowance(ctx)).left < ROUTES.help.hold) return;
+  const row = (await ideaRows(ctx, "i.id=? AND i.archived_at=0 AND i.origin NOT LIKE 'overmind:%'", idea))[0]; if (!row || !mightShow(row) || (await allowance(ctx)).left < ROUTES.help.hold) return;
   const now = Date.now(), mine = await ctx.db.prepare(`INSERT INTO lesson_need(idea,owner,decided_at,help_at) SELECT ?1,?2,0,?3 WHERE 1 ON CONFLICT(idea) DO UPDATE SET help_at=?3 WHERE help_at<?3-${DAY / 2} RETURNING idea`).bind(idea, ctx.owner, now).first();
   if (mine) await helpWith(ctx, idea, from);
 }

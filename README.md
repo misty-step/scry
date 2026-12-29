@@ -24,6 +24,8 @@ Open http://localhost:4747, enter any email address, and the sign-in code appear
 
 [The design contract](intent/design/DESIGN.md) governs how Scry looks, moves and speaks. [AGENTS.md](AGENTS.md) covers development.
 
+[Overmind to Scry](scripts/overmind/README.md) covers the weekly studio import, active recall and the private Sunday Stage review.
+
 ## Verification
 
 [Scheduled walks](automations/simulacra) name the promises each visitor tries. Read the story first. The observer checks the result against the server using [the local walks](.agents/skills/verify-scry/SKILL.md). A schedule shows what we plan to check. Record evidence separately for each promise tried.

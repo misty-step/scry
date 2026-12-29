@@ -8,7 +8,7 @@ import { ops } from '../ops/index.ts';
 import { report } from '../telemetry.ts';
 
 /** What a conversation has no use for: the app's own way of asking and judging, sound, files, bringing things in, drawing by hand, and whole documents. */
-const ELSEWHERE = new Set(['study', 'answer', 'learned', 'hint', 'remark', 'hear', 'say', 'library', 'lesson', 'draw_lesson', 'map', 'write_topic', 'retry', 'declaration', 'plan', 'apply', 'import', 'preview', 'receipt', 'connect_readwise', 'sync_readwise', 'disconnect_readwise', 'learn_highlights', 'starters', 'start_with', 'feedback']);
+const ELSEWHERE = new Set(['study', 'answer', 'learned', 'hint', 'remark', 'hear', 'say', 'library', 'lesson', 'draw_lesson', 'map', 'write_topic', 'retry', 'declaration', 'plan', 'apply', 'import', 'preview', 'receipt', 'sync_overmind', 'connect_readwise', 'sync_readwise', 'disconnect_readwise', 'learn_highlights', 'starters', 'start_with', 'feedback']);
 /** What to say while one runs. Anything not named here is a change, or quick. */
 const DOING: Record<string, string> = { search: 'Looking through what you know', know: 'Looking at what you know', topic: 'Reading the topic', idea: 'Reading the idea', history: 'Looking back at your answers', forecast: 'Working out the minutes', calibration: 'Checking my predictions', highlights: 'Looking through your highlights', me: 'Checking your settings' };
 /** Times are milliseconds everywhere else. A model gets those wrong, so here they are dates. */

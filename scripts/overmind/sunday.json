@@ -1,0 +1,125 @@
+{
+  "sunday": "2027-01-03",
+  "wins": [
+    {
+      "title": "Cut the dead commands",
+      "source": "Overmind 83c40546 · blood-core/record/README.md",
+      "framing": "Phaedrus asked which commands were dead. The team checked who still depended on each one.",
+      "result": "Of 98 missing operations, 93 still had callers or documented uses. The audit narrowed retirement to five and recorded a reason for each."
+    },
+    {
+      "title": "Make the design testable",
+      "source": "Overmind job-06hbv0d2pf8mn1qq · Stage brief",
+      "framing": "The brief pairs “zero newspaper broadsheet” with two viewport sizes and both system themes.",
+      "result": "One sentence gives four repeatable Chrome checks. A reviewer can catch a clipped phone rewrite even when the desktop layout looks finished."
+    }
+  ],
+  "topics": [
+    {
+      "key": "chairman",
+      "title": "Chairman communication",
+      "cards": [
+        {
+          "key": "protected-behavior",
+          "title": "Name what stays sacred",
+          "source": "Overmind job-06hbv0d2pf8mn1qq · Phaedrus approval",
+          "claim": "Pair the change with one behavior the agent must preserve and a way to prove it.",
+          "example": "Phaedrus approved both Scry outputs. A single set of curated lessons can feed the Sunday brief and active recall while Scry keeps ownership of review history.",
+          "counterfactual": "A rebuild could produce an identical Sunday list while quietly resetting every due date.",
+          "prompt": "A new Sunday import must correct last week’s wording. What two instructions would let an agent change the lesson safely?",
+          "answer": "Update the lesson under its existing key. Prove the same idea still has its old answers and due date after a second sync.",
+          "framing": {
+            "before": "Yes execute all, both scry options",
+            "after": "Build both the recall cards and the Sunday brief. Keep each card’s review history intact. Run the same week twice and show me the IDs and due dates."
+          }
+        },
+        {
+          "key": "name-the-primitive",
+          "title": "Specify the visual primitive",
+          "source": "Overmind job-06hbv0d2pf8mn1qq · design requirement",
+          "claim": "Name the visual relationship to borrow and the failure to check on a phone.",
+          "example": "For Sunday, borrow the surface change between Linear’s trace and inspector in Marmalade. Keep each proposed rewrite next to the words it replaces.",
+          "counterfactual": "A brand name alone could yield matching colors with the original on one screen and its correction two swipes away.",
+          "prompt": "An agent has copied Manaburn colors but the phone brief separates each correction from its original. Which relationship should the brief specify?",
+          "answer": "Keep each original and rewrite together in reading order. Use one change of surface to focus the rewrite and verify the pair at 390 pixels.",
+          "framing": {
+            "before": "Manaburn-aligned",
+            "after": "Keep each original with its rewrite. Give the rewrite one quiet change of surface. At 390 px, read the pair straight down without sideways scrolling."
+          }
+        }
+      ]
+    },
+    {
+      "key": "architecture",
+      "title": "Studio architecture",
+      "cards": [
+        {
+          "key": "protocol-invariant",
+          "title": "Protocol invariants",
+          "source": "Overmind 83c40546 · blood-core/door/BOUNDARY.md",
+          "claim": "A path names an entry point. An invariant states what must hold on every entry point.",
+          "example": "Door applies the caller’s permissions to snapshots and streamed events. Both live routes resume from a Record sequence.",
+          "counterfactual": "A checklist of approved routes could stay green while a resumed feed omitted the caller check.",
+          "prompt": "Door gains a second live route. What would a reviewer ask beyond whether its path is allowed?",
+          "answer": "Verify that every resumed event respects the caller’s permissions and resumes from the Record sequence on either route."
+        },
+        {
+          "key": "atomic-switch",
+          "title": "Atomic symlink hot-swap",
+          "source": "Overmind 83c40546 · blood-core/unified/activate.blood · switch_release",
+          "claim": "Renaming a prepared symlink over the live name makes the change visible in one step.",
+          "example": "Overmind builds current.next pointing at the version directory, renames it over current, then syncs the containing directory.",
+          "counterfactual": "Removing current first gives a reader a moment with no release. Even an atomic rename cannot tell Watch that the new services are healthy.",
+          "prompt": "Why does Overmind build current.next while current is still present, and what remains to verify after the rename?",
+          "answer": "Readers resolve either the old or new link without a gap. Service health still needs separate checks."
+        },
+        {
+          "key": "linear-decision",
+          "title": "Linear ownership and TOCTOU",
+          "source": "Overmind 83c40546 · blood-core/record/README.md · What survives a stop",
+          "claim": "Consuming a decision once and checking that it is still current are separate obligations.",
+          "example": "Record carries the observed journal head with a decision in a linear RevisionToken. The writer checks the revision at append inside the transaction.",
+          "counterfactual": "A decision can be used exactly once and still be stale if another write lands between the original check and its use.",
+          "prompt": "A Record decision is consumed exactly once. Why check the journal head again at append?",
+          "answer": "Linear ownership prevents reuse. Only the transactional head check catches a decision made stale between check and use."
+        },
+        {
+          "key": "advisory-calibration",
+          "title": "Calibrating System 1",
+          "source": "Overmind 83c40546 · blood-core/hands/craft.blood · diff-smell",
+          "claim": "Test a confidence score against observed outcomes before treating it as a probability.",
+          "example": "Diff Smell can point a reviewer to a suspect hunk but cannot block a merge. To calibrate a proposed score, group similar scores and have reviewers check sampled hunks, including ones it passed.",
+          "counterfactual": "Checking only flagged hunks hides missed defects. A high score alone could give an advisory rule an unearned veto.",
+          "prompt": "Suppose Diff Smell labels a group of hunks 80% likely to be defective. What evidence would make that number useful?",
+          "answer": "Independent review should find defects in about four of five comparable hunks over enough cases. Keep the signal advisory."
+        }
+      ]
+    },
+    {
+      "key": "craft",
+      "title": "Product craft",
+      "cards": [
+        {
+          "key": "figure-ground",
+          "title": "Figure and ground",
+          "source": "Marmalade ref-linear · Overmind intent/design/contract.md",
+          "claim": "Use a small background shift to separate context from the object being inspected.",
+          "example": "In Overmind’s Linear split, the trace stays visible while the selected step opens in the inspector. A single surface change gives the detail its own plane.",
+          "counterfactual": "Framing every trace step like an inspector makes all the steps compete with the selected one.",
+          "prompt": "In the In-Flight split, every step looks selected. What can you subtract while keeping the inspector distinct?",
+          "answer": "Remove the repeated panels around steps. Change the inspector surface once and reserve strong contrast for the active step."
+        },
+        {
+          "key": "object-constancy",
+          "title": "Object constancy",
+          "source": "Manaburn ref-manaburn-motion-eclipse · Overmind intent/design/contract.md",
+          "claim": "A visible object that survives a transition helps the eye connect cause to effect.",
+          "example": "The Eclipse reference in Marmalade carries grains from the source to the destination. In Overmind the stream can lead the eye between two real trace steps.",
+          "counterfactual": "If an unrelated spinner appears, the viewer has to infer which step produced the result. A still label keeps that relationship legible with motion reduced.",
+          "prompt": "Why carry the same grains to the next trace step instead of starting a new animation there?",
+          "answer": "Following the same grains preserves object identity and shows which step caused the next one."
+        }
+      ]
+    }
+  ]
+}

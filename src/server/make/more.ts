@@ -21,9 +21,9 @@ const spare = async (ctx: Ctx) => (await unasked(ctx)) >= ROUTES.reword.hold && 
 
 const marks = (ids: string[]) => ids.map(() => '?').join(',');
 interface Short { id: string; topic: string; claim: string; rung: number; set: number }
-/** Those that have been recalled and have nothing unseen left to ask on the rung they stand on or the one beside it, and those with nothing left to ask at all. Questions that tell two ideas apart are kept for that. Lines are never reworded. */
+/** Those that have been recalled and have nothing unseen left to ask on the rung they stand on or the one beside it, and those with nothing left to ask at all. Questions that tell two ideas apart are kept for that. Lines and curated studio questions are never reworded. */
 const short = (ctx: Ctx, ids: string[]) => ctx.db.prepare(`SELECT i.id, i.topic, i.claim, COALESCE(m.rung,1) rung, EXISTS(SELECT 1 FROM roster r WHERE r.topic=i.topic) "set" FROM idea i LEFT JOIN memory m ON m.idea=i.id
-  WHERE i.owner=? AND i.id IN (${marks(ids)}) AND i.kind<>'line' AND i.deleted_at=0 AND i.archived_at=0
+  WHERE i.owner=? AND i.id IN (${marks(ids)}) AND i.kind<>'line' AND i.origin NOT LIKE 'overmind:%' AND i.deleted_at=0 AND i.archived_at=0
     AND NOT EXISTS(SELECT 1 FROM question q WHERE q.idea=i.id AND q.state='ready' AND q.deleted_at=0 AND q.origin NOT LIKE 'apart:%' AND (COALESCE(m.reps,0)=0 OR (q.asked=0 AND ABS(q.rung-m.rung)<=1)))`).bind(ctx.owner, ...ids).all<Short>().then((r) => r.results);
 
 /** Have fresh wordings and situations ready before an idea runs out of questions near the rung it is on. Only for ideas that are asked again by tomorrow: until then they may not be needed. Cheap to call often: it does nothing unless they are needed. */
@@ -52,7 +52,7 @@ async function drawAhead(ctx: Ctx, ideas: string[]): Promise<void> {
 
 /** Lessons and questions for ideas whose turn is near, in a topic somebody wrote that is too long to have it all written at once. What failed today is not tried again until tomorrow. */
 export async function writeAhead(ctx: Ctx, ideas: string[]): Promise<void> {
-  const { results } = await ctx.db.prepare(`SELECT i.id, i.topic, i.title FROM idea i WHERE i.owner=?1 AND i.id IN (SELECT value FROM json_each(?2)) AND i.kind<>'line' AND i.deleted_at=0 AND i.archived_at=0 AND NOT EXISTS(SELECT 1 FROM question q WHERE q.idea=i.id AND q.deleted_at=0)
+  const { results } = await ctx.db.prepare(`SELECT i.id, i.topic, i.title FROM idea i WHERE i.owner=?1 AND i.id IN (SELECT value FROM json_each(?2)) AND i.kind<>'line' AND i.origin NOT LIKE 'overmind:%' AND i.deleted_at=0 AND i.archived_at=0 AND NOT EXISTS(SELECT 1 FROM question q WHERE q.idea=i.id AND q.deleted_at=0)
     AND NOT EXISTS(SELECT 1 FROM job j, json_each(j.input,'$.ideas') e WHERE j.topic=i.topic AND j.kind='write' AND e.value=i.id AND (j.state IN ('waiting','running') OR j.created_at>?3)) ORDER BY i.position LIMIT 6`).bind(ctx.owner, JSON.stringify(ideas), Date.now() - DAY).all<{ id: string; topic: string; title: string }>();
   for (const i of results) await start(ctx, 'write', i.topic, { ideas: [i.id] }, 1, `Writing ${i.title}`);
 }
@@ -90,7 +90,7 @@ export const fresh: Kind = {
 /** Two ideas keep being mixed up: write questions that can only be answered by telling them apart. Stored on idea `a` with origin `apart:<a>:<b>` and on `b` with `apart:<b>:<a>`. */
 export async function ensureApart(ctx: Ctx, a: string, b: string): Promise<void> {
   if (a === b) return;
-  const { results } = await ctx.db.prepare(`SELECT i.id, i.kind, (SELECT COUNT(*) FROM question q WHERE q.idea=i.id AND q.state='ready' AND q.deleted_at=0 AND q.asked=0 AND q.origin=CASE WHEN i.id=?2 THEN ?4 ELSE ?5 END) unseen FROM idea i WHERE i.owner=?1 AND i.id IN (?2,?3) AND i.deleted_at=0`)
+  const { results } = await ctx.db.prepare(`SELECT i.id, i.kind, (SELECT COUNT(*) FROM question q WHERE q.idea=i.id AND q.state='ready' AND q.deleted_at=0 AND q.asked=0 AND q.origin=CASE WHEN i.id=?2 THEN ?4 ELSE ?5 END) unseen FROM idea i WHERE i.owner=?1 AND i.id IN (?2,?3) AND i.origin NOT LIKE 'overmind:%' AND i.deleted_at=0`)
     .bind(ctx.owner, a, b, `apart:${a}:${b}`, `apart:${b}:${a}`).all<{ id: string; kind: string; unseen: number }>();
   if (results.length < 2 || results.some((i) => i.kind === 'line') || results.every((i) => i.unseen) || !(await spare(ctx))) return;
   const [x, y] = [a, b].sort(); await start(ctx, 'apart', null, { a: x, b: y });

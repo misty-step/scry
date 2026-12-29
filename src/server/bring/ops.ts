@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { nameIn, type Brought, type Earlier, type Inside } from '../../shared/bring.ts';
+import { Curriculum } from '../../shared/overmind.ts';
+import { syncOvermind } from './overmind.ts';
 import { Fault } from '../env.ts';
 import { op } from '../ops/define.ts';
 import { left } from './covered.ts';
@@ -81,5 +83,12 @@ const learn_highlights = op({
   input: z.object({ source: z.string(), start: z.boolean().default(false).describe('Learn this before anything already waiting') }),
   run: (ctx, { source, start }): Promise<{ topic: string }> => learnFrom(ctx, source, start),
 });
+const sync_overmind = op({
+  name: 'sync_overmind', reach: 'more', writes: true,
+  summary: 'Queue reviewed studio lessons and recall questions from Overmind.',
+  detail: 'Send curated examples only. Reuse stable topic and card keys for revisions. New topics wait in the queue. Check the IDs and changes returned, then use topic or undo with did.event.',
+  input: Curriculum, run: syncOvermind,
+});
+
 /** The whole library as a file is a route: GET /api/v2/export.zip in bring/routes.ts. */
-export const ops = { preview: look, import: bring, receipt, imports, look_over, read_covered, connect_readwise, sync_readwise, disconnect_readwise, highlights, learn_highlights };
+export const ops = { sync_overmind, preview: look, import: bring, receipt, imports, look_over, read_covered, connect_readwise, sync_readwise, disconnect_readwise, highlights, learn_highlights };

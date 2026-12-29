@@ -1,5 +1,9 @@
 # Scry
 
+## v0.20.0 · 29 December 2026
+
+Queue reviewed Overmind lessons and questions with `sync_overmind`. Corrections keep your answers and due dates. The Sunday brief pairs original wording with suggested rewrites and lets you try the week’s new questions offline.
+
 ## v0.19.11 · 27 December 2026
 
 MCP practice replies now give `lastLessonAt` as a UTC string like `2026-01-01T12:34Z`, matching the reply text and answer times. REST and CLI JSON still use Unix milliseconds.
